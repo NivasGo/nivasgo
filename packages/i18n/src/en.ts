@@ -836,6 +836,90 @@ export const en = {
   "error.aadhaar_not_masked": "Only masked Aadhaar from UIDAI is allowed.",
   "error.bed_conflict": "This bed is already taken for those dates.",
   "error.locality_not_found_owner": "Choose a locality from the list.",
+  "bookings.payOnline": "Pay {amount} booking amount",
+  "bookings.payOnlineNote":
+    "UPI, cards or net banking. It goes straight to the PG's bank account and is adjusted against your first month's rent.",
+  "bookings.paidOnline": "Booking amount {amount} paid online.",
+  "bookings.refunding":
+    "Refund of {amount} is on its way to the account you paid from (3–7 working days).",
+  "bookings.refunded": "{amount} refunded to the account you paid from.",
+  "payment.title": "Payment",
+  "payment.confirming": "Confirming your payment with the bank…",
+  "payment.stillWaiting":
+    "The bank has not confirmed yet. We will send you an SMS as soon as it does.",
+  "payment.dontPayTwice": "Please don't pay {amount} again while we wait.",
+  "payment.paid": "{amount} paid",
+  "payment.paidBooking":
+    "Your booking is confirmed. The PG's address and phone are in Bookings & visits.",
+  "payment.paidRent": "Thank you. Your receipt has been sent by SMS.",
+  "payment.refunding": "A refund of {amount} is on its way to the account you paid from.",
+  "payment.refunded": "{amount} was refunded to the account you paid from.",
+  "payment.failed": "The payment did not go through.",
+  "payment.expired": "This payment timed out.",
+  "payment.noMoneyTaken":
+    "Nothing was charged. If your bank shows a debit, it is returned automatically.",
+  "payment.tryAgain": "Try again from Bookings & visits",
+  "pay.title": "Pay rent",
+  "pay.titleDeposit": "Pay deposit",
+  "pay.button": "Pay {amount}",
+  "pay.validTill": "Link valid till {date}",
+  "pay.paid": "Paid. Receipt {number}.",
+  "pay.receipt": "Download receipt (PDF)",
+  "pay.expired": "This link has expired. Ask your PG for a new one.",
+  "pay.replaced": "This link is no longer valid. Use the latest link your PG sent.",
+  "pay.unavailable":
+    "Online payment is not available for this PG right now. Please pay the PG directly.",
+  "pay.inProgress":
+    "A payment for this link may be in progress. If you already paid, wait for the SMS receipt.",
+  "pay.secure":
+    "Secure payment by UPI, card or net banking. It goes straight to the PG's bank account; NivasGo never holds it.",
+  "sim.title": "Test payment",
+  "sim.note": "Test mode: this page stands in for the payment gateway. Nothing is charged.",
+  "sim.pay": "Pay (test)",
+  "sim.fail": "Fail the payment (test)",
+  "sim.done": "This test payment is already complete.",
+  "oc.pay.online": "Online payments",
+  "oc.pay.onlineOn":
+    "On. Residents pay by UPI, card or net banking; payments settle straight to your bank account.",
+  "oc.pay.onlineOff":
+    "Not set up yet. Contact NivasGo support to link your bank account; until then, record payments here by hand.",
+  "oc.pay.accountPending":
+    "Your bank account is being verified by the payment partner. Online payments start once it is approved.",
+  "oc.pay.sendLink": "Send pay link",
+  "oc.pay.linkSent": "Pay link sent to {name} by SMS/WhatsApp.",
+  "oc.pay.record": "Record a payment",
+  "oc.pay.recordButton": "Record payment",
+  "oc.pay.recorded": "Payment recorded. Receipt created.",
+  "oc.pay.refHelp": "UPI transaction id, if any. The same id is never counted twice.",
+  "oc.pay.recent": "Recent payments",
+  "oc.pay.noneYet": "No payments recorded yet.",
+  "oc.pay.viaOnline": "Online",
+  "oc.pay.byHand": "Recorded by hand",
+  "oc.pay.receipt": "Receipt {number}",
+  "oc.pay.reverse": "Reverse",
+  "oc.pay.reverseReason": "Reason (kept with the entry)",
+  "oc.pay.reversed": "Reversed. The original entry stays visible, struck through.",
+  "oc.pay.billRun": "Add this month's rent",
+  "oc.pay.billed": "This month's rent was added for every current resident. Invoices created.",
+  "entry.payment": "Payment",
+  "entry.deposit_received": "Deposit received",
+  "entry.deposit_refund": "Deposit refunded",
+  "entry.reversal": "Reversal",
+  "method.netbanking": "Net banking",
+  "method.wallet": "Wallet",
+  "method.other": "Other",
+  "error.online_payments_unavailable":
+    "Online payment is not set up for this PG. Please pay the PG directly.",
+  "error.payments_unavailable":
+    "The payment service is not reachable right now. Please try again in a few minutes.",
+  "error.booking_not_payable": "This booking can't be paid now: the bed is no longer held for you.",
+  "error.payment_not_found": "Payment not found.",
+  "error.payment_not_refundable": "Only a completed payment can be refunded.",
+  "error.refund_exists": "This payment already has a refund.",
+  "error.pay_link_not_found": "This payment link is not valid.",
+  "error.pay_link_inactive":
+    "This link was already paid, has expired or was replaced by a newer one.",
+  "error.nothing_to_pay": "There is nothing to pay right now.",
 } as const;
 
 export type MessageKey = keyof typeof en;

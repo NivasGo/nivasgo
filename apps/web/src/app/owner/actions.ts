@@ -6,6 +6,7 @@ import {
   addDocument,
   completeUpload,
   confirmVacancy,
+  createPaymentLink,
   createRoleGrant,
   createRoom,
   createUpload,
@@ -21,7 +22,10 @@ import {
   onboardOwner,
   problemCode,
   publishListing,
+  recordPayment,
   remindPendingRent,
+  reverseEntry,
+  runBilling,
   revokeRoleGrant,
   setPoliceVerification,
   setVisitHours,
@@ -149,7 +153,17 @@ export type OwnerOp =
     }
   | { op: "cctv"; propertyId: string; total: number; working: number; uploadId: string }
   | { op: "grant"; phone: string; role: "warden" | "staff"; operatorId: string }
-  | { op: "revoke"; grantId: string; reason: string };
+  | { op: "revoke"; grantId: string; reason: string }
+  | { op: "send_link"; stayId: string; purpose: "rent" | "deposit" }
+  | {
+      op: "record_payment";
+      stayId: string;
+      amountPaise: number;
+      method: "upi" | "cash" | "bank" | "card";
+      ref: string | null;
+    }
+  | { op: "bill_run"; period: string; operatorId: string }
+  | { op: "reverse"; entryId: number; reason: string };
 
 /** Every owner-console change goes through here; the API checks scope and roles and audits it. */
 export async function ownerOp(a: OwnerOp): Promise<OpResult> {
@@ -246,6 +260,38 @@ export async function ownerOp(a: OwnerOp): Promise<OpResult> {
       r = await createRoleGrant({
         client: c,
         body: { phone: a.phone, role: a.role, operator_id: a.operatorId },
+      });
+      break;
+    case "send_link":
+      r = await createPaymentLink({
+        client: c,
+        path: { stay_id: a.stayId },
+        body: { purpose: a.purpose, send: true },
+      });
+      break;
+    case "record_payment":
+      r = await recordPayment({
+        client: c,
+        body: {
+          stay_id: a.stayId,
+          amount_paise: a.amountPaise,
+          method: a.method,
+          external_ref: a.ref,
+        },
+      });
+      break;
+    case "bill_run":
+      r = await runBilling({
+        client: c,
+        body: { period: a.period },
+        headers: { "x-operator-id": a.operatorId },
+      });
+      break;
+    case "reverse":
+      r = await reverseEntry({
+        client: c,
+        path: { entry_id: a.entryId },
+        body: { reason: a.reason },
       });
       break;
     case "revoke":

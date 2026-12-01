@@ -12,3 +12,9 @@ export function publicClient(revalidate = 60): Client {
     fetch(input, { ...init, next: { revalidate } } as RequestInit);
   return createApiClient(apiUrl(), cachedFetch);
 }
+
+/** Client for public data that must never be cached (payment status, pay links). */
+export function liveClient(): Client {
+  const noStore: typeof fetch = (input, init) => fetch(input, { ...init, cache: "no-store" });
+  return createApiClient(apiUrl(), noStore);
+}
