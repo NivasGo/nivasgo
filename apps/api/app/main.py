@@ -10,9 +10,21 @@ from app import errors
 from app.config import check_production_settings
 from app.db import close_pool, open_pool
 from app.logging_setup import configure_logging
-from app.routers import auth, compliance, ledger, properties, public, stays, uploads, users, webhooks_ses, whatsapp
+from app.routers import (
+    auth,
+    compliance,
+    ledger,
+    properties,
+    public,
+    shortlist,
+    stays,
+    uploads,
+    users,
+    webhooks_ses,
+    whatsapp,
+)
 
-API_VERSION = "0.2.0"
+API_VERSION = "0.3.0"
 log = logging.getLogger(__name__)
 
 
@@ -42,7 +54,9 @@ TAGS = [
     {"name": "money", "description": "Append-only ledger: payments, reversals, billing, pending rent."},
     {"name": "compliance", "description": "Compliance documents, CCTV checks, Safe Stay badge, register."},
     {"name": "uploads", "description": "Presigned uploads, photo pipeline, private file access."},
-    {"name": "public", "description": "Unauthenticated search. Never contains personal data."},
+    {"name": "public", "description": "Unauthenticated search, listings, places and sitemap data. Never contains "
+                                       "personal data, addresses or real coordinates."},
+    {"name": "shortlist", "description": "The signed-in person's saved listings."},
     {"name": "admin", "description": "Platform staff operations (TOTP required)."},
     {"name": "webhooks", "description": "Provider webhooks (WhatsApp, SES). Signature-verified."},
 ]
@@ -63,7 +77,7 @@ errors.install(app)
 # Everything is versioned under /v1, except provider webhooks whose URLs are registered externally.
 v1 = APIRouter(prefix="/v1", responses=errors.PROBLEM_RESPONSES)
 for r in (auth.router, users.router, properties.router, stays.router, ledger.router, compliance.router,
-          uploads.router, public.router):
+          uploads.router, public.router, shortlist.router):
     v1.include_router(r)
 
 

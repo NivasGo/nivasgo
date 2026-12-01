@@ -3,7 +3,7 @@
   "info": {
     "title": "NivasGo API",
     "description": "Owner OS (beds, stays, money, compliance) + live-availability public search.\n\nErrors are `application/problem+json` (RFC 9457) with a stable `code` field.",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "paths": {
     "/v1/auth/otp/request": {
@@ -3548,7 +3548,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CctvCheck"
+                  "$ref": "#/components/schemas/app__routers__compliance__CctvCheck"
                 }
               }
             }
@@ -4800,14 +4800,217 @@
         }
       }
     },
-    "/v1/public/listings": {
+    "/v1/public/cities": {
       "get": {
         "tags": [
           "public"
         ],
-        "summary": "Search Listings",
-        "description": "Verified listings first, then most recently confirmed. Cursor-paginated.",
-        "operationId": "search_listings",
+        "summary": "List Cities",
+        "description": "Active cities with counts of fresh listings and available beds.",
+        "operationId": "list_cities",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CitySummary"
+                  },
+                  "type": "array",
+                  "title": "Response List Cities"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/public/cities/{city}/localities": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "List Localities",
+        "description": "All localities of a city (popular first, then by listings), with counts and public centres.",
+        "operationId": "list_localities",
+        "parameters": [
+          {
+            "name": "city",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "City"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LocalitySummary"
+                  },
+                  "title": "Response List Localities"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/public/places": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Search Places",
+        "description": "Autocomplete for the search box: localities, landmarks and listing names in the city (English\nor Telugu). If fewer than three match and a maps provider is configured, its suggestions follow.",
+        "operationId": "search_places",
         "parameters": [
           {
             "name": "city",
@@ -4817,6 +5020,232 @@
               "type": "string",
               "title": "City"
             }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 80,
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Place"
+                  },
+                  "title": "Response Search Places"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/public/places/resolve": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Resolve Place",
+        "description": "Coordinates of a provider suggestion, for one search (not stored).",
+        "operationId": "resolve_place",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 300,
+              "pattern": "^[a-z]+:[A-Za-z0-9_\\-:.]+$",
+              "title": "Ref"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacePoint"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/public/listings": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Search Listings",
+        "description": "Listings with at least one matching bed and availability confirmed recently. Cursor-paginated;\ntotals count all matching listings and beds.",
+        "operationId": "search_listings",
+        "parameters": [
+          {
+            "name": "city",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "City slug, e.g. hyderabad",
+              "title": "City"
+            },
+            "description": "City slug, e.g. hyderabad"
           },
           {
             "name": "locality",
@@ -4831,8 +5260,103 @@
                   "type": "null"
                 }
               ],
+              "description": "Locality slug: searches around its centre",
               "title": "Locality"
+            },
+            "description": "Locality slug: searches around its centre"
+          },
+          {
+            "name": "landmark",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Landmark slug",
+              "title": "Landmark"
+            },
+            "description": "Landmark slug"
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 37,
+                  "minimum": 6
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Near a point (device location)",
+              "title": "Lat"
+            },
+            "description": "Near a point (device location)"
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 98,
+                  "minimum": 68
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lng"
             }
+          },
+          {
+            "name": "radius_km",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 25.0,
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Radius Km"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Name or locality text",
+              "title": "Q"
+            },
+            "description": "Name or locality text"
           },
           {
             "name": "gender",
@@ -4856,7 +5380,45 @@
             }
           },
           {
-            "name": "max_rent_paise",
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pg",
+                    "hostel",
+                    "coliving"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "rent_min_paise",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Rent Min Paise"
+            }
+          },
+          {
+            "name": "rent_max_paise",
             "in": "query",
             "required": false,
             "schema": {
@@ -4869,7 +5431,7 @@
                   "type": "null"
                 }
               ],
-              "title": "Max Rent Paise"
+              "title": "Rent Max Paise"
             }
           },
           {
@@ -4877,17 +5439,143 @@
             "in": "query",
             "required": false,
             "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "maximum": 4,
+                "minimum": 1,
+                "description": "4 means 4 or more"
+              },
+              "default": [],
+              "title": "Sharing"
+            }
+          },
+          {
+            "name": "ac",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Ac"
+            }
+          },
+          {
+            "name": "attached_bath",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Attached Bath"
+            }
+          },
+          {
+            "name": "food",
+            "in": "query",
+            "required": false,
+            "schema": {
               "anyOf": [
                 {
-                  "type": "integer",
-                  "maximum": 8,
-                  "minimum": 1
+                  "enum": [
+                    "included",
+                    "not_included"
+                  ],
+                  "type": "string"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "title": "Sharing"
+              "title": "Food"
+            }
+          },
+          {
+            "name": "veg_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Veg Only"
+            }
+          },
+          {
+            "name": "amenities",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "wifi",
+                  "washing_machine",
+                  "laundry_service",
+                  "housekeeping",
+                  "power_backup",
+                  "ro_water",
+                  "hot_water",
+                  "cctv",
+                  "biometric_entry",
+                  "security_guard",
+                  "study_table",
+                  "wardrobe",
+                  "two_wheeler_parking",
+                  "car_parking",
+                  "lift",
+                  "gym",
+                  "tv_lounge",
+                  "fridge"
+                ],
+                "type": "string"
+              },
+              "default": [],
+              "title": "Amenities"
+            }
+          },
+          {
+            "name": "verified_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Verified Only"
+            }
+          },
+          {
+            "name": "move_in",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Also beds on notice that are available by then",
+              "title": "Move In"
+            },
+            "description": "Also beds on notice that are available by then"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "relevance",
+                "rent",
+                "distance",
+                "updated"
+              ],
+              "type": "string",
+              "default": "relevance",
+              "title": "Sort"
             }
           },
           {
@@ -4927,7 +5615,644 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ListingPage"
+                  "$ref": "#/components/schemas/ListingSearchPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/public/listings/{slug}": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Get Listing",
+        "description": "One listing by slug. Stale listings are still returned (fresh = false, availability hidden).",
+        "operationId": "get_listing",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/public/sitemap": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Sitemap Data",
+        "description": "What the web sitemap lists: active cities, localities with fresh listings, fresh listings.",
+        "operationId": "sitemap_data",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitemapData"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/shortlist": {
+      "get": {
+        "tags": [
+          "shortlist"
+        ],
+        "summary": "List Shortlist",
+        "description": "Newest first.",
+        "operationId": "list_shortlist",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque cursor from a previous page",
+              "title": "Cursor"
+            },
+            "description": "Opaque cursor from a previous page"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShortlistPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/shortlist/ids": {
+      "get": {
+        "tags": [
+          "shortlist"
+        ],
+        "summary": "Shortlist Ids",
+        "description": "Just the ids (for heart icons on result pages). At most 500.",
+        "operationId": "shortlist_ids",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShortlistIds"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/me/shortlist/{property_id}": {
+      "put": {
+        "tags": [
+          "shortlist"
+        ],
+        "summary": "Add To Shortlist",
+        "description": "Idempotent. Only listed properties can be added.",
+        "operationId": "add_to_shortlist",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Property Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShortlistChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "shortlist"
+        ],
+        "summary": "Remove From Shortlist",
+        "description": "Idempotent.",
+        "operationId": "remove_from_shortlist",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Property Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShortlistChange"
                 }
               }
             }
@@ -5400,6 +6725,30 @@
   },
   "components": {
     "schemas": {
+      "ApproxLocation": {
+        "properties": {
+          "lat": {
+            "type": "number",
+            "title": "Lat",
+            "description": "Centre of a circle that contains the property; NOT its location"
+          },
+          "lng": {
+            "type": "number",
+            "title": "Lng"
+          },
+          "radius_m": {
+            "type": "integer",
+            "title": "Radius M"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lat",
+          "lng",
+          "radius_m"
+        ],
+        "title": "ApproxLocation"
+      },
       "AuthResult": {
         "properties": {
           "access_token": {
@@ -5567,54 +6916,6 @@
         ],
         "title": "BillingRunResult"
       },
-      "CctvCheck": {
-        "properties": {
-          "id": {
-            "type": "integer",
-            "title": "Id"
-          },
-          "property_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Property Id"
-          },
-          "checked_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Checked At"
-          },
-          "cameras_total": {
-            "type": "integer",
-            "title": "Cameras Total"
-          },
-          "cameras_working": {
-            "type": "integer",
-            "title": "Cameras Working"
-          },
-          "upload_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Upload Id"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "property_id",
-          "checked_at",
-          "cameras_total",
-          "cameras_working",
-          "upload_id"
-        ],
-        "title": "CctvCheck"
-      },
       "CctvCheckBody": {
         "properties": {
           "cameras_total": {
@@ -5641,6 +6942,45 @@
           "upload_id"
         ],
         "title": "CctvCheckBody"
+      },
+      "CitySummary": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "name_te": {
+            "type": "string",
+            "title": "Name Te"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "listings": {
+            "type": "integer",
+            "title": "Listings",
+            "description": "Listed properties with fresh availability and a bed available"
+          },
+          "available_beds": {
+            "type": "integer",
+            "title": "Available Beds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "name_te",
+          "state",
+          "listings",
+          "available_beds"
+        ],
+        "title": "CitySummary"
       },
       "CompleteIn": {
         "properties": {
@@ -5783,6 +7123,41 @@
           "badge"
         ],
         "title": "ComplianceStatus"
+      },
+      "CoverPhoto": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "label": {
+            "type": "string",
+            "enum": [
+              "room",
+              "bathroom",
+              "food",
+              "building",
+              "other"
+            ],
+            "title": "Label"
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "label",
+          "width",
+          "height"
+        ],
+        "title": "CoverPhoto"
       },
       "Deduction": {
         "properties": {
@@ -6222,16 +7597,29 @@
         ],
         "title": "LedgerEntry"
       },
-      "Listing": {
+      "ListingCard": {
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid",
             "title": "Id"
           },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pg",
+              "hostel",
+              "coliving"
+            ],
+            "title": "Kind"
           },
           "gender_policy": {
             "type": "string",
@@ -6242,43 +7630,15 @@
             ],
             "title": "Gender Policy"
           },
+          "locality_slug": {
+            "type": "string",
+            "title": "Locality Slug"
+          },
           "locality": {
             "type": "string",
             "title": "Locality"
           },
-          "city": {
-            "type": "string",
-            "title": "City"
-          },
-          "food_included": {
-            "type": "boolean",
-            "title": "Food Included"
-          },
-          "available_beds": {
-            "type": "integer",
-            "title": "Available Beds"
-          },
-          "rent_from_paise": {
-            "type": "integer",
-            "title": "Rent From Paise"
-          },
-          "options": {
-            "items": {
-              "$ref": "#/components/schemas/RoomOption"
-            },
-            "type": "array",
-            "title": "Options"
-          },
-          "last_verified_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Last Verified At"
-          },
-          "safe_stay_badge": {
-            "type": "boolean",
-            "title": "Safe Stay Badge"
-          },
-          "cover_photo_url": {
+          "locality_te": {
             "anyOf": [
               {
                 "type": "string"
@@ -6287,32 +7647,478 @@
                 "type": "null"
               }
             ],
-            "title": "Cover Photo Url",
-            "description": "Approved photo on the CDN; null if none"
+            "title": "Locality Te"
+          },
+          "city_slug": {
+            "type": "string",
+            "title": "City Slug"
+          },
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "city_te": {
+            "type": "string",
+            "title": "City Te"
+          },
+          "food_included": {
+            "type": "boolean",
+            "title": "Food Included"
+          },
+          "veg_only": {
+            "type": "boolean",
+            "title": "Veg Only"
+          },
+          "amenities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Amenities"
+          },
+          "available_beds": {
+            "type": "integer",
+            "title": "Available Beds"
+          },
+          "rent_from_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rent From Paise"
+          },
+          "sharing_options": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Sharing Options"
+          },
+          "has_ac": {
+            "type": "boolean",
+            "title": "Has Ac"
+          },
+          "has_non_ac": {
+            "type": "boolean",
+            "title": "Has Non Ac"
+          },
+          "last_verified_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Verified At",
+            "description": "When availability was last confirmed"
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified",
+            "description": "Safe-stay checks passed (documents + CCTV)"
+          },
+          "distance_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance M",
+            "description": "From the search point, approximate (100 m); null if none"
+          },
+          "photo_count": {
+            "type": "integer",
+            "title": "Photo Count"
+          },
+          "cover_photo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverPhoto"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
         "required": [
           "id",
+          "slug",
           "name",
+          "kind",
           "gender_policy",
+          "locality_slug",
           "locality",
+          "locality_te",
+          "city_slug",
           "city",
+          "city_te",
           "food_included",
+          "veg_only",
+          "amenities",
           "available_beds",
           "rent_from_paise",
-          "options",
+          "sharing_options",
+          "has_ac",
+          "has_non_ac",
           "last_verified_at",
-          "safe_stay_badge",
-          "cover_photo_url"
+          "verified",
+          "distance_m",
+          "photo_count",
+          "cover_photo"
         ],
-        "title": "Listing"
+        "title": "ListingCard"
       },
-      "ListingPage": {
+      "ListingDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pg",
+              "hostel",
+              "coliving"
+            ],
+            "title": "Kind"
+          },
+          "gender_policy": {
+            "type": "string",
+            "enum": [
+              "boys",
+              "girls",
+              "coed"
+            ],
+            "title": "Gender Policy"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "locality_slug": {
+            "type": "string",
+            "title": "Locality Slug"
+          },
+          "locality": {
+            "type": "string",
+            "title": "Locality"
+          },
+          "locality_te": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locality Te"
+          },
+          "city_slug": {
+            "type": "string",
+            "title": "City Slug"
+          },
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "city_te": {
+            "type": "string",
+            "title": "City Te"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "food_included": {
+            "type": "boolean",
+            "title": "Food Included"
+          },
+          "veg_only": {
+            "type": "boolean",
+            "title": "Veg Only"
+          },
+          "meals": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "breakfast",
+                "lunch",
+                "dinner"
+              ]
+            },
+            "type": "array",
+            "title": "Meals"
+          },
+          "food_menu": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/MealDay"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "mon",
+                    "tue",
+                    "wed",
+                    "thu",
+                    "fri",
+                    "sat",
+                    "sun"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Food Menu"
+          },
+          "amenities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Amenities"
+          },
+          "house_rules": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "House Rules"
+          },
+          "gate_closes_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gate Closes At"
+          },
+          "visitors_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visitors Until"
+          },
+          "notice_days": {
+            "type": "integer",
+            "title": "Notice Days"
+          },
+          "operating_since": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operating Since"
+          },
+          "rent_includes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rent Includes"
+          },
+          "manager_name": {
+            "type": "string",
+            "title": "Manager Name",
+            "description": "Display name chosen by the owner, or the operator's name"
+          },
+          "last_verified_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Verified At"
+          },
+          "fresh": {
+            "type": "boolean",
+            "title": "Fresh",
+            "description": "Availability confirmed within the freshness window"
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified"
+          },
+          "available_beds": {
+            "type": "integer",
+            "title": "Available Beds"
+          },
+          "rent_from_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rent From Paise"
+          },
+          "rooms": {
+            "items": {
+              "$ref": "#/components/schemas/RoomType"
+            },
+            "type": "array",
+            "title": "Rooms"
+          },
+          "photos": {
+            "items": {
+              "$ref": "#/components/schemas/ListingPhoto"
+            },
+            "type": "array",
+            "title": "Photos"
+          },
+          "verification": {
+            "$ref": "#/components/schemas/Verification"
+          },
+          "approx_location": {
+            "$ref": "#/components/schemas/ApproxLocation"
+          },
+          "nearby": {
+            "items": {
+              "$ref": "#/components/schemas/NearbyPlace"
+            },
+            "type": "array",
+            "title": "Nearby"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "kind",
+          "gender_policy",
+          "description",
+          "locality_slug",
+          "locality",
+          "locality_te",
+          "city_slug",
+          "city",
+          "city_te",
+          "state",
+          "food_included",
+          "veg_only",
+          "meals",
+          "food_menu",
+          "amenities",
+          "house_rules",
+          "gate_closes_at",
+          "visitors_until",
+          "notice_days",
+          "operating_since",
+          "rent_includes",
+          "manager_name",
+          "last_verified_at",
+          "fresh",
+          "verified",
+          "available_beds",
+          "rent_from_paise",
+          "rooms",
+          "photos",
+          "verification",
+          "approx_location",
+          "nearby",
+          "updated_at"
+        ],
+        "title": "ListingDetail"
+      },
+      "ListingPhoto": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "label": {
+            "type": "string",
+            "enum": [
+              "room",
+              "bathroom",
+              "food",
+              "building",
+              "other"
+            ],
+            "title": "Label"
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "label",
+          "width",
+          "height"
+        ],
+        "title": "ListingPhoto"
+      },
+      "ListingSearchPage": {
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/Listing"
+              "$ref": "#/components/schemas/ListingCard"
             },
             "type": "array",
             "title": "Items"
@@ -6328,14 +8134,91 @@
             ],
             "title": "Next Cursor",
             "description": "Pass as `cursor` to get the next page; null on the last page"
+          },
+          "total_listings": {
+            "type": "integer",
+            "title": "Total Listings"
+          },
+          "total_available_beds": {
+            "type": "integer",
+            "title": "Total Available Beds"
+          },
+          "anchor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SearchAnchor"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
         "required": [
           "items",
-          "next_cursor"
+          "next_cursor",
+          "total_listings",
+          "total_available_beds",
+          "anchor"
         ],
-        "title": "ListingPage"
+        "title": "ListingSearchPage"
+      },
+      "LocalitySummary": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "name_te": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Te"
+          },
+          "popular": {
+            "type": "boolean",
+            "title": "Popular"
+          },
+          "listings": {
+            "type": "integer",
+            "title": "Listings"
+          },
+          "available_beds": {
+            "type": "integer",
+            "title": "Available Beds"
+          },
+          "lat": {
+            "type": "number",
+            "title": "Lat",
+            "description": "Public centre of the locality (not a property)"
+          },
+          "lng": {
+            "type": "number",
+            "title": "Lng"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "name_te",
+          "popular",
+          "listings",
+          "available_beds",
+          "lat",
+          "lng"
+        ],
+        "title": "LocalitySummary"
       },
       "LogoutResult": {
         "properties": {
@@ -6416,6 +8299,48 @@
           "client"
         ],
         "title": "Me"
+      },
+      "MealDay": {
+        "properties": {
+          "breakfast": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Breakfast"
+          },
+          "lunch": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lunch"
+          },
+          "dinner": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dinner"
+          }
+        },
+        "type": "object",
+        "title": "MealDay"
       },
       "MfaState": {
         "properties": {
@@ -6582,6 +8507,49 @@
         },
         "type": "object",
         "title": "MoveOutIn"
+      },
+      "NearbyPlace": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "name_te": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Te"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "office",
+              "college",
+              "transit",
+              "hospital",
+              "area"
+            ],
+            "title": "Kind"
+          },
+          "distance_m": {
+            "type": "integer",
+            "title": "Distance M",
+            "description": "Approximate, rounded to 100 m"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "name_te",
+          "kind",
+          "distance_m"
+        ],
+        "title": "NearbyPlace"
       },
       "NotificationSettings": {
         "properties": {
@@ -7074,6 +9042,124 @@
           "next_cursor"
         ],
         "title": "PhotoPage"
+      },
+      "Place": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "locality",
+              "landmark",
+              "listing",
+              "place"
+            ],
+            "title": "Kind"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug",
+            "description": "Locality/landmark/listing slug; null for provider places"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "name_te": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Te"
+          },
+          "secondary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secondary",
+            "description": "Locality for listings, city for others"
+          },
+          "ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref",
+            "description": "Provider places: resolve with GET /public/places/resolve"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat",
+            "description": "Provider places whose point is already known"
+          },
+          "lng": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lng"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "slug",
+          "name",
+          "name_te",
+          "secondary",
+          "ref",
+          "lat",
+          "lng"
+        ],
+        "title": "Place"
+      },
+      "PlacePoint": {
+        "properties": {
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          },
+          "lng": {
+            "type": "number",
+            "title": "Lng"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "title": "PlacePoint"
       },
       "Preference": {
         "properties": {
@@ -7833,7 +9919,7 @@
         ],
         "title": "RoomIn"
       },
-      "RoomOption": {
+      "RoomType": {
         "properties": {
           "sharing": {
             "type": "integer",
@@ -7850,6 +9936,39 @@
           "rent_paise": {
             "type": "integer",
             "title": "Rent Paise"
+          },
+          "deposit_paise": {
+            "type": "integer",
+            "title": "Deposit Paise"
+          },
+          "available_beds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available Beds",
+            "description": "Null when availability is not confirmed recently"
+          },
+          "next_available_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Available On",
+            "description": "Earliest date a bed on notice becomes available"
+          },
+          "total_beds": {
+            "type": "integer",
+            "title": "Total Beds"
           }
         },
         "type": "object",
@@ -7857,9 +9976,13 @@
           "sharing",
           "ac",
           "attached_bath",
-          "rent_paise"
+          "rent_paise",
+          "deposit_paise",
+          "available_beds",
+          "next_available_on",
+          "total_beds"
         ],
-        "title": "RoomOption"
+        "title": "RoomType"
       },
       "SafeStayBadge": {
         "properties": {
@@ -7907,6 +10030,53 @@
         ],
         "title": "SafeStayBadge"
       },
+      "SearchAnchor": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "locality",
+              "landmark",
+              "near"
+            ],
+            "title": "Kind"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "name_te": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Te"
+          },
+          "radius_m": {
+            "type": "integer",
+            "title": "Radius M"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "name",
+          "name_te",
+          "radius_m"
+        ],
+        "title": "SearchAnchor"
+      },
       "SesWebhookAck": {
         "properties": {
           "status": {
@@ -7924,6 +10094,195 @@
           "status"
         ],
         "title": "SesWebhookAck"
+      },
+      "ShortlistChange": {
+        "properties": {
+          "property_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Property Id"
+          },
+          "shortlisted": {
+            "type": "boolean",
+            "title": "Shortlisted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "property_id",
+          "shortlisted"
+        ],
+        "title": "ShortlistChange"
+      },
+      "ShortlistIds": {
+        "properties": {
+          "property_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Property Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "property_ids"
+        ],
+        "title": "ShortlistIds"
+      },
+      "ShortlistItem": {
+        "properties": {
+          "property_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Property Id"
+          },
+          "added_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Added At"
+          },
+          "listed": {
+            "type": "boolean",
+            "title": "Listed",
+            "description": "False when the owner has hidden the listing"
+          },
+          "fresh": {
+            "type": "boolean",
+            "title": "Fresh",
+            "description": "Availability confirmed within the freshness window"
+          },
+          "listing": {
+            "$ref": "#/components/schemas/ListingCard"
+          }
+        },
+        "type": "object",
+        "required": [
+          "property_id",
+          "added_at",
+          "listed",
+          "fresh",
+          "listing"
+        ],
+        "title": "ShortlistItem"
+      },
+      "ShortlistPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ShortlistItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor",
+            "description": "Pass as `cursor` to get the next page; null on the last page"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "ShortlistPage"
+      },
+      "SitemapData": {
+        "properties": {
+          "cities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cities"
+          },
+          "localities": {
+            "items": {
+              "$ref": "#/components/schemas/SitemapLocality"
+            },
+            "type": "array",
+            "title": "Localities"
+          },
+          "listings": {
+            "items": {
+              "$ref": "#/components/schemas/SitemapListing"
+            },
+            "type": "array",
+            "title": "Listings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cities",
+          "localities",
+          "listings"
+        ],
+        "title": "SitemapData"
+      },
+      "SitemapListing": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "updated_at"
+        ],
+        "title": "SitemapListing"
+      },
+      "SitemapLocality": {
+        "properties": {
+          "city_slug": {
+            "type": "string",
+            "title": "City Slug"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "listings": {
+            "type": "integer",
+            "title": "Listings"
+          },
+          "genders": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "boys",
+                "girls",
+                "coed"
+              ]
+            },
+            "type": "array",
+            "title": "Genders",
+            "description": "Gender policies with at least one listing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city_slug",
+          "slug",
+          "listings",
+          "genders"
+        ],
+        "title": "SitemapLocality"
       },
       "Statement": {
         "properties": {
@@ -8502,6 +10861,68 @@
         ],
         "title": "UploadTicket"
       },
+      "Verification": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/VerificationCheck"
+            },
+            "type": "array",
+            "title": "Checks",
+            "description": "Verified, unexpired documents only"
+          },
+          "cctv": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__routers__public__CctvCheck"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "checks",
+          "cctv"
+        ],
+        "title": "Verification"
+      },
+      "VerificationCheck": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "police_registration",
+              "trade_licence",
+              "fssai",
+              "fire_noc",
+              "building_approval",
+              "labour_licence"
+            ],
+            "title": "Kind"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "valid_until"
+        ],
+        "title": "VerificationCheck"
+      },
       "WebhookAck": {
         "properties": {
           "handled": {
@@ -8514,6 +10935,78 @@
           "handled"
         ],
         "title": "WebhookAck"
+      },
+      "app__routers__compliance__CctvCheck": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "property_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Property Id"
+          },
+          "checked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Checked At"
+          },
+          "cameras_total": {
+            "type": "integer",
+            "title": "Cameras Total"
+          },
+          "cameras_working": {
+            "type": "integer",
+            "title": "Cameras Working"
+          },
+          "upload_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upload Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "property_id",
+          "checked_at",
+          "cameras_total",
+          "cameras_working",
+          "upload_id"
+        ],
+        "title": "CctvCheck"
+      },
+      "app__routers__public__CctvCheck": {
+        "properties": {
+          "checked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Checked At"
+          },
+          "cameras_total": {
+            "type": "integer",
+            "title": "Cameras Total"
+          },
+          "cameras_working": {
+            "type": "integer",
+            "title": "Cameras Working"
+          }
+        },
+        "type": "object",
+        "required": [
+          "checked_at",
+          "cameras_total",
+          "cameras_working"
+        ],
+        "title": "CctvCheck"
       }
     },
     "securitySchemes": {
@@ -8559,7 +11052,11 @@
     },
     {
       "name": "public",
-      "description": "Unauthenticated search. Never contains personal data."
+      "description": "Unauthenticated search, listings, places and sitemap data. Never contains personal data, addresses or real coordinates."
+    },
+    {
+      "name": "shortlist",
+      "description": "The signed-in person's saved listings."
     },
     {
       "name": "admin",

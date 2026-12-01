@@ -1,108 +1,398 @@
-"""Public, unauthenticated search. Contains no personal data, ever: no residents, no street address,
-no coordinates. Only listed properties with FRESH availability (verified within N days) and at
-least one available bed."""
-from datetime import datetime
-from typing import Literal
+"""Public, unauthenticated endpoints for the tenant site, the app and SEO pages.
+
+Never returns personal data, a street address or real coordinates (see app/listings.py).
+"""
+from datetime import date, datetime, time
+from typing import Annotated, Literal
 from uuid import UUID
 
 import psycopg
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
+from app import listings
 from app.config import settings
 from app.db import get_conn
-from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
-from app.uploads import public_photo_url
+from app.errors import ApiError
+from app.integrations import maps
+from app.pagination import Page, PageParams, page_params
 
 router = APIRouter(prefix="/public", tags=["public"])
 
+GenderPolicy = Literal["boys", "girls", "coed"]
+PropertyKind = Literal["pg", "hostel", "coliving"]
+PhotoLabel = Literal["room", "bathroom", "food", "building", "other"]
 
-class RoomOption(BaseModel):
+
+# --- cities and localities ---------------------------------------------------------------------
+
+class CitySummary(BaseModel):
+    slug: str
+    name: str
+    name_te: str
+    state: str
+    listings: int = Field(description="Listed properties with fresh availability and a bed available")
+    available_beds: int
+
+
+class LocalitySummary(BaseModel):
+    slug: str
+    name: str
+    name_te: str | None
+    popular: bool
+    listings: int
+    available_beds: int
+    lat: float = Field(description="Public centre of the locality (not a property)")
+    lng: float
+
+
+_COUNTS = """
+    SELECT p.locality_id, count(*) AS listings, sum(v.n) AS available_beds
+    FROM properties p
+    JOIN property_vacancy pv ON pv.property_id = p.id
+    JOIN LATERAL (SELECT count(*) AS n FROM bed_availability ba
+                  WHERE ba.property_id = p.id AND ba.status = 'available') v ON v.n > 0
+    WHERE p.listed AND pv.last_verified_at > now() - make_interval(days => %(fresh)s)
+    GROUP BY p.locality_id
+"""
+
+
+@router.get("/cities", response_model=list[CitySummary])
+def list_cities(conn: psycopg.Connection = Depends(get_conn)):
+    """Active cities with counts of fresh listings and available beds."""
+    return conn.execute(
+        f"""WITH counts AS ({_COUNTS})
+            SELECT c.slug, c.name, c.name_te, c.state,
+                   coalesce(sum(k.listings), 0)::int AS listings,
+                   coalesce(sum(k.available_beds), 0)::int AS available_beds
+            FROM cities c
+            LEFT JOIN localities l ON l.city_slug = c.slug
+            LEFT JOIN counts k ON k.locality_id = l.id
+            WHERE c.active GROUP BY c.slug ORDER BY c.name""",
+        {"fresh": settings.vacancy_fresh_days}).fetchall()
+
+
+@router.get("/cities/{city}/localities", response_model=list[LocalitySummary])
+def list_localities(city: str, conn: psycopg.Connection = Depends(get_conn)):
+    """All localities of a city (popular first, then by listings), with counts and public centres."""
+    city = listings.city_row(conn, city)["slug"]
+    return conn.execute(
+        f"""WITH counts AS ({_COUNTS})
+            SELECT l.slug, l.name, l.name_te, l.popular,
+                   coalesce(k.listings, 0)::int AS listings, coalesce(k.available_beds, 0)::int AS available_beds,
+                   ST_Y(l.centroid::geometry) AS lat, ST_X(l.centroid::geometry) AS lng
+            FROM localities l LEFT JOIN counts k ON k.locality_id = l.id
+            WHERE l.city_slug = %(city)s
+            ORDER BY l.popular DESC, coalesce(k.listings, 0) DESC, l.name""",
+        {"city": city, "fresh": settings.vacancy_fresh_days}).fetchall()
+
+
+# --- places autocomplete -----------------------------------------------------------------------
+
+class Place(BaseModel):
+    kind: Literal["locality", "landmark", "listing", "place"]
+    slug: str | None = Field(description="Locality/landmark/listing slug; null for provider places")
+    name: str
+    name_te: str | None
+    secondary: str | None = Field(description="Locality for listings, city for others")
+    ref: str | None = Field(description="Provider places: resolve with GET /public/places/resolve")
+    lat: float | None = Field(description="Provider places whose point is already known")
+    lng: float | None
+
+
+@router.get("/places", response_model=list[Place])
+def search_places(
+    city: str,
+    q: str = Query(min_length=2, max_length=80),
+    conn: psycopg.Connection = Depends(get_conn),
+):
+    """Autocomplete for the search box: localities, landmarks and listing names in the city (English
+    or Telugu). If fewer than three match and a maps provider is configured, its suggestions follow."""
+    c = listings.city_row(conn, city)
+    city = c["slug"]
+    needle = q.strip().lower()
+    rows = conn.execute(
+        """(SELECT 'locality' AS kind, slug, name, name_te, %(city_name)s AS secondary,
+                   NULL::float8 AS lat, NULL::float8 AS lng,
+                   CASE WHEN lower(name) LIKE %(prefix)s OR name_te LIKE %(prefix_raw)s THEN 0 ELSE 1 END AS rank,
+                   similarity(lower(name), %(q)s) AS sim
+            FROM localities WHERE city_slug = %(city)s
+              AND (lower(name) %% %(q)s OR position(%(q)s IN lower(name)) > 0
+                   OR position(%(q_raw)s IN coalesce(name_te, '')) > 0))
+           UNION ALL
+           (SELECT 'landmark', slug, name, name_te, %(city_name)s, NULL, NULL,
+                   CASE WHEN lower(name) LIKE %(prefix)s THEN 0 ELSE 1 END, similarity(lower(name), %(q)s)
+            FROM landmarks WHERE city_slug = %(city)s
+              AND (lower(name) %% %(q)s OR position(%(q)s IN lower(name)) > 0
+                   OR position(%(q_raw)s IN coalesce(name_te, '')) > 0))
+           UNION ALL
+           (SELECT 'listing', p.slug, p.name, NULL, l.name, NULL, NULL,
+                   CASE WHEN lower(p.name) LIKE %(prefix)s THEN 2 ELSE 3 END, similarity(lower(p.name), %(q)s)
+            FROM properties p JOIN localities l ON l.id = p.locality_id
+            WHERE p.listed AND l.city_slug = %(city)s
+              AND (lower(p.name) %% %(q)s OR position(%(q)s IN lower(p.name)) > 0))
+           ORDER BY rank, sim DESC, name LIMIT 8""",
+        {"city": city, "city_name": c["name"], "q": needle, "q_raw": q.strip(),
+         "prefix": needle.replace("%", "").replace("_", "") + "%",
+         "prefix_raw": q.strip().replace("%", "").replace("_", "") + "%"}).fetchall()
+    places = [Place(ref=None, **{k: r[k] for k in ("kind", "slug", "name", "name_te", "secondary", "lat", "lng")})
+              for r in rows]
+    if len(places) < 3:
+        for s in maps.autocomplete(conn, q.strip(), city=c)[: 8 - len(places)]:
+            places.append(Place(kind="place", slug=None, name=s.name, name_te=None, secondary=s.secondary,
+                                ref=s.ref, lat=s.lat, lng=s.lng))
+    return places
+
+
+class PlacePoint(BaseModel):
+    lat: float
+    lng: float
+
+
+@router.get("/places/resolve", response_model=PlacePoint)
+def resolve_place(ref: str = Query(min_length=3, max_length=300, pattern=r"^[a-z]+:[A-Za-z0-9_\-:.]+$")):
+    """Coordinates of a provider suggestion, for one search (not stored)."""
+    point = maps.resolve(ref)
+    if not point:
+        raise ApiError(404, "place_not_found")
+    return {"lat": point[0], "lng": point[1]}
+
+
+# --- search ------------------------------------------------------------------------------------
+
+class CoverPhoto(BaseModel):
+    url: str
+    label: PhotoLabel
+    width: int
+    height: int
+
+
+class ListingCard(BaseModel):
+    id: UUID
+    slug: str
+    name: str
+    kind: PropertyKind
+    gender_policy: GenderPolicy
+    locality_slug: str
+    locality: str
+    locality_te: str | None
+    city_slug: str
+    city: str
+    city_te: str
+    food_included: bool
+    veg_only: bool
+    amenities: list[str]
+    available_beds: int
+    rent_from_paise: int | None
+    sharing_options: list[int]
+    has_ac: bool
+    has_non_ac: bool
+    last_verified_at: datetime | None = Field(description="When availability was last confirmed")
+    verified: bool = Field(description="Safe-stay checks passed (documents + CCTV)")
+    distance_m: int | None = Field(description="From the search point, approximate (100 m); null if none")
+    photo_count: int
+    cover_photo: CoverPhoto | None
+
+
+class SearchAnchor(BaseModel):
+    kind: Literal["locality", "landmark", "near"]
+    name: str | None
+    name_te: str | None
+    radius_m: int
+
+
+class ListingSearchPage(Page[ListingCard]):
+    total_listings: int
+    total_available_beds: int
+    anchor: SearchAnchor | None
+
+
+SharingChoice = Annotated[int, Field(ge=1, le=4, description="4 means 4 or more")]
+
+
+@router.get("/listings", response_model=ListingSearchPage)
+def search_listings(
+    city: str = Query(description="City slug, e.g. hyderabad"),
+    locality: str | None = Query(default=None, description="Locality slug: searches around its centre"),
+    landmark: str | None = Query(default=None, description="Landmark slug"),
+    lat: float | None = Query(default=None, ge=6, le=37, description="Near a point (device location)"),
+    lng: float | None = Query(default=None, ge=68, le=98),
+    radius_km: float | None = Query(default=None, gt=0, le=listings.RADIUS_MAX_M / 1000),
+    q: str | None = Query(default=None, max_length=80, description="Name or locality text"),
+    gender: GenderPolicy | None = None,
+    kind: PropertyKind | None = None,
+    rent_min_paise: int | None = Query(default=None, ge=0),
+    rent_max_paise: int | None = Query(default=None, gt=0),
+    sharing: list[SharingChoice] = Query(default=[]),
+    ac: bool = False,
+    attached_bath: bool = False,
+    food: Literal["included", "not_included"] | None = None,
+    veg_only: bool = False,
+    amenities: list[listings.Amenity] = Query(default=[]),
+    verified_only: bool = False,
+    move_in: date | None = Query(default=None, description="Also beds on notice that are available by then"),
+    sort: listings.Sort = "relevance",
+    page: PageParams = Depends(page_params),
+    conn: psycopg.Connection = Depends(get_conn),
+):
+    """Listings with at least one matching bed and availability confirmed recently. Cursor-paginated;
+    totals count all matching listings and beds."""
+    city = listings.city_row(conn, city)["slug"]
+    anchor = listings.resolve_anchor(conn, city, locality=locality, landmark=landmark, lat=lat, lng=lng,
+                                     radius_km=radius_km)
+    f = listings.SearchFilters(
+        city=city, anchor=anchor, q=q, gender=gender, kind=kind, rent_min_paise=rent_min_paise,
+        rent_max_paise=rent_max_paise, sharing=sorted(set(sharing)), ac=ac, attached_bath=attached_bath,
+        food=food, veg_only=veg_only, amenities=sorted(set(amenities)), verified_only=verified_only,
+        move_in=move_in, sort=sort)
+    result = listings.search(conn, f, cursor=page.cursor, limit=page.limit)
+    result["anchor"] = ({"kind": anchor.kind, "name": anchor.name, "name_te": anchor.name_te,
+                         "radius_m": anchor.radius_m} if anchor else None)
+    return result
+
+
+# --- listing page ------------------------------------------------------------------------------
+
+class RoomType(BaseModel):
     sharing: int
     ac: bool
     attached_bath: bool
     rent_paise: int
+    deposit_paise: int
+    available_beds: int | None = Field(description="Null when availability is not confirmed recently")
+    next_available_on: date | None = Field(description="Earliest date a bed on notice becomes available")
+    total_beds: int
 
 
-class Listing(BaseModel):
-    id: UUID
+class ListingPhoto(BaseModel):
+    url: str
+    label: PhotoLabel
+    width: int
+    height: int
+
+
+class VerificationCheck(BaseModel):
+    kind: Literal["police_registration", "trade_licence", "fssai", "fire_noc", "building_approval",
+                  "labour_licence"]
+    valid_until: date | None
+
+
+class CctvCheck(BaseModel):
+    checked_at: datetime
+    cameras_total: int
+    cameras_working: int
+
+
+class Verification(BaseModel):
+    checks: list[VerificationCheck] = Field(description="Verified, unexpired documents only")
+    cctv: CctvCheck | None
+
+
+class ApproxLocation(BaseModel):
+    lat: float = Field(description="Centre of a circle that contains the property; NOT its location")
+    lng: float
+    radius_m: int
+
+
+class NearbyPlace(BaseModel):
     name: str
-    gender_policy: Literal["boys", "girls", "coed"]
+    name_te: str | None
+    kind: Literal["office", "college", "transit", "hospital", "area"]
+    distance_m: int = Field(description="Approximate, rounded to 100 m")
+
+
+class MealDay(BaseModel):
+    breakfast: str | None = Field(default=None, max_length=80)
+    lunch: str | None = Field(default=None, max_length=80)
+    dinner: str | None = Field(default=None, max_length=80)
+
+
+class ListingDetail(BaseModel):
+    id: UUID
+    slug: str
+    name: str
+    kind: PropertyKind
+    gender_policy: GenderPolicy
+    description: str | None
+    locality_slug: str
     locality: str
+    locality_te: str | None
+    city_slug: str
     city: str
+    city_te: str
+    state: str
     food_included: bool
+    veg_only: bool
+    meals: list[Literal["breakfast", "lunch", "dinner"]]
+    food_menu: dict[Literal["mon", "tue", "wed", "thu", "fri", "sat", "sun"], MealDay] | None
+    amenities: list[str]
+    house_rules: list[str]
+    gate_closes_at: time | None
+    visitors_until: time | None
+    notice_days: int
+    operating_since: int | None
+    rent_includes: list[str]
+    manager_name: str = Field(description="Display name chosen by the owner, or the operator's name")
+    last_verified_at: datetime | None
+    fresh: bool = Field(description="Availability confirmed within the freshness window")
+    verified: bool
     available_beds: int
-    rent_from_paise: int
-    options: list[RoomOption]
-    last_verified_at: datetime
-    safe_stay_badge: bool
-    cover_photo_url: str | None = Field(description="Approved photo on the CDN; null if none")
+    rent_from_paise: int | None
+    rooms: list[RoomType]
+    photos: list[ListingPhoto]
+    verification: Verification
+    approx_location: ApproxLocation
+    nearby: list[NearbyPlace]
+    updated_at: datetime
 
 
-class ListingPage(Page[Listing]):
-    pass
+@router.get("/listings/{slug}", response_model=ListingDetail)
+def get_listing(slug: str, conn: psycopg.Connection = Depends(get_conn)):
+    """One listing by slug. Stale listings are still returned (fresh = false, availability hidden)."""
+    return listings.listing_detail(conn, slug)
 
 
-@router.get("/listings", response_model=ListingPage)
-def search_listings(
-    city: str = Query(...),
-    locality: str | None = None,
-    gender: Literal["boys", "girls", "coed"] | None = None,
-    max_rent_paise: int | None = Query(default=None, gt=0),
-    sharing: int | None = Query(default=None, ge=1, le=8),
-    page: PageParams = Depends(page_params),
-    conn: psycopg.Connection = Depends(get_conn),
-):
-    """Verified listings first, then most recently confirmed. Cursor-paginated."""
-    after = decode_cursor(page.cursor, scope="listings")
-    rows = conn.execute(
-        """
-        WITH available_rooms AS (
-            SELECT bs.property_id,
-                   jsonb_agg(DISTINCT jsonb_build_object(
-                       'sharing', bs.sharing, 'ac', bs.ac, 'attached_bath', bs.attached_bath,
-                       'rent_paise', bs.monthly_rent_paise)) AS options,
-                   count(*) AS available_beds,
-                   min(bs.monthly_rent_paise) AS rent_from_paise
-            FROM bed_status bs
-            WHERE bs.status = 'vacant'
-              AND (%(max_rent)s::bigint IS NULL OR bs.monthly_rent_paise <= %(max_rent)s)
-              AND (%(sharing)s::int IS NULL OR bs.sharing = %(sharing)s)
-            GROUP BY bs.property_id
-        ), listed AS (
-            SELECT p.id, p.name, p.gender_policy::text AS gender_policy, p.locality, p.city,
-                   p.food_included, fr.available_beds, fr.rent_from_paise, fr.options,
-                   pv.last_verified_at, coalesce(b.eligible, false) AS safe_stay_badge,
-                   cover.media_key, cover.status AS cover_status, cover.is_demo AS cover_is_demo
-            FROM properties p
-            LEFT JOIN LATERAL (
-                SELECT ph.media_key, ph.status, ph.is_demo FROM photos ph
-                WHERE ph.property_id = p.id AND ph.purpose = 'listing_photo' AND ph.status = 'approved'
-                  AND (NOT ph.is_demo OR NOT %(production)s)
-                ORDER BY ph.sort_order, ph.created_at LIMIT 1) cover ON true
-            JOIN available_rooms fr  ON fr.property_id = p.id
-            JOIN property_vacancy pv ON pv.property_id = p.id
-            LEFT JOIN safe_stay_badge b ON b.property_id = p.id
-            WHERE p.listed
-              AND lower(p.city) = lower(%(city)s)
-              AND (%(locality)s::text IS NULL OR lower(p.locality) = lower(%(locality)s))
-              AND (%(gender)s::text IS NULL OR p.gender_policy::text = %(gender)s)
-              AND pv.last_verified_at > now() - make_interval(days => %(fresh_days)s)
-        )
-        SELECT * FROM listed
-        WHERE %(a_badge)s::boolean IS NULL
-           OR (safe_stay_badge, last_verified_at, id) < (%(a_badge)s, %(a_ts)s::timestamptz, %(a_id)s::uuid)
-        ORDER BY safe_stay_badge DESC, last_verified_at DESC, id DESC
-        LIMIT %(n)s
-        """,
-        {"city": city, "locality": locality, "gender": gender, "max_rent": max_rent_paise,
-         "sharing": sharing, "fresh_days": settings.vacancy_fresh_days, "production": settings.is_production,
-         "a_badge": after[0] if after else None, "a_ts": after[1] if after else None,
-         "a_id": after[2] if after else None, "n": page.limit + 1},
-    ).fetchall()
-    result = make_page(rows, page.limit, scope="listings",
-                       key=lambda r: [r["safe_stay_badge"], r["last_verified_at"].isoformat(), str(r["id"])])
-    result["items"] = [r | {"cover_photo_url": public_photo_url(
-        {"status": r["cover_status"], "media_key": r["media_key"], "is_demo": r["cover_is_demo"]})
-        if r["media_key"] else None} for r in result["items"]]
-    return result
+# --- sitemap -----------------------------------------------------------------------------------
+
+class SitemapLocality(BaseModel):
+    city_slug: str
+    slug: str
+    listings: int
+    genders: list[GenderPolicy] = Field(description="Gender policies with at least one listing")
+
+
+class SitemapListing(BaseModel):
+    slug: str
+    updated_at: datetime
+
+
+class SitemapData(BaseModel):
+    cities: list[str]
+    localities: list[SitemapLocality]
+    listings: list[SitemapListing]
+
+
+@router.get("/sitemap", response_model=SitemapData)
+def sitemap_data(conn: psycopg.Connection = Depends(get_conn)):
+    """What the web sitemap lists: active cities, localities with fresh listings, fresh listings."""
+    fresh = {"fresh": settings.vacancy_fresh_days}
+    listed = conn.execute(
+        """SELECT p.slug, greatest(p.updated_at, pv.last_verified_at) AS updated_at, l.city_slug,
+                  l.slug AS locality_slug, p.gender_policy::text AS gender
+           FROM properties p JOIN localities l ON l.id = p.locality_id
+           JOIN property_vacancy pv ON pv.property_id = p.id
+           WHERE p.listed AND pv.last_verified_at > now() - make_interval(days => %(fresh)s)
+           ORDER BY p.slug""", fresh).fetchall()
+    by_locality: dict[tuple[str, str], dict] = {}
+    for r in listed:
+        loc = by_locality.setdefault((r["city_slug"], r["locality_slug"]),
+                                     {"city_slug": r["city_slug"], "slug": r["locality_slug"], "listings": 0,
+                                      "genders": set()})
+        loc["listings"] += 1
+        loc["genders"].add(r["gender"])
+    cities = [r["slug"] for r in conn.execute("SELECT slug FROM cities WHERE active ORDER BY slug")]
+    return {
+        "cities": cities,
+        "localities": [v | {"genders": sorted(v["genders"])} for v in by_locality.values()],
+        "listings": [{"slug": r["slug"], "updated_at": r["updated_at"]} for r in listed],
+    }

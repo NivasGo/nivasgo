@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddCctvCheckData, AddCctvCheckErrors, AddCctvCheckResponses, AddDocumentData, AddDocumentErrors, AddDocumentResponses, ApprovePhotoData, ApprovePhotoErrors, ApprovePhotoResponses, BedMapData, BedMapErrors, BedMapResponses, CompleteUploadData, CompleteUploadErrors, CompleteUploadResponses, ComplianceData, ComplianceErrors, ComplianceResponses, ConfirmVacancyData, ConfirmVacancyErrors, ConfirmVacancyResponses, CreatePropertyData, CreatePropertyErrors, CreatePropertyResponses, CreateRoleGrantData, CreateRoleGrantErrors, CreateRoleGrantResponses, CreateRoomData, CreateRoomErrors, CreateRoomResponses, CreateUploadData, CreateUploadErrors, CreateUploadResponses, GetNotificationSettingsData, GetNotificationSettingsErrors, GetNotificationSettingsResponses, HealthData, HealthErrors, HealthResponses, ListPropertiesData, ListPropertiesErrors, ListPropertiesResponses, ListRoleGrantsData, ListRoleGrantsErrors, ListRoleGrantsResponses, LogoutData, LogoutErrors, LogoutResponses, MeData, MeErrors, MeResponses, MoveInData, MoveInErrors, MoveInResponses, MoveOutData, MoveOutErrors, MoveOutResponses, PendingRentData, PendingRentErrors, PendingRentResponses, PhotoQueueData, PhotoQueueErrors, PhotoQueueResponses, PropertyPhotosData, PropertyPhotosErrors, PropertyPhotosResponses, ReadFileData, ReadFileErrors, ReadFileResponses, RecordPaymentData, RecordPaymentErrors, RecordPaymentResponses, RefreshData, RefreshErrors, RefreshResponses, RegisterPushTokenData, RegisterPushTokenErrors, RegisterPushTokenResponses, RejectPhotoData, RejectPhotoErrors, RejectPhotoResponses, RequestOtpData, RequestOtpErrors, RequestOtpResponses, ResidentRegisterData, ResidentRegisterErrors, ResidentRegisterResponses, ReverseEntryData, ReverseEntryErrors, ReverseEntryResponses, RevokeRoleGrantData, RevokeRoleGrantErrors, RevokeRoleGrantResponses, RunBillingData, RunBillingErrors, RunBillingResponses, SearchListingsData, SearchListingsErrors, SearchListingsResponses, SesEventsWebhookData, SesEventsWebhookErrors, SesEventsWebhookResponses, StatementData, StatementErrors, StatementResponses, TotpConfirmData, TotpConfirmErrors, TotpConfirmResponses, TotpEnrollData, TotpEnrollErrors, TotpEnrollResponses, TotpVerifyData, TotpVerifyErrors, TotpVerifyResponses, UpdateNotificationSettingsData, UpdateNotificationSettingsErrors, UpdateNotificationSettingsResponses, VacancyData, VacancyErrors, VacancyResponses, VerifyDocumentData, VerifyDocumentErrors, VerifyDocumentResponses, VerifyOtpData, VerifyOtpErrors, VerifyOtpResponses, WhatsappReceiveWebhookData, WhatsappReceiveWebhookErrors, WhatsappReceiveWebhookResponses, WhatsappVerifyWebhookData, WhatsappVerifyWebhookErrors, WhatsappVerifyWebhookResponses } from './types.gen';
+import type { AddCctvCheckData, AddCctvCheckErrors, AddCctvCheckResponses, AddDocumentData, AddDocumentErrors, AddDocumentResponses, AddToShortlistData, AddToShortlistErrors, AddToShortlistResponses, ApprovePhotoData, ApprovePhotoErrors, ApprovePhotoResponses, BedMapData, BedMapErrors, BedMapResponses, CompleteUploadData, CompleteUploadErrors, CompleteUploadResponses, ComplianceData, ComplianceErrors, ComplianceResponses, ConfirmVacancyData, ConfirmVacancyErrors, ConfirmVacancyResponses, CreatePropertyData, CreatePropertyErrors, CreatePropertyResponses, CreateRoleGrantData, CreateRoleGrantErrors, CreateRoleGrantResponses, CreateRoomData, CreateRoomErrors, CreateRoomResponses, CreateUploadData, CreateUploadErrors, CreateUploadResponses, GetListingData, GetListingErrors, GetListingResponses, GetNotificationSettingsData, GetNotificationSettingsErrors, GetNotificationSettingsResponses, HealthData, HealthErrors, HealthResponses, ListCitiesData, ListCitiesErrors, ListCitiesResponses, ListLocalitiesData, ListLocalitiesErrors, ListLocalitiesResponses, ListPropertiesData, ListPropertiesErrors, ListPropertiesResponses, ListRoleGrantsData, ListRoleGrantsErrors, ListRoleGrantsResponses, ListShortlistData, ListShortlistErrors, ListShortlistResponses, LogoutData, LogoutErrors, LogoutResponses, MeData, MeErrors, MeResponses, MoveInData, MoveInErrors, MoveInResponses, MoveOutData, MoveOutErrors, MoveOutResponses, PendingRentData, PendingRentErrors, PendingRentResponses, PhotoQueueData, PhotoQueueErrors, PhotoQueueResponses, PropertyPhotosData, PropertyPhotosErrors, PropertyPhotosResponses, ReadFileData, ReadFileErrors, ReadFileResponses, RecordPaymentData, RecordPaymentErrors, RecordPaymentResponses, RefreshData, RefreshErrors, RefreshResponses, RegisterPushTokenData, RegisterPushTokenErrors, RegisterPushTokenResponses, RejectPhotoData, RejectPhotoErrors, RejectPhotoResponses, RemoveFromShortlistData, RemoveFromShortlistErrors, RemoveFromShortlistResponses, RequestOtpData, RequestOtpErrors, RequestOtpResponses, ResidentRegisterData, ResidentRegisterErrors, ResidentRegisterResponses, ResolvePlaceData, ResolvePlaceErrors, ResolvePlaceResponses, ReverseEntryData, ReverseEntryErrors, ReverseEntryResponses, RevokeRoleGrantData, RevokeRoleGrantErrors, RevokeRoleGrantResponses, RunBillingData, RunBillingErrors, RunBillingResponses, SearchListingsData, SearchListingsErrors, SearchListingsResponses, SearchPlacesData, SearchPlacesErrors, SearchPlacesResponses, SesEventsWebhookData, SesEventsWebhookErrors, SesEventsWebhookResponses, ShortlistIdsData, ShortlistIdsErrors, ShortlistIdsResponses, SitemapDataData, SitemapDataErrors, SitemapDataResponses, StatementData, StatementErrors, StatementResponses, TotpConfirmData, TotpConfirmErrors, TotpConfirmResponses, TotpEnrollData, TotpEnrollErrors, TotpEnrollResponses, TotpVerifyData, TotpVerifyErrors, TotpVerifyResponses, UpdateNotificationSettingsData, UpdateNotificationSettingsErrors, UpdateNotificationSettingsResponses, VacancyData, VacancyErrors, VacancyResponses, VerifyDocumentData, VerifyDocumentErrors, VerifyDocumentResponses, VerifyOtpData, VerifyOtpErrors, VerifyOtpResponses, WhatsappReceiveWebhookData, WhatsappReceiveWebhookErrors, WhatsappReceiveWebhookResponses, WhatsappVerifyWebhookData, WhatsappVerifyWebhookErrors, WhatsappVerifyWebhookResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -499,11 +499,99 @@ export const rejectPhoto = <ThrowOnError extends boolean = false>(options: Optio
 });
 
 /**
+ * List Cities
+ *
+ * Active cities with counts of fresh listings and available beds.
+ */
+export const listCities = <ThrowOnError extends boolean = false>(options?: Options<ListCitiesData, ThrowOnError>): RequestResult<ListCitiesResponses, ListCitiesErrors, ThrowOnError> => (options?.client ?? client).get<ListCitiesResponses, ListCitiesErrors, ThrowOnError>({ url: '/v1/public/cities', ...options });
+
+/**
+ * List Localities
+ *
+ * All localities of a city (popular first, then by listings), with counts and public centres.
+ */
+export const listLocalities = <ThrowOnError extends boolean = false>(options: Options<ListLocalitiesData, ThrowOnError>): RequestResult<ListLocalitiesResponses, ListLocalitiesErrors, ThrowOnError> => (options.client ?? client).get<ListLocalitiesResponses, ListLocalitiesErrors, ThrowOnError>({ url: '/v1/public/cities/{city}/localities', ...options });
+
+/**
+ * Search Places
+ *
+ * Autocomplete for the search box: localities, landmarks and listing names in the city (English
+ * or Telugu). If fewer than three match and a maps provider is configured, its suggestions follow.
+ */
+export const searchPlaces = <ThrowOnError extends boolean = false>(options: Options<SearchPlacesData, ThrowOnError>): RequestResult<SearchPlacesResponses, SearchPlacesErrors, ThrowOnError> => (options.client ?? client).get<SearchPlacesResponses, SearchPlacesErrors, ThrowOnError>({ url: '/v1/public/places', ...options });
+
+/**
+ * Resolve Place
+ *
+ * Coordinates of a provider suggestion, for one search (not stored).
+ */
+export const resolvePlace = <ThrowOnError extends boolean = false>(options: Options<ResolvePlaceData, ThrowOnError>): RequestResult<ResolvePlaceResponses, ResolvePlaceErrors, ThrowOnError> => (options.client ?? client).get<ResolvePlaceResponses, ResolvePlaceErrors, ThrowOnError>({ url: '/v1/public/places/resolve', ...options });
+
+/**
  * Search Listings
  *
- * Verified listings first, then most recently confirmed. Cursor-paginated.
+ * Listings with at least one matching bed and availability confirmed recently. Cursor-paginated;
+ * totals count all matching listings and beds.
  */
 export const searchListings = <ThrowOnError extends boolean = false>(options: Options<SearchListingsData, ThrowOnError>): RequestResult<SearchListingsResponses, SearchListingsErrors, ThrowOnError> => (options.client ?? client).get<SearchListingsResponses, SearchListingsErrors, ThrowOnError>({ url: '/v1/public/listings', ...options });
+
+/**
+ * Get Listing
+ *
+ * One listing by slug. Stale listings are still returned (fresh = false, availability hidden).
+ */
+export const getListing = <ThrowOnError extends boolean = false>(options: Options<GetListingData, ThrowOnError>): RequestResult<GetListingResponses, GetListingErrors, ThrowOnError> => (options.client ?? client).get<GetListingResponses, GetListingErrors, ThrowOnError>({ url: '/v1/public/listings/{slug}', ...options });
+
+/**
+ * Sitemap Data
+ *
+ * What the web sitemap lists: active cities, localities with fresh listings, fresh listings.
+ */
+export const sitemapData = <ThrowOnError extends boolean = false>(options?: Options<SitemapDataData, ThrowOnError>): RequestResult<SitemapDataResponses, SitemapDataErrors, ThrowOnError> => (options?.client ?? client).get<SitemapDataResponses, SitemapDataErrors, ThrowOnError>({ url: '/v1/public/sitemap', ...options });
+
+/**
+ * List Shortlist
+ *
+ * Newest first.
+ */
+export const listShortlist = <ThrowOnError extends boolean = false>(options?: Options<ListShortlistData, ThrowOnError>): RequestResult<ListShortlistResponses, ListShortlistErrors, ThrowOnError> => (options?.client ?? client).get<ListShortlistResponses, ListShortlistErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/me/shortlist',
+    ...options
+});
+
+/**
+ * Shortlist Ids
+ *
+ * Just the ids (for heart icons on result pages). At most 500.
+ */
+export const shortlistIds = <ThrowOnError extends boolean = false>(options?: Options<ShortlistIdsData, ThrowOnError>): RequestResult<ShortlistIdsResponses, ShortlistIdsErrors, ThrowOnError> => (options?.client ?? client).get<ShortlistIdsResponses, ShortlistIdsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/me/shortlist/ids',
+    ...options
+});
+
+/**
+ * Remove From Shortlist
+ *
+ * Idempotent.
+ */
+export const removeFromShortlist = <ThrowOnError extends boolean = false>(options: Options<RemoveFromShortlistData, ThrowOnError>): RequestResult<RemoveFromShortlistResponses, RemoveFromShortlistErrors, ThrowOnError> => (options.client ?? client).delete<RemoveFromShortlistResponses, RemoveFromShortlistErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/me/shortlist/{property_id}',
+    ...options
+});
+
+/**
+ * Add To Shortlist
+ *
+ * Idempotent. Only listed properties can be added.
+ */
+export const addToShortlist = <ThrowOnError extends boolean = false>(options: Options<AddToShortlistData, ThrowOnError>): RequestResult<AddToShortlistResponses, AddToShortlistErrors, ThrowOnError> => (options.client ?? client).put<AddToShortlistResponses, AddToShortlistErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/me/shortlist/{property_id}',
+    ...options
+});
 
 /**
  * Health

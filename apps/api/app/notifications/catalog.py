@@ -51,9 +51,12 @@ CATALOG: list[TemplateDef] = [
                 f"{PLACEHOLDER}_nivasgo_login_otp", priority="urgent", sensitive=True),
     # --- owner operations over WhatsApp
     # Bot replies are sent inside the 24h customer-service window, where Meta allows free-form
-    # text: registered as 'session' templates so they still go through the registry.
-    TemplateDef("whatsapp.bot_reply", "whatsapp", "en", "{text}", "owner_ops", ("text",), kind="session"),
-    TemplateDef("whatsapp.bot_reply", "whatsapp", "te", "{text}", "owner_ops", ("text",), kind="session"),
+    # text: registered as 'session' templates so they still go through the registry. Urgent: a reply
+    # to a message the owner just sent must not wait for quiet hours (or the 24h window could close).
+    TemplateDef("whatsapp.bot_reply", "whatsapp", "en", "{text}", "owner_ops", ("text",), kind="session",
+                priority="urgent"),
+    TemplateDef("whatsapp.bot_reply", "whatsapp", "te", "{text}", "owner_ops", ("text",), kind="session",
+                priority="urgent"),
     TemplateDef("availability.weekly_check", "whatsapp", "en",
                 "{property}: {beds} beds show as available. Reply 'yes' if that is correct.",
                 "owner_ops", ("property", "beds"), f"{PLACEHOLDER}_availability_check_v1"),

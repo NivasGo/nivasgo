@@ -79,6 +79,12 @@ class Settings:
     resident_register_retention_days: int = field(
         default_factory=lambda: _int("RESIDENT_REGISTER_RETENTION_DAYS", 3 * 365))
 
+    # --- maps & geocoding (app/integrations/maps.py) -------------------------------------------
+    # simulated (our localities/landmarks only) | google | ola | mappls | none. Same vendor as the
+    # web map (NEXT_PUBLIC_MAPS_PROVIDER). Without a key the real adapters degrade to "none".
+    maps_provider: str = field(default_factory=lambda: _env("MAPS_PROVIDER", "simulated"))
+    maps_api_key: str = field(default_factory=lambda: _env("MAPS_API_KEY"))
+
     # --- notifications (docs/adr/0015) ---------------------------------------------------------
     # Adapters per channel. "log" everywhere by default; nothing calls a real provider locally.
     sms_adapter: str = field(default_factory=lambda: _env("SMS_ADAPTER", "log"))

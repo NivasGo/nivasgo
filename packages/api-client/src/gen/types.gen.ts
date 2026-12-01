@@ -5,6 +5,26 @@ export type ClientOptions = {
 };
 
 /**
+ * ApproxLocation
+ */
+export type ApproxLocation = {
+    /**
+     * Lat
+     *
+     * Centre of a circle that contains the property; NOT its location
+     */
+    lat: number;
+    /**
+     * Lng
+     */
+    lng: number;
+    /**
+     * Radius M
+     */
+    radius_m: number;
+};
+
+/**
  * AuthResult
  */
 export type AuthResult = {
@@ -116,36 +136,6 @@ export type BillingRunResult = {
 };
 
 /**
- * CctvCheck
- */
-export type CctvCheck = {
-    /**
-     * Id
-     */
-    id: number;
-    /**
-     * Property Id
-     */
-    property_id: string;
-    /**
-     * Checked At
-     */
-    checked_at: string;
-    /**
-     * Cameras Total
-     */
-    cameras_total: number;
-    /**
-     * Cameras Working
-     */
-    cameras_working: number;
-    /**
-     * Upload Id
-     */
-    upload_id: string | null;
-};
-
-/**
  * CctvCheckBody
  */
 export type CctvCheckBody = {
@@ -163,6 +153,38 @@ export type CctvCheckBody = {
      * A completed upload with purpose cctv_photo (photo of the DVR screen)
      */
     upload_id: string;
+};
+
+/**
+ * CitySummary
+ */
+export type CitySummary = {
+    /**
+     * Slug
+     */
+    slug: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Name Te
+     */
+    name_te: string;
+    /**
+     * State
+     */
+    state: string;
+    /**
+     * Listings
+     *
+     * Listed properties with fresh availability and a bed available
+     */
+    listings: number;
+    /**
+     * Available Beds
+     */
+    available_beds: number;
 };
 
 /**
@@ -230,6 +252,28 @@ export type ComplianceStatus = {
      */
     documents: Array<DocumentStatus>;
     badge: SafeStayBadge | null;
+};
+
+/**
+ * CoverPhoto
+ */
+export type CoverPhoto = {
+    /**
+     * Url
+     */
+    url: string;
+    /**
+     * Label
+     */
+    label: 'room' | 'bathroom' | 'food' | 'building' | 'other';
+    /**
+     * Width
+     */
+    width: number;
+    /**
+     * Height
+     */
+    height: number;
 };
 
 /**
@@ -449,33 +493,65 @@ export type LedgerEntry = {
 };
 
 /**
- * Listing
+ * ListingCard
  */
-export type Listing = {
+export type ListingCard = {
     /**
      * Id
      */
     id: string;
     /**
+     * Slug
+     */
+    slug: string;
+    /**
      * Name
      */
     name: string;
+    /**
+     * Kind
+     */
+    kind: 'pg' | 'hostel' | 'coliving';
     /**
      * Gender Policy
      */
     gender_policy: 'boys' | 'girls' | 'coed';
     /**
+     * Locality Slug
+     */
+    locality_slug: string;
+    /**
      * Locality
      */
     locality: string;
+    /**
+     * Locality Te
+     */
+    locality_te: string | null;
+    /**
+     * City Slug
+     */
+    city_slug: string;
     /**
      * City
      */
     city: string;
     /**
+     * City Te
+     */
+    city_te: string;
+    /**
      * Food Included
      */
     food_included: boolean;
+    /**
+     * Veg Only
+     */
+    veg_only: boolean;
+    /**
+     * Amenities
+     */
+    amenities: Array<string>;
     /**
      * Available Beds
      */
@@ -483,41 +559,279 @@ export type Listing = {
     /**
      * Rent From Paise
      */
-    rent_from_paise: number;
+    rent_from_paise: number | null;
     /**
-     * Options
+     * Sharing Options
      */
-    options: Array<RoomOption>;
+    sharing_options: Array<number>;
+    /**
+     * Has Ac
+     */
+    has_ac: boolean;
+    /**
+     * Has Non Ac
+     */
+    has_non_ac: boolean;
     /**
      * Last Verified At
-     */
-    last_verified_at: string;
-    /**
-     * Safe Stay Badge
-     */
-    safe_stay_badge: boolean;
-    /**
-     * Cover Photo Url
      *
-     * Approved photo on the CDN; null if none
+     * When availability was last confirmed
      */
-    cover_photo_url: string | null;
+    last_verified_at: string | null;
+    /**
+     * Verified
+     *
+     * Safe-stay checks passed (documents + CCTV)
+     */
+    verified: boolean;
+    /**
+     * Distance M
+     *
+     * From the search point, approximate (100 m); null if none
+     */
+    distance_m: number | null;
+    /**
+     * Photo Count
+     */
+    photo_count: number;
+    cover_photo: CoverPhoto | null;
 };
 
 /**
- * ListingPage
+ * ListingDetail
  */
-export type ListingPage = {
+export type ListingDetail = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Slug
+     */
+    slug: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Kind
+     */
+    kind: 'pg' | 'hostel' | 'coliving';
+    /**
+     * Gender Policy
+     */
+    gender_policy: 'boys' | 'girls' | 'coed';
+    /**
+     * Description
+     */
+    description: string | null;
+    /**
+     * Locality Slug
+     */
+    locality_slug: string;
+    /**
+     * Locality
+     */
+    locality: string;
+    /**
+     * Locality Te
+     */
+    locality_te: string | null;
+    /**
+     * City Slug
+     */
+    city_slug: string;
+    /**
+     * City
+     */
+    city: string;
+    /**
+     * City Te
+     */
+    city_te: string;
+    /**
+     * State
+     */
+    state: string;
+    /**
+     * Food Included
+     */
+    food_included: boolean;
+    /**
+     * Veg Only
+     */
+    veg_only: boolean;
+    /**
+     * Meals
+     */
+    meals: Array<'breakfast' | 'lunch' | 'dinner'>;
+    /**
+     * Food Menu
+     */
+    food_menu: {
+        [key: string]: MealDay;
+    } | null;
+    /**
+     * Amenities
+     */
+    amenities: Array<string>;
+    /**
+     * House Rules
+     */
+    house_rules: Array<string>;
+    /**
+     * Gate Closes At
+     */
+    gate_closes_at: string | null;
+    /**
+     * Visitors Until
+     */
+    visitors_until: string | null;
+    /**
+     * Notice Days
+     */
+    notice_days: number;
+    /**
+     * Operating Since
+     */
+    operating_since: number | null;
+    /**
+     * Rent Includes
+     */
+    rent_includes: Array<string>;
+    /**
+     * Manager Name
+     *
+     * Display name chosen by the owner, or the operator's name
+     */
+    manager_name: string;
+    /**
+     * Last Verified At
+     */
+    last_verified_at: string | null;
+    /**
+     * Fresh
+     *
+     * Availability confirmed within the freshness window
+     */
+    fresh: boolean;
+    /**
+     * Verified
+     */
+    verified: boolean;
+    /**
+     * Available Beds
+     */
+    available_beds: number;
+    /**
+     * Rent From Paise
+     */
+    rent_from_paise: number | null;
+    /**
+     * Rooms
+     */
+    rooms: Array<RoomType>;
+    /**
+     * Photos
+     */
+    photos: Array<ListingPhoto>;
+    verification: Verification;
+    approx_location: ApproxLocation;
+    /**
+     * Nearby
+     */
+    nearby: Array<NearbyPlace>;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * ListingPhoto
+ */
+export type ListingPhoto = {
+    /**
+     * Url
+     */
+    url: string;
+    /**
+     * Label
+     */
+    label: 'room' | 'bathroom' | 'food' | 'building' | 'other';
+    /**
+     * Width
+     */
+    width: number;
+    /**
+     * Height
+     */
+    height: number;
+};
+
+/**
+ * ListingSearchPage
+ */
+export type ListingSearchPage = {
     /**
      * Items
      */
-    items: Array<Listing>;
+    items: Array<ListingCard>;
     /**
      * Next Cursor
      *
      * Pass as `cursor` to get the next page; null on the last page
      */
     next_cursor: string | null;
+    /**
+     * Total Listings
+     */
+    total_listings: number;
+    /**
+     * Total Available Beds
+     */
+    total_available_beds: number;
+    anchor: SearchAnchor | null;
+};
+
+/**
+ * LocalitySummary
+ */
+export type LocalitySummary = {
+    /**
+     * Slug
+     */
+    slug: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Name Te
+     */
+    name_te: string | null;
+    /**
+     * Popular
+     */
+    popular: boolean;
+    /**
+     * Listings
+     */
+    listings: number;
+    /**
+     * Available Beds
+     */
+    available_beds: number;
+    /**
+     * Lat
+     *
+     * Public centre of the locality (not a property)
+     */
+    lat: number;
+    /**
+     * Lng
+     */
+    lng: number;
 };
 
 /**
@@ -563,6 +877,24 @@ export type Me = {
      * Client
      */
     client: 'web' | 'admin' | 'mobile';
+};
+
+/**
+ * MealDay
+ */
+export type MealDay = {
+    /**
+     * Breakfast
+     */
+    breakfast?: string | null;
+    /**
+     * Lunch
+     */
+    lunch?: string | null;
+    /**
+     * Dinner
+     */
+    dinner?: string | null;
 };
 
 /**
@@ -648,6 +980,30 @@ export type MoveOutIn = {
      * Refund Ref
      */
     refund_ref?: string | null;
+};
+
+/**
+ * NearbyPlace
+ */
+export type NearbyPlace = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Name Te
+     */
+    name_te: string | null;
+    /**
+     * Kind
+     */
+    kind: 'office' | 'college' | 'transit' | 'hospital' | 'area';
+    /**
+     * Distance M
+     *
+     * Approximate, rounded to 100 m
+     */
+    distance_m: number;
 };
 
 /**
@@ -934,6 +1290,66 @@ export type PhotoPage = {
      * Pass as `cursor` to get the next page; null on the last page
      */
     next_cursor: string | null;
+};
+
+/**
+ * Place
+ */
+export type Place = {
+    /**
+     * Kind
+     */
+    kind: 'locality' | 'landmark' | 'listing' | 'place';
+    /**
+     * Slug
+     *
+     * Locality/landmark/listing slug; null for provider places
+     */
+    slug: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Name Te
+     */
+    name_te: string | null;
+    /**
+     * Secondary
+     *
+     * Locality for listings, city for others
+     */
+    secondary: string | null;
+    /**
+     * Ref
+     *
+     * Provider places: resolve with GET /public/places/resolve
+     */
+    ref: string | null;
+    /**
+     * Lat
+     *
+     * Provider places whose point is already known
+     */
+    lat: number | null;
+    /**
+     * Lng
+     */
+    lng: number | null;
+};
+
+/**
+ * PlacePoint
+ */
+export type PlacePoint = {
+    /**
+     * Lat
+     */
+    lat: number;
+    /**
+     * Lng
+     */
+    lng: number;
 };
 
 /**
@@ -1389,9 +1805,9 @@ export type RoomIn = {
 };
 
 /**
- * RoomOption
+ * RoomType
  */
-export type RoomOption = {
+export type RoomType = {
     /**
      * Sharing
      */
@@ -1408,6 +1824,26 @@ export type RoomOption = {
      * Rent Paise
      */
     rent_paise: number;
+    /**
+     * Deposit Paise
+     */
+    deposit_paise: number;
+    /**
+     * Available Beds
+     *
+     * Null when availability is not confirmed recently
+     */
+    available_beds: number | null;
+    /**
+     * Next Available On
+     *
+     * Earliest date a bed on notice becomes available
+     */
+    next_available_on: string | null;
+    /**
+     * Total Beds
+     */
+    total_beds: number;
 };
 
 /**
@@ -1439,6 +1875,28 @@ export type SafeStayBadge = {
 };
 
 /**
+ * SearchAnchor
+ */
+export type SearchAnchor = {
+    /**
+     * Kind
+     */
+    kind: 'locality' | 'landmark' | 'near';
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Name Te
+     */
+    name_te: string | null;
+    /**
+     * Radius M
+     */
+    radius_m: number;
+};
+
+/**
  * SesWebhookAck
  */
 export type SesWebhookAck = {
@@ -1450,6 +1908,129 @@ export type SesWebhookAck = {
      * Suppressed
      */
     suppressed?: number;
+};
+
+/**
+ * ShortlistChange
+ */
+export type ShortlistChange = {
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Shortlisted
+     */
+    shortlisted: boolean;
+};
+
+/**
+ * ShortlistIds
+ */
+export type ShortlistIds = {
+    /**
+     * Property Ids
+     */
+    property_ids: Array<string>;
+};
+
+/**
+ * ShortlistItem
+ */
+export type ShortlistItem = {
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Added At
+     */
+    added_at: string;
+    /**
+     * Listed
+     *
+     * False when the owner has hidden the listing
+     */
+    listed: boolean;
+    /**
+     * Fresh
+     *
+     * Availability confirmed within the freshness window
+     */
+    fresh: boolean;
+    listing: ListingCard;
+};
+
+/**
+ * ShortlistPage
+ */
+export type ShortlistPage = {
+    /**
+     * Items
+     */
+    items: Array<ShortlistItem>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
+};
+
+/**
+ * SitemapData
+ */
+export type SitemapData = {
+    /**
+     * Cities
+     */
+    cities: Array<string>;
+    /**
+     * Localities
+     */
+    localities: Array<SitemapLocality>;
+    /**
+     * Listings
+     */
+    listings: Array<SitemapListing>;
+};
+
+/**
+ * SitemapListing
+ */
+export type SitemapListing = {
+    /**
+     * Slug
+     */
+    slug: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * SitemapLocality
+ */
+export type SitemapLocality = {
+    /**
+     * City Slug
+     */
+    city_slug: string;
+    /**
+     * Slug
+     */
+    slug: string;
+    /**
+     * Listings
+     */
+    listings: number;
+    /**
+     * Genders
+     *
+     * Gender policies with at least one listing
+     */
+    genders: Array<'boys' | 'girls' | 'coed'>;
 };
 
 /**
@@ -1779,6 +2360,33 @@ export type UploadTicket = {
 };
 
 /**
+ * Verification
+ */
+export type Verification = {
+    /**
+     * Checks
+     *
+     * Verified, unexpired documents only
+     */
+    checks: Array<VerificationCheck>;
+    cctv: AppRoutersPublicCctvCheck | null;
+};
+
+/**
+ * VerificationCheck
+ */
+export type VerificationCheck = {
+    /**
+     * Kind
+     */
+    kind: 'police_registration' | 'trade_licence' | 'fssai' | 'fire_noc' | 'building_approval' | 'labour_licence';
+    /**
+     * Valid Until
+     */
+    valid_until: string | null;
+};
+
+/**
  * WebhookAck
  */
 export type WebhookAck = {
@@ -1786,6 +2394,54 @@ export type WebhookAck = {
      * Handled
      */
     handled: number;
+};
+
+/**
+ * CctvCheck
+ */
+export type AppRoutersComplianceCctvCheck = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Checked At
+     */
+    checked_at: string;
+    /**
+     * Cameras Total
+     */
+    cameras_total: number;
+    /**
+     * Cameras Working
+     */
+    cameras_working: number;
+    /**
+     * Upload Id
+     */
+    upload_id: string | null;
+};
+
+/**
+ * CctvCheck
+ */
+export type AppRoutersPublicCctvCheck = {
+    /**
+     * Checked At
+     */
+    checked_at: string;
+    /**
+     * Cameras Total
+     */
+    cameras_total: number;
+    /**
+     * Cameras Working
+     */
+    cameras_working: number;
 };
 
 export type RequestOtpData = {
@@ -3482,7 +4138,7 @@ export type AddCctvCheckResponses = {
     /**
      * Successful Response
      */
-    201: CctvCheck;
+    201: AppRoutersComplianceCctvCheck;
 };
 
 export type AddCctvCheckResponse = AddCctvCheckResponses[keyof AddCctvCheckResponses];
@@ -4034,7 +4690,114 @@ export type RejectPhotoResponses = {
 
 export type RejectPhotoResponse = RejectPhotoResponses[keyof RejectPhotoResponses];
 
-export type SearchListingsData = {
+export type ListCitiesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/public/cities';
+};
+
+export type ListCitiesErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListCitiesError = ListCitiesErrors[keyof ListCitiesErrors];
+
+export type ListCitiesResponses = {
+    /**
+     * Response List Cities
+     *
+     * Successful Response
+     */
+    200: Array<CitySummary>;
+};
+
+export type ListCitiesResponse = ListCitiesResponses[keyof ListCitiesResponses];
+
+export type ListLocalitiesData = {
+    body?: never;
+    path: {
+        /**
+         * City
+         */
+        city: string;
+    };
+    query?: never;
+    url: '/v1/public/cities/{city}/localities';
+};
+
+export type ListLocalitiesErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListLocalitiesError = ListLocalitiesErrors[keyof ListLocalitiesErrors];
+
+export type ListLocalitiesResponses = {
+    /**
+     * Response List Localities
+     *
+     * Successful Response
+     */
+    200: Array<LocalitySummary>;
+};
+
+export type ListLocalitiesResponse = ListLocalitiesResponses[keyof ListLocalitiesResponses];
+
+export type SearchPlacesData = {
     body?: never;
     path?: never;
     query: {
@@ -4043,21 +4806,207 @@ export type SearchListingsData = {
          */
         city: string;
         /**
+         * Q
+         */
+        q: string;
+    };
+    url: '/v1/public/places';
+};
+
+export type SearchPlacesErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SearchPlacesError = SearchPlacesErrors[keyof SearchPlacesErrors];
+
+export type SearchPlacesResponses = {
+    /**
+     * Response Search Places
+     *
+     * Successful Response
+     */
+    200: Array<Place>;
+};
+
+export type SearchPlacesResponse = SearchPlacesResponses[keyof SearchPlacesResponses];
+
+export type ResolvePlaceData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Ref
+         */
+        ref: string;
+    };
+    url: '/v1/public/places/resolve';
+};
+
+export type ResolvePlaceErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ResolvePlaceError = ResolvePlaceErrors[keyof ResolvePlaceErrors];
+
+export type ResolvePlaceResponses = {
+    /**
+     * Successful Response
+     */
+    200: PlacePoint;
+};
+
+export type ResolvePlaceResponse = ResolvePlaceResponses[keyof ResolvePlaceResponses];
+
+export type SearchListingsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * City
+         *
+         * City slug, e.g. hyderabad
+         */
+        city: string;
+        /**
          * Locality
+         *
+         * Locality slug: searches around its centre
          */
         locality?: string | null;
+        /**
+         * Landmark
+         *
+         * Landmark slug
+         */
+        landmark?: string | null;
+        /**
+         * Lat
+         *
+         * Near a point (device location)
+         */
+        lat?: number | null;
+        /**
+         * Lng
+         */
+        lng?: number | null;
+        /**
+         * Radius Km
+         */
+        radius_km?: number | null;
+        /**
+         * Q
+         *
+         * Name or locality text
+         */
+        q?: string | null;
         /**
          * Gender
          */
         gender?: 'boys' | 'girls' | 'coed' | null;
         /**
-         * Max Rent Paise
+         * Kind
          */
-        max_rent_paise?: number | null;
+        kind?: 'pg' | 'hostel' | 'coliving' | null;
+        /**
+         * Rent Min Paise
+         */
+        rent_min_paise?: number | null;
+        /**
+         * Rent Max Paise
+         */
+        rent_max_paise?: number | null;
         /**
          * Sharing
          */
-        sharing?: number | null;
+        sharing?: Array<number>;
+        /**
+         * Ac
+         */
+        ac?: boolean;
+        /**
+         * Attached Bath
+         */
+        attached_bath?: boolean;
+        /**
+         * Food
+         */
+        food?: 'included' | 'not_included' | null;
+        /**
+         * Veg Only
+         */
+        veg_only?: boolean;
+        /**
+         * Amenities
+         */
+        amenities?: Array<'wifi' | 'washing_machine' | 'laundry_service' | 'housekeeping' | 'power_backup' | 'ro_water' | 'hot_water' | 'cctv' | 'biometric_entry' | 'security_guard' | 'study_table' | 'wardrobe' | 'two_wheeler_parking' | 'car_parking' | 'lift' | 'gym' | 'tv_lounge' | 'fridge'>;
+        /**
+         * Verified Only
+         */
+        verified_only?: boolean;
+        /**
+         * Move In
+         *
+         * Also beds on notice that are available by then
+         */
+        move_in?: string | null;
+        /**
+         * Sort
+         */
+        sort?: 'relevance' | 'rent' | 'distance' | 'updated';
         /**
          * Cursor
          *
@@ -4109,10 +5058,330 @@ export type SearchListingsResponses = {
     /**
      * Successful Response
      */
-    200: ListingPage;
+    200: ListingSearchPage;
 };
 
 export type SearchListingsResponse = SearchListingsResponses[keyof SearchListingsResponses];
+
+export type GetListingData = {
+    body?: never;
+    path: {
+        /**
+         * Slug
+         */
+        slug: string;
+    };
+    query?: never;
+    url: '/v1/public/listings/{slug}';
+};
+
+export type GetListingErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type GetListingError = GetListingErrors[keyof GetListingErrors];
+
+export type GetListingResponses = {
+    /**
+     * Successful Response
+     */
+    200: ListingDetail;
+};
+
+export type GetListingResponse = GetListingResponses[keyof GetListingResponses];
+
+export type SitemapDataData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/public/sitemap';
+};
+
+export type SitemapDataErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SitemapDataError = SitemapDataErrors[keyof SitemapDataErrors];
+
+export type SitemapDataResponses = {
+    /**
+     * Successful Response
+     */
+    200: SitemapData;
+};
+
+export type SitemapDataResponse = SitemapDataResponses[keyof SitemapDataResponses];
+
+export type ListShortlistData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/me/shortlist';
+};
+
+export type ListShortlistErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListShortlistError = ListShortlistErrors[keyof ListShortlistErrors];
+
+export type ListShortlistResponses = {
+    /**
+     * Successful Response
+     */
+    200: ShortlistPage;
+};
+
+export type ListShortlistResponse = ListShortlistResponses[keyof ListShortlistResponses];
+
+export type ShortlistIdsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/shortlist/ids';
+};
+
+export type ShortlistIdsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ShortlistIdsError = ShortlistIdsErrors[keyof ShortlistIdsErrors];
+
+export type ShortlistIdsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ShortlistIds;
+};
+
+export type ShortlistIdsResponse = ShortlistIdsResponses[keyof ShortlistIdsResponses];
+
+export type RemoveFromShortlistData = {
+    body?: never;
+    path: {
+        /**
+         * Property Id
+         */
+        property_id: string;
+    };
+    query?: never;
+    url: '/v1/me/shortlist/{property_id}';
+};
+
+export type RemoveFromShortlistErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RemoveFromShortlistError = RemoveFromShortlistErrors[keyof RemoveFromShortlistErrors];
+
+export type RemoveFromShortlistResponses = {
+    /**
+     * Successful Response
+     */
+    200: ShortlistChange;
+};
+
+export type RemoveFromShortlistResponse = RemoveFromShortlistResponses[keyof RemoveFromShortlistResponses];
+
+export type AddToShortlistData = {
+    body?: never;
+    path: {
+        /**
+         * Property Id
+         */
+        property_id: string;
+    };
+    query?: never;
+    url: '/v1/me/shortlist/{property_id}';
+};
+
+export type AddToShortlistErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AddToShortlistError = AddToShortlistErrors[keyof AddToShortlistErrors];
+
+export type AddToShortlistResponses = {
+    /**
+     * Successful Response
+     */
+    200: ShortlistChange;
+};
+
+export type AddToShortlistResponse = AddToShortlistResponses[keyof AddToShortlistResponses];
 
 export type HealthData = {
     body?: never;

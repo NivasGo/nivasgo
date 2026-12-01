@@ -67,6 +67,14 @@ ERROR_CODES: dict[str, str] = {
     "ledger_entry_not_found": "Ledger entry not found.",
     "reversal_of_reversal": "A reversal cannot be reversed; post a new entry.",
     "document_not_found": "Compliance document not found.",
+    # search & listings
+    "city_not_found": "No active city with this slug.",
+    "locality_not_found": "No locality with this slug in the city.",
+    "landmark_not_found": "No landmark with this slug in the city.",
+    "listing_not_found": "No listed property with this slug.",
+    "sort_needs_location": "Sorting by distance needs a locality, landmark or location.",
+    "shortlist_full": "The shortlist holds at most 500 listings; remove some first.",
+    "place_not_found": "The place could not be resolved (provider unavailable or unknown reference).",
     # uploads / files
     "upload_not_found": "Upload not found.",
     "upload_type_not_allowed": "File type not allowed for this purpose.",

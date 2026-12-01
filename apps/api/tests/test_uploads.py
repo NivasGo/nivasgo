@@ -242,10 +242,10 @@ def _demo_listing(db, world, girls_pg, client):
 def test_demo_photos_are_not_served_when_app_env_is_production(client, db, world, girls_pg, monkeypatch):
     _demo_listing(db, world, girls_pg, client)
     listing = client.get("/v1/public/listings", params={"city": "Hyderabad"}).json()["items"][0]
-    assert listing["cover_photo_url"].endswith("/p/x.webp")  # fine outside production
+    assert listing["cover_photo"]["url"].endswith("/p/x.webp")  # fine outside production
     monkeypatch.setattr(settings, "app_env", "production")
     listing = client.get("/v1/public/listings", params={"city": "Hyderabad"}).json()["items"][0]
-    assert listing["cover_photo_url"] is None
+    assert listing["cover_photo"] is None
 
 
 def test_database_refuses_demo_photos_in_production(db, world, girls_pg):

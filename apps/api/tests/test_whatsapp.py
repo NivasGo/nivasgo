@@ -105,3 +105,10 @@ def test_outbox_drain_marks_sent(db, client, world, girls_pg):
         adapters = {"whatsapp": LogAdapter(Settings(app_env="test"))}
         assert drain(c, adapters) == 1
         assert drain(c, adapters) == 0
+
+
+def test_bot_reply_ignores_quiet_hours(db, client, world, girls_pg):
+    """A reply to the owner's own message goes out at once, even at 11 PM with quiet hours on."""
+    db.execute("UPDATE users SET quiet_hours_enabled = true, quiet_hours_start = '00:00', quiet_hours_end = '23:59'")
+    post(client, wa_payload("q1", world["owner"]["phone"], "help"))
+    assert db.execute("SELECT not_before <= now() FROM notifications_outbox ORDER BY id DESC LIMIT 1").fetchone()[0]
