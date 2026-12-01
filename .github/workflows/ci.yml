@@ -57,7 +57,7 @@ jobs:
           enable-cache: true
       - run: uv sync --locked
       - run: uv run ruff check .
-      - name: pytest (fails on skips too: storage tests must run in CI)
+      - name: "pytest (skipped tests fail the job: storage tests must run in CI)"
         shell: bash
         run: |
           uv run pytest -q -rs | tee pytest.log
