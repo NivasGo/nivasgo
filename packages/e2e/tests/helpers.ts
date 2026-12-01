@@ -1,0 +1,40 @@
+import { t, type MessageKey } from "@nivasgo/i18n";
+import { expect, type BrowserContext, type Cookie, type Page } from "@playwright/test";
+import { ADMIN_URL, WEB_URL, otpFromMailpit } from "../stack";
+
+/** UI copy comes from @nivasgo/i18n, so wording changes do not break the tests. */
+export const en = (key: MessageKey, params?: Record<string, string | number>) =>
+  t("en", key, params);
+
+/** Use English on both apps (the default locale may be Telugu). */
+export async function useEnglish(context: BrowserContext): Promise<void> {
+  await context.addCookies(
+    [WEB_URL, ADMIN_URL].map((url) => ({ name: "nivasgo-locale", value: "en", url })),
+  );
+}
+
+/** Phone -> OTP from Mailpit -> logged in. `baseUrl` is the web or admin app. */
+export async function loginWithOtp(page: Page, baseUrl: string, phone: string): Promise<void> {
+  await page.goto(`${baseUrl}/login`);
+  const since = new Date();
+  await page.getByLabel(en("login.phone")).fill(phone.replace(/^\+91/, ""));
+  await page.getByRole("button", { name: en("login.sendOtp") }).click();
+  const code = await otpFromMailpit(phone, since);
+  await page.getByLabel(en("login.code")).fill(code);
+  await page.getByLabel(en("login.acceptTerms")).check();
+  await page.getByRole("button", { name: en("login.verify"), exact: true }).click();
+}
+
+export function cookieNamed(cookies: Cookie[], name: string): Cookie {
+  const c = cookies.find((x) => x.name === name);
+  expect(c, `cookie ${name}`).toBeDefined();
+  return c!;
+}
+
+/** Session cookies: httpOnly (never readable by page JS), Secure, the expected SameSite. */
+export function expectSessionCookie(c: Cookie, sameSite: "Lax" | "Strict"): void {
+  expect.soft(c.httpOnly, `${c.name} httpOnly`).toBe(true);
+  expect.soft(c.secure, `${c.name} Secure`).toBe(true);
+  expect.soft(c.sameSite, `${c.name} SameSite`).toBe(sameSite);
+  expect.soft(c.path, `${c.name} path`).toBe("/");
+}

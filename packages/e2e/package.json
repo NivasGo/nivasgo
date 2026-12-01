@@ -1,0 +1,20 @@
+{
+  "name": "@nivasgo/e2e",
+  "private": true,
+  "type": "module",
+  "description": "Browser smoke tests (Playwright) against the running local stack: OTP login on web and admin (+TOTP), owner console, session cookies. Not part of `pnpm test`; run `pnpm e2e`.",
+  "scripts": {
+    "e2e": "playwright test",
+    "lint": "eslint .",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@nivasgo/config": "workspace:*",
+    "@nivasgo/i18n": "workspace:*",
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.19.4",
+    "eslint": "9.39.5",
+    "otplib": "13.6.0",
+    "typescript": "6.0.3"
+  }
+}

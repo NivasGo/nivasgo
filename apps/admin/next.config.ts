@@ -17,6 +17,9 @@ const config: NextConfig = {
     "@nivasgo/web-session",
   ],
   poweredByHeader: false,
+  // `next dev` only: the e2e tests open admin on 127.0.0.1 (web stays on localhost) so the two
+  // apps get separate cookie jars, as their separate domains do in production.
+  allowedDevOrigins: ["127.0.0.1"],
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
