@@ -13,9 +13,17 @@ export async function useEnglish(context: BrowserContext): Promise<void> {
   );
 }
 
-/** Phone -> OTP from Mailpit -> logged in. `baseUrl` is the web or admin app. */
-export async function loginWithOtp(page: Page, baseUrl: string, phone: string): Promise<void> {
-  await page.goto(`${baseUrl}/login`);
+/**
+ * Phone -> OTP from Mailpit -> logged in. `baseUrl` is the web or admin app. With `keepUrl` the
+ * current page (already the login page, e.g. with ?next=) is used instead of opening /login.
+ */
+export async function loginWithOtp(
+  page: Page,
+  baseUrl: string,
+  phone: string,
+  options: { keepUrl?: boolean } = {},
+): Promise<void> {
+  if (!options.keepUrl) await page.goto(`${baseUrl}/login`);
   const since = new Date();
   await page.getByLabel(en("login.phone")).fill(phone.replace(/^\+91/, ""));
   await page.getByRole("button", { name: en("login.sendOtp") }).click();

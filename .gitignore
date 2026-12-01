@@ -45,3 +45,6 @@ next-env.d.ts
 test-results/
 playwright-report/
 blob-report/
+
+# Playwright screenshots (copied into docs/screenshots for PRs)
+packages/e2e/screenshots/
