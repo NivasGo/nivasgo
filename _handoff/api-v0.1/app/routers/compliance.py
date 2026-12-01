@@ -1,0 +1,113 @@
+import csv
+import io
+from datetime import date
+from typing import Literal
+from uuid import UUID
+
+import psycopg
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import Response
+from pydantic import BaseModel, Field
+
+from app.auth import ANY_OPERATOR_USER, OPS, CurrentUser, audit, load_property, require
+from app.db import get_conn
+
+router = APIRouter(tags=["compliance"])
+
+DocType = Literal["police_registration", "trade_licence", "fssai", "fire_noc",
+                  "building_approval", "labour_licence"]
+
+
+class DocumentIn(BaseModel):
+    doc_type: DocType
+    doc_number: str
+    issued_on: date
+    expires_on: date | None = None
+    file_url: str
+
+
+class CctvCheckIn(BaseModel):
+    cameras_total: int = Field(gt=0)
+    cameras_working: int = Field(ge=0)
+    photo_url: str
+
+
+@router.post("/properties/{property_id}/compliance-documents", status_code=201)
+def add_document(property_id: UUID, body: DocumentIn, user: CurrentUser = Depends(require("owner")),
+                 conn: psycopg.Connection = Depends(get_conn)):
+    load_property(conn, user, property_id)
+    return conn.execute(
+        """INSERT INTO compliance_documents (property_id, doc_type, doc_number, issued_on, expires_on, file_url)
+           VALUES (%s, %s, %s, %s, %s, %s) RETURNING *""",
+        (property_id, body.doc_type, body.doc_number, body.issued_on, body.expires_on, body.file_url),
+    ).fetchone()
+
+
+@router.post("/admin/compliance-documents/{document_id}/verify")
+def verify_document(document_id: UUID, user: CurrentUser = Depends(require("platform_admin")),
+                    conn: psycopg.Connection = Depends(get_conn)):
+    """Platform staff confirm they checked the original. Owners cannot self-verify."""
+    row = conn.execute(
+        """UPDATE compliance_documents SET verified_by = %s, verified_at = now()
+           WHERE id = %s RETURNING *""", (user.id, document_id)).fetchone()
+    if not row:
+        raise HTTPException(404, "Document not found")
+    audit(conn, user.id, "compliance.verify", "compliance_document", str(document_id))
+    return row
+
+
+@router.post("/properties/{property_id}/cctv-checks", status_code=201)
+def add_cctv_check(property_id: UUID, body: CctvCheckIn, user: CurrentUser = Depends(require(*OPS)),
+                   conn: psycopg.Connection = Depends(get_conn)):
+    load_property(conn, user, property_id)
+    return conn.execute(
+        """INSERT INTO cctv_checks (property_id, cameras_total, cameras_working, photo_url)
+           VALUES (%s, %s, %s, %s) RETURNING *""",
+        (property_id, body.cameras_total, body.cameras_working, body.photo_url),
+    ).fetchone()
+
+
+@router.get("/properties/{property_id}/compliance")
+def compliance(property_id: UUID, user: CurrentUser = Depends(require(*ANY_OPERATOR_USER)),
+               conn: psycopg.Connection = Depends(get_conn)):
+    load_property(conn, user, property_id)
+    docs = conn.execute(
+        """SELECT doc_type::text AS doc_type, status, expires_on, verified
+           FROM compliance_status WHERE property_id = %s ORDER BY doc_type""", (property_id,)).fetchall()
+    badge = conn.execute("SELECT * FROM safe_stay_badge WHERE property_id = %s",
+                         (property_id,)).fetchone()
+    return {"documents": docs, "badge": badge}
+
+
+REGISTER_COLUMNS = [
+    "room", "bed", "full_name", "gender", "phone", "id_type", "id_masked", "permanent_address",
+    "occupation", "employer_or_institute", "emergency_contact_name", "emergency_contact_phone",
+    "check_in", "police_verification",
+]
+
+
+@router.get("/properties/{property_id}/exports/resident-register.csv")
+def resident_register(property_id: UUID, user: CurrentUser = Depends(require(*OPS)),
+                      conn: psycopg.Connection = Depends(get_conn)):
+    """Current residents in a police-register layout. Every export is audit-logged.
+    Confirm exact column order with the local police station's Form A before go-live."""
+    prop = load_property(conn, user, property_id)
+    rows = conn.execute(
+        """SELECT r.label AS room, b.label AS bed, res.full_name, res.gender, res.phone,
+                  res.id_type::text AS id_type, res.id_masked, res.permanent_address, res.occupation,
+                  res.employer_or_institute, res.emergency_contact_name, res.emergency_contact_phone,
+                  s.check_in, res.police_verification::text AS police_verification
+           FROM stays s JOIN beds b ON b.id = s.bed_id JOIN rooms r ON r.id = b.room_id
+           JOIN residents res ON res.id = s.resident_id
+           WHERE r.property_id = %s AND s.check_out IS NULL ORDER BY r.label, b.label""",
+        (property_id,),
+    ).fetchall()
+    audit(conn, user.id, "export.resident_register", "property", str(property_id),
+          {"rows": len(rows)})
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, fieldnames=REGISTER_COLUMNS)
+    writer.writeheader()
+    writer.writerows(rows)
+    filename = f"resident-register-{prop['name'].replace(' ', '_')}-{date.today()}.csv"
+    return Response(buf.getvalue(), media_type="text/csv",
+                    headers={"Content-Disposition": f'attachment; filename="{filename}"'})

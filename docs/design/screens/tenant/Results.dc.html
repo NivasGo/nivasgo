@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NivasGo app — Search results</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#0F5C55}a:hover{color:#0B4540}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F7F6F2; font-family: Inter, sans-serif; color: #1B1F24; font-size: 14px; display: flex; flex-direction: column; overflow: hidden; position: relative">
+  <header style="background: #FFFFFF; border-bottom: 1px solid #ECEAE4; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; gap: 8px">
+      <a href="/Main.dc.html" aria-label="Back" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: #1B1F24"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"></path></svg></a>
+      <div style="flex: 1; height: 40px; border: 1px solid #DEDBD3; border-radius: 8px; padding: 0 10px; display: flex; flex-direction: column; justify-content: center"><b style="font-size: 13px; font-weight: 600">Gachibowli · Girls</b><span style="font-size: 11px; color: #6B7078">₹4,000 – ₹10,000 · Food included</span></div>
+    </div>
+    <div style="display: flex; gap: 6px; overflow: hidden">
+      <button style="flex: none; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid #DEDBD3; background: #FFFFFF; font: inherit; font-size: 12px; display: flex; align-items: center; gap: 4px"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1B1F24" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>Filters · 3</button>
+      <button style="flex: none; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid #DEDBD3; background: #FFFFFF; font: inherit; font-size: 12px">Sort: Relevance</button>
+      <button style="flex: none; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid #0F5C55; background: #E8F1EF; color: #0B4540; font: inherit; font-size: 12px; font-weight: 600">✓ Verified</button>
+      <button style="flex: none; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid #DEDBD3; background: #FFFFFF; font: inherit; font-size: 12px">AC</button>
+      <button style="flex: none; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid #DEDBD3; background: #FFFFFF; font: inherit; font-size: 12px">2 sharing</button>
+    </div>
+  </header>
+  <p style="margin: 10px 16px 6px; font-size: 12px; color: #6B7078">186 PGs · 412 beds available</p>
+
+  <main style="flex: 1; overflow: hidden; display: flex; flex-direction: column; gap: 10px; padding: 0 12px 12px">
+    <sc-for list="{{ results }}" as="r" hint-placeholder-count="3">
+      <a href="Listing.dc.html" style="background: #FFFFFF; border: 1px solid #ECEAE4; border-radius: 12px; overflow: hidden; text-decoration: none; color: #1B1F24; display: flex; flex-direction: column">
+        <div style="position: relative; height: 150px; background: #E9E7E1"><img src="{{ r.img }}" alt="Room at {{ r.name }}" style="width: 100%; height: 100%; object-fit: cover; display: block"><span style="position: absolute; right: 8px; bottom: 8px; font-size: 11px; color: #FFFFFF; background: rgba(27,31,36,0.7); border-radius: 4px; padding: 2px 6px">{{ r.photos }}</span><sc-if value="{{ r.verified }}" hint-placeholder-val="{{ true }}"><span style="position: absolute; left: 8px; top: 8px; font-size: 11px; font-weight: 600; color: #0B4540; background: #FFFFFF; border-radius: 4px; padding: 3px 6px">✓ Verified</span></sc-if></div>
+        <div style="padding: 10px 12px; display: flex; flex-direction: column; gap: 3px">
+          <div style="display: flex; justify-content: space-between; gap: 8px"><b style="font-size: 15px; font-weight: 600">{{ r.name }}</b><span style="font-size: 12px; white-space: nowrap">{{ r.rating }}</span></div>
+          <span style="font-size: 12px; color: #6B7078">{{ r.area }}</span>
+          <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 4px"><span style="font-size: 12px; color: #1F7A45; font-weight: 500">{{ r.avail }}</span><span><b style="font-size: 16px">{{ r.price }}</b><span style="font-size: 11px; color: #6B7078"> /bed</span></span></div>
+        </div>
+      </a>
+    </sc-for>
+  </main>
+
+  <a href="Results.dc.html" style="position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border-radius: 999px; background: #1B1F24; color: #FFFFFF; text-decoration: none; font-size: 13px; font-weight: 600; box-shadow: 0 4px 12px rgba(27,31,36,0.25)"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"></path><path d="M9 4v14M15 6v14"></path></svg>Map</a>
+
+  <nav aria-label="Main" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid #ECEAE4; background: #FFFFFF; height: 60px; font-size: 11px">
+    <a href="/Main.dc.html" style="display: flex; align-items: center; justify-content: center; text-decoration: none; color: #6B7078">Home</a>
+    <a href="Results.dc.html" style="display: flex; align-items: center; justify-content: center; text-decoration: none; color: #0F5C55; font-weight: 600">Search</a>
+    <a href="MyRequests.dc.html" style="display: flex; align-items: center; justify-content: center; text-decoration: none; color: #6B7078">Bookings</a>
+    <a href="/Main.dc.html" style="display: flex; align-items: center; justify-content: center; text-decoration: none; color: #6B7078">Account</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const r = (name, area, avail, price, rating, photos, verified, img) => ({ name, area, avail, price, rating, photos, verified, img });
+    return { results: [
+      r('Sri Sai Ladies Hostel', 'Anjaiah Nagar · 1.2 km · 2 & 3 sharing', '3 beds available', '₹7,500', '★ 4.4 (38)', '1/8', true, '../../photos/room-beds-neat.jpg'),
+      r("Lakshmi Women's Residency", 'Gowlidoddi · 2.4 km · 3 sharing', '1 bed available', '₹8,200', '★ 4.1 (52)', '1/12', true, '../../photos/room-green-two-beds.jpg'),
+      r('Green Nest Girls PG', 'Kondapur · 3.1 km · 2 & 4 sharing', '4 beds available', '₹6,800', 'New', '1/5', false, '../../photos/room-bunks-window.jpg'),
+    ] };
+  }
+}
+</script>
+</body>
+</html>

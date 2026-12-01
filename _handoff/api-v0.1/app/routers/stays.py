@@ -1,0 +1,170 @@
+from datetime import date, datetime
+from typing import Literal
+from uuid import UUID
+from zoneinfo import ZoneInfo
+
+import psycopg
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+
+from app.auth import OPS, CurrentUser, audit, load_stay, require
+from app.config import settings
+from app.db import get_conn
+
+router = APIRouter(tags=["stays"])
+IST = ZoneInfo("Asia/Kolkata")
+
+
+def today_ist() -> date:
+    return datetime.now(IST).date()
+
+
+class ResidentIn(BaseModel):
+    full_name: str = Field(min_length=2)
+    phone: str = Field(pattern=r"^\+91[6-9]\d{9}$")
+    gender: Literal["female", "male", "other"]
+    id_type: Literal["aadhaar", "passport", "voter_id", "driving_licence", "pan"]
+    id_masked: str = Field(description="Masked ID only, e.g. XXXX-XXXX-1234")
+    id_reference: str | None = None
+    permanent_address: str
+    occupation: str | None = None
+    employer_or_institute: str | None = None
+    emergency_contact_name: str
+    emergency_contact_phone: str
+    consent_given: bool = Field(description="Resident accepted the privacy notice")
+
+
+class CheckInIn(BaseModel):
+    bed_id: UUID
+    resident: ResidentIn
+    check_in: date | None = None
+    rent_paise: int | None = Field(default=None, gt=0, description="Defaults to the room rent")
+    deposit_paise: int = Field(default=0, ge=0)
+    deposit_paid: bool = False
+    deposit_method: Literal["upi", "cash", "bank", "card"] | None = None
+    deposit_ref: str | None = None
+
+
+class Deduction(BaseModel):
+    amount_paise: int = Field(gt=0)
+    reason: str = Field(min_length=5)
+    evidence_url: str | None = None
+
+
+class CheckOutIn(BaseModel):
+    check_out: date | None = None
+    deductions: list[Deduction] = []
+    refund_paise: int = Field(default=0, ge=0)
+    refund_method: Literal["upi", "cash", "bank"] | None = None
+    refund_ref: str | None = None
+
+
+@router.post("/stays/check-in", status_code=201)
+def check_in(body: CheckInIn, user: CurrentUser = Depends(require(*OPS)),
+             conn: psycopg.Connection = Depends(get_conn)):
+    if not body.resident.consent_given:
+        raise HTTPException(422, "Resident must accept the privacy notice before check-in")
+    check_in_date = body.check_in or today_ist()
+    if check_in_date > today_ist():
+        raise HTTPException(422, "Future check-ins are bookings (not supported in v1)")
+
+    bed = conn.execute(
+        """SELECT bs.*, p.operator_id, p.gender_policy::text AS gender_policy
+           FROM bed_status bs JOIN properties p ON p.id = bs.property_id WHERE bs.bed_id = %s""",
+        (body.bed_id,),
+    ).fetchone()
+    if not bed or bed["operator_id"] != user.operator_id:
+        raise HTTPException(404, "Bed not found")
+    if bed["status"] != "vacant":
+        raise HTTPException(409, f"Bed is {bed['status']}")
+    policy, gender = bed["gender_policy"], body.resident.gender
+    if (policy == "girls" and gender != "female") or (policy == "boys" and gender != "male"):
+        raise HTTPException(422, f"This is a {policy}-only property")
+
+    r = body.resident
+    resident = conn.execute(
+        """INSERT INTO residents (operator_id, full_name, phone, gender, id_type, id_masked,
+               id_reference, permanent_address, occupation, employer_or_institute,
+               emergency_contact_name, emergency_contact_phone, consent_version, consent_at)
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, now())
+           ON CONFLICT (operator_id, phone) DO UPDATE SET
+               full_name = EXCLUDED.full_name, permanent_address = EXCLUDED.permanent_address,
+               occupation = EXCLUDED.occupation, employer_or_institute = EXCLUDED.employer_or_institute,
+               emergency_contact_name = EXCLUDED.emergency_contact_name,
+               emergency_contact_phone = EXCLUDED.emergency_contact_phone,
+               consent_version = EXCLUDED.consent_version, consent_at = now()
+           RETURNING id""",
+        (user.operator_id, r.full_name, r.phone, r.gender, r.id_type, r.id_masked, r.id_reference,
+         r.permanent_address, r.occupation, r.employer_or_institute, r.emergency_contact_name,
+         r.emergency_contact_phone, settings.privacy_notice_version),
+    ).fetchone()
+
+    stay = conn.execute(
+        """INSERT INTO stays (bed_id, resident_id, check_in, rent_paise, deposit_paise, created_by)
+           VALUES (%s, %s, %s, %s, %s, %s) RETURNING *""",
+        (body.bed_id, resident["id"], check_in_date,
+         body.rent_paise or bed["monthly_rent_paise"], body.deposit_paise, user.id),
+    ).fetchone()
+
+    if body.deposit_paid and body.deposit_paise > 0:
+        conn.execute(
+            """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, method, external_ref, created_by)
+               VALUES (%s, 'deposit_received', %s, %s, %s, %s)""",
+            (stay["id"], body.deposit_paise, body.deposit_method or "cash", body.deposit_ref, user.id),
+        )
+    audit(conn, user.id, "stay.check_in", "stay", str(stay["id"]),
+          {"bed_id": str(body.bed_id), "resident_id": str(resident["id"])})
+    return stay
+
+
+@router.post("/stays/{stay_id}/check-out")
+def check_out(stay_id: UUID, body: CheckOutIn, user: CurrentUser = Depends(require(*OPS)),
+              conn: psycopg.Connection = Depends(get_conn)):
+    """Closes the stay and settles the deposit in the same transaction.
+    Rule: deductions + refund must equal the deposit held — nothing is silently kept."""
+    stay = load_stay(conn, user, stay_id)
+    if stay["check_out"] is not None:
+        raise HTTPException(409, "Stay already closed")
+    out_date = body.check_out or today_ist()
+
+    held = conn.execute("SELECT deposit_held_paise FROM stay_balances WHERE stay_id = %s",
+                        (stay_id,)).fetchone()["deposit_held_paise"]
+    settled = sum(d.amount_paise for d in body.deductions) + body.refund_paise
+    if settled != held:
+        raise HTTPException(
+            422, f"Deposit held is {held} paise; deductions + refund = {settled}. They must match.")
+
+    for d in body.deductions:
+        conn.execute(
+            """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, reason, evidence_url, created_by)
+               VALUES (%s, 'deposit_deduction', %s, %s, %s, %s)""",
+            (stay_id, d.amount_paise, d.reason, d.evidence_url, user.id),
+        )
+    if body.refund_paise:
+        conn.execute(
+            """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, method, external_ref, created_by)
+               VALUES (%s, 'deposit_refund', %s, %s, %s, %s)""",
+            (stay_id, body.refund_paise, body.refund_method or "upi", body.refund_ref, user.id),
+        )
+    conn.execute("UPDATE stays SET check_out = %s, closed_at = now() WHERE id = %s",
+                 (out_date, stay_id))
+    audit(conn, user.id, "stay.check_out", "stay", str(stay_id),
+          {"deductions": [d.model_dump() for d in body.deductions], "refund_paise": body.refund_paise})
+    return statement(stay_id, user, conn)
+
+
+@router.get("/stays/{stay_id}/statement")
+def statement(stay_id: UUID, user: CurrentUser = Depends(require(*OPS)),
+              conn: psycopg.Connection = Depends(get_conn)):
+    stay = load_stay(conn, user, stay_id)
+    entries = conn.execute(
+        """SELECT e.id, e.entry_type::text AS entry_type, e.amount_paise, e.period, e.method,
+                  e.external_ref, e.reason, e.reverses_entry_id, e.created_at,
+                  EXISTS (SELECT 1 FROM ledger_entries r WHERE r.reverses_entry_id = e.id) AS reversed
+           FROM ledger_entries e WHERE e.stay_id = %s ORDER BY e.id""",
+        (stay_id,),
+    ).fetchall()
+    balances = conn.execute("SELECT * FROM stay_balances WHERE stay_id = %s", (stay_id,)).fetchone()
+    return {"stay": {k: stay[k] for k in ("id", "bed_id", "resident_id", "check_in", "check_out",
+                                          "rent_paise", "deposit_paise")},
+            "entries": entries, "balances": balances}

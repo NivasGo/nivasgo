@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NivasGo Authority Portal — Jurisdiction view</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#2C5DA8}a:hover{color:#1F4680}
+</style>
+</helmet>
+<div style="min-height: 1000px; background: #F3F4F6; font-family: Inter, sans-serif; color: #1B1F24; display: flex; flex-direction: column">
+  <header style="background: #1F3A5F; color: #FFFFFF; padding: 14px 28px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+    <div style="display: flex; flex-direction: column"><b style="font-size: 18px">NivasGo Authority Portal</b><span style="font-size: 12px; color: #C3D3EA">Cyberabad Police · Madhapur Zone · Inspector A. Rao</span></div>
+    <span style="font-size: 12px; background: #2E5384; border-radius: 999px; padding: 6px 12px">Read-only · every view is logged and reported monthly</span>
+  </header>
+
+  <main style="padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; max-width: 1400px; width: 100%">
+    <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px">
+      <div style="background: #FFFFFF; border: 1px solid #E2E4E8; border-radius: 12px; padding: 14px"><span style="font-size: 13px; color: #4A5260">Hostels on NivasGo in your zone</span><div style="font-size: 26px; font-weight: 700">214</div></div>
+      <div style="background: #FFFFFF; border: 1px solid #E2E4E8; border-radius: 12px; padding: 14px"><span style="font-size: 13px; color: #4A5260">Police registration on file</span><div style="font-size: 26px; font-weight: 700">186</div></div>
+      <div style="background: #FFFFFF; border: 1px solid #E2E4E8; border-radius: 12px; padding: 14px"><span style="font-size: 13px; color: #4A5260">CCTV not working / overdue</span><div style="font-size: 26px; font-weight: 700; color: #B42318">9</div></div>
+      <div style="background: #FFFFFF; border: 1px solid #E2E4E8; border-radius: 12px; padding: 14px"><span style="font-size: 13px; color: #4A5260">Fire NOC expired</span><div style="font-size: 26px; font-weight: 700; color: #B42318">14</div></div>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+      <section style="flex: 3 1 600px; min-width: 0; background: #FFFFFF; border: 1px solid #E2E4E8; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center"><h1 style="margin: 0; font-size: 18px">Hostel compliance in your zone</h1><div style="display: flex; gap: 6px"><button style="height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid #D5D8DE; background: #FFFFFF; font: inherit; font-size: 13px">Girls' hostels only</button><button style="height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid #D5D8DE; background: #FFFFFF; font: inherit; font-size: 13px">Export (watermarked)</button></div></div>
+        <div style="overflow-x: auto">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px">
+            <thead><tr style="text-align: left; font-size: 12px; color: #4A5260"><th style="padding: 8px; font-weight: 600">Hostel</th><th style="padding: 8px; font-weight: 600">Type · beds</th><th style="padding: 8px; font-weight: 600">Police reg.</th><th style="padding: 8px; font-weight: 600">Fire NOC</th><th style="padding: 8px; font-weight: 600">CCTV check</th><th style="padding: 8px; font-weight: 600">Badge</th></tr></thead>
+            <tbody>
+              <tr style="border-top: 1px solid #EEF0F3"><td style="padding: 10px 8px"><b>Sri Sai Ladies Hostel</b><div style="font-size: 12px; color: #4A5260">Anjaiah Nagar</div></td><td style="padding: 10px 8px">Girls · 52</td><td style="padding: 10px 8px; color: #1F6B3F">✓ On file</td><td style="padding: 10px 8px">Valid · Mar 2027</td><td style="padding: 10px 8px">6/6 · 2 days ago</td><td style="padding: 10px 8px; color: #1F6B3F; font-weight: 600">Active</td></tr>
+              <tr style="border-top: 1px solid #EEF0F3; background: #FEF3F2"><td style="padding: 10px 8px"><b>Green Nest Girls PG</b><div style="font-size: 12px; color: #4A5260">Kondapur</div></td><td style="padding: 10px 8px">Girls · 38</td><td style="padding: 10px 8px; color: #1F6B3F">✓ On file</td><td style="padding: 10px 8px; color: #B42318; font-weight: 600">Expired Feb 2026</td><td style="padding: 10px 8px">4/4 · 5 days ago</td><td style="padding: 10px 8px; color: #7A4A06">Pending</td></tr>
+              <tr style="border-top: 1px solid #EEF0F3"><td style="padding: 10px 8px"><b>Lakshmi Women's Residency</b><div style="font-size: 12px; color: #4A5260">Gowlidoddi</div></td><td style="padding: 10px 8px">Girls · 64</td><td style="padding: 10px 8px; color: #1F6B3F">✓ On file</td><td style="padding: 10px 8px">Valid · Nov 2027</td><td style="padding: 10px 8px">8/8 · today</td><td style="padding: 10px 8px; color: #1F6B3F; font-weight: 600">Active</td></tr>
+              <tr style="border-top: 1px solid #EEF0F3; background: #FEF3F2"><td style="padding: 10px 8px"><b>Comfort Stay Co-living</b><div style="font-size: 12px; color: #4A5260">Madhapur</div></td><td style="padding: 10px 8px">Co-living · 120</td><td style="padding: 10px 8px; color: #B42318; font-weight: 600">Missing</td><td style="padding: 10px 8px">Valid · Jun 2026</td><td style="padding: 10px 8px; color: #B42318; font-weight: 600">2 of 10 down</td><td style="padding: 10px 8px; color: #B42318">None</td></tr>
+              <tr style="border-top: 1px solid #EEF0F3"><td style="padding: 10px 8px"><b>Sai Krupa Boys Hostel</b><div style="font-size: 12px; color: #4A5260">Kondapur</div></td><td style="padding: 10px 8px">Boys · 45</td><td style="padding: 10px 8px; color: #7A4A06">Under review</td><td style="padding: 10px 8px">Valid · Jan 2027</td><td style="padding: 10px 8px">5/5 · 3 days ago</td><td style="padding: 10px 8px; color: #7A4A06">Pending</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin: 0; font-size: 12px; color: #4A5260">No resident information is shown here. Occupancy appears only as totals.</p>
+      </section>
+
+      <aside style="flex: 2 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+        <form style="background: #FFFFFF; border: 1px solid #E2E4E8; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+          <h2 style="margin: 0; font-size: 17px">Request resident details</h2>
+          <p style="margin: 0; font-size: 13px; color: #4A5260; line-height: 1.45">Needs a legal reference and approval by two NivasGo officers. Access is read-only and ends automatically.</p>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: #4A5260">Legal reference / notice no.<input type="text" placeholder="e.g. Notice no. and section" style="height: 42px; border: 1px solid #D5D8DE; border-radius: 8px; padding: 0 10px; font: inherit; font-size: 14px; font-weight: 400"></label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: #4A5260">Purpose<select style="height: 42px; border: 1px solid #D5D8DE; border-radius: 8px; padding: 0 8px; font: inherit; font-size: 14px; font-weight: 400; background: #FFFFFF"><option>Missing person inquiry</option><option>Active investigation</option><option>Safety inspection</option></select></label>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: #4A5260">Scope<select style="height: 42px; border: 1px solid #D5D8DE; border-radius: 8px; padding: 0 8px; font: inherit; font-size: 14px; font-weight: 400; background: #FFFFFF"><option>One named person</option><option>One hostel register</option></select></label>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: #4A5260">Access for<select style="height: 42px; border: 1px solid #D5D8DE; border-radius: 8px; padding: 0 8px; font: inherit; font-size: 14px; font-weight: 400; background: #FFFFFF"><option>72 hours</option><option>24 hours</option></select></label>
+          </div>
+          <label style="display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.4"><input type="checkbox" style="width: 18px; height: 18px; margin: 0; flex: none"> Keep confidential: don't notify the hostel owner (reason required)</label>
+          <button type="button" style="height: 44px; border: 0; border-radius: 8px; background: #1F3A5F; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">Submit request</button>
+        </form>
+        <section style="background: #FFFFFF; border: 1px solid #E2E4E8; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; font-size: 13px">
+          <b style="font-size: 14px">Your requests</b>
+          <div style="display: flex; justify-content: space-between; gap: 8px"><span>REQ-0141 · one person · Madhapur</span><span style="color: #7A4A06; font-weight: 600">1 of 2 approvals</span></div>
+          <div style="display: flex; justify-content: space-between; gap: 8px"><span>REQ-0137 · hostel register · Kondapur</span><span style="color: #4A5260">Expired 28 Nov</span></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

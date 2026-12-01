@@ -1,0 +1,128 @@
+"""WhatsApp Cloud API webhook. Owners and wardens run their hostel by chatting.
+Guarantees: signature-verified, idempotent per message id, replies go through the outbox."""
+import hashlib
+import hmac
+import json
+
+import psycopg
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi.responses import PlainTextResponse
+from starlette.concurrency import run_in_threadpool
+
+from app.config import settings
+from app.db import get_conn
+from app.whatsapp.outbox import enqueue
+from app.whatsapp.parser import parse_intent
+from app.whatsapp.replies import UNREGISTERED, fmt_rent, t
+
+router = APIRouter(prefix="/webhooks/whatsapp", tags=["whatsapp"])
+
+
+@router.get("", response_class=PlainTextResponse)
+def verify(mode: str = Query(alias="hub.mode"), token: str = Query(alias="hub.verify_token"),
+           challenge: str = Query(alias="hub.challenge")):
+    if mode == "subscribe" and hmac.compare_digest(token, settings.wa_verify_token):
+        return challenge
+    raise HTTPException(403, "Verification failed")
+
+
+def signature_ok(raw: bytes, header: str | None) -> bool:
+    if not header or not header.startswith("sha256="):
+        return False
+    expected = hmac.new(settings.wa_app_secret.encode(), raw, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, header.removeprefix("sha256="))
+
+
+def iter_text_messages(payload: dict):
+    for entry in payload.get("entry", []):
+        for change in entry.get("changes", []):
+            for msg in change.get("value", {}).get("messages", []) or []:
+                if msg.get("type") == "text":
+                    yield msg["id"], "+" + msg["from"].lstrip("+"), msg["text"]["body"]
+
+
+@router.post("")
+async def receive(request: Request, conn: psycopg.Connection = Depends(get_conn)):
+    raw = await request.body()
+    if not signature_ok(raw, request.headers.get("X-Hub-Signature-256")):
+        raise HTTPException(401, "Bad signature")
+    # psycopg here is synchronous: run DB work in the threadpool, never on the event loop.
+    handled = await run_in_threadpool(process_payload, conn, raw)
+    return {"handled": handled}  # always 200 after a valid signature, or Meta keeps retrying
+
+
+def process_payload(conn: psycopg.Connection, raw: bytes) -> int:
+    handled = 0
+    for msg_id, phone, body in iter_text_messages(json.loads(raw)):
+        inserted = conn.execute(
+            """INSERT INTO wa_inbox (wa_message_id, from_phone, body) VALUES (%s, %s, %s)
+               ON CONFLICT (wa_message_id) DO NOTHING""", (msg_id, phone, body)).rowcount
+        if not inserted:
+            continue  # WhatsApp retried a webhook we already processed
+        handle_message(conn, msg_id, phone, body)
+        handled += 1
+    return handled
+
+
+def handle_message(conn: psycopg.Connection, msg_id: str, phone: str, body: str) -> None:
+    user = conn.execute(
+        """SELECT u.id, u.role::text AS role, u.operator_id, o.language
+           FROM app_users u JOIN operators o ON o.id = u.operator_id
+           WHERE u.phone = %s AND u.active""", (phone,)).fetchone()
+    intent = parse_intent(body)
+    conn.execute("UPDATE wa_inbox SET intent = %s, user_id = %s, handled = true WHERE wa_message_id = %s",
+                 (intent, user["id"] if user else None, msg_id))
+    if not user:
+        enqueue(conn, phone, UNREGISTERED)
+        return
+    lang = user["language"]
+    if intent in ("vacancy", "dues", "confirm") and user["role"] not in ("owner", "warden"):
+        enqueue(conn, phone, t(lang, "staff_denied"))
+        return
+    reply = {"vacancy": vacancy_reply, "confirm": confirm_reply, "dues": dues_reply}.get(intent)
+    enqueue(conn, phone, reply(conn, user, lang) if reply else t(lang, "help"))
+
+
+def vacancy_reply(conn, user, lang: str) -> str:
+    props = conn.execute("SELECT id, name FROM properties WHERE operator_id = %s ORDER BY name",
+                         (user["operator_id"],)).fetchall()
+    parts = []
+    for p in props:
+        rooms = conn.execute(
+            """SELECT room_label, sharing, monthly_rent_paise, count(*) AS free
+               FROM bed_status WHERE property_id = %s AND status = 'vacant'
+               GROUP BY room_label, sharing, monthly_rent_paise ORDER BY room_label""",
+            (p["id"],)).fetchall()
+        total = sum(r["free"] for r in rooms)
+        if not total:
+            parts.append(t(lang, "vacancy_none", name=p["name"]))
+            continue
+        lines = [t(lang, "vacancy_header", name=p["name"], n=total)]
+        lines += [t(lang, "vacancy_room", room=r["room_label"], n=r["free"], sharing=r["sharing"],
+                    rent=fmt_rent(r["monthly_rent_paise"])) for r in rooms]
+        parts.append("\n".join(lines))
+    return "\n\n".join(parts + [t(lang, "vacancy_ask")])
+
+
+def confirm_reply(conn, user, lang: str) -> str:
+    count = conn.execute(
+        """INSERT INTO vacancy_confirmations (property_id, via, confirmed_by)
+           SELECT id, 'whatsapp', %s FROM properties WHERE operator_id = %s""",
+        (user["id"], user["operator_id"])).rowcount
+    return t(lang, "confirmed", count=count)
+
+
+def dues_reply(conn, user, lang: str) -> str:
+    rows = conn.execute(
+        """SELECT r.label AS room, b.label AS bed, split_part(res.full_name, ' ', 1) AS name,
+                  sb.rent_outstanding_paise AS amount
+           FROM stay_balances sb JOIN stays s ON s.id = sb.stay_id
+           JOIN beds b ON b.id = s.bed_id JOIN rooms r ON r.id = b.room_id
+           JOIN properties p ON p.id = r.property_id JOIN residents res ON res.id = s.resident_id
+           WHERE p.operator_id = %s AND s.check_out IS NULL AND sb.rent_outstanding_paise > 0
+           ORDER BY sb.rent_outstanding_paise DESC LIMIT 30""", (user["operator_id"],)).fetchall()
+    if not rows:
+        return t(lang, "dues_none")
+    return "\n".join([t(lang, "dues_header")] + [
+        t(lang, "dues_line", room=r["room"], bed=r["bed"], name=r["name"], amount=fmt_rent(r["amount"]))
+        for r in rows])

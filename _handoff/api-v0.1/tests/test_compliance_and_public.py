@@ -1,0 +1,86 @@
+from datetime import date, timedelta
+
+from tests.conftest import resident
+
+REQUIRED = ["police_registration", "trade_licence", "fssai", "fire_noc", "building_approval"]
+
+
+def add_all_docs(client, world, pid, expires=None):
+    ids = []
+    for t in REQUIRED:
+        d = client.post(f"/properties/{pid}/compliance-documents", headers=world["owner"]["h"], json={
+            "doc_type": t, "doc_number": f"{t.upper()}-001", "issued_on": "2025-01-01",
+            "expires_on": expires or str(date.today() + timedelta(days=365)),
+            "file_url": f"s3://docs/{t}.pdf"}).json()
+        ids.append(d["id"])
+    return ids
+
+
+def test_badge_requires_verified_docs_and_working_cctv(client, world, girls_pg):
+    pid, h = girls_pg["property"]["id"], world["owner"]["h"]
+    badge = client.get(f"/properties/{pid}/compliance", headers=h).json()["badge"]
+    assert badge["eligible"] is False and "cctv:never_checked" in badge["reasons"]
+
+    ids = add_all_docs(client, world, pid)
+    reasons = client.get(f"/properties/{pid}/compliance", headers=h).json()["badge"]["reasons"]
+    assert "fire_noc:unverified" in reasons  # owners cannot self-verify
+
+    assert client.post(f"/admin/compliance-documents/{ids[0]}/verify", headers=h).status_code == 403
+    for i in ids:
+        assert client.post(f"/admin/compliance-documents/{i}/verify", headers=world["admin"]["h"]).status_code == 200
+
+    client.post(f"/properties/{pid}/cctv-checks", headers=world["warden"]["h"],
+                json={"cameras_total": 6, "cameras_working": 4, "photo_url": "s3://dvr/1.jpg"})
+    badge = client.get(f"/properties/{pid}/compliance", headers=h).json()["badge"]
+    assert badge["eligible"] is False and badge["reasons"] == ["cctv:2_not_working"]
+
+    client.post(f"/properties/{pid}/cctv-checks", headers=world["warden"]["h"],
+                json={"cameras_total": 6, "cameras_working": 6, "photo_url": "s3://dvr/2.jpg"})
+    badge = client.get(f"/properties/{pid}/compliance", headers=h).json()["badge"]
+    assert badge["eligible"] is True and badge["reasons"] == []
+
+
+def test_expired_document_is_flagged(client, world, girls_pg):
+    pid = girls_pg["property"]["id"]
+    client.post(f"/properties/{pid}/compliance-documents", headers=world["owner"]["h"], json={
+        "doc_type": "fire_noc", "doc_number": "F-1", "issued_on": "2024-01-01",
+        "expires_on": "2025-01-01", "file_url": "s3://x"})
+    docs = client.get(f"/properties/{pid}/compliance", headers=world["owner"]["h"]).json()["documents"]
+    assert {d["doc_type"]: d["status"] for d in docs}["fire_noc"] == "expired"
+
+
+def test_register_export_is_role_gated_and_audited(db, client, world, girls_pg):
+    pid = girls_pg["property"]["id"]
+    client.post("/stays/check-in", headers=world["owner"]["h"], json={
+        "bed_id": girls_pg["r102"]["beds"][0]["id"], "resident": resident()})
+    url = f"/properties/{pid}/exports/resident-register.csv"
+    assert client.get(url, headers=world["staff"]["h"]).status_code == 403
+    r = client.get(url, headers=world["warden"]["h"])
+    assert r.status_code == 200 and "XXXX-XXXX-4321" in r.text and "Priya Reddy" in r.text
+    logged = db.execute("SELECT actor_id FROM audit_log WHERE action = 'export.resident_register'").fetchall()
+    assert [row[0] for row in logged] == [world["warden"]["id"]]
+
+
+def test_public_search_shows_fresh_listings_without_personal_data(db, client, world, girls_pg):
+    pid = girls_pg["property"]["id"]
+    # Brand-new property with no activity is NOT fresh -> hidden.
+    assert client.get("/public/listings", params={"city": "Hyderabad"}).json() == []
+
+    client.post("/stays/check-in", headers=world["owner"]["h"], json={
+        "bed_id": girls_pg["r101"]["beds"][0]["id"], "resident": resident()})
+    res = client.get("/public/listings", params={"city": "hyderabad", "gender": "girls"}).json()
+    assert len(res) == 1
+    listing = res[0]
+    assert listing["free_beds"] == 4 and listing["rent_from_paise"] == 750000
+    assert listing["safe_stay_badge"] is False
+    text = str(listing)
+    assert "Priya" not in text and "Anjaiah" not in text  # no residents, no street address
+
+    filtered = client.get("/public/listings", params={"city": "Hyderabad", "max_rent_paise": 700000}).json()
+    assert filtered == []
+
+    # Make it stale: backdate all activity beyond the freshness window.
+    db.execute("UPDATE stays SET created_at = now() - interval '10 days'")
+    assert client.get("/public/listings", params={"city": "Hyderabad"}).json() == []
+    client.post(f"/properties/{pid}/vacancy/confirm", headers=world["warden"]["h"])
+    assert len(client.get("/public/listings", params={"city": "Hyderabad"}).json()) == 1

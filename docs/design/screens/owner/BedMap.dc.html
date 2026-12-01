@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NivasGo Owner — Bed map</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#0F5C55}a:hover{color:#0B4540}
+</style>
+</helmet>
+<div style="min-height: 1000px; background: #F6F5F1; font-family: Inter, sans-serif; color: #1B1F24; display: flex; flex-wrap: wrap">
+  <nav aria-label="Owner console" style="flex: 1 1 232px; max-width: 260px; min-width: 220px; background: #0F2E2B; color: #DCE9E6; padding: 20px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; align-items: center; gap: 8px; padding: 0 6px"><span style="width: 28px; height: 28px; border-radius: 8px; background: #F2B35E"></span><b style="font-size: 18px; color: #FFFFFF">NivasGo</b><span style="font-size: 11px; color: #9FC2BC">Owner</span></div>
+    <div style="display: flex; flex-direction: column; gap: 2px; font-size: 14px">
+      <a href="Dashboard.dc.html" style="padding: 10px; border-radius: 8px; color: #DCE9E6; text-decoration: none">Dashboard</a>
+      <a href="BedMap.dc.html" style="padding: 10px; border-radius: 8px; background: #1E524C; color: #FFFFFF; text-decoration: none; font-weight: 600">Bed map</a>
+      <a href="Dashboard.dc.html" style="padding: 10px; border-radius: 8px; color: #DCE9E6; text-decoration: none">Requests</a>
+      <a href="Dashboard.dc.html" style="padding: 10px; border-radius: 8px; color: #DCE9E6; text-decoration: none">Residents</a>
+      <a href="Checkout.dc.html" style="padding: 10px; border-radius: 8px; color: #DCE9E6; text-decoration: none">Payments</a>
+      <a href="Dashboard.dc.html" style="padding: 10px; border-radius: 8px; color: #DCE9E6; text-decoration: none">Compliance</a>
+    </div>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 28px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+      <h1 style="margin: 0; font-size: 22px">Bed map</h1>
+      <div role="tablist" aria-label="Floor" style="display: flex; gap: 4px; background: #EAE8E1; border-radius: 10px; padding: 4px; font-size: 14px">
+        <button role="tab" style="border: 0; background: transparent; padding: 8px 14px; border-radius: 8px; font: inherit">Ground</button>
+        <button role="tab" style="border: 0; background: transparent; padding: 8px 14px; border-radius: 8px; font: inherit">1st</button>
+        <button role="tab" aria-selected="true" style="border: 0; background: #FFFFFF; padding: 8px 14px; border-radius: 8px; font: inherit; font-weight: 700">2nd</button>
+        <button role="tab" style="border: 0; background: transparent; padding: 8px 14px; border-radius: 8px; font: inherit">3rd</button>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #3C4148">
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 4px; background: #E9F4EC; border: 1.5px solid #1F8A4C"></span>Available</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 4px; background: #FFFFFF; border: 1.5px solid #8A8E95"></span>Occupied</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 4px; background: #FBEBD3; border: 1.5px dashed #B26A0E"></span>Held for booking</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 4px; background: #E6EEF9; border: 1.5px solid #2C5DA8"></span>On notice</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 4px; background: #EFEDE6; border: 1.5px solid #B4B2A9"></span>Repair</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #C2410C"></span>Rent due</span>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <section aria-label="Rooms on 2nd floor" style="flex: 2 1 520px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px">
+        <sc-for list="{{ rooms }}" as="room" hint-placeholder-count="8">
+          <div style="background: #FFFFFF; border: 1px solid #E7E4DC; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; justify-content: space-between; font-size: 13px"><b style="font-size: 15px">Room {{ room.label }}</b><span style="color: #5B6068">{{ room.meta }}</span></div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap">
+              <sc-for list="{{ room.beds }}" as="bed" hint-placeholder-count="3">
+                <button aria-label="{{ bed.aria }}" style="{{ bed.style }}"><b style="font-size: 14px">{{ bed.id }}</b><span style="font-size: 11px">{{ bed.text }}</span><sc-if value="{{ bed.due }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: #C2410C"></span></sc-if></button>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </section>
+
+      <aside aria-label="Selected bed" style="flex: 1 1 300px; min-width: 0; background: #FFFFFF; border: 1px solid #E7E4DC; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; justify-content: space-between; align-items: center"><b style="font-size: 17px">Room 204 · Bed B</b><span style="font-size: 12px; color: #5B6068">2-share AC</span></div>
+        <div style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px">Kavya Reddy</b><span style="font-size: 13px; color: #5B6068">IT employee · since 12 Mar 2026</span></div>
+        <dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 14px">
+          <dt style="color: #5B6068">Rent</dt><dd style="margin: 0">₹9,000 / month</dd>
+          <dt style="color: #5B6068">Pending rent</dt><dd style="margin: 0; color: #C2410C; font-weight: 700">₹18,000 · Nov + Dec</dd>
+          <dt style="color: #5B6068">Deposit held</dt><dd style="margin: 0">₹9,000</dd>
+          <dt style="color: #5B6068">Police verification</dt><dd style="margin: 0; color: #1F6B3F; font-weight: 600">Verified</dd>
+          <dt style="color: #5B6068">ID</dt><dd style="margin: 0">Aadhaar XXXX-XXXX-4321</dd>
+        </dl>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <button style="height: 42px; border-radius: 10px; border: 0; background: #0F5C55; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">Record payment</button>
+          <button style="height: 42px; border-radius: 10px; border: 1px solid #D9D6CE; background: #FFFFFF; font: inherit; font-size: 14px">Send reminder</button>
+          <button style="height: 42px; border-radius: 10px; border: 1px solid #D9D6CE; background: #FFFFFF; font: inherit; font-size: 14px">Move to another bed</button>
+          <a href="Checkout.dc.html" style="height: 42px; border-radius: 10px; border: 1px solid #D9D6CE; background: #FFFFFF; color: #1B1F24; text-decoration: none; font-size: 14px; display: flex; align-items: center; justify-content: center">Start move-out</a>
+        </div>
+        <p style="margin: 0; font-size: 12px; color: #5B6068; line-height: 1.45">Staff accounts see this bed as “Occupied · Kavya” only. Opening resident details is recorded in the activity log.</p>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = {
+      free:   ['#E9F4EC', '1.5px solid #1F8A4C', '#1F6B3F', 'Available'],
+      occ:    ['#FFFFFF', '1.5px solid #8A8E95', '#3C4148', ''],
+      held:   ['#FBEBD3', '1.5px dashed #B26A0E', '#6B4206', 'Held'],
+      notice: ['#E6EEF9', '1.5px solid #2C5DA8', '#1F4680', 'Notice'],
+      repair: ['#EFEDE6', '1.5px solid #B4B2A9', '#5B6068', 'Repair'],
+    };
+    const bed = (id, s, name, due, selected) => {
+      const [bg, border, color, label] = S[s];
+      const ring = selected ? 'box-shadow: 0 0 0 3px #0F5C55;' : '';
+      return { id, due: !!due, text: name || label, aria: 'Bed ' + id + ' ' + (name || label),
+        style: 'position: relative; width: 62px; height: 56px; border-radius: 10px; background: ' + bg + '; border: ' + border + '; color: ' + color + '; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; ' + ring };
+    };
+    const rooms = [
+      { label: '201', meta: '3-share · ₹7,500', beds: [bed('A','occ','Sneha'), bed('B','occ','Pooja'), bed('C','free')] },
+      { label: '202', meta: '2-share · ₹8,500', beds: [bed('A','occ','Anu'), bed('B','occ','Swathi')] },
+      { label: '203', meta: '3-share · ₹7,500', beds: [bed('A','occ','Bhavya'), bed('B','held'), bed('C','occ','Nikhita',1)] },
+      { label: '204', meta: '2-share AC · ₹9,000', beds: [bed('A','occ','Keerthi'), bed('B','occ','Kavya',1,1)] },
+      { label: '205', meta: '4-share · ₹6,500', beds: [bed('A','occ','Rani'), bed('B','occ','Jyothi'), bed('C','notice','Ramya'), bed('D','free')] },
+      { label: '206', meta: '3-share · ₹7,500', beds: [bed('A','repair'), bed('B','occ','Sravani'), bed('C','occ','Tejaswi')] },
+      { label: '207', meta: '2-share · ₹8,500', beds: [bed('A','free'), bed('B','occ','Lahari')] },
+      { label: '208', meta: '3-share · ₹7,500', beds: [bed('A','occ','Mounika'), bed('B','occ','Deepika',1), bed('C','occ','Sahithi')] },
+    ];
+    return { rooms };
+  }
+}
+</script>
+</body>
+</html>

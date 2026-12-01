@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NivasGo Owner — Dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#0F5C55}a:hover{color:#0B4540}
+</style>
+</helmet>
+<div style="min-height: 1000px; background: #F6F5F1; font-family: Inter, sans-serif; color: #1B1F24; display: flex; flex-wrap: wrap">
+  <nav aria-label="Owner console" style="flex: 1 1 232px; max-width: 260px; min-width: 220px; background: #0F2E2B; color: #DCE9E6; padding: 20px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; align-items: center; gap: 8px; padding: 0 6px"><span style="width: 28px; height: 28px; border-radius: 8px; background: #F2B35E"></span><b style="font-size: 18px; color: #FFFFFF">NivasGo</b><span style="font-size: 11px; color: #9FC2BC">Owner</span></div>
+    <button style="text-align: left; border: 1px solid #2C4F4A; background: #16403B; color: #FFFFFF; border-radius: 10px; padding: 10px; font: inherit; font-size: 13px; display: flex; flex-direction: column; gap: 2px"><b>Sri Sai Ladies Hostel</b><span style="font-size: 11px; color: #9FC2BC">Gachibowli · 52 beds ▾</span></button>
+    <div style="display: flex; flex-direction: column; gap: 2px; font-size: 14px">
+      <a href="Dashboard.dc.html" style="padding: 10px; border-radius: 8px; background: #1E524C; color: #FFFFFF; text-decoration: none; font-weight: 600">Dashboard</a>
+      <a href="BedMap.dc.html" style="padding: 10px; border-radius: 8px; color: #DCE9E6; text-decoration: none">Bed map</a>
+      <a href="Dashboard.dc.html" style="padding: 10px; border-radius: 8px; color: #DCE9E6; text-decoration: none; display: flex; justify-content: space-between">Requests <span style="background: #F2B35E; color: #3A2604; border-radius: 999px; padding: 0 8px; font-size: 12px; font-weight: 700">3</span></a>
+      <a href="Dashboard.dc.html" style="padding: 10px; border-radius: 8px; color: #DCE9E6; text-decoration: none">Residents</a>
+      <a href="Dashboard.dc.html" style="padding: 10px; border-radius: 8px; color: #DCE9E6; text-decoration: none">Payments</a>
+      <a href="ListingEditor.dc.html" style="padding: 10px; border-radius: 8px; color: #DCE9E6; text-decoration: none">Listing &amp; photos</a>
+      <a href="Dashboard.dc.html" style="padding: 10px; border-radius: 8px; color: #DCE9E6; text-decoration: none">Compliance</a>
+      <a href="Dashboard.dc.html" style="padding: 10px; border-radius: 8px; color: #DCE9E6; text-decoration: none">Reviews</a>
+      <a href="Dashboard.dc.html" style="padding: 10px; border-radius: 8px; color: #DCE9E6; text-decoration: none">Team &amp; settings</a>
+    </div>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 28px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; max-width: 1200px">
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+      <div><h1 style="margin: 0; font-size: 22px">Good morning, Ramesh</h1><p style="margin: 4px 0 0; color: #5B6068; font-size: 14px">Tuesday, 1 December</p></div>
+      <div style="display: flex; align-items: center; gap: 12px; background: #FBEBD3; border: 1px solid #F0CF9C; border-radius: 12px; padding: 10px 12px">
+        <span style="font-size: 13px; color: #6B4206">Vacancy last confirmed 5 days ago. Your listing hides from search in 2 days.</span>
+        <button style="height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: #1B1F24; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap">Confirm 5 available beds</button>
+      </div>
+    </div>
+
+    <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+      <div style="background: #FFFFFF; border: 1px solid #E7E4DC; border-radius: 14px; padding: 16px"><span style="font-size: 13px; color: #5B6068">Occupancy</span><div style="font-size: 28px; font-weight: 700; margin-top: 4px">47 / 52</div><span style="font-size: 12px; color: #5B6068">90% · 2 notices this month</span></div>
+      <div style="background: #FFFFFF; border: 1px solid #E7E4DC; border-radius: 14px; padding: 16px"><span style="font-size: 13px; color: #5B6068">Available beds</span><div style="font-size: 28px; font-weight: 700; margin-top: 4px; color: #1F6B3F">5</div><span style="font-size: 12px; color: #5B6068">2 held for bookings</span></div>
+      <div style="background: #FFFFFF; border: 1px solid #E7E4DC; border-radius: 14px; padding: 16px"><span style="font-size: 13px; color: #5B6068">December rent pending</span><div style="font-size: 28px; font-weight: 700; margin-top: 4px">₹1,38,500</div><span style="font-size: 12px; color: #5B6068">of ₹4,21,000 · 16 residents</span></div>
+      <div style="background: #FFFFFF; border: 1px solid #E7E4DC; border-radius: 14px; padding: 16px"><span style="font-size: 13px; color: #5B6068">Safe Stay badge</span><div style="font-size: 20px; font-weight: 700; margin-top: 8px; color: #0B4540">✓ Active</div><span style="font-size: 12px; color: #7A4A06">Fire NOC expires in 24 days</span></div>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <section style="flex: 2 1 520px; min-width: 0; background: #FFFFFF; border: 1px solid #E7E4DC; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 17px">Requests waiting for you</h2><a href="Dashboard.dc.html" style="font-size: 13px">View all</a></div>
+        <div style="overflow-x: auto">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px">
+            <thead><tr style="text-align: left; color: #5B6068; font-size: 12px"><th style="padding: 8px 6px; font-weight: 600">Who</th><th style="padding: 8px 6px; font-weight: 600">Wants</th><th style="padding: 8px 6px; font-weight: 600">When</th><th style="padding: 8px 6px; font-weight: 600">Reply in</th><th style="padding: 8px 6px"></th></tr></thead>
+            <tbody>
+              <tr style="border-top: 1px solid #EFEDE6"><td style="padding: 12px 6px"><b>Priya</b><div style="font-size: 12px; color: #5B6068">IT employee · Infosys</div></td><td style="padding: 12px 6px">Book · 2-share AC</td><td style="padding: 12px 6px">Move in 7 Dec</td><td style="padding: 12px 6px; color: #7A4A06; font-weight: 600">5 h</td><td style="padding: 12px 6px; text-align: right; white-space: nowrap"><button style="height: 36px; padding: 0 12px; border-radius: 8px; border: 0; background: #0F5C55; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600">Accept</button> <button style="height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #D9D6CE; background: #FFFFFF; font: inherit; font-size: 13px">Decline</button></td></tr>
+              <tr style="border-top: 1px solid #EFEDE6"><td style="padding: 12px 6px"><b>Sneha</b><div style="font-size: 12px; color: #5B6068">Student · JNTU</div></td><td style="padding: 12px 6px">Visit · in person</td><td style="padding: 12px 6px">Wed 2 Dec, 6:00 PM</td><td style="padding: 12px 6px">20 h</td><td style="padding: 12px 6px; text-align: right; white-space: nowrap"><button style="height: 36px; padding: 0 12px; border-radius: 8px; border: 0; background: #0F5C55; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600">Confirm</button> <button style="height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #D9D6CE; background: #FFFFFF; font: inherit; font-size: 13px">New time</button></td></tr>
+              <tr style="border-top: 1px solid #EFEDE6"><td style="padding: 12px 6px"><b>Divya</b><div style="font-size: 12px; color: #5B6068">IT employee · Deloitte</div></td><td style="padding: 12px 6px">Visit · video call</td><td style="padding: 12px 6px">Thu 3 Dec, 11:00 AM</td><td style="padding: 12px 6px">22 h</td><td style="padding: 12px 6px; text-align: right; white-space: nowrap"><button style="height: 36px; padding: 0 12px; border-radius: 8px; border: 0; background: #0F5C55; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600">Confirm</button> <button style="height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #D9D6CE; background: #FFFFFF; font: inherit; font-size: 13px">New time</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <section style="background: #FFFFFF; border: 1px solid #E7E4DC; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 17px">Highest pending rent</h2><button style="height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid #D9D6CE; background: #FFFFFF; font: inherit; font-size: 13px">Remind all on WhatsApp</button></div>
+          <div style="display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; border-top: 1px solid #EFEDE6"><span>Room 204B · Kavya</span><b>₹18,000</b></div>
+          <div style="display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; border-top: 1px solid #EFEDE6"><span>Room 107A · Harika</span><b>₹9,000</b></div>
+          <div style="display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; border-top: 1px solid #EFEDE6"><span>Room 312C · Manasa</span><b>₹7,500</b></div>
+        </section>
+        <section style="background: #FFFFFF; border: 1px solid #E7E4DC; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 17px">This week</h2>
+          <div style="font-size: 14px; display: flex; justify-content: space-between"><span>Move-out · 210A Ramya</span><span style="color: #5B6068">Thu 3 Dec</span></div>
+          <div style="font-size: 14px; display: flex; justify-content: space-between"><span>Move-in · 2 sharing AC (Priya)</span><span style="color: #5B6068">Mon 7 Dec</span></div>
+          <div style="font-size: 14px; display: flex; justify-content: space-between"><span>Weekly CCTV check due</span><span style="color: #7A4A06; font-weight: 600">Today</span></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

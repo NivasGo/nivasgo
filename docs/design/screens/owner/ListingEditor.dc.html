@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NivasGo Owner — Edit listing</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#0F5C55}a:hover{color:#0B4540}
+</style>
+</helmet>
+<div style="min-height: 1100px; background: #F6F5F1; font-family: Inter, sans-serif; color: #1B1F24; font-size: 14px; display: flex; flex-wrap: wrap">
+  <nav aria-label="Owner console" style="flex: 1 1 232px; max-width: 240px; min-width: 210px; background: #0F2E2B; color: #DCE9E6; padding: 20px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; align-items: center; gap: 8px; padding: 0 6px"><span style="width: 26px; height: 26px; border-radius: 7px; background: #F2B35E"></span><b style="font-size: 17px; color: #FFFFFF">NivasGo</b><span style="font-size: 11px; color: #9FC2BC">Owner</span></div>
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <a href="Dashboard.dc.html" style="padding: 9px 10px; border-radius: 8px; color: #DCE9E6; text-decoration: none">Dashboard</a>
+      <a href="BedMap.dc.html" style="padding: 9px 10px; border-radius: 8px; color: #DCE9E6; text-decoration: none">Beds</a>
+      <a href="Dashboard.dc.html" style="padding: 9px 10px; border-radius: 8px; color: #DCE9E6; text-decoration: none">Requests</a>
+      <a href="Dashboard.dc.html" style="padding: 9px 10px; border-radius: 8px; color: #DCE9E6; text-decoration: none">Residents</a>
+      <a href="Checkout.dc.html" style="padding: 9px 10px; border-radius: 8px; color: #DCE9E6; text-decoration: none">Payments</a>
+      <a href="ListingEditor.dc.html" style="padding: 9px 10px; border-radius: 8px; background: #1E524C; color: #FFFFFF; text-decoration: none; font-weight: 600">Listing</a>
+      <a href="Dashboard.dc.html" style="padding: 9px 10px; border-radius: 8px; color: #DCE9E6; text-decoration: none">Compliance</a>
+      <a href="Dashboard.dc.html" style="padding: 9px 10px; border-radius: 8px; color: #DCE9E6; text-decoration: none">Reviews</a>
+    </div>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; max-width: 1180px">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+      <div><h1 style="margin: 0; font-size: 22px; font-weight: 700">Listing · Sri Sai Ladies Hostel</h1><span style="font-size: 13px; color: #6B7078">Live on NivasGo · last updated today 9:40 AM</span></div>
+      <div style="display: flex; gap: 8px"><a href="/web/Listing.dc.html" style="height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid #DEDBD3; background: #FFFFFF; color: #1B1F24; text-decoration: none; display: flex; align-items: center">Preview</a><button style="height: 38px; padding: 0 16px; border-radius: 8px; border: 0; background: #0F5C55; color: #FFFFFF; font: inherit; font-weight: 600">Save changes</button></div>
+    </div>
+
+    <div style="display: flex; gap: 6px; border-bottom: 1px solid #E2E0D8; font-weight: 500">
+      <a href="ListingEditor.dc.html" style="padding: 10px 12px; border-bottom: 2px solid #0F5C55; color: #0F5C55; text-decoration: none">Photos</a>
+      <a href="ListingEditor.dc.html" style="padding: 10px 12px; color: #4A4F57; text-decoration: none">Rooms &amp; rent</a>
+      <a href="ListingEditor.dc.html" style="padding: 10px 12px; color: #4A4F57; text-decoration: none">Amenities</a>
+      <a href="ListingEditor.dc.html" style="padding: 10px 12px; color: #4A4F57; text-decoration: none">Food menu</a>
+      <a href="ListingEditor.dc.html" style="padding: 10px 12px; color: #4A4F57; text-decoration: none">House rules</a>
+      <a href="ListingEditor.dc.html" style="padding: 10px 12px; color: #4A4F57; text-decoration: none">Visit hours</a>
+    </div>
+
+    <div style="display: flex; gap: 20px; align-items: flex-start">
+      <section style="flex: 1; min-width: 0; background: #FFFFFF; border: 1px solid #E7E4DC; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; justify-content: space-between; align-items: center"><b style="font-size: 16px">Photos (8 of 20)</b><button style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #0F5C55; background: #FFFFFF; color: #0F5C55; font: inherit; font-weight: 600">Upload photos</button></div>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+          <sc-for list="{{ photos }}" as="p" hint-placeholder-count="8">
+            <figure style="margin: 0; display: flex; flex-direction: column; gap: 6px">
+              <div style="position: relative; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: #E9E7E1"><img src="{{ p.src }}" alt="{{ p.tag }}" style="width: 100%; height: 100%; object-fit: cover; display: block"><sc-if value="{{ p.cover }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 6px; top: 6px; font-size: 11px; font-weight: 600; background: #1B1F24; color: #FFFFFF; border-radius: 4px; padding: 2px 6px">Cover</span></sc-if></div>
+              <select aria-label="Photo label" style="height: 32px; border: 1px solid #DEDBD3; border-radius: 6px; font: inherit; font-size: 12px; background: #FFFFFF"><option>{{ p.tag }}</option></select>
+            </figure>
+          </sc-for>
+        </div>
+        <span style="font-size: 12px; color: #6B7078">Drag to reorder. Location data is removed from photos automatically. Add at least one photo of every room type, the bathroom and the food.</span>
+      </section>
+
+      <aside style="flex: 0 0 300px; display: flex; flex-direction: column; gap: 12px">
+        <section style="background: #FFFFFF; border: 1px solid #E7E4DC; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+          <b style="font-size: 15px">Listing quality</b>
+          <div style="height: 8px; border-radius: 4px; background: #EFEDE6"><div style="width: 80%; height: 8px; border-radius: 4px; background: #0F5C55"></div></div>
+          <span style="font-size: 13px; color: #6B7078">80% complete</span>
+          <span style="font-size: 13px">✓ Photos of every room type</span>
+          <span style="font-size: 13px">✓ Food menu for the week</span>
+          <span style="font-size: 13px; color: #9A3412">• Add a bathroom photo</span>
+          <span style="font-size: 13px; color: #9A3412">• Add visit hours for weekends</span>
+        </section>
+        <section style="background: #FFFFFF; border: 1px solid #E7E4DC; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; font-size: 13px">
+          <b style="font-size: 15px">Last 30 days</b>
+          <div style="display: flex; justify-content: space-between"><span>Listing views</span><b>1,284</b></div>
+          <div style="display: flex; justify-content: space-between"><span>Visit requests</span><b>37</b></div>
+          <div style="display: flex; justify-content: space-between"><span>Bookings</span><b>9</b></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = (id, tag, cover) => ({ src: '../../photos/' + id + '.jpg', tag, cover: !!cover });
+    return { photos: [
+      p('room-beds-neat', '3 sharing room', 1), p('room-twin-beds', '2 sharing AC room'),
+      p('desk-laptop', 'Study desk'), p('desk-corner', 'Study corner'),
+      p('food-thali', 'Food'), p('food-steel-plate', 'Food'),
+      p('hallway', 'Corridor'), p('building-pink', 'Building'),
+    ] };
+  }
+}
+</script>
+</body>
+</html>
