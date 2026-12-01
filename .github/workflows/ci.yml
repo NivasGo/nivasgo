@@ -1,0 +1,127 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  UV_VERSION: "0.13.10"
+  # Same digest as infra/docker-compose.yml (see docs/adr/0012-local-object-storage.md).
+  MINIO_IMAGE: cgr.dev/chainguard/minio@sha256:fdbc0d5b977a24ad86a8525f49c6bec64fe869742f92b9009957e67f80729ae4
+
+jobs:
+  api:
+    name: API (ruff + pytest on Postgres/PostGIS + MinIO)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    services:
+      postgres:
+        image: postgis/postgis:16-3.7
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-retries 30
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nivasgo_test
+      S3_ENDPOINT_URL: http://localhost:9000
+      S3_REGION: us-east-1
+      S3_BUCKET: nivasgo-test
+      S3_ACCESS_KEY_ID: nivasgo
+      S3_SECRET_ACCESS_KEY: nivasgo-ci-secret
+      S3_AUTO_CREATE_BUCKET: "true"
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start MinIO
+        # Service containers cannot take a command, so MinIO is started here.
+        run: |
+          docker run -d --name minio --user 0:0 -p 9000:9000 \
+            -e MINIO_ROOT_USER=nivasgo -e MINIO_ROOT_PASSWORD=nivasgo-ci-secret \
+            "$MINIO_IMAGE" server /data
+          for i in $(seq 1 30); do curl -sf http://localhost:9000/minio/health/live && break; sleep 1; done
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - name: pytest (fails on skips too: storage tests must run in CI)
+        shell: bash
+        run: |
+          uv run pytest -q -rs | tee pytest.log
+          ! grep -q "SKIPPED" pytest.log
+
+  web:
+    name: Web, admin and packages (lint, typecheck, test, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - name: Lint, typecheck, test
+        run: >-
+          pnpm turbo run lint typecheck test
+          --filter=@nivasgo/web --filter=@nivasgo/admin
+          --filter=@nivasgo/api-client --filter=@nivasgo/i18n --filter=@nivasgo/ui-tokens
+      - name: Build
+        run: pnpm turbo run build --filter=@nivasgo/web --filter=@nivasgo/admin
+
+  mobile:
+    name: Mobile (typecheck, lint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm turbo run typecheck lint --filter=@nivasgo/mobile
+
+  generated:
+    name: Generated code is up to date (gen:api, tokens, Telugu review list)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Export OpenAPI from the API (no server, no database)
+        working-directory: apps/api
+        run: uv sync --locked --no-dev && uv run --no-dev python -m scripts.export_openapi
+      - name: Regenerate the TypeScript client
+        run: pnpm --filter @nivasgo/api-client generate
+      - run: pnpm --filter @nivasgo/ui-tokens generate
+      - run: pnpm --filter @nivasgo/i18n review-file
+      - name: Fail if anything changed
+        run: |
+          if ! git diff --exit-code; then
+            echo "::error::Generated files are stale. Run 'pnpm gen:api' (and the ui-tokens/i18n generators) and commit."
+            exit 1
+          fi
+          test -z "$(git status --porcelain)" || { git status --porcelain; exit 1; }
