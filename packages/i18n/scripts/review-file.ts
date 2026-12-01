@@ -29,12 +29,18 @@ export function renderReviewFile(): string {
     "utf8",
   );
   const constants = [...catalog.matchAll(/^(\w+_TE) = "((?:[^"\\]|\\.)*)"/gm)].map(
-    ([, name, body]) => `| \`${name}\` (auth.otp) | ${esc(body ?? "")} | |`,
+    ([, name, body]) => `| \`${name}\` | ${esc(body ?? "")} | |`,
   );
   const inline = [
     ...catalog.matchAll(/TemplateDef\("([\w.]+)", "(\w+)", "te",\s*"((?:[^"\\]|\\.)*)"/g),
   ].map(([, event, channel, body]) => `| \`${event}\` / ${channel} | ${esc(body ?? "")} | |`);
   const templates = [...constants, ...inline];
+
+  // Labels in generated PDFs (resident register, rent roll, receipts).
+  const pdfText = readFileSync(new URL("../../../apps/api/app/pdf_text.py", import.meta.url), "utf8");
+  const pdf = [...pdfText.matchAll(/^(\w+_TE) = "((?:[^"\\]|\\.)*)"/gm)].map(
+    ([, name, body]) => `| \`${name}\` | ${esc(body ?? "")} | |`,
+  );
 
   const reviewed = [...reviewedTe].map((k) => `\`${k}\` = ${te[k]}`).join(", ");
   return [
@@ -65,6 +71,12 @@ export function renderReviewFile(): string {
     "| Template | Telugu draft | Corrected Telugu |",
     "|---|---|---|",
     ...templates,
+    "",
+    `## PDF labels (apps/api/app/pdf_text.py): ${pdf.length} to review`,
+    "",
+    "| Label | Telugu draft | Corrected Telugu |",
+    "|---|---|---|",
+    ...pdf,
     "",
   ].join("\n");
 }

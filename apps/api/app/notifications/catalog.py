@@ -71,6 +71,30 @@ CATALOG: list[TemplateDef] = [
 ]
 
 
+# --- resident consent at move-in (phase 5): the code proves the notice reached the resident's phone.
+CONSENT_EN = "NivasGo: {code} is your code to agree to the privacy notice for your stay at {property}. The PG and NivasGo keep your name, phone, masked ID, address and emergency contact for the resident register required by police. Give this code only to the PG staff in front of you."
+CONSENT_TE = "NivasGo: {property}లో మీ నివాసం కోసం గోప్యతా నోటీసుకు అంగీకరించడానికి మీ కోడ్ {code}. పోలీసులు కోరే నివాసితుల రిజిస్టర్ కోసం PG మరియు NivasGo మీ పేరు, ఫోన్, మాస్క్ చేసిన ID, చిరునామా, అత్యవసర సంప్రదింపు వివరాలు ఉంచుతాయి. ఈ కోడ్‌ను మీ ముందున్న PG సిబ్బందికి మాత్రమే ఇవ్వండి."
+CATALOG += [
+    TemplateDef("resident.consent_code", "sms_dlt", "en", CONSENT_EN, "security", ("code", "property"),
+                f"{PLACEHOLDER}-DLT-CONSENT-EN", priority="urgent", sensitive=True),
+    TemplateDef("resident.consent_code", "sms_dlt", "te", CONSENT_TE, "security", ("code", "property"),
+                f"{PLACEHOLDER}-DLT-CONSENT-TE", priority="urgent", sensitive=True),
+    TemplateDef("resident.consent_code", "whatsapp", "en", CONSENT_EN, "security", ("code", "property"),
+                f"{PLACEHOLDER}_resident_consent_code", priority="urgent", sensitive=True),
+    TemplateDef("resident.consent_code", "whatsapp", "te", CONSENT_TE, "security", ("code", "property"),
+                f"{PLACEHOLDER}_resident_consent_code", priority="urgent", sensitive=True),
+]
+
+# --- pending rent reminder (phase 5; phase 6 adds a UPI payment link).
+RENT_REMINDER_EN = "NivasGo: Hi {name}, your pending rent at {property} is {amount}. Please pay the PG. If you have already paid, please ignore this."
+RENT_REMINDER_TE = "NivasGo: నమస్తే {name}, {property}లో మీ బాకీ అద్దె {amount}. దయచేసి PGకి చెల్లించండి. ఇప్పటికే చెల్లించి ఉంటే దీన్ని పట్టించుకోవద్దు."
+CATALOG += [
+    TemplateDef("rent.reminder", ch, lang, body, "payments", ("name", "property", "amount"), pid)
+    for lang, body in (("en", RENT_REMINDER_EN), ("te", RENT_REMINDER_TE))
+    for ch, pid in (("sms_dlt", f"{PLACEHOLDER}-DLT-RENT-REMINDER-{lang.upper()}"),
+                    ("whatsapp", f"{PLACEHOLDER}_rent_reminder_v1"))
+]
+
 # --- visits & bookings (phase 4). One text per event and language, sent by SMS (DLT), WhatsApp and
 # email in that order of preference. Variables starting with "_" are WhatsApp quick-reply payloads:
 # never part of the visible text or the DLT values.

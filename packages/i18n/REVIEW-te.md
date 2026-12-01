@@ -511,29 +511,57 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 | `booking_no_bed` | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. NivasGo యాప్‌లో వేరే బెడ్ ఎంచుకోండి లేదా తిరస్కరించండి. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 19 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 21 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
 
 | Template | Telugu draft | Corrected Telugu |
 |---|---|---|
-| `OTP_TE` (auth.otp) | {code} మీ NivasGo లాగిన్ కోడ్. ఇది 5 నిమిషాల్లో గడువు ముగుస్తుంది. దీన్ని ఎవరితోనూ పంచుకోవద్దు. | |
-| `WA_OTP_TE` (auth.otp) | {code} మీ ధృవీకరణ కోడ్. మీ భద్రత కోసం, ఈ కోడ్‌ను ఎవరితోనూ పంచుకోవద్దు. | |
-| `VISIT_REQUESTED_TE` (auth.otp) | NivasGo: {name} {when}న {property}ను చూడాలనుకుంటున్నారు. NivasGo యాప్‌లో నిర్ధారించండి లేదా వేరే సమయం సూచించండి. | |
-| `VISIT_TIME_ACCEPTED_TE` (auth.otp) | NivasGo: {property} సందర్శనకు కొత్త సమయం {when}ను {name} అంగీకరించారు. | |
-| `VISIT_CANCELLED_TE` (auth.otp) | NivasGo: {when}న {property} సందర్శనను {name} రద్దు చేశారు. | |
-| `VISIT_CONFIRMED_TE` (auth.otp) | NivasGo: {property} సందర్శన {when}కి నిర్ధారించబడింది. చిరునామా: {address}. ఫోన్: {phone}. | |
-| `VISIT_NEW_TIME_TE` (auth.otp) | NivasGo: {property} కొత్త సందర్శన సమయం సూచించారు: {when}. NivasGo యాప్‌లో అంగీకరించండి లేదా వేరే సమయం ఎంచుకోండి. | |
-| `VISIT_DECLINED_TE` (auth.otp) | NivasGo: {property} మీ సందర్శనను స్వీకరించలేకపోయారు. కారణం: {reason}. | |
-| `VISIT_EXPIRED_TE` (auth.otp) | NivasGo: {property} సమయానికి స్పందించనందున మీ సందర్శన అభ్యర్థన గడువు ముగిసింది. | |
-| `BOOKING_REQUESTED_TE` (auth.otp) | NivasGo: {property}లో బుక్ చేయడానికి {name} అభ్యర్థన పంపారు: {room}, చేరిక {move_in}. NivasGoలో అంగీకరించండి లేదా తిరస్కరించండి. | |
-| `BOOKING_ACCEPTED_TE` (auth.otp) | NivasGo: {property} మీ అభ్యర్థనను అంగీకరించి బెడ్ ఉంచారు. నిర్ధారించడానికి {pay_by} లోపు {amount} బుకింగ్ మొత్తం చెల్లించండి. | |
-| `BOOKING_DECLINED_TE` (auth.otp) | NivasGo: {property} మీ బుకింగ్ అభ్యర్థనను తిరస్కరించారు. కారణం: {reason}. | |
-| `BOOKING_CONFIRMED_TE` (auth.otp) | NivasGo: {property}లో మీ బుకింగ్ నిర్ధారించబడింది. చేరిక {move_in}. చిరునామా: {address}. ఫోన్: {phone}. | |
-| `BOOKING_CANCELLED_TE` (auth.otp) | NivasGo: {property}లో బుకింగ్ రద్దు చేయబడింది. కారణం: {reason}. | |
-| `BOOKING_EXPIRED_TE` (auth.otp) | NivasGo: {property} బుకింగ్ అభ్యర్థన పూర్తికాకముందే గడువు ముగిసింది. | |
-| `BOOKING_HOLD_RELEASED_TE` (auth.otp) | NivasGo: బుకింగ్ మొత్తం సమయానికి చెల్లించనందున {property}లో ఉంచిన బెడ్ మళ్లీ ఖాళీ అయింది. | |
+| `OTP_TE` | {code} మీ NivasGo లాగిన్ కోడ్. ఇది 5 నిమిషాల్లో గడువు ముగుస్తుంది. దీన్ని ఎవరితోనూ పంచుకోవద్దు. | |
+| `WA_OTP_TE` | {code} మీ ధృవీకరణ కోడ్. మీ భద్రత కోసం, ఈ కోడ్‌ను ఎవరితోనూ పంచుకోవద్దు. | |
+| `CONSENT_TE` | NivasGo: {property}లో మీ నివాసం కోసం గోప్యతా నోటీసుకు అంగీకరించడానికి మీ కోడ్ {code}. పోలీసులు కోరే నివాసితుల రిజిస్టర్ కోసం PG మరియు NivasGo మీ పేరు, ఫోన్, మాస్క్ చేసిన ID, చిరునామా, అత్యవసర సంప్రదింపు వివరాలు ఉంచుతాయి. ఈ కోడ్‌ను మీ ముందున్న PG సిబ్బందికి మాత్రమే ఇవ్వండి. | |
+| `RENT_REMINDER_TE` | NivasGo: నమస్తే {name}, {property}లో మీ బాకీ అద్దె {amount}. దయచేసి PGకి చెల్లించండి. ఇప్పటికే చెల్లించి ఉంటే దీన్ని పట్టించుకోవద్దు. | |
+| `VISIT_REQUESTED_TE` | NivasGo: {name} {when}న {property}ను చూడాలనుకుంటున్నారు. NivasGo యాప్‌లో నిర్ధారించండి లేదా వేరే సమయం సూచించండి. | |
+| `VISIT_TIME_ACCEPTED_TE` | NivasGo: {property} సందర్శనకు కొత్త సమయం {when}ను {name} అంగీకరించారు. | |
+| `VISIT_CANCELLED_TE` | NivasGo: {when}న {property} సందర్శనను {name} రద్దు చేశారు. | |
+| `VISIT_CONFIRMED_TE` | NivasGo: {property} సందర్శన {when}కి నిర్ధారించబడింది. చిరునామా: {address}. ఫోన్: {phone}. | |
+| `VISIT_NEW_TIME_TE` | NivasGo: {property} కొత్త సందర్శన సమయం సూచించారు: {when}. NivasGo యాప్‌లో అంగీకరించండి లేదా వేరే సమయం ఎంచుకోండి. | |
+| `VISIT_DECLINED_TE` | NivasGo: {property} మీ సందర్శనను స్వీకరించలేకపోయారు. కారణం: {reason}. | |
+| `VISIT_EXPIRED_TE` | NivasGo: {property} సమయానికి స్పందించనందున మీ సందర్శన అభ్యర్థన గడువు ముగిసింది. | |
+| `BOOKING_REQUESTED_TE` | NivasGo: {property}లో బుక్ చేయడానికి {name} అభ్యర్థన పంపారు: {room}, చేరిక {move_in}. NivasGoలో అంగీకరించండి లేదా తిరస్కరించండి. | |
+| `BOOKING_ACCEPTED_TE` | NivasGo: {property} మీ అభ్యర్థనను అంగీకరించి బెడ్ ఉంచారు. నిర్ధారించడానికి {pay_by} లోపు {amount} బుకింగ్ మొత్తం చెల్లించండి. | |
+| `BOOKING_DECLINED_TE` | NivasGo: {property} మీ బుకింగ్ అభ్యర్థనను తిరస్కరించారు. కారణం: {reason}. | |
+| `BOOKING_CONFIRMED_TE` | NivasGo: {property}లో మీ బుకింగ్ నిర్ధారించబడింది. చేరిక {move_in}. చిరునామా: {address}. ఫోన్: {phone}. | |
+| `BOOKING_CANCELLED_TE` | NivasGo: {property}లో బుకింగ్ రద్దు చేయబడింది. కారణం: {reason}. | |
+| `BOOKING_EXPIRED_TE` | NivasGo: {property} బుకింగ్ అభ్యర్థన పూర్తికాకముందే గడువు ముగిసింది. | |
+| `BOOKING_HOLD_RELEASED_TE` | NivasGo: బుకింగ్ మొత్తం సమయానికి చెల్లించనందున {property}లో ఉంచిన బెడ్ మళ్లీ ఖాళీ అయింది. | |
 | `whatsapp.bot_reply` / whatsapp | {text} | |
 | `availability.weekly_check` / whatsapp | {property}: {beds} బెడ్లు ఖాళీగా చూపిస్తున్నాయి. సరైతే 'అవును' అని పంపండి. | |
 | `system.test_email` / email_ses | ఇది NivasGo నుండి పరీక్ష ఇమెయిల్ ({env}). | |
+
+## PDF labels (apps/api/app/pdf_text.py): 21 to review
+
+| Label | Telugu draft | Corrected Telugu |
+|---|---|---|
+| `REGISTER_TITLE_TE` | నివాసితుల రిజిస్టర్ | |
+| `RENT_ROLL_TITLE_TE` | అద్దె జాబితా | |
+| `COL_ROOM_BED_TE` | గది / బెడ్ | |
+| `COL_NAME_TE` | పేరు | |
+| `COL_PHONE_TE` | ఫోన్ | |
+| `COL_GENDER_TE` | లింగం | |
+| `COL_ID_TE` | గుర్తింపు (మాస్క్ చేసినది) | |
+| `COL_ADDRESS_TE` | శాశ్వత చిరునామా | |
+| `COL_WORK_TE` | వృత్తి | |
+| `COL_EMERGENCY_TE` | అత్యవసర సంప్రదింపు | |
+| `COL_MOVE_IN_TE` | చేరిక | |
+| `COL_POLICE_TE` | పోలీసు ధృవీకరణ | |
+| `COL_RENT_TE` | నెల అద్దె | |
+| `COL_PENDING_TE` | బాకీ అద్దె | |
+| `COL_DEPOSIT_TE` | ఉన్న డిపాజిట్ | |
+| `TOTAL_TE` | మొత్తం | |
+| `GENERATED_TE` | {when}న {who} రూపొందించారు · వ్యక్తిగత సమాచారం ఉంది: జాగ్రత్తగా ఉంచండి, పోలీసులకు లేదా చట్టం కోరినప్పుడు మాత్రమే పంచుకోండి. | |
+| `POLICE_VERIFIED_TE` | ధృవీకరించబడింది | |
+| `POLICE_SUBMITTED_TE` | సమర్పించబడింది | |
+| `POLICE_NOT_STARTED_TE` | ప్రారంభించలేదు | |
+| `POLICE_REJECTED_TE` | తిరస్కరించబడింది | |
