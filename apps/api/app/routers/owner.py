@@ -159,7 +159,7 @@ class PropertySettings(BaseModel):
     food_included: bool
     veg_only: bool
     meals: list[str]
-    food_menu: dict | None
+    food_menu: dict[Day, MealDayIn] | None
     amenities: list[str]
     house_rules: list[str]
     gate_closes_at: time | None

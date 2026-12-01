@@ -2609,7 +2609,7 @@ export type PropertySettings = {
      * Food Menu
      */
     food_menu: {
-        [key: string]: unknown;
+        [key: string]: MealDayIn;
     } | null;
     /**
      * Amenities
