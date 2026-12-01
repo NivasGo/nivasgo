@@ -27,10 +27,13 @@ export async function checkApi(
   baseUrl: string,
   options: { timeoutMs?: number; fetch?: typeof fetch } = {},
 ): Promise<ApiStatus> {
+  // AbortController + timer rather than AbortSignal.timeout(): works on Node, browsers and Hermes.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? 3000);
   try {
     const { data, error, response } = await health({
       client: createApiClient(baseUrl, options.fetch),
-      signal: AbortSignal.timeout(options.timeoutMs ?? 3000),
+      signal: controller.signal,
     });
     // The generated client reports network failures as `error` with no response, not a throw.
     if (!response) {
@@ -43,5 +46,7 @@ export async function checkApi(
     return { state: "unreachable", reason: `HTTP ${response.status}` };
   } catch (e) {
     return { state: "unreachable", reason: e instanceof Error ? e.name : "network error" };
+  } finally {
+    clearTimeout(timer);
   }
 }

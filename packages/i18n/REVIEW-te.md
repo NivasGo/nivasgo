@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 59 to review
+## UI strings (packages/i18n/src/te.ts): 61 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -58,6 +58,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `login.phone` | Mobile number | మొబైల్ నంబర్ | |
 | `login.sendOtp` | Send OTP | OTP పంపండి | |
 | `login.notYet` | Login is not enabled yet. | లాగిన్ ఇంకా అందుబాటులో లేదు. | |
+| `mode.tenant` | Find a bed | బెడ్ వెతకండి | |
+| `mode.owner` | I run a PG | నేను PG నడుపుతున్నాను | |
 | `admin.title` | NivasGo admin console | NivasGo అడ్మిన్ కన్సోల్ | |
 | `admin.signIn` | Sign in | సైన్ ఇన్ | |
 | `admin.email` | Work email | ఆఫీస్ ఇమెయిల్ | |

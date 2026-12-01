@@ -63,6 +63,8 @@ export const te: Record<MessageKey, string> = {
   "login.phone": "మొబైల్ నంబర్",
   "login.sendOtp": "OTP పంపండి",
   "login.notYet": "లాగిన్ ఇంకా అందుబాటులో లేదు.",
+  "mode.tenant": "బెడ్ వెతకండి",
+  "mode.owner": "నేను PG నడుపుతున్నాను",
   "admin.title": "NivasGo అడ్మిన్ కన్సోల్",
   "admin.signIn": "సైన్ ఇన్",
   "admin.email": "ఆఫీస్ ఇమెయిల్",

@@ -14,8 +14,8 @@
     "@nivasgo/i18n": "workspace:*",
     "@nivasgo/ui-tokens": "workspace:*",
     "next": "16.4.6",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
   },
   "devDependencies": {
     "@nivasgo/config": "workspace:*",

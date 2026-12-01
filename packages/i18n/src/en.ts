@@ -67,6 +67,8 @@ export const en = {
   "login.phone": "Mobile number",
   "login.sendOtp": "Send OTP",
   "login.notYet": "Login is not enabled yet.",
+  "mode.tenant": "Find a bed",
+  "mode.owner": "I run a PG",
   "admin.title": "NivasGo admin console",
   "admin.signIn": "Sign in",
   "admin.email": "Work email",
