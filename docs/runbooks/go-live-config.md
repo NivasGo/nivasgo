@@ -49,25 +49,46 @@ Legend: **S** secret (secret store only) · **P** plain config · **B** exposed 
 
 ### Messaging (ADR 0015)
 
-| Variable                                                                    | Kind | Values                                                                                   |
-| --------------------------------------------------------------------------- | ---- | ---------------------------------------------------------------------------------------- |
-| `SMS_ADAPTER`                                                               | P    | `log` (dev) · a DLT gateway adapter (phase 4: `msg91`, `gupshup`)                        |
-| `DLT_ENTITY_ID`                                                             | P    | TRAI DLT Principal Entity ID                                                             |
-| `SMS_SENDER_HEADER`                                                         | P    | 6-letter header, e.g. `NIVSGO`                                                           |
-| `WHATSAPP_ADAPTER`                                                          | P    | `log` · `cloud_api`                                                                      |
-| `WA_PHONE_NUMBER_ID`                                                        | P    | Meta phone number id                                                                     |
-| `WA_ACCESS_TOKEN`                                                           | S    | System-user token, `whatsapp_business_messaging`                                         |
-| `WA_APP_SECRET`                                                             | S    | Verifies webhook signatures                                                              |
-| `WA_VERIFY_TOKEN`                                                           | S    | Webhook verification token you choose                                                    |
-| `EMAIL_ADAPTER`                                                             | P    | `smtp` (Mailpit locally) · `ses`                                                         |
-| `SES_REGION`                                                                | P    | `ap-south-1`                                                                             |
-| `SES_CONFIGURATION_SET`                                                     | P    | Configuration set with the SNS event destination                                         |
-| `SES_SNS_TOPIC_ARNS`                                                        | P    | Comma-separated topic ARNs allowed to post bounces/complaints                            |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_STARTTLS` | S/P  | Only with `EMAIL_ADAPTER=smtp` (e.g. SES SMTP)                                           |
-| `EMAIL_FROM`                                                                | P    | `NivasGo <no-reply@<domain>>`                                                            |
-| `PUSH_ADAPTER`                                                              | P    | `log` · `expo`                                                                           |
-| `EXPO_ACCESS_TOKEN`                                                         | S    | Only if Expo "enhanced push security" is on                                              |
-| `NOTIFICATION_PROVIDER_IDS`                                                 | P    | JSON: `{"auth.otp/sms_dlt/en": "<DLT template id>", …}` (catalog ids marked PLACEHOLDER) |
+| Variable                                                                    | Kind | Values                                                                                                                                                                              |
+| --------------------------------------------------------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SMS_ADAPTER`                                                               | P    | `log` (dev) · `msg91` · `gupshup`                                                                                                                                                   |
+| `MSG91_AUTH_KEY`                                                            | S    | MSG91 → API → Auth key (header `authkey`)                                                                                                                                           |
+| `MSG91_TEMPLATE_MAP`                                                        | P    | JSON `{"<DLT template id>": "<MSG91 template id>"}`. In the MSG91 panel each template carries the DLT template id and sender id; name its variables `var1`, `var2`, … in DLT order. |
+| `GUPSHUP_USER_ID`, `GUPSHUP_PASSWORD`                                       | S    | Gupshup Enterprise SMS account (DLT entity, header and templates registered with Gupshup)                                                                                           |
+| `DLT_ENTITY_ID`                                                             | P    | TRAI DLT Principal Entity ID                                                                                                                                                        |
+| `SMS_SENDER_HEADER`                                                         | P    | 6-letter header, e.g. `NIVSGO`                                                                                                                                                      |
+| `WHATSAPP_ADAPTER`                                                          | P    | `log` · `cloud_api`                                                                                                                                                                 |
+| `WA_PHONE_NUMBER_ID`                                                        | P    | Meta phone number id                                                                                                                                                                |
+| `WA_ACCESS_TOKEN`                                                           | S    | System-user token, `whatsapp_business_messaging`                                                                                                                                    |
+| `WA_APP_SECRET`                                                             | S    | Verifies webhook signatures                                                                                                                                                         |
+| `WA_VERIFY_TOKEN`                                                           | S    | Webhook verification token you choose                                                                                                                                               |
+| `EMAIL_ADAPTER`                                                             | P    | `smtp` (Mailpit locally) · `ses`                                                                                                                                                    |
+| `SES_REGION`                                                                | P    | `ap-south-1`                                                                                                                                                                        |
+| `SES_CONFIGURATION_SET`                                                     | P    | Configuration set with the SNS event destination                                                                                                                                    |
+| `SES_SNS_TOPIC_ARNS`                                                        | P    | Comma-separated topic ARNs allowed to post bounces/complaints                                                                                                                       |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_STARTTLS` | S/P  | Only with `EMAIL_ADAPTER=smtp` (e.g. SES SMTP)                                                                                                                                      |
+| `EMAIL_FROM`                                                                | P    | `NivasGo <no-reply@<domain>>`                                                                                                                                                       |
+| `PUSH_ADAPTER`                                                              | P    | `log` · `expo`                                                                                                                                                                      |
+| `EXPO_ACCESS_TOKEN`                                                         | S    | Only if Expo "enhanced push security" is on                                                                                                                                         |
+| `NOTIFICATION_PROVIDER_IDS`                                                 | P    | JSON: `{"auth.otp/sms_dlt/en": "<DLT template id>", …}` (catalog ids marked PLACEHOLDER)                                                                                            |
+
+### Visits & bookings (phase 4, `app/requests.py`)
+
+| Variable                | Kind | Default | Notes                                                                            |
+| ----------------------- | ---- | ------- | -------------------------------------------------------------------------------- |
+| `MAX_OPEN_REQUESTS`     | P    | `5`     | Open visits + bookings per tenant                                                |
+| `REQUEST_RESPOND_HOURS` | P    | `12`    | Owner must reply; then the request expires (visits: also 30 min before the slot) |
+| `BOOKING_HOLD_HOURS`    | P    | `24`    | A held bed waits this long for the booking amount, then is released              |
+
+Message templates to register (all in English and Telugu, text in `app/notifications/catalog.py`):
+SMS DLT templates and WhatsApp templates for `visit.requested`, `visit.time_accepted`,
+`visit.cancelled`, `visit.confirmed`, `visit.new_time_proposed`, `visit.declined`, `visit.expired`,
+`booking.requested`, `booking.accepted`, `booking.declined`, `booking.confirmed`, `booking.cancelled`,
+`booking.expired`, `booking.hold_released` (28 SMS + 28 WhatsApp; ids via `NOTIFICATION_PROVIDER_IDS`).
+The WhatsApp `booking.requested` template needs **two quick-reply buttons** ("Accept", "Decline"):
+NivasGo sends a signed payload per button and the webhook acts on the tap (owner/warden only).
+Until a template id is set, that channel fails and the message falls back to the next channel
+(SMS → WhatsApp → email); if every channel fails it is recorded as undeliverable.
 
 ### Maps & geocoding (phase 3, `app/integrations/maps.py`)
 

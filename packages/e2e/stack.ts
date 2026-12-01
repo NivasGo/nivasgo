@@ -21,6 +21,11 @@ export function compose(...args: string[]): string {
   });
 }
 
+/** Clears OTP rate-limit counters in the LOCAL database (tests that log the same owner in often). */
+export function clearRateLimits(): void {
+  compose("db", "psql", "-U", "postgres", "-d", "nivasgo", "-qc", "DELETE FROM rate_limit_events");
+}
+
 /** A random, valid Indian mobile number that the seed never uses (+91 8xxxxxxxxx). */
 export function randomPhone(): string {
   const digits = Array.from({ length: 9 }, () => Math.floor(Math.random() * 10)).join("");
