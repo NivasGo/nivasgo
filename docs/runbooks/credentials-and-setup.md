@@ -1,0 +1,80 @@
+# Credentials to obtain and production setup
+
+Nothing in development or CI calls a real provider. Before staging/production, collect the items
+below. Never commit them: they go into the deployment's secret store and the API's environment
+(see `apps/api/.env.example`). The API refuses to start in production while dev defaults remain.
+
+## 1. SMS (TRAI DLT): OTP channel #1
+
+Register on a DLT portal (Jio, Vodafone Idea "Vilpower", Airtel, BSNL or Tata) as a Principal Entity.
+
+| Item                                                | Where it goes                                                 | Notes                                                                                                                                                                                                                 |
+| --------------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Principal Entity ID (PE ID)                         | `DLT_ENTITY_ID`                                               | Needs company PAN, GST/incorporation certificate, authorised signatory letter.                                                                                                                                        |
+| Sender header (6 letters, e.g. `NIVSGO`)            | `SMS_SENDER_HEADER`                                           | Register as **Transactional/Service-Implicit** for OTP.                                                                                                                                                               |
+| Content template IDs: `auth.otp` English and Telugu | `NOTIFICATION_PROVIDER_IDS` (`auth.otp/sms_dlt/en`, `.../te`) | Register the exact text from `app/notifications/catalog.py` (`OTP_EN`, `OTP_TE`) with `{#var#}` for the code. Telugu is a separate Unicode template. Settle the Telugu wording in `packages/i18n/REVIEW-te.md` first. |
+| SMS gateway account + API key                       | new `SmsProvider` implementation + its env vars               | Choose a gateway that accepts DLT entity/template ids (e.g. MSG91, Gupshup, Kaleyra, Exotel). **Paid service: decide before signing up.** Then implement `SmsProvider.send_dlt` and set `SMS_ADAPTER`.                |
+
+## 2. WhatsApp Cloud API: OTP fallback + owner bot
+
+| Item                                                         | Where it goes                                                          | Notes                                                                         |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Meta Business account (verified) + WhatsApp Business Account | Meta Business Manager                                                  | Business verification needs company documents.                                |
+| Phone number ID                                              | `WA_PHONE_NUMBER_ID`                                                   | A number not already on the WhatsApp app.                                     |
+| Permanent access token (system user)                         | `WA_ACCESS_TOKEN`                                                      | Scope `whatsapp_business_messaging`.                                          |
+| App secret                                                   | `WA_APP_SECRET`                                                        | Verifies webhook signatures.                                                  |
+| Webhook verify token (you choose)                            | `WA_VERIFY_TOKEN`                                                      | Callback URL `https://api.<domain>/webhooks/whatsapp`.                        |
+| Template: authentication OTP (en, te)                        | `NOTIFICATION_PROVIDER_IDS` (`auth.otp/whatsapp/en`, `/te`)            | Category **Authentication**, copy-code button. Name e.g. `nivasgo_login_otp`. |
+| Template: `availability_check_v1` (en, te)                   | `NOTIFICATION_PROVIDER_IDS` (`availability.weekly_check/whatsapp/...`) | Category Utility; two body variables (property, beds).                        |
+| Pricing                                                      |                                                                        | Conversation-based charges apply: **paid, confirm before go-live.**           |
+
+## 3. Email: AWS SES in ap-south-1 (Mumbai)
+
+| Item                                                                | Where it goes                                               | Notes                                                                                             |
+| ------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| AWS account, SES in **ap-south-1**                                  |                                                             |                                                                                                   |
+| Verified sending domain (DKIM CNAMEs, custom MAIL FROM, SPF, DMARC) | DNS                                                         | e.g. `mail.nivasgo.in`.                                                                           |
+| Production access (leave the SES sandbox)                           | AWS support request                                         | Describe transactional use and bounce handling.                                                   |
+| Configuration set with an SNS event destination (Bounce, Complaint) | `SES_CONFIGURATION_SET`, `SES_SNS_TOPIC_ARNS`               | SNS HTTPS subscription to `https://api.<domain>/webhooks/ses`; the API confirms it automatically. |
+| IAM credentials limited to `ses:SendEmail`                          | API runtime role (preferred) or SMTP credentials (`SMTP_*`) | Choose `EMAIL_ADAPTER=ses` (API) or `smtp` with SES SMTP credentials.                             |
+| From address                                                        | `EMAIL_FROM`                                                | e.g. `NivasGo <no-reply@nivasgo.in>`.                                                             |
+
+## 4. Cloudflare R2: files
+
+| Item                                                                                                                 | Where it goes                               |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Account ID + S3 endpoint `https://<account-id>.r2.cloudflarestorage.com`                                             | `S3_ENDPOINT_URL`, `S3_PUBLIC_ENDPOINT_URL` |
+| API token with Object Read & Write on both buckets                                                                   | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`  |
+| Bucket `nivasgo-private` (no public access)                                                                          | `S3_PRIVATE_BUCKET`                         |
+| Bucket `nivasgo-media` + custom domain (e.g. `media.nivasgo.in`)                                                     | `S3_MEDIA_BUCKET`, `MEDIA_PUBLIC_BASE_URL`  |
+| CORS on `nivasgo-private`: allow `PUT` from `https://nivasgo.in` and `https://www.nivasgo.in`, header `Content-Type` | R2 dashboard                                |
+
+Set `S3_REGION=auto`, `S3_AUTO_CREATE_BUCKET=false`. The R2 public domain is new infrastructure:
+confirm before enabling it.
+
+## 5. Push (Expo): later, when push is used
+
+Expo account and project (EAS), `EXPO_ACCESS_TOKEN` if "enhanced push security" is enabled, FCM
+credentials (Android) and an APNs key (iOS) uploaded to EAS.
+
+## 6. Generated secrets (no provider)
+
+`APP_SECRET`, `JWT_KEYS`, `TOTP_ENCRYPTION_KEY`, `WA_VERIFY_TOKEN`: generate as in
+`apps/api/.env.example`; rotation in `docs/runbooks/secrets-and-keys.md`.
+
+## 7. Production database and app settings
+
+```sql
+ALTER DATABASE nivasgo SET nivasgo.environment = 'production';   -- blocks demo photos
+```
+
+`APP_ENV=production`, `TRUST_PROXY_HEADERS=true` behind Cloudflare, `COOKIE_SECURE` unset (Secure).
+Run `python -m scripts.sync_templates` on each deploy so the template registry matches the catalog.
+
+## 8. Legal review before go-live
+
+- Retention: ID images 90 days after move-out; resident register data 3 years
+  (`ID_DOCUMENT_RETENTION_DAYS`, `RESIDENT_REGISTER_RETENTION_DAYS`). Police rules may require
+  keeping the register longer.
+- Terms of use and privacy notice text and versions (`TERMS_VERSION`, `PRIVACY_NOTICE_VERSION`).
+- Masked-Aadhaar-only rule for ID uploads and the wording shown to owners.

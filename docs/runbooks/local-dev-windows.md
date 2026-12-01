@@ -67,26 +67,53 @@ caches). The production image runs as an unprivileged user.
      -LocalPort 8000,8091 -Action Allow -Profile Private
    ```
 5. `pnpm dev` (for the API), then in a second terminal `pnpm dev:mobile` and scan the QR code.
-   The login screen shows **API connected · v0.1.0**.
+   The login screen shows **API connected · v0.2.0**. Log in with a demo number (section 5); the
+   refresh token is kept in the phone's secure storage, so the app stays logged in after a restart.
 
 Android emulator: use `http://10.0.2.2:8000`. Presigned photo URLs point at `localhost:9100`, which
 a phone cannot reach; set `S3_PUBLIC_ENDPOINT_URL` to the LAN IP in `apps/api/.env` when photo
 uploads from the phone are built.
 
-## 5. Everyday commands
+## 5. Logging in and trying the flows
+
+Nothing is sent to real phones or inboxes. In development every SMS/WhatsApp message (including OTP
+codes) is copied into **Mailpit**: http://localhost:8125 (subject `[DEV sms_dlt] auth.otp to ...`).
+Emails go to Mailpit directly. The worker log shows metadata only, never codes.
+
+The seed prints the demo numbers (all fictional):
+
+| Phone           | Who                         | Try                                                      |
+| --------------- | --------------------------- | -------------------------------------------------------- |
+| +91 90000 10001 | Owner, Sri Sai Hostels      | Web http://localhost:3100/login → /owner, upload a photo |
+| +91 90000 19998 | Warden, Sri Sai Hostels     | Web /owner (can upload, cannot manage the team)          |
+| +91 90000 19997 | Tenant                      | Web or mobile                                            |
+| +91 90000 19999 | Demo Admin (platform_admin) | Admin http://localhost:3101 → OTP → TOTP                 |
+
+- **Web:** enter the number (without +91), open Mailpit, type the 6-digit code, tick the terms box.
+- **Admin:** the first login asks you to enrol TOTP: scan the QR with any authenticator app (Google
+  Authenticator, Microsoft Authenticator, 1Password, Aegis…), enter its code, and save the recovery
+  codes. Later logins ask for the authenticator code. 30 minutes idle = logged out.
+- **Photo flow:** as an owner on /owner, choose a property, add a JPEG/PNG photo → it is uploaded
+  straight to MinIO, GPS/EXIF stripped and converted to WebP, and shows **Waiting for review** with a
+  private preview. In the admin dashboard approve it → it is copied to the public media bucket and the
+  owner sees **Approved** (served from `http://localhost:9100/nivasgo-media/p/<id>.webp`).
+- **Email:** `docker compose -f infra/docker-compose.yml exec api python -m scripts.notify_test --email you@example.com`
+- Start over (also resets the demo admin's TOTP): `pnpm --filter @nivasgo/api seed:reset`.
+
+## 6. Everyday commands
 
 ```powershell
 pnpm test                                   # API tests in Docker + package tests
 pnpm lint; pnpm typecheck; pnpm build
 pnpm gen:api                                # after changing API routes/models; commit the diff
-pnpm --filter @nivasgo/api seed:reset       # fresh demo data (prints dev bearer tokens)
+pnpm --filter @nivasgo/api seed:reset       # fresh demo data (prints the demo phone numbers)
 docker compose -f infra/docker-compose.yml logs -f api worker
 docker compose -f infra/docker-compose.yml exec db psql -U postgres -d nivasgo
 pnpm dev:down                               # stop; add -v to also wipe data:
 docker compose -f infra/docker-compose.yml down -v
 ```
 
-## 6. Troubleshooting
+## 7. Troubleshooting
 
 | Symptom                                                     | Fix                                                                                                               |
 | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -95,4 +122,6 @@ docker compose -f infra/docker-compose.yml down -v
 | Web shows **API not reachable**                             | `docker compose -f infra/docker-compose.yml ps`; `logs api`. Web reads `API_URL` (default http://localhost:8000). |
 | Shell scripts fail with `\r` errors                         | A file got CRLF endings: `git add --renormalize .` (`.gitattributes` enforces LF).                                |
 | Expo Go cannot connect                                      | Wrong LAN IP, phone on another network, or firewall rule missing (section 4).                                     |
+| No OTP in Mailpit                                           | `docker compose -f infra/docker-compose.yml logs worker`; codes are mirrored only with `APP_ENV=development`.     |
+| `429 rate_limited` while testing login                      | 3 codes per 15 min per phone. Wait, or `pnpm --filter @nivasgo/api seed:reset`.                                   |
 | `seed: data already present`                                | Expected; use `seed:reset` to start over.                                                                         |
