@@ -69,6 +69,8 @@ docs/adr/           Decision records. docs/runbooks/ how-tos. docs/design/ the U
 - Keep a consent version + timestamp per resident.
 - No personal data in public endpoints, logs, analytics, URLs or error messages.
 - Public listings show locality only (no address, no coordinates) until a visit or booking is accepted.
+  Distances, distance sorts and map circles use `properties.public_location` (fuzzed 150–400 m by a
+  trigger, ADR 0016), never the real location. Device location never leaves the browser.
 - Every operator query is scoped by `operator_id`, with tests proving another operator gets 404.
 - Every read or export of resident data and every admin/authority action is written to `audit_log`.
 - Authority access: read-only, jurisdiction-scoped; resident data only via an approved, time-boxed
@@ -83,6 +85,10 @@ docs/adr/           Decision records. docs/runbooks/ how-tos. docs/design/ the U
 - Photos go through `app/photos.py`: location/EXIF stripped, resized, WebP. No exceptions, including
   seed/demo data. Demo photos carry `is_demo = true` and are blocked in production (app + DB).
 - ID documents: never a full Aadhaar image; only UIDAI masked Aadhaar or other IDs (`doc_kind`).
+- External services (maps, SMS, WhatsApp, email, push, payments) go through adapters in
+  `app/integrations/` or `app/notifications/`: a simulated dev adapter + real adapters chosen by env,
+  degrading gracefully (never crash), health logged to `integration_events` (codes only). Every
+  variable is listed in `docs/runbooks/go-live-config.md`. Secrets never go in the database.
 - Messages only via `notify()` (one outbox, ADR 0015) from a registered template (event, channel,
   language). SMS only DLT templates; email via AWS SES (ap-south-1); WhatsApp via the Cloud API.
 - Never log OTP codes, tokens, TOTP secrets or message text.

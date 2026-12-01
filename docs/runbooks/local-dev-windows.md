@@ -74,6 +74,15 @@ Android emulator: use `http://10.0.2.2:8000`. Presigned photo URLs point at `loc
 a phone cannot reach; set `S3_PUBLIC_ENDPOINT_URL` to the LAN IP in `apps/api/.env` when photo
 uploads from the phone are built.
 
+Two things that bite on Windows:
+
+- **Start Expo from a terminal whose path starts with `C:` (capital).** Some VS Code terminals start
+  in `c:\Users\…`; Metro then fails with "Unable to resolve `c:\C:\…\app\(tabs)\_layout.tsx`".
+  Run `cd C:\Users\<you>\OneDrive\Documents\nivasgo` first.
+- **Photos on the phone** come from `MEDIA_PUBLIC_BASE_URL` (default `http://localhost:9100/…`),
+  which on a phone means the phone itself. Set it to your PC's LAN IP in `apps/api/.env`
+  (`MEDIA_PUBLIC_BASE_URL=http://192.168.x.x:9100/nivasgo-media`) and restart the API.
+
 ## 5. Logging in and trying the flows
 
 Nothing is sent to real phones or inboxes. In development every SMS/WhatsApp message (including OTP
