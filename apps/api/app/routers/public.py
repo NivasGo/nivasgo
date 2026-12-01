@@ -12,7 +12,7 @@ router = APIRouter(prefix="/public", tags=["public"])
 
 
 @router.get("/listings")
-def listings(
+def search_listings(
     city: str = Query(...),
     locality: str | None = None,
     gender: Literal["boys", "girls", "coed"] | None = None,

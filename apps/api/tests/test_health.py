@@ -28,5 +28,5 @@ def test_operation_ids_are_unique_and_readable():
 def test_contract_uses_product_wording():
     """docs/design/README.md wording table: the client must never expose these words."""
     spec = json.dumps(app.openapi()).lower()
-    for banned in ("check_in", "check-in", "check_out", "check-out", "checkin", "checkout", "free_beds"):
+    for banned in ("check_in", "check-in", "check_out", "check-out", "checkin", "checkout", "free_beds", "dues"):
         assert banned not in spec, banned

@@ -19,7 +19,7 @@ router = APIRouter(prefix="/webhooks/whatsapp", tags=["whatsapp"])
 
 
 @router.get("", response_class=PlainTextResponse)
-def verify(mode: str = Query(alias="hub.mode"), token: str = Query(alias="hub.verify_token"),
+def whatsapp_verify_webhook(mode: str = Query(alias="hub.mode"), token: str = Query(alias="hub.verify_token"),
            challenge: str = Query(alias="hub.challenge")):
     if mode == "subscribe" and hmac.compare_digest(token, settings.wa_verify_token):
         return challenge
@@ -42,7 +42,7 @@ def iter_text_messages(payload: dict):
 
 
 @router.post("")
-async def receive(request: Request, conn: psycopg.Connection = Depends(get_conn)):
+async def whatsapp_receive_webhook(request: Request, conn: psycopg.Connection = Depends(get_conn)):
     raw = await request.body()
     if not signature_ok(raw, request.headers.get("X-Hub-Signature-256")):
         raise HTTPException(401, "Bad signature")

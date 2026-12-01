@@ -1,0 +1,212 @@
+"""Demo data for local development. NEVER runs in production.
+
+    python -m scripts.seed            # no-op if data already exists
+    python -m scripts.seed --reset    # wipe all app data, then seed
+
+Creates 3 operators, 12 properties in Hyderabad and Vijayawada, rooms and beds, fake residents
+with stays (so availability is DERIVED, never typed), vacancy confirmations, and demo photos.
+Photos come from docs/design/photos (Unsplash placeholders, see CREDITS.md) and go through the
+real upload pipeline: presigned PUT of the original -> app.photos.ingest_photo (EXIF/GPS strip,
+resize) -> property_photos with is_demo = true.
+
+Everything here is fictional: names, phone numbers (+91 90000 xxxxx) and masked IDs."""
+import argparse
+import os
+import random
+import sys
+import time
+from datetime import timedelta
+from pathlib import Path
+
+import httpx2
+import psycopg
+from psycopg.rows import dict_row
+
+from app import storage
+from app.auth import hash_token, new_token
+from app.config import settings
+from app.photos import ingest_photo
+
+PHOTOS_DIR = Path(os.getenv("SEED_PHOTOS_DIR", "/photos"))
+rng = random.Random(20261130)  # deterministic
+
+OPERATORS = [
+    {"name": "Sri Sai Hostels", "owner": "Ramesh K.", "phone": "+919000010001", "language": "te"},
+    {"name": "Green Nest Living", "owner": "Anjali R.", "phone": "+919000010002", "language": "en"},
+    {"name": "Krishna Residency Group", "owner": "Venkat P.", "phone": "+919000010003", "language": "te"},
+]
+
+# (operator index, name, gender policy, locality, city, lat, lng, food)
+PROPERTIES = [
+    (0, "Sri Sai Ladies Hostel", "girls", "Gachibowli", "Hyderabad", 17.4401, 78.3489, True),
+    (0, "Sri Sai Men's PG", "boys", "Gachibowli", "Hyderabad", 17.4435, 78.3550, True),
+    (1, "Green Nest Girls PG", "girls", "Kondapur", "Hyderabad", 17.4647, 78.3651, True),
+    (1, "Green Nest Co-living", "coed", "Madhapur", "Hyderabad", 17.4483, 78.3915, False),
+    (0, "Sri Sai Executive PG", "boys", "Madhapur", "Hyderabad", 17.4512, 78.3880, True),
+    (1, "Green Nest Kondapur Annexe", "boys", "Kondapur", "Hyderabad", 17.4610, 78.3700, True),
+    (0, "Sri Sai Ameerpet Ladies PG", "girls", "Ameerpet", "Hyderabad", 17.4375, 78.4482, True),
+    (1, "Green Nest Students Hostel", "boys", "Ameerpet", "Hyderabad", 17.4350, 78.4440, True),
+    (1, "Green Nest Kukatpally", "girls", "Kukatpally", "Hyderabad", 17.4849, 78.4138, True),
+    (0, "Sri Sai Women's Residency", "girls", "Gachibowli", "Hyderabad", 17.4380, 78.3620, True),
+    (2, "Krishna Ladies Hostel", "girls", "Benz Circle", "Vijayawada", 16.4996, 80.6560, True),
+    (2, "Krishna Men's Residency", "boys", "Benz Circle", "Vijayawada", 16.5030, 80.6510, True),
+]
+
+# (label, floor, sharing, ac, attached_bath, rent in rupees)
+ROOM_TYPES = [
+    ("101", 1, 2, True, True, 9000), ("102", 1, 3, False, False, 7500),
+    ("201", 2, 3, False, False, 7000), ("202", 2, 4, False, False, 6000),
+    ("301", 3, 1, True, True, 12000),
+]
+
+FEMALE = ["Priya", "Sneha", "Divya", "Kavya", "Harika", "Manasa", "Sravya", "Ramya", "Lakshmi", "Anusha"]
+MALE = ["Rahul", "Kiran", "Suresh", "Arjun", "Vamsi", "Naveen", "Sai", "Teja", "Pavan", "Mahesh"]
+SURNAMES = ["Reddy", "Rao", "Naidu", "Varma", "Chowdary", "Sharma", "Goud", "Kumar"]
+WORK = [("IT employee", "Infosys"), ("IT employee", "TCS"), ("Student", "JNTU"),
+        ("IT employee", "Deloitte"), ("Student", "Osmania University"), ("Analyst", "Wipro")]
+
+# Photos per property: (file, label). The building rotates so listings don't all look the same.
+BUILDINGS = ["building-pink.jpg", "building-windows.jpg", "building-balconies.jpg"]
+ROOMS = ["room-beds-neat.jpg", "room-twin-beds.jpg", "room-green-two-beds.jpg", "room-two-beds-rug.jpg",
+         "room-bunks-window.jpg", "room-bunk.jpg", "room-blue-linen.jpg", "room-white-linen.jpg",
+         "room-desk-bright.jpg"]
+FOOD = ["food-thali.jpg", "food-steel-plate.jpg", "food-roti.jpg", "food-tray.jpg"]
+
+
+def reset(conn: psycopg.Connection) -> None:
+    keep = {"schema_migrations", "compliance_requirements", "spatial_ref_sys"}
+    tables = [r["tablename"] for r in conn.execute(
+        "SELECT tablename FROM pg_tables WHERE schemaname = 'public'") if r["tablename"] not in keep]
+    conn.execute("TRUNCATE " + ", ".join(tables) + " RESTART IDENTITY CASCADE")
+
+
+def upload_demo_photo(conn, property_id, owner_id, file: str, label: str, order: int) -> None:
+    """Same path as a real upload: presigned PUT of the original, then server-side processing."""
+    raw_key = storage.raw_upload_key()
+    data = (PHOTOS_DIR / file).read_bytes()
+    r = httpx2.put(storage.presign_put(raw_key, "image/jpeg"), content=data,
+                   headers={"Content-Type": "image/jpeg"}, timeout=30)
+    r.raise_for_status()
+    photo = ingest_photo(conn, property_id=property_id, raw_key=raw_key, label=label,
+                         uploaded_by=owner_id, sort_order=order, is_demo=True)
+    # Demo photos are pre-approved so listing screens have something to show.
+    conn.execute("UPDATE property_photos SET status = 'approved' WHERE id = %s", (photo["id"],))
+
+
+def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
+    tokens: list[str] = []
+    owners = []
+    for o in OPERATORS:
+        op = conn.execute("INSERT INTO operators (name, phone, language) VALUES (%s,%s,%s) RETURNING id",
+                          (o["name"], o["phone"], o["language"])).fetchone()["id"]
+        uid = conn.execute("""INSERT INTO app_users (operator_id, name, phone, role)
+                              VALUES (%s,%s,%s,'owner') RETURNING id""", (op, o["owner"], o["phone"])).fetchone()["id"]
+        token = new_token()
+        conn.execute("INSERT INTO api_tokens (token_sha256, user_id) VALUES (%s,%s)", (hash_token(token), uid))
+        tokens.append(f"{o['name']} owner ({o['owner']}): {token}")
+        owners.append({"operator_id": op, "user_id": uid})
+
+    admin = conn.execute(
+        """INSERT INTO app_users (operator_id, name, phone, role)
+           VALUES (NULL, 'Demo Admin', '+919000019999', 'platform_admin') RETURNING id""").fetchone()["id"]
+    token = new_token()
+    conn.execute("INSERT INTO api_tokens (token_sha256, user_id) VALUES (%s,%s)", (hash_token(token), admin))
+    tokens.append(f"platform_admin (Demo Admin): {token}")
+
+    phone_seq = 20000
+    for i, (oi, name, policy, locality, city, lat, lng, food) in enumerate(PROPERTIES):
+        owner = owners[oi]
+        prop = conn.execute(
+            """INSERT INTO properties (operator_id, name, gender_policy, address, locality, city,
+                                      location, food_included)
+               VALUES (%s,%s,%s,%s,%s,%s, ST_SetSRID(ST_MakePoint(%s,%s),4326)::geography, %s) RETURNING id""",
+            (owner["operator_id"], name, policy, f"Plot {10 + i}, Demo Street (fictional)", locality, city,
+             lng, lat, food)).fetchone()["id"]
+
+        beds = []
+        for label, floor, sharing, ac, bath, rent in ROOM_TYPES[: 3 + i % 3]:
+            room = conn.execute(
+                """INSERT INTO rooms (property_id, floor, label, sharing, ac, attached_bath, monthly_rent_paise)
+                   VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
+                (prop, floor, label, sharing, ac, bath, rent * 100)).fetchone()["id"]
+            for b in range(sharing):
+                bed = conn.execute("INSERT INTO beds (room_id, label) VALUES (%s,%s) RETURNING id",
+                                   (room, chr(65 + b))).fetchone()["id"]
+                beds.append((bed, rent * 100))
+
+        # Fill roughly 60-80% of beds with fake residents. Availability is whatever is left.
+        stale = i == len(PROPERTIES) - 1  # last listing: no activity in 7+ days -> hidden from search
+        occupied = rng.sample(beds, k=max(1, int(len(beds) * rng.uniform(0.6, 0.8))))
+        for bed, rent in occupied:
+            phone_seq += 1
+            female = policy == "girls" or (policy == "coed" and rng.random() < 0.5)
+            first = rng.choice(FEMALE if female else MALE)
+            occupation, employer = rng.choice(WORK)
+            res = conn.execute(
+                """INSERT INTO residents (operator_id, full_name, phone, gender, id_type, id_masked,
+                       permanent_address, occupation, employer_or_institute, emergency_contact_name,
+                       emergency_contact_phone, consent_version, consent_at)
+                   VALUES (%s,%s,%s,%s,'aadhaar',%s,%s,%s,%s,%s,%s,%s, now()) RETURNING id""",
+                (owner["operator_id"], f"{first} {rng.choice(SURNAMES)}", f"+9190000{phone_seq:05d}",
+                 "female" if female else "male", f"XXXX-XXXX-{rng.randint(1000, 9999)}",
+                 "Demo address (fictional)", occupation, employer, "Demo Contact",
+                 f"+9190001{phone_seq:05d}", settings.privacy_notice_version)).fetchone()["id"]
+            days_ago = rng.randint(15, 400)
+            conn.execute(
+                """INSERT INTO stays (bed_id, resident_id, move_in_date, rent_paise, deposit_paise,
+                                      created_by, created_at)
+                   VALUES (%s, %s, (now() AT TIME ZONE 'Asia/Kolkata')::date - %s, %s, %s, %s,
+                           now() - make_interval(days => %s))""",
+                (bed, res, days_ago, rent, rent, owner["user_id"], days_ago if stale else 0))
+
+        if not stale:
+            conn.execute("""INSERT INTO vacancy_confirmations (property_id, via, confirmed_by, confirmed_at)
+                            VALUES (%s, 'web', %s, now() - %s)""",
+                         (prop, owner["user_id"], timedelta(hours=rng.randint(1, 60))))
+
+        if with_photos:
+            photos = [(BUILDINGS[i % len(BUILDINGS)], "building"), (ROOMS[i % len(ROOMS)], "room"),
+                      (ROOMS[(i + 4) % len(ROOMS)], "room"), (FOOD[i % len(FOOD)], "food")]
+            for order, (file, label) in enumerate(photos if food else photos[:3]):
+                upload_demo_photo(conn, prop, owner["user_id"], file, label, order)
+    return tokens
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--reset", action="store_true", help="wipe all app data first")
+    ap.add_argument("--no-photos", action="store_true", help="skip photo upload (no object storage)")
+    a = ap.parse_args()
+
+    if settings.app_env == "production":
+        sys.exit("Refusing to seed: APP_ENV=production.")
+
+    with_photos = not a.no_photos
+    if with_photos:
+        if not PHOTOS_DIR.is_dir():
+            sys.exit(f"Photos not found at {PHOTOS_DIR} (set SEED_PHOTOS_DIR or pass --no-photos).")
+        for attempt in range(30):  # MinIO may still be starting when the stack comes up
+            try:
+                storage.ensure_bucket()
+                break
+            except Exception:  # noqa: BLE001
+                if attempt == 29:
+                    raise
+                time.sleep(1)
+
+    with psycopg.connect(settings.database_url, row_factory=dict_row) as conn:
+        if a.reset:
+            reset(conn)
+        elif conn.execute("SELECT 1 FROM operators LIMIT 1").fetchone():
+            print("seed: data already present, nothing to do (use --reset to start over)")
+            return
+        tokens = seed(conn, with_photos)
+
+    print("seed: 3 operators, 12 properties, rooms, beds, residents and stays created.")
+    print("Dev API tokens (Authorization: Bearer <token>), shown once:")
+    for t in tokens:
+        print("  " + t)
+
+
+if __name__ == "__main__":
+    main()

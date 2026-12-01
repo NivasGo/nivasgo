@@ -101,8 +101,8 @@ def run_billing(body: BillingRunIn, user: CurrentUser = Depends(require("owner")
     return {"period": body.period, "open_stays": len(stays), "charges_created": created}
 
 
-@router.get("/dues")
-def dues(user: CurrentUser = Depends(require(*OPS)), conn: psycopg.Connection = Depends(get_conn)):
+@router.get("/pending-rent")
+def pending_rent(user: CurrentUser = Depends(require(*OPS)), conn: psycopg.Connection = Depends(get_conn)):
     return conn.execute(
         """SELECT p.name AS property, r.label AS room, b.label AS bed, res.full_name AS resident,
                   res.phone, sb.rent_outstanding_paise, s.id AS stay_id
