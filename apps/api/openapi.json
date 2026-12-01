@@ -813,6 +813,111 @@
             "HTTPBearer": []
           }
         ]
+      },
+      "patch": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Update Me",
+        "description": "Your name (shown to owners only when you send a request) and language for messages.",
+        "operationId": "update_me",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/v1/me/notification-settings": {
@@ -10874,6 +10979,15 @@
             "type": "string",
             "format": "date-time",
             "title": "Updated At"
+          },
+          "booking_amount_paise": {
+            "type": "integer",
+            "title": "Booking Amount Paise",
+            "description": "Paid only after the owner accepts a request to book"
+          },
+          "video_visits": {
+            "type": "boolean",
+            "title": "Video Visits"
           }
         },
         "type": "object",
@@ -10913,7 +11027,9 @@
           "verification",
           "approx_location",
           "nearby",
-          "updated_at"
+          "updated_at",
+          "booking_amount_paise",
+          "video_visits"
         ],
         "title": "ListingDetail"
       },
@@ -11607,6 +11723,10 @@
             "type": "string",
             "title": "Property Name"
           },
+          "property_slug": {
+            "type": "string",
+            "title": "Property Slug"
+          },
           "tenant_first_name": {
             "type": "string",
             "title": "Tenant First Name"
@@ -11835,6 +11955,7 @@
           "status",
           "property_id",
           "property_name",
+          "property_slug",
           "tenant_first_name",
           "tenant_phone",
           "occupation",
@@ -11879,12 +12000,18 @@
             ],
             "title": "Next Cursor",
             "description": "Pass as `cursor` to get the next page; null on the last page"
+          },
+          "hold_hours": {
+            "type": "integer",
+            "title": "Hold Hours",
+            "description": "Hours a held bed waits for the booking amount"
           }
         },
         "type": "object",
         "required": [
           "items",
-          "next_cursor"
+          "next_cursor",
+          "hold_hours"
         ],
         "title": "OwnerRequestPage"
       },
@@ -12501,6 +12628,40 @@
         ],
         "title": "Problem",
         "description": "RFC 9457 problem details. `code` is stable; `detail` is for humans."
+      },
+      "ProfileIn": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "te"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          }
+        },
+        "type": "object",
+        "title": "ProfileIn"
       },
       "Property": {
         "properties": {
@@ -14607,12 +14768,24 @@
           "video_visits": {
             "type": "boolean",
             "title": "Video Visits"
+          },
+          "respond_hours": {
+            "type": "integer",
+            "title": "Respond Hours",
+            "description": "Hours the owner has to reply to a request"
+          },
+          "hold_hours": {
+            "type": "integer",
+            "title": "Hold Hours",
+            "description": "Hours a held bed waits for the booking amount"
           }
         },
         "type": "object",
         "required": [
           "slots",
-          "video_visits"
+          "video_visits",
+          "respond_hours",
+          "hold_hours"
         ],
         "title": "VisitSlots"
       },

@@ -827,6 +827,16 @@ export type ListingDetail = {
      * Updated At
      */
     updated_at: string;
+    /**
+     * Booking Amount Paise
+     *
+     * Paid only after the owner accepts a request to book
+     */
+    booking_amount_paise: number;
+    /**
+     * Video Visits
+     */
+    video_visits: boolean;
 };
 
 /**
@@ -1243,6 +1253,10 @@ export type OwnerRequest = {
      */
     property_name: string;
     /**
+     * Property Slug
+     */
+    property_slug: string;
+    /**
      * Tenant First Name
      */
     tenant_first_name: string;
@@ -1341,6 +1355,12 @@ export type OwnerRequestPage = {
      * Pass as `cursor` to get the next page; null on the last page
      */
     next_cursor: string | null;
+    /**
+     * Hold Hours
+     *
+     * Hours a held bed waits for the booking amount
+     */
+    hold_hours: number;
 };
 
 /**
@@ -1667,6 +1687,20 @@ export type Problem = {
      * Constraint
      */
     constraint?: string | null;
+};
+
+/**
+ * ProfileIn
+ */
+export type ProfileIn = {
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Language
+     */
+    language?: 'en' | 'te' | null;
 };
 
 /**
@@ -2884,6 +2918,18 @@ export type VisitSlots = {
      * Video Visits
      */
     video_visits: boolean;
+    /**
+     * Respond Hours
+     *
+     * Hours the owner has to reply to a request
+     */
+    respond_hours: number;
+    /**
+     * Hold Hours
+     *
+     * Hours a held bed waits for the booking amount
+     */
+    hold_hours: number;
 };
 
 /**
@@ -3363,6 +3409,55 @@ export type MeResponses = {
 };
 
 export type MeResponse = MeResponses[keyof MeResponses];
+
+export type UpdateMeData = {
+    body: ProfileIn;
+    path?: never;
+    query?: never;
+    url: '/v1/me';
+};
+
+export type UpdateMeErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type UpdateMeError = UpdateMeErrors[keyof UpdateMeErrors];
+
+export type UpdateMeResponses = {
+    /**
+     * Successful Response
+     */
+    200: Me;
+};
+
+export type UpdateMeResponse = UpdateMeResponses[keyof UpdateMeResponses];
 
 export type GetNotificationSettingsData = {
     body?: never;

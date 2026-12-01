@@ -344,6 +344,8 @@ class ListingDetail(BaseModel):
     approx_location: ApproxLocation
     nearby: list[NearbyPlace]
     updated_at: datetime
+    booking_amount_paise: int = Field(description="Paid only after the owner accepts a request to book")
+    video_visits: bool
 
 
 @router.get("/listings/{slug}", response_model=ListingDetail)

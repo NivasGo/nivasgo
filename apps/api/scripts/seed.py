@@ -24,10 +24,11 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from app import storage, uploads
+from app import requests, storage, uploads
 from app.auth import CurrentUser, load_grants
 from app.config import settings
 from app.notifications.catalog import sync_templates
+from app.requests import now_ist
 
 PHOTOS_DIR = Path(os.getenv("SEED_PHOTOS_DIR", "/photos"))
 rng = random.Random(20261130)  # deterministic
@@ -273,6 +274,18 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
                       (ROOMS[(i + 4) % len(ROOMS)], "room"), (FOOD[i % len(FOOD)], "food")]
             for order, (file, label) in enumerate(photos if food else photos[:3]):
                 upload_demo_photo(conn, acting_as(conn, owner["user_id"]), admin, prop, file, label, order)
+
+    # The demo tenant has one visit request and one request to book waiting at Sri Sai Ladies Hostel,
+    # so the owner's inbox (web /owner/requests, WhatsApp) has something to answer.
+    tenant = acting_as(conn, conn.execute("SELECT id FROM users WHERE phone = '+919000019997'").fetchone()["id"])
+    first = conn.execute("SELECT id FROM properties WHERE name = 'Sri Sai Ladies Hostel'").fetchone()["id"]
+    slot = requests.visit_slots(conn, first)[2]
+    requests.request_visit(conn, tenant, requests.VisitRequest(first, slot, "in_person", "Coming with my mother"))
+    room = conn.execute("""SELECT sharing, ac, attached_bath FROM bed_availability WHERE property_id = %s
+                           AND status = 'available' LIMIT 1""", (first,)).fetchone()
+    requests.request_booking(conn, tenant, requests.BookingRequest(
+        first, room["sharing"], room["ac"], room["attached_bath"],
+        (now_ist() + timedelta(days=6)).date(), 6, None, "IT employee", "Infosys", "Demo Tenant"))
     return logins
 
 

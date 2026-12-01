@@ -377,3 +377,15 @@ def test_sms_provider_payloads():
     params = GupshupProvider("2000", "pw").params(req, "రెండు")
     assert params["msg_type"] == "Unicode_Text" and params["dltTemplateId"] == "1107"
     assert params["principalEntityId"] == "1101" and params["mask"] == "NIVSGO" and params["send_to"] == "919800000001"
+
+
+def test_profile_name_is_needed_before_a_booking(client, db, pg):
+    nameless = make_user(db, "+919811100005", None, [("tenant", None)])
+    r = client.post("/v1/bookings", headers=nameless["h"], json=booking_body(pg))
+    assert r.json()["code"] == "validation_failed"
+    r = client.post("/v1/visits", headers=nameless["h"],
+                    json={"property_id": pg["id"], "slot_at": slots(client, pg)[0]})
+    assert r.json()["code"] == "validation_failed"
+    me = client.patch("/v1/me", headers=nameless["h"], json={"name": "  Kavya   R ", "language": "te"}).json()
+    assert me["name"] == "Kavya R" and me["language"] == "te"
+    assert client.post("/v1/bookings", headers=nameless["h"], json=booking_body(pg)).status_code == 201

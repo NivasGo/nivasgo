@@ -228,6 +228,8 @@ class VisitRequest:
 
 
 def request_visit(conn, tenant, body: VisitRequest) -> dict:
+    if not (tenant.name or "").strip():
+        raise ApiError(422, "validation_failed", "Add your name to your profile first")
     p = listed_property(conn, body.property_id)
     if body.mode == "video" and not p["video_visits"]:
         raise ApiError(422, "video_visit_unavailable")

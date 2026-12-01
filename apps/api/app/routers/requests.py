@@ -65,6 +65,8 @@ class SlotBody(BaseModel):
 class VisitSlots(BaseModel):
     slots: list[datetime] = Field(description="Bookable times (IST) for the next 7 days, 30 minutes apart")
     video_visits: bool
+    respond_hours: int = Field(description="Hours the owner has to reply to a request")
+    hold_hours: int = Field(description="Hours a held bed waits for the booking amount")
 
 
 @router.get("/public/listings/{slug}/visit-slots", response_model=VisitSlots, tags=["public"])
@@ -72,7 +74,9 @@ def visit_slots(slug: str, conn: psycopg.Connection = Depends(get_conn)):
     p = conn.execute("SELECT id, video_visits FROM properties WHERE slug = %s AND listed", (slug,)).fetchone()
     if not p:
         raise ApiError(404, "listing_not_found")
-    return {"slots": rq.visit_slots(conn, p["id"]), "video_visits": p["video_visits"]}
+    from app.config import settings
+    return {"slots": rq.visit_slots(conn, p["id"]), "video_visits": p["video_visits"],
+            "respond_hours": settings.request_respond_hours, "hold_hours": settings.booking_hold_hours}
 
 
 # --- tenant: visits --------------------------------------------------------------------------------
@@ -295,6 +299,7 @@ class OwnerRequest(BaseModel):
     status: str
     property_id: UUID
     property_name: str
+    property_slug: str
     tenant_first_name: str
     tenant_phone: str | None = Field(description="Only once a visit is confirmed or a booking accepted")
     occupation: str | None
@@ -319,12 +324,13 @@ class OwnerRequest(BaseModel):
 
 
 class OwnerRequestPage(Page[OwnerRequest]):
-    pass
+    hold_hours: int = Field(description="Hours a held bed waits for the booking amount")
 
 
 _OWNER_ROWS = """
     SELECT * FROM (
       SELECT 'visit' AS kind, v.id, v.status::text AS status, v.property_id, p.name AS property_name,
+             p.slug AS property_slug,
              u.name AS tenant_name, u.phone AS tenant_phone_raw, NULL::text AS occupation,
              NULL::text AS employer_or_institute, v.note, v.slot_at, v.proposed_slot_at, v.mode::text AS mode,
              NULL::int AS sharing, NULL::boolean AS ac, NULL::boolean AS attached_bath, NULL::bigint AS rent_paise,
@@ -334,7 +340,7 @@ _OWNER_ROWS = """
       FROM visits v JOIN properties p ON p.id = v.property_id JOIN users u ON u.id = v.tenant_user_id
       WHERE p.operator_id = ANY(%(ops)s)
       UNION ALL
-      SELECT 'booking', b.id, b.status::text, b.property_id, p.name, b.tenant_name, u.phone, b.occupation,
+      SELECT 'booking', b.id, b.status::text, b.property_id, p.name, p.slug, b.tenant_name, u.phone, b.occupation,
              b.employer_or_institute, b.note, NULL, NULL, NULL, b.sharing, b.ac, b.attached_bath, b.rent_paise,
              b.booking_amount_paise, b.move_in_date, b.stay_months, b.bed_id, b.respond_by, b.hold_expires_at,
              b.decline_reason, b.cancel_reason, b.created_at,
@@ -373,7 +379,8 @@ def owner_requests(
                        key=lambda r: [r["created_at"].isoformat(), str(r["id"])])
     result["items"] = [_owner_item(conn, r) for r in result["items"]]
     audit(conn, user.id, "requests.list", "operator", None, {"count": len(result["items"]), "state": state})
-    return result
+    from app.config import settings
+    return result | {"hold_hours": settings.booking_hold_hours}
 
 
 def _owner_one(conn, user: CurrentUser, kind: str, rid: UUID) -> dict:
