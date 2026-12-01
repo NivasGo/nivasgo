@@ -24,6 +24,7 @@ export function SortSelect({
     "relevance",
     "rent",
     ...(anchored ? (["distance"] as Sort[]) : []),
+    "rating",
     "updated",
   ];
   return (

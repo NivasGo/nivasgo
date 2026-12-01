@@ -1,4 +1,4 @@
-import { getListing, problemCode, type ListingDetail } from "@nivasgo/api-client";
+import { getListing, listingReviews, problemCode, type ListingDetail } from "@nivasgo/api-client";
 import {
   bedsAvailableText,
   formatClock,
@@ -20,6 +20,7 @@ import { VerifiedBadge } from "@/components/ListingCards";
 import { MapView } from "@/components/MapView";
 import { JsonLd, PublicShell } from "@/components/PublicShell";
 import { RentCard } from "@/components/RentCard";
+import { RatingLine, ReviewItem, ReviewSummaryBlock, replyTimeText } from "@/components/Reviews";
 import { ShareButton } from "@/components/ShareButton";
 import { ShortlistButton } from "@/components/ShortlistButton";
 import { amenityLabel } from "@/components/listing-text";
@@ -89,7 +90,7 @@ function Section({
   );
 }
 
-// Listing (docs/design/screens/web/Listing.dc.html). Reviews arrive with phase 7.
+// Listing (docs/design/screens/web/Listing.dc.html).
 export default async function ListingPage({ params }: P) {
   const { slug } = await params;
   const locale = await getLocale();
@@ -136,8 +137,14 @@ export default async function ListingPage({ params }: P) {
     ...(l.food_included ? [["food", tr("tab.food")]] : []),
     ["rules", tr("tab.rules")],
     ["verification", tr("tab.verification")],
+    ["reviews", tr("tab.reviews")],
     ["location", tr("tab.location")],
   ] as [string, string][];
+  const { data: reviews } = await listingReviews({
+    client: publicClient(300),
+    path: { slug: l.slug },
+    query: { limit: 3 },
+  });
 
   return (
     <PublicShell locale={locale} city={l.city_slug}>
@@ -156,6 +163,17 @@ export default async function ListingPage({ params }: P) {
           },
           ...(l.rent_from_paise != null
             ? { priceRange: `${formatPaise(l.rent_from_paise)}+ per bed / month` }
+            : {}),
+          ...(l.reviews && l.reviews.count >= 3
+            ? {
+                aggregateRating: {
+                  "@type": "AggregateRating",
+                  ratingValue: l.reviews.average,
+                  reviewCount: l.reviews.count,
+                  bestRating: 5,
+                  worstRating: 1,
+                },
+              }
             : {}),
           amenityFeature: l.amenities.map((a) => ({
             "@type": "LocationFeatureSpecification",
@@ -218,6 +236,14 @@ export default async function ListingPage({ params }: P) {
               {l.verified && <VerifiedBadge locale={locale} />}
             </div>
             <span className="text-ink-700">
+              {l.reviews && (
+                <>
+                  <a href="#reviews" className="text-ink-900 no-underline">
+                    <RatingLine locale={locale} rating={l.reviews.rating} count={l.reviews.count} />
+                  </a>{" "}
+                  ·{" "}
+                </>
+              )}
               {tr(`audience.${l.gender_policy}`)} · {locality}, {city}
             </span>
           </div>
@@ -457,6 +483,29 @@ export default async function ListingPage({ params }: P) {
               )}
             </Section>
 
+            <Section id="reviews" title={tr("tab.reviews")}>
+              {l.reviews ? (
+                <>
+                  <ReviewSummaryBlock locale={locale} s={l.reviews} />
+                  <div className="mt-2 flex flex-col gap-4">
+                    {(reviews?.items ?? []).map((r) => (
+                      <ReviewItem key={r.id} locale={locale} r={r} />
+                    ))}
+                  </div>
+                  {l.reviews.count > 3 && (
+                    <Link
+                      href={`/listing/${l.slug}/reviews`}
+                      className="flex min-h-11 items-center font-semibold"
+                    >
+                      {tr("review.readAll", { count: l.reviews.count })}
+                    </Link>
+                  )}
+                </>
+              ) : (
+                <p className="text-ink-700">{tr("review.none")}</p>
+              )}
+            </Section>
+
             <Section id="location" title={tr("tab.location")}>
               <MapView
                 pins={[]}
@@ -518,9 +567,16 @@ export default async function ListingPage({ params }: P) {
               >
                 {l.manager_name.charAt(0)}
               </span>
-              <b className="text-[13px] font-semibold">
-                {tr("listing.managedBy", { name: l.manager_name })}
-              </b>
+              <span className="flex flex-col">
+                <b className="text-[13px] font-semibold">
+                  {tr("listing.managedBy", { name: l.manager_name })}
+                </b>
+                {l.reply_minutes != null && (
+                  <span className="text-caption text-ink-600">
+                    {replyTimeText(locale, l.reply_minutes)}
+                  </span>
+                )}
+              </span>
             </div>
           </aside>
         </div>
