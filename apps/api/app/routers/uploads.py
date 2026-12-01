@@ -97,7 +97,8 @@ def photo_out(p: dict, *, preview: bool) -> dict:
 
 @router.post("/uploads", status_code=201, response_model=UploadTicket)
 def create_upload(body: UploadIn, user: CurrentUser = Depends(current_user),
-                  x_operator_id: UUID | None = Header(default=None), conn: psycopg.Connection = Depends(get_conn)):
+                  x_operator_id: UUID | None = Header(default=None),
+                  conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Step 1: get a presigned PUT. Object keys are random ids (no personal data)."""
     return uploads.create_upload(conn, user, purpose=body.purpose, content_type=body.content_type,
                                  size_bytes=body.size_bytes, property_id=body.property_id,
@@ -106,7 +107,7 @@ def create_upload(body: UploadIn, user: CurrentUser = Depends(current_user),
 
 @router.post("/uploads/{upload_id}/complete", response_model=UploadResult)
 def complete_upload(upload_id: UUID, body: CompleteIn, user: CurrentUser = Depends(current_user),
-                    conn: psycopg.Connection = Depends(get_conn)):
+                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Step 3, after the PUT: verifies size and real file type, then processes the file."""
     result = uploads.complete_upload(conn, user, upload_id, label=body.label)
     if result["photo"]:
@@ -115,7 +116,8 @@ def complete_upload(upload_id: UUID, body: CompleteIn, user: CurrentUser = Depen
 
 
 @router.get("/files/{upload_id}", response_model=FileAccess)
-def read_file(upload_id: UUID, user: CurrentUser = Depends(current_user), conn: psycopg.Connection = Depends(get_conn)):
+def read_file(upload_id: UUID, user: CurrentUser = Depends(current_user),
+              conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Private files (compliance documents, ID documents, CCTV photos). Access-checked and
     audit-logged; returns a presigned GET valid for at most 5 minutes."""
     return uploads.read_private_file(conn, user, upload_id)
@@ -123,7 +125,7 @@ def read_file(upload_id: UUID, user: CurrentUser = Depends(current_user), conn: 
 
 @router.get("/properties/{property_id}/photos", response_model=list[Photo])
 def property_photos(property_id: UUID, user: CurrentUser = Depends(require(*ANY_OPERATOR_USER)),
-                    conn: psycopg.Connection = Depends(get_conn)):
+                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """All listing photos of a property with their moderation status and reason."""
     load_property(conn, user, property_id)
     rows = conn.execute("""SELECT * FROM photos WHERE property_id = %s AND purpose = 'listing_photo'
@@ -134,7 +136,7 @@ def property_photos(property_id: UUID, user: CurrentUser = Depends(require(*ANY_
 @router.get("/admin/photos", response_model=PhotoPage, tags=["admin"])
 def photo_queue(status: Literal["pending", "approved", "rejected"] = "pending", page: PageParams = Depends(page_params),
                 user: CurrentUser = Depends(require("moderator", "platform_admin")),
-                conn: psycopg.Connection = Depends(get_conn)):
+                conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Moderation queue, oldest first."""
     after = decode_cursor(page.cursor, scope="photo_queue")
     rows = conn.execute(
@@ -150,14 +152,14 @@ def photo_queue(status: Literal["pending", "approved", "rejected"] = "pending", 
 
 @router.post("/admin/photos/{photo_id}/approve", response_model=Photo, tags=["admin"])
 def approve_photo(photo_id: UUID, user: CurrentUser = Depends(require("moderator", "platform_admin")),
-                  conn: psycopg.Connection = Depends(get_conn)):
+                  conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Publishes the processed WebP to the public media bucket (CDN)."""
     return photo_out(uploads.approve_photo(conn, user, photo_id), preview=False)
 
 
 @router.post("/admin/photos/{photo_id}/reject", response_model=Photo, tags=["admin"])
 def reject_photo(photo_id: UUID, body: RejectIn, user: CurrentUser = Depends(require("moderator", "platform_admin")),
-                 conn: psycopg.Connection = Depends(get_conn)):
+                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Rejects with a reason and deletes the photo files."""
     if not body.reason.strip():
         raise ApiError(422, "validation_failed")

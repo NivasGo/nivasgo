@@ -52,7 +52,7 @@ def iter_text_messages(payload: dict):
 
 
 @router.post("", response_model=WebhookAck)
-async def whatsapp_receive_webhook(request: Request, conn: psycopg.Connection = Depends(get_conn)):
+async def whatsapp_receive_webhook(request: Request, conn: psycopg.Connection = Depends(get_conn, scope="function")):
     raw = await request.body()
     if not signature_ok(raw, request.headers.get("X-Hub-Signature-256")):
         raise ApiError(401, "signature_invalid")

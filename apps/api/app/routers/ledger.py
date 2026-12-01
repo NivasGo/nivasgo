@@ -90,7 +90,7 @@ def prorated_rent(rent_paise: int, move_in_date: date, period_start: date) -> in
 
 @router.post("/ledger/payments", status_code=201, response_model=PaymentResult)
 def record_payment(body: PaymentIn, user: CurrentUser = Depends(require(*OPS)),
-                   conn: psycopg.Connection = Depends(get_conn)):
+                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
     load_stay(conn, user, body.stay_id)
     if body.external_ref:
         existing = conn.execute("SELECT * FROM ledger_entries WHERE external_ref = %s",
@@ -109,7 +109,7 @@ def record_payment(body: PaymentIn, user: CurrentUser = Depends(require(*OPS)),
 
 @router.post("/ledger/{entry_id}/reverse", status_code=201, response_model=LedgerEntry)
 def reverse_entry(entry_id: int, body: ReverseIn, user: CurrentUser = Depends(require("owner")),
-                  conn: psycopg.Connection = Depends(get_conn)):
+                  conn: psycopg.Connection = Depends(get_conn, scope="function")):
     original = conn.execute("SELECT * FROM ledger_entries WHERE id = %s", (entry_id,)).fetchone()
     if not original:
         raise ApiError(404, "ledger_entry_not_found")
@@ -127,7 +127,7 @@ def reverse_entry(entry_id: int, body: ReverseIn, user: CurrentUser = Depends(re
 
 @router.post("/billing/run", response_model=BillingRunResult)
 def run_billing(body: BillingRunIn, user: CurrentUser = Depends(require("owner")),
-                conn: psycopg.Connection = Depends(get_conn)):
+                conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Raises one rent charge per open stay for the month. Safe to run repeatedly."""
     year, month = map(int, re.split("-", body.period))
     start = date(year, month, 1)
@@ -153,7 +153,7 @@ def run_billing(body: BillingRunIn, user: CurrentUser = Depends(require("owner")
 
 @router.get("/pending-rent", response_model=PendingRentPage)
 def pending_rent(page: PageParams = Depends(page_params), user: CurrentUser = Depends(require(*OPS)),
-                 conn: psycopg.Connection = Depends(get_conn)):
+                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Open stays with rent outstanding, highest first. Cursor-paginated."""
     after = decode_cursor(page.cursor, scope="pending_rent")
     rows = conn.execute(
