@@ -1,0 +1,209 @@
+"""Enqueue and deliver notifications (docs/adr/0015).
+
+    notify(conn, event_key="auth.otp", channels=["sms_dlt", "whatsapp"], language="te",
+           variables={"code": "123456"}, to_phone="+919876543210")
+
+- Writes to notifications_outbox in the caller's transaction (nothing is sent if it rolls back).
+- Every channel in the chain must have an ACTIVE template for (event, channel, language), and the
+  variables must match the template exactly; otherwise TemplateMissing/TemplateVariablesMismatch is
+  raised and nothing is queued. There is no free-text path: SMS only ever sends DLT templates.
+- The first channel is queued; the rest are fallbacks, tried in order if it finally fails.
+- Non-urgent messages respect user preferences and quiet hours (IST); 'security' cannot be muted.
+- The worker (jobs/send_outbox.py) calls drain(). Variables of `sensitive` templates (OTP codes)
+  are scrubbed from the outbox once a message is sent or has finally failed.
+"""
+import hashlib
+import logging
+from collections.abc import Mapping, Sequence
+from datetime import datetime, time, timedelta
+from typing import Any
+from zoneinfo import ZoneInfo
+
+import psycopg
+from psycopg.types.json import Jsonb
+
+from app.notifications.adapters import Adapter, OutgoingMessage, mask_address
+
+log = logging.getLogger(__name__)
+IST = ZoneInfo("Asia/Kolkata")
+CHANNELS = ("whatsapp", "sms_dlt", "email_ses", "push_expo")
+SCRUBBED = "[scrubbed]"
+
+
+class TemplateMissing(RuntimeError):
+    """No active template for (event, channel, language). Register it in app/notifications/catalog.py."""
+
+
+class TemplateVariablesMismatch(RuntimeError):
+    pass
+
+
+def email_hash(address: str) -> str:
+    return hashlib.sha256(address.strip().lower().encode()).hexdigest()
+
+
+def render(body: str, variables: Mapping[str, Any]) -> str:
+    out = body
+    for k, v in variables.items():
+        out = out.replace("{" + k + "}", str(v))
+    return out
+
+
+def _template(conn: psycopg.Connection, event_key: str, channel: str, language: str) -> dict:
+    row = conn.execute(
+        """SELECT * FROM notification_templates
+           WHERE event_key = %s AND channel = %s AND language = %s AND active""",
+        (event_key, channel, language)).fetchone()
+    if not row:
+        raise TemplateMissing(f"No active template for {event_key}/{channel}/{language}")
+    return row
+
+
+def _check_variables(t: dict, variables: Mapping[str, Any]) -> None:
+    if set(variables) != set(t["variables"]):
+        raise TemplateVariablesMismatch(
+            f"{t['event_key']}/{t['channel']}/{t['language']} expects {sorted(t['variables'])}, "
+            f"got {sorted(variables)}")
+
+
+def quiet_hours_end(now: datetime, start: time, end: time) -> datetime | None:
+    """If `now` falls inside quiet hours [start, end) in IST, return when they end; else None."""
+    local = now.astimezone(IST)
+    t = local.time()
+    inside = (start <= t or t < end) if start > end else (start <= t < end)
+    if not inside:
+        return None
+    end_day = local.date() if t < end else local.date() + timedelta(days=1)
+    return datetime.combine(end_day, end, tzinfo=IST)
+
+
+def notify(conn: psycopg.Connection, *, event_key: str, channels: Sequence[str], language: str,
+           variables: Mapping[str, Any], to_phone: str | None = None, to_email: str | None = None,
+           user_id: Any = None, dedupe_key: str | None = None, now: datetime | None = None) -> list[int]:
+    """Queue a message. Returns outbox ids (empty if every channel was muted by the user)."""
+    if not channels:
+        raise ValueError("at least one channel")
+    templates = [_template(conn, event_key, ch, language) for ch in channels]  # all must exist
+    for t in templates:
+        _check_variables(t, variables)
+
+    user = None
+    if user_id is not None:
+        user = conn.execute(
+            "SELECT id, quiet_hours_enabled, quiet_hours_start, quiet_hours_end FROM users WHERE id = %s",
+            (user_id,)).fetchone()
+
+    # Drop channels the user muted (never for 'security').
+    chain = []
+    for t in templates:
+        if user and t["category"] != "security":
+            pref = conn.execute(
+                """SELECT enabled FROM notification_preferences
+                   WHERE user_id = %s AND category = %s AND channel = %s""",
+                (user_id, t["category"], t["channel"])).fetchone()
+            if pref and not pref["enabled"]:
+                continue
+        chain.append(t)
+    if not chain:
+        log.info("notify %s: all channels muted by user preferences", event_key)
+        return []
+
+    first = chain[0]
+    now = now or datetime.now(IST)
+    not_before = now
+    if first["priority"] == "normal" and user and user["quiet_hours_enabled"]:
+        not_before = quiet_hours_end(now, user["quiet_hours_start"], user["quiet_hours_end"]) or now
+
+    ids = []
+    for address in _addresses(conn, first["channel"], to_phone, to_email, user_id):
+        status = "pending"
+        if first["channel"] == "email_ses" and conn.execute(
+                "SELECT 1 FROM email_suppressions WHERE address_hash = %s", (email_hash(address),)).fetchone():
+            status = "suppressed"
+        row = conn.execute(
+            """INSERT INTO notifications_outbox (event_key, channel, language, template_id, recipient_user_id,
+                   to_address, variables, priority, status, not_before, max_attempts, fallback_channels,
+                   dedupe_key)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::notification_channel[], %s)
+               ON CONFLICT (dedupe_key) DO NOTHING RETURNING id""",
+            (event_key, first["channel"], language, first["id"], user_id, address, Jsonb(dict(variables)),
+             first["priority"], status, not_before, 2 if first["priority"] == "urgent" else 5,
+             [t["channel"] for t in chain[1:]], dedupe_key)).fetchone()
+        if row:
+            ids.append(row["id"])
+    return ids
+
+
+def _addresses(conn, channel: str, to_phone, to_email, user_id) -> list[str]:
+    if channel in ("sms_dlt", "whatsapp"):
+        if not to_phone:
+            raise ValueError(f"{channel} needs to_phone")
+        return [to_phone]
+    if channel == "email_ses":
+        if not to_email:
+            raise ValueError("email_ses needs to_email")
+        return [to_email]
+    if channel == "push_expo":
+        rows = conn.execute("SELECT token FROM push_tokens WHERE user_id = %s AND revoked_at IS NULL",
+                            (user_id,)).fetchall()
+        return [r["token"] for r in rows]
+    raise ValueError(channel)
+
+
+def drain(conn: psycopg.Connection, adapters: Mapping[str, Adapter], batch: int = 50) -> int:
+    """Deliver due messages. SKIP LOCKED lets several workers run in parallel. Returns sent count."""
+    rows = conn.execute(
+        """SELECT o.*, o.channel::text AS channel, o.fallback_channels::text[] AS fallback_channels,
+                  t.body, t.subject, t.variables AS template_variables, t.provider_template_id, t.kind, t.sensitive
+           FROM notifications_outbox o JOIN notification_templates t ON t.id = o.template_id
+           WHERE o.status = 'pending' AND o.not_before <= now()
+           ORDER BY (o.priority = 'urgent') DESC, o.id
+           LIMIT %s FOR UPDATE OF o SKIP LOCKED""", (batch,)).fetchall()
+    sent = 0
+    for r in rows:
+        values = [str(r["variables"].get(v, "")) for v in r["template_variables"]]
+        msg = OutgoingMessage(
+            channel=r["channel"], to=r["to_address"], language=r["language"], event_key=r["event_key"],
+            provider_template_id=r["provider_template_id"], kind=r["kind"], subject=r["subject"],
+            text=render(r["body"], r["variables"]), values=values, variables=dict(r["variables"]),
+            sensitive=r["sensitive"])
+        try:
+            provider_id = adapters[r["channel"]].send(msg)
+        except Exception as exc:  # noqa: BLE001 — record, back off, maybe fall back
+            attempts = r["attempts"] + 1
+            error = f"{type(exc).__name__}: {str(exc)[:300]}"
+            if attempts >= r["max_attempts"]:
+                log.warning("notify #%s %s/%s to %s failed finally: %s", r["id"], r["event_key"], r["channel"],
+                            mask_address(r["to_address"]), type(exc).__name__)
+                _fallback(conn, r)
+                conn.execute("""UPDATE notifications_outbox SET status = 'failed', attempts = %s, last_error = %s,
+                                    variables = %s WHERE id = %s""",
+                             (attempts, error, Jsonb(_scrub(r)), r["id"]))
+            else:
+                delay = 2 if r["priority"] == "urgent" else 30 * 2 ** attempts
+                conn.execute("""UPDATE notifications_outbox SET attempts = %s, last_error = %s,
+                                    not_before = now() + make_interval(secs => %s) WHERE id = %s""",
+                             (attempts, error, delay, r["id"]))
+            continue
+        conn.execute("""UPDATE notifications_outbox SET status = 'sent', sent_at = now(), attempts = attempts + 1,
+                            provider_message_id = %s, last_error = NULL, variables = %s WHERE id = %s""",
+                     (provider_id, Jsonb(_scrub(r)), r["id"]))
+        sent += 1
+    return sent
+
+
+def _scrub(r: dict) -> dict:
+    return {k: SCRUBBED for k in r["variables"]} if r["sensitive"] else r["variables"]
+
+
+def _fallback(conn: psycopg.Connection, r: dict) -> None:
+    if not r["fallback_channels"]:
+        return
+    nxt, rest = r["fallback_channels"][0], r["fallback_channels"][1:]
+    t = _template(conn, r["event_key"], nxt, r["language"])
+    conn.execute(
+        """INSERT INTO notifications_outbox (event_key, channel, language, template_id, recipient_user_id,
+               to_address, variables, priority, max_attempts, fallback_channels, fallback_of)
+           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s::notification_channel[], %s)""",
+        (r["event_key"], nxt, r["language"], t["id"], r["recipient_user_id"], r["to_address"],
+         Jsonb(r["variables"]), r["priority"], r["max_attempts"], rest, r["id"]))

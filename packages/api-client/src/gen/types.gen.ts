@@ -5,6 +5,33 @@ export type ClientOptions = {
 };
 
 /**
+ * AuthResult
+ */
+export type AuthResult = {
+    /**
+     * Access Token
+     */
+    access_token: string;
+    /**
+     * Access Token Expires At
+     */
+    access_token_expires_at: string;
+    /**
+     * Refresh Token
+     */
+    refresh_token: string;
+    /**
+     * Refresh Token Expires At
+     */
+    refresh_token_expires_at: string;
+    /**
+     * Token Type
+     */
+    token_type?: 'Bearer';
+    me: Me;
+};
+
+/**
  * BedMapEntry
  *
  * `resident_first_name` only: the bed map is visible to staff, who never see personal data.
@@ -266,6 +293,52 @@ export type FieldError = {
 };
 
 /**
+ * GrantIn
+ */
+export type GrantIn = {
+    /**
+     * Phone
+     *
+     * The person's phone; an account is created if they have none (they accept the terms at first login)
+     */
+    phone: string;
+    /**
+     * Role
+     */
+    role: 'tenant' | 'owner' | 'warden' | 'staff' | 'platform_admin' | 'support' | 'finance' | 'moderator' | 'authority_user';
+    /**
+     * Operator Id
+     */
+    operator_id?: string | null;
+    /**
+     * Authority Org Id
+     */
+    authority_org_id?: string | null;
+};
+
+/**
+ * GrantOut
+ */
+export type GrantOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Role
+     */
+    role: 'tenant' | 'owner' | 'warden' | 'staff' | 'platform_admin' | 'support' | 'finance' | 'moderator' | 'authority_user';
+    /**
+     * Operator Id
+     */
+    operator_id: string | null;
+    /**
+     * Authority Org Id
+     */
+    authority_org_id: string | null;
+};
+
+/**
  * Health
  */
 export type Health = {
@@ -396,6 +469,73 @@ export type ListingPage = {
 };
 
 /**
+ * LogoutResult
+ */
+export type LogoutResult = {
+    /**
+     * Status
+     */
+    status: 'logged_out';
+};
+
+/**
+ * Me
+ */
+export type Me = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Phone
+     */
+    phone: string;
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Language
+     */
+    language: 'en' | 'te';
+    /**
+     * Grants
+     */
+    grants: Array<GrantOut>;
+    mfa: MfaState;
+    /**
+     * Session Id
+     */
+    session_id: string;
+    /**
+     * Client
+     */
+    client: 'web' | 'admin' | 'mobile';
+};
+
+/**
+ * MfaState
+ */
+export type MfaState = {
+    /**
+     * Required
+     *
+     * User holds a platform/authority role
+     */
+    required: boolean;
+    /**
+     * Enrolled
+     */
+    enrolled: boolean;
+    /**
+     * Satisfied
+     *
+     * TOTP verified in this session
+     */
+    satisfied: boolean;
+};
+
+/**
  * MoveInIn
  */
 export type MoveInIn = {
@@ -456,6 +596,96 @@ export type MoveOutIn = {
      * Refund Ref
      */
     refund_ref?: string | null;
+};
+
+/**
+ * NotificationSettings
+ */
+export type NotificationSettings = {
+    /**
+     * Quiet Hours Enabled
+     */
+    quiet_hours_enabled: boolean;
+    /**
+     * Quiet Hours Start
+     *
+     * IST
+     */
+    quiet_hours_start: string;
+    /**
+     * Quiet Hours End
+     *
+     * IST
+     */
+    quiet_hours_end: string;
+    /**
+     * Preferences
+     *
+     * Only categories/channels the user changed; everything else is on. Security messages (OTP) are always on.
+     */
+    preferences: Array<Preference>;
+};
+
+/**
+ * OtpRequestIn
+ */
+export type OtpRequestIn = {
+    /**
+     * Phone
+     *
+     * Indian mobile number in E.164, e.g. +919876543210
+     */
+    phone: string;
+    /**
+     * Language
+     */
+    language?: 'en' | 'te';
+};
+
+/**
+ * OtpRequested
+ *
+ * Identical for known and unknown numbers.
+ */
+export type OtpRequested = {
+    /**
+     * Expires In Seconds
+     */
+    expires_in_seconds: number;
+    /**
+     * Resend After Seconds
+     */
+    resend_after_seconds: number;
+};
+
+/**
+ * OtpVerifyIn
+ */
+export type OtpVerifyIn = {
+    /**
+     * Phone
+     *
+     * Indian mobile number in E.164, e.g. +919876543210
+     */
+    phone: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Client
+     */
+    client: 'web' | 'admin' | 'mobile';
+    /**
+     * Accept Terms
+     *
+     * Required for a new account: accepts the current terms of use and privacy notice
+     */
+    accept_terms?: boolean;
+    /**
+     * Language
+     */
+    language?: 'en' | 'te';
 };
 
 /**
@@ -584,6 +814,24 @@ export type PendingRentRow = {
      * Rent Outstanding Paise
      */
     rent_outstanding_paise: number;
+};
+
+/**
+ * Preference
+ */
+export type Preference = {
+    /**
+     * Category
+     */
+    category: 'bookings' | 'payments' | 'owner_ops' | 'reviews' | 'system' | 'marketing';
+    /**
+     * Channel
+     */
+    channel: 'whatsapp' | 'sms_dlt' | 'email_ses' | 'push_expo';
+    /**
+     * Enabled
+     */
+    enabled: boolean;
 };
 
 /**
@@ -749,6 +997,48 @@ export type PropertyIn = {
 };
 
 /**
+ * PushTokenIn
+ */
+export type PushTokenIn = {
+    /**
+     * Token
+     */
+    token: string;
+    /**
+     * Platform
+     */
+    platform: 'ios' | 'android';
+};
+
+/**
+ * PushTokenOut
+ */
+export type PushTokenOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Platform
+     */
+    platform: 'ios' | 'android';
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * RefreshIn
+ */
+export type RefreshIn = {
+    /**
+     * Refresh Token
+     */
+    refresh_token: string;
+};
+
+/**
  * ResidentIn
  */
 export type ResidentIn = {
@@ -814,6 +1104,50 @@ export type ReverseIn = {
      * Reason
      */
     reason: string;
+};
+
+/**
+ * RevokeIn
+ */
+export type RevokeIn = {
+    /**
+     * Reason
+     */
+    reason: string;
+};
+
+/**
+ * RoleGrant
+ */
+export type RoleGrant = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * User Id
+     */
+    user_id: string;
+    /**
+     * Role
+     */
+    role: 'tenant' | 'owner' | 'warden' | 'staff' | 'platform_admin' | 'support' | 'finance' | 'moderator' | 'authority_user';
+    /**
+     * Operator Id
+     */
+    operator_id: string | null;
+    /**
+     * Authority Org Id
+     */
+    authority_org_id: string | null;
+    /**
+     * Granted At
+     */
+    granted_at: string;
+    /**
+     * Revoked At
+     */
+    revoked_at: string | null;
 };
 
 /**
@@ -936,6 +1270,20 @@ export type SafeStayBadge = {
      * Last Cctv Check
      */
     last_cctv_check: string | null;
+};
+
+/**
+ * SesWebhookAck
+ */
+export type SesWebhookAck = {
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Suppressed
+     */
+    suppressed?: number;
 };
 
 /**
@@ -1099,6 +1447,61 @@ export type StaySummary = {
 };
 
 /**
+ * TotpCodeIn
+ */
+export type TotpCodeIn = {
+    /**
+     * Code
+     */
+    code: string;
+};
+
+/**
+ * TotpConfirmed
+ */
+export type TotpConfirmed = {
+    /**
+     * Recovery Codes
+     *
+     * Shown once. Each works once if the authenticator is lost.
+     */
+    recovery_codes: Array<string>;
+    mfa: MfaState;
+};
+
+/**
+ * TotpEnrollment
+ */
+export type TotpEnrollment = {
+    /**
+     * Otpauth Uri
+     *
+     * Show as a QR code. Contains the secret: never log or store it.
+     */
+    otpauth_uri: string;
+    /**
+     * Secret
+     *
+     * Base32 secret for manual entry
+     */
+    secret: string;
+};
+
+/**
+ * TotpVerifyIn
+ */
+export type TotpVerifyIn = {
+    /**
+     * Code
+     */
+    code?: string | null;
+    /**
+     * Recovery Code
+     */
+    recovery_code?: string | null;
+};
+
+/**
  * WebhookAck
  */
 export type WebhookAck = {
@@ -1108,13 +1511,737 @@ export type WebhookAck = {
     handled: number;
 };
 
+export type RequestOtpData = {
+    body: OtpRequestIn;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/otp/request';
+};
+
+export type RequestOtpErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RequestOtpError = RequestOtpErrors[keyof RequestOtpErrors];
+
+export type RequestOtpResponses = {
+    /**
+     * Successful Response
+     */
+    202: OtpRequested;
+};
+
+export type RequestOtpResponse = RequestOtpResponses[keyof RequestOtpResponses];
+
+export type VerifyOtpData = {
+    body: OtpVerifyIn;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/otp/verify';
+};
+
+export type VerifyOtpErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type VerifyOtpError = VerifyOtpErrors[keyof VerifyOtpErrors];
+
+export type VerifyOtpResponses = {
+    /**
+     * Successful Response
+     */
+    200: AuthResult;
+};
+
+export type VerifyOtpResponse = VerifyOtpResponses[keyof VerifyOtpResponses];
+
+export type RefreshData = {
+    body: RefreshIn;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/refresh';
+};
+
+export type RefreshErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RefreshError = RefreshErrors[keyof RefreshErrors];
+
+export type RefreshResponses = {
+    /**
+     * Successful Response
+     */
+    200: AuthResult;
+};
+
+export type RefreshResponse = RefreshResponses[keyof RefreshResponses];
+
+export type LogoutData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/logout';
+};
+
+export type LogoutErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type LogoutError = LogoutErrors[keyof LogoutErrors];
+
+export type LogoutResponses = {
+    /**
+     * Successful Response
+     */
+    200: LogoutResult;
+};
+
+export type LogoutResponse = LogoutResponses[keyof LogoutResponses];
+
+export type TotpEnrollData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/totp/enroll';
+};
+
+export type TotpEnrollErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type TotpEnrollError = TotpEnrollErrors[keyof TotpEnrollErrors];
+
+export type TotpEnrollResponses = {
+    /**
+     * Successful Response
+     */
+    200: TotpEnrollment;
+};
+
+export type TotpEnrollResponse = TotpEnrollResponses[keyof TotpEnrollResponses];
+
+export type TotpConfirmData = {
+    body: TotpCodeIn;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/totp/confirm';
+};
+
+export type TotpConfirmErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type TotpConfirmError = TotpConfirmErrors[keyof TotpConfirmErrors];
+
+export type TotpConfirmResponses = {
+    /**
+     * Successful Response
+     */
+    200: TotpConfirmed;
+};
+
+export type TotpConfirmResponse = TotpConfirmResponses[keyof TotpConfirmResponses];
+
+export type TotpVerifyData = {
+    body: TotpVerifyIn;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/totp/verify';
+};
+
+export type TotpVerifyErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type TotpVerifyError = TotpVerifyErrors[keyof TotpVerifyErrors];
+
+export type TotpVerifyResponses = {
+    /**
+     * Successful Response
+     */
+    200: MfaState;
+};
+
+export type TotpVerifyResponse = TotpVerifyResponses[keyof TotpVerifyResponses];
+
+export type MeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me';
+};
+
+export type MeErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type MeError = MeErrors[keyof MeErrors];
+
+export type MeResponses = {
+    /**
+     * Successful Response
+     */
+    200: Me;
+};
+
+export type MeResponse = MeResponses[keyof MeResponses];
+
+export type GetNotificationSettingsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/notification-settings';
+};
+
+export type GetNotificationSettingsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type GetNotificationSettingsError = GetNotificationSettingsErrors[keyof GetNotificationSettingsErrors];
+
+export type GetNotificationSettingsResponses = {
+    /**
+     * Successful Response
+     */
+    200: NotificationSettings;
+};
+
+export type GetNotificationSettingsResponse = GetNotificationSettingsResponses[keyof GetNotificationSettingsResponses];
+
+export type UpdateNotificationSettingsData = {
+    body: NotificationSettings;
+    path?: never;
+    query?: never;
+    url: '/v1/me/notification-settings';
+};
+
+export type UpdateNotificationSettingsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type UpdateNotificationSettingsError = UpdateNotificationSettingsErrors[keyof UpdateNotificationSettingsErrors];
+
+export type UpdateNotificationSettingsResponses = {
+    /**
+     * Successful Response
+     */
+    200: NotificationSettings;
+};
+
+export type UpdateNotificationSettingsResponse = UpdateNotificationSettingsResponses[keyof UpdateNotificationSettingsResponses];
+
+export type RegisterPushTokenData = {
+    body: PushTokenIn;
+    path?: never;
+    query?: never;
+    url: '/v1/me/push-tokens';
+};
+
+export type RegisterPushTokenErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RegisterPushTokenError = RegisterPushTokenErrors[keyof RegisterPushTokenErrors];
+
+export type RegisterPushTokenResponses = {
+    /**
+     * Successful Response
+     */
+    201: PushTokenOut;
+};
+
+export type RegisterPushTokenResponse = RegisterPushTokenResponses[keyof RegisterPushTokenResponses];
+
+export type ListRoleGrantsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Operator Id
+         */
+        operator_id?: string | null;
+    };
+    url: '/v1/role-grants';
+};
+
+export type ListRoleGrantsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListRoleGrantsError = ListRoleGrantsErrors[keyof ListRoleGrantsErrors];
+
+export type ListRoleGrantsResponses = {
+    /**
+     * Response List Role Grants
+     *
+     * Successful Response
+     */
+    200: Array<RoleGrant>;
+};
+
+export type ListRoleGrantsResponse = ListRoleGrantsResponses[keyof ListRoleGrantsResponses];
+
+export type CreateRoleGrantData = {
+    body: GrantIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/role-grants';
+};
+
+export type CreateRoleGrantErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type CreateRoleGrantError = CreateRoleGrantErrors[keyof CreateRoleGrantErrors];
+
+export type CreateRoleGrantResponses = {
+    /**
+     * Successful Response
+     */
+    201: RoleGrant;
+};
+
+export type CreateRoleGrantResponse = CreateRoleGrantResponses[keyof CreateRoleGrantResponses];
+
+export type RevokeRoleGrantData = {
+    body: RevokeIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Grant Id
+         */
+        grant_id: string;
+    };
+    query?: never;
+    url: '/v1/role-grants/{grant_id}/revoke';
+};
+
+export type RevokeRoleGrantErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RevokeRoleGrantError = RevokeRoleGrantErrors[keyof RevokeRoleGrantErrors];
+
+export type RevokeRoleGrantResponses = {
+    /**
+     * Successful Response
+     */
+    200: RoleGrant;
+};
+
+export type RevokeRoleGrantResponse = RevokeRoleGrantResponses[keyof RevokeRoleGrantResponses];
+
 export type CreatePropertyData = {
     body: PropertyIn;
     headers?: {
         /**
-         * Authorization
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
          */
-        authorization?: string;
+        'x-operator-id'?: string | null;
     };
     path?: never;
     query?: never;
@@ -1167,9 +2294,11 @@ export type CreateRoomData = {
     body: RoomIn;
     headers?: {
         /**
-         * Authorization
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
          */
-        authorization?: string;
+        'x-operator-id'?: string | null;
     };
     path: {
         /**
@@ -1227,9 +2356,11 @@ export type BedMapData = {
     body?: never;
     headers?: {
         /**
-         * Authorization
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
          */
-        authorization?: string;
+        'x-operator-id'?: string | null;
     };
     path: {
         /**
@@ -1289,9 +2420,11 @@ export type VacancyData = {
     body?: never;
     headers?: {
         /**
-         * Authorization
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
          */
-        authorization?: string;
+        'x-operator-id'?: string | null;
     };
     path: {
         /**
@@ -1349,9 +2482,11 @@ export type ConfirmVacancyData = {
     body?: never;
     headers?: {
         /**
-         * Authorization
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
          */
-        authorization?: string;
+        'x-operator-id'?: string | null;
     };
     path: {
         /**
@@ -1409,9 +2544,11 @@ export type MoveInData = {
     body: MoveInIn;
     headers?: {
         /**
-         * Authorization
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
          */
-        authorization?: string;
+        'x-operator-id'?: string | null;
     };
     path?: never;
     query?: never;
@@ -1464,9 +2601,11 @@ export type MoveOutData = {
     body: MoveOutIn;
     headers?: {
         /**
-         * Authorization
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
          */
-        authorization?: string;
+        'x-operator-id'?: string | null;
     };
     path: {
         /**
@@ -1524,9 +2663,11 @@ export type StatementData = {
     body?: never;
     headers?: {
         /**
-         * Authorization
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
          */
-        authorization?: string;
+        'x-operator-id'?: string | null;
     };
     path: {
         /**
@@ -1584,9 +2725,11 @@ export type RecordPaymentData = {
     body: PaymentIn;
     headers?: {
         /**
-         * Authorization
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
          */
-        authorization?: string;
+        'x-operator-id'?: string | null;
     };
     path?: never;
     query?: never;
@@ -1639,9 +2782,11 @@ export type ReverseEntryData = {
     body: ReverseIn;
     headers?: {
         /**
-         * Authorization
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
          */
-        authorization?: string;
+        'x-operator-id'?: string | null;
     };
     path: {
         /**
@@ -1699,9 +2844,11 @@ export type RunBillingData = {
     body: BillingRunIn;
     headers?: {
         /**
-         * Authorization
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
          */
-        authorization?: string;
+        'x-operator-id'?: string | null;
     };
     path?: never;
     query?: never;
@@ -1754,9 +2901,11 @@ export type PendingRentData = {
     body?: never;
     headers?: {
         /**
-         * Authorization
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
          */
-        authorization?: string;
+        'x-operator-id'?: string | null;
     };
     path?: never;
     query?: {
@@ -1820,9 +2969,11 @@ export type AddDocumentData = {
     body: DocumentIn;
     headers?: {
         /**
-         * Authorization
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
          */
-        authorization?: string;
+        'x-operator-id'?: string | null;
     };
     path: {
         /**
@@ -1880,9 +3031,11 @@ export type VerifyDocumentData = {
     body?: never;
     headers?: {
         /**
-         * Authorization
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
          */
-        authorization?: string;
+        'x-operator-id'?: string | null;
     };
     path: {
         /**
@@ -1940,9 +3093,11 @@ export type AddCctvCheckData = {
     body: CctvCheckBody;
     headers?: {
         /**
-         * Authorization
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
          */
-        authorization?: string;
+        'x-operator-id'?: string | null;
     };
     path: {
         /**
@@ -2000,9 +3155,11 @@ export type ComplianceData = {
     body?: never;
     headers?: {
         /**
-         * Authorization
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
          */
-        authorization?: string;
+        'x-operator-id'?: string | null;
     };
     path: {
         /**
@@ -2060,9 +3217,11 @@ export type ResidentRegisterData = {
     body?: never;
     headers?: {
         /**
-         * Authorization
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
          */
-        authorization?: string;
+        'x-operator-id'?: string | null;
     };
     path: {
         /**
@@ -2355,3 +3514,52 @@ export type WhatsappReceiveWebhookResponses = {
 };
 
 export type WhatsappReceiveWebhookResponse = WhatsappReceiveWebhookResponses[keyof WhatsappReceiveWebhookResponses];
+
+export type SesEventsWebhookData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/webhooks/ses';
+};
+
+export type SesEventsWebhookErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SesEventsWebhookError = SesEventsWebhookErrors[keyof SesEventsWebhookErrors];
+
+export type SesEventsWebhookResponses = {
+    /**
+     * Successful Response
+     */
+    200: SesWebhookAck;
+};
+
+export type SesEventsWebhookResponse = SesEventsWebhookResponses[keyof SesEventsWebhookResponses];

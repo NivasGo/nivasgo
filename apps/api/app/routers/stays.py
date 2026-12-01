@@ -127,7 +127,7 @@ def move_in(body: MoveInIn, user: CurrentUser = Depends(require(*OPS)),
            FROM bed_status bs JOIN properties p ON p.id = bs.property_id WHERE bs.bed_id = %s""",
         (body.bed_id,),
     ).fetchone()
-    if not bed or bed["operator_id"] != user.operator_id:
+    if not bed or bed["operator_id"] not in user.operator_ids:
         raise ApiError(404, "bed_not_found")
     if bed["status"] != "vacant":
         raise ApiError(409, "bed_not_available", f"The bed is {bed['status']}")
@@ -148,7 +148,7 @@ def move_in(body: MoveInIn, user: CurrentUser = Depends(require(*OPS)),
                emergency_contact_phone = EXCLUDED.emergency_contact_phone,
                consent_version = EXCLUDED.consent_version, consent_at = now()
            RETURNING id""",
-        (user.operator_id, r.full_name, r.phone, r.gender, r.id_type, r.id_masked, r.id_reference,
+        (bed["operator_id"], r.full_name, r.phone, r.gender, r.id_type, r.id_masked, r.id_reference,
          r.permanent_address, r.occupation, r.employer_or_institute, r.emergency_contact_name,
          r.emergency_contact_phone, settings.privacy_notice_version),
     ).fetchone()

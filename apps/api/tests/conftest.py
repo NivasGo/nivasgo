@@ -1,21 +1,23 @@
 """Tests run against a REAL Postgres (constraints, views and triggers are the business rules,
 so mocking the DB would test nothing). Set TEST_DATABASE_URL; the database is recreated."""
 import os
-import uuid
 
 import psycopg
 import pytest
+from psycopg.rows import dict_row
 
 TEST_DSN = os.getenv("TEST_DATABASE_URL", "postgresql://postgres@localhost:5432/nivasgo_test")
 os.environ["DATABASE_URL"] = TEST_DSN
 os.environ.setdefault("WA_APP_SECRET", "test-secret")
 os.environ.setdefault("WA_VERIFY_TOKEN", "test-verify")
+os.environ.setdefault("APP_ENV", "test")  # never development: no Mailpit mirroring in tests
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app.auth import hash_token  # noqa: E402
 from app.main import app  # noqa: E402
 from app.migrate import migrate  # noqa: E402
+from app.notifications.catalog import sync_templates  # noqa: E402
+from app.security.tokens import create_session  # noqa: E402
 
 
 def _admin_dsn(dsn: str) -> tuple[str, str]:
@@ -32,10 +34,13 @@ def database():
         c.execute(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
         c.execute(f'CREATE DATABASE "{name}"')
     migrate(TEST_DSN)
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        sync_templates(c)
     yield
 
 
-KEEP = {"schema_migrations", "compliance_requirements", "spatial_ref_sys"}  # last one: PostGIS
+# Reference data that survives between tests. spatial_ref_sys belongs to PostGIS.
+KEEP = {"schema_migrations", "compliance_requirements", "spatial_ref_sys", "notification_templates"}
 
 
 @pytest.fixture()
@@ -53,13 +58,26 @@ def client(db):
         yield c
 
 
-def _user(db, operator_id, role, phone, name):
+def make_user(db, phone, name=None, grants=(), *, client="web", mfa=False):
+    """A user with role grants and a live session. grants: [(role, operator_id | None), ...]."""
     uid = db.execute(
-        "INSERT INTO app_users (operator_id, name, phone, role) VALUES (%s,%s,%s,%s) RETURNING id",
-        (operator_id, name, phone, role)).fetchone()[0]
-    token = uuid.uuid4().hex
-    db.execute("INSERT INTO api_tokens (token_sha256, user_id) VALUES (%s, %s)", (hash_token(token), uid))
-    return {"id": uid, "phone": phone, "h": {"Authorization": f"Bearer {token}"}}
+        """INSERT INTO users (phone, name, terms_version, terms_accepted_at, privacy_version, privacy_accepted_at)
+           VALUES (%s, %s, 'test', now(), 'test', now()) RETURNING id""", (phone, name)).fetchone()[0]
+    for role, operator_id in grants:
+        db.execute("INSERT INTO role_grants (user_id, role, operator_id) VALUES (%s, %s, %s)",
+                   (uid, role, operator_id))
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        privileged = any(r in ("platform_admin", "support", "finance", "moderator", "authority_user")
+                         for r, _ in grants)
+        tokens = create_session(c, uid, client, privileged=privileged)
+        if mfa:
+            c.execute("UPDATE auth_sessions SET totp_verified_at = now() WHERE id = %s", (tokens.session_id,))
+    return {"id": uid, "phone": phone, "session_id": tokens.session_id, "refresh": tokens.refresh_token,
+            "h": {"Authorization": f"Bearer {tokens.access_token}"}}
+
+
+def _user(db, operator_id, role, phone, name):
+    return make_user(db, phone, name, [(role, operator_id)], mfa=role == "platform_admin")
 
 
 @pytest.fixture()

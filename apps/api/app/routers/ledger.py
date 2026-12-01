@@ -8,7 +8,7 @@ import psycopg
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
-from app.auth import OPS, CurrentUser, audit, load_stay, require
+from app.auth import OPS, CurrentUser, active_operator, audit, load_stay, require
 from app.db import get_conn
 from app.errors import ApiError
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
@@ -137,7 +137,7 @@ def run_billing(body: BillingRunIn, user: CurrentUser = Depends(require("owner")
            FROM stays s JOIN beds b ON b.id = s.bed_id JOIN rooms r ON r.id = b.room_id
            JOIN properties p ON p.id = r.property_id
            WHERE p.operator_id = %s AND s.move_out_date IS NULL AND s.move_in_date <= %s""",
-        (user.operator_id, end),
+        (active_operator(user), end),
     ).fetchall()
     created = 0
     for s in stays:
@@ -166,7 +166,7 @@ def pending_rent(page: PageParams = Depends(page_params), user: CurrentUser = De
              AND (%(a_amt)s::bigint IS NULL OR (sb.rent_outstanding_paise, s.id) < (%(a_amt)s, %(a_id)s::uuid))
            ORDER BY sb.rent_outstanding_paise DESC, s.id DESC
            LIMIT %(n)s""",
-        {"op": user.operator_id, "a_amt": after[0] if after else None, "a_id": after[1] if after else None,
+        {"op": active_operator(user), "a_amt": after[0] if after else None, "a_id": after[1] if after else None,
          "n": page.limit + 1},
     ).fetchall()
     return make_page(rows, page.limit, scope="pending_rent",

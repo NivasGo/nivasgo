@@ -13,7 +13,7 @@ from starlette.concurrency import run_in_threadpool
 from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
-from app.whatsapp.outbox import enqueue
+from app.notifications import notify
 from app.whatsapp.parser import parse_intent
 from app.whatsapp.replies import UNREGISTERED, fmt_rent, t
 
@@ -74,23 +74,34 @@ def process_payload(conn: psycopg.Connection, raw: bytes) -> int:
     return handled
 
 
+def reply(conn: psycopg.Connection, phone: str, text: str, lang: str = "en", user_id=None) -> None:
+    """Bot replies are WhatsApp 'session' messages (inside the 24h window), via the outbox."""
+    notify(conn, event_key="whatsapp.bot_reply", channels=["whatsapp"], language=lang if lang in ("en", "te") else "en",
+           variables={"text": text}, to_phone=phone, user_id=user_id)
+
+
 def handle_message(conn: psycopg.Connection, msg_id: str, phone: str, body: str) -> None:
+    # Operator roles only. A person working for several operators gets the first (oldest) grant.
     user = conn.execute(
-        """SELECT u.id, u.role::text AS role, u.operator_id, o.language
-           FROM app_users u JOIN operators o ON o.id = u.operator_id
-           WHERE u.phone = %s AND u.active""", (phone,)).fetchone()
+        """SELECT u.id, g.role::text AS role, g.operator_id, o.language
+           FROM users u JOIN role_grants g ON g.user_id = u.id AND g.revoked_at IS NULL
+                                           AND g.role IN ('owner', 'warden', 'staff')
+           JOIN operators o ON o.id = g.operator_id
+           WHERE u.phone = %s AND u.active
+           ORDER BY array_position(ARRAY['owner', 'warden', 'staff'], g.role::text), g.granted_at
+           LIMIT 1""", (phone,)).fetchone()
     intent = parse_intent(body)
     conn.execute("UPDATE wa_inbox SET intent = %s, user_id = %s, handled = true WHERE wa_message_id = %s",
                  (intent, user["id"] if user else None, msg_id))
     if not user:
-        enqueue(conn, phone, UNREGISTERED)
+        reply(conn, phone, UNREGISTERED)
         return
     lang = user["language"]
     if intent in ("vacancy", "dues", "confirm") and user["role"] not in ("owner", "warden"):
-        enqueue(conn, phone, t(lang, "staff_denied"))
+        reply(conn, phone, t(lang, "staff_denied"), lang, user["id"])
         return
-    reply = {"vacancy": vacancy_reply, "confirm": confirm_reply, "dues": dues_reply}.get(intent)
-    enqueue(conn, phone, reply(conn, user, lang) if reply else t(lang, "help"))
+    handler = {"vacancy": vacancy_reply, "confirm": confirm_reply, "dues": dues_reply}.get(intent)
+    reply(conn, phone, handler(conn, user, lang) if handler else t(lang, "help"), lang, user["id"])
 
 
 def vacancy_reply(conn, user, lang: str) -> str:

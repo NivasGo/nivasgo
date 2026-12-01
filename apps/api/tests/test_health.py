@@ -16,7 +16,7 @@ def test_routes_are_versioned_except_webhooks():
     paths = app.openapi()["paths"]
     assert "/health" not in paths
     for path in paths:
-        assert path.startswith("/v1/") or path.startswith("/webhooks/whatsapp"), path
+        assert path.startswith("/v1/") or path.startswith("/webhooks/"), path
 
 
 def test_operation_ids_are_unique_and_readable():

@@ -1,28 +1,33 @@
-"""Weekly job: ask owners/wardens to confirm vacancy for properties that are about to go stale.
-Run daily via cron; the dedupe key makes it at most one ping per property per ISO week."""
+"""Weekly job: ask owners/wardens to confirm available beds for properties about to go stale.
+Run daily via cron; the dedupe key makes it at most one message per property, person and ISO week.
+Uses the 'availability.weekly_check' WhatsApp template (must be approved by Meta before production)."""
 import psycopg
 from psycopg.rows import dict_row
 
 from app.config import settings
-from app.whatsapp.outbox import enqueue
-
-TEMPLATE = "vacancy_check_v1"  # must be approved in WhatsApp Manager before production use
+from app.notifications import notify
 
 
 def run(dsn: str = settings.database_url) -> int:
     queued = 0
     with psycopg.connect(dsn, row_factory=dict_row) as conn:
         due = conn.execute(
-            """SELECT p.id, p.name, pv.vacant_beds, u.phone, to_char(now(), 'IYYY-IW') AS week
+            """SELECT DISTINCT p.id, p.name, pv.vacant_beds, u.id AS user_id, u.phone, o.language,
+                      to_char(now(), 'IYYY-IW') AS week
                FROM properties p JOIN property_vacancy pv ON pv.property_id = p.id
-               JOIN app_users u ON u.operator_id = p.operator_id AND u.role IN ('owner', 'warden') AND u.active
+               JOIN operators o ON o.id = p.operator_id
+               JOIN role_grants g ON g.operator_id = p.operator_id AND g.role IN ('owner', 'warden')
+                                 AND g.revoked_at IS NULL
+               JOIN users u ON u.id = g.user_id AND u.active
                WHERE p.listed AND pv.vacant_beds > 0
                  AND (pv.last_verified_at IS NULL OR pv.last_verified_at < now() - interval '6 days')"""
         ).fetchall()
         for d in due:
-            body = f"{d['name']}: {d['vacant_beds']} ఖాళీ బెడ్లు చూపిస్తున్నాయి. సరైతే 'అవును' అని పంపండి."
-            queued += enqueue(conn, d["phone"], body, template=TEMPLATE,
-                              dedupe_key=f"vacancy_ping:{d['id']}:{d['phone']}:{d['week']}")
+            language = d["language"] if d["language"] in ("en", "te") else "te"
+            queued += len(notify(
+                conn, event_key="availability.weekly_check", channels=["whatsapp"], language=language,
+                variables={"property": d["name"], "beds": d["vacant_beds"]}, to_phone=d["phone"],
+                user_id=d["user_id"], dedupe_key=f"availability_check:{d['id']}:{d['user_id']}:{d['week']}"))
     return queued
 
 

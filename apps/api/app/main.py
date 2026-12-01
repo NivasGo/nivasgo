@@ -10,7 +10,7 @@ from app import errors
 from app.config import check_production_settings
 from app.db import close_pool, open_pool
 from app.logging_setup import configure_logging
-from app.routers import compliance, ledger, properties, public, stays, whatsapp
+from app.routers import auth, compliance, ledger, properties, public, stays, users, webhooks_ses, whatsapp
 
 API_VERSION = "0.2.0"
 log = logging.getLogger(__name__)
@@ -62,7 +62,8 @@ errors.install(app)
 
 # Everything is versioned under /v1, except provider webhooks whose URLs are registered externally.
 v1 = APIRouter(prefix="/v1", responses=errors.PROBLEM_RESPONSES)
-for r in (properties.router, stays.router, ledger.router, compliance.router, public.router):
+for r in (auth.router, users.router, properties.router, stays.router, ledger.router, compliance.router,
+          public.router):
     v1.include_router(r)
 
 
@@ -86,6 +87,7 @@ def health() -> Health:
 
 app.include_router(v1)
 app.include_router(whatsapp.router, responses=errors.PROBLEM_RESPONSES)
+app.include_router(webhooks_ses.router, responses=errors.PROBLEM_RESPONSES)
 
 
 def custom_openapi() -> dict:

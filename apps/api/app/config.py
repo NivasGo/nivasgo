@@ -37,7 +37,7 @@ class Settings:
 
     # --- auth (docs/adr/0013) ------------------------------------------------------------------
     # "kid:secret,kid:secret" — the FIRST key signs; all keys verify (rotation, see runbook).
-    jwt_keys: str = field(default_factory=lambda: _env("JWT_KEYS", f"dev1:{DEV_SECRET}-jwt"))
+    jwt_keys: str = field(default_factory=lambda: _env("JWT_KEYS", f"dev1:{DEV_SECRET}-jwt-signing-key-0001"))
     jwt_issuer: str = "nivasgo-api"
     access_token_ttl_seconds: int = field(default_factory=lambda: _int("ACCESS_TOKEN_TTL_SECONDS", 15 * 60))
     refresh_token_ttl_days: int = field(default_factory=lambda: _int("REFRESH_TOKEN_TTL_DAYS", 30))
@@ -127,6 +127,8 @@ def check_production_settings(s: Settings = settings) -> list[str]:
         problems.append("APP_SECRET must be a long random value")
     if DEV_SECRET in s.jwt_keys:
         problems.append("JWT_KEYS must not use the dev key")
+    if any(len(k.partition(":")[2]) < 32 for k in s.jwt_keys.split(",")):
+        problems.append("Every JWT key must be at least 32 characters")
     if s.totp_encryption_key == Settings.__dataclass_fields__["totp_encryption_key"].default_factory():  # type: ignore[misc]
         problems.append("TOTP_ENCRYPTION_KEY must be set")
     if s.s3_auto_create_bucket:

@@ -10,6 +10,7 @@ describe("generated API types", () => {
     const offending = types
       .split("\n")
       .map((line, i) => ({ line: line.trim(), n: i + 1 }))
+      .filter(({ line }) => !/^(\/\/|\/?\*)/.test(line)) // doc comments may say "unknown"
       .filter(({ line }) => /\bunknown\b/.test(line));
     expect(offending, offending.map((o) => `types.gen.ts:${o.n} ${o.line}`).join("\n")).toEqual([]);
   });

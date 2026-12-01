@@ -6,7 +6,7 @@ import psycopg
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
-from app.auth import ANY_OPERATOR_USER, OPS, CurrentUser, load_property, require
+from app.auth import ANY_OPERATOR_USER, OPS, CurrentUser, active_operator, load_property, require
 from app.db import get_conn
 from app.errors import ApiError
 
@@ -105,7 +105,7 @@ def create_property(body: PropertyIn, user: CurrentUser = Depends(require("owner
            RETURNING id, operator_id, name, gender_policy::text AS gender_policy, address, locality, city,
                      ST_Y(location::geometry) AS lat, ST_X(location::geometry) AS lng,
                      food_included, listed, created_at""",
-        {"op": user.operator_id, **body.model_dump()},
+        {"op": active_operator(user), **body.model_dump()},
     ).fetchone()
 
 

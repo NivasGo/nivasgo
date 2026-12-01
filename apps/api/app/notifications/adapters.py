@@ -1,0 +1,208 @@
+"""Channel adapters. One per channel; chosen by settings (SMS_ADAPTER, WHATSAPP_ADAPTER,
+EMAIL_ADAPTER, PUSH_ADAPTER). Locally everything uses the dev adapters: "log" for SMS, WhatsApp and
+push, and "smtp" (Mailpit) for email. No adapter here is called against a real provider in dev/CI.
+
+Adapters must never log message text or variables (they can contain OTP codes or personal data).
+"""
+import json
+import logging
+import smtplib
+import urllib.request
+import uuid
+from dataclasses import dataclass
+from email.message import EmailMessage
+from email.utils import make_msgid
+from typing import Protocol
+
+from app.config import Settings, settings
+
+log = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class OutgoingMessage:
+    channel: str
+    to: str
+    language: str
+    event_key: str
+    provider_template_id: str | None
+    kind: str                 # 'template' | 'session'
+    subject: str | None
+    text: str                 # rendered reference text (for email/push/session and dev mirror)
+    values: list[str]         # variables in template order (DLT / WhatsApp positional params)
+    variables: dict           # the same, by name (SES templates)
+    sensitive: bool
+
+
+class Adapter(Protocol):
+    def send(self, msg: OutgoingMessage) -> str: ...
+
+
+def mask_address(address: str) -> str:
+    if "@" in address:
+        name, _, domain = address.partition("@")
+        return f"{name[:1]}***@{domain}"
+    return f"{address[:3]}******{address[-4:]}" if len(address) > 8 else "***"
+
+
+# ---------------------------------------------------------------------------------------- dev ---
+def _smtp_send(s: Settings, to: str, subject: str, body: str, sender: str | None = None) -> str:
+    message = EmailMessage()
+    message["From"] = sender or s.email_from
+    message["To"] = to
+    message["Subject"] = subject
+    message["Message-ID"] = make_msgid(domain="nivasgo.local")
+    message.set_content(body, charset="utf-8")
+    with smtplib.SMTP(s.smtp_host, s.smtp_port, timeout=10) as smtp:
+        if s.smtp_starttls:
+            smtp.starttls()
+        if s.smtp_username:
+            smtp.login(s.smtp_username, s.smtp_password)
+        smtp.send_message(message)
+    return message["Message-ID"]
+
+
+class LogAdapter:
+    """Dev adapter: logs metadata only. In APP_ENV=development it also mirrors the message into
+    Mailpit so developers can read OTPs; never in test, staging or production."""
+
+    def __init__(self, s: Settings = settings, mailpit_sink=None):
+        self.s = s
+        self.mailpit_sink = mailpit_sink or _smtp_send
+
+    def send(self, msg: OutgoingMessage) -> str:
+        log.info("notify[log] %s %s to %s template=%s", msg.channel, msg.event_key, mask_address(msg.to),
+                 msg.provider_template_id or msg.kind)
+        if self.s.dev_mirror_to_mailpit:
+            self.mailpit_sink(self.s, "dev-inbox@nivasgo.local",
+                              f"[DEV {msg.channel}] {msg.event_key} to {msg.to}",
+                              f"{msg.text}\n\n--\nchannel={msg.channel} template={msg.provider_template_id} "
+                              f"language={msg.language}\nDev mirror (APP_ENV=development only).",
+                              sender="NivasGo dev mirror <dev-mirror@nivasgo.local>")
+        return f"log-{uuid.uuid4()}"
+
+
+class SmtpEmailAdapter:
+    """Email over SMTP: Mailpit locally; SES's SMTP interface also works in production."""
+
+    def __init__(self, s: Settings = settings):
+        self.s = s
+
+    def send(self, msg: OutgoingMessage) -> str:
+        return _smtp_send(self.s, msg.to, msg.subject or msg.event_key, msg.text)
+
+
+# ------------------------------------------------------------------------------ production ----
+class SesEmailAdapter:
+    """AWS SES v2 API in ap-south-1. Uses a stored SES template when provider_template_id is set,
+    otherwise sends the rendered text. Bounces/complaints arrive via SNS at /webhooks/ses."""
+
+    def __init__(self, s: Settings = settings):
+        import boto3
+
+        self.client = boto3.client("sesv2", region_name=s.ses_region)
+        self.s = s
+
+    def send(self, msg: OutgoingMessage) -> str:
+        if msg.provider_template_id:
+            content = {"Template": {"TemplateName": msg.provider_template_id,
+                                    "TemplateData": json.dumps(msg.variables)}}
+        else:
+            content = {"Simple": {"Subject": {"Data": msg.subject or "", "Charset": "UTF-8"},
+                                  "Body": {"Text": {"Data": msg.text, "Charset": "UTF-8"}}}}
+        kwargs = {"FromEmailAddress": self.s.email_from, "Destination": {"ToAddresses": [msg.to]},
+                  "Content": content}
+        if self.s.ses_configuration_set:
+            kwargs["ConfigurationSetName"] = self.s.ses_configuration_set
+        return self.client.send_email(**kwargs)["MessageId"]
+
+
+@dataclass(frozen=True)
+class DltSmsRequest:
+    """Everything an Indian SMS gateway needs to deliver a DLT-compliant message."""
+
+    to: str
+    dlt_entity_id: str        # Principal Entity ID from the DLT portal
+    sender_header: str        # 6-character header, e.g. NIVSGO
+    dlt_template_id: str      # DLT Content Template ID
+    values: list[str]         # in template order, filling {#var#} slots
+    unicode: bool             # Telugu templates are Unicode
+
+
+class SmsProvider(Protocol):
+    def send_dlt(self, req: DltSmsRequest) -> str: ...
+
+
+class UnconfiguredSmsProvider:
+    def send_dlt(self, req: DltSmsRequest) -> str:
+        raise RuntimeError("No SMS provider configured. Implement SmsProvider for the chosen gateway "
+                           "(e.g. MSG91, Gupshup, Kaleyra) and set SMS_ADAPTER.")
+
+
+class SmsDltAdapter:
+    def __init__(self, provider: SmsProvider, s: Settings = settings):
+        self.provider, self.s = provider, s
+
+    def send(self, msg: OutgoingMessage) -> str:
+        if msg.kind != "template" or not msg.provider_template_id:
+            raise RuntimeError("SMS requires a DLT template")  # also enforced by the DB
+        if msg.provider_template_id.startswith("PLACEHOLDER"):
+            raise RuntimeError("SMS template has a placeholder DLT id; register it first")
+        return self.provider.send_dlt(DltSmsRequest(
+            to=msg.to, dlt_entity_id=self.s.dlt_entity_id, sender_header=self.s.sms_sender_header,
+            dlt_template_id=msg.provider_template_id, values=msg.values, unicode=msg.language == "te"))
+
+
+class WhatsAppCloudAdapter:
+    """Meta WhatsApp Cloud API. Templates for business-initiated messages; 'session' messages are
+    free-form replies allowed only inside the 24h customer-service window."""
+
+    def __init__(self, s: Settings = settings, api_version: str = "v21.0"):
+        self.url = f"https://graph.facebook.com/{api_version}/{s.wa_phone_number_id}/messages"
+        self.token = s.wa_access_token
+
+    def payload(self, msg: OutgoingMessage) -> dict:
+        body: dict = {"messaging_product": "whatsapp", "to": msg.to.lstrip("+")}
+        if msg.kind == "session":
+            return body | {"type": "text", "text": {"body": msg.text}}
+        if not msg.provider_template_id or msg.provider_template_id.startswith("PLACEHOLDER"):
+            raise RuntimeError("WhatsApp template not approved/registered yet")
+        params = [{"type": "text", "text": v} for v in msg.values]
+        components = [{"type": "body", "parameters": params}] if params else []
+        if msg.event_key == "auth.otp":  # authentication templates also need the copy-code button
+            components.append({"type": "button", "sub_type": "url", "index": "0", "parameters": params[:1]})
+        return body | {"type": "template", "template": {"name": msg.provider_template_id,
+                                                         "language": {"code": msg.language},
+                                                         "components": components}}
+
+    def send(self, msg: OutgoingMessage) -> str:
+        req = urllib.request.Request(self.url, data=json.dumps(self.payload(msg)).encode(), method="POST",
+                                     headers={"Authorization": f"Bearer {self.token}",
+                                              "Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return json.loads(resp.read())["messages"][0]["id"]
+
+
+class ExpoPushAdapter:
+    URL = "https://exp.host/--/api/v2/push/send"
+
+    def __init__(self, s: Settings = settings):
+        self.token = s.expo_access_token
+
+    def send(self, msg: OutgoingMessage) -> str:
+        data = json.dumps({"to": msg.to, "title": msg.subject or "NivasGo", "body": msg.text}).encode()
+        headers = {"Content-Type": "application/json"}
+        if self.token:
+            headers["Authorization"] = f"Bearer {self.token}"
+        req = urllib.request.Request(self.URL, data=data, method="POST", headers=headers)
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return json.loads(resp.read())["data"]["id"]
+
+
+def build_adapters(s: Settings = settings) -> dict[str, Adapter]:
+    log_adapter = LogAdapter(s)
+    sms = {"log": log_adapter}.get(s.sms_adapter) or SmsDltAdapter(UnconfiguredSmsProvider(), s)
+    whatsapp = log_adapter if s.whatsapp_adapter == "log" else WhatsAppCloudAdapter(s)
+    email = {"log": log_adapter, "smtp": SmtpEmailAdapter(s)}.get(s.email_adapter) or SesEmailAdapter(s)
+    push = log_adapter if s.push_adapter == "log" else ExpoPushAdapter(s)
+    return {"sms_dlt": sms, "whatsapp": whatsapp, "email_ses": email, "push_expo": push}
