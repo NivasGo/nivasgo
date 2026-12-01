@@ -176,6 +176,12 @@ export function ResultRow({
         >
           {t(locale, "search.viewDetails")}
         </Link>
+        <Link
+          href={`/listing/${card.slug}/request?type=visit`}
+          className="hidden h-9 w-full items-center justify-center rounded-control border border-line-input font-medium text-ink-900 no-underline sm:flex"
+        >
+          {t(locale, "scheduleVisit")}
+        </Link>
       </div>
     </article>
   );

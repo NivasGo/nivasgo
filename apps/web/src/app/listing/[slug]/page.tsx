@@ -495,6 +495,8 @@ export default async function ListingPage({ params }: P) {
             className="flex flex-col gap-3 rounded-card border border-line-input p-5 shadow-[0_4px_16px_rgba(27,31,36,0.06)] lg:sticky lg:top-20 lg:w-[340px]"
           >
             <RentCard
+              slug={l.slug}
+              bookingAmountPaise={l.booking_amount_paise}
               rooms={l.rooms}
               rentFromPaise={l.rent_from_paise ?? null}
               fresh={l.fresh}

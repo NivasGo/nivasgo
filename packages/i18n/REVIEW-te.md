@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 375 to review
+## UI strings (packages/i18n/src/te.ts): 482 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -31,6 +31,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `visit.completed` | Completed | పూర్తయింది | |
 | `visit.declined` | Declined | తిరస్కరించారు | |
 | `visit.expired` | Expired | గడువు ముగిసింది | |
+| `status.cancelled` | Cancelled | రద్దు చేయబడింది | |
 | `booking.requested` | Requested | అభ్యర్థించారు | |
 | `booking.accepted` | Accepted (bed held) | అంగీకరించారు (బెడ్ ఉంచబడింది) | |
 | `booking.confirmed` | Confirmed (paid) | నిర్ధారించబడింది (చెల్లించారు) | |
@@ -384,6 +385,112 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `seo.siteTitle` | NivasGo: verified PGs and hostels with beds available | NivasGo: ఖాళీ బెడ్లు ఉన్న ధృవీకరించిన PGలు, హాస్టళ్లు | |
 | `seo.cityDescription` | Compare {count} PGs and hostels in {city} with beds available now: rent, food, rules and safety checks. No brokerage. | {city}లో ఇప్పుడు ఖాళీ బెడ్లు ఉన్న {count} PGలు, హాస్టళ్లను పోల్చండి: అద్దె, భోజనం, నియమాలు, భద్రతా తనిఖీలు. బ్రోకరేజ్ లేదు. | |
 | `seo.listingDescription` | {name}, {locality}, {city}: {beds} from {price} per bed / month. Rooms, food, rules and verification. No brokerage. | {name}, {locality}, {city}: {price} నుండి {beds}. గదులు, భోజనం, నియమాలు, ధృవీకరణ. బ్రోకరేజ్ లేదు. | |
+| `nav.saved` | Saved | సేవ్ చేసినవి | |
+| `request.back` | Back to listing | లిస్టింగ్‌కు తిరిగి | |
+| `request.type` | Request type | అభ్యర్థన రకం | |
+| `request.loginTitle` | Log in to schedule a visit or request to book | సందర్శన షెడ్యూల్ చేయడానికి లేదా బుక్ చేయడానికి లాగిన్ అవ్వండి | |
+| `request.openLimit` | You can have up to {limit} open requests ({open} open now). | మీకు గరిష్టంగా {limit} ఓపెన్ అభ్యర్థనలు ఉండవచ్చు (ఇప్పుడు {open}). | |
+| `request.yourName` | Your name (shared with the owner only when you send a request) | మీ పేరు (అభ్యర్థన పంపినప్పుడు మాత్రమే యజమానికి కనిపిస్తుంది) | |
+| `request.sent` | Request sent. We'll let you know when the owner replies. | అభ్యర్థన పంపబడింది. యజమాని స్పందించినప్పుడు తెలియజేస్తాం. | |
+| `listing.noPaymentNow` | No payment now. Pay the {amount} booking amount only after the owner accepts. | ఇప్పుడు చెల్లింపు లేదు. యజమాని అంగీకరించిన తర్వాతే {amount} బుకింగ్ మొత్తం చెల్లించండి. | |
+| `visit.pickDay` | Pick a day | రోజు ఎంచుకోండి | |
+| `visit.hours` | Owner's visiting hours | యజమాని సందర్శన సమయాలు | |
+| `visit.noSlots` | No visiting times in the next 7 days. Request to book instead, or check again later. | రాబోయే 7 రోజుల్లో సందర్శన సమయాలు లేవు. బుక్ చేయడానికి అభ్యర్థించండి లేదా తర్వాత చూడండి. | |
+| `visit.mode` | How do you want to visit? | ఎలా సందర్శించాలనుకుంటున్నారు? | |
+| `visit.inPerson` | In person | నేరుగా | |
+| `visit.video` | Video call | వీడియో కాల్ | |
+| `visit.note` | Bringing a parent? Add a note (optional) | తల్లిదండ్రులతో వస్తున్నారా? గమనిక జోడించండి (ఐచ్ఛికం) | |
+| `visit.replyInfo` | The owner replies within {hours} hours. You get the exact address and phone number once the visit is confirmed. | యజమాని {hours} గంటల్లో స్పందిస్తారు. సందర్శన నిర్ధారించిన తర్వాత పూర్తి చిరునామా, ఫోన్ నంబర్ వస్తాయి. | |
+| `visit.submit` | Schedule visit · {when} | సందర్శన షెడ్యూల్ · {when} | |
+| `visit.pickTime` | Pick a day and time | రోజు మరియు సమయం ఎంచుకోండి | |
+| `visit.ownerSuggests` | Owner suggests {when} | యజమాని సూచన: {when} | |
+| `visit.youAsked` | You asked: {when} | మీరు అడిగింది: {when} | |
+| `visit.acceptTime` | Accept time | సమయం అంగీకరించండి | |
+| `visit.pickAnother` | Pick another time | వేరే సమయం ఎంచుకోండి | |
+| `visit.when` | {when} · {mode} | {when} · {mode} | |
+| `book.stay` | Planning to stay | ఎంతకాలం ఉండాలనుకుంటున్నారు | |
+| `stay.1` | 1 month | 1 నెల | |
+| `stay.3` | 3 months | 3 నెలలు | |
+| `stay.6` | 6 months + | 6 నెలలు + | |
+| `stay.12` | 12 months + | 12 నెలలు + | |
+| `book.occupation` | Occupation (optional) | వృత్తి (ఐచ్ఛికం) | |
+| `book.employer` | Office or college (optional) | ఆఫీసు లేదా కళాశాల (ఐచ్ఛికం) | |
+| `book.rent` | Monthly rent | నెలవారీ అద్దె | |
+| `book.deposit` | Security deposit (refundable) | సెక్యూరిటీ డిపాజిట్ (తిరిగి ఇస్తారు) | |
+| `book.payInfo` | Pay nothing now. If the owner accepts, you get {hours} hours to pay the booking amount; it is adjusted against your first month's rent. | ఇప్పుడు ఏమీ చెల్లించవద్దు. యజమాని అంగీకరిస్తే బుకింగ్ మొత్తం చెల్లించడానికి {hours} గంటలు ఉంటాయి; అది మొదటి నెల అద్దెలో సర్దుబాటు అవుతుంది. | |
+| `book.consent` | I agree to share my name, phone and occupation with this owner for this booking. | ఈ బుకింగ్ కోసం నా పేరు, ఫోన్, వృత్తిని ఈ యజమానితో పంచుకోవడానికి అంగీకరిస్తున్నాను. | |
+| `book.noRooms` | No room type has a bed available now. Schedule a visit to ask about upcoming beds. | ఇప్పుడు ఏ గది రకంలోనూ ఖాళీ బెడ్ లేదు. రాబోయే బెడ్ల గురించి అడగడానికి సందర్శన షెడ్యూల్ చేయండి. | |
+| `book.consentNeeded` | Please agree to share your details with the owner. | దయచేసి మీ వివరాలు యజమానితో పంచుకోవడానికి అంగీకరించండి. | |
+| `request.kind.visit` | Visit | సందర్శన | |
+| `request.kind.booking` | Booking | బుకింగ్ | |
+| `bookings.empty` | No visits or bookings yet. Find a PG and schedule a visit. | ఇంకా సందర్శనలు లేదా బుకింగ్‌లు లేవు. PG వెతికి సందర్శన షెడ్యూల్ చేయండి. | |
+| `bookings.select` | Choose a request to see its details. | వివరాలు చూడటానికి ఒక అభ్యర్థన ఎంచుకోండి. | |
+| `bookings.viewListing` | View listing | లిస్టింగ్ చూడండి | |
+| `bookings.progress` | Booking progress | బుకింగ్ పురోగతి | |
+| `step.sent` | Request sent | అభ్యర్థన పంపబడింది | |
+| `step.accepted` | Accepted · bed {bed} held for you | అంగీకరించారు · బెడ్ {bed} మీ కోసం ఉంచబడింది | |
+| `step.pay` | Pay {amount} booking amount | {amount} బుకింగ్ మొత్తం చెల్లించండి | |
+| `step.payBy` | by {when} | {when} లోపు | |
+| `step.paid` | Booking amount paid | బుకింగ్ మొత్తం చెల్లించారు | |
+| `step.moveIn` | Move-in · {date} · ID check and consent at the PG | చేరిక · {date} · PGలో గుర్తింపు తనిఖీ, సమ్మతి | |
+| `bookings.heldLeft` | Bed held for you · {time} left | బెడ్ మీ కోసం ఉంచబడింది · {time} మిగిలి ఉంది | |
+| `duration.hm` | {h} h {m} m | {h} గం {m} ని | |
+| `bookings.payOwner` | Pay the {amount} booking amount to the PG (UPI or cash) and ask them to mark it received. It is adjusted in your first month's rent. | {amount} బుకింగ్ మొత్తాన్ని PGకి (UPI లేదా నగదు) చెల్లించి, అందినట్లు నమోదు చేయమని అడగండి. ఇది మొదటి నెల అద్దెలో సర్దుబాటు అవుతుంది. | |
+| `request.replyBy` | Owner replies by {when} | యజమాని {when} లోపు స్పందిస్తారు | |
+| `request.declined` | Declined · {reason} | తిరస్కరించారు · {reason} | |
+| `request.cancelled` | Cancelled · {reason} | రద్దు చేశారు · {reason} | |
+| `request.expired` | Expired · the owner did not reply in time | గడువు ముగిసింది · యజమాని సమయానికి స్పందించలేదు | |
+| `request.cancel` | Cancel request | అభ్యర్థన రద్దు చేయండి | |
+| `request.cancelWhy` | Why are you cancelling? | ఎందుకు రద్దు చేస్తున్నారు? | |
+| `request.keep` | Keep request | అభ్యర్థన ఉంచండి | |
+| `cancel.found_other` | Found another place | వేరే చోటు దొరికింది | |
+| `cancel.plans_changed` | Plans changed | ప్లాన్లు మారాయి | |
+| `cancel.too_far` | Too far from office or college | ఆఫీసు లేదా కళాశాలకు చాలా దూరం | |
+| `contact.title` | Address and phone | చిరునామా మరియు ఫోన్ | |
+| `contact.directions` | Directions | దారి | |
+| `contact.call` | Call | కాల్ చేయండి | |
+| `contact.whatsapp` | WhatsApp the PG | PGకి WhatsApp చేయండి | |
+| `owner.requestsTitle` | Requests | అభ్యర్థనలు | |
+| `owner.requestsOpen` | Open | ఓపెన్ | |
+| `owner.requestsAll` | All | అన్నీ | |
+| `owner.noRequests` | No open requests. New visit and booking requests appear here. | ఓపెన్ అభ్యర్థనలు లేవు. కొత్త సందర్శన, బుకింగ్ అభ్యర్థనలు ఇక్కడ కనిపిస్తాయి. | |
+| `owner.replyWithin` | Reply within {time} · then it expires | {time}లో స్పందించండి · తర్వాత గడువు ముగుస్తుంది | |
+| `owner.wants` | Wants | కావాల్సింది | |
+| `owner.stay` | Stay | ఉండే కాలం | |
+| `owner.note` | Note | గమనిక | |
+| `owner.visitTime` | Visit time | సందర్శన సమయం | |
+| `owner.phoneAfter` | Phone number shared after you accept. | మీరు అంగీకరించిన తర్వాత ఫోన్ నంబర్ పంచుకుంటారు. | |
+| `owner.tenantPhone` | Phone: {phone} | ఫోన్: {phone} | |
+| `owner.holdWhich` | Hold which bed? | ఏ బెడ్ ఉంచాలి? | |
+| `owner.bedOption` | Room {room} · Bed {bed} | గది {room} · బెడ్ {bed} | |
+| `owner.noBeds` | No bed of this room type is available. Decline with a reason, or choose another room type. | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. కారణంతో తిరస్కరించండి లేదా వేరే గది రకం ఎంచుకోండి. | |
+| `owner.holdInfo` | When you accept, the bed is held for {hours} hours and {name} is asked to pay a {amount} booking amount. | మీరు అంగీకరిస్తే బెడ్ {hours} గంటలు ఉంచబడుతుంది, {name}ను {amount} బుకింగ్ మొత్తం చెల్లించమని అడుగుతాం. | |
+| `owner.declineWhy` | Declining? Tell them why | తిరస్కరిస్తున్నారా? కారణం చెప్పండి | |
+| `decline.bed_taken` | Bed just got taken | బెడ్ ఇప్పుడే నిండిపోయింది | |
+| `decline.dates` | Dates don't work | తేదీలు సరిపోవు | |
+| `decline.visit_first` | Please schedule a visit before booking | బుక్ చేయడానికి ముందు సందర్శన షెడ్యూల్ చేయండి | |
+| `decline.reasonLabel` | Reason (shown to the tenant) | కారణం (అద్దెదారుకు కనిపిస్తుంది) | |
+| `owner.decline` | Decline | తిరస్కరించండి | |
+| `owner.acceptHold` | Accept & hold {bed} | అంగీకరించి {bed} ఉంచండి | |
+| `owner.confirmVisit` | Confirm visit | సందర్శన నిర్ధారించండి | |
+| `owner.suggestTime` | Suggest another time | వేరే సమయం సూచించండి | |
+| `owner.sendTime` | Send new time | కొత్త సమయం పంపండి | |
+| `owner.markPaid` | Mark booking amount received | బుకింగ్ మొత్తం అందినట్లు నమోదు చేయండి | |
+| `owner.paidRef` | UPI reference or note | UPI రిఫరెన్స్ లేదా గమనిక | |
+| `owner.cancelBooking` | Cancel booking | బుకింగ్ రద్దు చేయండి | |
+| `owner.completeVisit` | Mark visit done | సందర్శన పూర్తయినట్లు నమోదు చేయండి | |
+| `owner.awaitingPayment` | Waiting for the booking amount · hold ends in {time} | బుకింగ్ మొత్తం కోసం వేచి ఉంది · {time}లో హోల్డ్ ముగుస్తుంది | |
+| `owner.done` | Done | పూర్తయింది | |
+| `error.request_not_found` | This request no longer exists. | ఈ అభ్యర్థన ఇప్పుడు లేదు. | |
+| `error.request_wrong_state` | This request has already changed. Refresh to see the latest. | ఈ అభ్యర్థన ఇప్పటికే మారింది. తాజా స్థితి కోసం రిఫ్రెష్ చేయండి. | |
+| `error.request_already_open` | You already have an open request for this PG. | ఈ PGకి మీకు ఇప్పటికే ఓపెన్ అభ్యర్థన ఉంది. | |
+| `error.too_many_open_requests` | You have 5 open requests. Cancel one to send another. | మీకు 5 ఓపెన్ అభ్యర్థనలు ఉన్నాయి. మరొకటి పంపడానికి ఒకటి రద్దు చేయండి. | |
+| `error.slot_unavailable` | That time is no longer available. Pick another. | ఆ సమయం ఇప్పుడు అందుబాటులో లేదు. వేరేది ఎంచుకోండి. | |
+| `error.video_visit_unavailable` | This PG does not offer video visits. | ఈ PGలో వీడియో సందర్శన లేదు. | |
+| `error.move_in_out_of_range` | Choose a move-in date within the next 90 days. | రాబోయే 90 రోజుల్లో చేరిక తేదీ ఎంచుకోండి. | |
+| `error.room_type_not_found` | This room type is not offered here. | ఈ గది రకం ఇక్కడ లేదు. | |
+| `error.bed_not_available` | That bed is no longer available. | ఆ బెడ్ ఇప్పుడు ఖాళీగా లేదు. | |
+| `error.consent_to_share_required` | Please agree to share your details with the owner. | దయచేసి మీ వివరాలు యజమానితో పంచుకోవడానికి అంగీకరించండి. | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 14 to review
 

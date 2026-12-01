@@ -2,6 +2,7 @@
 
 import type { RoomType } from "@nivasgo/api-client";
 import { bedsAvailableText, formatDayMonth, formatPaise, t, type Locale } from "@nivasgo/i18n";
+import Link from "next/link";
 import { useId, useState } from "react";
 import { roomTypeText } from "@/components/room-text";
 
@@ -11,12 +12,16 @@ export function RentCard({
   rentFromPaise,
   fresh,
   locale,
+  slug,
+  bookingAmountPaise,
   children,
 }: {
   rooms: RoomType[];
   rentFromPaise: number | null;
   fresh: boolean;
   locale: Locale;
+  slug: string;
+  bookingAmountPaise: number;
   children?: React.ReactNode;
 }) {
   const id = useId();
@@ -79,6 +84,23 @@ export function RentCard({
             : t(locale, "listing.noBedsNow")}
         </span>
       )}
+      {fresh && rooms.some((r) => r.available_beds) && (
+        <Link
+          href={`/listing/${slug}/request?type=book`}
+          className="flex h-11 items-center justify-center rounded-control bg-teal-700 text-[15px] font-semibold text-ground no-underline hover:text-ground"
+        >
+          {t(locale, "requestToBook")}
+        </Link>
+      )}
+      <Link
+        href={`/listing/${slug}/request?type=visit`}
+        className="flex h-11 items-center justify-center rounded-control border border-teal-700 text-[15px] font-semibold text-teal-700 no-underline"
+      >
+        {t(locale, "scheduleVisit")}
+      </Link>
+      <span className="text-caption text-ink-600">
+        {t(locale, "listing.noPaymentNow", { amount: formatPaise(bookingAmountPaise) })}
+      </span>
       {children}
     </div>
   );

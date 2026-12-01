@@ -18,12 +18,18 @@ export async function UserMenu({ locale }: { locale: Locale }) {
   }
   return (
     <form action={logoutAction} className="flex items-center gap-3">
-      <span className="hidden text-caption text-ink-600 sm:inline" data-testid="logged-in-as">
+      <Link href="/bookings" className="hidden min-h-11 items-center whitespace-nowrap md:flex">
+        {t(locale, "bookingsAndVisits")}
+      </Link>
+      <span
+        className="hidden whitespace-nowrap text-caption text-ink-600 2xl:inline"
+        data-testid="logged-in-as"
+      >
         {t(locale, "login.loggedInAs", { name: user.name ?? user.phone })}
       </span>
       <button
         type="submit"
-        className="h-9 rounded-control border border-line-input px-3 text-ink-900"
+        className="h-9 whitespace-nowrap rounded-control border border-line-input px-3 text-ink-900"
       >
         {t(locale, "logout")}
       </button>

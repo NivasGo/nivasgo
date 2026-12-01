@@ -1,0 +1,417 @@
+"use client";
+
+import type { RoomType } from "@nivasgo/api-client";
+import {
+  errorMessage,
+  formatDate,
+  formatPaise,
+  formatTime,
+  t,
+  type Locale,
+  type MessageKey,
+} from "@nivasgo/i18n";
+import { useRouter } from "next/navigation";
+import { useId, useMemo, useState, useTransition } from "react";
+import {
+  sendBookingRequest,
+  sendRescheduleRequest,
+  sendVisitRequest,
+} from "@/app/listing/[slug]/request/actions";
+import { roomTypeText } from "@/components/room-text";
+
+type Props = {
+  locale: Locale;
+  propertyId: string;
+  initialTab: "visit" | "book";
+  slots: string[];
+  videoVisits: boolean;
+  rooms: RoomType[];
+  bookingAmountPaise: number;
+  respondHours: number;
+  holdHours: number;
+  needsName: boolean;
+  rescheduleVisitId?: string;
+};
+
+const istDay = (iso: string) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date(iso));
+
+/** Schedule visit / Request to book (docs/design/screens/tenant/Request.dc.html). */
+export function RequestForm(p: Props) {
+  const { locale } = p;
+  const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
+  const router = useRouter();
+  const id = useId();
+  const [tab, setTab] = useState<"visit" | "book">(p.rescheduleVisitId ? "visit" : p.initialTab);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+
+  // visit
+  const days = useMemo(() => [...new Set(p.slots.map(istDay))], [p.slots]);
+  const [day, setDay] = useState(days[0] ?? "");
+  const [slot, setSlot] = useState<string | null>(null);
+  const [mode, setMode] = useState<"in_person" | "video">("in_person");
+  const [note, setNote] = useState("");
+
+  // booking
+  const bookable = p.rooms.filter((r) => (r.available_beds ?? 0) > 0);
+  const [room, setRoom] = useState(0);
+  // Move-in window: today .. today + 90 days (IST calendar dates), fixed when the form opens.
+  const [[today, max]] = useState(() => {
+    const day = (d: Date) =>
+      new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(d);
+    const now = new Date();
+    return [day(now), day(new Date(now.getTime() + 90 * 86_400_000))] as const;
+  });
+  const [moveIn, setMoveIn] = useState(today);
+  const [stay, setStay] = useState<1 | 3 | 6 | 12>(6);
+  const [occupation, setOccupation] = useState("");
+  const [employer, setEmployer] = useState("");
+  const [name, setName] = useState("");
+  const [consent, setConsent] = useState(false);
+  const chosen = bookable[room];
+
+  const done = () => router.push("/bookings?sent=1");
+  const fail = (code: string) =>
+    code === "unauthenticated"
+      ? router.push(
+          `/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`,
+        )
+      : setError(errorMessage(locale, code));
+
+  const submitVisit = () =>
+    start(async () => {
+      setError(null);
+      if (!slot) {
+        setError(tr("visit.pickTime"));
+        return;
+      }
+      if (p.needsName && !p.rescheduleVisitId && name.trim().length < 2) {
+        setError(errorMessage(locale, "validation_failed"));
+        return;
+      }
+      const r = p.rescheduleVisitId
+        ? await sendRescheduleRequest(p.rescheduleVisitId, slot)
+        : await sendVisitRequest({
+            propertyId: p.propertyId,
+            slotAt: slot,
+            mode,
+            note,
+            name: p.needsName ? name.trim() : undefined,
+          });
+      if (r.ok) done();
+      else fail(r.code);
+    });
+
+  const submitBooking = () =>
+    start(async () => {
+      setError(null);
+      if (!chosen) return;
+      if (!consent) {
+        setError(tr("book.consentNeeded"));
+        return;
+      }
+      if (p.needsName && name.trim().length < 2) {
+        setError(errorMessage(locale, "validation_failed"));
+        return;
+      }
+      const r = await sendBookingRequest({
+        propertyId: p.propertyId,
+        sharing: chosen.sharing,
+        ac: chosen.ac,
+        attachedBath: chosen.attached_bath,
+        moveInDate: moveIn,
+        stayMonths: stay,
+        note,
+        occupation,
+        employer,
+        consent,
+        name: p.needsName ? name.trim() : undefined,
+      });
+      if (r.ok) done();
+      else fail(r.code);
+    });
+
+  const chip = (on: boolean) =>
+    `min-h-11 rounded-control border px-3 ${on ? "border-teal-700 bg-teal-50 font-semibold text-teal-800" : "border-line-input bg-ground"}`;
+  const input = "h-11 rounded-control border border-line-input bg-ground px-3";
+
+  return (
+    <div className="flex flex-col gap-5">
+      {!p.rescheduleVisitId && (
+        <div
+          role="tablist"
+          aria-label={tr("request.type")}
+          className="grid grid-cols-2 gap-1 rounded-card-sm bg-ground-muted p-1"
+        >
+          {(["visit", "book"] as const).map((x) => (
+            <button
+              key={x}
+              type="button"
+              role="tab"
+              aria-selected={tab === x}
+              onClick={() => {
+                setTab(x);
+                setError(null);
+              }}
+              className={`h-11 rounded-control ${tab === x ? "bg-ground font-bold shadow-sm" : "text-ink-700"}`}
+            >
+              {x === "visit" ? tr("scheduleVisit") : tr("requestToBook")}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {tab === "visit" ? (
+        <form
+          className="flex flex-col gap-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            submitVisit();
+          }}
+        >
+          {p.slots.length === 0 ? (
+            <p className="text-ink-700">{tr("visit.noSlots")}</p>
+          ) : (
+            <>
+              <fieldset>
+                <legend className="mb-2 font-bold">{tr("visit.pickDay")}</legend>
+                <div className="flex flex-wrap gap-2">
+                  {days.map((d) => {
+                    const date = new Date(`${d}T12:00:00+05:30`);
+                    return (
+                      <button
+                        key={d}
+                        type="button"
+                        aria-pressed={day === d}
+                        onClick={() => {
+                          setDay(d);
+                          setSlot(null);
+                        }}
+                        className={chip(day === d)}
+                      >
+                        {formatDate(date)}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend className="mb-2 font-bold">{tr("visit.hours")}</legend>
+                <div className="flex flex-wrap gap-2">
+                  {p.slots
+                    .filter((s) => istDay(s) === day)
+                    .map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        aria-pressed={slot === s}
+                        onClick={() => setSlot(s)}
+                        className={chip(slot === s)}
+                      >
+                        {formatTime(new Date(s))}
+                      </button>
+                    ))}
+                </div>
+              </fieldset>
+              {!p.rescheduleVisitId && (
+                <>
+                  <fieldset className="flex flex-wrap gap-4">
+                    <legend className="mb-2 font-bold">{tr("visit.mode")}</legend>
+                    <label className="flex min-h-11 items-center gap-2">
+                      <input
+                        type="radio"
+                        name={`${id}-mode`}
+                        className="size-5 accent-teal-700"
+                        checked={mode === "in_person"}
+                        onChange={() => setMode("in_person")}
+                      />
+                      {tr("visit.inPerson")}
+                    </label>
+                    {p.videoVisits && (
+                      <label className="flex min-h-11 items-center gap-2">
+                        <input
+                          type="radio"
+                          name={`${id}-mode`}
+                          className="size-5 accent-teal-700"
+                          checked={mode === "video"}
+                          onChange={() => setMode("video")}
+                        />
+                        {tr("visit.video")}
+                      </label>
+                    )}
+                  </fieldset>
+                  {p.needsName && (
+                    <label className="flex flex-col gap-1">
+                      <span className="font-medium">{tr("request.yourName")}</span>
+                      <input
+                        required
+                        minLength={2}
+                        maxLength={80}
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        autoComplete="name"
+                        className={input}
+                      />
+                    </label>
+                  )}
+                  <label className="flex flex-col gap-1">
+                    <span className="font-medium">{tr("visit.note")}</span>
+                    <textarea
+                      rows={2}
+                      maxLength={300}
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                      className="rounded-control border border-line-input p-3"
+                    />
+                  </label>
+                </>
+              )}
+              <p className="text-caption text-ink-600">
+                {tr("visit.replyInfo", { hours: p.respondHours })}
+              </p>
+              <button
+                type="submit"
+                disabled={pending || !slot}
+                className="h-11 rounded-control bg-teal-700 px-5 font-semibold text-ground disabled:opacity-60"
+              >
+                {slot
+                  ? tr("visit.submit", {
+                      when: `${formatDate(new Date(slot))}, ${formatTime(new Date(slot))}`,
+                    })
+                  : tr("visit.pickTime")}
+              </button>
+            </>
+          )}
+        </form>
+      ) : bookable.length === 0 ? (
+        <p className="text-ink-700">{tr("book.noRooms")}</p>
+      ) : (
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            submitBooking();
+          }}
+        >
+          <label className="flex flex-col gap-1">
+            <span className="font-medium">{tr("rooms.type")}</span>
+            <select
+              value={room}
+              onChange={(e) => setRoom(Number(e.target.value))}
+              className={input}
+            >
+              {bookable.map((r, i) => (
+                <option key={i} value={i}>
+                  {roomTypeText(locale, r)} · {formatPaise(r.rent_paise)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label className="flex flex-col gap-1">
+              <span className="font-medium">{tr("filters.moveIn")}</span>
+              <input
+                type="date"
+                required
+                min={today}
+                max={max}
+                value={moveIn}
+                onChange={(e) => setMoveIn(e.target.value)}
+                className={input}
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="font-medium">{tr("book.stay")}</span>
+              <select
+                value={stay}
+                onChange={(e) => setStay(Number(e.target.value) as 1 | 3 | 6 | 12)}
+                className={input}
+              >
+                {([1, 3, 6, 12] as const).map((m) => (
+                  <option key={m} value={m}>
+                    {tr(`stay.${m}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          {p.needsName && (
+            <label className="flex flex-col gap-1">
+              <span className="font-medium">{tr("request.yourName")}</span>
+              <input
+                required
+                minLength={2}
+                maxLength={80}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                autoComplete="name"
+                className={input}
+              />
+            </label>
+          )}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label className="flex flex-col gap-1">
+              <span className="font-medium">{tr("book.occupation")}</span>
+              <input
+                maxLength={60}
+                value={occupation}
+                onChange={(e) => setOccupation(e.target.value)}
+                className={input}
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="font-medium">{tr("book.employer")}</span>
+              <input
+                maxLength={80}
+                value={employer}
+                onChange={(e) => setEmployer(e.target.value)}
+                className={input}
+              />
+            </label>
+          </div>
+          {chosen && (
+            <dl className="flex flex-col gap-2 rounded-card-sm bg-ground-muted p-4">
+              <div className="flex justify-between">
+                <dt>{tr("book.rent")}</dt>
+                <dd>{formatPaise(chosen.rent_paise)}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt>{tr("book.deposit")}</dt>
+                <dd>{formatPaise(chosen.deposit_paise)}</dd>
+              </div>
+              <div className="flex justify-between font-bold">
+                <dt>{tr("bookingAmount")}</dt>
+                <dd>{formatPaise(p.bookingAmountPaise)}</dd>
+              </div>
+              <p className="text-caption text-ink-600">
+                {tr("book.payInfo", { hours: p.holdHours })}
+              </p>
+            </dl>
+          )}
+          <label className="flex min-h-11 items-start gap-2">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-5 accent-teal-700"
+              checked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
+            />
+            {tr("book.consent")}
+          </label>
+          <button
+            type="submit"
+            disabled={pending}
+            className="h-11 rounded-control bg-teal-700 px-5 font-semibold text-ground disabled:opacity-60"
+          >
+            {tr("requestToBook")}
+          </button>
+        </form>
+      )}
+      {error && (
+        <p role="alert" className="rounded-control bg-warn-bg px-3 py-2 text-warn-text">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
