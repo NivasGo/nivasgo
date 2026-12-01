@@ -9,7 +9,7 @@ from app.main import app
 def test_health_reports_database(client):
     r = client.get("/v1/health")
     assert r.status_code == 200
-    assert r.json() == {"status": "ok", "version": "0.5.0", "database": "ok"}
+    assert r.json() == {"status": "ok", "version": "0.6.0", "database": "ok"}
 
 
 def test_routes_are_versioned_except_webhooks():
@@ -30,3 +30,13 @@ def test_contract_uses_product_wording():
     spec = json.dumps(app.openapi()).lower()
     for banned in ("check_in", "check-in", "check_out", "check-out", "checkin", "checkout", "free_beds", "dues"):
         assert banned not in spec, banned
+
+
+def test_database_commits_before_the_response_is_sent():
+    """Depends(get_conn) without scope="function" commits AFTER the response: a client could then
+    act on a 200 whose write its next request cannot see yet (seen as a flaky name check)."""
+    from pathlib import Path
+
+    offenders = [str(p) for p in Path(__file__).parents[1].joinpath("app").rglob("*.py")
+                 if "Depends(get_conn)" in p.read_text(encoding="utf-8")]
+    assert offenders == []

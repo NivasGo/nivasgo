@@ -82,6 +82,7 @@ def reset(conn: psycopg.Connection) -> None:
     tables = [r["tablename"] for r in conn.execute(
         "SELECT tablename FROM pg_tables WHERE schemaname = 'public'") if r["tablename"] not in keep]
     conn.execute("TRUNCATE " + ", ".join(tables) + " RESTART IDENTITY CASCADE")
+    conn.execute("INSERT INTO platform_fee_settings DEFAULT VALUES")  # the one settings row (fee off)
 
 
 def acting_as(conn, user_id) -> CurrentUser:

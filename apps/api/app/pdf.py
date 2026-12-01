@@ -53,3 +53,57 @@ def generated_line(language: str, who: str) -> str:
     now = datetime.now(IST)
     when = f"{now.day} {now:%b %Y}, {now.hour % 12 or 12}:{now:%M} {'PM' if now.hour >= 12 else 'AM'}"
     return label("GENERATED", language).format(when=when, who=who)
+
+
+DOC_CSS = """
+@page { size: A5; margin: 14mm 12mm; }
+body { font: 10pt/1.45 'Noto Sans', 'Noto Sans Telugu', sans-serif; color: #1B1F24; }
+h1 { font-size: 16pt; margin: 0 0 4mm; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 5mm; }
+th { text-align: left; font-weight: 600; color: #4A4F57; width: 38%; }
+th, td { padding: 1.4mm 0; vertical-align: top; border-bottom: 0.5pt solid #DEDBD3; }
+td.num { text-align: right; white-space: nowrap; }
+tr.total td, tr.total th { font-weight: 700; color: #1B1F24; border-bottom: none; }
+.note { color: #6B7078; font-size: 8pt; }
+"""
+
+
+def document_pdf(row: dict, language: str) -> bytes:
+    """Invoice (rent charge) or receipt (payment / deposit), from a ledger_entries + ledger_documents row."""
+    from weasyprint import HTML
+
+    from app.money import rupees
+
+    lbl = lambda name: label(name, language)  # noqa: E731
+    issued = row["issued_at"].astimezone(IST)
+    where = {"room": row["room"], "bed": row["bed"]}
+    if row["kind"] == "invoice":
+        period = row["period"]
+        title = lbl("INVOICE_TITLE")
+        what = lbl("DOC_RENT_FOR").format(month=f"{period:%b %Y}" if period else "", **where)
+    else:
+        title = lbl("RECEIPT_TITLE")
+        what = lbl("DOC_DEPOSIT_FOR" if row["entry_type"] == "deposit_received" else "DOC_PAYMENT_FOR").format(**where)
+    lines = [(lbl("DOC_NUMBER"), row["number"]), (lbl("DOC_DATE"), f"{issued.day} {issued:%b %Y}"),
+             (lbl("DOC_FROM"), f"{row['seller_legal_name'] or row['property']}, {row['property']}")]
+    if row["seller_gstin"]:
+        lines.append((lbl("DOC_GSTIN"), row["seller_gstin"]))
+    lines += [(lbl("DOC_TO"), row["resident"]), (lbl("DOC_FOR"), what)]
+    if row["kind"] == "receipt":
+        if row["method"]:
+            lines.append((lbl("DOC_METHOD"), lbl(f"METHOD_{row['method'].upper()}")))
+        if row["external_ref"]:
+            lines.append((lbl("DOC_REFERENCE"), row["external_ref"]))
+    else:
+        lines.append((lbl("DOC_SAC"), row["sac_code"]))
+    head = "".join(f"<tr><th>{_esc(k)}</th><td>{_esc(v)}</td></tr>" for k, v in lines)
+    money = [(lbl("DOC_TAXABLE"), rupees(row["taxable_paise"]))]
+    if row["tax_paise"]:
+        money.append((lbl("DOC_TAX"), rupees(row["tax_paise"])))
+    money_rows = "".join(f'<tr><th>{_esc(k)}</th><td class="num">{_esc(v)}</td></tr>' for k, v in money)
+    grand = rupees(row["taxable_paise"] + row["tax_paise"])
+    total = f'<tr class="total"><th>{_esc(lbl("DOC_TOTAL"))}</th><td class="num">{_esc(grand)}</td></tr>'
+    doc = (f'<!doctype html><html lang="{language}"><head><meta charset="utf-8"><style>{DOC_CSS}</style></head>'
+           f"<body><h1>{_esc(title)}</h1><table>{head}</table><table>{money_rows}{total}</table>"
+           f'<p class="note">{_esc(lbl("DOC_NOTE"))}</p></body></html>')
+    return HTML(string=doc).write_pdf()

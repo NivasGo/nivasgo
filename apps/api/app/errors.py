@@ -100,6 +100,16 @@ ERROR_CODES: dict[str, str] = {
     "file_not_found": "File not found.",
     # notifications
     "template_missing": "No active template is registered for this event, channel and language.",
+    # payments
+    "online_payments_unavailable": "Online payment is not set up for this PG; pay the PG directly.",
+    "payments_unavailable": "The payment gateway is not reachable right now; try again shortly.",
+    "booking_not_payable": "Only an accepted booking with its bed still held can be paid.",
+    "payment_not_found": "Payment not found.",
+    "payment_not_refundable": "Only a paid payment can be refunded.",
+    "refund_exists": "This payment already has a refund.",
+    "pay_link_not_found": "This payment link does not exist.",
+    "pay_link_inactive": "This payment link was already paid, has expired or was replaced.",
+    "nothing_to_pay": "There is nothing to pay right now.",
     # webhooks
     "signature_invalid": "Webhook signature check failed.",
     "webhook_verification_failed": "Webhook verification challenge failed.",

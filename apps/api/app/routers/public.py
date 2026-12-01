@@ -58,7 +58,7 @@ _COUNTS = """
 
 
 @router.get("/cities", response_model=list[CitySummary])
-def list_cities(conn: psycopg.Connection = Depends(get_conn)):
+def list_cities(conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Active cities with counts of fresh listings and available beds."""
     return conn.execute(
         f"""WITH counts AS ({_COUNTS})
@@ -73,7 +73,7 @@ def list_cities(conn: psycopg.Connection = Depends(get_conn)):
 
 
 @router.get("/cities/{city}/localities", response_model=list[LocalitySummary])
-def list_localities(city: str, conn: psycopg.Connection = Depends(get_conn)):
+def list_localities(city: str, conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """All localities of a city (popular first, then by listings), with counts and public centres."""
     city = listings.city_row(conn, city)["slug"]
     return conn.execute(
@@ -104,7 +104,7 @@ class Place(BaseModel):
 def search_places(
     city: str,
     q: str = Query(min_length=2, max_length=80),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
 ):
     """Autocomplete for the search box: localities, landmarks and listing names in the city (English
     or Telugu). If fewer than three match and a maps provider is configured, its suggestions follow."""
@@ -233,7 +233,7 @@ def search_listings(
     move_in: date | None = Query(default=None, description="Also beds on notice that are available by then"),
     sort: listings.Sort = "relevance",
     page: PageParams = Depends(page_params),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
 ):
     """Listings with at least one matching bed and availability confirmed recently. Cursor-paginated;
     totals count all matching listings and beds."""
@@ -349,7 +349,7 @@ class ListingDetail(BaseModel):
 
 
 @router.get("/listings/{slug}", response_model=ListingDetail)
-def get_listing(slug: str, conn: psycopg.Connection = Depends(get_conn)):
+def get_listing(slug: str, conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """One listing by slug. Stale listings are still returned (fresh = false, availability hidden)."""
     return listings.listing_detail(conn, slug)
 
@@ -375,7 +375,7 @@ class SitemapData(BaseModel):
 
 
 @router.get("/sitemap", response_model=SitemapData)
-def sitemap_data(conn: psycopg.Connection = Depends(get_conn)):
+def sitemap_data(conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """What the web sitemap lists: active cities, localities with fresh listings, fresh listings."""
     fresh = {"fresh": settings.vacancy_fresh_days}
     listed = conn.execute(

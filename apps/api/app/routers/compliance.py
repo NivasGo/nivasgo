@@ -92,7 +92,7 @@ def _cctv(row: dict) -> dict:
 
 @router.post("/properties/{property_id}/compliance-documents", status_code=201, response_model=ComplianceDocument)
 def add_document(property_id: UUID, body: DocumentIn, user: CurrentUser = Depends(require("owner")),
-                 conn: psycopg.Connection = Depends(get_conn)):
+                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
     load_property(conn, user, property_id)
     attach_check(conn, body.upload_id, "compliance_doc", property_id)
     return _doc(conn.execute(
@@ -104,7 +104,7 @@ def add_document(property_id: UUID, body: DocumentIn, user: CurrentUser = Depend
 
 @router.post("/admin/compliance-documents/{document_id}/verify", response_model=ComplianceDocument)
 def verify_document(document_id: UUID, user: CurrentUser = Depends(require("platform_admin")),
-                    conn: psycopg.Connection = Depends(get_conn)):
+                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Platform staff confirm they checked the original. Owners cannot self-verify."""
     row = conn.execute(
         """UPDATE compliance_documents SET verified_by = %s, verified_at = now()
@@ -117,7 +117,7 @@ def verify_document(document_id: UUID, user: CurrentUser = Depends(require("plat
 
 @router.post("/properties/{property_id}/cctv-checks", status_code=201, response_model=CctvCheck)
 def add_cctv_check(property_id: UUID, body: CctvCheckBody, user: CurrentUser = Depends(require(*OPS)),
-                   conn: psycopg.Connection = Depends(get_conn)):
+                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
     load_property(conn, user, property_id)
     attach_check(conn, body.upload_id, "cctv_photo", property_id)
     return _cctv(conn.execute(
@@ -129,7 +129,7 @@ def add_cctv_check(property_id: UUID, body: CctvCheckBody, user: CurrentUser = D
 
 @router.get("/properties/{property_id}/compliance", response_model=ComplianceStatus)
 def compliance(property_id: UUID, user: CurrentUser = Depends(require(*ANY_OPERATOR_USER)),
-               conn: psycopg.Connection = Depends(get_conn)):
+               conn: psycopg.Connection = Depends(get_conn, scope="function")):
     load_property(conn, user, property_id)
     docs = conn.execute(
         """SELECT doc_type::text AS doc_type, status, expires_on, verified
@@ -156,7 +156,7 @@ REGISTER_COLUMNS = [
                      "content": {"text/csv": {"schema": {"type": "string", "format": "binary"}}}}},
 )
 def resident_register(property_id: UUID, user: CurrentUser = Depends(require(*OPS)),
-                      conn: psycopg.Connection = Depends(get_conn)):
+                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Current residents in a police-register layout. Every export is audit-logged.
     Confirm exact column order with the local police station's Form A before go-live."""
     prop = load_property(conn, user, property_id)

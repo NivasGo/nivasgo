@@ -50,6 +50,7 @@ def db():
         tables = [r[0] for r in c.execute(
             "SELECT tablename FROM pg_tables WHERE schemaname = 'public'") if r[0] not in KEEP]
         c.execute("TRUNCATE " + ", ".join(tables) + " RESTART IDENTITY CASCADE")
+        c.execute("INSERT INTO platform_fee_settings DEFAULT VALUES")  # the one settings row (fee off)
         yield c
 
 
