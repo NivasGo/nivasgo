@@ -1,0 +1,474 @@
+"""Visits and booking requests: tenant side (/visits, /bookings, /me/...) and owner side
+(/owner/...). Rules live in app/requests.py; status changes are enforced by the database.
+
+Reveal rules: the tenant gets the street address and the PG's phone only once a visit is confirmed
+or a booking accepted; the owner gets the tenant's phone only then too. Owner reads and every
+action are written to audit_log."""
+from datetime import date, datetime
+from typing import Literal
+from uuid import UUID
+
+import psycopg
+from fastapi import APIRouter, Depends, Query
+from pydantic import BaseModel, Field, field_validator
+
+from app import requests as rq
+from app.auth import CurrentUser, audit, require
+from app.db import get_conn
+from app.errors import ApiError
+from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
+from app.uploads import public_photo_url
+
+router = APIRouter(tags=["bookings"])
+OWNER_SIDE = ("owner", "warden")
+
+VisitStatus = Literal["requested", "confirmed", "new_time_proposed", "completed", "declined", "expired", "cancelled"]
+BookingStatus = Literal["requested", "accepted", "confirmed", "moved_in", "moved_out", "declined", "expired",
+                        "cancelled"]
+
+
+# --- shared models ---------------------------------------------------------------------------------
+
+class RequestEvent(BaseModel):
+    status: str
+    at: datetime
+
+
+class ListingRef(BaseModel):
+    slug: str
+    name: str
+    locality: str
+    locality_te: str | None
+    cover_photo_url: str | None
+
+
+class Contact(BaseModel):
+    address: str
+    phone: str
+
+
+class BedRef(BaseModel):
+    room_label: str
+    bed_label: str
+
+
+class Reason(BaseModel):
+    reason: str = Field(min_length=3, max_length=200)
+
+
+class SlotBody(BaseModel):
+    slot_at: datetime
+
+
+# --- visit slots (public) --------------------------------------------------------------------------
+
+class VisitSlots(BaseModel):
+    slots: list[datetime] = Field(description="Bookable times (IST) for the next 7 days, 30 minutes apart")
+    video_visits: bool
+
+
+@router.get("/public/listings/{slug}/visit-slots", response_model=VisitSlots, tags=["public"])
+def visit_slots(slug: str, conn: psycopg.Connection = Depends(get_conn)):
+    p = conn.execute("SELECT id, video_visits FROM properties WHERE slug = %s AND listed", (slug,)).fetchone()
+    if not p:
+        raise ApiError(404, "listing_not_found")
+    return {"slots": rq.visit_slots(conn, p["id"]), "video_visits": p["video_visits"]}
+
+
+# --- tenant: visits --------------------------------------------------------------------------------
+
+class VisitIn(BaseModel):
+    property_id: UUID
+    slot_at: datetime
+    mode: Literal["in_person", "video"] = "in_person"
+    note: str | None = Field(default=None, max_length=300)
+
+
+class TenantVisit(BaseModel):
+    id: UUID
+    status: VisitStatus
+    mode: Literal["in_person", "video"]
+    slot_at: datetime
+    proposed_slot_at: datetime | None
+    note: str | None
+    decline_reason: str | None
+    cancel_reason: str | None
+    respond_by: datetime
+    created_at: datetime
+    listing: ListingRef
+    contact: Contact | None = Field(description="Address and phone, only once the visit is confirmed")
+    events: list[RequestEvent]
+
+
+def _listing_ref(conn, property_id: UUID) -> dict:
+    row = conn.execute(
+        """SELECT p.slug, p.name, l.name AS locality, l.name_te AS locality_te,
+                  (SELECT media_key FROM photos ph WHERE ph.property_id = p.id AND ph.purpose = 'listing_photo'
+                   AND ph.status = 'approved' ORDER BY ph.sort_order, ph.created_at LIMIT 1) AS media_key,
+                  p.address, coalesce(p.contact_phone, o.phone) AS phone
+           FROM properties p JOIN localities l ON l.id = p.locality_id JOIN operators o ON o.id = p.operator_id
+           WHERE p.id = %s""", (property_id,)).fetchone()
+    cover = public_photo_url({"status": "approved", "media_key": row["media_key"], "is_demo": False}) \
+        if row["media_key"] else None
+    return row | {"cover_photo_url": cover}
+
+
+def _events(conn, column: str, rid: UUID) -> list[dict]:
+    return conn.execute(f"SELECT status, at FROM request_events WHERE {column} = %s ORDER BY id",  # noqa: S608
+                        (rid,)).fetchall()
+
+
+def _tenant_visit(conn, v: dict) -> dict:
+    ref = _listing_ref(conn, v["property_id"])
+    reveal = v["status"] in rq.VISIT_REVEALS
+    return v | {"listing": ref, "contact": {"address": ref["address"], "phone": ref["phone"]} if reveal else None,
+                "events": _events(conn, "visit_id", v["id"])}
+
+
+@router.post("/visits", status_code=201, response_model=TenantVisit)
+def request_visit(body: VisitIn, user: CurrentUser = Depends(require("tenant")),
+                  conn: psycopg.Connection = Depends(get_conn)):
+    """Schedule visit. At most 5 open requests per person; one open visit per PG."""
+    v = rq.request_visit(conn, user, rq.VisitRequest(body.property_id, body.slot_at, body.mode, body.note))
+    return _tenant_visit(conn, v)
+
+
+@router.post("/visits/{visit_id}/cancel", response_model=TenantVisit)
+def cancel_visit(visit_id: UUID, body: Reason, user: CurrentUser = Depends(require("tenant")),
+                 conn: psycopg.Connection = Depends(get_conn)):
+    v = rq.cancel_visit(conn, user, rq.visit_for_tenant(conn, user.id, visit_id, lock=True), body.reason)
+    return _tenant_visit(conn, v)
+
+
+@router.post("/visits/{visit_id}/accept-time", response_model=TenantVisit)
+def accept_visit_time(visit_id: UUID, user: CurrentUser = Depends(require("tenant")),
+                      conn: psycopg.Connection = Depends(get_conn)):
+    """Accept the time the owner proposed."""
+    v = rq.accept_proposed_time(conn, user, rq.visit_for_tenant(conn, user.id, visit_id, lock=True))
+    return _tenant_visit(conn, v)
+
+
+@router.post("/visits/{visit_id}/reschedule", response_model=TenantVisit)
+def reschedule_visit(visit_id: UUID, body: SlotBody, user: CurrentUser = Depends(require("tenant")),
+                     conn: psycopg.Connection = Depends(get_conn)):
+    """Pick another time after the owner proposed one (back to Requested)."""
+    v = rq.reschedule_visit(conn, user, rq.visit_for_tenant(conn, user.id, visit_id, lock=True), body.slot_at)
+    return _tenant_visit(conn, v)
+
+
+class TenantVisitPage(Page[TenantVisit]):
+    pass
+
+
+@router.get("/me/visits", response_model=TenantVisitPage)
+def my_visits(page: PageParams = Depends(page_params), user: CurrentUser = Depends(require("tenant")),
+              conn: psycopg.Connection = Depends(get_conn)):
+    after = decode_cursor(page.cursor, scope="my_visits")
+    rows = conn.execute(
+        """SELECT * FROM visits WHERE tenant_user_id = %(u)s
+             AND (%(a)s::timestamptz IS NULL OR (created_at, id) < (%(a)s, %(i)s::uuid))
+           ORDER BY created_at DESC, id DESC LIMIT %(n)s""",
+        {"u": user.id, "a": after[0] if after else None, "i": after[1] if after else None,
+         "n": page.limit + 1}).fetchall()
+    result = make_page(rows, page.limit, scope="my_visits", key=lambda r: [r["created_at"].isoformat(), str(r["id"])])
+    result["items"] = [_tenant_visit(conn, v) for v in result["items"]]
+    return result
+
+
+# --- tenant: bookings ------------------------------------------------------------------------------
+
+class BookingIn(BaseModel):
+    property_id: UUID
+    sharing: int = Field(ge=1, le=8)
+    ac: bool
+    attached_bath: bool
+    move_in_date: date
+    stay_months: Literal[1, 3, 6, 12]
+    note: str | None = Field(default=None, max_length=300)
+    occupation: str | None = Field(default=None, max_length=60)
+    employer_or_institute: str | None = Field(default=None, max_length=80)
+    share_consent: bool = Field(description="Tenant agrees to share name, phone and occupation with this owner")
+
+    @field_validator("note", "occupation", "employer_or_institute")
+    @classmethod
+    def strip(cls, v: str | None) -> str | None:
+        return v.strip() or None if v else None
+
+
+class TenantBooking(BaseModel):
+    id: UUID
+    status: BookingStatus
+    sharing: int
+    ac: bool
+    attached_bath: bool
+    rent_paise: int
+    deposit_paise: int
+    booking_amount_paise: int
+    move_in_date: date
+    stay_months: int
+    note: str | None
+    respond_by: datetime
+    hold_expires_at: datetime | None = Field(description="Pay the booking amount before this, or the hold ends")
+    decline_reason: str | None
+    cancel_reason: str | None
+    created_at: datetime
+    bed: BedRef | None
+    listing: ListingRef
+    contact: Contact | None = Field(description="Address and phone, only once the booking is accepted")
+    events: list[RequestEvent]
+
+
+def _bed_ref(conn, bed_id: UUID | None) -> dict | None:
+    if not bed_id:
+        return None
+    return conn.execute("SELECT r.label AS room_label, b.label AS bed_label FROM beds b "
+                        "JOIN rooms r ON r.id = b.room_id WHERE b.id = %s", (bed_id,)).fetchone()
+
+
+def _tenant_booking(conn, b: dict) -> dict:
+    ref = _listing_ref(conn, b["property_id"])
+    reveal = b["status"] in rq.BOOKING_REVEALS
+    return b | {"listing": ref, "bed": _bed_ref(conn, b["bed_id"]),
+                "contact": {"address": ref["address"], "phone": ref["phone"]} if reveal else None,
+                "events": _events(conn, "booking_id", b["id"])}
+
+
+@router.post("/bookings", status_code=201, response_model=TenantBooking)
+def request_booking(body: BookingIn, user: CurrentUser = Depends(require("tenant")),
+                    conn: psycopg.Connection = Depends(get_conn)):
+    """Request to book. No payment now; the owner has a set time to accept or decline."""
+    if not body.share_consent:
+        raise ApiError(422, "consent_to_share_required")
+    name = (user.name or "").strip()
+    if not name:
+        raise ApiError(422, "validation_failed", "Add your name to your profile first")
+    b = rq.request_booking(conn, user, rq.BookingRequest(
+        body.property_id, body.sharing, body.ac, body.attached_bath, body.move_in_date, body.stay_months,
+        body.note, body.occupation, body.employer_or_institute, name))
+    return _tenant_booking(conn, b)
+
+
+@router.post("/bookings/{booking_id}/cancel", response_model=TenantBooking)
+def cancel_booking(booking_id: UUID, body: Reason, user: CurrentUser = Depends(require("tenant")),
+                   conn: psycopg.Connection = Depends(get_conn)):
+    b = rq.cancel_booking(conn, user.id, rq.booking_for_tenant(conn, user.id, booking_id, lock=True), body.reason,
+                          "tenant")
+    return _tenant_booking(conn, b)
+
+
+class TenantBookingPage(Page[TenantBooking]):
+    pass
+
+
+@router.get("/me/bookings", response_model=TenantBookingPage)
+def my_bookings(page: PageParams = Depends(page_params), user: CurrentUser = Depends(require("tenant")),
+                conn: psycopg.Connection = Depends(get_conn)):
+    after = decode_cursor(page.cursor, scope="my_bookings")
+    rows = conn.execute(
+        """SELECT * FROM bookings WHERE tenant_user_id = %(u)s
+             AND (%(a)s::timestamptz IS NULL OR (created_at, id) < (%(a)s, %(i)s::uuid))
+           ORDER BY created_at DESC, id DESC LIMIT %(n)s""",
+        {"u": user.id, "a": after[0] if after else None, "i": after[1] if after else None,
+         "n": page.limit + 1}).fetchall()
+    result = make_page(rows, page.limit, scope="my_bookings",
+                       key=lambda r: [r["created_at"].isoformat(), str(r["id"])])
+    result["items"] = [_tenant_booking(conn, b) for b in result["items"]]
+    return result
+
+
+class OpenRequests(BaseModel):
+    open: int
+    limit: int
+
+
+@router.get("/me/open-requests", response_model=OpenRequests)
+def my_open_requests(user: CurrentUser = Depends(require("tenant")), conn: psycopg.Connection = Depends(get_conn)):
+    from app.config import settings
+    return {"open": rq._open_count(conn, user.id), "limit": settings.max_open_requests}
+
+
+# --- owner side ------------------------------------------------------------------------------------
+
+class OwnerRequest(BaseModel):
+    kind: Literal["visit", "booking"]
+    id: UUID
+    status: str
+    property_id: UUID
+    property_name: str
+    tenant_first_name: str
+    tenant_phone: str | None = Field(description="Only once a visit is confirmed or a booking accepted")
+    occupation: str | None
+    employer_or_institute: str | None
+    note: str | None
+    slot_at: datetime | None
+    proposed_slot_at: datetime | None
+    mode: Literal["in_person", "video"] | None
+    sharing: int | None
+    ac: bool | None
+    attached_bath: bool | None
+    rent_paise: int | None
+    booking_amount_paise: int | None
+    move_in_date: date | None
+    stay_months: int | None
+    bed: BedRef | None
+    respond_by: datetime
+    hold_expires_at: datetime | None
+    decline_reason: str | None
+    cancel_reason: str | None
+    created_at: datetime
+
+
+class OwnerRequestPage(Page[OwnerRequest]):
+    pass
+
+
+_OWNER_ROWS = """
+    SELECT * FROM (
+      SELECT 'visit' AS kind, v.id, v.status::text AS status, v.property_id, p.name AS property_name,
+             u.name AS tenant_name, u.phone AS tenant_phone_raw, NULL::text AS occupation,
+             NULL::text AS employer_or_institute, v.note, v.slot_at, v.proposed_slot_at, v.mode::text AS mode,
+             NULL::int AS sharing, NULL::boolean AS ac, NULL::boolean AS attached_bath, NULL::bigint AS rent_paise,
+             NULL::bigint AS booking_amount_paise, NULL::date AS move_in_date, NULL::int AS stay_months,
+             NULL::uuid AS bed_id, v.respond_by, NULL::timestamptz AS hold_expires_at, v.decline_reason,
+             v.cancel_reason, v.created_at, v.status::text IN ('confirmed', 'completed') AS reveal
+      FROM visits v JOIN properties p ON p.id = v.property_id JOIN users u ON u.id = v.tenant_user_id
+      WHERE p.operator_id = ANY(%(ops)s)
+      UNION ALL
+      SELECT 'booking', b.id, b.status::text, b.property_id, p.name, b.tenant_name, u.phone, b.occupation,
+             b.employer_or_institute, b.note, NULL, NULL, NULL, b.sharing, b.ac, b.attached_bath, b.rent_paise,
+             b.booking_amount_paise, b.move_in_date, b.stay_months, b.bed_id, b.respond_by, b.hold_expires_at,
+             b.decline_reason, b.cancel_reason, b.created_at,
+             b.status::text IN ('accepted', 'confirmed', 'moved_in')
+      FROM bookings b JOIN properties p ON p.id = b.property_id JOIN users u ON u.id = b.tenant_user_id
+      WHERE p.operator_id = ANY(%(ops)s)
+    ) x
+"""
+
+
+def _owner_item(conn, r: dict) -> dict:
+    return r | {"tenant_first_name": rq.first_name(r["tenant_name"]),
+                "tenant_phone": r["tenant_phone_raw"] if r["reveal"] else None,
+                "bed": _bed_ref(conn, r["bed_id"])}
+
+
+@router.get("/owner/requests", response_model=OwnerRequestPage)
+def owner_requests(
+    state: Literal["open", "all"] = Query(default="open", description="open = waiting for you or the tenant"),
+    property_id: UUID | None = None,
+    page: PageParams = Depends(page_params),
+    user: CurrentUser = Depends(require(*OWNER_SIDE)),
+    conn: psycopg.Connection = Depends(get_conn),
+):
+    """Visits and booking requests for the operator(s) you work for, newest first."""
+    after = decode_cursor(page.cursor, scope=f"owner_requests:{state}")
+    rows = conn.execute(
+        _OWNER_ROWS + """
+        WHERE (%(state)s = 'all' OR status IN ('requested', 'new_time_proposed', 'confirmed', 'accepted'))
+          AND (%(pid)s::uuid IS NULL OR property_id = %(pid)s)
+          AND (%(a)s::timestamptz IS NULL OR (created_at, id) < (%(a)s, %(i)s::uuid))
+        ORDER BY created_at DESC, id DESC LIMIT %(n)s""",
+        {"ops": list(user.operator_ids), "state": state, "pid": property_id, "a": after[0] if after else None,
+         "i": after[1] if after else None, "n": page.limit + 1}).fetchall()
+    result = make_page(rows, page.limit, scope=f"owner_requests:{state}",
+                       key=lambda r: [r["created_at"].isoformat(), str(r["id"])])
+    result["items"] = [_owner_item(conn, r) for r in result["items"]]
+    audit(conn, user.id, "requests.list", "operator", None, {"count": len(result["items"]), "state": state})
+    return result
+
+
+def _owner_one(conn, user: CurrentUser, kind: str, rid: UUID) -> dict:
+    row = conn.execute(_OWNER_ROWS + "WHERE kind = %(k)s AND id = %(id)s",
+                       {"ops": list(user.operator_ids), "k": kind, "id": rid}).fetchone()
+    if not row:
+        raise ApiError(404, "request_not_found")
+    return _owner_item(conn, row)
+
+
+class CandidateBed(BaseModel):
+    bed_id: UUID
+    room_label: str
+    bed_label: str
+    floor: int
+
+
+@router.get("/owner/bookings/{booking_id}/beds", response_model=list[CandidateBed])
+def booking_candidate_beds(booking_id: UUID, user: CurrentUser = Depends(require(*OWNER_SIDE)),
+                           conn: psycopg.Connection = Depends(get_conn)):
+    """Available beds of the requested room type, to choose which one to hold."""
+    return rq.candidate_beds(conn, rq.booking_for_operator(conn, user.operator_ids, booking_id))
+
+
+class AcceptBody(BaseModel):
+    bed_id: UUID | None = Field(default=None, description="Defaults to the first available matching bed")
+
+
+class PaidBody(BaseModel):
+    reference: str = Field(min_length=3, max_length=80, description="UPI reference or 'cash' note")
+
+
+def _owner_action(conn, user: CurrentUser, action: str, kind: str, rid: UUID) -> dict:
+    audit(conn, user.id, f"{kind}.{action}", kind, str(rid))
+    return _owner_one(conn, user, kind, rid)
+
+
+@router.post("/owner/visits/{visit_id}/confirm", response_model=OwnerRequest)
+def owner_confirm_visit(visit_id: UUID, user: CurrentUser = Depends(require(*OWNER_SIDE)),
+                        conn: psycopg.Connection = Depends(get_conn)):
+    rq.confirm_visit(conn, user.id, rq.visit_for_operator(conn, user.operator_ids, visit_id, lock=True))
+    return _owner_action(conn, user, "confirm", "visit", visit_id)
+
+
+@router.post("/owner/visits/{visit_id}/propose", response_model=OwnerRequest)
+def owner_propose_visit_time(visit_id: UUID, body: SlotBody, user: CurrentUser = Depends(require(*OWNER_SIDE)),
+                             conn: psycopg.Connection = Depends(get_conn)):
+    rq.propose_visit_time(conn, user.id, rq.visit_for_operator(conn, user.operator_ids, visit_id, lock=True),
+                          body.slot_at)
+    return _owner_action(conn, user, "propose", "visit", visit_id)
+
+
+@router.post("/owner/visits/{visit_id}/decline", response_model=OwnerRequest)
+def owner_decline_visit(visit_id: UUID, body: Reason, user: CurrentUser = Depends(require(*OWNER_SIDE)),
+                        conn: psycopg.Connection = Depends(get_conn)):
+    rq.decline_visit(conn, user.id, rq.visit_for_operator(conn, user.operator_ids, visit_id, lock=True), body.reason)
+    return _owner_action(conn, user, "decline", "visit", visit_id)
+
+
+@router.post("/owner/visits/{visit_id}/complete", response_model=OwnerRequest)
+def owner_complete_visit(visit_id: UUID, user: CurrentUser = Depends(require(*OWNER_SIDE)),
+                         conn: psycopg.Connection = Depends(get_conn)):
+    rq.complete_visit(conn, user.id, rq.visit_for_operator(conn, user.operator_ids, visit_id, lock=True))
+    return _owner_action(conn, user, "complete", "visit", visit_id)
+
+
+@router.post("/owner/bookings/{booking_id}/accept", response_model=OwnerRequest)
+def owner_accept_booking(booking_id: UUID, body: AcceptBody, user: CurrentUser = Depends(require(*OWNER_SIDE)),
+                         conn: psycopg.Connection = Depends(get_conn)):
+    """Accept and hold a bed for the tenant (bed held for 24 hours while they pay the booking amount)."""
+    rq.accept_booking(conn, user.id, rq.booking_for_operator(conn, user.operator_ids, booking_id, lock=True),
+                      body.bed_id)
+    return _owner_action(conn, user, "accept", "booking", booking_id)
+
+
+@router.post("/owner/bookings/{booking_id}/decline", response_model=OwnerRequest)
+def owner_decline_booking(booking_id: UUID, body: Reason, user: CurrentUser = Depends(require(*OWNER_SIDE)),
+                          conn: psycopg.Connection = Depends(get_conn)):
+    rq.decline_booking(conn, user.id, rq.booking_for_operator(conn, user.operator_ids, booking_id, lock=True),
+                       body.reason)
+    return _owner_action(conn, user, "decline", "booking", booking_id)
+
+
+@router.post("/owner/bookings/{booking_id}/mark-paid", response_model=OwnerRequest)
+def owner_mark_booking_paid(booking_id: UUID, body: PaidBody, user: CurrentUser = Depends(require("owner")),
+                            conn: psycopg.Connection = Depends(get_conn)):
+    """Booking amount received directly (UPI to the owner or cash). Owners only."""
+    rq.confirm_booking(conn, user.id, rq.booking_for_operator(conn, user.operator_ids, booking_id, lock=True),
+                       body.reference)
+    return _owner_action(conn, user, "mark_paid", "booking", booking_id)
+
+
+@router.post("/owner/bookings/{booking_id}/cancel", response_model=OwnerRequest)
+def owner_cancel_booking(booking_id: UUID, body: Reason, user: CurrentUser = Depends(require(*OWNER_SIDE)),
+                         conn: psycopg.Connection = Depends(get_conn)):
+    rq.cancel_booking(conn, user.id, rq.booking_for_operator(conn, user.operator_ids, booking_id, lock=True),
+                      body.reason, "owner")
+    return _owner_action(conn, user, "cancel", "booking", booking_id)

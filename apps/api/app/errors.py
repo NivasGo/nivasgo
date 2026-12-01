@@ -75,6 +75,16 @@ ERROR_CODES: dict[str, str] = {
     "sort_needs_location": "Sorting by distance needs a locality, landmark or location.",
     "shortlist_full": "The shortlist holds at most 500 listings; remove some first.",
     "place_not_found": "The place could not be resolved (provider unavailable or unknown reference).",
+    # visits & bookings
+    "request_not_found": "No such visit or booking request (or not yours).",
+    "request_wrong_state": "The request is not in a state that allows this.",
+    "request_already_open": "You already have an open request of this kind for this PG.",
+    "too_many_open_requests": "You can have at most 5 open requests; cancel one first.",
+    "slot_unavailable": "That visit time is not available; pick one of the offered times.",
+    "video_visit_unavailable": "This PG does not offer video visits.",
+    "move_in_out_of_range": "Move-in date must be between today and 90 days from now.",
+    "room_type_not_found": "This PG has no room of that type.",
+    "consent_to_share_required": "Agree to share your name, phone and occupation with the owner to send a request.",
     # uploads / files
     "upload_not_found": "Upload not found.",
     "upload_type_not_allowed": "File type not allowed for this purpose.",

@@ -1,0 +1,379 @@
+"""Phase 4: visits, booking requests, bed holds, expiry, notifications, WhatsApp quick replies."""
+from datetime import date, datetime, timedelta
+
+import psycopg
+import pytest
+from psycopg.rows import dict_row
+
+from app import requests as rq
+from app.notifications.adapters import (
+    DltSmsRequest,
+    GupshupProvider,
+    Msg91Provider,
+    OutgoingMessage,
+    WhatsAppCloudAdapter,
+)
+from app.notifications.catalog import CATALOG, REQUEST_EVENTS
+from app.notifications.service import drain
+from tests.conftest import TEST_DSN, make_user, resident
+from tests.test_whatsapp import post
+
+
+@pytest.fixture()
+def pg(client, db, world, girls_pg):
+    """The girls' PG, fresh (so listed), owner phone known; plus a tenant with a name."""
+    pid = girls_pg["property"]["id"]
+    client.post(f"/v1/properties/{pid}/vacancy/confirm", headers=world["owner"]["h"])
+    db.execute("UPDATE properties SET contact_phone = '+919800000077' WHERE id = %s", (pid,))
+    tenant = make_user(db, "+919811100001", "Priya Reddy", [("tenant", None)])
+    slug = db.execute("SELECT slug FROM properties WHERE id = %s", (pid,)).fetchone()[0]
+    return {"id": pid, "slug": slug, "tenant": tenant, **girls_pg}
+
+
+def slots(client, pg):
+    r = client.get(f"/v1/public/listings/{pg['slug']}/visit-slots")
+    assert r.status_code == 200
+    return r.json()["slots"]
+
+
+def events(db, event_key):
+    return [r[0] for r in db.execute(
+        "SELECT to_address FROM notifications_outbox WHERE event_key = %s ORDER BY id", (event_key,))]
+
+
+def booking_body(pg, **over):
+    return {"property_id": pg["id"], "sharing": 2, "ac": False, "attached_bath": False,
+            "move_in_date": str(date.today() + timedelta(days=5)), "stay_months": 6,
+            "occupation": "IT employee", "employer_or_institute": "Infosys", "share_consent": True} | over
+
+
+def run_expiry(now: datetime) -> dict:
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        out = rq.expire_due(c, now=now)
+        c.commit()
+    return out
+
+
+# --- visits ---------------------------------------------------------------------------------------
+
+def test_visit_slots_follow_hours_and_lead_time(client, db, pg):
+    s = slots(client, pg)
+    assert s, "default hours give slots"
+    first = datetime.fromisoformat(s[0])
+    assert first >= datetime.now(rq.IST) + timedelta(hours=2)
+    assert all(datetime.fromisoformat(x).minute in (0, 30) for x in s)
+    # Owner sets Sundays only, 18:00-19:00 -> only Sunday 6:00 and 6:30 PM.
+    db.execute("INSERT INTO property_visit_hours VALUES (%s, 7, '18:00', '19:00')", (pg["id"],))
+    s = [datetime.fromisoformat(x).astimezone(rq.IST) for x in slots(client, pg)]
+    assert s and all(x.isoweekday() == 7 and x.hour == 18 for x in s)
+
+
+def test_visit_flow_reveals_contact_only_after_confirmation(client, db, world, pg):
+    t = pg["tenant"]
+    slot = slots(client, pg)[0]
+    r = client.post("/v1/visits", headers=t["h"], json={"property_id": pg["id"], "slot_at": slot,
+                                                         "note": "Coming with my mother"})
+    assert r.status_code == 201, r.text
+    visit = r.json()
+    assert visit["status"] == "requested" and visit["contact"] is None
+    assert "Anjaiah" not in r.text  # no address before confirmation
+
+    inbox = client.get("/v1/owner/requests", headers=world["owner"]["h"]).json()["items"]
+    item = next(i for i in inbox if i["id"] == visit["id"])
+    assert item["tenant_first_name"] == "Priya" and item["tenant_phone"] is None
+    assert events(db, "visit.requested")  # owner told
+
+    r = client.post(f"/v1/owner/visits/{visit['id']}/confirm", headers=world["warden"]["h"])
+    assert r.status_code == 200 and r.json()["tenant_phone"] == t["phone"]
+    mine = client.get("/v1/me/visits", headers=t["h"]).json()["items"][0]
+    assert mine["status"] == "confirmed"
+    assert mine["contact"] == {"address": "Plot 12, Anjaiah Nagar", "phone": "+919800000077"}
+    assert [e["status"] for e in mine["events"]] == ["requested", "confirmed"]
+    assert events(db, "visit.confirmed") == [t["phone"]]
+    assert db.execute("SELECT count(*) FROM audit_log WHERE action = 'visit.confirm'").fetchone()[0] == 1
+
+
+def test_new_time_then_tenant_accepts_or_reschedules(client, db, world, pg):
+    t, h = pg["tenant"], world["owner"]["h"]
+    s = slots(client, pg)
+    v = client.post("/v1/visits", headers=t["h"], json={"property_id": pg["id"], "slot_at": s[0]}).json()
+    r = client.post(f"/v1/owner/visits/{v['id']}/propose", headers=h, json={"slot_at": s[3]})
+    assert r.json()["status"] == "new_time_proposed"
+    v2 = client.post(f"/v1/visits/{v['id']}/accept-time", headers=t["h"]).json()
+    assert v2["status"] == "confirmed" and v2["slot_at"] == client.get(
+        "/v1/me/visits", headers=t["h"]).json()["items"][0]["slot_at"]
+    assert datetime.fromisoformat(v2["slot_at"]) == datetime.fromisoformat(s[3])
+
+    # Owner changes it again; tenant picks another time -> back to requested.
+    client.post(f"/v1/owner/visits/{v['id']}/propose", headers=h, json={"slot_at": s[4]})
+    v3 = client.post(f"/v1/visits/{v['id']}/reschedule", headers=t["h"], json={"slot_at": s[5]}).json()
+    assert v3["status"] == "requested"
+    bad = client.post(f"/v1/visits/{v['id']}/reschedule", headers=t["h"], json={"slot_at": s[6]})
+    assert bad.json()["code"] == "request_wrong_state"
+    odd = client.post(f"/v1/owner/visits/{v['id']}/propose", headers=h,
+                      json={"slot_at": "2030-01-01T03:17:00+05:30"})
+    assert odd.json()["code"] == "slot_unavailable"
+
+
+def test_decline_needs_a_reason_and_wrong_moves_are_refused(client, db, world, pg):
+    t, h = pg["tenant"], world["owner"]["h"]
+    v = client.post("/v1/visits", headers=t["h"],
+                    json={"property_id": pg["id"], "slot_at": slots(client, pg)[0]}).json()
+    assert client.post(f"/v1/owner/visits/{v['id']}/decline", headers=h, json={"reason": "no"}).status_code == 422
+    r = client.post(f"/v1/owner/visits/{v['id']}/decline", headers=h, json={"reason": "Full this week"})
+    assert r.json()["status"] == "declined"
+    assert client.post(f"/v1/owner/visits/{v['id']}/confirm", headers=h).json()["code"] == "request_wrong_state"
+    # The database refuses illegal transitions even if the app tried.
+    with pytest.raises(psycopg.errors.CheckViolation):
+        db.execute("UPDATE visits SET status = 'confirmed' WHERE id = %s", (v["id"],))
+    with pytest.raises(psycopg.errors.RaiseException):
+        db.execute("DELETE FROM request_events")
+
+
+def test_open_request_limits(client, db, world, pg):
+    t = pg["tenant"]
+    s = slots(client, pg)
+    assert client.post("/v1/visits", headers=t["h"], json={"property_id": pg["id"], "slot_at": s[0]}).status_code == 201
+    again = client.post("/v1/visits", headers=t["h"], json={"property_id": pg["id"], "slot_at": s[1]})
+    assert again.json()["code"] == "request_already_open"
+    # 4 more PGs -> 5 open; the 6th is refused.
+    for i in range(4):
+        other = db.execute(
+            """INSERT INTO properties (operator_id, name, gender_policy, address, locality, city)
+               VALUES (%s, %s, 'girls', 'x', 'Gachibowli', 'Hyderabad') RETURNING id""",
+            (world["operator_id"], f"PG {i}")).fetchone()[0]
+        r = client.post("/v1/visits", headers=t["h"], json={"property_id": str(other), "slot_at": s[0]})
+        assert r.status_code == 201, r.text
+    r = client.post("/v1/bookings", headers=t["h"], json=booking_body(pg))
+    assert r.json()["code"] == "too_many_open_requests"
+    assert client.get("/v1/me/open-requests", headers=t["h"]).json() == {"open": 5, "limit": 5}
+
+
+# --- bookings and holds ---------------------------------------------------------------------------
+
+def test_booking_needs_consent_and_a_real_room_type(client, pg):
+    t = pg["tenant"]
+    assert client.post("/v1/bookings", headers=t["h"], json=booking_body(pg, share_consent=False)).json()["code"] \
+        == "consent_to_share_required"
+    assert client.post("/v1/bookings", headers=t["h"], json=booking_body(pg, sharing=5)).json()["code"] \
+        == "room_type_not_found"
+    far = str(date.today() + timedelta(days=120))
+    assert client.post("/v1/bookings", headers=t["h"], json=booking_body(pg, move_in_date=far)).json()["code"] \
+        == "move_in_out_of_range"
+
+
+def test_booking_flow_hold_payment_and_reveal(client, db, world, pg):
+    t, h = pg["tenant"], world["owner"]["h"]
+    r = client.post("/v1/bookings", headers=t["h"], json=booking_body(pg))
+    assert r.status_code == 201, r.text
+    b = r.json()
+    assert b["status"] == "requested" and b["rent_paise"] == 900000 and b["booking_amount_paise"] == 200000
+    assert b["contact"] is None
+
+    item = next(i for i in client.get("/v1/owner/requests", headers=h).json()["items"] if i["id"] == b["id"])
+    assert item["occupation"] == "IT employee" and item["tenant_phone"] is None
+    beds = client.get(f"/v1/owner/bookings/{b['id']}/beds", headers=h).json()
+    assert len(beds) == 2
+    before = client.get("/v1/public/listings", params={"city": "hyderabad"}).json()["total_available_beds"]
+
+    r = client.post(f"/v1/owner/bookings/{b['id']}/accept", headers=h, json={"bed_id": beds[1]["bed_id"]})
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "accepted" and r.json()["tenant_phone"] == t["phone"]
+    assert r.json()["bed"] == {"room_label": "101", "bed_label": beds[1]["bed_label"]}
+    status = db.execute("SELECT status FROM bed_availability WHERE bed_id = %s", (beds[1]["bed_id"],)).fetchone()[0]
+    assert status == "held"
+    after = client.get("/v1/public/listings", params={"city": "hyderabad"}).json()["total_available_beds"]
+    assert after == before - 1   # a held bed is not available
+
+    mine = client.get("/v1/me/bookings", headers=t["h"]).json()["items"][0]
+    assert mine["contact"]["address"] == "Plot 12, Anjaiah Nagar" and mine["hold_expires_at"]
+    assert events(db, "booking.accepted") == [t["phone"]]
+
+    # Wardens cannot mark money received; owners can.
+    assert client.post(f"/v1/owner/bookings/{b['id']}/mark-paid", headers=world["warden"]["h"],
+                       json={"reference": "UPI 1234"}).status_code == 403
+    r = client.post(f"/v1/owner/bookings/{b['id']}/mark-paid", headers=h, json={"reference": "UPI 1234"})
+    assert r.json()["status"] == "confirmed" and r.json()["hold_expires_at"] is None
+    assert [e["status"] for e in client.get("/v1/me/bookings", headers=t["h"]).json()["items"][0]["events"]] == \
+        ["requested", "accepted", "confirmed"]
+
+
+def test_hold_blocks_move_in_and_second_hold(client, db, world, pg):
+    t, h = pg["tenant"], world["owner"]["h"]
+    b = client.post("/v1/bookings", headers=t["h"], json=booking_body(pg)).json()
+    bed = client.get(f"/v1/owner/bookings/{b['id']}/beds", headers=h).json()[0]["bed_id"]
+    client.post(f"/v1/owner/bookings/{b['id']}/accept", headers=h, json={"bed_id": bed})
+
+    # Moving someone else into the held bed fails (single exclusion constraint over stays + holds).
+    r = client.post("/v1/stays/move-in", headers=h, json={"bed_id": bed, "resident": resident()})
+    assert r.status_code in (409, 422), r.text
+    assert db.execute("SELECT count(*) FROM stays WHERE bed_id = %s", (bed,)).fetchone()[0] == 0
+
+    # A second tenant's booking cannot hold the same bed.
+    t2 = make_user(db, "+919811100002", "Sneha Rao", [("tenant", None)])
+    b2 = client.post("/v1/bookings", headers=t2["h"], json=booking_body(pg)).json()
+    r = client.post(f"/v1/owner/bookings/{b2['id']}/accept", headers=h, json={"bed_id": bed})
+    assert r.json()["code"] == "bed_not_available"
+    with pytest.raises((psycopg.errors.ExclusionViolation, psycopg.errors.UniqueViolation)):
+        db.execute("INSERT INTO bed_holds (bed_id, booking_id) VALUES (%s, %s)", (bed, b2["id"]))
+
+    # Tenant cancels -> hold released -> bed available again.
+    r = client.post(f"/v1/bookings/{b['id']}/cancel", headers=t["h"], json={"reason": "Found a place nearer office"})
+    assert r.json()["status"] == "cancelled"
+    assert db.execute("SELECT status FROM bed_availability WHERE bed_id = %s", (bed,)).fetchone()[0] == "available"
+    assert client.post(f"/v1/owner/bookings/{b2['id']}/accept", headers=h, json={"bed_id": bed}).status_code == 200
+
+
+def test_expiry_job(client, db, world, pg):
+    t, h = pg["tenant"], world["owner"]["h"]
+    v = client.post("/v1/visits", headers=t["h"],
+                    json={"property_id": pg["id"], "slot_at": slots(client, pg)[0]}).json()
+    b = client.post("/v1/bookings", headers=t["h"], json=booking_body(pg)).json()
+    t2 = make_user(db, "+919811100002", "Sneha Rao", [("tenant", None)])
+    b2 = client.post("/v1/bookings", headers=t2["h"], json=booking_body(pg)).json()
+    client.post(f"/v1/owner/bookings/{b2['id']}/accept", headers=h, json={})
+
+    out = run_expiry(datetime.now(rq.IST) + timedelta(hours=30))
+    assert out == {"visits_expired": 1, "bookings_expired": 2, "holds_released": 1, "visits_completed": 0}
+    statuses = dict(db.execute("SELECT id::text, status::text FROM bookings").fetchall())
+    assert statuses == {b["id"]: "expired", b2["id"]: "expired"}
+    assert db.execute("SELECT status FROM visits WHERE id = %s", (v["id"],)).fetchone()[0] == "expired"
+    assert db.execute("SELECT count(*) FROM bed_holds WHERE released_at IS NULL").fetchone()[0] == 0
+    assert db.execute("SELECT actor_user_id FROM request_events WHERE status = 'expired' LIMIT 1").fetchone()[0] is None
+    assert events(db, "booking.hold_released")  # owner told the bed is free again
+    assert run_expiry(datetime.now(rq.IST) + timedelta(hours=31)) == {k: 0 for k in out}
+
+
+def test_confirmed_visits_complete_after_their_time(client, db, world, pg):
+    v = client.post("/v1/visits", headers=pg["tenant"]["h"],
+                    json={"property_id": pg["id"], "slot_at": slots(client, pg)[0]}).json()
+    client.post(f"/v1/owner/visits/{v['id']}/confirm", headers=world["owner"]["h"])
+    out = run_expiry(datetime.fromisoformat(v["slot_at"]) + timedelta(hours=4))
+    assert out["visits_completed"] == 1
+
+
+def test_operator_isolation_and_roles(client, db, world, pg):
+    b = client.post("/v1/bookings", headers=pg["tenant"]["h"], json=booking_body(pg)).json()
+    other = world["other_owner"]["h"]
+    assert client.get("/v1/owner/requests", headers=other).json()["items"] == []
+    assert client.post(f"/v1/owner/bookings/{b['id']}/accept", headers=other, json={}).status_code == 404
+    assert client.get(f"/v1/owner/bookings/{b['id']}/beds", headers=other).status_code == 404
+    assert client.get("/v1/owner/requests", headers=world["staff"]["h"]).status_code == 403
+    # Another tenant cannot see or cancel it.
+    t2 = make_user(db, "+919811100002", "Sneha", [("tenant", None)])
+    r = client.post(f"/v1/bookings/{b['id']}/cancel", headers=t2["h"], json={"reason": "not mine"})
+    assert r.status_code == 404
+    assert client.get("/v1/me/bookings", headers=t2["h"]).json()["items"] == []
+
+
+# --- WhatsApp quick replies -------------------------------------------------------------------------
+
+def tap(client, phone, payload, msg_id):
+    return post(client, {"entry": [{"changes": [{"value": {"messages": [
+        {"id": msg_id, "from": phone.lstrip("+"), "type": "button",
+         "button": {"text": "Accept", "payload": payload}}]}}]}]})
+
+
+def test_whatsapp_quick_reply_accepts_and_declines(client, db, world, pg):
+    t = pg["tenant"]
+    b = client.post("/v1/bookings", headers=t["h"], json=booking_body(pg)).json()
+    requested = db.execute("SELECT variables FROM notifications_outbox WHERE event_key = 'booking.requested' "
+                           "AND to_address = %s", (world["owner"]["phone"],)).fetchone()[0]
+    assert requested["_accept"].startswith(f"bk:{b['id']}:accept:")
+
+    # Forged signature and someone else's phone do nothing.
+    assert tap(client, world["owner"]["phone"], f"bk:{b['id']}:accept:0000000000000000", "w1").status_code == 200
+    assert tap(client, world["other_owner"]["phone"], requested["_accept"], "w2").status_code == 200
+    assert db.execute("SELECT status FROM bookings WHERE id = %s", (b["id"],)).fetchone()[0] == "requested"
+
+    assert tap(client, world["owner"]["phone"], requested["_accept"], "w3").status_code == 200
+    assert db.execute("SELECT status FROM bookings WHERE id = %s", (b["id"],)).fetchone()[0] == "accepted"
+    assert db.execute("SELECT count(*) FROM audit_log WHERE action = 'booking.accept'").fetchone()[0] == 1
+    tap(client, world["owner"]["phone"], requested["_accept"], "w3")  # webhook retry: idempotent
+    assert db.execute("SELECT count(*) FROM bed_holds").fetchone()[0] == 1
+
+    t2 = make_user(db, "+919811100002", "Sneha Rao", [("tenant", None)])
+    b2 = client.post("/v1/bookings", headers=t2["h"], json=booking_body(pg)).json()
+    tap(client, world["warden"]["phone"], rq.quick_reply_token(b2["id"], "decline"), "w4")
+    row = db.execute("SELECT status, decline_reason FROM bookings WHERE id = %s", (b2["id"],)).fetchone()
+    assert row[0] == "declined" and len(row[1]) > 3
+
+
+# --- templates, fallback, providers ----------------------------------------------------------------
+
+def test_every_request_event_has_all_channels_and_languages():
+    by_key = {}
+    for tdef in CATALOG:
+        by_key.setdefault(tdef.event_key, []).append(tdef)
+    for event in REQUEST_EVENTS:
+        combos = {(x.channel, x.language) for x in by_key[event]}
+        assert combos == {(c, lang) for c in ("sms_dlt", "whatsapp", "email_ses") for lang in ("en", "te")}
+        assert len({x.variables for x in by_key[event]}) == 1  # same variables on every channel
+
+
+def test_fallback_goes_sms_whatsapp_email_with_the_right_address(db, client, world, pg):
+    db.execute("UPDATE users SET email = 'priya@example.com' WHERE id = %s", (pg["tenant"]["id"],))
+    b = client.post("/v1/bookings", headers=pg["tenant"]["h"], json=booking_body(pg)).json()
+    client.post(f"/v1/owner/bookings/{b['id']}/decline", headers=world["owner"]["h"], json={"reason": "Full now"})
+    db.execute("UPDATE notifications_outbox SET max_attempts = 1, not_before = now()")  # ignore quiet hours
+
+    class Broken:
+        def send(self, msg):
+            raise RuntimeError("down")
+
+    class Ok:
+        def __init__(self):
+            self.sent = []
+
+        def send(self, msg):
+            self.sent.append((msg.channel, msg.to))
+            return "ok"
+
+    email = Ok()
+    adapters = {"sms_dlt": Broken(), "whatsapp": Broken(), "email_ses": email}
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        for _ in range(3):
+            drain(c, adapters)
+            c.commit()
+    assert ("email_ses", "priya@example.com") in email.sent
+
+    # Without an email the chain ends: recorded as undeliverable, never silently dropped.
+    db.execute("UPDATE users SET email = NULL")
+    b2 = client.post("/v1/bookings", headers=make_user(db, "+919811100009", "Ravi", [("tenant", None)])["h"],
+                     json=booking_body(pg)).json()
+    client.post(f"/v1/owner/bookings/{b2['id']}/decline", headers=world["owner"]["h"], json={"reason": "Full now"})
+    db.execute("UPDATE notifications_outbox SET max_attempts = 1, not_before = now()")  # ignore quiet hours
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        for _ in range(3):
+            drain(c, {"sms_dlt": Broken(), "whatsapp": Broken(), "email_ses": Broken()})
+            c.commit()
+    assert db.execute("SELECT count(*) FROM integration_events WHERE adapter = 'undeliverable'").fetchone()[0] >= 1
+
+
+def _msg(**over) -> OutgoingMessage:
+    base = dict(channel="whatsapp", to="+919800000001", language="te", event_key="booking.requested",
+                provider_template_id="nivasgo_booking_requested_v1", kind="template", subject=None, text="x",
+                values=["PG", "Priya", "2 sharing", "Mon, 7 Dec"], variables={}, sensitive=False,
+                buttons=["bk:1:accept:sig", "bk:1:decline:sig"])
+    return OutgoingMessage(**(base | over))
+
+
+def test_whatsapp_template_has_quick_reply_buttons():
+    body = WhatsAppCloudAdapter().payload(_msg())
+    comps = body["template"]["components"]
+    assert comps[0]["parameters"] == [{"type": "text", "text": v} for v in _msg().values]
+    assert [c["parameters"][0]["payload"] for c in comps[1:]] == ["bk:1:accept:sig", "bk:1:decline:sig"]
+    assert all(c["sub_type"] == "quick_reply" for c in comps[1:])
+
+
+def test_sms_provider_payloads():
+    req = DltSmsRequest(to="+919800000001", dlt_entity_id="1101", sender_header="NIVSGO", dlt_template_id="1107",
+                        values=["Sri Sai", "Wed, 2 Dec"], unicode=True)
+    body = Msg91Provider("key", {"1107": "tmpl-1"}).body(req)
+    assert body == {"template_id": "tmpl-1", "short_url": 0,
+                    "recipients": [{"mobiles": "919800000001", "var1": "Sri Sai", "var2": "Wed, 2 Dec"}]}
+    with pytest.raises(RuntimeError):
+        Msg91Provider("key", {}).body(req)
+    params = GupshupProvider("2000", "pw").params(req, "రెండు")
+    assert params["msg_type"] == "Unicode_Text" and params["dltTemplateId"] == "1107"
+    assert params["principalEntityId"] == "1101" and params["mask"] == "NIVSGO" and params["send_to"] == "919800000001"

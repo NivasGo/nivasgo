@@ -1,5 +1,6 @@
 """Notification worker: delivers notifications_outbox through the configured channel adapters and
-runs periodic cleanup. Locally all adapters are dev adapters (log / Mailpit).
+runs periodic jobs: request expiry (every minute) and cleanup (every 10 minutes). Locally all
+adapters are dev adapters (log / Mailpit).
 
     python -m jobs.send_outbox          # one pass
     LOOP=1 python -m jobs.send_outbox   # forever (docker compose 'worker' service)
@@ -15,19 +16,26 @@ from app.config import settings
 from app.logging_setup import configure_logging
 from app.notifications.adapters import build_adapters
 from app.notifications.service import drain
+from app.requests import expire_due
 from jobs import cleanup
 
 log = logging.getLogger("jobs.send_outbox")
 CLEANUP_EVERY_SECONDS = 600
+EXPIRY_EVERY_SECONDS = 60
 
 
 def main(loop: bool = False) -> None:
     configure_logging()
     adapters = build_adapters(settings)
     last_cleanup = 0.0
+    last_expiry = 0.0
     while True:
         try:
             with psycopg.connect(settings.database_url, row_factory=dict_row) as conn:
+                if time.monotonic() - last_expiry > EXPIRY_EVERY_SECONDS:
+                    expire_due(conn)  # visits/bookings past their reply-by time, unpaid holds
+                    conn.commit()
+                    last_expiry = time.monotonic()
                 sent = drain(conn, adapters)
                 if time.monotonic() - last_cleanup > CLEANUP_EVERY_SECONDS:
                     cleanup.run(conn)

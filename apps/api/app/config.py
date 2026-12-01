@@ -79,6 +79,11 @@ class Settings:
     resident_register_retention_days: int = field(
         default_factory=lambda: _int("RESIDENT_REGISTER_RETENTION_DAYS", 3 * 365))
 
+    # --- visits & bookings (app/requests.py) --------------------------------------------------
+    max_open_requests: int = field(default_factory=lambda: _int("MAX_OPEN_REQUESTS", 5))
+    request_respond_hours: int = field(default_factory=lambda: _int("REQUEST_RESPOND_HOURS", 12))
+    booking_hold_hours: int = field(default_factory=lambda: _int("BOOKING_HOLD_HOURS", 24))
+
     # --- maps & geocoding (app/integrations/maps.py) -------------------------------------------
     # simulated (our localities/landmarks only) | google | ola | mappls | none. Same vendor as the
     # web map (NEXT_PUBLIC_MAPS_PROVIDER). Without a key the real adapters degrade to "none".
@@ -101,6 +106,11 @@ class Settings:
     ses_configuration_set: str = field(default_factory=lambda: _env("SES_CONFIGURATION_SET"))
     # SNS topic ARNs allowed to post SES bounce/complaint notifications.
     ses_sns_topic_arns: str = field(default_factory=lambda: _env("SES_SNS_TOPIC_ARNS"))
+    # SMS gateways (SMS_ADAPTER=msg91 | gupshup). docs/runbooks/go-live-config.md
+    msg91_auth_key: str = field(default_factory=lambda: _env("MSG91_AUTH_KEY"))
+    msg91_template_map: str = field(default_factory=lambda: _env("MSG91_TEMPLATE_MAP"))
+    gupshup_user_id: str = field(default_factory=lambda: _env("GUPSHUP_USER_ID"))
+    gupshup_password: str = field(default_factory=lambda: _env("GUPSHUP_PASSWORD"))
     dlt_entity_id: str = field(default_factory=lambda: _env("DLT_ENTITY_ID", "PLACEHOLDER-DLT-ENTITY"))
     sms_sender_header: str = field(default_factory=lambda: _env("SMS_SENDER_HEADER", "NIVSGO"))
     # WhatsApp Cloud API (Meta): webhook verification, signature check, sender credentials.

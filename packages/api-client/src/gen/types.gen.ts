@@ -5,6 +5,18 @@ export type ClientOptions = {
 };
 
 /**
+ * AcceptBody
+ */
+export type AcceptBody = {
+    /**
+     * Bed Id
+     *
+     * Defaults to the first available matching bed
+     */
+    bed_id?: string | null;
+};
+
+/**
  * ApproxLocation
  */
 export type ApproxLocation = {
@@ -92,20 +104,6 @@ export type BedMapEntry = {
 };
 
 /**
- * BedRef
- */
-export type BedRef = {
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Label
-     */
-    label: string;
-};
-
-/**
  * BillingRunIn
  */
 export type BillingRunIn = {
@@ -133,6 +131,76 @@ export type BillingRunResult = {
      * Charges Created
      */
     charges_created: number;
+};
+
+/**
+ * BookingIn
+ */
+export type BookingIn = {
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Sharing
+     */
+    sharing: number;
+    /**
+     * Ac
+     */
+    ac: boolean;
+    /**
+     * Attached Bath
+     */
+    attached_bath: boolean;
+    /**
+     * Move In Date
+     */
+    move_in_date: string;
+    /**
+     * Stay Months
+     */
+    stay_months: 1 | 3 | 6 | 12;
+    /**
+     * Note
+     */
+    note?: string | null;
+    /**
+     * Occupation
+     */
+    occupation?: string | null;
+    /**
+     * Employer Or Institute
+     */
+    employer_or_institute?: string | null;
+    /**
+     * Share Consent
+     *
+     * Tenant agrees to share name, phone and occupation with this owner
+     */
+    share_consent: boolean;
+};
+
+/**
+ * CandidateBed
+ */
+export type CandidateBed = {
+    /**
+     * Bed Id
+     */
+    bed_id: string;
+    /**
+     * Room Label
+     */
+    room_label: string;
+    /**
+     * Bed Label
+     */
+    bed_label: string;
+    /**
+     * Floor
+     */
+    floor: number;
 };
 
 /**
@@ -252,6 +320,20 @@ export type ComplianceStatus = {
      */
     documents: Array<DocumentStatus>;
     badge: SafeStayBadge | null;
+};
+
+/**
+ * Contact
+ */
+export type Contact = {
+    /**
+     * Address
+     */
+    address: string;
+    /**
+     * Phone
+     */
+    phone: string;
 };
 
 /**
@@ -770,6 +852,32 @@ export type ListingPhoto = {
 };
 
 /**
+ * ListingRef
+ */
+export type ListingRef = {
+    /**
+     * Slug
+     */
+    slug: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Locality
+     */
+    locality: string;
+    /**
+     * Locality Te
+     */
+    locality_te: string | null;
+    /**
+     * Cover Photo Url
+     */
+    cover_photo_url: string | null;
+};
+
+/**
  * ListingSearchPage
  */
 export type ListingSearchPage = {
@@ -1035,6 +1143,20 @@ export type NotificationSettings = {
 };
 
 /**
+ * OpenRequests
+ */
+export type OpenRequests = {
+    /**
+     * Open
+     */
+    open: number;
+    /**
+     * Limit
+     */
+    limit: number;
+};
+
+/**
  * OtpRequestIn
  */
 export type OtpRequestIn = {
@@ -1094,6 +1216,143 @@ export type OtpVerifyIn = {
      * Language
      */
     language?: 'en' | 'te';
+};
+
+/**
+ * OwnerRequest
+ */
+export type OwnerRequest = {
+    /**
+     * Kind
+     */
+    kind: 'visit' | 'booking';
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Property Name
+     */
+    property_name: string;
+    /**
+     * Tenant First Name
+     */
+    tenant_first_name: string;
+    /**
+     * Tenant Phone
+     *
+     * Only once a visit is confirmed or a booking accepted
+     */
+    tenant_phone: string | null;
+    /**
+     * Occupation
+     */
+    occupation: string | null;
+    /**
+     * Employer Or Institute
+     */
+    employer_or_institute: string | null;
+    /**
+     * Note
+     */
+    note: string | null;
+    /**
+     * Slot At
+     */
+    slot_at: string | null;
+    /**
+     * Proposed Slot At
+     */
+    proposed_slot_at: string | null;
+    /**
+     * Mode
+     */
+    mode: 'in_person' | 'video' | null;
+    /**
+     * Sharing
+     */
+    sharing: number | null;
+    /**
+     * Ac
+     */
+    ac: boolean | null;
+    /**
+     * Attached Bath
+     */
+    attached_bath: boolean | null;
+    /**
+     * Rent Paise
+     */
+    rent_paise: number | null;
+    /**
+     * Booking Amount Paise
+     */
+    booking_amount_paise: number | null;
+    /**
+     * Move In Date
+     */
+    move_in_date: string | null;
+    /**
+     * Stay Months
+     */
+    stay_months: number | null;
+    bed: AppRoutersRequestsBedRef | null;
+    /**
+     * Respond By
+     */
+    respond_by: string;
+    /**
+     * Hold Expires At
+     */
+    hold_expires_at: string | null;
+    /**
+     * Decline Reason
+     */
+    decline_reason: string | null;
+    /**
+     * Cancel Reason
+     */
+    cancel_reason: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * OwnerRequestPage
+ */
+export type OwnerRequestPage = {
+    /**
+     * Items
+     */
+    items: Array<OwnerRequest>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
+};
+
+/**
+ * PaidBody
+ */
+export type PaidBody = {
+    /**
+     * Reference
+     *
+     * UPI reference or 'cash' note
+     */
+    reference: string;
 };
 
 /**
@@ -1599,6 +1858,16 @@ export type PushTokenOut = {
 };
 
 /**
+ * Reason
+ */
+export type Reason = {
+    /**
+     * Reason
+     */
+    reason: string;
+};
+
+/**
  * RefreshIn
  */
 export type RefreshIn = {
@@ -1618,6 +1887,20 @@ export type RejectIn = {
      * Shown to the owner: always give the reason
      */
     reason: string;
+};
+
+/**
+ * RequestEvent
+ */
+export type RequestEvent = {
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * At
+     */
+    at: string;
 };
 
 /**
@@ -1771,7 +2054,7 @@ export type Room = {
     /**
      * Beds
      */
-    beds: Array<BedRef>;
+    beds: Array<AppRoutersPropertiesBedRef>;
 };
 
 /**
@@ -2034,6 +2317,16 @@ export type SitemapLocality = {
 };
 
 /**
+ * SlotBody
+ */
+export type SlotBody = {
+    /**
+     * Slot At
+     */
+    slot_at: string;
+};
+
+/**
  * Statement
  */
 export type Statement = {
@@ -2191,6 +2484,175 @@ export type StaySummary = {
      * Deposit Paise
      */
     deposit_paise: number;
+};
+
+/**
+ * TenantBooking
+ */
+export type TenantBooking = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Status
+     */
+    status: 'requested' | 'accepted' | 'confirmed' | 'moved_in' | 'moved_out' | 'declined' | 'expired' | 'cancelled';
+    /**
+     * Sharing
+     */
+    sharing: number;
+    /**
+     * Ac
+     */
+    ac: boolean;
+    /**
+     * Attached Bath
+     */
+    attached_bath: boolean;
+    /**
+     * Rent Paise
+     */
+    rent_paise: number;
+    /**
+     * Deposit Paise
+     */
+    deposit_paise: number;
+    /**
+     * Booking Amount Paise
+     */
+    booking_amount_paise: number;
+    /**
+     * Move In Date
+     */
+    move_in_date: string;
+    /**
+     * Stay Months
+     */
+    stay_months: number;
+    /**
+     * Note
+     */
+    note: string | null;
+    /**
+     * Respond By
+     */
+    respond_by: string;
+    /**
+     * Hold Expires At
+     *
+     * Pay the booking amount before this, or the hold ends
+     */
+    hold_expires_at: string | null;
+    /**
+     * Decline Reason
+     */
+    decline_reason: string | null;
+    /**
+     * Cancel Reason
+     */
+    cancel_reason: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    bed: AppRoutersRequestsBedRef | null;
+    listing: ListingRef;
+    /**
+     * Address and phone, only once the booking is accepted
+     */
+    contact: Contact | null;
+    /**
+     * Events
+     */
+    events: Array<RequestEvent>;
+};
+
+/**
+ * TenantBookingPage
+ */
+export type TenantBookingPage = {
+    /**
+     * Items
+     */
+    items: Array<TenantBooking>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
+};
+
+/**
+ * TenantVisit
+ */
+export type TenantVisit = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Status
+     */
+    status: 'requested' | 'confirmed' | 'new_time_proposed' | 'completed' | 'declined' | 'expired' | 'cancelled';
+    /**
+     * Mode
+     */
+    mode: 'in_person' | 'video';
+    /**
+     * Slot At
+     */
+    slot_at: string;
+    /**
+     * Proposed Slot At
+     */
+    proposed_slot_at: string | null;
+    /**
+     * Note
+     */
+    note: string | null;
+    /**
+     * Decline Reason
+     */
+    decline_reason: string | null;
+    /**
+     * Cancel Reason
+     */
+    cancel_reason: string | null;
+    /**
+     * Respond By
+     */
+    respond_by: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    listing: ListingRef;
+    /**
+     * Address and phone, only once the visit is confirmed
+     */
+    contact: Contact | null;
+    /**
+     * Events
+     */
+    events: Array<RequestEvent>;
+};
+
+/**
+ * TenantVisitPage
+ */
+export type TenantVisitPage = {
+    /**
+     * Items
+     */
+    items: Array<TenantVisit>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
 };
 
 /**
@@ -2387,6 +2849,44 @@ export type VerificationCheck = {
 };
 
 /**
+ * VisitIn
+ */
+export type VisitIn = {
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Slot At
+     */
+    slot_at: string;
+    /**
+     * Mode
+     */
+    mode?: 'in_person' | 'video';
+    /**
+     * Note
+     */
+    note?: string | null;
+};
+
+/**
+ * VisitSlots
+ */
+export type VisitSlots = {
+    /**
+     * Slots
+     *
+     * Bookable times (IST) for the next 7 days, 30 minutes apart
+     */
+    slots: Array<string>;
+    /**
+     * Video Visits
+     */
+    video_visits: boolean;
+};
+
+/**
  * WebhookAck
  */
 export type WebhookAck = {
@@ -2427,6 +2927,20 @@ export type AppRoutersComplianceCctvCheck = {
 };
 
 /**
+ * BedRef
+ */
+export type AppRoutersPropertiesBedRef = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Label
+     */
+    label: string;
+};
+
+/**
  * CctvCheck
  */
 export type AppRoutersPublicCctvCheck = {
@@ -2442,6 +2956,20 @@ export type AppRoutersPublicCctvCheck = {
      * Cameras Working
      */
     cameras_working: number;
+};
+
+/**
+ * BedRef
+ */
+export type AppRoutersRequestsBedRef = {
+    /**
+     * Room Label
+     */
+    room_label: string;
+    /**
+     * Bed Label
+     */
+    bed_label: string;
 };
 
 export type RequestOtpData = {
@@ -5382,6 +5910,1253 @@ export type AddToShortlistResponses = {
 };
 
 export type AddToShortlistResponse = AddToShortlistResponses[keyof AddToShortlistResponses];
+
+export type VisitSlotsData = {
+    body?: never;
+    path: {
+        /**
+         * Slug
+         */
+        slug: string;
+    };
+    query?: never;
+    url: '/v1/public/listings/{slug}/visit-slots';
+};
+
+export type VisitSlotsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type VisitSlotsError = VisitSlotsErrors[keyof VisitSlotsErrors];
+
+export type VisitSlotsResponses = {
+    /**
+     * Successful Response
+     */
+    200: VisitSlots;
+};
+
+export type VisitSlotsResponse = VisitSlotsResponses[keyof VisitSlotsResponses];
+
+export type RequestVisitData = {
+    body: VisitIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/visits';
+};
+
+export type RequestVisitErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RequestVisitError = RequestVisitErrors[keyof RequestVisitErrors];
+
+export type RequestVisitResponses = {
+    /**
+     * Successful Response
+     */
+    201: TenantVisit;
+};
+
+export type RequestVisitResponse = RequestVisitResponses[keyof RequestVisitResponses];
+
+export type CancelVisitData = {
+    body: Reason;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Visit Id
+         */
+        visit_id: string;
+    };
+    query?: never;
+    url: '/v1/visits/{visit_id}/cancel';
+};
+
+export type CancelVisitErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type CancelVisitError = CancelVisitErrors[keyof CancelVisitErrors];
+
+export type CancelVisitResponses = {
+    /**
+     * Successful Response
+     */
+    200: TenantVisit;
+};
+
+export type CancelVisitResponse = CancelVisitResponses[keyof CancelVisitResponses];
+
+export type AcceptVisitTimeData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Visit Id
+         */
+        visit_id: string;
+    };
+    query?: never;
+    url: '/v1/visits/{visit_id}/accept-time';
+};
+
+export type AcceptVisitTimeErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AcceptVisitTimeError = AcceptVisitTimeErrors[keyof AcceptVisitTimeErrors];
+
+export type AcceptVisitTimeResponses = {
+    /**
+     * Successful Response
+     */
+    200: TenantVisit;
+};
+
+export type AcceptVisitTimeResponse = AcceptVisitTimeResponses[keyof AcceptVisitTimeResponses];
+
+export type RescheduleVisitData = {
+    body: SlotBody;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Visit Id
+         */
+        visit_id: string;
+    };
+    query?: never;
+    url: '/v1/visits/{visit_id}/reschedule';
+};
+
+export type RescheduleVisitErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RescheduleVisitError = RescheduleVisitErrors[keyof RescheduleVisitErrors];
+
+export type RescheduleVisitResponses = {
+    /**
+     * Successful Response
+     */
+    200: TenantVisit;
+};
+
+export type RescheduleVisitResponse = RescheduleVisitResponses[keyof RescheduleVisitResponses];
+
+export type MyVisitsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/me/visits';
+};
+
+export type MyVisitsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type MyVisitsError = MyVisitsErrors[keyof MyVisitsErrors];
+
+export type MyVisitsResponses = {
+    /**
+     * Successful Response
+     */
+    200: TenantVisitPage;
+};
+
+export type MyVisitsResponse = MyVisitsResponses[keyof MyVisitsResponses];
+
+export type RequestBookingData = {
+    body: BookingIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/bookings';
+};
+
+export type RequestBookingErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RequestBookingError = RequestBookingErrors[keyof RequestBookingErrors];
+
+export type RequestBookingResponses = {
+    /**
+     * Successful Response
+     */
+    201: TenantBooking;
+};
+
+export type RequestBookingResponse = RequestBookingResponses[keyof RequestBookingResponses];
+
+export type CancelBookingData = {
+    body: Reason;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Booking Id
+         */
+        booking_id: string;
+    };
+    query?: never;
+    url: '/v1/bookings/{booking_id}/cancel';
+};
+
+export type CancelBookingErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type CancelBookingError = CancelBookingErrors[keyof CancelBookingErrors];
+
+export type CancelBookingResponses = {
+    /**
+     * Successful Response
+     */
+    200: TenantBooking;
+};
+
+export type CancelBookingResponse = CancelBookingResponses[keyof CancelBookingResponses];
+
+export type MyBookingsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/me/bookings';
+};
+
+export type MyBookingsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type MyBookingsError = MyBookingsErrors[keyof MyBookingsErrors];
+
+export type MyBookingsResponses = {
+    /**
+     * Successful Response
+     */
+    200: TenantBookingPage;
+};
+
+export type MyBookingsResponse = MyBookingsResponses[keyof MyBookingsResponses];
+
+export type MyOpenRequestsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/open-requests';
+};
+
+export type MyOpenRequestsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type MyOpenRequestsError = MyOpenRequestsErrors[keyof MyOpenRequestsErrors];
+
+export type MyOpenRequestsResponses = {
+    /**
+     * Successful Response
+     */
+    200: OpenRequests;
+};
+
+export type MyOpenRequestsResponse = MyOpenRequestsResponses[keyof MyOpenRequestsResponses];
+
+export type OwnerRequestsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * State
+         *
+         * open = waiting for you or the tenant
+         */
+        state?: 'open' | 'all';
+        /**
+         * Property Id
+         */
+        property_id?: string | null;
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/owner/requests';
+};
+
+export type OwnerRequestsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type OwnerRequestsError = OwnerRequestsErrors[keyof OwnerRequestsErrors];
+
+export type OwnerRequestsResponses = {
+    /**
+     * Successful Response
+     */
+    200: OwnerRequestPage;
+};
+
+export type OwnerRequestsResponse = OwnerRequestsResponses[keyof OwnerRequestsResponses];
+
+export type BookingCandidateBedsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Booking Id
+         */
+        booking_id: string;
+    };
+    query?: never;
+    url: '/v1/owner/bookings/{booking_id}/beds';
+};
+
+export type BookingCandidateBedsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type BookingCandidateBedsError = BookingCandidateBedsErrors[keyof BookingCandidateBedsErrors];
+
+export type BookingCandidateBedsResponses = {
+    /**
+     * Response Booking Candidate Beds
+     *
+     * Successful Response
+     */
+    200: Array<CandidateBed>;
+};
+
+export type BookingCandidateBedsResponse = BookingCandidateBedsResponses[keyof BookingCandidateBedsResponses];
+
+export type OwnerConfirmVisitData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Visit Id
+         */
+        visit_id: string;
+    };
+    query?: never;
+    url: '/v1/owner/visits/{visit_id}/confirm';
+};
+
+export type OwnerConfirmVisitErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type OwnerConfirmVisitError = OwnerConfirmVisitErrors[keyof OwnerConfirmVisitErrors];
+
+export type OwnerConfirmVisitResponses = {
+    /**
+     * Successful Response
+     */
+    200: OwnerRequest;
+};
+
+export type OwnerConfirmVisitResponse = OwnerConfirmVisitResponses[keyof OwnerConfirmVisitResponses];
+
+export type OwnerProposeVisitTimeData = {
+    body: SlotBody;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Visit Id
+         */
+        visit_id: string;
+    };
+    query?: never;
+    url: '/v1/owner/visits/{visit_id}/propose';
+};
+
+export type OwnerProposeVisitTimeErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type OwnerProposeVisitTimeError = OwnerProposeVisitTimeErrors[keyof OwnerProposeVisitTimeErrors];
+
+export type OwnerProposeVisitTimeResponses = {
+    /**
+     * Successful Response
+     */
+    200: OwnerRequest;
+};
+
+export type OwnerProposeVisitTimeResponse = OwnerProposeVisitTimeResponses[keyof OwnerProposeVisitTimeResponses];
+
+export type OwnerDeclineVisitData = {
+    body: Reason;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Visit Id
+         */
+        visit_id: string;
+    };
+    query?: never;
+    url: '/v1/owner/visits/{visit_id}/decline';
+};
+
+export type OwnerDeclineVisitErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type OwnerDeclineVisitError = OwnerDeclineVisitErrors[keyof OwnerDeclineVisitErrors];
+
+export type OwnerDeclineVisitResponses = {
+    /**
+     * Successful Response
+     */
+    200: OwnerRequest;
+};
+
+export type OwnerDeclineVisitResponse = OwnerDeclineVisitResponses[keyof OwnerDeclineVisitResponses];
+
+export type OwnerCompleteVisitData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Visit Id
+         */
+        visit_id: string;
+    };
+    query?: never;
+    url: '/v1/owner/visits/{visit_id}/complete';
+};
+
+export type OwnerCompleteVisitErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type OwnerCompleteVisitError = OwnerCompleteVisitErrors[keyof OwnerCompleteVisitErrors];
+
+export type OwnerCompleteVisitResponses = {
+    /**
+     * Successful Response
+     */
+    200: OwnerRequest;
+};
+
+export type OwnerCompleteVisitResponse = OwnerCompleteVisitResponses[keyof OwnerCompleteVisitResponses];
+
+export type OwnerAcceptBookingData = {
+    body: AcceptBody;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Booking Id
+         */
+        booking_id: string;
+    };
+    query?: never;
+    url: '/v1/owner/bookings/{booking_id}/accept';
+};
+
+export type OwnerAcceptBookingErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type OwnerAcceptBookingError = OwnerAcceptBookingErrors[keyof OwnerAcceptBookingErrors];
+
+export type OwnerAcceptBookingResponses = {
+    /**
+     * Successful Response
+     */
+    200: OwnerRequest;
+};
+
+export type OwnerAcceptBookingResponse = OwnerAcceptBookingResponses[keyof OwnerAcceptBookingResponses];
+
+export type OwnerDeclineBookingData = {
+    body: Reason;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Booking Id
+         */
+        booking_id: string;
+    };
+    query?: never;
+    url: '/v1/owner/bookings/{booking_id}/decline';
+};
+
+export type OwnerDeclineBookingErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type OwnerDeclineBookingError = OwnerDeclineBookingErrors[keyof OwnerDeclineBookingErrors];
+
+export type OwnerDeclineBookingResponses = {
+    /**
+     * Successful Response
+     */
+    200: OwnerRequest;
+};
+
+export type OwnerDeclineBookingResponse = OwnerDeclineBookingResponses[keyof OwnerDeclineBookingResponses];
+
+export type OwnerMarkBookingPaidData = {
+    body: PaidBody;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Booking Id
+         */
+        booking_id: string;
+    };
+    query?: never;
+    url: '/v1/owner/bookings/{booking_id}/mark-paid';
+};
+
+export type OwnerMarkBookingPaidErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type OwnerMarkBookingPaidError = OwnerMarkBookingPaidErrors[keyof OwnerMarkBookingPaidErrors];
+
+export type OwnerMarkBookingPaidResponses = {
+    /**
+     * Successful Response
+     */
+    200: OwnerRequest;
+};
+
+export type OwnerMarkBookingPaidResponse = OwnerMarkBookingPaidResponses[keyof OwnerMarkBookingPaidResponses];
+
+export type OwnerCancelBookingData = {
+    body: Reason;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Booking Id
+         */
+        booking_id: string;
+    };
+    query?: never;
+    url: '/v1/owner/bookings/{booking_id}/cancel';
+};
+
+export type OwnerCancelBookingErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type OwnerCancelBookingError = OwnerCancelBookingErrors[keyof OwnerCancelBookingErrors];
+
+export type OwnerCancelBookingResponses = {
+    /**
+     * Successful Response
+     */
+    200: OwnerRequest;
+};
+
+export type OwnerCancelBookingResponse = OwnerCancelBookingResponses[keyof OwnerCancelBookingResponses];
 
 export type HealthData = {
     body?: never;

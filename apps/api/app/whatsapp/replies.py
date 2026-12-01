@@ -14,6 +14,10 @@ T = {
         "dues_none": "బకాయిలు ఏమీ లేవు.",
         "help": "ఈ పదాలు పంపండి:\n• ఖాళీ – ఖాళీ బెడ్లు\n• బకాయి – రావలసిన అద్దెలు\n• అవును – ఖాళీలు నిర్ధారించడానికి",
         "staff_denied": "క్షమించండి, ఈ సమాచారం యజమాని లేదా వార్డెన్‌కు మాత్రమే.",
+        "booking_accepted": "అంగీకరించారు. గది {room} బెడ్ {bed} {hours} గంటలు ఉంచబడింది; బుకింగ్ మొత్తం చెల్లించమని అడిగాము.",
+        "booking_declined": "తిరస్కరించారు. కారణం పంపాము: {reason}.",
+        "booking_not_open": "ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది.",
+        "booking_no_bed": "ఈ గది రకంలో ఖాళీ బెడ్ లేదు. NivasGo యాప్‌లో వేరే బెడ్ ఎంచుకోండి లేదా తిరస్కరించండి.",
     },
     "en": {
         "vacancy_header": "{name}: {n} beds available.",
@@ -26,6 +30,11 @@ T = {
         "dues_none": "No pending rent.",
         "help": "Send:\n• vacancy – available beds\n• rent – pending rent\n• yes – confirm available beds",
         "staff_denied": "Sorry, this is only for the owner or warden.",
+        "booking_accepted": ("Accepted. Room {room} bed {bed} is held for {hours} hours; "
+                             "we asked for the booking amount."),
+        "booking_declined": "Declined. We sent the reason: {reason}.",
+        "booking_not_open": "This request is already answered or has expired.",
+        "booking_no_bed": "No bed of this room type is available. Choose another bed or decline in the NivasGo app.",
     },
 }
 

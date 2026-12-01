@@ -16,6 +16,7 @@ from app.routers import (
     ledger,
     properties,
     public,
+    requests,
     shortlist,
     stays,
     uploads,
@@ -24,7 +25,7 @@ from app.routers import (
     whatsapp,
 )
 
-API_VERSION = "0.3.0"
+API_VERSION = "0.4.0"
 log = logging.getLogger(__name__)
 
 
@@ -57,6 +58,8 @@ TAGS = [
     {"name": "public", "description": "Unauthenticated search, listings, places and sitemap data. Never contains "
                                        "personal data, addresses or real coordinates."},
     {"name": "shortlist", "description": "The signed-in person's saved listings."},
+    {"name": "bookings", "description": "Schedule visit and Request to book: tenant requests, owner replies, "
+                                         "bed holds. Address and phones are shared only after acceptance."},
     {"name": "admin", "description": "Platform staff operations (TOTP required)."},
     {"name": "webhooks", "description": "Provider webhooks (WhatsApp, SES). Signature-verified."},
 ]
@@ -77,7 +80,8 @@ errors.install(app)
 # Everything is versioned under /v1, except provider webhooks whose URLs are registered externally.
 v1 = APIRouter(prefix="/v1", responses=errors.PROBLEM_RESPONSES)
 for r in (auth.router, users.router, properties.router, stays.router, ledger.router, compliance.router,
-          uploads.router, public.router, shortlist.router):
+          uploads.router, public.router, shortlist.router,
+          requests.router):
     v1.include_router(r)
 
 

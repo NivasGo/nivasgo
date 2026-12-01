@@ -71,6 +71,87 @@ CATALOG: list[TemplateDef] = [
 ]
 
 
+# --- visits & bookings (phase 4). One text per event and language, sent by SMS (DLT), WhatsApp and
+# email in that order of preference. Variables starting with "_" are WhatsApp quick-reply payloads:
+# never part of the visible text or the DLT values.
+VISIT_REQUESTED_EN = "NivasGo: {name} wants to visit {property} on {when}. Confirm or suggest another time in the NivasGo app."
+VISIT_REQUESTED_TE = "NivasGo: {name} {when}న {property}ను చూడాలనుకుంటున్నారు. NivasGo యాప్‌లో నిర్ధారించండి లేదా వేరే సమయం సూచించండి."
+VISIT_TIME_ACCEPTED_EN = "NivasGo: {name} accepted the new visit time for {property}: {when}."
+VISIT_TIME_ACCEPTED_TE = "NivasGo: {property} సందర్శనకు కొత్త సమయం {when}ను {name} అంగీకరించారు."
+VISIT_CANCELLED_EN = "NivasGo: {name} cancelled the visit to {property} on {when}."
+VISIT_CANCELLED_TE = "NivasGo: {when}న {property} సందర్శనను {name} రద్దు చేశారు."
+VISIT_CONFIRMED_EN = "NivasGo: Your visit to {property} is confirmed for {when}. Address: {address}. Phone: {phone}."
+VISIT_CONFIRMED_TE = "NivasGo: {property} సందర్శన {when}కి నిర్ధారించబడింది. చిరునామా: {address}. ఫోన్: {phone}."
+VISIT_NEW_TIME_EN = "NivasGo: {property} suggests a new visit time: {when}. Accept it or pick another in the NivasGo app."
+VISIT_NEW_TIME_TE = "NivasGo: {property} కొత్త సందర్శన సమయం సూచించారు: {when}. NivasGo యాప్‌లో అంగీకరించండి లేదా వేరే సమయం ఎంచుకోండి."
+VISIT_DECLINED_EN = "NivasGo: {property} could not take your visit. Reason: {reason}."
+VISIT_DECLINED_TE = "NivasGo: {property} మీ సందర్శనను స్వీకరించలేకపోయారు. కారణం: {reason}."
+VISIT_EXPIRED_EN = "NivasGo: {property} did not reply to your visit request in time, so it has expired."
+VISIT_EXPIRED_TE = "NivasGo: {property} సమయానికి స్పందించనందున మీ సందర్శన అభ్యర్థన గడువు ముగిసింది."
+BOOKING_REQUESTED_EN = "NivasGo: {name} sent a request to book {property}: {room}, move-in {move_in}. Accept or decline in NivasGo."
+BOOKING_REQUESTED_TE = "NivasGo: {property}లో బుక్ చేయడానికి {name} అభ్యర్థన పంపారు: {room}, చేరిక {move_in}. NivasGoలో అంగీకరించండి లేదా తిరస్కరించండి."
+BOOKING_ACCEPTED_EN = "NivasGo: {property} accepted your request and is holding a bed. Pay the {amount} booking amount by {pay_by} to confirm."
+BOOKING_ACCEPTED_TE = "NivasGo: {property} మీ అభ్యర్థనను అంగీకరించి బెడ్ ఉంచారు. నిర్ధారించడానికి {pay_by} లోపు {amount} బుకింగ్ మొత్తం చెల్లించండి."
+BOOKING_DECLINED_EN = "NivasGo: {property} declined your request to book. Reason: {reason}."
+BOOKING_DECLINED_TE = "NivasGo: {property} మీ బుకింగ్ అభ్యర్థనను తిరస్కరించారు. కారణం: {reason}."
+BOOKING_CONFIRMED_EN = "NivasGo: Your booking at {property} is confirmed. Move-in {move_in}. Address: {address}. Phone: {phone}."
+BOOKING_CONFIRMED_TE = "NivasGo: {property}లో మీ బుకింగ్ నిర్ధారించబడింది. చేరిక {move_in}. చిరునామా: {address}. ఫోన్: {phone}."
+BOOKING_CANCELLED_EN = "NivasGo: The booking at {property} was cancelled. Reason: {reason}."
+BOOKING_CANCELLED_TE = "NivasGo: {property}లో బుకింగ్ రద్దు చేయబడింది. కారణం: {reason}."
+BOOKING_EXPIRED_EN = "NivasGo: Your request to book {property} expired before it was completed."
+BOOKING_EXPIRED_TE = "NivasGo: {property} బుకింగ్ అభ్యర్థన పూర్తికాకముందే గడువు ముగిసింది."
+BOOKING_HOLD_RELEASED_EN = "NivasGo: The booking amount was not paid in time, so the held bed at {property} is available again."
+BOOKING_HOLD_RELEASED_TE = "NivasGo: బుకింగ్ మొత్తం సమయానికి చెల్లించనందున {property}లో ఉంచిన బెడ్ మళ్లీ ఖాళీ అయింది."
+
+# event -> (category, variables, en, te, email subject en, email subject te)
+REQUEST_EVENTS = {
+    "visit.requested": ("owner_ops", ("property", "name", "when"), VISIT_REQUESTED_EN, VISIT_REQUESTED_TE,
+                        "New visit request", "కొత్త సందర్శన అభ్యర్థన"),
+    "visit.time_accepted": ("owner_ops", ("property", "name", "when"), VISIT_TIME_ACCEPTED_EN, VISIT_TIME_ACCEPTED_TE,
+                            "Visit time accepted", "సందర్శన సమయం అంగీకరించారు"),
+    "visit.cancelled": ("owner_ops", ("property", "name", "when"), VISIT_CANCELLED_EN, VISIT_CANCELLED_TE,
+                        "Visit cancelled", "సందర్శన రద్దు"),
+    "visit.confirmed": ("bookings", ("property", "when", "address", "phone"), VISIT_CONFIRMED_EN, VISIT_CONFIRMED_TE,
+                        "Your visit is confirmed", "మీ సందర్శన నిర్ధారించబడింది"),
+    "visit.new_time_proposed": ("bookings", ("property", "when"), VISIT_NEW_TIME_EN, VISIT_NEW_TIME_TE,
+                                "New time proposed for your visit", "మీ సందర్శనకు కొత్త సమయం"),
+    "visit.declined": ("bookings", ("property", "reason"), VISIT_DECLINED_EN, VISIT_DECLINED_TE,
+                       "Visit declined", "సందర్శన తిరస్కరించబడింది"),
+    "visit.expired": ("bookings", ("property",), VISIT_EXPIRED_EN, VISIT_EXPIRED_TE,
+                      "Visit request expired", "సందర్శన అభ్యర్థన గడువు ముగిసింది"),
+    "booking.requested": ("owner_ops", ("property", "name", "room", "move_in", "_accept", "_decline"),
+                          BOOKING_REQUESTED_EN, BOOKING_REQUESTED_TE, "New request to book", "కొత్త బుకింగ్ అభ్యర్థన"),
+    "booking.accepted": ("bookings", ("property", "amount", "pay_by"), BOOKING_ACCEPTED_EN, BOOKING_ACCEPTED_TE,
+                         "Payment due: your bed is held", "చెల్లింపు బాకీ: మీ బెడ్ ఉంచబడింది"),
+    "booking.declined": ("bookings", ("property", "reason"), BOOKING_DECLINED_EN, BOOKING_DECLINED_TE,
+                         "Request to book declined", "బుకింగ్ అభ్యర్థన తిరస్కరించబడింది"),
+    "booking.confirmed": ("bookings", ("property", "move_in", "address", "phone"), BOOKING_CONFIRMED_EN,
+                          BOOKING_CONFIRMED_TE, "Booking confirmed", "బుకింగ్ నిర్ధారించబడింది"),
+    "booking.cancelled": ("bookings", ("property", "reason"), BOOKING_CANCELLED_EN, BOOKING_CANCELLED_TE,
+                          "Booking cancelled", "బుకింగ్ రద్దు"),
+    "booking.expired": ("bookings", ("property",), BOOKING_EXPIRED_EN, BOOKING_EXPIRED_TE,
+                        "Request to book expired", "బుకింగ్ అభ్యర్థన గడువు ముగిసింది"),
+    "booking.hold_released": ("owner_ops", ("property",), BOOKING_HOLD_RELEASED_EN, BOOKING_HOLD_RELEASED_TE,
+                              "Held bed released", "ఉంచిన బెడ్ విడుదల"),
+}
+
+
+def _request_templates() -> list[TemplateDef]:
+    out = []
+    for event, (category, variables, en, te, subj_en, subj_te) in REQUEST_EVENTS.items():
+        slug = event.replace(".", "_")
+        for lang, body, subject in (("en", en, subj_en), ("te", te, subj_te)):
+            out += [
+                TemplateDef(event, "sms_dlt", lang, body, category, variables, f"{PLACEHOLDER}-DLT-{slug.upper()}-{lang.upper()}"),
+                TemplateDef(event, "whatsapp", lang, body, category, variables, f"{PLACEHOLDER}_{slug}_v1"),
+                TemplateDef(event, "email_ses", lang, body, category, variables, subject=f"NivasGo: {subject}"),
+            ]
+    return out
+
+
+CATALOG += _request_templates()
+
+
 def _overrides() -> dict[str, str]:
     raw = os.getenv("NOTIFICATION_PROVIDER_IDS", "")
     return json.loads(raw) if raw else {}

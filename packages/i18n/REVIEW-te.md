@@ -385,7 +385,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `seo.cityDescription` | Compare {count} PGs and hostels in {city} with beds available now: rent, food, rules and safety checks. No brokerage. | {city}లో ఇప్పుడు ఖాళీ బెడ్లు ఉన్న {count} PGలు, హాస్టళ్లను పోల్చండి: అద్దె, భోజనం, నియమాలు, భద్రతా తనిఖీలు. బ్రోకరేజ్ లేదు. | |
 | `seo.listingDescription` | {name}, {locality}, {city}: {beds} from {price} per bed / month. Rooms, food, rules and verification. No brokerage. | {name}, {locality}, {city}: {price} నుండి {beds}. గదులు, భోజనం, నియమాలు, ధృవీకరణ. బ్రోకరేజ్ లేదు. | |
 
-## WhatsApp replies (apps/api/app/whatsapp/replies.py): 10 to review
+## WhatsApp replies (apps/api/app/whatsapp/replies.py): 14 to review
 
 | Key | Telugu draft | Corrected Telugu |
 |---|---|---|
@@ -399,8 +399,12 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `dues_none` | బకాయిలు ఏమీ లేవు. | |
 | `help` | ఈ పదాలు పంపండి:<br>• ఖాళీ – ఖాళీ బెడ్లు<br>• బకాయి – రావలసిన అద్దెలు<br>• అవును – ఖాళీలు నిర్ధారించడానికి | |
 | `staff_denied` | క్షమించండి, ఈ సమాచారం యజమాని లేదా వార్డెన్‌కు మాత్రమే. | |
+| `booking_accepted` | అంగీకరించారు. గది {room} బెడ్ {bed} {hours} గంటలు ఉంచబడింది; బుకింగ్ మొత్తం చెల్లించమని అడిగాము. | |
+| `booking_declined` | తిరస్కరించారు. కారణం పంపాము: {reason}. | |
+| `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
+| `booking_no_bed` | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. NivasGo యాప్‌లో వేరే బెడ్ ఎంచుకోండి లేదా తిరస్కరించండి. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 5 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 19 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -409,6 +413,20 @@ template approved by Meta. Settle the wording here before registering them.
 |---|---|---|
 | `OTP_TE` (auth.otp) | {code} మీ NivasGo లాగిన్ కోడ్. ఇది 5 నిమిషాల్లో గడువు ముగుస్తుంది. దీన్ని ఎవరితోనూ పంచుకోవద్దు. | |
 | `WA_OTP_TE` (auth.otp) | {code} మీ ధృవీకరణ కోడ్. మీ భద్రత కోసం, ఈ కోడ్‌ను ఎవరితోనూ పంచుకోవద్దు. | |
+| `VISIT_REQUESTED_TE` (auth.otp) | NivasGo: {name} {when}న {property}ను చూడాలనుకుంటున్నారు. NivasGo యాప్‌లో నిర్ధారించండి లేదా వేరే సమయం సూచించండి. | |
+| `VISIT_TIME_ACCEPTED_TE` (auth.otp) | NivasGo: {property} సందర్శనకు కొత్త సమయం {when}ను {name} అంగీకరించారు. | |
+| `VISIT_CANCELLED_TE` (auth.otp) | NivasGo: {when}న {property} సందర్శనను {name} రద్దు చేశారు. | |
+| `VISIT_CONFIRMED_TE` (auth.otp) | NivasGo: {property} సందర్శన {when}కి నిర్ధారించబడింది. చిరునామా: {address}. ఫోన్: {phone}. | |
+| `VISIT_NEW_TIME_TE` (auth.otp) | NivasGo: {property} కొత్త సందర్శన సమయం సూచించారు: {when}. NivasGo యాప్‌లో అంగీకరించండి లేదా వేరే సమయం ఎంచుకోండి. | |
+| `VISIT_DECLINED_TE` (auth.otp) | NivasGo: {property} మీ సందర్శనను స్వీకరించలేకపోయారు. కారణం: {reason}. | |
+| `VISIT_EXPIRED_TE` (auth.otp) | NivasGo: {property} సమయానికి స్పందించనందున మీ సందర్శన అభ్యర్థన గడువు ముగిసింది. | |
+| `BOOKING_REQUESTED_TE` (auth.otp) | NivasGo: {property}లో బుక్ చేయడానికి {name} అభ్యర్థన పంపారు: {room}, చేరిక {move_in}. NivasGoలో అంగీకరించండి లేదా తిరస్కరించండి. | |
+| `BOOKING_ACCEPTED_TE` (auth.otp) | NivasGo: {property} మీ అభ్యర్థనను అంగీకరించి బెడ్ ఉంచారు. నిర్ధారించడానికి {pay_by} లోపు {amount} బుకింగ్ మొత్తం చెల్లించండి. | |
+| `BOOKING_DECLINED_TE` (auth.otp) | NivasGo: {property} మీ బుకింగ్ అభ్యర్థనను తిరస్కరించారు. కారణం: {reason}. | |
+| `BOOKING_CONFIRMED_TE` (auth.otp) | NivasGo: {property}లో మీ బుకింగ్ నిర్ధారించబడింది. చేరిక {move_in}. చిరునామా: {address}. ఫోన్: {phone}. | |
+| `BOOKING_CANCELLED_TE` (auth.otp) | NivasGo: {property}లో బుకింగ్ రద్దు చేయబడింది. కారణం: {reason}. | |
+| `BOOKING_EXPIRED_TE` (auth.otp) | NivasGo: {property} బుకింగ్ అభ్యర్థన పూర్తికాకముందే గడువు ముగిసింది. | |
+| `BOOKING_HOLD_RELEASED_TE` (auth.otp) | NivasGo: బుకింగ్ మొత్తం సమయానికి చెల్లించనందున {property}లో ఉంచిన బెడ్ మళ్లీ ఖాళీ అయింది. | |
 | `whatsapp.bot_reply` / whatsapp | {text} | |
 | `availability.weekly_check` / whatsapp | {property}: {beds} బెడ్లు ఖాళీగా చూపిస్తున్నాయి. సరైతే 'అవును' అని పంపండి. | |
 | `system.test_email` / email_ses | ఇది NivasGo నుండి పరీక్ష ఇమెయిల్ ({env}). | |
