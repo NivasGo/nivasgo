@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NivasGo — Foundations and UX rules</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0F5C55}a:hover{color:#0B4540}
+</style>
+</helmet>
+<div style="background: #FBFAF7; font-family: Inter, sans-serif; color: #1B1F24; min-height: 1700px">
+  <div style="max-width: 1240px; margin: 0 auto; padding: 48px 24px; display: flex; flex-direction: column; gap: 40px">
+    <header style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between">
+      <div style="display: flex; align-items: center; gap: 14px">
+        <svg width="56" height="56" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0F5C55"></rect><path d="M7 14.5 14 8l7 6.5V21H7z" fill="none" stroke="#FBFAF7" stroke-width="2" stroke-linejoin="round"></path><path d="M11.5 16.5l2 2 3.5-3.5" fill="none" stroke="#F2B35E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        <div><h1 style="margin: 0; font-size: 40px; letter-spacing: -0.03em">NivasGo foundations</h1><span style="font-size: 15px; color: #5B6068">One design language for the website, the apps, and the owner, admin and authority consoles · v1</span></div>
+      </div>
+    </header>
+
+    <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px">
+      <div style="background: #FFFFFF; border: 1px solid #E7E4DC; border-radius: 16px; padding: 18px"><b style="font-size: 16px">1 · Availability is the product</b><p style="margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: #4A4F57">Lead every listing with beds available and when that was confirmed. Never show a listing older than 7 days.</p></div>
+      <div style="background: #FFFFFF; border: 1px solid #E7E4DC; border-radius: 16px; padding: 18px"><b style="font-size: 16px">2 · Always say why</b><p style="margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: #4A4F57">No silent states: a missing badge, a rejected document or a deduction always carries its reason.</p></div>
+      <div style="background: #FFFFFF; border: 1px solid #E7E4DC; border-radius: 16px; padding: 18px"><b style="font-size: 16px">3 · Show privacy, don't hide it</b><p style="margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: #4A4F57">Say what is locked and when it unlocks (address, phone). Tell staff and officials when viewing is logged.</p></div>
+      <div style="background: #FFFFFF; border: 1px solid #E7E4DC; border-radius: 16px; padding: 18px"><b style="font-size: 16px">4 · Telugu-first, thumb-first</b><p style="margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: #4A4F57">Every screen works in Telugu and English, on a 360 px phone, with 44 px touch targets.</p></div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-size: 22px">Colour</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px">
+        <sc-for list="{{ colors }}" as="c" hint-placeholder-count="12">
+          <div style="background: #FFFFFF; border: 1px solid #E7E4DC; border-radius: 14px; overflow: hidden">
+            <div style="height: 64px; background: {{ c.hex }}; border-bottom: 1px solid #E7E4DC"></div>
+            <div style="padding: 10px 12px; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 13px">{{ c.name }}</b><span style="font-size: 12px; color: #5B6068; font-family: ui-monospace, monospace">{{ c.hex }}</span><span style="font-size: 12px; color: #4A4F57">{{ c.use }}</span></div>
+          </div>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font-size: 13px; color: #5B6068">Each surface has its own chrome so nobody confuses them: tenant = warm ground + teal, owner = dark teal, admin = ink, authority = navy. Marigold is for attention fills only, never text.</p>
+    </section>
+
+    <section style="display: flex; flex-wrap: wrap; gap: 20px">
+      <div style="flex: 1 1 520px; background: #FFFFFF; border: 1px solid #E7E4DC; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 22px">Type</h2>
+        <div style="font-size: 28px; font-weight: 700; letter-spacing: -0.02em">Page title 24–30 · Inter Bold</div>
+        <div style="font-size: 18px; font-weight: 700">Section title 18–20 · Inter Bold</div>
+        <div style="font-size: 16px">Body 14 (web and app) · Inter · line height 1.5 · prices 15–22 bold</div>
+        <div style="font-size: 12px; color: #5B6068">Caption 12 · Inter · never smaller than 11</div>
+        <div style="font-family: 'Noto Sans Telugu', sans-serif; font-size: 18px; line-height: 1.6">తెలుగు · Noto Sans Telugu · line height 1.6 (Telugu needs more height)</div>
+      </div>
+      <div style="flex: 1 1 520px; background: #FFFFFF; border: 1px solid #E7E4DC; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 22px">Components</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px">
+          <button style="height: 48px; padding: 0 20px; border-radius: 12px; border: 0; background: #0F5C55; color: #FFFFFF; font: inherit; font-weight: 700">Primary</button>
+          <button style="height: 48px; padding: 0 20px; border-radius: 12px; border: 1.5px solid #0F5C55; background: #FFFFFF; color: #0F5C55; font: inherit; font-weight: 700">Secondary</button>
+          <button style="height: 48px; padding: 0 20px; border-radius: 12px; border: 0; background: #B42318; color: #FFFFFF; font: inherit; font-weight: 600">Destructive</button>
+          <button disabled style="height: 48px; padding: 0 20px; border-radius: 12px; border: 1px solid #E7E4DC; background: #F4F2EC; color: #8A8E95; font: inherit">Disabled + reason</button>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <button style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #D9D6CE; background: #FFFFFF; font: inherit; font-size: 13px">Filter chip</button>
+          <button style="height: 36px; padding: 0 14px; border-radius: 999px; border: 2px solid #0F5C55; background: #E3EFEC; color: #0B4540; font: inherit; font-size: 13px; font-weight: 600">Selected chip</button>
+          <span style="font-size: 12px; font-weight: 700; color: #0B4540; background: #E3EFEC; border-radius: 6px; padding: 5px 9px">✓ Safe Stay</span>
+          <span style="font-size: 12px; font-weight: 600; color: #7A4A06; background: #FBEBD3; border-radius: 6px; padding: 5px 9px">Badge pending · fire NOC</span>
+          <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #1F6B3F"><span style="width: 8px; height: 8px; border-radius: 50%; background: #1F8A4C"></span>3 beds available · confirmed today</span>
+        </div>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: #5B6068; max-width: 320px">Label above every field<input type="text" placeholder="Hint, never the only label" style="height: 46px; border: 1px solid #D9D6CE; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 400"></label>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-wrap: wrap; gap: 20px">
+      <div style="flex: 1 1 520px; background: #FFFFFF; border: 1px solid #E7E4DC; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 22px">Status words (use exactly these)</h2>
+        <div style="overflow-x: auto">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 460px">
+            <thead><tr style="text-align: left; font-size: 12px; color: #5B6068"><th style="padding: 6px 8px; font-weight: 600">Thing</th><th style="padding: 6px 8px; font-weight: 600">States</th></tr></thead>
+            <tbody>
+              <tr style="border-top: 1px solid #EFEDE6"><td style="padding: 8px">Bed</td><td style="padding: 8px">Available · Held for booking · Occupied · On notice · Repair</td></tr>
+              <tr style="border-top: 1px solid #EFEDE6"><td style="padding: 8px">Freshness</td><td style="padding: 8px">Confirmed today · yesterday · N days ago · hidden after 7 days</td></tr>
+              <tr style="border-top: 1px solid #EFEDE6"><td style="padding: 8px">Visit</td><td style="padding: 8px">Requested · Confirmed · New time proposed · Completed · Declined · Expired</td></tr>
+              <tr style="border-top: 1px solid #EFEDE6"><td style="padding: 8px">Booking</td><td style="padding: 8px">Requested · Accepted (bed held) · Confirmed (paid) · Moved in · Moved out · Declined · Expired</td></tr>
+              <tr style="border-top: 1px solid #EFEDE6"><td style="padding: 8px">Badge</td><td style="padding: 8px">Safe Stay · Badge pending · reason · No badge · reason</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div style="flex: 1 1 520px; background: #FFFFFF; border: 1px solid #E7E4DC; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 22px">Copy rules</h2>
+        <ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.75">
+          <li><b>“Available”, never “free”</b>: free reads as “no charge”.</li>
+          <li><b>“Schedule visit”</b> and <b>“Request to book”</b>: the only two tenant actions, worded the same on web and app.</li>
+          <li><b>“Move-in” / “Move-out”</b>, never “check-in” / “check-out” (hotel words; checkout also means paying).</li>
+          <li><b>“Pending rent”</b>, not “dues”; <b>“Payments”</b>, not “money”; <b>“Bookings &amp; visits”</b>, not “my requests”.</li>
+          <li><b>“Resident”</b> on the owner side; <b>“you”</b> on the tenant side.</li>
+          <li>Money: ₹1,38,500 (Indian grouping), “/month”, no decimals unless paise matter.</li>
+          <li>Dates “Wed, 2 Dec” · times “6:00 PM” · always IST.</li>
+          <li>Every deadline shows time left: “18 h 20 m left”.</li>
+          <li>Errors say what to do next, in the user's language.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #E7E4DC; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 22px">Layout across devices</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; font-size: 14px; line-height: 1.55">
+        <div><b>Phone 360–767</b><br>One column, bottom navigation, sticky action bar at the bottom.</div>
+        <div><b>Tablet 768–1279</b><br>Two columns; owner console sidebar collapses to icons.</div>
+        <div><b>Desktop 1280+</b><br>1240 px container; search shows list + map; listing has a sticky request card.</div>
+        <div><b>Accessibility</b><br>Text contrast ≥ 4.5:1, 44 px targets, real buttons and labels, colour never the only signal.</div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const c = (name, hex, use) => ({ name, hex, use });
+    return { colors: [
+      c('Teal 700 · primary', '#0F5C55', 'Main actions, links'),
+      c('Teal 50 · selected', '#E3EFEC', 'Selected, Safe Stay badge'),
+      c('Teal 900 · owner', '#0F2E2B', 'Owner console chrome'),
+      c('Available', '#1F8A4C', 'Dot; text uses #1F6B3F'),
+      c('Marigold 400', '#E8913A', 'Attention fills, progress'),
+      c('Marigold 100', '#FBEBD3', 'Warnings, holds; text #7A4A06'),
+      c('Danger', '#B42318', 'Errors, expired, destructive'),
+      c('Ink 900', '#1B1F24', 'Body text'),
+      c('Ink 600', '#5B6068', 'Secondary text'),
+      c('Ground', '#FBFAF7', 'Tenant background'),
+      c('Line', '#E7E4DC', 'Borders, dividers'),
+      c('Authority navy', '#1F3A5F', 'Police / officials portal'),
+    ] };
+  }
+}
+</script>
+</body>
+</html>

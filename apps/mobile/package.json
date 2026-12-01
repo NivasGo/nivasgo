@@ -1,0 +1,39 @@
+{
+  "name": "@nivasgo/mobile",
+  "private": true,
+  "version": "0.1.0",
+  "main": "expo-router/entry",
+  "scripts": {
+    "dev": "expo start --port 8091",
+    "android": "expo start --android --port 8091",
+    "ios": "expo start --ios --port 8091",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@expo-google-fonts/inter": "0.4.2",
+    "@expo-google-fonts/noto-sans-telugu": "0.4.2",
+    "@expo/log-box": "~58.0.15",
+    "@expo/metro-runtime": "~58.0.17",
+    "@nivasgo/api-client": "workspace:*",
+    "@nivasgo/i18n": "workspace:*",
+    "@nivasgo/ui-tokens": "workspace:*",
+    "expo": "~58.1.0",
+    "expo-constants": "~58.0.16",
+    "expo-font": "~58.0.12",
+    "expo-linking": "~58.0.17",
+    "expo-router": "~58.0.33",
+    "expo-splash-screen": "~58.0.15",
+    "expo-status-bar": "~58.0.5",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.30.1"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-expo": "~58.0.4",
+    "typescript": "~6.0.3"
+  }
+}

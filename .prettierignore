@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+apps/api/
+packages/api-client/src/gen/
+packages/ui-tokens/src/generated/
+docs/design/
+.next/
+.expo/
+dist/
+packages/i18n/REVIEW-te.md

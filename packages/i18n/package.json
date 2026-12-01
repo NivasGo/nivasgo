@@ -1,0 +1,22 @@
+{
+  "name": "@nivasgo/i18n",
+  "private": true,
+  "type": "module",
+  "description": "Shared UI strings (en + te) seeded from the wording table in docs/design/README.md, plus Indian formats.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "review-file": "node scripts/review-file.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@nivasgo/config": "workspace:*",
+    "@types/node": "24.19.4",
+    "eslint": "9.39.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

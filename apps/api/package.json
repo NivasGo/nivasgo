@@ -1,0 +1,13 @@
+{
+  "name": "@nivasgo/api",
+  "private": true,
+  "description": "Turbo/pnpm wrapper for the Python API. Everything runs inside Docker (infra/docker-compose.yml).",
+  "scripts": {
+    "test": "docker compose -f ../../infra/docker-compose.yml run --rm --build api-test",
+    "lint": "docker compose -f ../../infra/docker-compose.yml run --rm --no-deps api ruff check --no-cache .",
+    "format": "docker compose -f ../../infra/docker-compose.yml run --rm --no-deps api ruff format --no-cache .",
+    "gen:openapi": "docker compose -f ../../infra/docker-compose.yml run --rm --no-deps api python -m scripts.export_openapi",
+    "seed": "docker compose -f ../../infra/docker-compose.yml run --rm seed",
+    "seed:reset": "docker compose -f ../../infra/docker-compose.yml run --rm seed python -m scripts.seed --reset"
+  }
+}

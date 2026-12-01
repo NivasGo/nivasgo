@@ -1,0 +1,24 @@
+{
+  "name": "@nivasgo/ui-tokens",
+  "private": true,
+  "type": "module",
+  "description": "Design tokens from docs/design/README.md: Tailwind v4 theme (CSS) for web/admin, TS object for mobile.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./theme.css": "./src/generated/theme.css",
+    "./tokens.json": "./src/tokens.json"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@nivasgo/config": "workspace:*",
+    "@types/node": "24.19.4",
+    "eslint": "9.39.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

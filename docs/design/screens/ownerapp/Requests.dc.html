@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NivasGo Owner — Booking request</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#0F5C55}a:hover{color:#0B4540}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F5F1; font-family: Inter, sans-serif; color: #1B1F24; display: flex; flex-direction: column; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; background: #FFFFFF; border-bottom: 1px solid #E7E4DC">
+    <a href="Today.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #1B1F24"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"></path></svg></a>
+    <div style="flex: 1; display: flex; flex-direction: column"><b style="font-size: 15px">Booking request</b><span style="font-size: 12px; color: #7A4A06; font-weight: 600">Reply within 5 h · then it expires</span></div>
+  </header>
+
+  <main style="flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; overflow: hidden">
+    <section style="background: #FFFFFF; border: 1px solid #E7E4DC; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; gap: 12px">
+        <span style="width: 44px; height: 44px; border-radius: 50%; background: #E3EFEC; color: #0B4540; display: flex; align-items: center; justify-content: center; font-weight: 700">P</span>
+        <div style="display: flex; flex-direction: column"><b style="font-size: 16px">Priya</b><span style="font-size: 13px; color: #5B6068">IT employee · Infosys, Gachibowli</span></div>
+      </div>
+      <dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14px">
+        <dt style="color: #5B6068">Wants</dt><dd style="margin: 0">2-sharing AC · ₹9,000</dd>
+        <dt style="color: #5B6068">Move in</dt><dd style="margin: 0">Mon, 7 Dec</dd>
+        <dt style="color: #5B6068">Stay</dt><dd style="margin: 0">6 months +</dd>
+        <dt style="color: #5B6068">Note</dt><dd style="margin: 0">“Visited on Saturday with my mother.”</dd>
+      </dl>
+      <span style="font-size: 12px; color: #5B6068">Phone number shared after you accept.</span>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 14px">Hold which bed?</h2>
+      <label style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border: 2px solid #0F5C55; border-radius: 12px; padding: 12px; font-size: 14px"><input type="radio" name="bed" checked style="width: 18px; height: 18px; margin: 0"><span style="flex: 1"><b>Room 109 · Bed A</b><br><span style="font-size: 12px; color: #5B6068">2-share AC · window side</span></span></label>
+      <label style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border: 1px solid #D9D6CE; border-radius: 12px; padding: 12px; font-size: 14px"><input type="radio" name="bed" style="width: 18px; height: 18px; margin: 0"><span style="flex: 1"><b>Room 312 · Bed B</b><br><span style="font-size: 12px; color: #5B6068">2-share AC · available from 5 Dec</span></span></label>
+    </section>
+
+    <section style="background: #E3EFEC; border-radius: 12px; padding: 12px; font-size: 13px; line-height: 1.5; color: #23423E">
+      When you accept, the bed is held for 24 hours and Priya is asked to pay a <b>₹2,000 booking amount</b> by UPI. It goes straight to your account. If she doesn't pay, the bed availables up automatically.
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 14px">Declining? Tell her why</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <button style="height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #D9D6CE; background: #FFFFFF; font: inherit; font-size: 13px">Bed just got taken</button>
+        <button style="height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #D9D6CE; background: #FFFFFF; font: inherit; font-size: 13px">Dates don't work</button>
+        <button style="height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #D9D6CE; background: #FFFFFF; font: inherit; font-size: 13px">Please visit first</button>
+      </div>
+    </section>
+  </main>
+
+  <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 10px; padding: 12px 16px; background: #FFFFFF; border-top: 1px solid #E7E4DC">
+    <button style="height: 50px; border-radius: 12px; border: 1px solid #D9D6CE; background: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600">Decline</button>
+    <button style="height: 50px; border-radius: 12px; border: 0; background: #0F5C55; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 700">Accept &amp; hold 109 A</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
