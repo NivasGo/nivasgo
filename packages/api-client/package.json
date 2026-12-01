@@ -1,0 +1,23 @@
+{
+  "name": "@nivasgo/api-client",
+  "private": true,
+  "type": "module",
+  "description": "TypeScript client GENERATED from apps/api/openapi.json. Never hand-write API types.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "generate": "openapi-ts",
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@hey-api/openapi-ts": "0.99.0",
+    "@nivasgo/config": "workspace:*",
+    "@types/node": "24.19.4",
+    "eslint": "9.39.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

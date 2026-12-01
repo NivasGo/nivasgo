@@ -1,0 +1,25 @@
+{
+  "name": "nivasgo",
+  "private": true,
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:down": "docker compose -f infra/docker-compose.yml down",
+    "dev:mobile": "pnpm --filter @nivasgo/mobile dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "gen:api": "pnpm --filter @nivasgo/api gen:openapi && pnpm --filter @nivasgo/api-client generate",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "3.10.1",
+    "turbo": "2.11.13",
+    "typescript": "6.0.3"
+  }
+}
