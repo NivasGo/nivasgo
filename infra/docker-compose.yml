@@ -37,7 +37,8 @@ services:
     ports: ["${NIVASGO_DB_PORT:-5442}:5432"]
     volumes: ["pgdata:/var/lib/postgresql/data"]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d nivasgo"]
+      # TCP, not the socket: during first-time init Postgres runs a temporary socket-only server.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d nivasgo"]
       interval: 2s
       retries: 30
 
