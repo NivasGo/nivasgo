@@ -139,6 +139,10 @@ export type CctvCheck = {
      * Cameras Working
      */
     cameras_working: number;
+    /**
+     * Upload Id
+     */
+    upload_id: string | null;
 };
 
 /**
@@ -154,9 +158,23 @@ export type CctvCheckBody = {
      */
     cameras_working: number;
     /**
-     * Photo Url
+     * Upload Id
+     *
+     * A completed upload with purpose cctv_photo (photo of the DVR screen)
      */
-    photo_url: string;
+    upload_id: string;
+};
+
+/**
+ * CompleteIn
+ */
+export type CompleteIn = {
+    /**
+     * Label
+     *
+     * Photos only
+     */
+    label?: 'room' | 'bathroom' | 'food' | 'building' | 'other' | null;
 };
 
 /**
@@ -187,6 +205,12 @@ export type ComplianceDocument = {
      * Expires On
      */
     expires_on: string | null;
+    /**
+     * Upload Id
+     *
+     * Read the file via GET /v1/files/{upload_id}
+     */
+    upload_id: string | null;
     /**
      * Verified At
      */
@@ -247,9 +271,11 @@ export type DocumentIn = {
      */
     expires_on?: string | null;
     /**
-     * File Url
+     * Upload Id
+     *
+     * A completed upload with purpose compliance_doc for this property
      */
-    file_url: string;
+    upload_id: string;
 };
 
 /**
@@ -290,6 +316,26 @@ export type FieldError = {
      * Type
      */
     type: string;
+};
+
+/**
+ * FileAccess
+ */
+export type FileAccess = {
+    /**
+     * Url
+     *
+     * Presigned GET, valid for at most 5 minutes
+     */
+    url: string;
+    /**
+     * Content Type
+     */
+    content_type: string;
+    /**
+     * Expires At
+     */
+    expires_at: string;
 };
 
 /**
@@ -450,6 +496,12 @@ export type Listing = {
      * Safe Stay Badge
      */
     safe_stay_badge: boolean;
+    /**
+     * Cover Photo Url
+     *
+     * Approved photo on the CDN; null if none
+     */
+    cover_photo_url: string | null;
 };
 
 /**
@@ -817,6 +869,74 @@ export type PendingRentRow = {
 };
 
 /**
+ * Photo
+ */
+export type Photo = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Property Id
+     */
+    property_id: string | null;
+    /**
+     * Purpose
+     */
+    purpose: 'listing_photo' | 'review_photo';
+    /**
+     * Label
+     */
+    label: 'room' | 'bathroom' | 'food' | 'building' | 'other';
+    /**
+     * Status
+     */
+    status: 'pending' | 'approved' | 'rejected';
+    /**
+     * Rejection Reason
+     */
+    rejection_reason: string | null;
+    /**
+     * Width
+     */
+    width: number;
+    /**
+     * Height
+     */
+    height: number;
+    /**
+     * Is Demo
+     */
+    is_demo: boolean;
+    /**
+     * Url
+     *
+     * Approved: public CDN URL. Pending: presigned preview (5 min) for the owner/moderator. Rejected: null (file deleted).
+     */
+    url: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * PhotoPage
+ */
+export type PhotoPage = {
+    /**
+     * Items
+     */
+    items: Array<Photo>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
+};
+
+/**
  * Preference
  */
 export type Preference = {
@@ -1036,6 +1156,18 @@ export type RefreshIn = {
      * Refresh Token
      */
     refresh_token: string;
+};
+
+/**
+ * RejectIn
+ */
+export type RejectIn = {
+    /**
+     * Reason
+     *
+     * Shown to the owner: always give the reason
+     */
+    reason: string;
 };
 
 /**
@@ -1499,6 +1631,117 @@ export type TotpVerifyIn = {
      * Recovery Code
      */
     recovery_code?: string | null;
+};
+
+/**
+ * UploadIn
+ */
+export type UploadIn = {
+    /**
+     * Purpose
+     */
+    purpose: 'listing_photo' | 'compliance_doc' | 'id_document' | 'cctv_photo' | 'review_photo';
+    /**
+     * Content Type
+     *
+     * Allowed per purpose: images (JPEG/PNG/WebP) and/or PDF
+     */
+    content_type: string;
+    /**
+     * Size Bytes
+     *
+     * Exact size; it is part of the upload signature
+     */
+    size_bytes: number;
+    /**
+     * Property Id
+     *
+     * listing_photo, review_photo, compliance_doc, cctv_photo
+     */
+    property_id?: string | null;
+    /**
+     * Resident Id
+     *
+     * id_document
+     */
+    resident_id?: string | null;
+    /**
+     * Doc Kind
+     *
+     * id_document only: passport, voter_id, driving_licence, pan or aadhaar_masked (UIDAI masked Aadhaar). Full Aadhaar images are refused.
+     */
+    doc_kind?: string | null;
+};
+
+/**
+ * UploadResult
+ */
+export type UploadResult = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Purpose
+     */
+    purpose: 'listing_photo' | 'compliance_doc' | 'id_document' | 'cctv_photo' | 'review_photo';
+    /**
+     * Status
+     */
+    status: 'uploaded' | 'processed';
+    /**
+     * Content Type
+     */
+    content_type: string;
+    /**
+     * Size Bytes
+     */
+    size_bytes: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Completed At
+     */
+    completed_at: string | null;
+    photo: Photo | null;
+};
+
+/**
+ * UploadTicket
+ */
+export type UploadTicket = {
+    /**
+     * Upload Id
+     */
+    upload_id: string;
+    /**
+     * Method
+     */
+    method: 'PUT';
+    /**
+     * Url
+     *
+     * Presigned PUT; valid for 10 minutes
+     */
+    url: string;
+    /**
+     * Headers
+     *
+     * Send exactly these headers with the PUT
+     */
+    headers: {
+        [key: string]: string;
+    };
+    /**
+     * Expires At
+     */
+    expires_at: string;
+    /**
+     * Max Bytes
+     */
+    max_bytes: number;
 };
 
 /**
@@ -3274,6 +3517,429 @@ export type ResidentRegisterResponses = {
 };
 
 export type ResidentRegisterResponse = ResidentRegisterResponses[keyof ResidentRegisterResponses];
+
+export type CreateUploadData = {
+    body: UploadIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/uploads';
+};
+
+export type CreateUploadErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type CreateUploadError = CreateUploadErrors[keyof CreateUploadErrors];
+
+export type CreateUploadResponses = {
+    /**
+     * Successful Response
+     */
+    201: UploadTicket;
+};
+
+export type CreateUploadResponse = CreateUploadResponses[keyof CreateUploadResponses];
+
+export type CompleteUploadData = {
+    body: CompleteIn;
+    path: {
+        /**
+         * Upload Id
+         */
+        upload_id: string;
+    };
+    query?: never;
+    url: '/v1/uploads/{upload_id}/complete';
+};
+
+export type CompleteUploadErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type CompleteUploadError = CompleteUploadErrors[keyof CompleteUploadErrors];
+
+export type CompleteUploadResponses = {
+    /**
+     * Successful Response
+     */
+    200: UploadResult;
+};
+
+export type CompleteUploadResponse = CompleteUploadResponses[keyof CompleteUploadResponses];
+
+export type ReadFileData = {
+    body?: never;
+    path: {
+        /**
+         * Upload Id
+         */
+        upload_id: string;
+    };
+    query?: never;
+    url: '/v1/files/{upload_id}';
+};
+
+export type ReadFileErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ReadFileError = ReadFileErrors[keyof ReadFileErrors];
+
+export type ReadFileResponses = {
+    /**
+     * Successful Response
+     */
+    200: FileAccess;
+};
+
+export type ReadFileResponse = ReadFileResponses[keyof ReadFileResponses];
+
+export type PropertyPhotosData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Property Id
+         */
+        property_id: string;
+    };
+    query?: never;
+    url: '/v1/properties/{property_id}/photos';
+};
+
+export type PropertyPhotosErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type PropertyPhotosError = PropertyPhotosErrors[keyof PropertyPhotosErrors];
+
+export type PropertyPhotosResponses = {
+    /**
+     * Response Property Photos
+     *
+     * Successful Response
+     */
+    200: Array<Photo>;
+};
+
+export type PropertyPhotosResponse = PropertyPhotosResponses[keyof PropertyPhotosResponses];
+
+export type PhotoQueueData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Status
+         */
+        status?: 'pending' | 'approved' | 'rejected';
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/admin/photos';
+};
+
+export type PhotoQueueErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type PhotoQueueError = PhotoQueueErrors[keyof PhotoQueueErrors];
+
+export type PhotoQueueResponses = {
+    /**
+     * Successful Response
+     */
+    200: PhotoPage;
+};
+
+export type PhotoQueueResponse = PhotoQueueResponses[keyof PhotoQueueResponses];
+
+export type ApprovePhotoData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Photo Id
+         */
+        photo_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/photos/{photo_id}/approve';
+};
+
+export type ApprovePhotoErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ApprovePhotoError = ApprovePhotoErrors[keyof ApprovePhotoErrors];
+
+export type ApprovePhotoResponses = {
+    /**
+     * Successful Response
+     */
+    200: Photo;
+};
+
+export type ApprovePhotoResponse = ApprovePhotoResponses[keyof ApprovePhotoResponses];
+
+export type RejectPhotoData = {
+    body: RejectIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Photo Id
+         */
+        photo_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/photos/{photo_id}/reject';
+};
+
+export type RejectPhotoErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RejectPhotoError = RejectPhotoErrors[keyof RejectPhotoErrors];
+
+export type RejectPhotoResponses = {
+    /**
+     * Successful Response
+     */
+    200: Photo;
+};
+
+export type RejectPhotoResponse = RejectPhotoResponses[keyof RejectPhotoResponses];
 
 export type SearchListingsData = {
     body?: never;

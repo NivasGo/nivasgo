@@ -17,6 +17,7 @@ import sys
 import time
 from datetime import timedelta
 from pathlib import Path
+from uuid import uuid4
 
 import httpx2
 import psycopg
@@ -25,7 +26,8 @@ from psycopg.rows import dict_row
 from app import storage
 from app.config import settings
 from app.notifications.catalog import sync_templates
-from app.photos import ingest_photo
+from app import uploads
+from app.auth import CurrentUser, load_grants
 
 PHOTOS_DIR = Path(os.getenv("SEED_PHOTOS_DIR", "/photos"))
 rng = random.Random(20261130)  # deterministic
@@ -80,17 +82,24 @@ def reset(conn: psycopg.Connection) -> None:
     conn.execute("TRUNCATE " + ", ".join(tables) + " RESTART IDENTITY CASCADE")
 
 
-def upload_demo_photo(conn, property_id, owner_id, file: str, label: str, order: int) -> None:
-    """Same path as a real upload: presigned PUT of the original, then server-side processing."""
-    raw_key = storage.raw_upload_key()
+def acting_as(conn, user_id) -> CurrentUser:
+    """The seed acts as a real person (no HTTP session): same authorization code paths."""
+    u = conn.execute("SELECT id, phone, name, language FROM users WHERE id = %s", (user_id,)).fetchone()
+    return CurrentUser(id=u["id"], phone=u["phone"], name=u["name"], language=u["language"], session_id=uuid4(),
+                       client="web", grants=load_grants(conn, user_id), mfa_satisfied=True)
+
+
+def upload_demo_photo(conn, owner: CurrentUser, admin: CurrentUser, property_id, file: str, label: str,
+                      order: int) -> None:
+    """Exactly the real upload path: presigned PUT -> complete (EXIF/GPS strip, WebP) -> moderation.
+    Marked is_demo, so production refuses them (app and database)."""
     data = (PHOTOS_DIR / file).read_bytes()
-    r = httpx2.put(storage.presign_put(raw_key, "image/jpeg"), content=data,
-                   headers={"Content-Type": "image/jpeg"}, timeout=30)
-    r.raise_for_status()
-    photo = ingest_photo(conn, property_id=property_id, raw_key=raw_key, label=label,
-                         uploaded_by=owner_id, sort_order=order, is_demo=True)
-    # Demo photos are pre-approved so listing screens have something to show.
-    conn.execute("UPDATE property_photos SET status = 'approved' WHERE id = %s", (photo["id"],))
+    ticket = uploads.create_upload(conn, owner, purpose="listing_photo", content_type="image/jpeg",
+                                   size_bytes=len(data), property_id=property_id)
+    httpx2.put(ticket["url"], content=data, headers=ticket["headers"], timeout=30).raise_for_status()
+    done = uploads.complete_upload(conn, owner, ticket["upload_id"], label=label, is_demo=True)
+    conn.execute("UPDATE photos SET sort_order = %s WHERE id = %s", (order, done["photo"]["id"]))
+    uploads.approve_photo(conn, admin, done["photo"]["id"])  # so listing screens have something to show
 
 
 # Demo people who can log in with phone OTP (fictional numbers). Grants: (role, operator index | None).
@@ -126,6 +135,7 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
         make_user(conn, phone, name, language,
                   [(role, owners[i]["operator_id"] if i is not None else None) for role, i in grants])
         logins.append(f"{phone}  {name}: {where}")
+    admin = acting_as(conn, conn.execute("SELECT id FROM users WHERE phone = '+919000019999'").fetchone()["id"])
 
     phone_seq = 20000
     for i, (oi, name, policy, locality, city, lat, lng, food) in enumerate(PROPERTIES):
@@ -182,7 +192,7 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
             photos = [(BUILDINGS[i % len(BUILDINGS)], "building"), (ROOMS[i % len(ROOMS)], "room"),
                       (ROOMS[(i + 4) % len(ROOMS)], "room"), (FOOD[i % len(FOOD)], "food")]
             for order, (file, label) in enumerate(photos if food else photos[:3]):
-                upload_demo_photo(conn, prop, owner["user_id"], file, label, order)
+                upload_demo_photo(conn, acting_as(conn, owner["user_id"]), admin, prop, file, label, order)
     return logins
 
 

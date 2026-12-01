@@ -7,11 +7,12 @@ from uuid import UUID
 
 import psycopg
 from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.config import settings
 from app.db import get_conn
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
+from app.uploads import public_photo_url
 
 router = APIRouter(prefix="/public", tags=["public"])
 
@@ -35,6 +36,7 @@ class Listing(BaseModel):
     options: list[RoomOption]
     last_verified_at: datetime
     safe_stay_badge: bool
+    cover_photo_url: str | None = Field(description="Approved photo on the CDN; null if none")
 
 
 class ListingPage(Page[Listing]):
@@ -70,8 +72,14 @@ def search_listings(
         ), listed AS (
             SELECT p.id, p.name, p.gender_policy::text AS gender_policy, p.locality, p.city,
                    p.food_included, fr.available_beds, fr.rent_from_paise, fr.options,
-                   pv.last_verified_at, coalesce(b.eligible, false) AS safe_stay_badge
+                   pv.last_verified_at, coalesce(b.eligible, false) AS safe_stay_badge,
+                   cover.media_key, cover.status AS cover_status, cover.is_demo AS cover_is_demo
             FROM properties p
+            LEFT JOIN LATERAL (
+                SELECT ph.media_key, ph.status, ph.is_demo FROM photos ph
+                WHERE ph.property_id = p.id AND ph.purpose = 'listing_photo' AND ph.status = 'approved'
+                  AND (NOT ph.is_demo OR NOT %(production)s)
+                ORDER BY ph.sort_order, ph.created_at LIMIT 1) cover ON true
             JOIN available_rooms fr  ON fr.property_id = p.id
             JOIN property_vacancy pv ON pv.property_id = p.id
             LEFT JOIN safe_stay_badge b ON b.property_id = p.id
@@ -88,9 +96,13 @@ def search_listings(
         LIMIT %(n)s
         """,
         {"city": city, "locality": locality, "gender": gender, "max_rent": max_rent_paise,
-         "sharing": sharing, "fresh_days": settings.vacancy_fresh_days,
+         "sharing": sharing, "fresh_days": settings.vacancy_fresh_days, "production": settings.is_production,
          "a_badge": after[0] if after else None, "a_ts": after[1] if after else None,
          "a_id": after[2] if after else None, "n": page.limit + 1},
     ).fetchall()
-    return make_page(rows, page.limit, scope="listings",
-                     key=lambda r: [r["safe_stay_badge"], r["last_verified_at"].isoformat(), str(r["id"])])
+    result = make_page(rows, page.limit, scope="listings",
+                       key=lambda r: [r["safe_stay_badge"], r["last_verified_at"].isoformat(), str(r["id"])])
+    result["items"] = [r | {"cover_photo_url": public_photo_url(
+        {"status": r["cover_status"], "media_key": r["media_key"], "is_demo": r["cover_is_demo"]})
+        if r["media_key"] else None} for r in result["items"]]
+    return result

@@ -9,7 +9,7 @@ import pytest
 
 from app.config import settings
 from app.security import totp
-from tests.conftest import TEST_DSN, make_user
+from tests.conftest import TEST_DSN, completed_upload, make_user
 
 NEW_PHONE = "+919812345678"
 
@@ -173,7 +173,9 @@ def test_platform_roles_need_totp_in_the_session(client, db, world, girls_pg):
     no_mfa = make_user(db, "+919800000077", "Admin no MFA", [("platform_admin", None)])
     doc = client.post(f"/v1/properties/{girls_pg['property']['id']}/compliance-documents",
                       headers=world["owner"]["h"], json={"doc_type": "fire_noc", "doc_number": "F1",
-                                                         "issued_on": "2026-01-01", "file_url": "x"}).json()
+                                                         "issued_on": "2026-01-01",
+                                                         "upload_id": completed_upload(db, world["owner"]["id"],
+                                                                                       girls_pg["property"]["id"])}).json()
     url = f"/v1/admin/compliance-documents/{doc['id']}/verify"
     r = client.post(url, headers=no_mfa["h"])
     assert r.status_code == 403 and r.json()["code"] == "totp_required"

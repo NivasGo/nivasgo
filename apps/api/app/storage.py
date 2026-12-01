@@ -1,9 +1,16 @@
-"""Object storage over the S3 API. Cloudflare R2 in staging/production, MinIO locally; only the
-endpoint and credentials (env) differ. Files are private: clients get short-lived presigned URLs.
+"""Object storage over the S3 API (docs/adr/0012, 0014). Cloudflare R2 in staging/production, MinIO
+locally; only endpoint and credentials (env) differ.
 
-Two clients because presigned URLs embed the host in their signature: the API talks to storage
-on an internal address (http://minio:9000 in Docker), while browsers and phones need the public
-one (http://localhost:9000 locally, the R2 endpoint in production)."""
+Two buckets:
+- PRIVATE (S3_PRIVATE_BUCKET): raw uploads, documents, ID images, CCTV photos, unapproved photos.
+  Never public; read only through short-lived presigned GETs from an access-checked endpoint.
+- MEDIA (S3_MEDIA_BUCKET): approved WebP photos only, public-read behind the CDN
+  (MEDIA_PUBLIC_BASE_URL). Nothing else is ever written there.
+
+Two clients because presigned URLs embed the host in their signature: the API talks to storage on
+an internal address (http://minio:9000 in Docker); browsers and phones use the public one."""
+import json
+from dataclasses import dataclass
 from functools import cache
 from uuid import uuid4
 
@@ -15,7 +22,6 @@ from botocore.exceptions import ClientError
 from app.config import settings
 
 PUT_EXPIRES_SECONDS = 600
-GET_EXPIRES_SECONDS = 300
 
 
 def _client(endpoint: str) -> BaseClient:
@@ -27,7 +33,8 @@ def _client(endpoint: str) -> BaseClient:
         region_name=settings.s3_region,
         aws_access_key_id=settings.s3_access_key_id,
         aws_secret_access_key=settings.s3_secret_access_key,
-        config=Config(signature_version="s3v4", s3={"addressing_style": "path"}),
+        config=Config(signature_version="s3v4", s3={"addressing_style": "path"},
+                      request_checksum_calculation="when_required", response_checksum_validation="when_required"),
     )
 
 
@@ -41,39 +48,81 @@ def public() -> BaseClient:
     return _client(settings.s3_public_endpoint_url)
 
 
+def private_bucket() -> str:
+    return settings.s3_private_bucket
+
+
+def media_bucket() -> str:
+    return settings.s3_media_bucket
+
+
 def raw_upload_key() -> str:
-    """Where an untrusted original lands before the photo pipeline processes it."""
-    return f"uploads/raw/{uuid4()}"
+    """Where an untrusted original lands before checks/processing. Random: no personal data."""
+    return f"raw/{uuid4()}"
 
 
-def presign_put(key: str, content_type: str, expires: int = PUT_EXPIRES_SECONDS) -> str:
-    return public().generate_presigned_url(
-        "put_object", Params={"Bucket": settings.s3_private_bucket, "Key": key, "ContentType": content_type},
-        ExpiresIn=expires,
-    )
+def presign_put(key: str, content_type: str, content_length: int | None = None,
+                expires: int = PUT_EXPIRES_SECONDS) -> str:
+    """Presigned PUT into the PRIVATE bucket. Content-Type (and Content-Length when given) are part
+    of the signature, so the client must upload exactly what it declared."""
+    params = {"Bucket": private_bucket(), "Key": key, "ContentType": content_type}
+    if content_length is not None:
+        params["ContentLength"] = content_length
+    return public().generate_presigned_url("put_object", Params=params, ExpiresIn=expires)
 
 
-def presign_get(key: str, expires: int = GET_EXPIRES_SECONDS) -> str:
-    return public().generate_presigned_url(
-        "get_object", Params={"Bucket": settings.s3_private_bucket, "Key": key}, ExpiresIn=expires,
-    )
+def presign_get(key: str, expires: int | None = None) -> str:
+    """Presigned GET from the PRIVATE bucket; at most settings.private_get_ttl_seconds."""
+    ttl = min(expires or settings.private_get_ttl_seconds, settings.private_get_ttl_seconds)
+    return public().generate_presigned_url("get_object", Params={"Bucket": private_bucket(), "Key": key},
+                                           ExpiresIn=ttl)
 
 
-def get_bytes(key: str) -> bytes:
-    return internal().get_object(Bucket=settings.s3_private_bucket, Key=key)["Body"].read()
+def media_url(key: str) -> str:
+    return f"{settings.media_public_base_url.rstrip('/')}/{key}"
+
+
+@dataclass(frozen=True)
+class ObjectInfo:
+    size: int
+    content_type: str
+
+
+def head(key: str) -> ObjectInfo | None:
+    try:
+        r = internal().head_object(Bucket=private_bucket(), Key=key)
+        return ObjectInfo(size=r["ContentLength"], content_type=r.get("ContentType", ""))
+    except ClientError as e:
+        if e.response.get("Error", {}).get("Code") in ("404", "NoSuchKey", "NotFound"):
+            return None
+        raise
+
+
+def get_bytes(key: str, *, max_bytes: int | None = None) -> bytes:
+    kwargs = {"Bucket": private_bucket(), "Key": key}
+    if max_bytes:
+        kwargs["Range"] = f"bytes=0-{max_bytes - 1}"
+    return internal().get_object(**kwargs)["Body"].read()
 
 
 def put_bytes(key: str, data: bytes, content_type: str) -> None:
-    internal().put_object(Bucket=settings.s3_private_bucket, Key=key, Body=data, ContentType=content_type)
+    internal().put_object(Bucket=private_bucket(), Key=key, Body=data, ContentType=content_type)
 
 
-def delete(key: str) -> None:
-    internal().delete_object(Bucket=settings.s3_private_bucket, Key=key)
+def publish_to_media(private_key: str, media_key: str, content_type: str = "image/webp") -> None:
+    """Copy an approved, already-processed photo to the public media bucket."""
+    internal().copy_object(Bucket=media_bucket(), Key=media_key, ContentType=content_type,
+                           MetadataDirective="REPLACE", CacheControl="public, max-age=31536000, immutable",
+                           CopySource={"Bucket": private_bucket(), "Key": private_key})
 
 
-def exists(key: str) -> bool:
+def delete(key: str, *, bucket: str | None = None) -> None:
+    internal().delete_object(Bucket=bucket or private_bucket(), Key=key)
+
+
+def exists(key: str, *, bucket: str | None = None) -> bool:
     try:
-        internal().head_object(Bucket=settings.s3_private_bucket, Key=key)
+        internal().head_object(Bucket=bucket or private_bucket(), Key=key)
         return True
     except ClientError as e:
         if e.response.get("Error", {}).get("Code") in ("404", "NoSuchKey", "NotFound"):
@@ -82,11 +131,17 @@ def exists(key: str) -> bool:
 
 
 def ensure_bucket() -> None:
-    """Local dev convenience (S3_AUTO_CREATE_BUCKET=true). Real buckets are provisioned, not created by the app."""
+    """Local dev/CI only (S3_AUTO_CREATE_BUCKET=true): create both buckets and make MEDIA public-read,
+    like the R2 public bucket. Real buckets are provisioned outside the app."""
     if not settings.s3_auto_create_bucket:
         return
     client = internal()
-    try:
-        client.head_bucket(Bucket=settings.s3_private_bucket)
-    except ClientError:
-        client.create_bucket(Bucket=settings.s3_private_bucket)
+    for bucket in (private_bucket(), media_bucket()):
+        try:
+            client.head_bucket(Bucket=bucket)
+        except ClientError:
+            client.create_bucket(Bucket=bucket)
+    policy = {"Version": "2012-10-17", "Statement": [{
+        "Effect": "Allow", "Principal": {"AWS": ["*"]}, "Action": ["s3:GetObject"],
+        "Resource": [f"arn:aws:s3:::{media_bucket()}/*"]}]}
+    client.put_bucket_policy(Bucket=media_bucket(), Policy=json.dumps(policy))

@@ -1,0 +1,83 @@
+"""Retention (pending legal review; both periods are settings).
+
+1. ID document images (uploads.purpose = 'id_document'): deleted ID_DOCUMENT_RETENTION_DAYS (90)
+   after the resident's last move-out (or after upload, if they never moved in).
+2. Resident register DATA (name, phone, address, masked ID, emergency contact...): anonymised
+   RESIDENT_REGISTER_RETENTION_DAYS (3 years) after the last move-out. Police rules may require
+   keeping the register longer: check before lowering it. Stays and the ledger keep their rows; they
+   reference the resident id, not personal data.
+3. Uploads never completed within a day: object removed, status 'expired'.
+
+Every deletion/anonymisation is written to audit_log (actor NULL = system).
+"""
+import logging
+
+import psycopg
+
+from app import storage
+from app.auth import audit
+from app.config import settings
+
+log = logging.getLogger(__name__)
+
+
+def _delete_object(key: str) -> None:
+    try:
+        storage.delete(key)
+    except Exception:  # noqa: BLE001 - storage may be unreachable; the row still records intent
+        log.warning("retention: could not delete object %s", key)
+
+
+def delete_expired_id_documents(conn: psycopg.Connection) -> int:
+    rows = conn.execute(
+        """SELECT u.id, u.object_key, u.resident_id FROM uploads u
+           WHERE u.purpose = 'id_document' AND u.status IN ('uploaded', 'processed')
+             AND NOT EXISTS (SELECT 1 FROM stays s WHERE s.resident_id = u.resident_id AND s.move_out_date IS NULL)
+             AND coalesce((SELECT max(s.move_out_date) FROM stays s WHERE s.resident_id = u.resident_id),
+                          u.created_at::date) < current_date - %s
+           FOR UPDATE OF u SKIP LOCKED""", (settings.id_document_retention_days,)).fetchall()
+    for r in rows:
+        _delete_object(r["object_key"])
+        conn.execute("""UPDATE uploads SET status = 'deleted', deleted_at = now(), delete_reason = 'retention'
+                        WHERE id = %s""", (r["id"],))
+        audit(conn, None, "file.deleted", "upload", str(r["id"]),
+              {"purpose": "id_document", "reason": "retention", "retention_days": settings.id_document_retention_days,
+               "resident_id": str(r["resident_id"])})
+    return len(rows)
+
+
+def anonymize_expired_residents(conn: psycopg.Connection) -> int:
+    rows = conn.execute(
+        """SELECT r.id FROM residents r
+           WHERE r.anonymized_at IS NULL
+             AND EXISTS (SELECT 1 FROM stays s WHERE s.resident_id = r.id)
+             AND NOT EXISTS (SELECT 1 FROM stays s WHERE s.resident_id = r.id AND s.move_out_date IS NULL)
+             AND (SELECT max(s.move_out_date) FROM stays s WHERE s.resident_id = r.id) < current_date - %s
+           FOR UPDATE SKIP LOCKED""", (settings.resident_register_retention_days,)).fetchall()
+    for r in rows:
+        conn.execute(
+            """UPDATE residents SET full_name = '[deleted]', phone = 'deleted:' || id::text,
+                   id_masked = 'XXXX-XXXX-XXXX', id_reference = NULL, permanent_address = '[deleted]',
+                   occupation = NULL,
+                   employer_or_institute = NULL, emergency_contact_name = '[deleted]',
+                   emergency_contact_phone = '[deleted]', anonymized_at = now()
+               WHERE id = %s""", (r["id"],))
+        audit(conn, None, "resident.anonymized", "resident", str(r["id"]),
+              {"reason": "retention", "retention_days": settings.resident_register_retention_days})
+    return len(rows)
+
+
+def expire_abandoned_uploads(conn: psycopg.Connection) -> int:
+    rows = conn.execute(
+        """SELECT id, object_key FROM uploads WHERE status = 'pending_upload' AND created_at < now() - interval '1 day'
+           FOR UPDATE SKIP LOCKED""").fetchall()
+    for r in rows:
+        _delete_object(r["object_key"])
+        conn.execute("UPDATE uploads SET status = 'expired' WHERE id = %s", (r["id"],))
+    return len(rows)
+
+
+def run(conn: psycopg.Connection) -> dict[str, int]:
+    return {"id_documents_deleted": delete_expired_id_documents(conn),
+            "residents_anonymized": anonymize_expired_residents(conn),
+            "uploads_expired": expire_abandoned_uploads(conn)}

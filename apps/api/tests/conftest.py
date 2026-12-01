@@ -119,3 +119,14 @@ def resident(**over):
         "consent_given": True,
     }
     return base | over
+
+
+def completed_upload(db, user_id, property_id, purpose="compliance_doc", content_type="application/pdf"):
+    """A finished upload row without touching storage (for tests that are not about files)."""
+    import uuid
+    return str(db.execute(
+        """INSERT INTO uploads (purpose, status, uploaded_by, operator_id, property_id, content_type, size_bytes,
+                                object_key, completed_at)
+           SELECT %s, 'uploaded', %s, operator_id, id, %s, 1234, %s, now() FROM properties WHERE id = %s
+           RETURNING id""", (purpose, user_id, content_type, f"raw/{uuid.uuid4()}", property_id)).fetchone()[0])
+

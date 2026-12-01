@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from app.auth import ANY_OPERATOR_USER, OPS, CurrentUser, audit, load_property, require
 from app.db import get_conn
 from app.errors import ApiError
+from app.uploads import attach_check
 
 router = APIRouter(tags=["compliance"])
 
@@ -24,13 +25,13 @@ class DocumentIn(BaseModel):
     doc_number: str
     issued_on: date
     expires_on: date | None = None
-    file_url: str
+    upload_id: UUID = Field(description="A completed upload with purpose compliance_doc for this property")
 
 
 class CctvCheckBody(BaseModel):
     cameras_total: int = Field(gt=0)
     cameras_working: int = Field(ge=0)
-    photo_url: str
+    upload_id: UUID = Field(description="A completed upload with purpose cctv_photo (photo of the DVR screen)")
 
 
 class ComplianceDocument(BaseModel):
@@ -40,6 +41,7 @@ class ComplianceDocument(BaseModel):
     doc_number: str
     issued_on: date
     expires_on: date | None
+    upload_id: UUID | None = Field(description="Read the file via GET /v1/files/{upload_id}")
     verified_at: datetime | None
     created_at: datetime
 
@@ -50,6 +52,7 @@ class CctvCheck(BaseModel):
     checked_at: datetime
     cameras_total: int
     cameras_working: int
+    upload_id: UUID | None
 
 
 class DocumentStatus(BaseModel):
@@ -84,10 +87,11 @@ def _cctv(row: dict) -> dict:
 def add_document(property_id: UUID, body: DocumentIn, user: CurrentUser = Depends(require("owner")),
                  conn: psycopg.Connection = Depends(get_conn)):
     load_property(conn, user, property_id)
+    attach_check(conn, body.upload_id, "compliance_doc", property_id)
     return _doc(conn.execute(
-        """INSERT INTO compliance_documents (property_id, doc_type, doc_number, issued_on, expires_on, file_url)
+        """INSERT INTO compliance_documents (property_id, doc_type, doc_number, issued_on, expires_on, upload_id)
            VALUES (%s, %s, %s, %s, %s, %s) RETURNING *""",
-        (property_id, body.doc_type, body.doc_number, body.issued_on, body.expires_on, body.file_url),
+        (property_id, body.doc_type, body.doc_number, body.issued_on, body.expires_on, body.upload_id),
     ).fetchone())
 
 
@@ -108,10 +112,11 @@ def verify_document(document_id: UUID, user: CurrentUser = Depends(require("plat
 def add_cctv_check(property_id: UUID, body: CctvCheckBody, user: CurrentUser = Depends(require(*OPS)),
                    conn: psycopg.Connection = Depends(get_conn)):
     load_property(conn, user, property_id)
+    attach_check(conn, body.upload_id, "cctv_photo", property_id)
     return _cctv(conn.execute(
-        """INSERT INTO cctv_checks (property_id, cameras_total, cameras_working, photo_url)
+        """INSERT INTO cctv_checks (property_id, cameras_total, cameras_working, upload_id)
            VALUES (%s, %s, %s, %s) RETURNING *""",
-        (property_id, body.cameras_total, body.cameras_working, body.photo_url),
+        (property_id, body.cameras_total, body.cameras_working, body.upload_id),
     ).fetchone())
 
 

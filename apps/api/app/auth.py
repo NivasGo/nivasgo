@@ -123,22 +123,27 @@ def require(*roles: str):
     def checker(user: CurrentUser = Depends(current_user),
                 x_operator_id: UUID | None = Header(default=None, description="Active operator, when the user "
                                                     "works for more than one")) -> CurrentUser:
-        matched = [g for g in user.grants if g.role in roles]
-        usable = [g for g in matched if g.role not in PRIVILEGED_ROLES or user.mfa_satisfied]
-        if not usable:
-            raise ApiError(403, "totp_required" if matched else "forbidden")
-        role = next(r for r in roles if any(g.role == r for g in usable))
-        operator_ids = frozenset(g.operator_id for g in usable if g.operator_id is not None)
-        active = None
-        if x_operator_id is not None:
-            if x_operator_id not in operator_ids:
-                raise ApiError(403, "forbidden", "Not a member of that operator")
-            active = x_operator_id
-        elif len(operator_ids) == 1:
-            active = next(iter(operator_ids))
-        return replace(user, role=role, operator_id=active, operator_ids=operator_ids)
+        return authorize(user, roles, x_operator_id)
 
     return checker
+
+
+def authorize(user: CurrentUser, roles: tuple[str, ...], x_operator_id: UUID | None = None) -> CurrentUser:
+    """Resolve which of `roles` the user acts as, and the operators that grants them. Raises 403."""
+    matched = [g for g in user.grants if g.role in roles]
+    usable = [g for g in matched if g.role not in PRIVILEGED_ROLES or user.mfa_satisfied]
+    if not usable:
+        raise ApiError(403, "totp_required" if matched else "forbidden")
+    role = next(r for r in roles if any(g.role == r for g in usable))
+    operator_ids = frozenset(g.operator_id for g in usable if g.operator_id is not None)
+    active = None
+    if x_operator_id is not None:
+        if x_operator_id not in operator_ids:
+            raise ApiError(403, "forbidden", "Not a member of that operator")
+        active = x_operator_id
+    elif len(operator_ids) == 1:
+        active = next(iter(operator_ids))
+    return replace(user, role=role, operator_id=active, operator_ids=operator_ids)
 
 
 def active_operator(user: CurrentUser) -> UUID:
