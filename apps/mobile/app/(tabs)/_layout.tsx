@@ -19,7 +19,8 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: tr("nav.home") }} />
       <Tabs.Screen name="search" options={{ title: tr("nav.search") }} />
-      <Tabs.Screen name="shortlist" options={{ title: tr("nav.shortlist") }} />
+      <Tabs.Screen name="bookings" options={{ title: tr("nav.bookings") }} />
+      <Tabs.Screen name="shortlist" options={{ title: tr("nav.saved") }} />
       <Tabs.Screen name="account" options={{ title: tr("nav.account") }} />
     </Tabs>
   );

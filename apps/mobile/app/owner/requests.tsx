@@ -1,0 +1,240 @@
+import {
+  ownerAcceptBooking,
+  ownerConfirmVisit,
+  ownerDeclineBooking,
+  ownerDeclineVisit,
+  ownerMarkBookingPaid,
+  ownerRequests,
+  type OwnerRequest,
+} from "@nivasgo/api-client";
+import {
+  errorMessage,
+  formatDate,
+  formatDayMonth,
+  formatPaise,
+  formatTime,
+  type MessageKey,
+} from "@nivasgo/i18n";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import { FlatList, Pressable, StyleSheet, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useLocale } from "@/locale";
+import { useSession } from "@/session";
+import { color, font } from "@/theme";
+import { Button, Chip, StateView, Txt, styles as ui } from "@/ui";
+
+const when = (iso: string) => `${formatDate(new Date(iso))}, ${formatTime(new Date(iso))}`;
+const DECLINE = ["decline.bed_taken", "decline.dates", "decline.visit_first"] as const;
+
+/** Owner inbox on the phone (docs/design/screens/ownerapp/Requests.dc.html). */
+export default function OwnerRequests() {
+  const { locale, tr } = useLocale();
+  const { user, withAuth } = useSession();
+  const [items, setItems] = useState<OwnerRequest[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [reasons, setReasons] = useState<Record<string, string>>({});
+  const [refs, setRefs] = useState<Record<string, string>>({});
+  const isOwner = !!user?.grants.some((g) => g.role === "owner");
+
+  const load = useCallback(() => {
+    withAuth((client) => ownerRequests({ client, query: { state: "open", limit: 50 } })).then(
+      (r) => {
+        if (r?.data) {
+          setItems(r.data.items);
+          setError(null);
+        } else setError((r?.error as { code?: string } | undefined)?.code ?? "network_error");
+      },
+    );
+  }, [withAuth]);
+  useFocusEffect(load);
+
+  const act = async (fn: () => Promise<{ data?: unknown; error?: unknown } | null>) => {
+    setBusy(true);
+    const r = await fn();
+    setBusy(false);
+    if (!r?.data) setError((r?.error as { code?: string } | undefined)?.code ?? "network_error");
+    load();
+  };
+
+  const render = ({ item }: { item: OwnerRequest }) => {
+    const reason = reasons[item.id] ?? "";
+    const isBooking = item.kind === "booking";
+    const waiting = item.status === "requested" || item.status === "new_time_proposed";
+    return (
+      <View style={[ui.card, s.card]}>
+        <Txt weight="bold" size={15}>
+          {item.tenant_first_name} · {tr(`request.kind.${item.kind}` as MessageKey)}
+        </Txt>
+        <Txt size={13} tone="muted">
+          {item.property_name}
+          {item.occupation ? ` · ${item.occupation}` : ""}
+        </Txt>
+        <Txt size={13}>
+          {isBooking
+            ? `${item.sharing === 1 ? tr("sharing.single") : tr("sharing.n", { n: item.sharing ?? 0 })} · ${formatPaise(item.rent_paise ?? 0)} · ${tr("moveIn")} ${item.move_in_date ? formatDayMonth(item.move_in_date) : ""}`
+            : `${item.slot_at ? when(item.slot_at) : ""} · ${tr(item.mode === "video" ? "visit.video" : "visit.inPerson")}`}
+        </Txt>
+        {item.note && <Txt size={13}>“{item.note}”</Txt>}
+        <Txt size={12} tone="muted">
+          {item.tenant_phone
+            ? tr("owner.tenantPhone", { phone: item.tenant_phone })
+            : tr("owner.phoneAfter")}
+        </Txt>
+        {waiting && (
+          <>
+            <Txt size={13} weight="semibold">
+              {tr("owner.declineWhy")}
+            </Txt>
+            <View style={s.row}>
+              {DECLINE.map((k) => (
+                <Chip
+                  key={k}
+                  label={tr(k)}
+                  selected={reason === tr(k)}
+                  onPress={() => setReasons({ ...reasons, [item.id]: tr(k) })}
+                />
+              ))}
+            </View>
+          </>
+        )}
+        {item.status === "accepted" && isOwner && (
+          <TextInput
+            value={refs[item.id] ?? ""}
+            onChangeText={(v) => setRefs({ ...refs, [item.id]: v })}
+            placeholder={tr("owner.paidRef")}
+            placeholderTextColor={color["ink-600"]}
+            style={[font(locale, "regular", 15), s.input]}
+            maxLength={80}
+          />
+        )}
+        <View style={s.row}>
+          {waiting && (
+            <Button
+              kind="secondary"
+              label={tr("owner.decline")}
+              disabled={busy || reason.length < 3}
+              onPress={() =>
+                act(() =>
+                  withAuth((client) =>
+                    isBooking
+                      ? ownerDeclineBooking({
+                          client,
+                          path: { booking_id: item.id },
+                          body: { reason },
+                        })
+                      : ownerDeclineVisit({
+                          client,
+                          path: { visit_id: item.id },
+                          body: { reason },
+                        }),
+                  ),
+                )
+              }
+            />
+          )}
+          {isBooking && item.status === "requested" && (
+            <Button
+              label={tr("owner.acceptHold", { bed: "" }).trim()}
+              disabled={busy}
+              onPress={() =>
+                act(() =>
+                  withAuth((client) =>
+                    ownerAcceptBooking({ client, path: { booking_id: item.id }, body: {} }),
+                  ),
+                )
+              }
+            />
+          )}
+          {!isBooking && item.status === "requested" && (
+            <Button
+              label={tr("owner.confirmVisit")}
+              disabled={busy}
+              onPress={() =>
+                act(() =>
+                  withAuth((client) => ownerConfirmVisit({ client, path: { visit_id: item.id } })),
+                )
+              }
+            />
+          )}
+          {item.status === "accepted" && isOwner && (
+            <Button
+              label={tr("owner.markPaid")}
+              disabled={busy || (refs[item.id] ?? "").trim().length < 3}
+              onPress={() =>
+                act(() =>
+                  withAuth((client) =>
+                    ownerMarkBookingPaid({
+                      client,
+                      path: { booking_id: item.id },
+                      body: { reference: refs[item.id] ?? "" },
+                    }),
+                  ),
+                )
+              }
+            />
+          )}
+        </View>
+      </View>
+    );
+  };
+
+  return (
+    <SafeAreaView style={s.screen} edges={["top", "bottom"]}>
+      <View style={s.head}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={tr("nav.account")}
+          onPress={() => router.back()}
+          style={s.back}
+        >
+          <Txt size={22}>‹</Txt>
+        </Pressable>
+        <Txt weight="bold" size={20} accessibilityRole="header">
+          {tr("owner.requestsTitle")}
+        </Txt>
+      </View>
+      {error && !items ? (
+        <StateView state="error" message={errorMessage(locale, error)} onRetry={load} />
+      ) : !items ? (
+        <StateView state="loading" />
+      ) : (
+        <FlatList
+          data={items}
+          keyExtractor={(i) => `${i.kind}-${i.id}`}
+          renderItem={render}
+          contentContainerStyle={s.pad}
+          ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+          ListEmptyComponent={<StateView state="empty" message={tr("owner.noRequests")} />}
+          ListHeaderComponent={
+            error ? <Txt tone="danger">{errorMessage(locale, error)}</Txt> : undefined
+          }
+        />
+      )}
+    </SafeAreaView>
+  );
+}
+
+const s = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: color["ground-muted"] },
+  head: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    padding: 8,
+    backgroundColor: color.ground,
+  },
+  back: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  pad: { padding: 16, gap: 12 },
+  card: { padding: 14, gap: 6 },
+  row: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
+  input: {
+    minHeight: 48,
+    borderWidth: 1,
+    borderColor: color["line-input"],
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    color: color["ink-900"],
+  },
+});

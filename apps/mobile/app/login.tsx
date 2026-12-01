@@ -1,4 +1,5 @@
 import { errorMessage, localeNames } from "@nivasgo/i18n";
+import { router } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -81,6 +82,17 @@ export default function LoginScreen() {
             <Text style={[font(locale, "semibold"), styles.ink]}>
               {tr(isOperator ? "mode.owner" : "mode.tenant")}
             </Text>
+            {user.grants.some((g) => g.role === "owner" || g.role === "warden") && (
+              <Pressable
+                style={[styles.primary]}
+                onPress={() => router.push("/owner/requests")}
+                accessibilityRole="button"
+              >
+                <Text style={[font(locale, "semibold"), { color: color.ground }]}>
+                  {tr("owner.requestsTitle")}
+                </Text>
+              </Pressable>
+            )}
             <Pressable
               style={[styles.secondary]}
               onPress={() => void session.logout()}

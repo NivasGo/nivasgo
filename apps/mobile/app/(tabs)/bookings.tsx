@@ -1,0 +1,231 @@
+import {
+  acceptVisitTime,
+  cancelBooking,
+  cancelVisit,
+  myBookings,
+  myVisits,
+  type TenantBooking,
+  type TenantVisit,
+} from "@nivasgo/api-client";
+import {
+  errorMessage,
+  formatDate,
+  formatDayMonth,
+  formatPaise,
+  formatTime,
+  type MessageKey,
+} from "@nivasgo/i18n";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import { FlatList, Linking, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useLocale } from "@/locale";
+import { useSession } from "@/session";
+import { color } from "@/theme";
+import { Button, StateView, Txt, styles as ui } from "@/ui";
+
+type Item = ({ kind: "visit" } & TenantVisit) | ({ kind: "booking" } & TenantBooking);
+const OPEN = ["requested", "confirmed", "new_time_proposed", "accepted"];
+const when = (iso: string) => `${formatDate(new Date(iso))}, ${formatTime(new Date(iso))}`;
+
+const STATUS: Record<string, MessageKey> = {
+  "visit:requested": "visit.requested",
+  "visit:confirmed": "visit.confirmed",
+  "visit:new_time_proposed": "visit.newTimeProposed",
+  "visit:completed": "visit.completed",
+  "visit:declined": "visit.declined",
+  "visit:expired": "visit.expired",
+  "visit:cancelled": "status.cancelled",
+  "booking:requested": "booking.requested",
+  "booking:accepted": "paymentDue",
+  "booking:confirmed": "booking.confirmed",
+  "booking:moved_in": "booking.movedIn",
+  "booking:moved_out": "booking.movedOut",
+  "booking:declined": "booking.declined",
+  "booking:expired": "booking.expired",
+  "booking:cancelled": "status.cancelled",
+};
+
+// Bookings & visits (docs/design/screens/tenant/MyRequests.dc.html).
+export default function Bookings() {
+  const { locale, tr } = useLocale();
+  const { user, withAuth } = useSession();
+  const [items, setItems] = useState<Item[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(() => {
+    if (!user) return;
+    Promise.all([
+      withAuth((client) => myVisits({ client, query: { limit: 50 } })),
+      withAuth((client) => myBookings({ client, query: { limit: 50 } })),
+    ]).then(([v, b]) => {
+      if (!v?.data || !b?.data) {
+        setError("network_error");
+        return;
+      }
+      setError(null);
+      setItems(
+        [
+          ...v.data.items.map((x) => ({ kind: "visit" as const, ...x })),
+          ...b.data.items.map((x) => ({ kind: "booking" as const, ...x })),
+        ].sort((a, c) => c.created_at.localeCompare(a.created_at)),
+      );
+    });
+  }, [user, withAuth]);
+  useFocusEffect(load);
+
+  const act = async (fn: () => Promise<{ data?: unknown; error?: unknown } | null>) => {
+    setBusy(true);
+    const r = await fn();
+    setBusy(false);
+    if (!r?.data) setError((r?.error as { code?: string } | undefined)?.code ?? "network_error");
+    load();
+  };
+  const cancel = (item: Item) => {
+    const body = { reason: tr("cancel.plans_changed") };
+    return act(() =>
+      item.kind === "visit"
+        ? withAuth((client) => cancelVisit({ client, path: { visit_id: item.id }, body }))
+        : withAuth((client) => cancelBooking({ client, path: { booking_id: item.id }, body })),
+    );
+  };
+
+  const render = ({ item }: { item: Item }) => {
+    const status = tr(STATUS[`${item.kind}:${item.status}`] ?? "visit.requested");
+    const line =
+      item.kind === "visit"
+        ? item.status === "new_time_proposed" && item.proposed_slot_at
+          ? tr("visit.ownerSuggests", { when: when(item.proposed_slot_at) })
+          : tr("visit.when", {
+              when: when(item.slot_at),
+              mode: tr(item.mode === "video" ? "visit.video" : "visit.inPerson"),
+            })
+        : `${item.bed ? `${item.bed.room_label} ${item.bed.bed_label} · ` : ""}${tr("moveIn")} ${formatDayMonth(item.move_in_date)}`;
+    const reason = item.decline_reason ?? item.cancel_reason;
+    return (
+      <View style={[ui.card, s.card]}>
+        <View style={s.row}>
+          <Txt size={11} weight="bold" tone="muted">
+            {tr(`request.kind.${item.kind}` as MessageKey).toUpperCase()}
+          </Txt>
+          <Txt size={11} weight="bold" tone={OPEN.includes(item.status) ? "teal" : "muted"}>
+            {status.toUpperCase()}
+          </Txt>
+        </View>
+        <Txt weight="semibold" size={15}>
+          {item.listing.name}
+        </Txt>
+        <Txt size={13} tone="muted">
+          {line}
+        </Txt>
+        {item.status === "expired" && <Txt size={13}>{tr("request.expired")}</Txt>}
+        {reason && <Txt size={13}>{reason}</Txt>}
+        {item.kind === "booking" && item.status === "accepted" && item.hold_expires_at && (
+          <View style={s.warn}>
+            <Txt weight="semibold" tone="warn">
+              {tr("step.pay", { amount: formatPaise(item.booking_amount_paise) })} ·{" "}
+              {tr("step.payBy", { when: when(item.hold_expires_at) })}
+            </Txt>
+            <Txt size={13} tone="warn">
+              {tr("bookings.payOwner", { amount: formatPaise(item.booking_amount_paise) })}
+            </Txt>
+          </View>
+        )}
+        {item.contact && (
+          <View style={{ gap: 6 }}>
+            <Txt size={13}>{item.contact.address}</Txt>
+            <View style={s.row}>
+              <Button
+                kind="secondary"
+                label={tr("contact.directions")}
+                onPress={() =>
+                  Linking.openURL(
+                    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.contact!.address)}`,
+                  )
+                }
+              />
+              <Button
+                kind="secondary"
+                label={tr("contact.call")}
+                onPress={() => Linking.openURL(`tel:${item.contact!.phone}`)}
+              />
+            </View>
+          </View>
+        )}
+        {item.kind === "visit" && item.status === "new_time_proposed" && (
+          <View style={s.row}>
+            <Button
+              label={tr("visit.acceptTime")}
+              disabled={busy}
+              onPress={() =>
+                act(() =>
+                  withAuth((client) => acceptVisitTime({ client, path: { visit_id: item.id } })),
+                )
+              }
+            />
+            <Button
+              kind="secondary"
+              label={tr("visit.pickAnother")}
+              onPress={() => router.push(`/request/${item.listing.slug}?type=visit`)}
+            />
+          </View>
+        )}
+        {OPEN.includes(item.status) && (
+          <Button
+            kind="secondary"
+            label={tr("request.cancel")}
+            disabled={busy}
+            onPress={() => cancel(item)}
+          />
+        )}
+      </View>
+    );
+  };
+
+  return (
+    <SafeAreaView style={s.screen} edges={["top"]}>
+      <View style={s.head}>
+        <Txt weight="bold" size={22} accessibilityRole="header">
+          {tr("bookingsAndVisits")}
+        </Txt>
+      </View>
+      {!user ? (
+        <View style={s.pad}>
+          <Txt>{tr("request.loginTitle")}</Txt>
+          <Button label={tr("login")} onPress={() => router.push("/login")} />
+        </View>
+      ) : error && !items ? (
+        <StateView state="error" message={errorMessage(locale, error)} onRetry={load} />
+      ) : !items ? (
+        <StateView state="loading" />
+      ) : (
+        <FlatList
+          data={items}
+          keyExtractor={(i) => `${i.kind}-${i.id}`}
+          renderItem={render}
+          contentContainerStyle={s.pad}
+          ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+          ListEmptyComponent={<StateView state="empty" message={tr("bookings.empty")} />}
+          ListHeaderComponent={
+            error ? <Txt tone="danger">{errorMessage(locale, error)}</Txt> : undefined
+          }
+        />
+      )}
+    </SafeAreaView>
+  );
+}
+
+const s = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: color["ground-muted"] },
+  head: {
+    padding: 16,
+    backgroundColor: color.ground,
+    borderBottomWidth: 1,
+    borderBottomColor: color.line,
+  },
+  pad: { padding: 16, gap: 12 },
+  card: { padding: 14, gap: 6 },
+  row: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
+  warn: { backgroundColor: color["warn-bg"], borderRadius: 8, padding: 10, gap: 4 },
+});

@@ -1,0 +1,337 @@
+import {
+  getListing,
+  myOpenRequests,
+  requestBooking,
+  requestVisit,
+  updateMe,
+  visitSlots,
+} from "@nivasgo/api-client";
+import { errorMessage, formatDate, formatPaise, formatTime, type MessageKey } from "@nivasgo/i18n";
+import { router, useLocalSearchParams } from "expo-router";
+import { useMemo, useState } from "react";
+import { ScrollView, StyleSheet, Switch, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { publicApi, useApi } from "@/data";
+import { useLocale } from "@/locale";
+import { useSession } from "@/session";
+import { color, font } from "@/theme";
+import { Button, Chip, StateView, Txt } from "@/ui";
+
+const istDay = (iso: string) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date(iso));
+
+// Schedule visit / Request to book (docs/design/screens/tenant/Request.dc.html).
+export default function RequestScreen() {
+  const { slug, type } = useLocalSearchParams<{ slug: string; type?: string }>();
+  const { locale, tr } = useLocale();
+  const { user, withAuth } = useSession();
+  const listing = useApi(() => getListing({ client: publicApi, path: { slug } }), `l:${slug}`);
+  const slotsQ = useApi(() => visitSlots({ client: publicApi, path: { slug } }), `s:${slug}`);
+  const open = useApi(
+    async () => (await withAuth((client) => myOpenRequests({ client }))) ?? { data: undefined },
+    `open:${user?.id}`,
+  );
+  const [tab, setTab] = useState<"visit" | "book">(type === "book" ? "book" : "visit");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const slots = useMemo(() => slotsQ.data?.slots ?? [], [slotsQ.data]);
+  const days = useMemo(() => [...new Set(slots.map(istDay))], [slots]);
+  const [day, setDay] = useState<string | null>(null);
+  const [slot, setSlot] = useState<string | null>(null);
+  const [video, setVideo] = useState(false);
+  const [note, setNote] = useState("");
+  const [room, setRoom] = useState(0);
+  const [stay, setStay] = useState<1 | 3 | 6 | 12>(6);
+  const [moveInOffset, setMoveInOffset] = useState(7);
+  const [name, setName] = useState("");
+  const [occupation, setOccupation] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [now] = useState(() => Date.now()); // fixed when the screen opens
+
+  if (!user) {
+    return (
+      <SafeAreaView style={s.screen}>
+        <View style={s.pad}>
+          <Txt weight="bold" size={20}>
+            {tr("request.loginTitle")}
+          </Txt>
+          <Button label={tr("login")} onPress={() => router.push("/login")} />
+        </View>
+      </SafeAreaView>
+    );
+  }
+  const l = listing.data;
+  if (!l)
+    return (
+      <StateView
+        state={listing.loading ? "loading" : "error"}
+        message={tr("search.error")}
+        onRetry={listing.reload}
+      />
+    );
+  const bookable = l.fresh ? l.rooms.filter((r) => (r.available_beds ?? 0) > 0) : [];
+  const chosen = bookable[room];
+  const activeDay = day ?? days[0];
+  const moveIn = new Date(now + moveInOffset * 86_400_000);
+  const moveInIso = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(moveIn);
+
+  const done = () => router.replace("/bookings");
+  const submit = async () => {
+    setBusy(true);
+    setError(null);
+    let code: string | null = null;
+    if (!user.name && name.trim().length >= 2) {
+      const u = await withAuth((client) => updateMe({ client, body: { name: name.trim() } }));
+      if (!u?.data) code = (u?.error as { code?: string })?.code ?? "validation_failed";
+    } else if (!user.name) code = "validation_failed";
+    if (code) {
+      // fall through to the error below
+    } else if (tab === "visit") {
+      if (!slot) code = "slot_unavailable";
+      else {
+        const r = await withAuth((client) =>
+          requestVisit({
+            client,
+            body: {
+              property_id: l.id,
+              slot_at: slot,
+              mode: video ? "video" : "in_person",
+              note: note || null,
+            },
+          }),
+        );
+        code = r?.data ? null : ((r?.error as { code?: string })?.code ?? "unauthenticated");
+      }
+    } else if (!consent) {
+      setError(tr("book.consentNeeded"));
+      setBusy(false);
+      return;
+    } else if (chosen) {
+      {
+        const r = await withAuth((client) =>
+          requestBooking({
+            client,
+            body: {
+              property_id: l.id,
+              sharing: chosen.sharing,
+              ac: chosen.ac,
+              attached_bath: chosen.attached_bath,
+              move_in_date: moveInIso,
+              stay_months: stay,
+              occupation: occupation || null,
+              share_consent: true,
+            },
+          }),
+        );
+        code = r?.data ? null : ((r?.error as { code?: string })?.code ?? "unauthenticated");
+      }
+    }
+    setBusy(false);
+    if (code) setError(errorMessage(locale, code));
+    else done();
+  };
+
+  const roomText = (r: (typeof bookable)[number]) =>
+    `${r.sharing === 1 ? tr("sharing.single") : tr("sharing.n", { n: r.sharing })} · ${r.ac ? tr("room.ac") : tr("room.nonAc")} · ${formatPaise(r.rent_paise)}`;
+  const input = [font(locale, "regular", 15), s.input];
+
+  return (
+    <SafeAreaView style={s.screen} edges={["top", "bottom"]}>
+      <ScrollView contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled">
+        <Txt weight="bold" size={20} accessibilityRole="header">
+          {l.name}
+        </Txt>
+        {open.data && (
+          <Txt size={12} tone="muted">
+            {tr("request.openLimit", { limit: open.data.limit, open: open.data.open })}
+          </Txt>
+        )}
+        <View style={s.row}>
+          <Chip
+            label={tr("scheduleVisit")}
+            selected={tab === "visit"}
+            onPress={() => setTab("visit")}
+          />
+          <Chip
+            label={tr("requestToBook")}
+            selected={tab === "book"}
+            onPress={() => setTab("book")}
+          />
+        </View>
+        {tab === "visit" ? (
+          slots.length === 0 ? (
+            <Txt tone="secondary">{tr("visit.noSlots")}</Txt>
+          ) : (
+            <>
+              <Txt weight="bold">{tr("visit.pickDay")}</Txt>
+              <ScrollView
+                horizontal
+                contentContainerStyle={s.row}
+                showsHorizontalScrollIndicator={false}
+              >
+                {days.map((d) => (
+                  <Chip
+                    key={d}
+                    label={formatDate(new Date(`${d}T12:00:00+05:30`))}
+                    selected={d === activeDay}
+                    onPress={() => (setDay(d), setSlot(null))}
+                  />
+                ))}
+              </ScrollView>
+              <Txt weight="bold">{tr("visit.hours")}</Txt>
+              <View style={[s.row, { flexWrap: "wrap" }]}>
+                {slots
+                  .filter((x) => istDay(x) === activeDay)
+                  .map((x) => (
+                    <Chip
+                      key={x}
+                      label={formatTime(new Date(x))}
+                      selected={slot === x}
+                      onPress={() => setSlot(x)}
+                    />
+                  ))}
+              </View>
+              {slotsQ.data?.video_visits && (
+                <View style={s.switchRow}>
+                  <Txt>{tr("visit.video")}</Txt>
+                  <Switch
+                    value={video}
+                    onValueChange={setVideo}
+                    accessibilityLabel={tr("visit.video")}
+                  />
+                </View>
+              )}
+              <TextInput
+                value={note}
+                onChangeText={setNote}
+                placeholder={tr("visit.note")}
+                placeholderTextColor={color["ink-600"]}
+                style={input}
+                maxLength={300}
+                multiline
+              />
+              <Txt size={12} tone="muted">
+                {tr("visit.replyInfo", { hours: slotsQ.data?.respond_hours ?? 12 })}
+              </Txt>
+            </>
+          )
+        ) : bookable.length === 0 ? (
+          <Txt tone="secondary">{tr("book.noRooms")}</Txt>
+        ) : (
+          <>
+            <Txt weight="bold">{tr("rooms.type")}</Txt>
+            <View style={{ gap: 8 }}>
+              {bookable.map((r, i) => (
+                <Chip
+                  key={i}
+                  label={roomText(r)}
+                  selected={room === i}
+                  onPress={() => setRoom(i)}
+                />
+              ))}
+            </View>
+            <Txt weight="bold">{tr("filters.moveIn")}</Txt>
+            <View style={[s.row, { flexWrap: "wrap" }]}>
+              {[0, 3, 7, 14, 30].map((d) => (
+                <Chip
+                  key={d}
+                  label={formatDate(new Date(now + d * 86_400_000))}
+                  selected={moveInOffset === d}
+                  onPress={() => setMoveInOffset(d)}
+                />
+              ))}
+            </View>
+            <Txt weight="bold">{tr("book.stay")}</Txt>
+            <View style={[s.row, { flexWrap: "wrap" }]}>
+              {([1, 3, 6, 12] as const).map((m) => (
+                <Chip
+                  key={m}
+                  label={tr(`stay.${m}` as MessageKey)}
+                  selected={stay === m}
+                  onPress={() => setStay(m)}
+                />
+              ))}
+            </View>
+            <TextInput
+              value={occupation}
+              onChangeText={setOccupation}
+              placeholder={tr("book.occupation")}
+              placeholderTextColor={color["ink-600"]}
+              style={input}
+              maxLength={60}
+            />
+            {chosen && (
+              <View style={s.summary}>
+                <Txt>
+                  {tr("book.rent")}: {formatPaise(chosen.rent_paise)}
+                </Txt>
+                <Txt>
+                  {tr("book.deposit")}: {formatPaise(chosen.deposit_paise)}
+                </Txt>
+                <Txt weight="bold">
+                  {tr("bookingAmount")}: {formatPaise(l.booking_amount_paise)}
+                </Txt>
+                <Txt size={12} tone="muted">
+                  {tr("book.payInfo", { hours: slotsQ.data?.hold_hours ?? 24 })}
+                </Txt>
+              </View>
+            )}
+            <View style={s.switchRow}>
+              <Txt style={{ flex: 1 }}>{tr("book.consent")}</Txt>
+              <Switch
+                value={consent}
+                onValueChange={setConsent}
+                accessibilityLabel={tr("book.consent")}
+              />
+            </View>
+          </>
+        )}
+        {!user.name && (
+          <TextInput
+            value={name}
+            onChangeText={setName}
+            placeholder={tr("request.yourName")}
+            placeholderTextColor={color["ink-600"]}
+            style={input}
+            maxLength={80}
+            accessibilityLabel={tr("request.yourName")}
+          />
+        )}
+        {error && (
+          <Txt tone="danger" accessibilityRole="alert">
+            {error}
+          </Txt>
+        )}
+        <Button
+          label={
+            tab === "visit"
+              ? slot
+                ? tr("visit.submit", {
+                    when: `${formatDate(new Date(slot))}, ${formatTime(new Date(slot))}`,
+                  })
+                : tr("visit.pickTime")
+              : tr("requestToBook")
+          }
+          onPress={submit}
+          disabled={busy || (tab === "visit" ? !slot : !chosen)}
+        />
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const s = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: color.ground },
+  pad: { padding: 16, gap: 12 },
+  row: { flexDirection: "row", gap: 8 },
+  switchRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
+  input: {
+    minHeight: 48,
+    borderWidth: 1,
+    borderColor: color["line-input"],
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    color: color["ink-900"],
+  },
+  summary: { backgroundColor: color["ground-muted"], borderRadius: 10, padding: 12, gap: 4 },
+});
