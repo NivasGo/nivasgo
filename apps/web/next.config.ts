@@ -8,7 +8,12 @@ const securityHeaders = [
 
 const config: NextConfig = {
   // Workspace packages ship TypeScript source; Next compiles them.
-  transpilePackages: ["@nivasgo/api-client", "@nivasgo/i18n", "@nivasgo/ui-tokens"],
+  transpilePackages: [
+    "@nivasgo/api-client",
+    "@nivasgo/i18n",
+    "@nivasgo/ui-tokens",
+    "@nivasgo/web-session",
+  ],
   poweredByHeader: false,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

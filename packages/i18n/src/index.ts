@@ -62,3 +62,10 @@ export function formatTime(d: Date): string {
     .format(d)
     .toUpperCase();
 }
+
+/** User-facing text for an API error `code` (falls back to a generic message, never the raw code). */
+export function errorMessage(locale: Locale, code: string, retryAfterSeconds?: number): string {
+  const key = `error.${code}`;
+  if (key in en) return t(locale, key as MessageKey, { seconds: retryAfterSeconds ?? 60 });
+  return t(locale, "error.generic");
+}

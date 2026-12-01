@@ -44,6 +44,7 @@ ERROR_CODES: dict[str, str] = {
     "otp_attempts_exceeded": "Too many wrong codes; request a new one.",
     "refresh_invalid": "Refresh token is invalid, expired or revoked.",
     "refresh_reused": "Refresh token was already used; the whole session was revoked.",
+    "refresh_superseded": "A parallel request already refreshed this session; use the newer tokens.",
     "session_idle_timeout": "Session idle for too long; log in again.",
     "totp_required": "This role needs a TOTP code (or enrolment) to continue.",
     "totp_invalid": "The authenticator code is wrong.",

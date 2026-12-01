@@ -146,7 +146,7 @@ def test_refresh_rotates_and_reuse_revokes_the_whole_family(client, db):
     assert second["refresh_token"] != first["refresh_token"] and second["me"]["phone"] == NEW_PHONE
 
     racing = client.post("/v1/auth/refresh", json={"refresh_token": first["refresh_token"]})
-    assert racing.json()["code"] == "refresh_invalid"  # within the 10 s grace: refused, nothing revoked
+    assert racing.json()["code"] == "refresh_superseded"  # within the 10 s grace: refused, nothing revoked
     assert client.get("/v1/me", headers={"Authorization": f"Bearer {second['access_token']}"}).status_code == 200
     db.execute("UPDATE refresh_tokens SET used_at = now() - interval '11 seconds' WHERE used_at IS NOT NULL")
     stolen = client.post("/v1/auth/refresh", json={"refresh_token": first["refresh_token"]})

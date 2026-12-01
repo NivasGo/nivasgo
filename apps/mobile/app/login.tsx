@@ -1,19 +1,53 @@
+import { errorMessage, localeNames } from "@nivasgo/i18n";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { localeNames } from "@nivasgo/i18n";
 import { useApiStatus } from "@/api";
 import { useLocale } from "@/locale";
+import { useSession } from "@/session";
 import { color, font, tokens } from "@/theme";
 
 type Mode = "tenant" | "owner";
+const OPERATOR_ROLES = ["owner", "warden", "staff"];
 
-// Login shell (no auth yet). One app, two modes: tenants find a bed, owners run their PG.
+// Phone OTP login. One app, two modes: tenants find a bed, owners run their PG.
 export default function LoginScreen() {
   const { locale, setLocale, tr } = useLocale();
-  const [mode, setMode] = useState<Mode>("tenant");
+  const session = useSession();
   const api = useApiStatus();
   const other = locale === "en" ? "te" : "en";
+  const [mode, setMode] = useState<Mode>("tenant");
+  const [step, setStep] = useState<"phone" | "code">("phone");
+  const [phone, setPhone] = useState("");
+  const [code, setCode] = useState("");
+  const [terms, setTerms] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const e164 = `+91${phone.replace(/\D/g, "")}`;
+
+  async function run(
+    action: () => Promise<{ code: string; retryAfter?: number } | null>,
+    onOk?: () => void,
+  ) {
+    setBusy(true);
+    setError(null);
+    const failure = await action();
+    setBusy(false);
+    if (failure) setError(errorMessage(locale, failure.code, failure.retryAfter));
+    else onOk?.();
+  }
+
+  const user = session.user;
+  const isOperator = !!user?.grants.some((g) => OPERATOR_ROLES.includes(g.role));
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -32,56 +66,145 @@ export default function LoginScreen() {
         </Pressable>
       </View>
 
-      <View style={styles.body}>
-        <Text style={[font(locale, "bold", 24), styles.ink]}>{tr("login.title")}</Text>
-
-        <View style={styles.tabs} accessibilityRole="tablist">
-          {(["tenant", "owner"] as const).map((m) => (
+      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+        {!session.ready ? (
+          <ActivityIndicator color={color["teal-700"]} />
+        ) : user ? (
+          <>
+            <Text style={[font(locale, "bold", 22), styles.ink]} testID="logged-in-as">
+              {tr("login.loggedInAs", { name: user.name ?? user.phone })}
+            </Text>
+            <Text style={[font(locale, "medium", 12), styles.muted]}>{tr("login.yourRoles")}</Text>
+            <Text style={[font("en"), styles.ink]}>
+              {user.grants.map((g) => g.role).join(", ")}
+            </Text>
+            <Text style={[font(locale, "semibold"), styles.ink]}>
+              {tr(isOperator ? "mode.owner" : "mode.tenant")}
+            </Text>
             <Pressable
-              key={m}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: mode === m }}
-              onPress={() => setMode(m)}
-              style={[styles.tab, mode === m && styles.tabSelected]}
+              style={[styles.secondary]}
+              onPress={() => void session.logout()}
+              accessibilityRole="button"
             >
-              <Text
-                style={[
-                  font(locale, mode === m ? "semibold" : "regular"),
-                  { color: mode === m ? color["teal-800"] : color["ink-600"] },
-                ]}
-              >
-                {tr(m === "tenant" ? "mode.tenant" : "mode.owner")}
-              </Text>
+              <Text style={[font(locale, "semibold"), styles.ink]}>{tr("logout")}</Text>
             </Pressable>
-          ))}
-        </View>
+          </>
+        ) : (
+          <>
+            <Text style={[font(locale, "bold", 24), styles.ink]}>{tr("login.title")}</Text>
+            <View style={styles.tabs} accessibilityRole="tablist">
+              {(["tenant", "owner"] as const).map((m) => (
+                <Pressable
+                  key={m}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: mode === m }}
+                  onPress={() => setMode(m)}
+                  style={[styles.tab, mode === m && styles.tabSelected]}
+                >
+                  <Text
+                    style={[
+                      font(locale, mode === m ? "semibold" : "regular"),
+                      { color: mode === m ? color["teal-800"] : color["ink-600"] },
+                    ]}
+                  >
+                    {tr(m === "tenant" ? "mode.tenant" : "mode.owner")}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
 
-        <Text style={[font(locale, "medium", 12), { color: color["ink-600"] }]}>
-          {tr("login.phone")}
-        </Text>
-        <View style={styles.phoneRow}>
-          <Text style={[font("en", "medium"), styles.ink]}>+91</Text>
-          <TextInput
-            keyboardType="phone-pad"
-            maxLength={10}
-            placeholder="98765 43210"
-            placeholderTextColor={color["ink-600"]}
-            style={[font("en"), styles.phoneInput]}
-            accessibilityLabel={tr("login.phone")}
-          />
-        </View>
-        <Pressable
-          disabled
-          style={[styles.primary, styles.disabled]}
-          accessibilityState={{ disabled: true }}
-        >
-          <Text style={[font(locale, "semibold", 15), { color: color.ground }]}>
-            {tr("login.sendOtp")}
-          </Text>
-        </Pressable>
-        <Text style={[font(locale, "regular", 12), { color: color["ink-600"] }]}>
-          {tr("login.notYet")}
-        </Text>
+            {step === "phone" ? (
+              <>
+                <Text style={[font(locale, "medium", 12), styles.muted]}>{tr("login.phone")}</Text>
+                <View style={styles.inputRow}>
+                  <Text style={[font("en", "medium"), styles.ink]}>+91</Text>
+                  <TextInput
+                    keyboardType="phone-pad"
+                    autoComplete="tel"
+                    maxLength={10}
+                    value={phone}
+                    onChangeText={(v) => setPhone(v.replace(/\D/g, ""))}
+                    placeholder="98765 43210"
+                    placeholderTextColor={color["ink-600"]}
+                    style={[font("en"), styles.input]}
+                    accessibilityLabel={tr("login.phone")}
+                  />
+                </View>
+                <Pressable
+                  disabled={busy || phone.length !== 10}
+                  style={[styles.primary, (busy || phone.length !== 10) && styles.disabled]}
+                  onPress={() =>
+                    run(
+                      () => session.requestCode(e164, locale),
+                      () => setStep("code"),
+                    )
+                  }
+                  accessibilityRole="button"
+                >
+                  <Text style={[font(locale, "semibold", 15), { color: color.ground }]}>
+                    {tr("login.sendOtp")}
+                  </Text>
+                </Pressable>
+              </>
+            ) : (
+              <>
+                <Text style={[font(locale, "regular", 12), styles.muted]}>
+                  {tr("login.codeSent", { phone: `+91 ${phone}` })}
+                </Text>
+                <View style={styles.inputRow}>
+                  <TextInput
+                    keyboardType="number-pad"
+                    autoComplete="sms-otp"
+                    textContentType="oneTimeCode"
+                    maxLength={6}
+                    value={code}
+                    onChangeText={(v) => setCode(v.replace(/\D/g, ""))}
+                    style={[font("en", "semibold", 18), styles.input, { letterSpacing: 6 }]}
+                    accessibilityLabel={tr("login.code")}
+                  />
+                </View>
+                <View style={styles.termsRow}>
+                  <Switch
+                    value={terms}
+                    onValueChange={setTerms}
+                    trackColor={{ true: color["teal-700"] }}
+                    accessibilityLabel={tr("login.acceptTerms")}
+                  />
+                  <Text style={[font(locale, "regular", 12), styles.ink, { flex: 1 }]}>
+                    {tr("login.acceptTerms")}
+                  </Text>
+                </View>
+                <Pressable
+                  disabled={busy || code.length !== 6}
+                  style={[styles.primary, (busy || code.length !== 6) && styles.disabled]}
+                  onPress={() => run(() => session.verifyCode(e164, code, terms, locale))}
+                  accessibilityRole="button"
+                >
+                  <Text style={[font(locale, "semibold", 15), { color: color.ground }]}>
+                    {tr("login.verify")}
+                  </Text>
+                </Pressable>
+                <Pressable
+                  style={styles.link}
+                  onPress={() => setStep("phone")}
+                  accessibilityRole="button"
+                >
+                  <Text style={[font(locale, "medium"), { color: color["teal-700"] }]}>
+                    {tr("login.changeNumber")}
+                  </Text>
+                </Pressable>
+              </>
+            )}
+            {error && (
+              <Text
+                accessibilityRole="alert"
+                style={[font(locale, "regular", 12), { color: color.danger }]}
+              >
+                {error}
+              </Text>
+            )}
+          </>
+        )}
 
         <View
           testID="api-status"
@@ -121,7 +244,7 @@ export default function LoginScreen() {
                 : `${tr("api.unreachable")} · ${api.reason}`}
           </Text>
         </View>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -146,6 +269,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   ink: { color: color["ink-900"] },
+  muted: { color: color["ink-600"] },
   body: { padding: 16, gap: 12 },
   tabs: { flexDirection: "row", gap: 8, marginVertical: 4 },
   tab: {
@@ -158,7 +282,7 @@ const styles = StyleSheet.create({
     borderColor: color["line-input"],
   },
   tabSelected: { backgroundColor: color["teal-50"], borderColor: color["teal-700"] },
-  phoneRow: {
+  inputRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
@@ -168,7 +292,8 @@ const styles = StyleSheet.create({
     borderColor: color["line-input"],
     borderRadius: tokens.radius.control,
   },
-  phoneInput: { flex: 1, color: color["ink-900"] },
+  input: { flex: 1, color: color["ink-900"] },
+  termsRow: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: tokens.touchTarget },
   primary: {
     height: tokens.touchTarget,
     borderRadius: tokens.radius.control,
@@ -176,6 +301,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  secondary: {
+    height: tokens.touchTarget,
+    borderRadius: tokens.radius.control,
+    borderWidth: 1,
+    borderColor: color["line-input"],
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  link: { minHeight: tokens.touchTarget, justifyContent: "center" },
   disabled: { opacity: 0.6 },
   status: {
     marginTop: 8,

@@ -125,7 +125,7 @@ def rotate_refresh(conn: psycopg.Connection, token: str, *, is_privileged) -> tu
         raise ApiError(401, "refresh_invalid")
     if row["used_at"] is not None and row["within_grace"]:
         # Two parallel requests from the same browser raced with one token: benign, not theft.
-        raise ApiError(401, "refresh_invalid")
+        raise ApiError(409, "refresh_superseded")
     if row["used_at"] is not None:
         revoke_session(conn, row["session_id"], "refresh_reuse")
         audit(conn, row["user_id"], "auth.refresh_reuse_detected", "auth_session", str(row["session_id"]),

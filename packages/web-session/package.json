@@ -1,0 +1,32 @@
+{
+  "name": "@nivasgo/web-session",
+  "private": true,
+  "type": "module",
+  "description": "Server-side session handling (BFF) for the Next.js apps: tokens live in httpOnly cookies, never in the browser's JavaScript. docs/adr/0013.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./proxy": "./src/proxy.ts",
+    "./jwt": "./src/jwt.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@nivasgo/api-client": "workspace:*"
+  },
+  "peerDependencies": {
+    "next": ">=16"
+  },
+  "devDependencies": {
+    "@nivasgo/config": "workspace:*",
+    "@types/node": "24.19.4",
+    "eslint": "9.39.5",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

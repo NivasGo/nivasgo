@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 61 to review
+## UI strings (packages/i18n/src/te.ts): 109 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -60,6 +60,54 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `login.notYet` | Login is not enabled yet. | లాగిన్ ఇంకా అందుబాటులో లేదు. | |
 | `mode.tenant` | Find a bed | బెడ్ వెతకండి | |
 | `mode.owner` | I run a PG | నేను PG నడుపుతున్నాను | |
+| `login.codeSent` | We sent a 6-digit code to {phone}. It expires in 5 minutes. | {phone} కి 6 అంకెల కోడ్ పంపాము. ఇది 5 నిమిషాల్లో గడువు ముగుస్తుంది. | |
+| `login.code` | 6-digit code | 6 అంకెల కోడ్ | |
+| `login.verify` | Log in | లాగిన్ | |
+| `login.acceptTerms` | I agree to the Terms of use and Privacy policy | నేను వినియోగ నిబంధనలు మరియు గోప్యతా విధానాన్ని అంగీకరిస్తున్నాను | |
+| `login.changeNumber` | Change number | నంబర్ మార్చండి | |
+| `login.resend` | Send a new code | కొత్త కోడ్ పంపండి | |
+| `login.loggedInAs` | Logged in as {name} | {name} గా లాగిన్ అయ్యారు | |
+| `login.yourRoles` | Your roles | మీ పాత్రలు | |
+| `logout` | Log out | లాగ్ అవుట్ | |
+| `error.otp_invalid` | That code is wrong or has expired. | ఆ కోడ్ తప్పు లేదా గడువు ముగిసింది. | |
+| `error.otp_attempts_exceeded` | Too many wrong codes. Request a new code. | చాలా సార్లు తప్పు కోడ్ ఇచ్చారు. కొత్త కోడ్ అడగండి. | |
+| `error.rate_limited` | Too many attempts. Try again in {seconds} seconds. | చాలా ప్రయత్నాలు. {seconds} సెకన్ల తర్వాత మళ్ళీ ప్రయత్నించండి. | |
+| `error.terms_not_accepted` | Please accept the Terms of use and Privacy policy to continue. | కొనసాగడానికి వినియోగ నిబంధనలు మరియు గోప్యతా విధానాన్ని అంగీకరించండి. | |
+| `error.forbidden` | This account does not have access here. | ఈ ఖాతాకు ఇక్కడ అనుమతి లేదు. | |
+| `error.totp_invalid` | That authenticator code is wrong. | ఆ ఆథెంటికేటర్ కోడ్ తప్పు. | |
+| `error.validation_failed` | Please check the details you entered. | మీరు ఇచ్చిన వివరాలను సరిచూసుకోండి. | |
+| `error.upload_too_large` | The file is too large. | ఫైల్ చాలా పెద్దది. | |
+| `error.upload_type_not_allowed` | This file type is not allowed. | ఈ రకమైన ఫైల్ అనుమతించబడదు. | |
+| `error.generic` | Something went wrong. Please try again. | ఏదో పొరపాటు జరిగింది. మళ్ళీ ప్రయత్నించండి. | |
+| `mfa.enrolTitle` | Set up two-step verification | రెండు దశల ధృవీకరణను సెట్ చేయండి | |
+| `mfa.enrolHelp` | Admin accounts need an authenticator app. Scan this QR code, then enter the 6-digit code it shows. | అడ్మిన్ ఖాతాలకు ఆథెంటికేటర్ యాప్ అవసరం. ఈ QR కోడ్‌ను స్కాన్ చేసి, అది చూపే 6 అంకెల కోడ్‌ను నమోదు చేయండి. | |
+| `mfa.start` | Set up authenticator | ఆథెంటికేటర్ సెట్ చేయండి | |
+| `mfa.secret` | Can't scan? Enter this key | స్కాన్ చేయలేకపోతున్నారా? ఈ కీని నమోదు చేయండి | |
+| `mfa.confirm` | Confirm | నిర్ధారించండి | |
+| `mfa.recoveryTitle` | Save your recovery codes | మీ రికవరీ కోడ్‌లను భద్రపరచండి | |
+| `mfa.recoveryHelp` | Each code works once if you lose your phone. They are shown only now. | ఫోన్ పోగొట్టుకుంటే ఒక్కో కోడ్ ఒక్కసారి పని చేస్తుంది. ఇవి ఇప్పుడు మాత్రమే చూపబడతాయి. | |
+| `mfa.continue` | Continue | కొనసాగించండి | |
+| `mfa.verifyTitle` | Enter your authenticator code | మీ ఆథెంటికేటర్ కోడ్‌ను నమోదు చేయండి | |
+| `mfa.useRecovery` | Use a recovery code instead | బదులుగా రికవరీ కోడ్ ఉపయోగించండి | |
+| `admin.idleNotice` | For security you are logged out after 30 minutes without activity. | భద్రత కోసం, 30 నిమిషాలు ఎలాంటి కార్యకలాపం లేకపోతే మీరు లాగ్ అవుట్ అవుతారు. | |
+| `admin.photoQueue` | Photos waiting for review | సమీక్ష కోసం వేచి ఉన్న ఫోటోలు | |
+| `admin.noPhotos` | No photos waiting for review. | సమీక్ష కోసం ఫోటోలు ఏవీ లేవు. | |
+| `approve` | Approve | ఆమోదించండి | |
+| `reject` | Reject | తిరస్కరించండి | |
+| `reject.reason` | Reason (shown to the owner) | కారణం (యజమానికి చూపబడుతుంది) | |
+| `owner.properties` | Your properties | మీ ప్రాపర్టీలు | |
+| `owner.noAccess` | This account is not linked to a PG yet. | ఈ ఖాతా ఇంకా ఏ PG కి లింక్ కాలేదు. | |
+| `owner.uploadPhoto` | Add a listing photo | లిస్టింగ్ ఫోటో జోడించండి | |
+| `owner.uploading` | Uploading… | అప్‌లోడ్ అవుతోంది… | |
+| `owner.photos` | Listing photos | లిస్టింగ్ ఫోటోలు | |
+| `photo.pending` | Waiting for review | సమీక్ష కోసం వేచి ఉంది | |
+| `photo.approved` | Approved | ఆమోదించబడింది | |
+| `photo.rejected` | Rejected · {reason} | తిరస్కరించబడింది · {reason} | |
+| `photo.label.room` | Room | గది | |
+| `photo.label.bathroom` | Bathroom | బాత్రూమ్ | |
+| `photo.label.food` | Food | భోజనం | |
+| `photo.label.building` | Building | భవనం | |
+| `photo.label.other` | Other | ఇతర | |
 | `admin.title` | NivasGo admin console | NivasGo అడ్మిన్ కన్సోల్ | |
 | `admin.signIn` | Sign in | సైన్ ఇన్ | |
 | `admin.email` | Work email | ఆఫీస్ ఇమెయిల్ | |
@@ -85,3 +133,16 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `dues_none` | బకాయిలు ఏమీ లేవు. | |
 | `help` | ఈ పదాలు పంపండి:<br>• ఖాళీ – ఖాళీ బెడ్లు<br>• బకాయి – రావలసిన అద్దెలు<br>• అవును – ఖాళీలు నిర్ధారించడానికి | |
 | `staff_denied` | క్షమించండి, ఈ సమాచారం యజమాని లేదా వార్డెన్‌కు మాత్రమే. | |
+
+## Notification templates (apps/api/app/notifications/catalog.py): 5 to review
+
+SMS text must match the DLT-registered template exactly; WhatsApp text must match the
+template approved by Meta. Settle the wording here before registering them.
+
+| Template | Telugu draft | Corrected Telugu |
+|---|---|---|
+| `OTP_TE` (auth.otp) | {code} మీ NivasGo లాగిన్ కోడ్. ఇది 5 నిమిషాల్లో గడువు ముగుస్తుంది. దీన్ని ఎవరితోనూ పంచుకోవద్దు. | |
+| `WA_OTP_TE` (auth.otp) | {code} మీ ధృవీకరణ కోడ్. మీ భద్రత కోసం, ఈ కోడ్‌ను ఎవరితోనూ పంచుకోవద్దు. | |
+| `whatsapp.bot_reply` / whatsapp | {text} | |
+| `availability.weekly_check` / whatsapp | {property}: {beds} బెడ్లు ఖాళీగా చూపిస్తున్నాయి. సరైతే 'అవును' అని పంపండి. | |
+| `system.test_email` / email_ses | ఇది NivasGo నుండి పరీక్ష ఇమెయిల్ ({env}). | |
