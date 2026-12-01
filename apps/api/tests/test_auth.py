@@ -279,6 +279,10 @@ def test_owner_grants_and_revokes_staff_with_audit(client, db, world):
     g = client.post("/v1/role-grants", headers=h, json={
         "phone": "+919800000044", "role": "warden", "operator_id": str(world["operator_id"])})
     assert g.status_code == 201
+    team = client.get("/v1/role-grants", headers=h).json()
+    mine = next(x for x in team if x["id"] == g.json()["id"])
+    assert mine["phone_last4"] == "0044" and "phone" not in mine
+    assert all(x["operator_id"] == str(world["operator_id"]) for x in team)
     assert client.post("/v1/role-grants", headers=h, json={
         "phone": "+919800000044", "role": "platform_admin"}).status_code == 403
     other_op = db.execute("SELECT id FROM operators WHERE name = 'Other PG'").fetchone()[0]

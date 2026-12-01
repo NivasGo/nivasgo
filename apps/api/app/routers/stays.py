@@ -11,6 +11,7 @@ from app import consent, requests
 from app.auth import OPS, CurrentUser, audit, load_stay, require
 from app.db import get_conn
 from app.errors import ApiError
+from app.uploads import attach_check
 
 router = APIRouter(tags=["stays"])
 IST = ZoneInfo("Asia/Kolkata")
@@ -53,6 +54,7 @@ class Deduction(BaseModel):
     amount_paise: int = Field(gt=0)
     reason: str = Field(min_length=5)
     evidence_url: str | None = None
+    evidence_upload_id: UUID | None = Field(default=None, description="Completed upload, purpose deduction_photo")
 
 
 class MoveOutIn(BaseModel):
@@ -214,11 +216,18 @@ def move_out(stay_id: UUID, body: MoveOutIn, user: CurrentUser = Depends(require
         raise ApiError(422, "deposit_mismatch",
                        f"Deposit held is {held} paise; deductions + refund = {settled}. They must match.")
 
+    if any(d.evidence_upload_id for d in body.deductions):
+        prop = conn.execute("SELECT r.property_id FROM stays s JOIN beds b ON b.id = s.bed_id "
+                            "JOIN rooms r ON r.id = b.room_id WHERE s.id = %s", (stay_id,)).fetchone()["property_id"]
+        for d in body.deductions:
+            if d.evidence_upload_id:
+                attach_check(conn, d.evidence_upload_id, "deduction_photo", prop)
     for d in body.deductions:
         conn.execute(
-            """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, reason, evidence_url, created_by)
-               VALUES (%s, 'deposit_deduction', %s, %s, %s, %s)""",
-            (stay_id, d.amount_paise, d.reason, d.evidence_url, user.id),
+            """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, reason, evidence_url, evidence_upload_id,
+                                           created_by)
+               VALUES (%s, 'deposit_deduction', %s, %s, %s, %s, %s)""",
+            (stay_id, d.amount_paise, d.reason, d.evidence_url, d.evidence_upload_id, user.id),
         )
     if body.refund_paise:
         conn.execute(

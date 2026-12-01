@@ -70,9 +70,16 @@ class SafeStayBadge(BaseModel):
     last_cctv_check: datetime | None
 
 
+class LastCctvCheck(BaseModel):
+    checked_at: datetime
+    cameras_total: int
+    cameras_working: int
+
+
 class ComplianceStatus(BaseModel):
     documents: list[DocumentStatus]
     badge: SafeStayBadge | None
+    last_cctv: LastCctvCheck | None = None
 
 
 def _doc(row: dict) -> dict:
@@ -129,7 +136,10 @@ def compliance(property_id: UUID, user: CurrentUser = Depends(require(*ANY_OPERA
            FROM compliance_status WHERE property_id = %s ORDER BY doc_type""", (property_id,)).fetchall()
     badge = conn.execute("SELECT * FROM safe_stay_badge WHERE property_id = %s",
                          (property_id,)).fetchone()
-    return {"documents": docs, "badge": badge}
+    last_cctv = conn.execute(
+        """SELECT checked_at, cameras_total, cameras_working FROM cctv_checks
+           WHERE property_id = %s ORDER BY checked_at DESC LIMIT 1""", (property_id,)).fetchone()
+    return {"documents": docs, "badge": badge, "last_cctv": last_cctv}
 
 
 REGISTER_COLUMNS = [

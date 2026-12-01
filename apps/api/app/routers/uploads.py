@@ -15,7 +15,7 @@ from app.pagination import Page, PageParams, decode_cursor, make_page, page_para
 
 router = APIRouter(tags=["uploads"])
 
-Purpose = Literal["listing_photo", "compliance_doc", "id_document", "cctv_photo", "review_photo"]
+Purpose = Literal["listing_photo", "compliance_doc", "id_document", "cctv_photo", "review_photo", "deduction_photo"]
 PhotoLabel = Literal["room", "bathroom", "food", "building", "other"]
 
 
@@ -24,7 +24,7 @@ class UploadIn(BaseModel):
     content_type: str = Field(description="Allowed per purpose: images (JPEG/PNG/WebP) and/or PDF")
     size_bytes: int = Field(gt=0, description="Exact size; it is part of the upload signature")
     property_id: UUID | None = Field(default=None, description="listing_photo, review_photo, compliance_doc, "
-                                     "cctv_photo")
+                                     "cctv_photo, deduction_photo")
     resident_id: UUID | None = Field(default=None, description="id_document")
     doc_kind: str | None = Field(default=None, description="id_document only: passport, voter_id, "
                                  "driving_licence, pan or aadhaar_masked (UIDAI masked Aadhaar). Full "

@@ -32,8 +32,9 @@ def test_badge_requires_verified_docs_and_working_cctv(client, db, world, girls_
     client.post(f"/v1/properties/{pid}/cctv-checks", headers=world["warden"]["h"],
                 json={"cameras_total": 6, "cameras_working": 4,
                       "upload_id": completed_upload(db, world["warden"]["id"], pid, "cctv_photo", "image/jpeg")})
-    badge = client.get(f"/v1/properties/{pid}/compliance", headers=h).json()["badge"]
-    assert badge["eligible"] is False and badge["reasons"] == ["cctv:2_not_working"]
+    status = client.get(f"/v1/properties/{pid}/compliance", headers=h).json()
+    assert status["badge"]["eligible"] is False and status["badge"]["reasons"] == ["cctv:2_not_working"]
+    assert status["last_cctv"]["cameras_total"] == 6 and status["last_cctv"]["cameras_working"] == 4
 
     client.post(f"/v1/properties/{pid}/cctv-checks", headers=world["warden"]["h"],
                 json={"cameras_total": 6, "cameras_working": 6,

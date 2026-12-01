@@ -13497,6 +13497,16 @@
                 "type": "null"
               }
             ]
+          },
+          "last_cctv": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastCctvCheck"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -13755,6 +13765,19 @@
               }
             ],
             "title": "Evidence Url"
+          },
+          "evidence_upload_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Upload Id",
+            "description": "Completed upload, purpose deduction_photo"
           }
         },
         "type": "object",
@@ -14179,6 +14202,30 @@
           "created_at"
         ],
         "title": "IdDocument"
+      },
+      "LastCctvCheck": {
+        "properties": {
+          "checked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Checked At"
+          },
+          "cameras_total": {
+            "type": "integer",
+            "title": "Cameras Total"
+          },
+          "cameras_working": {
+            "type": "integer",
+            "title": "Cameras Working"
+          }
+        },
+        "type": "object",
+        "required": [
+          "checked_at",
+          "cameras_total",
+          "cameras_working"
+        ],
+        "title": "LastCctvCheck"
       },
       "LedgerEntry": {
         "properties": {
@@ -16434,6 +16481,19 @@
             ],
             "title": "Stay Months"
           },
+          "bed_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bed Id",
+            "description": "The held bed (accepted and confirmed bookings)"
+          },
           "bed": {
             "anyOf": [
               {
@@ -16512,6 +16572,7 @@
           "booking_amount_paise",
           "move_in_date",
           "stay_months",
+          "bed_id",
           "bed",
           "respond_by",
           "hold_expires_at",
@@ -18388,6 +18449,30 @@
               }
             ],
             "title": "Revoked At"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "The person's name, on team listings only"
+          },
+          "phone_last4": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Last4",
+            "description": "Last 4 mobile digits, on team listings only"
           }
         },
         "type": "object",
@@ -19769,7 +19854,8 @@
               "compliance_doc",
               "id_document",
               "cctv_photo",
-              "review_photo"
+              "review_photo",
+              "deduction_photo"
             ],
             "title": "Purpose"
           },
@@ -19795,7 +19881,7 @@
               }
             ],
             "title": "Property Id",
-            "description": "listing_photo, review_photo, compliance_doc, cctv_photo"
+            "description": "listing_photo, review_photo, compliance_doc, cctv_photo, deduction_photo"
           },
           "resident_id": {
             "anyOf": [
@@ -19845,7 +19931,8 @@
               "compliance_doc",
               "id_document",
               "cctv_photo",
-              "review_photo"
+              "review_photo",
+              "deduction_photo"
             ],
             "title": "Purpose"
           },

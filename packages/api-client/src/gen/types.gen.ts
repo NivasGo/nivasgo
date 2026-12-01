@@ -384,6 +384,7 @@ export type ComplianceStatus = {
      */
     documents: Array<DocumentStatus>;
     badge: SafeStayBadge | null;
+    last_cctv?: LastCctvCheck | null;
 };
 
 /**
@@ -552,6 +553,12 @@ export type Deduction = {
      * Evidence Url
      */
     evidence_url?: string | null;
+    /**
+     * Evidence Upload Id
+     *
+     * Completed upload, purpose deduction_photo
+     */
+    evidence_upload_id?: string | null;
 };
 
 /**
@@ -794,6 +801,24 @@ export type IdDocument = {
      * Created At
      */
     created_at: string;
+};
+
+/**
+ * LastCctvCheck
+ */
+export type LastCctvCheck = {
+    /**
+     * Checked At
+     */
+    checked_at: string;
+    /**
+     * Cameras Total
+     */
+    cameras_total: number;
+    /**
+     * Cameras Working
+     */
+    cameras_working: number;
 };
 
 /**
@@ -1935,6 +1960,12 @@ export type OwnerRequest = {
      * Stay Months
      */
     stay_months: number | null;
+    /**
+     * Bed Id
+     *
+     * The held bed (accepted and confirmed bookings)
+     */
+    bed_id: string | null;
     bed: AppRoutersRequestsBedRef | null;
     /**
      * Respond By
@@ -3030,6 +3061,18 @@ export type RoleGrant = {
      * Revoked At
      */
     revoked_at: string | null;
+    /**
+     * Name
+     *
+     * The person's name, on team listings only
+     */
+    name?: string | null;
+    /**
+     * Phone Last4
+     *
+     * Last 4 mobile digits, on team listings only
+     */
+    phone_last4?: string | null;
 };
 
 /**
@@ -3806,7 +3849,7 @@ export type UploadIn = {
     /**
      * Purpose
      */
-    purpose: 'listing_photo' | 'compliance_doc' | 'id_document' | 'cctv_photo' | 'review_photo';
+    purpose: 'listing_photo' | 'compliance_doc' | 'id_document' | 'cctv_photo' | 'review_photo' | 'deduction_photo';
     /**
      * Content Type
      *
@@ -3822,7 +3865,7 @@ export type UploadIn = {
     /**
      * Property Id
      *
-     * listing_photo, review_photo, compliance_doc, cctv_photo
+     * listing_photo, review_photo, compliance_doc, cctv_photo, deduction_photo
      */
     property_id?: string | null;
     /**
@@ -3850,7 +3893,7 @@ export type UploadResult = {
     /**
      * Purpose
      */
-    purpose: 'listing_photo' | 'compliance_doc' | 'id_document' | 'cctv_photo' | 'review_photo';
+    purpose: 'listing_photo' | 'compliance_doc' | 'id_document' | 'cctv_photo' | 'review_photo' | 'deduction_photo';
     /**
      * Status
      */
