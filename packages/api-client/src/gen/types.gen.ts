@@ -538,6 +538,24 @@ export type Dashboard = {
 };
 
 /**
+ * DecisionIn
+ */
+export type DecisionIn = {
+    /**
+     * Decision
+     *
+     * publish a pending review; reject it; remove a published one; keep a flagged one up
+     */
+    decision: 'publish' | 'reject' | 'remove' | 'keep';
+    /**
+     * Reason
+     *
+     * Required to reject or remove; shown to the author
+     */
+    reason?: string | null;
+};
+
+/**
  * Deduction
  */
 export type Deduction = {
@@ -661,6 +679,16 @@ export type FileAccess = {
      * Expires At
      */
     expires_at: string;
+};
+
+/**
+ * FlagIn
+ */
+export type FlagIn = {
+    /**
+     * Reason
+     */
+    reason: string;
 };
 
 /**
@@ -966,6 +994,16 @@ export type ListingCard = {
      */
     distance_m: number | null;
     /**
+     * Rating
+     *
+     * Bayesian average of published reviews (1-5)
+     */
+    rating?: number | null;
+    /**
+     * Review Count
+     */
+    review_count?: number;
+    /**
      * Photo Count
      */
     photo_count: number;
@@ -1116,6 +1154,16 @@ export type ListingDetail = {
      * Nearby
      */
     nearby: Array<NearbyPlace>;
+    /**
+     * Published reviews; null when none
+     */
+    reviews?: ReviewSummary | null;
+    /**
+     * Reply Minutes
+     *
+     * Median time to the owner's first reply to a request, last 90 days (3+ requests)
+     */
+    reply_minutes?: number | null;
     /**
      * Updated At
      */
@@ -1531,6 +1579,110 @@ export type MfaState = {
 };
 
 /**
+ * ModerationPage
+ */
+export type ModerationPage = {
+    /**
+     * Items
+     */
+    items: Array<ModerationReview>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
+};
+
+/**
+ * ModerationReview
+ */
+export type ModerationReview = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Author Display
+     */
+    author_display: string;
+    /**
+     * Stayed Months
+     */
+    stayed_months: number;
+    /**
+     * Still Living There
+     */
+    still_living_there: boolean;
+    /**
+     * Month
+     *
+     * YYYY-MM the review was written
+     */
+    month: string;
+    /**
+     * Overall
+     */
+    overall: number;
+    /**
+     * Safety
+     */
+    safety: number;
+    /**
+     * Cleanliness
+     */
+    cleanliness: number;
+    /**
+     * Food
+     */
+    food: number | null;
+    /**
+     * Owner Warden
+     */
+    owner_warden: number;
+    /**
+     * Value
+     */
+    value: number;
+    /**
+     * Body
+     */
+    body: string;
+    /**
+     * Owner Reply
+     */
+    owner_reply: string | null;
+    /**
+     * Owner Reply At
+     */
+    owner_reply_at: string | null;
+    /**
+     * Photos
+     */
+    photos: Array<string>;
+    /**
+     * Status
+     */
+    status: 'pending' | 'published' | 'rejected' | 'removed';
+    /**
+     * Flagged Reason
+     */
+    flagged_reason: string | null;
+    /**
+     * Deposit Outcome
+     */
+    deposit_outcome: 'full' | 'partial' | 'not_yet' | null;
+    /**
+     * Property
+     */
+    property: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
  * MonthReport
  */
 export type MonthReport = {
@@ -1633,6 +1785,48 @@ export type MoveOutIn = {
      * Refund Ref
      */
     refund_ref?: string | null;
+};
+
+/**
+ * MyReview
+ */
+export type MyReview = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Property
+     */
+    property: string;
+    /**
+     * Slug
+     */
+    slug: string;
+    /**
+     * Status
+     */
+    status: 'pending' | 'published' | 'rejected' | 'removed';
+    /**
+     * Moderation Reason
+     */
+    moderation_reason: string | null;
+    /**
+     * Overall
+     */
+    overall: number;
+    /**
+     * Body
+     */
+    body: string;
+    /**
+     * Owner Reply
+     */
+    owner_reply: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
 };
 
 /**
@@ -2027,6 +2221,102 @@ export type OwnerRequestPage = {
      * Hours a held bed waits for the booking amount
      */
     hold_hours: number;
+};
+
+/**
+ * OwnerReview
+ */
+export type OwnerReview = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Author Display
+     */
+    author_display: string;
+    /**
+     * Stayed Months
+     */
+    stayed_months: number;
+    /**
+     * Still Living There
+     */
+    still_living_there: boolean;
+    /**
+     * Month
+     *
+     * YYYY-MM the review was written
+     */
+    month: string;
+    /**
+     * Overall
+     */
+    overall: number;
+    /**
+     * Safety
+     */
+    safety: number;
+    /**
+     * Cleanliness
+     */
+    cleanliness: number;
+    /**
+     * Food
+     */
+    food: number | null;
+    /**
+     * Owner Warden
+     */
+    owner_warden: number;
+    /**
+     * Value
+     */
+    value: number;
+    /**
+     * Body
+     */
+    body: string;
+    /**
+     * Owner Reply
+     */
+    owner_reply: string | null;
+    /**
+     * Owner Reply At
+     */
+    owner_reply_at: string | null;
+    /**
+     * Photos
+     */
+    photos: Array<string>;
+    /**
+     * Status
+     */
+    status: 'pending' | 'published' | 'rejected' | 'removed';
+    /**
+     * Flagged Reason
+     */
+    flagged_reason: string | null;
+    /**
+     * Deposit Outcome
+     */
+    deposit_outcome: 'full' | 'partial' | 'not_yet' | null;
+};
+
+/**
+ * OwnerReviewPage
+ */
+export type OwnerReviewPage = {
+    /**
+     * Items
+     */
+    items: Array<OwnerReview>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
 };
 
 /**
@@ -3026,6 +3316,92 @@ export type PropertySummary = {
 };
 
 /**
+ * PublicReview
+ *
+ * No personal data beyond the first name and occupation the author agreed to show.
+ */
+export type PublicReview = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Author Display
+     */
+    author_display: string;
+    /**
+     * Stayed Months
+     */
+    stayed_months: number;
+    /**
+     * Still Living There
+     */
+    still_living_there: boolean;
+    /**
+     * Month
+     *
+     * YYYY-MM the review was written
+     */
+    month: string;
+    /**
+     * Overall
+     */
+    overall: number;
+    /**
+     * Safety
+     */
+    safety: number;
+    /**
+     * Cleanliness
+     */
+    cleanliness: number;
+    /**
+     * Food
+     */
+    food: number | null;
+    /**
+     * Owner Warden
+     */
+    owner_warden: number;
+    /**
+     * Value
+     */
+    value: number;
+    /**
+     * Body
+     */
+    body: string;
+    /**
+     * Owner Reply
+     */
+    owner_reply: string | null;
+    /**
+     * Owner Reply At
+     */
+    owner_reply_at: string | null;
+    /**
+     * Photos
+     */
+    photos: Array<string>;
+};
+
+/**
+ * PublicReviewPage
+ */
+export type PublicReviewPage = {
+    /**
+     * Items
+     */
+    items: Array<PublicReview>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
+};
+
+/**
  * PublishResult
  */
 export type PublishResult = {
@@ -3165,6 +3541,16 @@ export type Reminded = {
      * Each reminder carried a pay link (online payment is set up)
      */
     with_pay_link: boolean;
+};
+
+/**
+ * ReplyIn
+ */
+export type ReplyIn = {
+    /**
+     * Text
+     */
+    text: string;
 };
 
 /**
@@ -3391,6 +3777,140 @@ export type ReverseIn = {
      * Reason
      */
     reason: string;
+};
+
+/**
+ * ReviewIn
+ */
+export type ReviewIn = {
+    /**
+     * Stay Id
+     */
+    stay_id: string;
+    /**
+     * Safety
+     */
+    safety: number;
+    /**
+     * Cleanliness
+     */
+    cleanliness: number;
+    /**
+     * Food
+     *
+     * Required when the PG includes food
+     */
+    food?: number | null;
+    /**
+     * Owner Warden
+     */
+    owner_warden: number;
+    /**
+     * Value
+     */
+    value: number;
+    /**
+     * Deposit Outcome
+     *
+     * Only after moving out
+     */
+    deposit_outcome?: 'full' | 'partial' | 'not_yet' | null;
+    /**
+     * Body
+     */
+    body: string;
+    /**
+     * Photo Ids
+     *
+     * Review photos uploaded by you (purpose review_photo)
+     */
+    photo_ids?: Array<string>;
+};
+
+/**
+ * ReviewSummary
+ */
+export type ReviewSummary = {
+    /**
+     * Rating
+     *
+     * Bayesian average (pulled towards the platform mean when reviews are few)
+     */
+    rating: number;
+    /**
+     * Average
+     */
+    average: number;
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Safety
+     */
+    safety: number;
+    /**
+     * Cleanliness
+     */
+    cleanliness: number;
+    /**
+     * Food
+     */
+    food: number | null;
+    /**
+     * Owner Warden
+     */
+    owner_warden: number;
+    /**
+     * Value
+     */
+    value: number;
+    /**
+     * Deposit Refund Percent
+     *
+     * Movers-out who got the deposit back in full (3+ answers)
+     */
+    deposit_refund_percent: number | null;
+};
+
+/**
+ * ReviewableStay
+ */
+export type ReviewableStay = {
+    /**
+     * Stay Id
+     */
+    stay_id: string;
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Property
+     */
+    property: string;
+    /**
+     * Slug
+     */
+    slug: string;
+    /**
+     * Stayed From
+     */
+    stayed_from: string;
+    /**
+     * Stayed Until
+     */
+    stayed_until: string | null;
+    /**
+     * Food Included
+     */
+    food_included: boolean;
+    /**
+     * Author Display
+     *
+     * How the review will be signed (first name · occupation)
+     */
+    author_display: string;
 };
 
 /**
@@ -7225,7 +7745,7 @@ export type SearchListingsData = {
         /**
          * Sort
          */
-        sort?: 'relevance' | 'rent' | 'distance' | 'updated';
+        sort?: 'relevance' | 'rent' | 'distance' | 'updated' | 'rating';
         /**
          * Cursor
          *
@@ -11305,6 +11825,639 @@ export type SimulatedCompleteResponses = {
 };
 
 export type SimulatedCompleteResponse = SimulatedCompleteResponses[keyof SimulatedCompleteResponses];
+
+export type ReviewableStaysData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/reviewable-stays';
+};
+
+export type ReviewableStaysErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ReviewableStaysError = ReviewableStaysErrors[keyof ReviewableStaysErrors];
+
+export type ReviewableStaysResponses = {
+    /**
+     * Response Reviewable Stays
+     *
+     * Successful Response
+     */
+    200: Array<ReviewableStay>;
+};
+
+export type ReviewableStaysResponse = ReviewableStaysResponses[keyof ReviewableStaysResponses];
+
+export type WriteReviewData = {
+    body: ReviewIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/reviews';
+};
+
+export type WriteReviewErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type WriteReviewError = WriteReviewErrors[keyof WriteReviewErrors];
+
+export type WriteReviewResponses = {
+    /**
+     * Successful Response
+     */
+    201: MyReview;
+};
+
+export type WriteReviewResponse = WriteReviewResponses[keyof WriteReviewResponses];
+
+export type MyReviewsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/reviews';
+};
+
+export type MyReviewsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type MyReviewsError = MyReviewsErrors[keyof MyReviewsErrors];
+
+export type MyReviewsResponses = {
+    /**
+     * Response My Reviews
+     *
+     * Successful Response
+     */
+    200: Array<MyReview>;
+};
+
+export type MyReviewsResponse = MyReviewsResponses[keyof MyReviewsResponses];
+
+export type DeleteMyReviewData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Review Id
+         */
+        review_id: string;
+    };
+    query?: never;
+    url: '/v1/reviews/{review_id}';
+};
+
+export type DeleteMyReviewErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type DeleteMyReviewError = DeleteMyReviewErrors[keyof DeleteMyReviewErrors];
+
+export type DeleteMyReviewResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteMyReviewResponse = DeleteMyReviewResponses[keyof DeleteMyReviewResponses];
+
+export type ListingReviewsData = {
+    body?: never;
+    path: {
+        /**
+         * Slug
+         */
+        slug: string;
+    };
+    query?: {
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/public/listings/{slug}/reviews';
+};
+
+export type ListingReviewsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListingReviewsError = ListingReviewsErrors[keyof ListingReviewsErrors];
+
+export type ListingReviewsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PublicReviewPage;
+};
+
+export type ListingReviewsResponse = ListingReviewsResponses[keyof ListingReviewsResponses];
+
+export type PropertyReviewsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Property Id
+         */
+        property_id: string;
+    };
+    query?: {
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/properties/{property_id}/reviews';
+};
+
+export type PropertyReviewsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type PropertyReviewsError = PropertyReviewsErrors[keyof PropertyReviewsErrors];
+
+export type PropertyReviewsResponses = {
+    /**
+     * Successful Response
+     */
+    200: OwnerReviewPage;
+};
+
+export type PropertyReviewsResponse = PropertyReviewsResponses[keyof PropertyReviewsResponses];
+
+export type ReplyToReviewData = {
+    body: ReplyIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Review Id
+         */
+        review_id: string;
+    };
+    query?: never;
+    url: '/v1/owner/reviews/{review_id}/reply';
+};
+
+export type ReplyToReviewErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ReplyToReviewError = ReplyToReviewErrors[keyof ReplyToReviewErrors];
+
+export type ReplyToReviewResponses = {
+    /**
+     * Successful Response
+     */
+    200: OwnerReview;
+};
+
+export type ReplyToReviewResponse = ReplyToReviewResponses[keyof ReplyToReviewResponses];
+
+export type FlagReviewData = {
+    body: FlagIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Review Id
+         */
+        review_id: string;
+    };
+    query?: never;
+    url: '/v1/owner/reviews/{review_id}/flag';
+};
+
+export type FlagReviewErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type FlagReviewError = FlagReviewErrors[keyof FlagReviewErrors];
+
+export type FlagReviewResponses = {
+    /**
+     * Successful Response
+     */
+    200: OwnerReview;
+};
+
+export type FlagReviewResponse = FlagReviewResponses[keyof FlagReviewResponses];
+
+export type ReviewQueueData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * State
+         */
+        state?: 'pending' | 'flagged';
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/admin/reviews';
+};
+
+export type ReviewQueueErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ReviewQueueError = ReviewQueueErrors[keyof ReviewQueueErrors];
+
+export type ReviewQueueResponses = {
+    /**
+     * Successful Response
+     */
+    200: ModerationPage;
+};
+
+export type ReviewQueueResponse = ReviewQueueResponses[keyof ReviewQueueResponses];
+
+export type ModerateReviewData = {
+    body: DecisionIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Review Id
+         */
+        review_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/reviews/{review_id}/decision';
+};
+
+export type ModerateReviewErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ModerateReviewError = ModerateReviewErrors[keyof ModerateReviewErrors];
+
+export type ModerateReviewResponses = {
+    /**
+     * Successful Response
+     */
+    200: ModerationReview;
+};
+
+export type ModerateReviewResponse = ModerateReviewResponses[keyof ModerateReviewResponses];
 
 export type HealthData = {
     body?: never;

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptVisitTimeData, AcceptVisitTimeErrors, AcceptVisitTimeResponses, AddBedData, AddBedErrors, AddBedResponses, AddCctvCheckData, AddCctvCheckErrors, AddCctvCheckResponses, AddDocumentData, AddDocumentErrors, AddDocumentResponses, AddToShortlistData, AddToShortlistErrors, AddToShortlistResponses, ApprovePhotoData, ApprovePhotoErrors, ApprovePhotoResponses, BedMapData, BedMapErrors, BedMapResponses, BookingCandidateBedsData, BookingCandidateBedsErrors, BookingCandidateBedsResponses, CancelBookingData, CancelBookingErrors, CancelBookingResponses, CancelVisitData, CancelVisitErrors, CancelVisitResponses, CashfreeWebhookData, CashfreeWebhookErrors, CashfreeWebhookResponses, CompleteUploadData, CompleteUploadErrors, CompleteUploadResponses, ComplianceData, ComplianceErrors, ComplianceResponses, ConfirmVacancyData, ConfirmVacancyErrors, ConfirmVacancyResponses, CreatePaymentLinkData, CreatePaymentLinkErrors, CreatePaymentLinkResponses, CreatePropertyData, CreatePropertyErrors, CreatePropertyResponses, CreateRoleGrantData, CreateRoleGrantErrors, CreateRoleGrantResponses, CreateRoomData, CreateRoomErrors, CreateRoomResponses, CreateUploadData, CreateUploadErrors, CreateUploadResponses, DashboardData, DashboardErrors, DashboardResponses, DeletePhotoData, DeletePhotoErrors, DeletePhotoResponses, EditBedData, EditBedErrors, EditBedResponses, EditPhotoData, EditPhotoErrors, EditPhotoResponses, EditPropertyData, EditPropertyErrors, EditPropertyResponses, EditRoomData, EditRoomErrors, EditRoomResponses, GeocodeAddressData, GeocodeAddressErrors, GeocodeAddressResponses, GetListingData, GetListingErrors, GetListingResponses, GetNotificationSettingsData, GetNotificationSettingsErrors, GetNotificationSettingsResponses, GetPayLinkData, GetPayLinkErrors, GetPayLinkResponses, GetPlatformFeeData, GetPlatformFeeErrors, GetPlatformFeeResponses, GetVisitHoursData, GetVisitHoursErrors, GetVisitHoursResponses, GiveNoticeData, GiveNoticeErrors, GiveNoticeResponses, HealthData, HealthErrors, HealthResponses, LedgerDocumentData, LedgerDocumentErrors, LedgerDocumentResponses, ListCitiesData, ListCitiesErrors, ListCitiesResponses, ListLocalitiesData, ListLocalitiesErrors, ListLocalitiesResponses, ListPropertiesData, ListPropertiesErrors, ListPropertiesResponses, ListResidentsData, ListResidentsErrors, ListResidentsResponses, ListRoleGrantsData, ListRoleGrantsErrors, ListRoleGrantsResponses, ListShortlistData, ListShortlistErrors, ListShortlistResponses, LogoutData, LogoutErrors, LogoutResponses, MeData, MeErrors, MeResponses, MoveInData, MoveInErrors, MoveInResponses, MoveOutData, MoveOutErrors, MoveOutResponses, MyBookingsData, MyBookingsErrors, MyBookingsResponses, MyOpenRequestsData, MyOpenRequestsErrors, MyOpenRequestsResponses, MyVisitsData, MyVisitsErrors, MyVisitsResponses, OnboardOwnerData, OnboardOwnerErrors, OnboardOwnerResponses, OnlinePaymentsData, OnlinePaymentsErrors, OnlinePaymentsResponses, OwnerAcceptBookingData, OwnerAcceptBookingErrors, OwnerAcceptBookingResponses, OwnerCancelBookingData, OwnerCancelBookingErrors, OwnerCancelBookingResponses, OwnerCompleteVisitData, OwnerCompleteVisitErrors, OwnerCompleteVisitResponses, OwnerConfirmVisitData, OwnerConfirmVisitErrors, OwnerConfirmVisitResponses, OwnerDeclineBookingData, OwnerDeclineBookingErrors, OwnerDeclineBookingResponses, OwnerDeclineVisitData, OwnerDeclineVisitErrors, OwnerDeclineVisitResponses, OwnerMarkBookingPaidData, OwnerMarkBookingPaidErrors, OwnerMarkBookingPaidResponses, OwnerProposeVisitTimeData, OwnerProposeVisitTimeErrors, OwnerProposeVisitTimeResponses, OwnerRequestsData, OwnerRequestsErrors, OwnerRequestsResponses, PayBookingAmountData, PayBookingAmountErrors, PayBookingAmountResponses, PayLinkReceiptData, PayLinkReceiptErrors, PayLinkReceiptResponses, PaymentStatusData, PaymentStatusErrors, PaymentStatusResponses, PendingRentData, PendingRentErrors, PendingRentResponses, PhotoQueueData, PhotoQueueErrors, PhotoQueueResponses, PropertyBedMapData, PropertyBedMapErrors, PropertyBedMapResponses, PropertyPaymentsData, PropertyPaymentsErrors, PropertyPaymentsResponses, PropertyPhotosData, PropertyPhotosErrors, PropertyPhotosResponses, PropertySettingsData, PropertySettingsErrors, PropertySettingsResponses, PublishListingData, PublishListingErrors, PublishListingResponses, RazorpayWebhookData, RazorpayWebhookErrors, RazorpayWebhookResponses, ReadFileData, ReadFileErrors, ReadFileResponses, RecordPaymentData, RecordPaymentErrors, RecordPaymentResponses, RefreshData, RefreshErrors, RefreshResponses, RefundPaymentData, RefundPaymentErrors, RefundPaymentResponses, RegisterPushTokenData, RegisterPushTokenErrors, RegisterPushTokenResponses, RejectPhotoData, RejectPhotoErrors, RejectPhotoResponses, RemindPendingRentData, RemindPendingRentErrors, RemindPendingRentResponses, RemoveFromShortlistData, RemoveFromShortlistErrors, RemoveFromShortlistResponses, RentRollCsvData, RentRollCsvErrors, RentRollCsvResponses, RentRollPdfData, RentRollPdfErrors, RentRollPdfResponses, ReportsData, ReportsErrors, ReportsResponses, RequestBookingData, RequestBookingErrors, RequestBookingResponses, RequestOtpData, RequestOtpErrors, RequestOtpResponses, RequestVisitData, RequestVisitErrors, RequestVisitResponses, RescheduleVisitData, RescheduleVisitErrors, RescheduleVisitResponses, ResidentDetailData, ResidentDetailErrors, ResidentDetailResponses, ResidentRegisterData, ResidentRegisterErrors, ResidentRegisterPdfData, ResidentRegisterPdfErrors, ResidentRegisterPdfResponses, ResidentRegisterResponses, ResolvePlaceData, ResolvePlaceErrors, ResolvePlaceResponses, ReverseEntryData, ReverseEntryErrors, ReverseEntryResponses, RevokeRoleGrantData, RevokeRoleGrantErrors, RevokeRoleGrantResponses, RunBillingData, RunBillingErrors, RunBillingResponses, SearchListingsData, SearchListingsErrors, SearchListingsResponses, SearchPlacesData, SearchPlacesErrors, SearchPlacesResponses, SesEventsWebhookData, SesEventsWebhookErrors, SesEventsWebhookResponses, SetPaymentAccountData, SetPaymentAccountErrors, SetPaymentAccountResponses, SetPlatformFeeData, SetPlatformFeeErrors, SetPlatformFeeResponses, SetPoliceVerificationData, SetPoliceVerificationErrors, SetPoliceVerificationResponses, SetVisitHoursData, SetVisitHoursErrors, SetVisitHoursResponses, ShortlistIdsData, ShortlistIdsErrors, ShortlistIdsResponses, SimulatedCompleteData, SimulatedCompleteErrors, SimulatedCompleteResponses, SimulatedOrderData, SimulatedOrderErrors, SimulatedOrderResponses, SimulatedWebhookData, SimulatedWebhookErrors, SimulatedWebhookResponses, SitemapDataData, SitemapDataErrors, SitemapDataResponses, StartLinkPaymentData, StartLinkPaymentErrors, StartLinkPaymentResponses, StartMoveInConsentData, StartMoveInConsentErrors, StartMoveInConsentResponses, StatementData, StatementErrors, StatementResponses, TotpConfirmData, TotpConfirmErrors, TotpConfirmResponses, TotpEnrollData, TotpEnrollErrors, TotpEnrollResponses, TotpVerifyData, TotpVerifyErrors, TotpVerifyResponses, UpdateMeData, UpdateMeErrors, UpdateMeResponses, UpdateNotificationSettingsData, UpdateNotificationSettingsErrors, UpdateNotificationSettingsResponses, VacancyData, VacancyErrors, VacancyResponses, VerifyDocumentData, VerifyDocumentErrors, VerifyDocumentResponses, VerifyMoveInConsentData, VerifyMoveInConsentErrors, VerifyMoveInConsentResponses, VerifyOtpData, VerifyOtpErrors, VerifyOtpResponses, VisitSlotsData, VisitSlotsErrors, VisitSlotsResponses, WhatsappReceiveWebhookData, WhatsappReceiveWebhookErrors, WhatsappReceiveWebhookResponses, WhatsappVerifyWebhookData, WhatsappVerifyWebhookErrors, WhatsappVerifyWebhookResponses } from './types.gen';
+import type { AcceptVisitTimeData, AcceptVisitTimeErrors, AcceptVisitTimeResponses, AddBedData, AddBedErrors, AddBedResponses, AddCctvCheckData, AddCctvCheckErrors, AddCctvCheckResponses, AddDocumentData, AddDocumentErrors, AddDocumentResponses, AddToShortlistData, AddToShortlistErrors, AddToShortlistResponses, ApprovePhotoData, ApprovePhotoErrors, ApprovePhotoResponses, BedMapData, BedMapErrors, BedMapResponses, BookingCandidateBedsData, BookingCandidateBedsErrors, BookingCandidateBedsResponses, CancelBookingData, CancelBookingErrors, CancelBookingResponses, CancelVisitData, CancelVisitErrors, CancelVisitResponses, CashfreeWebhookData, CashfreeWebhookErrors, CashfreeWebhookResponses, CompleteUploadData, CompleteUploadErrors, CompleteUploadResponses, ComplianceData, ComplianceErrors, ComplianceResponses, ConfirmVacancyData, ConfirmVacancyErrors, ConfirmVacancyResponses, CreatePaymentLinkData, CreatePaymentLinkErrors, CreatePaymentLinkResponses, CreatePropertyData, CreatePropertyErrors, CreatePropertyResponses, CreateRoleGrantData, CreateRoleGrantErrors, CreateRoleGrantResponses, CreateRoomData, CreateRoomErrors, CreateRoomResponses, CreateUploadData, CreateUploadErrors, CreateUploadResponses, DashboardData, DashboardErrors, DashboardResponses, DeleteMyReviewData, DeleteMyReviewErrors, DeleteMyReviewResponses, DeletePhotoData, DeletePhotoErrors, DeletePhotoResponses, EditBedData, EditBedErrors, EditBedResponses, EditPhotoData, EditPhotoErrors, EditPhotoResponses, EditPropertyData, EditPropertyErrors, EditPropertyResponses, EditRoomData, EditRoomErrors, EditRoomResponses, FlagReviewData, FlagReviewErrors, FlagReviewResponses, GeocodeAddressData, GeocodeAddressErrors, GeocodeAddressResponses, GetListingData, GetListingErrors, GetListingResponses, GetNotificationSettingsData, GetNotificationSettingsErrors, GetNotificationSettingsResponses, GetPayLinkData, GetPayLinkErrors, GetPayLinkResponses, GetPlatformFeeData, GetPlatformFeeErrors, GetPlatformFeeResponses, GetVisitHoursData, GetVisitHoursErrors, GetVisitHoursResponses, GiveNoticeData, GiveNoticeErrors, GiveNoticeResponses, HealthData, HealthErrors, HealthResponses, LedgerDocumentData, LedgerDocumentErrors, LedgerDocumentResponses, ListCitiesData, ListCitiesErrors, ListCitiesResponses, ListingReviewsData, ListingReviewsErrors, ListingReviewsResponses, ListLocalitiesData, ListLocalitiesErrors, ListLocalitiesResponses, ListPropertiesData, ListPropertiesErrors, ListPropertiesResponses, ListResidentsData, ListResidentsErrors, ListResidentsResponses, ListRoleGrantsData, ListRoleGrantsErrors, ListRoleGrantsResponses, ListShortlistData, ListShortlistErrors, ListShortlistResponses, LogoutData, LogoutErrors, LogoutResponses, MeData, MeErrors, MeResponses, ModerateReviewData, ModerateReviewErrors, ModerateReviewResponses, MoveInData, MoveInErrors, MoveInResponses, MoveOutData, MoveOutErrors, MoveOutResponses, MyBookingsData, MyBookingsErrors, MyBookingsResponses, MyOpenRequestsData, MyOpenRequestsErrors, MyOpenRequestsResponses, MyReviewsData, MyReviewsErrors, MyReviewsResponses, MyVisitsData, MyVisitsErrors, MyVisitsResponses, OnboardOwnerData, OnboardOwnerErrors, OnboardOwnerResponses, OnlinePaymentsData, OnlinePaymentsErrors, OnlinePaymentsResponses, OwnerAcceptBookingData, OwnerAcceptBookingErrors, OwnerAcceptBookingResponses, OwnerCancelBookingData, OwnerCancelBookingErrors, OwnerCancelBookingResponses, OwnerCompleteVisitData, OwnerCompleteVisitErrors, OwnerCompleteVisitResponses, OwnerConfirmVisitData, OwnerConfirmVisitErrors, OwnerConfirmVisitResponses, OwnerDeclineBookingData, OwnerDeclineBookingErrors, OwnerDeclineBookingResponses, OwnerDeclineVisitData, OwnerDeclineVisitErrors, OwnerDeclineVisitResponses, OwnerMarkBookingPaidData, OwnerMarkBookingPaidErrors, OwnerMarkBookingPaidResponses, OwnerProposeVisitTimeData, OwnerProposeVisitTimeErrors, OwnerProposeVisitTimeResponses, OwnerRequestsData, OwnerRequestsErrors, OwnerRequestsResponses, PayBookingAmountData, PayBookingAmountErrors, PayBookingAmountResponses, PayLinkReceiptData, PayLinkReceiptErrors, PayLinkReceiptResponses, PaymentStatusData, PaymentStatusErrors, PaymentStatusResponses, PendingRentData, PendingRentErrors, PendingRentResponses, PhotoQueueData, PhotoQueueErrors, PhotoQueueResponses, PropertyBedMapData, PropertyBedMapErrors, PropertyBedMapResponses, PropertyPaymentsData, PropertyPaymentsErrors, PropertyPaymentsResponses, PropertyPhotosData, PropertyPhotosErrors, PropertyPhotosResponses, PropertyReviewsData, PropertyReviewsErrors, PropertyReviewsResponses, PropertySettingsData, PropertySettingsErrors, PropertySettingsResponses, PublishListingData, PublishListingErrors, PublishListingResponses, RazorpayWebhookData, RazorpayWebhookErrors, RazorpayWebhookResponses, ReadFileData, ReadFileErrors, ReadFileResponses, RecordPaymentData, RecordPaymentErrors, RecordPaymentResponses, RefreshData, RefreshErrors, RefreshResponses, RefundPaymentData, RefundPaymentErrors, RefundPaymentResponses, RegisterPushTokenData, RegisterPushTokenErrors, RegisterPushTokenResponses, RejectPhotoData, RejectPhotoErrors, RejectPhotoResponses, RemindPendingRentData, RemindPendingRentErrors, RemindPendingRentResponses, RemoveFromShortlistData, RemoveFromShortlistErrors, RemoveFromShortlistResponses, RentRollCsvData, RentRollCsvErrors, RentRollCsvResponses, RentRollPdfData, RentRollPdfErrors, RentRollPdfResponses, ReplyToReviewData, ReplyToReviewErrors, ReplyToReviewResponses, ReportsData, ReportsErrors, ReportsResponses, RequestBookingData, RequestBookingErrors, RequestBookingResponses, RequestOtpData, RequestOtpErrors, RequestOtpResponses, RequestVisitData, RequestVisitErrors, RequestVisitResponses, RescheduleVisitData, RescheduleVisitErrors, RescheduleVisitResponses, ResidentDetailData, ResidentDetailErrors, ResidentDetailResponses, ResidentRegisterData, ResidentRegisterErrors, ResidentRegisterPdfData, ResidentRegisterPdfErrors, ResidentRegisterPdfResponses, ResidentRegisterResponses, ResolvePlaceData, ResolvePlaceErrors, ResolvePlaceResponses, ReverseEntryData, ReverseEntryErrors, ReverseEntryResponses, ReviewableStaysData, ReviewableStaysErrors, ReviewableStaysResponses, ReviewQueueData, ReviewQueueErrors, ReviewQueueResponses, RevokeRoleGrantData, RevokeRoleGrantErrors, RevokeRoleGrantResponses, RunBillingData, RunBillingErrors, RunBillingResponses, SearchListingsData, SearchListingsErrors, SearchListingsResponses, SearchPlacesData, SearchPlacesErrors, SearchPlacesResponses, SesEventsWebhookData, SesEventsWebhookErrors, SesEventsWebhookResponses, SetPaymentAccountData, SetPaymentAccountErrors, SetPaymentAccountResponses, SetPlatformFeeData, SetPlatformFeeErrors, SetPlatformFeeResponses, SetPoliceVerificationData, SetPoliceVerificationErrors, SetPoliceVerificationResponses, SetVisitHoursData, SetVisitHoursErrors, SetVisitHoursResponses, ShortlistIdsData, ShortlistIdsErrors, ShortlistIdsResponses, SimulatedCompleteData, SimulatedCompleteErrors, SimulatedCompleteResponses, SimulatedOrderData, SimulatedOrderErrors, SimulatedOrderResponses, SimulatedWebhookData, SimulatedWebhookErrors, SimulatedWebhookResponses, SitemapDataData, SitemapDataErrors, SitemapDataResponses, StartLinkPaymentData, StartLinkPaymentErrors, StartLinkPaymentResponses, StartMoveInConsentData, StartMoveInConsentErrors, StartMoveInConsentResponses, StatementData, StatementErrors, StatementResponses, TotpConfirmData, TotpConfirmErrors, TotpConfirmResponses, TotpEnrollData, TotpEnrollErrors, TotpEnrollResponses, TotpVerifyData, TotpVerifyErrors, TotpVerifyResponses, UpdateMeData, UpdateMeErrors, UpdateMeResponses, UpdateNotificationSettingsData, UpdateNotificationSettingsErrors, UpdateNotificationSettingsResponses, VacancyData, VacancyErrors, VacancyResponses, VerifyDocumentData, VerifyDocumentErrors, VerifyDocumentResponses, VerifyMoveInConsentData, VerifyMoveInConsentErrors, VerifyMoveInConsentResponses, VerifyOtpData, VerifyOtpErrors, VerifyOtpResponses, VisitSlotsData, VisitSlotsErrors, VisitSlotsResponses, WhatsappReceiveWebhookData, WhatsappReceiveWebhookErrors, WhatsappReceiveWebhookResponses, WhatsappVerifyWebhookData, WhatsappVerifyWebhookErrors, WhatsappVerifyWebhookResponses, WriteReviewData, WriteReviewErrors, WriteReviewResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -1300,6 +1300,120 @@ export const simulatedOrder = <ThrowOnError extends boolean = false>(options: Op
  */
 export const simulatedComplete = <ThrowOnError extends boolean = false>(options: Options<SimulatedCompleteData, ThrowOnError>): RequestResult<SimulatedCompleteResponses, SimulatedCompleteErrors, ThrowOnError> => (options.client ?? client).post<SimulatedCompleteResponses, SimulatedCompleteErrors, ThrowOnError>({
     url: '/v1/payments/simulated/{reference}/complete',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Reviewable Stays
+ *
+ * Stays you can review now (you lived there 30+ days, or moved out in the last 12 months).
+ */
+export const reviewableStays = <ThrowOnError extends boolean = false>(options?: Options<ReviewableStaysData, ThrowOnError>): RequestResult<ReviewableStaysResponses, ReviewableStaysErrors, ThrowOnError> => (options?.client ?? client).get<ReviewableStaysResponses, ReviewableStaysErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/me/reviewable-stays',
+    ...options
+});
+
+/**
+ * Write Review
+ */
+export const writeReview = <ThrowOnError extends boolean = false>(options: Options<WriteReviewData, ThrowOnError>): RequestResult<WriteReviewResponses, WriteReviewErrors, ThrowOnError> => (options.client ?? client).post<WriteReviewResponses, WriteReviewErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/reviews',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * My Reviews
+ */
+export const myReviews = <ThrowOnError extends boolean = false>(options?: Options<MyReviewsData, ThrowOnError>): RequestResult<MyReviewsResponses, MyReviewsErrors, ThrowOnError> => (options?.client ?? client).get<MyReviewsResponses, MyReviewsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/me/reviews',
+    ...options
+});
+
+/**
+ * Delete My Review
+ *
+ * Withdraw your review (it disappears from the listing at once).
+ */
+export const deleteMyReview = <ThrowOnError extends boolean = false>(options: Options<DeleteMyReviewData, ThrowOnError>): RequestResult<DeleteMyReviewResponses, DeleteMyReviewErrors, ThrowOnError> => (options.client ?? client).delete<DeleteMyReviewResponses, DeleteMyReviewErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/reviews/{review_id}',
+    ...options
+});
+
+/**
+ * Listing Reviews
+ */
+export const listingReviews = <ThrowOnError extends boolean = false>(options: Options<ListingReviewsData, ThrowOnError>): RequestResult<ListingReviewsResponses, ListingReviewsErrors, ThrowOnError> => (options.client ?? client).get<ListingReviewsResponses, ListingReviewsErrors, ThrowOnError>({ url: '/v1/public/listings/{slug}/reviews', ...options });
+
+/**
+ * Property Reviews
+ *
+ * Published reviews of your PG (and ones you flagged), newest first.
+ */
+export const propertyReviews = <ThrowOnError extends boolean = false>(options: Options<PropertyReviewsData, ThrowOnError>): RequestResult<PropertyReviewsResponses, PropertyReviewsErrors, ThrowOnError> => (options.client ?? client).get<PropertyReviewsResponses, PropertyReviewsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/properties/{property_id}/reviews',
+    ...options
+});
+
+/**
+ * Reply To Review
+ *
+ * One public reply per review (replacing it keeps the latest). No contact details.
+ */
+export const replyToReview = <ThrowOnError extends boolean = false>(options: Options<ReplyToReviewData, ThrowOnError>): RequestResult<ReplyToReviewResponses, ReplyToReviewErrors, ThrowOnError> => (options.client ?? client).put<ReplyToReviewResponses, ReplyToReviewErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/owner/reviews/{review_id}/reply',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Flag Review
+ *
+ * Ask moderators to look again (false claims, personal data). The review stays up meanwhile.
+ */
+export const flagReview = <ThrowOnError extends boolean = false>(options: Options<FlagReviewData, ThrowOnError>): RequestResult<FlagReviewResponses, FlagReviewErrors, ThrowOnError> => (options.client ?? client).post<FlagReviewResponses, FlagReviewErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/owner/reviews/{review_id}/flag',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Review Queue
+ *
+ * Reviews waiting for a decision (oldest first), or published ones an owner flagged.
+ */
+export const reviewQueue = <ThrowOnError extends boolean = false>(options?: Options<ReviewQueueData, ThrowOnError>): RequestResult<ReviewQueueResponses, ReviewQueueErrors, ThrowOnError> => (options?.client ?? client).get<ReviewQueueResponses, ReviewQueueErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/reviews',
+    ...options
+});
+
+/**
+ * Moderate Review
+ */
+export const moderateReview = <ThrowOnError extends boolean = false>(options: Options<ModerateReviewData, ThrowOnError>): RequestResult<ModerateReviewResponses, ModerateReviewErrors, ThrowOnError> => (options.client ?? client).post<ModerateReviewResponses, ModerateReviewErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/reviews/{review_id}/decision',
     ...options,
     headers: {
         'Content-Type': 'application/json',

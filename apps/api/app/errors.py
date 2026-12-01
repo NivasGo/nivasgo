@@ -100,6 +100,12 @@ ERROR_CODES: dict[str, str] = {
     "file_not_found": "File not found.",
     # notifications
     "template_missing": "No active template is registered for this event, channel and language.",
+    # reviews
+    "review_not_allowed": "Only residents who stayed 30+ days (or moved out in the last 12 months) can review.",
+    "review_contains_contact": "Remove phone numbers, emails and links from the text.",
+    "review_not_found": "Review not found.",
+    "review_not_published": "Only a published review can get a reply.",
+    "review_wrong_state": "The review is not in a state that allows this.",
     # payments
     "online_payments_unavailable": "Online payment is not set up for this PG; pay the PG directly.",
     "payments_unavailable": "The payment gateway is not reachable right now; try again shortly.",

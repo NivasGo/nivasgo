@@ -24,7 +24,7 @@ from app.uploads import public_photo_url
 
 IST = ZoneInfo("Asia/Kolkata")
 
-Sort = Literal["relevance", "rent", "distance", "updated"]
+Sort = Literal["relevance", "rent", "distance", "updated", "rating"]
 Gender = Literal["boys", "girls", "coed"]
 Kind = Literal["pg", "hostel", "coliving"]
 
@@ -131,6 +131,7 @@ WITH beds AS (
            p.food_included, p.veg_only, p.amenities,
            agg.available_beds, agg.rent_from_paise, agg.sharing_options, agg.has_ac, agg.has_non_ac,
            pv.last_verified_at, coalesce(b.eligible, false) AS verified,
+           rs.bayesian_rating AS rating, coalesce(rs.review_count, 0)::int AS review_count,
            CASE WHEN %(anchored)s THEN round(ST_Distance(p.public_location, %(anchor)s::geography)::numeric, -2)::int
            END AS distance_m
     FROM properties p
@@ -139,6 +140,7 @@ WITH beds AS (
     JOIN agg                 ON agg.property_id = p.id
     JOIN property_vacancy pv ON pv.property_id = p.id
     LEFT JOIN safe_stay_badge b ON b.property_id = p.id
+    LEFT JOIN property_review_stats rs ON rs.property_id = p.id
     WHERE p.listed
       AND c.slug = %(city)s
       AND pv.last_verified_at > now() - make_interval(days => %(fresh_days)s)
@@ -170,6 +172,10 @@ _SORTS: dict[str, tuple[str, str, Any]] = {
              lambda r: [r["rent_from_paise"], str(r["id"])]),
     "distance": ("distance_m ASC, id ASC", "(distance_m, id) > (%(c0)s::int, %(c1)s::uuid)",
                  lambda r: [r["distance_m"], str(r["id"])]),
+    # Bayesian rating (property_review_stats): listings without reviews come last.
+    "rating": ("coalesce(rating, 0) DESC, id DESC",
+               "(coalesce(rating, 0), id) < (%(c0)s::numeric, %(c1)s::uuid)",
+               lambda r: [str(r["rating"] or 0), str(r["id"])]),
     "updated": ("last_verified_at DESC, id DESC", "(last_verified_at, id) < (%(c0)s::timestamptz, %(c1)s::uuid)",
                 lambda r: [r["last_verified_at"].isoformat(), str(r["id"])]),
 }
@@ -249,15 +255,17 @@ def cards_by_id(conn: psycopg.Connection, ids: list[UUID]) -> dict[UUID, dict]:
                            FILTER (WHERE ba.sharing IS NOT NULL), '{}') AS sharing_options,
                   coalesce(bool_or(ba.ac), false) AS has_ac, coalesce(bool_or(NOT ba.ac), false) AS has_non_ac,
                   pv.last_verified_at, coalesce(b.eligible, false) AS verified, NULL::int AS distance_m,
-                  coalesce(pv.last_verified_at > now() - make_interval(days => %(fresh)s), false) AS fresh
+                  coalesce(pv.last_verified_at > now() - make_interval(days => %(fresh)s), false) AS fresh,
+                  rs.bayesian_rating AS rating, coalesce(rs.review_count, 0)::int AS review_count
            FROM properties p
            JOIN localities l ON l.id = p.locality_id
            JOIN cities c ON c.slug = l.city_slug
            JOIN property_vacancy pv ON pv.property_id = p.id
            LEFT JOIN safe_stay_badge b ON b.property_id = p.id
            LEFT JOIN bed_availability ba ON ba.property_id = p.id
+           LEFT JOIN property_review_stats rs ON rs.property_id = p.id
            WHERE p.id = ANY(%(ids)s)
-           GROUP BY p.id, l.id, c.slug, pv.last_verified_at, b.eligible""",
+           GROUP BY p.id, l.id, c.slug, pv.last_verified_at, b.eligible, rs.bayesian_rating, rs.review_count""",
         {"ids": ids, "fresh": settings.vacancy_fresh_days}).fetchall()
     return {r["id"]: r for r in _with_photos(conn, rows)}
 
@@ -321,8 +329,17 @@ def listing_detail(conn: psycopg.Connection, slug: str) -> dict:
                FROM properties p JOIN landmarks lm ON ST_DWithin(p.public_location, lm.location, 6000)
                WHERE p.id = %s ORDER BY distance_m LIMIT 4""", (p["id"],)).fetchall()
 
+    stats = conn.execute("SELECT * FROM property_review_stats WHERE property_id = %s", (p["id"],)).fetchone()
+    reply = conn.execute("SELECT median_reply_minutes FROM property_reply_times WHERE property_id = %s",
+                         (p["id"],)).fetchone()
+
     available = [r for r in rooms if r["available_beds"]]
     return p | {
+        "reviews": ({"rating": stats["bayesian_rating"], "average": stats["average_rating"],
+                     "count": stats["review_count"], "safety": stats["safety"], "cleanliness": stats["cleanliness"],
+                     "food": stats["food"], "owner_warden": stats["owner_warden"], "value": stats["value"],
+                     "deposit_refund_percent": stats["deposit_refund_percent"]} if stats else None),
+        "reply_minutes": reply["median_reply_minutes"] if reply else None,
         "rooms": rooms,
         "available_beds": sum(r["available_beds"] or 0 for r in rooms),
         "rent_from_paise": min((r["rent_paise"] for r in (available or rooms)), default=None),

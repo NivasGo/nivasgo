@@ -19,6 +19,7 @@ from app.routers import (
     properties,
     public,
     requests,
+    reviews,
     shortlist,
     stays,
     uploads,
@@ -66,6 +67,7 @@ TAGS = [
                                          "bed holds. Address and phones are shared only after acceptance."},
     {"name": "payments", "description": "Online payments through the gateway's split settlement: paying, "
      "pay links, receipts and invoices, platform fee (off by default)."},
+    {"name": "reviews", "description": "Verified-stay reviews: writing, owner replies, moderation."},
     {"name": "admin", "description": "Platform staff operations (TOTP required)."},
     {"name": "webhooks", "description": "Provider webhooks (WhatsApp, SES, payment gateways). "
                                         "Signature-verified, idempotent."},
@@ -88,7 +90,7 @@ errors.install(app)
 v1 = APIRouter(prefix="/v1", responses=errors.PROBLEM_RESPONSES)
 for r in (auth.router, users.router, properties.router, stays.router, ledger.router, compliance.router,
           uploads.router, public.router, shortlist.router,
-          requests.router, owner.router, payments.router):
+          requests.router, owner.router, payments.router, reviews.router):
     v1.include_router(r)
 
 
