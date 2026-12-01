@@ -141,7 +141,7 @@ def test_edit_listing_and_publish(client, db, world, pg):
     assert r.status_code == 200, r.text
     s = r.json()
     assert s["locality_slug"] == "kondapur" and s["has_location"] and s["booking_amount_paise"] == 150000
-    assert s["food_menu"] == {"mon": {"breakfast": "Idli"}}
+    assert s["food_menu"] == {"mon": {"breakfast": "Idli", "lunch": None, "dinner": None}}
     assert db.execute("SELECT locality FROM properties").fetchone()[0] == "Kondapur"
     assert db.execute("SELECT ST_Distance(location, public_location) > 100 FROM properties").fetchone()[0]
     bad = client.patch(f"/v1/properties/{pg['id']}", headers=h, json={"amenities": ["jacuzzi"]})
