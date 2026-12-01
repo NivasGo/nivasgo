@@ -95,6 +95,7 @@ def test_outbox_drain_marks_sent(db, client, world, girls_pg):
     post(client, wa_payload("o1", world["owner"]["phone"], "vacancy"))
     import psycopg
     from psycopg.rows import dict_row
+
     from tests.conftest import TEST_DSN
     with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
         assert drain(c, LogSender()) == 1
