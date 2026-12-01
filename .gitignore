@@ -37,3 +37,6 @@ Thumbs.db
 desktop.ini
 .idea/
 *.swp
+
+# Next.js regenerates this (dev and build write different paths)
+next-env.d.ts

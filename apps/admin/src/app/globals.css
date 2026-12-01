@@ -1,0 +1,26 @@
+@import "tailwindcss";
+@import "@nivasgo/ui-tokens/theme.css";
+
+/* docs/design/README.md: Inter for everything, Noto Sans Telugu for Telugu (line-height 1.6),
+   body 14px, never below 11px. */
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink-900);
+    background: var(--color-ground);
+  }
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+  :lang(te) {
+    font-family: var(--font-telugu);
+    line-height: 1.6;
+  }
+  a {
+    color: var(--color-teal-700);
+  }
+  a:hover {
+    color: var(--color-teal-800);
+  }
+}
