@@ -6,6 +6,7 @@ import {
   requestOtp,
   retryAfter,
   verifyOtp,
+  type Client,
   type Me,
 } from "@nivasgo/api-client";
 import type { Locale } from "@nivasgo/i18n";
@@ -40,6 +41,8 @@ type Session = {
     language: Locale,
   ) => Promise<Failure | null>;
   logout: () => Promise<void>;
+  /** An authenticated client; refreshes the access token once if it expired. Null when logged out. */
+  withAuth: <T>(fn: (client: Client) => Promise<T & { error?: unknown }>) => Promise<T | null>;
 };
 
 const SessionContext = createContext<Session | null>(null);
@@ -93,6 +96,24 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         if (!data) return { code: problemCode(error), retryAfter: retryAfter(error) };
         await adopt(data);
         return null;
+      },
+      async withAuth(fn) {
+        if (!accessToken.current) return null;
+        let result = await fn(createApiClient(API_URL, undefined, accessToken.current));
+        const code = result.error ? problemCode(result.error) : null;
+        if (code === "token_expired" || code === "unauthenticated") {
+          const stored = await SecureStore.getItemAsync(REFRESH_KEY);
+          if (!stored) return null;
+          const { data } = await refresh({ client: anonymous(), body: { refresh_token: stored } });
+          if (!data) {
+            accessToken.current = null;
+            setUser(null);
+            return null;
+          }
+          await adopt(data);
+          result = await fn(createApiClient(API_URL, undefined, data.access_token));
+        }
+        return result;
       },
       async logout() {
         if (accessToken.current) {
