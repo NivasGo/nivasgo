@@ -268,7 +268,7 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
             make_verified(conn, acting_as(conn, owner["user_id"]), admin, prop, food, i)
 
         if with_photos:
-            photos = [(BUILDINGS[i % len(BUILDINGS)], "building"), (ROOMS[i % len(ROOMS)], "room"),
+            photos = [(ROOMS[i % len(ROOMS)], "room"), (BUILDINGS[i % len(BUILDINGS)], "building"),
                       (ROOMS[(i + 4) % len(ROOMS)], "room"), (FOOD[i % len(FOOD)], "food")]
             for order, (file, label) in enumerate(photos if food else photos[:3]):
                 upload_demo_photo(conn, acting_as(conn, owner["user_id"]), admin, prop, file, label, order)

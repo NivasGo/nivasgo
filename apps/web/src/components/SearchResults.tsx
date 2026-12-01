@@ -1,0 +1,242 @@
+import { listLocalities, problemCode, searchListings, type ListingCard } from "@nivasgo/api-client";
+import { errorMessage, t, type Locale } from "@nivasgo/i18n";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+import { FiltersButton, FiltersSidebar } from "@/components/Filters";
+import { ResultRow } from "@/components/ListingCards";
+import { MapView, type MapCircle, type MapPin } from "@/components/MapView";
+import { SortSelect } from "@/components/SortSelect";
+import { publicClient } from "@/lib/api";
+import { activeFilterCount, searchHref, type SearchQuery } from "@/lib/search";
+import { savedIds } from "@/lib/shortlist";
+
+export type Crumb = { href?: string; label: string };
+
+/**
+ * Search results page body (docs/design/screens/web/Search.dc.html): breadcrumb, title + counts,
+ * filters, sort, list or map, cursor pages. Used by /search and the SEO pages under /pg.
+ * `strict` turns unknown city/locality into a 404 (SEO pages) instead of an inline message.
+ */
+export async function SearchResults({
+  locale,
+  query,
+  near,
+  view,
+  title,
+  crumbs,
+  strict = false,
+  after,
+}: {
+  locale: Locale;
+  query: SearchQuery;
+  near?: string;
+  view?: "map";
+  title: (anchorName: string | null) => string;
+  crumbs: Crumb[];
+  strict?: boolean;
+  after?: (items: ListingCard[]) => ReactNode;
+}) {
+  const client = publicClient();
+  const [{ data, error }, saved] = await Promise.all([
+    searchListings({ client, query: view === "map" ? { ...query, limit: 100 } : query }),
+    savedIds(),
+  ]);
+  const code = data ? null : problemCode(error);
+  if (strict && (code === "city_not_found" || code === "locality_not_found")) notFound();
+
+  const anchorName = data?.anchor
+    ? locale === "te" && data.anchor.name_te
+      ? data.anchor.name_te
+      : data.anchor.name
+    : (near ?? null);
+  const heading = title(anchorName);
+  const summary = data
+    ? data.total_listings === 1
+      ? t(locale, "search.summaryOne", { beds: data.total_available_beds })
+      : t(locale, "search.summary", {
+          listings: data.total_listings,
+          beds: data.total_available_beds,
+        })
+    : "";
+
+  return (
+    <div className="mx-auto flex max-w-[1240px] flex-col gap-3 px-4 pb-10 pt-4 sm:px-6">
+      <nav aria-label={t(locale, "breadcrumb")} className="text-caption text-ink-600">
+        <ol className="flex flex-wrap items-center gap-1">
+          {crumbs.map((c, i) => (
+            <li key={i} className="flex items-center gap-1">
+              {i > 0 && <span aria-hidden>›</span>}
+              {c.href ? (
+                <Link href={c.href} className="text-ink-600">
+                  {c.label}
+                </Link>
+              ) : (
+                <span aria-current="page">{c.label}</span>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <div className="flex items-start gap-6">
+        <FiltersSidebar
+          query={query}
+          locale={locale}
+          near={near}
+          activeCount={activeFilterCount(query)}
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 className="text-[20px] font-bold">{heading}</h1>
+              {summary && <p className="text-[13px] text-ink-600">{summary}</p>}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="lg:hidden">
+                <FiltersButton
+                  query={query}
+                  locale={locale}
+                  near={near}
+                  activeCount={activeFilterCount(query)}
+                />
+              </span>
+              <SortSelect query={query} locale={locale} near={near} view={view} />
+              <Link
+                href={searchHref({
+                  ...query,
+                  cursor: undefined,
+                  near,
+                  view: view === "map" ? undefined : "map",
+                })}
+                className="flex h-11 items-center gap-1.5 rounded-control border border-line-input bg-ground px-3 text-ink-900 no-underline md:h-[34px]"
+              >
+                {view === "map" ? t(locale, "search.list") : t(locale, "search.map")}
+              </Link>
+            </div>
+          </div>
+
+          {!data ? (
+            <div role="alert" className="rounded-card-sm border border-line bg-ground p-6">
+              <p className="font-semibold">{errorMessage(locale, code ?? "generic")}</p>
+              <p className="mt-1 text-ink-700">{t(locale, "search.error")}</p>
+              <Link
+                href={searchHref({ ...query, cursor: undefined, near })}
+                className="mt-3 inline-flex min-h-11 items-center font-semibold"
+              >
+                {t(locale, "retry")}
+              </Link>
+            </div>
+          ) : data.items.length === 0 ? (
+            <div className="rounded-card-sm border border-line bg-ground p-6">
+              <p className="font-semibold">{t(locale, "search.empty.title")}</p>
+              <p className="mt-1 text-ink-700">{t(locale, "search.empty.body")}</p>
+            </div>
+          ) : view === "map" ? (
+            <ResultsMap locale={locale} items={data.items} query={query} />
+          ) : (
+            <>
+              <ul className="flex flex-col gap-3">
+                {data.items.map((card) => (
+                  <li key={card.id}>
+                    <ResultRow card={card} locale={locale} saved={saved.has(card.id)} />
+                  </li>
+                ))}
+              </ul>
+              {(query.cursor || data.next_cursor) && (
+                <nav
+                  aria-label={t(locale, "search.pages")}
+                  className="flex justify-center gap-2 pt-2"
+                >
+                  {query.cursor && (
+                    <Link
+                      href={searchHref({ ...query, cursor: undefined, near })}
+                      className="flex h-11 items-center rounded-control border border-line-input bg-ground px-4 text-ink-900 no-underline"
+                    >
+                      ‹ {t(locale, "search.firstPage")}
+                    </Link>
+                  )}
+                  {data.next_cursor && (
+                    <Link
+                      href={searchHref({ ...query, near }, { cursor: data.next_cursor })}
+                      className="flex h-11 items-center rounded-control bg-teal-700 px-4 font-semibold text-ground no-underline hover:text-ground"
+                    >
+                      {t(locale, "search.next")} ›
+                    </Link>
+                  )}
+                </nav>
+              )}
+              {after?.(data.items)}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Results grouped by locality: one pin per locality centre (never a property's point). */
+async function ResultsMap({
+  locale,
+  items,
+  query,
+}: {
+  locale: Locale;
+  items: ListingCard[];
+  query: SearchQuery;
+}) {
+  const { data: localities } = await listLocalities({
+    client: publicClient(3600),
+    path: { city: query.city },
+  });
+  const centre = new Map((localities ?? []).map((l) => [l.slug, l]));
+  const counts = new Map<string, number>();
+  for (const i of items) counts.set(i.locality_slug, (counts.get(i.locality_slug) ?? 0) + 1);
+  const pins: MapPin[] = [];
+  for (const [slug, count] of counts) {
+    const l = centre.get(slug);
+    if (!l) continue;
+    const place = locale === "te" && l.name_te ? l.name_te : l.name;
+    pins.push({
+      lat: l.lat,
+      lng: l.lng,
+      label: t(locale, "map.pgsIn", { count, place }),
+      href: searchHref({
+        ...query,
+        locality: slug,
+        landmark: undefined,
+        lat: undefined,
+        lng: undefined,
+        cursor: undefined,
+      }),
+    });
+  }
+  const anchor = query.locality ? centre.get(query.locality) : undefined;
+  const circles: MapCircle[] = anchor
+    ? [{ lat: anchor.lat, lng: anchor.lng, radiusM: (query.radius_km ?? 4) * 1000 }]
+    : [];
+  return (
+    <div className="flex flex-col gap-3">
+      <MapView
+        pins={pins}
+        circles={circles}
+        label={t(locale, "map.title")}
+        fallbackNote={t(locale, "map.localitiesOnly")}
+        failedNote={t(locale, "map.unavailable")}
+        height={420}
+      />
+      <p className="text-caption text-ink-600">{t(locale, "map.approximate")}</p>
+      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {pins.map((p) => (
+          <li key={p.label}>
+            <Link
+              href={p.href ?? "#"}
+              className="flex min-h-11 items-center rounded-control border border-line bg-ground px-3 text-ink-900 no-underline"
+            >
+              {p.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
