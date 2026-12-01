@@ -1,29 +1,140 @@
+"""Settings from environment variables. Defaults are for local development only; in production the
+app refuses to start while any secret still has its dev default (see `check_production_settings`)."""
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
-@dataclass(frozen=True)
+def _env(name: str, default: str = "") -> str:
+    return os.getenv(name, default)
+
+
+def _int(name: str, default: int) -> int:
+    return int(os.getenv(name, str(default)))
+
+
+def _bool(name: str, default: bool) -> bool:
+    return os.getenv(name, str(default)).lower() in ("1", "true", "yes")
+
+
+DEV_SECRET = "dev-only-change-me"
+
+
+@dataclass
 class Settings:
-    database_url: str = os.getenv("DATABASE_URL", "postgresql://postgres@localhost:5432/nivasgo")
-    # WhatsApp Cloud API (Meta) — webhook verification + signature check.
-    wa_verify_token: str = os.getenv("WA_VERIFY_TOKEN", "change-me")
-    wa_app_secret: str = os.getenv("WA_APP_SECRET", "change-me")
-    # Listings older than this are hidden from public search.
-    vacancy_fresh_days: int = int(os.getenv("VACANCY_FRESH_DAYS", "7"))
-    privacy_notice_version: str = os.getenv("PRIVACY_NOTICE_VERSION", "2026-11-v1")
-    # "development" | "staging" | "production". Seed and demo data refuse to run in production.
-    app_env: str = os.getenv("APP_ENV", "development")
+    # --- core -------------------------------------------------------------------------------
+    database_url: str = field(default_factory=lambda: _env("DATABASE_URL", "postgresql://postgres@localhost:5432/nivasgo"))
+    # "development" | "test" | "staging" | "production"
+    app_env: str = field(default_factory=lambda: _env("APP_ENV", "development"))
+    # HMAC key for cursors and OTP hashing (pepper). Long random string in production.
+    app_secret: str = field(default_factory=lambda: _env("APP_SECRET", DEV_SECRET))
+    # Behind Cloudflare/a load balancer: trust CF-Connecting-IP / X-Forwarded-For for client IPs.
+    trust_proxy_headers: bool = field(default_factory=lambda: _bool("TRUST_PROXY_HEADERS", False))
 
-    # Object storage: Cloudflare R2 in staging/production, MinIO locally. S3 API only.
-    s3_endpoint_url: str = os.getenv("S3_ENDPOINT_URL", "")
+    # --- product ----------------------------------------------------------------------------
+    vacancy_fresh_days: int = field(default_factory=lambda: _int("VACANCY_FRESH_DAYS", 7))
+    privacy_notice_version: str = field(default_factory=lambda: _env("PRIVACY_NOTICE_VERSION", "2026-11-v1"))
+    terms_version: str = field(default_factory=lambda: _env("TERMS_VERSION", "2026-11-v1"))
+
+    # --- auth (docs/adr/0013) ------------------------------------------------------------------
+    # "kid:secret,kid:secret" — the FIRST key signs; all keys verify (rotation, see runbook).
+    jwt_keys: str = field(default_factory=lambda: _env("JWT_KEYS", f"dev1:{DEV_SECRET}-jwt-signing-key-0001"))
+    jwt_issuer: str = "nivasgo-api"
+    access_token_ttl_seconds: int = field(default_factory=lambda: _int("ACCESS_TOKEN_TTL_SECONDS", 15 * 60))
+    refresh_token_ttl_days: int = field(default_factory=lambda: _int("REFRESH_TOKEN_TTL_DAYS", 30))
+    # Platform roles (and authority_user): shorter absolute lifetime + idle timeout + mandatory TOTP.
+    privileged_refresh_ttl_hours: int = field(default_factory=lambda: _int("PRIVILEGED_REFRESH_TTL_HOURS", 12))
+    privileged_idle_timeout_seconds: int = field(
+        default_factory=lambda: _int("PRIVILEGED_IDLE_TIMEOUT_SECONDS", 30 * 60))
+    # 32 bytes, base64. Encrypts TOTP secrets at rest (they must be recoverable, so not hashed).
+    totp_encryption_key: str = field(
+        default_factory=lambda: _env("TOTP_ENCRYPTION_KEY", "ZGV2LW9ubHktdG90cC1rZXktMzItYnl0ZXMtbG9uZyE="))
+    otp_ttl_seconds: int = 300
+    otp_max_attempts: int = 5
+    otp_length: int = 6
+    # Rate limits: (max events, window seconds)
+    otp_request_per_phone: tuple[int, int] = (3, 15 * 60)
+    otp_request_per_phone_daily: tuple[int, int] = (10, 24 * 3600)
+    otp_request_per_ip: tuple[int, int] = field(default_factory=lambda: (_int("OTP_REQUEST_PER_IP_HOURLY", 30), 3600))
+    otp_verify_per_ip: tuple[int, int] = field(default_factory=lambda: (_int("OTP_VERIFY_PER_IP_HOURLY", 60), 3600))
+
+    # --- object storage (docs/adr/0012, 0014) ----------------------------------------------------
+    s3_endpoint_url: str = field(default_factory=lambda: _env("S3_ENDPOINT_URL"))
     # Endpoint used inside presigned URLs (what browsers/phones can reach). Defaults to the above.
-    s3_public_endpoint_url: str = os.getenv("S3_PUBLIC_ENDPOINT_URL", "") or os.getenv("S3_ENDPOINT_URL", "")
-    s3_region: str = os.getenv("S3_REGION", "auto")
-    s3_bucket: str = os.getenv("S3_BUCKET", "nivasgo-dev")
-    s3_access_key_id: str = os.getenv("S3_ACCESS_KEY_ID", "")
-    s3_secret_access_key: str = os.getenv("S3_SECRET_ACCESS_KEY", "")
-    # Local dev only: create the bucket if it is missing. Never set in staging/production.
-    s3_auto_create_bucket: bool = os.getenv("S3_AUTO_CREATE_BUCKET", "false").lower() == "true"
+    s3_public_endpoint_url: str = field(
+        default_factory=lambda: _env("S3_PUBLIC_ENDPOINT_URL") or _env("S3_ENDPOINT_URL"))
+    s3_region: str = field(default_factory=lambda: _env("S3_REGION", "auto"))
+    s3_access_key_id: str = field(default_factory=lambda: _env("S3_ACCESS_KEY_ID"))
+    s3_secret_access_key: str = field(default_factory=lambda: _env("S3_SECRET_ACCESS_KEY"))
+    # Private: raw uploads, documents, IDs, CCTV. Media: approved WebP photos only, public via CDN.
+    s3_private_bucket: str = field(default_factory=lambda: _env("S3_PRIVATE_BUCKET", "nivasgo-private"))
+    s3_media_bucket: str = field(default_factory=lambda: _env("S3_MEDIA_BUCKET", "nivasgo-media"))
+    media_public_base_url: str = field(
+        default_factory=lambda: _env("MEDIA_PUBLIC_BASE_URL", "http://localhost:9100/nivasgo-media"))
+    # Local dev only: create buckets (and make media public-read). Never set in staging/production.
+    s3_auto_create_bucket: bool = field(default_factory=lambda: _bool("S3_AUTO_CREATE_BUCKET", False))
+    private_get_ttl_seconds: int = 300  # presigned GET for private files: 5 minutes max
+
+    # --- retention (pending legal review; see docs/runbooks) -----------------------------------
+    id_document_retention_days: int = field(default_factory=lambda: _int("ID_DOCUMENT_RETENTION_DAYS", 90))
+    resident_register_retention_days: int = field(
+        default_factory=lambda: _int("RESIDENT_REGISTER_RETENTION_DAYS", 3 * 365))
+
+    # --- notifications (docs/adr/0015) ---------------------------------------------------------
+    # Adapters per channel. "log" everywhere by default; nothing calls a real provider locally.
+    sms_adapter: str = field(default_factory=lambda: _env("SMS_ADAPTER", "log"))
+    whatsapp_adapter: str = field(default_factory=lambda: _env("WHATSAPP_ADAPTER", "log"))
+    email_adapter: str = field(default_factory=lambda: _env("EMAIL_ADAPTER", "smtp"))
+    push_adapter: str = field(default_factory=lambda: _env("PUSH_ADAPTER", "log"))
+    smtp_host: str = field(default_factory=lambda: _env("SMTP_HOST", "localhost"))
+    smtp_port: int = field(default_factory=lambda: _int("SMTP_PORT", 1025))
+    smtp_username: str = field(default_factory=lambda: _env("SMTP_USERNAME"))
+    smtp_password: str = field(default_factory=lambda: _env("SMTP_PASSWORD"))
+    smtp_starttls: bool = field(default_factory=lambda: _bool("SMTP_STARTTLS", False))
+    email_from: str = field(default_factory=lambda: _env("EMAIL_FROM", "NivasGo <no-reply@nivasgo.local>"))
+    ses_region: str = field(default_factory=lambda: _env("SES_REGION", "ap-south-1"))
+    ses_configuration_set: str = field(default_factory=lambda: _env("SES_CONFIGURATION_SET"))
+    # SNS topic ARNs allowed to post SES bounce/complaint notifications.
+    ses_sns_topic_arns: str = field(default_factory=lambda: _env("SES_SNS_TOPIC_ARNS"))
+    dlt_entity_id: str = field(default_factory=lambda: _env("DLT_ENTITY_ID", "PLACEHOLDER-DLT-ENTITY"))
+    sms_sender_header: str = field(default_factory=lambda: _env("SMS_SENDER_HEADER", "NIVSGO"))
+    # WhatsApp Cloud API (Meta): webhook verification, signature check, sender credentials.
+    wa_verify_token: str = field(default_factory=lambda: _env("WA_VERIFY_TOKEN", "change-me"))
+    wa_app_secret: str = field(default_factory=lambda: _env("WA_APP_SECRET", "change-me"))
+    wa_phone_number_id: str = field(default_factory=lambda: _env("WA_PHONE_NUMBER_ID"))
+    wa_access_token: str = field(default_factory=lambda: _env("WA_ACCESS_TOKEN"))
+    expo_access_token: str = field(default_factory=lambda: _env("EXPO_ACCESS_TOKEN"))
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env == "production"
+
+    @property
+    def dev_mirror_to_mailpit(self) -> bool:
+        """Copy SMS/WhatsApp/push messages into Mailpit so developers can read OTPs.
+        ONLY in development; never in test/staging/production."""
+        return self.app_env == "development"
 
 
 settings = Settings()
+
+
+def check_production_settings(s: Settings = settings) -> list[str]:
+    """Problems that must block a production start. Empty list = OK."""
+    if not s.is_production:
+        return []
+    problems = []
+    if DEV_SECRET in s.app_secret or len(s.app_secret) < 32:
+        problems.append("APP_SECRET must be a long random value")
+    if DEV_SECRET in s.jwt_keys:
+        problems.append("JWT_KEYS must not use the dev key")
+    if any(len(k.partition(":")[2]) < 32 for k in s.jwt_keys.split(",")):
+        problems.append("Every JWT key must be at least 32 characters")
+    if s.totp_encryption_key == Settings.__dataclass_fields__["totp_encryption_key"].default_factory():  # type: ignore[misc]
+        problems.append("TOTP_ENCRYPTION_KEY must be set")
+    if s.s3_auto_create_bucket:
+        problems.append("S3_AUTO_CREATE_BUCKET must be false")
+    if "log" in (s.sms_adapter, s.whatsapp_adapter, s.push_adapter):
+        problems.append("Notification adapters must not be 'log' in production")
+    if s.email_adapter == "smtp" and "localhost" in s.smtp_host:
+        problems.append("Email must not go to a local SMTP server in production")
+    return problems

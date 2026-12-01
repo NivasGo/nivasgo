@@ -17,15 +17,16 @@ import sys
 import time
 from datetime import timedelta
 from pathlib import Path
+from uuid import uuid4
 
 import httpx2
 import psycopg
 from psycopg.rows import dict_row
 
-from app import storage
-from app.auth import hash_token, new_token
+from app import storage, uploads
+from app.auth import CurrentUser, load_grants
 from app.config import settings
-from app.photos import ingest_photo
+from app.notifications.catalog import sync_templates
 
 PHOTOS_DIR = Path(os.getenv("SEED_PHOTOS_DIR", "/photos"))
 rng = random.Random(20261130)  # deterministic
@@ -80,38 +81,60 @@ def reset(conn: psycopg.Connection) -> None:
     conn.execute("TRUNCATE " + ", ".join(tables) + " RESTART IDENTITY CASCADE")
 
 
-def upload_demo_photo(conn, property_id, owner_id, file: str, label: str, order: int) -> None:
-    """Same path as a real upload: presigned PUT of the original, then server-side processing."""
-    raw_key = storage.raw_upload_key()
+def acting_as(conn, user_id) -> CurrentUser:
+    """The seed acts as a real person (no HTTP session): same authorization code paths."""
+    u = conn.execute("SELECT id, phone, name, language FROM users WHERE id = %s", (user_id,)).fetchone()
+    return CurrentUser(id=u["id"], phone=u["phone"], name=u["name"], language=u["language"], session_id=uuid4(),
+                       client="web", grants=load_grants(conn, user_id), mfa_satisfied=True)
+
+
+def upload_demo_photo(conn, owner: CurrentUser, admin: CurrentUser, property_id, file: str, label: str,
+                      order: int) -> None:
+    """Exactly the real upload path: presigned PUT -> complete (EXIF/GPS strip, WebP) -> moderation.
+    Marked is_demo, so production refuses them (app and database)."""
     data = (PHOTOS_DIR / file).read_bytes()
-    r = httpx2.put(storage.presign_put(raw_key, "image/jpeg"), content=data,
-                   headers={"Content-Type": "image/jpeg"}, timeout=30)
-    r.raise_for_status()
-    photo = ingest_photo(conn, property_id=property_id, raw_key=raw_key, label=label,
-                         uploaded_by=owner_id, sort_order=order, is_demo=True)
-    # Demo photos are pre-approved so listing screens have something to show.
-    conn.execute("UPDATE property_photos SET status = 'approved' WHERE id = %s", (photo["id"],))
+    ticket = uploads.create_upload(conn, owner, purpose="listing_photo", content_type="image/jpeg",
+                                   size_bytes=len(data), property_id=property_id)
+    httpx2.put(ticket["url"], content=data, headers=ticket["headers"], timeout=30).raise_for_status()
+    done = uploads.complete_upload(conn, owner, ticket["upload_id"], label=label, is_demo=True)
+    conn.execute("UPDATE photos SET sort_order = %s WHERE id = %s", (order, done["photo"]["id"]))
+    uploads.approve_photo(conn, admin, done["photo"]["id"])  # so listing screens have something to show
+
+
+# Demo people who can log in with phone OTP (fictional numbers). Grants: (role, operator index | None).
+DEMO_USERS = [
+    ("+919000019999", "Demo Admin", "en", [("platform_admin", None)], "admin console (OTP + TOTP)"),
+    ("+919000019998", "Demo Warden", "te", [("warden", 0)], "web /owner as warden of Sri Sai Hostels"),
+    ("+919000019997", "Demo Tenant", "en", [("tenant", None)], "web or mobile as a tenant"),
+]
+
+
+def make_user(conn, phone: str, name: str, language: str, grants: list[tuple[str, object]]) -> object:
+    uid = conn.execute(
+        """INSERT INTO users (phone, name, language, terms_version, terms_accepted_at, privacy_version,
+                              privacy_accepted_at)
+           VALUES (%s, %s, %s, %s, now(), %s, now()) RETURNING id""",
+        (phone, name, language, settings.terms_version, settings.privacy_notice_version)).fetchone()["id"]
+    for role, operator_id in grants:
+        conn.execute("INSERT INTO role_grants (user_id, role, operator_id) VALUES (%s, %s, %s)",
+                     (uid, role, operator_id))
+    return uid
 
 
 def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
-    tokens: list[str] = []
+    logins: list[str] = []
     owners = []
     for o in OPERATORS:
         op = conn.execute("INSERT INTO operators (name, phone, language) VALUES (%s,%s,%s) RETURNING id",
                           (o["name"], o["phone"], o["language"])).fetchone()["id"]
-        uid = conn.execute("""INSERT INTO app_users (operator_id, name, phone, role)
-                              VALUES (%s,%s,%s,'owner') RETURNING id""", (op, o["owner"], o["phone"])).fetchone()["id"]
-        token = new_token()
-        conn.execute("INSERT INTO api_tokens (token_sha256, user_id) VALUES (%s,%s)", (hash_token(token), uid))
-        tokens.append(f"{o['name']} owner ({o['owner']}): {token}")
+        uid = make_user(conn, o["phone"], o["owner"], o["language"], [("owner", op)])
+        logins.append(f"{o['phone']}  owner of {o['name']} (web /owner, mobile owner mode)")
         owners.append({"operator_id": op, "user_id": uid})
-
-    admin = conn.execute(
-        """INSERT INTO app_users (operator_id, name, phone, role)
-           VALUES (NULL, 'Demo Admin', '+919000019999', 'platform_admin') RETURNING id""").fetchone()["id"]
-    token = new_token()
-    conn.execute("INSERT INTO api_tokens (token_sha256, user_id) VALUES (%s,%s)", (hash_token(token), admin))
-    tokens.append(f"platform_admin (Demo Admin): {token}")
+    for phone, name, language, grants, where in DEMO_USERS:
+        make_user(conn, phone, name, language,
+                  [(role, owners[i]["operator_id"] if i is not None else None) for role, i in grants])
+        logins.append(f"{phone}  {name}: {where}")
+    admin = acting_as(conn, conn.execute("SELECT id FROM users WHERE phone = '+919000019999'").fetchone()["id"])
 
     phone_seq = 20000
     for i, (oi, name, policy, locality, city, lat, lng, food) in enumerate(PROPERTIES):
@@ -168,8 +191,8 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
             photos = [(BUILDINGS[i % len(BUILDINGS)], "building"), (ROOMS[i % len(ROOMS)], "room"),
                       (ROOMS[(i + 4) % len(ROOMS)], "room"), (FOOD[i % len(FOOD)], "food")]
             for order, (file, label) in enumerate(photos if food else photos[:3]):
-                upload_demo_photo(conn, prop, owner["user_id"], file, label, order)
-    return tokens
+                upload_demo_photo(conn, acting_as(conn, owner["user_id"]), admin, prop, file, label, order)
+    return logins
 
 
 def main() -> None:
@@ -197,15 +220,18 @@ def main() -> None:
     with psycopg.connect(settings.database_url, row_factory=dict_row) as conn:
         if a.reset:
             reset(conn)
-        elif conn.execute("SELECT 1 FROM operators LIMIT 1").fetchone():
+        sync_templates(conn)  # notification templates (placeholder provider IDs; see catalog.py)
+        if not a.reset and conn.execute("SELECT 1 FROM operators LIMIT 1").fetchone():
             print("seed: data already present, nothing to do (use --reset to start over)")
             return
-        tokens = seed(conn, with_photos)
+        logins = seed(conn, with_photos)
 
     print("seed: 3 operators, 12 properties, rooms, beds, residents and stays created.")
-    print("Dev API tokens (Authorization: Bearer <token>), shown once:")
-    for t in tokens:
-        print("  " + t)
+    print("Log in with phone OTP. Codes are not sent anywhere real: in development they appear in")
+    print("Mailpit (http://localhost:8125) and in the worker log. Demo phone numbers:")
+    for line in logins:
+        print("  " + line)
+    print("The admin console asks the Demo Admin to enrol TOTP (any authenticator app) on first login.")
 
 
 if __name__ == "__main__":

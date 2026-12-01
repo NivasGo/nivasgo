@@ -1,0 +1,182 @@
+"""The current user, notification preferences, push tokens and role grants."""
+from datetime import datetime, time
+from typing import Literal
+from uuid import UUID
+
+import psycopg
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel, Field
+
+from app.auth import (
+    OPERATOR_ROLES,
+    PRIVILEGED_ROLES,
+    CurrentUser,
+    active_operator,
+    audit,
+    current_user,
+    require,
+    require_authenticated,
+)
+from app.db import get_conn
+from app.errors import ApiError
+from app.routers.auth import Me, build_me
+from app.security.tokens import revoke_user_sessions
+
+router = APIRouter(tags=["users"])
+
+Channel = Literal["whatsapp", "sms_dlt", "email_ses", "push_expo"]
+Category = Literal["bookings", "payments", "owner_ops", "reviews", "system", "marketing"]
+Role = Literal["tenant", "owner", "warden", "staff", "platform_admin", "support", "finance", "moderator",
+               "authority_user"]
+
+
+@router.get("/me", response_model=Me)
+def me(user: CurrentUser = Depends(require_authenticated), conn: psycopg.Connection = Depends(get_conn)):
+    return build_me(conn, user.id, user.session_id)
+
+
+# --- notification preferences ---------------------------------------------------------------------
+class Preference(BaseModel):
+    category: Category
+    channel: Channel
+    enabled: bool
+
+
+class NotificationSettings(BaseModel):
+    quiet_hours_enabled: bool
+    quiet_hours_start: time = Field(description="IST")
+    quiet_hours_end: time = Field(description="IST")
+    preferences: list[Preference] = Field(description="Only categories/channels the user changed; "
+                                          "everything else is on. Security messages (OTP) are always on.")
+
+
+def _settings(conn, user_id) -> NotificationSettings:
+    u = conn.execute("SELECT quiet_hours_enabled, quiet_hours_start, quiet_hours_end FROM users WHERE id = %s",
+                     (user_id,)).fetchone()
+    prefs = conn.execute("""SELECT category, channel::text AS channel, enabled FROM notification_preferences
+                            WHERE user_id = %s ORDER BY category, channel""", (user_id,)).fetchall()
+    return NotificationSettings(**u, preferences=prefs)
+
+
+@router.get("/me/notification-settings", response_model=NotificationSettings)
+def get_notification_settings(user: CurrentUser = Depends(current_user),
+                              conn: psycopg.Connection = Depends(get_conn)):
+    return _settings(conn, user.id)
+
+
+@router.put("/me/notification-settings", response_model=NotificationSettings)
+def update_notification_settings(body: NotificationSettings, user: CurrentUser = Depends(current_user),
+                                 conn: psycopg.Connection = Depends(get_conn)):
+    conn.execute("""UPDATE users SET quiet_hours_enabled = %s, quiet_hours_start = %s, quiet_hours_end = %s
+                    WHERE id = %s""", (body.quiet_hours_enabled, body.quiet_hours_start, body.quiet_hours_end,
+                                       user.id))
+    for p in body.preferences:
+        conn.execute("""INSERT INTO notification_preferences (user_id, category, channel, enabled)
+                        VALUES (%s, %s, %s, %s) ON CONFLICT (user_id, category, channel)
+                        DO UPDATE SET enabled = EXCLUDED.enabled""", (user.id, p.category, p.channel, p.enabled))
+    return _settings(conn, user.id)
+
+
+# --- push tokens ----------------------------------------------------------------------------------
+class PushTokenIn(BaseModel):
+    token: str = Field(pattern=r"^Expo(nent)?PushToken\[.+\]$")
+    platform: Literal["ios", "android"]
+
+
+class PushTokenOut(BaseModel):
+    id: UUID
+    platform: Literal["ios", "android"]
+    created_at: datetime
+
+
+@router.post("/me/push-tokens", status_code=201, response_model=PushTokenOut)
+def register_push_token(body: PushTokenIn, user: CurrentUser = Depends(current_user),
+                        conn: psycopg.Connection = Depends(get_conn)):
+    return conn.execute(
+        """INSERT INTO push_tokens (user_id, token, platform) VALUES (%s, %s, %s)
+           ON CONFLICT (token) DO UPDATE SET user_id = EXCLUDED.user_id, revoked_at = NULL
+           RETURNING id, platform, created_at""", (user.id, body.token, body.platform)).fetchone()
+
+
+# --- role grants ----------------------------------------------------------------------------------
+class GrantIn(BaseModel):
+    phone: str = Field(pattern=r"^\+91[6-9]\d{9}$", description="The person's phone; an account is created "
+                       "if they have none (they accept the terms at first login)")
+    role: Role
+    operator_id: UUID | None = None
+    authority_org_id: UUID | None = None
+
+
+class RoleGrant(BaseModel):
+    id: UUID
+    user_id: UUID
+    role: Role
+    operator_id: UUID | None
+    authority_org_id: UUID | None
+    granted_at: datetime
+    revoked_at: datetime | None
+
+
+class RevokeIn(BaseModel):
+    reason: str = Field(min_length=5)
+
+
+GRANT_COLUMNS = "id, user_id, role::text AS role, operator_id, authority_org_id, granted_at, revoked_at"
+
+
+def _may_manage(user: CurrentUser, role: str, operator_id: UUID | None) -> bool:
+    """platform_admin (TOTP-verified): any grant. owner: warden/staff for their own operator."""
+    if user.role == "platform_admin":
+        return True
+    return user.role == "owner" and role in ("warden", "staff") and operator_id in user.operator_ids
+
+
+@router.post("/role-grants", status_code=201, response_model=RoleGrant)
+def create_role_grant(body: GrantIn, user: CurrentUser = Depends(require("platform_admin", "owner")),
+                      conn: psycopg.Connection = Depends(get_conn)):
+    if not _may_manage(user, body.role, body.operator_id):
+        raise ApiError(403, "forbidden")
+    if (body.role in OPERATOR_ROLES) != (body.operator_id is not None) or \
+            (body.role == "authority_user") != (body.authority_org_id is not None):
+        raise ApiError(422, "grant_invalid")
+    target = conn.execute("SELECT id FROM users WHERE phone = %s", (body.phone,)).fetchone() or conn.execute(
+        "INSERT INTO users (phone) VALUES (%s) RETURNING id", (body.phone,)).fetchone()
+    row = conn.execute(
+        f"""INSERT INTO role_grants (user_id, role, operator_id, authority_org_id, granted_by)
+            VALUES (%s, %s, %s, %s, %s) RETURNING {GRANT_COLUMNS}""",
+        (target["id"], body.role, body.operator_id, body.authority_org_id, user.id)).fetchone()
+    audit(conn, user.id, "role_grant.create", "role_grant", str(row["id"]),
+          {"user_id": str(target["id"]), "role": body.role, "operator_id": str(body.operator_id or ""),
+           "authority_org_id": str(body.authority_org_id or "")})
+    return row
+
+
+@router.post("/role-grants/{grant_id}/revoke", response_model=RoleGrant)
+def revoke_role_grant(grant_id: UUID, body: RevokeIn, user: CurrentUser = Depends(require("platform_admin", "owner")),
+                      conn: psycopg.Connection = Depends(get_conn)):
+    grant = conn.execute("SELECT * FROM role_grants WHERE id = %s AND revoked_at IS NULL", (grant_id,)).fetchone()
+    if not grant or not _may_manage(user, str(grant["role"]), grant["operator_id"]):
+        raise ApiError(404, "not_found")
+    row = conn.execute(
+        f"""UPDATE role_grants SET revoked_at = now(), revoked_by = %s, revoke_reason = %s WHERE id = %s
+            RETURNING {GRANT_COLUMNS}""", (user.id, body.reason, grant_id)).fetchone()
+    revoked_sessions = 0
+    if str(grant["role"]) in PRIVILEGED_ROLES:
+        # Losing a platform/authority role ends every session of that person immediately.
+        revoked_sessions = revoke_user_sessions(conn, grant["user_id"], "privileged_grant_revoked")
+    audit(conn, user.id, "role_grant.revoke", "role_grant", str(grant_id),
+          {"user_id": str(grant["user_id"]), "role": str(grant["role"]), "reason": body.reason,
+           "sessions_revoked": revoked_sessions})
+    return row
+
+
+@router.get("/role-grants", response_model=list[RoleGrant])
+def list_role_grants(operator_id: UUID | None = None, user: CurrentUser = Depends(require("platform_admin", "owner")),
+                     conn: psycopg.Connection = Depends(get_conn)):
+    """Active grants: an owner sees their operator's team; platform_admin can filter by operator."""
+    if user.role != "platform_admin":
+        operator_id = active_operator(user)
+    return conn.execute(
+        f"""SELECT {GRANT_COLUMNS} FROM role_grants
+            WHERE revoked_at IS NULL AND (%s::uuid IS NULL OR operator_id = %s) ORDER BY granted_at""",
+        (operator_id, operator_id)).fetchall()

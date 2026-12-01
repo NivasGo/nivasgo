@@ -3,6 +3,7 @@ import { t } from "@nivasgo/i18n";
 import { ApiStatus } from "@/components/ApiStatus";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { Logo } from "@/components/Logo";
+import { UserMenu } from "@/components/UserMenu";
 import { getLocale } from "@/lib/locale";
 
 // Shell only (no features yet). Layout and copy follow docs/design/screens/web/Home.dc.html.
@@ -25,9 +26,7 @@ export default async function HomePage() {
             >
               {tr("listYourPg")}
             </Link>
-            <span className="flex h-9 items-center rounded-control bg-teal-700 px-4 font-semibold text-ground">
-              {tr("login")}
-            </span>
+            <UserMenu locale={locale} />
           </div>
         </div>
       </header>

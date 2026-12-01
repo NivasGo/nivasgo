@@ -10,9 +10,36 @@ export * from "./gen";
 export { client as defaultClient } from "./gen/client.gen";
 export type { Client } from "./gen/client";
 
-/** A client bound to one API base URL (e.g. http://localhost:8000). */
-export function createApiClient(baseUrl: string, fetchImpl?: typeof fetch): Client {
-  return createClient(createConfig({ baseUrl, ...(fetchImpl ? { fetch: fetchImpl } : {}) }));
+/** A client bound to one API base URL (e.g. http://localhost:8000), optionally authenticated. */
+export function createApiClient(
+  baseUrl: string,
+  fetchImpl?: typeof fetch,
+  accessToken?: string,
+): Client {
+  return createClient(
+    createConfig({
+      baseUrl,
+      ...(fetchImpl ? { fetch: fetchImpl } : {}),
+      ...(accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : {}),
+    }),
+  );
+}
+
+/** The stable error `code` of a failed call (RFC 9457 problem), or "network_error". */
+export function problemCode(error: unknown): string {
+  if (error && typeof error === "object" && "code" in error && typeof error.code === "string") {
+    return error.code;
+  }
+  return "network_error";
+}
+
+/** Seconds to wait after a 429 (`retry_after` of the problem), if any. */
+export function retryAfter(error: unknown): number | undefined {
+  if (error && typeof error === "object" && "retry_after" in error) {
+    const value = (error as { retry_after?: unknown }).retry_after;
+    return typeof value === "number" ? value : undefined;
+  }
+  return undefined;
 }
 
 export type ApiStatus =

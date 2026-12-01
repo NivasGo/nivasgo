@@ -5,25 +5,35 @@ import hmac
 import json
 
 import psycopg
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import PlainTextResponse
+from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
 from app.config import settings
 from app.db import get_conn
-from app.whatsapp.outbox import enqueue
+from app.errors import ApiError
+from app.notifications import notify
 from app.whatsapp.parser import parse_intent
 from app.whatsapp.replies import UNREGISTERED, fmt_rent, t
 
-router = APIRouter(prefix="/webhooks/whatsapp", tags=["whatsapp"])
+router = APIRouter(prefix="/webhooks/whatsapp", tags=["webhooks"])
 
 
-@router.get("", response_class=PlainTextResponse)
+class WebhookAck(BaseModel):
+    handled: int
+
+
+@router.get(
+    "",
+    response_class=PlainTextResponse,
+    responses={200: {"description": "Echoes hub.challenge", "content": {"text/plain": {"schema": {"type": "string"}}}}},
+)
 def whatsapp_verify_webhook(mode: str = Query(alias="hub.mode"), token: str = Query(alias="hub.verify_token"),
-           challenge: str = Query(alias="hub.challenge")):
+                            challenge: str = Query(alias="hub.challenge")):
     if mode == "subscribe" and hmac.compare_digest(token, settings.wa_verify_token):
         return challenge
-    raise HTTPException(403, "Verification failed")
+    raise ApiError(403, "webhook_verification_failed")
 
 
 def signature_ok(raw: bytes, header: str | None) -> bool:
@@ -41,11 +51,11 @@ def iter_text_messages(payload: dict):
                     yield msg["id"], "+" + msg["from"].lstrip("+"), msg["text"]["body"]
 
 
-@router.post("")
+@router.post("", response_model=WebhookAck)
 async def whatsapp_receive_webhook(request: Request, conn: psycopg.Connection = Depends(get_conn)):
     raw = await request.body()
     if not signature_ok(raw, request.headers.get("X-Hub-Signature-256")):
-        raise HTTPException(401, "Bad signature")
+        raise ApiError(401, "signature_invalid")
     # psycopg here is synchronous: run DB work in the threadpool, never on the event loop.
     handled = await run_in_threadpool(process_payload, conn, raw)
     return {"handled": handled}  # always 200 after a valid signature, or Meta keeps retrying
@@ -64,23 +74,34 @@ def process_payload(conn: psycopg.Connection, raw: bytes) -> int:
     return handled
 
 
+def reply(conn: psycopg.Connection, phone: str, text: str, lang: str = "en", user_id=None) -> None:
+    """Bot replies are WhatsApp 'session' messages (inside the 24h window), via the outbox."""
+    notify(conn, event_key="whatsapp.bot_reply", channels=["whatsapp"], language=lang if lang in ("en", "te") else "en",
+           variables={"text": text}, to_phone=phone, user_id=user_id)
+
+
 def handle_message(conn: psycopg.Connection, msg_id: str, phone: str, body: str) -> None:
+    # Operator roles only. A person working for several operators gets the first (oldest) grant.
     user = conn.execute(
-        """SELECT u.id, u.role::text AS role, u.operator_id, o.language
-           FROM app_users u JOIN operators o ON o.id = u.operator_id
-           WHERE u.phone = %s AND u.active""", (phone,)).fetchone()
+        """SELECT u.id, g.role::text AS role, g.operator_id, o.language
+           FROM users u JOIN role_grants g ON g.user_id = u.id AND g.revoked_at IS NULL
+                                           AND g.role IN ('owner', 'warden', 'staff')
+           JOIN operators o ON o.id = g.operator_id
+           WHERE u.phone = %s AND u.active
+           ORDER BY array_position(ARRAY['owner', 'warden', 'staff'], g.role::text), g.granted_at
+           LIMIT 1""", (phone,)).fetchone()
     intent = parse_intent(body)
     conn.execute("UPDATE wa_inbox SET intent = %s, user_id = %s, handled = true WHERE wa_message_id = %s",
                  (intent, user["id"] if user else None, msg_id))
     if not user:
-        enqueue(conn, phone, UNREGISTERED)
+        reply(conn, phone, UNREGISTERED)
         return
     lang = user["language"]
     if intent in ("vacancy", "dues", "confirm") and user["role"] not in ("owner", "warden"):
-        enqueue(conn, phone, t(lang, "staff_denied"))
+        reply(conn, phone, t(lang, "staff_denied"), lang, user["id"])
         return
-    reply = {"vacancy": vacancy_reply, "confirm": confirm_reply, "dues": dues_reply}.get(intent)
-    enqueue(conn, phone, reply(conn, user, lang) if reply else t(lang, "help"))
+    handler = {"vacancy": vacancy_reply, "confirm": confirm_reply, "dues": dues_reply}.get(intent)
+    reply(conn, phone, handler(conn, user, lang) if handler else t(lang, "help"), lang, user["id"])
 
 
 def vacancy_reply(conn, user, lang: str) -> str:

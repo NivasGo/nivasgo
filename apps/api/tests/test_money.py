@@ -61,7 +61,7 @@ def test_ledger_is_append_only_and_reversals_work(db, client, world, stay):
 def test_pending_rent_lists_only_outstanding(client, world, stay):
     h = world["owner"]["h"]
     client.post("/v1/billing/run", headers=h, json={"period": "2026-12"})
-    pending = client.get("/v1/pending-rent", headers=h).json()
+    pending = client.get("/v1/pending-rent", headers=h).json()["items"]
     assert [(d["room"], d["rent_outstanding_paise"]) for d in pending] == [("101", 900000)]
 
 

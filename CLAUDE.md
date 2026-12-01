@@ -6,27 +6,38 @@ Platform for PGs and hostels in Telangana and Andhra Pradesh (Hyderabad, Vijayaw
 - **Owners** run beds, residents, rent, deposits and compliance (web console + app + WhatsApp).
 - **Admin console** serves our team and, under strict controls, police and government officials.
 
-## Roles
+## Roles and login
 
-| Role           | Scope                                                                                         |
-| -------------- | --------------------------------------------------------------------------------------------- |
-| tenant         | Searches, schedules visits, requests to book, pays the booking amount. Sees only public data. |
-| owner          | Everything for their operator (an operator runs one or more properties).                      |
-| warden         | Move-in/out, payments, CCTV checks, register export, availability confirmation.               |
-| staff          | Bed map with first names only. **Never personal data.**                                       |
-| platform_admin | Our team: verifies compliance documents (owners cannot self-verify).                          |
-| authority      | Police/officials: read-only, jurisdiction-scoped, resident data only via an approved request. |
+One account per phone number (`users`); what a person may do comes from `role_grants`
+(docs/adr/0013). Login is phone OTP; tenants are created on first login.
+
+| Role                        | Scope         | Notes                                                                          |
+| --------------------------- | ------------- | ------------------------------------------------------------------------------ |
+| tenant                      | none          | Searches, schedules visits, requests to book, pays. Sees only public data.     |
+| owner                       | operator      | Everything for their operator; grants warden/staff for it.                     |
+| warden                      | operator      | Move-in/out, payments, CCTV checks, register export, availability, photos.     |
+| staff                       | operator      | Bed map with first names only. **Never personal data.**                        |
+| platform_admin              | none          | Our team: verifies documents, moderates photos, any grant. TOTP.               |
+| support, finance, moderator | none          | Platform roles (TOTP). Give each only what its endpoints need.                 |
+| authority_user              | authority org | Police/officials: read-only, jurisdiction-scoped, via approved requests. TOTP. |
+
+- Platform roles and authority_user count only after TOTP in the session; 30-min idle timeout.
+- Endpoints declare roles with `require(...)`; operator data via `load_property`/`load_stay` (404 for
+  other operators); operator-wide endpoints use `active_operator(user)` (`X-Operator-Id`).
+- Web/admin keep tokens in httpOnly cookies via `packages/web-session` (never in browser JS);
+  mobile keeps the refresh token in expo-secure-store.
 
 ## Architecture
 
 ```
 apps/api            FastAPI, Python 3.12, psycopg 3, plain SQL, Postgres 16 + PostGIS. THE ONLY BACKEND.
 apps/web            Next.js (App Router): public tenant site + /owner console.      :3100
-apps/admin          Next.js admin console (separate app and domain; TOTP later).    :3101
+apps/admin          Next.js admin console (separate app and domain; OTP + TOTP).    :3101
 apps/mobile         Expo + expo-router: one app, tenant and owner modes.           :8091
 packages/api-client TypeScript client GENERATED from apps/api/openapi.json.
 packages/ui-tokens  Design tokens (docs/design/README.md) → Tailwind v4 theme.css + tokens.ts.
 packages/i18n       en + te strings (wording table), Indian money/date formats, REVIEW-te.md.
+packages/web-session BFF session cookies + token refresh proxy for the Next apps.
 packages/config     Shared tsconfig, ESLint, Prettier.
 infra/              docker-compose for local dev (Postgres/PostGIS, API, worker, Mailpit, MinIO).
 docs/adr/           Decision records. docs/runbooks/ how-tos. docs/design/ the UI spec.
@@ -65,11 +76,16 @@ docs/adr/           Decision records. docs/runbooks/ how-tos. docs/design/ the U
 
 **Files and messaging**
 
-- Files: Cloudflare R2 (S3 API) with presigned uploads; MinIO locally. Never public buckets.
-- Photos go through `app/photos.py`: location/EXIF stripped, resized, re-encoded. No exceptions,
-  including seed/demo data. Demo photos carry `is_demo = true` and are blocked in production.
-- SMS only through DLT-registered templates; email via AWS SES (ap-south-1); WhatsApp via the Cloud
-  API. All sent from one notification outbox, never inline in a request.
+- Files: Cloudflare R2 (S3 API) via `POST /v1/uploads` presigned PUTs; MinIO locally (ADR 0014).
+  Two buckets: **private** (everything) and **media** (approved WebP photos only, public via CDN).
+  Nothing else is ever public; pending/rejected photos never get a public URL. Object keys contain
+  no personal data. Private files only via `GET /v1/files/{id}` (checked, audit-logged, ≤ 5 min).
+- Photos go through `app/photos.py`: location/EXIF stripped, resized, WebP. No exceptions, including
+  seed/demo data. Demo photos carry `is_demo = true` and are blocked in production (app + DB).
+- ID documents: never a full Aadhaar image; only UIDAI masked Aadhaar or other IDs (`doc_kind`).
+- Messages only via `notify()` (one outbox, ADR 0015) from a registered template (event, channel,
+  language). SMS only DLT templates; email via AWS SES (ap-south-1); WhatsApp via the Cloud API.
+- Never log OTP codes, tokens, TOTP secrets or message text.
 
 **UI**
 
@@ -81,6 +97,7 @@ docs/adr/           Decision records. docs/runbooks/ how-tos. docs/design/ the U
 **Process**
 
 - Never commit secrets. `.env` files are git-ignored; each app has a `.env.example`.
+  Production refuses dev secrets/adapters at startup. Credentials list: docs/runbooks/credentials-and-setup.md.
 - Ask before adding any paid service or new infrastructure.
 - Never hand-write API types in TypeScript. Change the API, run `pnpm gen:api`, commit both.
 
@@ -122,6 +139,9 @@ pnpm --filter @nivasgo/api seed:reset      # wipe and re-seed demo data
 pnpm --filter @nivasgo/i18n review-file    # refresh REVIEW-te.md after changing Telugu strings
 ```
 
+Log in locally with the demo numbers the seed prints; OTP codes appear in Mailpit
+(http://localhost:8125). See docs/runbooks/local-dev-windows.md section 5.
+
 Local ports: Postgres 5442, API 8000, MinIO 9100 (console 9101), Mailpit 8125 (SMTP 1125).
 Override with `NIVASGO_*_PORT` env vars. See `docs/runbooks/local-dev-windows.md`.
 
@@ -131,7 +151,10 @@ Override with `NIVASGO_*_PORT` env vars. See `docs/runbooks/local-dev-windows.md
   (`feat(api): …`, `fix(web): …`); PRs into `main`, CI green before merge.
 - API: routes under `/v1` (only provider webhooks are unversioned). Function name = OpenAPI
   operationId = generated client function, so name handlers for what they do (`move_in`, not `post`).
-  Pydantic models for request bodies; add `response_model` for new endpoints so the client is typed.
+  Every endpoint has a request model and a `response_model` (CI fails on untyped 2xx responses).
+- Errors: `raise ApiError(status, "code")` with a code registered in `app/errors.py`; responses are
+  `application/problem+json`. Clients switch on `code`, show `errorMessage(locale, code)`.
+- Lists: cursor pagination (`app/pagination.py`), never OFFSET.
 - SQL: parameterised queries only (`%s` / `%(name)s`), never string formatting with values.
   Load operator-owned rows through helpers that check `operator_id` (`app/auth.py: load_property`).
 - Python: ruff (line length 120). TypeScript: strict, ESLint + Prettier (width 100).
@@ -144,7 +167,8 @@ Override with `NIVASGO_*_PORT` env vars. See `docs/runbooks/local-dev-windows.md
 - Works locally with `pnpm dev`; `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build` pass.
 - CI green, including the generated-code check (`pnpm gen:api` produces no diff).
 - New behaviour has tests; privacy/scoping rules have tests that prove them (another operator → 404,
-  audit row written, no personal data in public responses).
+  audit row written, no personal data in public responses, nothing secret in logs).
+- New messages: catalog rows in en + te, Telugu added to REVIEW-te.md, provider ids listed for registration.
 - UI: matches docs/design, uses tokens and the wording table, English and Telugu strings present,
   new Telugu listed in `packages/i18n/REVIEW-te.md`, works at 360px with 44px touch targets.
 - Migrations are additive and tested against existing data; no edits to merged migrations.

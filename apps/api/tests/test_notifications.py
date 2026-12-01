@@ -1,0 +1,208 @@
+"""Notifications: template registry, fallback, scrubbing, quiet hours, preferences, SES suppression,
+dev mirror only in development, DLT and WhatsApp payloads."""
+import base64
+import json
+from datetime import UTC, datetime, time, timedelta
+
+import psycopg
+import pytest
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
+from cryptography.x509.oid import NameOID
+from psycopg.rows import dict_row
+
+from app.config import Settings, settings
+from app.notifications import notify, sns
+from app.notifications.adapters import LogAdapter, OutgoingMessage, SmsDltAdapter, WhatsAppCloudAdapter, build_adapters
+from app.notifications.service import (
+    IST,
+    TemplateMissing,
+    TemplateVariablesMismatch,
+    drain,
+    email_hash,
+    quiet_hours_end,
+)
+from app.routers import webhooks_ses
+from tests.conftest import TEST_DSN, make_user
+
+PHONE = "+919876512345"
+
+
+@pytest.fixture()
+def conn(db):
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        yield c
+
+
+class Recorder:
+    def __init__(self, fail=False):
+        self.sent, self.fail = [], fail
+
+    def send(self, msg):
+        if self.fail:
+            raise RuntimeError("provider down")
+        self.sent.append(msg)
+        return f"id-{len(self.sent)}"
+
+
+def test_missing_template_fails_loudly(conn):
+    with pytest.raises(TemplateMissing):
+        notify(conn, event_key="booking.nonexistent", channels=["sms_dlt"], language="en", variables={},
+               to_phone=PHONE)
+    with pytest.raises(TemplateVariablesMismatch):
+        notify(conn, event_key="auth.otp", channels=["sms_dlt"], language="en", variables={"otp": "1"},
+               to_phone=PHONE)
+    assert conn.execute("SELECT count(*) AS n FROM notifications_outbox").fetchone()["n"] == 0
+
+
+def test_sms_can_never_be_free_text(conn):
+    for kind, provider in (("template", None), ("session", "X")):
+        with pytest.raises(psycopg.errors.CheckViolation):
+            with conn.transaction():
+                conn.execute("""INSERT INTO notification_templates (event_key, channel, language, kind,
+                                    provider_template_id, body, category) VALUES
+                                ('x.y', 'sms_dlt', 'en', %s, %s, 'hi', 'system')""", (kind, provider))
+    placeholder = OutgoingMessage("sms_dlt", PHONE, "en", "auth.otp", "PLACEHOLDER-DLT", "template", None,
+                                  "123456 is your code", ["123456"], {"code": "123456"}, True)
+    with pytest.raises(RuntimeError, match="placeholder"):
+        SmsDltAdapter(Recorder()).send(placeholder)
+
+
+def test_dlt_request_carries_entity_header_template_and_variables():
+    captured = []
+
+    class Provider:
+        def send_dlt(self, req):
+            captured.append(req)
+            return "gw-1"
+
+    s = Settings(dlt_entity_id="1201160000000012345", sms_sender_header="NIVSGO")
+    msg = OutgoingMessage("sms_dlt", PHONE, "te", "auth.otp", "1207170000000099999", "template", None, "x",
+                          ["482913"], {"code": "482913"}, True)
+    assert SmsDltAdapter(Provider(), s).send(msg) == "gw-1"
+    req = captured[0]
+    assert (req.dlt_entity_id, req.sender_header, req.dlt_template_id, req.values, req.unicode) == \
+        ("1201160000000012345", "NIVSGO", "1207170000000099999", ["482913"], True)
+
+
+def test_whatsapp_template_payload_has_positional_parameters():
+    msg = OutgoingMessage("whatsapp", PHONE, "te", "availability.weekly_check", "availability_check_v1",
+                          "template", None, "x", ["Sri Sai PG", "3"], {}, False)
+    payload = WhatsAppCloudAdapter(Settings(wa_phone_number_id="1")).payload(msg)
+    assert payload["template"]["name"] == "availability_check_v1"
+    assert payload["template"]["language"] == {"code": "te"}
+    assert [p["text"] for p in payload["template"]["components"][0]["parameters"]] == ["Sri Sai PG", "3"]
+
+
+def test_sms_failure_falls_back_to_whatsapp_and_otp_is_scrubbed(conn):
+    notify(conn, event_key="auth.otp", channels=["sms_dlt", "whatsapp"], language="en",
+           variables={"code": "246810"}, to_phone=PHONE)
+    sms_down, whatsapp = Recorder(fail=True), Recorder()
+    adapters = {"sms_dlt": sms_down, "whatsapp": whatsapp}
+    for _ in range(3):  # urgent: 2 attempts with a 2-second backoff, then fallback
+        drain(conn, adapters)
+        conn.execute("UPDATE notifications_outbox SET not_before = now() WHERE status = 'pending'")
+    drain(conn, adapters)
+    rows = conn.execute("SELECT channel::text, status, variables, fallback_of FROM notifications_outbox "
+                        "ORDER BY id").fetchall()
+    assert [(r["channel"], r["status"]) for r in rows] == [("sms_dlt", "failed"), ("whatsapp", "sent")]
+    assert whatsapp.sent[0].values == ["246810"]
+    assert all(r["variables"] == {"code": "[scrubbed]"} for r in rows)  # no OTP left at rest
+
+
+def test_quiet_hours_defer_normal_messages_but_not_urgent(conn, db):
+    user = make_user(db, PHONE, "Owner")
+    late = datetime(2026, 12, 1, 22, 30, tzinfo=IST)
+    notify(conn, event_key="availability.weekly_check", channels=["whatsapp"], language="en",
+           variables={"property": "P", "beds": 2}, to_phone=PHONE, user_id=user["id"], now=late)
+    notify(conn, event_key="auth.otp", channels=["sms_dlt"], language="en", variables={"code": "1"},
+           to_phone=PHONE, user_id=user["id"], now=late)
+    rows = {r["event_key"]: r["not_before"]
+            for r in conn.execute("SELECT event_key, not_before FROM notifications_outbox")}
+    assert rows["availability.weekly_check"] == datetime(2026, 12, 2, 8, 0, tzinfo=IST)
+    assert rows["auth.otp"] == late
+    assert quiet_hours_end(datetime(2026, 12, 2, 7, 59, tzinfo=IST), time(21), time(8)) is not None
+    assert quiet_hours_end(datetime(2026, 12, 2, 8, 0, tzinfo=IST), time(21), time(8)) is None
+
+
+def test_preferences_mute_categories_but_never_security(conn, db, client):
+    user = make_user(db, PHONE, "Owner")
+    r = client.put("/v1/me/notification-settings", headers=user["h"], json={
+        "quiet_hours_enabled": False, "quiet_hours_start": "21:00:00", "quiet_hours_end": "08:00:00",
+        "preferences": [{"category": "owner_ops", "channel": "whatsapp", "enabled": False}]})
+    assert r.status_code == 200 and r.json()["preferences"][0]["enabled"] is False
+    assert notify(conn, event_key="availability.weekly_check", channels=["whatsapp"], language="en",
+                  variables={"property": "P", "beds": 2}, to_phone=PHONE, user_id=user["id"]) == []
+    assert notify(conn, event_key="auth.otp", channels=["whatsapp"], language="en",
+                  variables={"code": "1"}, to_phone=PHONE, user_id=user["id"])
+    bad = client.put("/v1/me/notification-settings", headers=user["h"], json={
+        "quiet_hours_enabled": True, "quiet_hours_start": "21:00:00", "quiet_hours_end": "08:00:00",
+        "preferences": [{"category": "security", "channel": "sms_dlt", "enabled": False}]})
+    assert bad.status_code == 422
+
+
+def test_dev_mirror_to_mailpit_only_in_development():
+    msg = OutgoingMessage("sms_dlt", PHONE, "en", "auth.otp", "X", "template", None, "135790 is your code",
+                          ["135790"], {"code": "135790"}, True)
+    for env, expected in (("development", 1), ("test", 0), ("staging", 0), ("production", 0)):
+        mirrored: list = []
+        LogAdapter(Settings(app_env=env), mailpit_sink=lambda *a, sink=mirrored, **k: sink.append(a)).send(msg)
+        assert len(mirrored) == expected, env
+    assert Settings(app_env="production").dev_mirror_to_mailpit is False
+
+
+def test_production_refuses_dev_adapters_and_secrets():
+    from app.config import check_production_settings
+
+    problems = check_production_settings(Settings(app_env="production"))
+    assert any("APP_SECRET" in p for p in problems) and any("adapters" in p for p in problems)
+    adapters = build_adapters(Settings(app_env="test"))
+    assert set(adapters) == {"sms_dlt", "whatsapp", "email_ses", "push_expo"}
+
+
+# --- SES bounce/complaint webhook ------------------------------------------------------------------
+@pytest.fixture()
+def sns_signer(monkeypatch):
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "sns.amazonaws.com")])
+    cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key())
+            .serial_number(1).not_valid_before(datetime.now(UTC) - timedelta(days=1))
+            .not_valid_after(datetime.now(UTC) + timedelta(days=1)).sign(key, hashes.SHA256()))
+    pem = cert.public_bytes(serialization.Encoding.PEM)
+    monkeypatch.setattr(webhooks_ses, "fetch_cert", lambda url: pem)
+    monkeypatch.setattr(settings, "ses_sns_topic_arns", "arn:aws:sns:ap-south-1:123456789012:ses-events")
+
+    def sign(msg: dict) -> dict:
+        msg = msg | {"SignatureVersion": "2",
+                     "SigningCertURL": "https://sns.ap-south-1.amazonaws.com/SimpleNotificationService-x.pem"}
+        sig = key.sign(sns.string_to_sign(msg), padding.PKCS1v15(), hashes.SHA256())
+        return msg | {"Signature": base64.b64encode(sig).decode()}
+    return sign
+
+
+def _bounce(address):
+    return {"Type": "Notification", "MessageId": "m1", "Timestamp": "2026-12-01T00:00:00Z",
+            "TopicArn": "arn:aws:sns:ap-south-1:123456789012:ses-events",
+            "Message": json.dumps({"notificationType": "Bounce", "bounce": {
+                "bounceType": "Permanent", "bouncedRecipients": [{"emailAddress": address}]}})}
+
+
+def test_ses_bounce_suppresses_address(client, conn, sns_signer):
+    r = client.post("/webhooks/ses", content=json.dumps(sns_signer(_bounce("Bad@Example.com"))))
+    assert r.status_code == 200 and r.json() == {"status": "processed", "suppressed": 1}
+    stored = conn.execute("SELECT address_hash, reason FROM email_suppressions").fetchone()
+    assert stored == {"address_hash": email_hash("bad@example.com"), "reason": "bounce"}  # hashed, not clear
+    notify(conn, event_key="system.test_email", channels=["email_ses"], language="en", variables={"env": "t"},
+           to_email="bad@example.com")
+    assert conn.execute("SELECT status FROM notifications_outbox").fetchone()["status"] == "suppressed"
+
+
+def test_ses_webhook_rejects_bad_signatures_and_untrusted_certs(client, sns_signer):
+    signed = sns_signer(_bounce("a@example.com"))
+    tampered = signed | {"Message": signed["Message"].replace("Permanent", "Transient")}
+    assert client.post("/webhooks/ses", content=json.dumps(tampered)).status_code == 401
+    evil = signed | {"SigningCertURL": "https://evil.example.com/cert.pem"}
+    assert client.post("/webhooks/ses", content=json.dumps(evil)).status_code == 401
+    other_topic = sns_signer(_bounce("a@example.com") | {"TopicArn": "arn:aws:sns:ap-south-1:1:other"})
+    assert client.post("/webhooks/ses", content=json.dumps(other_topic)).status_code == 403

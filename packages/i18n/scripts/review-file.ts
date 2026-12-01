@@ -23,6 +23,19 @@ export function renderReviewFile(): string {
     ([, k, v]) => `| \`${k}\` | ${esc((v ?? "").replaceAll("\\n", "\n"))} | |`,
   );
 
+  // Notification templates: Telugu constants (NAME_TE = "...") and inline Telugu template bodies.
+  const catalog = readFileSync(
+    new URL("../../../apps/api/app/notifications/catalog.py", import.meta.url),
+    "utf8",
+  );
+  const constants = [...catalog.matchAll(/^(\w+_TE) = "((?:[^"\\]|\\.)*)"/gm)].map(
+    ([, name, body]) => `| \`${name}\` (auth.otp) | ${esc(body ?? "")} | |`,
+  );
+  const inline = [
+    ...catalog.matchAll(/TemplateDef\("([\w.]+)", "(\w+)", "te",\s*"((?:[^"\\]|\\.)*)"/g),
+  ].map(([, event, channel, body]) => `| \`${event}\` / ${channel} | ${esc(body ?? "")} | |`);
+  const templates = [...constants, ...inline];
+
   const reviewed = [...reviewedTe].map((k) => `\`${k}\` = ${te[k]}`).join(", ");
   return [
     "# Telugu strings to review",
@@ -43,6 +56,15 @@ export function renderReviewFile(): string {
     "| Key | Telugu draft | Corrected Telugu |",
     "|---|---|---|",
     ...wa,
+    "",
+    `## Notification templates (apps/api/app/notifications/catalog.py): ${templates.length} to review`,
+    "",
+    "SMS text must match the DLT-registered template exactly; WhatsApp text must match the",
+    "template approved by Meta. Settle the wording here before registering them.",
+    "",
+    "| Template | Telugu draft | Corrected Telugu |",
+    "|---|---|---|",
+    ...templates,
     "",
   ].join("\n");
 }

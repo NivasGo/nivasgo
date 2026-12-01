@@ -1,5 +1,9 @@
-"""Outbox worker. With WA_PHONE_NUMBER_ID + WA_ACCESS_TOKEN set it sends via the Cloud API,
-otherwise it logs messages (local/dev). Run every few seconds (systemd timer, cron, or a loop)."""
+"""Notification worker: delivers notifications_outbox through the configured channel adapters and
+runs periodic cleanup. Locally all adapters are dev adapters (log / Mailpit).
+
+    python -m jobs.send_outbox          # one pass
+    LOOP=1 python -m jobs.send_outbox   # forever (docker compose 'worker' service)
+"""
 import logging
 import os
 import time
@@ -8,20 +12,34 @@ import psycopg
 from psycopg.rows import dict_row
 
 from app.config import settings
-from app.whatsapp.outbox import CloudApiSender, LogSender, drain
+from app.logging_setup import configure_logging
+from app.notifications.adapters import build_adapters
+from app.notifications.service import drain
+from jobs import cleanup
+
+log = logging.getLogger("jobs.send_outbox")
+CLEANUP_EVERY_SECONDS = 600
 
 
 def main(loop: bool = False) -> None:
-    logging.basicConfig(level=logging.INFO)
-    pid, token = os.getenv("WA_PHONE_NUMBER_ID"), os.getenv("WA_ACCESS_TOKEN")
-    sender = CloudApiSender(pid, token) if pid and token else LogSender()
+    configure_logging()
+    adapters = build_adapters(settings)
+    last_cleanup = 0.0
     while True:
-        with psycopg.connect(settings.database_url, row_factory=dict_row) as conn:
-            sent = drain(conn, sender)
+        try:
+            with psycopg.connect(settings.database_url, row_factory=dict_row) as conn:
+                sent = drain(conn, adapters)
+                if time.monotonic() - last_cleanup > CLEANUP_EVERY_SECONDS:
+                    cleanup.run(conn)
+                    last_cleanup = time.monotonic()
+        except psycopg.OperationalError as e:  # DB restarting: wait and retry
+            log.warning("database unavailable: %s", type(e).__name__)
+            sent = 0
+            time.sleep(2)
         if not loop:
             print("sent", sent)
             return
-        time.sleep(3 if sent == 0 else 0)
+        time.sleep(1 if sent == 0 else 0)  # urgent messages (OTP) go out within ~1s
 
 
 if __name__ == "__main__":

@@ -4,7 +4,9 @@ import json
 
 import pytest
 
-from app.whatsapp.outbox import LogSender, drain
+from app.config import Settings
+from app.notifications.adapters import LogAdapter
+from app.notifications.service import drain
 from app.whatsapp.parser import parse_intent
 from tests.conftest import resident
 
@@ -24,7 +26,9 @@ def post(client, payload, secret=SECRET):
 
 
 def outbox(db):
-    return [r[0] for r in db.execute("SELECT body FROM wa_outbox ORDER BY id")]
+    """Bot replies now live in notifications_outbox (whatsapp.bot_reply session messages)."""
+    return [r[0] for r in db.execute(
+        "SELECT variables->>'text' FROM notifications_outbox WHERE event_key = 'whatsapp.bot_reply' ORDER BY id")]
 
 
 @pytest.mark.parametrize("text,intent", [
@@ -98,5 +102,6 @@ def test_outbox_drain_marks_sent(db, client, world, girls_pg):
 
     from tests.conftest import TEST_DSN
     with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
-        assert drain(c, LogSender()) == 1
-        assert drain(c, LogSender()) == 0
+        adapters = {"whatsapp": LogAdapter(Settings(app_env="test"))}
+        assert drain(c, adapters) == 1
+        assert drain(c, adapters) == 0

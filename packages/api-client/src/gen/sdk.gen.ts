@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddCctvCheckData, AddCctvCheckErrors, AddCctvCheckResponses, AddDocumentData, AddDocumentErrors, AddDocumentResponses, BedMapData, BedMapErrors, BedMapResponses, ComplianceData, ComplianceErrors, ComplianceResponses, ConfirmVacancyData, ConfirmVacancyErrors, ConfirmVacancyResponses, CreatePropertyData, CreatePropertyErrors, CreatePropertyResponses, CreateRoomData, CreateRoomErrors, CreateRoomResponses, HealthData, HealthResponses, MoveInData, MoveInErrors, MoveInResponses, MoveOutData, MoveOutErrors, MoveOutResponses, PendingRentData, PendingRentErrors, PendingRentResponses, RecordPaymentData, RecordPaymentErrors, RecordPaymentResponses, ResidentRegisterData, ResidentRegisterErrors, ResidentRegisterResponses, ReverseEntryData, ReverseEntryErrors, ReverseEntryResponses, RunBillingData, RunBillingErrors, RunBillingResponses, SearchListingsData, SearchListingsErrors, SearchListingsResponses, StatementData, StatementErrors, StatementResponses, VacancyData, VacancyErrors, VacancyResponses, VerifyDocumentData, VerifyDocumentErrors, VerifyDocumentResponses, WhatsappReceiveWebhookData, WhatsappReceiveWebhookResponses, WhatsappVerifyWebhookData, WhatsappVerifyWebhookErrors, WhatsappVerifyWebhookResponses } from './types.gen';
+import type { AddCctvCheckData, AddCctvCheckErrors, AddCctvCheckResponses, AddDocumentData, AddDocumentErrors, AddDocumentResponses, ApprovePhotoData, ApprovePhotoErrors, ApprovePhotoResponses, BedMapData, BedMapErrors, BedMapResponses, CompleteUploadData, CompleteUploadErrors, CompleteUploadResponses, ComplianceData, ComplianceErrors, ComplianceResponses, ConfirmVacancyData, ConfirmVacancyErrors, ConfirmVacancyResponses, CreatePropertyData, CreatePropertyErrors, CreatePropertyResponses, CreateRoleGrantData, CreateRoleGrantErrors, CreateRoleGrantResponses, CreateRoomData, CreateRoomErrors, CreateRoomResponses, CreateUploadData, CreateUploadErrors, CreateUploadResponses, GetNotificationSettingsData, GetNotificationSettingsErrors, GetNotificationSettingsResponses, HealthData, HealthErrors, HealthResponses, ListPropertiesData, ListPropertiesErrors, ListPropertiesResponses, ListRoleGrantsData, ListRoleGrantsErrors, ListRoleGrantsResponses, LogoutData, LogoutErrors, LogoutResponses, MeData, MeErrors, MeResponses, MoveInData, MoveInErrors, MoveInResponses, MoveOutData, MoveOutErrors, MoveOutResponses, PendingRentData, PendingRentErrors, PendingRentResponses, PhotoQueueData, PhotoQueueErrors, PhotoQueueResponses, PropertyPhotosData, PropertyPhotosErrors, PropertyPhotosResponses, ReadFileData, ReadFileErrors, ReadFileResponses, RecordPaymentData, RecordPaymentErrors, RecordPaymentResponses, RefreshData, RefreshErrors, RefreshResponses, RegisterPushTokenData, RegisterPushTokenErrors, RegisterPushTokenResponses, RejectPhotoData, RejectPhotoErrors, RejectPhotoResponses, RequestOtpData, RequestOtpErrors, RequestOtpResponses, ResidentRegisterData, ResidentRegisterErrors, ResidentRegisterResponses, ReverseEntryData, ReverseEntryErrors, ReverseEntryResponses, RevokeRoleGrantData, RevokeRoleGrantErrors, RevokeRoleGrantResponses, RunBillingData, RunBillingErrors, RunBillingResponses, SearchListingsData, SearchListingsErrors, SearchListingsResponses, SesEventsWebhookData, SesEventsWebhookErrors, SesEventsWebhookResponses, StatementData, StatementErrors, StatementResponses, TotpConfirmData, TotpConfirmErrors, TotpConfirmResponses, TotpEnrollData, TotpEnrollErrors, TotpEnrollResponses, TotpVerifyData, TotpVerifyErrors, TotpVerifyResponses, UpdateNotificationSettingsData, UpdateNotificationSettingsErrors, UpdateNotificationSettingsResponses, VacancyData, VacancyErrors, VacancyResponses, VerifyDocumentData, VerifyDocumentErrors, VerifyDocumentResponses, VerifyOtpData, VerifyOtpErrors, VerifyOtpResponses, WhatsappReceiveWebhookData, WhatsappReceiveWebhookErrors, WhatsappReceiveWebhookResponses, WhatsappVerifyWebhookData, WhatsappVerifyWebhookErrors, WhatsappVerifyWebhookResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -19,9 +19,195 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 };
 
 /**
+ * Request Otp
+ *
+ * Sends a login code. Same response whether or not the number has an account.
+ */
+export const requestOtp = <ThrowOnError extends boolean = false>(options: Options<RequestOtpData, ThrowOnError>): RequestResult<RequestOtpResponses, RequestOtpErrors, ThrowOnError> => (options.client ?? client).post<RequestOtpResponses, RequestOtpErrors, ThrowOnError>({
+    url: '/v1/auth/otp/request',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Verify Otp
+ *
+ * Checks the code and starts a session. The first login for a new number creates a tenant
+ * account and needs `accept_terms: true` (the code stays valid until then).
+ */
+export const verifyOtp = <ThrowOnError extends boolean = false>(options: Options<VerifyOtpData, ThrowOnError>): RequestResult<VerifyOtpResponses, VerifyOtpErrors, ThrowOnError> => (options.client ?? client).post<VerifyOtpResponses, VerifyOtpErrors, ThrowOnError>({
+    url: '/v1/auth/otp/verify',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Refresh
+ *
+ * Rotates the refresh token. Re-using an old one revokes the whole session (theft detection).
+ */
+export const refresh = <ThrowOnError extends boolean = false>(options: Options<RefreshData, ThrowOnError>): RequestResult<RefreshResponses, RefreshErrors, ThrowOnError> => (options.client ?? client).post<RefreshResponses, RefreshErrors, ThrowOnError>({
+    url: '/v1/auth/refresh',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Logout
+ */
+export const logout = <ThrowOnError extends boolean = false>(options?: Options<LogoutData, ThrowOnError>): RequestResult<LogoutResponses, LogoutErrors, ThrowOnError> => (options?.client ?? client).post<LogoutResponses, LogoutErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/auth/logout',
+    ...options
+});
+
+/**
+ * Totp Enroll
+ *
+ * Starts TOTP enrolment (or restarts an unconfirmed one). Shows the secret once.
+ */
+export const totpEnroll = <ThrowOnError extends boolean = false>(options?: Options<TotpEnrollData, ThrowOnError>): RequestResult<TotpEnrollResponses, TotpEnrollErrors, ThrowOnError> => (options?.client ?? client).post<TotpEnrollResponses, TotpEnrollErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/auth/totp/enroll',
+    ...options
+});
+
+/**
+ * Totp Confirm
+ *
+ * Confirms enrolment with a first code; marks this session verified; returns recovery codes.
+ */
+export const totpConfirm = <ThrowOnError extends boolean = false>(options: Options<TotpConfirmData, ThrowOnError>): RequestResult<TotpConfirmResponses, TotpConfirmErrors, ThrowOnError> => (options.client ?? client).post<TotpConfirmResponses, TotpConfirmErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/auth/totp/confirm',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Totp Verify
+ *
+ * Second factor for this session: an authenticator code, or a one-time recovery code.
+ */
+export const totpVerify = <ThrowOnError extends boolean = false>(options: Options<TotpVerifyData, ThrowOnError>): RequestResult<TotpVerifyResponses, TotpVerifyErrors, ThrowOnError> => (options.client ?? client).post<TotpVerifyResponses, TotpVerifyErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/auth/totp/verify',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Me
+ */
+export const me = <ThrowOnError extends boolean = false>(options?: Options<MeData, ThrowOnError>): RequestResult<MeResponses, MeErrors, ThrowOnError> => (options?.client ?? client).get<MeResponses, MeErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/me',
+    ...options
+});
+
+/**
+ * Get Notification Settings
+ */
+export const getNotificationSettings = <ThrowOnError extends boolean = false>(options?: Options<GetNotificationSettingsData, ThrowOnError>): RequestResult<GetNotificationSettingsResponses, GetNotificationSettingsErrors, ThrowOnError> => (options?.client ?? client).get<GetNotificationSettingsResponses, GetNotificationSettingsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/me/notification-settings',
+    ...options
+});
+
+/**
+ * Update Notification Settings
+ */
+export const updateNotificationSettings = <ThrowOnError extends boolean = false>(options: Options<UpdateNotificationSettingsData, ThrowOnError>): RequestResult<UpdateNotificationSettingsResponses, UpdateNotificationSettingsErrors, ThrowOnError> => (options.client ?? client).put<UpdateNotificationSettingsResponses, UpdateNotificationSettingsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/me/notification-settings',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Register Push Token
+ */
+export const registerPushToken = <ThrowOnError extends boolean = false>(options: Options<RegisterPushTokenData, ThrowOnError>): RequestResult<RegisterPushTokenResponses, RegisterPushTokenErrors, ThrowOnError> => (options.client ?? client).post<RegisterPushTokenResponses, RegisterPushTokenErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/me/push-tokens',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List Role Grants
+ *
+ * Active grants: an owner sees their operator's team; platform_admin can filter by operator.
+ */
+export const listRoleGrants = <ThrowOnError extends boolean = false>(options?: Options<ListRoleGrantsData, ThrowOnError>): RequestResult<ListRoleGrantsResponses, ListRoleGrantsErrors, ThrowOnError> => (options?.client ?? client).get<ListRoleGrantsResponses, ListRoleGrantsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/role-grants',
+    ...options
+});
+
+/**
+ * Create Role Grant
+ */
+export const createRoleGrant = <ThrowOnError extends boolean = false>(options: Options<CreateRoleGrantData, ThrowOnError>): RequestResult<CreateRoleGrantResponses, CreateRoleGrantErrors, ThrowOnError> => (options.client ?? client).post<CreateRoleGrantResponses, CreateRoleGrantErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/role-grants',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Revoke Role Grant
+ */
+export const revokeRoleGrant = <ThrowOnError extends boolean = false>(options: Options<RevokeRoleGrantData, ThrowOnError>): RequestResult<RevokeRoleGrantResponses, RevokeRoleGrantErrors, ThrowOnError> => (options.client ?? client).post<RevokeRoleGrantResponses, RevokeRoleGrantErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/role-grants/{grant_id}/revoke',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List Properties
+ *
+ * Properties of every operator the user works for (or the X-Operator-Id one).
+ */
+export const listProperties = <ThrowOnError extends boolean = false>(options?: Options<ListPropertiesData, ThrowOnError>): RequestResult<ListPropertiesResponses, ListPropertiesErrors, ThrowOnError> => (options?.client ?? client).get<ListPropertiesResponses, ListPropertiesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/properties',
+    ...options
+});
+
+/**
  * Create Property
  */
 export const createProperty = <ThrowOnError extends boolean = false>(options: Options<CreatePropertyData, ThrowOnError>): RequestResult<CreatePropertyResponses, CreatePropertyErrors, ThrowOnError> => (options.client ?? client).post<CreatePropertyResponses, CreatePropertyErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/properties',
     ...options,
     headers: {
@@ -36,6 +222,7 @@ export const createProperty = <ThrowOnError extends boolean = false>(options: Op
  * Creates the room and one bed per sharing slot (A, B, C ...).
  */
 export const createRoom = <ThrowOnError extends boolean = false>(options: Options<CreateRoomData, ThrowOnError>): RequestResult<CreateRoomResponses, CreateRoomErrors, ThrowOnError> => (options.client ?? client).post<CreateRoomResponses, CreateRoomErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/properties/{property_id}/rooms',
     ...options,
     headers: {
@@ -49,22 +236,35 @@ export const createRoom = <ThrowOnError extends boolean = false>(options: Option
  *
  * Bed map. Shows only the resident's first name — never personal data.
  */
-export const bedMap = <ThrowOnError extends boolean = false>(options: Options<BedMapData, ThrowOnError>): RequestResult<BedMapResponses, BedMapErrors, ThrowOnError> => (options.client ?? client).get<BedMapResponses, BedMapErrors, ThrowOnError>({ url: '/v1/properties/{property_id}/beds', ...options });
+export const bedMap = <ThrowOnError extends boolean = false>(options: Options<BedMapData, ThrowOnError>): RequestResult<BedMapResponses, BedMapErrors, ThrowOnError> => (options.client ?? client).get<BedMapResponses, BedMapErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/properties/{property_id}/beds',
+    ...options
+});
 
 /**
  * Vacancy
  */
-export const vacancy = <ThrowOnError extends boolean = false>(options: Options<VacancyData, ThrowOnError>): RequestResult<VacancyResponses, VacancyErrors, ThrowOnError> => (options.client ?? client).get<VacancyResponses, VacancyErrors, ThrowOnError>({ url: '/v1/properties/{property_id}/vacancy', ...options });
+export const vacancy = <ThrowOnError extends boolean = false>(options: Options<VacancyData, ThrowOnError>): RequestResult<VacancyResponses, VacancyErrors, ThrowOnError> => (options.client ?? client).get<VacancyResponses, VacancyErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/properties/{property_id}/vacancy',
+    ...options
+});
 
 /**
  * Confirm Vacancy
  */
-export const confirmVacancy = <ThrowOnError extends boolean = false>(options: Options<ConfirmVacancyData, ThrowOnError>): RequestResult<ConfirmVacancyResponses, ConfirmVacancyErrors, ThrowOnError> => (options.client ?? client).post<ConfirmVacancyResponses, ConfirmVacancyErrors, ThrowOnError>({ url: '/v1/properties/{property_id}/vacancy/confirm', ...options });
+export const confirmVacancy = <ThrowOnError extends boolean = false>(options: Options<ConfirmVacancyData, ThrowOnError>): RequestResult<ConfirmVacancyResponses, ConfirmVacancyErrors, ThrowOnError> => (options.client ?? client).post<ConfirmVacancyResponses, ConfirmVacancyErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/properties/{property_id}/vacancy/confirm',
+    ...options
+});
 
 /**
  * Move In
  */
 export const moveIn = <ThrowOnError extends boolean = false>(options: Options<MoveInData, ThrowOnError>): RequestResult<MoveInResponses, MoveInErrors, ThrowOnError> => (options.client ?? client).post<MoveInResponses, MoveInErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/stays/move-in',
     ...options,
     headers: {
@@ -80,6 +280,7 @@ export const moveIn = <ThrowOnError extends boolean = false>(options: Options<Mo
  * Rule: deductions + refund must equal the deposit held — nothing is silently kept.
  */
 export const moveOut = <ThrowOnError extends boolean = false>(options: Options<MoveOutData, ThrowOnError>): RequestResult<MoveOutResponses, MoveOutErrors, ThrowOnError> => (options.client ?? client).post<MoveOutResponses, MoveOutErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/stays/{stay_id}/move-out',
     ...options,
     headers: {
@@ -91,12 +292,17 @@ export const moveOut = <ThrowOnError extends boolean = false>(options: Options<M
 /**
  * Statement
  */
-export const statement = <ThrowOnError extends boolean = false>(options: Options<StatementData, ThrowOnError>): RequestResult<StatementResponses, StatementErrors, ThrowOnError> => (options.client ?? client).get<StatementResponses, StatementErrors, ThrowOnError>({ url: '/v1/stays/{stay_id}/statement', ...options });
+export const statement = <ThrowOnError extends boolean = false>(options: Options<StatementData, ThrowOnError>): RequestResult<StatementResponses, StatementErrors, ThrowOnError> => (options.client ?? client).get<StatementResponses, StatementErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/stays/{stay_id}/statement',
+    ...options
+});
 
 /**
  * Record Payment
  */
 export const recordPayment = <ThrowOnError extends boolean = false>(options: Options<RecordPaymentData, ThrowOnError>): RequestResult<RecordPaymentResponses, RecordPaymentErrors, ThrowOnError> => (options.client ?? client).post<RecordPaymentResponses, RecordPaymentErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/ledger/payments',
     ...options,
     headers: {
@@ -109,6 +315,7 @@ export const recordPayment = <ThrowOnError extends boolean = false>(options: Opt
  * Reverse Entry
  */
 export const reverseEntry = <ThrowOnError extends boolean = false>(options: Options<ReverseEntryData, ThrowOnError>): RequestResult<ReverseEntryResponses, ReverseEntryErrors, ThrowOnError> => (options.client ?? client).post<ReverseEntryResponses, ReverseEntryErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/ledger/{entry_id}/reverse',
     ...options,
     headers: {
@@ -123,6 +330,7 @@ export const reverseEntry = <ThrowOnError extends boolean = false>(options: Opti
  * Raises one rent charge per open stay for the month. Safe to run repeatedly.
  */
 export const runBilling = <ThrowOnError extends boolean = false>(options: Options<RunBillingData, ThrowOnError>): RequestResult<RunBillingResponses, RunBillingErrors, ThrowOnError> => (options.client ?? client).post<RunBillingResponses, RunBillingErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/billing/run',
     ...options,
     headers: {
@@ -133,13 +341,20 @@ export const runBilling = <ThrowOnError extends boolean = false>(options: Option
 
 /**
  * Pending Rent
+ *
+ * Open stays with rent outstanding, highest first. Cursor-paginated.
  */
-export const pendingRent = <ThrowOnError extends boolean = false>(options?: Options<PendingRentData, ThrowOnError>): RequestResult<PendingRentResponses, PendingRentErrors, ThrowOnError> => (options?.client ?? client).get<PendingRentResponses, PendingRentErrors, ThrowOnError>({ url: '/v1/pending-rent', ...options });
+export const pendingRent = <ThrowOnError extends boolean = false>(options?: Options<PendingRentData, ThrowOnError>): RequestResult<PendingRentResponses, PendingRentErrors, ThrowOnError> => (options?.client ?? client).get<PendingRentResponses, PendingRentErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/pending-rent',
+    ...options
+});
 
 /**
  * Add Document
  */
 export const addDocument = <ThrowOnError extends boolean = false>(options: Options<AddDocumentData, ThrowOnError>): RequestResult<AddDocumentResponses, AddDocumentErrors, ThrowOnError> => (options.client ?? client).post<AddDocumentResponses, AddDocumentErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/properties/{property_id}/compliance-documents',
     ...options,
     headers: {
@@ -153,12 +368,17 @@ export const addDocument = <ThrowOnError extends boolean = false>(options: Optio
  *
  * Platform staff confirm they checked the original. Owners cannot self-verify.
  */
-export const verifyDocument = <ThrowOnError extends boolean = false>(options: Options<VerifyDocumentData, ThrowOnError>): RequestResult<VerifyDocumentResponses, VerifyDocumentErrors, ThrowOnError> => (options.client ?? client).post<VerifyDocumentResponses, VerifyDocumentErrors, ThrowOnError>({ url: '/v1/admin/compliance-documents/{document_id}/verify', ...options });
+export const verifyDocument = <ThrowOnError extends boolean = false>(options: Options<VerifyDocumentData, ThrowOnError>): RequestResult<VerifyDocumentResponses, VerifyDocumentErrors, ThrowOnError> => (options.client ?? client).post<VerifyDocumentResponses, VerifyDocumentErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/compliance-documents/{document_id}/verify',
+    ...options
+});
 
 /**
  * Add Cctv Check
  */
 export const addCctvCheck = <ThrowOnError extends boolean = false>(options: Options<AddCctvCheckData, ThrowOnError>): RequestResult<AddCctvCheckResponses, AddCctvCheckErrors, ThrowOnError> => (options.client ?? client).post<AddCctvCheckResponses, AddCctvCheckErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/properties/{property_id}/cctv-checks',
     ...options,
     headers: {
@@ -170,7 +390,11 @@ export const addCctvCheck = <ThrowOnError extends boolean = false>(options: Opti
 /**
  * Compliance
  */
-export const compliance = <ThrowOnError extends boolean = false>(options: Options<ComplianceData, ThrowOnError>): RequestResult<ComplianceResponses, ComplianceErrors, ThrowOnError> => (options.client ?? client).get<ComplianceResponses, ComplianceErrors, ThrowOnError>({ url: '/v1/properties/{property_id}/compliance', ...options });
+export const compliance = <ThrowOnError extends boolean = false>(options: Options<ComplianceData, ThrowOnError>): RequestResult<ComplianceResponses, ComplianceErrors, ThrowOnError> => (options.client ?? client).get<ComplianceResponses, ComplianceErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/properties/{property_id}/compliance',
+    ...options
+});
 
 /**
  * Resident Register
@@ -178,10 +402,106 @@ export const compliance = <ThrowOnError extends boolean = false>(options: Option
  * Current residents in a police-register layout. Every export is audit-logged.
  * Confirm exact column order with the local police station's Form A before go-live.
  */
-export const residentRegister = <ThrowOnError extends boolean = false>(options: Options<ResidentRegisterData, ThrowOnError>): RequestResult<ResidentRegisterResponses, ResidentRegisterErrors, ThrowOnError> => (options.client ?? client).get<ResidentRegisterResponses, ResidentRegisterErrors, ThrowOnError>({ url: '/v1/properties/{property_id}/exports/resident-register.csv', ...options });
+export const residentRegister = <ThrowOnError extends boolean = false>(options: Options<ResidentRegisterData, ThrowOnError>): RequestResult<ResidentRegisterResponses, ResidentRegisterErrors, ThrowOnError> => (options.client ?? client).get<ResidentRegisterResponses, ResidentRegisterErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/properties/{property_id}/exports/resident-register.csv',
+    ...options
+});
+
+/**
+ * Create Upload
+ *
+ * Step 1: get a presigned PUT. Object keys are random ids (no personal data).
+ */
+export const createUpload = <ThrowOnError extends boolean = false>(options: Options<CreateUploadData, ThrowOnError>): RequestResult<CreateUploadResponses, CreateUploadErrors, ThrowOnError> => (options.client ?? client).post<CreateUploadResponses, CreateUploadErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/uploads',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Complete Upload
+ *
+ * Step 3, after the PUT: verifies size and real file type, then processes the file.
+ */
+export const completeUpload = <ThrowOnError extends boolean = false>(options: Options<CompleteUploadData, ThrowOnError>): RequestResult<CompleteUploadResponses, CompleteUploadErrors, ThrowOnError> => (options.client ?? client).post<CompleteUploadResponses, CompleteUploadErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/uploads/{upload_id}/complete',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Read File
+ *
+ * Private files (compliance documents, ID documents, CCTV photos). Access-checked and
+ * audit-logged; returns a presigned GET valid for at most 5 minutes.
+ */
+export const readFile = <ThrowOnError extends boolean = false>(options: Options<ReadFileData, ThrowOnError>): RequestResult<ReadFileResponses, ReadFileErrors, ThrowOnError> => (options.client ?? client).get<ReadFileResponses, ReadFileErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/files/{upload_id}',
+    ...options
+});
+
+/**
+ * Property Photos
+ *
+ * All listing photos of a property with their moderation status and reason.
+ */
+export const propertyPhotos = <ThrowOnError extends boolean = false>(options: Options<PropertyPhotosData, ThrowOnError>): RequestResult<PropertyPhotosResponses, PropertyPhotosErrors, ThrowOnError> => (options.client ?? client).get<PropertyPhotosResponses, PropertyPhotosErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/properties/{property_id}/photos',
+    ...options
+});
+
+/**
+ * Photo Queue
+ *
+ * Moderation queue, oldest first.
+ */
+export const photoQueue = <ThrowOnError extends boolean = false>(options?: Options<PhotoQueueData, ThrowOnError>): RequestResult<PhotoQueueResponses, PhotoQueueErrors, ThrowOnError> => (options?.client ?? client).get<PhotoQueueResponses, PhotoQueueErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/photos',
+    ...options
+});
+
+/**
+ * Approve Photo
+ *
+ * Publishes the processed WebP to the public media bucket (CDN).
+ */
+export const approvePhoto = <ThrowOnError extends boolean = false>(options: Options<ApprovePhotoData, ThrowOnError>): RequestResult<ApprovePhotoResponses, ApprovePhotoErrors, ThrowOnError> => (options.client ?? client).post<ApprovePhotoResponses, ApprovePhotoErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/photos/{photo_id}/approve',
+    ...options
+});
+
+/**
+ * Reject Photo
+ *
+ * Rejects with a reason and deletes the photo files.
+ */
+export const rejectPhoto = <ThrowOnError extends boolean = false>(options: Options<RejectPhotoData, ThrowOnError>): RequestResult<RejectPhotoResponses, RejectPhotoErrors, ThrowOnError> => (options.client ?? client).post<RejectPhotoResponses, RejectPhotoErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/admin/photos/{photo_id}/reject',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Search Listings
+ *
+ * Verified listings first, then most recently confirmed. Cursor-paginated.
  */
 export const searchListings = <ThrowOnError extends boolean = false>(options: Options<SearchListingsData, ThrowOnError>): RequestResult<SearchListingsResponses, SearchListingsErrors, ThrowOnError> => (options.client ?? client).get<SearchListingsResponses, SearchListingsErrors, ThrowOnError>({ url: '/v1/public/listings', ...options });
 
@@ -190,7 +510,7 @@ export const searchListings = <ThrowOnError extends boolean = false>(options: Op
  *
  * Liveness + database reachability. Public; contains no data.
  */
-export const health = <ThrowOnError extends boolean = false>(options?: Options<HealthData, ThrowOnError>): RequestResult<HealthResponses, unknown, ThrowOnError> => (options?.client ?? client).get<HealthResponses, unknown, ThrowOnError>({ url: '/v1/health', ...options });
+export const health = <ThrowOnError extends boolean = false>(options?: Options<HealthData, ThrowOnError>): RequestResult<HealthResponses, HealthErrors, ThrowOnError> => (options?.client ?? client).get<HealthResponses, HealthErrors, ThrowOnError>({ url: '/v1/health', ...options });
 
 /**
  * Whatsapp Verify Webhook
@@ -200,4 +520,9 @@ export const whatsappVerifyWebhook = <ThrowOnError extends boolean = false>(opti
 /**
  * Whatsapp Receive Webhook
  */
-export const whatsappReceiveWebhook = <ThrowOnError extends boolean = false>(options?: Options<WhatsappReceiveWebhookData, ThrowOnError>): RequestResult<WhatsappReceiveWebhookResponses, unknown, ThrowOnError> => (options?.client ?? client).post<WhatsappReceiveWebhookResponses, unknown, ThrowOnError>({ url: '/webhooks/whatsapp', ...options });
+export const whatsappReceiveWebhook = <ThrowOnError extends boolean = false>(options?: Options<WhatsappReceiveWebhookData, ThrowOnError>): RequestResult<WhatsappReceiveWebhookResponses, WhatsappReceiveWebhookErrors, ThrowOnError> => (options?.client ?? client).post<WhatsappReceiveWebhookResponses, WhatsappReceiveWebhookErrors, ThrowOnError>({ url: '/webhooks/whatsapp', ...options });
+
+/**
+ * Ses Events Webhook
+ */
+export const sesEventsWebhook = <ThrowOnError extends boolean = false>(options?: Options<SesEventsWebhookData, ThrowOnError>): RequestResult<SesEventsWebhookResponses, SesEventsWebhookErrors, ThrowOnError> => (options?.client ?? client).post<SesEventsWebhookResponses, SesEventsWebhookErrors, ThrowOnError>({ url: '/webhooks/ses', ...options });

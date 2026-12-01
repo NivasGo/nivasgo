@@ -1,0 +1,259 @@
+"""Uploads (docs/adr/0014).
+
+1. create_upload(): checks the caller may upload for that purpose and target, records the upload and
+   returns a presigned PUT into the PRIVATE bucket (Content-Type and Content-Length are signed).
+2. The client PUTs the bytes directly to storage (the API never proxies files).
+3. complete_upload(): re-checks size and real type (magic bytes), then
+   - photos (listing, review): EXIF/GPS stripped, resized, WebP -> photos row, status 'pending';
+   - CCTV photos and image documents: metadata stripped, re-encoded, kept private;
+   - PDFs: kept as uploaded (private).
+4. Moderators approve photos -> copied to the public MEDIA bucket (CDN). Rejected photos and their
+   raw files are deleted. Unapproved photos never get a public URL.
+5. Private files are read only via read_private_file(): access-checked, audit-logged, presigned GET
+   valid for at most 5 minutes.
+"""
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from uuid import UUID, uuid4
+
+import psycopg
+
+from app import storage
+from app.auth import ANY_OPERATOR_USER, OPS, CurrentUser, audit, authorize, load_property
+from app.config import settings
+from app.errors import ApiError
+from app.photos import InvalidImage, process_image, sniff
+
+MB = 1024 * 1024
+IMAGES = frozenset({"image/jpeg", "image/png", "image/webp"})
+DOCS = frozenset({"application/pdf", "image/jpeg", "image/png"})
+
+
+@dataclass(frozen=True)
+class PurposeRule:
+    content_types: frozenset[str]
+    max_bytes: int
+    roles: tuple[str, ...]
+    target: str          # 'property' | 'resident'
+    photo: bool          # goes through the public-photo pipeline (moderation, CDN)
+    read_roles: tuple[str, ...] = ()  # who may read the private file (besides platform reviewers)
+
+
+PURPOSES: dict[str, PurposeRule] = {
+    "listing_photo": PurposeRule(IMAGES, 15 * MB, ("owner", "warden"), "property", photo=True),
+    "review_photo": PurposeRule(IMAGES, 10 * MB, ("tenant",), "property", photo=True),
+    "compliance_doc": PurposeRule(DOCS, 10 * MB, ("owner",), "property", photo=False, read_roles=OPS),
+    "cctv_photo": PurposeRule(frozenset({"image/jpeg", "image/png"}), 10 * MB, OPS, "property", photo=False,
+                              read_roles=OPS),
+    "id_document": PurposeRule(DOCS, 5 * MB, OPS, "resident", photo=False, read_roles=OPS),
+}
+# Platform staff who may read private files for verification (TOTP-verified sessions only).
+REVIEWER_ROLES = ("platform_admin", "moderator", "support")
+ID_DOC_KINDS = ("passport", "voter_id", "driving_licence", "pan", "aadhaar_masked")
+
+
+def _target_operator(conn, user: CurrentUser, rule: PurposeRule, property_id, resident_id) -> UUID | None:
+    if rule.target == "property":
+        if property_id is None:
+            raise ApiError(422, "validation_failed", "property_id is required for this purpose")
+        if "tenant" in rule.roles:  # reviews: any listed property
+            row = conn.execute("SELECT operator_id FROM properties WHERE id = %s AND listed", (property_id,)).fetchone()
+            if not row:
+                raise ApiError(404, "property_not_found")
+            return row["operator_id"]
+        return load_property(conn, user, property_id)["operator_id"]
+    if resident_id is None:
+        raise ApiError(422, "validation_failed", "resident_id is required for this purpose")
+    row = conn.execute("SELECT operator_id FROM residents WHERE id = %s AND anonymized_at IS NULL",
+                       (resident_id,)).fetchone()
+    if not row or row["operator_id"] not in user.operator_ids:
+        raise ApiError(404, "not_found")
+    return row["operator_id"]
+
+
+def create_upload(conn: psycopg.Connection, user: CurrentUser, *, purpose: str, content_type: str, size_bytes: int,
+                  property_id: UUID | None = None, resident_id: UUID | None = None,
+                  doc_kind: str | None = None, x_operator_id: UUID | None = None) -> dict:
+    rule = PURPOSES[purpose]
+    user = authorize(user, rule.roles, x_operator_id)
+    if content_type not in rule.content_types:
+        raise ApiError(422, "upload_type_not_allowed")
+    if size_bytes > rule.max_bytes:
+        raise ApiError(422, "upload_too_large", f"Maximum is {rule.max_bytes // MB} MB for {purpose}")
+    if purpose == "id_document":
+        if doc_kind in ("aadhaar", "aadhaar_full"):
+            raise ApiError(422, "aadhaar_not_masked")
+        if doc_kind not in ID_DOC_KINDS:
+            raise ApiError(422, "validation_failed", f"doc_kind must be one of {', '.join(ID_DOC_KINDS)}")
+    elif doc_kind is not None:
+        raise ApiError(422, "validation_failed", "doc_kind is only for id_document")
+    operator_id = _target_operator(conn, user, rule, property_id, resident_id)
+
+    key = storage.raw_upload_key()
+    row = conn.execute(
+        """INSERT INTO uploads (purpose, uploaded_by, operator_id, property_id, resident_id, doc_kind, content_type,
+                                size_bytes, object_key)
+           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id""",
+        (purpose, user.id, operator_id, property_id, resident_id, doc_kind, content_type, size_bytes, key)).fetchone()
+    expires_at = datetime.now(UTC) + timedelta(seconds=storage.PUT_EXPIRES_SECONDS)
+    return {"upload_id": row["id"], "method": "PUT", "url": storage.presign_put(key, content_type, size_bytes),
+            "headers": {"Content-Type": content_type, "Content-Length": str(size_bytes)},
+            "expires_at": expires_at, "max_bytes": rule.max_bytes}
+
+
+def _reject_upload(conn, upload: dict, code: str) -> None:
+    storage.delete(upload["object_key"])
+    conn.execute("UPDATE uploads SET status = 'rejected' WHERE id = %s", (upload["id"],))
+    conn.commit()  # keep the rejection; the request then fails
+    raise ApiError(422, code)
+
+
+def complete_upload(conn: psycopg.Connection, user: CurrentUser, upload_id: UUID, *, label: str | None = None,
+                    is_demo: bool = False) -> dict:
+    upload = conn.execute("SELECT * FROM uploads WHERE id = %s AND uploaded_by = %s FOR UPDATE",
+                          (upload_id, user.id)).fetchone()
+    if not upload:
+        raise ApiError(404, "upload_not_found")
+    if upload["status"] != "pending_upload":
+        raise ApiError(409, "upload_wrong_state")
+    info = storage.head(upload["object_key"])
+    if info is None:
+        raise ApiError(409, "upload_incomplete", "The file has not been uploaded yet")
+    if info.size != upload["size_bytes"]:
+        _reject_upload(conn, upload, "upload_incomplete")
+    actual = sniff(storage.get_bytes(upload["object_key"], max_bytes=16))
+    if actual != upload["content_type"]:
+        _reject_upload(conn, upload, "upload_type_not_allowed")
+
+    purpose = str(upload["purpose"])
+    photo = None
+    if PURPOSES[purpose].photo:
+        photo = _process_photo(conn, upload, purpose, label, is_demo)
+        status, final_key = "processed", upload["object_key"]
+    elif actual.startswith("image/"):
+        # CCTV photos and photographed documents: strip location/EXIF, keep private.
+        try:
+            processed = process_image(storage.get_bytes(upload["object_key"]), max_edge=2400)
+        except InvalidImage:
+            _reject_upload(conn, upload, "upload_type_not_allowed")
+        final_key = f"files/{upload['id']}.webp"
+        storage.put_bytes(final_key, processed.data, processed.content_type)
+        storage.delete(upload["object_key"])
+        status = "processed"
+    else:
+        status, final_key = "uploaded", upload["object_key"]  # PDF, stored as is (private)
+    row = conn.execute(
+        """UPDATE uploads SET status = %s, object_key = %s, completed_at = now() WHERE id = %s
+           RETURNING id, purpose::text AS purpose, status, content_type, size_bytes, created_at, completed_at""",
+        (status, final_key, upload["id"])).fetchone()
+    return {**row, "photo": photo}
+
+
+def _process_photo(conn, upload: dict, purpose: str, label: str | None, is_demo: bool) -> dict:
+    try:
+        processed = process_image(storage.get_bytes(upload["object_key"]))
+    except InvalidImage:
+        _reject_upload(conn, upload, "upload_type_not_allowed")
+    photo_id = uuid4()
+    key = f"photos/{photo_id}.webp"
+    storage.put_bytes(key, processed.data, processed.content_type)
+    storage.delete(upload["object_key"])  # the raw original (with its metadata) is gone
+    return conn.execute(
+        """INSERT INTO photos (id, property_id, purpose, upload_id, storage_key, label, width, height, is_demo,
+                               uploaded_by)
+           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING *""",
+        (photo_id, upload["property_id"], purpose, upload["id"], key, label or "other", processed.width,
+         processed.height, is_demo, upload["uploaded_by"])).fetchone()
+
+
+# --- moderation -------------------------------------------------------------------------------------
+def approve_photo(conn: psycopg.Connection, reviewer: CurrentUser, photo_id: UUID) -> dict:
+    photo = conn.execute("SELECT * FROM photos WHERE id = %s FOR UPDATE", (photo_id,)).fetchone()
+    if not photo:
+        raise ApiError(404, "photo_not_found")
+    if photo["status"] != "pending":
+        raise ApiError(409, "upload_wrong_state")
+    media_key = f"p/{photo_id}.webp"
+    storage.publish_to_media(photo["storage_key"], media_key)
+    row = conn.execute(
+        """UPDATE photos SET status = 'approved', media_key = %s, reviewed_by = %s, reviewed_at = now()
+           WHERE id = %s RETURNING *""", (media_key, reviewer.id, photo_id)).fetchone()
+    audit(conn, reviewer.id, "photo.approve", "photo", str(photo_id))
+    return row
+
+
+def reject_photo(conn: psycopg.Connection, reviewer: CurrentUser, photo_id: UUID, reason: str) -> dict:
+    photo = conn.execute("SELECT * FROM photos WHERE id = %s FOR UPDATE", (photo_id,)).fetchone()
+    if not photo:
+        raise ApiError(404, "photo_not_found")
+    if photo["status"] == "rejected":
+        raise ApiError(409, "upload_wrong_state")
+    for key, bucket in ((photo["storage_key"], None), (photo["media_key"], storage.media_bucket())):
+        if key:
+            storage.delete(key, bucket=bucket)
+    if photo["upload_id"]:
+        conn.execute("UPDATE uploads SET status = 'rejected' WHERE id = %s", (photo["upload_id"],))
+    row = conn.execute(
+        """UPDATE photos SET status = 'rejected', rejection_reason = %s, storage_key = NULL, media_key = NULL,
+                             reviewed_by = %s, reviewed_at = now() WHERE id = %s RETURNING *""",
+        (reason, reviewer.id, photo_id)).fetchone()
+    audit(conn, reviewer.id, "photo.reject", "photo", str(photo_id), {"reason": reason})
+    return row
+
+
+def public_photo_url(photo: dict) -> str | None:
+    """CDN URL for an approved photo. Demo photos are never served in production (app-level guard,
+    in addition to the database trigger that refuses to store them)."""
+    if photo["status"] != "approved" or not photo["media_key"]:
+        return None
+    if photo["is_demo"] and settings.is_production:
+        return None
+    return storage.media_url(photo["media_key"])
+
+
+# --- private files ----------------------------------------------------------------------------------
+def read_private_file(conn: psycopg.Connection, user: CurrentUser, upload_id: UUID) -> dict:
+    upload = conn.execute("SELECT * FROM uploads WHERE id = %s", (upload_id,)).fetchone()
+    purpose = str(upload["purpose"]) if upload else ""
+    if not upload or upload["status"] not in ("uploaded", "processed") or PURPOSES[purpose].photo:
+        raise ApiError(404, "file_not_found")  # public photos are served by the CDN, not here
+    rule = PURPOSES[purpose]
+    allowed = False
+    for roles in (rule.read_roles, REVIEWER_ROLES if purpose != "id_document" else ()):
+        if not roles:
+            continue
+        try:
+            as_role = authorize(user, roles)
+        except ApiError:
+            continue
+        if as_role.role in REVIEWER_ROLES or upload["operator_id"] in as_role.operator_ids:
+            allowed = True
+            break
+    if not allowed:
+        raise ApiError(404, "file_not_found")
+    audit(conn, user.id, "file.read", "upload", str(upload_id),
+          {"purpose": purpose, "resident_id": str(upload["resident_id"] or ""), "client": user.client})
+    ttl = settings.private_get_ttl_seconds
+    return {"url": storage.presign_get(upload["object_key"], ttl), "content_type": upload["content_type"],
+            "expires_at": datetime.now(UTC) + timedelta(seconds=ttl)}
+
+
+def attach_check(conn: psycopg.Connection, upload_id: UUID, purpose: str, property_id: UUID) -> None:
+    """Compliance documents / CCTV checks may only reference a completed upload of the right purpose
+    for the same property, not already used elsewhere."""
+    u = conn.execute("SELECT purpose::text AS purpose, status, property_id FROM uploads WHERE id = %s",
+                     (upload_id,)).fetchone()
+    if not u:
+        raise ApiError(404, "upload_not_found")
+    if u["purpose"] != purpose or u["property_id"] != property_id:
+        raise ApiError(422, "upload_purpose_mismatch")
+    if u["status"] not in ("uploaded", "processed"):
+        raise ApiError(409, "upload_wrong_state")
+    used = conn.execute("""SELECT 1 FROM compliance_documents WHERE upload_id = %(u)s
+                           UNION ALL SELECT 1 FROM cctv_checks WHERE upload_id = %(u)s""", {"u": upload_id}).fetchone()
+    if used:
+        raise ApiError(409, "conflict", "Upload already attached")
+
+
+__all__ = ["ANY_OPERATOR_USER", "PURPOSES", "approve_photo", "attach_check", "complete_upload", "create_upload",
+           "public_photo_url", "read_private_file", "reject_photo"]

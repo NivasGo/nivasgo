@@ -31,14 +31,17 @@ jobs:
           POSTGRES_PASSWORD: postgres
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U postgres"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
           --health-interval 2s
           --health-retries 30
     env:
       TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nivasgo_test
       S3_ENDPOINT_URL: http://localhost:9000
       S3_REGION: us-east-1
-      S3_BUCKET: nivasgo-test
+      S3_PRIVATE_BUCKET: nivasgo-test-private
+      S3_MEDIA_BUCKET: nivasgo-test-media
+      MEDIA_PUBLIC_BASE_URL: http://localhost:9000/nivasgo-test-media
+      APP_ENV: test
       S3_ACCESS_KEY_ID: nivasgo
       S3_SECRET_ACCESS_KEY: nivasgo-ci-secret
       S3_AUTO_CREATE_BUCKET: "true"
@@ -80,6 +83,7 @@ jobs:
           pnpm turbo run lint typecheck test
           --filter=@nivasgo/web --filter=@nivasgo/admin
           --filter=@nivasgo/api-client --filter=@nivasgo/i18n --filter=@nivasgo/ui-tokens
+          --filter=@nivasgo/web-session
       - name: Build
         run: pnpm turbo run build --filter=@nivasgo/web --filter=@nivasgo/admin
 
