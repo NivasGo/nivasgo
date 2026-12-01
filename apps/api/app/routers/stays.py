@@ -4,12 +4,13 @@ from uuid import UUID
 from zoneinfo import ZoneInfo
 
 import psycopg
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from app.auth import OPS, CurrentUser, audit, load_stay, require
 from app.config import settings
 from app.db import get_conn
+from app.errors import ApiError
 
 router = APIRouter(tags=["stays"])
 IST = ZoneInfo("Asia/Kolkata")
@@ -59,14 +60,67 @@ class MoveOutIn(BaseModel):
     refund_ref: str | None = None
 
 
-@router.post("/stays/move-in", status_code=201)
+class Stay(BaseModel):
+    id: UUID
+    bed_id: UUID
+    resident_id: UUID
+    move_in_date: date
+    move_out_date: date | None
+    rent_paise: int
+    deposit_paise: int
+    notice_given_on: date | None
+    created_at: datetime
+    closed_at: datetime | None
+
+
+class StaySummary(BaseModel):
+    id: UUID
+    bed_id: UUID
+    resident_id: UUID
+    move_in_date: date
+    move_out_date: date | None
+    rent_paise: int
+    deposit_paise: int
+
+
+LedgerEntryType = Literal["rent_due", "payment", "deposit_received", "deposit_deduction", "deposit_refund",
+                          "adjustment", "reversal"]
+
+
+class StatementEntry(BaseModel):
+    id: int
+    entry_type: LedgerEntryType
+    amount_paise: int
+    period: date | None
+    method: str | None
+    external_ref: str | None
+    reason: str | None
+    reverses_entry_id: int | None
+    created_at: datetime
+    reversed: bool
+
+
+class StayBalances(BaseModel):
+    stay_id: UUID
+    rent_outstanding_paise: int
+    deposit_held_paise: int
+    deposit_deducted_paise: int
+
+
+class Statement(BaseModel):
+    stay: StaySummary
+    entries: list[StatementEntry]
+    balances: StayBalances
+
+
+@router.post("/stays/move-in", status_code=201, response_model=Stay)
 def move_in(body: MoveInIn, user: CurrentUser = Depends(require(*OPS)),
              conn: psycopg.Connection = Depends(get_conn)):
     if not body.resident.consent_given:
-        raise HTTPException(422, "Resident must accept the privacy notice before move-in")
+        raise ApiError(422, "consent_required")
     move_in_date = body.move_in_date or today_ist()
     if move_in_date > today_ist():
-        raise HTTPException(422, "Future move-ins are bookings (not supported in v1)")
+        raise ApiError(422, "future_move_in")
 
     bed = conn.execute(
         """SELECT bs.*, p.operator_id, p.gender_policy::text AS gender_policy
@@ -74,12 +128,12 @@ def move_in(body: MoveInIn, user: CurrentUser = Depends(require(*OPS)),
         (body.bed_id,),
     ).fetchone()
     if not bed or bed["operator_id"] != user.operator_id:
-        raise HTTPException(404, "Bed not found")
+        raise ApiError(404, "bed_not_found")
     if bed["status"] != "vacant":
-        raise HTTPException(409, f"Bed is {bed['status']}")
+        raise ApiError(409, "bed_not_available", f"The bed is {bed['status']}")
     policy, gender = bed["gender_policy"], body.resident.gender
     if (policy == "girls" and gender != "female") or (policy == "boys" and gender != "male"):
-        raise HTTPException(422, f"This is a {policy}-only property")
+        raise ApiError(422, "gender_policy_mismatch", f"This is a {policy}-only property")
 
     r = body.resident
     resident = conn.execute(
@@ -117,22 +171,22 @@ def move_in(body: MoveInIn, user: CurrentUser = Depends(require(*OPS)),
     return stay
 
 
-@router.post("/stays/{stay_id}/move-out")
+@router.post("/stays/{stay_id}/move-out", response_model=Statement)
 def move_out(stay_id: UUID, body: MoveOutIn, user: CurrentUser = Depends(require(*OPS)),
               conn: psycopg.Connection = Depends(get_conn)):
     """Closes the stay and settles the deposit in the same transaction.
     Rule: deductions + refund must equal the deposit held — nothing is silently kept."""
     stay = load_stay(conn, user, stay_id)
     if stay["move_out_date"] is not None:
-        raise HTTPException(409, "Stay already closed")
+        raise ApiError(409, "stay_closed")
     out_date = body.move_out_date or today_ist()
 
     held = conn.execute("SELECT deposit_held_paise FROM stay_balances WHERE stay_id = %s",
                         (stay_id,)).fetchone()["deposit_held_paise"]
     settled = sum(d.amount_paise for d in body.deductions) + body.refund_paise
     if settled != held:
-        raise HTTPException(
-            422, f"Deposit held is {held} paise; deductions + refund = {settled}. They must match.")
+        raise ApiError(422, "deposit_mismatch",
+                       f"Deposit held is {held} paise; deductions + refund = {settled}. They must match.")
 
     for d in body.deductions:
         conn.execute(
@@ -153,7 +207,7 @@ def move_out(stay_id: UUID, body: MoveOutIn, user: CurrentUser = Depends(require
     return statement(stay_id, user, conn)
 
 
-@router.get("/stays/{stay_id}/statement")
+@router.get("/stays/{stay_id}/statement", response_model=Statement)
 def statement(stay_id: UUID, user: CurrentUser = Depends(require(*OPS)),
               conn: psycopg.Connection = Depends(get_conn)):
     stay = load_stay(conn, user, stay_id)

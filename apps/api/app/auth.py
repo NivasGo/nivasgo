@@ -6,9 +6,10 @@ from dataclasses import dataclass
 from uuid import UUID
 
 import psycopg
-from fastapi import Depends, Header, HTTPException
+from fastapi import Depends, Header
 
 from app.db import get_conn
+from app.errors import ApiError
 
 
 @dataclass(frozen=True)
@@ -34,7 +35,7 @@ def current_user(
 ) -> CurrentUser:
     scheme, _, token = authorization.partition(" ")
     if scheme.lower() != "bearer" or not token:
-        raise HTTPException(401, "Missing bearer token")
+        raise ApiError(401, "unauthenticated")
     row = conn.execute(
         """SELECT u.id, u.operator_id, u.role::text AS role, u.name, u.phone
            FROM api_tokens t JOIN app_users u ON u.id = t.user_id
@@ -42,14 +43,14 @@ def current_user(
         (hash_token(token),),
     ).fetchone()
     if not row:
-        raise HTTPException(401, "Invalid token")
+        raise ApiError(401, "unauthenticated")
     return CurrentUser(**row)
 
 
 def require(*roles: str):
     def checker(user: CurrentUser = Depends(current_user)) -> CurrentUser:
         if user.role not in roles:
-            raise HTTPException(403, f"Requires role: {', '.join(roles)}")
+            raise ApiError(403, "forbidden")
         return user
     return checker
 
@@ -63,7 +64,7 @@ def load_property(conn: psycopg.Connection, user: CurrentUser, property_id: UUID
     """Tenant isolation: a user can only touch their own operator's properties."""
     row = conn.execute("SELECT * FROM properties WHERE id = %s", (property_id,)).fetchone()
     if not row or (user.role != "platform_admin" and row["operator_id"] != user.operator_id):
-        raise HTTPException(404, "Property not found")
+        raise ApiError(404, "property_not_found")
     return row
 
 
@@ -75,7 +76,7 @@ def load_stay(conn: psycopg.Connection, user: CurrentUser, stay_id: UUID) -> dic
         (stay_id,),
     ).fetchone()
     if not row or (user.role != "platform_admin" and row["operator_id"] != user.operator_id):
-        raise HTTPException(404, "Stay not found")
+        raise ApiError(404, "stay_not_found")
     return row
 
 

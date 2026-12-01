@@ -64,11 +64,11 @@ def test_register_export_is_role_gated_and_audited(db, client, world, girls_pg):
 def test_public_search_shows_fresh_listings_without_personal_data(db, client, world, girls_pg):
     pid = girls_pg["property"]["id"]
     # Brand-new property with no activity is NOT fresh -> hidden.
-    assert client.get("/v1/public/listings", params={"city": "Hyderabad"}).json() == []
+    assert client.get("/v1/public/listings", params={"city": "Hyderabad"}).json()["items"] == []
 
     client.post("/v1/stays/move-in", headers=world["owner"]["h"], json={
         "bed_id": girls_pg["r101"]["beds"][0]["id"], "resident": resident()})
-    res = client.get("/v1/public/listings", params={"city": "hyderabad", "gender": "girls"}).json()
+    res = client.get("/v1/public/listings", params={"city": "hyderabad", "gender": "girls"}).json()["items"]
     assert len(res) == 1
     listing = res[0]
     assert listing["available_beds"] == 4 and listing["rent_from_paise"] == 750000
@@ -76,11 +76,11 @@ def test_public_search_shows_fresh_listings_without_personal_data(db, client, wo
     text = str(listing)
     assert "Priya" not in text and "Anjaiah" not in text  # no residents, no street address
 
-    filtered = client.get("/v1/public/listings", params={"city": "Hyderabad", "max_rent_paise": 700000}).json()
+    filtered = client.get("/v1/public/listings", params={"city": "Hyderabad", "max_rent_paise": 700000}).json()["items"]
     assert filtered == []
 
     # Make it stale: backdate all activity beyond the freshness window.
     db.execute("UPDATE stays SET created_at = now() - interval '10 days'")
-    assert client.get("/v1/public/listings", params={"city": "Hyderabad"}).json() == []
+    assert client.get("/v1/public/listings", params={"city": "Hyderabad"}).json()["items"] == []
     client.post(f"/v1/properties/{pid}/vacancy/confirm", headers=world["warden"]["h"])
-    assert len(client.get("/v1/public/listings", params={"city": "Hyderabad"}).json()) == 1
+    assert len(client.get("/v1/public/listings", params={"city": "Hyderabad"}).json()["items"]) == 1

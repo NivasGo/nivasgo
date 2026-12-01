@@ -1,16 +1,17 @@
 import csv
 import io
-from datetime import date
+from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
 import psycopg
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from app.auth import ANY_OPERATOR_USER, OPS, CurrentUser, audit, load_property, require
 from app.db import get_conn
+from app.errors import ApiError
 
 router = APIRouter(tags=["compliance"])
 
@@ -32,18 +33,65 @@ class CctvCheckBody(BaseModel):
     photo_url: str
 
 
-@router.post("/properties/{property_id}/compliance-documents", status_code=201)
+class ComplianceDocument(BaseModel):
+    id: UUID
+    property_id: UUID
+    doc_type: DocType
+    doc_number: str
+    issued_on: date
+    expires_on: date | None
+    verified_at: datetime | None
+    created_at: datetime
+
+
+class CctvCheck(BaseModel):
+    id: int
+    property_id: UUID
+    checked_at: datetime
+    cameras_total: int
+    cameras_working: int
+
+
+class DocumentStatus(BaseModel):
+    doc_type: DocType
+    status: Literal["missing", "expired", "unverified", "expiring", "valid"]
+    expires_on: date | None
+    verified: bool
+
+
+class SafeStayBadge(BaseModel):
+    property_id: UUID
+    rules_version: str
+    eligible: bool
+    reasons: list[str] = Field(description="Why the badge is withheld, e.g. 'fire_noc:expired'")
+    last_cctv_check: datetime | None
+
+
+class ComplianceStatus(BaseModel):
+    documents: list[DocumentStatus]
+    badge: SafeStayBadge | None
+
+
+def _doc(row: dict) -> dict:
+    return {k: row[k] for k in ComplianceDocument.model_fields} | {"doc_type": str(row["doc_type"])}
+
+
+def _cctv(row: dict) -> dict:
+    return {k: row[k] for k in CctvCheck.model_fields}
+
+
+@router.post("/properties/{property_id}/compliance-documents", status_code=201, response_model=ComplianceDocument)
 def add_document(property_id: UUID, body: DocumentIn, user: CurrentUser = Depends(require("owner")),
                  conn: psycopg.Connection = Depends(get_conn)):
     load_property(conn, user, property_id)
-    return conn.execute(
+    return _doc(conn.execute(
         """INSERT INTO compliance_documents (property_id, doc_type, doc_number, issued_on, expires_on, file_url)
            VALUES (%s, %s, %s, %s, %s, %s) RETURNING *""",
         (property_id, body.doc_type, body.doc_number, body.issued_on, body.expires_on, body.file_url),
-    ).fetchone()
+    ).fetchone())
 
 
-@router.post("/admin/compliance-documents/{document_id}/verify")
+@router.post("/admin/compliance-documents/{document_id}/verify", response_model=ComplianceDocument)
 def verify_document(document_id: UUID, user: CurrentUser = Depends(require("platform_admin")),
                     conn: psycopg.Connection = Depends(get_conn)):
     """Platform staff confirm they checked the original. Owners cannot self-verify."""
@@ -51,23 +99,23 @@ def verify_document(document_id: UUID, user: CurrentUser = Depends(require("plat
         """UPDATE compliance_documents SET verified_by = %s, verified_at = now()
            WHERE id = %s RETURNING *""", (user.id, document_id)).fetchone()
     if not row:
-        raise HTTPException(404, "Document not found")
+        raise ApiError(404, "document_not_found")
     audit(conn, user.id, "compliance.verify", "compliance_document", str(document_id))
-    return row
+    return _doc(row)
 
 
-@router.post("/properties/{property_id}/cctv-checks", status_code=201)
+@router.post("/properties/{property_id}/cctv-checks", status_code=201, response_model=CctvCheck)
 def add_cctv_check(property_id: UUID, body: CctvCheckBody, user: CurrentUser = Depends(require(*OPS)),
                    conn: psycopg.Connection = Depends(get_conn)):
     load_property(conn, user, property_id)
-    return conn.execute(
+    return _cctv(conn.execute(
         """INSERT INTO cctv_checks (property_id, cameras_total, cameras_working, photo_url)
            VALUES (%s, %s, %s, %s) RETURNING *""",
         (property_id, body.cameras_total, body.cameras_working, body.photo_url),
-    ).fetchone()
+    ).fetchone())
 
 
-@router.get("/properties/{property_id}/compliance")
+@router.get("/properties/{property_id}/compliance", response_model=ComplianceStatus)
 def compliance(property_id: UUID, user: CurrentUser = Depends(require(*ANY_OPERATOR_USER)),
                conn: psycopg.Connection = Depends(get_conn)):
     load_property(conn, user, property_id)
@@ -86,7 +134,12 @@ REGISTER_COLUMNS = [
 ]
 
 
-@router.get("/properties/{property_id}/exports/resident-register.csv")
+@router.get(
+    "/properties/{property_id}/exports/resident-register.csv",
+    response_class=Response,
+    responses={200: {"description": "CSV file (police register layout)",
+                     "content": {"text/csv": {"schema": {"type": "string", "format": "binary"}}}}},
+)
 def resident_register(property_id: UUID, user: CurrentUser = Depends(require(*OPS)),
                       conn: psycopg.Connection = Depends(get_conn)):
     """Current residents in a police-register layout. Every export is audit-logged.

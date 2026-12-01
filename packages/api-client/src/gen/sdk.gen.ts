@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddCctvCheckData, AddCctvCheckErrors, AddCctvCheckResponses, AddDocumentData, AddDocumentErrors, AddDocumentResponses, BedMapData, BedMapErrors, BedMapResponses, ComplianceData, ComplianceErrors, ComplianceResponses, ConfirmVacancyData, ConfirmVacancyErrors, ConfirmVacancyResponses, CreatePropertyData, CreatePropertyErrors, CreatePropertyResponses, CreateRoomData, CreateRoomErrors, CreateRoomResponses, HealthData, HealthResponses, MoveInData, MoveInErrors, MoveInResponses, MoveOutData, MoveOutErrors, MoveOutResponses, PendingRentData, PendingRentErrors, PendingRentResponses, RecordPaymentData, RecordPaymentErrors, RecordPaymentResponses, ResidentRegisterData, ResidentRegisterErrors, ResidentRegisterResponses, ReverseEntryData, ReverseEntryErrors, ReverseEntryResponses, RunBillingData, RunBillingErrors, RunBillingResponses, SearchListingsData, SearchListingsErrors, SearchListingsResponses, StatementData, StatementErrors, StatementResponses, VacancyData, VacancyErrors, VacancyResponses, VerifyDocumentData, VerifyDocumentErrors, VerifyDocumentResponses, WhatsappReceiveWebhookData, WhatsappReceiveWebhookResponses, WhatsappVerifyWebhookData, WhatsappVerifyWebhookErrors, WhatsappVerifyWebhookResponses } from './types.gen';
+import type { AddCctvCheckData, AddCctvCheckErrors, AddCctvCheckResponses, AddDocumentData, AddDocumentErrors, AddDocumentResponses, BedMapData, BedMapErrors, BedMapResponses, ComplianceData, ComplianceErrors, ComplianceResponses, ConfirmVacancyData, ConfirmVacancyErrors, ConfirmVacancyResponses, CreatePropertyData, CreatePropertyErrors, CreatePropertyResponses, CreateRoomData, CreateRoomErrors, CreateRoomResponses, HealthData, HealthErrors, HealthResponses, MoveInData, MoveInErrors, MoveInResponses, MoveOutData, MoveOutErrors, MoveOutResponses, PendingRentData, PendingRentErrors, PendingRentResponses, RecordPaymentData, RecordPaymentErrors, RecordPaymentResponses, ResidentRegisterData, ResidentRegisterErrors, ResidentRegisterResponses, ReverseEntryData, ReverseEntryErrors, ReverseEntryResponses, RunBillingData, RunBillingErrors, RunBillingResponses, SearchListingsData, SearchListingsErrors, SearchListingsResponses, StatementData, StatementErrors, StatementResponses, VacancyData, VacancyErrors, VacancyResponses, VerifyDocumentData, VerifyDocumentErrors, VerifyDocumentResponses, WhatsappReceiveWebhookData, WhatsappReceiveWebhookErrors, WhatsappReceiveWebhookResponses, WhatsappVerifyWebhookData, WhatsappVerifyWebhookErrors, WhatsappVerifyWebhookResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -133,6 +133,8 @@ export const runBilling = <ThrowOnError extends boolean = false>(options: Option
 
 /**
  * Pending Rent
+ *
+ * Open stays with rent outstanding, highest first. Cursor-paginated.
  */
 export const pendingRent = <ThrowOnError extends boolean = false>(options?: Options<PendingRentData, ThrowOnError>): RequestResult<PendingRentResponses, PendingRentErrors, ThrowOnError> => (options?.client ?? client).get<PendingRentResponses, PendingRentErrors, ThrowOnError>({ url: '/v1/pending-rent', ...options });
 
@@ -182,6 +184,8 @@ export const residentRegister = <ThrowOnError extends boolean = false>(options: 
 
 /**
  * Search Listings
+ *
+ * Verified listings first, then most recently confirmed. Cursor-paginated.
  */
 export const searchListings = <ThrowOnError extends boolean = false>(options: Options<SearchListingsData, ThrowOnError>): RequestResult<SearchListingsResponses, SearchListingsErrors, ThrowOnError> => (options.client ?? client).get<SearchListingsResponses, SearchListingsErrors, ThrowOnError>({ url: '/v1/public/listings', ...options });
 
@@ -190,7 +194,7 @@ export const searchListings = <ThrowOnError extends boolean = false>(options: Op
  *
  * Liveness + database reachability. Public; contains no data.
  */
-export const health = <ThrowOnError extends boolean = false>(options?: Options<HealthData, ThrowOnError>): RequestResult<HealthResponses, unknown, ThrowOnError> => (options?.client ?? client).get<HealthResponses, unknown, ThrowOnError>({ url: '/v1/health', ...options });
+export const health = <ThrowOnError extends boolean = false>(options?: Options<HealthData, ThrowOnError>): RequestResult<HealthResponses, HealthErrors, ThrowOnError> => (options?.client ?? client).get<HealthResponses, HealthErrors, ThrowOnError>({ url: '/v1/health', ...options });
 
 /**
  * Whatsapp Verify Webhook
@@ -200,4 +204,4 @@ export const whatsappVerifyWebhook = <ThrowOnError extends boolean = false>(opti
 /**
  * Whatsapp Receive Webhook
  */
-export const whatsappReceiveWebhook = <ThrowOnError extends boolean = false>(options?: Options<WhatsappReceiveWebhookData, ThrowOnError>): RequestResult<WhatsappReceiveWebhookResponses, unknown, ThrowOnError> => (options?.client ?? client).post<WhatsappReceiveWebhookResponses, unknown, ThrowOnError>({ url: '/webhooks/whatsapp', ...options });
+export const whatsappReceiveWebhook = <ThrowOnError extends boolean = false>(options?: Options<WhatsappReceiveWebhookData, ThrowOnError>): RequestResult<WhatsappReceiveWebhookResponses, WhatsappReceiveWebhookErrors, ThrowOnError> => (options?.client ?? client).post<WhatsappReceiveWebhookResponses, WhatsappReceiveWebhookErrors, ThrowOnError>({ url: '/webhooks/whatsapp', ...options });

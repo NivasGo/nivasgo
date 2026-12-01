@@ -9,7 +9,7 @@ from app.main import app
 def test_health_reports_database(client):
     r = client.get("/v1/health")
     assert r.status_code == 200
-    assert r.json() == {"status": "ok", "version": "0.1.0", "database": "ok"}
+    assert r.json() == {"status": "ok", "version": "0.2.0", "database": "ok"}
 
 
 def test_routes_are_versioned_except_webhooks():

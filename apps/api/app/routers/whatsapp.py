@@ -5,25 +5,35 @@ import hmac
 import json
 
 import psycopg
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import PlainTextResponse
+from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
 from app.config import settings
 from app.db import get_conn
+from app.errors import ApiError
 from app.whatsapp.outbox import enqueue
 from app.whatsapp.parser import parse_intent
 from app.whatsapp.replies import UNREGISTERED, fmt_rent, t
 
-router = APIRouter(prefix="/webhooks/whatsapp", tags=["whatsapp"])
+router = APIRouter(prefix="/webhooks/whatsapp", tags=["webhooks"])
 
 
-@router.get("", response_class=PlainTextResponse)
+class WebhookAck(BaseModel):
+    handled: int
+
+
+@router.get(
+    "",
+    response_class=PlainTextResponse,
+    responses={200: {"description": "Echoes hub.challenge", "content": {"text/plain": {"schema": {"type": "string"}}}}},
+)
 def whatsapp_verify_webhook(mode: str = Query(alias="hub.mode"), token: str = Query(alias="hub.verify_token"),
-           challenge: str = Query(alias="hub.challenge")):
+                            challenge: str = Query(alias="hub.challenge")):
     if mode == "subscribe" and hmac.compare_digest(token, settings.wa_verify_token):
         return challenge
-    raise HTTPException(403, "Verification failed")
+    raise ApiError(403, "webhook_verification_failed")
 
 
 def signature_ok(raw: bytes, header: str | None) -> bool:
@@ -41,11 +51,11 @@ def iter_text_messages(payload: dict):
                     yield msg["id"], "+" + msg["from"].lstrip("+"), msg["text"]["body"]
 
 
-@router.post("")
+@router.post("", response_model=WebhookAck)
 async def whatsapp_receive_webhook(request: Request, conn: psycopg.Connection = Depends(get_conn)):
     raw = await request.body()
     if not signature_ok(raw, request.headers.get("X-Hub-Signature-256")):
-        raise HTTPException(401, "Bad signature")
+        raise ApiError(401, "signature_invalid")
     # psycopg here is synchronous: run DB work in the threadpool, never on the event loop.
     handled = await run_in_threadpool(process_payload, conn, raw)
     return {"handled": handled}  # always 200 after a valid signature, or Meta keeps retrying

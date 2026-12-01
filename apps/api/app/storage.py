@@ -48,32 +48,32 @@ def raw_upload_key() -> str:
 
 def presign_put(key: str, content_type: str, expires: int = PUT_EXPIRES_SECONDS) -> str:
     return public().generate_presigned_url(
-        "put_object", Params={"Bucket": settings.s3_bucket, "Key": key, "ContentType": content_type},
+        "put_object", Params={"Bucket": settings.s3_private_bucket, "Key": key, "ContentType": content_type},
         ExpiresIn=expires,
     )
 
 
 def presign_get(key: str, expires: int = GET_EXPIRES_SECONDS) -> str:
     return public().generate_presigned_url(
-        "get_object", Params={"Bucket": settings.s3_bucket, "Key": key}, ExpiresIn=expires,
+        "get_object", Params={"Bucket": settings.s3_private_bucket, "Key": key}, ExpiresIn=expires,
     )
 
 
 def get_bytes(key: str) -> bytes:
-    return internal().get_object(Bucket=settings.s3_bucket, Key=key)["Body"].read()
+    return internal().get_object(Bucket=settings.s3_private_bucket, Key=key)["Body"].read()
 
 
 def put_bytes(key: str, data: bytes, content_type: str) -> None:
-    internal().put_object(Bucket=settings.s3_bucket, Key=key, Body=data, ContentType=content_type)
+    internal().put_object(Bucket=settings.s3_private_bucket, Key=key, Body=data, ContentType=content_type)
 
 
 def delete(key: str) -> None:
-    internal().delete_object(Bucket=settings.s3_bucket, Key=key)
+    internal().delete_object(Bucket=settings.s3_private_bucket, Key=key)
 
 
 def exists(key: str) -> bool:
     try:
-        internal().head_object(Bucket=settings.s3_bucket, Key=key)
+        internal().head_object(Bucket=settings.s3_private_bucket, Key=key)
         return True
     except ClientError as e:
         if e.response.get("Error", {}).get("Code") in ("404", "NoSuchKey", "NotFound"):
@@ -87,6 +87,6 @@ def ensure_bucket() -> None:
         return
     client = internal()
     try:
-        client.head_bucket(Bucket=settings.s3_bucket)
+        client.head_bucket(Bucket=settings.s3_private_bucket)
     except ClientError:
-        client.create_bucket(Bucket=settings.s3_bucket)
+        client.create_bucket(Bucket=settings.s3_private_bucket)

@@ -1,0 +1,189 @@
+"""Errors as RFC 9457 / RFC 7807 problem details (`application/problem+json`).
+
+Every error response has a stable machine-readable `code` (snake_case). Clients switch on `code`,
+never on `detail` (human text, may change, never contains personal data).
+
+    {"type": "https://docs.nivasgo.in/errors/bed_conflict", "title": "Conflict", "status": 409,
+     "code": "bed_conflict", "detail": "Conflicts with an existing stay for this bed"}
+
+Codes in use are listed in ERROR_CODES; tests check that every raised code is registered.
+"""
+import logging
+from http import HTTPStatus
+from typing import Any
+
+import psycopg
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+log = logging.getLogger(__name__)
+
+PROBLEM_JSON = "application/problem+json"
+TYPE_BASE = "https://docs.nivasgo.in/errors/"
+
+# code -> meaning. Add new codes here (and only here).
+ERROR_CODES: dict[str, str] = {
+    # generic
+    "validation_failed": "Request body, path or query is invalid (see `errors`).",
+    "not_found": "The resource does not exist or belongs to another operator.",
+    "method_not_allowed": "HTTP method not supported on this path.",
+    "conflict": "Conflicts with existing data.",
+    "data_rule_violated": "A database rule rejected the change.",
+    "reference_missing": "A referenced record does not exist.",
+    "record_immutable": "This record cannot be changed (append-only).",
+    "rate_limited": "Too many requests; retry after `retry_after` seconds.",
+    "internal_error": "Unexpected server error.",
+    # auth
+    "unauthenticated": "Missing or invalid access token.",
+    "token_expired": "Access token expired; refresh it.",
+    "forbidden": "Authenticated, but this role may not do this.",
+    "otp_invalid": "The code is wrong, expired or already used.",
+    "otp_attempts_exceeded": "Too many wrong codes; request a new one.",
+    "refresh_invalid": "Refresh token is invalid, expired or revoked.",
+    "refresh_reused": "Refresh token was already used; the whole session was revoked.",
+    "session_idle_timeout": "Session idle for too long; log in again.",
+    "totp_required": "This role needs a TOTP code (or enrolment) to continue.",
+    "totp_invalid": "The authenticator code is wrong.",
+    "totp_already_enrolled": "TOTP is already enrolled for this account.",
+    "terms_not_accepted": "New accounts must accept the current terms and privacy notice.",
+    "grant_invalid": "The role/scope combination is not allowed.",
+    # inventory / stays / money / compliance
+    "property_not_found": "Property not found.",
+    "stay_not_found": "Stay not found.",
+    "bed_not_found": "Bed not found.",
+    "bed_conflict": "Conflicts with an existing stay for this bed.",
+    "bed_not_available": "The bed is not available.",
+    "location_incomplete": "Send both lat and lng, or neither.",
+    "consent_required": "Resident must accept the privacy notice before move-in.",
+    "future_move_in": "Future move-ins are bookings (not supported yet).",
+    "gender_policy_mismatch": "The property's girls/boys policy does not allow this resident.",
+    "stay_closed": "Stay already closed.",
+    "deposit_mismatch": "Deductions + refund must equal the deposit held.",
+    "payment_ref_conflict": "external_ref already used for a different payment.",
+    "ledger_entry_not_found": "Ledger entry not found.",
+    "reversal_of_reversal": "A reversal cannot be reversed; post a new entry.",
+    "document_not_found": "Compliance document not found.",
+    # uploads / files
+    "upload_not_found": "Upload not found.",
+    "upload_type_not_allowed": "File type not allowed for this purpose.",
+    "upload_too_large": "File is larger than allowed for this purpose.",
+    "upload_incomplete": "The file was not uploaded, or does not match what was declared.",
+    "upload_wrong_state": "The upload is not in a state that allows this.",
+    "upload_purpose_mismatch": "The upload was created for a different purpose or property.",
+    "aadhaar_not_masked": "Only UIDAI masked Aadhaar may be uploaded; full Aadhaar images are refused.",
+    "photo_not_found": "Photo not found.",
+    "file_not_found": "File not found.",
+    # notifications
+    "template_missing": "No active template is registered for this event, channel and language.",
+    # webhooks
+    "signature_invalid": "Webhook signature check failed.",
+    "webhook_verification_failed": "Webhook verification challenge failed.",
+}
+
+
+class FieldError(BaseModel):
+    loc: list[str | int]
+    msg: str
+    type: str
+
+
+class Problem(BaseModel):
+    """RFC 9457 problem details. `code` is stable; `detail` is for humans."""
+
+    type: str
+    title: str
+    status: int
+    code: str
+    detail: str | None = None
+    errors: list[FieldError] | None = None
+    retry_after: int | None = None
+    constraint: str | None = None  # database constraint name, when a DB rule rejected the change
+
+
+class ApiError(Exception):
+    def __init__(self, status: int, code: str, detail: str | None = None, *, retry_after: int | None = None,
+                 headers: dict[str, str] | None = None):
+        if code not in ERROR_CODES:
+            raise ValueError(f"Unregistered error code: {code}")  # programming error
+        super().__init__(detail or code)
+        self.status, self.code, self.detail = status, code, detail or ERROR_CODES[code]
+        self.retry_after, self.headers = retry_after, headers or {}
+
+
+def problem_response(status: int, code: str, detail: str | None = None, *, errors=None,
+                     retry_after: int | None = None, headers: dict[str, str] | None = None,
+                     constraint: str | None = None) -> JSONResponse:
+    body = Problem(type=TYPE_BASE + code, title=HTTPStatus(status).phrase, status=status, code=code,
+                   detail=detail, errors=errors, retry_after=retry_after, constraint=constraint)
+    hdrs = dict(headers or {})
+    if retry_after is not None:
+        hdrs["Retry-After"] = str(retry_after)
+    return JSONResponse(body.model_dump(exclude_none=True), status_code=status, media_type=PROBLEM_JSON,
+                        headers=hdrs)
+
+
+# Database constraints are the last line of defence; translate them into stable codes.
+PG_ERRORS = {
+    "23P01": (409, "bed_conflict"),        # exclusion violation (only stays use EXCLUDE today)
+    "23505": (409, "conflict"),            # unique violation
+    "23514": (422, "data_rule_violated"),  # check violation
+    "23503": (422, "reference_missing"),   # FK violation
+    "23001": (409, "record_immutable"),    # restrict (append-only ledger)
+}
+
+_STATUS_CODES = {401: "unauthenticated", 403: "forbidden", 404: "not_found", 405: "method_not_allowed",
+                 409: "conflict", 422: "validation_failed", 429: "rate_limited"}
+
+# Response schema for OpenAPI: every route documents the problem shape for these statuses.
+PROBLEM_RESPONSES: dict[int | str, dict[str, Any]] = {
+    s: {"model": Problem, "description": HTTPStatus(s).phrase}
+    for s in (400, 401, 403, 404, 409, 422, 429)
+}
+
+
+def problem_openapi(schema: dict) -> dict:
+    """FastAPI documents `model=` responses as application/json; ours are application/problem+json."""
+    for item in schema.get("paths", {}).values():
+        for op in item.values():
+            for status, resp in op.get("responses", {}).items():
+                if status[0] not in "45":
+                    continue
+                refs = [c.get("schema", {}).get("$ref", "") for c in resp.get("content", {}).values()]
+                if any(r.endswith(("/Problem", "/HTTPValidationError")) for r in refs):
+                    resp["content"] = {PROBLEM_JSON: {"schema": {"$ref": "#/components/schemas/Problem"}}}
+    # FastAPI's default 422 model is replaced by Problem everywhere.
+    for name in ("HTTPValidationError", "ValidationError"):
+        schema.get("components", {}).get("schemas", {}).pop(name, None)
+    return schema
+
+
+def install(app: FastAPI) -> None:
+    @app.exception_handler(ApiError)
+    async def api_error(_: Request, exc: ApiError):
+        return problem_response(exc.status, exc.code, exc.detail, retry_after=exc.retry_after, headers=exc.headers)
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(_: Request, exc: RequestValidationError):
+        # Echo locations and messages only, never the submitted values (may contain personal data).
+        errors = [{"loc": list(e.get("loc", ())), "msg": e.get("msg"), "type": e.get("type")} for e in exc.errors()]
+        return problem_response(422, "validation_failed", ERROR_CODES["validation_failed"], errors=errors)
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(_: Request, exc: StarletteHTTPException):
+        code = _STATUS_CODES.get(exc.status_code, "internal_error" if exc.status_code >= 500 else "conflict")
+        return problem_response(exc.status_code, code, ERROR_CODES[code], headers=getattr(exc, "headers", None))
+
+    @app.exception_handler(psycopg.errors.IntegrityError)
+    async def integrity_error(_: Request, exc: psycopg.errors.IntegrityError):
+        status, code = PG_ERRORS.get(exc.sqlstate or "", (400, "data_rule_violated"))
+        # The constraint name is safe and useful to clients; the message (may echo values) is not.
+        constraint = getattr(exc.diag, "constraint_name", None)
+        return problem_response(status, code, ERROR_CODES[code], constraint=constraint)
+
+    @app.exception_handler(Exception)
+    async def unexpected(_: Request, exc: Exception):
+        log.exception("unhandled error: %s", type(exc).__name__)
+        return problem_response(500, "internal_error", ERROR_CODES["internal_error"])
