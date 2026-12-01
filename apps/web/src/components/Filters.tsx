@@ -18,7 +18,7 @@ export function FiltersSidebar(props: Props) {
       aria-label={t(props.locale, "filters.title")}
       className="hidden w-[248px] shrink-0 self-start rounded-card-sm border border-line bg-ground p-4 lg:block"
     >
-      <FilterForm key={JSON.stringify(props.query)} {...props} autoApply />
+      <FilterForm {...props} autoApply />
     </aside>
   );
 }
@@ -65,12 +65,7 @@ export function FiltersButton(props: Props) {
           </button>
         </div>
         <div className="p-4">
-          <FilterForm
-            key={JSON.stringify(props.query)}
-            {...props}
-            autoApply={false}
-            onApplied={() => dialog.current?.close()}
-          />
+          <FilterForm {...props} autoApply={false} onApplied={() => dialog.current?.close()} />
         </div>
       </dialog>
     </>
@@ -95,6 +90,18 @@ function FilterForm({
   );
   const [rentError, setRentError] = useState(false);
   const [pending, start] = useTransition();
+
+  // When the URL's query changes (navigation finished), follow it, but only overwrite what changed,
+  // so rent being typed while another filter loads is kept ("adjust state while rendering").
+  const [seen, setSeen] = useState(query);
+  if (seen !== query) {
+    setSeen(query);
+    setQ(query);
+    if (query.rent_min_paise !== seen.rent_min_paise)
+      setRentMin(query.rent_min_paise != null ? String(query.rent_min_paise / 100) : "");
+    if (query.rent_max_paise !== seen.rent_max_paise)
+      setRentMax(query.rent_max_paise != null ? String(query.rent_max_paise / 100) : "");
+  }
 
   const apply = (next: SearchQuery) => {
     const min = rentMin.trim() === "" ? undefined : Number(rentMin);

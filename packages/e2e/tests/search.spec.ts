@@ -46,6 +46,7 @@ test("search: suggestions, locality results, filters, sort, map", async ({ page 
   const sidebar = page.getByRole("complementary", { name: en("filters.title") });
   await sidebar.getByLabel(en("room.ac"), { exact: true }).check();
   await expect(page).toHaveURL(/ac=1/);
+  await page.waitForLoadState("networkidle");
   for (const row of await results.all()) await expect(row).toContainText("AC");
 
   // Rent validation in the user's language.
