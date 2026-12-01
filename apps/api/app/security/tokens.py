@@ -20,6 +20,9 @@ from app.config import settings
 from app.errors import ApiError
 
 ALGORITHM = "HS256"
+# A token re-presented within this many seconds of being rotated is a parallel-request race, not
+# theft: refused without revoking the session. Later re-use revokes the whole family.
+REUSE_GRACE_SECONDS = 10
 CLIENTS = ("web", "admin", "mobile")
 
 
@@ -111,12 +114,17 @@ def rotate_refresh(conn: psycopg.Connection, token: str, *, is_privileged) -> tu
     from app.auth import audit  # local import: auth imports this module
 
     row = conn.execute(
-        """SELECT t.id, t.used_at, t.expires_at < now() AS expired, s.id AS session_id, s.user_id, s.client,
+        """SELECT t.id, t.used_at, t.expires_at < now() AS expired,
+                  t.used_at > now() - make_interval(secs => %s) AS within_grace,
+                  s.id AS session_id, s.user_id, s.client,
                   s.revoked_at, s.expires_at < now() AS session_expired,
                   extract(epoch FROM now() - s.last_activity_at) AS idle_seconds
            FROM refresh_tokens t JOIN auth_sessions s ON s.id = t.session_id
-           WHERE t.token_hash = %s FOR UPDATE OF t, s""", (hash_refresh(token),)).fetchone()
+           WHERE t.token_hash = %s FOR UPDATE OF t, s""", (REUSE_GRACE_SECONDS, hash_refresh(token))).fetchone()
     if not row or row["revoked_at"] or row["expired"] or row["session_expired"]:
+        raise ApiError(401, "refresh_invalid")
+    if row["used_at"] is not None and row["within_grace"]:
+        # Two parallel requests from the same browser raced with one token: benign, not theft.
         raise ApiError(401, "refresh_invalid")
     if row["used_at"] is not None:
         revoke_session(conn, row["session_id"], "refresh_reuse")

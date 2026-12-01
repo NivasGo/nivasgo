@@ -1117,6 +1117,40 @@ export type PropertyIn = {
 };
 
 /**
+ * PropertySummary
+ */
+export type PropertySummary = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Operator Id
+     */
+    operator_id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Locality
+     */
+    locality: string;
+    /**
+     * City
+     */
+    city: string;
+    /**
+     * Gender Policy
+     */
+    gender_policy: 'boys' | 'girls' | 'coed';
+    /**
+     * Listed
+     */
+    listed: boolean;
+};
+
+/**
  * PushTokenIn
  */
 export type PushTokenIn = {
@@ -2475,6 +2509,65 @@ export type RevokeRoleGrantResponses = {
 };
 
 export type RevokeRoleGrantResponse = RevokeRoleGrantResponses[keyof RevokeRoleGrantResponses];
+
+export type ListPropertiesData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/properties';
+};
+
+export type ListPropertiesErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListPropertiesError = ListPropertiesErrors[keyof ListPropertiesErrors];
+
+export type ListPropertiesResponses = {
+    /**
+     * Response List Properties
+     *
+     * Successful Response
+     */
+    200: Array<PropertySummary>;
+};
+
+export type ListPropertiesResponse = ListPropertiesResponses[keyof ListPropertiesResponses];
 
 export type CreatePropertyData = {
     body: PropertyIn;

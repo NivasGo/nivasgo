@@ -109,6 +109,26 @@ def create_property(body: PropertyIn, user: CurrentUser = Depends(require("owner
     ).fetchone()
 
 
+class PropertySummary(BaseModel):
+    id: UUID
+    operator_id: UUID
+    name: str
+    locality: str
+    city: str
+    gender_policy: GenderPolicy
+    listed: bool
+
+
+@router.get("/properties", response_model=list[PropertySummary])
+def list_properties(user: CurrentUser = Depends(require(*ANY_OPERATOR_USER)),
+                    conn: psycopg.Connection = Depends(get_conn)):
+    """Properties of every operator the user works for (or the X-Operator-Id one)."""
+    ops = [user.operator_id] if user.operator_id else list(user.operator_ids)
+    return conn.execute(
+        """SELECT id, operator_id, name, locality, city, gender_policy::text AS gender_policy, listed
+           FROM properties WHERE operator_id = ANY(%s) ORDER BY name""", (ops,)).fetchall()
+
+
 @router.post("/properties/{property_id}/rooms", status_code=201, response_model=Room)
 def create_room(property_id: UUID, body: RoomIn, user: CurrentUser = Depends(require("owner")),
                 conn: psycopg.Connection = Depends(get_conn)):

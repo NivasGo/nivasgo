@@ -23,11 +23,10 @@ import httpx2
 import psycopg
 from psycopg.rows import dict_row
 
-from app import storage
+from app import storage, uploads
+from app.auth import CurrentUser, load_grants
 from app.config import settings
 from app.notifications.catalog import sync_templates
-from app import uploads
-from app.auth import CurrentUser, load_grants
 
 PHOTOS_DIR = Path(os.getenv("SEED_PHOTOS_DIR", "/photos"))
 rng = random.Random(20261130)  # deterministic
