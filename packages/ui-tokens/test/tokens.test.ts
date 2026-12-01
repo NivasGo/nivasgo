@@ -22,7 +22,11 @@ describe("ui-tokens", () => {
 
   it("generated files are in sync with tokens.json", () => {
     const before = [read("../src/generated/theme.css"), read("../src/generated/tokens.ts")];
-    execFileSync(process.execPath, [fileURLToPath(new URL("../scripts/generate.mjs", import.meta.url))]);
-    expect([read("../src/generated/theme.css"), read("../src/generated/tokens.ts")]).toEqual(before);
+    execFileSync(process.execPath, [
+      fileURLToPath(new URL("../scripts/generate.mjs", import.meta.url)),
+    ]);
+    expect([read("../src/generated/theme.css"), read("../src/generated/tokens.ts")]).toEqual(
+      before,
+    );
   });
 });

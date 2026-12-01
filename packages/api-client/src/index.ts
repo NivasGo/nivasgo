@@ -16,8 +16,7 @@ export function createApiClient(baseUrl: string, fetchImpl?: typeof fetch): Clie
 }
 
 export type ApiStatus =
-  | { state: "connected"; version: string }
-  | { state: "unreachable"; reason: string };
+  { state: "connected"; version: string } | { state: "unreachable"; reason: string };
 
 /**
  * Calls GET /v1/health. "connected" means the API answered AND its database is reachable.
@@ -37,12 +36,16 @@ export async function checkApi(
     });
     // The generated client reports network failures as `error` with no response, not a throw.
     if (!response) {
-      return { state: "unreachable", reason: error instanceof Error ? error.name : "network error" };
+      return {
+        state: "unreachable",
+        reason: error instanceof Error ? error.name : "network error",
+      };
     }
     if (data?.status === "ok" && data.database === "ok") {
       return { state: "connected", version: data.version };
     }
-    if (data?.database === "unavailable") return { state: "unreachable", reason: "database unavailable" };
+    if (data?.database === "unavailable")
+      return { state: "unreachable", reason: "database unavailable" };
     return { state: "unreachable", reason: `HTTP ${response.status}` };
   } catch (e) {
     return { state: "unreachable", reason: e instanceof Error ? e.name : "network error" };

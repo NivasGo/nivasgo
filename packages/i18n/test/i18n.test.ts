@@ -19,8 +19,20 @@ describe("wording table (docs/design/README.md)", () => {
   });
 
   it("never uses the banned words", () => {
-    const banned = [/\bfree\b/i, /\btour\b/i, /visit first/i, /request visit/i, /book now/i,
-      /book a bed/i, /\btoken\b/i, /\bcheck-?ins?\b/i, /\bcheck-?outs?\b/i, /\bdues\b/i, /my requests/i, /\bmoney\b/i];
+    const banned = [
+      /\bfree\b/i,
+      /\btour\b/i,
+      /visit first/i,
+      /request visit/i,
+      /book now/i,
+      /book a bed/i,
+      /\btoken\b/i,
+      /\bcheck-?ins?\b/i,
+      /\bcheck-?outs?\b/i,
+      /\bdues\b/i,
+      /my requests/i,
+      /\bmoney\b/i,
+    ];
     for (const [key, value] of Object.entries(en)) {
       for (const re of banned) expect(value, `${key}: "${value}"`).not.toMatch(re);
     }

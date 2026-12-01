@@ -8,6 +8,9 @@ export default tseslint.config(
   { ignores: ["dist/**", "src/gen/**", "src/generated/**", "**/*.d.ts"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
-  { files: ["scripts/**", "test/**", "**/*.mjs", "**/*.config.*"], languageOptions: { globals: globals.node } },
+  {
+    files: ["scripts/**", "test/**", "**/*.mjs", "**/*.config.*"],
+    languageOptions: { globals: globals.node },
+  },
   prettier,
 );

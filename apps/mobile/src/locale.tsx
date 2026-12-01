@@ -12,7 +12,11 @@ const LocaleContext = createContext<LocaleContextValue | null>(null);
 export function LocaleProvider({ children }: { children: ReactNode }) {
   const [locale, setLocale] = useState<Locale>(defaultLocale);
   const value = useMemo(
-    () => ({ locale, setLocale, tr: (key: MessageKey, params?: Record<string, string | number>) => t(locale, key, params) }),
+    () => ({
+      locale,
+      setLocale,
+      tr: (key: MessageKey, params?: Record<string, string | number>) => t(locale, key, params),
+    }),
     [locale],
   );
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;

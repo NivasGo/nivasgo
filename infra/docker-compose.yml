@@ -9,7 +9,7 @@ x-api-env: &api-env
   DATABASE_URL: postgresql://postgres:postgres@db:5432/nivasgo
   # Object storage (MinIO here, Cloudflare R2 in staging/production; S3 API either way)
   S3_ENDPOINT_URL: http://minio:9000
-  S3_PUBLIC_ENDPOINT_URL: http://localhost:${NIVASGO_S3_PORT:-9100}   # what browsers use in presigned URLs
+  S3_PUBLIC_ENDPOINT_URL: http://localhost:${NIVASGO_S3_PORT:-9100} # what browsers use in presigned URLs
   S3_REGION: us-east-1
   S3_BUCKET: nivasgo-dev
   S3_ACCESS_KEY_ID: nivasgo
@@ -24,7 +24,7 @@ x-api-env: &api-env
 x-api-build: &api-build
   context: ../apps/api
   args:
-    UV_SYNC_ARGS: ""   # include dev tools (pytest, ruff) in the dev image
+    UV_SYNC_ARGS: "" # include dev tools (pytest, ruff) in the dev image
 
 services:
   db:
@@ -43,33 +43,44 @@ services:
     # LOCAL DEV ONLY. MinIO no longer publishes community images; this is Chainguard's build of
     # upstream MinIO, pinned by digest (RELEASE.2026-11-23). See docs/adr/0012-local-object-storage.md.
     image: cgr.dev/chainguard/minio@sha256:fdbc0d5b977a24ad86a8525f49c6bec64fe869742f92b9009957e67f80729ae4
-    user: "0:0"   # the image's non-root user cannot write a fresh named volume
+    user: "0:0" # the image's non-root user cannot write a fresh named volume
     command: ["server", "/data", "--console-address", ":9001"]
     environment:
       MINIO_ROOT_USER: nivasgo
       MINIO_ROOT_PASSWORD: nivasgo-dev-secret
-    ports: ["${NIVASGO_S3_PORT:-9100}:9000", "${NIVASGO_S3_CONSOLE_PORT:-9101}:9001"]   # S3 API, web console
+    ports: ["${NIVASGO_S3_PORT:-9100}:9000", "${NIVASGO_S3_CONSOLE_PORT:-9101}:9001"] # S3 API, web console
     volumes: ["miniodata:/data"]
 
   mailpit:
     image: axllent/mailpit:v1.34.1
-    ports: ["${NIVASGO_MAIL_UI_PORT:-8125}:8025", "${NIVASGO_SMTP_PORT:-1125}:1025"]   # web UI, SMTP
+    ports: ["${NIVASGO_MAIL_UI_PORT:-8125}:8025", "${NIVASGO_SMTP_PORT:-1125}:1025"] # web UI, SMTP
 
   api:
     build: *api-build
     image: nivasgo-api:dev
-    user: "0:0"   # dev only: lets the container write to the Windows bind mount (openapi.json, caches)
+    user: "0:0" # dev only: lets the container write to the Windows bind mount (openapi.json, caches)
     env_file:
       - path: ../apps/api/.env
         required: false
     environment: *api-env
-    command: ["sh", "-c", "python -m app.migrate && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"]
+    command:
+      [
+        "sh",
+        "-c",
+        "python -m app.migrate && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload",
+      ]
     ports: ["${NIVASGO_API_PORT:-8000}:8000"]
     volumes: ["../apps/api:/srv"]
     depends_on:
       db: { condition: service_healthy }
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/v1/health', timeout=2)"]
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/v1/health', timeout=2)",
+        ]
       interval: 3s
       retries: 40
 
@@ -86,7 +97,7 @@ services:
     command: ["python", "-m", "jobs.send_outbox"]
     volumes: ["../apps/api:/srv"]
     depends_on:
-      api: { condition: service_healthy }   # api runs the migrations
+      api: { condition: service_healthy } # api runs the migrations
 
   seed:
     # One-shot: `pnpm dev` runs it after the stack is healthy; it is a no-op once data exists.

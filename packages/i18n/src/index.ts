@@ -15,7 +15,11 @@ export function isLocale(value: unknown): value is Locale {
 }
 
 /** Translate a key, filling {placeholders}. Falls back to English, never to the raw key. */
-export function t(locale: Locale, key: MessageKey, params?: Record<string, string | number>): string {
+export function t(
+  locale: Locale,
+  key: MessageKey,
+  params?: Record<string, string | number>,
+): string {
   const template = dictionaries[locale][key] ?? en[key];
   if (!params) return template;
   return template.replace(/\{(\w+)\}/g, (match, name: string) =>

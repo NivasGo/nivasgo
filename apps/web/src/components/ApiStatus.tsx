@@ -13,8 +13,13 @@ export async function ApiStatus({ locale }: { locale: Locale }) {
         ok ? "border-teal-50 bg-teal-50 text-teal-800" : "border-danger/30 bg-ground text-danger"
       }`}
     >
-      <span aria-hidden className={`size-2 rounded-full ${ok ? "bg-available-dot" : "bg-danger"}`} />
-      {ok ? `${t(locale, "api.connected")} · v${status.version}` : `${t(locale, "api.unreachable")} · ${status.reason}`}
+      <span
+        aria-hidden
+        className={`size-2 rounded-full ${ok ? "bg-available-dot" : "bg-danger"}`}
+      />
+      {ok
+        ? `${t(locale, "api.connected")} · v${status.version}`
+        : `${t(locale, "api.unreachable")} · ${status.reason}`}
     </p>
   );
 }

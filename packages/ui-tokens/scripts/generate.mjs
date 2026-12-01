@@ -12,8 +12,12 @@ for (const [k, v] of Object.entries(t.radius)) css.push(`  --radius-${k}: ${v};`
 for (const [k, [size, lh]] of Object.entries(t.fontSize)) {
   css.push(`  --text-${k}: ${size};`, `  --text-${k}--line-height: ${lh};`);
 }
-css.push(`  --font-sans: var(--font-inter), "${t.fontFamily.sans}", var(--font-noto-telugu), "${t.fontFamily.telugu}", system-ui, sans-serif;`);
-css.push(`  --font-telugu: var(--font-noto-telugu), "${t.fontFamily.telugu}", var(--font-inter), sans-serif;`);
+css.push(
+  `  --font-sans: var(--font-inter), "${t.fontFamily.sans}", var(--font-noto-telugu), "${t.fontFamily.telugu}", system-ui, sans-serif;`,
+);
+css.push(
+  `  --font-telugu: var(--font-noto-telugu), "${t.fontFamily.telugu}", var(--font-inter), sans-serif;`,
+);
 css.push("}", "");
 writeFileSync(new URL("generated/theme.css", root), css.join("\n"));
 

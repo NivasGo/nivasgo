@@ -44,14 +44,21 @@ export default function LoginScreen() {
               onPress={() => setMode(m)}
               style={[styles.tab, mode === m && styles.tabSelected]}
             >
-              <Text style={[font(locale, mode === m ? "semibold" : "regular"), { color: mode === m ? color["teal-800"] : color["ink-600"] }]}>
+              <Text
+                style={[
+                  font(locale, mode === m ? "semibold" : "regular"),
+                  { color: mode === m ? color["teal-800"] : color["ink-600"] },
+                ]}
+              >
                 {tr(m === "tenant" ? "mode.tenant" : "mode.owner")}
               </Text>
             </Pressable>
           ))}
         </View>
 
-        <Text style={[font(locale, "medium", 12), { color: color["ink-600"] }]}>{tr("login.phone")}</Text>
+        <Text style={[font(locale, "medium", 12), { color: color["ink-600"] }]}>
+          {tr("login.phone")}
+        </Text>
         <View style={styles.phoneRow}>
           <Text style={[font("en", "medium"), styles.ink]}>+91</Text>
           <TextInput
@@ -63,18 +70,50 @@ export default function LoginScreen() {
             accessibilityLabel={tr("login.phone")}
           />
         </View>
-        <Pressable disabled style={[styles.primary, styles.disabled]} accessibilityState={{ disabled: true }}>
-          <Text style={[font(locale, "semibold", 15), { color: color.ground }]}>{tr("login.sendOtp")}</Text>
+        <Pressable
+          disabled
+          style={[styles.primary, styles.disabled]}
+          accessibilityState={{ disabled: true }}
+        >
+          <Text style={[font(locale, "semibold", 15), { color: color.ground }]}>
+            {tr("login.sendOtp")}
+          </Text>
         </Pressable>
-        <Text style={[font(locale, "regular", 12), { color: color["ink-600"] }]}>{tr("login.notYet")}</Text>
+        <Text style={[font(locale, "regular", 12), { color: color["ink-600"] }]}>
+          {tr("login.notYet")}
+        </Text>
 
         <View
           testID="api-status"
           accessibilityRole="text"
           style={[styles.status, api?.state === "connected" ? styles.statusOk : styles.statusOff]}
         >
-          <View style={[styles.dot, { backgroundColor: api?.state === "connected" ? color["available-dot"] : api ? color.danger : color["ink-600"] }]} />
-          <Text style={[font(locale, "medium", 12), { color: api?.state === "connected" ? color["teal-800"] : api ? color.danger : color["ink-600"] }]}>
+          <View
+            style={[
+              styles.dot,
+              {
+                backgroundColor:
+                  api?.state === "connected"
+                    ? color["available-dot"]
+                    : api
+                      ? color.danger
+                      : color["ink-600"],
+              },
+            ]}
+          />
+          <Text
+            style={[
+              font(locale, "medium", 12),
+              {
+                color:
+                  api?.state === "connected"
+                    ? color["teal-800"]
+                    : api
+                      ? color.danger
+                      : color["ink-600"],
+              },
+            ]}
+          >
             {api === null
               ? tr("api.checking")
               : api.state === "connected"
@@ -100,7 +139,12 @@ const styles = StyleSheet.create({
   },
   brand: { flexDirection: "row", alignItems: "center", gap: 8 },
   mark: { width: 26, height: 26, borderRadius: 7, backgroundColor: color["teal-700"] },
-  langButton: { minHeight: tokens.touchTarget, minWidth: tokens.touchTarget, justifyContent: "center", paddingHorizontal: 8 },
+  langButton: {
+    minHeight: tokens.touchTarget,
+    minWidth: tokens.touchTarget,
+    justifyContent: "center",
+    paddingHorizontal: 8,
+  },
   ink: { color: color["ink-900"] },
   body: { padding: 16, gap: 12 },
   tabs: { flexDirection: "row", gap: 8, marginVertical: 4 },
