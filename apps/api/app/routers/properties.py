@@ -2,7 +2,7 @@ from typing import Literal
 from uuid import UUID
 
 import psycopg
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from app.auth import ANY_OPERATOR_USER, OPS, CurrentUser, load_property, require
@@ -17,8 +17,8 @@ class PropertyIn(BaseModel):
     address: str
     locality: str
     city: str
-    lat: float | None = None
-    lng: float | None = None
+    lat: float | None = Field(default=None, ge=-90, le=90, description="Stored as a PostGIS point")
+    lng: float | None = Field(default=None, ge=-180, le=180)
     food_included: bool = True
 
 
@@ -34,11 +34,18 @@ class RoomIn(BaseModel):
 @router.post("/properties", status_code=201)
 def create_property(body: PropertyIn, user: CurrentUser = Depends(require("owner")),
                     conn: psycopg.Connection = Depends(get_conn)):
+    if (body.lat is None) != (body.lng is None):
+        raise HTTPException(422, "Send both lat and lng, or neither")
     return conn.execute(
         """INSERT INTO properties (operator_id, name, gender_policy, address, locality, city,
-                                   lat, lng, food_included)
+                                   location, food_included)
            VALUES (%(op)s, %(name)s, %(gender_policy)s, %(address)s, %(locality)s, %(city)s,
-                   %(lat)s, %(lng)s, %(food_included)s) RETURNING *""",
+                   CASE WHEN %(lat)s::float8 IS NULL THEN NULL
+                        ELSE ST_SetSRID(ST_MakePoint(%(lng)s::float8, %(lat)s::float8), 4326)::geography END,
+                   %(food_included)s)
+           RETURNING id, operator_id, name, gender_policy::text AS gender_policy, address, locality, city,
+                     ST_Y(location::geometry) AS lat, ST_X(location::geometry) AS lng,
+                     food_included, listed, created_at""",
         {"op": user.operator_id, **body.model_dump()},
     ).fetchone()
 

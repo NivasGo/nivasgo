@@ -35,7 +35,7 @@ def database():
     yield
 
 
-KEEP = {"schema_migrations", "compliance_requirements"}
+KEEP = {"schema_migrations", "compliance_requirements", "spatial_ref_sys"}  # last one: PostGIS
 
 
 @pytest.fixture()
