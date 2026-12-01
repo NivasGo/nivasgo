@@ -5,9 +5,9 @@ import re
 import unicodedata
 
 INTENTS: dict[str, set[str]] = {
-    "vacancy": {"vacancy", "vacant", "beds", "free", "khali", "khaali", "kaali", "ఖాళీ", "ఖాళీలు"},
+    "vacancy": {"vacancy", "vacant", "available", "beds", "free", "khali", "khaali", "kaali", "ఖాళీ", "ఖాళీలు"},
     "confirm": {"yes", "y", "ok", "confirm", "correct", "avunu", "avnu", "అవును", "సరే"},
-    "dues":    {"dues", "due", "pending", "baaki", "baki", "bakayi", "బాకీ", "బకాయి", "బకాయిలు"},
+    "dues":    {"dues", "due", "pending", "rent", "baaki", "baki", "bakayi", "బాకీ", "బకాయి", "బకాయిలు"},
     "help":    {"help", "menu", "hi", "hello", "sahayam", "సహాయం", "నమస్తే", "namaste"},
 }
 

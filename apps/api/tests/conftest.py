@@ -6,7 +6,7 @@ import uuid
 import psycopg
 import pytest
 
-TEST_DSN = os.getenv("TEST_DATABASE_URL", "postgresql://postgres@localhost:5432/nivas_test")
+TEST_DSN = os.getenv("TEST_DATABASE_URL", "postgresql://postgres@localhost:5432/nivasgo_test")
 os.environ["DATABASE_URL"] = TEST_DSN
 os.environ.setdefault("WA_APP_SECRET", "test-secret")
 os.environ.setdefault("WA_VERIFY_TOKEN", "test-verify")
@@ -82,12 +82,12 @@ def world(db):
 def girls_pg(client, world):
     """A girls' PG in Gachibowli with room 101 (2-sharing, ₹9,000) and 102 (3-sharing, ₹7,500)."""
     h = world["owner"]["h"]
-    prop = client.post("/properties", headers=h, json={
+    prop = client.post("/v1/properties", headers=h, json={
         "name": "Sri Sai Ladies Hostel", "gender_policy": "girls", "address": "Plot 12, Anjaiah Nagar",
         "locality": "Gachibowli", "city": "Hyderabad", "food_included": True}).json()
-    r101 = client.post(f"/properties/{prop['id']}/rooms", headers=h, json={
+    r101 = client.post(f"/v1/properties/{prop['id']}/rooms", headers=h, json={
         "label": "101", "floor": 1, "sharing": 2, "monthly_rent_paise": 900000}).json()
-    r102 = client.post(f"/properties/{prop['id']}/rooms", headers=h, json={
+    r102 = client.post(f"/v1/properties/{prop['id']}/rooms", headers=h, json={
         "label": "102", "floor": 1, "sharing": 3, "monthly_rent_paise": 750000}).json()
     return {"property": prop, "r101": r101, "r102": r102}
 

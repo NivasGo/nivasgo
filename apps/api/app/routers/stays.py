@@ -34,10 +34,10 @@ class ResidentIn(BaseModel):
     consent_given: bool = Field(description="Resident accepted the privacy notice")
 
 
-class CheckInIn(BaseModel):
+class MoveInIn(BaseModel):
     bed_id: UUID
     resident: ResidentIn
-    check_in: date | None = None
+    move_in_date: date | None = None
     rent_paise: int | None = Field(default=None, gt=0, description="Defaults to the room rent")
     deposit_paise: int = Field(default=0, ge=0)
     deposit_paid: bool = False
@@ -51,22 +51,22 @@ class Deduction(BaseModel):
     evidence_url: str | None = None
 
 
-class CheckOutIn(BaseModel):
-    check_out: date | None = None
+class MoveOutIn(BaseModel):
+    move_out_date: date | None = None
     deductions: list[Deduction] = []
     refund_paise: int = Field(default=0, ge=0)
     refund_method: Literal["upi", "cash", "bank"] | None = None
     refund_ref: str | None = None
 
 
-@router.post("/stays/check-in", status_code=201)
-def check_in(body: CheckInIn, user: CurrentUser = Depends(require(*OPS)),
+@router.post("/stays/move-in", status_code=201)
+def move_in(body: MoveInIn, user: CurrentUser = Depends(require(*OPS)),
              conn: psycopg.Connection = Depends(get_conn)):
     if not body.resident.consent_given:
-        raise HTTPException(422, "Resident must accept the privacy notice before check-in")
-    check_in_date = body.check_in or today_ist()
-    if check_in_date > today_ist():
-        raise HTTPException(422, "Future check-ins are bookings (not supported in v1)")
+        raise HTTPException(422, "Resident must accept the privacy notice before move-in")
+    move_in_date = body.move_in_date or today_ist()
+    if move_in_date > today_ist():
+        raise HTTPException(422, "Future move-ins are bookings (not supported in v1)")
 
     bed = conn.execute(
         """SELECT bs.*, p.operator_id, p.gender_policy::text AS gender_policy
@@ -100,9 +100,9 @@ def check_in(body: CheckInIn, user: CurrentUser = Depends(require(*OPS)),
     ).fetchone()
 
     stay = conn.execute(
-        """INSERT INTO stays (bed_id, resident_id, check_in, rent_paise, deposit_paise, created_by)
+        """INSERT INTO stays (bed_id, resident_id, move_in_date, rent_paise, deposit_paise, created_by)
            VALUES (%s, %s, %s, %s, %s, %s) RETURNING *""",
-        (body.bed_id, resident["id"], check_in_date,
+        (body.bed_id, resident["id"], move_in_date,
          body.rent_paise or bed["monthly_rent_paise"], body.deposit_paise, user.id),
     ).fetchone()
 
@@ -112,20 +112,20 @@ def check_in(body: CheckInIn, user: CurrentUser = Depends(require(*OPS)),
                VALUES (%s, 'deposit_received', %s, %s, %s, %s)""",
             (stay["id"], body.deposit_paise, body.deposit_method or "cash", body.deposit_ref, user.id),
         )
-    audit(conn, user.id, "stay.check_in", "stay", str(stay["id"]),
+    audit(conn, user.id, "stay.move_in", "stay", str(stay["id"]),
           {"bed_id": str(body.bed_id), "resident_id": str(resident["id"])})
     return stay
 
 
-@router.post("/stays/{stay_id}/check-out")
-def check_out(stay_id: UUID, body: CheckOutIn, user: CurrentUser = Depends(require(*OPS)),
+@router.post("/stays/{stay_id}/move-out")
+def move_out(stay_id: UUID, body: MoveOutIn, user: CurrentUser = Depends(require(*OPS)),
               conn: psycopg.Connection = Depends(get_conn)):
     """Closes the stay and settles the deposit in the same transaction.
     Rule: deductions + refund must equal the deposit held — nothing is silently kept."""
     stay = load_stay(conn, user, stay_id)
-    if stay["check_out"] is not None:
+    if stay["move_out_date"] is not None:
         raise HTTPException(409, "Stay already closed")
-    out_date = body.check_out or today_ist()
+    out_date = body.move_out_date or today_ist()
 
     held = conn.execute("SELECT deposit_held_paise FROM stay_balances WHERE stay_id = %s",
                         (stay_id,)).fetchone()["deposit_held_paise"]
@@ -146,9 +146,9 @@ def check_out(stay_id: UUID, body: CheckOutIn, user: CurrentUser = Depends(requi
                VALUES (%s, 'deposit_refund', %s, %s, %s, %s)""",
             (stay_id, body.refund_paise, body.refund_method or "upi", body.refund_ref, user.id),
         )
-    conn.execute("UPDATE stays SET check_out = %s, closed_at = now() WHERE id = %s",
+    conn.execute("UPDATE stays SET move_out_date = %s, closed_at = now() WHERE id = %s",
                  (out_date, stay_id))
-    audit(conn, user.id, "stay.check_out", "stay", str(stay_id),
+    audit(conn, user.id, "stay.move_out", "stay", str(stay_id),
           {"deductions": [d.model_dump() for d in body.deductions], "refund_paise": body.refund_paise})
     return statement(stay_id, user, conn)
 
@@ -165,6 +165,6 @@ def statement(stay_id: UUID, user: CurrentUser = Depends(require(*OPS)),
         (stay_id,),
     ).fetchall()
     balances = conn.execute("SELECT * FROM stay_balances WHERE stay_id = %s", (stay_id,)).fetchone()
-    return {"stay": {k: stay[k] for k in ("id", "bed_id", "resident_id", "check_in", "check_out",
+    return {"stay": {k: stay[k] for k in ("id", "bed_id", "resident_id", "move_in_date", "move_out_date",
                                           "rent_paise", "deposit_paise")},
             "entries": entries, "balances": balances}

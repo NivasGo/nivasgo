@@ -26,7 +26,7 @@ class DocumentIn(BaseModel):
     file_url: str
 
 
-class CctvCheckIn(BaseModel):
+class CctvCheckBody(BaseModel):
     cameras_total: int = Field(gt=0)
     cameras_working: int = Field(ge=0)
     photo_url: str
@@ -57,7 +57,7 @@ def verify_document(document_id: UUID, user: CurrentUser = Depends(require("plat
 
 
 @router.post("/properties/{property_id}/cctv-checks", status_code=201)
-def add_cctv_check(property_id: UUID, body: CctvCheckIn, user: CurrentUser = Depends(require(*OPS)),
+def add_cctv_check(property_id: UUID, body: CctvCheckBody, user: CurrentUser = Depends(require(*OPS)),
                    conn: psycopg.Connection = Depends(get_conn)):
     load_property(conn, user, property_id)
     return conn.execute(
@@ -82,7 +82,7 @@ def compliance(property_id: UUID, user: CurrentUser = Depends(require(*ANY_OPERA
 REGISTER_COLUMNS = [
     "room", "bed", "full_name", "gender", "phone", "id_type", "id_masked", "permanent_address",
     "occupation", "employer_or_institute", "emergency_contact_name", "emergency_contact_phone",
-    "check_in", "police_verification",
+    "move_in_date", "police_verification",
 ]
 
 
@@ -96,10 +96,10 @@ def resident_register(property_id: UUID, user: CurrentUser = Depends(require(*OP
         """SELECT r.label AS room, b.label AS bed, res.full_name, res.gender, res.phone,
                   res.id_type::text AS id_type, res.id_masked, res.permanent_address, res.occupation,
                   res.employer_or_institute, res.emergency_contact_name, res.emergency_contact_phone,
-                  s.check_in, res.police_verification::text AS police_verification
+                  s.move_in_date, res.police_verification::text AS police_verification
            FROM stays s JOIN beds b ON b.id = s.bed_id JOIN rooms r ON r.id = b.room_id
            JOIN residents res ON res.id = s.resident_id
-           WHERE r.property_id = %s AND s.check_out IS NULL ORDER BY r.label, b.label""",
+           WHERE r.property_id = %s AND s.move_out_date IS NULL ORDER BY r.label, b.label""",
         (property_id,),
     ).fetchall()
     audit(conn, user.id, "export.resident_register", "property", str(property_id),

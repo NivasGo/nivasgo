@@ -29,12 +29,12 @@ class BillingRunIn(BaseModel):
     period: str = Field(pattern=r"^\d{4}-(0[1-9]|1[0-2])$", description="YYYY-MM")
 
 
-def prorated_rent(rent_paise: int, check_in: date, period_start: date) -> int:
+def prorated_rent(rent_paise: int, move_in_date: date, period_start: date) -> int:
     """Full rent for whole months; first month prorated by days stayed, rounded to the rupee."""
     days_in_month = calendar.monthrange(period_start.year, period_start.month)[1]
-    if check_in <= period_start:
+    if move_in_date <= period_start:
         return rent_paise
-    days = days_in_month - check_in.day + 1
+    days = days_in_month - move_in_date.day + 1
     return round(rent_paise * days / days_in_month / 100) * 100
 
 
@@ -83,10 +83,10 @@ def run_billing(body: BillingRunIn, user: CurrentUser = Depends(require("owner")
     start = date(year, month, 1)
     end = date(year, month, calendar.monthrange(year, month)[1])
     stays = conn.execute(
-        """SELECT s.id, s.rent_paise, s.check_in
+        """SELECT s.id, s.rent_paise, s.move_in_date
            FROM stays s JOIN beds b ON b.id = s.bed_id JOIN rooms r ON r.id = b.room_id
            JOIN properties p ON p.id = r.property_id
-           WHERE p.operator_id = %s AND s.check_out IS NULL AND s.check_in <= %s""",
+           WHERE p.operator_id = %s AND s.move_out_date IS NULL AND s.move_in_date <= %s""",
         (user.operator_id, end),
     ).fetchall()
     created = 0
@@ -95,7 +95,7 @@ def run_billing(body: BillingRunIn, user: CurrentUser = Depends(require("owner")
             """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, period, created_by)
                VALUES (%s, 'rent_due', %s, %s, %s)
                ON CONFLICT (stay_id, period) WHERE entry_type = 'rent_due' DO NOTHING""",
-            (s["id"], prorated_rent(s["rent_paise"], s["check_in"], start), start, user.id),
+            (s["id"], prorated_rent(s["rent_paise"], s["move_in_date"], start), start, user.id),
         )
         created += cur.rowcount
     return {"period": body.period, "open_stays": len(stays), "charges_created": created}
@@ -109,7 +109,7 @@ def dues(user: CurrentUser = Depends(require(*OPS)), conn: psycopg.Connection = 
            FROM stay_balances sb JOIN stays s ON s.id = sb.stay_id
            JOIN beds b ON b.id = s.bed_id JOIN rooms r ON r.id = b.room_id
            JOIN properties p ON p.id = r.property_id JOIN residents res ON res.id = s.resident_id
-           WHERE p.operator_id = %s AND s.check_out IS NULL AND sb.rent_outstanding_paise > 0
+           WHERE p.operator_id = %s AND s.move_out_date IS NULL AND sb.rent_outstanding_paise > 0
            ORDER BY sb.rent_outstanding_paise DESC""",
         (user.operator_id,),
     ).fetchall()

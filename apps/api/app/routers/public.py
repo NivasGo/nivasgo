@@ -1,5 +1,5 @@
 """Public, unauthenticated search. Contains no personal data, ever.
-Only listed properties with FRESH vacancy (verified within N days) and at least one free bed."""
+Only listed properties with FRESH vacancy (verified within N days) and at least one available bed."""
 from typing import Literal
 
 import psycopg
@@ -22,12 +22,12 @@ def listings(
 ):
     return conn.execute(
         """
-        WITH free_rooms AS (
+        WITH available_rooms AS (
             SELECT bs.property_id,
                    jsonb_agg(DISTINCT jsonb_build_object(
                        'sharing', bs.sharing, 'ac', bs.ac, 'attached_bath', bs.attached_bath,
                        'rent_paise', bs.monthly_rent_paise)) AS options,
-                   count(*) AS free_beds,
+                   count(*) AS available_beds,
                    min(bs.monthly_rent_paise) AS rent_from_paise
             FROM bed_status bs
             WHERE bs.status = 'vacant'
@@ -36,10 +36,10 @@ def listings(
             GROUP BY bs.property_id
         )
         SELECT p.id, p.name, p.gender_policy::text AS gender_policy, p.locality, p.city,
-               p.food_included, fr.free_beds, fr.rent_from_paise, fr.options,
+               p.food_included, fr.available_beds, fr.rent_from_paise, fr.options,
                pv.last_verified_at, coalesce(b.eligible, false) AS safe_stay_badge
         FROM properties p
-        JOIN free_rooms fr       ON fr.property_id = p.id
+        JOIN available_rooms fr       ON fr.property_id = p.id
         JOIN property_vacancy pv ON pv.property_id = p.id
         LEFT JOIN safe_stay_badge b ON b.property_id = p.id
         WHERE p.listed

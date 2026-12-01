@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Settings:
-    database_url: str = os.getenv("DATABASE_URL", "postgresql://postgres@localhost:5432/nivas")
+    database_url: str = os.getenv("DATABASE_URL", "postgresql://postgres@localhost:5432/nivasgo")
     # WhatsApp Cloud API (Meta) — webhook verification + signature check.
     wa_verify_token: str = os.getenv("WA_VERIFY_TOKEN", "change-me")
     wa_app_secret: str = os.getenv("WA_APP_SECRET", "change-me")

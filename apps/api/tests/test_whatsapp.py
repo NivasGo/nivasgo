@@ -59,7 +59,7 @@ def test_vacancy_in_telugu_then_confirm(db, client, world, girls_pg):
 
     post(client, wa_payload("m2", phone, "అవును"))
     assert "నిర్ధారించబడ్డాయి" in outbox(db)[-1]
-    v = client.get(f"/properties/{girls_pg['property']['id']}/vacancy", headers=world["owner"]["h"]).json()
+    v = client.get(f"/v1/properties/{girls_pg['property']['id']}/vacancy", headers=world["owner"]["h"]).json()
     assert v["is_fresh"] is True
 
 
@@ -72,9 +72,9 @@ def test_duplicate_webhook_is_processed_once(db, client, world, girls_pg):
 
 def test_dues_and_role_checks(db, client, world, girls_pg):
     h = world["owner"]["h"]
-    client.post("/stays/check-in", headers=h, json={
-        "bed_id": girls_pg["r101"]["beds"][1]["id"], "resident": resident(), "check_in": "2026-11-01"})
-    client.post("/billing/run", headers=h, json={"period": "2026-11"})
+    client.post("/v1/stays/move-in", headers=h, json={
+        "bed_id": girls_pg["r101"]["beds"][1]["id"], "resident": resident(), "move_in_date": "2026-11-01"})
+    client.post("/v1/billing/run", headers=h, json={"period": "2026-11"})
 
     post(client, wa_payload("d1", world["warden"]["phone"], "బకాయి"))
     assert outbox(db)[-1] == "బకాయిలు:\nగది 101B – Priya: ₹9,000"

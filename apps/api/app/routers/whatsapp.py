@@ -89,16 +89,16 @@ def vacancy_reply(conn, user, lang: str) -> str:
     parts = []
     for p in props:
         rooms = conn.execute(
-            """SELECT room_label, sharing, monthly_rent_paise, count(*) AS free
+            """SELECT room_label, sharing, monthly_rent_paise, count(*) AS available
                FROM bed_status WHERE property_id = %s AND status = 'vacant'
                GROUP BY room_label, sharing, monthly_rent_paise ORDER BY room_label""",
             (p["id"],)).fetchall()
-        total = sum(r["free"] for r in rooms)
+        total = sum(r["available"] for r in rooms)
         if not total:
             parts.append(t(lang, "vacancy_none", name=p["name"]))
             continue
         lines = [t(lang, "vacancy_header", name=p["name"], n=total)]
-        lines += [t(lang, "vacancy_room", room=r["room_label"], n=r["free"], sharing=r["sharing"],
+        lines += [t(lang, "vacancy_room", room=r["room_label"], n=r["available"], sharing=r["sharing"],
                     rent=fmt_rent(r["monthly_rent_paise"])) for r in rooms]
         parts.append("\n".join(lines))
     return "\n\n".join(parts + [t(lang, "vacancy_ask")])
@@ -119,7 +119,7 @@ def dues_reply(conn, user, lang: str) -> str:
            FROM stay_balances sb JOIN stays s ON s.id = sb.stay_id
            JOIN beds b ON b.id = s.bed_id JOIN rooms r ON r.id = b.room_id
            JOIN properties p ON p.id = r.property_id JOIN residents res ON res.id = s.resident_id
-           WHERE p.operator_id = %s AND s.check_out IS NULL AND sb.rent_outstanding_paise > 0
+           WHERE p.operator_id = %s AND s.move_out_date IS NULL AND sb.rent_outstanding_paise > 0
            ORDER BY sb.rent_outstanding_paise DESC LIMIT 30""", (user["operator_id"],)).fetchall()
     if not rows:
         return t(lang, "dues_none")
