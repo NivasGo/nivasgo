@@ -133,6 +133,7 @@ pnpm dev                  # Docker stack + seed + web (3100) + admin (3101); API
 pnpm dev:mobile           # Expo (set EXPO_PUBLIC_API_URL to your PC's LAN IP for Expo Go)
 pnpm dev:down             # stop Docker services
 pnpm test                 # API pytest (in Docker) + package tests
+pnpm e2e                  # Playwright smoke tests against the running `pnpm dev` stack
 pnpm lint; pnpm typecheck; pnpm build
 pnpm gen:api              # API → openapi.json → packages/api-client (commit the result)
 pnpm --filter @nivasgo/api seed:reset      # wipe and re-seed demo data
@@ -147,7 +148,7 @@ Override with `NIVASGO_*_PORT` env vars. See `docs/runbooks/local-dev-windows.md
 
 ## Conventions
 
-- Branches `feature/…`, `fix/…`, `setup/…`; small commits with Conventional Commit messages
+- Branches `feature/…`, `fix/…`, `chore/…`, `setup/…`; small commits with Conventional Commit messages
   (`feat(api): …`, `fix(web): …`); PRs into `main`, CI green before merge.
 - API: routes under `/v1` (only provider webhooks are unversioned). Function name = OpenAPI
   operationId = generated client function, so name handlers for what they do (`move_in`, not `post`).
@@ -164,7 +165,7 @@ Override with `NIVASGO_*_PORT` env vars. See `docs/runbooks/local-dev-windows.md
 
 ## Definition of done
 
-- Works locally with `pnpm dev`; `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build` pass.
+- Works locally with `pnpm dev`; `pnpm test`, `pnpm e2e`, `pnpm lint`, `pnpm typecheck`, `pnpm build` pass.
 - CI green, including the generated-code check (`pnpm gen:api` produces no diff).
 - New behaviour has tests; privacy/scoping rules have tests that prove them (another operator → 404,
   audit row written, no personal data in public responses, nothing secret in logs).
@@ -173,3 +174,15 @@ Override with `NIVASGO_*_PORT` env vars. See `docs/runbooks/local-dev-windows.md
   new Telugu listed in `packages/i18n/REVIEW-te.md`, works at 360px with 44px touch targets.
 - Migrations are additive and tested against existing data; no edits to merged migrations.
 - No secrets, no personal data in logs, docs updated (README/runbook/ADR) when behaviour changes.
+
+## Merging pull requests
+
+- `main` is protected: changes land only through PRs with every CI job green.
+- Claude may merge its own PR (merge commit, not squash) when **all** of these hold: CI is fully
+  green, the definition of done above is met, and the PR description lists what was skipped,
+  stubbed or assumed.
+- **Do not merge without the user's explicit OK** if the PR changes any of: money, payments or the
+  ledger; privacy or personal-data handling; auth, sessions or roles; authority access; or deletes
+  or rewrites migrations that have run on a shared environment. Open the PR, say why it needs the
+  user's OK, and stop.
+- Never force-push to `main`, never rewrite published history, never commit secrets.

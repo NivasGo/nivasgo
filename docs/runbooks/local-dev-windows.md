@@ -100,7 +100,42 @@ The seed prints the demo numbers (all fictional):
 - **Email:** `docker compose -f infra/docker-compose.yml exec api python -m scripts.notify_test --email you@example.com`
 - Start over (also resets the demo admin's TOTP): `pnpm --filter @nivasgo/api seed:reset`.
 
-## 6. Everyday commands
+## 6. Browser smoke tests (Playwright) and the manual phone check
+
+`packages/e2e` drives the web and admin apps in Chromium against the running stack. CI runs the
+same tests (job "E2E smoke") on every PR.
+
+```powershell
+pnpm dev                                              # in one terminal: stack + web + admin
+pnpm --filter @nivasgo/e2e exec playwright install chromium   # once (~150 MB, per-user cache)
+pnpm e2e                                              # in another terminal
+```
+
+What it checks:
+
+- **Web:** a new number logs in with OTP (code read from Mailpit's API) and becomes a tenant; the
+  seeded owner lands on /owner with properties and loaded photos; logout clears the session.
+- **Admin:** a fresh platform admin logs in with OTP, enrols TOTP (codes generated in the test with
+  otplib), saves 10 recovery codes and reaches the dashboard.
+- **Cookies:** `ng_*` on web are httpOnly, Secure, SameSite=Lax; `nga_*` on admin are httpOnly,
+  Secure, SameSite=Strict, and are not sent to the web app.
+
+Notes:
+
+- The tests open admin at **http://127.0.0.1:3101** and web at **http://localhost:3100**. Browsers
+  scope cookies by host, not port, so on one host the admin cookies would reach the web app; separate
+  hosts reproduce the separate production domains. (`allowedDevOrigins` in the admin config lets
+  `next dev` serve 127.0.0.1.)
+- Each run clears `rate_limit_events` in the **local** database and creates one "E2E Admin" user
+  (audit-logged) via `scripts.bootstrap`. Setup refuses to run unless the API is on localhost.
+  `seed:reset` removes the extra users.
+
+**Manual, on a phone (not automated):** the mobile app. Start `pnpm dev` and `pnpm dev:mobile`, open
+it in Expo Go (section 4), log in with +91 90000 19997 (code from Mailpit), close and reopen the app
+(still logged in: refresh token in SecureStore), then log out. Do this before merging anything that
+changes `apps/mobile` login or `packages/web-session`/auth endpoints.
+
+## 7. Everyday commands
 
 ```powershell
 pnpm test                                   # API tests in Docker + package tests
@@ -113,7 +148,7 @@ pnpm dev:down                               # stop; add -v to also wipe data:
 docker compose -f infra/docker-compose.yml down -v
 ```
 
-## 7. Troubleshooting
+## 8. Troubleshooting
 
 | Symptom                                                     | Fix                                                                                                               |
 | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
