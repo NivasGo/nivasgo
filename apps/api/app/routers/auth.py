@@ -135,14 +135,14 @@ def _result(conn, tokens: Tokens, user_id) -> AuthResult:
 
 
 @router.post("/otp/request", status_code=202, response_model=OtpRequested)
-def request_otp(body: OtpRequestIn, request: Request, conn: psycopg.Connection = Depends(get_conn)):
+def request_otp(body: OtpRequestIn, request: Request, conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Sends a login code. Same response whether or not the number has an account."""
     otp.request_otp(conn, body.phone, client_ip(request), body.language)
     return OtpRequested(expires_in_seconds=settings.otp_ttl_seconds, resend_after_seconds=30)
 
 
 @router.post("/otp/verify", response_model=AuthResult)
-def verify_otp(body: OtpVerifyIn, request: Request, conn: psycopg.Connection = Depends(get_conn)):
+def verify_otp(body: OtpVerifyIn, request: Request, conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Checks the code and starts a session. The first login for a new number creates a tenant
     account and needs `accept_terms: true` (the code stays valid until then)."""
     ip = client_ip(request)
@@ -181,20 +181,22 @@ def verify_otp(body: OtpVerifyIn, request: Request, conn: psycopg.Connection = D
 
 
 @router.post("/refresh", response_model=AuthResult)
-def refresh(body: RefreshIn, conn: psycopg.Connection = Depends(get_conn)):
+def refresh(body: RefreshIn, conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Rotates the refresh token. Re-using an old one revokes the whole session (theft detection)."""
     tokens, info = rotate_refresh(conn, body.refresh_token, is_privileged=user_is_privileged)
     return _result(conn, tokens, info["user_id"])
 
 
 @router.post("/logout", response_model=LogoutResult)
-def logout(user: CurrentUser = Depends(require_authenticated), conn: psycopg.Connection = Depends(get_conn)):
+def logout(user: CurrentUser = Depends(require_authenticated),
+           conn: psycopg.Connection = Depends(get_conn, scope="function")):
     revoke_session(conn, user.session_id, "logout")
     return LogoutResult(status="logged_out")
 
 
 @router.post("/totp/enroll", response_model=TotpEnrollment)
-def totp_enroll(user: CurrentUser = Depends(require_authenticated), conn: psycopg.Connection = Depends(get_conn)):
+def totp_enroll(user: CurrentUser = Depends(require_authenticated),
+                conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Starts TOTP enrolment (or restarts an unconfirmed one). Shows the secret once."""
     if totp.is_enrolled(conn, user.id):
         raise ApiError(409, "totp_already_enrolled")
@@ -215,7 +217,7 @@ def _totp_failure(conn: psycopg.Connection, user: CurrentUser) -> None:
 
 @router.post("/totp/confirm", response_model=TotpConfirmed)
 def totp_confirm(body: TotpCodeIn, user: CurrentUser = Depends(require_authenticated),
-                 conn: psycopg.Connection = Depends(get_conn)):
+                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Confirms enrolment with a first code; marks this session verified; returns recovery codes."""
     if totp.is_enrolled(conn, user.id):
         raise ApiError(409, "totp_already_enrolled")
@@ -229,7 +231,7 @@ def totp_confirm(body: TotpCodeIn, user: CurrentUser = Depends(require_authentic
 
 @router.post("/totp/verify", response_model=MfaState)
 def totp_verify(body: TotpVerifyIn, user: CurrentUser = Depends(require_authenticated),
-                conn: psycopg.Connection = Depends(get_conn)):
+                conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Second factor for this session: an authenticator code, or a one-time recovery code."""
     ok = False
     if body.code:

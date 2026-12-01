@@ -51,7 +51,7 @@ def search_listings(
     max_rent_paise: int | None = Query(default=None, gt=0),
     sharing: int | None = Query(default=None, ge=1, le=8),
     page: PageParams = Depends(page_params),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
 ):
     """Verified listings first, then most recently confirmed. Cursor-paginated."""
     after = decode_cursor(page.cursor, scope="listings")
