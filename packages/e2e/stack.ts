@@ -1,0 +1,58 @@
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+// Web and admin on DIFFERENT hosts. Cookies are scoped by host, not port, so on one host
+// (localhost:3100 vs localhost:3101) the browser would send admin cookies to the web app. In
+// production they are separate domains; 127.0.0.1 vs localhost reproduces that locally.
+export const WEB_URL = process.env.E2E_WEB_URL ?? "http://localhost:3100";
+export const ADMIN_URL = process.env.E2E_ADMIN_URL ?? "http://127.0.0.1:3101";
+export const API_URL = process.env.E2E_API_URL ?? "http://localhost:8000";
+export const MAILPIT_URL = process.env.E2E_MAILPIT_URL ?? "http://localhost:8125";
+
+/** Seeded owner (scripts/seed.py) with properties and approved photos. */
+export const SEED_OWNER_PHONE = "+919000010001";
+
+const composeFile = fileURLToPath(new URL("../../infra/docker-compose.yml", import.meta.url));
+
+/** `docker compose exec` against the local stack (dev only: never point this at a shared env). */
+export function compose(...args: string[]): string {
+  return execFileSync("docker", ["compose", "-f", composeFile, "exec", "-T", ...args], {
+    encoding: "utf8",
+  });
+}
+
+/** A random, valid Indian mobile number that the seed never uses (+91 8xxxxxxxxx). */
+export function randomPhone(): string {
+  const digits = Array.from({ length: 9 }, () => Math.floor(Math.random() * 10)).join("");
+  return `+918${digits}`;
+}
+
+type MailpitSummary = { ID: string; Subject: string; Created: string };
+
+/**
+ * The OTP sent to `phone` after `since`, read from Mailpit. In APP_ENV=development the log adapter
+ * mirrors SMS/WhatsApp into Mailpit with the subject "[DEV <channel>] auth.otp to <phone>".
+ */
+export async function otpFromMailpit(phone: string, since: Date): Promise<string> {
+  const deadline = Date.now() + 20_000;
+  while (Date.now() < deadline) {
+    const list = (await (await fetch(`${MAILPIT_URL}/api/v1/messages?limit=50`)).json()) as {
+      messages: MailpitSummary[];
+    };
+    const hit = list.messages.find(
+      (m) =>
+        m.Subject.includes(`auth.otp to ${phone}`) &&
+        new Date(m.Created).getTime() >= since.getTime() - 1000,
+    );
+    if (hit) {
+      const msg = (await (await fetch(`${MAILPIT_URL}/api/v1/message/${hit.ID}`)).json()) as {
+        Text: string;
+      };
+      const body = msg.Text.split("\n--\n")[0] ?? "";
+      const code = /\b(\d{6})\b/.exec(body)?.[1];
+      if (code) return code;
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(`No OTP for ${phone} in Mailpit within 20s (is the worker running?)`);
+}

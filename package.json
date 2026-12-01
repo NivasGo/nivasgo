@@ -11,6 +11,7 @@
     "dev:mobile": "pnpm --filter @nivasgo/mobile dev",
     "build": "turbo run build",
     "test": "turbo run test",
+    "e2e": "pnpm --filter @nivasgo/e2e e2e",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "gen:api": "pnpm --filter @nivasgo/api gen:openapi && pnpm --filter @nivasgo/api-client generate",
