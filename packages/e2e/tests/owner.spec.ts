@@ -1,0 +1,210 @@
+import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { SEED_OWNER_PHONE, WEB_URL, clearRateLimits, codeFromMailpit, randomPhone } from "../stack";
+import { en, loginWithOtp, useEnglish } from "./helpers";
+
+// Phase 5: the owner console. Uses the seeded owner (+91 90000 10001) and their first PG.
+
+const shot = (page: Page, name: string) =>
+  page.screenshot({
+    path: `screenshots/phase-5/${name}.jpg`,
+    type: "jpeg",
+    quality: 70,
+    fullPage: true,
+  });
+
+const opened: BrowserContext[] = [];
+test.afterEach(async () => {
+  await Promise.all(opened.splice(0).map((c) => c.close()));
+});
+
+async function personPage(
+  browser: Browser,
+  phone: string,
+  viewport = { width: 1280, height: 900 },
+) {
+  const context = await browser.newContext({ viewport });
+  opened.push(context);
+  await useEnglish(context);
+  const page = await context.newPage();
+  if (phone === SEED_OWNER_PHONE) clearRateLimits();
+  await loginWithOtp(page, WEB_URL, phone);
+  await expect(page).not.toHaveURL(/\/login/);
+  return page;
+}
+
+const menu = (page: Page) => page.getByRole("navigation", { name: en("oc.menu") });
+const uniqueRoom = () => `E${Date.now() % 100000}`;
+
+/** Adds a 1-bed ground-floor room on /owner/rooms and returns its label. */
+async function addRoom(page: Page, rent = "9000"): Promise<string> {
+  const label = uniqueRoom();
+  await page.goto(`${WEB_URL}/owner/rooms`);
+  const form = page
+    .locator("form")
+    .filter({ has: page.getByRole("button", { name: en("oc.rooms.add") }) });
+  await form.getByLabel(en("oc.rooms.label")).fill(label);
+  await form.getByLabel(en("oc.rooms.sharing")).selectOption("1");
+  await form.getByLabel(en("oc.rooms.rent")).fill(rent);
+  await form.getByRole("button", { name: en("oc.rooms.add") }).click();
+  await expect(page.getByRole("heading", { name: en("oc.room", { label }) })).toBeVisible();
+  return label;
+}
+
+test("dashboard, bed map, compliance and reports load for the owner", async ({ browser }) => {
+  const page = await personPage(browser, SEED_OWNER_PHONE);
+  await page.goto(`${WEB_URL}/owner`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    /Good (morning|afternoon|evening)/,
+  );
+  for (const key of ["oc.nav.beds", "oc.nav.listing", "oc.nav.team", "oc.nav.reports"] as const) {
+    await expect(menu(page).getByRole("link", { name: en(key) })).toBeVisible();
+  }
+  await shot(page, "dashboard");
+
+  await menu(page)
+    .getByRole("link", { name: en("oc.nav.beds") })
+    .click();
+  await expect(page).toHaveURL(/\/owner\/beds/);
+  await expect(page.getByRole("list", { name: en("oc.legend") })).toBeVisible();
+  await shot(page, "bed-map");
+
+  await menu(page)
+    .getByRole("link", { name: en("oc.nav.compliance") })
+    .click();
+  await expect(page.getByRole("heading", { name: en("oc.comp.documents") })).toBeVisible();
+  await expect(page.getByRole("link", { name: en("oc.export.register") })).toBeVisible();
+  await shot(page, "compliance");
+
+  await menu(page)
+    .getByRole("link", { name: en("oc.nav.reports") })
+    .click();
+  await expect(page.getByRole("table", { name: en("oc.rep.monthly") })).toBeVisible();
+  await shot(page, "reports");
+
+  // The register PDF downloads with the owner's session (and is audit-logged by the API).
+  await menu(page)
+    .getByRole("link", { name: en("oc.nav.compliance") })
+    .click();
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("link", { name: en("oc.export.register") }).click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/\.pdf$/);
+});
+
+test("rooms, move-in with the resident's consent code, then move-out with a deduction", async ({
+  browser,
+}) => {
+  const page = await personPage(browser, SEED_OWNER_PHONE);
+  const room = await addRoom(page);
+  await shot(page, "rooms");
+
+  // Move-in: the code goes to the resident's own phone, never to the owner.
+  await page.goto(`${WEB_URL}/owner/move-in`);
+  const bedSelect = page.getByLabel(en("oc.mi.bed"));
+  const option = bedSelect.locator("option", { hasText: en("oc.room", { label: `${room} A` }) });
+  await bedSelect.selectOption((await option.getAttribute("value"))!);
+  const resident = randomPhone();
+  await page.getByLabel(en("login.phone")).fill(resident.slice(3));
+  const since = new Date();
+  await page.getByRole("button", { name: en("oc.mi.sendCode") }).click();
+  const code = await codeFromMailpit("resident.consent_code", resident, since);
+  await page.getByLabel(en("oc.mi.code")).fill(code);
+  await page.getByRole("button", { name: en("oc.mi.verify") }).click();
+  await expect(page.getByText(en("oc.mi.verified"))).toBeVisible();
+
+  await page.getByLabel(en("oc.mi.name")).fill("E2E Sravani Reddy");
+  await page.getByLabel(en("oc.mi.gender")).selectOption("female");
+  await page.getByLabel(en("oc.mi.idMasked")).fill("XXXX-XXXX-4321");
+  await page.getByLabel(en("oc.mi.address")).fill("4-12, Main Road, Guntur");
+  await page.getByLabel(en("oc.mi.emergencyName")).fill("Lakshmi");
+  await page.getByLabel(en("oc.mi.emergencyPhone")).fill("9876543210");
+  await shot(page, "move-in");
+  await page.getByRole("button", { name: en("oc.mi.submit") }).click();
+  await expect(page).toHaveURL(/\/owner\/residents\?stay=/);
+  await expect(page.getByText(en("oc.res.logged"))).toBeVisible();
+  await expect(page.getByText("XXXX-XXXX-4321")).toBeVisible();
+
+  // Move-out: a deduction with its reason, the rest refunded.
+  await page.getByRole("link", { name: en("oc.action.moveOut") }).click();
+  await expect(page).toHaveURL(/\/owner\/move-out\//);
+  await page.getByRole("button", { name: en("oc.mo.addDeduction") }).click();
+  await page.getByLabel(en("oc.mo.reason")).fill("Broken cupboard lock");
+  await page.getByLabel(en("oc.mo.amount")).fill("500");
+  await expect(page.getByText(en("oc.mo.balanced"))).toBeVisible();
+  await shot(page, "move-out");
+  await page.getByRole("button", { name: en("oc.mo.submit") }).click();
+  await expect(page).toHaveURL(/\/owner\/beds\?moved_out=1/);
+});
+
+test("listing editor saves details and shows approved photos", async ({ browser }) => {
+  const page = await personPage(browser, SEED_OWNER_PHONE);
+  await page.goto(`${WEB_URL}/owner/listing`);
+  const images = page.locator("main li img");
+  await expect(images.first()).toBeVisible();
+  await expect
+    .poll(() =>
+      images.first().evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth),
+    )
+    .toBeGreaterThan(0);
+  await expect(page.getByRole("progressbar", { name: en("oc.le.quality") })).toBeVisible();
+
+  const description = page.getByLabel(en("oc.le.description"));
+  const text = `Clean rooms, home food and a quiet study hall. Updated ${Date.now() % 1000}.`;
+  await description.fill(text);
+  await page.getByRole("button", { name: en("oc.le.save") }).click();
+  await expect(page.getByText(en("oc.le.saved"), { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel(en("oc.le.description"))).toHaveValue(text);
+  await shot(page, "listing-editor");
+});
+
+test("team: the owner adds staff, sees only the last 4 digits, and removes them with a reason", async ({
+  browser,
+}) => {
+  const page = await personPage(browser, SEED_OWNER_PHONE);
+  await page.goto(`${WEB_URL}/owner/team`);
+  const phone = randomPhone();
+  await page.getByLabel(en("login.phone")).fill(phone.slice(3));
+  await page.getByRole("radio", { name: new RegExp(en("role.staff")) }).check();
+  await page.getByRole("button", { name: en("oc.team.add") }).click();
+  await expect(page.getByText(en("oc.team.added"))).toBeVisible();
+  const row = page.locator("li", { hasText: en("oc.team.phoneEnds", { digits: phone.slice(-4) }) });
+  await expect(row).toBeVisible();
+  await expect(page.getByText(phone.slice(3))).toHaveCount(0); // never the full number
+  await shot(page, "team");
+
+  await row.getByRole("button", { name: en("oc.team.remove") }).click();
+  await row.getByLabel(en("oc.team.reason")).fill("Left the job");
+  await row.getByRole("button", { name: en("oc.team.remove") }).click();
+  await expect(page.getByText(en("oc.team.removed"))).toBeVisible();
+  await expect(row).toHaveCount(0);
+});
+
+test("onboarding: a new person lists a PG, lands on rooms, and staff-only pages stay hidden", async ({
+  browser,
+}) => {
+  const page = await personPage(browser, randomPhone(), { width: 360, height: 780 });
+  await page.goto(`${WEB_URL}/owner`);
+  await expect(page).toHaveURL(/\/list-your-pg/);
+  await expect(page.getByRole("heading", { level: 1, name: en("ob.title") })).toBeVisible();
+  await page.getByLabel(en("ob.yourName")).fill("E2E Ramesh Babu");
+  await page.getByLabel(en("ob.business")).fill("Ramesh Hostels");
+  await page.getByLabel(en("oc.le.name")).fill(`E2E Boys PG ${Date.now() % 10000}`);
+  await page
+    .locator("label", { hasText: new RegExp(`^${en("fact.for")}`) })
+    .locator("select")
+    .selectOption("boys");
+  await page.getByLabel(en("oc.le.address")).fill("8-3-222, Street 4, Ameerpet");
+  await page.getByLabel(en("ob.terms")).check();
+  await shot(page, "onboarding-phone");
+  await page.getByRole("button", { name: en("ob.submit") }).click();
+  await expect(page).toHaveURL(/\/owner\/rooms/);
+  await expect(page.getByText(en("oc.rooms.empty"))).toBeVisible();
+
+  // No horizontal scroll at 360px.
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+});

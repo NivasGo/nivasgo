@@ -1,0 +1,176 @@
+"use client";
+
+import type { RoleGrant } from "@nivasgo/api-client";
+import { errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { ownerOp } from "@/app/owner/actions";
+import { Alert, Card, btn, input } from "@/components/owner/ui";
+
+/** Wardens and staff for one operator (docs/design/screens/owner/Team.dc.html). Owner only. */
+export function TeamManager({
+  locale,
+  operatorId,
+  grants,
+  myUserId,
+}: {
+  locale: Locale;
+  operatorId: string;
+  grants: RoleGrant[];
+  myUserId: string;
+}) {
+  const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
+  const router = useRouter();
+  const [phone, setPhone] = useState("");
+  const [role, setRole] = useState<"warden" | "staff">("warden");
+  const [removing, setRemoving] = useState<string | null>(null);
+  const [reason, setReason] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pending, start] = useTransition();
+  const digits = phone.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+  const phoneOk = /^[6-9]\d{9}$/.test(digits);
+  const rank = { owner: 0, warden: 1, staff: 2 } as Record<string, number>;
+  const team = grants
+    .filter((g) => g.operator_id === operatorId)
+    .sort((a, b) => (rank[a.role] ?? 9) - (rank[b.role] ?? 9));
+
+  return (
+    <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
+      <Card title={tr("oc.nav.team")}>
+        {msg && <Alert tone={msg.ok ? "ok" : "error"}>{msg.text}</Alert>}
+        <ul className="flex flex-col divide-y divide-line">
+          {team.map((g) => (
+            <li key={g.id} className="flex flex-col gap-2 py-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  <b>{g.name ?? tr("oc.team.noName")}</b>{" "}
+                  {g.user_id === myUserId && tr("oc.team.you")}
+                  <span className="block text-caption text-ink-600">
+                    {tr(`role.${g.role}` as MessageKey)}
+                    {g.phone_last4
+                      ? ` · ${tr("oc.team.phoneEnds", { digits: g.phone_last4 })}`
+                      : ""}
+                  </span>
+                </span>
+                {g.role !== "owner" && removing !== g.id && (
+                  <button
+                    type="button"
+                    className={btn.secondary}
+                    onClick={() => {
+                      setRemoving(g.id);
+                      setReason("");
+                    }}
+                  >
+                    {tr("oc.team.remove")}
+                  </button>
+                )}
+              </div>
+              {removing === g.id && (
+                <form
+                  className="flex flex-wrap items-end gap-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    start(async () => {
+                      const r = await ownerOp({
+                        op: "revoke",
+                        grantId: g.id,
+                        reason: reason.trim(),
+                      });
+                      setMsg(
+                        r.ok
+                          ? { ok: true, text: tr("oc.team.removed") }
+                          : { ok: false, text: errorMessage(locale, r.code) },
+                      );
+                      setRemoving(null);
+                      router.refresh();
+                    });
+                  }}
+                >
+                  <label className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className="font-medium">{tr("oc.team.reason")}</span>
+                    <input
+                      value={reason}
+                      required
+                      minLength={5}
+                      maxLength={200}
+                      onChange={(e) => setReason(e.target.value)}
+                      className={input}
+                    />
+                  </label>
+                  <button
+                    type="submit"
+                    disabled={pending || reason.trim().length < 5}
+                    className={btn.danger}
+                  >
+                    {tr("oc.team.remove")}
+                  </button>
+                  <button type="button" className={btn.secondary} onClick={() => setRemoving(null)}>
+                    {tr("action.cancel")}
+                  </button>
+                </form>
+              )}
+            </li>
+          ))}
+        </ul>
+      </Card>
+      <Card title={tr("oc.team.add")}>
+        <form
+          className="flex flex-col gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!phoneOk) return;
+            start(async () => {
+              setMsg(null);
+              const r = await ownerOp({ op: "grant", phone: `+91${digits}`, role, operatorId });
+              if (r.ok) {
+                setPhone("");
+                setMsg({ ok: true, text: tr("oc.team.added") });
+                router.refresh();
+              } else setMsg({ ok: false, text: errorMessage(locale, r.code) });
+            });
+          }}
+        >
+          <label className="flex flex-col gap-1">
+            <span className="font-medium">{tr("login.phone")}</span>
+            <span className="flex items-center gap-2">
+              +91
+              <input
+                inputMode="tel"
+                autoComplete="off"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className={input}
+                aria-invalid={phone !== "" && !phoneOk}
+              />
+            </span>
+          </label>
+          <fieldset className="flex flex-col gap-1">
+            <legend className="font-medium">{tr("oc.team.role")}</legend>
+            {(["warden", "staff"] as const).map((r) => (
+              <label key={r} className="flex min-h-11 items-start gap-2 py-1">
+                <input
+                  type="radio"
+                  name="role"
+                  className="mt-1 size-5 accent-teal-700"
+                  checked={role === r}
+                  onChange={() => setRole(r)}
+                />
+                <span>
+                  <b>{tr(`role.${r}`)}</b>
+                  <span className="block text-caption text-ink-600">{tr(`oc.team.help.${r}`)}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          <button
+            type="submit"
+            disabled={pending || !phoneOk}
+            className={`${btn.primary} self-start`}
+          >
+            {tr("oc.team.add")}
+          </button>
+        </form>
+      </Card>
+    </div>
+  );
+}

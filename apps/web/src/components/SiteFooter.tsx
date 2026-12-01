@@ -32,7 +32,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         </div>
         <div className="flex flex-col gap-1">
           <b>{t(locale, "footer.forOwners")}</b>
-          <Link href="/owner" className={link}>
+          <Link href="/list-your-pg" className={link}>
             {t(locale, "listYourPg")}
           </Link>
         </div>

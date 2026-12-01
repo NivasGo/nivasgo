@@ -37,7 +37,10 @@ export function renderReviewFile(): string {
   const templates = [...constants, ...inline];
 
   // Labels in generated PDFs (resident register, rent roll, receipts).
-  const pdfText = readFileSync(new URL("../../../apps/api/app/pdf_text.py", import.meta.url), "utf8");
+  const pdfText = readFileSync(
+    new URL("../../../apps/api/app/pdf_text.py", import.meta.url),
+    "utf8",
+  );
   const pdf = [...pdfText.matchAll(/^(\w+_TE) = "((?:[^"\\]|\\.)*)"/gm)].map(
     ([, name, body]) => `| \`${name}\` | ${esc(body ?? "")} | |`,
   );

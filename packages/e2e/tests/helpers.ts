@@ -46,3 +46,16 @@ export function expectSessionCookie(c: Cookie, sameSite: "Lax" | "Strict"): void
   expect.soft(c.sameSite, `${c.name} SameSite`).toBe(sameSite);
   expect.soft(c.path, `${c.name} path`).toBe("/");
 }
+
+/** Opens an owner-console page for the PG called `pgName` (picked in the PG switcher). */
+export async function openOwnerPage(page: Page, path: string, pgName: string): Promise<void> {
+  await page.goto(`${WEB_URL}${path}`, { waitUntil: "networkidle" });
+  const switcher = page.getByLabel(en("oc.switchProperty"));
+  const option = switcher.locator("option", { hasText: pgName });
+  const value = await option.getAttribute("value");
+  if (value && (await switcher.inputValue()) !== value) {
+    await switcher.selectOption(value);
+    await expect(page.getByRole("heading", { level: 1 }).locator("..")).toContainText(pgName);
+    await page.waitForLoadState("networkidle");
+  }
+}
