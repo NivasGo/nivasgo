@@ -1,0 +1,151 @@
+# NivasGo
+
+Platform for PGs and hostels in Telangana and Andhra Pradesh (Hyderabad, Vijayawada first).
+
+- **Tenants** find beds that are actually available and verified safe.
+- **Owners** run beds, residents, rent, deposits and compliance (web console + app + WhatsApp).
+- **Admin console** serves our team and, under strict controls, police and government officials.
+
+## Roles
+
+| Role           | Scope                                                                                         |
+| -------------- | --------------------------------------------------------------------------------------------- |
+| tenant         | Searches, schedules visits, requests to book, pays the booking amount. Sees only public data. |
+| owner          | Everything for their operator (an operator runs one or more properties).                      |
+| warden         | Move-in/out, payments, CCTV checks, register export, availability confirmation.               |
+| staff          | Bed map with first names only. **Never personal data.**                                       |
+| platform_admin | Our team: verifies compliance documents (owners cannot self-verify).                          |
+| authority      | Police/officials: read-only, jurisdiction-scoped, resident data only via an approved request. |
+
+## Architecture
+
+```
+apps/api            FastAPI, Python 3.12, psycopg 3, plain SQL, Postgres 16 + PostGIS. THE ONLY BACKEND.
+apps/web            Next.js (App Router): public tenant site + /owner console.      :3100
+apps/admin          Next.js admin console (separate app and domain; TOTP later).    :3101
+apps/mobile         Expo + expo-router: one app, tenant and owner modes.           :8091
+packages/api-client TypeScript client GENERATED from apps/api/openapi.json.
+packages/ui-tokens  Design tokens (docs/design/README.md) → Tailwind v4 theme.css + tokens.ts.
+packages/i18n       en + te strings (wording table), Indian money/date formats, REVIEW-te.md.
+packages/config     Shared tsconfig, ESLint, Prettier.
+infra/              docker-compose for local dev (Postgres/PostGIS, API, worker, Mailpit, MinIO).
+docs/adr/           Decision records. docs/runbooks/ how-tos. docs/design/ the UI spec.
+```
+
+- The database is the rule engine (ADR 0001): constraints, views and triggers encode business rules.
+  Migrations are plain SQL in `apps/api/db/migrations/NNN_name.sql`, applied in order, never edited
+  after merge; change things with a new migration.
+- Modular monolith: one API, one database, background jobs as separate processes (`worker`).
+- Python runs in Docker only (uv inside the image). Node 24 + pnpm 12 on the host.
+
+## NON-NEGOTIABLE rules
+
+**Availability and bookings**
+
+- Availability is DERIVED from stays and bed holds, never typed in. No double-booking: enforce with
+  database exclusion constraints, not application checks.
+
+**Money**
+
+- Money is integer paise, end to end. No floats, no rupee decimals in storage or APIs.
+- The ledger is append-only; corrections are reversal entries. Never UPDATE/DELETE ledger rows.
+- Every payment webhook is signature-verified and idempotent (provider id unique).
+- NivasGo never holds tenant money in its own account; payments use the gateway's split settlement.
+
+**Privacy (DPDP Act)**
+
+- Never store a full Aadhaar number (masked + KYC reference only; a DB CHECK enforces it).
+- Keep a consent version + timestamp per resident.
+- No personal data in public endpoints, logs, analytics, URLs or error messages.
+- Public listings show locality only (no address, no coordinates) until a visit or booking is accepted.
+- Every operator query is scoped by `operator_id`, with tests proving another operator gets 404.
+- Every read or export of resident data and every admin/authority action is written to `audit_log`.
+- Authority access: read-only, jurisdiction-scoped; resident data only via an approved, time-boxed
+  request with a legal reference.
+
+**Files and messaging**
+
+- Files: Cloudflare R2 (S3 API) with presigned uploads; MinIO locally. Never public buckets.
+- Photos go through `app/photos.py`: location/EXIF stripped, resized, re-encoded. No exceptions,
+  including seed/demo data. Demo photos carry `is_demo = true` and are blocked in production.
+- SMS only through DLT-registered templates; email via AWS SES (ap-south-1); WhatsApp via the Cloud
+  API. All sent from one notification outbox, never inline in a request.
+
+**UI**
+
+- Follow `docs/design/README.md`: tokens (via `@nivasgo/ui-tokens`), 14px body, never below 11px,
+  44px touch targets, contrast ≥ 4.5:1, the wording table below.
+- Telugu + English on every screen. All user-facing strings live in `@nivasgo/i18n`; no hard-coded copy.
+- Always give the reason: badges, rejections and deposit deductions carry a reason.
+
+**Process**
+
+- Never commit secrets. `.env` files are git-ignored; each app has a `.env.example`.
+- Ask before adding any paid service or new infrastructure.
+- Never hand-write API types in TypeScript. Change the API, run `pnpm gen:api`, commit both.
+
+## Wording (mandatory; from docs/design/README.md)
+
+| Use                                            | Never                            |
+| ---------------------------------------------- | -------------------------------- |
+| **Available** (beds)                           | free                             |
+| **Schedule visit**                             | tour, visit first, request visit |
+| **Request to book**                            | book now, book a bed             |
+| **Booking amount** · **Payment due**           | token                            |
+| **Move-in / Move-out** (Telugu: చేరిక / వెళ్లిపోవడం) | check-in / check-out             |
+| **Pending rent**                               | dues                             |
+| **Payments** (owner menu)                      | money                            |
+| **Bookings & visits** (tenant menu)            | my requests                      |
+| **Resident** (owner side)                      | tenant (on owner screens)        |
+
+This applies to code too: API paths, fields, DB columns and operation ids use the same words
+(`move_in_date`, `/v1/pending-rent`, `available_beds`). `apps/api/tests/test_health.py` fails if the
+OpenAPI spec contains `check_in`, `check_out`, `free_beds` or `dues`; `packages/i18n` tests ban the
+"Never" column in English strings.
+
+Status words: Bed — Available · Held for booking · Occupied · On notice · Repair.
+Visit — Requested · Confirmed · New time proposed · Completed · Declined · Expired.
+Booking — Requested · Accepted (bed held) · Confirmed (paid) · Moved in · Moved out · Declined · Expired.
+Formats: ₹1,38,500 (Indian grouping; `formatPaise`) · "per bed / month" · "Wed, 2 Dec" · "6:00 PM" · IST.
+
+## Commands (PowerShell, from the repo root)
+
+```powershell
+pnpm install              # once, and after pulling dependency changes
+pnpm dev                  # Docker stack + seed + web (3100) + admin (3101); API on 8000
+pnpm dev:mobile           # Expo (set EXPO_PUBLIC_API_URL to your PC's LAN IP for Expo Go)
+pnpm dev:down             # stop Docker services
+pnpm test                 # API pytest (in Docker) + package tests
+pnpm lint; pnpm typecheck; pnpm build
+pnpm gen:api              # API → openapi.json → packages/api-client (commit the result)
+pnpm --filter @nivasgo/api seed:reset      # wipe and re-seed demo data
+pnpm --filter @nivasgo/i18n review-file    # refresh REVIEW-te.md after changing Telugu strings
+```
+
+Local ports: Postgres 5442, API 8000, MinIO 9100 (console 9101), Mailpit 8125 (SMTP 1125).
+Override with `NIVASGO_*_PORT` env vars. See `docs/runbooks/local-dev-windows.md`.
+
+## Conventions
+
+- Branches `feature/…`, `fix/…`, `setup/…`; small commits with Conventional Commit messages
+  (`feat(api): …`, `fix(web): …`); PRs into `main`, CI green before merge.
+- API: routes under `/v1` (only provider webhooks are unversioned). Function name = OpenAPI
+  operationId = generated client function, so name handlers for what they do (`move_in`, not `post`).
+  Pydantic models for request bodies; add `response_model` for new endpoints so the client is typed.
+- SQL: parameterised queries only (`%s` / `%(name)s`), never string formatting with values.
+  Load operator-owned rows through helpers that check `operator_id` (`app/auth.py: load_property`).
+- Python: ruff (line length 120). TypeScript: strict, ESLint + Prettier (width 100).
+- New screens: tokens and `t()` only; check them at 360px and in Telugu.
+- Tests hit a real Postgres (+ MinIO for storage); do not mock the database.
+- ADR for any decision that is hard to reverse (new service, new datastore, auth model, money flow).
+
+## Definition of done
+
+- Works locally with `pnpm dev`; `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build` pass.
+- CI green, including the generated-code check (`pnpm gen:api` produces no diff).
+- New behaviour has tests; privacy/scoping rules have tests that prove them (another operator → 404,
+  audit row written, no personal data in public responses).
+- UI: matches docs/design, uses tokens and the wording table, English and Telugu strings present,
+  new Telugu listed in `packages/i18n/REVIEW-te.md`, works at 360px with 44px touch targets.
+- Migrations are additive and tested against existing data; no edits to merged migrations.
+- No secrets, no personal data in logs, docs updated (README/runbook/ADR) when behaviour changes.

@@ -1,0 +1,98 @@
+# Local development on Windows 11
+
+All commands are PowerShell, run from the repo root unless noted.
+
+## 1. One-time setup
+
+| Tool           | Version | Install / upgrade                                                                                |
+| -------------- | ------- | ------------------------------------------------------------------------------------------------ |
+| Docker Desktop | current | Settings → General → **Use the WSL 2 based engine** (required)                                   |
+| Node.js        | 24 LTS  | `winget install OpenJS.NodeJS.LTS` (check: `node --version`)                                     |
+| pnpm           | 12.25.1 | `corepack enable; corepack prepare pnpm@12.25.1 --activate` or `npm install -g pnpm@12.25.1`     |
+| uv (optional)  | 0.13.10 | `winget install astral-sh.uv` — only to run Python **outside** Docker; not needed for `pnpm dev` |
+| Git            | current | `git config --global core.autocrlf false` (the repo's `.gitattributes` enforces LF)              |
+
+Python is not needed on the host: the API, worker, tests and seed run in Docker.
+Without a global pnpm, `npx pnpm@12.25.1 <command>` works too.
+
+```powershell
+pnpm install
+pnpm dev
+```
+
+`pnpm dev` builds the API image (first time ~1–2 min), starts Postgres+PostGIS, API, worker,
+Mailpit and MinIO, waits until they are healthy, seeds demo data on first run, then starts the web
+(http://localhost:3100) and admin (http://localhost:3101) apps. Both pages show **API connected**.
+Ctrl+C stops web/admin; Docker keeps running until `pnpm dev:down`.
+
+## 2. Ports
+
+| Service            | URL / port                                                  | Override                                     |
+| ------------------ | ----------------------------------------------------------- | -------------------------------------------- |
+| Web                | http://localhost:3100                                       | `apps/web/package.json`                      |
+| Admin              | http://localhost:3101                                       | `apps/admin/package.json`                    |
+| API (+ /docs)      | http://localhost:8000                                       | `NIVASGO_API_PORT`                           |
+| Postgres           | localhost:5442 (postgres/postgres, db `nivasgo`)            | `NIVASGO_DB_PORT`                            |
+| MinIO S3 / console | 9100 / http://localhost:9101 (nivasgo / nivasgo-dev-secret) | `NIVASGO_S3_PORT`, `NIVASGO_S3_CONSOLE_PORT` |
+| Mailpit UI / SMTP  | http://localhost:8125 / 1125                                | `NIVASGO_MAIL_UI_PORT`, `NIVASGO_SMTP_PORT`  |
+| Expo (Metro)       | 8091                                                        | `apps/mobile/package.json`                   |
+
+The defaults avoid 5432/3000/9000/1025/8081 so NivasGo runs next to other projects. To override,
+create `infra/.env` (git-ignored) with e.g. `NIVASGO_DB_PORT=5450`.
+
+## 3. Hot reload and the OneDrive folder
+
+The repo lives under OneDrive\Documents. Two consequences:
+
+- **File watching:** file-change events from a Windows (and OneDrive) folder do not reach containers
+  through the WSL2 bind mount. The API therefore runs with `WATCHFILES_FORCE_POLLING=true`
+  (set in `infra/docker-compose.yml`); uvicorn picks up edits within ~1 s. If reload still misses
+  changes, `docker compose -f infra/docker-compose.yml restart api`.
+- **Sync load:** OneDrive syncs `node_modules`, `.next` and `.turbo` (tens of thousands of files).
+  Right-click the `nivasgo` folder → **Always keep on this device** so files are never cloud-only
+  placeholders (placeholders break builds), and pause syncing during large installs if it gets slow.
+
+The dev containers run as root so they can write to the Windows bind mount (`openapi.json`,
+caches). The production image runs as an unprivileged user.
+
+## 4. Mobile with Expo Go
+
+1. Install **Expo Go** (SDK 58) on your phone; phone and PC on the same Wi-Fi.
+2. Find your PC's LAN IP: `ipconfig` → "IPv4 Address" of the Wi-Fi adapter (e.g. 192.168.1.20).
+3. `Copy-Item apps/mobile/.env.example apps/mobile/.env` and set
+   `EXPO_PUBLIC_API_URL=http://192.168.1.20:8000`.
+4. Allow the API and Metro through Windows Firewall (admin PowerShell, private networks only):
+   ```powershell
+   New-NetFirewallRule -DisplayName "NivasGo dev (API, Metro)" -Direction Inbound -Protocol TCP `
+     -LocalPort 8000,8091 -Action Allow -Profile Private
+   ```
+5. `pnpm dev` (for the API), then in a second terminal `pnpm dev:mobile` and scan the QR code.
+   The login screen shows **API connected · v0.1.0**.
+
+Android emulator: use `http://10.0.2.2:8000`. Presigned photo URLs point at `localhost:9100`, which
+a phone cannot reach; set `S3_PUBLIC_ENDPOINT_URL` to the LAN IP in `apps/api/.env` when photo
+uploads from the phone are built.
+
+## 5. Everyday commands
+
+```powershell
+pnpm test                                   # API tests in Docker + package tests
+pnpm lint; pnpm typecheck; pnpm build
+pnpm gen:api                                # after changing API routes/models; commit the diff
+pnpm --filter @nivasgo/api seed:reset       # fresh demo data (prints dev bearer tokens)
+docker compose -f infra/docker-compose.yml logs -f api worker
+docker compose -f infra/docker-compose.yml exec db psql -U postgres -d nivasgo
+pnpm dev:down                               # stop; add -v to also wipe data:
+docker compose -f infra/docker-compose.yml down -v
+```
+
+## 6. Troubleshooting
+
+| Symptom                                                     | Fix                                                                                                               |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `Docker is not reachable`                                   | Start Docker Desktop; check WSL2 engine is enabled.                                                               |
+| `Bind for 0.0.0.0:<port> failed: port is already allocated` | Another project uses the port: set `NIVASGO_*_PORT` in `infra/.env`.                                              |
+| Web shows **API not reachable**                             | `docker compose -f infra/docker-compose.yml ps`; `logs api`. Web reads `API_URL` (default http://localhost:8000). |
+| Shell scripts fail with `\r` errors                         | A file got CRLF endings: `git add --renormalize .` (`.gitattributes` enforces LF).                                |
+| Expo Go cannot connect                                      | Wrong LAN IP, phone on another network, or firewall rule missing (section 4).                                     |
+| `seed: data already present`                                | Expected; use `seed:reset` to start over.                                                                         |
