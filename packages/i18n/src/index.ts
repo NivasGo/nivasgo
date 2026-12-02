@@ -69,3 +69,75 @@ export function errorMessage(locale: Locale, code: string, retryAfterSeconds?: n
   if (key in en) return t(locale, key as MessageKey, { seconds: retryAfterSeconds ?? 60 });
   return t(locale, "error.generic");
 }
+
+/** "1 bed available" / "3 beds available" in the locale. */
+export function bedsAvailableText(locale: Locale, count: number): string {
+  return count === 1 ? t(locale, "bedAvailable") : t(locale, "bedsAvailable", { count });
+}
+
+/** Whole IST calendar days between two instants (b after a). */
+function istDayDiff(a: Date, b: Date): number {
+  const day = (d: Date) =>
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: IST,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(d);
+  const ms = Date.parse(day(b)) - Date.parse(day(a));
+  return Math.round(ms / 86_400_000);
+}
+
+/** "Updated today" / "Updated yesterday" / "Updated N days ago" (IST calendar days). */
+export function freshnessText(
+  locale: Locale,
+  updatedAt: string | Date,
+  now: Date = new Date(),
+): string {
+  const days = Math.max(0, istDayDiff(new Date(updatedAt), now));
+  if (days === 0) return t(locale, "updatedToday");
+  if (days === 1) return t(locale, "updatedYesterday");
+  return t(locale, "updatedDaysAgo", { days });
+}
+
+/** "600 m" under 1 km, else "1.2 km" (one decimal, Indian locale digits). */
+export function formatDistance(locale: Locale, metres: number): string {
+  if (metres < 1000)
+    return t(locale, "distance.m", { m: Math.max(100, Math.round(metres / 100) * 100) });
+  const km = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 1 }).format(metres / 1000);
+  return t(locale, "distance.km", { km });
+}
+
+/** "15 Dec" (or "15 Dec 2027" when not this year), IST. Dates without time are calendar dates. */
+export function formatDayMonth(d: string | Date, now: Date = new Date()): string {
+  const date =
+    typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)
+      ? new Date(`${d}T12:00:00+05:30`)
+      : new Date(d);
+  const sameYear =
+    new Intl.DateTimeFormat("en-IN", { timeZone: IST, year: "numeric" }).format(date) ===
+    new Intl.DateTimeFormat("en-IN", { timeZone: IST, year: "numeric" }).format(now);
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: IST,
+    day: "numeric",
+    month: "short",
+    ...(sameYear ? {} : { year: "numeric" }),
+  }).format(date);
+}
+
+/** "10:30 PM" from an "HH:MM[:SS]" wall-clock time (already local, no timezone shift). */
+export function formatClock(hhmm: string): string {
+  const [h = 0, m = 0] = hhmm.split(":").map(Number);
+  const suffix = h >= 12 ? "PM" : "AM";
+  const hour = h % 12 === 0 ? 12 : h % 12;
+  return `${hour}:${String(m).padStart(2, "0")} ${suffix}`;
+}
+
+/** Joins words with commas and "&" before the last ("a, b & c"). */
+export function listText(locale: Locale, items: string[]): string {
+  if (items.length <= 1) return items.join("");
+  return t(locale, "card.and", {
+    a: items.slice(0, -1).join(", "),
+    b: items[items.length - 1] ?? "",
+  });
+}

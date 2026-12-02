@@ -1,0 +1,39 @@
+import { sitemapData } from "@nivasgo/api-client";
+import type { MetadataRoute } from "next";
+import { publicClient } from "@/lib/api";
+import { siteUrl } from "@/lib/site";
+
+const AUDIENCE_SLUG = { girls: "girls", boys: "boys", coed: "coliving" } as const;
+
+/** Home, city pages, locality pages (+ girls/boys/co-living where listings exist), fresh listings. */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const site = siteUrl();
+  const { data } = await sitemapData({ client: publicClient(3600) });
+  if (!data) return [{ url: `${site}/` }];
+  return [
+    { url: `${site}/`, changeFrequency: "daily", priority: 1 },
+    ...data.cities.map((c) => ({
+      url: `${site}/pg/${c}`,
+      changeFrequency: "daily" as const,
+      priority: 0.9,
+    })),
+    ...data.localities.flatMap((l) => [
+      {
+        url: `${site}/pg/${l.city_slug}/${l.slug}`,
+        changeFrequency: "daily" as const,
+        priority: 0.8,
+      },
+      ...l.genders.map((g) => ({
+        url: `${site}/pg/${l.city_slug}/${l.slug}/${AUDIENCE_SLUG[g]}`,
+        changeFrequency: "daily" as const,
+        priority: 0.7,
+      })),
+    ]),
+    ...data.listings.map((l) => ({
+      url: `${site}/listing/${l.slug}`,
+      lastModified: new Date(l.updated_at),
+      changeFrequency: "daily" as const,
+      priority: 0.6,
+    })),
+  ];
+}

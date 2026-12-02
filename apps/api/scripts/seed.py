@@ -22,6 +22,7 @@ from uuid import uuid4
 import httpx2
 import psycopg
 from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
 
 from app import storage, uploads
 from app.auth import CurrentUser, load_grants
@@ -75,7 +76,7 @@ FOOD = ["food-thali.jpg", "food-steel-plate.jpg", "food-roti.jpg", "food-tray.jp
 
 
 def reset(conn: psycopg.Connection) -> None:
-    keep = {"schema_migrations", "compliance_requirements", "spatial_ref_sys"}
+    keep = {"schema_migrations", "compliance_requirements", "spatial_ref_sys", "cities", "localities", "landmarks"}
     tables = [r["tablename"] for r in conn.execute(
         "SELECT tablename FROM pg_tables WHERE schemaname = 'public'") if r["tablename"] not in keep]
     conn.execute("TRUNCATE " + ", ".join(tables) + " RESTART IDENTITY CASCADE")
@@ -99,6 +100,69 @@ def upload_demo_photo(conn, owner: CurrentUser, admin: CurrentUser, property_id,
     done = uploads.complete_upload(conn, owner, ticket["upload_id"], label=label, is_demo=True)
     conn.execute("UPDATE photos SET sort_order = %s WHERE id = %s", (order, done["photo"]["id"]))
     uploads.approve_photo(conn, admin, done["photo"]["id"])  # so listing screens have something to show
+
+
+AMENITY_POOL = ["washing_machine", "housekeeping", "power_backup", "ro_water", "hot_water", "cctv",
+                "biometric_entry", "study_table", "wardrobe", "two_wheeler_parking", "lift", "gym", "tv_lounge",
+                "fridge", "security_guard", "laundry_service"]
+RULE_POOL = ["no_cooking_in_rooms", "no_smoking", "no_alcohol", "id_required", "no_overnight_guests", "no_pets"]
+DISHES = {
+    "breakfast": ["Idli, chutney", "Upma", "Poha", "Dosa, sambar", "Puri, aloo", "Pongal", "Bread, omelette"],
+    "lunch": ["Rice, dal, curry, curd", "Rice, sambar, fry", "Chapati, rajma, rice", "Veg pulao, raita",
+              "Rice, rasam, dal", "Chicken / veg biryani", "Curd rice, pickle"],
+    "dinner": ["Chapati, paneer curry", "Rice, egg curry / veg", "Chapati, dal", "Fried rice, manchurian",
+               "Rice, tomato dal", "Chapati, mixed veg", "Dosa, chutney"],
+}
+DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+# A one-page PDF standing in for licences in demo data (the pipeline keeps PDFs as uploaded).
+DEMO_PDF = (b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>"
+            b"endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 100]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n")
+
+
+def listing_content(i: int, name: str, food: bool, owner_name: str) -> dict:
+    """Demo listing text and facts (seed only; real owners fill these in the listing editor)."""
+    meals = ["breakfast", "lunch", "dinner"] if food and i % 4 else (["breakfast", "dinner"] if food else [])
+    return {
+        "kind": "hostel" if "Hostel" in name else "coliving" if "Co-living" in name else "pg",
+        "description": f"{name} is a demo listing for local development. Rooms are cleaned daily; "
+                      "the warden lives on site.",
+        "amenities": ["wifi", *rng.sample(AMENITY_POOL, k=rng.randint(5, 10))],
+        "meals": meals,
+        "veg_only": food and i % 5 == 3,
+        "food_menu": ({d: {m: DISHES[m][(j + i) % 7] for m in meals} for j, d in enumerate(DAYS)} if meals else None),
+        "house_rules": rng.sample(RULE_POOL, k=4),
+        "gate_closes_at": "22:30" if i % 2 else "23:00",
+        "visitors_until": "20:00",
+        "notice_days": 30,
+        "operating_since": 2014 + i % 9,
+        "manager_display_name": owner_name,
+        "rent_includes": (["food"] if food else []) + ["wifi", "housekeeping", "water"],
+    }
+
+
+def upload_private(conn, owner: CurrentUser, purpose: str, content_type: str, data: bytes, property_id) -> object:
+    """Real upload path for private files (compliance documents, CCTV photos)."""
+    ticket = uploads.create_upload(conn, owner, purpose=purpose, content_type=content_type, size_bytes=len(data),
+                                   property_id=property_id)
+    httpx2.put(ticket["url"], content=data, headers=ticket["headers"], timeout=30).raise_for_status()
+    uploads.complete_upload(conn, owner, ticket["upload_id"])
+    return ticket["upload_id"]
+
+
+def make_verified(conn, owner: CurrentUser, admin: CurrentUser, property_id, food: bool, n: int) -> None:
+    """Documents verified by the admin and a CCTV check from today: the listing shows "Verified"."""
+    docs = ["police_registration", "trade_licence", "fire_noc", "building_approval"] + (["fssai"] if food else [])
+    for doc in docs:
+        upload_id = upload_private(conn, owner, "compliance_doc", "application/pdf", DEMO_PDF, property_id)
+        conn.execute(
+            """INSERT INTO compliance_documents (property_id, doc_type, doc_number, issued_on, expires_on, upload_id,
+                                                 verified_by, verified_at)
+               VALUES (%s, %s, %s, current_date - 200, current_date + %s, %s, %s, now())""",
+            (property_id, doc, f"DEMO-{doc[:3].upper()}-{n:03d}", 120 + 60 * n % 300, upload_id, admin.id))
+    jpeg = (PHOTOS_DIR / "desk-laptop.jpg").read_bytes()
+    upload_id = upload_private(conn, owner, "cctv_photo", "image/jpeg", jpeg, property_id)
+    conn.execute("INSERT INTO cctv_checks (property_id, cameras_total, cameras_working, upload_id) "
+                 "VALUES (%s, 6, 6, %s)", (property_id, upload_id))
 
 
 # Demo people who can log in with phone OTP (fictional numbers). Grants: (role, operator index | None).
@@ -145,6 +209,16 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
                VALUES (%s,%s,%s,%s,%s,%s, ST_SetSRID(ST_MakePoint(%s,%s),4326)::geography, %s) RETURNING id""",
             (owner["operator_id"], name, policy, f"Plot {10 + i}, Demo Street (fictional)", locality, city,
              lng, lat, food)).fetchone()["id"]
+        content = listing_content(i, name, food, OPERATORS[oi]["owner"])
+        conn.execute(
+            """UPDATE properties SET kind = %(kind)s, description = %(description)s, amenities = %(amenities)s,
+                   meals = %(meals)s, veg_only = %(veg_only)s, food_menu = %(food_menu)s,
+                   house_rules = %(house_rules)s, gate_closes_at = %(gate_closes_at)s,
+                   visitors_until = %(visitors_until)s, notice_days = %(notice_days)s,
+                   operating_since = %(operating_since)s, manager_display_name = %(manager_display_name)s,
+                   rent_includes = %(rent_includes)s
+               WHERE id = %(id)s""", content | {"id": prop, "food_menu": Jsonb(content["food_menu"])
+                                                 if content["food_menu"] else None})
 
         beds = []
         for label, floor, sharing, ac, bath, rent in ROOM_TYPES[: 3 + i % 3]:
@@ -160,7 +234,7 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
         # Fill roughly 60-80% of beds with fake residents. Availability is whatever is left.
         stale = i == len(PROPERTIES) - 1  # last listing: no activity in 7+ days -> hidden from search
         occupied = rng.sample(beds, k=max(1, int(len(beds) * rng.uniform(0.6, 0.8))))
-        for bed, rent in occupied:
+        for n_stay, (bed, rent) in enumerate(occupied):
             phone_seq += 1
             female = policy == "girls" or (policy == "coed" and rng.random() < 0.5)
             first = rng.choice(FEMALE if female else MALE)
@@ -181,14 +255,20 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
                    VALUES (%s, %s, (now() AT TIME ZONE 'Asia/Kolkata')::date - %s, %s, %s, %s,
                            now() - make_interval(days => %s))""",
                 (bed, res, days_ago, rent, rent, owner["user_id"], days_ago if stale else 0))
+            if n_stay == 0 and i % 2 == 0:  # one resident on notice: that bed shows "from <date>"
+                conn.execute("UPDATE stays SET notice_given_on = (now() AT TIME ZONE 'Asia/Kolkata')::date - 10 "
+                             "WHERE resident_id = %s", (res,))
 
         if not stale:
             conn.execute("""INSERT INTO vacancy_confirmations (property_id, via, confirmed_by, confirmed_at)
                             VALUES (%s, 'web', %s, now() - %s)""",
                          (prop, owner["user_id"], timedelta(hours=rng.randint(1, 60))))
 
+        if with_photos and i % 3 != 2:
+            make_verified(conn, acting_as(conn, owner["user_id"]), admin, prop, food, i)
+
         if with_photos:
-            photos = [(BUILDINGS[i % len(BUILDINGS)], "building"), (ROOMS[i % len(ROOMS)], "room"),
+            photos = [(ROOMS[i % len(ROOMS)], "room"), (BUILDINGS[i % len(BUILDINGS)], "building"),
                       (ROOMS[(i + 4) % len(ROOMS)], "room"), (FOOD[i % len(FOOD)], "food")]
             for order, (file, label) in enumerate(photos if food else photos[:3]):
                 upload_demo_photo(conn, acting_as(conn, owner["user_id"]), admin, prop, file, label, order)

@@ -70,3 +70,30 @@ describe("REVIEW-te.md", () => {
     expect(onDisk).toBe(renderReviewFile());
   });
 });
+
+describe("listing helpers", () => {
+  const now = new Date("2026-12-02T10:00:00+05:30");
+  it("says how fresh availability is, in IST days", async () => {
+    const { freshnessText } = await import("../src/index");
+    expect(freshnessText("en", "2026-12-02T00:30:00+05:30", now)).toBe("Updated today");
+    expect(freshnessText("en", "2026-12-01T23:59:00+05:30", now)).toBe("Updated yesterday");
+    expect(freshnessText("en", "2026-11-28T09:00:00+05:30", now)).toBe("Updated 4 days ago");
+    // 20:00 UTC on 1 Dec is already 2 Dec in IST.
+    expect(freshnessText("en", "2026-12-01T20:00:00Z", now)).toBe("Updated today");
+  });
+  it("formats beds, distances, clock times and lists", async () => {
+    const { bedsAvailableText, formatDistance, formatClock, listText, formatDayMonth } =
+      await import("../src/index");
+    expect(bedsAvailableText("en", 1)).toBe("1 bed available");
+    expect(bedsAvailableText("en", 3)).toBe("3 beds available");
+    expect(formatDistance("en", 640)).toBe("600 m");
+    expect(formatDistance("en", 40)).toBe("100 m");
+    expect(formatDistance("en", 1240)).toBe("1.2 km");
+    expect(formatClock("22:30:00")).toBe("10:30 PM");
+    expect(formatClock("00:05")).toBe("12:05 AM");
+    expect(listText("en", ["2", "3"])).toBe("2 & 3");
+    expect(listText("en", ["a", "b", "c"])).toBe("a, b & c");
+    expect(formatDayMonth("2026-12-15", now)).toBe("15 Dec");
+    expect(formatDayMonth("2027-01-04", now)).toBe("4 Jan 2027");
+  });
+});

@@ -1,0 +1,9 @@
+# Review queue
+
+PRs labelled `needs-srini-review` (money, privacy/personal data, auth/roles, authority access).
+They are not merged without Srini's OK; later phases are stacked on them. Merge them in order
+(oldest first); each PR lists what to check.
+
+| PR                                              | Phase                | Status                   | What to check (5 lines)                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ----------------------------------------------- | -------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [#4](https://github.com/NivasGo/nivasgo/pull/4) | 3. Search & listings | Open, waiting for review | 1. ADR 0016: public distances/map use a point fuzzed 150–400 m (trigger, not overridable); 100 m rounding; 600 m circle. 2. "Near me" resolves to a locality in the browser; device location is never sent. 3. Shortlists stored per user (personal data, cascade on delete). 4. Manager display name shown publicly; owner phone never. 5. Telugu drafts (266 keys) in REVIEW-te.md; maps vendor is a paid choice, unconfigured. |

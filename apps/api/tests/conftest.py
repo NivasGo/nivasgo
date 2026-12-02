@@ -40,7 +40,8 @@ def database():
 
 
 # Reference data that survives between tests. spatial_ref_sys belongs to PostGIS.
-KEEP = {"schema_migrations", "compliance_requirements", "spatial_ref_sys", "notification_templates"}
+KEEP = {"schema_migrations", "compliance_requirements", "spatial_ref_sys", "notification_templates",
+        "cities", "localities", "landmarks"}
 
 
 @pytest.fixture()

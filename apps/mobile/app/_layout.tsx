@@ -13,6 +13,7 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
+import { CityProvider } from "@/data";
 import { LocaleProvider } from "@/locale";
 import { SessionProvider } from "@/session";
 
@@ -37,8 +38,10 @@ export default function RootLayout() {
   return (
     <LocaleProvider>
       <SessionProvider>
-        <StatusBar style="dark" />
-        <Stack screenOptions={{ headerShown: false }} />
+        <CityProvider>
+          <StatusBar style="dark" />
+          <Stack screenOptions={{ headerShown: false }} />
+        </CityProvider>
       </SessionProvider>
     </LocaleProvider>
   );

@@ -1,0 +1,122 @@
+# Go-live configuration: every environment variable, per service
+
+Each external service has a **simulated** dev adapter and a real adapter, chosen by environment
+variables. Nothing here is stored in the database. Put values in the deployment's secret store
+(never in git). How to obtain each provider account: `docs/runbooks/credentials-and-setup.md`.
+The API refuses to start in production while dev secrets or simulated adapters remain
+(`app/config.py: check_production_settings`). The admin **Integrations** page (phase 8) shows each
+service as configured / simulated / failing, from `integration_events`.
+
+Legend: **S** secret (secret store only) · **P** plain config · **B** exposed to browsers (not secret).
+
+## API (`apps/api`)
+
+### Core
+
+| Variable                                  | Kind | Production value         | Notes                                                                                                              |
+| ----------------------------------------- | ---- | ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `APP_ENV`                                 | P    | `production`             | `development` mirrors SMS/WhatsApp into Mailpit; `test` for CI.                                                    |
+| `DATABASE_URL`                            | S    | `postgresql://…`         | Postgres 16 + PostGIS 3. Also run `ALTER DATABASE … SET nivasgo.environment = 'production'`.                       |
+| `APP_SECRET`                              | S    | 64+ random chars         | HMAC for OTPs, rate limits, cursors, recovery codes. `python -c "import secrets;print(secrets.token_urlsafe(64))"` |
+| `TRUST_PROXY_HEADERS`                     | P    | `true` behind Cloudflare | Client IP for rate limits.                                                                                         |
+| `VACANCY_FRESH_DAYS`                      | P    | `7`                      | Listings not confirmed within this are hidden from search.                                                         |
+| `TERMS_VERSION`, `PRIVACY_NOTICE_VERSION` | P    | e.g. `2027-01`           | Recorded on every account; legal review first.                                                                     |
+
+### Auth (ADR 0013; rotation: `secrets-and-keys.md`)
+
+| Variable                                                | Kind | Production value                              |
+| ------------------------------------------------------- | ---- | --------------------------------------------- |
+| `JWT_KEYS`                                              | S    | `kid:secret[,kid:secret]`, secrets ≥ 32 chars |
+| `TOTP_ENCRYPTION_KEY`                                   | S    | 32 random bytes, base64                       |
+| `ACCESS_TOKEN_TTL_SECONDS`                              | P    | `900`                                         |
+| `REFRESH_TOKEN_TTL_DAYS`                                | P    | `30`                                          |
+| `PRIVILEGED_REFRESH_TTL_HOURS`                          | P    | `12`                                          |
+| `PRIVILEGED_IDLE_TIMEOUT_SECONDS`                       | P    | `1800`                                        |
+| `OTP_REQUEST_PER_IP_HOURLY`, `OTP_VERIFY_PER_IP_HOURLY` | P    | `30`, `60`                                    |
+
+### Files: Cloudflare R2 (ADR 0014)
+
+| Variable                                                         | Kind | Production value                                          |
+| ---------------------------------------------------------------- | ---- | --------------------------------------------------------- |
+| `S3_ENDPOINT_URL`                                                | P    | `https://<account-id>.r2.cloudflarestorage.com`           |
+| `S3_PUBLIC_ENDPOINT_URL`                                         | P    | same (browsers PUT to it)                                 |
+| `S3_REGION`                                                      | P    | `auto`                                                    |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`                       | S    | R2 API token (Object Read & Write, both buckets)          |
+| `S3_PRIVATE_BUCKET` / `S3_MEDIA_BUCKET`                          | P    | `nivasgo-private` / `nivasgo-media`                       |
+| `MEDIA_PUBLIC_BASE_URL`                                          | P    | `https://media.<domain>` (CDN domain of the media bucket) |
+| `S3_AUTO_CREATE_BUCKET`                                          | P    | `false`                                                   |
+| `ID_DOCUMENT_RETENTION_DAYS`, `RESIDENT_REGISTER_RETENTION_DAYS` | P    | `90`, `1095` (pending legal review)                       |
+
+### Messaging (ADR 0015)
+
+| Variable                                                                    | Kind | Values                                                                                   |
+| --------------------------------------------------------------------------- | ---- | ---------------------------------------------------------------------------------------- |
+| `SMS_ADAPTER`                                                               | P    | `log` (dev) · a DLT gateway adapter (phase 4: `msg91`, `gupshup`)                        |
+| `DLT_ENTITY_ID`                                                             | P    | TRAI DLT Principal Entity ID                                                             |
+| `SMS_SENDER_HEADER`                                                         | P    | 6-letter header, e.g. `NIVSGO`                                                           |
+| `WHATSAPP_ADAPTER`                                                          | P    | `log` · `cloud_api`                                                                      |
+| `WA_PHONE_NUMBER_ID`                                                        | P    | Meta phone number id                                                                     |
+| `WA_ACCESS_TOKEN`                                                           | S    | System-user token, `whatsapp_business_messaging`                                         |
+| `WA_APP_SECRET`                                                             | S    | Verifies webhook signatures                                                              |
+| `WA_VERIFY_TOKEN`                                                           | S    | Webhook verification token you choose                                                    |
+| `EMAIL_ADAPTER`                                                             | P    | `smtp` (Mailpit locally) · `ses`                                                         |
+| `SES_REGION`                                                                | P    | `ap-south-1`                                                                             |
+| `SES_CONFIGURATION_SET`                                                     | P    | Configuration set with the SNS event destination                                         |
+| `SES_SNS_TOPIC_ARNS`                                                        | P    | Comma-separated topic ARNs allowed to post bounces/complaints                            |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_STARTTLS` | S/P  | Only with `EMAIL_ADAPTER=smtp` (e.g. SES SMTP)                                           |
+| `EMAIL_FROM`                                                                | P    | `NivasGo <no-reply@<domain>>`                                                            |
+| `PUSH_ADAPTER`                                                              | P    | `log` · `expo`                                                                           |
+| `EXPO_ACCESS_TOKEN`                                                         | S    | Only if Expo "enhanced push security" is on                                              |
+| `NOTIFICATION_PROVIDER_IDS`                                                 | P    | JSON: `{"auth.otp/sms_dlt/en": "<DLT template id>", …}` (catalog ids marked PLACEHOLDER) |
+
+### Maps & geocoding (phase 3, `app/integrations/maps.py`)
+
+| Variable        | Kind | Values                                                                                                 |
+| --------------- | ---- | ------------------------------------------------------------------------------------------------------ |
+| `MAPS_PROVIDER` | P    | `simulated` (default: our localities/landmarks only) · `google` · `ola` · `mappls` · `none`            |
+| `MAPS_API_KEY`  | S    | Server key for the chosen vendor. Without it the adapter degrades to `none` and logs `not_configured`. |
+
+Use **one vendor for both** the API and the browser map (`NEXT_PUBLIC_MAPS_PROVIDER`): Google's and
+Mappls' terms do not allow their results on another vendor's map. Provider coordinates are used for
+one search and never stored (Google allows caching lat/lng for at most 30 days).
+
+How to obtain:
+
+- **Google**: Cloud project → enable _Places API (New)_ and _Geocoding API_ (server key, restricted
+  by IP to the API) and _Maps JavaScript API_ (browser key, restricted by HTTP referrer to our
+  domains). Billing account required (paid; confirm before enabling).
+- **Ola Maps**: account at maps.olakrutrim.com → project → API key. **VERIFY** with a live key the
+  JSON shape of `/places/v1/autocomplete`, `/details` and `/geocode` (docs did not show it); the
+  adapter expects Google-style `predictions[] / result.geometry.location`.
+- **Mappls (MapmyIndia)**: developer.mappls.com → static access token. **VERIFY** the place-detail
+  call that turns an eLoc into coordinates (`/search/address/place-detail`) and that `Circle`
+  radius is in metres. "Powered by Mappls" must stay visible.
+
+Without any provider the site still works: search box suggestions come from our own localities,
+landmarks and listing names; "Near me" picks the nearest locality in the browser; the map view
+shows locality-level pins on a plain plan.
+
+## Web (`apps/web`) and admin (`apps/admin`)
+
+| Variable                    | App        | Kind | Production value                                                                                               |
+| --------------------------- | ---------- | ---- | -------------------------------------------------------------------------------------------------------------- |
+| `API_URL`                   | web, admin | P    | Internal URL of the API                                                                                        |
+| `COOKIE_SECURE`             | web, admin | P    | unset (Secure cookies)                                                                                         |
+| `NEXT_PUBLIC_SITE_URL`      | web        | B    | `https://<domain>`: canonical URLs, JSON-LD, sitemap; an `https://` value also turns on indexing in robots.txt |
+| `NEXT_PUBLIC_MAPS_PROVIDER` | web        | B    | same vendor as `MAPS_PROVIDER`                                                                                 |
+| `NEXT_PUBLIC_MAPS_API_KEY`  | web        | B    | browser key restricted to our domains                                                                          |
+
+## Mobile (`apps/mobile`)
+
+| Variable              | Kind | Value                                          |
+| --------------------- | ---- | ---------------------------------------------- |
+| `EXPO_PUBLIC_API_URL` | B    | `https://api.<domain>` (dev: your PC's LAN IP) |
+
+## Checklist before launch
+
+1. Every **S** variable set from the secret store; no dev defaults (startup check passes).
+2. `MAPS_PROVIDER` and `NEXT_PUBLIC_MAPS_PROVIDER` name the same vendor; VERIFY items above done.
+3. `NEXT_PUBLIC_SITE_URL` is the https domain; sitemap submitted in Search Console.
+4. `python -m scripts.sync_templates` run on deploy; `NOTIFICATION_PROVIDER_IDS` has no PLACEHOLDER.
+5. Reference data: locality and landmark centroids in migration 011 are approximate; correct them
+   (new migration) before marketing a locality.

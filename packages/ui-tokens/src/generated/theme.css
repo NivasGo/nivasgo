@@ -12,10 +12,17 @@
   --color-danger: #B42318;
   --color-ink-900: #1B1F24;
   --color-ink-600: #6B7078;
+  --color-ink-700: #4A4F57;
+  --color-ink-800: #3C4148;
   --color-line: #ECEAE4;
   --color-line-input: #DEDBD3;
+  --color-line-subtle: #F0EEE8;
   --color-ground: #FFFFFF;
   --color-ground-muted: #F7F6F2;
+  --color-ground-hero: #F2F6F5;
+  --color-line-hero: #E3EBE9;
+  --color-photo-placeholder: #E9E7E1;
+  --color-map-ground: #E6EBE6;
   --color-authority-navy: #1F3A5F;
   --color-admin-ink: #16191E;
   --radius-control: 8px;

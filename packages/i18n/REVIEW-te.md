@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 109 to review
+## UI strings (packages/i18n/src/te.ts): 375 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -118,6 +118,272 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `api.unreachable` | API not reachable | API అందుబాటులో లేదు | |
 | `api.checking` | Checking API… | API ని తనిఖీ చేస్తోంది… | |
 | `language.switch` | Language | భాష | |
+| `nav.girlsPg` | PG for girls | అమ్మాయిల PG | |
+| `nav.boysPg` | PG for boys | అబ్బాయిల PG | |
+| `nav.coliving` | Co-living | కో-లివింగ్ | |
+| `nav.hostels` | Hostels | హాస్టళ్లు | |
+| `nav.main` | Main | ప్రధాన మెనూ | |
+| `nav.shortlist` | Shortlist | షార్ట్‌లిస్ట్ | |
+| `nav.skipToContent` | Skip to content | ముఖ్య విషయానికి వెళ్లండి | |
+| `city.label` | City | నగరం | |
+| `city.change` | Change city | నగరం మార్చండి | |
+| `footer.forTenants` | For tenants | అద్దెదారుల కోసం | |
+| `footer.forOwners` | For owners | యజమానుల కోసం | |
+| `footer.popular` | Popular searches | ప్రముఖ శోధనలు | |
+| `footer.cities` | Cities | నగరాలు | |
+| `footer.copyright` | © {year} NivasGo | © {year} NivasGo | |
+| `footer.girlsPgIn` | Girls PG in {place} | {place}లో అమ్మాయిల PG | |
+| `footer.pgIn` | PG in {place} | {place}లో PG | |
+| `home.titleCity` | PGs and hostels in {city} | {city}లో PGలు మరియు హాస్టళ్లు | |
+| `home.lookingFor` | Looking for | ఎవరి కోసం | |
+| `audience.girls` | Girls | అమ్మాయిలు | |
+| `audience.boys` | Boys | అబ్బాయిలు | |
+| `audience.coed` | Co-living | కో-లివింగ్ | |
+| `audience.any` | Anyone | అందరూ | |
+| `budget.label` | Budget | బడ్జెట్ | |
+| `budget.any` | Any budget | ఏ బడ్జెట్ అయినా | |
+| `budget.under` | Under {max} | {max} లోపు | |
+| `budget.range` | {min} – {max} | {min} – {max} | |
+| `budget.over` | Above {min} | {min} పైన | |
+| `home.popular` | Popular: | ప్రముఖం: | |
+| `home.bedsIn` | Beds available in {city} | {city}లో ఖాళీ బెడ్లు | |
+| `home.seeAll` | See all {count} | మొత్తం {count} చూడండి | |
+| `home.popularLocalities` | Popular localities | ప్రముఖ ప్రాంతాలు | |
+| `home.pgCount` | {count} PGs | {count} PGలు | |
+| `home.pgCountOne` | 1 PG | 1 PG | |
+| `home.pgCountNone` | No PGs yet | ఇంకా PGలు లేవు | |
+| `home.inCityToday` | in {city} today | ఈ రోజు {city}లో | |
+| `home.noListings` | No beds are available in {city} right now. Please check again soon. | ప్రస్తుతం {city}లో ఖాళీ బెడ్లు లేవు. కొద్దిసేపటి తర్వాత మళ్లీ చూడండి. | |
+| `value.realtime.title` | Real-time availability | తాజా లభ్యత | |
+| `value.realtime.body` | Updated when residents move in or out. | నివాసితులు చేరినప్పుడు లేదా వెళ్లిపోయినప్పుడు నవీకరించబడుతుంది. | |
+| `value.verified.title` | Verified for safety | భద్రత కోసం ధృవీకరణ | |
+| `value.verified.body` | Licences, fire NOC and CCTV checked. | లైసెన్సులు, ఫైర్ NOC, CCTV తనిఖీ చేస్తాం. | |
+| `value.noBrokerage.title` | Zero brokerage | బ్రోకరేజ్ లేదు | |
+| `value.noBrokerage.body` | Talk to the owner directly. Pay rent by UPI. | యజమానితో నేరుగా మాట్లాడండి. అద్దె UPI ద్వారా చెల్లించండి. | |
+| `search.box` | Locality, landmark or office | ప్రాంతం, గుర్తు లేదా ఆఫీసు | |
+| `search.boxHint` | Search locality, landmark or office (e.g. Gachibowli, Raheja Mindspace) | ప్రాంతం, గుర్తు లేదా ఆఫీసు వెతకండి (ఉదా. గచ్చిబౌలి, రహేజా మైండ్‌స్పేస్) | |
+| `search.suggestions` | Suggestions | సూచనలు | |
+| `search.noSuggestions` | No matching places. Press Search to look for PG names. | సరిపోయే ప్రాంతాలు లేవు. PG పేర్ల కోసం వెతకండి నొక్కండి. | |
+| `search.nearMe` | Near me | నా దగ్గర | |
+| `search.locating` | Finding your location… | మీ ప్రాంతాన్ని గుర్తిస్తోంది… | |
+| `search.locationDenied` | Your location is not available. Search by locality instead. | మీ ప్రాంతం అందుబాటులో లేదు. ప్రాంతం పేరుతో వెతకండి. | |
+| `place.locality` | Locality | ప్రాంతం | |
+| `place.landmark` | Landmark | గుర్తు | |
+| `place.listing` | PG | PG | |
+| `place.place` | Place | స్థలం | |
+| `search.titleCity` | PGs in {city} | {city}లో PGలు | |
+| `search.titleIn.any` | PG in {place} | {place}లో PG | |
+| `search.titleIn.girls` | Girls PG in {place} | {place}లో అమ్మాయిల PG | |
+| `search.titleIn.boys` | Boys PG in {place} | {place}లో అబ్బాయిల PG | |
+| `search.titleIn.coed` | Co-living in {place} | {place}లో కో-లివింగ్ | |
+| `search.titleIn.hostel` | Hostels in {place} | {place}లో హాస్టళ్లు | |
+| `search.nearPlace` | near {place} | {place} దగ్గర | |
+| `search.yourLocation` | your location | మీ ప్రాంతం | |
+| `search.summary` | {listings} PGs · {beds} beds available | {listings} PGలు · {beds} బెడ్లు ఖాళీ | |
+| `search.summaryOne` | 1 PG · {beds} beds available | 1 PG · {beds} బెడ్లు ఖాళీ | |
+| `filters.title` | Filters | ఫిల్టర్లు | |
+| `filters.clear` | Clear all | అన్నీ తీసివేయండి | |
+| `filters.apply` | Show results | ఫలితాలు చూపించు | |
+| `filters.count` | Filters · {count} | ఫిల్టర్లు · {count} | |
+| `filters.close` | Close filters | ఫిల్టర్లు మూసివేయండి | |
+| `filters.verifiedOnly` | Verified only | ధృవీకరించినవి మాత్రమే | |
+| `filters.verifiedHelp` | Licences and CCTV checked | లైసెన్సులు, CCTV తనిఖీ చేసినవి | |
+| `filters.rent` | Rent per bed | ఒక బెడ్ అద్దె | |
+| `filters.rentMin` | Minimum rent (₹) | కనిష్ట అద్దె (₹) | |
+| `filters.rentMax` | Maximum rent (₹) | గరిష్ట అద్దె (₹) | |
+| `filters.rentInvalid` | Minimum rent must be less than maximum rent. | కనిష్ట అద్దె గరిష్ట అద్దె కంటే తక్కువగా ఉండాలి. | |
+| `filters.sharing` | Sharing | షేరింగ్ | |
+| `sharing.single` | Single room | సింగిల్ రూమ్ | |
+| `sharing.n` | {n} sharing | {n} షేరింగ్ | |
+| `sharing.fourPlus` | 4+ sharing | 4+ షేరింగ్ | |
+| `filters.room` | Room | గది | |
+| `room.ac` | AC | AC | |
+| `room.nonAc` | Non-AC | నాన్-AC | |
+| `room.acAndNonAc` | AC & non-AC | AC & నాన్-AC | |
+| `room.attachedBath` | Attached bathroom | అటాచ్డ్ బాత్‌రూమ్ | |
+| `room.commonBath` | Common bathroom | కామన్ బాత్‌రూమ్ | |
+| `filters.food` | Food | భోజనం | |
+| `food.included` | Included | అద్దెలో ఉంటుంది | |
+| `food.notNeeded` | Not needed | అవసరం లేదు | |
+| `food.any` | Any | ఏదైనా | |
+| `food.vegOnly` | Veg only | శాకాహారం మాత్రమే | |
+| `filters.amenities` | Amenities | సౌకర్యాలు | |
+| `filters.moveIn` | Move-in date | చేరిక తేదీ | |
+| `filters.moveInHelp` | Also shows beds that become available by then | ఆ తేదీకి ఖాళీ అయ్యే బెడ్లను కూడా చూపిస్తుంది | |
+| `filters.type` | Type | రకం | |
+| `kind.pg` | PG | PG | |
+| `kind.hostel` | Hostel | హాస్టల్ | |
+| `kind.coliving` | Co-living | కో-లివింగ్ | |
+| `filters.for` | For | ఎవరికి | |
+| `gender.girls` | Girls / women | అమ్మాయిలు / మహిళలు | |
+| `gender.boys` | Boys / men | అబ్బాయిలు / పురుషులు | |
+| `gender.coed` | Co-living (everyone) | కో-లివింగ్ (అందరూ) | |
+| `filters.distance` | Distance | దూరం | |
+| `filters.within` | Within {km} km | {km} కి.మీ లోపు | |
+| `sort.label` | Sort by | క్రమం | |
+| `sort.relevance` | Relevance | సంబంధితం | |
+| `sort.rent` | Rent: low to high | అద్దె: తక్కువ నుండి ఎక్కువ | |
+| `sort.distance` | Distance | దూరం | |
+| `sort.updated` | Recently updated | ఇటీవల నవీకరించినవి | |
+| `search.map` | Map | మ్యాప్ | |
+| `search.list` | List | జాబితా | |
+| `search.viewDetails` | View details | వివరాలు చూడండి | |
+| `search.startsFrom` | Starts from | ప్రారంభ ధర | |
+| `search.next` | Next page | తర్వాతి పేజీ | |
+| `search.firstPage` | First page | మొదటి పేజీ | |
+| `search.pages` | Pages | పేజీలు | |
+| `search.empty.title` | No PGs match these filters | ఈ ఫిల్టర్లకు సరిపోయే PGలు లేవు | |
+| `search.empty.body` | Try a bigger budget, fewer filters or a nearby locality. | బడ్జెట్ పెంచండి, ఫిల్టర్లు తగ్గించండి లేదా దగ్గరి ప్రాంతం ప్రయత్నించండి. | |
+| `search.error` | We couldn't load results. Check your connection and try again. | ఫలితాలు లోడ్ కాలేదు. మీ కనెక్షన్ చూసి మళ్లీ ప్రయత్నించండి. | |
+| `retry` | Try again | మళ్లీ ప్రయత్నించండి | |
+| `loading` | Loading… | లోడ్ అవుతోంది… | |
+| `distance.km` | {km} km | {km} కి.మీ | |
+| `distance.m` | {m} m | {m} మీ | |
+| `card.photos` | {n} photos | {n} ఫోటోలు | |
+| `card.onwards` | /bed onwards | /బెడ్ నుండి | |
+| `card.perBed` | /bed | /బెడ్ | |
+| `card.new` | New | కొత్తది | |
+| `card.foodIncluded` | Food included | భోజనం ఉంటుంది | |
+| `card.vegFood` | Veg food | శాకాహార భోజనం | |
+| `card.noFood` | No food | భోజనం ఉండదు | |
+| `card.and` | {a} & {b} | {a} & {b} | |
+| `card.noPhoto` | No photo yet | ఇంకా ఫోటో లేదు | |
+| `breadcrumb` | Breadcrumb | మార్గం | |
+| `breadcrumb.pgInCity` | PG in {city} | {city}లో PG | |
+| `map.title` | Map of results | ఫలితాల మ్యాప్ | |
+| `map.approximate` | Circles show approximate areas. Exact addresses are shared after a visit or booking is confirmed. | వృత్తాలు సుమారు ప్రాంతాలను చూపిస్తాయి. సందర్శన లేదా బుకింగ్ నిర్ధారించిన తర్వాత పూర్తి చిరునామా పంచుకుంటారు. | |
+| `map.localitiesOnly` | Localities with beds available. Choose one to see its PGs. | ఖాళీ బెడ్లు ఉన్న ప్రాంతాలు. PGలు చూడటానికి ఒకటి ఎంచుకోండి. | |
+| `map.pgsIn` | {count} PGs in {place} | {place}లో {count} PGలు | |
+| `map.unavailable` | The map could not load. The list shows every result. | మ్యాప్ లోడ్ కాలేదు. జాబితాలో అన్ని ఫలితాలు ఉన్నాయి. | |
+| `listing.share` | Share | షేర్ చేయండి | |
+| `listing.linkCopied` | Link copied | లింక్ కాపీ అయింది | |
+| `shortlist.add` | Shortlist | షార్ట్‌లిస్ట్ చేయండి | |
+| `shortlist.saved` | Shortlisted | షార్ట్‌లిస్ట్‌లో ఉంది | |
+| `shortlist.addNamed` | Add {name} to shortlist | {name}ను షార్ట్‌లిస్ట్‌లో చేర్చండి | |
+| `shortlist.removeNamed` | Remove {name} from shortlist | {name}ను షార్ట్‌లిస్ట్ నుండి తీసివేయండి | |
+| `shortlist.title` | Your shortlist | మీ షార్ట్‌లిస్ట్ | |
+| `shortlist.empty` | Nothing saved yet. Tap the heart on a listing to keep it here. | ఇంకా ఏమీ సేవ్ చేయలేదు. లిస్టింగ్‌పై గుండె గుర్తు నొక్కి ఇక్కడ ఉంచుకోండి. | |
+| `shortlist.notListed` | No longer listed | ఇప్పుడు లిస్ట్‌లో లేదు | |
+| `shortlist.loginTitle` | Log in to see your shortlist | మీ షార్ట్‌లిస్ట్ చూడటానికి లాగిన్ అవ్వండి | |
+| `listing.viewAllPhotos` | View all {count} photos | మొత్తం {count} ఫోటోలు చూడండి | |
+| `listing.photoAlt` | {label} at {name} | {name}లో {label} | |
+| `listing.photos` | Photos | ఫోటోలు | |
+| `listing.closePhotos` | Close photos | ఫోటోలు మూసివేయండి | |
+| `listing.sections` | Sections | విభాగాలు | |
+| `tab.overview` | Overview | సారాంశం | |
+| `tab.rooms` | Rooms & rent | గదులు & అద్దె | |
+| `tab.amenities` | Amenities | సౌకర్యాలు | |
+| `tab.food` | Food | భోజనం | |
+| `tab.rules` | House rules | ఇంటి నియమాలు | |
+| `tab.verification` | Verification | ధృవీకరణ | |
+| `tab.location` | Location | ప్రాంతం | |
+| `fact.for` | For | ఎవరికి | |
+| `fact.type` | Type | రకం | |
+| `fact.food` | Food | భోజనం | |
+| `fact.deposit` | Security deposit | సెక్యూరిటీ డిపాజిట్ | |
+| `fact.notice` | Notice period | నోటీసు వ్యవధి | |
+| `fact.gate` | Gate closing | గేట్ మూసే సమయం | |
+| `fact.since` | Operating since | ప్రారంభించిన సంవత్సరం | |
+| `deposit.oneMonth` | 1 month's rent | 1 నెల అద్దె | |
+| `deposit.varies` | Varies by room (see Rooms & rent) | గదిని బట్టి మారుతుంది (గదులు & అద్దె చూడండి) | |
+| `days.n` | {n} days | {n} రోజులు | |
+| `meal.breakfast` | Breakfast | అల్పాహారం | |
+| `meal.lunch` | Lunch | మధ్యాహ్న భోజనం | |
+| `meal.dinner` | Dinner | రాత్రి భోజనం | |
+| `food.notProvided` | Not provided | అందించరు | |
+| `rooms.type` | Room type | గది రకం | |
+| `rooms.rent` | Rent / bed | అద్దె / బెడ్ | |
+| `rooms.deposit` | Deposit | డిపాజిట్ | |
+| `rooms.availability` | Availability | లభ్యత | |
+| `rooms.full` | Full | నిండింది | |
+| `rooms.fullFrom` | Full · available from {date} | నిండింది · {date} నుండి ఖాళీ | |
+| `rooms.notConfirmed` | Not confirmed | నిర్ధారించలేదు | |
+| `rooms.includes` | Rent includes {items}. | అద్దెలో {items} ఉంటాయి. | |
+| `rooms.updated` | Availability: {when}. | లభ్యత: {when}. | |
+| `include.food` | food | భోజనం | |
+| `include.wifi` | Wi-Fi | Wi-Fi | |
+| `include.housekeeping` | housekeeping | హౌస్‌కీపింగ్ | |
+| `include.electricity` | electricity | విద్యుత్ | |
+| `include.water` | water | నీరు | |
+| `include.laundry` | laundry | లాండ్రీ | |
+| `listing.stale.title` | Availability not confirmed recently | లభ్యత ఇటీవల నిర్ధారించలేదు | |
+| `listing.stale.body` | The owner has not confirmed beds in the last 7 days. Ask before you plan a visit. | గత 7 రోజుల్లో యజమాని బెడ్లను నిర్ధారించలేదు. సందర్శనకు ముందు అడిగి తెలుసుకోండి. | |
+| `menu.title` | Food menu | భోజన మెనూ | |
+| `menu.day` | Day | రోజు | |
+| `menu.vegOnly` | Vegetarian food only. | శాకాహార భోజనం మాత్రమే. | |
+| `menu.meals` | Meals: {meals}. | భోజనాలు: {meals}. | |
+| `day.mon` | Mon | సోమ | |
+| `day.tue` | Tue | మంగళ | |
+| `day.wed` | Wed | బుధ | |
+| `day.thu` | Thu | గురు | |
+| `day.fri` | Fri | శుక్ర | |
+| `day.sat` | Sat | శని | |
+| `day.sun` | Sun | ఆది | |
+| `amenity.wifi` | Wi-Fi | Wi-Fi | |
+| `amenity.washing_machine` | Washing machine | వాషింగ్ మెషిన్ | |
+| `amenity.laundry_service` | Laundry service | లాండ్రీ సేవ | |
+| `amenity.housekeeping` | Housekeeping | హౌస్‌కీపింగ్ | |
+| `amenity.power_backup` | Power backup | పవర్ బ్యాకప్ | |
+| `amenity.ro_water` | RO drinking water | RO తాగునీరు | |
+| `amenity.hot_water` | Hot water | వేడి నీరు | |
+| `amenity.cctv` | CCTV | CCTV | |
+| `amenity.biometric_entry` | Biometric entry | బయోమెట్రిక్ ప్రవేశం | |
+| `amenity.security_guard` | Security guard | సెక్యూరిటీ గార్డ్ | |
+| `amenity.study_table` | Study table | స్టడీ టేబుల్ | |
+| `amenity.wardrobe` | Wardrobe | వార్డ్‌రోబ్ | |
+| `amenity.two_wheeler_parking` | Two-wheeler parking | టూ-వీలర్ పార్కింగ్ | |
+| `amenity.car_parking` | Car parking | కార్ పార్కింగ్ | |
+| `amenity.lift` | Lift | లిఫ్ట్ | |
+| `amenity.gym` | Gym | జిమ్ | |
+| `amenity.tv_lounge` | TV lounge | TV లాంజ్ | |
+| `amenity.fridge` | Fridge | ఫ్రిజ్ | |
+| `rule.no_cooking_in_rooms` | No cooking in rooms | గదుల్లో వంట చేయకూడదు | |
+| `rule.no_smoking` | No smoking | పొగ తాగకూడదు | |
+| `rule.no_alcohol` | No alcohol | మద్యం అనుమతి లేదు | |
+| `rule.id_required` | ID proof required at move-in | చేరిక సమయంలో గుర్తింపు పత్రం తప్పనిసరి | |
+| `rule.no_overnight_guests` | No overnight guests | రాత్రి అతిథులకు అనుమతి లేదు | |
+| `rule.no_pets` | No pets | పెంపుడు జంతువులకు అనుమతి లేదు | |
+| `rule.gate` | Gate closes at {time} | గేట్ {time}కి మూస్తారు | |
+| `rule.visitors` | Visitors in the lobby until {time} | {time} వరకు లాబీలో సందర్శకులు | |
+| `rule.notice` | Notice period: {days} days | నోటీసు వ్యవధి: {days} రోజులు | |
+| `check.police_registration` | Police registration | పోలీసు నమోదు | |
+| `check.trade_licence` | Trade licence | ట్రేడ్ లైసెన్స్ | |
+| `check.fssai` | FSSAI (food licence) | FSSAI (ఆహార లైసెన్స్) | |
+| `check.fire_noc` | Fire NOC | ఫైర్ NOC | |
+| `check.building_approval` | Building approval | భవన అనుమతి | |
+| `check.labour_licence` | Labour licence | లేబర్ లైసెన్స్ | |
+| `check.validTill` | Valid till {date} | {date} వరకు చెల్లుతుంది | |
+| `check.noExpiry` | No expiry | గడువు లేదు | |
+| `check.cctv` | CCTV working ({working} of {total} cameras) | CCTV పనిచేస్తోంది ({total}లో {working} కెమెరాలు) | |
+| `check.checkedOn` | Checked {date} | {date}న తనిఖీ | |
+| `verification.none` | Documents not verified yet. | పత్రాలు ఇంకా ధృవీకరించలేదు. | |
+| `verification.pendingReason` | documents not verified | పత్రాలు ధృవీకరించలేదు | |
+| `location.approx` | Approximate location. Exact address is shared after your visit or booking is confirmed. | సుమారు ప్రాంతం. మీ సందర్శన లేదా బుకింగ్ నిర్ధారించిన తర్వాత పూర్తి చిరునామా పంచుకుంటారు. | |
+| `location.nearby` | Nearby | దగ్గరలో | |
+| `location.distance` | {place} · {distance} | {place} · {distance} | |
+| `listing.managedBy` | Managed by {name} | {name} నిర్వహిస్తున్నారు | |
+| `listing.bookCard` | Rent and availability | అద్దె మరియు లభ్యత | |
+| `listing.perBedMonth` | /bed/month | /బెడ్/నెల | |
+| `listing.noBedsNow` | No bed available right now | ప్రస్తుతం ఖాళీ బెడ్ లేదు | |
+| `listing.nextAvailable` | Next bed available from {date} | తర్వాతి బెడ్ {date} నుండి ఖాళీ | |
+| `listing.shortlistHint` | Shortlist PGs to compare them later. | తర్వాత పోల్చడానికి PGలను షార్ట్‌లిస్ట్ చేయండి. | |
+| `listing.about` | About this PG | ఈ PG గురించి | |
+| `notFound.title` | We couldn't find that page | ఆ పేజీ కనిపించలేదు | |
+| `notFound.body` | The listing may have been removed, or the link is wrong. | ఈ లిస్టింగ్ తీసివేయబడి ఉండవచ్చు, లేదా లింక్ తప్పుగా ఉండవచ్చు. | |
+| `notFound.home` | Go to home | హోమ్‌కు వెళ్లండి | |
+| `error.pageTitle` | Something went wrong | ఏదో పొరపాటు జరిగింది | |
+| `error.city_not_found` | We don't cover this city yet. | ఈ నగరంలో ఇంకా సేవ అందుబాటులో లేదు. | |
+| `error.locality_not_found` | We don't know this locality. | ఈ ప్రాంతం మాకు తెలియదు. | |
+| `error.landmark_not_found` | We don't know this landmark. | ఈ గుర్తు మాకు తెలియదు. | |
+| `error.listing_not_found` | This listing is not available. | ఈ లిస్టింగ్ అందుబాటులో లేదు. | |
+| `error.sort_needs_location` | Choose a locality or landmark to sort by distance. | దూరం ప్రకారం క్రమపరచడానికి ఒక ప్రాంతం లేదా గుర్తు ఎంచుకోండి. | |
+| `error.place_not_found` | That place could not be found. Try a locality name. | ఆ స్థలం కనిపించలేదు. ప్రాంతం పేరుతో ప్రయత్నించండి. | |
+| `error.shortlist_full` | Your shortlist is full. Remove some listings first. | మీ షార్ట్‌లిస్ట్ నిండింది. ముందు కొన్నింటిని తీసివేయండి. | |
+| `error.unauthenticated` | Please log in to continue. | కొనసాగడానికి లాగిన్ అవ్వండి. | |
+| `error.network` | Can't reach NivasGo. Check your connection. | NivasGoకి కనెక్ట్ కాలేదు. మీ కనెక్షన్ చూడండి. | |
+| `seo.siteTitle` | NivasGo: verified PGs and hostels with beds available | NivasGo: ఖాళీ బెడ్లు ఉన్న ధృవీకరించిన PGలు, హాస్టళ్లు | |
+| `seo.cityDescription` | Compare {count} PGs and hostels in {city} with beds available now: rent, food, rules and safety checks. No brokerage. | {city}లో ఇప్పుడు ఖాళీ బెడ్లు ఉన్న {count} PGలు, హాస్టళ్లను పోల్చండి: అద్దె, భోజనం, నియమాలు, భద్రతా తనిఖీలు. బ్రోకరేజ్ లేదు. | |
+| `seo.listingDescription` | {name}, {locality}, {city}: {beds} from {price} per bed / month. Rooms, food, rules and verification. No brokerage. | {name}, {locality}, {city}: {price} నుండి {beds}. గదులు, భోజనం, నియమాలు, ధృవీకరణ. బ్రోకరేజ్ లేదు. | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 10 to review
 

@@ -74,11 +74,11 @@ def test_public_search_shows_fresh_listings_without_personal_data(db, client, wo
     assert len(res) == 1
     listing = res[0]
     assert listing["available_beds"] == 4 and listing["rent_from_paise"] == 750000
-    assert listing["safe_stay_badge"] is False
+    assert listing["verified"] is False
     text = str(listing)
     assert "Priya" not in text and "Anjaiah" not in text  # no residents, no street address
 
-    filtered = client.get("/v1/public/listings", params={"city": "Hyderabad", "max_rent_paise": 700000}).json()["items"]
+    filtered = client.get("/v1/public/listings", params={"city": "Hyderabad", "rent_max_paise": 700000}).json()["items"]
     assert filtered == []
 
     # Make it stale: backdate all activity beyond the freshness window.

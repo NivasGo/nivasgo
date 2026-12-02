@@ -1,0 +1,180 @@
+import { expect, test, type Page } from "@playwright/test";
+import { WEB_URL, randomPhone } from "../stack";
+import { en, loginWithOtp, useEnglish } from "./helpers";
+
+// Phase 3: search and listings on the tenant site, against the seeded stack.
+// Screenshots of key screens go to screenshots/ (attached to the PR description).
+
+const shot = (page: Page, name: string) =>
+  page.screenshot({ path: `screenshots/phase-3/${name}.jpg`, type: "jpeg", quality: 70 });
+
+async function noHorizontalScroll(page: Page) {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow, "page wider than the viewport").toBeLessThanOrEqual(0);
+}
+
+test.beforeEach(async ({ context }) => {
+  await useEnglish(context);
+});
+
+test("search: suggestions, locality results, filters, sort, map", async ({ page }) => {
+  await page.goto(`${WEB_URL}/`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    en("home.titleCity", { city: "Hyderabad" }),
+  );
+  await expect(page.getByText(/beds? available/).first()).toBeVisible();
+  await shot(page, "home-desktop");
+
+  const box = page.getByRole("combobox", { name: en("search.box") });
+  await box.fill("gachi");
+  const option = page.getByRole("option", { name: /^Gachibowli\s*Hyderabad/ });
+  await expect(option).toBeVisible();
+  await option.click();
+
+  await expect(page).toHaveURL(/\/search\?.*locality=gachibowli/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    en("search.titleIn.girls", { place: "Gachibowli" }),
+  );
+  await expect(page.getByText(/PGs? · \d+ beds available/)).toBeVisible();
+  const results = page.locator("main article");
+  await expect(results.first()).toBeVisible();
+  await shot(page, "search-desktop");
+
+  // A filter applies at once and is reflected in the URL (shareable).
+  const sidebar = page.getByRole("complementary", { name: en("filters.title") });
+  await sidebar.getByLabel(en("room.ac"), { exact: true }).check();
+  await expect(page).toHaveURL(/ac=1/);
+  for (const row of await results.all()) await expect(row).toContainText("AC");
+
+  // Rent validation in the user's language.
+  await sidebar.getByLabel(en("filters.rentMin")).fill("9000");
+  await sidebar.getByLabel(en("filters.rentMax")).fill("5000");
+  await sidebar.getByLabel(en("filters.rentMax")).blur();
+  await expect(sidebar.getByRole("alert")).toHaveText(en("filters.rentInvalid"));
+
+  await page.getByLabel(en("sort.label")).selectOption("distance");
+  await expect(page).toHaveURL(/sort=distance/);
+
+  await page.getByRole("link", { name: en("search.map") }).click();
+  await expect(page.getByRole("img", { name: en("map.title") })).toBeVisible();
+  await expect(page.getByText(en("map.approximate"))).toBeVisible();
+});
+
+test("listing page: rooms, verification, approximate location, no address", async ({ page }) => {
+  await page.goto(`${WEB_URL}/search?city=hyderabad&locality=gachibowli`);
+  await page.locator("main article h2 a").first().click();
+  await expect(page).toHaveURL(/\/listing\//);
+  const name = await page.getByRole("heading", { level: 1 }).innerText();
+  expect(name.length).toBeGreaterThan(3);
+
+  await expect(page.getByRole("heading", { name: en("tab.rooms") })).toBeVisible();
+  await expect(page.getByRole("table").first()).toContainText(en("rooms.rent"));
+  await expect(page.getByText(en("location.approx")).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: en("tab.verification") })).toBeVisible();
+  const body = await page.locator("main").innerText();
+  expect(body).not.toMatch(/Demo Street|Plot \d+/); // seed street addresses never appear
+  const ld = await page.locator('script[type="application/ld+json"]').first().textContent();
+  expect(JSON.parse(ld ?? "{}")["@type"]).toBe("Hostel");
+  expect(ld).not.toMatch(/latitude|geo"/);
+  await shot(page, "listing-desktop");
+});
+
+test("shortlist: logged-out heart asks to log in, then saves", async ({ page }) => {
+  await page.goto(`${WEB_URL}/search?city=hyderabad`);
+  await page.locator("main article h2 a").first().click();
+  await expect(page).toHaveURL(/\/listing\//);
+  const listingUrl = page.url();
+  const name = await page.getByRole("heading", { level: 1 }).innerText();
+
+  await page
+    .getByRole("button", { name: en("shortlist.addNamed", { name }) })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/login\?next=%2Flisting%2F/);
+
+  await loginWithOtp(page, WEB_URL, randomPhone(), { keepUrl: true });
+  await expect(page).toHaveURL(listingUrl);
+  await page
+    .getByRole("button", { name: en("shortlist.addNamed", { name }) })
+    .first()
+    .click();
+  await expect(
+    page.getByRole("button", { name: en("shortlist.removeNamed", { name }) }).first(),
+  ).toBeVisible();
+
+  await page.goto(`${WEB_URL}/shortlist`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(en("shortlist.title"));
+  await expect(page.locator("main article")).toContainText(name);
+  await shot(page, "shortlist-desktop");
+});
+
+test("SEO: locality page metadata, JSON-LD, sitemap and robots", async ({ page, request }) => {
+  await page.goto(`${WEB_URL}/pg/hyderabad/gachibowli/girls`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    en("search.titleIn.girls", { place: "Gachibowli" }),
+  );
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    /\/pg\/hyderabad\/gachibowli\/girls$/,
+  );
+  const types = await page
+    .locator('script[type="application/ld+json"]')
+    .evaluateAll((els) => els.map((e) => JSON.parse(e.textContent ?? "{}")["@type"]));
+  expect(types).toEqual(expect.arrayContaining(["BreadcrumbList", "ItemList"]));
+  expect(await page.locator('meta[name="robots"]').count()).toBe(0); // indexable when it has listings
+
+  await page.goto(`${WEB_URL}/search?city=hyderabad`);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+
+  // Crawlers get a real 404 (Next resolves metadata before streaming for them); browsers get the
+  // not-found page with noindex.
+  const bot = { headers: { "User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1)" } };
+  expect((await request.get(`${WEB_URL}/pg/atlantis`, bot)).status()).toBe(404);
+  expect((await request.get(`${WEB_URL}/listing/no-such-listing-xyz`, bot)).status()).toBe(404);
+  const sitemap = await (await request.get(`${WEB_URL}/sitemap.xml`)).text();
+  expect(sitemap).toContain("/pg/hyderabad/gachibowli");
+  expect(sitemap).toMatch(/\/listing\/[a-z0-9-]+/);
+  const robots = await (await request.get(`${WEB_URL}/robots.txt`)).text();
+  expect(robots).toContain("Disallow: /"); // local/staging sites are never indexed
+});
+
+test("Telugu: home and search render in Telugu", async ({ page, context }) => {
+  await context.addCookies([{ name: "nivasgo-locale", value: "te", url: WEB_URL }]);
+  await page.goto(`${WEB_URL}/`);
+  await expect(page.locator("html")).toHaveAttribute("lang", "te");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("హైదరాబాద్");
+  await page.goto(`${WEB_URL}/pg/hyderabad/gachibowli`);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("గచ్చిబౌలి");
+  await shot(page, "search-telugu-desktop");
+});
+
+test.describe("phone (360px)", () => {
+  test.use({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true });
+
+  test("home, search with the filter dialog, and listing fit the screen", async ({ page }) => {
+    await page.goto(`${WEB_URL}/`);
+    await noHorizontalScroll(page);
+    await expect(page.getByRole("navigation", { name: en("nav.main") }).last()).toBeVisible();
+    await shot(page, "home-phone");
+
+    await page.goto(`${WEB_URL}/search?city=hyderabad&locality=gachibowli`);
+    await noHorizontalScroll(page);
+    await page.getByRole("button", { name: en("filters.title") }).click();
+    const dialog = page.getByRole("dialog", { name: en("filters.title") });
+    await expect(dialog).toBeVisible();
+    await shot(page, "filters-phone");
+    await dialog.getByLabel(en("filters.verifiedOnly")).check();
+    await dialog.getByRole("button", { name: en("filters.apply") }).click();
+    await expect(page).toHaveURL(/verified=1/);
+    await expect(
+      page.getByRole("button", { name: en("filters.count", { count: 1 }) }),
+    ).toBeVisible();
+
+    await page.locator("main article h2 a").first().click();
+    await expect(page).toHaveURL(/\/listing\//);
+    await noHorizontalScroll(page);
+    await shot(page, "listing-phone");
+  });
+});
