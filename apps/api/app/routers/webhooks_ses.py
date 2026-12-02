@@ -42,7 +42,7 @@ def _allowed_topics() -> set[str]:
 
 
 @router.post("", response_model=SesWebhookAck)
-async def ses_events_webhook(request: Request, conn: psycopg.Connection = Depends(get_conn)):
+async def ses_events_webhook(request: Request, conn: psycopg.Connection = Depends(get_conn, scope="function")):
     try:
         msg = json.loads(await request.body())
         sns.verify(msg, fetch_cert=fetch_cert)

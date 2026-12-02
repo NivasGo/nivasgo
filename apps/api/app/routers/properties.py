@@ -92,7 +92,7 @@ class PropertyAvailability(BaseModel):
 
 @router.post("/properties", status_code=201, response_model=Property)
 def create_property(body: PropertyIn, user: CurrentUser = Depends(require("owner")),
-                    conn: psycopg.Connection = Depends(get_conn)):
+                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     if (body.lat is None) != (body.lng is None):
         raise ApiError(422, "location_incomplete")
     return conn.execute(
@@ -121,7 +121,7 @@ class PropertySummary(BaseModel):
 
 @router.get("/properties", response_model=list[PropertySummary])
 def list_properties(user: CurrentUser = Depends(require(*ANY_OPERATOR_USER)),
-                    conn: psycopg.Connection = Depends(get_conn)):
+                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Properties of every operator the user works for (or the X-Operator-Id one)."""
     ops = [user.operator_id] if user.operator_id else list(user.operator_ids)
     return conn.execute(
@@ -131,7 +131,7 @@ def list_properties(user: CurrentUser = Depends(require(*ANY_OPERATOR_USER)),
 
 @router.post("/properties/{property_id}/rooms", status_code=201, response_model=Room)
 def create_room(property_id: UUID, body: RoomIn, user: CurrentUser = Depends(require("owner")),
-                conn: psycopg.Connection = Depends(get_conn)):
+                conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Creates the room and one bed per sharing slot (A, B, C ...)."""
     load_property(conn, user, property_id)
     room = conn.execute(
@@ -150,7 +150,7 @@ def create_room(property_id: UUID, body: RoomIn, user: CurrentUser = Depends(req
 
 @router.get("/properties/{property_id}/beds", response_model=list[BedMapEntry])
 def bed_map(property_id: UUID, user: CurrentUser = Depends(require(*ANY_OPERATOR_USER)),
-            conn: psycopg.Connection = Depends(get_conn)):
+            conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Bed map. Shows only the resident's first name — never personal data."""
     load_property(conn, user, property_id)
     return conn.execute(
@@ -164,7 +164,7 @@ def bed_map(property_id: UUID, user: CurrentUser = Depends(require(*ANY_OPERATOR
 
 @router.get("/properties/{property_id}/vacancy", response_model=PropertyAvailability)
 def vacancy(property_id: UUID, user: CurrentUser = Depends(require(*ANY_OPERATOR_USER)),
-            conn: psycopg.Connection = Depends(get_conn)):
+            conn: psycopg.Connection = Depends(get_conn, scope="function")):
     load_property(conn, user, property_id)
     return conn.execute("SELECT * FROM property_vacancy WHERE property_id = %s",
                         (property_id,)).fetchone()
@@ -172,7 +172,7 @@ def vacancy(property_id: UUID, user: CurrentUser = Depends(require(*ANY_OPERATOR
 
 @router.post("/properties/{property_id}/vacancy/confirm", status_code=201, response_model=PropertyAvailability)
 def confirm_vacancy(property_id: UUID, user: CurrentUser = Depends(require(*OPS)),
-                    conn: psycopg.Connection = Depends(get_conn)):
+                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     load_property(conn, user, property_id)
     conn.execute(
         "INSERT INTO vacancy_confirmations (property_id, via, confirmed_by) VALUES (%s, 'web', %s)",

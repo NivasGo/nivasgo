@@ -39,7 +39,7 @@ class ShortlistChange(BaseModel):
 
 @router.get("", response_model=ShortlistPage)
 def list_shortlist(page: PageParams = Depends(page_params), user: CurrentUser = Depends(require_authenticated),
-                   conn: psycopg.Connection = Depends(get_conn)):
+                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Newest first."""
     after = decode_cursor(page.cursor, scope="shortlist")
     rows = conn.execute(
@@ -59,7 +59,10 @@ def list_shortlist(page: PageParams = Depends(page_params), user: CurrentUser = 
 
 
 @router.get("/ids", response_model=ShortlistIds)
-def shortlist_ids(user: CurrentUser = Depends(require_authenticated), conn: psycopg.Connection = Depends(get_conn)):
+def shortlist_ids(
+    user: CurrentUser = Depends(require_authenticated),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
+):
     """Just the ids (for heart icons on result pages). At most 500."""
     rows = conn.execute("SELECT property_id FROM shortlists WHERE user_id = %s ORDER BY created_at DESC LIMIT 500",
                         (user.id,)).fetchall()
@@ -68,7 +71,7 @@ def shortlist_ids(user: CurrentUser = Depends(require_authenticated), conn: psyc
 
 @router.put("/{property_id}", response_model=ShortlistChange)
 def add_to_shortlist(property_id: UUID, user: CurrentUser = Depends(require_authenticated),
-                     conn: psycopg.Connection = Depends(get_conn)):
+                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Idempotent. Only listed properties can be added."""
     if not conn.execute("SELECT 1 FROM properties WHERE id = %s AND listed", (property_id,)).fetchone():
         raise ApiError(404, "listing_not_found")
@@ -82,7 +85,7 @@ def add_to_shortlist(property_id: UUID, user: CurrentUser = Depends(require_auth
 
 @router.delete("/{property_id}", response_model=ShortlistChange)
 def remove_from_shortlist(property_id: UUID, user: CurrentUser = Depends(require_authenticated),
-                          conn: psycopg.Connection = Depends(get_conn)):
+                          conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Idempotent."""
     conn.execute("DELETE FROM shortlists WHERE user_id = %s AND property_id = %s", (user.id, property_id))
     return {"property_id": property_id, "shortlisted": False}

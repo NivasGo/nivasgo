@@ -120,7 +120,7 @@ class Statement(BaseModel):
 
 @router.post("/stays/move-in", status_code=201, response_model=Stay)
 def move_in(body: MoveInIn, user: CurrentUser = Depends(require(*OPS)),
-             conn: psycopg.Connection = Depends(get_conn)):
+             conn: psycopg.Connection = Depends(get_conn, scope="function")):
     if not body.resident.consent_given:
         raise ApiError(422, "consent_required")
     move_in_date = body.move_in_date or today_ist()
@@ -201,7 +201,7 @@ def move_in(body: MoveInIn, user: CurrentUser = Depends(require(*OPS)),
 
 @router.post("/stays/{stay_id}/move-out", response_model=Statement)
 def move_out(stay_id: UUID, body: MoveOutIn, user: CurrentUser = Depends(require(*OPS)),
-              conn: psycopg.Connection = Depends(get_conn)):
+              conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Closes the stay and settles the deposit in the same transaction.
     Rule: deductions + refund must equal the deposit held — nothing is silently kept."""
     stay = load_stay(conn, user, stay_id)
@@ -244,7 +244,7 @@ def move_out(stay_id: UUID, body: MoveOutIn, user: CurrentUser = Depends(require
 
 @router.get("/stays/{stay_id}/statement", response_model=Statement)
 def statement(stay_id: UUID, user: CurrentUser = Depends(require(*OPS)),
-              conn: psycopg.Connection = Depends(get_conn)):
+              conn: psycopg.Connection = Depends(get_conn, scope="function")):
     stay = load_stay(conn, user, stay_id)
     entries = conn.execute(
         """SELECT e.id, e.entry_type::text AS entry_type, e.amount_paise, e.period, e.method,

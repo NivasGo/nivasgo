@@ -89,7 +89,7 @@ bearer = HTTPBearer(auto_error=False, description="Access token from /v1/auth/ot
 
 
 def current_user(credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
-                 conn: psycopg.Connection = Depends(get_conn)) -> CurrentUser:
+                 conn: psycopg.Connection = Depends(get_conn, scope="function")) -> CurrentUser:
     if credentials is None or credentials.scheme.lower() != "bearer" or not credentials.credentials:
         raise ApiError(401, "unauthenticated")
     claims = decode_access_token(credentials.credentials)
