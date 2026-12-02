@@ -29,6 +29,11 @@ def close_pool() -> None:
 
 
 def get_conn() -> Iterator[psycopg.Connection]:
-    """Yields a connection inside a transaction: commit on success, rollback on error."""
+    """Yields a connection inside a transaction: commit on success, rollback on error.
+
+    Always declare it as Depends(get_conn, scope="function"): the commit then happens BEFORE the
+    response is sent. With the default ("request") scope FastAPI sends the response first, so a
+    client could act on a 200 whose write is not yet visible to its next request
+    (tests/test_health.py checks every route)."""
     with open_pool().connection() as conn:
         yield conn
