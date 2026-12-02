@@ -78,7 +78,11 @@ export function toApiQuery(params: Params, fixed: Partial<SearchQuery> = {}): Se
       ? one(params.move_in)
       : undefined,
     sort:
-      sort === "rent" || sort === "distance" || sort === "updated" || sort === "relevance"
+      sort === "rent" ||
+      sort === "distance" ||
+      sort === "updated" ||
+      sort === "relevance" ||
+      sort === "rating"
         ? sort
         : undefined,
     cursor: one(params.cursor) || undefined,

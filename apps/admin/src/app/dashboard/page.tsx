@@ -1,6 +1,7 @@
 import { photoQueue } from "@nivasgo/api-client";
 import { t } from "@nivasgo/i18n";
 import { ADMIN_SESSION, hasRole, sessionClient } from "@nivasgo/web-session";
+import Link from "next/link";
 import { approvePhotoAction, logoutAction, rejectPhotoAction } from "@/app/login/actions";
 import { AdminShell } from "@/components/AdminShell";
 import { ApiStatus } from "@/components/ApiStatus";
@@ -36,6 +37,11 @@ export default async function DashboardPage() {
       </div>
       <ApiStatus locale={locale} />
 
+      {canModerate && (
+        <Link href="/reviews" className="flex min-h-11 items-center self-start font-semibold">
+          {t(locale, "admin.reviews")} →
+        </Link>
+      )}
       {canModerate && (
         <section className="flex flex-col gap-3">
           <h2 className="text-[18px] font-bold">{t(locale, "admin.photoQueue")}</h2>

@@ -9,6 +9,7 @@ import {
   type MessageKey,
 } from "@nivasgo/i18n";
 import Link from "next/link";
+import { RatingLine } from "@/components/Reviews";
 import { ShortlistButton } from "@/components/ShortlistButton";
 import {
   acText,
@@ -95,6 +96,11 @@ export function ListingTile({
         {card.name}
       </Link>
       <span className="-mt-1 text-[13px] text-ink-600">{place(locale, card)}</span>
+      {card.rating != null && (card.review_count ?? 0) > 0 && (
+        <span className="text-[13px]">
+          <RatingLine locale={locale} rating={card.rating} count={card.review_count ?? 0} />
+        </span>
+      )}
       <span className="text-[13px] font-medium text-available">
         {bedsAvailableText(locale, card.available_beds)}
       </span>
@@ -154,7 +160,15 @@ export function ResultRow({
           </h2>
           {card.verified && <VerifiedBadge locale={locale} />}
         </div>
-        <span className="text-[13px] text-ink-600">{place(locale, card)}</span>
+        <span className="text-[13px] text-ink-600">
+          {place(locale, card)}
+          {card.rating != null && (card.review_count ?? 0) > 0 && (
+            <>
+              {" · "}
+              <RatingLine locale={locale} rating={card.rating} count={card.review_count ?? 0} />
+            </>
+          )}
+        </span>
         <span className="text-[13px] text-ink-800">{tags}</span>
         {amenities && <span className="text-[13px] text-ink-600">{amenities}</span>}
         <span className="mt-auto text-[13px] font-medium text-available">

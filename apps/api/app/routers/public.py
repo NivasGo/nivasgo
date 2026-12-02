@@ -190,6 +190,8 @@ class ListingCard(BaseModel):
     last_verified_at: datetime | None = Field(description="When availability was last confirmed")
     verified: bool = Field(description="Safe-stay checks passed (documents + CCTV)")
     distance_m: int | None = Field(description="From the search point, approximate (100 m); null if none")
+    rating: float | None = Field(default=None, description="Bayesian average of published reviews (1-5)")
+    review_count: int = 0
     photo_count: int
     cover_photo: CoverPhoto | None
 
@@ -307,6 +309,18 @@ class MealDay(BaseModel):
     dinner: str | None = Field(default=None, max_length=80)
 
 
+class ReviewSummary(BaseModel):
+    rating: float = Field(description="Bayesian average (pulled towards the platform mean when reviews are few)")
+    average: float
+    count: int
+    safety: float
+    cleanliness: float
+    food: float | None
+    owner_warden: float
+    value: float
+    deposit_refund_percent: int | None = Field(description="Movers-out who got the deposit back in full (3+ answers)")
+
+
 class ListingDetail(BaseModel):
     id: UUID
     slug: str
@@ -343,6 +357,9 @@ class ListingDetail(BaseModel):
     verification: Verification
     approx_location: ApproxLocation
     nearby: list[NearbyPlace]
+    reviews: ReviewSummary | None = Field(default=None, description="Published reviews; null when none")
+    reply_minutes: int | None = Field(default=None, description="Median time to the owner's first reply to a "
+                                                                "request, last 90 days (3+ requests)")
     updated_at: datetime
     booking_amount_paise: int = Field(description="Paid only after the owner accepts a request to book")
     video_visits: bool

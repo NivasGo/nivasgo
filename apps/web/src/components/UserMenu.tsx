@@ -21,6 +21,9 @@ export async function UserMenu({ locale }: { locale: Locale }) {
       <Link href="/bookings" className="hidden min-h-11 items-center whitespace-nowrap md:flex">
         {t(locale, "bookingsAndVisits")}
       </Link>
+      <Link href="/reviews" className="hidden min-h-11 items-center whitespace-nowrap lg:flex">
+        {t(locale, "review.mine")}
+      </Link>
       <span
         className="hidden whitespace-nowrap text-caption text-ink-600 2xl:inline"
         data-testid="logged-in-as"

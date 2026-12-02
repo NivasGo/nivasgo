@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 856 to review
+## UI strings (packages/i18n/src/te.ts): 933 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -865,6 +865,83 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.pay_link_not_found` | This payment link is not valid. | ఈ చెల్లింపు లింక్ చెల్లదు. | |
 | `error.pay_link_inactive` | This link was already paid, has expired or was replaced by a newer one. | ఈ లింక్ ఇప్పటికే చెల్లించబడింది, గడువు ముగిసింది లేదా కొత్తదానితో మారింది. | |
 | `error.nothing_to_pay` | There is nothing to pay right now. | ఇప్పుడు చెల్లించాల్సింది ఏమీ లేదు. | |
+| `tab.reviews` | Reviews | సమీక్షలు | |
+| `sort.rating` | Top rated | అత్యధిక రేటింగ్ | |
+| `review.ratingLine` | {rating} · {count} reviews | {rating} · {count} సమీక్షలు | |
+| `review.ratingLineOne` | {rating} · 1 review | {rating} · 1 సమీక్ష | |
+| `review.safety` | Safety | భద్రత | |
+| `review.cleanliness` | Cleanliness | శుభ్రత | |
+| `review.food` | Food | భోజనం | |
+| `review.ownerWarden` | Owner / warden | యజమాని / వార్డెన్ | |
+| `review.value` | Worth the rent | అద్దెకు తగిన విలువ | |
+| `review.depositOnTime` | Deposit returned in full | డిపాజిట్ పూర్తిగా తిరిగి ఇచ్చారు | |
+| `review.stayed` | Stayed {months} months | {months} నెలలు ఉన్నారు | |
+| `review.livingFor` | Living here {months} months | {months} నెలలుగా ఇక్కడ ఉంటున్నారు | |
+| `review.ownerReply` | Owner: | యజమాని: | |
+| `review.photoAlt` | Photo from a resident's review | నివాసి సమీక్షలోని ఫోటో | |
+| `review.readAll` | Read all {count} reviews | మొత్తం {count} సమీక్షలు చదవండి | |
+| `review.none` | No reviews yet. Only residents who actually stayed here can review. | ఇంకా సమీక్షలు లేవు. ఇక్కడ నిజంగా ఉన్న నివాసితులు మాత్రమే సమీక్షించగలరు. | |
+| `review.allTitle` | Reviews of {name} | {name} సమీక్షలు | |
+| `review.replyMinutes` | Usually replies within {n} minutes | సాధారణంగా {n} నిమిషాల్లో జవాబిస్తారు | |
+| `review.replyHours` | Usually replies within {n} hours | సాధారణంగా {n} గంటల్లో జవాబిస్తారు | |
+| `review.replyDays` | Usually replies within {n} days | సాధారణంగా {n} రోజుల్లో జవాబిస్తారు | |
+| `review.mine` | Your reviews | మీ సమీక్షలు | |
+| `review.title` | Review your stay | మీ నివాసాన్ని సమీక్షించండి | |
+| `review.youStayed` | You stayed {from} – {to} · verified stay | మీరు {from} – {to} ఉన్నారు · ధృవీకరించిన నివాసం | |
+| `review.now` | now | ఇప్పటివరకు | |
+| `review.stars` | {n} stars | {n} నక్షత్రాలు | |
+| `review.depositQuestion` | Did you get your deposit back? | మీ డిపాజిట్ తిరిగి వచ్చిందా? | |
+| `review.deposit.full` | In full | పూర్తిగా | |
+| `review.deposit.partial` | Partly | కొంత | |
+| `review.deposit.not_yet` | Not yet | ఇంకా లేదు | |
+| `review.tellOthers` | Tell others about it | ఇతరులకు చెప్పండి | |
+| `review.shownAs` | Shown as “{display}”. Don't include phone numbers or other people's names. | “{display}”గా చూపిస్తాం. ఫోన్ నంబర్లు లేదా ఇతరుల పేర్లు రాయవద్దు. | |
+| `review.photos` | Photos (optional) | ఫోటోలు (ఐచ్ఛికం) | |
+| `review.addPhoto` | Add a photo | ఫోటో జోడించండి | |
+| `review.photosAdded` | {n} photo(s) added. They are checked before they appear. | {n} ఫోటో(లు) జోడించారు. అవి కనిపించే ముందు తనిఖీ చేస్తాం. | |
+| `review.submit` | Submit review | సమీక్ష పంపండి | |
+| `review.moderated` | Every review is checked before it is published, usually within a day. | ప్రతి సమీక్షను ప్రచురించే ముందు తనిఖీ చేస్తాం, సాధారణంగా ఒక రోజులో. | |
+| `review.sent` | Thank you. Your review will appear once it is checked. | ధన్యవాదాలు. తనిఖీ తర్వాత మీ సమీక్ష కనిపిస్తుంది. | |
+| `review.toWrite` | Stays you can review | మీరు సమీక్షించగల నివాసాలు | |
+| `review.write` | Review your stay | సమీక్ష రాయండి | |
+| `review.written` | Reviews you wrote | మీరు రాసిన సమీక్షలు | |
+| `review.noneWritten` | You haven't written a review yet. | మీరు ఇంకా సమీక్ష రాయలేదు. | |
+| `review.noStays` | When you have lived at a PG on NivasGo for 30 days, you can review it here. | NivasGoలోని PGలో 30 రోజులు ఉన్న తర్వాత, ఇక్కడ సమీక్షించవచ్చు. | |
+| `review.status.pending` | Waiting for a check | తనిఖీ కోసం వేచి ఉంది | |
+| `review.status.published` | Published | ప్రచురించబడింది | |
+| `review.status.rejected` | Not published | ప్రచురించబడలేదు | |
+| `review.status.removed` | Removed | తీసివేయబడింది | |
+| `review.withdraw` | Withdraw review | సమీక్షను ఉపసంహరించండి | |
+| `review.withdrawConfirm` | Withdraw this review? It disappears from the listing at once. | ఈ సమీక్షను ఉపసంహరించాలా? ఇది వెంటనే జాబితా నుండి తొలగిపోతుంది. | |
+| `oc.nav.reviews` | Reviews | సమీక్షలు | |
+| `oc.rev.help` | Residents review after 30 days or when they move out. A short, polite reply helps future residents trust you. | నివాసితులు 30 రోజుల తర్వాత లేదా వెళ్లిపోయినప్పుడు సమీక్షిస్తారు. చిన్న, మర్యాదపూర్వక జవాబు కొత్త నివాసితుల నమ్మకాన్ని పెంచుతుంది. | |
+| `oc.rev.empty` | No reviews yet. | ఇంకా సమీక్షలు లేవు. | |
+| `oc.rev.reply` | Reply | జవాబు ఇవ్వండి | |
+| `oc.rev.editReply` | Edit reply | జవాబు మార్చండి | |
+| `oc.rev.yourReply` | Your public reply (no phone numbers or links) | మీ పబ్లిక్ జవాబు (ఫోన్ నంబర్లు లేదా లింక్‌లు వద్దు) | |
+| `oc.rev.postReply` | Post reply | జవాబు పోస్ట్ చేయండి | |
+| `oc.rev.replied` | Reply posted. | జవాబు పోస్ట్ అయింది. | |
+| `oc.rev.flag` | Report to moderators | మోడరేటర్లకు తెలియజేయండి | |
+| `oc.rev.flagReason` | What is wrong with this review? | ఈ సమీక్షలో ఏమి తప్పు? | |
+| `oc.rev.sendFlag` | Send to moderators | మోడరేటర్లకు పంపండి | |
+| `oc.rev.flagSent` | Sent. A moderator will look at it; the review stays up meanwhile. | పంపాం. మోడరేటర్ చూస్తారు; అప్పటివరకు సమీక్ష కనిపిస్తుంది. | |
+| `oc.rev.flagged` | You reported this review: | మీరు ఈ సమీక్షను తెలియజేశారు: | |
+| `admin.reviews` | Reviews to check | తనిఖీ చేయాల్సిన సమీక్షలు | |
+| `admin.reviewsPending` | New | కొత్తవి | |
+| `admin.reviewsFlagged` | Reported by owners | యజమానులు తెలియజేసినవి | |
+| `admin.noReviews` | Nothing to check. | తనిఖీ చేయాల్సింది ఏమీ లేదు. | |
+| `admin.reviewStars` | ★ {overall} | ★ {overall} | |
+| `admin.reviewPhotos` | Has photos (checked in the photo queue). | ఫోటోలు ఉన్నాయి (ఫోటో క్యూలో తనిఖీ). | |
+| `admin.flaggedBecause` | Owner says: {reason} | యజమాని చెప్పింది: {reason} | |
+| `admin.publish` | Publish | ప్రచురించండి | |
+| `admin.keep` | Keep it up | ఉంచండి | |
+| `admin.remove` | Remove | తీసివేయండి | |
+| `reject.reasonAuthor` | Reason (shown to the author) | కారణం (రచయితకు చూపిస్తాం) | |
+| `error.review_not_allowed` | Only residents who stayed 30 days or more (or moved out in the last 12 months) can review. | 30 రోజులు లేదా అంతకంటే ఎక్కువ ఉన్న (లేదా గత 12 నెలల్లో వెళ్లిపోయిన) నివాసితులు మాత్రమే సమీక్షించగలరు. | |
+| `error.review_contains_contact` | Please remove phone numbers, emails and links. | దయచేసి ఫోన్ నంబర్లు, ఈమెయిల్‌లు, లింక్‌లు తీసివేయండి. | |
+| `error.review_not_found` | This review no longer exists. | ఈ సమీక్ష ఇప్పుడు లేదు. | |
+| `error.review_not_published` | You can reply once the review is published. | సమీక్ష ప్రచురించిన తర్వాత జవాబు ఇవ్వవచ్చు. | |
+| `error.review_wrong_state` | This review was already handled. | ఈ సమీక్షను ఇప్పటికే పరిశీలించారు. | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 14 to review
 
@@ -885,7 +962,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 | `booking_no_bed` | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. NivasGo యాప్‌లో వేరే బెడ్ ఎంచుకోండి లేదా తిరస్కరించండి. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 24 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 27 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -912,6 +989,9 @@ template approved by Meta. Settle the wording here before registering them.
 | `BOOKING_CANCELLED_TE` | NivasGo: {property}లో బుకింగ్ రద్దు చేయబడింది. కారణం: {reason}. | |
 | `BOOKING_EXPIRED_TE` | NivasGo: {property} బుకింగ్ అభ్యర్థన పూర్తికాకముందే గడువు ముగిసింది. | |
 | `BOOKING_HOLD_RELEASED_TE` | NivasGo: బుకింగ్ మొత్తం సమయానికి చెల్లించనందున {property}లో ఉంచిన బెడ్ మళ్లీ ఖాళీ అయింది. | |
+| `REVIEW_PUBLISHED_TE` | NivasGo: {property} గురించి మీ సమీక్ష ఇప్పుడు ప్రచురించబడింది. ఇతరులు సురక్షితంగా ఎంచుకోవడానికి సహాయపడినందుకు ధన్యవాదాలు. | |
+| `REVIEW_REJECTED_TE` | NivasGo: {property} గురించి మీ సమీక్ష ప్రచురించబడలేదు. కారణం: {reason}. మీరు మళ్లీ రాయవచ్చు. | |
+| `REVIEW_NEW_TE` | NivasGo: {property}కు కొత్త సమీక్ష వచ్చింది. యజమాని కన్సోల్‌లో చదివి జవాబు ఇవ్వండి. | |
 | `PAYMENT_REFUND_TE` | NivasGo: {property} కోసం మీ {amount} బుకింగ్ మొత్తం మీరు చెల్లించిన ఖాతాకు తిరిగి వస్తోంది. {reason} | |
 | `whatsapp.bot_reply` / whatsapp | {text} | |
 | `availability.weekly_check` / whatsapp | {property}: {beds} బెడ్లు ఖాళీగా చూపిస్తున్నాయి. సరైతే 'అవును' అని పంపండి. | |

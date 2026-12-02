@@ -5,7 +5,12 @@ import { useId, useState, useTransition } from "react";
 import { completeUploadAction, createUploadAction } from "@/app/owner/actions";
 
 type Purpose =
-  "listing_photo" | "compliance_doc" | "id_document" | "cctv_photo" | "deduction_photo";
+  | "listing_photo"
+  | "compliance_doc"
+  | "id_document"
+  | "cctv_photo"
+  | "deduction_photo"
+  | "review_photo";
 
 /**
  * Picks a file and uploads it: presigned PUT straight to storage, then the API checks it.
@@ -30,7 +35,7 @@ export function FileUpload({
   accept: string;
   label: string;
   locale: Locale;
-  onUploaded: (uploadId: string) => void;
+  onUploaded: (uploadId: string, photoId?: string) => void;
   disabled?: boolean;
 }) {
   const id = useId();
@@ -72,7 +77,7 @@ export function FileUpload({
         return;
       }
       setState("done");
-      onUploaded(ticket.ticket.upload_id);
+      onUploaded(ticket.ticket.upload_id, done.data);
     });
 
   return (

@@ -142,6 +142,12 @@ BOOKING_EXPIRED_EN = "NivasGo: Your request to book {property} expired before it
 BOOKING_EXPIRED_TE = "NivasGo: {property} బుకింగ్ అభ్యర్థన పూర్తికాకముందే గడువు ముగిసింది."
 BOOKING_HOLD_RELEASED_EN = "NivasGo: The booking amount was not paid in time, so the held bed at {property} is available again."
 BOOKING_HOLD_RELEASED_TE = "NivasGo: బుకింగ్ మొత్తం సమయానికి చెల్లించనందున {property}లో ఉంచిన బెడ్ మళ్లీ ఖాళీ అయింది."
+REVIEW_PUBLISHED_EN = "NivasGo: Your review of {property} is now live. Thank you for helping others choose safely."
+REVIEW_PUBLISHED_TE = "NivasGo: {property} గురించి మీ సమీక్ష ఇప్పుడు ప్రచురించబడింది. ఇతరులు సురక్షితంగా ఎంచుకోవడానికి సహాయపడినందుకు ధన్యవాదాలు."
+REVIEW_REJECTED_EN = "NivasGo: Your review of {property} was not published. Reason: {reason}. You can write it again."
+REVIEW_REJECTED_TE = "NivasGo: {property} గురించి మీ సమీక్ష ప్రచురించబడలేదు. కారణం: {reason}. మీరు మళ్లీ రాయవచ్చు."
+REVIEW_NEW_EN = "NivasGo: {property} has a new review. Read it and reply in the owner console."
+REVIEW_NEW_TE = "NivasGo: {property}కు కొత్త సమీక్ష వచ్చింది. యజమాని కన్సోల్‌లో చదివి జవాబు ఇవ్వండి."
 PAYMENT_REFUND_EN = "NivasGo: Your {amount} booking amount for {property} is being refunded to the account you paid from. {reason}"
 PAYMENT_REFUND_TE = "NivasGo: {property} కోసం మీ {amount} బుకింగ్ మొత్తం మీరు చెల్లించిన ఖాతాకు తిరిగి వస్తోంది. {reason}"
 
@@ -175,6 +181,11 @@ REQUEST_EVENTS = {
                         "Request to book expired", "బుకింగ్ అభ్యర్థన గడువు ముగిసింది"),
     "booking.hold_released": ("owner_ops", ("property",), BOOKING_HOLD_RELEASED_EN, BOOKING_HOLD_RELEASED_TE,
                               "Held bed released", "ఉంచిన బెడ్ విడుదల"),
+    "review.published": ("reviews", ("property",), REVIEW_PUBLISHED_EN, REVIEW_PUBLISHED_TE,
+                         "Your review is live", "మీ సమీక్ష ప్రచురించబడింది"),
+    "review.rejected": ("reviews", ("property", "reason"), REVIEW_REJECTED_EN, REVIEW_REJECTED_TE,
+                        "Your review was not published", "మీ సమీక్ష ప్రచురించబడలేదు"),
+    "review.new": ("owner_ops", ("property",), REVIEW_NEW_EN, REVIEW_NEW_TE, "New review", "కొత్త సమీక్ష"),
     "payment.refund": ("payments", ("amount", "property", "reason"), PAYMENT_REFUND_EN, PAYMENT_REFUND_TE,
                        "Booking amount refund", "బుకింగ్ మొత్తం వాపసు"),
 }

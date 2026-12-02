@@ -287,7 +287,45 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
     requests.request_booking(conn, tenant, requests.BookingRequest(
         first, room["sharing"], room["ac"], room["attached_bath"],
         (now_ist() + timedelta(days=6)).date(), 6, None, "IT employee", "Infosys", "Demo Tenant"))
+
+    seed_reviews(conn, rng)
     return logins
+
+
+DEMO_REVIEWS = [
+    (5, 5, 4, 5, 4, "Clean rooms and the warden is strict about gate time. Sunday biryani is good. (demo review)"),
+    (4, 4, 3, 4, 4, "Good Wi-Fi and quiet floors for studying. Water was short for a week in summer. (demo review)"),
+    (5, 4, 4, 5, 5, "Safe area, CCTV at the gate and the owner fixes things quickly. (demo review)"),
+    (4, 3, 4, 4, 3, "Rooms are small but the food is like home. Laundry could be faster. (demo review)"),
+]
+
+
+def seed_reviews(conn: psycopg.Connection, rng: random.Random) -> None:
+    """Published demo reviews from residents who stayed 30+ days (each gets a demo tenant account),
+    one owner reply per listing. Text is marked "(demo review)"; the seed never runs in production."""
+    props = conn.execute("SELECT id, food_included, operator_id FROM properties WHERE listed ORDER BY name").fetchall()
+    for n, prop in enumerate(props):
+        stays = conn.execute(
+            """SELECT s.id, s.move_in_date, res.full_name, res.phone, res.occupation FROM stays s
+               JOIN residents res ON res.id = s.resident_id JOIN beds b ON b.id = s.bed_id
+               JOIN rooms r ON r.id = b.room_id
+               WHERE r.property_id = %s AND s.move_in_date <= current_date - 30 ORDER BY s.move_in_date LIMIT %s""",
+            (prop["id"], 1 + n % 4)).fetchall()
+        for k, st in enumerate(stays):
+            first = st["full_name"].split(" ")[0]
+            uid = make_user(conn, st["phone"], st["full_name"], "en", [("tenant", None)])
+            safety, clean, food, owner, value, text = DEMO_REVIEWS[(n + k) % len(DEMO_REVIEWS)]
+            months = max(1, (now_ist().date() - st["move_in_date"]).days // 30)
+            conn.execute(
+                """INSERT INTO reviews (stay_id, property_id, author_user_id, safety, cleanliness, food, owner_warden,
+                       value, body, author_display, stayed_months, status, moderated_at, created_at)
+                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'published', now(), now() - make_interval(days => %s))""",
+                (st["id"], prop["id"], uid, safety, clean, food if prop["food_included"] else None, owner, value,
+                 text, f"{first} · {st['occupation']}" if st["occupation"] else first, months, rng.randint(2, 90)))
+        if stays:
+            conn.execute("""UPDATE reviews SET owner_reply = 'Thank you for staying with us. (demo reply)',
+                                  owner_reply_at = now() WHERE id = (SELECT id FROM reviews WHERE property_id = %s
+                                  ORDER BY created_at LIMIT 1)""", (prop["id"],))
 
 
 def main() -> None:

@@ -45,7 +45,12 @@ import { OWNER_PROPERTY_COOKIE } from "@/lib/owner";
 
 type Label = "room" | "bathroom" | "food" | "building" | "other";
 type Purpose =
-  "listing_photo" | "compliance_doc" | "id_document" | "cctv_photo" | "deduction_photo";
+  | "listing_photo"
+  | "compliance_doc"
+  | "id_document"
+  | "cctv_photo"
+  | "deduction_photo"
+  | "review_photo";
 export type TicketResult = { ok: true; ticket: UploadTicket } | { ok: false; code: string };
 export type OpResult<T = undefined> = { ok: true; data?: T } | { ok: false; code: string };
 
@@ -85,7 +90,11 @@ export async function createUploadAction(input: {
 }
 
 /** Step 3: the API checks the file (and for photos strips EXIF/GPS and converts to WebP). */
-export async function completeUploadAction(uploadId: string, label?: Label): Promise<OpResult> {
+/** Finishes an upload; for photos, returns the photo id (review photos are attached by id). */
+export async function completeUploadAction(
+  uploadId: string,
+  label?: Label,
+): Promise<OpResult<string | undefined>> {
   const c = await client();
   if (!c) return { ok: false, code: "unauthenticated" };
   const { data, error } = await completeUpload({
@@ -95,7 +104,7 @@ export async function completeUploadAction(uploadId: string, label?: Label): Pro
   });
   if (!data) return fail(error);
   revalidatePath("/owner", "layout");
-  return { ok: true };
+  return { ok: true, data: data.photo?.id };
 }
 
 // Kept for the existing photo uploader component.
