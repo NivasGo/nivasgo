@@ -81,6 +81,16 @@ ERROR_CODES: dict[str, str] = {
     "document_not_found": "Compliance document not found.",
     # search & listings
     "city_not_found": "No active city with this slug.",
+    # authority access (docs/adr/0023)
+    "authority_org_inactive": "This authority organisation is not active on NivasGo.",
+    "authority_request_not_found": "No such request for your organisation.",
+    "authority_property_required": "A hostel register request needs the hostel.",
+    "authority_person_required": "A request about one person needs their full name.",
+    "authority_confidential_reason_required": "Say why the hostel owner should not be told.",
+    "authority_access_closed": "This request is not approved, or its access window has ended.",
+    "authority_request_closed": "This request was already decided, revoked or has expired.",
+    "authority_already_approved_by_you": "You already approved this request; a second officer must approve it.",
+    "authority_approver_is_requester": "The person who made a request cannot approve it.",
     "locality_not_found": "No locality with this slug in the city.",
     "landmark_not_found": "No landmark with this slug in the city.",
     "listing_not_found": "No listed property with this slug.",

@@ -100,6 +100,10 @@ verified): `account.verify_email`, `account.exists`, `account.password_reset`, `
 again with the URL variable (DLT needs the domain whitelisted for URLs in SMS). `WEB_BASE_URL` must be the
 https web domain (request links, verify-email and reset-password links use it).
 
+**Authority access (ADR 0023).** Register DLT + WhatsApp `authority.access_notice` (en, te; to hostel
+owners when an authority views their residents under an approved request); email goes through SES. No
+new variables: organisations and officers are created in the admin console (Authority organisations).
+
 | Variable                       | Kind | Default | Meaning                                                                    |
 | ------------------------------ | ---- | ------- | -------------------------------------------------------------------------- |
 | `ARGON2_TIME_COST`             | P    | `3`     | argon2id passes. Tune with `python -m scripts.tune_argon2` to ~100–250 ms. |

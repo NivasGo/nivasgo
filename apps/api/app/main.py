@@ -13,6 +13,7 @@ from app.logging_setup import configure_logging
 from app.routers import (
     admin,
     auth,
+    authority,
     compliance,
     ledger,
     owner,
@@ -73,6 +74,9 @@ TAGS = [
     {"name": "admin", "description": "Platform staff operations (TOTP required): verification, moderation, "
                                       "bookings and disputes, finance, templates, integrations, flags, users "
                                       "and data requests, audit log. Reads of personal data are logged."},
+    {"name": "authority", "description": "Police and officials (TOTP required): read-only compliance for their "
+                                         "jurisdiction, and resident data only through approved, time-boxed requests "
+                                         "with a legal reference. Every view is logged (docs/adr/0023)."},
     {"name": "webhooks", "description": "Provider webhooks (WhatsApp, SES, payment gateways). "
                                         "Signature-verified, idempotent."},
 ]
@@ -94,7 +98,8 @@ errors.install(app)
 v1 = APIRouter(prefix="/v1", responses=errors.PROBLEM_RESPONSES)
 for r in (auth.router, users.router, properties.router, stays.router, ledger.router, compliance.router,
           uploads.router, public.router, shortlist.router,
-          requests.router, owner.router, payments.router, reviews.router, privacy.router, admin.router):
+          requests.router, owner.router, payments.router, reviews.router, privacy.router, admin.router,
+          authority.router, authority.admin_router, authority.public_router):
     v1.include_router(r)
 
 

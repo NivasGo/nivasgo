@@ -104,9 +104,10 @@ def make_user(db, phone, name=None, grants=(), *, client="web", mfa=False, email
         (phone, name, email or None, bool(email))).fetchone()[0]
     if password:
         db.execute("UPDATE users SET password_hash = %s WHERE id = %s", (_passwords.hash_password(password), uid))
-    for role, operator_id in grants:
-        db.execute("INSERT INTO role_grants (user_id, role, operator_id) VALUES (%s, %s, %s)",
-                   (uid, role, operator_id))
+    for role, scope_id in grants:  # operator id, or the authority org id for authority_user
+        db.execute("INSERT INTO role_grants (user_id, role, operator_id, authority_org_id) VALUES (%s, %s, %s, %s)",
+                   (uid, role, None if role == "authority_user" else scope_id,
+                    scope_id if role == "authority_user" else None))
     with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
         privileged = any(r in ("platform_admin", "support", "finance", "moderator", "authority_user")
                          for r, _ in grants)

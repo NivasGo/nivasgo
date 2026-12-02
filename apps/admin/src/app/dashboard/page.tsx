@@ -30,6 +30,11 @@ export default async function DashboardPage() {
     { label: "admin.ov.stuck", value: o?.payments_stuck, href: "/finance" },
     { label: "admin.ov.refunds", value: o?.refunds_unsettled, href: "/finance" },
     { label: "admin.ov.integrations", value: o?.integration_failures_24h, href: "/integrations" },
+    {
+      label: "admin.ov.authorityWaiting",
+      value: o?.authority_requests_waiting,
+      href: "/authority-requests",
+    },
   ];
 
   return (

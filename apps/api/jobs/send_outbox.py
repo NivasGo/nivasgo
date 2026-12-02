@@ -1,5 +1,6 @@
 """Notification worker: delivers notifications_outbox through the configured channel adapters and
-runs periodic jobs: request expiry (every minute) and cleanup (every 10 minutes). Locally all
+runs periodic jobs: request expiry and authority request expiry (every minute), cleanup and the monthly
+transparency report (every 10 minutes; the report is published once, on the 1st). Locally all
 adapters are dev adapters (log / Mailpit).
 
     python -m jobs.send_outbox          # one pass
@@ -12,6 +13,7 @@ import time
 import psycopg
 from psycopg.rows import dict_row
 
+from app import authority
 from app.config import require_startup_settings, settings
 from app.logging_setup import configure_logging
 from app.notifications.adapters import build_adapters
@@ -37,6 +39,7 @@ def main(loop: bool = False) -> None:
             with psycopg.connect(settings.database_url, row_factory=dict_row) as conn:
                 if time.monotonic() - last_expiry > EXPIRY_EVERY_SECONDS:
                     expire_due(conn)  # visits/bookings past their reply-by time, unpaid holds
+                    authority.expire(conn)  # undecided authority requests, ended access windows
                     conn.commit()
                     last_expiry = time.monotonic()
                 if time.monotonic() - last_reconcile > RECONCILE_EVERY_SECONDS:
@@ -47,6 +50,9 @@ def main(loop: bool = False) -> None:
                 sent = drain(conn, adapters)
                 if time.monotonic() - last_cleanup > CLEANUP_EVERY_SECONDS:
                     cleanup.run(conn)
+                    if month := authority.publish_transparency(conn):  # on the 1st: last month's report
+                        log.info("transparency report published for %s", month)
+                    conn.commit()
                     last_cleanup = time.monotonic()
         except psycopg.OperationalError as e:  # DB restarting: wait and retry
             log.warning("database unavailable: %s", type(e).__name__)

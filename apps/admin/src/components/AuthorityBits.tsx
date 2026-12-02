@@ -1,0 +1,22 @@
+import type { AuthorityRequest } from "@nivasgo/api-client";
+import { t, type Locale } from "@nivasgo/i18n";
+import { when } from "@/components/ui";
+
+/** "1 of 2 approvals", "Open until Thu, 3 Dec, 6:00 PM", "Expired 28 Nov", "Rejected"… with a reason. */
+export function RequestStatus({ locale, r }: { locale: Locale; r: AuthorityRequest }) {
+  const [text, tone] =
+    r.status === "requested"
+      ? [t(locale, "authp.status.waiting", { n: r.approvals }), "bg-warn-bg text-warn-text"]
+      : r.access_open
+        ? [
+            t(locale, "authp.status.open", { until: when(r.access_expires_at) }),
+            "bg-teal-50 text-teal-800",
+          ]
+        : [
+            t(locale, `authp.status.${r.status === "approved" ? "expired" : r.status}`, {
+              when: when(r.closed_at ?? r.access_expires_at),
+            }),
+            "bg-ground-muted text-ink-700",
+          ];
+  return <span className={`rounded-chip px-3 py-1 text-caption ${tone}`}>{text}</span>;
+}

@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 1248 to review
+## UI strings (packages/i18n/src/te.ts): 1378 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1257,6 +1257,136 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `reauth.help` | To keep your account safe, enter your password or a code we send to your mobile. | మీ ఖాతా సురక్షితంగా ఉండటానికి, మీ పాస్‌వర్డ్ లేదా మీ మొబైల్‌కు మేము పంపే కోడ్ ఇవ్వండి. | |
 | `reauth.helpCode` | To keep your account safe, enter the code we send to your mobile. | మీ ఖాతా సురక్షితంగా ఉండటానికి, మీ మొబైల్‌కు మేము పంపే కోడ్ ఇవ్వండి. | |
 | `reauth.confirm` | Confirm | నిర్ధారించండి | |
+| `admin.nav.authorityQueue` | Authority requests | అధికార సంస్థల అభ్యర్థనలు | |
+| `admin.nav.authorityOrgs` | Authority organisations | అధికార సంస్థలు | |
+| `admin.nav.authorityPortal` | Hostels in your zone | మీ జోన్‌లోని హాస్టళ్లు | |
+| `admin.nav.authorityRequests` | Resident details requests | నివాసితుల వివరాల అభ్యర్థనలు | |
+| `admin.ov.authorityWaiting` | Authority requests waiting | వేచి ఉన్న అధికార అభ్యర్థనలు | |
+| `authp.portal` | Authority portal | అధికారుల పోర్టల్ | |
+| `authp.loggedNotice` | Read-only · every view is logged and reported monthly | చదవడానికి మాత్రమే · ప్రతి వీక్షణ నమోదవుతుంది, ప్రతి నెలా నివేదించబడుతుంది | |
+| `authp.homeTitle` | Hostels on NivasGo in your zone | మీ జోన్‌లో NivasGoలోని హాస్టళ్లు | |
+| `authp.statHostels` | Hostels | హాస్టళ్లు | |
+| `authp.statPoliceReg` | Police registration on file | పోలీస్ రిజిస్ట్రేషన్ ఉన్నవి | |
+| `authp.statCctv` | CCTV not working / overdue | CCTV పనిచేయడం లేదు / తనిఖీ ఆలస్యం | |
+| `authp.statFireNoc` | Fire NOC missing or expired | ఫైర్ NOC లేదు లేదా గడువు ముగిసింది | |
+| `authp.complianceTitle` | Hostel compliance in your zone | మీ జోన్‌లో హాస్టళ్ల నిబంధనల పాటింపు | |
+| `authp.exportWatermarked` | Export (watermarked) | ఎగుమతి (వాటర్‌మార్క్‌తో) | |
+| `authp.requestDetails` | Request resident details | నివాసితుల వివరాలు అభ్యర్థించండి | |
+| `authp.filterAll` | All | అన్నీ | |
+| `authp.filterGirls` | Girls' hostels | అమ్మాయిల హాస్టళ్లు | |
+| `authp.filterBoys` | Boys' hostels | అబ్బాయిల హాస్టళ్లు | |
+| `authp.filterCoed` | Co-living | కో-లివింగ్ | |
+| `authp.colHostel` | Hostel | హాస్టల్ | |
+| `authp.colType` | Type · beds | రకం · బెడ్లు | |
+| `authp.colPoliceReg` | Police reg. | పోలీస్ రిజిస్ట్రేషన్ | |
+| `authp.colFireNoc` | Fire NOC | ఫైర్ NOC | |
+| `authp.colCctv` | CCTV check | CCTV తనిఖీ | |
+| `authp.colBadge` | Badge | బ్యాడ్జ్ | |
+| `authp.colRoomBed` | Room · bed | గది · బెడ్ | |
+| `authp.colName` | Name | పేరు | |
+| `authp.colPhone` | Phone | ఫోన్ | |
+| `authp.colId` | ID (masked) | గుర్తింపు (మాస్క్ చేసినది) | |
+| `authp.colAddress` | Permanent address | శాశ్వత చిరునామా | |
+| `authp.colWork` | Work / study | ఉద్యోగం / చదువు | |
+| `authp.colEmergency` | Emergency contact | అత్యవసర సంప్రదింపు | |
+| `authp.colStay` | Stay | నివాసం | |
+| `authp.doc.missing` | Missing | లేదు | |
+| `authp.doc.expired` | Expired | గడువు ముగిసింది | |
+| `authp.doc.unverified` | Under review | పరిశీలనలో ఉంది | |
+| `authp.doc.expiring` | Expiring soon | త్వరలో గడువు | |
+| `authp.doc.valid` | Valid | చెల్లుబాటులో ఉంది | |
+| `authp.cctvNever` | Never checked | ఎప్పుడూ తనిఖీ చేయలేదు | |
+| `authp.cctvOverdue` | Check overdue (7 days) | తనిఖీ ఆలస్యం (7 రోజులు) | |
+| `authp.gender.girls` | Girls | అమ్మాయిలు | |
+| `authp.gender.boys` | Boys | అబ్బాయిలు | |
+| `authp.gender.coed` | Co-living | కో-లివింగ్ | |
+| `authp.bedsOccupied` | {occupied} of {total} beds occupied | {total} బెడ్లలో {occupied} నిండాయి | |
+| `authp.badge.active` | Active | ఉంది | |
+| `authp.badge.pending` | Pending | పెండింగ్ | |
+| `authp.badge.none` | None | లేదు | |
+| `authp.noResidentData` | No resident information is shown here. Occupancy appears only as totals. | ఇక్కడ నివాసితుల వివరాలు చూపించబడవు. ఆక్యుపెన్సీ మొత్తాలుగా మాత్రమే కనిపిస్తుంది. | |
+| `authp.requestHelp` | Needs a legal reference and approval by two NivasGo officers. Access is read-only and ends automatically. | చట్టపరమైన రిఫరెన్స్, ఇద్దరు NivasGo అధికారుల ఆమోదం అవసరం. యాక్సెస్ చదవడానికి మాత్రమే, సమయం ముగియగానే ఆగిపోతుంది. | |
+| `authp.legalReference` | Legal reference / notice no. | చట్టపరమైన రిఫరెన్స్ / నోటీసు సంఖ్య | |
+| `authp.purpose` | Purpose | ఉద్దేశ్యం | |
+| `authp.purpose.missing_person` | Missing person inquiry | తప్పిపోయిన వ్యక్తి విచారణ | |
+| `authp.purpose.investigation` | Active investigation | జరుగుతున్న దర్యాప్తు | |
+| `authp.purpose.safety_inspection` | Safety inspection | భద్రతా తనిఖీ | |
+| `authp.scope` | Scope | పరిధి | |
+| `authp.scope.person` | One named person | పేరు చెప్పిన ఒక వ్యక్తి | |
+| `authp.scope.register` | One hostel register | ఒక హాస్టల్ రిజిస్టర్ | |
+| `authp.personName` | Person's full name | వ్యక్తి పూర్తి పేరు | |
+| `authp.personPhone` | Person's mobile (optional) | వ్యక్తి మొబైల్ (ఐచ్ఛికం) | |
+| `authp.hostel` | Hostel | హాస్టల్ | |
+| `authp.hostelAny` | Any hostel in my zone (one named person only) | నా జోన్‌లో ఏ హాస్టల్ అయినా (ఒక వ్యక్తికి మాత్రమే) | |
+| `authp.accessFor` | Access for | యాక్సెస్ వ్యవధి | |
+| `authp.hours` | {hours} hours | {hours} గంటలు | |
+| `authp.confidential` | Keep confidential: don't notify the hostel owner (reason required) | గోప్యంగా ఉంచండి: హాస్టల్ యజమానికి తెలియజేయవద్దు (కారణం అవసరం) | |
+| `authp.confidentialReason` | Reason for keeping it confidential | గోప్యంగా ఉంచడానికి కారణం | |
+| `authp.confidentialShort` | Confidential | గోప్యం | |
+| `authp.ownerNotTold` | The hostel owner is not told | హాస్టల్ యజమానికి తెలియజేయబడదు | |
+| `authp.submit` | Submit request | అభ్యర్థన పంపండి | |
+| `authp.yourRequests` | Your requests | మీ అభ్యర్థనలు | |
+| `authp.status.waiting` | {n} of 2 approvals | 2లో {n} ఆమోదాలు | |
+| `authp.status.open` | Open until {until} | {until} వరకు తెరిచి ఉంది | |
+| `authp.status.expired` | Expired {when} | {when}న గడువు ముగిసింది | |
+| `authp.status.rejected` | Not approved {when} | {when}న ఆమోదించలేదు | |
+| `authp.status.revoked` | Access ended {when} | {when}న యాక్సెస్ ముగించబడింది | |
+| `authp.requestedAt` | Requested | అభ్యర్థించిన సమయం | |
+| `authp.closedBecause` | Reason: {reason} | కారణం: {reason} | |
+| `authp.residents` | Residents covered by this request ({n}) | ఈ అభ్యర్థన పరిధిలోని నివాసితులు ({n}) | |
+| `authp.readOnly` | Read-only. Use only for the stated purpose. Every view and export is logged and counted in the monthly transparency report. | చదవడానికి మాత్రమే. పేర్కొన్న ఉద్దేశ్యానికే వాడండి. ప్రతి వీక్షణ, ఎగుమతి నమోదవుతుంది, నెలవారీ పారదర్శకత నివేదికలో లెక్కించబడుతుంది. | |
+| `authp.nobodyFound` | Nobody in your zone matches this request. | మీ జోన్‌లో ఈ అభ్యర్థనకు సరిపోయేవారు ఎవరూ లేరు. | |
+| `authp.now` | now | ప్రస్తుతం | |
+| `authp.queueHelp` | Two different NivasGo officers must approve; the officer who asked can never approve. Check the legal reference against the organisation and the scope against the purpose. | ఇద్దరు వేర్వేరు NivasGo అధికారులు ఆమోదించాలి; అడిగిన అధికారి ఎప్పుడూ ఆమోదించలేరు. చట్టపరమైన రిఫరెన్స్‌ను సంస్థతో, పరిధిని ఉద్దేశ్యంతో సరిచూడండి. | |
+| `authp.queue.waiting` | Waiting for approval | ఆమోదం కోసం వేచి ఉన్నవి | |
+| `authp.queue.open` | Access open | యాక్సెస్ తెరిచి ఉంది | |
+| `authp.queue.closed` | Closed | ముగిసినవి | |
+| `authp.officer` | Officer | అధికారి | |
+| `authp.approvals` | Approvals | ఆమోదాలు | |
+| `authp.approveNote` | Note (optional): what you checked | గమనిక (ఐచ్ఛికం): మీరు ఏమి సరిచూశారు | |
+| `authp.approve` | Approve | ఆమోదించండి | |
+| `authp.reject` | Don't approve | ఆమోదించవద్దు | |
+| `authp.revoke` | End access now | ఇప్పుడే యాక్సెస్ ముగించండి | |
+| `authp.reasonOfficer` | Reason (the officer sees it) | కారణం (అధికారికి కనిపిస్తుంది) | |
+| `authp.kind.police` | Police | పోలీస్ | |
+| `authp.kind.municipal` | Municipal | మున్సిపల్ | |
+| `authp.kind.other` | Other authority | ఇతర అధికార సంస్థ | |
+| `authp.officers` | {n} officers | {n} అధికారులు | |
+| `authp.inactive` | Switched off | నిలిపివేయబడింది | |
+| `authp.removeOfficer` | Remove officer | అధికారిని తొలగించండి | |
+| `authp.officerPhone` | Officer's mobile number | అధికారి మొబైల్ నంబర్ | |
+| `authp.addOfficer` | Add officer | అధికారిని చేర్చండి | |
+| `authp.editLocalities` | Change localities | ప్రాంతాలు మార్చండి | |
+| `authp.saveLocalities` | Save localities | ప్రాంతాలు సేవ్ చేయండి | |
+| `authp.newOrg` | New organisation | కొత్త సంస్థ | |
+| `authp.city` | City | నగరం | |
+| `authp.orgName` | Name (e.g. Cyberabad Police, Madhapur) | పేరు (ఉదా. సైబరాబాద్ పోలీస్, మాదాపూర్) | |
+| `authp.orgKind` | Kind | రకం | |
+| `authp.jurisdictionName` | Jurisdiction (e.g. Madhapur Zone) | అధికార పరిధి (ఉదా. మాదాపూర్ జోన్) | |
+| `authp.localities` | Localities it covers | దాని పరిధిలోని ప్రాంతాలు | |
+| `authp.createOrg` | Create organisation | సంస్థను సృష్టించండి | |
+| `tp.title` | Transparency report | పారదర్శకత నివేదిక | |
+| `tp.intro` | How often police and officials asked NivasGo for resident details, what we approved and what was shown. Counts only; published on the 1st for the month before. | పోలీసులు, అధికారులు NivasGoని నివాసితుల వివరాల కోసం ఎన్నిసార్లు అడిగారు, మేము ఏవి ఆమోదించాము, ఏమి చూపించాము. సంఖ్యలు మాత్రమే; ప్రతి నెల 1వ తేదీన గత నెలది ప్రచురిస్తాము. | |
+| `tp.rule1` | Every request needs a legal reference and two NivasGo officers' approval. | ప్రతి అభ్యర్థనకు చట్టపరమైన రిఫరెన్స్, ఇద్దరు NivasGo అధికారుల ఆమోదం అవసరం. | |
+| `tp.rule2` | Access is read-only and ends after 24 or 72 hours. | యాక్సెస్ చదవడానికి మాత్రమే, 24 లేదా 72 గంటల తర్వాత ముగుస్తుంది. | |
+| `tp.rule3` | Officers see only hostels in their own jurisdiction. | అధికారులు తమ పరిధిలోని హాస్టళ్లను మాత్రమే చూడగలరు. | |
+| `tp.rule4` | The hostel owner is told, unless the officer gives a reason not to. | అధికారి కారణం చెప్పకపోతే, హాస్టల్ యజమానికి తెలియజేస్తాము. | |
+| `tp.none` | No report yet. The first one is published on the 1st of next month. | ఇంకా నివేదిక లేదు. మొదటిది వచ్చే నెల 1వ తేదీన ప్రచురిస్తాము. | |
+| `tp.received` | Requests received | అందిన అభ్యర్థనలు | |
+| `tp.approved` | Approved | ఆమోదించినవి | |
+| `tp.rejected` | Not approved | ఆమోదించనివి | |
+| `tp.revoked` | Access ended early | ముందుగానే ముగించిన యాక్సెస్ | |
+| `tp.expired` | Expired without a decision | నిర్ణయం లేకుండా గడువు ముగిసినవి | |
+| `tp.confidential` | Owner not told (with a reason) | యజమానికి తెలియజేయనివి (కారణంతో) | |
+| `tp.people` | People whose details were shown | వివరాలు చూపించిన వ్యక్తులు | |
+| `tp.hostels` | Hostels concerned | సంబంధిత హాస్టళ్లు | |
+| `tp.exportsResidents` | Resident exports (watermarked) | నివాసితుల ఎగుమతులు (వాటర్‌మార్క్‌తో) | |
+| `tp.exportsCompliance` | Compliance exports (no resident data) | నిబంధనల ఎగుమతులు (నివాసితుల వివరాలు లేవు) | |
+| `tp.authorities` | Authorities that asked | అడిగిన అధికార సంస్థలు | |
+| `tp.median` | Median hours to approval | ఆమోదానికి పట్టిన మధ్యస్థ గంటలు | |
+| `tp.byPurpose` | By purpose: | ఉద్దేశ్యం వారీగా: | |
+| `tp.byScope` | By scope: | పరిధి వారీగా: | |
+| `tp.byKind` | By authority: | అధికార సంస్థ వారీగా: | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 14 to review
 
@@ -1322,7 +1452,7 @@ template approved by Meta. Settle the wording here before registering them.
 | `availability.weekly_check` / whatsapp | {property}: {beds} బెడ్లు ఖాళీగా చూపిస్తున్నాయి. సరైతే 'అవును' అని పంపండి. | |
 | `system.test_email` / email_ses | ఇది NivasGo నుండి పరీక్ష ఇమెయిల్ ({env}). | |
 
-## PDF labels (apps/api/app/pdf_text.py): 46 to review
+## PDF labels (apps/api/app/pdf_text.py): 72 to review
 
 | Label | Telugu draft | Corrected Telugu |
 |---|---|---|
@@ -1372,3 +1502,29 @@ template approved by Meta. Settle the wording here before registering them.
 | `METHOD_NETBANKING_TE` | నెట్ బ్యాంకింగ్ | |
 | `METHOD_WALLET_TE` | వాలెట్ | |
 | `METHOD_OTHER_TE` | ఇతర | |
+| `AUTH_COMPLIANCE_TITLE_TE` | హాస్టళ్ల నిబంధనల పాటింపు | |
+| `AUTH_RESIDENTS_TITLE_TE` | ఈ అభ్యర్థన కింద చూపిన నివాసితులు | |
+| `AUTH_NO_RESIDENTS_TE` | నివాసితుల వివరాలు లేవు. ఆక్యుపెన్సీ మొత్తాలు మాత్రమే. | |
+| `AUTH_EXPORT_ID_TE` | ఎగుమతి {id} | |
+| `AUTH_DO_NOT_SHARE_TE` | గోప్యం: ఎవరితోనూ పంచుకోవద్దు | |
+| `AUTH_COL_HOSTEL_TE` | హాస్టల్ | |
+| `AUTH_COL_TYPE_TE` | రకం | |
+| `AUTH_COL_BEDS_TE` | నిండిన బెడ్లు | |
+| `AUTH_COL_POLICE_REG_TE` | పోలీస్ రిజిస్ట్రేషన్ | |
+| `AUTH_COL_FIRE_NOC_TE` | ఫైర్ NOC | |
+| `AUTH_COL_CCTV_TE` | CCTV తనిఖీ | |
+| `AUTH_COL_BADGE_TE` | బ్యాడ్జ్ | |
+| `AUTH_COL_MOVE_OUT_TE` | వెళ్లిపోవడం | |
+| `AUTH_DOC_MISSING_TE` | లేదు | |
+| `AUTH_DOC_EXPIRED_TE` | గడువు ముగిసింది | |
+| `AUTH_DOC_UNVERIFIED_TE` | పరిశీలనలో ఉంది | |
+| `AUTH_DOC_EXPIRING_TE` | త్వరలో గడువు | |
+| `AUTH_DOC_VALID_TE` | చెల్లుబాటులో ఉంది | |
+| `AUTH_CCTV_NEVER_TE` | ఎప్పుడూ తనిఖీ చేయలేదు | |
+| `AUTH_CCTV_OVERDUE_TE` | ఆలస్యం | |
+| `AUTH_GENDER_GIRLS_TE` | అమ్మాయిలు | |
+| `AUTH_GENDER_BOYS_TE` | అబ్బాయిలు | |
+| `AUTH_GENDER_COED_TE` | కో-లివింగ్ | |
+| `AUTH_BADGE_ACTIVE_TE` | ఉంది | |
+| `AUTH_BADGE_PENDING_TE` | పెండింగ్ | |
+| `AUTH_BADGE_NONE_TE` | లేదు | |

@@ -29,6 +29,9 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           <Link href="/shortlist" className={link}>
             {t(locale, "nav.shortlist")}
           </Link>
+          <Link href="/transparency" className={link}>
+            {t(locale, "tp.title")}
+          </Link>
         </div>
         <div className="flex flex-col gap-1">
           <b>{t(locale, "footer.forOwners")}</b>

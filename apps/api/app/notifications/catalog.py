@@ -220,6 +220,10 @@ DISPUTE_RESOLVED_EN = "NivasGo: About the problem you reported with {property}: 
 DISPUTE_RESOLVED_TE = "NivasGo: {property} గురించి మీరు చెప్పిన సమస్యపై: {resolution}"
 DATA_REQUEST_CLOSED_EN = "NivasGo: Your data request is closed. {outcome}"
 DATA_REQUEST_CLOSED_TE = "NivasGo: మీ డేటా అభ్యర్థన ముగిసింది. {outcome}"
+AUTHORITY_ACCESS_NOTICE_EN = ("NivasGo: {org} viewed resident details for {property} under request {reference}, "
+                              "approved by two NivasGo officers. Questions: reply to this message.")
+AUTHORITY_ACCESS_NOTICE_TE = ("NivasGo: {reference} అభ్యర్థన కింద {org} {property} నివాసితుల వివరాలు చూసింది. "
+                              "ఇద్దరు NivasGo అధికారులు ఆమోదించారు. ప్రశ్నలుంటే ఈ సందేశానికి జవాబు ఇవ్వండి.")
 
 # event -> (category, variables, en, te, email subject en, email subject te)
 REQUEST_EVENTS = {
@@ -264,6 +268,9 @@ REQUEST_EVENTS = {
                          "Reply to the problem you reported", "మీరు చెప్పిన సమస్యకు జవాబు"),
     "data_request.closed": ("system", ("outcome",), DATA_REQUEST_CLOSED_EN, DATA_REQUEST_CLOSED_TE,
                             "Your data request", "మీ డేటా అభ్యర్థన"),
+    "authority.access_notice": ("system", ("org", "property", "reference"), AUTHORITY_ACCESS_NOTICE_EN,
+                                AUTHORITY_ACCESS_NOTICE_TE, "Resident details viewed by an authority",
+                                "అధికార సంస్థ నివాసితుల వివరాలు చూసింది"),
     "payment.refund": ("payments", ("amount", "property", "reason"), PAYMENT_REFUND_EN, PAYMENT_REFUND_TE,
                        "Booking amount refund", "బుకింగ్ మొత్తం వాపసు"),
 }

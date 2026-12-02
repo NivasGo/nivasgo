@@ -6,15 +6,17 @@ import { requireAdmin } from "@/lib/guard";
 import { getLocale } from "@/lib/locale";
 
 export type PlatformRole = "platform_admin" | "support" | "finance" | "moderator";
+export type ConsoleRole = PlatformRole | "authority_user";
 
 const ALL: PlatformRole[] = ["platform_admin", "support", "finance", "moderator"];
 const ADMIN: PlatformRole[] = ["platform_admin"];
 const SUPPORT: PlatformRole[] = ["platform_admin", "support"];
 const FINANCE: PlatformRole[] = ["platform_admin", "finance"];
 const MODERATION: PlatformRole[] = ["platform_admin", "moderator"];
+const OFFICER: ConsoleRole[] = ["authority_user"];
 
 /** Console sections and who may open them (the API enforces the same roles). */
-export const SECTIONS: { href: string; label: MessageKey; roles: PlatformRole[] }[] = [
+export const SECTIONS: { href: string; label: MessageKey; roles: ConsoleRole[] }[] = [
   { href: "/dashboard", label: "admin.nav.overview", roles: ALL },
   { href: "/verification", label: "admin.nav.verification", roles: ADMIN },
   { href: "/photos", label: "admin.nav.photos", roles: MODERATION },
@@ -27,7 +29,22 @@ export const SECTIONS: { href: string; label: MessageKey; roles: PlatformRole[] 
   { href: "/users", label: "admin.nav.users", roles: SUPPORT },
   { href: "/audit", label: "admin.nav.audit", roles: ADMIN },
   { href: "/flags", label: "admin.nav.flags", roles: ALL },
+  { href: "/authority-requests", label: "admin.nav.authorityQueue", roles: ADMIN },
+  { href: "/authority-orgs", label: "admin.nav.authorityOrgs", roles: ADMIN },
+  // Police and officials (docs/adr/0023): their own portal, nothing else.
+  { href: "/authority", label: "admin.nav.authorityPortal", roles: OFFICER },
+  { href: "/authority/requests", label: "admin.nav.authorityRequests", roles: OFFICER },
 ];
+
+/** Police and officials with no platform role: the console shows them the authority portal only. */
+export function isOfficerOnly(user: Me): boolean {
+  return hasRole(user, "authority_user") && !hasRole(user, ...ALL);
+}
+
+/** Where a person lands after login, and when a section is not theirs. */
+export function homeFor(user: Me): string {
+  return isOfficerOnly(user) ? "/authority" : "/dashboard";
+}
 
 export function canOpen(user: Me, href: string): boolean {
   const section = SECTIONS.find((s) => s.href === href);
@@ -41,7 +58,7 @@ export async function adminPage(href: string): Promise<{
   client: Awaited<ReturnType<typeof sessionClient>>;
 }> {
   const user = await requireAdmin("ready");
-  if (!canOpen(user, href)) redirect("/dashboard");
+  if (!canOpen(user, href)) redirect(homeFor(user));
   return { user, locale: await getLocale(), client: await sessionClient(ADMIN_SESSION) };
 }
 

@@ -294,6 +294,22 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
         (now_ist() + timedelta(days=6)).date(), 6, None, "IT employee", "Infosys", "Demo Tenant"))
 
     seed_reviews(conn, rng)
+
+    # Authority access (docs/adr/0023): a fictional police organisation covering three localities, one officer
+    # (authority portal in the admin console) and a second platform admin, since approval needs two.
+    org = conn.execute(
+        """INSERT INTO authority_orgs (name, kind, jurisdiction, city_slug)
+           VALUES ('Demo Police Station (fictional)', 'police', 'Gachibowli Zone', 'hyderabad') RETURNING id"""
+    ).fetchone()["id"]
+    conn.execute("""INSERT INTO authority_jurisdictions (org_id, locality_id)
+                    SELECT %s, id FROM localities
+                    WHERE city_slug = 'hyderabad' AND slug IN ('gachibowli', 'madhapur', 'kondapur')""", (org,))
+    officer = make_user(conn, "+919000019996", "Demo Inspector", "en", [])
+    conn.execute("INSERT INTO role_grants (user_id, role, authority_org_id) VALUES (%s, 'authority_user', %s)",
+                 (officer, org))
+    make_user(conn, "+919000019995", "Demo Admin 2", "en", [("platform_admin", None)])
+    logins += ["+919000019996  Demo Inspector: admin console, authority portal (OTP + TOTP)",
+               "+919000019995  Demo Admin 2: admin console; the second approval for authority requests"]
     return logins
 
 
