@@ -30,7 +30,8 @@ and the log scrubber did not cover phone numbers, emails or Aadhaar-like numbers
 How it works:
 
 - The roles are group roles (NOLOGIN). Each environment creates its own login users and makes them
-  members (`docs/runbooks/database-roles.md`; Terraform does this for staging and production).
+  members (`docs/runbooks/database-roles.md`; a manual step after the first apply, so no password is in
+  Terraform state).
 - `db/grants.sql` is re-applied after every migration run, so a table added later gets the same rules
   without a manual grant. A new table stays invisible to reporting until it is added to the list.
 - The append-only triggers stay. The grants are a second, independent lock.

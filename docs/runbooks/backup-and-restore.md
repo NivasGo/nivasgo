@@ -1,0 +1,98 @@
+# Backup and restore
+
+## Targets
+
+| Target                             | Value          | How it is met                                                                                                                                      |
+| ---------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **RPO** (data we may lose)         | **15 minutes** | RDS point-in-time recovery from continuous WAL archiving (restorable to within about 5 minutes); daily AWS Backup snapshots as a second copy       |
+| **RTO** (time to be serving again) | **4 hours**    | Restore a new instance from PITR or a snapshot (typically 20–60 min for our size), run the drill checks on it, point the services at it, re-deploy |
+
+Both are proposals for launch. The restore drill measures the real numbers each quarter; record them in the
+table at the end.
+
+## What is backed up (infra/terraform)
+
+- **Postgres (RDS, PostgreSQL 16 + PostGIS).**
+  - Automated backups with point-in-time recovery: 14 days in production, 7 in staging.
+  - AWS Backup daily snapshots at about 02:30 IST, kept 35 days, in their own vault.
+  - Storage encrypted (KMS). Deletion protection on; a final snapshot is taken if the instance is ever deleted.
+- **Files (Cloudflare R2).**
+  - `nivasgo-private`: R2 has no object versioning. Instead, a 7-day bucket lock on the `files/` prefix
+    (processed documents and files) stops those objects being deleted or overwritten for 7 days after they
+    were written. Incomplete multipart uploads are cleaned after 1 day.
+  - Not locked: `raw/` (originals that still carry EXIF/location are deleted straight after processing;
+    ID-document PDFs are stored there too) and `photos/` (rejected photos are deleted at once). Locking
+    those needs app changes first (infra/terraform/README.md).
+  - DPDP erasure of a locked file completes within 7 days of the request (to confirm with counsel).
+  - A versioned S3 copy of the whole bucket would be the paid alternative.
+  - `nivasgo-media` holds only approved photos, which can be re-derived from the private originals.
+- **Not backed up on purpose.** Rate-limit events, idempotency keys and expired sessions: they are
+  rebuilt or expire on their own.
+- **Secrets.** In AWS Secrets Manager, which keeps versions. They are never in a database backup.
+
+## Restore the database (production)
+
+Decide first: **point in time** (a bad change, a deletion: pick a time just before it) or **latest**
+(the instance is lost).
+
+1. **Freeze writes if data is wrong:** pause the worker (ECS desired count 0) and switch
+   `bookings.requests` and `payments.online` off (docs/runbooks/incident-and-breach.md, section 4).
+2. **Restore to a new instance**, never over the old one:
+   - AWS console: RDS, the instance, Actions, **Restore to point in time**. Or AWS Backup, the vault, the
+     recovery point, **Restore**.
+   - Same subnet group, security group, parameter group and KMS key; name it `nivasgo-prod-restore-<date>`.
+3. **Run the drill checks** on the restored instance (below, with `SOURCE_DSN` pointing at it). They must pass.
+4. **Point the services at it:**
+   - Update the `DATABASE_URL` and `MIGRATION_DATABASE_URL` secrets (new host).
+   - Force a new deployment of api, worker and the scheduled jobs.
+   - Run the migrate task (no-op if up to date).
+5. **Check:** `/v1/health`, a search, an owner login, and today's payments against the gateway dashboard
+   (reconciliation job).
+6. **Payments after the restore point:** the reconciliation job re-fetches gateway payments and refunds.
+   Check that every webhook received after the restore time is present; replay any missing ones from
+   the gateway dashboard. The ledger is append-only, so nothing is double-counted (unique provider ids).
+7. **Switch features back on**, resume the worker. Keep the old instance (stopped) for 7 days as evidence,
+   then delete it with a final snapshot.
+
+## Restore drill (quarterly, and after any restore)
+
+`scripts/restore_drill/restore_drill.sh` restores a database into a scratch database, runs smoke checks
+(`checks.sql`), prints how long each step took (the RTO for this size) and how old the newest record is
+(the RPO actually achieved), then drops the scratch database.
+
+What the checks prove:
+
+- Every migration in the repo is present.
+- The append-only triggers, the no-double-booking exclusion constraints, the masked-Aadhaar CHECK and
+  PostGIS came back.
+- Every table and view can be read.
+- The money views compute.
+- The least-privilege grants re-apply (when the roles exist).
+
+Any failure stops the drill with a non-zero exit code.
+
+**Locally** (against the dev database; read-only on the source):
+
+```bash
+MSYS_NO_PATHCONV=1 docker compose -f infra/docker-compose.yml run --rm --no-deps -T \
+  -v "$(pwd -W)/scripts/restore_drill:/drill:ro" -v "$(pwd -W)/apps/api/db:/apidb:ro" \
+  -e SOURCE_DSN=postgresql://postgres:postgres@db:5432/nivasgo \
+  -e MIGRATIONS_DIR=/apidb/migrations -e GRANTS_FILE=/apidb/grants.sql \
+  --entrypoint bash db /drill/restore_drill.sh
+```
+
+**Staging or production drill:**
+
+1. Restore the latest PITR point to a new instance, as above (step 2), named `nivasgo-<env>-drill-<date>`.
+2. From the bastion or an ECS one-off task using the `postgis/postgis:16` image, run the script with
+   `SOURCE_DSN` set to the drill instance (owner credentials from Secrets Manager),
+   `REPORT_FILE=/tmp/drill.json`, plus `MIGRATIONS_DIR` and `GRANTS_FILE` from the release.
+3. Record the restore time from AWS (step 1) plus the script's `total_rto`, and `data_age_seconds_at_restore`
+   (the RPO measured against the restore point you chose).
+4. Delete the drill instance (no final snapshot).
+
+## Drill log
+
+| Date       | Environment | Source             | Restore (AWS) | Script total | Data age at restore point | Result | By     |
+| ---------- | ----------- | ------------------ | ------------- | ------------ | ------------------------- | ------ | ------ |
+| 2026-12-02 | local dev   | live dev DB (dump) | n/a           | 5 s          | 72 s                      | passed | Claude |

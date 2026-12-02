@@ -1,0 +1,72 @@
+# Copy to staging.tfvars (git-ignored) and fill in. NO secrets here: secret values go into Secrets
+# Manager out of band; the Cloudflare token comes from CLOUDFLARE_API_TOKEN, AWS credentials from your
+# AWS profile.
+
+region = "ap-south-1" # or "ap-south-2" (Hyderabad), see README
+
+cloudflare_account_id = "<cloudflare account id>"
+cloudflare_zone_id    = "<zone id of the NivasGo domain>"
+
+# One level below the zone (free Universal SSL covers *.domain only).
+hostnames = {
+  web   = "staging.example.in"
+  admin = "staging-admin.example.in"
+  api   = "staging-api.example.in"
+  media = "staging-media.example.in"
+}
+
+# Production owns the zone-wide settings, WAF and rate limits (and lists staging-admin there).
+manage_cloudflare_zone = false
+
+certificate_arn = "arn:aws:acm:ap-south-1:<account>:certificate/<id>" # covers the three hostnames above
+image_tag       = "<git sha>"
+
+# --- Sizing (load-test target: 200 req/s search, p95 < 300 ms) -------------------------------------------
+db_instance_class        = "db.t4g.medium"
+db_multi_az              = false
+db_backup_retention_days = 7
+nat_gateway_count        = 1
+
+services = {
+  api    = { cpu = 1024, memory = 2048, desired_count = 2 } # 2 x (1 vCPU, 2 GB)
+  worker = { cpu = 512, memory = 1024, desired_count = 1 }
+  web    = { cpu = 512, memory = 1024, desired_count = 1 }
+  admin  = { cpu = 256, memory = 512, desired_count = 1 }
+}
+api_autoscaling = null # fixed count so load-test runs are comparable
+
+# --- Non-secret settings (SSM). APP_ENV, S3_*, MEDIA_PUBLIC_BASE_URL, WEB_BASE_URL, EMAIL_ADAPTER=ses,
+# SES_REGION and TRUST_PROXY_HEADERS are set by Terraform. See docs/runbooks/go-live-config.md. ----------
+api_settings = {
+  SMS_ADAPTER               = "msg91"
+  WHATSAPP_ADAPTER          = "cloud_api"
+  PUSH_ADAPTER              = "expo"
+  WA_PHONE_NUMBER_ID        = "<meta phone number id>"
+  DLT_ENTITY_ID             = "<TRAI DLT entity id>"
+  SMS_SENDER_HEADER         = "NIVSGO"
+  EMAIL_FROM                = "NivasGo <no-reply@example.in>"
+  SES_CONFIGURATION_SET     = ""
+  MAPS_PROVIDER             = "simulated"
+  PAYMENTS_PROVIDER         = "simulated"
+  ALLOW_SIMULATED_PAYMENTS  = "true" # staging only; the API refuses this in production
+  TERMS_VERSION             = "2027-01"
+  PRIVACY_NOTICE_VERSION    = "2027-01"
+  NOTIFICATION_PROVIDER_IDS = "{}"
+}
+
+web_settings = {
+  ANDROID_CERT_SHA256 = ""
+  APPLE_TEAM_ID       = ""
+}
+
+# Secrets that already hold a value (the core ones are always injected).
+enabled_optional_secrets = [
+  "msg91-auth-key",
+  "wa-access-token",
+  "wa-app-secret",
+  "wa-verify-token",
+  "payments-simulated-secret",
+]
+
+otel_exporter_endpoint = "" # empty = telemetry off
+alarm_email            = "" # e.g. an ops mailbox; empty = no subscription

@@ -1,10 +1,8 @@
 import type { NextConfig } from "next";
+import { securityHeaders as headersFor } from "@nivasgo/web-session/csp";
 
-const securityHeaders = [
-  { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "DENY" },
-  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-];
+// HSTS, Permissions-Policy, frame and referrer rules; the per-request CSP (nonce) is set in src/proxy.ts.
+const securityHeaders = headersFor("web");
 
 const config: NextConfig = {
   // Workspace packages ship TypeScript source; Next compiles them.

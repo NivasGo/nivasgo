@@ -1,0 +1,134 @@
+# NivasGo staging. Same composition as envs/production; only variables differ (variables.tf defaults
+# and the env's *.tfvars). Init with a partial S3 backend config, see infra/terraform/README.md.
+
+terraform {
+  required_version = ">= 1.13.0"
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "6.72.0"
+    }
+    cloudflare = {
+      source  = "cloudflare/cloudflare"
+      version = "5.29.0"
+    }
+  }
+
+  # bucket, key and region come from -backend-config at init. State locking uses an S3 lock file.
+  backend "s3" {
+    use_lockfile = true
+    encrypt      = true
+  }
+}
+
+provider "aws" {
+  region = var.region
+
+  default_tags {
+    tags = {
+      Project     = "nivasgo"
+      Environment = var.environment
+      ManagedBy   = "terraform"
+    }
+  }
+}
+
+# Token from the CLOUDFLARE_API_TOKEN environment variable (never in tfvars).
+provider "cloudflare" {}
+
+data "cloudflare_ip_ranges" "this" {}
+
+locals {
+  name = "nivasgo-${var.environment}"
+}
+
+module "network" {
+  source = "../../modules/network"
+
+  name                   = local.name
+  vpc_cidr               = var.vpc_cidr
+  nat_gateway_count      = var.nat_gateway_count
+  alb_ingress_ipv4_cidrs = data.cloudflare_ip_ranges.this.ipv4_cidrs
+}
+
+module "database" {
+  source = "../../modules/database"
+
+  name                    = local.name
+  subnet_ids              = module.network.private_subnet_ids
+  security_group_id       = module.network.security_group_ids.db
+  instance_class          = var.db_instance_class
+  multi_az                = var.db_multi_az
+  allocated_storage       = var.db_allocated_storage
+  max_allocated_storage   = var.db_max_allocated_storage
+  backup_retention_period = var.db_backup_retention_days
+}
+
+module "storage" {
+  source = "../../modules/storage"
+
+  account_id            = var.cloudflare_account_id
+  zone_id               = var.cloudflare_zone_id
+  bucket_suffix         = var.bucket_suffix
+  media_hostname        = var.hostnames.media
+  upload_cors_origins   = ["https://${var.hostnames.web}", "https://${var.hostnames.admin}"]
+  private_lock_days     = var.r2_private_lock_days
+  private_lock_prefixes = var.r2_private_lock_prefixes
+}
+
+module "app" {
+  source = "../../modules/app"
+
+  name               = local.name
+  environment        = var.environment
+  region             = var.region
+  vpc_id             = module.network.vpc_id
+  public_subnet_ids  = module.network.public_subnet_ids
+  private_subnet_ids = module.network.private_subnet_ids
+  security_group_ids = module.network.security_group_ids
+  certificate_arn    = var.certificate_arn
+  hostnames = {
+    web   = var.hostnames.web
+    admin = var.hostnames.admin
+    api   = var.hostnames.api
+  }
+
+  image_tag        = var.image_tag
+  cpu_architecture = var.cpu_architecture
+  services         = var.services
+  api_autoscaling  = var.api_autoscaling
+
+  storage = {
+    private_bucket        = module.storage.private_bucket
+    media_bucket          = module.storage.media_bucket
+    s3_endpoint_url       = module.storage.s3_endpoint_url
+    media_public_base_url = module.storage.media_public_base_url
+  }
+  api_settings             = var.api_settings
+  web_settings             = var.web_settings
+  admin_settings           = var.admin_settings
+  otel_exporter_endpoint   = var.otel_exporter_endpoint
+  enabled_optional_secrets = var.enabled_optional_secrets
+
+  db_instance_id          = module.database.instance_id
+  alarm_email             = var.alarm_email
+  alb_deletion_protection = var.alb_deletion_protection
+}
+
+module "edge" {
+  source = "../../modules/edge"
+
+  zone_id         = var.cloudflare_zone_id
+  origin_hostname = module.app.alb_dns_name
+  hostnames = {
+    web   = var.hostnames.web
+    admin = var.hostnames.admin
+    api   = var.hostnames.api
+  }
+  manage_zone             = var.manage_cloudflare_zone
+  admin_hostnames         = var.waf_admin_hostnames
+  admin_allowed_countries = var.admin_allowed_countries
+  rate_limits             = var.rate_limits
+  enable_managed_waf      = var.enable_managed_waf
+}

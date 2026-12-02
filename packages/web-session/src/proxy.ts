@@ -6,15 +6,18 @@
  *   token re-used within 10 s (409 refresh_superseded): neither logs the user out.
  * - Refresh refused (revoked, reused, idle timeout, expired) -> cookies cleared.
  * - API unreachable -> request passes through unchanged (no logout on a network blip).
+ * - Every page gets a strict Content-Security-Policy with a fresh nonce (src/csp.ts): set on the request
+ *   (Next.js reads the nonce from it for its own scripts; pages can read `x-nonce`) and on the response.
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { createApiClient, problemCode, refresh, type AuthResult } from "@nivasgo/api-client";
 import { apiUrl, cookieOptions, type SessionConfig } from "./config";
+import { cspFromEnv, newNonce, type AppKind } from "./csp";
 import { needsRefresh } from "./jwt";
 
 type Outcome = { kind: "ok"; result: AuthResult } | { kind: "keep" } | { kind: "clear" };
 
-export function createSessionProxy(config: SessionConfig) {
+export function createSessionProxy(config: SessionConfig, app: AppKind) {
   const inflight = new Map<string, Promise<Outcome>>();
 
   async function doRefresh(token: string): Promise<Outcome> {
@@ -34,9 +37,21 @@ export function createSessionProxy(config: SessionConfig) {
   }
 
   return async function proxy(request: NextRequest): Promise<NextResponse> {
+    const nonce = newNonce();
+    const csp = cspFromEnv(app, nonce);
+    request.headers.set("x-nonce", nonce);
+    request.headers.set("Content-Security-Policy", csp);
+    const res = await session(request);
+    res.headers.set("Content-Security-Policy", csp);
+    return res;
+  };
+
+  async function session(request: NextRequest): Promise<NextResponse> {
+    // Always pass the request headers on, so the nonce reaches the page.
+    const pass = () => NextResponse.next({ request: { headers: request.headers } });
     const access = request.cookies.get(config.accessCookie)?.value;
     const refreshToken = request.cookies.get(config.refreshCookie)?.value;
-    if (!refreshToken || !needsRefresh(access)) return NextResponse.next();
+    if (!refreshToken || !needsRefresh(access)) return pass();
 
     let pending = inflight.get(refreshToken);
     if (!pending) {
@@ -46,11 +61,11 @@ export function createSessionProxy(config: SessionConfig) {
     }
     const outcome = await pending;
 
-    if (outcome.kind === "keep") return NextResponse.next();
+    if (outcome.kind === "keep") return pass();
     if (outcome.kind === "clear") {
       request.cookies.delete(config.accessCookie);
       request.cookies.delete(config.refreshCookie);
-      const res = NextResponse.next({ request: { headers: request.headers } });
+      const res = pass();
       res.cookies.delete(config.accessCookie);
       res.cookies.delete(config.refreshCookie);
       return res;
@@ -59,7 +74,7 @@ export function createSessionProxy(config: SessionConfig) {
     // Pass the new access token to this request's rendering, and persist both in the browser.
     request.cookies.set(config.accessCookie, result.access_token);
     request.cookies.set(config.refreshCookie, result.refresh_token);
-    const res = NextResponse.next({ request: { headers: request.headers } });
+    const res = pass();
     res.cookies.set(
       config.accessCookie,
       result.access_token,
@@ -71,5 +86,5 @@ export function createSessionProxy(config: SessionConfig) {
       cookieOptions(config, result.refresh_token_expires_at),
     );
     return res;
-  };
+  }
 }

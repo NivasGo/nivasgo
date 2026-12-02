@@ -1,12 +1,8 @@
 import type { NextConfig } from "next";
+import { securityHeaders as headersFor } from "@nivasgo/web-session/csp";
 
-const securityHeaders = [
-  { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "DENY" },
-  { key: "Referrer-Policy", value: "no-referrer" },
-  // The admin console is never indexed and never framed.
-  { key: "X-Robots-Tag", value: "noindex, nofollow" },
-];
+// HSTS, Permissions-Policy, never framed or indexed; the per-request CSP (nonce) is set in src/proxy.ts.
+const securityHeaders = headersFor("admin");
 
 const config: NextConfig = {
   // Workspace packages ship TypeScript source; Next compiles them.
