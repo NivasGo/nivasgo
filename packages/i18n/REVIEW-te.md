@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 1244 to review
+## UI strings (packages/i18n/src/te.ts): 1248 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1252,7 +1252,11 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.password_common` | This password is too common. Choose another one. | ఈ పాస్‌వర్డ్ చాలా సాధారణం. వేరొకటి ఎంచుకోండి. | |
 | `error.password_personal` | Don't use your email, mobile number or name as your password. | మీ ఇమెయిల్, మొబైల్ నంబర్ లేదా పేరును పాస్‌వర్డ్‌గా వాడవద్దు. | |
 | `error.password_incorrect` | The current password is wrong. | ప్రస్తుత పాస్‌వర్డ్ తప్పు. | |
-| `error.reauth_required` | Enter your current password, or a code sent to your mobile. | మీ ప్రస్తుత పాస్‌వర్డ్ లేదా మీ మొబైల్‌కు వచ్చిన కోడ్ ఇవ్వండి. | |
+| `error.reauth_required` | Confirm it's you: enter your password, or a code sent to your mobile. | ఇది మీరేనని నిర్ధారించండి: మీ పాస్‌వర్డ్ లేదా మీ మొబైల్‌కు వచ్చిన కోడ్ ఇవ్వండి. | |
+| `reauth.title` | Confirm it's you | ఇది మీరేనని నిర్ధారించండి | |
+| `reauth.help` | To keep your account safe, enter your password or a code we send to your mobile. | మీ ఖాతా సురక్షితంగా ఉండటానికి, మీ పాస్‌వర్డ్ లేదా మీ మొబైల్‌కు మేము పంపే కోడ్ ఇవ్వండి. | |
+| `reauth.helpCode` | To keep your account safe, enter the code we send to your mobile. | మీ ఖాతా సురక్షితంగా ఉండటానికి, మీ మొబైల్‌కు మేము పంపే కోడ్ ఇవ్వండి. | |
+| `reauth.confirm` | Confirm | నిర్ధారించండి | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 14 to review
 

@@ -1,9 +1,10 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { WEB_URL, emailFromMailpit, otpFromMailpit, randomPhone } from "../stack";
+import { WEB_URL, compose, emailFromMailpit, otpFromMailpit, randomPhone } from "../stack";
 import { en, useEnglish } from "./helpers";
 
 // Accounts (docs/adr/0022): guest requests (mobile code), sign-up, email + password login, forgot/reset,
-// cool-down, sign-up with an email that has an account, password change ending other sessions.
+// cool-down, sign-up with an email that has an account, password change ending other sessions, and
+// "Confirm it's you" before changing the mobile when the login is more than 10 minutes old.
 
 const PG = "Sri Sai Ladies Hostel";
 const PASSWORD = "monsoon kite garden 42";
@@ -27,6 +28,9 @@ async function newPage(browser: Browser, viewport = { width: 1280, height: 900 }
   await useEnglish(context);
   return context.newPage();
 }
+
+const sql = (q: string) =>
+  compose("db", "psql", "-U", "postgres", "-d", "nivasgo", "-qtAc", q).trim();
 
 const randomEmail = () => `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
 
@@ -165,7 +169,10 @@ test("forgot password: link by email, reset, old password stops working", async 
   await page.getByRole("button", { name: en("password.sendLink") }).click();
   await expect(page.getByRole("status")).toHaveText(en("password.linkSent"));
   const { link } = await emailFromMailpit(email, since, "Reset your NivasGo password");
-  await page.goto(link!, { waitUntil: "networkidle" });
+  const resetPage = await page.goto(link!, { waitUntil: "networkidle" });
+  // The token never leaks: no referrer from this page, and it is gone from the address bar at once.
+  expect(resetPage?.headers()["referrer-policy"]).toBe("no-referrer");
+  await expect(page).toHaveURL(`${WEB_URL}/reset-password`);
   await page.getByLabel(en("password.new")).fill("a brand new phrase");
   await shot(page, "reset-password");
   await page.getByRole("button", { name: en("password.reset") }).click();
@@ -230,6 +237,53 @@ test("changing the password ends the other sessions", async ({ browser }) => {
   await expect(other).toHaveURL(/\/login/); // that session ended
   await page.goto(`${WEB_URL}/account`);
   await expect(page).toHaveURL(/\/account/); // this one stays
+});
+
+test("an old login must 'Confirm it's you' before changing the mobile; other sessions end", async ({
+  browser,
+}) => {
+  const { page, email } = await verifiedAccount(browser);
+  const other = await newPage(browser);
+  await emailLogin(other, email, PASSWORD);
+  await expect(other).not.toHaveURL(/\/login/);
+  // Both logins are now more than 10 minutes old (e.g. a session copied from this browser).
+  sql(`UPDATE auth_sessions SET reauth_at = now() - interval '11 minutes'
+       WHERE user_id = (SELECT id FROM users WHERE email = '${email}')`);
+
+  await page.goto(`${WEB_URL}/account`, { waitUntil: "networkidle" });
+  await page
+    .getByRole("button", { name: en("account.change") })
+    .first()
+    .click();
+  const newPhone = randomPhone();
+  await page.getByLabel(en("account.newMobile")).fill(newPhone.slice(3));
+  await page
+    .locator("main form")
+    .getByRole("button", { name: en("login.sendOtp") })
+    .click();
+
+  const dialog = page.getByRole("dialog", { name: en("reauth.title") });
+  await expect(dialog).toBeVisible();
+  await dialog.getByLabel(en("password"), { exact: true }).fill("not my password");
+  await dialog.getByRole("button", { name: en("reauth.confirm") }).click();
+  await expect(dialog.getByRole("alert")).toHaveText(en("error.password_incorrect"));
+  await shot(page, "confirm-its-you");
+  await dialog.getByLabel(en("password"), { exact: true }).fill(PASSWORD);
+  const since = new Date();
+  await dialog.getByRole("button", { name: en("reauth.confirm") }).click();
+  await expect(dialog).toHaveCount(0);
+
+  // The action was retried: the code went to the new number.
+  await page.getByLabel(en("login.code")).fill(await otpFromMailpit(newPhone, since));
+  await page
+    .locator("main form")
+    .getByRole("button", { name: en("login.verify"), exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText(en("account.contactSaved"));
+  await expect(page.locator("main")).toContainText(newPhone);
+
+  await other.goto(`${WEB_URL}/account`);
+  await expect(other).toHaveURL(/\/login/); // the other session ended
 });
 
 test("owner sign-up from 'List your PG' needs email + password and continues to adding the PG", async ({

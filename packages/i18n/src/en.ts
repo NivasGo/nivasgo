@@ -1331,7 +1331,11 @@ export const en = {
   "error.password_common": "This password is too common. Choose another one.",
   "error.password_personal": "Don't use your email, mobile number or name as your password.",
   "error.password_incorrect": "The current password is wrong.",
-  "error.reauth_required": "Enter your current password, or a code sent to your mobile.",
+  "error.reauth_required": "Confirm it's you: enter your password, or a code sent to your mobile.",
+  "reauth.title": "Confirm it's you",
+  "reauth.help": "To keep your account safe, enter your password or a code we send to your mobile.",
+  "reauth.helpCode": "To keep your account safe, enter the code we send to your mobile.",
+  "reauth.confirm": "Confirm",
 } as const;
 
 export type MessageKey = keyof typeof en;

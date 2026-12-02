@@ -2,9 +2,11 @@
 
 import {
   problemCode,
+  reauthenticate,
   reportProblem,
   requestErasure,
   sendContactCode,
+  sendReauthCode,
   setMyPassword,
   verifyContact,
 } from "@nivasgo/api-client";
@@ -68,11 +70,25 @@ export async function sendContactCodeAction(
   return error ? { ok: false, code: problemCode(error) } : { ok: true };
 }
 
-/** A fresh code to my own mobile, to change my password without the current one. */
-export async function sendOwnMobileCodeAction(phone: string): Promise<Result> {
-  const { error } = await sendContactCode({
+/** "Confirm it's you": a code to the mobile on my account (the API never takes the number from us). */
+export async function sendReauthCodeAction(): Promise<Result> {
+  const { error } = await sendReauthCode({ client: await sessionClient(WEB_SESSION) });
+  return error ? { ok: false, code: problemCode(error) } : { ok: true };
+}
+
+/**
+ * "Confirm it's you" with my password or that code. For 10 minutes this session may then change the
+ * mobile, email or password, or ask for erasure.
+ */
+export async function reauthAction(
+  proof: { password: string } | { phoneCode: string },
+): Promise<Result> {
+  const { error } = await reauthenticate({
     client: await sessionClient(WEB_SESSION),
-    body: { phone },
+    body:
+      "password" in proof
+        ? { password: proof.password, phone_code: null }
+        : { password: null, phone_code: proof.phoneCode },
   });
   return error ? { ok: false, code: problemCode(error) } : { ok: true };
 }

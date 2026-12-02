@@ -1289,7 +1289,11 @@ export const te: Record<MessageKey, string> = {
   "error.password_common": "ఈ పాస్‌వర్డ్ చాలా సాధారణం. వేరొకటి ఎంచుకోండి.",
   "error.password_personal": "మీ ఇమెయిల్, మొబైల్ నంబర్ లేదా పేరును పాస్‌వర్డ్‌గా వాడవద్దు.",
   "error.password_incorrect": "ప్రస్తుత పాస్‌వర్డ్ తప్పు.",
-  "error.reauth_required": "మీ ప్రస్తుత పాస్‌వర్డ్ లేదా మీ మొబైల్‌కు వచ్చిన కోడ్ ఇవ్వండి.",
+  "error.reauth_required": "ఇది మీరేనని నిర్ధారించండి: మీ పాస్‌వర్డ్ లేదా మీ మొబైల్‌కు వచ్చిన కోడ్ ఇవ్వండి.",
+  "reauth.title": "ఇది మీరేనని నిర్ధారించండి",
+  "reauth.help": "మీ ఖాతా సురక్షితంగా ఉండటానికి, మీ పాస్‌వర్డ్ లేదా మీ మొబైల్‌కు మేము పంపే కోడ్ ఇవ్వండి.",
+  "reauth.helpCode": "మీ ఖాతా సురక్షితంగా ఉండటానికి, మీ మొబైల్‌కు మేము పంపే కోడ్ ఇవ్వండి.",
+  "reauth.confirm": "నిర్ధారించండి",
 };
 
 /** Telugu strings taken verbatim from a reviewed source (docs/design/README.md wording table). */

@@ -71,7 +71,7 @@ export default async function AccountPage() {
               {t(locale, "account.erasePending", { date: formatDayMonth(openErasure.due_by) })}
             </p>
           ) : (
-            <ErasureForm locale={locale} />
+            <ErasureForm locale={locale} phone={user.phone} hasPassword={user.has_password} />
           )}
           {requests && requests.length > 0 && (
             <ul className="flex flex-col gap-2">

@@ -4,6 +4,7 @@ import { errorMessage, t, type Locale } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { sendContactCodeAction, verifyContactAction } from "@/app/account/actions";
+import { useReauth } from "@/components/auth/ConfirmItsYou";
 import {
   CodeField,
   EmailField,
@@ -14,8 +15,9 @@ import {
 } from "@/components/auth/fields";
 
 /**
- * My mobile and email. Changing either sends a code to the new one; the old one is told and the change
- * is logged. An email waiting for verification can be verified with a new code here.
+ * My mobile and email. Changing either sends a code to the new one; the old one is told, other devices
+ * are logged out and the change is logged. An email waiting for verification can be verified with a new
+ * code here. Changes that need it ask "Confirm it's you" first (the API says when).
  */
 export function ContactDetails({
   locale,
@@ -39,6 +41,7 @@ export function ContactDetails({
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [pending, start] = useTransition();
+  const reauth = useReauth({ locale, phone, hasPassword });
 
   const open = (kind: "phone" | "email", initial = "") => {
     setEditing(kind);
@@ -55,12 +58,14 @@ export function ContactDetails({
     start(async () => {
       setError(null);
       if (!sent) {
-        const r = await sendContactCodeAction(target, password || undefined);
+        const r = await reauth.run(() => sendContactCodeAction(target, password || undefined));
+        if (!r) return;
         if (r.ok) setSent(true);
         else setError(errorMessage(locale, r.code));
         return;
       }
-      const r = await verifyContactAction(target, code);
+      const r = await reauth.run(() => verifyContactAction(target, code));
+      if (!r) return;
       if (!r.ok) return setError(errorMessage(locale, r.code));
       setEditing(null);
       setDone(true);
@@ -171,6 +176,7 @@ export function ContactDetails({
           <ErrorNote message={error} />
         </form>
       )}
+      {reauth.dialog}
     </section>
   );
 }

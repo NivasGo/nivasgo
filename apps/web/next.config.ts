@@ -16,7 +16,15 @@ const config: NextConfig = {
   ],
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Pages opened from emailed one-time links: the token must never leak in a Referer header.
+      // (Later rules win for the same header.)
+      {
+        source: "/(reset-password|verify-email)",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      },
+    ];
   },
 };
 

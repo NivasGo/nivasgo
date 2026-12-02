@@ -6,14 +6,15 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useApiStatus } from "@/api";
 import { LoginFlow } from "@/LoginFlow";
 import { useLocale } from "@/locale";
+import { PasswordSettings } from "@/PasswordSettings";
 import { useSession } from "@/session";
 import { color, font, tokens } from "@/theme";
 
 type Mode = "tenant" | "owner";
 const OPERATOR_ROLES = ["owner", "warden", "staff"];
 
-// Log in with a code to a mobile or email (no passwords). One app, two modes: tenants find a bed,
-// owners run their PG.
+// Log in with a code to a mobile, or with email + password (docs/adr/0022). One app, two modes: tenants
+// find a bed, owners run their PG.
 export default function LoginScreen() {
   const { locale, setLocale, tr } = useLocale();
   const session = useSession();
@@ -67,6 +68,7 @@ export default function LoginScreen() {
                 </Text>
               </Pressable>
             )}
+            <PasswordSettings />
             <Pressable
               style={[styles.secondary]}
               onPress={() => void session.logout()}

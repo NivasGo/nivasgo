@@ -2,12 +2,15 @@ import {
   createApiClient,
   finishSignup,
   logout as apiLogout,
+  me as getMe,
   mergeShortlist,
   passwordLogin as passwordLoginApi,
   problemCode,
+  reauthenticate,
   refresh,
   requestOtp,
   retryAfter,
+  sendReauthCode as sendReauthCodeApi,
   verifyOtp,
   type Client,
   type Me,
@@ -74,6 +77,12 @@ type Session = {
     send: (client: Client) => Promise<{ data?: unknown; error?: unknown }>,
   ) => Promise<Failure | null>;
   logout: () => Promise<void>;
+  /** "Confirm it's you" (docs/adr/0022): a code to the account's own mobile (never another number). */
+  sendReauthCode: () => Promise<Failure | null>;
+  /** "Confirm it's you" with the password or that code; sensitive changes are then allowed for 10 minutes. */
+  reauth: (proof: { password: string } | { phoneCode: string }) => Promise<Failure | null>;
+  /** Reload the logged-in user (after changing the password or contact details). */
+  refreshMe: () => Promise<void>;
   /** An authenticated client; refreshes the access token once if it expired. Null when logged out. */
   withAuth: <T>(fn: (client: Client) => Promise<T & { error?: unknown }>) => Promise<T | null>;
 };
@@ -119,6 +128,28 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setReady(true);
     })();
   }, [adopt]);
+
+  const withAuth = useCallback(
+    async <T,>(fn: (client: Client) => Promise<T & { error?: unknown }>): Promise<T | null> => {
+      if (!accessToken.current) return null;
+      let result = await fn(createApiClient(API_URL, undefined, accessToken.current));
+      const code = result.error ? problemCode(result.error) : null;
+      if (code === "token_expired" || code === "unauthenticated") {
+        const stored = await SecureStore.getItemAsync(REFRESH_KEY);
+        if (!stored) return null;
+        const { data } = await refresh({ client: anonymous(), body: { refresh_token: stored } });
+        if (!data) {
+          accessToken.current = null;
+          setUser(null);
+          return null;
+        }
+        await adopt(data);
+        result = await fn(createApiClient(API_URL, undefined, data.access_token));
+      }
+      return result;
+    },
+    [adopt],
+  );
 
   const value = useMemo<Session>(
     () => ({
@@ -202,23 +233,28 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           await apiLogout({ client });
         }
       },
-      async withAuth(fn) {
-        if (!accessToken.current) return null;
-        let result = await fn(createApiClient(API_URL, undefined, accessToken.current));
-        const code = result.error ? problemCode(result.error) : null;
-        if (code === "token_expired" || code === "unauthenticated") {
-          const stored = await SecureStore.getItemAsync(REFRESH_KEY);
-          if (!stored) return null;
-          const { data } = await refresh({ client: anonymous(), body: { refresh_token: stored } });
-          if (!data) {
-            accessToken.current = null;
-            setUser(null);
-            return null;
-          }
-          await adopt(data);
-          result = await fn(createApiClient(API_URL, undefined, data.access_token));
-        }
-        return result;
+      withAuth,
+      async sendReauthCode() {
+        const r = await withAuth((client) => sendReauthCodeApi({ client }));
+        if (!r) return { code: "unauthenticated" };
+        return r.error ? { code: problemCode(r.error), retryAfter: retryAfter(r.error) } : null;
+      },
+      async reauth(proof) {
+        const r = await withAuth((client) =>
+          reauthenticate({
+            client,
+            body:
+              "password" in proof
+                ? { password: proof.password, phone_code: null }
+                : { password: null, phone_code: proof.phoneCode },
+          }),
+        );
+        if (!r) return { code: "unauthenticated" };
+        return r.error ? { code: problemCode(r.error), retryAfter: retryAfter(r.error) } : null;
+      },
+      async refreshMe() {
+        const r = await withAuth((client) => getMe({ client }));
+        if (r?.data) setUser(r.data);
       },
       async logout() {
         if (accessToken.current) {
@@ -229,7 +265,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         setUser(null);
       },
     }),
-    [user, ready, adopt],
+    [user, ready, adopt, withAuth],
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

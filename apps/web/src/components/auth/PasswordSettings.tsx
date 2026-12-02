@@ -3,12 +3,14 @@
 import { errorMessage, t, type Locale } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { sendOwnMobileCodeAction, setPasswordAction } from "@/app/account/actions";
+import { sendReauthCodeAction, setPasswordAction } from "@/app/account/actions";
+import { useReauth } from "@/components/auth/ConfirmItsYou";
 import { CodeField, ErrorNote, PasswordField, ui } from "@/components/auth/fields";
 
 /**
- * "Set password" (none yet: being logged in is enough) or "Change password" (the current password, or a
- * fresh code to my own mobile). Every other session ends; the person is told by email and SMS.
+ * "Set password" or "Change password". A change takes the current password or a code to my own mobile in
+ * the same form; setting the first one asks "Confirm it's you" if this login is more than 10 minutes old.
+ * Every other session ends; the person is told by email and SMS.
  */
 export function PasswordSettings({
   locale,
@@ -29,16 +31,20 @@ export function PasswordSettings({
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const reauth = useReauth({ locale, phone, hasPassword });
   const title = hasPassword ? "password.change" : "password.set";
 
   const submit = () =>
     start(async () => {
       setError(null);
-      const r = await setPasswordAction({
-        password,
-        currentPassword: hasPassword && !useCode ? current : undefined,
-        phoneCode: hasPassword && useCode ? code : undefined,
-      });
+      const r = await reauth.run(() =>
+        setPasswordAction({
+          password,
+          currentPassword: hasPassword && !useCode ? current : undefined,
+          phoneCode: hasPassword && useCode ? code : undefined,
+        }),
+      );
+      if (!r) return;
       if (!r.ok) return setError(errorMessage(locale, r.code));
       setOpen(false);
       setDone(true);
@@ -48,7 +54,7 @@ export function PasswordSettings({
   const sendCode = () =>
     start(async () => {
       setError(null);
-      const r = await sendOwnMobileCodeAction(phone);
+      const r = await sendReauthCodeAction();
       if (r.ok) setCodeSent(true);
       else setError(errorMessage(locale, r.code));
     });
@@ -134,6 +140,7 @@ export function PasswordSettings({
           <ErrorNote message={error} />
         </form>
       )}
+      {reauth.dialog}
     </section>
   );
 }
