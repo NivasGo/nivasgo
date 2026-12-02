@@ -17,6 +17,7 @@ from app import requests as rq
 from app.auth import CurrentUser, audit, require
 from app.db import get_conn
 from app.errors import ApiError
+from app.flags import require_flag
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
 from app.uploads import public_photo_url
 
@@ -134,6 +135,7 @@ def _tenant_visit(conn, v: dict) -> dict:
 def request_visit(body: VisitIn, user: CurrentUser = Depends(require("tenant")),
                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Schedule visit. At most 5 open requests per person; one open visit per PG."""
+    require_flag(conn, "bookings.requests")
     v = rq.request_visit(conn, user, rq.VisitRequest(body.property_id, body.slot_at, body.mode, body.note))
     return _tenant_visit(conn, v)
 
@@ -259,6 +261,7 @@ def _tenant_booking(conn, b: dict) -> dict:
 def request_booking(body: BookingIn, user: CurrentUser = Depends(require("tenant")),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Request to book. No payment now; the owner has a set time to accept or decline."""
+    require_flag(conn, "bookings.requests")
     if not body.share_consent:
         raise ApiError(422, "consent_to_share_required")
     name = (user.name or "").strip()

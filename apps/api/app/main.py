@@ -11,11 +11,13 @@ from app.config import require_startup_settings
 from app.db import close_pool, open_pool
 from app.logging_setup import configure_logging
 from app.routers import (
+    admin,
     auth,
     compliance,
     ledger,
     owner,
     payments,
+    privacy,
     properties,
     public,
     requests,
@@ -28,7 +30,7 @@ from app.routers import (
     whatsapp,
 )
 
-API_VERSION = "0.6.0"
+API_VERSION = "0.7.0"
 log = logging.getLogger(__name__)
 
 
@@ -66,7 +68,11 @@ TAGS = [
     {"name": "payments", "description": "Online payments through the gateway's split settlement: paying, "
      "pay links, receipts and invoices, platform fee (off by default)."},
     {"name": "reviews", "description": "Verified-stay reviews: writing, owner replies, moderation."},
-    {"name": "admin", "description": "Platform staff operations (TOTP required)."},
+    {"name": "privacy", "description": "Your data rights (DPDP Act): download your data, ask for erasure; "
+                                        "reporting a problem with a booking."},
+    {"name": "admin", "description": "Platform staff operations (TOTP required): verification, moderation, "
+                                      "bookings and disputes, finance, templates, integrations, flags, users "
+                                      "and data requests, audit log. Reads of personal data are logged."},
     {"name": "webhooks", "description": "Provider webhooks (WhatsApp, SES, payment gateways). "
                                         "Signature-verified, idempotent."},
 ]
@@ -88,7 +94,7 @@ errors.install(app)
 v1 = APIRouter(prefix="/v1", responses=errors.PROBLEM_RESPONSES)
 for r in (auth.router, users.router, properties.router, stays.router, ledger.router, compliance.router,
           uploads.router, public.router, shortlist.router,
-          requests.router, owner.router, payments.router, reviews.router):
+          requests.router, owner.router, payments.router, reviews.router, privacy.router, admin.router):
     v1.include_router(r)
 
 

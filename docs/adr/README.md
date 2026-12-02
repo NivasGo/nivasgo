@@ -22,6 +22,7 @@
 | 0018 | [Owner console: resident consent by code, PDF exports, team visibility](0018-owner-console-consent-and-exports.md)   | Proposed (needs review)              |
 | 0019 | [Online payments through gateway split settlement](0019-payments-split-settlement.md)                                | Proposed (needs review)              |
 | 0020 | [Verified-stay reviews: eligibility, moderation, Bayesian rating](0020-verified-stay-reviews.md)                     | Proposed (needs review)              |
+| 0021 | [Admin console, data rights (DPDP) and disputes](0021-admin-console-and-data-rights.md)                              | Proposed (needs review)              |
 
 ADRs 0001–0008 came with the v0.1 API and are kept inline below. New ADRs are one file each
 (`NNNN-short-title.md`): Context, Decision, Consequences.

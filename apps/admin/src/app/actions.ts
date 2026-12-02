@@ -1,0 +1,210 @@
+"use server";
+
+import {
+  adminCancelBooking,
+  approvePhoto,
+  closeDataRequest,
+  problemCode,
+  refundPayment,
+  recordDataRequest,
+  rejectDocument,
+  rejectPhoto,
+  reinstateListing,
+  resolveDispute,
+  runReconciliation,
+  sendTestMessage,
+  setFeatureFlag,
+  setPaymentAccount,
+  setPlatformFee,
+  setUserActive,
+  suspendListing,
+  verifyDocument,
+} from "@nivasgo/api-client";
+import { ADMIN_SESSION, sessionClient } from "@nivasgo/web-session";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+/**
+ * Console actions. Each one calls the API with the admin's session (which checks the role, TOTP and
+ * writes the audit row), then reloads the page; a failure comes back as `?error=<code>`, shown in
+ * the page's language.
+ */
+async function run(path: string, call: () => Promise<{ error?: unknown }>): Promise<void> {
+  const { error } = await call();
+  if (error) redirect(`${path}${path.includes("?") ? "&" : "?"}error=${problemCode(error)}`);
+  revalidatePath(path.split("?")[0] ?? path);
+}
+
+const client = () => sessionClient(ADMIN_SESSION);
+const text = (f: FormData, name = "reason") => String(f.get(name) ?? "").trim();
+
+export async function verifyDocumentAction(id: string): Promise<void> {
+  await run("/verification", async () =>
+    verifyDocument({ client: await client(), path: { document_id: id } }),
+  );
+}
+
+export async function rejectDocumentAction(id: string, f: FormData): Promise<void> {
+  await run("/verification", async () =>
+    rejectDocument({
+      client: await client(),
+      path: { document_id: id },
+      body: { reason: text(f) },
+    }),
+  );
+}
+
+export async function approvePhotoAction(id: string): Promise<void> {
+  await run("/photos", async () =>
+    approvePhoto({ client: await client(), path: { photo_id: id } }),
+  );
+}
+
+export async function rejectPhotoAction(id: string, f: FormData): Promise<void> {
+  await run("/photos", async () =>
+    rejectPhoto({ client: await client(), path: { photo_id: id }, body: { reason: text(f) } }),
+  );
+}
+
+export async function suspendListingAction(id: string, back: string, f: FormData): Promise<void> {
+  await run(back, async () =>
+    suspendListing({
+      client: await client(),
+      path: { property_id: id },
+      body: { reason: text(f) },
+    }),
+  );
+}
+
+export async function reinstateListingAction(id: string, back: string): Promise<void> {
+  await run(back, async () =>
+    reinstateListing({ client: await client(), path: { property_id: id } }),
+  );
+}
+
+export async function cancelBookingAction(id: string, back: string, f: FormData): Promise<void> {
+  await run(back, async () =>
+    adminCancelBooking({
+      client: await client(),
+      path: { booking_id: id },
+      body: { reason: text(f) },
+    }),
+  );
+}
+
+export async function resolveDisputeAction(id: string, f: FormData): Promise<void> {
+  await run("/bookings?view=disputes", async () =>
+    resolveDispute({
+      client: await client(),
+      path: { dispute_id: id },
+      body: { resolution: text(f, "resolution") },
+    }),
+  );
+}
+
+export async function reconcileAction(): Promise<void> {
+  await run("/finance", async () => runReconciliation({ client: await client() }));
+}
+
+export async function refundAction(reference: string, f: FormData): Promise<void> {
+  await run("/finance", async () =>
+    refundPayment({ client: await client(), path: { reference }, body: { reason: text(f) } }),
+  );
+}
+
+export async function setAccountAction(operatorId: string, f: FormData): Promise<void> {
+  const provider = text(f, "provider") === "cashfree" ? "cashfree" : "razorpay";
+  const status = text(f, "status");
+  const last4 = text(f, "bank_last4");
+  await run("/finance?view=accounts", async () =>
+    setPaymentAccount({
+      client: await client(),
+      path: { operator_id: operatorId },
+      body: {
+        provider,
+        provider_account_id: text(f, "provider_account_id"),
+        status: status === "active" || status === "suspended" ? status : "pending",
+        bank_last4: last4 || null,
+      },
+    }),
+  );
+}
+
+export async function setFeeAction(f: FormData): Promise<void> {
+  const bps = Number(text(f, "fee_bps"));
+  await run("/finance?view=fee", async () =>
+    setPlatformFee({
+      client: await client(),
+      body: {
+        enabled: f.get("enabled") === "on",
+        fee_bps: Number.isInteger(bps) ? bps : -1,
+        applies_to: f.getAll("applies_to").map(String) as ("booking_amount" | "rent" | "deposit")[],
+      },
+    }),
+  );
+}
+
+export async function testSendAction(
+  channel: "sms" | "whatsapp" | "email" | "push",
+): Promise<void> {
+  const { data, error } = await sendTestMessage({ client: await client(), body: { channel } });
+  if (error) redirect(`/integrations?error=${problemCode(error)}`);
+  redirect(`/integrations?sent=${channel}&to=${encodeURIComponent(data?.to ?? "")}`);
+}
+
+export async function setFlagAction(key: string, enabled: boolean, f: FormData): Promise<void> {
+  await run("/flags", async () =>
+    setFeatureFlag({ client: await client(), path: { key }, body: { enabled, reason: text(f) } }),
+  );
+}
+
+export async function setUserActiveAction(
+  userId: string,
+  active: boolean,
+  back: string,
+  f: FormData,
+): Promise<void> {
+  await run(back, async () =>
+    setUserActive({
+      client: await client(),
+      path: { user_id: userId },
+      body: { active, reason: text(f) },
+    }),
+  );
+}
+
+export async function closeDataRequestAction(
+  id: string,
+  action: "erase" | "reject",
+  f: FormData,
+): Promise<void> {
+  const outcome = text(f, "outcome");
+  await run("/users?view=requests", async () =>
+    closeDataRequest({
+      client: await client(),
+      path: { request_id: id },
+      body: { action, outcome: outcome || null },
+    }),
+  );
+}
+
+/** Support records a request that came by email or letter, with how the requester was identified. */
+export async function recordDataRequestAction(
+  userId: string,
+  back: string,
+  f: FormData,
+): Promise<void> {
+  const kind = f.get("kind") === "erasure" ? "erasure" : "export";
+  await run(back, async () =>
+    recordDataRequest({
+      client: await client(),
+      body: {
+        user_id: userId,
+        kind,
+        identity_check: text(f, "identity_check"),
+        reason: text(f) || null,
+      },
+    }),
+  );
+  redirect("/users?view=requests");
+}

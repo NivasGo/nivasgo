@@ -51,7 +51,7 @@ export function BottomNav({
     },
     {
       id: "account",
-      href: "/login",
+      href: "/account",
       label: t(locale, "nav.account"),
       icon: (
         <>

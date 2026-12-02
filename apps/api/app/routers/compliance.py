@@ -43,6 +43,8 @@ class ComplianceDocument(BaseModel):
     expires_on: date | None
     upload_id: UUID | None = Field(description="Read the file via GET /v1/files/{upload_id}")
     verified_at: datetime | None
+    rejected_at: datetime | None = None
+    rejection_reason: str | None = Field(default=None, description="Why NivasGo rejected it (shown to the owner)")
     created_at: datetime
 
 
@@ -60,6 +62,8 @@ class DocumentStatus(BaseModel):
     status: Literal["missing", "expired", "unverified", "expiring", "valid"]
     expires_on: date | None
     verified: bool
+    rejection_reason: str | None = Field(
+        description="The newest document of this type was rejected: why (upload a new one)")
 
 
 class SafeStayBadge(BaseModel):
@@ -132,8 +136,11 @@ def compliance(property_id: UUID, user: CurrentUser = Depends(require(*ANY_OPERA
                conn: psycopg.Connection = Depends(get_conn, scope="function")):
     load_property(conn, user, property_id)
     docs = conn.execute(
-        """SELECT doc_type::text AS doc_type, status, expires_on, verified
-           FROM compliance_status WHERE property_id = %s ORDER BY doc_type""", (property_id,)).fetchall()
+        """SELECT cs.doc_type::text AS doc_type, cs.status, cs.expires_on, cs.verified,
+                  (SELECT d.rejection_reason FROM compliance_documents d
+                   WHERE d.property_id = cs.property_id AND d.doc_type = cs.doc_type
+                   ORDER BY d.created_at DESC LIMIT 1) AS rejection_reason
+           FROM compliance_status cs WHERE cs.property_id = %s ORDER BY cs.doc_type""", (property_id,)).fetchall()
     badge = conn.execute("SELECT * FROM safe_stay_badge WHERE property_id = %s",
                          (property_id,)).fetchone()
     last_cctv = conn.execute(

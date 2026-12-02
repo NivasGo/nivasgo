@@ -17,6 +17,428 @@ export type AcceptBody = {
 };
 
 /**
+ * ActiveIn
+ */
+export type ActiveIn = {
+    /**
+     * Active
+     */
+    active: boolean;
+    /**
+     * Reason
+     */
+    reason: string;
+};
+
+/**
+ * AdminBooking
+ */
+export type AdminBooking = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Property
+     */
+    property: string;
+    /**
+     * Status
+     */
+    status: 'requested' | 'accepted' | 'confirmed' | 'moved_in' | 'moved_out' | 'declined' | 'expired' | 'cancelled';
+    /**
+     * Tenant Name
+     *
+     * As shared with the owner (personal data; this list is audit-logged)
+     */
+    tenant_name: string;
+    /**
+     * Move In Date
+     */
+    move_in_date: string;
+    /**
+     * Rent Paise
+     */
+    rent_paise: number;
+    /**
+     * Booking Amount Paise
+     */
+    booking_amount_paise: number;
+    /**
+     * Payment Status
+     */
+    payment_status: string | null;
+    /**
+     * Open Dispute
+     */
+    open_dispute: boolean;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * AdminBookingPage
+ */
+export type AdminBookingPage = {
+    /**
+     * Items
+     */
+    items: Array<AdminBooking>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
+};
+
+/**
+ * AdminDataRequest
+ */
+export type AdminDataRequest = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * User Id
+     */
+    user_id: string;
+    /**
+     * Kind
+     */
+    kind: 'export' | 'erasure';
+    /**
+     * Status
+     */
+    status: 'requested' | 'completed' | 'rejected';
+    /**
+     * Channel
+     *
+     * app: from their account; outside: recorded by support
+     */
+    channel: 'app' | 'outside';
+    /**
+     * Identity Check
+     *
+     * How the requester's identity was confirmed (outside requests)
+     */
+    identity_check: string | null;
+    /**
+     * Reason
+     */
+    reason: string | null;
+    /**
+     * Outcome
+     */
+    outcome: string | null;
+    /**
+     * Requested At
+     */
+    requested_at: string;
+    /**
+     * Due By
+     */
+    due_by: string;
+    /**
+     * Closed At
+     */
+    closed_at: string | null;
+    /**
+     * Blockers
+     *
+     * Why erasure cannot happen yet (open erasure requests only)
+     */
+    blockers: Array<'open_visit' | 'open_booking' | 'active_role' | 'payment_in_progress' | 'open_dispute'>;
+};
+
+/**
+ * AdminDataRequestPage
+ */
+export type AdminDataRequestPage = {
+    /**
+     * Items
+     */
+    items: Array<AdminDataRequest>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
+};
+
+/**
+ * AdminDispute
+ */
+export type AdminDispute = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Booking Id
+     */
+    booking_id: string;
+    /**
+     * Property
+     */
+    property: string;
+    /**
+     * Kind
+     */
+    kind: 'booking_amount' | 'refund' | 'listing_mismatch' | 'conduct' | 'other';
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Status
+     */
+    status: 'open' | 'resolved';
+    /**
+     * Resolution
+     *
+     * Support's answer (shown to the tenant)
+     */
+    resolution: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Resolved At
+     */
+    resolved_at: string | null;
+    /**
+     * Tenant Name
+     */
+    tenant_name: string;
+    /**
+     * Booking Status
+     */
+    booking_status: 'requested' | 'accepted' | 'confirmed' | 'moved_in' | 'moved_out' | 'declined' | 'expired' | 'cancelled';
+};
+
+/**
+ * AdminDisputePage
+ */
+export type AdminDisputePage = {
+    /**
+     * Items
+     */
+    items: Array<AdminDispute>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
+};
+
+/**
+ * AdminListing
+ */
+export type AdminListing = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Slug
+     */
+    slug: string;
+    /**
+     * Locality
+     */
+    locality: string | null;
+    /**
+     * City
+     */
+    city: string | null;
+    /**
+     * Operator
+     */
+    operator: string;
+    /**
+     * Listed
+     */
+    listed: boolean;
+    /**
+     * Suspended At
+     */
+    suspended_at: string | null;
+    /**
+     * Suspension Reason
+     */
+    suspension_reason: string | null;
+    /**
+     * Approved Photos
+     */
+    approved_photos: number;
+    /**
+     * Pending Photos
+     */
+    pending_photos: number;
+    /**
+     * Badge
+     *
+     * Safe Stay badge currently earned
+     */
+    badge: boolean;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * AdminListingPage
+ */
+export type AdminListingPage = {
+    /**
+     * Items
+     */
+    items: Array<AdminListing>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
+};
+
+/**
+ * AdminPayment
+ */
+export type AdminPayment = {
+    /**
+     * Reference
+     */
+    reference: string;
+    /**
+     * Property
+     */
+    property: string;
+    /**
+     * Operator
+     */
+    operator: string;
+    /**
+     * Purpose
+     */
+    purpose: string;
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Platform Fee Paise
+     */
+    platform_fee_paise: number;
+    /**
+     * Provider
+     */
+    provider: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Refund Status
+     */
+    refund_status: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Paid At
+     */
+    paid_at: string | null;
+};
+
+/**
+ * AdminPaymentPage
+ */
+export type AdminPaymentPage = {
+    /**
+     * Items
+     */
+    items: Array<AdminPayment>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
+};
+
+/**
+ * AdminUser
+ */
+export type AdminUser = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Phone
+     */
+    phone: string | null;
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Email
+     */
+    email: string | null;
+    /**
+     * Language
+     */
+    language: string;
+    /**
+     * Active
+     */
+    active: boolean;
+    /**
+     * Erased At
+     */
+    erased_at: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Last Login At
+     */
+    last_login_at: string | null;
+    /**
+     * Roles
+     */
+    roles: Array<string>;
+    /**
+     * Bookings
+     */
+    bookings: number;
+    /**
+     * Reviews
+     */
+    reviews: number;
+    /**
+     * Open Sessions
+     */
+    open_sessions: number;
+};
+
+/**
  * ApproxLocation
  */
 export type ApproxLocation = {
@@ -34,6 +456,64 @@ export type ApproxLocation = {
      * Radius M
      */
     radius_m: number;
+};
+
+/**
+ * AuditEntry
+ */
+export type AuditEntry = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * At
+     */
+    at: string;
+    /**
+     * Actor Id
+     */
+    actor_id: string | null;
+    /**
+     * Actor
+     *
+     * Name and last 4 digits, or 'system'
+     */
+    actor: string | null;
+    /**
+     * Action
+     */
+    action: string;
+    /**
+     * Entity
+     */
+    entity: string;
+    /**
+     * Entity Id
+     */
+    entity_id: string | null;
+    /**
+     * Detail
+     */
+    detail: {
+        [key: string]: string | number | boolean | null;
+    };
+};
+
+/**
+ * AuditPage
+ */
+export type AuditPage = {
+    /**
+     * Items
+     */
+    items: Array<AuditEntry>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
 };
 
 /**
@@ -320,6 +800,22 @@ export type CitySummary = {
 };
 
 /**
+ * CloseIn
+ */
+export type CloseIn = {
+    /**
+     * Action
+     */
+    action: 'erase' | 'reject';
+    /**
+     * Outcome
+     *
+     * Required to reject: why (shown to the requester)
+     */
+    outcome?: string | null;
+};
+
+/**
  * CompleteIn
  */
 export type CompleteIn = {
@@ -369,6 +865,16 @@ export type ComplianceDocument = {
      * Verified At
      */
     verified_at: string | null;
+    /**
+     * Rejected At
+     */
+    rejected_at?: string | null;
+    /**
+     * Rejection Reason
+     *
+     * Why NivasGo rejected it (shown to the owner)
+     */
+    rejection_reason?: string | null;
     /**
      * Created At
      */
@@ -538,6 +1044,46 @@ export type Dashboard = {
 };
 
 /**
+ * DataRequest
+ */
+export type DataRequest = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'export' | 'erasure';
+    /**
+     * Status
+     */
+    status: 'requested' | 'completed' | 'rejected';
+    /**
+     * Reason
+     */
+    reason: string | null;
+    /**
+     * Outcome
+     *
+     * What was done, or why not (shown to the requester)
+     */
+    outcome: string | null;
+    /**
+     * Requested At
+     */
+    requested_at: string;
+    /**
+     * Due By
+     */
+    due_by: string;
+    /**
+     * Closed At
+     */
+    closed_at: string | null;
+};
+
+/**
  * DecisionIn
  */
 export type DecisionIn = {
@@ -594,6 +1140,64 @@ export type Deleted = {
 };
 
 /**
+ * Dispute
+ */
+export type Dispute = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Booking Id
+     */
+    booking_id: string;
+    /**
+     * Property
+     */
+    property: string;
+    /**
+     * Kind
+     */
+    kind: 'booking_amount' | 'refund' | 'listing_mismatch' | 'conduct' | 'other';
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Status
+     */
+    status: 'open' | 'resolved';
+    /**
+     * Resolution
+     *
+     * Support's answer (shown to the tenant)
+     */
+    resolution: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Resolved At
+     */
+    resolved_at: string | null;
+};
+
+/**
+ * DisputeIn
+ */
+export type DisputeIn = {
+    /**
+     * Kind
+     */
+    kind: 'booking_amount' | 'refund' | 'listing_mismatch' | 'conduct' | 'other';
+    /**
+     * Description
+     */
+    description: string;
+};
+
+/**
  * DocumentIn
  */
 export type DocumentIn = {
@@ -641,6 +1245,50 @@ export type DocumentStatus = {
      * Verified
      */
     verified: boolean;
+    /**
+     * Rejection Reason
+     *
+     * The newest document of this type was rejected: why (upload a new one)
+     */
+    rejection_reason: string | null;
+};
+
+/**
+ * ErasureIn
+ */
+export type ErasureIn = {
+    /**
+     * Kind
+     */
+    kind?: 'erasure';
+    /**
+     * Reason
+     *
+     * Optional, in your own words
+     */
+    reason?: string | null;
+};
+
+/**
+ * FeatureFlag
+ */
+export type FeatureFlag = {
+    /**
+     * Key
+     */
+    key: string;
+    /**
+     * Enabled
+     */
+    enabled: boolean;
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
 };
 
 /**
@@ -682,13 +1330,59 @@ export type FileAccess = {
 };
 
 /**
- * FlagIn
+ * FinanceSummary
  */
-export type FlagIn = {
+export type FinanceSummary = {
     /**
-     * Reason
+     * Paid 30D Paise
      */
-    reason: string;
+    paid_30d_paise: number;
+    /**
+     * Paid 30D Count
+     */
+    paid_30d_count: number;
+    /**
+     * Refunded 30D Paise
+     */
+    refunded_30d_paise: number;
+    /**
+     * Orders Open
+     */
+    orders_open: number;
+    /**
+     * Orders Stuck
+     */
+    orders_stuck: number;
+    /**
+     * Refunds Open
+     */
+    refunds_open: number;
+    /**
+     * Refunds Failed
+     */
+    refunds_failed: number;
+    /**
+     * Refund Attempts Open
+     */
+    refund_attempts_open: number;
+    /**
+     * Accounts Pending
+     */
+    accounts_pending: number;
+    /**
+     * Accounts Active
+     */
+    accounts_active: number;
+    /**
+     * Accounts Suspended
+     */
+    accounts_suspended: number;
+    /**
+     * Provider
+     *
+     * PAYMENTS_PROVIDER for new orders
+     */
+    provider: string;
 };
 
 /**
@@ -829,6 +1523,52 @@ export type IdDocument = {
      * Created At
      */
     created_at: string;
+};
+
+/**
+ * IntegrationStatus
+ */
+export type IntegrationStatus = {
+    /**
+     * Service
+     */
+    service: string;
+    /**
+     * Adapter
+     *
+     * Configured adapter (or the one that recorded events)
+     */
+    adapter: string;
+    /**
+     * Configured
+     */
+    configured: boolean;
+    /**
+     * Last Success At
+     */
+    last_success_at: string | null;
+    /**
+     * Last Failure At
+     */
+    last_failure_at: string | null;
+    /**
+     * Last Failure Code
+     */
+    last_failure_code: string | null;
+    /**
+     * Failures 24H
+     */
+    failures_24h: number;
+    /**
+     * Sent 24H
+     *
+     * Messages delivered in 24 h (messaging channels only)
+     */
+    sent_24h: number | null;
+    /**
+     * Failed 24H
+     */
+    failed_24h: number | null;
 };
 
 /**
@@ -2021,6 +2761,46 @@ export type OpenRequests = {
 };
 
 /**
+ * OperatorAccount
+ */
+export type OperatorAccount = {
+    /**
+     * Operator Id
+     */
+    operator_id: string;
+    /**
+     * Operator
+     */
+    operator: string;
+    /**
+     * Properties
+     */
+    properties: number;
+    /**
+     * Provider
+     */
+    provider: string | null;
+    /**
+     * Provider Account Id
+     */
+    provider_account_id: string | null;
+    /**
+     * Status
+     *
+     * Null: no account linked yet
+     */
+    status: 'pending' | 'active' | 'suspended' | null;
+    /**
+     * Bank Last4
+     */
+    bank_last4: string | null;
+    /**
+     * Updated At
+     */
+    updated_at: string | null;
+};
+
+/**
  * OtpRequestIn
  */
 export type OtpRequestIn = {
@@ -2080,6 +2860,86 @@ export type OtpVerifyIn = {
      * Language
      */
     language?: 'en' | 'te';
+};
+
+/**
+ * OutsideRequestIn
+ */
+export type OutsideRequestIn = {
+    /**
+     * User Id
+     */
+    user_id: string;
+    /**
+     * Kind
+     */
+    kind: 'export' | 'erasure';
+    /**
+     * Identity Check
+     *
+     * How the requester's identity was confirmed, e.g. a call back to the registered phone
+     */
+    identity_check: string;
+    /**
+     * Reason
+     *
+     * The requester's own words (optional)
+     */
+    reason?: string | null;
+};
+
+/**
+ * Overview
+ */
+export type Overview = {
+    /**
+     * Documents Waiting
+     */
+    documents_waiting: number;
+    /**
+     * Photos Waiting
+     */
+    photos_waiting: number;
+    /**
+     * Reviews Waiting
+     */
+    reviews_waiting: number;
+    /**
+     * Reviews Flagged
+     */
+    reviews_flagged: number;
+    /**
+     * Disputes Open
+     */
+    disputes_open: number;
+    /**
+     * Erasure Requests Open
+     */
+    erasure_requests_open: number;
+    /**
+     * Erasure Requests Overdue
+     */
+    erasure_requests_overdue: number;
+    /**
+     * Payments Stuck
+     *
+     * Orders still open more than an hour after creation
+     */
+    payments_stuck: number;
+    /**
+     * Refunds Unsettled
+     *
+     * Refunds requested/processing, plus unresolved refund attempts
+     */
+    refunds_unsettled: number;
+    /**
+     * Integration Failures 24H
+     */
+    integration_failures_24h: number;
+    /**
+     * Listings Suspended
+     */
+    listings_suspended: number;
 };
 
 /**
@@ -3214,6 +4074,12 @@ export type PropertySettings = {
      */
     listed: boolean;
     /**
+     * Suspension Reason
+     *
+     * Set while NivasGo has suspended the listing: why
+     */
+    suspension_reason: string | null;
+    /**
      * Food Included
      */
     food_included: boolean;
@@ -3448,6 +4314,86 @@ export type PushTokenOut = {
 };
 
 /**
+ * QueueDocument
+ */
+export type QueueDocument = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Property
+     */
+    property: string;
+    /**
+     * Locality
+     */
+    locality: string | null;
+    /**
+     * Operator
+     */
+    operator: string;
+    /**
+     * Doc Type
+     */
+    doc_type: string;
+    /**
+     * Doc Number
+     */
+    doc_number: string;
+    /**
+     * Issued On
+     */
+    issued_on: string;
+    /**
+     * Expires On
+     */
+    expires_on: string | null;
+    /**
+     * Upload Id
+     *
+     * Open with GET /v1/files/{upload_id} (logged, link valid 5 min)
+     */
+    upload_id: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Verified At
+     */
+    verified_at: string | null;
+    /**
+     * Rejected At
+     */
+    rejected_at: string | null;
+    /**
+     * Rejection Reason
+     */
+    rejection_reason: string | null;
+};
+
+/**
+ * QueueDocumentPage
+ */
+export type QueueDocumentPage = {
+    /**
+     * Items
+     */
+    items: Array<QueueDocument>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
+};
+
+/**
  * Reason
  */
 export type Reason = {
@@ -3455,6 +4401,44 @@ export type Reason = {
      * Reason
      */
     reason: string;
+};
+
+/**
+ * ReasonIn
+ */
+export type ReasonIn = {
+    /**
+     * Reason
+     *
+     * Shown to the person affected
+     */
+    reason: string;
+};
+
+/**
+ * ReconcileResult
+ */
+export type ReconcileResult = {
+    /**
+     * Checked
+     */
+    checked: number;
+    /**
+     * Applied
+     */
+    applied: number;
+    /**
+     * Expired
+     */
+    expired: number;
+    /**
+     * Refunds Recorded
+     */
+    refunds_recorded: number;
+    /**
+     * Refunds Retried
+     */
+    refunds_retried: number;
 };
 
 /**
@@ -3767,6 +4751,18 @@ export type ResidentRow = {
      * Consent Method
      */
     consent_method: string;
+};
+
+/**
+ * ResolutionIn
+ */
+export type ResolutionIn = {
+    /**
+     * Resolution
+     *
+     * What was done; shown to the tenant
+     */
+    resolution: string;
 };
 
 /**
@@ -4553,6 +5549,66 @@ export type StaySummary = {
 };
 
 /**
+ * TemplateRow
+ */
+export type TemplateRow = {
+    /**
+     * Event Key
+     */
+    event_key: string;
+    /**
+     * Channel
+     */
+    channel: string;
+    /**
+     * Language
+     */
+    language: 'en' | 'te';
+    /**
+     * Kind
+     */
+    kind: string;
+    /**
+     * Provider Template Id
+     */
+    provider_template_id: string | null;
+    /**
+     * Needs Registration
+     *
+     * Still a PLACEHOLDER id: register it with the provider
+     */
+    needs_registration: boolean;
+    /**
+     * Body
+     */
+    body: string;
+    /**
+     * Variables
+     */
+    variables: Array<string>;
+    /**
+     * Category
+     */
+    category: string;
+    /**
+     * Priority
+     */
+    priority: string;
+    /**
+     * Active
+     */
+    active: boolean;
+    /**
+     * Sent 30D
+     */
+    sent_30d: number;
+    /**
+     * Failed 30D
+     */
+    failed_30d: number;
+};
+
+/**
  * TenantBooking
  */
 export type TenantBooking = {
@@ -4731,6 +5787,34 @@ export type TenantVisitPage = {
      * Pass as `cursor` to get the next page; null on the last page
      */
     next_cursor: string | null;
+};
+
+/**
+ * TestSendIn
+ */
+export type TestSendIn = {
+    /**
+     * Channel
+     */
+    channel: 'sms' | 'whatsapp' | 'email' | 'push';
+};
+
+/**
+ * TestSendResult
+ */
+export type TestSendResult = {
+    /**
+     * Queued
+     *
+     * Outbox rows queued; the worker sends them within a minute
+     */
+    queued: number;
+    /**
+     * To
+     *
+     * Where it goes: always the signed-in admin's own phone or email (masked)
+     */
+    to: string;
 };
 
 /**
@@ -5039,6 +6123,22 @@ export type WeekItem = {
 };
 
 /**
+ * FlagIn
+ */
+export type AppRoutersAdminFlagIn = {
+    /**
+     * Enabled
+     */
+    enabled: boolean;
+    /**
+     * Reason
+     *
+     * Why (kept in the audit log)
+     */
+    reason: string;
+};
+
+/**
  * CctvCheck
  */
 export type AppRoutersComplianceCctvCheck = {
@@ -5122,6 +6222,16 @@ export type AppRoutersRequestsBedRef = {
      * Bed Label
      */
     bed_label: string;
+};
+
+/**
+ * FlagIn
+ */
+export type AppRoutersReviewsFlagIn = {
+    /**
+     * Reason
+     */
+    reason: string;
 };
 
 /**
@@ -12264,7 +13374,7 @@ export type ReplyToReviewResponses = {
 export type ReplyToReviewResponse = ReplyToReviewResponses[keyof ReplyToReviewResponses];
 
 export type FlagReviewData = {
-    body: FlagIn;
+    body: AppRoutersReviewsFlagIn;
     headers?: {
         /**
          * X-Operator-Id
@@ -12458,6 +13568,2056 @@ export type ModerateReviewResponses = {
 };
 
 export type ModerateReviewResponse = ModerateReviewResponses[keyof ModerateReviewResponses];
+
+export type ExportMyDataData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/data-export';
+};
+
+export type ExportMyDataErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ExportMyDataError = ExportMyDataErrors[keyof ExportMyDataErrors];
+
+export type ExportMyDataResponses = {
+    /**
+     * JSON file with everything NivasGo holds about you
+     */
+    200: Blob | File;
+};
+
+export type ExportMyDataResponse = ExportMyDataResponses[keyof ExportMyDataResponses];
+
+export type MyDataRequestsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/data-requests';
+};
+
+export type MyDataRequestsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type MyDataRequestsError = MyDataRequestsErrors[keyof MyDataRequestsErrors];
+
+export type MyDataRequestsResponses = {
+    /**
+     * Response My Data Requests
+     *
+     * Successful Response
+     */
+    200: Array<DataRequest>;
+};
+
+export type MyDataRequestsResponse = MyDataRequestsResponses[keyof MyDataRequestsResponses];
+
+export type RequestErasureData = {
+    body: ErasureIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/data-requests';
+};
+
+export type RequestErasureErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RequestErasureError = RequestErasureErrors[keyof RequestErasureErrors];
+
+export type RequestErasureResponses = {
+    /**
+     * Successful Response
+     */
+    201: DataRequest;
+};
+
+export type RequestErasureResponse = RequestErasureResponses[keyof RequestErasureResponses];
+
+export type ReportProblemData = {
+    body: DisputeIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Booking Id
+         */
+        booking_id: string;
+    };
+    query?: never;
+    url: '/v1/bookings/{booking_id}/disputes';
+};
+
+export type ReportProblemErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ReportProblemError = ReportProblemErrors[keyof ReportProblemErrors];
+
+export type ReportProblemResponses = {
+    /**
+     * Successful Response
+     */
+    201: Dispute;
+};
+
+export type ReportProblemResponse = ReportProblemResponses[keyof ReportProblemResponses];
+
+export type MyDisputesData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/disputes';
+};
+
+export type MyDisputesErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type MyDisputesError = MyDisputesErrors[keyof MyDisputesErrors];
+
+export type MyDisputesResponses = {
+    /**
+     * Response My Disputes
+     *
+     * Successful Response
+     */
+    200: Array<Dispute>;
+};
+
+export type MyDisputesResponse = MyDisputesResponses[keyof MyDisputesResponses];
+
+export type AdminOverviewData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/overview';
+};
+
+export type AdminOverviewErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AdminOverviewError = AdminOverviewErrors[keyof AdminOverviewErrors];
+
+export type AdminOverviewResponses = {
+    /**
+     * Successful Response
+     */
+    200: Overview;
+};
+
+export type AdminOverviewResponse = AdminOverviewResponses[keyof AdminOverviewResponses];
+
+export type DocumentQueueData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * State
+         */
+        state?: 'waiting' | 'expiring' | 'rejected';
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/admin/compliance-documents';
+};
+
+export type DocumentQueueErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type DocumentQueueError = DocumentQueueErrors[keyof DocumentQueueErrors];
+
+export type DocumentQueueResponses = {
+    /**
+     * Successful Response
+     */
+    200: QueueDocumentPage;
+};
+
+export type DocumentQueueResponse = DocumentQueueResponses[keyof DocumentQueueResponses];
+
+export type RejectDocumentData = {
+    body: ReasonIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Document Id
+         */
+        document_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/compliance-documents/{document_id}/reject';
+};
+
+export type RejectDocumentErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RejectDocumentError = RejectDocumentErrors[keyof RejectDocumentErrors];
+
+export type RejectDocumentResponses = {
+    /**
+     * Successful Response
+     */
+    200: QueueDocument;
+};
+
+export type RejectDocumentResponse = RejectDocumentResponses[keyof RejectDocumentResponses];
+
+export type AdminListingsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * State
+         */
+        state?: 'listed' | 'unlisted' | 'suspended';
+        /**
+         * Q
+         *
+         * Part of the PG name
+         */
+        q?: string | null;
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/admin/listings';
+};
+
+export type AdminListingsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AdminListingsError = AdminListingsErrors[keyof AdminListingsErrors];
+
+export type AdminListingsResponses = {
+    /**
+     * Successful Response
+     */
+    200: AdminListingPage;
+};
+
+export type AdminListingsResponse = AdminListingsResponses[keyof AdminListingsResponses];
+
+export type SuspendListingData = {
+    body: ReasonIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Property Id
+         */
+        property_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/properties/{property_id}/suspend';
+};
+
+export type SuspendListingErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SuspendListingError = SuspendListingErrors[keyof SuspendListingErrors];
+
+export type SuspendListingResponses = {
+    /**
+     * Successful Response
+     */
+    200: AdminListing;
+};
+
+export type SuspendListingResponse = SuspendListingResponses[keyof SuspendListingResponses];
+
+export type ReinstateListingData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Property Id
+         */
+        property_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/properties/{property_id}/reinstate';
+};
+
+export type ReinstateListingErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ReinstateListingError = ReinstateListingErrors[keyof ReinstateListingErrors];
+
+export type ReinstateListingResponses = {
+    /**
+     * Successful Response
+     */
+    200: AdminListing;
+};
+
+export type ReinstateListingResponse = ReinstateListingResponses[keyof ReinstateListingResponses];
+
+export type AdminBookingsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Status
+         */
+        status?: 'requested' | 'accepted' | 'confirmed' | 'moved_in' | 'moved_out' | 'declined' | 'expired' | 'cancelled' | null;
+        /**
+         * Booking Id
+         */
+        booking_id?: string | null;
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/admin/bookings';
+};
+
+export type AdminBookingsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AdminBookingsError = AdminBookingsErrors[keyof AdminBookingsErrors];
+
+export type AdminBookingsResponses = {
+    /**
+     * Successful Response
+     */
+    200: AdminBookingPage;
+};
+
+export type AdminBookingsResponse = AdminBookingsResponses[keyof AdminBookingsResponses];
+
+export type AdminCancelBookingData = {
+    body: ReasonIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Booking Id
+         */
+        booking_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/bookings/{booking_id}/cancel';
+};
+
+export type AdminCancelBookingErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AdminCancelBookingError = AdminCancelBookingErrors[keyof AdminCancelBookingErrors];
+
+export type AdminCancelBookingResponses = {
+    /**
+     * Successful Response
+     */
+    200: AdminBooking;
+};
+
+export type AdminCancelBookingResponse = AdminCancelBookingResponses[keyof AdminCancelBookingResponses];
+
+export type AdminDisputesData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * State
+         */
+        state?: 'open' | 'resolved';
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/admin/disputes';
+};
+
+export type AdminDisputesErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AdminDisputesError = AdminDisputesErrors[keyof AdminDisputesErrors];
+
+export type AdminDisputesResponses = {
+    /**
+     * Successful Response
+     */
+    200: AdminDisputePage;
+};
+
+export type AdminDisputesResponse = AdminDisputesResponses[keyof AdminDisputesResponses];
+
+export type ResolveDisputeData = {
+    body: ResolutionIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Dispute Id
+         */
+        dispute_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/disputes/{dispute_id}/resolve';
+};
+
+export type ResolveDisputeErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ResolveDisputeError = ResolveDisputeErrors[keyof ResolveDisputeErrors];
+
+export type ResolveDisputeResponses = {
+    /**
+     * Successful Response
+     */
+    200: AdminDispute;
+};
+
+export type ResolveDisputeResponse = ResolveDisputeResponses[keyof ResolveDisputeResponses];
+
+export type FinanceSummaryData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/finance/summary';
+};
+
+export type FinanceSummaryErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type FinanceSummaryError = FinanceSummaryErrors[keyof FinanceSummaryErrors];
+
+export type FinanceSummaryResponses = {
+    /**
+     * Successful Response
+     */
+    200: FinanceSummary;
+};
+
+export type FinanceSummaryResponse = FinanceSummaryResponses[keyof FinanceSummaryResponses];
+
+export type RunReconciliationData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/finance/reconcile';
+};
+
+export type RunReconciliationErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RunReconciliationError = RunReconciliationErrors[keyof RunReconciliationErrors];
+
+export type RunReconciliationResponses = {
+    /**
+     * Successful Response
+     */
+    200: ReconcileResult;
+};
+
+export type RunReconciliationResponse = RunReconciliationResponses[keyof RunReconciliationResponses];
+
+export type AdminPaymentsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Status
+         */
+        status?: 'created' | 'pending' | 'paid' | 'failed' | 'expired' | 'refunded' | null;
+        /**
+         * Reference
+         */
+        reference?: string | null;
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/admin/payments';
+};
+
+export type AdminPaymentsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AdminPaymentsError = AdminPaymentsErrors[keyof AdminPaymentsErrors];
+
+export type AdminPaymentsResponses = {
+    /**
+     * Successful Response
+     */
+    200: AdminPaymentPage;
+};
+
+export type AdminPaymentsResponse = AdminPaymentsResponses[keyof AdminPaymentsResponses];
+
+export type PaymentAccountsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Q
+         */
+        q?: string | null;
+    };
+    url: '/v1/admin/payment-accounts';
+};
+
+export type PaymentAccountsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type PaymentAccountsError = PaymentAccountsErrors[keyof PaymentAccountsErrors];
+
+export type PaymentAccountsResponses = {
+    /**
+     * Response Payment Accounts
+     *
+     * Successful Response
+     */
+    200: Array<OperatorAccount>;
+};
+
+export type PaymentAccountsResponse = PaymentAccountsResponses[keyof PaymentAccountsResponses];
+
+export type MessageTemplatesData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Event
+         */
+        event?: string | null;
+    };
+    url: '/v1/admin/templates';
+};
+
+export type MessageTemplatesErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type MessageTemplatesError = MessageTemplatesErrors[keyof MessageTemplatesErrors];
+
+export type MessageTemplatesResponses = {
+    /**
+     * Response Message Templates
+     *
+     * Successful Response
+     */
+    200: Array<TemplateRow>;
+};
+
+export type MessageTemplatesResponse = MessageTemplatesResponses[keyof MessageTemplatesResponses];
+
+export type IntegrationsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/integrations';
+};
+
+export type IntegrationsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type IntegrationsError = IntegrationsErrors[keyof IntegrationsErrors];
+
+export type IntegrationsResponses = {
+    /**
+     * Response Integrations
+     *
+     * Successful Response
+     */
+    200: Array<IntegrationStatus>;
+};
+
+export type IntegrationsResponse = IntegrationsResponses[keyof IntegrationsResponses];
+
+export type SendTestMessageData = {
+    body: TestSendIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/integrations/test';
+};
+
+export type SendTestMessageErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SendTestMessageError = SendTestMessageErrors[keyof SendTestMessageErrors];
+
+export type SendTestMessageResponses = {
+    /**
+     * Successful Response
+     */
+    200: TestSendResult;
+};
+
+export type SendTestMessageResponse = SendTestMessageResponses[keyof SendTestMessageResponses];
+
+export type FeatureFlagsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/flags';
+};
+
+export type FeatureFlagsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type FeatureFlagsError = FeatureFlagsErrors[keyof FeatureFlagsErrors];
+
+export type FeatureFlagsResponses = {
+    /**
+     * Response Feature Flags
+     *
+     * Successful Response
+     */
+    200: Array<FeatureFlag>;
+};
+
+export type FeatureFlagsResponse = FeatureFlagsResponses[keyof FeatureFlagsResponses];
+
+export type SetFeatureFlagData = {
+    body: AppRoutersAdminFlagIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Key
+         */
+        key: string;
+    };
+    query?: never;
+    url: '/v1/admin/flags/{key}';
+};
+
+export type SetFeatureFlagErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SetFeatureFlagError = SetFeatureFlagErrors[keyof SetFeatureFlagErrors];
+
+export type SetFeatureFlagResponses = {
+    /**
+     * Successful Response
+     */
+    200: FeatureFlag;
+};
+
+export type SetFeatureFlagResponse = SetFeatureFlagResponses[keyof SetFeatureFlagResponses];
+
+export type AuditLogData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Action
+         *
+         * Prefix, e.g. 'payment.'
+         */
+        action?: string | null;
+        /**
+         * Entity
+         */
+        entity?: string | null;
+        /**
+         * Entity Id
+         */
+        entity_id?: string | null;
+        /**
+         * Actor Id
+         */
+        actor_id?: string | null;
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/admin/audit';
+};
+
+export type AuditLogErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AuditLogError = AuditLogErrors[keyof AuditLogErrors];
+
+export type AuditLogResponses = {
+    /**
+     * Successful Response
+     */
+    200: AuditPage;
+};
+
+export type AuditLogResponse = AuditLogResponses[keyof AuditLogResponses];
+
+export type FindUserData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query: {
+        /**
+         * Phone
+         *
+         * Exact phone number, E.164
+         */
+        phone: string;
+    };
+    url: '/v1/admin/users';
+};
+
+export type FindUserErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type FindUserError = FindUserErrors[keyof FindUserErrors];
+
+export type FindUserResponses = {
+    /**
+     * Response Find User
+     *
+     * Successful Response
+     */
+    200: Array<AdminUser>;
+};
+
+export type FindUserResponse = FindUserResponses[keyof FindUserResponses];
+
+export type AdminUserData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/users/{user_id}';
+};
+
+export type AdminUserErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AdminUserError = AdminUserErrors[keyof AdminUserErrors];
+
+export type AdminUserResponses = {
+    /**
+     * Successful Response
+     */
+    200: AdminUser;
+};
+
+export type AdminUserResponse = AdminUserResponses[keyof AdminUserResponses];
+
+export type SetUserActiveData = {
+    body: ActiveIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/users/{user_id}/active';
+};
+
+export type SetUserActiveErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SetUserActiveError = SetUserActiveErrors[keyof SetUserActiveErrors];
+
+export type SetUserActiveResponses = {
+    /**
+     * Successful Response
+     */
+    200: AdminUser;
+};
+
+export type SetUserActiveResponse = SetUserActiveResponses[keyof SetUserActiveResponses];
+
+export type ExportUserDataData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query: {
+        /**
+         * Request Id
+         *
+         * The open data request this export answers
+         */
+        request_id: string;
+    };
+    url: '/v1/admin/users/{user_id}/export';
+};
+
+export type ExportUserDataErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ExportUserDataError = ExportUserDataErrors[keyof ExportUserDataErrors];
+
+export type ExportUserDataResponses = {
+    /**
+     * JSON file: everything NivasGo holds about this person
+     */
+    200: Blob | File;
+};
+
+export type ExportUserDataResponse = ExportUserDataResponses[keyof ExportUserDataResponses];
+
+export type DataRequestsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * State
+         */
+        state?: 'requested' | 'closed';
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/admin/data-requests';
+};
+
+export type DataRequestsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type DataRequestsError = DataRequestsErrors[keyof DataRequestsErrors];
+
+export type DataRequestsResponses = {
+    /**
+     * Successful Response
+     */
+    200: AdminDataRequestPage;
+};
+
+export type DataRequestsResponse = DataRequestsResponses[keyof DataRequestsResponses];
+
+export type RecordDataRequestData = {
+    body: OutsideRequestIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/data-requests';
+};
+
+export type RecordDataRequestErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RecordDataRequestError = RecordDataRequestErrors[keyof RecordDataRequestErrors];
+
+export type RecordDataRequestResponses = {
+    /**
+     * Successful Response
+     */
+    201: AdminDataRequest;
+};
+
+export type RecordDataRequestResponse = RecordDataRequestResponses[keyof RecordDataRequestResponses];
+
+export type CloseDataRequestData = {
+    body: CloseIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Request Id
+         */
+        request_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/data-requests/{request_id}/close';
+};
+
+export type CloseDataRequestErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type CloseDataRequestError = CloseDataRequestErrors[keyof CloseDataRequestErrors];
+
+export type CloseDataRequestResponses = {
+    /**
+     * Successful Response
+     */
+    200: AdminDataRequest;
+};
+
+export type CloseDataRequestResponse = CloseDataRequestResponses[keyof CloseDataRequestResponses];
 
 export type HealthData = {
     body?: never;

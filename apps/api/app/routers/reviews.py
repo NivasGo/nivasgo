@@ -18,6 +18,7 @@ from app import requests as rq
 from app.auth import OPS, CurrentUser, audit, load_property, require
 from app.db import get_conn
 from app.errors import ApiError
+from app.flags import require_flag
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
 from app.uploads import public_photo_url
 
@@ -117,6 +118,7 @@ class MyReview(BaseModel):
 @router.post("/reviews", status_code=201, response_model=MyReview)
 def write_review(body: ReviewIn, user: CurrentUser = Depends(require("tenant")),
                  conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    require_flag(conn, "reviews.writing")
     rows = _eligible(conn, user, body.stay_id)
     if not rows:
         raise ApiError(403, "review_not_allowed")

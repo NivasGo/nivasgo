@@ -1,4 +1,11 @@
-import { myBookings, myVisits, type TenantBooking, type TenantVisit } from "@nivasgo/api-client";
+import {
+  myBookings,
+  myDisputes,
+  myVisits,
+  type Dispute,
+  type TenantBooking,
+  type TenantVisit,
+} from "@nivasgo/api-client";
 import {
   errorMessage,
   formatDate,
@@ -16,6 +23,7 @@ import { redirect } from "next/navigation";
 import { payBookingAction } from "@/app/payment/actions";
 import { PayButton } from "@/components/PayButton";
 import { PublicShell } from "@/components/PublicShell";
+import { ReportProblem } from "@/components/ReportProblem";
 import { AcceptTimeButton, CancelRequestButton, Countdown } from "@/components/RequestActions";
 import { roomTypeText } from "@/components/room-text";
 import { getLocale } from "@/lib/locale";
@@ -200,7 +208,34 @@ function BookingSteps({ locale, b }: { locale: Locale; b: TenantBooking }) {
   );
 }
 
-function Detail({ locale, item }: { locale: Locale; item: Item }) {
+function Disputes({ locale, item, disputes }: { locale: Locale; item: Item; disputes: Dispute[] }) {
+  if (item.kind !== "booking") return null;
+  const mine = disputes.filter((d) => d.booking_id === item.id);
+  return (
+    <div className="flex flex-col gap-2">
+      {mine.map((d) => (
+        <div key={d.id} className="rounded-card-sm bg-ground-muted p-3 text-caption">
+          <b>
+            {t(locale, "dispute.reported", {
+              kind: t(locale, `dispute.kind.${d.kind}` as MessageKey),
+            })}
+          </b>{" "}
+          · {formatDayMonth(d.created_at)}
+          <span className="block">
+            {d.resolution
+              ? t(locale, "dispute.answer", { answer: d.resolution })
+              : t(locale, "dispute.waiting")}
+          </span>
+        </div>
+      ))}
+      {!mine.some((d) => d.status === "open") && (
+        <ReportProblem locale={locale} bookingId={item.id} />
+      )}
+    </div>
+  );
+}
+
+function Detail({ locale, item, disputes }: { locale: Locale; item: Item; disputes: Dispute[] }) {
   const open = OPEN.includes(item.status);
   return (
     <section
@@ -294,6 +329,7 @@ function Detail({ locale, item }: { locale: Locale; item: Item }) {
       )}
 
       <ContactBlock locale={locale} item={item} />
+      <Disputes locale={locale} item={item} disputes={disputes} />
       {open && (
         <div>
           <CancelRequestButton kind={item.kind} id={item.id} locale={locale} />
@@ -314,9 +350,10 @@ export default async function BookingsPage({
   if (!(await currentUser(WEB_SESSION))) redirect("/login?next=/bookings");
   const { id, sent } = await searchParams;
   const client = await sessionClient(WEB_SESSION);
-  const [visits, bookings] = await Promise.all([
+  const [visits, bookings, disputes] = await Promise.all([
     myVisits({ client, query: { limit: 50 } }),
     myBookings({ client, query: { limit: 50 } }),
+    myDisputes({ client }),
   ]);
   const failed = !visits.data || !bookings.data;
   const items: Item[] = [
@@ -372,7 +409,9 @@ export default async function BookingsPage({
               ))}
             </nav>
             <div className="min-w-0 flex-1">
-              {selected && <Detail locale={locale} item={selected} />}
+              {selected && (
+                <Detail locale={locale} item={selected} disputes={disputes.data ?? []} />
+              )}
             </div>
           </div>
         )}

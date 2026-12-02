@@ -14,6 +14,7 @@ os.environ.setdefault("APP_ENV", "test")  # never development: no Mailpit mirror
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from app.flags import ensure_defaults as ensure_flag_defaults  # noqa: E402
 from app.main import app  # noqa: E402
 from app.migrate import migrate  # noqa: E402
 from app.notifications.catalog import sync_templates  # noqa: E402
@@ -51,6 +52,7 @@ def db():
             "SELECT tablename FROM pg_tables WHERE schemaname = 'public'") if r[0] not in KEEP]
         c.execute("TRUNCATE " + ", ".join(tables) + " RESTART IDENTITY CASCADE")
         c.execute("INSERT INTO platform_fee_settings DEFAULT VALUES")  # the one settings row (fee off)
+        ensure_flag_defaults(c)
         yield c
 
 

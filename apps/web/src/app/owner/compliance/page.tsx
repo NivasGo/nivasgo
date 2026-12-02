@@ -82,6 +82,11 @@ export default async function CompliancePage() {
                         ? ` · ${t(locale, "check.validTill", { date: formatDayMonth(d.expires_on) })}`
                         : ""}
                     </span>
+                    {d.rejection_reason && d.status === "missing" && (
+                      <span className="w-full rounded-card-sm bg-warn-bg p-2 text-caption text-warn-text">
+                        {t(locale, "oc.comp.rejected", { reason: d.rejection_reason })}
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>

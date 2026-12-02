@@ -701,10 +701,17 @@ export function ListingEditor({
           </ul>
         </Card>
         <Card title={s.listed ? tr("oc.le.live") : tr("oc.le.hidden")}>
+          {s.suspension_reason && (
+            <p role="status" className="rounded-card-sm bg-warn-bg p-3 text-warn-text">
+              {tr("oc.le.suspended", { reason: s.suspension_reason })}
+            </p>
+          )}
           <a href={`/listing/${s.slug}`} target="_blank" rel="noreferrer" className={btn.secondary}>
             {tr("oc.le.preview")}
           </a>
-          {isOwner && <PublishButton locale={locale} propertyId={s.id} listed={s.listed} />}
+          {isOwner && !s.suspension_reason && (
+            <PublishButton locale={locale} propertyId={s.id} listed={s.listed} />
+          )}
         </Card>
       </aside>
     </div>

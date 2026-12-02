@@ -1,0 +1,236 @@
+import { adminBookings, adminDisputes } from "@nivasgo/api-client";
+import { formatDayMonth, formatPaise, t, type MessageKey } from "@nivasgo/i18n";
+import { hasRole } from "@nivasgo/web-session";
+import { cancelBookingAction, resolveDisputeAction } from "@/app/actions";
+import { AdminShell } from "@/components/AdminShell";
+import { Card, Empty, Pager, ReasonForm, Tabs, btn, input, when, withQuery } from "@/components/ui";
+import { adminPage, errorCode } from "@/lib/admin";
+
+const STATUSES = [
+  "requested",
+  "accepted",
+  "confirmed",
+  "moved_in",
+  "moved_out",
+  "declined",
+  "expired",
+  "cancelled",
+] as const;
+type Status = (typeof STATUSES)[number];
+const STATUS_KEY: Record<Status, MessageKey> = {
+  requested: "booking.requested",
+  accepted: "booking.accepted",
+  confirmed: "booking.confirmed",
+  moved_in: "booking.movedIn",
+  moved_out: "booking.movedOut",
+  declined: "booking.declined",
+  expired: "booking.expired",
+  cancelled: "status.cancelled",
+};
+const OPEN: Status[] = ["requested", "accepted", "confirmed"];
+/** A payment that is, or may still become, a booking amount to refund (the API checks the same). */
+const REFUNDABLE = ["created", "pending", "paid"];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Bookings (find one, cancel with a reason) and disputes (tenants' reports; resolve with an answer). */
+export default async function BookingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    view?: string;
+    status?: string;
+    id?: string;
+    state?: string;
+    cursor?: string;
+    error?: string;
+  }>;
+}) {
+  const { user, locale, client } = await adminPage("/bookings");
+  const sp = await searchParams;
+  // Support handles disputes and unpaid bookings; a paid booking amount means a refund, so only
+  // finance or a platform admin cancels those.
+  const canSupport = hasRole(user, "platform_admin", "support");
+  const canRefund = hasRole(user, "platform_admin", "finance");
+  const view = sp.view === "disputes" && canSupport ? "disputes" : "bookings";
+  const tabs = canSupport && (
+    <Tabs
+      locale={locale}
+      label={t(locale, "admin.nav.bookings")}
+      current={view}
+      tabs={[
+        { key: "bookings", href: "/bookings", text: "admin.bk.bookings" },
+        { key: "disputes", href: "/bookings?view=disputes", text: "admin.bk.disputes" },
+      ]}
+    />
+  );
+
+  if (view === "disputes") {
+    const state = sp.state === "resolved" ? "resolved" : "open";
+    const { data } = await adminDisputes({
+      client,
+      query: { state, cursor: sp.cursor, limit: 20 },
+    });
+    const items = data?.items ?? [];
+    return (
+      <AdminShell
+        locale={locale}
+        user={user}
+        current="/bookings"
+        title={t(locale, "admin.nav.bookings")}
+        error={errorCode(sp.error)}
+      >
+        {tabs}
+        <Tabs
+          locale={locale}
+          label={t(locale, "admin.bk.disputes")}
+          current={state}
+          tabs={(["open", "resolved"] as const).map((s) => ({
+            key: s,
+            href: `/bookings?view=disputes&state=${s}`,
+            text: `admin.bk.dispute.${s}`,
+          }))}
+        />
+        {!data && <p role="alert">{t(locale, "search.error")}</p>}
+        {data && items.length === 0 && <Empty locale={locale} />}
+        <ul className="flex flex-col gap-3">
+          {items.map((d) => (
+            <li key={d.id}>
+              <Card>
+                <p className="font-semibold">
+                  {t(locale, `dispute.kind.${d.kind}` as MessageKey)} · {d.property}
+                </p>
+                <p className="text-caption text-ink-600">
+                  {d.tenant_name} · {t(locale, STATUS_KEY[d.booking_status])} · {when(d.created_at)}{" "}
+                  · <a href={`/bookings?id=${d.booking_id}`}>{t(locale, "admin.bk.openBooking")}</a>
+                </p>
+                <p className="whitespace-pre-line">{d.description}</p>
+                {d.resolution && (
+                  <p className="rounded-card-sm bg-ground-muted p-3">
+                    <b>{t(locale, "admin.bk.resolution")}</b> {d.resolution}
+                  </p>
+                )}
+                {d.status === "open" && (
+                  <ReasonForm
+                    action={resolveDisputeAction.bind(null, d.id)}
+                    locale={locale}
+                    label="admin.bk.resolutionLabel"
+                    button="admin.bk.resolve"
+                    danger={false}
+                    name="resolution"
+                  />
+                )}
+              </Card>
+            </li>
+          ))}
+        </ul>
+        <Pager
+          locale={locale}
+          href={
+            data?.next_cursor
+              ? withQuery("/bookings", { view, state, cursor: data.next_cursor })
+              : null
+          }
+        />
+      </AdminShell>
+    );
+  }
+
+  const status = STATUSES.includes(sp.status as Status) ? (sp.status as Status) : undefined;
+  const id = sp.id && UUID.test(sp.id) ? sp.id : undefined;
+  const { data } = await adminBookings({
+    client,
+    query: { status, booking_id: id, cursor: sp.cursor, limit: 20 },
+  });
+  const items = data?.items ?? [];
+  const here = withQuery("/bookings", { status, id });
+
+  return (
+    <AdminShell
+      locale={locale}
+      user={user}
+      current="/bookings"
+      title={t(locale, "admin.nav.bookings")}
+      error={errorCode(sp.error)}
+    >
+      {tabs}
+      <form className="flex flex-wrap gap-2" action="/bookings">
+        <input
+          name="id"
+          defaultValue={id}
+          placeholder={t(locale, "admin.bk.findId")}
+          aria-label={t(locale, "admin.bk.findId")}
+          className={`${input} flex-1`}
+        />
+        <select
+          name="status"
+          defaultValue={status ?? ""}
+          aria-label={t(locale, "admin.bk.status")}
+          className={input}
+        >
+          <option value="">{t(locale, "admin.bk.anyStatus")}</option>
+          {STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {t(locale, STATUS_KEY[s])}
+            </option>
+          ))}
+        </select>
+        <button type="submit" className={btn.secondary}>
+          {t(locale, "admin.find")}
+        </button>
+      </form>
+      <p className="text-caption text-ink-600">{t(locale, "admin.bk.logged")}</p>
+      {!data && <p role="alert">{t(locale, "search.error")}</p>}
+      {data && items.length === 0 && <Empty locale={locale} />}
+      <ul className="flex flex-col gap-3">
+        {items.map((b) => (
+          <li key={b.id}>
+            <Card>
+              <p className="font-semibold">
+                {b.property} · {t(locale, STATUS_KEY[b.status])}
+                {b.open_dispute && (
+                  <span className="ml-2 rounded-chip bg-warn-bg px-2 text-caption text-warn-text">
+                    {t(locale, "admin.bk.hasDispute")}
+                  </span>
+                )}
+              </p>
+              <p className="text-caption text-ink-600">
+                {b.tenant_name} · {t(locale, "admin.bk.moveIn")} {formatDayMonth(b.move_in_date)} ·{" "}
+                {formatPaise(b.rent_paise)} · {t(locale, "admin.bk.amount")}{" "}
+                {formatPaise(b.booking_amount_paise)}
+                {b.payment_status
+                  ? ` (${t(locale, `admin.pay.${b.payment_status}` as MessageKey)})`
+                  : ""}{" "}
+                · {when(b.created_at)}
+              </p>
+              <p className="break-all text-caption text-ink-600">{b.id}</p>
+              {OPEN.includes(b.status) &&
+                (REFUNDABLE.includes(b.payment_status ?? "") ? canRefund : canSupport) && (
+                  <ReasonForm
+                    action={cancelBookingAction.bind(null, b.id, here)}
+                    locale={locale}
+                    label="admin.reasonTenant"
+                    button="admin.bk.cancel"
+                  />
+                )}
+              {OPEN.includes(b.status) &&
+                REFUNDABLE.includes(b.payment_status ?? "") &&
+                !canRefund && (
+                  <p className="text-caption text-ink-600">
+                    {t(locale, "admin.bk.paidNeedsFinance")}
+                  </p>
+                )}
+            </Card>
+          </li>
+        ))}
+      </ul>
+      <Pager
+        locale={locale}
+        href={
+          data?.next_cursor
+            ? withQuery("/bookings", { status, id, cursor: data.next_cursor })
+            : null
+        }
+      />
+    </AdminShell>
+  );
+}

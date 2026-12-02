@@ -156,6 +156,7 @@ class PropertySettings(BaseModel):
     city_slug: str
     has_location: bool
     listed: bool
+    suspension_reason: str | None = Field(description="Set while NivasGo has suspended the listing: why")
     food_included: bool
     veg_only: bool
     meals: list[str]
@@ -252,7 +253,9 @@ def publish_listing(property_id: UUID, listed: bool = Query(default=True),
                     user: CurrentUser = Depends(require("owner")),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Show the PG in search (needs at least one room and one approved photo) or hide it."""
-    load_property(conn, user, property_id)
+    p = load_property(conn, user, property_id)
+    if listed and p["suspended_at"]:
+        raise ApiError(409, "listing_suspended")  # only a moderator can lift a suspension
     missing = []
     if listed:
         if not conn.execute("SELECT 1 FROM rooms WHERE property_id = %s", (property_id,)).fetchone():

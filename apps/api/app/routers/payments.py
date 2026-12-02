@@ -14,6 +14,7 @@ from app.auth import OPS, CurrentUser, audit, load_property, load_stay, require
 from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
+from app.flags import require_flag
 from app.integrations import payments as gw
 from app.money import rupees
 from app.notifications.service import notify
@@ -61,6 +62,7 @@ class PaymentStatus(BaseModel):
 def pay_booking_amount(booking_id: UUID, user: CurrentUser = Depends(require("tenant")),
                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Pay the booking amount online. Only while the booking is accepted and its bed is held."""
+    require_flag(conn, "payments.online")
     b = rq.booking_for_tenant(conn, user.id, booking_id, lock=True)
     now = datetime.now(UTC)
     if b["status"] != "accepted" or not b["hold_expires_at"] or b["hold_expires_at"] <= now:
@@ -128,6 +130,7 @@ def get_pay_link(token: str, conn: psycopg.Connection = Depends(get_conn, scope=
 
 @router.post("/pay/{token}/start", response_model=PaymentStart)
 def start_link_payment(token: str, conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    require_flag(conn, "payments.online")
     link = pay.link_by_token(conn, token, lock=True)
     ratelimit.hit(conn, "pay_link_start", link["token_hash"], (10, 3600))
     if link["status"] != "active" or link["move_out_date"] is not None:
