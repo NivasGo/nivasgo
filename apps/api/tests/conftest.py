@@ -14,11 +14,16 @@ os.environ.setdefault("APP_ENV", "test")  # never development: no Mailpit mirror
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from app.config import settings  # noqa: E402
 from app.flags import ensure_defaults as ensure_flag_defaults  # noqa: E402
 from app.main import app  # noqa: E402
 from app.migrate import migrate  # noqa: E402
 from app.notifications.catalog import sync_templates  # noqa: E402
+from app.security import passwords as _passwords  # noqa: E402
 from app.security.tokens import create_session  # noqa: E402
+
+# Tests hash many passwords: cheap argon2id parameters here only (production tunes ARGON2_*).
+settings.argon2_time_cost, settings.argon2_memory_kib, settings.argon2_parallelism = 1, 8192, 1
 
 
 def _admin_dsn(dsn: str) -> tuple[str, str]:
@@ -87,7 +92,7 @@ def client(db):
         yield c
 
 
-def make_user(db, phone, name=None, grants=(), *, client="web", mfa=False, email=None):
+def make_user(db, phone, name=None, grants=(), *, client="web", mfa=False, email=None, password=None):
     """A user with role grants and a live session. grants: [(role, operator_id | None), ...]. Owners get a
     verified email unless one is given (email=False: none), since a listing needs one to go live."""
     if email is None and any(r == "owner" for r, _ in grants):
@@ -97,6 +102,8 @@ def make_user(db, phone, name=None, grants=(), *, client="web", mfa=False, email
                               privacy_version, privacy_accepted_at)
            VALUES (%s, %s, %s, CASE WHEN %s THEN now() END, 'test', now(), 'test', now()) RETURNING id""",
         (phone, name, email or None, bool(email))).fetchone()[0]
+    if password:
+        db.execute("UPDATE users SET password_hash = %s WHERE id = %s", (_passwords.hash_password(password), uid))
     for role, operator_id in grants:
         db.execute("INSERT INTO role_grants (user_id, role, operator_id) VALUES (%s, %s, %s)",
                    (uid, role, operator_id))

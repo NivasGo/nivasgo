@@ -134,12 +134,14 @@ def erase_user(conn: psycopg.Connection, user_id: UUID, actor_id: UUID, *, keep_
     # Codes and verify links: by phone, by email (login codes) and the account's own (contact changes).
     conn.execute("DELETE FROM otp_challenges WHERE user_id = %s OR phone = %s OR email = %s",
                  (user_id, user["phone"] if user else None, user["email"] if user else None))
-    if user and (user["phone"] or user["email"]):
-        conn.execute("DELETE FROM signup_tickets WHERE phone = %s OR email = %s", (user["phone"], user["email"]))
+    if user and user["phone"]:
+        conn.execute("DELETE FROM signup_tickets WHERE phone = %s", (user["phone"],))
+    conn.execute("DELETE FROM password_resets WHERE user_id = %s", (user_id,))
     counts["sessions"] = revoke_user_sessions(conn, user_id, "erased")
     conn.execute("UPDATE role_grants SET revoked_at = now(), revoked_by = %s, revoke_reason = 'Data erasure' "
                  "WHERE user_id = %s AND revoked_at IS NULL", (actor_id, user_id))
     conn.execute("""UPDATE users SET phone = NULL, name = NULL, email = NULL, email_verified_at = NULL,
+                           password_hash = NULL, password_changed_at = NULL,
                            active = false, erased_at = now() WHERE id = %s""", (user_id,))
     audit(conn, actor_id, "user.erase", "user", str(user_id), counts)
     return counts

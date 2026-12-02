@@ -971,6 +971,12 @@ export type ContactCodeIn = {
      * Email address
      */
     email?: string | null;
+    /**
+     * Password
+     *
+     * Adding an email to an account with no password: set one too
+     */
+    password?: string | null;
 };
 
 /**
@@ -1300,6 +1306,16 @@ export type DocumentStatus = {
 };
 
 /**
+ * Done
+ */
+export type Done = {
+    /**
+     * Status
+     */
+    status: 'sent' | 'reset';
+};
+
+/**
  * ErasureIn
  */
 export type ErasureIn = {
@@ -1460,21 +1476,25 @@ export type FinishIn = {
     /**
      * Email
      *
-     * Optional when the mobile was verified (owners give one); a code and link are sent to it
+     * Optional (owners give one); a code and link are sent to it
      */
     email?: string | null;
     /**
-     * Phone
+     * Password
      *
-     * Indian mobile number in E.164
+     * Required with an email (email login)
      */
-    phone?: string | null;
+    password?: string | null;
+};
+
+/**
+ * ForgotIn
+ */
+export type ForgotIn = {
     /**
-     * Phone Code
-     *
-     * Needed with `phone` when the sign-up started from an email
+     * Email
      */
-    phone_code?: string | null;
+    email: string;
 };
 
 /**
@@ -2364,6 +2384,12 @@ export type Me = {
      */
     email_verified: boolean;
     /**
+     * Has Password
+     *
+     * Email login is possible once the email is verified too
+     */
+    has_password: boolean;
+    /**
      * Language
      */
     language: 'en' | 'te';
@@ -2929,15 +2955,9 @@ export type OtpRequestIn = {
     /**
      * Phone
      *
-     * Indian mobile number in E.164
+     * Indian mobile number in E.164, e.g. +919876543210
      */
-    phone?: string | null;
-    /**
-     * Email
-     *
-     * Email address
-     */
-    email?: string | null;
+    phone: string;
     /**
      * Language
      */
@@ -2967,15 +2987,9 @@ export type OtpVerifyIn = {
     /**
      * Phone
      *
-     * Indian mobile number in E.164
+     * Indian mobile number in E.164, e.g. +919876543210
      */
-    phone?: string | null;
-    /**
-     * Email
-     *
-     * Email address
-     */
-    email?: string | null;
+    phone: string;
     /**
      * Code
      */
@@ -3327,6 +3341,48 @@ export type PaidBody = {
      * UPI reference or 'cash' note
      */
     reference: string;
+};
+
+/**
+ * PasswordIn
+ */
+export type PasswordIn = {
+    /**
+     * Password
+     *
+     * The new password (never logged)
+     */
+    password: string;
+    /**
+     * Current Password
+     */
+    current_password?: string | null;
+    /**
+     * Phone Code
+     *
+     * Instead of the current password: a fresh code sent to your own mobile with POST /me/contact/code
+     */
+    phone_code?: string | null;
+};
+
+/**
+ * PasswordLoginIn
+ */
+export type PasswordLoginIn = {
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Password
+     *
+     * Never logged, returned or audited
+     */
+    password: string;
+    /**
+     * Client
+     */
+    client: 'web' | 'admin' | 'mobile';
 };
 
 /**
@@ -4031,7 +4087,8 @@ export type Problem = {
  * Profile
  *
  * What a sign-up or guest form collects. Used only when the account is new, or to fill what an existing
- * account lacks (a name; an email, which gets a code + link).
+ * account lacks (a name; a password; an email, which gets a code + link, or a "you already have an
+ * account" email if another account verified it).
  */
 export type Profile = {
     /**
@@ -4044,6 +4101,18 @@ export type Profile = {
      * Saved unverified; a code and link are sent to it
      */
     email?: string | null;
+    /**
+     * Password
+     *
+     * Sign-up: required when an email is given (email login)
+     */
+    password?: string | null;
+    /**
+     * Purpose
+     *
+     * Guests give no password
+     */
+    purpose?: 'signup' | 'guest';
 };
 
 /**
@@ -4723,6 +4792,22 @@ export type RequestEvent = {
      * At
      */
     at: string;
+};
+
+/**
+ * ResetIn
+ */
+export type ResetIn = {
+    /**
+     * Token
+     */
+    token: string;
+    /**
+     * Password
+     *
+     * Never logged, returned or audited
+     */
+    password: string;
 };
 
 /**
@@ -5468,17 +5553,11 @@ export type SignupPending = {
      */
     expires_at: string;
     /**
-     * Verified
-     *
-     * What the code just proved
-     */
-    verified: 'phone' | 'email';
-    /**
      * Needs
      *
      * What /auth/signup/finish still needs
      */
-    needs: Array<'name' | 'phone'>;
+    needs: Array<'name'>;
 };
 
 /**
@@ -6657,6 +6736,153 @@ export type VerifyEmailLinkResponses = {
 
 export type VerifyEmailLinkResponse = VerifyEmailLinkResponses[keyof VerifyEmailLinkResponses];
 
+export type PasswordLoginData = {
+    body: PasswordLoginIn;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/password/login';
+};
+
+export type PasswordLoginErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type PasswordLoginError = PasswordLoginErrors[keyof PasswordLoginErrors];
+
+export type PasswordLoginResponses = {
+    /**
+     * Successful Response
+     */
+    200: AuthResult;
+};
+
+export type PasswordLoginResponse = PasswordLoginResponses[keyof PasswordLoginResponses];
+
+export type ForgotPasswordData = {
+    body: ForgotIn;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/password/forgot';
+};
+
+export type ForgotPasswordErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ForgotPasswordError = ForgotPasswordErrors[keyof ForgotPasswordErrors];
+
+export type ForgotPasswordResponses = {
+    /**
+     * Successful Response
+     */
+    202: Done;
+};
+
+export type ForgotPasswordResponse = ForgotPasswordResponses[keyof ForgotPasswordResponses];
+
+export type ResetPasswordData = {
+    body: ResetIn;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/password/reset';
+};
+
+export type ResetPasswordErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ResetPasswordError = ResetPasswordErrors[keyof ResetPasswordErrors];
+
+export type ResetPasswordResponses = {
+    /**
+     * Successful Response
+     */
+    200: Done;
+};
+
+export type ResetPasswordResponse = ResetPasswordResponses[keyof ResetPasswordResponses];
+
 export type RefreshData = {
     body: RefreshIn;
     path?: never;
@@ -7097,6 +7323,55 @@ export type VerifyContactResponses = {
 };
 
 export type VerifyContactResponse = VerifyContactResponses[keyof VerifyContactResponses];
+
+export type SetMyPasswordData = {
+    body: PasswordIn;
+    path?: never;
+    query?: never;
+    url: '/v1/me/password';
+};
+
+export type SetMyPasswordErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SetMyPasswordError = SetMyPasswordErrors[keyof SetMyPasswordErrors];
+
+export type SetMyPasswordResponses = {
+    /**
+     * Successful Response
+     */
+    200: Me;
+};
+
+export type SetMyPasswordResponse = SetMyPasswordResponses[keyof SetMyPasswordResponses];
 
 export type GetNotificationSettingsData = {
     body?: never;

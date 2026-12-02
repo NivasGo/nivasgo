@@ -12,7 +12,7 @@
           "auth"
         ],
         "summary": "Request Otp",
-        "description": "Sends a 6-digit code to a mobile number (SMS, WhatsApp fallback) or an email address. Always sent, and\nthe same response, whether or not it has an account.",
+        "description": "Sends a 6-digit login code to a mobile number (SMS, WhatsApp fallback). Always sent, and the same\nresponse, whether or not it has an account.",
         "operationId": "request_otp",
         "requestBody": {
           "content": {
@@ -114,7 +114,7 @@
           "auth"
         ],
         "summary": "Verify Otp",
-        "description": "Checks the code. An identifier with an account logs in. One without gets a signup token to finish\ncreating the account, unless `profile` came with it (sign-up and guest forms, by mobile), which creates\nthe account now. A new account needs `accept_terms: true` (the code stays valid until then).",
+        "description": "Checks the mobile code. A number with an account logs in. One without gets a signup token to finish\ncreating the account, unless `profile` came with it (sign-up and guest forms), which creates the account\nnow. A new account needs `accept_terms: true` (the code stays valid until then).",
         "operationId": "verify_otp",
         "requestBody": {
           "content": {
@@ -216,7 +216,7 @@
           "auth"
         ],
         "summary": "Finish Signup",
-        "description": "Finish creating your account after a verified code. Started from a mobile: a name (and an optional\nemail, which gets a code + link). Started from an email: a name and a mobile number with its code; if\nthat number already has an account, you are logged into it and the email is added to it.",
+        "description": "Finish creating your account after a verified mobile code: a name, and optionally an email with a\npassword (owners give both). The email gets a code + link, or a \"you already have an account\" email.",
         "operationId": "finish_signup",
         "requestBody": {
           "content": {
@@ -337,6 +337,312 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LinkResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/password/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Password Login",
+        "description": "Email + password (a verified email with a password set). Anything wrong is the same 401\n`login_failed` (\"Email or password is incorrect\") with the same timing. After 5 failures for an email,\na 15-minute cool-down (no permanent lockout); the account's owner is told by email. Platform and\nauthority roles still need TOTP afterwards.",
+        "operationId": "password_login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordLoginIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/password/forgot": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Forgot Password",
+        "description": "Always \"If there's an account, we've sent a link\". The link (single use, 30 minutes) goes only to a\nverified email of an account.",
+        "operationId": "forgot_password",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Done"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/password/reset": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Reset Password",
+        "description": "Sets a new password from a reset link. Every session ends; the person is told by email and SMS.",
+        "operationId": "reset_password",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Done"
                 }
               }
             }
@@ -1244,6 +1550,113 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ContactVerifyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/me/password": {
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Set My Password",
+        "description": "Set a password (none yet: being logged in is enough) or change it (the current password, or a fresh\ncode to your own mobile). Every other session ends; you are told by email and SMS; it is audited.",
+        "operationId": "set_my_password",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordIn"
               }
             }
           },
@@ -23235,6 +23648,20 @@
             ],
             "title": "Email",
             "description": "Email address"
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 256,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password",
+            "description": "Adding an email to an account with no password: set one too"
           }
         },
         "type": "object",
@@ -23833,6 +24260,23 @@
         ],
         "title": "DocumentStatus"
       },
+      "Done": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "sent",
+              "reset"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "Done"
+      },
       "ErasureIn": {
         "properties": {
           "kind": {
@@ -24062,33 +24506,21 @@
               }
             ],
             "title": "Email",
-            "description": "Optional when the mobile was verified (owners give one); a code and link are sent to it"
+            "description": "Optional (owners give one); a code and link are sent to it"
           },
-          "phone": {
+          "password": {
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^\\+91[6-9]\\d{9}$"
+                "maxLength": 256,
+                "minLength": 1
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Phone",
-            "description": "Indian mobile number in E.164"
-          },
-          "phone_code": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^\\d{6}$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Phone Code",
-            "description": "Needed with `phone` when the sign-up started from an email"
+            "title": "Password",
+            "description": "Required with an email (email login)"
           }
         },
         "type": "object",
@@ -24099,6 +24531,21 @@
           "accept_terms"
         ],
         "title": "FinishIn"
+      },
+      "ForgotIn": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "pattern": "^[^@\\s]{1,64}@[^@\\s]+\\.[^@\\s]{2,}$",
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "title": "ForgotIn"
       },
       "Funnel": {
         "properties": {
@@ -25870,6 +26317,11 @@
             "type": "boolean",
             "title": "Email Verified"
           },
+          "has_password": {
+            "type": "boolean",
+            "title": "Has Password",
+            "description": "Email login is possible once the email is verified too"
+          },
           "language": {
             "type": "string",
             "enum": [
@@ -25909,6 +26361,7 @@
           "name",
           "email",
           "email_verified",
+          "has_password",
           "language",
           "grants",
           "mfa",
@@ -26913,31 +27366,10 @@
       "OtpRequestIn": {
         "properties": {
           "phone": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^\\+91[6-9]\\d{9}$"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "pattern": "^\\+91[6-9]\\d{9}$",
             "title": "Phone",
-            "description": "Indian mobile number in E.164"
-          },
-          "email": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 254,
-                "pattern": "^[^@\\s]{1,64}@[^@\\s]+\\.[^@\\s]{2,}$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Email",
-            "description": "Email address"
+            "description": "Indian mobile number in E.164, e.g. +919876543210"
           },
           "language": {
             "type": "string",
@@ -26950,6 +27382,9 @@
           }
         },
         "type": "object",
+        "required": [
+          "phone"
+        ],
         "title": "OtpRequestIn"
       },
       "OtpRequested": {
@@ -26974,31 +27409,10 @@
       "OtpVerifyIn": {
         "properties": {
           "phone": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^\\+91[6-9]\\d{9}$"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "pattern": "^\\+91[6-9]\\d{9}$",
             "title": "Phone",
-            "description": "Indian mobile number in E.164"
-          },
-          "email": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 254,
-                "pattern": "^[^@\\s]{1,64}@[^@\\s]+\\.[^@\\s]{2,}$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Email",
-            "description": "Email address"
+            "description": "Indian mobile number in E.164, e.g. +919876543210"
           },
           "code": {
             "type": "string",
@@ -27043,6 +27457,7 @@
         },
         "type": "object",
         "required": [
+          "phone",
           "code",
           "client"
         ],
@@ -27685,6 +28100,81 @@
           "reference"
         ],
         "title": "PaidBody"
+      },
+      "PasswordIn": {
+        "properties": {
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password",
+            "description": "The new password (never logged)"
+          },
+          "current_password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 256,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Password"
+          },
+          "phone_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Code",
+            "description": "Instead of the current password: a fresh code sent to your own mobile with POST /me/contact/code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "password"
+        ],
+        "title": "PasswordIn"
+      },
+      "PasswordLoginIn": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "pattern": "^[^@\\s]{1,64}@[^@\\s]+\\.[^@\\s]{2,}$",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password",
+            "description": "Never logged, returned or audited"
+          },
+          "client": {
+            "type": "string",
+            "enum": [
+              "web",
+              "admin",
+              "mobile"
+            ],
+            "title": "Client"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password",
+          "client"
+        ],
+        "title": "PasswordLoginIn"
       },
       "PayLink": {
         "properties": {
@@ -28994,6 +29484,30 @@
             ],
             "title": "Email",
             "description": "Saved unverified; a code and link are sent to it"
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 256,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password",
+            "description": "Sign-up: required when an email is given (email login)"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "signup",
+              "guest"
+            ],
+            "title": "Purpose",
+            "description": "Guests give no password",
+            "default": "signup"
           }
         },
         "type": "object",
@@ -29001,7 +29515,7 @@
           "name"
         ],
         "title": "Profile",
-        "description": "What a sign-up or guest form collects. Used only when the account is new, or to fill what an existing\naccount lacks (a name; an email, which gets a code + link)."
+        "description": "What a sign-up or guest form collects. Used only when the account is new, or to fill what an existing\naccount lacks (a name; a password; an email, which gets a code + link, or a \"you already have an\naccount\" email if another account verified it)."
       },
       "ProfileIn": {
         "properties": {
@@ -30146,6 +30660,29 @@
           "at"
         ],
         "title": "RequestEvent"
+      },
+      "ResetIn": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 20,
+            "title": "Token"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password",
+            "description": "Never logged, returned or audited"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token",
+          "password"
+        ],
+        "title": "ResetIn"
       },
       "ResidentDetail": {
         "properties": {
@@ -31377,22 +31914,10 @@
             "format": "date-time",
             "title": "Expires At"
           },
-          "verified": {
-            "type": "string",
-            "enum": [
-              "phone",
-              "email"
-            ],
-            "title": "Verified",
-            "description": "What the code just proved"
-          },
           "needs": {
             "items": {
               "type": "string",
-              "enum": [
-                "name",
-                "phone"
-              ]
+              "const": "name"
             },
             "type": "array",
             "title": "Needs",
@@ -31403,7 +31928,6 @@
         "required": [
           "signup_token",
           "expires_at",
-          "verified",
           "needs"
         ],
         "title": "SignupPending"

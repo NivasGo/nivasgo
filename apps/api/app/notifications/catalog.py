@@ -35,9 +35,15 @@ class TemplateDef:
 
 OTP_EN = "{code} is your NivasGo login code. It expires in 10 minutes. Do not share it with anyone."
 OTP_TE = "{code} మీ NivasGo లాగిన్ కోడ్. ఇది 10 నిమిషాల్లో గడువు ముగుస్తుంది. దీన్ని ఎవరితోనూ పంచుకోవద్దు."
-# Email: a login code, and a code + link to verify an address added to an account (docs/adr/0022).
-EMAIL_CODE_EN = "{code} is your NivasGo login code. It expires in 10 minutes. Do not share it with anyone. If you did not ask for it, ignore this email."
-EMAIL_CODE_TE = "{code} మీ NivasGo లాగిన్ కోడ్. ఇది 10 నిమిషాల్లో గడువు ముగుస్తుంది. దీన్ని ఎవరితోనూ పంచుకోవద్దు. మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు."
+# Email: a code + link to verify an address added to an account; password notices (docs/adr/0022).
+ACCOUNT_EXISTS_EN = "Someone tried to sign up to NivasGo with this email. You already have an account. Log in or reset your password: {link}. If it wasn't you, ignore this email."
+ACCOUNT_EXISTS_TE = "ఈ ఇమెయిల్‌తో ఎవరో NivasGoలో సైన్ అప్ చేయడానికి ప్రయత్నించారు. మీకు ఇప్పటికే ఖాతా ఉంది. లాగిన్ అవ్వండి లేదా మీ పాస్‌వర్డ్ రీసెట్ చేయండి: {link}. అది మీరు కాకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు."
+PASSWORD_RESET_EN = "Reset your NivasGo password: {link} (valid 30 minutes, once). If you did not ask for it, ignore this email; your password stays the same."
+PASSWORD_RESET_TE = "మీ NivasGo పాస్‌వర్డ్ రీసెట్ చేయండి: {link} (30 నిమిషాలు, ఒక్కసారి చెల్లుతుంది). మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు; మీ పాస్‌వర్డ్ మారదు."
+PASSWORD_CHANGED_EN = "NivasGo: The password on your account was changed and other devices were logged out. If you did not do this, reset it or contact NivasGo support at once."
+PASSWORD_CHANGED_TE = "NivasGo: మీ ఖాతా పాస్‌వర్డ్ మార్చబడింది, ఇతర పరికరాల నుండి లాగ్ అవుట్ చేయబడింది. మీరు చేయకపోతే వెంటనే రీసెట్ చేయండి లేదా NivasGo సహాయాన్ని సంప్రదించండి."
+LOGIN_COOLDOWN_EN = "There were 5 wrong passwords for your NivasGo account, so email login is paused for 15 minutes. You can still log in with a code to your mobile. If it wasn't you, reset your password: {link}"
+LOGIN_COOLDOWN_TE = "మీ NivasGo ఖాతాకు 5 సార్లు తప్పు పాస్‌వర్డ్ వచ్చింది, కాబట్టి ఇమెయిల్ లాగిన్ 15 నిమిషాలు ఆపబడింది. మీ మొబైల్‌కు కోడ్‌తో ఇప్పటికీ లాగిన్ అవ్వవచ్చు. అది మీరు కాకపోతే పాస్‌వర్డ్ రీసెట్ చేయండి: {link}"
 VERIFY_EMAIL_EN = "Verify this email for your NivasGo account: enter {code} (valid 10 minutes) or open {link} (valid 24 hours). If you did not ask for it, ignore this email."
 VERIFY_EMAIL_TE = "మీ NivasGo ఖాతా కోసం ఈ ఇమెయిల్‌ను ధృవీకరించండి: {code} నమోదు చేయండి (10 నిమిషాలు చెల్లుతుంది) లేదా {link} తెరవండి (24 గంటలు చెల్లుతుంది). మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు."
 EMAIL_CHANGED_EN = "The email on your NivasGo account was changed. If you did not do this, contact NivasGo support at once."
@@ -58,10 +64,18 @@ CATALOG: list[TemplateDef] = [
                 f"{PLACEHOLDER}_nivasgo_login_otp", priority="urgent", sensitive=True),
     TemplateDef("auth.otp", "whatsapp", "te", WA_OTP_TE, "security", ("code",),
                 f"{PLACEHOLDER}_nivasgo_login_otp", priority="urgent", sensitive=True),
-    TemplateDef("auth.email_code", "email_ses", "en", EMAIL_CODE_EN, "security", ("code",),
-                subject="Your NivasGo login code", priority="urgent", sensitive=True),
-    TemplateDef("auth.email_code", "email_ses", "te", EMAIL_CODE_TE, "security", ("code",),
-                subject="మీ NivasGo లాగిన్ కోడ్", priority="urgent", sensitive=True),
+    TemplateDef("account.exists", "email_ses", "en", ACCOUNT_EXISTS_EN, "security", ("link",),
+                subject="You already have a NivasGo account", priority="urgent"),
+    TemplateDef("account.exists", "email_ses", "te", ACCOUNT_EXISTS_TE, "security", ("link",),
+                subject="మీకు ఇప్పటికే NivasGo ఖాతా ఉంది", priority="urgent"),
+    TemplateDef("account.password_reset", "email_ses", "en", PASSWORD_RESET_EN, "security", ("link",),
+                subject="Reset your NivasGo password", priority="urgent", sensitive=True),
+    TemplateDef("account.password_reset", "email_ses", "te", PASSWORD_RESET_TE, "security", ("link",),
+                subject="మీ NivasGo పాస్‌వర్డ్ రీసెట్ చేయండి", priority="urgent", sensitive=True),
+    TemplateDef("account.login_cooldown", "email_ses", "en", LOGIN_COOLDOWN_EN, "security", ("link",),
+                subject="Email login paused for 15 minutes", priority="urgent"),
+    TemplateDef("account.login_cooldown", "email_ses", "te", LOGIN_COOLDOWN_TE, "security", ("link",),
+                subject="ఇమెయిల్ లాగిన్ 15 నిమిషాలు ఆపబడింది", priority="urgent"),
     TemplateDef("account.verify_email", "email_ses", "en", VERIFY_EMAIL_EN, "security", ("code", "link"),
                 subject="Verify your email for NivasGo", priority="urgent", sensitive=True),
     TemplateDef("account.verify_email", "email_ses", "te", VERIFY_EMAIL_TE, "security", ("code", "link"),
@@ -71,6 +85,18 @@ CATALOG: list[TemplateDef] = [
                 subject="Your NivasGo email was changed", priority="urgent"),
     TemplateDef("account.email_changed", "email_ses", "te", EMAIL_CHANGED_TE, "security", (),
                 subject="మీ NivasGo ఇమెయిల్ మార్చబడింది", priority="urgent"),
+    TemplateDef("account.password_changed", "sms_dlt", "en", PASSWORD_CHANGED_EN, "security", (),
+                f"{PLACEHOLDER}-DLT-PASSWORD-CHANGED-EN", priority="urgent"),
+    TemplateDef("account.password_changed", "whatsapp", "en", PASSWORD_CHANGED_EN, "security", (),
+                f"{PLACEHOLDER}_account_password_changed_v1", priority="urgent"),
+    TemplateDef("account.password_changed", "email_ses", "en", PASSWORD_CHANGED_EN, "security", (),
+                subject="Your NivasGo password was changed", priority="urgent"),
+    TemplateDef("account.password_changed", "sms_dlt", "te", PASSWORD_CHANGED_TE, "security", (),
+                f"{PLACEHOLDER}-DLT-PASSWORD-CHANGED-TE", priority="urgent"),
+    TemplateDef("account.password_changed", "whatsapp", "te", PASSWORD_CHANGED_TE, "security", (),
+                f"{PLACEHOLDER}_account_password_changed_v1", priority="urgent"),
+    TemplateDef("account.password_changed", "email_ses", "te", PASSWORD_CHANGED_TE, "security", (),
+                subject="మీ NivasGo పాస్‌వర్డ్ మార్చబడింది", priority="urgent"),
     TemplateDef("account.phone_changed", "sms_dlt", "en", PHONE_CHANGED_EN, "security", ("last4",),
                 f"{PLACEHOLDER}-DLT-PHONE-CHANGED-EN", priority="urgent"),
     TemplateDef("account.phone_changed", "sms_dlt", "te", PHONE_CHANGED_TE, "security", ("last4",),

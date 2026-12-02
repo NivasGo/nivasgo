@@ -5,8 +5,9 @@ Only an HMAC of the code is stored; a new request supersedes older codes for the
 purpose. Phone codes go by SMS (WhatsApp fallback); email codes by SES. An email code that adds an address
 to an account ('contact') also carries a one-time verify link (24 hours; only its hash is stored).
 
-Purposes: 'login' proves control of an identifier (log in, sign up, guest request); 'contact' adds or
-changes a phone or email on a signed-in user's account (bound to that user)."""
+Purposes: 'login' proves control of a mobile (log in, sign up, guest request); 'contact' adds or changes
+a phone or email on a signed-in user's account, or re-confirms the user's own mobile (bound to that user).
+Email login is email + password (app/security/passwords.py), not a code."""
 import hashlib
 import hmac
 import secrets
@@ -53,6 +54,8 @@ def request_code(conn: psycopg.Connection, ident: Identifier, ip: str, language:
                  purpose: Literal["login", "contact"] = "login", user_id: UUID | None = None) -> None:
     """Send a code. For 'login' the behaviour is the same whether or not the identifier has an account
     (no enumeration): the message's language is the account's if there is one."""
+    if ident.kind == "email" and purpose != "contact":
+        raise ValueError("email codes are only for verifying an address (email login uses a password)")
     _limit(conn, ident, ip)
     if purpose == "login":
         where = "phone = %s AND active" if ident.kind == "phone" else "email = %s AND email_verified_at IS NOT NULL"
@@ -78,13 +81,10 @@ def request_code(conn: psycopg.Connection, ident: Identifier, ip: str, language:
     if ident.kind == "phone":
         notify(conn, event_key="auth.otp", channels=["sms_dlt", "whatsapp"], language=lang,
                variables={"code": code}, to_phone=ident.value, user_id=recipient)
-    elif token:
+    else:  # emails get codes only to verify an address added to an account (email login uses a password)
         notify(conn, event_key="account.verify_email", channels=["email_ses"], language=lang,
                variables={"code": code, "link": f"{settings.web_base_url}/verify-email?token={token}"},
                to_email=ident.value, user_id=recipient)
-    else:
-        notify(conn, event_key="auth.email_code", channels=["email_ses"], language=lang,
-               variables={"code": code}, to_email=ident.value, user_id=recipient)
 
 
 def verify_code(conn: psycopg.Connection, ident: Identifier, code: str, ip: str, *,

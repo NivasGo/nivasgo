@@ -10,6 +10,27 @@ export * from "./gen";
 export { client as defaultClient } from "./gen/client.gen";
 export type { Client } from "./gen/client";
 
+/**
+ * Sends the generated client's Request as URL + init with a plain-text body. A Request whose body has
+ * become a stream (as Next's server fetch makes it) turns every 401 answer into a network error ("fetch
+ * failed", per the fetch standard), so "wrong code" or "Email or password is incorrect" would show as
+ * "Something went wrong". Our API bodies are JSON text, so reading them first is safe.
+ */
+export function textBodyFetch(fetchImpl: typeof fetch = fetch): typeof fetch {
+  return async (input, init) => {
+    if (!(input instanceof Request)) return fetchImpl(input, init);
+    const body = input.body ? await input.text() : undefined;
+    return fetchImpl(input.url, {
+      method: input.method,
+      headers: input.headers,
+      body,
+      redirect: input.redirect,
+      signal: input.signal,
+      ...init,
+    });
+  };
+}
+
 /** A client bound to one API base URL (e.g. http://localhost:8000), optionally authenticated. */
 export function createApiClient(
   baseUrl: string,
@@ -19,7 +40,7 @@ export function createApiClient(
   return createClient(
     createConfig({
       baseUrl,
-      ...(fetchImpl ? { fetch: fetchImpl } : {}),
+      fetch: textBodyFetch(fetchImpl ?? ((input, init) => fetch(input, init))),
       ...(accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : {}),
     }),
   );

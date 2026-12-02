@@ -1,5 +1,5 @@
--- 018_accounts: email login, sign-up and guest requests (docs/adr/0022). No passwords: every login,
--- sign-up and guest request proves control of a mobile number or an email address with a 6-digit code.
+-- 018_accounts: sign-up, guest requests and email + password login (docs/adr/0022). Mobile login is a
+-- 6-digit code; email login is email + password (argon2id); guests prove their mobile with a code.
 
 -- One verified email per user, unique across users. An unverified email may sit on a user (saved from a
 -- sign-up or guest form, with a verify link sent) until it is verified or someone else verifies it.
@@ -32,19 +32,36 @@ ALTER TABLE otp_challenges
 CREATE INDEX ON otp_challenges (email, created_at DESC) WHERE email IS NOT NULL;
 CREATE INDEX ON otp_challenges (user_id) WHERE user_id IS NOT NULL;
 
--- A verified identifier with no account yet: "Finish creating your account" (15 minutes, used once).
+-- A verified mobile with no account yet: "Finish creating your account" (15 minutes, used once).
 -- Only a hash of the token is stored.
 CREATE TABLE signup_tickets (
     id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     token_hash  text NOT NULL UNIQUE,
-    phone       text CHECK (phone ~ '^\+91[6-9][0-9]{9}$'),
-    email       text CHECK (email = lower(email)),
+    phone       text NOT NULL CHECK (phone ~ '^\+91[6-9][0-9]{9}$'),
     created_at  timestamptz NOT NULL DEFAULT now(),
     expires_at  timestamptz NOT NULL,
     used_at     timestamptz,
-    CHECK ((phone IS NULL) <> (email IS NULL)),
     CHECK (expires_at > created_at)
 );
+
+-- Email login: an argon2id hash (never returned, logged or audited). Erased accounts keep none.
+ALTER TABLE users
+    ADD COLUMN password_hash       text CHECK (password_hash LIKE '$argon2id$%'),
+    ADD COLUMN password_changed_at timestamptz,
+    ADD CONSTRAINT users_erased_has_no_password CHECK (erased_at IS NULL OR password_hash IS NULL);
+
+-- "Forgot password?": single-use links, 30 minutes; only a SHA-256 of the 32-byte token is stored.
+CREATE TABLE password_resets (
+    id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id     uuid NOT NULL REFERENCES users(id),
+    token_hash  text NOT NULL UNIQUE,
+    created_at  timestamptz NOT NULL DEFAULT now(),
+    expires_at  timestamptz NOT NULL,
+    used_at     timestamptz,
+    CHECK (expires_at > created_at)
+);
+CREATE INDEX ON password_resets (user_id) WHERE used_at IS NULL;
+CREATE INDEX ON password_resets (expires_at);
 CREATE INDEX ON signup_tickets (expires_at);
 
 -- A listing goes live only when its business has an owner with a verified mobile and a verified email.

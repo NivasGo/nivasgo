@@ -59,6 +59,17 @@ class Settings:
     otp_request_per_phone_daily: tuple[int, int] = (10, 24 * 3600)
     otp_request_per_ip: tuple[int, int] = field(default_factory=lambda: (_int("OTP_REQUEST_PER_IP_HOURLY", 30), 3600))
     otp_verify_per_ip: tuple[int, int] = field(default_factory=lambda: (_int("OTP_VERIFY_PER_IP_HOURLY", 60), 3600))
+    # Email + password login (docs/adr/0022). argon2id parameters: tune to ~100-250 ms per hash on the
+    # API box with `python -m scripts.tune_argon2`. Older hashes are replaced at the next login.
+    argon2_time_cost: int = field(default_factory=lambda: _int("ARGON2_TIME_COST", 3))
+    argon2_memory_kib: int = field(default_factory=lambda: _int("ARGON2_MEMORY_KIB", 65536))
+    argon2_parallelism: int = field(default_factory=lambda: _int("ARGON2_PARALLELISM", 4))
+    password_login_per_ip: tuple[int, int] = field(
+        default_factory=lambda: (_int("PASSWORD_LOGIN_PER_IP_HOURLY", 60), 3600))
+    password_failures_before_cooldown: int = 5
+    password_cooldown_seconds: int = 15 * 60
+    password_reset_ttl_seconds: int = 30 * 60
+    password_reset_per_email: tuple[int, int] = (3, 3600)
 
     # --- object storage (docs/adr/0012, 0014) ----------------------------------------------------
     s3_endpoint_url: str = field(default_factory=lambda: _env("S3_ENDPOINT_URL"))

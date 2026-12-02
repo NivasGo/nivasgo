@@ -23,7 +23,7 @@ from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
 from app.routers.auth import Me, OtpRequested, _OneIdentifier, build_me
-from app.security import otp
+from app.security import otp, passwords, ratelimit
 from app.security.tokens import revoke_user_sessions
 
 router = APIRouter(tags=["users"])
@@ -60,6 +60,17 @@ def update_me(body: ProfileIn, user: CurrentUser = Depends(require_authenticated
 class ContactCodeIn(_OneIdentifier):
     """The new mobile number or email address."""
 
+    password: str | None = Field(default=None, min_length=1, max_length=256,
+                                 description="Adding an email to an account with no password: set one too")
+
+
+class PasswordIn(BaseModel):
+    password: str = Field(min_length=1, max_length=256, description="The new password (never logged)")
+    current_password: str | None = Field(default=None, min_length=1, max_length=256)
+    phone_code: str | None = Field(default=None, pattern=r"^\d{6}$",
+                                   description="Instead of the current password: a fresh code sent to your "
+                                               "own mobile with POST /me/contact/code")
+
 
 class ContactVerifyIn(_OneIdentifier):
     code: str = Field(pattern=r"^\d{6}$")
@@ -72,6 +83,13 @@ def send_contact_code(body: ContactCodeIn, request: Request, user: CurrentUser =
     link). Nothing changes until it is verified. Same response whether or not someone else uses it."""
     ident = body.ident
     if ident.kind == "email":
+        has_password = conn.execute("SELECT password_hash IS NOT NULL AS p FROM users WHERE id = %s",
+                                    (user.id,)).fetchone()["p"]
+        if not has_password:
+            if not body.password:
+                raise ApiError(422, "password_required")
+            accounts.set_password(conn, user.id, body.password, via="add_email", session_id=user.session_id,
+                                  email_hint=ident.value)
         accounts.offer_email(conn, user.id, ident.value, client_ip(request))
     else:
         otp.request_code(conn, ident, client_ip(request), user.language, purpose="contact", user_id=user.id)
@@ -89,6 +107,26 @@ def verify_contact(body: ContactVerifyIn, request: Request, user: CurrentUser = 
         accounts.confirm_email(conn, user.id, ident.value, via="code")
     else:
         accounts.change_phone(conn, user.id, ident.value)
+    return build_me(conn, user.id, user.session_id)
+
+
+@router.post("/me/password", response_model=Me)
+def set_my_password(body: PasswordIn, request: Request, user: CurrentUser = Depends(require_authenticated),
+                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Set a password (none yet: being logged in is enough) or change it (the current password, or a fresh
+    code to your own mobile). Every other session ends; you are told by email and SMS; it is audited."""
+    u = conn.execute("SELECT phone, password_hash FROM users WHERE id = %s", (user.id,)).fetchone()
+    if u["password_hash"]:
+        ratelimit.hit(conn, "password_change_user", str(user.id), (5, 15 * 60))
+        if body.current_password:
+            if not passwords.verify(u["password_hash"], body.current_password):
+                raise ApiError(401, "password_incorrect")
+        elif body.phone_code:
+            otp.verify_code(conn, otp.Identifier("phone", u["phone"]), body.phone_code, client_ip(request),
+                            purpose="contact", user_id=user.id)
+        else:
+            raise ApiError(422, "reauth_required")
+    accounts.set_password(conn, user.id, body.password, via="account", session_id=user.session_id)
     return build_me(conn, user.id, user.session_id)
 
 
