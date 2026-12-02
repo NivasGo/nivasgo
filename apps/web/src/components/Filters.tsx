@@ -72,6 +72,8 @@ export function FiltersButton(props: Props) {
   );
 }
 
+const rupees = (paise: number | null | undefined) => (paise != null ? String(paise / 100) : "");
+
 function FilterForm({
   query,
   locale,
@@ -82,26 +84,19 @@ function FilterForm({
   const router = useRouter();
   const id = useId();
   const [q, setQ] = useState<SearchQuery>(query);
-  const [rentMin, setRentMin] = useState(
-    query.rent_min_paise != null ? String(query.rent_min_paise / 100) : "",
-  );
-  const [rentMax, setRentMax] = useState(
-    query.rent_max_paise != null ? String(query.rent_max_paise / 100) : "",
-  );
-  const [rentError, setRentError] = useState(false);
-  const [pending, start] = useTransition();
-
-  // When the URL's query changes (navigation finished), follow it, but only overwrite what changed,
-  // so rent being typed while another filter loads is kept ("adjust state while rendering").
+  const [rentMin, setRentMin] = useState(rupees(query.rent_min_paise));
+  const [rentMax, setRentMax] = useState(rupees(query.rent_max_paise));
+  // The URL is the source of truth: when it changes (a filter applied, back/forward, "Clear"),
+  // take its values, except rent the user is still typing (it differs from the last URL's rent).
   const [seen, setSeen] = useState(query);
-  if (seen !== query) {
+  if (JSON.stringify(seen) !== JSON.stringify(query)) {
     setSeen(query);
     setQ(query);
-    if (query.rent_min_paise !== seen.rent_min_paise)
-      setRentMin(query.rent_min_paise != null ? String(query.rent_min_paise / 100) : "");
-    if (query.rent_max_paise !== seen.rent_max_paise)
-      setRentMax(query.rent_max_paise != null ? String(query.rent_max_paise / 100) : "");
+    if (rentMin === rupees(seen.rent_min_paise)) setRentMin(rupees(query.rent_min_paise));
+    if (rentMax === rupees(seen.rent_max_paise)) setRentMax(rupees(query.rent_max_paise));
   }
+  const [rentError, setRentError] = useState(false);
+  const [pending, start] = useTransition();
 
   const apply = (next: SearchQuery) => {
     const min = rentMin.trim() === "" ? undefined : Number(rentMin);
