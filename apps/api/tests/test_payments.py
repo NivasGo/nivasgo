@@ -346,6 +346,70 @@ def test_reconcile_expires_stale_orders_and_retries_refunds(client, db, world, p
         assert pay.reconcile(c)["refunds_retried"] == 1
     assert db.execute("SELECT status FROM refunds").fetchone()[0] == "processed"
     assert len(calls) == 1
+    assert db.execute("SELECT outcome FROM refund_attempts").fetchone()[0] == "sent"
+
+
+def test_gateway_refund_lost_by_a_rollback_is_recorded_by_reconciliation(client, db, world, pg, monkeypatch):
+    """The gateway refunds, then our transaction fails: reconciliation finds the refund and records it."""
+    stay = moved_in(client, world, pg)
+    _, url = _link(db, stay, world)
+    co = client.post(f"/v1/pay/{url.rsplit('/', 1)[1]}/start").json()
+    complete(client, co["reference"])
+
+    from app.routers import payments as payments_router
+
+    def broken_audit(*a, **kw):
+        raise RuntimeError("database went away")
+    monkeypatch.setattr(payments_router, "audit", broken_audit)  # fails AFTER the gateway call
+    with pytest.raises(RuntimeError):
+        client.post(f"/v1/admin/payments/{co['reference']}/refund", headers=world["admin"]["h"],
+                    json={"reason": "Paid twice by mistake"})
+    monkeypatch.undo()
+
+    # Our side rolled back; the (simulated) gateway kept its refund; the attempt is still open.
+    assert db.execute("SELECT count(*) FROM refunds").fetchone()[0] == 0
+    assert db.execute("SELECT status FROM payment_orders WHERE reference = %s",
+                      (co["reference"],)).fetchone()[0] == "paid"
+    gateway = db.execute("SELECT provider_refund_id, amount_paise FROM simulated_gateway_refunds").fetchall()
+    assert len(gateway) == 1
+    assert db.execute("SELECT count(*) FROM refund_attempts WHERE resolved_at IS NULL").fetchone()[0] == 1
+
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        assert pay.reconcile(c, older_than=timedelta(0))["refunds_recorded"] == 1
+    refund = db.execute("SELECT status, provider_refund_id, amount_paise, created_by FROM refunds").fetchone()
+    assert refund == ("processed", gateway[0][0], gateway[0][1], None)
+    assert db.execute("SELECT status FROM payment_orders WHERE reference = %s",
+                      (co["reference"],)).fetchone()[0] == "refunded"
+    # The ledger payment is reversed, once; the attempt is closed; the action is audited.
+    assert db.execute("SELECT count(*) FROM ledger_effective WHERE stay_id = %s AND entry_type = 'payment'",
+                      (stay,)).fetchone()[0] == 0
+    assert db.execute("SELECT outcome FROM refund_attempts").fetchone()[0] == "recorded"
+    assert db.execute("SELECT count(*) FROM audit_log WHERE action = 'payment.refund_recorded'").fetchone()[0] == 1
+
+    # Running again changes nothing, and a late refund webhook for it is a no-op.
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        assert pay.reconcile(c, older_than=timedelta(0))["refunds_recorded"] == 0
+    assert db.execute("SELECT count(*) FROM refunds").fetchone()[0] == 1
+    assert db.execute("SELECT count(*) FROM ledger_entries WHERE entry_type = 'reversal'").fetchone()[0] == 1
+
+
+def test_refund_webhook_without_our_refund_is_recorded(client, db, world, pg):
+    """A refund.processed webhook for a refund we have no row for (lost transaction or gateway dashboard)."""
+    stay = moved_in(client, world, pg)
+    _, url = _link(db, stay, world)
+    co = client.post(f"/v1/pay/{url.rsplit('/', 1)[1]}/start").json()
+    complete(client, co["reference"])
+    body = json.dumps({"event_id": "sim_evt_refund_1", "type": "refund.processed", "reference": co["reference"],
+                       "refund_id": "sim_rfnd_dashboard1", "amount_paise": 250000}).encode()
+    headers = {gw.SIMULATED_SIGNATURE_HEADER: gw.SimulatedPayments.sign(body), "content-type": "application/json"}
+    r = client.post("/webhooks/simulated", content=body, headers=headers)
+    assert r.status_code == 200 and r.json()["outcome"] == "applied", r.text
+    assert db.execute("SELECT status, provider_refund_id FROM refunds").fetchone() == ("processed",
+                                                                                     "sim_rfnd_dashboard1")
+    assert db.execute("SELECT count(*) FROM ledger_effective WHERE stay_id = %s AND entry_type = 'payment'",
+                      (stay,)).fetchone()[0] == 0
+    # Replaying it is a duplicate.
+    assert client.post("/webhooks/simulated", content=body, headers=headers).json()["outcome"] == "duplicate"
 
 
 # --- adapters (no network) -----------------------------------------------------------------------
@@ -390,6 +454,46 @@ def test_production_refuses_the_simulated_gateway_and_missing_keys():
     problems = check_production_settings(Settings(app_env="production", payments_provider="razorpay"))
     assert any("RAZORPAY_KEY_ID" in p for p in problems)
     assert any("WEB_BASE_URL" in p for p in problems)
+
+
+def test_app_env_must_be_set_explicitly():
+    from app.config import check_startup_settings
+    for value in ("", "prod", "Production", "dev"):
+        problems = check_startup_settings(Settings(app_env=value))
+        assert len(problems) == 1 and "APP_ENV must be set" in problems[0]
+    for value in ("development", "test"):
+        assert check_startup_settings(Settings(app_env=value)) == []
+
+
+def test_staging_refuses_the_simulated_gateway_unless_allowed():
+    from app.config import check_startup_settings
+    problems = check_startup_settings(Settings(app_env="staging", payments_provider="simulated"))
+    assert any("ALLOW_SIMULATED_PAYMENTS" in p for p in problems)
+    assert check_startup_settings(Settings(app_env="staging", payments_provider="simulated",
+                                           allow_simulated_payments=True)) == []
+    problems = check_startup_settings(Settings(app_env="production", payments_provider="simulated",
+                                               allow_simulated_payments=True))
+    assert any("ALLOW_SIMULATED_PAYMENTS must not be set" in p for p in problems)
+    assert any("PAYMENTS_PROVIDER" in p for p in problems)
+
+
+def test_api_worker_and_jobs_refuse_to_start_without_app_env(monkeypatch):
+    import os
+    import subprocess
+    import sys
+
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+    monkeypatch.setattr(settings, "app_env", "")
+    with pytest.raises(RuntimeError, match="api refusing to start: APP_ENV must be set"):
+        with TestClient(app):
+            pass
+
+    env = {k: v for k, v in os.environ.items() if k != "APP_ENV"}
+    for module in ("jobs.send_outbox", "jobs.cleanup", "jobs.vacancy_ping", "app.migrate", "scripts.seed"):
+        r = subprocess.run([sys.executable, "-m", module], env=env, capture_output=True, text=True, timeout=60)
+        assert r.returncode != 0 and "refusing to start: APP_ENV must be set" in r.stderr, (module, r.stderr[-300:])
 
 
 def test_every_payment_template_has_both_languages():

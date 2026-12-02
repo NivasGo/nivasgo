@@ -75,7 +75,15 @@ GST-ready snapshot: seller legal name, GSTIN, SAC 996311, taxable amount, tax ra
 
 - asks the gateway about orders still open after 5 minutes (missed webhooks);
 - expires stale orders and links;
-- retries refunds that never reached the gateway.
+- retries refunds that never reached the gateway;
+- looks up open **refund attempts** at the gateway and records any refund it finds.
+
+_Added 2026-12-01 (migration 016):_ before a refund is sent to the gateway, a `refund_attempts` row
+is committed on its own connection; the request's transaction marks it resolved. If that
+transaction rolls back after the gateway refunded (or the call timed out), the attempt stays open
+and reconciliation fetches the gateway's refunds for that payment, records the refund, reverses the
+ledger payment for rent/deposit orders, tells the tenant and writes `payment.refund_recorded` to
+the audit log. A `refund.processed` webhook with no refund of ours is recorded the same way.
 
 ## Consequences
 
