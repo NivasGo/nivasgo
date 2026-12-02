@@ -23,7 +23,7 @@
 | 0019 | [Online payments through gateway split settlement](0019-payments-split-settlement.md)                                | Proposed (needs review)              |
 | 0020 | [Verified-stay reviews: eligibility, moderation, Bayesian rating](0020-verified-stay-reviews.md)                     | Proposed (needs review)              |
 | 0021 | [Admin console, data rights (DPDP) and disputes](0021-admin-console-and-data-rights.md)                              | Proposed (needs review)              |
-| 0022 | [Accounts without passwords: email login, sign-up and guest requests](0022-accounts-guests-and-no-passwords.md)      | Proposed (needs review)              |
+| 0022 | [Accounts: mobile codes, email + password, sign-up and guest requests](0022-accounts-guests-and-passwords.md)        | Proposed (needs review)              |
 
 ADRs 0001–0008 came with the v0.1 API and are kept inline below. New ADRs are one file each
 (`NNNN-short-title.md`): Context, Decision, Consequences.

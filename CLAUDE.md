@@ -9,8 +9,9 @@ Platform for PGs and hostels in Telangana and Andhra Pradesh (Hyderabad, Vijayaw
 ## Roles and login
 
 One account per phone number (`users`); what a person may do comes from `role_grants`
-(docs/adr/0013). No passwords: login is a 6-digit code to the mobile or a verified email; sign-up and
-guest requests verify the mobile with a code and create a tenant account (docs/adr/0022).
+(docs/adr/0013). Mobile login is a 6-digit code; email login is email + password (argon2id, only for a
+verified email); sign-up and guest requests verify the mobile with a code and create a tenant account
+(docs/adr/0022). Never log, return or audit a password or its hash.
 
 | Role                        | Scope         | Notes                                                                          |
 | --------------------------- | ------------- | ------------------------------------------------------------------------------ |

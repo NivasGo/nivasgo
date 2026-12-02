@@ -1,10 +1,12 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { WEB_URL, emailFromMailpit, otpFromMailpit, randomPhone } from "../stack";
-import { en, loginWithOtp, useEnglish } from "./helpers";
+import { en, useEnglish } from "./helpers";
 
-// Accounts without passwords (docs/adr/0022): guest requests, sign-up, email login, owner sign-up.
+// Accounts (docs/adr/0022): guest requests (mobile code), sign-up, email + password login, forgot/reset,
+// cool-down, sign-up with an email that has an account, password change ending other sessions.
 
 const PG = "Sri Sai Ladies Hostel";
+const PASSWORD = "monsoon kite garden 42";
 
 const shot = (page: Page, name: string) =>
   page.screenshot({
@@ -28,6 +30,47 @@ async function newPage(browser: Browser, viewport = { width: 1280, height: 900 }
 
 const randomEmail = () => `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
 
+/** /signup with name, mobile (code from Mailpit), email + password; returns once the code is verified. */
+async function signUp(page: Page, phone: string, email: string, name = "Sravya E2E") {
+  await page.goto(`${WEB_URL}/signup`);
+  await page.getByLabel(en("signup.name")).fill(name);
+  await page.getByLabel(en("login.phone")).fill(phone.slice(3));
+  await page.getByLabel(en("signup.emailOptional")).fill(email);
+  await page.getByLabel(en("password"), { exact: true }).fill(PASSWORD);
+  await page.getByLabel(en("login.acceptTerms")).check();
+  const since = new Date();
+  await page.getByRole("button", { name: en("login.sendOtp") }).click();
+  await page.getByLabel(en("login.code")).fill(await otpFromMailpit(phone, since));
+  await page.getByRole("button", { name: en("login.verify"), exact: true }).click();
+  await expect(page.getByRole("heading", { name: en("signup.checkEmail") })).toBeVisible();
+  return since;
+}
+
+async function emailLogin(page: Page, email: string, password: string) {
+  await page.goto(`${WEB_URL}/login`);
+  await page.getByRole("button", { name: en("auth.email"), exact: true }).click();
+  await page.getByLabel(en("auth.emailLabel")).fill(email);
+  await page.getByLabel(en("password"), { exact: true }).fill(password);
+  await page
+    .locator("main form")
+    .getByRole("button", { name: en("login"), exact: true })
+    .click();
+}
+
+/** A tenant with a verified email and a password. */
+async function verifiedAccount(browser: Browser) {
+  const page = await newPage(browser);
+  const phone = randomPhone();
+  const email = randomEmail();
+  const since = await signUp(page, phone, email);
+  const { link } = await emailFromMailpit(email, since, "Verify your email");
+  await page.goto(link!);
+  await page.getByRole("button", { name: en("login.verify"), exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText(en("email.verified"));
+  await page.goto(`${WEB_URL}/account`);
+  return { page, phone, email };
+}
+
 test("guest: schedule a visit without an account, then log in with that number to track it", async ({
   browser,
 }) => {
@@ -40,11 +83,8 @@ test("guest: schedule a visit without an account, then log in with that number t
     .first()
     .click();
 
-  // Not logged in: "Log in" or "Continue as guest".
   await expect(page.getByText(en("guest.choose"))).toBeVisible();
-  await expect(page.getByRole("link", { name: en("login"), exact: true }).last()).toBeVisible();
   await page.getByRole("button", { name: en("guest.continue") }).click();
-
   await page
     .getByRole("group", { name: en("visit.hours") })
     .getByRole("button")
@@ -53,6 +93,7 @@ test("guest: schedule a visit without an account, then log in with that number t
   await page.getByLabel(en("signup.name")).fill("Guest Anjali");
   await page.getByLabel(en("login.phone")).fill(phone.slice(3));
   await page.getByLabel(en("auth.emailLabel")).fill(randomEmail());
+  await expect(page.getByLabel(en("password"), { exact: true })).toHaveCount(0); // guests: no password
   await page.getByLabel(en("login.acceptTerms")).check();
   const since = new Date();
   await page
@@ -60,105 +101,136 @@ test("guest: schedule a visit without an account, then log in with that number t
     .getByRole("button", { name: en("login.sendOtp") })
     .click();
   await page.getByLabel(en("login.code")).fill(await otpFromMailpit(phone, since));
-  const width = await page.evaluate(() => document.documentElement.scrollWidth);
-  expect(width).toBeLessThanOrEqual(390);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await shot(page, "guest-visit-code");
   await page
     .locator("main form")
     .getByRole("button", { name: /Schedule visit · / })
     .click();
-
   const saved = en("guest.saved", { phone: `+91 XXXXX X${phone.slice(-4)}` });
   await expect(page.getByRole("status")).toContainText(saved);
   await shot(page, "guest-visit-sent");
 
-  // No session was kept: the header still offers "Log in".
+  // No session was kept; logging in with the number shows the request.
   await page.goto(`${WEB_URL}/bookings`);
   await expect(page).toHaveURL(/\/login/);
-  await loginWithOtp(page, WEB_URL, phone, { keepUrl: true });
+  const loginSince = new Date();
+  await page.getByLabel(en("login.phone")).fill(phone.slice(3));
+  await page.getByRole("button", { name: en("login.sendOtp") }).click();
+  await page.getByLabel(en("login.code")).fill(await otpFromMailpit(phone, loginSince));
+  await page.getByRole("button", { name: en("login.verify"), exact: true }).click();
   await expect(page).toHaveURL(/\/bookings/);
   await expect(page.locator("main")).toContainText(PG);
 });
 
-test("sign up with mobile and email, verify the email by link, then log in by email", async ({
+test("sign up with mobile, email and password; verify the email; log in with email + password", async ({
   browser,
 }) => {
-  const page = await newPage(browser);
-  const phone = randomPhone();
-  const email = randomEmail();
-  await page.goto(`${WEB_URL}/login`);
-  await page.getByRole("link", { name: en("signup") }).click();
-  await expect(page).toHaveURL(/\/signup/);
-  await page.getByLabel(en("signup.name")).fill("Sravya E2E");
-  await page.getByLabel(en("login.phone")).fill(phone.slice(3));
-  await page.getByLabel(en("signup.emailOptional")).fill(email);
-  await page.getByLabel(en("login.acceptTerms")).check();
-  let since = new Date();
-  await page.getByRole("button", { name: en("login.sendOtp") }).click();
-  await page.getByLabel(en("login.code")).fill(await otpFromMailpit(phone, since));
-  await page.getByRole("button", { name: en("login.verify"), exact: true }).click();
-  await expect(page).not.toHaveURL(/\/signup/);
-
-  // The email got a code and a link; the link verifies it (one press, no login needed).
-  const { link } = await emailFromMailpit(email, since);
-  expect(link).toContain("/verify-email?token=");
-  await page.goto(link!);
-  await page.getByRole("button", { name: en("login.verify"), exact: true }).click();
-  await expect(page.getByRole("status")).toHaveText(en("email.verified"));
+  const { page, email } = await verifiedAccount(browser);
   await page.goto(`${WEB_URL}/account`);
   await expect(page.getByText(en("account.emailVerified"), { exact: true })).toBeVisible();
   await shot(page, "account-contact");
-
-  // Log out, then log in with the email.
   await page
     .getByRole("button", { name: en("logout") })
     .first()
     .click();
-  await page.goto(`${WEB_URL}/login`);
-  await page.getByRole("button", { name: en("auth.email"), exact: true }).click();
-  await page.getByLabel(en("auth.emailLabel")).fill(email);
-  since = new Date();
-  await page.getByRole("button", { name: en("login.sendOtp") }).click();
-  await expect(page.getByRole("status")).toHaveText(en("login.codeSent", { phone: email }));
-  await shot(page, "login-email-code");
-  const { code } = await emailFromMailpit(email, since);
-  await page.getByLabel(en("login.code")).fill(code);
-  await page.getByRole("button", { name: en("login.verify"), exact: true }).click();
+
+  // A wrong password and an unknown email give the same message.
+  await emailLogin(page, email, "not my password");
+  await expect(page.locator("main form [role=alert]")).toHaveText(en("error.login_failed"));
+  await emailLogin(page, randomEmail(), PASSWORD);
+  await expect(page.locator("main form [role=alert]")).toHaveText(en("error.login_failed"));
+  await shot(page, "login-email-password");
+
+  await emailLogin(page, email, PASSWORD);
   await expect(page).not.toHaveURL(/\/login/);
   await page.goto(`${WEB_URL}/account`);
   await expect(page.locator("main")).toContainText(email);
 });
 
-test("an unknown email gets the same answer, then 'Finish creating your account'", async ({
-  browser,
-}) => {
-  const page = await newPage(browser);
-  const email = randomEmail();
-  const phone = randomPhone();
+test("forgot password: link by email, reset, old password stops working", async ({ browser }) => {
+  const { page, email } = await verifiedAccount(browser);
+  await page
+    .getByRole("button", { name: en("logout") })
+    .first()
+    .click();
+
   await page.goto(`${WEB_URL}/login`);
   await page.getByRole("button", { name: en("auth.email"), exact: true }).click();
+  await page.getByRole("link", { name: en("password.forgot") }).click();
   await page.getByLabel(en("auth.emailLabel")).fill(email);
-  let since = new Date();
-  await page.getByRole("button", { name: en("login.sendOtp") }).click();
-  await expect(page.getByRole("status")).toHaveText(en("login.codeSent", { phone: email }));
-  await page.getByLabel(en("login.code")).fill((await emailFromMailpit(email, since)).code);
-  await page.getByRole("button", { name: en("login.verify"), exact: true }).click();
+  const since = new Date();
+  await page.getByRole("button", { name: en("password.sendLink") }).click();
+  await expect(page.getByRole("status")).toHaveText(en("password.linkSent"));
+  const { link } = await emailFromMailpit(email, since, "Reset your NivasGo password");
+  await page.goto(link!);
+  await page.getByLabel(en("password.new")).fill("a brand new phrase");
+  await shot(page, "reset-password");
+  await page.getByRole("button", { name: en("password.reset") }).click();
+  await expect(page.getByRole("status")).toContainText(en("password.resetDone"));
 
-  await expect(page.getByRole("heading", { name: en("finish.title") })).toBeVisible();
-  await page.getByLabel(en("signup.name")).fill("Finish E2E");
-  await page.getByLabel(en("login.phone")).fill(phone.slice(3));
-  await page.getByLabel(en("login.acceptTerms")).check();
-  since = new Date();
-  await page.getByRole("button", { name: en("login.sendOtp") }).click();
-  await page.getByLabel(en("login.code")).fill(await otpFromMailpit(phone, since));
-  await shot(page, "finish-account");
-  await page.getByRole("button", { name: en("finish.submit") }).click();
+  await emailLogin(page, email, PASSWORD);
+  await expect(page.locator("main form [role=alert]")).toHaveText(en("error.login_failed"));
+  await emailLogin(page, email, "a brand new phrase");
   await expect(page).not.toHaveURL(/\/login/);
-  await page.goto(`${WEB_URL}/account`);
-  await expect(page.getByText(en("account.emailVerified"), { exact: true })).toBeVisible();
 });
 
-test("owner sign-up from 'List your PG' continues straight to adding the PG", async ({
+test("five wrong passwords: 15-minute cool-down, same message, and the owner is told", async ({
+  browser,
+}) => {
+  const { page, email } = await verifiedAccount(browser);
+  await page
+    .getByRole("button", { name: en("logout") })
+    .first()
+    .click();
+  const since = new Date();
+  for (let i = 0; i < 5; i++) {
+    await emailLogin(page, email, `wrong password ${i}`);
+    await expect(page.locator("main form [role=alert]")).toHaveText(en("error.login_failed"));
+  }
+  await emailLogin(page, email, PASSWORD); // the right password, during the cool-down
+  await expect(page.locator("main form [role=alert]")).toHaveText(en("error.login_failed"));
+  await expect(page).toHaveURL(/\/login/);
+  const notice = await emailFromMailpit(email, since, "Email login paused");
+  expect(notice.link).toContain("/forgot-password");
+});
+
+test("sign-up with an email that already has an account: 'Check your email', and that inbox is told", async ({
+  browser,
+}) => {
+  const { email } = await verifiedAccount(browser);
+  const page = await newPage(browser);
+  const since = await signUp(page, randomPhone(), email, "Someone Else");
+  await expect(page.getByText(en("signup.checkEmailText", { email }))).toBeVisible();
+  await shot(page, "signup-check-email");
+  const notice = await emailFromMailpit(email, since, "You already have a NivasGo account");
+  expect(notice.text).toContain("You already have an account");
+});
+
+test("changing the password ends the other sessions", async ({ browser }) => {
+  const { page, email } = await verifiedAccount(browser);
+  const other = await newPage(browser);
+  await emailLogin(other, email, PASSWORD);
+  await expect(other).not.toHaveURL(/\/login/);
+
+  await page.goto(`${WEB_URL}/account`);
+  await page.getByRole("button", { name: en("password.change") }).click();
+  await page.getByLabel(en("password.current")).fill(PASSWORD);
+  await page.getByLabel(en("password.new")).fill("a brand new phrase");
+  await page
+    .locator("main form")
+    .getByRole("button", { name: en("password.change") })
+    .click();
+  await expect(page.getByRole("status")).toContainText(en("password.saved"));
+  await shot(page, "account-password-changed");
+
+  await other.goto(`${WEB_URL}/account`);
+  await expect(other).toHaveURL(/\/login/); // that session ended
+  await page.goto(`${WEB_URL}/account`);
+  await expect(page).toHaveURL(/\/account/); // this one stays
+});
+
+test("owner sign-up from 'List your PG' needs email + password and continues to adding the PG", async ({
   browser,
 }) => {
   const page = await newPage(browser, { width: 360, height: 780 });
@@ -172,14 +244,15 @@ test("owner sign-up from 'List your PG' continues straight to adding the PG", as
   await page.getByLabel(en("signup.name")).fill("Owner E2E");
   await page.getByLabel(en("login.phone")).fill(phone.slice(3));
   await page.getByLabel(en("auth.emailLabel")).fill(randomEmail());
+  await page.getByLabel(en("password"), { exact: true }).fill(PASSWORD);
   await page.getByLabel(en("login.acceptTerms")).check();
   const since = new Date();
   await page.getByRole("button", { name: en("login.sendOtp") }).click();
   await page.getByLabel(en("login.code")).fill(await otpFromMailpit(phone, since));
-  const width = await page.evaluate(() => document.documentElement.scrollWidth);
-  expect(width).toBeLessThanOrEqual(360);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await shot(page, "owner-signup-360");
   await page.getByRole("button", { name: en("login.verify"), exact: true }).click();
+  await page.getByRole("button", { name: en("signup.continue") }).click();
   await expect(page).toHaveURL(/\/list-your-pg/);
   await expect(page.getByText(en("ob.loginFirst"))).toHaveCount(0);
 });

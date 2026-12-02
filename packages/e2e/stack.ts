@@ -43,13 +43,14 @@ type MailpitSummary = {
 };
 
 /**
- * The newest email to `address` sent after `since` (local email goes to Mailpit over SMTP): its 6-digit
- * code, and the verify link if it has one.
+ * The newest email to `address` sent after `since` whose subject contains `subject` (local email goes to
+ * Mailpit over SMTP): its text, 6-digit code (if any) and first NivasGo link (if any).
  */
 export async function emailFromMailpit(
   address: string,
   since: Date,
-): Promise<{ code: string; link: string | null }> {
+  subject = "",
+): Promise<{ text: string; code: string | null; link: string | null }> {
   const deadline = Date.now() + 20_000;
   while (Date.now() < deadline) {
     const list = (await (await fetch(`${MAILPIT_URL}/api/v1/messages?limit=50`)).json()) as {
@@ -58,6 +59,7 @@ export async function emailFromMailpit(
     const hit = list.messages.find(
       (m) =>
         !usedMessages.has(m.ID) &&
+        m.Subject.includes(subject) &&
         (m.To ?? []).some((t) => t.Address.toLowerCase() === address.toLowerCase()) &&
         new Date(m.Created).getTime() >= since.getTime() - 1000,
     );
@@ -66,10 +68,12 @@ export async function emailFromMailpit(
       const msg = (await (await fetch(`${MAILPIT_URL}/api/v1/message/${hit.ID}`)).json()) as {
         Text: string;
       };
-      const code = /\b(\d{6})\b/.exec(msg.Text)?.[1];
+      const code = /\b(\d{6})\b/.exec(msg.Text)?.[1] ?? null;
       const link =
-        /(https?:\/\/\S+\/verify-email\?token=[A-Za-z0-9_-]+)/.exec(msg.Text)?.[1] ?? null;
-      if (code) return { code, link };
+        /(https?:\/\/[^\s)]+\/(?:verify-email|reset-password|login|forgot-password)[^\s)]*)/
+          .exec(msg.Text)?.[1]
+          ?.replace(/[.,]$/, "") ?? null;
+      return { text: msg.Text, code, link };
     }
     await new Promise((r) => setTimeout(r, 500));
   }
