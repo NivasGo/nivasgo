@@ -8,6 +8,7 @@ import pytest
 
 from tests.conftest import completed_upload, make_user
 from tests.test_bookings import booking_body
+from tests.test_payments import accepted_booking, complete
 from tests.test_reviews import body as review_body
 from tests.test_reviews import stay as review_stay
 
@@ -49,7 +50,8 @@ def test_admin_endpoints_need_the_right_platform_role(client, db, world, staff):
     # Each role reaches only its own area.
     assert client.get("/v1/admin/finance/summary", headers=staff["support"]["h"]).status_code == 403
     assert client.get("/v1/admin/finance/summary", headers=staff["finance"]["h"]).status_code == 200
-    assert client.get("/v1/admin/bookings", headers=staff["finance"]["h"]).status_code == 403
+    assert client.get("/v1/admin/bookings", headers=staff["finance"]["h"]).status_code == 200  # to cancel paid
+    assert client.get("/v1/admin/disputes", headers=staff["finance"]["h"]).status_code == 403
     assert client.get("/v1/admin/bookings", headers=staff["support"]["h"]).status_code == 200
     assert client.get("/v1/admin/listings", headers=staff["moderator"]["h"]).status_code == 200
     assert client.get("/v1/admin/listings", headers=staff["support"]["h"]).status_code == 403
@@ -304,3 +306,77 @@ def test_rejecting_a_data_request_needs_a_reason(client, db, world):
     assert r.status_code == 200 and r.json()["status"] == "rejected"
     assert client.get("/v1/me/data-requests", headers=tenant["h"]).json()[0]["outcome"].startswith("We could not")
     assert outbox(db, "data_request.closed")[0][0] == PHONE
+
+
+def test_support_cancels_unpaid_bookings_only_paid_ones_need_finance(client, db, world, pg, staff):
+    tenant = make_user(db, PHONE, "Priya Reddy", [("tenant", None)])
+    b = accepted_booking(client, world, {**pg, "tenant": tenant})
+    co = client.post(f"/v1/bookings/{b['id']}/pay", headers=tenant["h"]).json()
+    url = f"/v1/admin/bookings/{b['id']}/cancel"
+    reason = {"reason": "The PG has closed for renovation"}
+    # A payment in progress could still become money to refund: support cannot cancel.
+    r = client.post(url, headers=staff["support"]["h"], json=reason)
+    assert r.status_code == 403 and r.json()["code"] == "forbidden"
+    complete(client, co["reference"])
+    assert client.post(url, headers=staff["support"]["h"], json=reason).status_code == 403
+    assert client.post(url, headers=staff["moderator"]["h"], json=reason).status_code == 403
+    assert db.execute("SELECT status::text FROM bookings WHERE id = %s", (b["id"],)).fetchone()[0] == "confirmed"
+
+    r = client.post(url, headers=staff["finance"]["h"], json=reason)
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "cancelled"
+    assert db.execute("SELECT status::text FROM payment_orders WHERE reference = %s",
+                      (co["reference"],)).fetchone()[0] == "refunded"
+    detail = db.execute("SELECT detail FROM audit_log WHERE action = 'booking.cancel'").fetchone()[0]
+    assert detail["by"] == "finance" and detail["refund"] is True
+
+    # An unpaid booking: support may cancel it, and so may an admin; finance's grant is for refunds.
+    other = make_user(db, "+919811100077", "Divya", [("tenant", None)])
+    b2 = client.post("/v1/bookings", headers=other["h"], json=booking_body(pg)).json()
+    url2 = f"/v1/admin/bookings/{b2['id']}/cancel"
+    assert client.post(url2, headers=staff["finance"]["h"], json=reason).status_code == 403
+    assert client.post(url2, headers=staff["support"]["h"], json=reason).status_code == 200
+
+
+def test_admin_export_only_against_an_open_request(client, db, world, staff):
+    tenant = make_user(db, PHONE, "Priya Reddy", [("tenant", None)])
+    support, admin = staff["support"]["h"], world["admin"]["h"]
+    body = {"user_id": str(tenant["id"]), "kind": "export",
+            "identity_check": "Called back the registered phone; they confirmed the email request."}
+    assert client.post("/v1/admin/data-requests", headers=admin,
+                       json=body | {"identity_check": "ok"}).status_code == 422  # say how, 5-300 chars
+    assert client.post("/v1/admin/data-requests", headers=admin,
+                       json=body | {"identity_check": "x" * 301}).status_code == 422
+    assert client.post("/v1/admin/data-requests", headers=staff["finance"]["h"], json=body).status_code == 403
+    r = client.post("/v1/admin/data-requests", headers=support, json=body)
+    assert r.status_code == 201, r.text
+    req = r.json()
+    assert req["channel"] == "outside" and req["identity_check"].startswith("Called back")
+    assert audits(db, "data_request.recorded") == 1
+
+    url = f"/v1/admin/users/{tenant['id']}/export"
+    assert client.get(url, headers=support, params={"request_id": req["id"]}).status_code == 403  # support
+    assert client.get(url, headers=admin).status_code == 422  # no request id
+    other = make_user(db, "+919811100077", "Divya", [("tenant", None)])
+    assert client.get(f"/v1/admin/users/{other['id']}/export", headers=admin,
+                      params={"request_id": req["id"]}).status_code == 404  # someone else's request
+    d = client.get(url, headers=admin, params={"request_id": req["id"]})
+    assert d.status_code == 200 and json.loads(d.content)["profile"]["phone"] == PHONE
+    row = db.execute("SELECT detail FROM audit_log WHERE action = 'data.export'").fetchone()[0]
+    assert row == {"by": "admin", "request_id": req["id"]}
+    # Answering it closed the export request; a second download needs a new request.
+    closed = client.get(url, headers=admin, params={"request_id": req["id"]})
+    assert closed.status_code == 409 and closed.json()["code"] == "data_request_closed"
+    assert client.get("/v1/me/data-requests", headers=tenant["h"]).json()[0]["status"] == "completed"
+    with pytest.raises(psycopg.errors.CheckViolation):  # an outside request always says how
+        db.execute("INSERT INTO data_requests (user_id, kind, channel) VALUES (%s, 'export', 'outside')",
+                   (tenant["id"],))
+
+
+def test_self_service_export_is_limited_to_five_a_day(client, db, world):
+    tenant = make_user(db, PHONE, "Priya Reddy", [("tenant", None)])
+    for _ in range(5):
+        assert client.get("/v1/me/data-export", headers=tenant["h"]).status_code == 200
+    r = client.get("/v1/me/data-export", headers=tenant["h"])
+    assert r.status_code == 429 and r.json()["code"] == "rate_limited" and int(r.headers["retry-after"]) > 0
+    assert audits(db, "data.export") == 5

@@ -17,6 +17,7 @@ from app.auth import CurrentUser, audit, require
 from app.db import get_conn
 from app.errors import ApiError
 from app.privacy import build_export
+from app.security.ratelimit import hit
 
 router = APIRouter(tags=["privacy"])
 
@@ -37,6 +38,8 @@ class ErasureIn(BaseModel):
     reason: str | None = Field(default=None, max_length=500, description="Optional, in your own words")
 
 
+SELF_EXPORT_LIMIT = (5, 24 * 3600)  # downloads per user per day
+
 DATA_REQUEST_COLUMNS = "id, kind, status, reason, outcome, requested_at, due_by, closed_at"
 
 
@@ -48,7 +51,8 @@ DATA_REQUEST_COLUMNS = "id, kind, status, reason, outcome, requested_at, due_by,
 )
 def export_my_data(user: CurrentUser = Depends(require("tenant")),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Download a copy of your data (DPDP Act). Each download is recorded."""
+    """Download a copy of your data (DPDP Act). Each download is recorded; at most 5 a day."""
+    hit(conn, "data_export", str(user.id), SELF_EXPORT_LIMIT)
     data = build_export(conn, user.id)
     conn.execute(
         """INSERT INTO data_requests (user_id, kind, status, outcome, handled_by, closed_at)

@@ -6,6 +6,7 @@ import {
   closeDataRequest,
   problemCode,
   refundPayment,
+  recordDataRequest,
   rejectDocument,
   rejectPhoto,
   reinstateListing,
@@ -185,4 +186,25 @@ export async function closeDataRequestAction(
       body: { action, outcome: outcome || null },
     }),
   );
+}
+
+/** Support records a request that came by email or letter, with how the requester was identified. */
+export async function recordDataRequestAction(
+  userId: string,
+  back: string,
+  f: FormData,
+): Promise<void> {
+  const kind = f.get("kind") === "erasure" ? "erasure" : "export";
+  await run(back, async () =>
+    recordDataRequest({
+      client: await client(),
+      body: {
+        user_id: userId,
+        kind,
+        identity_check: text(f, "identity_check"),
+        reason: text(f) || null,
+      },
+    }),
+  );
+  redirect("/users?view=requests");
 }

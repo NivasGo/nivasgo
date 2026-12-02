@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 1160 to review
+## UI strings (packages/i18n/src/te.ts): 1168 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1107,7 +1107,15 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.usr.erased` | Erased | తొలగించారు | |
 | `admin.usr.counts` | {bookings} bookings · {reviews} reviews · {sessions} signed-in devices | {bookings} బుకింగ్‌లు · {reviews} సమీక్షలు · {sessions} లాగిన్ పరికరాలు | |
 | `admin.usr.lastLogin` | last login {when} | చివరి లాగిన్ {when} | |
-| `admin.usr.exportReason` | Reason for the export (e.g. request reference) | ఎగుమతికి కారణం (ఉదా. అభ్యర్థన రిఫరెన్స్) | |
+| `admin.bk.paidNeedsFinance` | The booking amount is paid, so cancelling means a refund: finance or an admin does it. | బుకింగ్ మొత్తం చెల్లించబడింది, కాబట్టి రద్దు చేస్తే వాపసు ఇవ్వాలి: ఫైనాన్స్ లేదా అడ్మిన్ చేస్తారు. | |
+| `admin.usr.outside` | Recorded by support (outside the app) | సపోర్ట్ నమోదు చేసింది (యాప్ బయట) | |
+| `admin.usr.identityShown` | Identity confirmed by: | గుర్తింపు నిర్ధారించిన విధానం: | |
+| `admin.usr.recordTitle` | Record a data request made outside the app | యాప్ బయట వచ్చిన డేటా అభ్యర్థనను నమోదు చేయండి | |
+| `admin.usr.recordHelp` | For a request by email or letter. First confirm who sent it, for example by calling back the registered phone. A platform admin then answers it. | ఇమెయిల్ లేదా ఉత్తరం ద్వారా వచ్చిన అభ్యర్థన కోసం. ముందుగా పంపింది ఎవరో నిర్ధారించండి, ఉదాహరణకు నమోదైన ఫోన్‌కు తిరిగి కాల్ చేసి. తర్వాత ప్లాట్‌ఫామ్ అడ్మిన్ సమాధానం ఇస్తారు. | |
+| `admin.usr.recordKind` | Request | అభ్యర్థన | |
+| `admin.usr.identity` | How their identity was confirmed | వారి గుర్తింపును ఎలా నిర్ధారించారు | |
+| `admin.usr.recordReason` | Their words (optional) | వారి మాటల్లో (ఐచ్ఛికం) | |
+| `admin.usr.record` | Record request | అభ్యర్థనను నమోదు చేయండి | |
 | `admin.usr.export` | Download their data | వారి డేటా డౌన్‌లోడ్ చేయండి | |
 | `admin.usr.blockReason` | Reason (kept in the audit log) | కారణం (ఆడిట్ లాగ్‌లో ఉంటుంది) | |
 | `admin.usr.block` | Block login | లాగిన్ నిరోధించండి | |

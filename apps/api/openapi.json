@@ -15717,7 +15717,7 @@
           "privacy"
         ],
         "summary": "Export My Data",
-        "description": "Download a copy of your data (DPDP Act). Each download is recorded.",
+        "description": "Download a copy of your data (DPDP Act). Each download is recorded; at most 5 a day.",
         "operationId": "export_my_data",
         "security": [
           {
@@ -17208,7 +17208,7 @@
           "admin"
         ],
         "summary": "Admin Bookings",
-        "description": "Newest first; filter by status or find one booking by id (from a tenant's message).",
+        "description": "Newest first; filter by status or find one booking by id (from a tenant's message). Finance sees it\ntoo, to cancel bookings whose booking amount is paid.",
         "operationId": "admin_bookings",
         "security": [
           {
@@ -17399,7 +17399,7 @@
           "admin"
         ],
         "summary": "Admin Cancel Booking",
-        "description": "Support cancels an open booking (e.g. the PG cannot honour it). The hold is released, the tenant\nis told why, and a paid booking amount is refunded in full.",
+        "description": "Cancel an open booking (e.g. the PG cannot honour it). The hold is released and the tenant is told\nwhy. Support cancels unpaid bookings only; once a booking amount is paid or being paid (a refund would\nfollow), finance or a platform admin must do it, and the amount is refunded in full.",
         "operationId": "admin_cancel_booking",
         "security": [
           {
@@ -19661,7 +19661,7 @@
           "admin"
         ],
         "summary": "Export User Data",
-        "description": "For a data request made outside the app (email, letter). Logged with the reason.",
+        "description": "A copy of someone else's data, only against their open data request (recorded by support with how\ntheir identity was confirmed). Answering an export request closes it. Logged with the request id.",
         "operationId": "export_user_data",
         "security": [
           {
@@ -19680,17 +19680,16 @@
             }
           },
           {
-            "name": "reason",
+            "name": "request_id",
             "in": "query",
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 5,
-              "maxLength": 200,
-              "description": "Why (e.g. the request ref)",
-              "title": "Reason"
+              "format": "uuid",
+              "description": "The open data request this export answers",
+              "title": "Request Id"
             },
-            "description": "Why (e.g. the request ref)"
+            "description": "The open data request this export answers"
           },
           {
             "name": "x-operator-id",
@@ -19798,6 +19797,132 @@
       }
     },
     "/v1/admin/data-requests": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Record Data Request",
+        "description": "Record a request that came by email or letter, once the requester's identity is confirmed. A platform\nadmin then answers it (download for an export, or erasure).",
+        "operationId": "record_data_request",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutsideRequestIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminDataRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
       "get": {
         "tags": [
           "admin"
@@ -20944,6 +21069,27 @@
             ],
             "title": "Status"
           },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "app",
+              "outside"
+            ],
+            "title": "Channel",
+            "description": "app: from their account; outside: recorded by support"
+          },
+          "identity_check": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Identity Check",
+            "description": "How the requester's identity was confirmed (outside requests)"
+          },
           "reason": {
             "anyOf": [
               {
@@ -21001,7 +21147,7 @@
             },
             "type": "array",
             "title": "Blockers",
-            "description": "Why erasure cannot happen yet (open requests only)"
+            "description": "Why erasure cannot happen yet (open erasure requests only)"
           }
         },
         "type": "object",
@@ -21010,6 +21156,8 @@
           "user_id",
           "kind",
           "status",
+          "channel",
+          "identity_check",
           "reason",
           "outcome",
           "requested_at",
@@ -25971,6 +26119,50 @@
           "client"
         ],
         "title": "OtpVerifyIn"
+      },
+      "OutsideRequestIn": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "export",
+              "erasure"
+            ],
+            "title": "Kind"
+          },
+          "identity_check": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 5,
+            "title": "Identity Check",
+            "description": "How the requester's identity was confirmed, e.g. a call back to the registered phone"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "The requester's own words (optional)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "kind",
+          "identity_check"
+        ],
+        "title": "OutsideRequestIn"
       },
       "Overview": {
         "properties": {

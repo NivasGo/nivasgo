@@ -20,21 +20,27 @@ logging, and no browsing.
 the session. The UI shows only the sections a person's roles open, and the API enforces the same
 rules.
 
-| Area                                                         | platform_admin | support | finance | moderator |
-| ------------------------------------------------------------ | -------------- | ------- | ------- | --------- |
-| Overview, feature switches (view)                            | ✓              | ✓       | ✓       | ✓         |
-| Verification, integrations, audit log, switches (change)     | ✓              |         |         |           |
-| Listings, photos, reviews                                    | ✓              |         |         | ✓         |
-| Bookings & disputes, templates, user lookup, data requests   | ✓              | ✓       |         |           |
-| Carry out an erasure, block a login                          | ✓              |         |         |           |
-| Payments, reconciliation, payout accounts, platform fee view | ✓              |         | ✓       |           |
+| Area                                                         | platform_admin | support | finance  | moderator |
+| ------------------------------------------------------------ | -------------- | ------- | -------- | --------- |
+| Overview, feature switches (view)                            | ✓              | ✓       | ✓        | ✓         |
+| Verification, integrations, audit log, switches (change)     | ✓              |         |          |           |
+| Listings, photos, reviews                                    | ✓              |         |          | ✓         |
+| Disputes, templates, user lookup, record a data request      | ✓              | ✓       |          |           |
+| Bookings list; cancel an unpaid booking                      | ✓              | ✓       | ✓ (list) |           |
+| Cancel a booking whose booking amount is paid (refund)       | ✓              |         | ✓        |           |
+| Download someone's data, carry out an erasure, block a login | ✓              |         |          |           |
+| Payments, reconciliation, payout accounts, platform fee view | ✓              |         | ✓        |           |
 
 **Personal data in the console.**
 
 - A person is found only by their **exact phone number**. There is no list of users and no partial
   search.
 - Every lookup and every read of tenant names (booking and dispute lists) writes an audit row.
-- Exports of a person's data need a reason, which is logged.
+- A copy of someone else's data can only be downloaded against their **open data request**. A
+  request that arrives by email or letter is recorded by support with **how the requester's identity
+  was confirmed** (required, 5–300 characters). Only a platform admin downloads; the audit row
+  carries the request id, and downloading closes an export request. There is no export "with a
+  reason" outside a request.
 - The audit log viewer logs its own use.
 - Payment lists show amounts, references and statuses only, never payer details.
 - A test message from the Integrations page goes only to the signed-in admin's own phone, email or
@@ -64,9 +70,10 @@ other change, and an owner cannot relist one.
 **Data rights.**
 
 - **Copy (export).** Self-service from the tenant's account page: one JSON file with everything
-  NivasGo holds as the platform. Each download is recorded as a completed data request and audited.
-  Support can export for a request made outside the app (logged with a reason).
-- **Erasure.** The tenant asks; a platform admin carries it out within 30 days (`due_by`). It is
+  NivasGo holds as the platform. Each download is recorded as a completed data request and audited;
+  at most 5 downloads per person per day. A request made outside the app follows the rule above.
+- **Erasure.** The tenant asks; a platform admin carries it out within 30 days (`due_by`; **to
+  confirm with counsel**: the DPDP Rules say "reasonable time", and 30 days is our assumption). It is
   blocked while the person has an open visit, booking, payment, dispute, or an owner/staff/platform
   role.
   - **Erased:** name, phone, email, push tokens, preferences, sessions and OTP codes, shortlist; the
@@ -85,8 +92,9 @@ other change, and an owner cannot relist one.
 - A tenant reports a problem with one of their bookings, choosing a kind: booking amount, refund,
   PG not as listed, conduct, or other. Only one report can be open per booking.
 - Support answers with a resolution the tenant sees.
-- Support can also cancel an open booking with a reason; a paid booking amount is then refunded
-  through the existing refund path.
+- Support can cancel an open, **unpaid** booking with a reason. If a booking amount is paid, or a
+  payment for it is still in progress (anything that would lead to a refund), only finance or a
+  platform admin can cancel it; the amount is then refunded through the existing refund path.
 
 ## Consequences
 

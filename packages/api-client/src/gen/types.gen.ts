@@ -115,6 +115,18 @@ export type AdminDataRequest = {
      */
     status: 'requested' | 'completed' | 'rejected';
     /**
+     * Channel
+     *
+     * app: from their account; outside: recorded by support
+     */
+    channel: 'app' | 'outside';
+    /**
+     * Identity Check
+     *
+     * How the requester's identity was confirmed (outside requests)
+     */
+    identity_check: string | null;
+    /**
      * Reason
      */
     reason: string | null;
@@ -137,7 +149,7 @@ export type AdminDataRequest = {
     /**
      * Blockers
      *
-     * Why erasure cannot happen yet (open requests only)
+     * Why erasure cannot happen yet (open erasure requests only)
      */
     blockers: Array<'open_visit' | 'open_booking' | 'active_role' | 'payment_in_progress' | 'open_dispute'>;
 };
@@ -2848,6 +2860,32 @@ export type OtpVerifyIn = {
      * Language
      */
     language?: 'en' | 'te';
+};
+
+/**
+ * OutsideRequestIn
+ */
+export type OutsideRequestIn = {
+    /**
+     * User Id
+     */
+    user_id: string;
+    /**
+     * Kind
+     */
+    kind: 'export' | 'erasure';
+    /**
+     * Identity Check
+     *
+     * How the requester's identity was confirmed, e.g. a call back to the registered phone
+     */
+    identity_check: string;
+    /**
+     * Reason
+     *
+     * The requester's own words (optional)
+     */
+    reason?: string | null;
 };
 
 /**
@@ -15339,11 +15377,11 @@ export type ExportUserDataData = {
     };
     query: {
         /**
-         * Reason
+         * Request Id
          *
-         * Why (e.g. the request ref)
+         * The open data request this export answers
          */
-        reason: string;
+        request_id: string;
     };
     url: '/v1/admin/users/{user_id}/export';
 };
@@ -15461,6 +15499,63 @@ export type DataRequestsResponses = {
 };
 
 export type DataRequestsResponse = DataRequestsResponses[keyof DataRequestsResponses];
+
+export type RecordDataRequestData = {
+    body: OutsideRequestIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/data-requests';
+};
+
+export type RecordDataRequestErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RecordDataRequestError = RecordDataRequestErrors[keyof RecordDataRequestErrors];
+
+export type RecordDataRequestResponses = {
+    /**
+     * Successful Response
+     */
+    201: AdminDataRequest;
+};
+
+export type RecordDataRequestResponse = RecordDataRequestResponses[keyof RecordDataRequestResponses];
 
 export type CloseDataRequestData = {
     body: CloseIn;

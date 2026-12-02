@@ -1171,7 +1171,17 @@ export const en = {
   "admin.usr.erased": "Erased",
   "admin.usr.counts": "{bookings} bookings · {reviews} reviews · {sessions} signed-in devices",
   "admin.usr.lastLogin": "last login {when}",
-  "admin.usr.exportReason": "Reason for the export (e.g. request reference)",
+  "admin.bk.paidNeedsFinance":
+    "The booking amount is paid, so cancelling means a refund: finance or an admin does it.",
+  "admin.usr.outside": "Recorded by support (outside the app)",
+  "admin.usr.identityShown": "Identity confirmed by:",
+  "admin.usr.recordTitle": "Record a data request made outside the app",
+  "admin.usr.recordHelp":
+    "For a request by email or letter. First confirm who sent it, for example by calling back the registered phone. A platform admin then answers it.",
+  "admin.usr.recordKind": "Request",
+  "admin.usr.identity": "How their identity was confirmed",
+  "admin.usr.recordReason": "Their words (optional)",
+  "admin.usr.record": "Record request",
   "admin.usr.export": "Download their data",
   "admin.usr.blockReason": "Reason (kept in the audit log)",
   "admin.usr.block": "Block login",

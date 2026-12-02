@@ -277,9 +277,11 @@ BOOKING_SELECT = """
 
 @router.get("/bookings", response_model=AdminBookingPage)
 def admin_bookings(status: BookingStatus | None = None, booking_id: UUID | None = None,
-                   page: PageParams = Depends(page_params), user: CurrentUser = Depends(require(*SUPPORT)),
+                   page: PageParams = Depends(page_params),
+                   user: CurrentUser = Depends(require(*SUPPORT, "finance")),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Newest first; filter by status or find one booking by id (from a tenant's message)."""
+    """Newest first; filter by status or find one booking by id (from a tenant's message). Finance sees it
+    too, to cancel bookings whose booking amount is paid."""
     scope = f"admin_bookings:{status or ''}:{booking_id or ''}"
     after = decode_cursor(page.cursor, scope=scope)
     rows = conn.execute(
@@ -293,17 +295,29 @@ def admin_bookings(status: BookingStatus | None = None, booking_id: UUID | None 
     return make_page(rows, page.limit, scope=scope, key=lambda r: [r["created_at"].isoformat(), str(r["id"])])
 
 
+REFUNDABLE_ORDER = ["created", "pending", "paid"]  # an order that is, or may still become, money to refund
+
+
 @router.post("/bookings/{booking_id}/cancel", response_model=AdminBooking)
-def admin_cancel_booking(booking_id: UUID, body: ReasonIn, user: CurrentUser = Depends(require(*SUPPORT)),
+def admin_cancel_booking(booking_id: UUID, body: ReasonIn, user: CurrentUser = Depends(require(*SUPPORT, "finance")),
                          conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Support cancels an open booking (e.g. the PG cannot honour it). The hold is released, the tenant
-    is told why, and a paid booking amount is refunded in full."""
+    """Cancel an open booking (e.g. the PG cannot honour it). The hold is released and the tenant is told
+    why. Support cancels unpaid bookings only; once a booking amount is paid or being paid (a refund would
+    follow), finance or a platform admin must do it, and the amount is refunded in full."""
     booking = conn.execute("SELECT * FROM bookings WHERE id = %s FOR UPDATE", (booking_id,)).fetchone()
     if booking is None:
         raise ApiError(404, "request_not_found")
+    refundable = conn.execute(
+        "SELECT EXISTS (SELECT 1 FROM payment_orders WHERE booking_id = %s AND status::text = ANY(%s)) AS r",
+        (booking_id, REFUNDABLE_ORDER)).fetchone()["r"]
+    allowed = FINANCE if refundable else SUPPORT
+    if not any(g.role in allowed for g in user.grants):
+        raise ApiError(403, "forbidden", "A paid booking amount means a refund: finance or an admin cancels it"
+                       if refundable else None)
     rq.cancel_booking(conn, user.id, booking, body.reason.strip(), "system")
     pay.on_booking_closed(conn, booking_id, "system", user.id)
-    audit(conn, user.id, "booking.cancel", "booking", str(booking_id), {"reason": body.reason, "by": "support"})
+    audit(conn, user.id, "booking.cancel", "booking", str(booking_id),
+          {"reason": body.reason, "by": user.role, "refund": refundable})
     return conn.execute(BOOKING_SELECT + " WHERE b.id = %s", (booking_id,)).fetchone()
 
 
@@ -760,14 +774,24 @@ def set_user_active(user_id: UUID, body: ActiveIn, user: CurrentUser = Depends(r
                      "content": {"application/json": {"schema": {"type": "string", "format": "binary"}}}}},
 )
 def export_user_data(user_id: UUID,
-                     reason: str = Query(min_length=5, max_length=200, description="Why (e.g. the request ref)"),
-                     user: CurrentUser = Depends(require(*SUPPORT)),
+                     request_id: UUID = Query(description="The open data request this export answers"),
+                     user: CurrentUser = Depends(require(*ADMIN)),
                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """For a data request made outside the app (email, letter). Logged with the reason."""
-    if not conn.execute("SELECT 1 FROM users WHERE id = %s", (user_id,)).fetchone():
-        raise ApiError(404, "user_not_found")
+    """A copy of someone else's data, only against their open data request (recorded by support with how
+    their identity was confirmed). Answering an export request closes it. Logged with the request id."""
+    req = conn.execute("SELECT * FROM data_requests WHERE id = %s AND user_id = %s FOR UPDATE",
+                       (request_id, user_id)).fetchone()
+    if req is None:
+        raise ApiError(404, "data_request_not_found")
+    if req["status"] != "requested":
+        raise ApiError(409, "data_request_closed")
     data = build_export(conn, user_id)
-    audit(conn, user.id, "data.export", "user", str(user_id), {"by": "admin", "reason": reason})
+    if req["kind"] == "export":
+        conn.execute(
+            """UPDATE data_requests SET status = 'completed', handled_by = %s, closed_at = now(),
+                   outcome = 'A copy of your data was sent through the channel you confirmed.'
+               WHERE id = %s""", (user.id, request_id))
+    audit(conn, user.id, "data.export", "user", str(user_id), {"by": "admin", "request_id": str(request_id)})
     return Response(json.dumps(data, ensure_ascii=False, indent=2, default=str), media_type="application/json",
                     headers={"Content-Disposition": 'attachment; filename="nivasgo-data.json"',
                              "Cache-Control": "no-store"})
@@ -778,17 +802,52 @@ class AdminDataRequest(BaseModel):
     user_id: UUID
     kind: Literal["export", "erasure"]
     status: Literal["requested", "completed", "rejected"]
+    channel: Literal["app", "outside"] = Field(description="app: from their account; outside: recorded by support")
+    identity_check: str | None = Field(description="How the requester's identity was confirmed (outside requests)")
     reason: str | None
     outcome: str | None
     requested_at: datetime
     due_by: datetime
     closed_at: datetime | None
     blockers: list[Literal["open_visit", "open_booking", "active_role", "payment_in_progress", "open_dispute"]] = \
-        Field(description="Why erasure cannot happen yet (open requests only)")
+        Field(description="Why erasure cannot happen yet (open erasure requests only)")
 
 
 class AdminDataRequestPage(Page[AdminDataRequest]):
     pass
+
+
+ADMIN_REQUEST_COLUMNS = f"user_id, channel, identity_check, {DATA_REQUEST_COLUMNS}"
+
+
+class OutsideRequestIn(BaseModel):
+    user_id: UUID
+    kind: Literal["export", "erasure"]
+    identity_check: str = Field(min_length=5, max_length=300,
+                                description="How the requester's identity was confirmed, e.g. a call back to "
+                                            "the registered phone")
+    reason: str | None = Field(default=None, max_length=500, description="The requester's own words (optional)")
+
+
+@router.post("/data-requests", status_code=201, response_model=AdminDataRequest)
+def record_data_request(body: OutsideRequestIn, user: CurrentUser = Depends(require(*SUPPORT)),
+                        conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Record a request that came by email or letter, once the requester's identity is confirmed. A platform
+    admin then answers it (download for an export, or erasure)."""
+    identity = body.identity_check.strip()
+    if len(identity) < 5:
+        raise ApiError(422, "validation_failed", "Say how the requester's identity was confirmed")
+    if not conn.execute("SELECT 1 FROM users WHERE id = %s AND erased_at IS NULL", (body.user_id,)).fetchone():
+        raise ApiError(404, "user_not_found")
+    row = conn.execute(
+        f"""INSERT INTO data_requests (user_id, kind, reason, channel, identity_check, recorded_by)
+            VALUES (%s, %s, %s, 'outside', %s, %s) ON CONFLICT DO NOTHING RETURNING {ADMIN_REQUEST_COLUMNS}""",
+        (body.user_id, body.kind, (body.reason or "").strip() or None, identity, user.id)).fetchone()
+    if row is None:
+        raise ApiError(409, "data_request_exists")
+    audit(conn, user.id, "data_request.recorded", "data_request", str(row["id"]),
+          {"kind": body.kind, "user_id": str(body.user_id)})
+    return row | {"blockers": erasure_blockers(conn, body.user_id) if body.kind == "erasure" else []}
 
 
 @router.get("/data-requests", response_model=AdminDataRequestPage)
@@ -800,19 +859,20 @@ def data_requests(state: Literal["requested", "closed"] = "requested", page: Pag
     after = decode_cursor(page.cursor, scope=scope)
     if state == "requested":
         rows = conn.execute(
-            f"""SELECT user_id, {DATA_REQUEST_COLUMNS} FROM data_requests WHERE status = 'requested'
+            f"""SELECT {ADMIN_REQUEST_COLUMNS} FROM data_requests WHERE status = 'requested'
                 AND (%(a)s::timestamptz IS NULL OR (due_by, id) > (%(a)s, %(i)s::uuid))
                 ORDER BY due_by, id LIMIT %(n)s""", _keyset(after) | {"n": page.limit + 1}).fetchall()
         key = lambda r: [r["due_by"].isoformat(), str(r["id"])]  # noqa: E731
     else:
         rows = conn.execute(
-            f"""SELECT user_id, {DATA_REQUEST_COLUMNS} FROM data_requests WHERE status <> 'requested'
+            f"""SELECT {ADMIN_REQUEST_COLUMNS} FROM data_requests WHERE status <> 'requested'
                 AND (%(a)s::timestamptz IS NULL OR (closed_at, id) < (%(a)s, %(i)s::uuid))
                 ORDER BY closed_at DESC, id DESC LIMIT %(n)s""", _keyset(after) | {"n": page.limit + 1}).fetchall()
         key = lambda r: [r["closed_at"].isoformat(), str(r["id"])]  # noqa: E731
     out = make_page(rows, page.limit, scope=scope, key=key)
     for r in out["items"]:
-        r["blockers"] = erasure_blockers(conn, r["user_id"]) if r["status"] == "requested" else []
+        r["blockers"] = erasure_blockers(conn, r["user_id"]) \
+            if r["status"] == "requested" and r["kind"] == "erasure" else []
     return out
 
 
@@ -845,7 +905,7 @@ def close_data_request(request_id: UUID, body: CloseIn, user: CurrentUser = Depe
     rq._send(conn, req["user_id"], "data_request.closed", {"outcome": outcome[:300]}, dedupe=farewell)
     row = conn.execute(
         f"""UPDATE data_requests SET status = %s, outcome = %s, handled_by = %s, closed_at = now()
-            WHERE id = %s RETURNING user_id, {DATA_REQUEST_COLUMNS}""",
+            WHERE id = %s RETURNING {ADMIN_REQUEST_COLUMNS}""",
         (status, outcome, user.id, request_id)).fetchone()
     if status == "completed":
         erase_user(conn, req["user_id"], user.id, keep_message=farewell)

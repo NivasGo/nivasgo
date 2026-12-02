@@ -19,6 +19,7 @@ the reasons behind them are in [ADR 0021](../adr/0021-admin-console-and-data-rig
 | Documents to verify      | platform_admin  | Open the document (private link, 5 min). Compare the number, dates and address. Verify, or reject with a reason the owner can act on. |
 | Photos / Reviews         | moderator       | Approve or reject with a reason. Reviews reported by owners: keep, or remove with a reason.                                           |
 | Open disputes            | support         | Read the booking. Contact the owner if needed. Resolve with what was done; the tenant gets it by SMS and sees it on their booking.    |
+| Cancel a booking         | support/finance | Support cancels unpaid bookings. If the booking amount is paid (a refund follows), finance or an admin cancels it.                    |
 | Erasure requests         | support → admin | See below. Answer within 30 days; overdue ones are counted separately.                                                                |
 | Payments stuck / refunds | finance         | Press "Run reconciliation now". If a refund stays failed, refund in the gateway dashboard; its refund webhook records it here.        |
 | Integration failures     | platform_admin  | Integrations page: last failure code per service. Send yourself a test after fixing configuration.                                    |
@@ -37,9 +38,16 @@ the reasons behind them are in [ADR 0021](../adr/0021-admin-console-and-data-rig
 4. To reject a request (for example, you cannot confirm who sent a request that came by email),
    give the reason. The requester sees it.
 
-A request that arrives by email or letter: find the person by exact phone number. Use
-**Download their data** with the request reference as the reason. Send the file through a channel
-the person confirms.
+A request that arrives by email or letter:
+
+1. Support finds the person by exact phone number and confirms who sent the request (for example,
+   call back the registered phone).
+2. Support uses **Record a data request made outside the app**, saying how the identity was
+   confirmed.
+3. A platform admin opens it under **Data requests** and uses **Download their data** (an export
+   request then closes) or **Erase now**. Send the file through a channel the person confirms.
+
+There is no other way to download someone else's data.
 
 ## Incidents: feature switches
 

@@ -2,21 +2,23 @@ import { ADMIN_SESSION, apiUrl, currentUser } from "@nivasgo/web-session";
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 
-/** Downloads a person's data for a request made outside the app. The API checks the role and logs
- * the export with the reason. Never cached. */
+/** Downloads a person's data against their open data request. The API checks the role (platform
+ * admin only) and the request, and logs the export with the request id. Never cached. */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const reason = (req.nextUrl.searchParams.get("reason") ?? "").trim().slice(0, 200);
+  const request = req.nextUrl.searchParams.get("request") ?? "";
   const user = await currentUser(ADMIN_SESSION);
-  if (!/^[0-9a-f-]{36}$/i.test(id) || reason.length < 5 || !user?.mfa.satisfied) {
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !/^[0-9a-f-]{36}$/i.test(request) || !user?.mfa.satisfied) {
     return new NextResponse(null, { status: 404 });
   }
   const token = (await cookies()).get(ADMIN_SESSION.accessCookie)?.value;
-  const r = await fetch(
-    `${apiUrl()}/v1/admin/users/${id}/export?reason=${encodeURIComponent(reason)}`,
-    { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" },
-  );
-  if (!r.ok || !r.body) return new NextResponse(null, { status: r.status === 403 ? 403 : 404 });
+  const r = await fetch(`${apiUrl()}/v1/admin/users/${id}/export?request_id=${request}`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+  if (!r.ok || !r.body) {
+    return new NextResponse(null, { status: [403, 409].includes(r.status) ? r.status : 404 });
+  }
   return new NextResponse(r.body, {
     headers: {
       "Content-Type": "application/json",

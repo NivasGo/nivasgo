@@ -1,7 +1,11 @@
 import { dataRequests, findUser } from "@nivasgo/api-client";
 import { formatDayMonth, t, type MessageKey } from "@nivasgo/i18n";
 import { hasRole } from "@nivasgo/web-session";
-import { closeDataRequestAction, setUserActiveAction } from "@/app/actions";
+import {
+  closeDataRequestAction,
+  recordDataRequestAction,
+  setUserActiveAction,
+} from "@/app/actions";
 import { AdminShell } from "@/components/AdminShell";
 import { Card, Empty, Pager, ReasonForm, Tabs, btn, input, when, withQuery } from "@/components/ui";
 import { adminPage, errorCode } from "@/lib/admin";
@@ -13,7 +17,9 @@ function normalize(phone: string): string | null {
 
 /**
  * Users & data requests. A person is found only by their exact phone number (no browsing); every
- * lookup and export is logged. Erasure requests show what still blocks them.
+ * lookup and export is logged. Requests made outside the app are recorded by support with how the
+ * requester's identity was confirmed; only a platform admin downloads a copy, and only against an
+ * open request. Erasure requests show what still blocks them.
  */
 export default async function UsersPage({
   searchParams,
@@ -85,6 +91,12 @@ export default async function UsersPage({
                     {t(locale, "admin.usr.history")}
                   </a>
                 </p>
+                {r.channel === "outside" && (
+                  <p className="text-caption">
+                    {t(locale, "admin.usr.outside")} · {t(locale, "admin.usr.identityShown")}{" "}
+                    {r.identity_check}
+                  </p>
+                )}
                 {r.reason && <p>“{r.reason}”</p>}
                 {r.outcome && <p className="rounded-card-sm bg-ground-muted p-3">{r.outcome}</p>}
                 {r.blockers.length > 0 && (
@@ -95,7 +107,25 @@ export default async function UsersPage({
                       .join(", ")}
                   </p>
                 )}
-                {r.status === "requested" && isAdmin && (
+                {r.status === "requested" && isAdmin && r.kind === "export" && (
+                  <div className="flex flex-wrap items-start gap-2">
+                    <a
+                      href={withQuery(`/users/${r.user_id}/export`, { request: r.id })}
+                      className={btn.secondary}
+                    >
+                      {t(locale, "admin.usr.export")}
+                    </a>
+                    <ReasonForm
+                      action={closeDataRequestAction.bind(null, r.id, "reject")}
+                      locale={locale}
+                      label="admin.usr.rejectReason"
+                      button="admin.usr.rejectRequest"
+                      danger={false}
+                      name="outcome"
+                    />
+                  </div>
+                )}
+                {r.status === "requested" && isAdmin && r.kind === "erasure" && (
                   <div className="flex flex-wrap items-start gap-2">
                     <form action={closeDataRequestAction.bind(null, r.id, "erase")}>
                       <button
@@ -179,20 +209,40 @@ export default async function UsersPage({
             })}{" "}
             · {t(locale, "admin.usr.lastLogin", { when: when(u.last_login_at) })}
           </p>
-          <form action={`/users/${u.id}/export`} method="get" className="flex flex-wrap gap-2">
-            <input
-              name="reason"
-              required
-              minLength={5}
-              maxLength={200}
-              placeholder={t(locale, "admin.usr.exportReason")}
-              aria-label={t(locale, "admin.usr.exportReason")}
-              className={`${input} flex-1`}
-            />
-            <button type="submit" className={btn.secondary}>
-              {t(locale, "admin.usr.export")}
-            </button>
-          </form>
+          {!u.erased_at && (
+            <form
+              action={recordDataRequestAction.bind(null, u.id, here)}
+              className="flex flex-col gap-2"
+            >
+              <p className="font-semibold">{t(locale, "admin.usr.recordTitle")}</p>
+              <p className="text-caption text-ink-600">{t(locale, "admin.usr.recordHelp")}</p>
+              <label className="flex flex-col gap-1">
+                {t(locale, "admin.usr.recordKind")}
+                <select name="kind" className={input} defaultValue="export">
+                  <option value="export">{t(locale, "admin.usr.kind.export")}</option>
+                  <option value="erasure">{t(locale, "admin.usr.kind.erasure")}</option>
+                </select>
+              </label>
+              <label className="flex flex-col gap-1">
+                {t(locale, "admin.usr.identity")}
+                <textarea
+                  name="identity_check"
+                  required
+                  minLength={5}
+                  maxLength={300}
+                  rows={2}
+                  className={input}
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                {t(locale, "admin.usr.recordReason")}
+                <input name="reason" maxLength={500} className={input} />
+              </label>
+              <button type="submit" className={`${btn.secondary} self-start`}>
+                {t(locale, "admin.usr.record")}
+              </button>
+            </form>
+          )}
           {isAdmin && !u.erased_at && (
             <ReasonForm
               action={setUserActiveAction.bind(null, u.id, !u.active, here)}

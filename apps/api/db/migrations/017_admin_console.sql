@@ -103,6 +103,13 @@ CREATE TABLE data_requests (
     requested_at  timestamptz NOT NULL DEFAULT now(),
     due_by        timestamptz NOT NULL DEFAULT now() + interval '30 days',
     closed_at     timestamptz,
+    -- 'app': the person asked from their own account. 'outside': support recorded a request that came
+    -- by email or letter, with how the requester's identity was confirmed.
+    channel        text NOT NULL DEFAULT 'app' CHECK (channel IN ('app', 'outside')),
+    identity_check text CHECK (length(trim(identity_check)) BETWEEN 5 AND 300),
+    recorded_by    uuid REFERENCES users(id),
+    CONSTRAINT data_request_outside_has_identity_check CHECK (
+        (channel = 'outside') = (identity_check IS NOT NULL AND recorded_by IS NOT NULL)),
     CONSTRAINT data_request_closed_has_outcome CHECK (
         (status = 'requested') = (closed_at IS NULL) AND (status = 'requested' OR outcome IS NOT NULL))
 );

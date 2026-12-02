@@ -1,5 +1,6 @@
 import { adminBookings, adminDisputes } from "@nivasgo/api-client";
 import { formatDayMonth, formatPaise, t, type MessageKey } from "@nivasgo/i18n";
+import { hasRole } from "@nivasgo/web-session";
 import { cancelBookingAction, resolveDisputeAction } from "@/app/actions";
 import { AdminShell } from "@/components/AdminShell";
 import { Card, Empty, Pager, ReasonForm, Tabs, btn, input, when, withQuery } from "@/components/ui";
@@ -27,6 +28,8 @@ const STATUS_KEY: Record<Status, MessageKey> = {
   cancelled: "status.cancelled",
 };
 const OPEN: Status[] = ["requested", "accepted", "confirmed"];
+/** A payment that is, or may still become, a booking amount to refund (the API checks the same). */
+const REFUNDABLE = ["created", "pending", "paid"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Bookings (find one, cancel with a reason) and disputes (tenants' reports; resolve with an answer). */
@@ -44,8 +47,12 @@ export default async function BookingsPage({
 }) {
   const { user, locale, client } = await adminPage("/bookings");
   const sp = await searchParams;
-  const view = sp.view === "disputes" ? "disputes" : "bookings";
-  const tabs = (
+  // Support handles disputes and unpaid bookings; a paid booking amount means a refund, so only
+  // finance or a platform admin cancels those.
+  const canSupport = hasRole(user, "platform_admin", "support");
+  const canRefund = hasRole(user, "platform_admin", "finance");
+  const view = sp.view === "disputes" && canSupport ? "disputes" : "bookings";
+  const tabs = canSupport && (
     <Tabs
       locale={locale}
       label={t(locale, "admin.nav.bookings")}
@@ -196,14 +203,22 @@ export default async function BookingsPage({
                 · {when(b.created_at)}
               </p>
               <p className="break-all text-caption text-ink-600">{b.id}</p>
-              {OPEN.includes(b.status) && (
-                <ReasonForm
-                  action={cancelBookingAction.bind(null, b.id, here)}
-                  locale={locale}
-                  label="admin.reasonTenant"
-                  button="admin.bk.cancel"
-                />
-              )}
+              {OPEN.includes(b.status) &&
+                (REFUNDABLE.includes(b.payment_status ?? "") ? canRefund : canSupport) && (
+                  <ReasonForm
+                    action={cancelBookingAction.bind(null, b.id, here)}
+                    locale={locale}
+                    label="admin.reasonTenant"
+                    button="admin.bk.cancel"
+                  />
+                )}
+              {OPEN.includes(b.status) &&
+                REFUNDABLE.includes(b.payment_status ?? "") &&
+                !canRefund && (
+                  <p className="text-caption text-ink-600">
+                    {t(locale, "admin.bk.paidNeedsFinance")}
+                  </p>
+                )}
             </Card>
           </li>
         ))}

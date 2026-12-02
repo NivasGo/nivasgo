@@ -124,6 +124,7 @@ ERROR_CODES: dict[str, str] = {
     "dispute_not_found": "This report was not found or is already resolved.",
     "data_request_exists": "You already asked for erasure; we will reply within 30 days.",
     "data_request_not_found": "This data request was not found or is already closed.",
+    "data_request_closed": "This data request is already closed; record a new one.",
     "erasure_blocked": "Erasure must wait until open bookings, visits, payments or roles are closed.",
     "user_not_found": "No account with these details.",
     "flag_not_found": "Feature flag not found.",

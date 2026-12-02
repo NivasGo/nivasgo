@@ -20,7 +20,7 @@ export const SECTIONS: { href: string; label: MessageKey; roles: PlatformRole[] 
   { href: "/photos", label: "admin.nav.photos", roles: MODERATION },
   { href: "/listings", label: "admin.nav.listings", roles: MODERATION },
   { href: "/reviews", label: "admin.nav.reviews", roles: MODERATION },
-  { href: "/bookings", label: "admin.nav.bookings", roles: SUPPORT },
+  { href: "/bookings", label: "admin.nav.bookings", roles: [...SUPPORT, "finance"] },
   { href: "/finance", label: "admin.nav.finance", roles: FINANCE },
   { href: "/templates", label: "admin.nav.templates", roles: SUPPORT },
   { href: "/integrations", label: "admin.nav.integrations", roles: ADMIN },
