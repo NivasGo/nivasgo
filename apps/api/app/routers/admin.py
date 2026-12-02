@@ -1,0 +1,853 @@
+"""Admin console (phase 8, docs/adr/0021). Platform roles only, TOTP-verified (require()).
+
+Who may do what (give each role only what its work needs):
+- platform_admin: everything below.
+- moderator: listings (suspend/reinstate); photos and reviews live in their own routers.
+- support: bookings and disputes, user lookup, data requests (erasure itself: platform_admin).
+- finance: payments, reconciliation, payment accounts, platform fee (payments router).
+Document verification, templates, integrations, feature flags and the audit log: platform_admin.
+
+Reads of personal data (user lookup, booking lists, exports) and every action are audit-logged."""
+import json
+from datetime import date, datetime
+from typing import Literal
+from uuid import UUID
+
+import psycopg
+from fastapi import APIRouter, Depends, Query
+from fastapi.responses import Response
+from pydantic import BaseModel, Field
+
+from app import payments as pay
+from app import requests as rq
+from app.auth import CurrentUser, audit, require
+from app.config import settings
+from app.db import get_conn
+from app.errors import ApiError
+from app.notifications.service import notify
+from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
+from app.privacy import KEPT_NOTE, build_export, erase_user, erasure_blockers
+from app.routers.privacy import DATA_REQUEST_COLUMNS, Dispute
+
+router = APIRouter(prefix="/admin", tags=["admin"])
+
+ADMIN = ("platform_admin",)
+SUPPORT = ("platform_admin", "support")
+FINANCE = ("platform_admin", "finance")
+MODERATION = ("platform_admin", "moderator")
+ANY_PLATFORM = ("platform_admin", "support", "finance", "moderator")
+
+
+def _keyset(after: list | None) -> dict:
+    return {"a": after[0] if after else None, "i": after[1] if after else None}
+
+
+# --- overview ------------------------------------------------------------------------------------
+
+class Overview(BaseModel):
+    documents_waiting: int
+    photos_waiting: int
+    reviews_waiting: int
+    reviews_flagged: int
+    disputes_open: int
+    erasure_requests_open: int
+    erasure_requests_overdue: int
+    payments_stuck: int = Field(description="Orders still open more than an hour after creation")
+    refunds_unsettled: int = Field(description="Refunds requested/processing, plus unresolved refund attempts")
+    integration_failures_24h: int
+    listings_suspended: int
+
+
+@router.get("/overview", response_model=Overview)
+def admin_overview(user: CurrentUser = Depends(require(*ANY_PLATFORM)),
+                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Counts for every queue (no personal data)."""
+    return conn.execute(
+        """SELECT
+             (SELECT count(*) FROM compliance_documents WHERE verified_at IS NULL AND rejected_at IS NULL)
+                 AS documents_waiting,
+             (SELECT count(*) FROM photos WHERE status = 'pending') AS photos_waiting,
+             (SELECT count(*) FROM reviews WHERE status = 'pending') AS reviews_waiting,
+             (SELECT count(*) FROM reviews WHERE status = 'published' AND flagged_reason IS NOT NULL)
+                 AS reviews_flagged,
+             (SELECT count(*) FROM disputes WHERE status = 'open') AS disputes_open,
+             (SELECT count(*) FROM data_requests WHERE kind = 'erasure' AND status = 'requested')
+                 AS erasure_requests_open,
+             (SELECT count(*) FROM data_requests WHERE kind = 'erasure' AND status = 'requested'
+                  AND due_by < now()) AS erasure_requests_overdue,
+             (SELECT count(*) FROM payment_orders WHERE status IN ('created', 'pending')
+                  AND provider_order_id IS NOT NULL AND created_at < now() - interval '1 hour'
+                  AND created_at > now() - interval '3 days') AS payments_stuck,
+             (SELECT count(*) FROM refunds WHERE status IN ('requested', 'processing'))
+               + (SELECT count(*) FROM refund_attempts WHERE resolved_at IS NULL) AS refunds_unsettled,
+             (SELECT count(*) FROM integration_events WHERE NOT ok AND at > now() - interval '24 hours')
+                 AS integration_failures_24h,
+             (SELECT count(*) FROM properties WHERE suspended_at IS NOT NULL) AS listings_suspended""").fetchone()
+
+
+# --- compliance verification -------------------------------------------------------------------
+
+class QueueDocument(BaseModel):
+    id: UUID
+    property_id: UUID
+    property: str
+    locality: str | None
+    operator: str
+    doc_type: str
+    doc_number: str
+    issued_on: date
+    expires_on: date | None
+    upload_id: UUID | None = Field(description="Open with GET /v1/files/{upload_id} (logged, link valid 5 min)")
+    created_at: datetime
+    verified_at: datetime | None
+    rejected_at: datetime | None
+    rejection_reason: str | None
+
+
+class QueueDocumentPage(Page[QueueDocument]):
+    pass
+
+
+DOC_STATES = {
+    "waiting": "d.verified_at IS NULL AND d.rejected_at IS NULL",
+    "expiring": "d.verified_at IS NOT NULL AND d.expires_on IS NOT NULL AND d.expires_on < current_date + 30",
+    "rejected": "d.rejected_at IS NOT NULL",
+}
+
+
+@router.get("/compliance-documents", response_model=QueueDocumentPage)
+def document_queue(state: Literal["waiting", "expiring", "rejected"] = "waiting",
+                   page: PageParams = Depends(page_params), user: CurrentUser = Depends(require(*ADMIN)),
+                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Documents waiting for a check (oldest first), verified ones expiring within 30 days, or rejected."""
+    scope = f"documents:{state}"
+    after = decode_cursor(page.cursor, scope=scope)
+    rows = conn.execute(
+        f"""SELECT d.*, d.doc_type::text AS doc_type, p.name AS property, p.locality, o.name AS operator
+            FROM compliance_documents d JOIN properties p ON p.id = d.property_id
+            JOIN operators o ON o.id = p.operator_id
+            WHERE {DOC_STATES[state]}
+              AND (%(a)s::timestamptz IS NULL OR (d.created_at, d.id) > (%(a)s, %(i)s::uuid))
+            ORDER BY d.created_at, d.id LIMIT %(n)s""", _keyset(after) | {"n": page.limit + 1}).fetchall()
+    return make_page(rows, page.limit, scope=scope, key=lambda r: [r["created_at"].isoformat(), str(r["id"])])
+
+
+class ReasonIn(BaseModel):
+    reason: str = Field(min_length=5, max_length=300, description="Shown to the person affected")
+
+
+@router.post("/compliance-documents/{document_id}/reject", response_model=QueueDocument)
+def reject_document(document_id: UUID, body: ReasonIn, user: CurrentUser = Depends(require(*ADMIN)),
+                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """The document does not prove what it should (wrong, expired, unreadable). The owner is told why
+    and uploads another; a rejected document never counts towards the Safe Stay badge."""
+    row = conn.execute(
+        """UPDATE compliance_documents SET rejected_at = now(), rejected_by = %s, rejection_reason = %s
+           WHERE id = %s AND verified_at IS NULL AND rejected_at IS NULL RETURNING property_id""",
+        (user.id, body.reason.strip(), document_id)).fetchone()
+    if row is None:
+        if conn.execute("SELECT 1 FROM compliance_documents WHERE id = %s", (document_id,)).fetchone():
+            raise ApiError(409, "document_wrong_state")
+        raise ApiError(404, "document_not_found")
+    doc = conn.execute(
+        """SELECT d.*, d.doc_type::text AS doc_type, p.name AS property, p.locality, o.name AS operator
+           FROM compliance_documents d JOIN properties p ON p.id = d.property_id
+           JOIN operators o ON o.id = p.operator_id WHERE d.id = %s""", (document_id,)).fetchone()
+    rq.tell_owners(conn, row["property_id"], "compliance.rejected",
+                   {"property": doc["property"], "reason": body.reason.strip()},
+                   dedupe=f"document:{document_id}:rejected")
+    audit(conn, user.id, "compliance.reject", "compliance_document", str(document_id), {"reason": body.reason})
+    return doc
+
+
+# --- listings ------------------------------------------------------------------------------------
+
+class AdminListing(BaseModel):
+    id: UUID
+    name: str
+    slug: str
+    locality: str | None
+    city: str | None
+    operator: str
+    listed: bool
+    suspended_at: datetime | None
+    suspension_reason: str | None
+    approved_photos: int
+    pending_photos: int
+    badge: bool = Field(description="Safe Stay badge currently earned")
+    created_at: datetime
+
+
+class AdminListingPage(Page[AdminListing]):
+    pass
+
+
+LISTING_STATES = {"listed": "p.listed", "unlisted": "NOT p.listed AND p.suspended_at IS NULL",
+                  "suspended": "p.suspended_at IS NOT NULL"}
+LISTING_SELECT = """
+    SELECT p.id, p.name, p.slug, p.locality, p.city, o.name AS operator, p.listed, p.suspended_at,
+           p.suspension_reason, p.created_at,
+           (SELECT count(*) FROM photos ph WHERE ph.property_id = p.id AND ph.review_id IS NULL
+                AND ph.status = 'approved') AS approved_photos,
+           (SELECT count(*) FROM photos ph WHERE ph.property_id = p.id AND ph.status = 'pending') AS pending_photos,
+           coalesce((SELECT b.eligible FROM safe_stay_badge b WHERE b.property_id = p.id), false) AS badge
+    FROM properties p JOIN operators o ON o.id = p.operator_id"""
+
+
+@router.get("/listings", response_model=AdminListingPage)
+def admin_listings(state: Literal["listed", "unlisted", "suspended"] = "listed",
+                   q: str | None = Query(default=None, max_length=60, description="Part of the PG name"),
+                   page: PageParams = Depends(page_params), user: CurrentUser = Depends(require(*MODERATION)),
+                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    scope = f"listings:{state}:{q or ''}"
+    after = decode_cursor(page.cursor, scope=scope)
+    rows = conn.execute(
+        LISTING_SELECT + f"""
+        WHERE {LISTING_STATES[state]} AND (%(q)s::text IS NULL OR p.name ILIKE '%%' || %(q)s || '%%')
+          AND (%(a)s::timestamptz IS NULL OR (p.created_at, p.id) < (%(a)s, %(i)s::uuid))
+        ORDER BY p.created_at DESC, p.id DESC LIMIT %(n)s""",
+        _keyset(after) | {"q": (q or "").strip() or None, "n": page.limit + 1}).fetchall()
+    return make_page(rows, page.limit, scope=scope, key=lambda r: [r["created_at"].isoformat(), str(r["id"])])
+
+
+@router.post("/properties/{property_id}/suspend", response_model=AdminListing)
+def suspend_listing(property_id: UUID, body: ReasonIn, user: CurrentUser = Depends(require(*MODERATION)),
+                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Takes a listing out of search (e.g. fake photos, safety complaint). The owner is told why and
+    cannot list it again until a moderator reinstates it. Existing bookings are not touched."""
+    row = conn.execute(
+        """UPDATE properties SET listed = false, suspended_at = now(), suspended_by = %s, suspension_reason = %s,
+                  updated_at = now() WHERE id = %s AND suspended_at IS NULL RETURNING id, name""",
+        (user.id, body.reason.strip(), property_id)).fetchone()
+    if row is None:
+        if conn.execute("SELECT 1 FROM properties WHERE id = %s", (property_id,)).fetchone():
+            raise ApiError(409, "listing_suspended")
+        raise ApiError(404, "property_not_found")
+    rq.tell_owners(conn, property_id, "listing.suspended", {"property": row["name"], "reason": body.reason.strip()},
+                   dedupe=f"property:{property_id}:suspended:{datetime.now().isoformat(timespec='minutes')}")
+    audit(conn, user.id, "property.suspend", "property", str(property_id), {"reason": body.reason})
+    return conn.execute(LISTING_SELECT + " WHERE p.id = %s", (property_id,)).fetchone()
+
+
+@router.post("/properties/{property_id}/reinstate", response_model=AdminListing)
+def reinstate_listing(property_id: UUID, user: CurrentUser = Depends(require(*MODERATION)),
+                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Lifts a suspension. The listing stays unlisted until the owner publishes it again."""
+    row = conn.execute(
+        """UPDATE properties SET suspended_at = NULL, suspended_by = NULL, suspension_reason = NULL,
+                  updated_at = now() WHERE id = %s AND suspended_at IS NOT NULL RETURNING id""",
+        (property_id,)).fetchone()
+    if row is None:
+        raise ApiError(404, "property_not_found")
+    audit(conn, user.id, "property.reinstate", "property", str(property_id))
+    return conn.execute(LISTING_SELECT + " WHERE p.id = %s", (property_id,)).fetchone()
+
+
+# --- bookings & disputes ---------------------------------------------------------------------------
+
+BookingStatus = Literal["requested", "accepted", "confirmed", "moved_in", "moved_out", "declined", "expired",
+                        "cancelled"]
+
+
+class AdminBooking(BaseModel):
+    id: UUID
+    property: str
+    status: BookingStatus
+    tenant_name: str = Field(description="As shared with the owner (personal data; this list is audit-logged)")
+    move_in_date: date
+    rent_paise: int
+    booking_amount_paise: int
+    payment_status: str | None
+    open_dispute: bool
+    created_at: datetime
+
+
+class AdminBookingPage(Page[AdminBooking]):
+    pass
+
+
+BOOKING_SELECT = """
+    SELECT b.id, p.name AS property, b.status::text AS status, b.tenant_name, b.move_in_date, b.rent_paise,
+           b.booking_amount_paise, b.created_at,
+           (SELECT o.status FROM payment_orders o WHERE o.booking_id = b.id ORDER BY o.created_at DESC LIMIT 1)
+               AS payment_status,
+           EXISTS (SELECT 1 FROM disputes d WHERE d.booking_id = b.id AND d.status = 'open') AS open_dispute
+    FROM bookings b JOIN properties p ON p.id = b.property_id"""
+
+
+@router.get("/bookings", response_model=AdminBookingPage)
+def admin_bookings(status: BookingStatus | None = None, booking_id: UUID | None = None,
+                   page: PageParams = Depends(page_params), user: CurrentUser = Depends(require(*SUPPORT)),
+                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Newest first; filter by status or find one booking by id (from a tenant's message)."""
+    scope = f"admin_bookings:{status or ''}:{booking_id or ''}"
+    after = decode_cursor(page.cursor, scope=scope)
+    rows = conn.execute(
+        BOOKING_SELECT + """
+        WHERE (%(s)s::booking_status IS NULL OR b.status = %(s)s) AND (%(b)s::uuid IS NULL OR b.id = %(b)s)
+          AND (%(a)s::timestamptz IS NULL OR (b.created_at, b.id) < (%(a)s, %(i)s::uuid))
+        ORDER BY b.created_at DESC, b.id DESC LIMIT %(n)s""",
+        _keyset(after) | {"s": status, "b": booking_id, "n": page.limit + 1}).fetchall()
+    audit(conn, user.id, "admin.bookings.list", "booking", str(booking_id) if booking_id else None,
+          {"status": status or "", "rows": min(len(rows), page.limit)})
+    return make_page(rows, page.limit, scope=scope, key=lambda r: [r["created_at"].isoformat(), str(r["id"])])
+
+
+@router.post("/bookings/{booking_id}/cancel", response_model=AdminBooking)
+def admin_cancel_booking(booking_id: UUID, body: ReasonIn, user: CurrentUser = Depends(require(*SUPPORT)),
+                         conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Support cancels an open booking (e.g. the PG cannot honour it). The hold is released, the tenant
+    is told why, and a paid booking amount is refunded in full."""
+    booking = conn.execute("SELECT * FROM bookings WHERE id = %s FOR UPDATE", (booking_id,)).fetchone()
+    if booking is None:
+        raise ApiError(404, "request_not_found")
+    rq.cancel_booking(conn, user.id, booking, body.reason.strip(), "system")
+    pay.on_booking_closed(conn, booking_id, "system", user.id)
+    audit(conn, user.id, "booking.cancel", "booking", str(booking_id), {"reason": body.reason, "by": "support"})
+    return conn.execute(BOOKING_SELECT + " WHERE b.id = %s", (booking_id,)).fetchone()
+
+
+class AdminDispute(Dispute):
+    tenant_name: str
+    booking_status: BookingStatus
+
+
+class AdminDisputePage(Page[AdminDispute]):
+    pass
+
+
+@router.get("/disputes", response_model=AdminDisputePage)
+def admin_disputes(state: Literal["open", "resolved"] = "open", page: PageParams = Depends(page_params),
+                   user: CurrentUser = Depends(require(*SUPPORT)),
+                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    scope = f"disputes:{state}"
+    after = decode_cursor(page.cursor, scope=scope)
+    rows = conn.execute(
+        """SELECT d.id, d.booking_id, p.name AS property, d.kind, d.description, d.status, d.resolution,
+                  d.created_at, d.resolved_at, b.tenant_name, b.status::text AS booking_status
+           FROM disputes d JOIN bookings b ON b.id = d.booking_id JOIN properties p ON p.id = b.property_id
+           WHERE d.status = %(st)s AND (%(a)s::timestamptz IS NULL OR (d.created_at, d.id) > (%(a)s, %(i)s::uuid))
+           ORDER BY d.created_at, d.id LIMIT %(n)s""", _keyset(after) | {"st": state, "n": page.limit + 1}).fetchall()
+    audit(conn, user.id, "admin.disputes.list", "dispute", None, {"state": state})
+    return make_page(rows, page.limit, scope=scope, key=lambda r: [r["created_at"].isoformat(), str(r["id"])])
+
+
+class ResolutionIn(BaseModel):
+    resolution: str = Field(min_length=5, max_length=1000, description="What was done; shown to the tenant")
+
+
+@router.post("/disputes/{dispute_id}/resolve", response_model=AdminDispute)
+def resolve_dispute(dispute_id: UUID, body: ResolutionIn, user: CurrentUser = Depends(require(*SUPPORT)),
+                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    row = conn.execute(
+        """UPDATE disputes SET status = 'resolved', resolution = %s, resolved_by = %s, resolved_at = now()
+           WHERE id = %s AND status = 'open' RETURNING raised_by, booking_id""",
+        (body.resolution.strip(), user.id, dispute_id)).fetchone()
+    if row is None:
+        raise ApiError(404, "dispute_not_found")
+    out = conn.execute(
+        """SELECT d.id, d.booking_id, p.name AS property, d.kind, d.description, d.status, d.resolution,
+                  d.created_at, d.resolved_at, b.tenant_name, b.status::text AS booking_status
+           FROM disputes d JOIN bookings b ON b.id = d.booking_id JOIN properties p ON p.id = b.property_id
+           WHERE d.id = %s""", (dispute_id,)).fetchone()
+    rq._send(conn, row["raised_by"], "dispute.resolved", {"property": out["property"],
+                                                          "resolution": body.resolution.strip()[:300]},
+             dedupe=f"dispute:{dispute_id}:resolved")
+    audit(conn, user.id, "dispute.resolve", "dispute", str(dispute_id))
+    return out
+
+
+# --- finance -------------------------------------------------------------------------------------
+
+class FinanceSummary(BaseModel):
+    paid_30d_paise: int
+    paid_30d_count: int
+    refunded_30d_paise: int
+    orders_open: int
+    orders_stuck: int
+    refunds_open: int
+    refunds_failed: int
+    refund_attempts_open: int
+    accounts_pending: int
+    accounts_active: int
+    accounts_suspended: int
+    provider: str = Field(description="PAYMENTS_PROVIDER for new orders")
+
+
+@router.get("/finance/summary", response_model=FinanceSummary)
+def finance_summary(user: CurrentUser = Depends(require(*FINANCE)),
+                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    row = conn.execute(
+        """SELECT
+             coalesce((SELECT sum(amount_paise) FROM payment_orders WHERE status IN ('paid', 'refunded')
+                       AND paid_at > now() - interval '30 days'), 0)::bigint AS paid_30d_paise,
+             (SELECT count(*) FROM payment_orders WHERE status IN ('paid', 'refunded')
+                  AND paid_at > now() - interval '30 days') AS paid_30d_count,
+             coalesce((SELECT sum(amount_paise) FROM refunds WHERE status = 'processed'
+                       AND updated_at > now() - interval '30 days'), 0)::bigint AS refunded_30d_paise,
+             (SELECT count(*) FROM payment_orders WHERE status IN ('created', 'pending')) AS orders_open,
+             (SELECT count(*) FROM payment_orders WHERE status IN ('created', 'pending')
+                  AND provider_order_id IS NOT NULL AND created_at < now() - interval '1 hour'
+                  AND created_at > now() - interval '3 days') AS orders_stuck,
+             (SELECT count(*) FROM refunds WHERE status IN ('requested', 'processing')) AS refunds_open,
+             (SELECT count(*) FROM refunds WHERE status = 'failed') AS refunds_failed,
+             (SELECT count(*) FROM refund_attempts WHERE resolved_at IS NULL) AS refund_attempts_open,
+             (SELECT count(*) FROM payment_accounts WHERE status = 'pending') AS accounts_pending,
+             (SELECT count(*) FROM payment_accounts WHERE status = 'active') AS accounts_active,
+             (SELECT count(*) FROM payment_accounts WHERE status = 'suspended') AS accounts_suspended""").fetchone()
+    return row | {"provider": settings.payments_provider}
+
+
+class ReconcileResult(BaseModel):
+    checked: int
+    applied: int
+    expired: int
+    refunds_recorded: int
+    refunds_retried: int
+
+
+@router.post("/finance/reconcile", response_model=ReconcileResult)
+def run_reconciliation(user: CurrentUser = Depends(require(*FINANCE)),
+                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Runs the worker's reconciliation now (it also runs every 5 minutes)."""
+    counts = pay.reconcile(conn)
+    audit(conn, user.id, "payments.reconcile", "payment_order", None, counts)
+    return counts
+
+
+class AdminPayment(BaseModel):
+    reference: str
+    property: str
+    operator: str
+    purpose: str
+    amount_paise: int
+    platform_fee_paise: int
+    provider: str
+    status: str
+    refund_status: str | None
+    created_at: datetime
+    paid_at: datetime | None
+
+
+class AdminPaymentPage(Page[AdminPayment]):
+    pass
+
+
+@router.get("/payments", response_model=AdminPaymentPage)
+def admin_payments(status: Literal["created", "pending", "paid", "failed", "expired", "refunded"] | None = None,
+                   reference: str | None = Query(default=None, pattern=r"^ng_[0-9a-f]{24}$"),
+                   page: PageParams = Depends(page_params), user: CurrentUser = Depends(require(*FINANCE)),
+                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Online payments, newest first. No payer details: amounts, references and statuses only."""
+    scope = f"admin_payments:{status or ''}:{reference or ''}"
+    after = decode_cursor(page.cursor, scope=scope)
+    rows = conn.execute(
+        """SELECT o.reference, p.name AS property, op.name AS operator, o.purpose::text AS purpose, o.amount_paise,
+                  o.platform_fee_paise, o.provider, o.status, o.created_at, o.paid_at,
+                  (SELECT r.status FROM refunds r WHERE r.payment_order_id = o.id ORDER BY r.created_at DESC
+                   LIMIT 1) AS refund_status, o.id
+           FROM payment_orders o JOIN properties p ON p.id = o.property_id JOIN operators op ON op.id = o.operator_id
+           WHERE (%(s)s::text IS NULL OR o.status::text = %(s)s) AND (%(r)s::text IS NULL OR o.reference = %(r)s)
+             AND (%(a)s::timestamptz IS NULL OR (o.created_at, o.id) < (%(a)s, %(i)s::uuid))
+           ORDER BY o.created_at DESC, o.id DESC LIMIT %(n)s""",
+        _keyset(after) | {"s": status, "r": reference, "n": page.limit + 1}).fetchall()
+    return make_page(rows, page.limit, scope=scope, key=lambda r: [r["created_at"].isoformat(), str(r["id"])])
+
+
+class OperatorAccount(BaseModel):
+    operator_id: UUID
+    operator: str
+    properties: int
+    provider: str | None
+    provider_account_id: str | None
+    status: Literal["pending", "active", "suspended"] | None = Field(description="Null: no account linked yet")
+    bank_last4: str | None
+    updated_at: datetime | None
+
+
+@router.get("/payment-accounts", response_model=list[OperatorAccount])
+def payment_accounts(q: str | None = Query(default=None, max_length=60),
+                     user: CurrentUser = Depends(require(*FINANCE)),
+                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Operators and the gateway account their payments settle to (link one with PUT
+    /v1/admin/operators/{operator_id}/payment-account)."""
+    return conn.execute(
+        """SELECT o.id AS operator_id, o.name AS operator,
+                  (SELECT count(*) FROM properties p WHERE p.operator_id = o.id) AS properties,
+                  a.provider, a.provider_account_id, a.status, a.bank_last4, a.updated_at
+           FROM operators o LEFT JOIN payment_accounts a ON a.operator_id = o.id AND a.provider <> 'simulated'
+           WHERE %(q)s::text IS NULL OR o.name ILIKE '%%' || %(q)s || '%%'
+           ORDER BY (a.status = 'active') NULLS FIRST, o.name LIMIT 200""",
+        {"q": (q or "").strip() or None}).fetchall()
+
+
+# --- message templates -----------------------------------------------------------------------------
+
+class TemplateRow(BaseModel):
+    event_key: str
+    channel: str
+    language: Literal["en", "te"]
+    kind: str
+    provider_template_id: str | None
+    needs_registration: bool = Field(description="Still a PLACEHOLDER id: register it with the provider")
+    body: str
+    variables: list[str]
+    category: str
+    priority: str
+    active: bool
+    sent_30d: int
+    failed_30d: int
+
+
+@router.get("/templates", response_model=list[TemplateRow])
+def message_templates(event: str | None = Query(default=None, max_length=60),
+                      user: CurrentUser = Depends(require(*SUPPORT)),
+                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """The template registry: every (event, channel, language) with its provider id and recent delivery."""
+    return conn.execute(
+        """SELECT t.event_key, t.channel::text AS channel, t.language, t.kind, t.provider_template_id,
+                  coalesce(t.provider_template_id LIKE 'PLACEHOLDER%%', t.kind = 'template' AND t.channel <> 'email_ses'
+                           AND t.channel <> 'push_expo') AS needs_registration,
+                  t.body, t.variables, t.category, t.priority, t.active,
+                  count(o.id) FILTER (WHERE o.status = 'sent') AS sent_30d,
+                  count(o.id) FILTER (WHERE o.status = 'failed') AS failed_30d
+           FROM notification_templates t
+           LEFT JOIN notifications_outbox o ON o.template_id = t.id AND o.created_at > now() - interval '30 days'
+           WHERE %(e)s::text IS NULL OR t.event_key LIKE %(e)s || '%%'
+           GROUP BY t.id ORDER BY t.event_key, t.channel, t.language""",
+        {"e": (event or "").strip() or None}).fetchall()
+
+
+# --- integrations ----------------------------------------------------------------------------------
+
+class IntegrationStatus(BaseModel):
+    service: str
+    adapter: str = Field(description="Configured adapter (or the one that recorded events)")
+    configured: bool
+    last_success_at: datetime | None
+    last_failure_at: datetime | None
+    last_failure_code: str | None
+    failures_24h: int
+    sent_24h: int | None = Field(description="Messages delivered in 24 h (messaging channels only)")
+    failed_24h: int | None
+
+
+CHANNELS = {"sms": "sms_dlt", "whatsapp": "whatsapp", "email": "email_ses", "push": "push_expo"}
+
+
+def _configured() -> dict[str, tuple[str, bool]]:
+    s = settings
+    return {
+        "sms": (s.sms_adapter, s.sms_adapter != "log"),
+        "whatsapp": (s.whatsapp_adapter, s.whatsapp_adapter != "log"),
+        "email": (s.email_adapter, s.email_adapter not in ("log", "smtp")),
+        "push": (s.push_adapter, s.push_adapter != "log"),
+        "maps": (s.maps_provider, s.maps_provider not in ("simulated", "none")),
+        "payments": (s.payments_provider, s.payments_provider in ("razorpay", "cashfree")),
+    }
+
+
+@router.get("/integrations", response_model=list[IntegrationStatus])
+def integrations(user: CurrentUser = Depends(require(*ADMIN)),
+                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Every external service: which adapter is configured, last success and failure (error codes
+    only), and for messaging the last 24 h of deliveries. `configured = false` means a dev adapter."""
+    out = []
+    for service, (adapter, configured) in _configured().items():
+        events = conn.execute(
+            """SELECT max(at) FILTER (WHERE ok) AS last_success_at, max(at) FILTER (WHERE NOT ok) AS last_failure_at,
+                      count(*) FILTER (WHERE NOT ok AND at > now() - interval '24 hours') AS failures_24h,
+                      (SELECT code FROM integration_events WHERE service = %(s)s AND NOT ok
+                       ORDER BY at DESC LIMIT 1) AS last_failure_code
+               FROM integration_events WHERE service = %(s)s""", {"s": service}).fetchone()
+        delivery = {"sent_24h": None, "failed_24h": None}
+        if service in CHANNELS:
+            delivery = conn.execute(
+                """SELECT count(*) FILTER (WHERE status = 'sent') AS sent_24h,
+                          count(*) FILTER (WHERE status = 'failed') AS failed_24h
+                   FROM notifications_outbox WHERE channel = %s AND created_at > now() - interval '24 hours'""",
+                (CHANNELS[service],)).fetchone()
+            last_sent = conn.execute("""SELECT max(sent_at) AS at FROM notifications_outbox
+                                        WHERE channel = %s AND status = 'sent'""", (CHANNELS[service],)).fetchone()
+            if last_sent["at"] and (events["last_success_at"] is None or last_sent["at"] > events["last_success_at"]):
+                events = events | {"last_success_at": last_sent["at"]}
+        out.append({"service": service, "adapter": adapter, "configured": configured, **events, **delivery})
+    return out
+
+
+class TestSendIn(BaseModel):
+    channel: Literal["sms", "whatsapp", "email", "push"]
+
+
+class TestSendResult(BaseModel):
+    queued: int = Field(description="Outbox rows queued; the worker sends them within a minute")
+    to: str = Field(description="Where it goes: always the signed-in admin's own phone or email (masked)")
+
+
+@router.post("/integrations/test", response_model=TestSendResult)
+def send_test_message(body: TestSendIn, user: CurrentUser = Depends(require(*ADMIN)),
+                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Sends the 'integration.test' message to YOU (never to anyone else) through one channel."""
+    me = conn.execute("SELECT phone, email, language FROM users WHERE id = %s", (user.id,)).fetchone()
+    if body.channel == "email" and not me["email"]:
+        raise ApiError(409, "test_send_unavailable", "Add an email address to your account first")
+    if body.channel == "push" and not conn.execute(
+            "SELECT 1 FROM push_tokens WHERE user_id = %s AND revoked_at IS NULL", (user.id,)).fetchone():
+        raise ApiError(409, "test_send_unavailable", "Sign in to the NivasGo app on your phone first")
+    ids = notify(conn, event_key="integration.test", channels=[CHANNELS[body.channel]], language=me["language"],
+                 variables={"channel": body.channel}, user_id=user.id,
+                 to_phone=me["phone"], to_email=me["email"])
+    audit(conn, user.id, "integration.test", "integration", body.channel)
+    to = (f"{me['email'][:2]}…@{me['email'].split('@')[-1]}" if body.channel == "email"
+          else "your app" if body.channel == "push" else f"••••{me['phone'][-4:]}")
+    return {"queued": len(ids), "to": to}
+
+
+# --- feature flags ---------------------------------------------------------------------------------
+
+class FeatureFlag(BaseModel):
+    key: str
+    enabled: bool
+    description: str
+    updated_at: datetime
+
+
+class FlagIn(BaseModel):
+    enabled: bool
+    reason: str = Field(min_length=5, max_length=200, description="Why (kept in the audit log)")
+
+
+@router.get("/flags", response_model=list[FeatureFlag])
+def feature_flags(user: CurrentUser = Depends(require(*ANY_PLATFORM)),
+                  conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    return conn.execute("SELECT key, enabled, description, updated_at FROM feature_flags ORDER BY key").fetchall()
+
+
+@router.put("/flags/{key}", response_model=FeatureFlag)
+def set_feature_flag(key: str, body: FlagIn, user: CurrentUser = Depends(require(*ADMIN)),
+                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    row = conn.execute(
+        """UPDATE feature_flags SET enabled = %s, updated_by = %s, updated_at = now() WHERE key = %s
+           RETURNING key, enabled, description, updated_at""", (body.enabled, user.id, key)).fetchone()
+    if row is None:
+        raise ApiError(404, "flag_not_found")
+    audit(conn, user.id, "flag.set", "feature_flag", key, {"enabled": body.enabled, "reason": body.reason})
+    return row
+
+
+# --- audit log ------------------------------------------------------------------------------------
+
+class AuditEntry(BaseModel):
+    id: int
+    at: datetime
+    actor_id: UUID | None
+    actor: str | None = Field(description="Name and last 4 digits, or 'system'")
+    action: str
+    entity: str
+    entity_id: str | None
+    detail: dict[str, str | int | bool | None]
+
+
+class AuditPage(Page[AuditEntry]):
+    pass
+
+
+@router.get("/audit", response_model=AuditPage)
+def audit_log(action: str | None = Query(default=None, max_length=60, description="Prefix, e.g. 'payment.'"),
+              entity: str | None = Query(default=None, max_length=40),
+              entity_id: str | None = Query(default=None, max_length=80),
+              actor_id: UUID | None = None,
+              page: PageParams = Depends(page_params), user: CurrentUser = Depends(require(*ADMIN)),
+              conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Newest first. Viewing the audit log is itself logged."""
+    scope = f"audit:{action or ''}:{entity or ''}:{entity_id or ''}:{actor_id or ''}"
+    after = decode_cursor(page.cursor, scope=scope)
+    rows = conn.execute(
+        """SELECT a.id, a.at, a.actor_id, a.action, a.entity, a.entity_id, a.detail,
+                  CASE WHEN a.actor_id IS NULL THEN 'system'
+                       ELSE coalesce(u.name, 'User') || ' ••' || coalesce(right(u.phone, 4), '––') END AS actor
+           FROM audit_log a LEFT JOIN users u ON u.id = a.actor_id
+           WHERE (%(ac)s::text IS NULL OR a.action LIKE %(ac)s || '%%')
+             AND (%(en)s::text IS NULL OR a.entity = %(en)s) AND (%(ei)s::text IS NULL OR a.entity_id = %(ei)s)
+             AND (%(ai)s::uuid IS NULL OR a.actor_id = %(ai)s)
+             AND (%(after)s::bigint IS NULL OR a.id < %(after)s)
+           ORDER BY a.id DESC LIMIT %(n)s""",
+        {"ac": action, "en": entity, "ei": entity_id, "ai": actor_id, "after": after[0] if after else None,
+         "n": page.limit + 1}).fetchall()
+    audit(conn, user.id, "audit.view", "audit_log", None,
+          {"action": action or "", "entity": entity or "", "entity_id": entity_id or ""})
+    for r in rows:  # detail is free-form JSON: flatten nested values to text for display
+        r["detail"] = {k: (v if isinstance(v, (str, int, bool)) or v is None else json.dumps(v, default=str))
+                       for k, v in (r["detail"] or {}).items()}
+    return make_page(rows, page.limit, scope=scope, key=lambda r: [r["id"]])
+
+
+# --- users & data requests -----------------------------------------------------------------------
+
+class AdminUser(BaseModel):
+    id: UUID
+    phone: str | None
+    name: str | None
+    email: str | None
+    language: str
+    active: bool
+    erased_at: datetime | None
+    created_at: datetime
+    last_login_at: datetime | None
+    roles: list[str]
+    bookings: int
+    reviews: int
+    open_sessions: int
+
+
+USER_SELECT = """
+    SELECT u.id, u.phone, u.name, u.email, u.language, u.active, u.erased_at, u.created_at, u.last_login_at,
+           coalesce((SELECT array_agg(DISTINCT g.role::text) FROM role_grants g
+                     WHERE g.user_id = u.id AND g.revoked_at IS NULL), '{}') AS roles,
+           (SELECT count(*) FROM bookings b WHERE b.tenant_user_id = u.id) AS bookings,
+           (SELECT count(*) FROM reviews r WHERE r.author_user_id = u.id) AS reviews,
+           (SELECT count(*) FROM auth_sessions s WHERE s.user_id = u.id AND s.revoked_at IS NULL
+                AND s.expires_at > now()) AS open_sessions
+    FROM users u"""
+
+
+@router.get("/users", response_model=list[AdminUser])
+def find_user(phone: str = Query(pattern=r"^\+[1-9][0-9]{7,14}$", description="Exact phone number, E.164"),
+              user: CurrentUser = Depends(require(*SUPPORT)),
+              conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Look a person up by their exact phone number (no browsing or partial search). Logged."""
+    rows = conn.execute(USER_SELECT + " WHERE u.phone = %s", (phone,)).fetchall()
+    audit(conn, user.id, "user.lookup", "user", str(rows[0]["id"]) if rows else None, {"found": bool(rows)})
+    return rows
+
+
+@router.get("/users/{user_id}", response_model=AdminUser)
+def admin_user(user_id: UUID, user: CurrentUser = Depends(require(*SUPPORT)),
+               conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    row = conn.execute(USER_SELECT + " WHERE u.id = %s", (user_id,)).fetchone()
+    if row is None:
+        raise ApiError(404, "user_not_found")
+    audit(conn, user.id, "user.read", "user", str(user_id))
+    return row
+
+
+class ActiveIn(BaseModel):
+    active: bool
+    reason: str = Field(min_length=5, max_length=300)
+
+
+@router.put("/users/{user_id}/active", response_model=AdminUser)
+def set_user_active(user_id: UUID, body: ActiveIn, user: CurrentUser = Depends(require(*ADMIN)),
+                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Blocks (or unblocks) a login, e.g. for abuse. Blocking ends every session at once."""
+    from app.security.tokens import revoke_user_sessions
+    if user_id == user.id:
+        raise ApiError(409, "conflict", "You cannot block yourself")
+    row = conn.execute("UPDATE users SET active = %s WHERE id = %s AND erased_at IS NULL RETURNING id",
+                       (body.active, user_id)).fetchone()
+    if row is None:
+        raise ApiError(404, "user_not_found")
+    sessions = 0 if body.active else revoke_user_sessions(conn, user_id, "blocked_by_admin")
+    audit(conn, user.id, "user.unblock" if body.active else "user.block", "user", str(user_id),
+          {"reason": body.reason, "sessions_revoked": sessions})
+    return conn.execute(USER_SELECT + " WHERE u.id = %s", (user_id,)).fetchone()
+
+
+@router.get(
+    "/users/{user_id}/export",
+    response_class=Response,
+    responses={200: {"description": "JSON file: everything NivasGo holds about this person",
+                     "content": {"application/json": {"schema": {"type": "string", "format": "binary"}}}}},
+)
+def export_user_data(user_id: UUID,
+                     reason: str = Query(min_length=5, max_length=200, description="Why (e.g. the request ref)"),
+                     user: CurrentUser = Depends(require(*SUPPORT)),
+                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """For a data request made outside the app (email, letter). Logged with the reason."""
+    if not conn.execute("SELECT 1 FROM users WHERE id = %s", (user_id,)).fetchone():
+        raise ApiError(404, "user_not_found")
+    data = build_export(conn, user_id)
+    audit(conn, user.id, "data.export", "user", str(user_id), {"by": "admin", "reason": reason})
+    return Response(json.dumps(data, ensure_ascii=False, indent=2, default=str), media_type="application/json",
+                    headers={"Content-Disposition": 'attachment; filename="nivasgo-data.json"',
+                             "Cache-Control": "no-store"})
+
+
+class AdminDataRequest(BaseModel):
+    id: UUID
+    user_id: UUID
+    kind: Literal["export", "erasure"]
+    status: Literal["requested", "completed", "rejected"]
+    reason: str | None
+    outcome: str | None
+    requested_at: datetime
+    due_by: datetime
+    closed_at: datetime | None
+    blockers: list[Literal["open_visit", "open_booking", "active_role", "payment_in_progress", "open_dispute"]] = \
+        Field(description="Why erasure cannot happen yet (open requests only)")
+
+
+class AdminDataRequestPage(Page[AdminDataRequest]):
+    pass
+
+
+@router.get("/data-requests", response_model=AdminDataRequestPage)
+def data_requests(state: Literal["requested", "closed"] = "requested", page: PageParams = Depends(page_params),
+                  user: CurrentUser = Depends(require(*SUPPORT)),
+                  conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Erasure requests waiting (soonest due first), or closed requests of every kind (newest first)."""
+    scope = f"data_requests:{state}"
+    after = decode_cursor(page.cursor, scope=scope)
+    if state == "requested":
+        rows = conn.execute(
+            f"""SELECT user_id, {DATA_REQUEST_COLUMNS} FROM data_requests WHERE status = 'requested'
+                AND (%(a)s::timestamptz IS NULL OR (due_by, id) > (%(a)s, %(i)s::uuid))
+                ORDER BY due_by, id LIMIT %(n)s""", _keyset(after) | {"n": page.limit + 1}).fetchall()
+        key = lambda r: [r["due_by"].isoformat(), str(r["id"])]  # noqa: E731
+    else:
+        rows = conn.execute(
+            f"""SELECT user_id, {DATA_REQUEST_COLUMNS} FROM data_requests WHERE status <> 'requested'
+                AND (%(a)s::timestamptz IS NULL OR (closed_at, id) < (%(a)s, %(i)s::uuid))
+                ORDER BY closed_at DESC, id DESC LIMIT %(n)s""", _keyset(after) | {"n": page.limit + 1}).fetchall()
+        key = lambda r: [r["closed_at"].isoformat(), str(r["id"])]  # noqa: E731
+    out = make_page(rows, page.limit, scope=scope, key=key)
+    for r in out["items"]:
+        r["blockers"] = erasure_blockers(conn, r["user_id"]) if r["status"] == "requested" else []
+    return out
+
+
+class CloseIn(BaseModel):
+    action: Literal["erase", "reject"]
+    outcome: str | None = Field(default=None, min_length=5, max_length=1000,
+                                description="Required to reject: why (shown to the requester)")
+
+
+@router.post("/data-requests/{request_id}/close", response_model=AdminDataRequest)
+def close_data_request(request_id: UUID, body: CloseIn, user: CurrentUser = Depends(require(*ADMIN)),
+                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Carry out an erasure (refused while anything blocks it), or reject the request with a reason.
+    The requester is told the outcome before their contact details are removed."""
+    req = conn.execute("SELECT * FROM data_requests WHERE id = %s AND status = 'requested' FOR UPDATE",
+                       (request_id,)).fetchone()
+    if req is None:
+        raise ApiError(404, "data_request_not_found")
+    if body.action == "reject":
+        if not body.outcome:
+            raise ApiError(422, "validation_failed", "Give the reason (shown to the requester)")
+        outcome, status = body.outcome.strip(), "rejected"
+    else:
+        blockers = erasure_blockers(conn, req["user_id"])
+        if blockers:
+            raise ApiError(409, "erasure_blocked", "Erasure is blocked: " + ", ".join(blockers))
+        outcome, status = "Your account and personal data were erased. " + KEPT_NOTE, "completed"
+    # Tell them first: after erasure there is no phone or email left to reach them.
+    farewell = f"data_request:{request_id}:closed"
+    rq._send(conn, req["user_id"], "data_request.closed", {"outcome": outcome[:300]}, dedupe=farewell)
+    row = conn.execute(
+        f"""UPDATE data_requests SET status = %s, outcome = %s, handled_by = %s, closed_at = now()
+            WHERE id = %s RETURNING user_id, {DATA_REQUEST_COLUMNS}""",
+        (status, outcome, user.id, request_id)).fetchone()
+    if status == "completed":
+        erase_user(conn, req["user_id"], user.id, keep_message=farewell)
+    audit(conn, user.id, f"data_request.{status}", "data_request", str(request_id))
+    return row | {"blockers": []}

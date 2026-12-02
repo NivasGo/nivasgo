@@ -27,6 +27,7 @@ from psycopg.types.json import Jsonb
 from app import requests, storage, uploads
 from app.auth import CurrentUser, load_grants
 from app.config import require_startup_settings, settings
+from app.flags import ensure_defaults as ensure_flag_defaults
 from app.notifications.catalog import sync_templates
 from app.requests import now_ist
 
@@ -83,6 +84,7 @@ def reset(conn: psycopg.Connection) -> None:
         "SELECT tablename FROM pg_tables WHERE schemaname = 'public'") if r["tablename"] not in keep]
     conn.execute("TRUNCATE " + ", ".join(tables) + " RESTART IDENTITY CASCADE")
     conn.execute("INSERT INTO platform_fee_settings DEFAULT VALUES")  # the one settings row (fee off)
+    ensure_flag_defaults(conn)
 
 
 def acting_as(conn, user_id) -> CurrentUser:

@@ -151,6 +151,20 @@ REVIEW_NEW_TE = "NivasGo: {property}కు కొత్త సమీక్ష �
 PAYMENT_REFUND_EN = "NivasGo: Your {amount} booking amount for {property} is being refunded to the account you paid from. {reason}"
 PAYMENT_REFUND_TE = "NivasGo: {property} కోసం మీ {amount} బుకింగ్ మొత్తం మీరు చెల్లించిన ఖాతాకు తిరిగి వస్తోంది. {reason}"
 
+# Phase 8: admin console decisions the affected person must hear about (always with the reason).
+COMPLIANCE_REJECTED_EN = ("NivasGo: A compliance document for {property} was not accepted. Reason: {reason}. "
+                          "Upload a new one in the owner console.")
+COMPLIANCE_REJECTED_TE = ("NivasGo: {property} కోసం ఒక పత్రం ఆమోదించబడలేదు. కారణం: {reason}. "
+                          "యజమాని కన్సోల్‌లో కొత్తది అప్‌లోడ్ చేయండి.")
+LISTING_SUSPENDED_EN = ("NivasGo: {property} is hidden from search for now. Reason: {reason}. "
+                        "Contact NivasGo support to fix it.")
+LISTING_SUSPENDED_TE = ("NivasGo: {property} ప్రస్తుతం శోధనలో కనిపించదు. కారణం: {reason}. "
+                        "సరిచేయడానికి NivasGo సహాయాన్ని సంప్రదించండి.")
+DISPUTE_RESOLVED_EN = "NivasGo: About the problem you reported with {property}: {resolution}"
+DISPUTE_RESOLVED_TE = "NivasGo: {property} గురించి మీరు చెప్పిన సమస్యపై: {resolution}"
+DATA_REQUEST_CLOSED_EN = "NivasGo: Your data request is closed. {outcome}"
+DATA_REQUEST_CLOSED_TE = "NivasGo: మీ డేటా అభ్యర్థన ముగిసింది. {outcome}"
+
 # event -> (category, variables, en, te, email subject en, email subject te)
 REQUEST_EVENTS = {
     "visit.requested": ("owner_ops", ("property", "name", "when"), VISIT_REQUESTED_EN, VISIT_REQUESTED_TE,
@@ -186,6 +200,14 @@ REQUEST_EVENTS = {
     "review.rejected": ("reviews", ("property", "reason"), REVIEW_REJECTED_EN, REVIEW_REJECTED_TE,
                         "Your review was not published", "మీ సమీక్ష ప్రచురించబడలేదు"),
     "review.new": ("owner_ops", ("property",), REVIEW_NEW_EN, REVIEW_NEW_TE, "New review", "కొత్త సమీక్ష"),
+    "compliance.rejected": ("owner_ops", ("property", "reason"), COMPLIANCE_REJECTED_EN, COMPLIANCE_REJECTED_TE,
+                            "Document not accepted", "పత్రం ఆమోదించబడలేదు"),
+    "listing.suspended": ("owner_ops", ("property", "reason"), LISTING_SUSPENDED_EN, LISTING_SUSPENDED_TE,
+                          "Listing hidden from search", "జాబితా శోధనలో దాచబడింది"),
+    "dispute.resolved": ("bookings", ("property", "resolution"), DISPUTE_RESOLVED_EN, DISPUTE_RESOLVED_TE,
+                         "Reply to the problem you reported", "మీరు చెప్పిన సమస్యకు జవాబు"),
+    "data_request.closed": ("system", ("outcome",), DATA_REQUEST_CLOSED_EN, DATA_REQUEST_CLOSED_TE,
+                            "Your data request", "మీ డేటా అభ్యర్థన"),
     "payment.refund": ("payments", ("amount", "property", "reason"), PAYMENT_REFUND_EN, PAYMENT_REFUND_TE,
                        "Booking amount refund", "బుకింగ్ మొత్తం వాపసు"),
 }
@@ -205,6 +227,20 @@ def _request_templates() -> list[TemplateDef]:
 
 
 CATALOG += _request_templates()
+
+# Admin Integrations page: a test message to the signed-in admin, on any channel (incl. push).
+INTEGRATION_TEST_EN = "NivasGo test message ({channel}). If you can read this, the channel works."
+INTEGRATION_TEST_TE = "NivasGo పరీక్ష సందేశం ({channel}). ఇది చదవగలిగితే, ఈ మార్గం పనిచేస్తోంది."
+for _lang, _body in (("en", INTEGRATION_TEST_EN), ("te", INTEGRATION_TEST_TE)):
+    CATALOG += [
+        TemplateDef("integration.test", "sms_dlt", _lang, _body, "security", ("channel",),
+                    f"{PLACEHOLDER}-DLT-INTEGRATION_TEST-{_lang.upper()}", priority="urgent"),
+        TemplateDef("integration.test", "whatsapp", _lang, _body, "security", ("channel",),
+                    f"{PLACEHOLDER}_integration_test_v1", priority="urgent"),
+        TemplateDef("integration.test", "email_ses", _lang, _body, "security", ("channel",),
+                    subject="NivasGo: test message", priority="urgent"),
+        TemplateDef("integration.test", "push_expo", _lang, _body, "security", ("channel",), priority="urgent"),
+    ]
 
 
 def _overrides() -> dict[str, str]:

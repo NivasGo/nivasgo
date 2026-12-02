@@ -25,6 +25,11 @@ def run(conn: psycopg.Connection) -> dict[str, int]:
         "refresh_tokens": conn.execute(
             """DELETE FROM refresh_tokens WHERE expires_at < now() - interval '30 days'
                AND id NOT IN (SELECT replaced_by FROM refresh_tokens WHERE replaced_by IS NOT NULL)""").rowcount,
+        # Erased users (docs/adr/0021): the last message to them is scrubbed once it is no longer pending.
+        "erased_outbox": conn.execute(
+            """UPDATE notifications_outbox o SET to_address = 'erased', variables = '{}'::jsonb
+               FROM users u WHERE u.id = o.recipient_user_id AND u.erased_at IS NOT NULL
+                 AND o.status <> 'pending' AND o.to_address <> 'erased'""").rowcount,
     }
     try:
         from app import retention  # added with uploads; optional until then
