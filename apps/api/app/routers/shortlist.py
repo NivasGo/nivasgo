@@ -59,7 +59,10 @@ def list_shortlist(page: PageParams = Depends(page_params), user: CurrentUser = 
 
 
 @router.get("/ids", response_model=ShortlistIds)
-def shortlist_ids(user: CurrentUser = Depends(require_authenticated), conn: psycopg.Connection = Depends(get_conn, scope="function")):
+def shortlist_ids(
+    user: CurrentUser = Depends(require_authenticated),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
+):
     """Just the ids (for heart icons on result pages). At most 500."""
     rows = conn.execute("SELECT property_id FROM shortlists WHERE user_id = %s ORDER BY created_at DESC LIMIT 500",
                         (user.id,)).fetchall()
