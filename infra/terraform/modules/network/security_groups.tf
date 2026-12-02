@@ -2,6 +2,7 @@
 #   Cloudflare --443--> ALB --8000--> api ; ALB --3100/3101--> web/admin
 #   web/admin --8000--> api (server-side BFF calls through private service discovery, never the internet)
 #   api, worker/jobs/migrate --5432--> RDS
+#   worker --3310--> clamav (malware scanning; clamav reaches the signature mirrors through NAT)
 # App tasks may reach the internet (SMS, WhatsApp, payments, SES, R2) only through NAT.
 
 resource "aws_security_group" "alb" {
@@ -30,6 +31,22 @@ resource "aws_security_group" "worker" {
   description = "Worker, scheduled jobs and migrations: no inbound"
   vpc_id      = aws_vpc.this.id
   tags        = { Name = "${var.name}-worker" }
+}
+
+resource "aws_security_group" "clamav" {
+  name        = "${var.name}-clamav"
+  description = "ClamAV (clamd): 3310 from the worker only"
+  vpc_id      = aws_vpc.this.id
+  tags        = { Name = "${var.name}-clamav" }
+}
+
+resource "aws_vpc_security_group_ingress_rule" "clamav_from_worker" {
+  security_group_id            = aws_security_group.clamav.id
+  description                  = "clamd INSTREAM from the worker"
+  ip_protocol                  = "tcp"
+  from_port                    = 3310
+  to_port                      = 3310
+  referenced_security_group_id = aws_security_group.worker.id
 }
 
 resource "aws_security_group" "db" {
@@ -107,6 +124,7 @@ resource "aws_vpc_security_group_egress_rule" "app_all" {
     api    = aws_security_group.api.id
     web    = aws_security_group.web.id
     worker = aws_security_group.worker.id
+    clamav = aws_security_group.clamav.id # signature updates (database.clamav.net)
   }
   security_group_id = each.value
   description       = "Outbound (providers through NAT, RDS, the API)"

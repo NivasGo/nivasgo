@@ -182,7 +182,7 @@ def load_property(conn: psycopg.Connection, user: CurrentUser, property_id: UUID
     row = conn.execute("SELECT * FROM properties WHERE id = %s", (property_id,)).fetchone()
     if not row or not _can_see_operator(user, row["operator_id"]):
         if row:  # exists, but another operator's: a denial, shown as 404
-            security_event("access_denied", user_id=user.id, role=user.role, entity="property")
+            security_event("operator_access_denied", user_id=user.id, role=user.role, entity="property")
         raise ApiError(404, "property_not_found")
     return row
 
@@ -196,7 +196,7 @@ def load_stay(conn: psycopg.Connection, user: CurrentUser, stay_id: UUID) -> dic
     ).fetchone()
     if not row or not _can_see_operator(user, row["operator_id"]):
         if row:
-            security_event("access_denied", user_id=user.id, role=user.role, entity="stay")
+            security_event("operator_access_denied", user_id=user.id, role=user.role, entity="stay")
         raise ApiError(404, "stay_not_found")
     return row
 

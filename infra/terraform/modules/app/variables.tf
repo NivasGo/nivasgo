@@ -30,7 +30,7 @@ variable "private_subnet_ids" {
 }
 
 variable "security_group_ids" {
-  description = "From the network module: alb, api, web, worker."
+  description = "From the network module: alb, api, web, worker, clamav."
   type        = map(string)
 }
 
@@ -66,6 +66,7 @@ variable "services" {
     worker = object({ cpu = number, memory = number, desired_count = number })
     web    = object({ cpu = number, memory = number, desired_count = number })
     admin  = object({ cpu = number, memory = number, desired_count = number })
+    clamav = object({ cpu = number, memory = number, desired_count = number })
   })
 }
 
@@ -116,7 +117,7 @@ variable "api_settings" {
 }
 
 variable "web_settings" {
-  description = "Non-secret runtime settings for the web app (ANDROID_CERT_SHA256, APPLE_TEAM_ID...). NEXT_PUBLIC_* are build-time and belong in the image build, not here."
+  description = "Non-secret runtime settings for the web app (ANDROID_CERT_SHA256, APPLE_TEAM_ID, MAPS_PROVIDER, MAPS_BROWSER_KEY...). The image reads everything at runtime; it has no build-time settings."
   type        = map(string)
   default     = {}
 }
@@ -189,4 +190,24 @@ variable "alarm_thresholds" {
 variable "alb_deletion_protection" {
   type    = bool
   default = true
+}
+
+variable "clamav_image" {
+  description = "ClamAV image (clamd + freshclam). Pulled from Docker Hub through NAT; the tag is rebuilt daily with fresh signatures. Same tag as infra/docker-compose.yml."
+  type        = string
+  default     = "clamav/clamav:1.5.5"
+}
+
+variable "security_alarm_thresholds" {
+  description = "Security-event alarms (alarms.tf). Tune after a few weeks of real traffic."
+  type = object({
+    auth_failures_per_5_min      = number
+    denials_per_5_min            = number
+    authority_denials_per_15_min = number
+  })
+  default = {
+    auth_failures_per_5_min      = 100
+    denials_per_5_min            = 100
+    authority_denials_per_15_min = 5
+  }
 }

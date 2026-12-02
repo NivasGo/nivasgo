@@ -38,9 +38,16 @@ export async function loginWithOtp(
   await page.getByRole("button", { name: en("login.verify"), exact: true }).click();
   const finish = page.getByRole("heading", { name: en("finish.title") });
   const terms = page.getByLabel(en("login.acceptTerms"));
+  // The terms box of the *code* form (an existing account that has not accepted the current terms). The
+  // "Finish creating your account" form has a terms box too, rendered together with its title: matching
+  // any terms box let the race below pick "terms" for a new number now and then (whichever locator polled
+  // first), and the test then waited for a Verify button that form does not have until it timed out.
+  const loginTerms = page
+    .locator("form", { has: page.getByRole("button", { name: en("login.verify"), exact: true }) })
+    .getByLabel(en("login.acceptTerms"));
   const outcome = await Promise.race([
     finish.waitFor().then(() => "finish" as const),
-    terms.waitFor().then(() => "terms" as const),
+    loginTerms.waitFor().then(() => "terms" as const),
     page.waitForURL((u) => !u.pathname.endsWith("/login")).then(() => "done" as const),
     page
       .locator("form [role=alert]")

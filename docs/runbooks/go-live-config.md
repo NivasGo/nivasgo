@@ -124,7 +124,7 @@ platform admins). Organisations and officers are created in the admin console (A
 | `MAPS_PROVIDER` | P    | `simulated` (default: our localities/landmarks only) · `google` · `ola` · `mappls` · `none`            |
 | `MAPS_API_KEY`  | S    | Server key for the chosen vendor. Without it the adapter degrades to `none` and logs `not_configured`. |
 
-Use **one vendor for both** the API and the browser map (`NEXT_PUBLIC_MAPS_PROVIDER`): Google's and
+Use **one vendor for both** the API and the browser map (`MAPS_PROVIDER` on the web app): Google's and
 Mappls' terms do not allow their results on another vendor's map. Provider coordinates are used for
 one search and never stored (Google allows caching lat/lng for at most 30 days).
 
@@ -143,6 +143,19 @@ How to obtain:
 Without any provider the site still works: search box suggestions come from our own localities,
 landmarks and listing names; "Near me" picks the nearest locality in the browser; the map view
 shows locality-level pins on a plain plan.
+
+### Malware scanning, security events, tracing (ADR 0026)
+
+| Variable                             | Kind | Value / notes                                                                                                       |
+| ------------------------------------ | ---- | ------------------------------------------------------------------------------------------------------------------- |
+| `MALWARE_SCANNER`                    | P    | `clamav` (production refuses anything else) · `simulated` (dev only: flags just the EICAR test string)              |
+| `CLAMAV_HOST`, `CLAMAV_PORT`         | P    | worker only: `clamav.<environment>.nivasgo.internal`, `3310` (Terraform sets them)                                  |
+| `CLAMAV_TIMEOUT_SECONDS`             | P    | default `60`                                                                                                        |
+| `SCAN_SIGNATURES_MAX_AGE_HOURS`      | P    | default `48`: older signatures show as `signatures_stale` on the admin Integrations page                            |
+| `SECURITY_EVENTS_PER_KEY_PER_MINUTE` | P    | default `10` security-event log lines per person per minute; the rest are counted                                   |
+| `KNOWN_DEVICE_DAYS`                  | P    | default `90`: a device unseen this long counts as new again ("New device logged in")                                |
+| `OTEL_EXPORTER_OTLP_ENDPOINT`        | P    | empty = tracing off. An OTLP/HTTP collector (e.g. an ADOT sidecar); spans carry no personal data (`app/tracing.py`) |
+| `OTEL_SERVICE_NAME`                  | P    | default `nivasgo-api`; sampling via the standard `OTEL_TRACES_SAMPLER`, `OTEL_TRACES_SAMPLER_ARG`                   |
 
 ### Payments (phase 6, `app/integrations/payments.py`, ADR 0019)
 
@@ -191,14 +204,15 @@ The worker reconciles every 5 minutes: it asks the gateway about orders still op
 | ------------------------------------------------------------------ | ---------- | ---- | ---------------------------------------------------------------------------------------------------------------------- |
 | `API_URL`                                                          | web, admin | P    | Internal URL of the API                                                                                                |
 | `COOKIE_SECURE`                                                    | web, admin | P    | unset (Secure cookies)                                                                                                 |
-| `NEXT_PUBLIC_SITE_URL`                                             | web        | B    | `https://<domain>`: canonical URLs, JSON-LD, sitemap; an `https://` value also turns on indexing in robots.txt         |
-| `NEXT_PUBLIC_MAPS_PROVIDER`                                        | web        | B    | same vendor as `MAPS_PROVIDER`                                                                                         |
-| `NEXT_PUBLIC_MAPS_API_KEY`                                         | web        | B    | browser key restricted to our domains                                                                                  |
+| `MAPS_PROVIDER`                                                    | web        | P    | same vendor as the API's `MAPS_PROVIDER` (browser map; allowed in the CSP)                                             |
+| `MAPS_BROWSER_KEY`                                                 | web        | P    | browser key restricted to our domains (sent to browsers; never the API's server `MAPS_API_KEY`)                        |
 | `ANDROID_CERT_SHA256`                                              | web        | P    | SHA-256 fingerprint(s) of the Play app signing key (comma-separated); serves `/.well-known/assetlinks.json` (ADR 0024) |
 | `APPLE_TEAM_ID`                                                    | web        | P    | Apple team id (10 characters); serves `/.well-known/apple-app-site-association` (ADR 0024)                             |
 | `S3_PUBLIC_ENDPOINT_URL`                                           | web, admin | P    | Storage origin browsers use for presigned URLs (same value as the API); allowed in the CSP (docs/security/headers.md)  |
 | `MEDIA_PUBLIC_BASE_URL`                                            | web, admin | P    | Public photo CDN (same value as the API); allowed in the CSP                                                           |
-| `SITE_URL`                                                         | web, admin | P    | The app's own `https://` URL (turns on `upgrade-insecure-requests` in the CSP)                                         |
+| `SITE_URL`                                                         | web, admin | P    | The app's own `https://` URL: CSP `upgrade-insecure-requests`; on web also canonical URLs, JSON-LD, sitemap            |
+| `APP_ENV`                                                          | web        | P    | `production` (with an https `SITE_URL`) lets robots.txt allow indexing; anything else: `Disallow: /`                   |
+| `WEB_BASE_URL`                                                     | admin      | P    | The public web app's `https://` URL (links from admin to listings)                                                     |
 | `TERMS_VERSION`, `PRIVACY_NOTICE_VERSION`                          | web        | P    | Same values as the API: the version shown on the legal pages is the one sign-up records                                |
 | `LEGAL_REVIEWED`                                                   | web        | P    | `true` only after counsel signs off the legal pages (removes the draft notice)                                         |
 | `GRIEVANCE_OFFICER_NAME`, `_EMAIL`, `_PHONE`, `_ADDRESS`, `_HOURS` | web        | P    | The Grievance officer shown on `/legal/grievance` (IT Rules 2021, DPDP Act)                                            |
@@ -231,9 +245,10 @@ lawyer's written OK; **(account)** means an account or paid plan someone must cr
 2. Every **S** variable set in AWS Secrets Manager (no `.env` file anywhere; the startup check passes in
    staging and production, including the database-role and WhatsApp-secret checks).
 3. `APP_ENV` is set on every service (API, worker, scheduled jobs); a missing value stops the process.
-4. `MAPS_PROVIDER` and `NEXT_PUBLIC_MAPS_PROVIDER` name the same vendor; VERIFY items above done.
-5. `NEXT_PUBLIC_SITE_URL` and `SITE_URL` are the https domains; sitemap submitted in Search Console.
-6. Cloudflare plan decided (Free or Pro, `infra/terraform/README.md`); WAF and rate-limit rules applied.
+4. `MAPS_PROVIDER` on the API and on the web app name the same vendor; VERIFY items above done.
+5. `SITE_URL` (web, admin) and `WEB_BASE_URL` are the https domains; sitemap submitted in Search Console.
+6. Cloudflare: **Pro in production** (managed WAF and the two 60-second rate-limit rules); staging keeps the
+   Free-plan variant (`infra/terraform/README.md`). WAF and rate-limit rules applied. **(account)**
 7. **Backups:** a restore drill run on staging from a PITR restore and recorded in
    `docs/runbooks/backup-and-restore.md` (target RPO 15 min, RTO 4 h).
 8. **Load test:** the `target` profile passed on staging (`docs/performance/load-test.md`): 200 req/s
@@ -246,8 +261,9 @@ lawyer's written OK; **(account)** means an account or paid plan someone must cr
 **Messages (register before launch: provider approval takes days)**
 
 11. `python -m scripts.sync_templates` runs on deploy; `NOTIFICATION_PROVIDER_IDS` has no PLACEHOLDER.
-    **62 SMS templates** to register on the DLT portal (31 events × en/te) and **64 WhatsApp templates**
-    with Meta (32 events × en/te), as listed in `apps/api/app/notifications/catalog.py`. Email (SES) and
+    **66 SMS templates** to register on the DLT portal (33 events × en/te) and **70 WhatsApp templates**
+    with Meta (35 events × en/te), as listed in `apps/api/app/notifications/catalog.py` (including
+    `upload.quarantined` and `account.new_device`). Email (SES) and
     app pushes need no registration. **(account)** DLT entity and header (sender id), WhatsApp Business
     account, SES production access.
 12. A personal-data breach notice template (SMS + WhatsApp + email, en/te) drafted with counsel and
@@ -292,3 +308,9 @@ lawyer's written OK; **(account)** means an account or paid plan someone must cr
     - Lock-screen pushes show generic text only.
     - The owner offline queue sends after the network returns, and is gone after logout.
     - Telugu and 360px-wide screens checked.
+23. **Malware scanning:** the `clamav` ECS service is running; the admin Integrations page shows
+    `malware_scan` healthy and no `signatures_stale`; uploading the EICAR test file (inside a PDF) on staging
+    is quarantined, the owner is told and the admins get the alert email. **(account)** the ClamAV task is
+    always on (about USD 25-30 a month).
+24. **Security alarms:** the four `security-*` CloudWatch alarms exist and the alarms e-mail subscription is
+    confirmed; a test burst of wrong codes on staging trips `security-auth-failures`.

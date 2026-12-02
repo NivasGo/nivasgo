@@ -156,12 +156,14 @@ variable "services" {
     worker = object({ cpu = number, memory = number, desired_count = number })
     web    = object({ cpu = number, memory = number, desired_count = number })
     admin  = object({ cpu = number, memory = number, desired_count = number })
+    clamav = object({ cpu = number, memory = number, desired_count = number })
   })
   default = {
     api    = { cpu = 1024, memory = 2048, desired_count = 2 }
     worker = { cpu = 512, memory = 1024, desired_count = 1 }
     web    = { cpu = 512, memory = 1024, desired_count = 1 }
     admin  = { cpu = 256, memory = 512, desired_count = 1 }
+    clamav = { cpu = 512, memory = 3072, desired_count = 1 } # clamd holds the signatures in memory (~1.5 GB)
   }
 }
 

@@ -148,10 +148,11 @@ export function cspFromEnv(app: AppKind, nonce: string): string {
     nonce,
     app,
     dev: env.NODE_ENV === "development",
-    https: (env.NEXT_PUBLIC_SITE_URL ?? env.SITE_URL ?? "").startsWith("https://"),
+    https: (env.SITE_URL ?? "").startsWith("https://"),
     // The same variables the API uses for presigned URLs and public photo URLs.
     storageOrigin: env.S3_PUBLIC_ENDPOINT_URL ?? "http://localhost:9100",
     mediaOrigin: env.MEDIA_PUBLIC_BASE_URL ?? "http://localhost:9100/nivasgo-media",
-    mapsProvider: env.NEXT_PUBLIC_MAPS_PROVIDER ?? "",
+    // The browser map's vendor (web; the same MAPS_PROVIDER the API uses).
+    mapsProvider: env.MAPS_PROVIDER ?? "",
   });
 }

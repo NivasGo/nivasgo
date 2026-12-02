@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 1528 to review
+## UI strings (packages/i18n/src/te.ts): 1546 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -90,6 +90,24 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `mfa.continue` | Continue | కొనసాగించండి | |
 | `mfa.verifyTitle` | Enter your authenticator code | మీ ఆథెంటికేటర్ కోడ్‌ను నమోదు చేయండి | |
 | `mfa.useRecovery` | Use a recovery code instead | బదులుగా రికవరీ కోడ్ ఉపయోగించండి | |
+| `account.mfa.title` | Authenticator app | ఆథెంటికేటర్ యాప్ | |
+| `account.mfa.help` | Optional, for owners and staff. Once added, owner screens also ask for a code from the app each time you log in, so someone with your SIM alone cannot open your PG's data. | ఐచ్ఛికం, యజమానులు మరియు సిబ్బంది కోసం. జోడించిన తర్వాత, ప్రతి లాగిన్‌లో యజమాని స్క్రీన్‌లు యాప్ నుండి కోడ్ కూడా అడుగుతాయి, కాబట్టి మీ SIM ఒక్కటే ఉన్నవారు మీ PG డేటాను తెరవలేరు. | |
+| `account.mfa.on` | On. Owner screens ask for a code from your authenticator app after each login. | ఆన్‌లో ఉంది. ప్రతి లాగిన్ తర్వాత యజమాని స్క్రీన్‌లు మీ ఆథెంటికేటర్ యాప్ నుండి కోడ్ అడుగుతాయి. | |
+| `account.mfa.add` | Add authenticator app | ఆథెంటికేటర్ యాప్ జోడించండి | |
+| `account.mfa.remove` | Remove authenticator app | ఆథెంటికేటర్ యాప్ తీసివేయండి | |
+| `account.mfa.removeHelp` | Enter a code from the app to remove it. Your other devices will be logged out. | తీసివేయడానికి యాప్ నుండి కోడ్ నమోదు చేయండి. మీ ఇతర పరికరాల నుండి లాగ్ అవుట్ అవుతారు. | |
+| `account.mfa.enrolHelp` | Scan this QR code with an authenticator app (for example Google Authenticator), then enter the 6-digit code it shows. | ఈ QR కోడ్‌ను ఆథెంటికేటర్ యాప్‌తో (ఉదాహరణకు Google Authenticator) స్కాన్ చేసి, అది చూపే 6 అంకెల కోడ్‌ను నమోదు చేయండి. | |
+| `account.mfa.qrAlt` | QR code for your authenticator app | మీ ఆథెంటికేటర్ యాప్ కోసం QR కోడ్ | |
+| `mfa.openApp` | Open in authenticator app | ఆథెంటికేటర్ యాప్‌లో తెరవండి | |
+| `mfa.mobileEnrolHelp` | Tap the button to add NivasGo to the authenticator app on this phone, or type the key into it. Then enter the 6-digit code it shows. | ఈ ఫోన్‌లోని ఆథెంటికేటర్ యాప్‌కు NivasGoను జోడించడానికి బటన్‌ను నొక్కండి, లేదా కీని అందులో టైప్ చేయండి. తర్వాత అది చూపే 6 అంకెల కోడ్‌ను నమోదు చేయండి. | |
+| `owner.verify.help` | You added an authenticator app to your account. Enter the 6-digit code it shows now. | మీరు మీ ఖాతాకు ఆథెంటికేటర్ యాప్ జోడించారు. అది ఇప్పుడు చూపే 6 అంకెల కోడ్‌ను నమోదు చేయండి. | |
+| `photo.scanning` | Being checked for viruses | వైరస్‌ల కోసం తనిఖీ చేస్తున్నాము | |
+| `error.totp_required` | Enter the code from your authenticator app first. | ముందుగా మీ ఆథెంటికేటర్ యాప్ నుండి కోడ్ నమోదు చేయండి. | |
+| `error.totp_already_enrolled` | An authenticator app is already added. | ఆథెంటికేటర్ యాప్ ఇప్పటికే జోడించబడింది. | |
+| `error.totp_not_enrolled` | There is no authenticator app on this account. | ఈ ఖాతాలో ఆథెంటికేటర్ యాప్ లేదు. | |
+| `error.totp_required_for_role` | Your role needs the authenticator app; it cannot be removed. | మీ పాత్రకు ఆథెంటికేటర్ యాప్ అవసరం; దాన్ని తీసివేయలేరు. | |
+| `error.file_scan_pending` | This file is still being checked for viruses. Try again in a minute. | ఈ ఫైల్‌ను ఇంకా వైరస్‌ల కోసం తనిఖీ చేస్తున్నాము. ఒక నిమిషం తర్వాత మళ్లీ ప్రయత్నించండి. | |
+| `error.file_quarantined` | This file failed the virus check and was removed. Please upload a clean copy. | ఈ ఫైల్ వైరస్ తనిఖీలో విఫలమై తొలగించబడింది. దయచేసి సురక్షితమైన కాపీని అప్‌లోడ్ చేయండి. | |
 | `admin.idleNotice` | For security you are logged out after 30 minutes without activity. | భద్రత కోసం, 30 నిమిషాలు ఎలాంటి కార్యకలాపం లేకపోతే మీరు లాగ్ అవుట్ అవుతారు. | |
 | `admin.photoQueue` | Photos waiting for review | సమీక్ష కోసం వేచి ఉన్న ఫోటోలు | |
 | `admin.noPhotos` | No photos waiting for review. | సమీక్ష కోసం ఫోటోలు ఏవీ లేవు. | |
@@ -1557,7 +1575,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 | `booking_no_bed` | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. NivasGo యాప్‌లో వేరే బెడ్ ఎంచుకోండి లేదా తిరస్కరించండి. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 61 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 66 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -1620,6 +1638,11 @@ template approved by Meta. Settle the wording here before registering them.
 | `PUSH_DATA_REQUEST_CLOSED_TE` | మీ డేటా అభ్యర్థనకు జవాబు వచ్చింది. వివరాల కోసం NivasGo తెరవండి. | |
 | `PUSH_AUTHORITY_ACCESS_NOTICE_TE` | మీకు ఒక ముఖ్యమైన సూచన ఉంది. చదవడానికి NivasGo తెరవండి. | |
 | `PUSH_PAYMENT_REFUND_TE` | ఒక వాపసుపై అప్‌డేట్ ఉంది. వివరాల కోసం NivasGo తెరవండి. | |
+| `UPLOAD_QUARANTINED_TE` | NivasGo: మీ ఖాతా నుండి లేదా మీ PG కోసం అప్‌లోడ్ చేసిన ఒక ఫైల్ మా వైరస్ తనిఖీలో విఫలమైంది, కాబట్టి దాన్ని తొలగించాము. దయచేసి సురక్షితమైన కాపీని అప్‌లోడ్ చేయండి. ఇది మళ్లీ జరిగితే, మీ ఫోన్ లేదా కంప్యూటర్‌ను వైరస్‌ల కోసం స్కాన్ చేయండి. | |
+| `NEW_DEVICE_TE` | NivasGo: మీ ఖాతాలోకి ఇప్పుడే కొత్త పరికరం నుండి లాగిన్ అయ్యారు. అది మీరే అయితే ఈ సందేశాన్ని పట్టించుకోవద్దు. కాకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి. | |
+| `PUSH_UPLOAD_QUARANTINED_TE` | ఒక ఫైల్ వైరస్ తనిఖీలో విఫలమై తొలగించబడింది. వివరాల కోసం NivasGo తెరవండి. | |
+| `PUSH_NEW_DEVICE_TE` | మీ ఖాతాలోకి కొత్త పరికరం నుండి లాగిన్ అయ్యారు. అది మీరు కాకపోతే NivasGo తెరవండి. | |
+| `MALWARE_ADMIN_TE` | NivasGo అడ్మిన్: వైరస్ తనిఖీ అప్‌లోడ్ {upload} ను ({purpose}, {signature}) క్వారంటైన్ చేసింది. అప్‌లోడ్ చేసినవారికి, యజమానికి తెలియజేశాము. వివరాలు: ఆడిట్ లాగ్, చర్య upload.quarantined. | |
 | `INTEGRATION_TEST_TE` | NivasGo పరీక్ష సందేశం ({channel}). ఇది చదవగలిగితే, ఈ మార్గం పనిచేస్తోంది. | |
 | `PUSH_INTEGRATION_TEST_TE` | NivasGo పరీక్ష అలర్ట్. ఇది చదవగలిగితే, ఈ ఫోన్‌లో అలర్ట్‌లు పనిచేస్తున్నాయి. | |
 | `whatsapp.bot_reply` / whatsapp | {text} | |

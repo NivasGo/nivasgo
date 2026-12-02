@@ -16,7 +16,7 @@ updates:
     directory: /
     schedule: { interval: weekly, day: monday }
   - package-ecosystem: docker
-    directory: /apps/api
+    directories: [/apps/api, /apps/web, /apps/admin]
     schedule: { interval: weekly, day: monday }
   - package-ecosystem: terraform
     directories: [/infra/terraform/envs/staging, /infra/terraform/envs/production]

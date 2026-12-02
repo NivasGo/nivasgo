@@ -1,4 +1,4 @@
-# ECS Fargate: services api, worker, web, admin; scheduled jobs; a one-off migrate task.
+# ECS Fargate: services api, worker, web, admin, clamav; scheduled jobs; a one-off migrate task.
 # All tasks run in private subnets without public IPs, as non-root users.
 
 resource "aws_ecs_cluster" "this" {
@@ -12,7 +12,7 @@ resource "aws_ecs_cluster" "this" {
 }
 
 resource "aws_cloudwatch_log_group" "this" {
-  for_each          = toset(["api", "worker", "web", "admin", "job-cleanup", "job-vacancy-ping", "migrate"])
+  for_each          = toset(["api", "worker", "web", "admin", "clamav", "job-cleanup", "job-vacancy-ping", "migrate"])
   name              = "/nivasgo/${var.environment}/${each.key}"
   retention_in_days = var.log_retention_days
 }
@@ -41,7 +41,8 @@ locals {
   web_image   = "${aws_ecr_repository.this["web"].repository_url}:${var.image_tag}"
   admin_image = "${aws_ecr_repository.this["admin"].repository_url}:${var.image_tag}"
 
-  # The API image's USER (apps/api/Dockerfile: useradd app). Next.js images run as uid 1000.
+  # The API image's USER (apps/api/Dockerfile: useradd app). The Next.js images (apps/web/Dockerfile,
+  # apps/admin/Dockerfile) run as "node", uid/gid 1000.
   api_user  = "app"
   node_user = "1000:1000"
 
@@ -102,14 +103,18 @@ module "worker" {
   user                     = local.api_user
   command                  = ["python", "-m", "jobs.send_outbox"]
   readonly_root_filesystem = true
-  environment              = merge(local.python_env, { LOOP = "1" })
-  secrets                  = local.task_secrets.worker
-  execution_role_arn       = local.common.execution_role_arn
-  task_role_arn            = aws_iam_role.app_task.arn
-  log_group_name           = aws_cloudwatch_log_group.this["worker"].name
-  region                   = local.common.region
-  cpu_architecture         = local.common.cpu_architecture
-  stop_timeout             = 60
+  environment = merge(local.python_env, {
+    LOOP            = "1"
+    MALWARE_SCANNER = "clamav"
+    CLAMAV_HOST     = "clamav.${aws_service_discovery_private_dns_namespace.this.name}"
+  })
+  secrets            = local.task_secrets.worker
+  execution_role_arn = local.common.execution_role_arn
+  task_role_arn      = aws_iam_role.app_task.arn
+  log_group_name     = aws_cloudwatch_log_group.this["worker"].name
+  region             = local.common.region
+  cpu_architecture   = local.common.cpu_architecture
+  stop_timeout       = 60
 
   cluster_arn        = aws_ecs_cluster.this.arn
   desired_count      = var.services.worker.desired_count
@@ -127,9 +132,9 @@ module "web" {
   memory = var.services.web.memory
   user   = local.node_user
   port   = 3100
-  # TODO(web Dockerfile): Next.js writes .next/cache at runtime. Turn this on once the image mounts that
-  # path on /tmp (or disables the image cache); apps/web has no Dockerfile yet.
-  readonly_root_filesystem = false
+  # apps/web/Dockerfile: Next keeps its caches in memory (experimental.isrFlushToDisk = false), so nothing
+  # is written under .next; the task-local /tmp volume (service module) is the only writable path.
+  readonly_root_filesystem = true
   secrets                  = local.task_secrets.web
   execution_role_arn       = local.common.execution_role_arn
   task_role_arn            = aws_iam_role.no_aws_access.arn
@@ -156,8 +161,8 @@ module "admin" {
   memory = var.services.admin.memory
   user   = local.node_user
   port   = 3101
-  # TODO(admin Dockerfile): same as web.
-  readonly_root_filesystem = false
+  # apps/admin/Dockerfile: same as web.
+  readonly_root_filesystem = true
   secrets                  = local.task_secrets.admin
   execution_role_arn       = local.common.execution_role_arn
   task_role_arn            = aws_iam_role.no_aws_access.arn

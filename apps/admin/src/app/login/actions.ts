@@ -15,6 +15,7 @@ import type { Locale } from "@nivasgo/i18n";
 import {
   ADMIN_SESSION,
   apiUrl,
+  deviceId,
   endSession,
   sessionClient,
   storeSession,
@@ -56,6 +57,7 @@ export async function verifyOtpAction(
   // client "admin": the API refuses accounts without a platform/authority role.
   const { data, error } = await verifyOtp({
     client: createApiClient(apiUrl()),
+    headers: { "x-device-id": await deviceId(ADMIN_SESSION) },
     body: { phone: normalize(phone), code, client: "admin", accept_terms: acceptTerms, language },
   });
   // The admin console never creates accounts: an unknown number is refused like any non-admin one.

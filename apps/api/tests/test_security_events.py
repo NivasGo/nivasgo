@@ -83,11 +83,11 @@ def test_another_operators_property_is_an_access_denial(client, db, world, girls
     caplog.set_level(logging.WARNING, logger=LOGGER)
     pid = girls_pg["property"]["id"]
     assert client.get(f"/v1/properties/{pid}/photos", headers=world["other_owner"]["h"]).status_code == 404
-    [line] = logged(caplog, "access_denied")
+    [line] = logged(caplog, "operator_access_denied")
     assert line["user_id"] == str(world["other_owner"]["id"]) and line["entity"] == "property"
     # A property that does not exist is a plain 404, not a denial.
     client.get("/v1/properties/00000000-0000-0000-0000-000000000000/photos", headers=world["other_owner"]["h"])
-    assert len(logged(caplog, "access_denied")) == 1
+    assert len(logged(caplog, "operator_access_denied")) == 1
 
 
 def test_authority_route_denial_is_an_authority_event(client, db, world, caplog):

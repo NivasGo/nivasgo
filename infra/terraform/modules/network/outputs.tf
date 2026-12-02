@@ -17,6 +17,7 @@ output "security_group_ids" {
     api    = aws_security_group.api.id
     web    = aws_security_group.web.id
     worker = aws_security_group.worker.id
+    clamav = aws_security_group.clamav.id
     db     = aws_security_group.db.id
   }
 }

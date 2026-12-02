@@ -108,7 +108,7 @@ class Settings:
 
     # --- maps & geocoding (app/integrations/maps.py) -------------------------------------------
     # simulated (our localities/landmarks only) | google | ola | mappls | none. Same vendor as the
-    # web map (NEXT_PUBLIC_MAPS_PROVIDER). Without a key the real adapters degrade to "none".
+    # web map (MAPS_PROVIDER on the web app). Without a key the real adapters degrade to "none".
     maps_provider: str = field(default_factory=lambda: _env("MAPS_PROVIDER", "simulated"))
     maps_api_key: str = field(default_factory=lambda: _env("MAPS_API_KEY"))
 

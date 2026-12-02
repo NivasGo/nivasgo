@@ -118,3 +118,130 @@ resource "aws_cloudwatch_metric_alarm" "db_free_storage" {
   ok_actions          = local.alarm_actions
   dimensions          = { DBInstanceIdentifier = var.db_instance_id }
 }
+
+# --- Security events (apps/api/app/security/events.py) -------------------------------------------------
+# The API and worker write one "security_event {json}" log line per failed login, wrong code, wrong TOTP,
+# 403, access denial and quarantined upload (no personal data). Metric filters count them by name (free:
+# custom metrics from log filters cost only beyond the free tier, a few metrics here); alarms fire on spikes.
+
+locals {
+  security_events = {
+    api = ["login_failed", "code_invalid", "link_invalid", "totp_invalid", "forbidden", "operator_access_denied",
+    "authority_access_denied", "new_device_login"]
+    worker = ["malware_found"]
+  }
+  security_event_filters = merge([
+    for group, names in local.security_events : { for n in names : "${group}-${n}" => { group = group, name = n } }
+  ]...)
+}
+
+resource "aws_cloudwatch_log_metric_filter" "security_events" {
+  for_each       = local.security_event_filters
+  name           = "${var.name}-security-${each.key}"
+  log_group_name = aws_cloudwatch_log_group.this[each.value.group].name
+  pattern        = "\"security_event\" \"${each.value.name}\""
+
+  metric_transformation {
+    namespace     = "NivasGo/${var.environment}/Security"
+    name          = each.value.name
+    value         = "1"
+    default_value = "0"
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "auth_failures_spike" {
+  alarm_name          = "${var.name}-security-auth-failures"
+  alarm_description   = "More than ${var.security_alarm_thresholds.auth_failures_per_5_min} failed logins, wrong codes and wrong TOTP codes in 5 minutes (credential stuffing or OTP guessing). Runbook: docs/runbooks/incident-and-breach.md"
+  comparison_operator = "GreaterThanThreshold"
+  threshold           = var.security_alarm_thresholds.auth_failures_per_5_min
+  evaluation_periods  = 1
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = local.alarm_actions
+  ok_actions          = local.alarm_actions
+
+  metric_query {
+    id          = "total"
+    expression  = "FILL(login, 0) + FILL(code, 0) + FILL(totp, 0)"
+    label       = "Authentication failures"
+    return_data = true
+  }
+
+  dynamic "metric_query" {
+    for_each = { login = "login_failed", code = "code_invalid", totp = "totp_invalid" }
+    content {
+      id = metric_query.key
+      metric {
+        namespace   = "NivasGo/${var.environment}/Security"
+        metric_name = metric_query.value
+        period      = 300
+        stat        = "Sum"
+      }
+    }
+  }
+
+  depends_on = [aws_cloudwatch_log_metric_filter.security_events]
+}
+
+resource "aws_cloudwatch_metric_alarm" "access_denied_spike" {
+  alarm_name          = "${var.name}-security-access-denied"
+  alarm_description   = "More than ${var.security_alarm_thresholds.denials_per_5_min} 403s and cross-operator denials in 5 minutes (someone probing other operators' data or admin routes)."
+  comparison_operator = "GreaterThanThreshold"
+  threshold           = var.security_alarm_thresholds.denials_per_5_min
+  evaluation_periods  = 1
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = local.alarm_actions
+  ok_actions          = local.alarm_actions
+
+  metric_query {
+    id          = "total"
+    expression  = "FILL(forbidden, 0) + FILL(operator, 0)"
+    label       = "Access denials"
+    return_data = true
+  }
+
+  dynamic "metric_query" {
+    for_each = { forbidden = "forbidden", operator = "operator_access_denied" }
+    content {
+      id = metric_query.key
+      metric {
+        namespace   = "NivasGo/${var.environment}/Security"
+        metric_name = metric_query.value
+        period      = 300
+        stat        = "Sum"
+      }
+    }
+  }
+
+  depends_on = [aws_cloudwatch_log_metric_filter.security_events]
+}
+
+resource "aws_cloudwatch_metric_alarm" "authority_denials" {
+  alarm_name          = "${var.name}-security-authority-denials"
+  alarm_description   = "${var.security_alarm_thresholds.authority_denials_per_15_min} or more authority access denials in 15 minutes: an officer account reaching outside its requests or jurisdiction."
+  namespace           = "NivasGo/${var.environment}/Security"
+  metric_name         = "authority_access_denied"
+  statistic           = "Sum"
+  period              = 900
+  evaluation_periods  = 1
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  threshold           = var.security_alarm_thresholds.authority_denials_per_15_min
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = local.alarm_actions
+  ok_actions          = local.alarm_actions
+  depends_on          = [aws_cloudwatch_log_metric_filter.security_events]
+}
+
+resource "aws_cloudwatch_metric_alarm" "malware_found" {
+  alarm_name          = "${var.name}-security-malware-found"
+  alarm_description   = "The malware scan quarantined an upload (admins are also emailed). Check the audit log: upload.quarantined."
+  namespace           = "NivasGo/${var.environment}/Security"
+  metric_name         = "malware_found"
+  statistic           = "Sum"
+  period              = 300
+  evaluation_periods  = 1
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  threshold           = 1
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = local.alarm_actions
+  depends_on          = [aws_cloudwatch_log_metric_filter.security_events]
+}

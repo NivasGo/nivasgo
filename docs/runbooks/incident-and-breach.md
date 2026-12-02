@@ -30,6 +30,20 @@ can act as incident lead.
 
 When unsure, treat it as the higher severity. Downgrade later.
 
+## 2a. Security alarms (ADR 0026)
+
+CloudWatch alarms on the security events (`infra/terraform/modules/app/alarms.tf`) e-mail the alarms list.
+Find the lines with CloudWatch Logs Insights on the API (or worker) log group:
+`filter @message like "security_event" and @message like "<event>"`. The lines hold user ids and hashed
+identifiers, never phones or emails; the same hash is the same person (or IP address).
+
+| Alarm                        | Likely cause                                                     | First steps                                                                                                                                                                 |
+| ---------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `security-auth-failures`     | Credential stuffing, OTP guessing, SMS pumping                   | Group by `subject`/`ip`: one source or many? Tighten the Cloudflare rate limit on `/v1/auth/*`; Block a targeted account if it is being taken over; check the SMS spend.    |
+| `security-access-denied`     | Someone probing admin routes or other operators' data            | Group by `user_id`: a single account is a SEV2; Block it, then check its `audit_log` for what it did read.                                                                  |
+| `security-authority-denials` | An officer account reaching outside its requests or jurisdiction | SEV1 until explained. Revoke the officer's `authority_user` grant (ends their sessions) and tell the second platform admin.                                                 |
+| `security-malware-found`     | An infected upload (admins also get an email)                    | The file is already quarantined and unviewable. Check `audit_log` `upload.quarantined` for the uploader; if several, Block the account and check the owner's other uploads. |
+
 ## 3. First hour: contain
 
 Write every step in the timeline as you do it.

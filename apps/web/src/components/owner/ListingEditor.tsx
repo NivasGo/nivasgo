@@ -210,7 +210,13 @@ export function ListingEditor({
                 >
                   {ph.status === "rejected"
                     ? tr("photo.rejected", { reason: ph.rejection_reason ?? "" })
-                    : tr(ph.status === "approved" ? "photo.approved" : "photo.pending")}
+                    : tr(
+                        ph.status === "approved"
+                          ? "photo.approved"
+                          : ph.scan_status === "pending"
+                            ? "photo.scanning"
+                            : "photo.pending",
+                      )}
                 </span>
                 <select
                   aria-label={tr("owner.photos")}

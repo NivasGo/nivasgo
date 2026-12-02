@@ -3,6 +3,10 @@ import type { MetadataRoute } from "next";
 import { publicClient } from "@/lib/api";
 import { siteUrl } from "@/lib/site";
 
+// Rendered per request from SITE_URL (runtime), never prerendered at build time (the build has no API and
+// no environment); the API call itself is cached for an hour (publicClient(3600)).
+export const dynamic = "force-dynamic";
+
 const LEGAL_PAGES = ["/legal/terms", "/legal/privacy", "/legal/refunds", "/legal/grievance"];
 const AUDIENCE_SLUG = { girls: "girls", boys: "boys", coed: "coliving" } as const;
 
