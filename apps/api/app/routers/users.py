@@ -43,7 +43,7 @@ class ProfileIn(BaseModel):
 
 @router.patch("/me", response_model=Me)
 def update_me(body: ProfileIn, user: CurrentUser = Depends(require_authenticated),
-              conn: psycopg.Connection = Depends(get_conn)):
+              conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Your name (shown to owners only when you send a request) and language for messages."""
     name = " ".join(body.name.split()) if body.name else None
     conn.execute("UPDATE users SET name = coalesce(%s, name), language = coalesce(%s, language) WHERE id = %s",
