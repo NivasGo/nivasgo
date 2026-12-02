@@ -1,0 +1,157 @@
+/**
+ * Security headers for the web and admin apps (Phase 11, docs/security/headers.md).
+ *
+ * Content-Security-Policy is strict and built per request with a fresh nonce (the session proxy sets it on
+ * the request, where Next.js reads it to tag its own scripts, and on the response):
+ * - script-src: only scripts carrying the nonce, plus what they load ('strict-dynamic'). No host
+ *   allow-list, no 'unsafe-inline'; 'unsafe-eval' only in development (React's dev build needs it).
+ * - Everything else is listed per app: the API is reached through the app's own server (same origin);
+ *   the browser talks directly only to the storage origin (presigned uploads/downloads), the maps provider
+ *   and, on the web app, the payment gateway's checkout.
+ * - frame-ancestors 'none' (never framed), base-uri 'none', object-src 'none'.
+ */
+
+export type AppKind = "web" | "admin";
+
+export type CspInput = {
+  nonce: string;
+  app: AppKind;
+  /** Development server: allow eval and the dev websocket; no https upgrade. */
+  dev: boolean;
+  /** The app is served over https (adds upgrade-insecure-requests). */
+  https: boolean;
+  /** Origin of presigned storage URLs, e.g. https://<account>.r2.cloudflarestorage.com. */
+  storageOrigin?: string;
+  /** Public media CDN origin (approved photos). */
+  mediaOrigin?: string;
+  /** "google" | "ola" | "mappls" | "" (web only). */
+  mapsProvider?: string;
+};
+
+const MAPS: Record<string, { connect: string[]; img: string[] }> = {
+  google: {
+    connect: ["https://maps.googleapis.com", "https://*.googleapis.com", "https://*.gstatic.com"],
+    img: ["https://*.googleapis.com", "https://*.gstatic.com", "https://*.google.com"],
+  },
+  ola: {
+    connect: ["https://api.olamaps.io", "https://www.unpkg.com"],
+    img: ["https://api.olamaps.io"],
+  },
+  mappls: {
+    connect: ["https://*.mappls.com"],
+    img: ["https://*.mappls.com"],
+  },
+};
+
+// Razorpay's checkout and Cashfree's hosted page (web only).
+const GATEWAYS = {
+  connect: [
+    "https://api.razorpay.com",
+    "https://lumberjack.razorpay.com",
+    "https://*.cashfree.com",
+  ],
+  frame: ["https://api.razorpay.com", "https://checkout.razorpay.com", "https://*.cashfree.com"],
+  form: ["https://api.razorpay.com", "https://*.cashfree.com"],
+};
+
+function origin(value: string | undefined): string[] {
+  if (!value) return [];
+  try {
+    return [new URL(value).origin];
+  } catch {
+    return [];
+  }
+}
+
+export function contentSecurityPolicy(i: CspInput): string {
+  const web = i.app === "web";
+  const maps = web
+    ? (MAPS[i.mapsProvider ?? ""] ?? { connect: [], img: [] })
+    : { connect: [], img: [] };
+  const storage = origin(i.storageOrigin);
+  const media = origin(i.mediaOrigin);
+  const directives: [string, string[]][] = [
+    ["default-src", ["'self'"]],
+    [
+      "script-src",
+      ["'self'", `'nonce-${i.nonce}'`, "'strict-dynamic'", ...(i.dev ? ["'unsafe-eval'"] : [])],
+    ],
+    // Inline styles: Next.js, next/font and the map SDKs inject them; scripts stay nonce-only.
+    ["style-src", ["'self'", "'unsafe-inline'"]],
+    ["img-src", ["'self'", "data:", "blob:", ...storage, ...media, ...maps.img]],
+    ["font-src", ["'self'", "data:"]],
+    [
+      "connect-src",
+      [
+        "'self'",
+        ...storage,
+        ...maps.connect,
+        ...(web ? GATEWAYS.connect : []),
+        ...(i.dev ? ["ws:", "wss:"] : []),
+      ],
+    ],
+    ["frame-src", web ? GATEWAYS.frame : ["'none'"]],
+    ["worker-src", ["'self'", "blob:"]],
+    ["form-action", ["'self'", ...(web ? GATEWAYS.form : [])]],
+    ["frame-ancestors", ["'none'"]],
+    ["base-uri", ["'none'"]],
+    ["object-src", ["'none'"]],
+    ["manifest-src", ["'self'"]],
+  ];
+  const parts = directives.map(([k, v]) => `${k} ${[...new Set(v)].join(" ")}`);
+  if (i.https && !i.dev) parts.push("upgrade-insecure-requests");
+  return parts.join("; ");
+}
+
+/** Static headers for every response (set in next.config). */
+export function securityHeaders(app: AppKind): { key: string; value: string }[] {
+  const web = app === "web";
+  return [
+    { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+    { key: "X-Content-Type-Options", value: "nosniff" },
+    { key: "X-Frame-Options", value: "DENY" },
+    { key: "Referrer-Policy", value: web ? "strict-origin-when-cross-origin" : "no-referrer" },
+    {
+      key: "Permissions-Policy",
+      // "Near me" on the web app uses the device location in the browser only (ADR 0016).
+      value: [
+        "camera=()",
+        "microphone=()",
+        `geolocation=(${web ? "self" : ""})`,
+        "payment=()",
+        "usb=()",
+        "serial=()",
+        "bluetooth=()",
+        "browsing-topics=()",
+        "interest-cohort=()",
+      ].join(", "),
+    },
+    // Razorpay's checkout opens a popup that must be able to report back; admin has no popups.
+    { key: "Cross-Origin-Opener-Policy", value: web ? "same-origin-allow-popups" : "same-origin" },
+    { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+    { key: "X-DNS-Prefetch-Control", value: "off" },
+    ...(web ? [] : [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]),
+  ];
+}
+
+/** A fresh nonce: 128 random bits, base64. */
+export function newNonce(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return btoa(String.fromCharCode(...bytes));
+}
+
+/** The CSP for this app from the server's environment (read per request; no rebuild to change it). */
+export function cspFromEnv(app: AppKind, nonce: string): string {
+  const env = process.env;
+  return contentSecurityPolicy({
+    nonce,
+    app,
+    dev: env.NODE_ENV === "development",
+    https: (env.NEXT_PUBLIC_SITE_URL ?? env.SITE_URL ?? "").startsWith("https://"),
+    // The same variables the API uses for presigned URLs and public photo URLs.
+    storageOrigin: env.S3_PUBLIC_ENDPOINT_URL ?? "http://localhost:9100",
+    mediaOrigin: env.MEDIA_PUBLIC_BASE_URL ?? "http://localhost:9100/nivasgo-media",
+    mapsProvider: env.NEXT_PUBLIC_MAPS_PROVIDER ?? "",
+  });
+}

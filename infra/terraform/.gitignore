@@ -1,0 +1,14 @@
+# Provider plugins and local state are never committed. Lock files (.terraform.lock.hcl) ARE committed.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+# Real variable files hold account ids and e-mail addresses; only *.tfvars.example is committed.
+*.tfvars
+*.tfvars.json

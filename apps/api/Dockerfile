@@ -23,4 +23,7 @@ COPY . .
 RUN useradd --create-home app && chown -R app /srv
 USER app
 EXPOSE 8000
-CMD ["sh", "-c", "python -m app.migrate && uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers"]
+# The API only. Migrations run as their own one-off task with MIGRATION_DATABASE_URL (the schema owner),
+# before the new API tasks start: the API's own database user may not change the schema (docs/adr/0025).
+# Local dev (docker-compose) still runs `python -m app.migrate` first, as one superuser.
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]

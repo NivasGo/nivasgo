@@ -134,6 +134,20 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo run typecheck lint test --filter=@nivasgo/mobile
 
+  terraform:
+    name: Terraform (OpenTofu fmt + validate, never applied)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: fmt -check
+        run: docker run --rm -v "$PWD/infra/terraform:/tf" ghcr.io/opentofu/opentofu:1.13.9 fmt -check -recursive /tf
+      - name: init (no backend) + validate, staging and production
+        run: |
+          for env in staging production; do
+            docker run --rm -v "$PWD/infra/terraform:/tf" -w /tf/envs/$env ghcr.io/opentofu/opentofu:1.13.9 init -backend=false -lockfile=readonly -input=false
+            docker run --rm -v "$PWD/infra/terraform:/tf" -w /tf/envs/$env ghcr.io/opentofu/opentofu:1.13.9 validate
+          done
+
   generated:
     name: Generated code is up to date (gen:api, tokens, Telugu review list)
     runs-on: ubuntu-latest

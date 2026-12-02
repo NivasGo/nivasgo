@@ -1,0 +1,85 @@
+# Copy to production.tfvars (git-ignored) and fill in. NO secrets here: secret values go into Secrets
+# Manager out of band; the Cloudflare token comes from CLOUDFLARE_API_TOKEN, AWS credentials from your
+# AWS profile.
+
+region = "ap-south-1" # or "ap-south-2" (Hyderabad), see README
+
+cloudflare_account_id = "<cloudflare account id>"
+cloudflare_zone_id    = "<zone id of the NivasGo domain>"
+
+hostnames = {
+  web   = "example.in" # apex: Cloudflare flattens the CNAME
+  admin = "admin.example.in"
+  api   = "api.example.in"
+  media = "media.example.in"
+}
+
+# Production owns the zone: TLS settings, HSTS, WAF custom rules, rate limits.
+manage_cloudflare_zone  = true
+waf_admin_hostnames     = ["admin.example.in", "staging-admin.example.in"]
+admin_allowed_countries = ["IN"]
+enable_managed_waf      = false # true needs the Cloudflare Pro plan (PAID): ask first
+
+# Defaults need at least the Pro plan. On the Free plan keep one rule with period 10 / timeout 10:
+# rate_limits = [
+#   { name = "auth", path_prefix = "/v1/auth/", requests_per_period = 20, period = 10, mitigation_timeout = 10 },
+# ]
+rate_limits = [
+  { name = "auth", path_prefix = "/v1/auth/", requests_per_period = 20, period = 10, mitigation_timeout = 60 },
+  { name = "search", path_prefix = "/v1/search", requests_per_period = 300, period = 60, mitigation_timeout = 60 },
+]
+
+certificate_arn = "arn:aws:acm:ap-south-1:<account>:certificate/<id>"
+image_tag       = "<git sha>"
+
+# --- Sizing -----------------------------------------------------------------------------------------------
+db_instance_class        = "db.m7g.large"
+db_multi_az              = true
+db_backup_retention_days = 14
+nat_gateway_count        = 2 # one per AZ
+
+services = {
+  api    = { cpu = 1024, memory = 2048, desired_count = 3 } # 3 x (1 vCPU, 2 GB)
+  worker = { cpu = 512, memory = 1024, desired_count = 1 }
+  web    = { cpu = 512, memory = 1024, desired_count = 2 }
+  admin  = { cpu = 256, memory = 512, desired_count = 1 }
+}
+api_autoscaling = { min_capacity = 3, max_capacity = 8, cpu_target_percent = 60 }
+
+# --- Non-secret settings (SSM); see docs/runbooks/go-live-config.md ----------------------------------------
+api_settings = {
+  SMS_ADAPTER               = "msg91"
+  MSG91_TEMPLATE_MAP        = "{}"
+  WHATSAPP_ADAPTER          = "cloud_api"
+  PUSH_ADAPTER              = "expo"
+  WA_PHONE_NUMBER_ID        = "<meta phone number id>"
+  DLT_ENTITY_ID             = "<TRAI DLT entity id>"
+  SMS_SENDER_HEADER         = "NIVSGO"
+  EMAIL_FROM                = "NivasGo <no-reply@example.in>"
+  SES_CONFIGURATION_SET     = "<configuration set>"
+  SES_SNS_TOPIC_ARNS        = "<topic arn>"
+  MAPS_PROVIDER             = "<vendor>"
+  PAYMENTS_PROVIDER         = "razorpay"
+  RAZORPAY_KEY_ID           = "rzp_live_<...>"
+  TERMS_VERSION             = "2027-01"
+  PRIVACY_NOTICE_VERSION    = "2027-01"
+  NOTIFICATION_PROVIDER_IDS = "<json, no PLACEHOLDER>"
+}
+
+web_settings = {
+  ANDROID_CERT_SHA256 = "<play app signing sha256>"
+  APPLE_TEAM_ID       = "<apple team id>"
+}
+
+enabled_optional_secrets = [
+  "msg91-auth-key",
+  "wa-access-token",
+  "wa-app-secret",
+  "wa-verify-token",
+  "maps-api-key",
+  "razorpay-key-secret",
+  "razorpay-webhook-secret",
+]
+
+otel_exporter_endpoint = ""
+alarm_email            = "<ops mailbox>"

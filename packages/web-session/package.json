@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./proxy": "./src/proxy.ts",
-    "./jwt": "./src/jwt.ts"
+    "./jwt": "./src/jwt.ts",
+    "./csp": "./src/csp.ts"
   },
   "scripts": {
     "lint": "eslint .",

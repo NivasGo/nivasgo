@@ -5,8 +5,10 @@ holds the grants and is re-applied after every `python -m app.migrate`.
 
 ## Login users per environment
 
-Run once per environment as the schema owner. Terraform does this for staging and production. The
-passwords live in AWS Secrets Manager, never in Terraform outputs or the repo.
+Run once per environment as the schema owner, after the first `tofu apply` (a manual step: Terraform does
+not create them, since that would need network access to the private database and would put the passwords
+in its state). Generate each password, store it in AWS Secrets Manager (`nivasgo/<env>/database-url-api`,
+`database-url-worker`, `database-url-reporting`, as full `postgresql://` URLs), and never in the repo.
 
 ```sql
 CREATE ROLE nivasgo_api_login    LOGIN PASSWORD '<from Secrets Manager>' IN ROLE nivasgo_api;

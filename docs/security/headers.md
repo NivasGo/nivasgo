@@ -1,0 +1,40 @@
+# Security headers (web and admin)
+
+Source: `packages/web-session/src/csp.ts`. The per-request Content-Security-Policy is set by each app's
+session proxy (`apps/*/src/proxy.ts`); the static headers come from `next.config.ts`. The API sends JSON
+only and is behind the same Cloudflare zone (WAF and rate limits in `infra/terraform`).
+
+| Header                       | Web                                                                      | Admin                                     |
+| ---------------------------- | ------------------------------------------------------------------------ | ----------------------------------------- |
+| Content-Security-Policy      | strict, nonce per request (below)                                        | stricter: no gateways, no maps, no frames |
+| Strict-Transport-Security    | `max-age=63072000; includeSubDomains; preload`                           | same                                      |
+| X-Frame-Options              | `DENY` (and CSP `frame-ancestors 'none'`)                                | same                                      |
+| X-Content-Type-Options       | `nosniff`                                                                | same                                      |
+| Referrer-Policy              | `strict-origin-when-cross-origin`; `no-referrer` on reset/verify pages   | `no-referrer`                             |
+| Permissions-Policy           | no camera, microphone, payment, USB…; `geolocation=(self)` for "near me" | `geolocation=()` too                      |
+| Cross-Origin-Opener-Policy   | `same-origin-allow-popups` (gateway popup)                               | `same-origin`                             |
+| Cross-Origin-Resource-Policy | `same-origin`                                                            | same                                      |
+| X-Robots-Tag                 | (indexed)                                                                | `noindex, nofollow`                       |
+| X-Powered-By                 | removed                                                                  | removed                                   |
+
+## Content-Security-Policy
+
+- `script-src 'self' 'nonce-…' 'strict-dynamic'`. Only scripts carrying the per-request nonce run, plus
+  the scripts they load: the gateway and map SDKs are loaded by our own nonce'd code. No host allow-list,
+  no `'unsafe-inline'`. `'unsafe-eval'` is added in `next dev` only.
+- `style-src 'self' 'unsafe-inline'`: Next.js, next/font and the map SDKs inject styles. Scripts remain
+  nonce-only, which is what blocks script injection.
+- `connect-src` / `img-src`: `'self'`, the storage origin (`S3_PUBLIC_ENDPOINT_URL`, presigned uploads and
+  downloads), the media origin (`MEDIA_PUBLIC_BASE_URL`), and the chosen maps provider
+  (`NEXT_PUBLIC_MAPS_PROVIDER`). Web also lists the gateway (Razorpay, Cashfree) for checkout.
+- `frame-src`: gateways only (web); `'none'` (admin). `frame-ancestors 'none'`, `base-uri 'none'`,
+  `object-src 'none'`, `form-action 'self'` (+ gateways on web).
+- `upgrade-insecure-requests` when the site URL is https.
+
+Every HTML page is rendered dynamically (both root layouts read the locale cookie), which a nonce needs.
+The e2e test `packages/e2e/tests/security-headers.spec.ts` checks the headers on both apps, that the
+nonce changes per response and matches the page's scripts, and that pages load with no CSP violation.
+Unit tests: `packages/web-session/test/csp.test.ts`.
+
+Set these on the web and admin servers in staging and production: `S3_PUBLIC_ENDPOINT_URL`,
+`MEDIA_PUBLIC_BASE_URL`, `NEXT_PUBLIC_SITE_URL` (https), `NEXT_PUBLIC_MAPS_PROVIDER`.

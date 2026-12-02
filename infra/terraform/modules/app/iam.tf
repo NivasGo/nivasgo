@@ -1,0 +1,137 @@
+data "aws_caller_identity" "current" {}
+data "aws_partition" "current" {}
+
+data "aws_iam_policy_document" "ecs_tasks_assume" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["ecs-tasks.amazonaws.com"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [data.aws_caller_identity.current.account_id]
+    }
+  }
+}
+
+# --- Execution role: pulls images, writes logs, reads exactly the injected secrets ------------------
+
+resource "aws_iam_role" "execution" {
+  name               = "${var.name}-ecs-execution"
+  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_assume.json
+}
+
+resource "aws_iam_role_policy_attachment" "execution_managed" {
+  role       = aws_iam_role.execution.name
+  policy_arn = "arn:${data.aws_partition.current.partition}:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+}
+
+data "aws_iam_policy_document" "execution_config" {
+  statement {
+    sid       = "InjectedSecretsOnly"
+    actions   = ["secretsmanager:GetSecretValue"]
+    resources = [for id in sort(tolist(local.injected_secret_ids)) : aws_secretsmanager_secret.this[id].arn]
+  }
+
+  statement {
+    sid       = "SettingsOfThisEnvironment"
+    actions   = ["ssm:GetParameters"]
+    resources = ["arn:${data.aws_partition.current.partition}:ssm:${var.region}:${data.aws_caller_identity.current.account_id}:parameter${local.ssm_prefix}/*"]
+  }
+}
+
+resource "aws_iam_role_policy" "execution_config" {
+  name   = "config"
+  role   = aws_iam_role.execution.id
+  policy = data.aws_iam_policy_document.execution_config.json
+}
+
+# --- Task roles: what the running code may call in AWS -----------------------------------------------
+
+# API, worker and scheduled jobs: send e-mail through SES (EMAIL_ADAPTER=ses). Nothing else.
+resource "aws_iam_role" "app_task" {
+  name               = "${var.name}-app-task"
+  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_assume.json
+}
+
+data "aws_iam_policy_document" "app_task" {
+  statement {
+    sid       = "SendEmail"
+    actions   = ["ses:SendEmail", "ses:SendRawEmail"]
+    resources = ["*"] # narrow to the verified identity / configuration set ARNs once they exist
+  }
+}
+
+resource "aws_iam_role_policy" "app_task" {
+  name   = "ses-send"
+  role   = aws_iam_role.app_task.id
+  policy = data.aws_iam_policy_document.app_task.json
+}
+
+# Migrate, web and admin call no AWS API: a role with no permissions.
+resource "aws_iam_role" "no_aws_access" {
+  name               = "${var.name}-no-aws-access"
+  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_assume.json
+}
+
+# --- EventBridge Scheduler: may run only the job task definitions ------------------------------------
+
+data "aws_iam_policy_document" "scheduler_assume" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["scheduler.amazonaws.com"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [data.aws_caller_identity.current.account_id]
+    }
+  }
+}
+
+resource "aws_iam_role" "scheduler" {
+  name               = "${var.name}-scheduler"
+  assume_role_policy = data.aws_iam_policy_document.scheduler_assume.json
+}
+
+data "aws_iam_policy_document" "scheduler" {
+  statement {
+    actions   = ["ecs:RunTask"]
+    resources = [for j in module.job : "${j.task_definition_arn_without_revision}:*"]
+    condition {
+      test     = "ArnLike"
+      variable = "ecs:cluster"
+      values   = [aws_ecs_cluster.this.arn]
+    }
+  }
+
+  statement {
+    actions   = ["ecs:TagResource"]
+    resources = ["*"]
+    condition {
+      test     = "StringEquals"
+      variable = "ecs:CreateAction"
+      values   = ["RunTask"]
+    }
+  }
+
+  statement {
+    actions   = ["iam:PassRole"]
+    resources = [aws_iam_role.execution.arn, aws_iam_role.app_task.arn]
+    condition {
+      test     = "StringLike"
+      variable = "iam:PassedToService"
+      values   = ["ecs-tasks.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role_policy" "scheduler" {
+  name   = "run-jobs"
+  role   = aws_iam_role.scheduler.id
+  policy = data.aws_iam_policy_document.scheduler.json
+}
