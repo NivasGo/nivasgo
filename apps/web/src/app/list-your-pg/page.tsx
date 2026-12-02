@@ -32,9 +32,17 @@ export default async function ListYourPgPage() {
     body = (
       <>
         <p>{t(locale, "ob.loginFirst")}</p>
-        <Link href="/login?next=/list-your-pg" className={cta}>
-          {t(locale, "login")}
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/owner/signup" className={cta}>
+            {t(locale, "signup")}
+          </Link>
+          <Link
+            href="/owner/login?next=/list-your-pg"
+            className="flex h-11 items-center self-start rounded-control border border-line-input px-5 font-semibold text-ink-900 no-underline"
+          >
+            {t(locale, "login")}
+          </Link>
+        </div>
       </>
     );
   } else if (hasRole(user, "owner", "warden", "staff")) {

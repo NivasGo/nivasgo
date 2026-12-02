@@ -734,6 +734,7 @@ function PublishButton({
     missing_rooms: "oc.le.missing.rooms",
     missing_photos: "oc.le.missing.photos",
     missing_location: "oc.le.missing.location",
+    missing_owner_email: "oc.le.missing.ownerEmail",
   };
   return (
     <>

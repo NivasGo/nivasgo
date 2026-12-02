@@ -1,6 +1,6 @@
 "use client";
 
-import type { RoomType } from "@nivasgo/api-client";
+import type { BookingIn, RoomType, VisitIn } from "@nivasgo/api-client";
 import {
   errorMessage,
   formatDate,
@@ -17,6 +17,14 @@ import {
   sendRescheduleRequest,
   sendVisitRequest,
 } from "@/app/listing/[slug]/request/actions";
+import { guestRequestAction, sendCodeAction } from "@/app/login/actions";
+import {
+  GuestChoice,
+  GuestDetails,
+  GuestSent,
+  emptyGuest,
+  type Guest,
+} from "@/components/auth/GuestDetails";
 import { roomTypeText } from "@/components/room-text";
 
 type Props = {
@@ -31,6 +39,8 @@ type Props = {
   holdHours: number;
   needsName: boolean;
   rescheduleVisitId?: string;
+  /** Not logged in: offer "Log in" or "Continue as guest". */
+  guest?: { loginHref: string };
 };
 
 const istDay = (iso: string) =>
@@ -45,6 +55,10 @@ export function RequestForm(p: Props) {
   const [tab, setTab] = useState<"visit" | "book">(p.rescheduleVisitId ? "visit" : p.initialTab);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  // Guest: details + code on this screen; the request is sent and no session is kept.
+  const [asGuest, setAsGuest] = useState(false);
+  const [guest, setGuest] = useState<Guest>(emptyGuest);
+  const [guestSent, setGuestSent] = useState<string | null>(null);
 
   // visit
   const days = useMemo(() => [...new Set(p.slots.map(istDay))], [p.slots]);
@@ -72,6 +86,37 @@ export function RequestForm(p: Props) {
   const chosen = bookable[room];
 
   const done = () => router.push("/bookings?sent=1");
+
+  /** A guest's request: first the code to their mobile, then verify + send in one step. */
+  const sendAsGuest = async (request: { visit: VisitIn } | { booking: BookingIn }) => {
+    if (guest.name.trim().length < 2 || !guest.email.trim() || !guest.phone.trim()) {
+      setError(errorMessage(locale, "validation_failed"));
+      return;
+    }
+    if (!guest.terms) {
+      setError(errorMessage(locale, "terms_not_accepted"));
+      return;
+    }
+    if (!guest.codeSent) {
+      const r = await sendCodeAction({ phone: guest.phone }, locale);
+      if (r.ok) setGuest({ ...guest, codeSent: true });
+      else setError(errorMessage(locale, r.code, r.retryAfter));
+      return;
+    }
+    const r = await guestRequestAction({
+      phone: guest.phone,
+      code: guest.code,
+      name: guest.name,
+      email: guest.email,
+      acceptTerms: guest.terms,
+      language: locale,
+      request,
+    });
+    if (r.ok) {
+      setGuestSent(r.last4);
+      window.scrollTo({ top: 0 }); // the confirmation replaces the form: show it from the top
+    } else setError(errorMessage(locale, r.code));
+  };
   const fail = (code: string) =>
     code === "unauthenticated"
       ? router.push(
@@ -84,6 +129,12 @@ export function RequestForm(p: Props) {
       setError(null);
       if (!slot) {
         setError(tr("visit.pickTime"));
+        return;
+      }
+      if (asGuest) {
+        await sendAsGuest({
+          visit: { property_id: p.propertyId, slot_at: slot, mode, note: note.trim() || null },
+        });
         return;
       }
       if (p.needsName && !p.rescheduleVisitId && name.trim().length < 2) {
@@ -111,6 +162,23 @@ export function RequestForm(p: Props) {
         setError(tr("book.consentNeeded"));
         return;
       }
+      if (asGuest) {
+        await sendAsGuest({
+          booking: {
+            property_id: p.propertyId,
+            sharing: chosen.sharing,
+            ac: chosen.ac,
+            attached_bath: chosen.attached_bath,
+            move_in_date: moveIn,
+            stay_months: stay,
+            note: note.trim() || null,
+            occupation: occupation.trim() || null,
+            employer_or_institute: employer.trim() || null,
+            share_consent: consent,
+          },
+        });
+        return;
+      }
       if (p.needsName && name.trim().length < 2) {
         setError(errorMessage(locale, "validation_failed"));
         return;
@@ -135,6 +203,23 @@ export function RequestForm(p: Props) {
   const chip = (on: boolean) =>
     `min-h-11 rounded-control border px-3 ${on ? "border-teal-700 bg-teal-50 font-semibold text-teal-800" : "border-line-input bg-ground"}`;
   const input = "h-11 rounded-control border border-line-input bg-ground px-3";
+
+  if (guestSent) return <GuestSent locale={locale} last4={guestSent} />;
+  if (p.guest && !asGuest) {
+    return (
+      <GuestChoice locale={locale} loginHref={p.guest.loginHref} onGuest={() => setAsGuest(true)} />
+    );
+  }
+  const guestBlock = asGuest && (
+    <GuestDetails
+      locale={locale}
+      guest={guest}
+      onChange={setGuest}
+      onChangeNumber={() => setGuest({ ...guest, codeSent: false, code: "" })}
+    />
+  );
+  // While a guest waits for the code, the button sends it; then it verifies and sends the request.
+  const guestNeedsCode = asGuest && !guest.codeSent;
 
   return (
     <div className="flex flex-col gap-5">
@@ -241,7 +326,7 @@ export function RequestForm(p: Props) {
                       </label>
                     )}
                   </fieldset>
-                  {p.needsName && (
+                  {p.needsName && !asGuest && (
                     <label className="flex flex-col gap-1">
                       <span className="font-medium">{tr("request.yourName")}</span>
                       <input
@@ -267,19 +352,24 @@ export function RequestForm(p: Props) {
                   </label>
                 </>
               )}
+              {guestBlock}
               <p className="text-caption text-ink-600">
                 {tr("visit.replyInfo", { hours: p.respondHours })}
               </p>
               <button
                 type="submit"
-                disabled={pending || !slot}
+                disabled={
+                  pending || !slot || (asGuest && guest.codeSent && guest.code.length !== 6)
+                }
                 className="h-11 rounded-control bg-teal-700 px-5 font-semibold text-ground disabled:opacity-60"
               >
-                {slot
-                  ? tr("visit.submit", {
-                      when: `${formatDate(new Date(slot))}, ${formatTime(new Date(slot))}`,
-                    })
-                  : tr("visit.pickTime")}
+                {guestNeedsCode && slot
+                  ? tr("login.sendOtp")
+                  : slot
+                    ? tr("visit.submit", {
+                        when: `${formatDate(new Date(slot))}, ${formatTime(new Date(slot))}`,
+                      })
+                    : tr("visit.pickTime")}
               </button>
             </>
           )}
@@ -336,7 +426,7 @@ export function RequestForm(p: Props) {
               </select>
             </label>
           </div>
-          {p.needsName && (
+          {p.needsName && !asGuest && (
             <label className="flex flex-col gap-1">
               <span className="font-medium">{tr("request.yourName")}</span>
               <input
@@ -398,12 +488,13 @@ export function RequestForm(p: Props) {
             />
             {tr("book.consent")}
           </label>
+          {guestBlock}
           <button
             type="submit"
-            disabled={pending}
+            disabled={pending || (asGuest && guest.codeSent && guest.code.length !== 6)}
             className="h-11 rounded-control bg-teal-700 px-5 font-semibold text-ground disabled:opacity-60"
           >
-            {tr("requestToBook")}
+            {guestNeedsCode ? tr("login.sendOtp") : tr("requestToBook")}
           </button>
         </form>
       )}

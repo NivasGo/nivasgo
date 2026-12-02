@@ -1,13 +1,17 @@
 "use client";
 
 import { errorMessage, t, type Locale } from "@nivasgo/i18n";
-import { usePathname, useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState, useSyncExternalStore, useTransition } from "react";
 import { setShortlisted } from "@/app/shortlist/actions";
+import {
+  deviceShortlistSnapshot,
+  setDeviceShortlisted,
+  subscribeDeviceShortlist,
+} from "@/lib/device-shortlist";
 
 /**
- * Heart toggle. Optimistic; rolls back and explains on failure. Logged-out visitors are sent to
- * login and come back to the same page.
+ * Heart toggle. Optimistic; rolls back and explains on failure. Visitors who are not logged in keep
+ * their shortlist on this device; it joins their account when they log in (no login asked here).
  */
 export function ShortlistButton({
   propertyId,
@@ -22,9 +26,13 @@ export function ShortlistButton({
   locale: Locale;
   variant?: "icon" | "button";
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const [saved, setSaved] = useState(initial);
+  const onDevice = useSyncExternalStore(
+    subscribeDeviceShortlist,
+    deviceShortlistSnapshot,
+    () => "",
+  ).includes(propertyId);
+  const [choice, setSaved] = useState<boolean | null>(null);
+  const saved = choice ?? (initial || onDevice);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -33,13 +41,17 @@ export function ShortlistButton({
       const next = !saved;
       setSaved(next);
       setError(null);
+      // Saved on the device first, so leaving the page at once loses nothing; once the account
+      // has it (logged in), the device copy is dropped.
+      setDeviceShortlisted(propertyId, next);
       const r = await setShortlisted(propertyId, next);
-      if (r.ok) return;
-      setSaved(!next);
-      if (r.code === "unauthenticated") {
-        router.push(`/login?next=${encodeURIComponent(pathname)}`);
+      if (r.ok) {
+        setDeviceShortlisted(propertyId, false);
         return;
       }
+      if (r.code === "unauthenticated") return; // visitors: kept on this device
+      setDeviceShortlisted(propertyId, !next);
+      setSaved(!next);
       setError(errorMessage(locale, r.code));
     });
 

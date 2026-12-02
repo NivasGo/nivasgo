@@ -2,6 +2,7 @@ import { t, type Locale } from "@nivasgo/i18n";
 import { WEB_SESSION, currentUser } from "@nivasgo/web-session";
 import Link from "next/link";
 import { logoutAction } from "@/app/login/actions";
+import { ShortlistSync } from "@/components/ShortlistSync";
 
 /** Header slot: "Login" for visitors, name + log out for logged-in users (server component). */
 export async function UserMenu({ locale }: { locale: Locale }) {
@@ -18,6 +19,7 @@ export async function UserMenu({ locale }: { locale: Locale }) {
   }
   return (
     <form action={logoutAction} className="flex items-center gap-3">
+      <ShortlistSync />
       <Link href="/bookings" className="hidden min-h-11 items-center whitespace-nowrap md:flex">
         {t(locale, "bookingsAndVisits")}
       </Link>

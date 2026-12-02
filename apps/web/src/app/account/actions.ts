@@ -1,6 +1,12 @@
 "use server";
 
-import { problemCode, reportProblem, requestErasure } from "@nivasgo/api-client";
+import {
+  problemCode,
+  reportProblem,
+  requestErasure,
+  sendContactCode,
+  verifyContact,
+} from "@nivasgo/api-client";
 import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import { revalidatePath } from "next/cache";
 
@@ -30,5 +36,37 @@ export async function reportProblemAction(
   });
   if (error) return { ok: false, code: problemCode(error) };
   revalidatePath("/bookings");
+  return { ok: true };
+}
+
+export type ContactTarget = { phone: string } | { email: string };
+
+function cleanContact(target: ContactTarget): ContactTarget | null {
+  if ("phone" in target) {
+    const digits = target.phone.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+    return /^[6-9]\d{9}$/.test(digits) ? { phone: `+91${digits}` } : null;
+  }
+  const email = target.email.trim().toLowerCase();
+  return /^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$/.test(email) ? { email } : null;
+}
+
+/** Add or change my mobile or email: a code goes to the new one (nothing changes until verified). */
+export async function sendContactCodeAction(target: ContactTarget): Promise<Result> {
+  const t = cleanContact(target);
+  if (!t) return { ok: false, code: "validation_failed" };
+  const { error } = await sendContactCode({ client: await sessionClient(WEB_SESSION), body: t });
+  return error ? { ok: false, code: problemCode(error) } : { ok: true };
+}
+
+/** Confirm the new mobile or email with its code; the old one is told. */
+export async function verifyContactAction(target: ContactTarget, code: string): Promise<Result> {
+  const t = cleanContact(target);
+  if (!t || !/^\d{6}$/.test(code)) return { ok: false, code: "validation_failed" };
+  const { error } = await verifyContact({
+    client: await sessionClient(WEB_SESSION),
+    body: { ...t, code },
+  });
+  if (error) return { ok: false, code: problemCode(error) };
+  revalidatePath("/account");
   return { ok: true };
 }

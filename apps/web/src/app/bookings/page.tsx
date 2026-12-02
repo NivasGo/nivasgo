@@ -347,8 +347,12 @@ export default async function BookingsPage({
 }) {
   const locale = await getLocale();
   const city = await getCity();
-  if (!(await currentUser(WEB_SESSION))) redirect("/login?next=/bookings");
   const { id, sent } = await searchParams;
+  if (!(await currentUser(WEB_SESSION))) {
+    // Links in SMS/email point here with the request id; it survives the login.
+    const back = id && /^[0-9a-f-]{36}$/i.test(id) ? `/bookings?id=${id}` : "/bookings";
+    redirect(`/login?next=${encodeURIComponent(back)}`);
+  }
   const client = await sessionClient(WEB_SESSION);
   const [visits, bookings, disputes] = await Promise.all([
     myVisits({ client, query: { limit: 50 } }),

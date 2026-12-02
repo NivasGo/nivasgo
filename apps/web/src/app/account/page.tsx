@@ -6,6 +6,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { logoutAction } from "@/app/login/actions";
 import { ErasureForm } from "@/components/ErasureForm";
+import { ContactDetails } from "@/components/auth/ContactDetails";
 import { PublicShell } from "@/components/PublicShell";
 import { getLocale } from "@/lib/locale";
 import { getCity } from "@/lib/site";
@@ -44,6 +45,13 @@ export default async function AccountPage() {
             {t(locale, "nav.saved")}
           </Link>
         </nav>
+
+        <ContactDetails
+          locale={locale}
+          phone={user.phone}
+          email={user.email}
+          emailVerified={user.email_verified}
+        />
 
         <section className="flex flex-col gap-3 rounded-card border border-line bg-ground p-5">
           <h2 className="text-[18px] font-bold">{t(locale, "account.data")}</h2>

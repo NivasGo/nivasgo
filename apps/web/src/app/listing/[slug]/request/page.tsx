@@ -19,14 +19,15 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t(locale, "scheduleVisit"), robots: { index: false, follow: false } };
 }
 
-// Schedule visit / Request to book (docs/design/screens/tenant/Request.dc.html). Login required.
+// Schedule visit / Request to book (docs/design/screens/tenant/Request.dc.html). Visitors choose
+// "Log in" or "Continue as guest" (docs/adr/0022).
 export default async function RequestPage({ params, searchParams }: P) {
   const { slug } = await params;
   const { type, reschedule } = await searchParams;
   const locale = await getLocale();
   const here = `/listing/${slug}/request${type ? `?type=${type === "book" ? "book" : "visit"}` : ""}`;
   const user = await currentUser(WEB_SESSION);
-  if (!user) redirect(`/login?next=${encodeURIComponent(here)}`);
+  if (!user && reschedule) redirect(`/login?next=${encodeURIComponent(here)}`);
 
   const client = publicClient(0);
   const [{ data: listing, error }, { data: slots }] = await Promise.all([
@@ -37,7 +38,9 @@ export default async function RequestPage({ params, searchParams }: P) {
     if (problemCode(error) === "listing_not_found") notFound();
     throw new Error("listing unavailable");
   }
-  const { data: open } = await myOpenRequests({ client: await sessionClient(WEB_SESSION) });
+  const { data: open } = user
+    ? await myOpenRequests({ client: await sessionClient(WEB_SESSION) })
+    : { data: undefined };
   const place = locale === "te" && listing.locality_te ? listing.locality_te : listing.locality;
 
   return (
@@ -67,7 +70,8 @@ export default async function RequestPage({ params, searchParams }: P) {
           bookingAmountPaise={listing.booking_amount_paise}
           respondHours={slots?.respond_hours ?? 12}
           holdHours={slots?.hold_hours ?? 24}
-          needsName={!user.name}
+          needsName={!user?.name}
+          guest={user ? undefined : { loginHref: `/login?next=${encodeURIComponent(here)}` }}
           rescheduleVisitId={
             reschedule && /^[0-9a-f-]{36}$/.test(reschedule) ? reschedule : undefined
           }

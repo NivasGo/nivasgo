@@ -1,6 +1,11 @@
 "use server";
 
-import { addToShortlist, problemCode, removeFromShortlist } from "@nivasgo/api-client";
+import {
+  addToShortlist,
+  mergeShortlist,
+  problemCode,
+  removeFromShortlist,
+} from "@nivasgo/api-client";
 import { WEB_SESSION, currentUser, sessionClient } from "@nivasgo/web-session";
 import { revalidatePath } from "next/cache";
 
@@ -16,4 +21,17 @@ export async function setShortlisted(propertyId: string, saved: boolean): Promis
   if (!data) return { ok: false, code: problemCode(error) };
   revalidatePath("/shortlist");
   return { ok: true, saved: data.shortlisted };
+}
+
+/** After login: listings saved on the device join the account's shortlist. */
+export async function mergeShortlistAction(ids: string[]): Promise<boolean> {
+  const valid = ids.filter((id) => /^[0-9a-f-]{36}$/i.test(id)).slice(0, 100);
+  if (!valid.length || !(await currentUser(WEB_SESSION))) return false;
+  const { data } = await mergeShortlist({
+    client: await sessionClient(WEB_SESSION),
+    body: { property_ids: valid },
+  });
+  if (!data) return false;
+  revalidatePath("/shortlist");
+  return true;
 }

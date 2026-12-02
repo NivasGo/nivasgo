@@ -17,7 +17,7 @@ export type OwnerContext = {
 /** The signed-in operator user, their PGs and the PG being worked on (cookie, else the first). */
 export async function ownerContext(next: string): Promise<OwnerContext> {
   const user = await currentUser(WEB_SESSION);
-  if (!user) redirect(`/login?next=${encodeURIComponent(next)}`);
+  if (!user) redirect(`/owner/login?next=${encodeURIComponent(next)}`);
   if (!hasRole(user, "owner", "warden", "staff")) redirect("/list-your-pg");
   const { data } = await listProperties({ client: await sessionClient(WEB_SESSION) });
   const properties = data ?? [];

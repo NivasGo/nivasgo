@@ -1,6 +1,8 @@
 import {
   createApiClient,
+  finishSignup,
   logout as apiLogout,
+  mergeShortlist,
   problemCode,
   refresh,
   requestOtp,
@@ -22,6 +24,7 @@ import {
   type ReactNode,
 } from "react";
 import { API_URL } from "@/api";
+import { clearDeviceShortlist, deviceShortlist } from "@/device-shortlist";
 
 /**
  * Mobile session: the refresh token lives in the OS keychain/keystore (expo-secure-store); the
@@ -30,15 +33,44 @@ import { API_URL } from "@/api";
 const REFRESH_KEY = "nivasgo.refresh_token";
 
 export type Failure = { code: string; retryAfter?: number };
+export type Target = { phone: string } | { email: string };
+export type Finish = { token: string; verified: "phone" | "email"; needs: ("name" | "phone")[] };
 type Session = {
   user: Me | null;
   ready: boolean;
-  requestCode: (phone: string, language: Locale) => Promise<Failure | null>;
-  verifyCode: (
-    phone: string,
-    code: string,
-    acceptTerms: boolean,
-    language: Locale,
+  /** A code to a mobile or email; the same answer whether or not an account exists. */
+  requestCode: (target: Target, language: Locale) => Promise<Failure | null>;
+  /** null: logged in. { finish }: no account yet, go to "Finish creating your account". */
+  verifyCode: (input: {
+    target: Target;
+    code: string;
+    acceptTerms: boolean;
+    language: Locale;
+    profile?: { name: string; email?: string };
+  }) => Promise<Failure | { finish: Finish } | null>;
+  finishAccount: (input: {
+    token: string;
+    name: string;
+    email?: string;
+    phone?: string;
+    phoneCode?: string;
+    acceptTerms: boolean;
+    language: Locale;
+  }) => Promise<Failure | null>;
+  /**
+   * A guest's request: verify the mobile (creating or reusing its account), send the request with that
+   * session, then end the session at once. Nothing is kept on the device.
+   */
+  guestRequest: (
+    input: {
+      phone: string;
+      code: string;
+      name: string;
+      email: string;
+      acceptTerms: boolean;
+      language: Locale;
+    },
+    send: (client: Client) => Promise<{ data?: unknown; error?: unknown }>,
   ) => Promise<Failure | null>;
   logout: () => Promise<void>;
   /** An authenticated client; refreshes the access token once if it expired. Null when logged out. */
@@ -60,6 +92,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
       });
       setUser(result.me);
+      // Listings saved on this device before login join the account's shortlist.
+      const ids = await deviceShortlist();
+      if (ids.length) {
+        const client = createApiClient(API_URL, undefined, result.access_token);
+        const { data } = await mergeShortlist({ client, body: { property_ids: ids } });
+        if (data) await clearDeviceShortlist();
+      }
     },
     [],
   );
@@ -84,18 +123,71 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       ready,
-      async requestCode(phone, language) {
-        const { error } = await requestOtp({ client: anonymous(), body: { phone, language } });
+      async requestCode(target, language) {
+        const { error } = await requestOtp({ client: anonymous(), body: { ...target, language } });
         return error ? { code: problemCode(error), retryAfter: retryAfter(error) } : null;
       },
-      async verifyCode(phone, code, acceptTerms, language) {
+      async verifyCode({ target, code, acceptTerms, language, profile }) {
         const { data, error } = await verifyOtp({
           client: anonymous(),
-          body: { phone, code, client: "mobile", accept_terms: acceptTerms, language },
+          body: {
+            ...target,
+            code,
+            client: "mobile",
+            accept_terms: acceptTerms,
+            language,
+            profile: profile ? { name: profile.name, email: profile.email || null } : null,
+          },
+        });
+        if (!data) return { code: problemCode(error), retryAfter: retryAfter(error) };
+        if (data.auth) {
+          await adopt(data.auth);
+          return null;
+        }
+        if (data.signup) {
+          const { signup_token, verified, needs } = data.signup;
+          return { finish: { token: signup_token, verified, needs } };
+        }
+        return { code: "generic" };
+      },
+      async finishAccount(input) {
+        const { data, error } = await finishSignup({
+          client: anonymous(),
+          body: {
+            signup_token: input.token,
+            name: input.name,
+            client: "mobile",
+            language: input.language,
+            accept_terms: input.acceptTerms,
+            email: input.email || null,
+            phone: input.phone || null,
+            phone_code: input.phoneCode || null,
+          },
         });
         if (!data) return { code: problemCode(error), retryAfter: retryAfter(error) };
         await adopt(data);
         return null;
+      },
+      async guestRequest(input, send) {
+        const { data, error } = await verifyOtp({
+          client: anonymous(),
+          body: {
+            phone: input.phone,
+            code: input.code,
+            client: "mobile",
+            accept_terms: input.acceptTerms,
+            language: input.language,
+            profile: { name: input.name, email: input.email },
+          },
+        });
+        if (!data?.auth) return { code: data ? "generic" : problemCode(error) };
+        const client = createApiClient(API_URL, undefined, data.auth.access_token);
+        try {
+          const sent = await send(client);
+          return sent.error ? { code: problemCode(sent.error) } : null;
+        } finally {
+          await apiLogout({ client });
+        }
       },
       async withAuth(fn) {
         if (!accessToken.current) return null;

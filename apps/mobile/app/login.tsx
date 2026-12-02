@@ -1,18 +1,10 @@
-import { errorMessage, localeNames } from "@nivasgo/i18n";
+import { localeNames } from "@nivasgo/i18n";
 import { router } from "expo-router";
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Switch,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useApiStatus } from "@/api";
+import { LoginFlow } from "@/LoginFlow";
 import { useLocale } from "@/locale";
 import { useSession } from "@/session";
 import { color, font, tokens } from "@/theme";
@@ -20,32 +12,14 @@ import { color, font, tokens } from "@/theme";
 type Mode = "tenant" | "owner";
 const OPERATOR_ROLES = ["owner", "warden", "staff"];
 
-// Phone OTP login. One app, two modes: tenants find a bed, owners run their PG.
+// Log in with a code to a mobile or email (no passwords). One app, two modes: tenants find a bed,
+// owners run their PG.
 export default function LoginScreen() {
   const { locale, setLocale, tr } = useLocale();
   const session = useSession();
   const api = useApiStatus();
   const other = locale === "en" ? "te" : "en";
   const [mode, setMode] = useState<Mode>("tenant");
-  const [step, setStep] = useState<"phone" | "code">("phone");
-  const [phone, setPhone] = useState("");
-  const [code, setCode] = useState("");
-  const [terms, setTerms] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const e164 = `+91${phone.replace(/\D/g, "")}`;
-
-  async function run(
-    action: () => Promise<{ code: string; retryAfter?: number } | null>,
-    onOk?: () => void,
-  ) {
-    setBusy(true);
-    setError(null);
-    const failure = await action();
-    setBusy(false);
-    if (failure) setError(errorMessage(locale, failure.code, failure.retryAfter));
-    else onOk?.();
-  }
 
   const user = session.user;
   const isOperator = !!user?.grants.some((g) => OPERATOR_ROLES.includes(g.role));
@@ -125,96 +99,7 @@ export default function LoginScreen() {
               ))}
             </View>
 
-            {step === "phone" ? (
-              <>
-                <Text style={[font(locale, "medium", 12), styles.muted]}>{tr("login.phone")}</Text>
-                <View style={styles.inputRow}>
-                  <Text style={[font("en", "medium"), styles.ink]}>+91</Text>
-                  <TextInput
-                    keyboardType="phone-pad"
-                    autoComplete="tel"
-                    maxLength={10}
-                    value={phone}
-                    onChangeText={(v) => setPhone(v.replace(/\D/g, ""))}
-                    placeholder="98765 43210"
-                    placeholderTextColor={color["ink-600"]}
-                    style={[font("en"), styles.input]}
-                    accessibilityLabel={tr("login.phone")}
-                  />
-                </View>
-                <Pressable
-                  disabled={busy || phone.length !== 10}
-                  style={[styles.primary, (busy || phone.length !== 10) && styles.disabled]}
-                  onPress={() =>
-                    run(
-                      () => session.requestCode(e164, locale),
-                      () => setStep("code"),
-                    )
-                  }
-                  accessibilityRole="button"
-                >
-                  <Text style={[font(locale, "semibold", 15), { color: color.ground }]}>
-                    {tr("login.sendOtp")}
-                  </Text>
-                </Pressable>
-              </>
-            ) : (
-              <>
-                <Text style={[font(locale, "regular", 12), styles.muted]}>
-                  {tr("login.codeSent", { phone: `+91 ${phone}` })}
-                </Text>
-                <View style={styles.inputRow}>
-                  <TextInput
-                    keyboardType="number-pad"
-                    autoComplete="sms-otp"
-                    textContentType="oneTimeCode"
-                    maxLength={6}
-                    value={code}
-                    onChangeText={(v) => setCode(v.replace(/\D/g, ""))}
-                    style={[font("en", "semibold", 18), styles.input, { letterSpacing: 6 }]}
-                    accessibilityLabel={tr("login.code")}
-                  />
-                </View>
-                <View style={styles.termsRow}>
-                  <Switch
-                    value={terms}
-                    onValueChange={setTerms}
-                    trackColor={{ true: color["teal-700"] }}
-                    accessibilityLabel={tr("login.acceptTerms")}
-                  />
-                  <Text style={[font(locale, "regular", 12), styles.ink, { flex: 1 }]}>
-                    {tr("login.acceptTerms")}
-                  </Text>
-                </View>
-                <Pressable
-                  disabled={busy || code.length !== 6}
-                  style={[styles.primary, (busy || code.length !== 6) && styles.disabled]}
-                  onPress={() => run(() => session.verifyCode(e164, code, terms, locale))}
-                  accessibilityRole="button"
-                >
-                  <Text style={[font(locale, "semibold", 15), { color: color.ground }]}>
-                    {tr("login.verify")}
-                  </Text>
-                </Pressable>
-                <Pressable
-                  style={styles.link}
-                  onPress={() => setStep("phone")}
-                  accessibilityRole="button"
-                >
-                  <Text style={[font(locale, "medium"), { color: color["teal-700"] }]}>
-                    {tr("login.changeNumber")}
-                  </Text>
-                </Pressable>
-              </>
-            )}
-            {error && (
-              <Text
-                accessibilityRole="alert"
-                style={[font(locale, "regular", 12), { color: color.danger }]}
-              >
-                {error}
-              </Text>
-            )}
+            <LoginFlow mode={mode} />
           </>
         )}
 
