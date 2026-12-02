@@ -3,10 +3,35 @@
 import type { PaymentStatus } from "@nivasgo/api-client";
 import { formatPaise, t, type Locale } from "@nivasgo/i18n";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { statusAction } from "@/app/payment/actions";
 
 const SETTLED = ["paid", "failed", "expired", "refunded"];
+
+/** True when this tab was opened by the NivasGo app (components/AppCheckout.tsx). */
+function useFromApp(): boolean {
+  return useSyncExternalStore(
+    () => () => undefined,
+    () => {
+      try {
+        return window.sessionStorage.getItem("nivasgo.app") === "1";
+      } catch {
+        return false;
+      }
+    },
+    () => false,
+  );
+}
+
+/** "Back to the NivasGo app": closes the in-app browser and opens the app's payment screen. */
+function BackToApp({ locale, reference }: { locale: Locale; reference: string }) {
+  if (!useFromApp()) return null;
+  return (
+    <a href={`nivasgo://payment/${reference}`} className="flex min-h-11 items-center font-semibold">
+      {t(locale, "app.web.backToApp")}
+    </a>
+  );
+}
 
 /** Waits for the gateway's confirmation (webhook) and shows the outcome. Polls for up to 2 minutes. */
 export function PaymentWatcher({ locale, initial }: { locale: Locale; initial: PaymentStatus }) {
@@ -47,6 +72,7 @@ export function PaymentWatcher({ locale, initial }: { locale: Locale; initial: P
             {t(locale, "nav.bookings")}
           </Link>
         )}
+        <BackToApp locale={locale} reference={p.reference} />
       </div>
     );
   }
@@ -67,6 +93,7 @@ export function PaymentWatcher({ locale, initial }: { locale: Locale; initial: P
             {t(locale, "payment.tryAgain")}
           </Link>
         )}
+        <BackToApp locale={locale} reference={p.reference} />
       </div>
     );
   }
@@ -74,6 +101,7 @@ export function PaymentWatcher({ locale, initial }: { locale: Locale; initial: P
     <div className={`${box} bg-ground-muted`} role="status" aria-live="polite">
       <b>{t(locale, gaveUp ? "payment.stillWaiting" : "payment.confirming")}</b>
       <span className="text-ink-700">{t(locale, "payment.dontPayTwice", { amount })}</span>
+      <BackToApp locale={locale} reference={p.reference} />
     </div>
   );
 }

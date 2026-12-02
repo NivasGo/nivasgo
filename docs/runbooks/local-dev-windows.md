@@ -83,6 +83,34 @@ Two things that bite on Windows:
   which on a phone means the phone itself. Set it to your PC's LAN IP in `apps/api/.env`
   (`MEDIA_PUBLIC_BASE_URL=http://192.168.x.x:9100/nivasgo-media`) and restart the API.
 
+### Push, app links and the CCTV camera: a development build (ADR 0024)
+
+Expo Go can't receive pushes on Android, and doesn't open `https://` links. For those, build the
+development client once (needs an expo.dev account; EAS builds are a paid plan beyond the free quota):
+
+```powershell
+cd apps/mobile
+npx eas-cli login
+npx eas-cli build --profile development --platform android   # installs as "NivasGo (development)"
+pnpm dev:mobile                                                # then open the dev build, not Expo Go
+```
+
+Set `EAS_PROJECT_ID` (from expo.dev) in `apps/mobile/.env` for push tokens. Then check on the phone:
+
+1. **Owner mode.** Log in as the demo owner → Account → **Owner mode**. You should see Today, Requests,
+   Beds, Pending rent and More.
+2. **Offline queue.**
+   1. Turn on aeroplane mode.
+   2. Pending rent → **Record a payment** (Cash). It says "saved on this phone"; More → **Waiting to send**
+      lists it.
+   3. Turn the network back on. It sends by itself, once (check the resident's statement).
+3. **Push.**
+   1. Today → **Get alerts on this phone**.
+   2. Request a visit from the web as a tenant. The owner's phone gets a push; tapping it opens Requests.
+   3. Log out. The next request sends no push.
+4. **Links.** `adb shell am start -a android.intent.action.VIEW -d "nivasgo://bookings"` opens Bookings &
+   visits.
+
 ## 5. Logging in and trying the flows
 
 Nothing is sent to real phones or inboxes. In development every SMS/WhatsApp message (including OTP

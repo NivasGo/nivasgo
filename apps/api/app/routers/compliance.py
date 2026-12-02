@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from app.auth import ANY_OPERATOR_USER, OPS, CurrentUser, audit, load_property, require
 from app.db import get_conn
 from app.errors import ApiError
+from app.idempotency import IdempotencyKey, Idempotent
 from app.uploads import attach_check
 
 router = APIRouter(tags=["compliance"])
@@ -120,15 +121,19 @@ def verify_document(document_id: UUID, user: CurrentUser = Depends(require("plat
 
 
 @router.post("/properties/{property_id}/cctv-checks", status_code=201, response_model=CctvCheck)
-def add_cctv_check(property_id: UUID, body: CctvCheckBody, user: CurrentUser = Depends(require(*OPS)),
+def add_cctv_check(property_id: UUID, body: CctvCheckBody, idempotency_key: IdempotencyKey = None,
+                   user: CurrentUser = Depends(require(*OPS)),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     load_property(conn, user, property_id)
+    idem = Idempotent(conn, user, idempotency_key, "add_cctv_check", {"property_id": property_id, **body.model_dump()})
+    if (done := idem.replay()) is not None:
+        return done
     attach_check(conn, body.upload_id, "cctv_photo", property_id)
-    return _cctv(conn.execute(
+    return idem.save(_cctv(conn.execute(
         """INSERT INTO cctv_checks (property_id, cameras_total, cameras_working, upload_id)
            VALUES (%s, %s, %s, %s) RETURNING *""",
         (property_id, body.cameras_total, body.cameras_working, body.upload_id),
-    ).fetchone())
+    ).fetchone()))
 
 
 @router.get("/properties/{property_id}/compliance", response_model=ComplianceStatus)

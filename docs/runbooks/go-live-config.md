@@ -186,13 +186,15 @@ The worker reconciles every 5 minutes: it asks the gateway about orders still op
 
 ## Web (`apps/web`) and admin (`apps/admin`)
 
-| Variable                    | App        | Kind | Production value                                                                                               |
-| --------------------------- | ---------- | ---- | -------------------------------------------------------------------------------------------------------------- |
-| `API_URL`                   | web, admin | P    | Internal URL of the API                                                                                        |
-| `COOKIE_SECURE`             | web, admin | P    | unset (Secure cookies)                                                                                         |
-| `NEXT_PUBLIC_SITE_URL`      | web        | B    | `https://<domain>`: canonical URLs, JSON-LD, sitemap; an `https://` value also turns on indexing in robots.txt |
-| `NEXT_PUBLIC_MAPS_PROVIDER` | web        | B    | same vendor as `MAPS_PROVIDER`                                                                                 |
-| `NEXT_PUBLIC_MAPS_API_KEY`  | web        | B    | browser key restricted to our domains                                                                          |
+| Variable                    | App        | Kind | Production value                                                                                                       |
+| --------------------------- | ---------- | ---- | ---------------------------------------------------------------------------------------------------------------------- |
+| `API_URL`                   | web, admin | P    | Internal URL of the API                                                                                                |
+| `COOKIE_SECURE`             | web, admin | P    | unset (Secure cookies)                                                                                                 |
+| `NEXT_PUBLIC_SITE_URL`      | web        | B    | `https://<domain>`: canonical URLs, JSON-LD, sitemap; an `https://` value also turns on indexing in robots.txt         |
+| `NEXT_PUBLIC_MAPS_PROVIDER` | web        | B    | same vendor as `MAPS_PROVIDER`                                                                                         |
+| `NEXT_PUBLIC_MAPS_API_KEY`  | web        | B    | browser key restricted to our domains                                                                                  |
+| `ANDROID_CERT_SHA256`       | web        | P    | SHA-256 fingerprint(s) of the Play app signing key (comma-separated); serves `/.well-known/assetlinks.json` (ADR 0024) |
+| `APPLE_TEAM_ID`             | web        | P    | Apple team id (10 characters); serves `/.well-known/apple-app-site-association` (ADR 0024)                             |
 
 ## Mobile (`apps/mobile`)
 
@@ -200,6 +202,15 @@ The worker reconciles every 5 minutes: it asks the gateway about orders still op
 | --------------------- | ---- | ------------------------------------------------------------------------- |
 | `EXPO_PUBLIC_API_URL` | B    | `https://api.<domain>` (dev: your PC's LAN IP)                            |
 | `EXPO_PUBLIC_WEB_URL` | B    | `https://<domain>` (owner sign-up continues to "List your PG" on the web) |
+| `EAS_PROJECT_ID`      | B    | The expo.dev project id (needed for Expo push tokens)                     |
+| `APP_VARIANT`         | B    | Set by `eas.json`: `development`, `preview` or `production`               |
+
+Builds (ADR 0024): `eas.json` profiles `development` / `preview` / `production` select the EAS environment of
+the same name; set the variables above there (expo.dev → project → Environment variables). **Paid / account
+steps, not done:** Expo EAS plan (builds), Apple Developer Program, Google Play developer account; the Play app
+signing key fingerprint goes to `ANDROID_CERT_SHA256` on the web, the Apple team id to `APPLE_TEAM_ID`. Push:
+upload the FCM service-account key (Android) and the APNs key (iOS) to EAS credentials; `EXPO_ACCESS_TOKEN` on
+the API only if "enhanced push security" is turned on.
 
 ## Checklist before launch
 
@@ -217,3 +228,6 @@ The worker reconciles every 5 minutes: it asks the gateway about orders still op
    and Vijayawada; fix any difference with the police station before launch.
 8. `APP_ENV` is set on every service (API, worker, cron jobs); a missing value stops the process.
 9. Two different people hold platform_admin (needed for authority approvals).
+10. Mobile: a production build installed from the store opens `https://<domain>/bookings` links in the app
+    (App Links / universal links verified), receives a test push from the admin Integrations page, and stops
+    receiving pushes after logout.

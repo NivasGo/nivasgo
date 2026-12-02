@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { appPathFor, webHostOf } from "../src/links";
+
+const host = "nivasgo.in";
+const id = "0f8fad5b-d9cb-469f-a165-70867728950e";
+
+describe("deep links", () => {
+  it("maps web links on our domain to app screens", () => {
+    expect(appPathFor({ url: `https://nivasgo.in/bookings?id=${id}` }, host)).toBe(
+      `/bookings?id=${id}`,
+    );
+    expect(appPathFor({ url: "https://nivasgo.in/listing/sri-sai-ladies-hostel" }, host)).toBe(
+      "/listing/sri-sai-ladies-hostel",
+    );
+    expect(appPathFor({ url: "https://nivasgo.in/pg/hyderabad/sri-sai" }, host)).toBe(
+      "/listing/sri-sai",
+    );
+    expect(appPathFor({ url: "https://nivasgo.in/owner/requests" }, host)).toBe("/owner/requests");
+    expect(
+      appPathFor({ url: "https://nivasgo.in/payment/ng_0123456789abcdef01234567" }, host),
+    ).toBe("/payment/ng_0123456789abcdef01234567");
+    expect(appPathFor({ url: "/owner" }, host)).toBe("/owner");
+  });
+
+  it("accepts the app scheme", () => {
+    expect(appPathFor({ url: `nivasgo://bookings?id=${id}` }, host)).toBe(`/bookings?id=${id}`);
+    expect(appPathFor({ url: "nivasgo://owner/requests" }, host)).toBe("/owner/requests");
+  });
+
+  it("drops malformed ids and never follows other hosts", () => {
+    expect(appPathFor({ url: "https://nivasgo.in/bookings?id=../../x" }, host)).toBe("/bookings");
+    expect(appPathFor({ url: "https://nivasgo.in/listing/BAD SLUG" }, host)).toBe("/");
+    expect(appPathFor({ url: "https://evil.example/owner/requests" }, host)).toBeNull();
+    expect(appPathFor({ url: "javascript:alert(1)" }, host)).toBeNull();
+    expect(appPathFor({ url: "https://nivasgo.in.evil.example/bookings" }, host)).toBeNull();
+  });
+
+  it("opens the right place for a push without a link", () => {
+    expect(appPathFor({ event: "booking.requested" }, host)).toBe("/owner/requests");
+    expect(appPathFor({ event: "booking.declined" }, host)).toBe("/bookings");
+    expect(appPathFor({ event: "review.new" }, host)).toBe("/owner/reviews");
+    expect(appPathFor({ url: "https://evil.example/x", event: "visit.requested" }, host)).toBe(
+      "/owner/requests",
+    );
+  });
+
+  it("reads the web host", () => {
+    expect(webHostOf("https://nivasgo.in")).toBe("nivasgo.in");
+    expect(webHostOf("http://192.168.1.5:3100/")).toBe("192.168.1.5:3100");
+    expect(webHostOf(undefined)).toBeNull();
+  });
+});

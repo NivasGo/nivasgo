@@ -179,6 +179,11 @@ def _send(conn, user_id: UUID, event_key: str, variables: dict, *, dedupe: str) 
     channels = ["sms_dlt", "whatsapp"] + (["email_ses"] if u["email"] else [])
     notify(conn, event_key=event_key, channels=channels, language=u["language"], variables=variables,
            to_phone=u["phone"], to_email=u["email"], user_id=u["id"], dedupe_key=dedupe)
+    # Also a push to each phone signed in to the app (docs/adr/0024); tapping it opens the request. It is
+    # in addition to the chain above, never instead: a push can be missed.
+    if conn.execute("SELECT 1 FROM live_push_tokens WHERE user_id = %s", (u["id"],)).fetchone():
+        notify(conn, event_key=event_key, channels=["push_expo"], language=u["language"], variables=variables,
+               user_id=u["id"], dedupe_key=f"{dedupe}:push" if dedupe else None)
 
 
 def request_link(request_id: UUID) -> str:

@@ -285,6 +285,8 @@ def _request_templates() -> list[TemplateDef]:
                 TemplateDef(event, "sms_dlt", lang, body, category, variables, f"{PLACEHOLDER}-DLT-{slug.upper()}-{lang.upper()}"),
                 TemplateDef(event, "whatsapp", lang, body, category, variables, f"{PLACEHOLDER}_{slug}_v1"),
                 TemplateDef(event, "email_ses", lang, body, category, variables, subject=f"NivasGo: {subject}"),
+                # The phone app (docs/adr/0024): sent besides SMS/WhatsApp/email when the person is signed in.
+                TemplateDef(event, "push_expo", lang, body, category, variables, subject=subject),
             ]
     return out
 

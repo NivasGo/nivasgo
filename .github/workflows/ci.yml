@@ -132,7 +132,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm turbo run typecheck lint --filter=@nivasgo/mobile
+      - run: pnpm turbo run typecheck lint test --filter=@nivasgo/mobile
 
   generated:
     name: Generated code is up to date (gen:api, tokens, Telugu review list)

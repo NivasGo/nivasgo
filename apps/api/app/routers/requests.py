@@ -18,6 +18,7 @@ from app.auth import CurrentUser, audit, require
 from app.db import get_conn
 from app.errors import ApiError
 from app.flags import require_flag
+from app.idempotency import IdempotencyKey, Idempotent
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
 from app.uploads import public_photo_url
 
@@ -489,12 +490,18 @@ def owner_decline_booking(booking_id: UUID, body: Reason, user: CurrentUser = De
 
 
 @router.post("/owner/bookings/{booking_id}/mark-paid", response_model=OwnerRequest)
-def owner_mark_booking_paid(booking_id: UUID, body: PaidBody, user: CurrentUser = Depends(require("owner")),
+def owner_mark_booking_paid(booking_id: UUID, body: PaidBody, idempotency_key: IdempotencyKey = None,
+                            user: CurrentUser = Depends(require("owner")),
                             conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Booking amount received directly (UPI to the owner or cash). Owners only."""
+    """Booking amount received directly (UPI to the owner or cash). Owners only. A repeat with the same
+    Idempotency-Key returns the first answer."""
+    idem = Idempotent(conn, user, idempotency_key, "owner_mark_booking_paid",
+                      {"booking_id": booking_id, **body.model_dump()})
+    if (done := idem.replay()) is not None:
+        return done
     rq.confirm_booking(conn, user.id, rq.booking_for_operator(conn, user.operator_ids, booking_id, lock=True),
                        body.reference)
-    return _owner_action(conn, user, "mark_paid", "booking", booking_id)
+    return idem.save(_owner_action(conn, user, "mark_paid", "booking", booking_id))
 
 
 @router.post("/owner/bookings/{booking_id}/cancel", response_model=OwnerRequest)

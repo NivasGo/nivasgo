@@ -15,6 +15,8 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { CityProvider } from "@/data";
 import { LocaleProvider } from "@/locale";
+import { OfflineProvider } from "@/offline";
+import { PushProvider } from "@/push";
 import { SessionProvider } from "@/session";
 
 SplashScreen.preventAutoHideAsync();
@@ -38,10 +40,14 @@ export default function RootLayout() {
   return (
     <LocaleProvider>
       <SessionProvider>
-        <CityProvider>
-          <StatusBar style="dark" />
-          <Stack screenOptions={{ headerShown: false }} />
-        </CityProvider>
+        <PushProvider>
+          <OfflineProvider>
+            <CityProvider>
+              <StatusBar style="dark" />
+              <Stack screenOptions={{ headerShown: false }} />
+            </CityProvider>
+          </OfflineProvider>
+        </PushProvider>
       </SessionProvider>
     </LocaleProvider>
   );

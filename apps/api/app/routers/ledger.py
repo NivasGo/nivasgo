@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 from app.auth import OPS, CurrentUser, active_operator, audit, load_stay, require
 from app.db import get_conn
 from app.errors import ApiError
+from app.idempotency import IdempotencyKey, Idempotent
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
 
 router = APIRouter(tags=["money"])
@@ -89,22 +90,28 @@ def prorated_rent(rent_paise: int, move_in_date: date, period_start: date) -> in
 
 
 @router.post("/ledger/payments", status_code=201, response_model=PaymentResult)
-def record_payment(body: PaymentIn, user: CurrentUser = Depends(require(*OPS)),
+def record_payment(body: PaymentIn, idempotency_key: IdempotencyKey = None,
+                   user: CurrentUser = Depends(require(*OPS)),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Rent received directly (cash, UPI to the owner...). Send an Idempotency-Key when the call may be
+    repeated (the phone's offline queue): a repeat returns the first entry and records nothing."""
     load_stay(conn, user, body.stay_id)
+    idem = Idempotent(conn, user, idempotency_key, "record_payment", body)
+    if (done := idem.replay()) is not None:
+        return done
     if body.external_ref:
         existing = conn.execute("SELECT * FROM ledger_entries WHERE external_ref = %s",
                                 (body.external_ref,)).fetchone()
         if existing:
             if existing["stay_id"] != body.stay_id or existing["amount_paise"] != body.amount_paise:
                 raise ApiError(409, "payment_ref_conflict")
-            return {**ledger_entry(existing), "duplicate": True}
+            return idem.save({**ledger_entry(existing), "duplicate": True})
     row = conn.execute(
         """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, method, external_ref, created_by)
            VALUES (%s, 'payment', %s, %s, %s, %s) RETURNING *""",
         (body.stay_id, body.amount_paise, body.method, body.external_ref, user.id),
     ).fetchone()
-    return {**ledger_entry(row), "duplicate": False}
+    return idem.save({**ledger_entry(row), "duplicate": False})
 
 
 @router.post("/ledger/{entry_id}/reverse", status_code=201, response_model=LedgerEntry)
