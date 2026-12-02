@@ -1,6 +1,7 @@
 "use client";
 
 import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { useId, useState } from "react";
 
 /** Shared pieces of the log in, sign up, finish and guest forms (tokens only, 44px targets). */
 export const ui = {
@@ -196,4 +197,63 @@ export function ChannelChoice({
 /** "+91 XXXXX X1234": enough to recognise the number, without showing it in full. */
 export function maskedPhone(last4: string): string {
   return `+91 XXXXX X${last4}`;
+}
+
+/** A hint, never a blocking meter: the server applies the real rules (length, common, personal). */
+function strengthHint(password: string): MessageKey | null {
+  if (!password) return null;
+  if (password.length < 8) return "password.hintShort";
+  if (password.length < 12) return "password.hintLonger";
+  return "password.hintGood";
+}
+
+export function PasswordField({
+  locale,
+  value,
+  onChange,
+  label = "password",
+  isNew = false,
+}: {
+  locale: Locale;
+  value: string;
+  onChange: (v: string) => void;
+  label?: MessageKey;
+  /** A new password: show the strength hint, and let the browser suggest one. */
+  isNew?: boolean;
+}) {
+  const [shown, setShown] = useState(false);
+  const id = useId();
+  const hint = isNew ? strengthHint(value) : null;
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className="text-caption font-medium text-ink-600">
+        {t(locale, label)}
+      </label>
+      <span className="flex items-center gap-2">
+        <input
+          id={id}
+          className={`${ui.input} min-w-0 flex-1`}
+          type={shown ? "text" : "password"}
+          autoComplete={isNew ? "new-password" : "current-password"}
+          maxLength={128}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          required
+        />
+        <button
+          type="button"
+          className="min-h-11 px-2 text-caption text-teal-700"
+          aria-pressed={shown}
+          onClick={() => setShown(!shown)}
+        >
+          {t(locale, shown ? "password.hide" : "password.show")}
+        </button>
+      </span>
+      {isNew && (
+        <p className="text-caption text-ink-600" aria-live="polite">
+          {t(locale, hint ?? "password.rules")}
+        </p>
+      )}
+    </div>
+  );
 }

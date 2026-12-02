@@ -3,11 +3,14 @@
 import {
   createApiClient,
   finishSignup,
+  forgotPassword,
   logout,
+  passwordLogin,
   problemCode,
   requestBooking,
   requestOtp,
   requestVisit,
+  resetPassword,
   retryAfter,
   verifyEmailLink,
   verifyOtp,
@@ -20,19 +23,16 @@ import { WEB_SESSION, apiUrl, endSession, storeSession } from "@nivasgo/web-sess
 import { redirect } from "next/navigation";
 
 /**
- * Log in, sign up, finish creating an account, and guest requests (docs/adr/0022). Codes go to a
- * mobile number or an email; there are no passwords. Tokens never reach browser JavaScript: they are
- * stored as httpOnly cookies here, or (guest requests) used once on the server and the session ended.
+ * Log in (mobile code, or email + password), sign up, finish creating an account, forgot/reset password
+ * and guest requests (docs/adr/0022). Tokens never reach browser JavaScript: they are stored as httpOnly
+ * cookies here, or (guest requests) used once on the server and the session ended. Passwords are passed
+ * straight to the API and never logged or kept.
  */
 
-export type Target = { phone: string } | { email: string };
-export type Profile = { name: string; email?: string };
+export type Profile = { name: string; email?: string; password?: string };
 export type ActionResult =
   | { ok: true; next?: string }
-  | {
-      ok: true;
-      finish: { token: string; verified: "phone" | "email"; needs: ("name" | "phone")[] };
-    }
+  | { ok: true; finish: { token: string } }
   | { ok: false; code: string; retryAfter?: number };
 
 const phonePattern = /^\+91[6-9]\d{9}$/;
@@ -43,16 +43,7 @@ function normalizePhone(phone: string): string {
   return `+91${digits}`;
 }
 
-/** A valid phone (E.164) or lowercased email, or null. */
-function clean(target: Target): Target | null {
-  if ("phone" in target) {
-    const phone = normalizePhone(target.phone);
-    return phonePattern.test(phone) ? { phone } : null;
-  }
-  const email = target.email.trim().toLowerCase();
-  return emailPattern.test(email) && email.length <= 254 ? { email } : null;
-}
-
+const cleanEmail = (email: string) => email.trim().toLowerCase();
 const api = () => createApiClient(apiUrl());
 const fail = (error: unknown) =>
   ({ ok: false, code: problemCode(error), retryAfter: retryAfter(error) }) as const;
@@ -62,34 +53,41 @@ function landing(auth: AuthResult): string {
   return operatorRole ? "/owner" : "/";
 }
 
-/** Sends a code. The answer is the same whether or not an account exists. */
-export async function sendCodeAction(target: Target, language: Locale): Promise<ActionResult> {
-  const t = clean(target);
-  if (!t) return { ok: false, code: "validation_failed" };
-  const { error } = await requestOtp({ client: api(), body: { ...t, language } });
+/** Sends a code to a mobile. The answer is the same whether or not an account exists. */
+export async function sendCodeAction(phone: string, language: Locale): Promise<ActionResult> {
+  const e164 = normalizePhone(phone);
+  if (!phonePattern.test(e164)) return { ok: false, code: "validation_failed" };
+  const { error } = await requestOtp({ client: api(), body: { phone: e164, language } });
   return error ? fail(error) : { ok: true };
 }
 
 /**
- * Checks the code. With `profile` (sign-up) a new mobile gets an account at once and an existing one
- * just logs in; without it, an identifier with no account goes on to "Finish creating your account".
+ * Checks the mobile code. With `profile` (sign-up) a new number gets an account at once and an existing
+ * one just logs in; without it, a number with no account goes on to "Finish creating your account".
  */
 export async function verifyCodeAction(input: {
-  target: Target;
+  phone: string;
   code: string;
   acceptTerms: boolean;
   language: Locale;
   profile?: Profile;
 }): Promise<ActionResult> {
-  const t = clean(input.target);
-  if (!t || !/^\d{6}$/.test(input.code)) return { ok: false, code: "validation_failed" };
+  const phone = normalizePhone(input.phone);
+  if (!phonePattern.test(phone) || !/^\d{6}$/.test(input.code)) {
+    return { ok: false, code: "validation_failed" };
+  }
   const profile = input.profile
-    ? { name: input.profile.name.trim(), email: input.profile.email?.trim() || null }
+    ? {
+        name: input.profile.name.trim(),
+        email: input.profile.email ? cleanEmail(input.profile.email) : null,
+        password: input.profile.email ? input.profile.password || null : null,
+        purpose: "signup" as const,
+      }
     : null;
   const { data, error } = await verifyOtp({
     client: api(),
     body: {
-      ...t,
+      phone,
       code: input.code,
       client: "web",
       accept_terms: input.acceptTerms,
@@ -102,31 +100,32 @@ export async function verifyCodeAction(input: {
     await storeSession(WEB_SESSION, data.auth);
     return { ok: true, next: landing(data.auth) };
   }
-  if (data.signup) {
-    return {
-      ok: true,
-      finish: {
-        token: data.signup.signup_token,
-        verified: data.signup.verified,
-        needs: data.signup.needs,
-      },
-    };
-  }
+  if (data.signup) return { ok: true, finish: { token: data.signup.signup_token } };
   return { ok: false, code: "generic" };
 }
 
-/** "Finish creating your account": a name; a mobile + its code when it started from an email. */
+/** Email + password. Anything wrong is "Email or password is incorrect". */
+export async function passwordLoginAction(email: string, password: string): Promise<ActionResult> {
+  if (!emailPattern.test(cleanEmail(email)) || !password)
+    return { ok: false, code: "login_failed" };
+  const { data, error } = await passwordLogin({
+    client: api(),
+    body: { email: cleanEmail(email), password, client: "web" },
+  });
+  if (!data) return fail(error);
+  await storeSession(WEB_SESSION, data);
+  return { ok: true, next: landing(data) };
+}
+
+/** "Finish creating your account": a name; an email comes with a password. */
 export async function finishAccountAction(input: {
   token: string;
   name: string;
   email?: string;
-  phone?: string;
-  phoneCode?: string;
+  password?: string;
   acceptTerms: boolean;
   language: Locale;
 }): Promise<ActionResult> {
-  const phone = input.phone ? normalizePhone(input.phone) : undefined;
-  if (phone && !phonePattern.test(phone)) return { ok: false, code: "validation_failed" };
   const { data, error } = await finishSignup({
     client: api(),
     body: {
@@ -135,9 +134,8 @@ export async function finishAccountAction(input: {
       client: "web",
       language: input.language,
       accept_terms: input.acceptTerms,
-      email: input.email?.trim().toLowerCase() || null,
-      phone: phone ?? null,
-      phone_code: input.phoneCode || null,
+      email: input.email ? cleanEmail(input.email) : null,
+      password: input.email ? input.password || null : null,
     },
   });
   if (!data) return fail(error);
@@ -145,12 +143,26 @@ export async function finishAccountAction(input: {
   return { ok: true, next: landing(data) };
 }
 
+/** Always "If there's an account, we've sent a link". */
+export async function forgotPasswordAction(email: string): Promise<ActionResult> {
+  const e = cleanEmail(email);
+  if (!emailPattern.test(e)) return { ok: false, code: "validation_failed" };
+  const { error } = await forgotPassword({ client: api(), body: { email: e } });
+  return error ? fail(error) : { ok: true };
+}
+
+export async function resetPasswordAction(token: string, password: string): Promise<ActionResult> {
+  if (!/^[A-Za-z0-9_-]{20,100}$/.test(token)) return { ok: false, code: "link_invalid" };
+  const { error } = await resetPassword({ client: api(), body: { token, password } });
+  return error ? fail(error) : { ok: true };
+}
+
 export type GuestResult = { ok: true; last4: string } | { ok: false; code: string };
 
 /**
  * A guest's Schedule visit / Request to book: the mobile is verified with its code, the account is
  * created (or the existing one for that number is used), the request is sent, and the session ends at
- * once. The requests stay with the number; logging in with it later shows them.
+ * once. No password. The requests stay with the number; logging in with it later shows them.
  */
 export async function guestRequestAction(input: {
   phone: string;
@@ -162,7 +174,7 @@ export async function guestRequestAction(input: {
   request: { visit: VisitIn } | { booking: BookingIn };
 }): Promise<GuestResult> {
   const phone = normalizePhone(input.phone);
-  const email = input.email.trim().toLowerCase();
+  const email = cleanEmail(input.email);
   if (!phonePattern.test(phone) || !emailPattern.test(email) || input.name.trim().length < 2) {
     return { ok: false, code: "validation_failed" };
   }
@@ -174,7 +186,7 @@ export async function guestRequestAction(input: {
       client: "web",
       accept_terms: input.acceptTerms,
       language: input.language,
-      profile: { name: input.name.trim(), email },
+      profile: { name: input.name.trim(), email, purpose: "guest" },
     },
   });
   const auth = verified.data?.auth;

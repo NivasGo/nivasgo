@@ -5,6 +5,7 @@ import {
   reportProblem,
   requestErasure,
   sendContactCode,
+  setMyPassword,
   verifyContact,
 } from "@nivasgo/api-client";
 import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
@@ -50,12 +51,49 @@ function cleanContact(target: ContactTarget): ContactTarget | null {
   return /^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$/.test(email) ? { email } : null;
 }
 
-/** Add or change my mobile or email: a code goes to the new one (nothing changes until verified). */
-export async function sendContactCodeAction(target: ContactTarget): Promise<Result> {
+/**
+ * Add or change my mobile or email: a code goes to the new one (nothing changes until verified). Adding an
+ * email to an account with no password sets one too ("Add email" asks for it).
+ */
+export async function sendContactCodeAction(
+  target: ContactTarget,
+  password?: string,
+): Promise<Result> {
   const t = cleanContact(target);
   if (!t) return { ok: false, code: "validation_failed" };
-  const { error } = await sendContactCode({ client: await sessionClient(WEB_SESSION), body: t });
+  const { error } = await sendContactCode({
+    client: await sessionClient(WEB_SESSION),
+    body: { ...t, password: "email" in t && password ? password : null },
+  });
   return error ? { ok: false, code: problemCode(error) } : { ok: true };
+}
+
+/** A fresh code to my own mobile, to change my password without the current one. */
+export async function sendOwnMobileCodeAction(phone: string): Promise<Result> {
+  const { error } = await sendContactCode({
+    client: await sessionClient(WEB_SESSION),
+    body: { phone },
+  });
+  return error ? { ok: false, code: problemCode(error) } : { ok: true };
+}
+
+/** Set a password, or change it with the current one or a fresh mobile code. Other sessions end. */
+export async function setPasswordAction(input: {
+  password: string;
+  currentPassword?: string;
+  phoneCode?: string;
+}): Promise<Result> {
+  const { error } = await setMyPassword({
+    client: await sessionClient(WEB_SESSION),
+    body: {
+      password: input.password,
+      current_password: input.currentPassword || null,
+      phone_code: input.phoneCode || null,
+    },
+  });
+  if (error) return { ok: false, code: problemCode(error) };
+  revalidatePath("/account");
+  return { ok: true };
 }
 
 /** Confirm the new mobile or email with its code; the old one is told. */

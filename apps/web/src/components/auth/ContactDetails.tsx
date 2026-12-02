@@ -4,7 +4,14 @@ import { errorMessage, t, type Locale } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { sendContactCodeAction, verifyContactAction } from "@/app/account/actions";
-import { CodeField, EmailField, ErrorNote, MobileField, ui } from "@/components/auth/fields";
+import {
+  CodeField,
+  EmailField,
+  ErrorNote,
+  MobileField,
+  PasswordField,
+  ui,
+} from "@/components/auth/fields";
 
 /**
  * My mobile and email. Changing either sends a code to the new one; the old one is told and the change
@@ -15,16 +22,19 @@ export function ContactDetails({
   phone,
   email,
   emailVerified,
+  hasPassword,
 }: {
   locale: Locale;
   phone: string;
   email: string | null;
   emailVerified: boolean;
+  hasPassword: boolean;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState<"phone" | "email" | null>(null);
   const [value, setValue] = useState("");
   const [code, setCode] = useState("");
+  const [password, setPassword] = useState("");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -34,6 +44,7 @@ export function ContactDetails({
     setEditing(kind);
     setValue(initial);
     setCode("");
+    setPassword("");
     setSent(false);
     setError(null);
     setDone(false);
@@ -44,7 +55,7 @@ export function ContactDetails({
     start(async () => {
       setError(null);
       if (!sent) {
-        const r = await sendContactCodeAction(target);
+        const r = await sendContactCodeAction(target, password || undefined);
         if (r.ok) setSent(true);
         else setError(errorMessage(locale, r.code));
         return;
@@ -124,6 +135,15 @@ export function ContactDetails({
               onChange={setValue}
               label="account.newEmail"
               disabled={sent}
+            />
+          )}
+          {editing === "email" && !hasPassword && !sent && (
+            <PasswordField
+              locale={locale}
+              value={password}
+              onChange={setPassword}
+              label="password.set"
+              isNew
             />
           )}
           {sent && (

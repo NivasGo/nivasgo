@@ -1,0 +1,139 @@
+"use client";
+
+import { errorMessage, t, type Locale } from "@nivasgo/i18n";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { sendOwnMobileCodeAction, setPasswordAction } from "@/app/account/actions";
+import { CodeField, ErrorNote, PasswordField, ui } from "@/components/auth/fields";
+
+/**
+ * "Set password" (none yet: being logged in is enough) or "Change password" (the current password, or a
+ * fresh code to my own mobile). Every other session ends; the person is told by email and SMS.
+ */
+export function PasswordSettings({
+  locale,
+  phone,
+  hasPassword,
+}: {
+  locale: Locale;
+  phone: string;
+  hasPassword: boolean;
+}) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [current, setCurrent] = useState("");
+  const [useCode, setUseCode] = useState(false);
+  const [codeSent, setCodeSent] = useState(false);
+  const [code, setCode] = useState("");
+  const [password, setPassword] = useState("");
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const title = hasPassword ? "password.change" : "password.set";
+
+  const submit = () =>
+    start(async () => {
+      setError(null);
+      const r = await setPasswordAction({
+        password,
+        currentPassword: hasPassword && !useCode ? current : undefined,
+        phoneCode: hasPassword && useCode ? code : undefined,
+      });
+      if (!r.ok) return setError(errorMessage(locale, r.code));
+      setOpen(false);
+      setDone(true);
+      router.refresh();
+    });
+
+  const sendCode = () =>
+    start(async () => {
+      setError(null);
+      const r = await sendOwnMobileCodeAction(phone);
+      if (r.ok) setCodeSent(true);
+      else setError(errorMessage(locale, r.code));
+    });
+
+  return (
+    <section className="flex flex-col gap-3 rounded-card border border-line bg-ground p-5">
+      <h2 className="text-[18px] font-bold">{t(locale, "password")}</h2>
+      <p className="text-caption text-ink-600">
+        {t(locale, hasPassword ? "password.changeHelp" : "password.setHelp")}
+      </p>
+      {done && (
+        <p role="status" className="rounded-card-sm bg-teal-50 p-3 text-teal-800">
+          {t(locale, "password.saved")}
+        </p>
+      )}
+      {!open ? (
+        <button
+          type="button"
+          className={`${ui.secondary} self-start`}
+          onClick={() => setOpen(true)}
+        >
+          {t(locale, title)}
+        </button>
+      ) : (
+        <form
+          className="flex flex-col gap-3 rounded-card-sm bg-ground-muted p-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit();
+          }}
+        >
+          {hasPassword && !useCode && (
+            <PasswordField
+              locale={locale}
+              value={current}
+              onChange={setCurrent}
+              label="password.current"
+            />
+          )}
+          {hasPassword && useCode && (
+            <>
+              {codeSent ? (
+                <>
+                  <p role="status" className="text-caption text-ink-600">
+                    {t(locale, "login.codeSent", { phone })}
+                  </p>
+                  <CodeField locale={locale} value={code} onChange={setCode} />
+                </>
+              ) : (
+                <button type="button" className={`${ui.secondary} self-start`} onClick={sendCode}>
+                  {t(locale, "login.sendOtp")}
+                </button>
+              )}
+            </>
+          )}
+          {hasPassword && (
+            <button
+              type="button"
+              className={`${ui.link} self-start`}
+              onClick={() => {
+                setUseCode(!useCode);
+                setError(null);
+              }}
+            >
+              {t(locale, useCode ? "password.useCurrent" : "password.useCode")}
+            </button>
+          )}
+          <PasswordField
+            locale={locale}
+            value={password}
+            onChange={setPassword}
+            label="password.new"
+            isNew
+          />
+          <div className="flex flex-wrap gap-2">
+            <button type="submit" className={ui.primary} disabled={pending || !password}>
+              {t(locale, title)}
+            </button>
+            <button type="button" className={ui.secondary} onClick={() => setOpen(false)}>
+              {t(locale, "account.cancel")}
+            </button>
+          </div>
+          <ErrorNote message={error} />
+        </form>
+      )}
+    </section>
+  );
+}

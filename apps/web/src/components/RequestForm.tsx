@@ -98,7 +98,7 @@ export function RequestForm(p: Props) {
       return;
     }
     if (!guest.codeSent) {
-      const r = await sendCodeAction({ phone: guest.phone }, locale);
+      const r = await sendCodeAction(guest.phone, locale);
       if (r.ok) setGuest({ ...guest, codeSent: true });
       else setError(errorMessage(locale, r.code, r.retryAfter));
       return;

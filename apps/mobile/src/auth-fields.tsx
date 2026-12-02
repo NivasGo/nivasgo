@@ -157,3 +157,39 @@ export const s = StyleSheet.create({
   },
   tabSelected: { backgroundColor: color["teal-50"], borderColor: color["teal-700"] },
 });
+
+/** Password (hidden). With `isNew`, a hint about length (never a blocking meter). */
+export function PasswordInput(p: {
+  value: string;
+  onChange: (v: string) => void;
+  label?: MessageKey;
+  isNew?: boolean;
+}) {
+  const { tr } = useLocale();
+  const hint: MessageKey = !p.value
+    ? "password.rules"
+    : p.value.length < 8
+      ? "password.hintShort"
+      : p.value.length < 12
+        ? "password.hintLonger"
+        : "password.hintGood";
+  return (
+    <View style={{ gap: 4 }}>
+      <Field
+        label={p.label ?? "password"}
+        secureTextEntry
+        autoCapitalize="none"
+        autoComplete={p.isNew ? "new-password" : "current-password"}
+        textContentType={p.isNew ? "newPassword" : "password"}
+        maxLength={128}
+        value={p.value}
+        onChangeText={p.onChange}
+      />
+      {p.isNew && (
+        <Txt size={12} tone="muted">
+          {tr(hint)}
+        </Txt>
+      )}
+    </View>
+  );
+}

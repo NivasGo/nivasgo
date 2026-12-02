@@ -4,7 +4,14 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { CodeInput, EmailInput, Field, MobileInput, TermsSwitch } from "@/auth-fields";
+import {
+  CodeInput,
+  EmailInput,
+  Field,
+  MobileInput,
+  PasswordInput,
+  TermsSwitch,
+} from "@/auth-fields";
 import { useLocale } from "@/locale";
 import { useSession } from "@/session";
 import { color } from "@/theme";
@@ -25,6 +32,8 @@ export default function SignupScreen() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [checkEmail, setCheckEmail] = useState(false);
   const [terms, setTerms] = useState(false);
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
@@ -34,12 +43,13 @@ export default function SignupScreen() {
     name.trim().length >= 2 &&
     phone.length === 10 &&
     terms &&
-    (mode === "tenant" || !!email.trim());
+    (mode === "tenant" || !!email.trim()) &&
+    (!email.trim() || !!password);
 
   async function send() {
     setBusy(true);
     setError(null);
-    const r = await session.requestCode({ phone: `+91${phone}` }, locale);
+    const r = await session.requestCode(`+91${phone}`, locale);
     setBusy(false);
     if (r) setError(errorMessage(locale, r.code, r.retryAfter));
     else setSent(true);
@@ -49,16 +59,39 @@ export default function SignupScreen() {
     setBusy(true);
     setError(null);
     const r = await session.verifyCode({
-      target: { phone: `+91${phone}` },
+      phone: `+91${phone}`,
       code,
       acceptTerms: terms,
       language: locale,
-      profile: { name: name.trim(), email: email.trim() || undefined },
+      profile: {
+        name: name.trim(),
+        email: email.trim() || undefined,
+        password: email.trim() ? password : undefined,
+      },
     });
     setBusy(false);
     if (r && "code" in r) return setError(errorMessage(locale, r.code, r.retryAfter));
+    if (email.trim()) return setCheckEmail(true); // never says whether the address had an account
+    done();
+  }
+
+  function done() {
     if (mode === "owner") void Linking.openURL(`${WEB_URL}/list-your-pg`);
     router.replace(mode === "owner" ? "/login" : "/");
+  }
+
+  if (checkEmail) {
+    return (
+      <SafeAreaView style={st.screen} edges={["top", "bottom"]}>
+        <View style={st.pad}>
+          <Txt weight="bold" size={20} accessibilityRole="header">
+            {tr("signup.checkEmail")}
+          </Txt>
+          <Txt>{tr("signup.checkEmailText", { email: email.trim() })}</Txt>
+          <Button label={tr("signup.continue")} onPress={done} />
+        </View>
+      </SafeAreaView>
+    );
   }
 
   return (
@@ -79,7 +112,11 @@ export default function SignupScreen() {
           value={email}
           onChange={setEmail}
           label={mode === "owner" ? "auth.emailLabel" : "signup.emailOptional"}
+          editable={!sent}
         />
+        {(mode === "owner" || !!email.trim()) && (
+          <PasswordInput value={password} onChange={setPassword} isNew />
+        )}
         {mode === "owner" && (
           <Txt size={12} tone="muted">
             {tr("signup.ownerEmailHelp")}

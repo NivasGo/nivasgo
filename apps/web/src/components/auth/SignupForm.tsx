@@ -10,14 +10,16 @@ import {
   ErrorNote,
   MobileField,
   NameField,
+  PasswordField,
   TermsField,
   ui,
 } from "@/components/auth/fields";
 
 /**
- * Sign up: name, mobile, email; the mobile is verified with a code on the same screen. If the number
- * already has an account this simply logs in (same response either way). The email gets a code and
- * link (tenants may verify it later; owners need it verified before a listing goes live).
+ * Sign up: name and mobile (verified with a code on this screen); an email comes with a password (optional
+ * for tenants; owners give both). A number that already has an account just logs in. When an email is
+ * given the next screen says "Check your email" whatever happened (a verify link, or "you already have an
+ * account" if the address belongs to another account), so nothing is revealed here.
  */
 export function SignupForm({
   locale,
@@ -29,48 +31,66 @@ export function SignupForm({
   audience?: "tenant" | "owner";
 }) {
   const router = useRouter();
+  const owner = audience === "owner";
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [terms, setTerms] = useState(false);
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
+  const [checkEmail, setCheckEmail] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
   const send = () =>
     start(async () => {
       setError(null);
-      if (!terms) {
-        setError(errorMessage(locale, "terms_not_accepted"));
-        return;
-      }
-      const r = await sendCodeAction({ phone }, locale);
+      if (!terms) return setError(errorMessage(locale, "terms_not_accepted"));
+      if (email && !password) return setError(errorMessage(locale, "password_required"));
+      const r = await sendCodeAction(phone, locale);
       if (r.ok) setSent(true);
       else setError(errorMessage(locale, r.code, r.retryAfter));
     });
+
+  const destination = (to?: string) =>
+    next ?? (owner && to !== "/owner" ? "/list-your-pg" : (to ?? "/"));
 
   const verify = () =>
     start(async () => {
       setError(null);
       const r = await verifyCodeAction({
-        target: { phone },
+        phone,
         code,
         acceptTerms: terms,
         language: locale,
-        profile: { name, email: email || undefined },
+        profile: { name, email: email || undefined, password: email ? password : undefined },
       });
-      if (!r.ok) {
-        setError(errorMessage(locale, r.code, r.retryAfter));
-        return;
-      }
-      const to = "next" in r ? r.next : undefined;
-      // Owners continue straight to adding their PG; existing owners land in the console.
-      router.push(
-        next ?? (audience === "owner" && to !== "/owner" ? "/list-your-pg" : (to ?? "/")),
-      );
+      if (!r.ok) return setError(errorMessage(locale, r.code, r.retryAfter));
+      const to = destination("next" in r ? r.next : undefined);
+      if (email) return setCheckEmail(to);
+      router.push(to);
       router.refresh();
     });
+
+  if (checkEmail) {
+    return (
+      <div role="status" className="flex flex-col gap-3">
+        <h2 className="text-[18px] font-bold">{t(locale, "signup.checkEmail")}</h2>
+        <p className="text-ink-700">{t(locale, "signup.checkEmailText", { email })}</p>
+        <button
+          type="button"
+          className={ui.primary}
+          onClick={() => {
+            router.push(checkEmail);
+            router.refresh();
+          }}
+        >
+          {t(locale, "signup.continue")}
+        </button>
+      </div>
+    );
+  }
 
   return (
     <form
@@ -87,12 +107,14 @@ export function SignupForm({
         locale={locale}
         value={email}
         onChange={setEmail}
-        required={audience === "owner"}
-        label={audience === "owner" ? "auth.emailLabel" : "signup.emailOptional"}
+        required={owner}
+        label={owner ? "auth.emailLabel" : "signup.emailOptional"}
+        disabled={sent}
       />
-      {audience === "owner" && (
-        <p className="text-caption text-ink-600">{t(locale, "signup.ownerEmailHelp")}</p>
+      {(owner || email) && (
+        <PasswordField locale={locale} value={password} onChange={setPassword} isNew />
       )}
+      {owner && <p className="text-caption text-ink-600">{t(locale, "signup.ownerEmailHelp")}</p>}
       <TermsField locale={locale} checked={terms} onChange={setTerms} />
       {sent ? (
         <>

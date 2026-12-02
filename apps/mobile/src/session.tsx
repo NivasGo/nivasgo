@@ -3,6 +3,7 @@ import {
   finishSignup,
   logout as apiLogout,
   mergeShortlist,
+  passwordLogin as passwordLoginApi,
   problemCode,
   refresh,
   requestOtp,
@@ -33,27 +34,27 @@ import { clearDeviceShortlist, deviceShortlist } from "@/device-shortlist";
 const REFRESH_KEY = "nivasgo.refresh_token";
 
 export type Failure = { code: string; retryAfter?: number };
-export type Target = { phone: string } | { email: string };
-export type Finish = { token: string; verified: "phone" | "email"; needs: ("name" | "phone")[] };
+export type Finish = { token: string };
 type Session = {
   user: Me | null;
   ready: boolean;
-  /** A code to a mobile or email; the same answer whether or not an account exists. */
-  requestCode: (target: Target, language: Locale) => Promise<Failure | null>;
+  /** A code to a mobile; the same answer whether or not an account exists. */
+  requestCode: (phone: string, language: Locale) => Promise<Failure | null>;
   /** null: logged in. { finish }: no account yet, go to "Finish creating your account". */
   verifyCode: (input: {
-    target: Target;
+    phone: string;
     code: string;
     acceptTerms: boolean;
     language: Locale;
-    profile?: { name: string; email?: string };
+    profile?: { name: string; email?: string; password?: string };
   }) => Promise<Failure | { finish: Finish } | null>;
+  /** Email + password; anything wrong is "Email or password is incorrect". */
+  passwordLogin: (email: string, password: string) => Promise<Failure | null>;
   finishAccount: (input: {
     token: string;
     name: string;
     email?: string;
-    phone?: string;
-    phoneCode?: string;
+    password?: string;
     acceptTerms: boolean;
     language: Locale;
   }) => Promise<Failure | null>;
@@ -123,20 +124,27 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       ready,
-      async requestCode(target, language) {
-        const { error } = await requestOtp({ client: anonymous(), body: { ...target, language } });
+      async requestCode(phone, language) {
+        const { error } = await requestOtp({ client: anonymous(), body: { phone, language } });
         return error ? { code: problemCode(error), retryAfter: retryAfter(error) } : null;
       },
-      async verifyCode({ target, code, acceptTerms, language, profile }) {
+      async verifyCode({ phone, code, acceptTerms, language, profile }) {
         const { data, error } = await verifyOtp({
           client: anonymous(),
           body: {
-            ...target,
+            phone,
             code,
             client: "mobile",
             accept_terms: acceptTerms,
             language,
-            profile: profile ? { name: profile.name, email: profile.email || null } : null,
+            profile: profile
+              ? {
+                  name: profile.name,
+                  email: profile.email || null,
+                  password: profile.email ? profile.password || null : null,
+                  purpose: "signup",
+                }
+              : null,
           },
         });
         if (!data) return { code: problemCode(error), retryAfter: retryAfter(error) };
@@ -144,11 +152,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           await adopt(data.auth);
           return null;
         }
-        if (data.signup) {
-          const { signup_token, verified, needs } = data.signup;
-          return { finish: { token: signup_token, verified, needs } };
-        }
+        if (data.signup) return { finish: { token: data.signup.signup_token } };
         return { code: "generic" };
+      },
+      async passwordLogin(email, password) {
+        const { data, error } = await passwordLoginApi({
+          client: anonymous(),
+          body: { email: email.trim().toLowerCase(), password, client: "mobile" },
+        });
+        if (!data) return { code: problemCode(error), retryAfter: retryAfter(error) };
+        await adopt(data);
+        return null;
       },
       async finishAccount(input) {
         const { data, error } = await finishSignup({
@@ -160,8 +174,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             language: input.language,
             accept_terms: input.acceptTerms,
             email: input.email || null,
-            phone: input.phone || null,
-            phone_code: input.phoneCode || null,
+            password: input.email ? input.password || null : null,
           },
         });
         if (!data) return { code: problemCode(error), retryAfter: retryAfter(error) };
@@ -177,7 +190,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             client: "mobile",
             accept_terms: input.acceptTerms,
             language: input.language,
-            profile: { name: input.name, email: input.email },
+            profile: { name: input.name, email: input.email, purpose: "guest" },
           },
         });
         if (!data?.auth) return { code: data ? "generic" : problemCode(error) };

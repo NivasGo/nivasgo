@@ -1,4 +1,5 @@
 import { errorMessage } from "@nivasgo/i18n";
+import * as Linking from "expo-linking";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
@@ -8,6 +9,7 @@ import {
   EmailInput,
   Field,
   MobileInput,
+  PasswordInput,
   TermsSwitch,
 } from "@/auth-fields";
 import { useLocale } from "@/locale";
@@ -15,12 +17,15 @@ import { useSession, type Failure, type Finish } from "@/session";
 import { color } from "@/theme";
 import { Button, Txt } from "@/ui";
 
+const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? "http://localhost:3100";
+
 type Outcome = Failure | { finish: Finish } | null;
 const isFailure = (r: Outcome): r is Failure => !!r && "code" in r;
 
 /**
- * Log in with a code to a mobile or an email ("Mobile | Email"). Always "We've sent a code"; an
- * identifier with no account goes on to "Finish creating your account" (owners also give an email).
+ * Log in: "Mobile | Email". Mobile: a 6-digit code ("We've sent a code"); a number with no account goes
+ * on to "Finish creating your account". Email: email + password ("Email or password is incorrect" for
+ * anything wrong); "Forgot password?" opens the reset page on the web.
  */
 export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
   const { locale, tr } = useLocale();
@@ -29,16 +34,14 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
   const [step, setStep] = useState<"id" | "code">("id");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [askTerms, setAskTerms] = useState(false);
   const [terms, setTerms] = useState(false);
-  const [finish, setFinish] = useState<(Finish & { shown: string }) | null>(null);
+  const [finish, setFinish] = useState<Finish | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const target = channel === "phone" ? { phone: `+91${phone}` } : { email: email.trim() };
-  const shown = channel === "phone" ? `+91 ${phone}` : email.trim();
-  const ready = channel === "phone" ? phone.length === 10 : /\S+@\S+\.\S+/.test(email);
+  const e164 = `+91${phone}`;
 
   async function run(fn: () => Promise<Outcome>, onOk?: (r: Outcome) => void) {
     setBusy(true);
@@ -51,24 +54,37 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
     } else onOk?.(r);
   }
 
-  if (finish) return <FinishAccountView finish={finish} mode={mode} />;
+  if (finish) return <FinishAccountView token={finish.token} shown={`+91 ${phone}`} mode={mode} />;
 
   return (
     <View style={{ gap: 12 }}>
-      {step === "id" ? (
+      {step === "id" && <ChannelChoice value={channel} onChange={setChannel} />}
+      {channel === "email" ? (
         <>
-          <ChannelChoice value={channel} onChange={setChannel} />
-          {channel === "phone" ? (
-            <MobileInput value={phone} onChange={setPhone} />
-          ) : (
-            <EmailInput value={email} onChange={setEmail} />
-          )}
+          <EmailInput value={email} onChange={setEmail} />
+          <PasswordInput value={password} onChange={setPassword} />
+          <Button
+            label={tr("login")}
+            disabled={busy || !email.trim() || !password}
+            onPress={() => run(() => session.passwordLogin(email, password))}
+          />
+          <Pressable
+            style={{ minHeight: 44, justifyContent: "center" }}
+            accessibilityRole="link"
+            onPress={() => void Linking.openURL(`${WEB_URL}/forgot-password`)}
+          >
+            <Txt style={{ color: color["teal-700"] }}>{tr("password.forgot")}</Txt>
+          </Pressable>
+        </>
+      ) : step === "id" ? (
+        <>
+          <MobileInput value={phone} onChange={setPhone} />
           <Button
             label={tr("login.sendOtp")}
-            disabled={busy || !ready}
+            disabled={busy || phone.length !== 10}
             onPress={() =>
               run(
-                () => session.requestCode(target, locale),
+                () => session.requestCode(e164, locale),
                 () => setStep("code"),
               )
             }
@@ -77,7 +93,7 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
       ) : (
         <>
           <Txt size={12} tone="muted">
-            {tr("login.codeSent", { phone: shown })}
+            {tr("login.codeSent", { phone: `+91 ${phone}` })}
           </Txt>
           <CodeInput value={code} onChange={setCode} />
           {askTerms && <TermsSwitch value={terms} onChange={setTerms} />}
@@ -86,9 +102,10 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
             disabled={busy || code.length !== 6}
             onPress={() =>
               run(
-                () => session.verifyCode({ target, code, acceptTerms: terms, language: locale }),
+                () =>
+                  session.verifyCode({ phone: e164, code, acceptTerms: terms, language: locale }),
                 (r) => {
-                  if (r && "finish" in r) setFinish({ ...r.finish, shown });
+                  if (r && "finish" in r) setFinish(r.finish);
                 },
               )
             }
@@ -98,9 +115,7 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
             onPress={() => (setStep("id"), setCode(""))}
             accessibilityRole="button"
           >
-            <Txt style={{ color: color["teal-700"] }}>
-              {tr(channel === "phone" ? "login.changeNumber" : "auth.changeEmail")}
-            </Txt>
+            <Txt style={{ color: color["teal-700"] }}>{tr("login.changeNumber")}</Txt>
           </Pressable>
         </>
       )}
@@ -125,34 +140,39 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
   );
 }
 
-/** "Finish creating your account": a name; a mobile + code if it started from an email; owners' email. */
+/** "Finish creating your account": a name; an email with a password (owners give both). */
 function FinishAccountView({
-  finish,
+  token,
+  shown,
   mode,
 }: {
-  finish: Finish & { shown: string };
+  token: string;
+  shown: string;
   mode: "tenant" | "owner";
 }) {
   const { locale, tr } = useLocale();
   const session = useSession();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [phoneCode, setPhoneCode] = useState("");
-  const [codeSent, setCodeSent] = useState(false);
+  const [password, setPassword] = useState("");
   const [terms, setTerms] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const needsPhone = finish.needs.includes("phone");
-  const askEmail = finish.verified === "phone";
+  const owner = mode === "owner";
 
-  async function go(fn: () => Promise<Failure | null>, onOk?: () => void) {
+  async function submit() {
     setBusy(true);
     setError(null);
-    const r = await fn();
+    const r = await session.finishAccount({
+      token,
+      name: name.trim(),
+      email: email.trim() || undefined,
+      password: email.trim() ? password : undefined,
+      acceptTerms: terms,
+      language: locale,
+    });
     setBusy(false);
     if (r) setError(errorMessage(locale, r.code, r.retryAfter));
-    else onOk?.();
   }
 
   return (
@@ -161,7 +181,7 @@ function FinishAccountView({
         {tr("finish.title")}
       </Txt>
       <Txt size={12} tone="muted">
-        {tr("finish.verified", { id: finish.shown })}
+        {tr("finish.verified", { id: shown })}
       </Txt>
       <Field
         label="signup.name"
@@ -170,59 +190,24 @@ function FinishAccountView({
         maxLength={80}
         autoComplete="name"
       />
-      {askEmail && (
-        <EmailInput
-          value={email}
-          onChange={setEmail}
-          label={mode === "owner" ? "auth.emailLabel" : "signup.emailOptional"}
-        />
-      )}
-      {needsPhone && (
-        <>
-          <Txt size={12} tone="muted">
-            {tr("finish.addMobile")}
-          </Txt>
-          <MobileInput value={phone} onChange={setPhone} editable={!codeSent} />
-          {codeSent && <CodeInput value={phoneCode} onChange={setPhoneCode} />}
-        </>
-      )}
+      <EmailInput
+        value={email}
+        onChange={setEmail}
+        label={owner ? "auth.emailLabel" : "signup.emailOptional"}
+      />
+      {(owner || !!email.trim()) && <PasswordInput value={password} onChange={setPassword} isNew />}
       <TermsSwitch value={terms} onChange={setTerms} />
-      {needsPhone && !codeSent ? (
-        <Button
-          label={tr("login.sendOtp")}
-          disabled={busy || phone.length !== 10 || name.trim().length < 2}
-          onPress={() =>
-            go(
-              () => session.requestCode({ phone: `+91${phone}` }, locale),
-              () => setCodeSent(true),
-            )
-          }
-        />
-      ) : (
-        <Button
-          label={tr("finish.submit")}
-          disabled={
-            busy ||
-            !terms ||
-            name.trim().length < 2 ||
-            (mode === "owner" && askEmail && !email.trim()) ||
-            (needsPhone && phoneCode.length !== 6)
-          }
-          onPress={() =>
-            go(() =>
-              session.finishAccount({
-                token: finish.token,
-                name: name.trim(),
-                email: askEmail ? email.trim() : undefined,
-                phone: needsPhone ? `+91${phone}` : undefined,
-                phoneCode: needsPhone ? phoneCode : undefined,
-                acceptTerms: terms,
-                language: locale,
-              }),
-            )
-          }
-        />
-      )}
+      <Button
+        label={tr("finish.submit")}
+        disabled={
+          busy ||
+          !terms ||
+          name.trim().length < 2 ||
+          (owner && (!email.trim() || !password)) ||
+          (!!email.trim() && !password)
+        }
+        onPress={submit}
+      />
       {error && (
         <Txt tone="danger" accessibilityRole="alert">
           {error}

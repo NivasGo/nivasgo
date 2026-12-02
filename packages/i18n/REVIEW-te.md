@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 1212 to review
+## UI strings (packages/i18n/src/te.ts): 1244 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1190,10 +1190,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `auth.email` | Email | ఇమెయిల్ | |
 | `auth.emailLabel` | Email address | ఇమెయిల్ చిరునామా | |
 | `auth.via` | Log in with | దీనితో లాగిన్ అవ్వండి | |
-| `auth.changeEmail` | Change email | ఇమెయిల్ మార్చండి | |
 | `finish.title` | Finish creating your account | మీ ఖాతా సృష్టించడం పూర్తి చేయండి | |
 | `finish.verified` | {id} is verified. A few details and you're in. | {id} ధృవీకరించబడింది. మరికొన్ని వివరాలు ఇస్తే చాలు. | |
-| `finish.addMobile` | Add your mobile number. We'll send a code to it. | మీ మొబైల్ నంబర్ ఇవ్వండి. దానికి కోడ్ పంపుతాము. | |
 | `finish.submit` | Finish creating your account | మీ ఖాతా సృష్టించడం పూర్తి చేయండి | |
 | `guest.choose` | To send this request, log in or continue as a guest. | ఈ అభ్యర్థన పంపడానికి లాగిన్ అవ్వండి లేదా అతిథిగా కొనసాగండి. | |
 | `guest.continue` | Continue as guest | అతిథిగా కొనసాగండి | |
@@ -1221,6 +1219,40 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.email_in_use` | Another account already uses this email. | ఈ ఇమెయిల్‌ను మరో ఖాతా ఇప్పటికే వాడుతోంది. | |
 | `error.phone_in_use` | Another account already uses this mobile number. | ఈ మొబైల్ నంబర్‌ను మరో ఖాతా ఇప్పటికే వాడుతోంది. | |
 | `error.data_request_closed` | This data request is already closed. | ఈ డేటా అభ్యర్థన ఇప్పటికే ముగిసింది. | |
+| `password` | Password | పాస్‌వర్డ్ | |
+| `password.forgot` | Forgot password? | పాస్‌వర్డ్ మర్చిపోయారా? | |
+| `password.reset` | Reset password | పాస్‌వర్డ్ రీసెట్ చేయండి | |
+| `password.set` | Set password | పాస్‌వర్డ్ సెట్ చేయండి | |
+| `password.change` | Change password | పాస్‌వర్డ్ మార్చండి | |
+| `password.new` | New password | కొత్త పాస్‌వర్డ్ | |
+| `password.current` | Current password | ప్రస్తుత పాస్‌వర్డ్ | |
+| `password.show` | Show | చూపించు | |
+| `password.hide` | Hide | దాచు | |
+| `password.rules` | At least 8 characters. Any characters work; a short phrase is easy to remember. | కనీసం 8 అక్షరాలు. ఏ అక్షరాలైనా వాడవచ్చు; చిన్న వాక్యం గుర్తుంచుకోవడం సులభం. | |
+| `password.hintShort` | Too short: use at least 8 characters. | చాలా చిన్నది: కనీసం 8 అక్షరాలు వాడండి. | |
+| `password.hintLonger` | OK. A longer phrase is even stronger. | సరే. ఇంకా పొడవైన వాక్యం మరింత బలంగా ఉంటుంది. | |
+| `password.hintGood` | Good length. | మంచి పొడవు. | |
+| `password.forgotHelp` | Enter the email on your account. If there's an account, we'll send a link to reset your password. | మీ ఖాతాలోని ఇమెయిల్ ఇవ్వండి. ఖాతా ఉంటే, పాస్‌వర్డ్ రీసెట్ చేయడానికి లింక్ పంపుతాము. | |
+| `password.sendLink` | Send link | లింక్ పంపండి | |
+| `password.linkSent` | If there's an account, we've sent a link. It works once, for 30 minutes. | ఖాతా ఉంటే, లింక్ పంపాము. ఇది ఒక్కసారి, 30 నిమిషాలు పనిచేస్తుంది. | |
+| `password.resetDone` | Your password is reset. Other devices were logged out. | మీ పాస్‌వర్డ్ రీసెట్ అయింది. ఇతర పరికరాల నుండి లాగ్ అవుట్ చేయబడింది. | |
+| `password.orMobile` | Or log in with a code to your mobile: | లేదా మీ మొబైల్‌కు కోడ్‌తో లాగిన్ అవ్వండి: | |
+| `password.setHelp` | Set a password to log in with your email. You can always log in with a code to your mobile. | మీ ఇమెయిల్‌తో లాగిన్ అవ్వడానికి పాస్‌వర్డ్ సెట్ చేయండి. మీ మొబైల్‌కు కోడ్‌తో ఎప్పుడైనా లాగిన్ అవ్వవచ్చు. | |
+| `password.changeHelp` | Changing it logs out your other devices. We'll tell you by email and SMS. | దీన్ని మారిస్తే మీ ఇతర పరికరాల నుండి లాగ్ అవుట్ అవుతుంది. ఇమెయిల్ మరియు SMS ద్వారా తెలియజేస్తాము. | |
+| `password.saved` | Password saved. Other devices were logged out. | పాస్‌వర్డ్ సేవ్ అయింది. ఇతర పరికరాల నుండి లాగ్ అవుట్ చేయబడింది. | |
+| `password.useCode` | Use a code to my mobile instead | బదులుగా నా మొబైల్‌కు కోడ్ వాడండి | |
+| `password.useCurrent` | Use my current password instead | బదులుగా నా ప్రస్తుత పాస్‌వర్డ్ వాడండి | |
+| `signup.checkEmail` | Check your email | మీ ఇమెయిల్ చూడండి | |
+| `signup.checkEmailText` | We've sent a message to {email}. Open it to verify your email. | {email}కి సందేశం పంపాము. మీ ఇమెయిల్‌ను ధృవీకరించడానికి దాన్ని తెరవండి. | |
+| `signup.continue` | Continue | కొనసాగండి | |
+| `error.login_failed` | Email or password is incorrect | ఇమెయిల్ లేదా పాస్‌వర్డ్ తప్పు | |
+| `error.password_required` | Choose a password to go with your email. | మీ ఇమెయిల్‌తో పాటు పాస్‌వర్డ్ ఎంచుకోండి. | |
+| `error.password_too_short` | Use at least 8 characters. | కనీసం 8 అక్షరాలు వాడండి. | |
+| `error.password_too_long` | Use at most 128 characters. | గరిష్టంగా 128 అక్షరాలు వాడండి. | |
+| `error.password_common` | This password is too common. Choose another one. | ఈ పాస్‌వర్డ్ చాలా సాధారణం. వేరొకటి ఎంచుకోండి. | |
+| `error.password_personal` | Don't use your email, mobile number or name as your password. | మీ ఇమెయిల్, మొబైల్ నంబర్ లేదా పేరును పాస్‌వర్డ్‌గా వాడవద్దు. | |
+| `error.password_incorrect` | The current password is wrong. | ప్రస్తుత పాస్‌వర్డ్ తప్పు. | |
+| `error.reauth_required` | Enter your current password, or a code sent to your mobile. | మీ ప్రస్తుత పాస్‌వర్డ్ లేదా మీ మొబైల్‌కు వచ్చిన కోడ్ ఇవ్వండి. | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 14 to review
 
@@ -1241,7 +1273,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 | `booking_no_bed` | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. NivasGo యాప్‌లో వేరే బెడ్ ఎంచుకోండి లేదా తిరస్కరించండి. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 34 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 37 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -1249,7 +1281,10 @@ template approved by Meta. Settle the wording here before registering them.
 | Template | Telugu draft | Corrected Telugu |
 |---|---|---|
 | `OTP_TE` | {code} మీ NivasGo లాగిన్ కోడ్. ఇది 10 నిమిషాల్లో గడువు ముగుస్తుంది. దీన్ని ఎవరితోనూ పంచుకోవద్దు. | |
-| `EMAIL_CODE_TE` | {code} మీ NivasGo లాగిన్ కోడ్. ఇది 10 నిమిషాల్లో గడువు ముగుస్తుంది. దీన్ని ఎవరితోనూ పంచుకోవద్దు. మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు. | |
+| `ACCOUNT_EXISTS_TE` | ఈ ఇమెయిల్‌తో ఎవరో NivasGoలో సైన్ అప్ చేయడానికి ప్రయత్నించారు. మీకు ఇప్పటికే ఖాతా ఉంది. లాగిన్ అవ్వండి లేదా మీ పాస్‌వర్డ్ రీసెట్ చేయండి: {link}. అది మీరు కాకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు. | |
+| `PASSWORD_RESET_TE` | మీ NivasGo పాస్‌వర్డ్ రీసెట్ చేయండి: {link} (30 నిమిషాలు, ఒక్కసారి చెల్లుతుంది). మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు; మీ పాస్‌వర్డ్ మారదు. | |
+| `PASSWORD_CHANGED_TE` | NivasGo: మీ ఖాతా పాస్‌వర్డ్ మార్చబడింది, ఇతర పరికరాల నుండి లాగ్ అవుట్ చేయబడింది. మీరు చేయకపోతే వెంటనే రీసెట్ చేయండి లేదా NivasGo సహాయాన్ని సంప్రదించండి. | |
+| `LOGIN_COOLDOWN_TE` | మీ NivasGo ఖాతాకు 5 సార్లు తప్పు పాస్‌వర్డ్ వచ్చింది, కాబట్టి ఇమెయిల్ లాగిన్ 15 నిమిషాలు ఆపబడింది. మీ మొబైల్‌కు కోడ్‌తో ఇప్పటికీ లాగిన్ అవ్వవచ్చు. అది మీరు కాకపోతే పాస్‌వర్డ్ రీసెట్ చేయండి: {link} | |
 | `VERIFY_EMAIL_TE` | మీ NivasGo ఖాతా కోసం ఈ ఇమెయిల్‌ను ధృవీకరించండి: {code} నమోదు చేయండి (10 నిమిషాలు చెల్లుతుంది) లేదా {link} తెరవండి (24 గంటలు చెల్లుతుంది). మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు. | |
 | `EMAIL_CHANGED_TE` | మీ NivasGo ఖాతాలోని ఇమెయిల్ మార్చబడింది. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి. | |
 | `PHONE_CHANGED_TE` | NivasGo: మీ ఖాతాలోని మొబైల్ నంబర్ {last4}తో ముగిసే నంబర్‌కు మార్చబడింది. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి. | |

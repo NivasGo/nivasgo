@@ -1,29 +1,31 @@
 "use client";
 
 import { errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import {
+  passwordLoginAction,
   sendCodeAction,
   verifyCodeAction,
   type ActionResult,
-  type Target,
 } from "@/app/login/actions";
-import { FinishAccount, type Finish } from "@/components/auth/FinishAccount";
+import { FinishAccount } from "@/components/auth/FinishAccount";
 import {
   ChannelChoice,
   CodeField,
   EmailField,
   ErrorNote,
   MobileField,
+  PasswordField,
   TermsField,
   ui,
 } from "@/components/auth/fields";
 
 /**
- * Log in: "Mobile | Email", then a 6-digit code. It always says "We've sent a code" (never whether an
- * account exists). A verified identifier without an account goes on to "Finish creating your account".
- * Tokens are set as httpOnly cookies by the server action.
+ * Log in: "Mobile | Email". Mobile: a 6-digit code ("We've sent a code", never whether an account
+ * exists); a number with no account goes on to "Finish creating your account". Email: email + password;
+ * anything wrong is "Email or password is incorrect". Tokens become httpOnly cookies on the server.
  */
 export function LoginForm({
   locale,
@@ -40,15 +42,14 @@ export function LoginForm({
   const [step, setStep] = useState<"id" | "code">("id");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [askTerms, setAskTerms] = useState(false);
   const [terms, setTerms] = useState(false);
-  const [finish, setFinish] = useState<Finish | null>(null);
+  const [finish, setFinish] = useState<{ token: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
-  const target: Target = channel === "phone" ? { phone } : { email };
-  const shown = channel === "phone" ? `+91 ${phone}` : email;
   const fail = (r: ActionResult) => {
     if (r.ok) return;
     if (r.code === "terms_not_accepted") setAskTerms(true);
@@ -62,7 +63,7 @@ export function LoginForm({
   const send = () =>
     start(async () => {
       setError(null);
-      const r = await sendCodeAction(target, locale);
+      const r = await sendCodeAction(phone, locale);
       if (r.ok) setStep("code");
       else fail(r);
     });
@@ -70,14 +71,30 @@ export function LoginForm({
   const verify = () =>
     start(async () => {
       setError(null);
-      const r = await verifyCodeAction({ target, code, acceptTerms: terms, language: locale });
+      const r = await verifyCodeAction({ phone, code, acceptTerms: terms, language: locale });
       if (!r.ok) return fail(r);
-      if ("finish" in r) setFinish({ ...r.finish, shown });
+      if ("finish" in r) setFinish(r.finish);
       else go(r.next);
     });
 
+  const passwordLogin = () =>
+    start(async () => {
+      setError(null);
+      const r = await passwordLoginAction(email, password);
+      if (r.ok && !("finish" in r)) go(r.next);
+      else fail(r);
+    });
+
   if (finish) {
-    return <FinishAccount locale={locale} finish={finish} audience={audience} onDone={go} />;
+    return (
+      <FinishAccount
+        locale={locale}
+        token={finish.token}
+        shown={`+91 ${phone}`}
+        audience={audience}
+        onDone={go}
+      />
+    );
   }
 
   return (
@@ -85,25 +102,35 @@ export function LoginForm({
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
-        if (step === "id") send();
+        if (channel === "email") passwordLogin();
+        else if (step === "id") send();
         else verify();
       }}
     >
-      {step === "id" ? (
+      {step === "id" && (
+        <ChannelChoice
+          locale={locale}
+          value={channel}
+          onChange={(c) => {
+            setChannel(c);
+            setError(null);
+          }}
+        />
+      )}
+      {channel === "email" ? (
         <>
-          <ChannelChoice
-            locale={locale}
-            value={channel}
-            onChange={(c) => {
-              setChannel(c);
-              setError(null);
-            }}
-          />
-          {channel === "phone" ? (
-            <MobileField locale={locale} value={phone} onChange={setPhone} />
-          ) : (
-            <EmailField locale={locale} value={email} onChange={setEmail} />
-          )}
+          <EmailField locale={locale} value={email} onChange={setEmail} />
+          <PasswordField locale={locale} value={password} onChange={setPassword} />
+          <button type="submit" className={ui.primary} disabled={pending}>
+            {tr("login")}
+          </button>
+          <Link href="/forgot-password" className="flex min-h-11 items-center self-start">
+            {tr("password.forgot")}
+          </Link>
+        </>
+      ) : step === "id" ? (
+        <>
+          <MobileField locale={locale} value={phone} onChange={setPhone} />
           <button type="submit" className={ui.primary} disabled={pending}>
             {tr("login.sendOtp")}
           </button>
@@ -111,7 +138,7 @@ export function LoginForm({
       ) : (
         <>
           <p role="status" className="text-caption text-ink-600">
-            {tr("login.codeSent", { phone: shown })}
+            {tr("login.codeSent", { phone: `+91 ${phone}` })}
           </p>
           <CodeField locale={locale} value={code} onChange={setCode} />
           {askTerms && <TermsField locale={locale} checked={terms} onChange={setTerms} />}
@@ -127,7 +154,7 @@ export function LoginForm({
                 setCode("");
               }}
             >
-              {tr(channel === "phone" ? "login.changeNumber" : "auth.changeEmail")}
+              {tr("login.changeNumber")}
             </button>
             <button type="button" className={ui.link} onClick={send} disabled={pending}>
               {tr("login.resend")}

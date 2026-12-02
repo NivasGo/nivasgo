@@ -114,7 +114,7 @@ export default function RequestScreen() {
     setError(null);
     const phone = `+91${g.phone}`;
     if (!g.sent) {
-      const r = await requestCode({ phone }, locale);
+      const r = await requestCode(phone, locale);
       setBusy(false);
       if (r) setError(errorMessage(locale, r.code, r.retryAfter));
       else setG({ ...g, sent: true });
