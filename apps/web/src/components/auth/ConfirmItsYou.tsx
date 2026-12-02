@@ -1,15 +1,7 @@
 "use client";
 
 import { errorMessage, t, type Locale } from "@nivasgo/i18n";
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  useTransition,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { reauthAction, sendReauthCodeAction, type Result } from "@/app/account/actions";
 import { CodeField, ErrorNote, PasswordField, ui } from "@/components/auth/fields";
 
@@ -70,17 +62,31 @@ function ConfirmItsYou({
   const [codeSent, setCodeSent] = useState(false);
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [busy, start] = useTransition();
+  // Plain state, not useTransition: the form that opened this dialog is still inside its own async
+  // transition (waiting for the retry), and React keeps entangled transitions pending together.
+  const [busy, setBusy] = useState(false);
+  const start = async (work: () => Promise<void>) => {
+    setBusy(true);
+    try {
+      await work();
+    } finally {
+      setBusy(false);
+    }
+  };
+  const cancel = useRef(onCancel);
+  useEffect(() => {
+    cancel.current = onCancel;
+  });
 
   useEffect(() => {
     panel.current?.querySelector<HTMLElement>("input, button")?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onCancel();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && cancel.current();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onCancel]);
+  }, []);
 
   const sendCode = () =>
-    start(async () => {
+    void start(async () => {
       setError(null);
       const r = await sendReauthCodeAction();
       if (r.ok) setCodeSent(true);
@@ -88,7 +94,7 @@ function ConfirmItsYou({
     });
 
   const confirm = () =>
-    start(async () => {
+    void start(async () => {
       setError(null);
       const r = await reauthAction(useCode ? { phoneCode: code } : { password });
       if (!r.ok) return setError(errorMessage(locale, r.code));
