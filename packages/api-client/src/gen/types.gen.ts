@@ -1795,6 +1795,24 @@ export type OnboardingProperty = {
 };
 
 /**
+ * OnlinePayments
+ */
+export type OnlinePayments = {
+    /**
+     * Available
+     */
+    available: boolean;
+    /**
+     * Provider
+     */
+    provider: 'razorpay' | 'cashfree' | 'simulated' | null;
+    /**
+     * Reason
+     */
+    reason: 'not_configured' | 'no_account' | 'account_pending' | null;
+};
+
+/**
  * OpenRequests
  */
 export type OpenRequests = {
@@ -2024,6 +2042,150 @@ export type PaidBody = {
 };
 
 /**
+ * PayLink
+ *
+ * No personal data: the token is the only credential, and the page shows the PG and the amount.
+ */
+export type PayLink = {
+    /**
+     * Property
+     */
+    property: string;
+    /**
+     * Purpose
+     */
+    purpose: 'rent' | 'deposit';
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Status
+     */
+    status: 'active' | 'paid' | 'expired' | 'cancelled';
+    /**
+     * Expires At
+     */
+    expires_at: string;
+    /**
+     * Online Available
+     */
+    online_available: boolean;
+    /**
+     * Order Status
+     */
+    order_status: 'created' | 'pending' | 'paid' | 'failed' | 'expired' | 'refunded' | null;
+    /**
+     * Receipt Number
+     */
+    receipt_number: string | null;
+};
+
+/**
+ * PayLinkIn
+ */
+export type PayLinkIn = {
+    /**
+     * Purpose
+     */
+    purpose?: 'rent' | 'deposit';
+    /**
+     * Amount Paise
+     *
+     * Defaults to the pending rent (or the deposit not yet received)
+     */
+    amount_paise?: number | null;
+    /**
+     * Send
+     *
+     * Send the link to the resident by SMS/WhatsApp
+     */
+    send?: boolean;
+};
+
+/**
+ * PayLinkOut
+ */
+export type PayLinkOut = {
+    /**
+     * Url
+     *
+     * Shown once; share it only with the resident
+     */
+    url: string;
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Expires At
+     */
+    expires_at: string;
+    /**
+     * Sent
+     */
+    sent: boolean;
+};
+
+/**
+ * PaymentAccount
+ */
+export type PaymentAccount = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Operator Id
+     */
+    operator_id: string;
+    /**
+     * Provider
+     */
+    provider: 'razorpay' | 'cashfree' | 'simulated';
+    /**
+     * Provider Account Id
+     */
+    provider_account_id: string;
+    /**
+     * Status
+     */
+    status: 'pending' | 'active' | 'suspended';
+    /**
+     * Bank Last4
+     */
+    bank_last4: string | null;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * PaymentAccountIn
+ */
+export type PaymentAccountIn = {
+    /**
+     * Provider
+     */
+    provider: 'razorpay' | 'cashfree';
+    /**
+     * Provider Account Id
+     *
+     * Razorpay linked account (acc_…) or Cashfree vendor id
+     */
+    provider_account_id: string;
+    /**
+     * Status
+     */
+    status: 'pending' | 'active' | 'suspended';
+    /**
+     * Bank Last4
+     */
+    bank_last4?: string | null;
+};
+
+/**
  * PaymentIn
  */
 export type PaymentIn = {
@@ -2045,6 +2207,22 @@ export type PaymentIn = {
      * UPI txn id; makes the call idempotent
      */
     external_ref?: string | null;
+};
+
+/**
+ * PaymentPage
+ */
+export type PaymentPage = {
+    /**
+     * Items
+     */
+    items: Array<PaymentRow>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
 };
 
 /**
@@ -2097,6 +2275,134 @@ export type PaymentResult = {
      * True when external_ref matched an earlier identical payment
      */
     duplicate: boolean;
+};
+
+/**
+ * PaymentRow
+ *
+ * Owner/warden only (resident names). Every listing is audit-logged.
+ */
+export type PaymentRow = {
+    /**
+     * Ledger Entry Id
+     */
+    ledger_entry_id: number;
+    /**
+     * Stay Id
+     */
+    stay_id: string;
+    /**
+     * Entry Type
+     */
+    entry_type: 'payment' | 'deposit_received' | 'deposit_refund' | 'reversal';
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Method
+     */
+    method: 'upi' | 'cash' | 'bank' | 'card' | 'netbanking' | 'wallet' | 'other' | null;
+    /**
+     * External Ref
+     */
+    external_ref: string | null;
+    /**
+     * Online
+     */
+    online: boolean;
+    /**
+     * Resident
+     */
+    resident: string;
+    /**
+     * Room
+     */
+    room: string;
+    /**
+     * Bed
+     */
+    bed: string;
+    /**
+     * Document Number
+     */
+    document_number: string | null;
+    /**
+     * Reason
+     */
+    reason: string | null;
+    /**
+     * Reversed
+     */
+    reversed: boolean;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * PaymentStart
+ *
+ * Opens the gateway's payment page in the browser. `gateway` holds no secrets: Razorpay
+ * {key_id, order_id, amount_paise, currency, description}; Cashfree {payment_session_id, mode};
+ * simulated {url}.
+ */
+export type PaymentStart = {
+    /**
+     * Reference
+     */
+    reference: string;
+    /**
+     * Provider
+     */
+    provider: 'razorpay' | 'cashfree' | 'simulated';
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Expires At
+     */
+    expires_at: string;
+    /**
+     * Gateway
+     */
+    gateway: {
+        [key: string]: string | number;
+    };
+};
+
+/**
+ * PaymentStatus
+ *
+ * Public by reference (an unguessable id from the gateway return URL); no personal data.
+ */
+export type PaymentStatus = {
+    /**
+     * Reference
+     */
+    reference: string;
+    /**
+     * Purpose
+     */
+    purpose: 'booking_amount' | 'rent' | 'deposit';
+    /**
+     * Status
+     */
+    status: 'created' | 'pending' | 'paid' | 'failed' | 'expired' | 'refunded';
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Property
+     */
+    property: string;
+    /**
+     * Refund Status
+     */
+    refund_status: 'requested' | 'processing' | 'processed' | 'failed' | null;
 };
 
 /**
@@ -2339,6 +2645,30 @@ export type PlacePoint = {
      * Lng
      */
     lng: number;
+};
+
+/**
+ * PlatformFee
+ */
+export type PlatformFee = {
+    /**
+     * Enabled
+     */
+    enabled: boolean;
+    /**
+     * Fee Bps
+     *
+     * Basis points: 100 = 1%. Maximum 10%.
+     */
+    fee_bps: number;
+    /**
+     * Applies To
+     */
+    applies_to: Array<'booking_amount' | 'rent' | 'deposit'>;
+    /**
+     * Updated At
+     */
+    updated_at?: string | null;
 };
 
 /**
@@ -2762,6 +3092,44 @@ export type RefreshIn = {
 };
 
 /**
+ * Refund
+ */
+export type Refund = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Reason
+     */
+    reason: string;
+    /**
+     * Status
+     */
+    status: 'requested' | 'processing' | 'processed' | 'failed';
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * RefundIn
+ */
+export type RefundIn = {
+    /**
+     * Reason
+     *
+     * Shown to the payer
+     */
+    reason: string;
+};
+
+/**
  * RejectIn
  */
 export type RejectIn = {
@@ -2791,6 +3159,12 @@ export type Reminded = {
      * Sent
      */
     sent: number;
+    /**
+     * With Pay Link
+     *
+     * Each reminder carried a pay link (online payment is set up)
+     */
+    with_pay_link: boolean;
 };
 
 /**
@@ -3393,6 +3767,46 @@ export type ShortlistPage = {
 };
 
 /**
+ * SimulatedOrder
+ */
+export type SimulatedOrder = {
+    /**
+     * Reference
+     */
+    reference: string;
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Property
+     */
+    property: string;
+    /**
+     * Purpose
+     */
+    purpose: 'booking_amount' | 'rent' | 'deposit';
+    /**
+     * Status
+     */
+    status: 'created' | 'pending' | 'paid' | 'failed' | 'expired' | 'refunded';
+};
+
+/**
+ * SimulatedOutcomeIn
+ */
+export type SimulatedOutcomeIn = {
+    /**
+     * Outcome
+     */
+    outcome: 'success' | 'failure';
+    /**
+     * Method
+     */
+    method?: 'upi' | 'card' | 'netbanking' | 'wallet';
+};
+
+/**
  * SitemapData
  */
 export type SitemapData = {
@@ -3698,6 +4112,18 @@ export type TenantBooking = {
      * Events
      */
     events: Array<RequestEvent>;
+    /**
+     * Pay Online
+     *
+     * The booking amount can be paid online now
+     */
+    pay_online?: boolean;
+    /**
+     * Payment Status
+     *
+     * Online payment of the booking amount, if any
+     */
+    payment_status?: 'paid' | 'refund_processing' | 'refunded' | null;
 };
 
 /**
@@ -4063,16 +4489,6 @@ export type VisitSlots = {
 };
 
 /**
- * WebhookAck
- */
-export type WebhookAck = {
-    /**
-     * Handled
-     */
-    handled: number;
-};
-
-/**
  * WeekItem
  */
 export type WeekItem = {
@@ -4133,6 +4549,16 @@ export type AppRoutersComplianceCctvCheck = {
 };
 
 /**
+ * WebhookAck
+ */
+export type AppRoutersPaymentsWebhookAck = {
+    /**
+     * Outcome
+     */
+    outcome: 'applied' | 'ignored' | 'unmatched' | 'refund_started' | 'duplicate';
+};
+
+/**
  * BedRef
  */
 export type AppRoutersPropertiesBedRef = {
@@ -4176,6 +4602,16 @@ export type AppRoutersRequestsBedRef = {
      * Bed Label
      */
     bed_label: string;
+};
+
+/**
+ * WebhookAck
+ */
+export type AppRoutersWhatsappWebhookAck = {
+    /**
+     * Handled
+     */
+    handled: number;
 };
 
 export type RequestOtpData = {
@@ -9977,6 +10413,899 @@ export type OnboardOwnerResponses = {
 
 export type OnboardOwnerResponse = OnboardOwnerResponses[keyof OnboardOwnerResponses];
 
+export type PayBookingAmountData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Booking Id
+         */
+        booking_id: string;
+    };
+    query?: never;
+    url: '/v1/bookings/{booking_id}/pay';
+};
+
+export type PayBookingAmountErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type PayBookingAmountError = PayBookingAmountErrors[keyof PayBookingAmountErrors];
+
+export type PayBookingAmountResponses = {
+    /**
+     * Successful Response
+     */
+    200: PaymentStart;
+};
+
+export type PayBookingAmountResponse = PayBookingAmountResponses[keyof PayBookingAmountResponses];
+
+export type PaymentStatusData = {
+    body?: never;
+    path: {
+        /**
+         * Reference
+         */
+        reference: string;
+    };
+    query?: never;
+    url: '/v1/payments/{reference}';
+};
+
+export type PaymentStatusErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type PaymentStatusError = PaymentStatusErrors[keyof PaymentStatusErrors];
+
+export type PaymentStatusResponses = {
+    /**
+     * Successful Response
+     */
+    200: PaymentStatus;
+};
+
+export type PaymentStatusResponse = PaymentStatusResponses[keyof PaymentStatusResponses];
+
+export type GetPayLinkData = {
+    body?: never;
+    path: {
+        /**
+         * Token
+         */
+        token: string;
+    };
+    query?: never;
+    url: '/v1/pay/{token}';
+};
+
+export type GetPayLinkErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type GetPayLinkError = GetPayLinkErrors[keyof GetPayLinkErrors];
+
+export type GetPayLinkResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayLink;
+};
+
+export type GetPayLinkResponse = GetPayLinkResponses[keyof GetPayLinkResponses];
+
+export type StartLinkPaymentData = {
+    body?: never;
+    path: {
+        /**
+         * Token
+         */
+        token: string;
+    };
+    query?: never;
+    url: '/v1/pay/{token}/start';
+};
+
+export type StartLinkPaymentErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type StartLinkPaymentError = StartLinkPaymentErrors[keyof StartLinkPaymentErrors];
+
+export type StartLinkPaymentResponses = {
+    /**
+     * Successful Response
+     */
+    200: PaymentStart;
+};
+
+export type StartLinkPaymentResponse = StartLinkPaymentResponses[keyof StartLinkPaymentResponses];
+
+export type PayLinkReceiptData = {
+    body?: never;
+    path: {
+        /**
+         * Token
+         */
+        token: string;
+    };
+    query?: {
+        /**
+         * Language
+         */
+        language?: 'en' | 'te';
+    };
+    url: '/v1/pay/{token}/receipt.pdf';
+};
+
+export type PayLinkReceiptErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type PayLinkReceiptError = PayLinkReceiptErrors[keyof PayLinkReceiptErrors];
+
+export type PayLinkReceiptResponses = {
+    /**
+     * Receipt (PDF)
+     */
+    200: Blob | File;
+};
+
+export type PayLinkReceiptResponse = PayLinkReceiptResponses[keyof PayLinkReceiptResponses];
+
+export type OnlinePaymentsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Property Id
+         */
+        property_id: string;
+    };
+    query?: never;
+    url: '/v1/properties/{property_id}/online-payments';
+};
+
+export type OnlinePaymentsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type OnlinePaymentsError = OnlinePaymentsErrors[keyof OnlinePaymentsErrors];
+
+export type OnlinePaymentsResponses = {
+    /**
+     * Successful Response
+     */
+    200: OnlinePayments;
+};
+
+export type OnlinePaymentsResponse = OnlinePaymentsResponses[keyof OnlinePaymentsResponses];
+
+export type CreatePaymentLinkData = {
+    body: PayLinkIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Stay Id
+         */
+        stay_id: string;
+    };
+    query?: never;
+    url: '/v1/stays/{stay_id}/payment-link';
+};
+
+export type CreatePaymentLinkErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type CreatePaymentLinkError = CreatePaymentLinkErrors[keyof CreatePaymentLinkErrors];
+
+export type CreatePaymentLinkResponses = {
+    /**
+     * Successful Response
+     */
+    201: PayLinkOut;
+};
+
+export type CreatePaymentLinkResponse = CreatePaymentLinkResponses[keyof CreatePaymentLinkResponses];
+
+export type PropertyPaymentsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Property Id
+         */
+        property_id: string;
+    };
+    query?: {
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/properties/{property_id}/payments';
+};
+
+export type PropertyPaymentsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type PropertyPaymentsError = PropertyPaymentsErrors[keyof PropertyPaymentsErrors];
+
+export type PropertyPaymentsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PaymentPage;
+};
+
+export type PropertyPaymentsResponse = PropertyPaymentsResponses[keyof PropertyPaymentsResponses];
+
+export type LedgerDocumentData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Entry Id
+         */
+        entry_id: number;
+    };
+    query?: {
+        /**
+         * Language
+         */
+        language?: 'en' | 'te';
+    };
+    url: '/v1/ledger/{entry_id}/document.pdf';
+};
+
+export type LedgerDocumentErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type LedgerDocumentError = LedgerDocumentErrors[keyof LedgerDocumentErrors];
+
+export type LedgerDocumentResponses = {
+    /**
+     * Invoice (rent charge) or receipt (payment), PDF
+     */
+    200: Blob | File;
+};
+
+export type LedgerDocumentResponse = LedgerDocumentResponses[keyof LedgerDocumentResponses];
+
+export type SetPaymentAccountData = {
+    body: PaymentAccountIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Operator Id
+         */
+        operator_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/operators/{operator_id}/payment-account';
+};
+
+export type SetPaymentAccountErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SetPaymentAccountError = SetPaymentAccountErrors[keyof SetPaymentAccountErrors];
+
+export type SetPaymentAccountResponses = {
+    /**
+     * Successful Response
+     */
+    200: PaymentAccount;
+};
+
+export type SetPaymentAccountResponse = SetPaymentAccountResponses[keyof SetPaymentAccountResponses];
+
+export type GetPlatformFeeData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/platform-fee';
+};
+
+export type GetPlatformFeeErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type GetPlatformFeeError = GetPlatformFeeErrors[keyof GetPlatformFeeErrors];
+
+export type GetPlatformFeeResponses = {
+    /**
+     * Successful Response
+     */
+    200: PlatformFee;
+};
+
+export type GetPlatformFeeResponse = GetPlatformFeeResponses[keyof GetPlatformFeeResponses];
+
+export type SetPlatformFeeData = {
+    body: PlatformFee;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/platform-fee';
+};
+
+export type SetPlatformFeeErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SetPlatformFeeError = SetPlatformFeeErrors[keyof SetPlatformFeeErrors];
+
+export type SetPlatformFeeResponses = {
+    /**
+     * Successful Response
+     */
+    200: PlatformFee;
+};
+
+export type SetPlatformFeeResponse = SetPlatformFeeResponses[keyof SetPlatformFeeResponses];
+
+export type RefundPaymentData = {
+    body: RefundIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Reference
+         */
+        reference: string;
+    };
+    query?: never;
+    url: '/v1/admin/payments/{reference}/refund';
+};
+
+export type RefundPaymentErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RefundPaymentError = RefundPaymentErrors[keyof RefundPaymentErrors];
+
+export type RefundPaymentResponses = {
+    /**
+     * Successful Response
+     */
+    201: Refund;
+};
+
+export type RefundPaymentResponse = RefundPaymentResponses[keyof RefundPaymentResponses];
+
+export type SimulatedOrderData = {
+    body?: never;
+    path: {
+        /**
+         * Reference
+         */
+        reference: string;
+    };
+    query?: never;
+    url: '/v1/payments/simulated/{reference}';
+};
+
+export type SimulatedOrderErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SimulatedOrderError = SimulatedOrderErrors[keyof SimulatedOrderErrors];
+
+export type SimulatedOrderResponses = {
+    /**
+     * Successful Response
+     */
+    200: SimulatedOrder;
+};
+
+export type SimulatedOrderResponse = SimulatedOrderResponses[keyof SimulatedOrderResponses];
+
+export type SimulatedCompleteData = {
+    body: SimulatedOutcomeIn;
+    path: {
+        /**
+         * Reference
+         */
+        reference: string;
+    };
+    query?: never;
+    url: '/v1/payments/simulated/{reference}/complete';
+};
+
+export type SimulatedCompleteErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SimulatedCompleteError = SimulatedCompleteErrors[keyof SimulatedCompleteErrors];
+
+export type SimulatedCompleteResponses = {
+    /**
+     * Successful Response
+     */
+    200: AppRoutersPaymentsWebhookAck;
+};
+
+export type SimulatedCompleteResponse = SimulatedCompleteResponses[keyof SimulatedCompleteResponses];
+
 export type HealthData = {
     body?: never;
     path?: never;
@@ -10132,7 +11461,7 @@ export type WhatsappReceiveWebhookResponses = {
     /**
      * Successful Response
      */
-    200: WebhookAck;
+    200: AppRoutersWhatsappWebhookAck;
 };
 
 export type WhatsappReceiveWebhookResponse = WhatsappReceiveWebhookResponses[keyof WhatsappReceiveWebhookResponses];
@@ -10185,3 +11514,150 @@ export type SesEventsWebhookResponses = {
 };
 
 export type SesEventsWebhookResponse = SesEventsWebhookResponses[keyof SesEventsWebhookResponses];
+
+export type RazorpayWebhookData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/webhooks/razorpay';
+};
+
+export type RazorpayWebhookErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RazorpayWebhookError = RazorpayWebhookErrors[keyof RazorpayWebhookErrors];
+
+export type RazorpayWebhookResponses = {
+    /**
+     * Successful Response
+     */
+    200: AppRoutersPaymentsWebhookAck;
+};
+
+export type RazorpayWebhookResponse = RazorpayWebhookResponses[keyof RazorpayWebhookResponses];
+
+export type CashfreeWebhookData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/webhooks/cashfree';
+};
+
+export type CashfreeWebhookErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type CashfreeWebhookError = CashfreeWebhookErrors[keyof CashfreeWebhookErrors];
+
+export type CashfreeWebhookResponses = {
+    /**
+     * Successful Response
+     */
+    200: AppRoutersPaymentsWebhookAck;
+};
+
+export type CashfreeWebhookResponse = CashfreeWebhookResponses[keyof CashfreeWebhookResponses];
+
+export type SimulatedWebhookData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/webhooks/simulated';
+};
+
+export type SimulatedWebhookErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SimulatedWebhookError = SimulatedWebhookErrors[keyof SimulatedWebhookErrors];
+
+export type SimulatedWebhookResponses = {
+    /**
+     * Successful Response
+     */
+    200: AppRoutersPaymentsWebhookAck;
+};
+
+export type SimulatedWebhookResponse = SimulatedWebhookResponses[keyof SimulatedWebhookResponses];

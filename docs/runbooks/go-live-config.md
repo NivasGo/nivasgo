@@ -117,6 +117,46 @@ Without any provider the site still works: search box suggestions come from our 
 landmarks and listing names; "Near me" picks the nearest locality in the browser; the map view
 shows locality-level pins on a plain plan.
 
+### Payments (phase 6, `app/integrations/payments.py`, ADR 0019)
+
+| Variable                          | Kind | Values                                                                                                                     |
+| --------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------- |
+| `PAYMENTS_PROVIDER`               | P    | `razorpay` (Route, default choice) · `cashfree` (Easy Split) · `none` · `simulated` (dev/test only; refused in production) |
+| `RAZORPAY_KEY_ID`                 | P    | Key id (`rzp_live_…`); also sent to the browser checkout                                                                   |
+| `RAZORPAY_KEY_SECRET`             | S    | Key secret (orders, refunds, checkout signature)                                                                           |
+| `RAZORPAY_WEBHOOK_SECRET`         | S    | Secret set on the webhook in the Razorpay dashboard                                                                        |
+| `CASHFREE_APP_ID`                 | P    | App id                                                                                                                     |
+| `CASHFREE_SECRET_KEY`             | S    | Secret key (API calls and webhook signature)                                                                               |
+| `CASHFREE_ENV`                    | P    | `production` (refused otherwise in production) · `sandbox`                                                                 |
+| `PAYMENTS_SIMULATED_SECRET`       | S    | Dev/test only: signs simulated webhooks                                                                                    |
+| `WEB_BASE_URL`                    | P    | `https://<web domain>`: pay links in SMS/WhatsApp and the gateway return URL (`/payment/<reference>`)                      |
+| `PAY_LINK_DAYS`                   | P    | Days a rent pay link stays valid (default 7)                                                                               |
+| `BOOKING_REFUND_ON_TENANT_CANCEL` | P    | `full` (default) · `none`: refund the booking amount when the tenant cancels a confirmed booking                           |
+
+Money never touches a NivasGo account: every order carries a **transfer** (Razorpay Route) or a
+**split** (Cashfree) to the operator's account at the gateway, and refunds reverse that transfer.
+Operators are linked by finance/admin with `PUT /v1/admin/operators/{id}/payment-account`
+(account id from the gateway after the operator's KYC; bank details stay with the gateway).
+The platform fee is **off** (`GET/PUT /v1/admin/platform-fee`, max 10%).
+
+How to obtain and set up:
+
+- **Razorpay** (paid: per-transaction fees; confirm before going live): activate the account →
+  enable **Route** → create a linked account per operator (KYC + bank) → note `acc_…` → link it in
+  NivasGo. Webhook: `https://api.<domain>/webhooks/razorpay`, events `payment.captured`,
+  `payment.failed`, `order.paid`, `refund.processed`, `refund.failed`, with a secret →
+  `RAZORPAY_WEBHOOK_SECRET`. **VERIFY** in test mode: an order with `transfers` settles to the
+  linked account; `reverse_all` on refund pulls it back; `X-Razorpay-Event-Id` is present.
+- **Cashfree** (paid; confirm): PG account → enable **Easy Split** → add a vendor per operator →
+  vendor id → link it in NivasGo. Webhook (API version 2023-08-01): `https://api.<domain>/webhooks/cashfree`.
+  **VERIFY** in sandbox: `order_splits` amounts in rupees; `refund_splits` recovers the vendor share;
+  webhook signature = base64 HMAC-SHA256(timestamp + raw body, secret key).
+- **Messages**: `rent.payment_link`, `payment.receipt` and `payment.refund` need DLT and WhatsApp
+  template registration (en, te), like every other template (`NOTIFICATION_PROVIDER_IDS`).
+
+The worker reconciles every 5 minutes: it asks the gateway about orders still open after 5 minutes
+(missed webhooks), expires stale orders and links, and retries refunds that did not reach the gateway.
+
 ## Web (`apps/web`) and admin (`apps/admin`)
 
 | Variable                    | App        | Kind | Production value                                                                                               |
@@ -141,3 +181,6 @@ shows locality-level pins on a plain plan.
 4. `python -m scripts.sync_templates` run on deploy; `NOTIFICATION_PROVIDER_IDS` has no PLACEHOLDER.
 5. Reference data: locality and landmark centroids in migration 011 are approximate; correct them
    (new migration) before marketing a locality.
+6. Payments: `PAYMENTS_PROVIDER` is `razorpay` or `cashfree`; webhook URL and secret set at the gateway;
+   every operator taking online payments has an **active** payment account; VERIFY items above done
+   with a test-mode payment, a refund and a replayed webhook.

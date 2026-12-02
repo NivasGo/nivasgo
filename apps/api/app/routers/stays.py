@@ -7,7 +7,7 @@ import psycopg
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
-from app import consent, requests
+from app import consent, payments, requests
 from app.auth import OPS, CurrentUser, audit, load_stay, require
 from app.db import get_conn
 from app.errors import ApiError
@@ -161,19 +161,21 @@ def move_in(body: MoveInIn, user: CurrentUser = Depends(require(*OPS)),
         """INSERT INTO residents (operator_id, full_name, phone, gender, id_type, id_masked,
                id_reference, permanent_address, occupation, employer_or_institute,
                emergency_contact_name, emergency_contact_phone, consent_version, consent_at,
-               consent_method, consent_challenge_id)
-           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, now(), 'otp', %s)
+               consent_method, consent_challenge_id, language)
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, now(), 'otp', %s, %s)
            ON CONFLICT (operator_id, phone) DO UPDATE SET
                full_name = EXCLUDED.full_name, permanent_address = EXCLUDED.permanent_address,
                occupation = EXCLUDED.occupation, employer_or_institute = EXCLUDED.employer_or_institute,
                emergency_contact_name = EXCLUDED.emergency_contact_name,
                emergency_contact_phone = EXCLUDED.emergency_contact_phone,
                consent_version = EXCLUDED.consent_version, consent_at = now(),
-               consent_method = 'otp', consent_challenge_id = EXCLUDED.consent_challenge_id
+               consent_method = 'otp', consent_challenge_id = EXCLUDED.consent_challenge_id,
+               language = EXCLUDED.language
            RETURNING id""",
         (bed["operator_id"], r.full_name, r.phone, r.gender, r.id_type, r.id_masked, r.id_reference,
          r.permanent_address, r.occupation, r.employer_or_institute, r.emergency_contact_name,
-         r.emergency_contact_phone, challenge["notice_version"], challenge["id"]),
+         r.emergency_contact_phone, challenge["notice_version"], challenge["id"],
+         challenge["language"] if challenge["language"] in ("en", "te") else "te"),
     ).fetchone()
 
     stay = conn.execute(
@@ -187,6 +189,7 @@ def move_in(body: MoveInIn, user: CurrentUser = Depends(require(*OPS)),
         requests.set_actor(conn, user.id)
         conn.execute("UPDATE bookings SET status = 'moved_in', stay_id = %s WHERE id = %s",
                      (stay["id"], booking["id"]))
+        payments.credit_booking_amount(conn, booking, stay["id"], user.id)
 
     if body.deposit_paid and body.deposit_paise > 0:
         conn.execute(

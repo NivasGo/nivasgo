@@ -14,7 +14,7 @@ from fastapi.responses import Response
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field, field_validator
 
-from app import consent, listings, pdf
+from app import consent, listings, payments, pdf
 from app.auth import ANY_OPERATOR_USER, OPS, CurrentUser, audit, load_property, require, require_authenticated
 from app.config import settings
 from app.db import get_conn
@@ -933,30 +933,36 @@ class RemindIn(BaseModel):
 
 class Reminded(BaseModel):
     sent: int
+    with_pay_link: bool = Field(description="Each reminder carried a pay link (online payment is set up)")
 
 
 @router.post("/pending-rent/remind", response_model=Reminded)
 def remind_pending_rent(body: RemindIn, user: CurrentUser = Depends(require(*OPS)),
                         conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """A polite reminder to every resident with pending rent (at most once a day per PG)."""
+    """A polite reminder to every resident with pending rent (at most once a day per PG). With online
+    payment set up, each reminder carries a pay link for exactly the pending amount."""
     p = load_property(conn, user, body.property_id)
     ratelimit.hit(conn, "rent_reminder", str(p["id"]), (1, 20 * 3600))
     rows = conn.execute(
-        """SELECT res.phone, split_part(res.full_name, ' ', 1) AS name, sb.rent_outstanding_paise AS pending,
-                  coalesce(u.language, o.language) AS language
+        """SELECT s.id AS stay_id, res.phone, split_part(res.full_name, ' ', 1) AS name,
+                  sb.rent_outstanding_paise AS pending, res.language
            FROM stays s JOIN residents res ON res.id = s.resident_id JOIN beds b ON b.id = s.bed_id
            JOIN rooms r ON r.id = b.room_id JOIN stay_balances sb ON sb.stay_id = s.id
-           JOIN operators o ON o.id = res.operator_id LEFT JOIN users u ON u.phone = res.phone
            WHERE r.property_id = %s AND s.move_out_date IS NULL AND sb.rent_outstanding_paise > 0""",
         (p["id"],)).fetchall()
+    online = payments.online_status(conn, p["operator_id"])["available"]
     day = _today().isoformat()
     for r in rows:
-        notify(conn, event_key="rent.reminder", channels=["sms_dlt", "whatsapp"],
-               language=r["language"] if r["language"] in ("en", "te") else "te",
-               variables={"name": r["name"], "property": p["name"], "amount": fmt_paise(int(r["pending"]))},
-               to_phone=r["phone"], dedupe_key=f"rent-reminder:{p['id']}:{r['phone']}:{day}")
-    audit(conn, user.id, "pending_rent.remind", "property", str(p["id"]), {"count": len(rows)})
-    return {"sent": len(rows)}
+        variables = {"name": r["name"], "property": p["name"], "amount": fmt_paise(int(r["pending"]))}
+        event = "rent.reminder"
+        if online and r["pending"] >= 100:
+            _, variables["link"] = payments.create_link(conn, stay_id=r["stay_id"], purpose="rent",
+                                                        amount_paise=int(r["pending"]), actor_id=user.id)
+            event = "rent.payment_link"
+        notify(conn, event_key=event, channels=["sms_dlt", "whatsapp"], language=r["language"],
+               variables=variables, to_phone=r["phone"], dedupe_key=f"rent-reminder:{p['id']}:{r['phone']}:{day}")
+    audit(conn, user.id, "pending_rent.remind", "property", str(p["id"]), {"count": len(rows), "links": online})
+    return {"sent": len(rows), "with_pay_link": online}
 
 
 # --- onboarding ----------------------------------------------------------------------------------------

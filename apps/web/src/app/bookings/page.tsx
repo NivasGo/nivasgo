@@ -13,6 +13,8 @@ import { WEB_SESSION, currentUser, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { payBookingAction } from "@/app/payment/actions";
+import { PayButton } from "@/components/PayButton";
 import { PublicShell } from "@/components/PublicShell";
 import { AcceptTimeButton, CancelRequestButton, Countdown } from "@/components/RequestActions";
 import { roomTypeText } from "@/components/room-text";
@@ -241,10 +243,37 @@ function Detail({ locale, item }: { locale: Locale; item: Item }) {
           <b>
             <Countdown until={item.hold_expires_at} locale={locale} labelKey="bookings.heldLeft" />
           </b>
-          <span>
-            {t(locale, "bookings.payOwner", { amount: formatPaise(item.booking_amount_paise) })}
-          </span>
+          {item.pay_online ? (
+            <>
+              <PayButton
+                label={t(locale, "bookings.payOnline", {
+                  amount: formatPaise(item.booking_amount_paise),
+                })}
+                start={payBookingAction.bind(null, item.id)}
+                locale={locale}
+                className="flex h-11 items-center justify-center self-start rounded-control bg-teal-700 px-5 font-semibold text-ground"
+              />
+              <span className="text-caption">{t(locale, "bookings.payOnlineNote")}</span>
+            </>
+          ) : (
+            <span>
+              {t(locale, "bookings.payOwner", { amount: formatPaise(item.booking_amount_paise) })}
+            </span>
+          )}
         </div>
+      )}
+      {item.kind === "booking" && item.payment_status && (
+        <p className={item.payment_status === "paid" ? "text-available" : "text-ink-700"}>
+          {t(
+            locale,
+            item.payment_status === "paid"
+              ? "bookings.paidOnline"
+              : item.payment_status === "refunded"
+                ? "bookings.refunded"
+                : "bookings.refunding",
+            { amount: formatPaise(item.booking_amount_paise) },
+          )}
+        </p>
       )}
 
       {item.kind === "visit" && item.status === "new_time_proposed" && (

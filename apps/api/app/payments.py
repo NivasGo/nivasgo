@@ -1,0 +1,378 @@
+"""Online payments (docs/adr/0019): orders, webhook application, refunds, pay links, reconciliation.
+
+Rules:
+- A gateway webhook is applied only after its signature is verified, and at most once
+  (payment_events is unique per provider event id; effects are idempotent as well).
+- The ledger is the only record of what a resident owes or paid; a paid rent/deposit order adds
+  exactly one ledger row (unique per order). Booking amounts enter the ledger at move-in, as a
+  payment against rent (they are "adjusted against your first month's rent").
+- A payment that arrives for a booking that is no longer held is refunded in full automatically.
+- Refunds reverse the gateway transfer, so the operator's account funds them, never NivasGo.
+"""
+import hashlib
+import logging
+import secrets
+from datetime import UTC, datetime, timedelta
+from typing import Literal
+from uuid import UUID
+
+import psycopg
+
+from app import requests as rq
+from app.config import settings
+from app.errors import ApiError
+from app.integrations import payments as gw
+from app.money import rupees
+from app.notifications.service import notify
+
+log = logging.getLogger(__name__)
+Purpose = Literal["booking_amount", "rent", "deposit"]
+LEDGER_METHOD = {"upi": "upi", "card": "card", "netbanking": "netbanking", "wallet": "wallet", "other": "other"}
+
+
+def new_reference() -> str:
+    return f"ng_{secrets.token_hex(12)}"
+
+
+# --- accounts and fees ---------------------------------------------------------------------------
+
+def payment_account(conn: psycopg.Connection, operator_id: UUID, provider_name: str) -> dict | None:
+    """The operator's active account at this gateway. The simulated gateway opens one on demand."""
+    row = conn.execute("SELECT * FROM payment_accounts WHERE operator_id = %s AND provider = %s",
+                       (operator_id, provider_name)).fetchone()
+    if row is None and provider_name == "simulated" and not settings.is_production:
+        row = conn.execute(
+            """INSERT INTO payment_accounts (operator_id, provider, provider_account_id, status)
+               VALUES (%s, 'simulated', %s, 'active') ON CONFLICT DO NOTHING RETURNING *""",
+            (operator_id, f"sim_acc_{str(operator_id).replace('-', '')[:20]}")).fetchone()
+    return row if row and row["status"] == "active" else None
+
+
+def online_status(conn: psycopg.Connection, operator_id: UUID) -> dict:
+    """What the apps show: can this operator take online payments now, and if not, why."""
+    adapter = gw.provider()
+    if adapter.name == "none":
+        return {"available": False, "provider": None, "reason": "not_configured"}
+    acct = payment_account(conn, operator_id, adapter.name)
+    if acct is None:
+        pending = conn.execute("SELECT status FROM payment_accounts WHERE operator_id = %s AND provider = %s",
+                               (operator_id, adapter.name)).fetchone()
+        return {"available": False, "provider": adapter.name,
+                "reason": "account_pending" if pending else "no_account"}
+    return {"available": True, "provider": adapter.name, "reason": None}
+
+
+def platform_fee(conn: psycopg.Connection, purpose: Purpose, amount_paise: int) -> int:
+    s = conn.execute("SELECT * FROM platform_fee_settings").fetchone()
+    if not s or not s["enabled"] or purpose not in s["applies_to"] or s["fee_bps"] == 0:
+        return 0
+    return (amount_paise * s["fee_bps"] + 5_000) // 10_000  # integer rounding, half up
+
+
+# --- orders --------------------------------------------------------------------------------------
+
+def create_order(conn: psycopg.Connection, *, purpose: Purpose, property_id: UUID, amount_paise: int,
+                 expires_at: datetime, description: str, booking_id: UUID | None = None,
+                 stay_id: UUID | None = None, payer_user_id: UUID | None = None,
+                 customer_phone: str | None = None) -> tuple[dict, gw.Checkout]:
+    adapter = gw.provider()
+    prop = conn.execute("SELECT id, operator_id, name FROM properties WHERE id = %s", (property_id,)).fetchone()
+    acct = payment_account(conn, prop["operator_id"], adapter.name) if adapter.name != "none" else None
+    if acct is None:
+        raise ApiError(409, "online_payments_unavailable")
+    fee = platform_fee(conn, purpose, amount_paise)
+    reference = new_reference()
+    order = conn.execute(
+        """INSERT INTO payment_orders (reference, operator_id, property_id, purpose, booking_id, stay_id,
+               payer_user_id, amount_paise, platform_fee_paise, provider, payment_account_id, expires_at)
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING *""",
+        (reference, prop["operator_id"], property_id, purpose, booking_id, stay_id, payer_user_id, amount_paise,
+         fee, adapter.name, acct["id"], expires_at)).fetchone()
+    req = gw.OrderRequest(
+        reference=reference, amount_paise=amount_paise, transfer_paise=amount_paise - fee,
+        account_id=acct["provider_account_id"], purpose=purpose, description=description,
+        customer_id=f"ng_{hashlib.sha256(str(payer_user_id or stay_id).encode()).hexdigest()[:20]}",
+        customer_phone=customer_phone, return_url=f"{settings.web_base_url}/payment/{reference}")
+    try:
+        checkout = gw.call(adapter, "create_order", lambda: adapter.create_order(req))
+    except gw.PaymentProviderError:
+        raise ApiError(503, "payments_unavailable") from None
+    order = conn.execute("UPDATE payment_orders SET provider_order_id = %s WHERE id = %s RETURNING *",
+                         (checkout.provider_order_id, order["id"])).fetchone()
+    return order, checkout
+
+
+def payment_start(order: dict, start: gw.Checkout) -> dict:
+    return {"reference": order["reference"], "provider": start.provider, "amount_paise": order["amount_paise"],
+            "expires_at": order["expires_at"], "gateway": start.data}
+
+
+# --- applying gateway updates --------------------------------------------------------------------
+
+def _find_order(conn, u: gw.PaymentUpdate) -> dict | None:
+    if u.reference:
+        row = conn.execute("SELECT * FROM payment_orders WHERE reference = %s FOR UPDATE", (u.reference,)).fetchone()
+        if row:
+            return row
+    if u.provider_order_id:
+        row = conn.execute("SELECT * FROM payment_orders WHERE provider_order_id = %s FOR UPDATE",
+                           (u.provider_order_id,)).fetchone()
+        if row:
+            return row
+    if u.provider_payment_id:
+        return conn.execute("SELECT * FROM payment_orders WHERE provider_payment_id = %s FOR UPDATE",
+                            (u.provider_payment_id,)).fetchone()
+    return None
+
+
+def apply_update(conn: psycopg.Connection, provider_name: str, u: gw.PaymentUpdate) -> str:
+    """Applies one verified gateway update. Returns the outcome (also stored in payment_events).
+    A repeated event id returns 'duplicate' and changes nothing."""
+    if conn.execute("SELECT 1 FROM payment_events WHERE provider = %s AND provider_event_id = %s",
+                    (provider_name, u.event_id)).fetchone():
+        return "duplicate"
+    order = _find_order(conn, u)
+    if order is None or order["provider"] != provider_name:
+        outcome = "unmatched"
+    elif u.status == "paid":
+        outcome = _apply_paid(conn, order, u)
+    elif u.status == "failed":
+        cur = conn.execute("""UPDATE payment_orders SET status = 'failed', failure_code = %s
+                              WHERE id = %s AND status IN ('created', 'pending')""",
+                           (u.failure_code or "payment_failed", order["id"]))
+        outcome = "applied" if cur.rowcount else "ignored"
+    elif u.status == "pending":
+        cur = conn.execute("UPDATE payment_orders SET status = 'pending' WHERE id = %s AND status = 'created'",
+                           (order["id"],))
+        outcome = "applied" if cur.rowcount else "ignored"
+    elif u.status in ("refund_processed", "refund_failed"):
+        outcome = _apply_refund_update(conn, order, u)
+    else:
+        outcome = "ignored"
+    conn.execute(
+        """INSERT INTO payment_events (provider, provider_event_id, event_type, payment_order_id,
+               provider_payment_id, amount_paise, outcome) VALUES (%s,%s,%s,%s,%s,%s,%s)""",
+        (provider_name, u.event_id, u.event_type, order["id"] if order else None, u.provider_payment_id,
+         u.amount_paise, outcome))
+    return outcome
+
+
+def _apply_paid(conn, order: dict, u: gw.PaymentUpdate) -> str:
+    if order["status"] in ("paid", "refunded"):
+        return "ignored"  # already applied (a replay with a new event id, or a poll)
+    if u.amount_paise != order["amount_paise"] or not u.provider_payment_id:
+        log.error("payment amount mismatch on order %s (expected %s)", order["id"], order["amount_paise"])
+        return "ignored"
+    order = conn.execute(
+        """UPDATE payment_orders SET status = 'paid', provider_payment_id = %s, method = %s, paid_at = now(),
+               failure_code = NULL WHERE id = %s RETURNING *""",
+        (u.provider_payment_id, u.method or "other", order["id"])).fetchone()
+
+    if order["purpose"] == "booking_amount":
+        booking = conn.execute("SELECT * FROM bookings WHERE id = %s FOR UPDATE", (order["booking_id"],)).fetchone()
+        if booking["status"] == "accepted":
+            rq.confirm_booking(conn, order["payer_user_id"], booking, order["provider_payment_id"])
+            return "applied"
+        # Expired, cancelled, or already paid by another order: the money goes straight back.
+        start_refund(conn, order, "The bed was no longer held for you when this payment arrived.", None)
+        return "refund_started"
+
+    entry_type = "payment" if order["purpose"] == "rent" else "deposit_received"
+    conn.execute(
+        """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, method, external_ref, payment_order_id)
+           VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING""",
+        (order["stay_id"], entry_type, order["amount_paise"], LEDGER_METHOD[order["method"]],
+         order["provider_payment_id"], order["id"]))
+    conn.execute("UPDATE payment_links SET status = 'paid' WHERE payment_order_id = %s AND status = 'active'",
+                 (order["id"],))
+    _send_receipt(conn, order)
+    return "applied"
+
+
+def _send_receipt(conn, order: dict) -> None:
+    row = conn.execute(
+        """SELECT res.phone, res.language, p.name AS property, d.number
+           FROM ledger_entries le JOIN ledger_documents d ON d.ledger_entry_id = le.id
+           JOIN stays s ON s.id = le.stay_id JOIN residents res ON res.id = s.resident_id
+           JOIN properties p ON p.id = %s
+           WHERE le.payment_order_id = %s AND le.entry_type <> 'reversal'""",
+        (order["property_id"], order["id"])).fetchone()
+    if row:
+        notify(conn, event_key="payment.receipt", channels=["sms_dlt", "whatsapp"], language=row["language"],
+               variables={"amount": rupees(order["amount_paise"]), "property": row["property"],
+                          "number": row["number"]},
+               to_phone=row["phone"], dedupe_key=f"receipt:{order['id']}")
+
+
+# --- refunds -------------------------------------------------------------------------------------
+
+def start_refund(conn: psycopg.Connection, order: dict, reason: str, actor_id: UUID | None) -> dict:
+    """Full refund of a paid order. The gateway call is made now; if it fails, the refund stays
+    'requested' and the reconciliation job retries it."""
+    if order["status"] != "paid":
+        raise ApiError(409, "payment_not_refundable")
+    refund = conn.execute(
+        """INSERT INTO refunds (payment_order_id, amount_paise, reason, created_by)
+           VALUES (%s, %s, %s, %s) ON CONFLICT DO NOTHING RETURNING *""",
+        (order["id"], order["amount_paise"], reason, actor_id)).fetchone()
+    if refund is None:
+        raise ApiError(409, "refund_exists")
+    _send_refund_notice(conn, order, reason)
+    return _call_refund(conn, order, refund)
+
+
+def _call_refund(conn, order: dict, refund: dict) -> dict:
+    adapter = gw.provider(order["provider"])
+    acct = conn.execute("SELECT provider_account_id FROM payment_accounts WHERE id = %s",
+                        (order["payment_account_id"],)).fetchone()
+    try:
+        result = gw.call(adapter, "refund", lambda: adapter.refund(
+            reference=order["reference"], provider_order_id=order["provider_order_id"],
+            provider_payment_id=order["provider_payment_id"], amount_paise=refund["amount_paise"],
+            transfer_paise=refund["amount_paise"] - order["platform_fee_paise"],
+            account_id=acct["provider_account_id"], refund_ref=f"rf_{str(refund['id']).replace('-', '')[:24]}",
+            reason=refund["reason"]))
+    except gw.PaymentProviderError as e:
+        log.warning("refund %s not started: %s", refund["id"], e.code)
+        return conn.execute("UPDATE refunds SET failure_code = %s, updated_at = now() WHERE id = %s RETURNING *",
+                            (e.code, refund["id"])).fetchone()
+    refund = conn.execute(
+        """UPDATE refunds SET provider_refund_id = %s, status = %s, failure_code = NULL, updated_at = now()
+           WHERE id = %s RETURNING *""", (result.provider_refund_id, result.status, refund["id"])).fetchone()
+    if result.status == "processed":
+        conn.execute("UPDATE payment_orders SET status = 'refunded' WHERE id = %s AND status = 'paid'",
+                     (order["id"],))
+    return refund
+
+
+def _apply_refund_update(conn, order: dict, u: gw.PaymentUpdate) -> str:
+    refund = conn.execute(
+        """SELECT * FROM refunds WHERE payment_order_id = %s AND status IN ('requested', 'processing')
+           ORDER BY created_at DESC LIMIT 1 FOR UPDATE""", (order["id"],)).fetchone()
+    if refund is None:
+        return "ignored"
+    if u.status == "refund_processed":
+        conn.execute("""UPDATE refunds SET status = 'processed', provider_refund_id = coalesce(provider_refund_id, %s),
+                        updated_at = now() WHERE id = %s""", (u.provider_refund_id, refund["id"]))
+        conn.execute("UPDATE payment_orders SET status = 'refunded' WHERE id = %s AND status = 'paid'",
+                     (order["id"],))
+    else:
+        conn.execute("UPDATE refunds SET status = 'failed', failure_code = 'gateway_failed', updated_at = now() "
+                     "WHERE id = %s", (refund["id"],))
+    return "applied"
+
+
+def _send_refund_notice(conn, order: dict, reason: str) -> None:
+    if order["payer_user_id"] is None:
+        return
+    p = conn.execute("SELECT name FROM properties WHERE id = %s", (order["property_id"],)).fetchone()
+    rq._send(conn, order["payer_user_id"], "payment.refund",
+             {"amount": rupees(order["amount_paise"]), "property": p["name"], "reason": reason},
+             dedupe=f"refund:{order['id']}")
+
+
+def on_booking_closed(conn: psycopg.Connection, booking_id: UUID, by: Literal["owner", "tenant", "system"],
+                      actor_id: UUID | None) -> None:
+    """A confirmed (paid) booking was cancelled: refund the booking amount, unless the tenant cancelled
+    and BOOKING_REFUND_ON_TENANT_CANCEL=none."""
+    order = conn.execute("SELECT * FROM payment_orders WHERE booking_id = %s AND status = 'paid' FOR UPDATE",
+                         (booking_id,)).fetchone()
+    if order is None or (by == "tenant" and settings.booking_refund_on_tenant_cancel == "none"):
+        return
+    reason = ("The PG cancelled your booking." if by == "owner" else "You cancelled your booking.")
+    start_refund(conn, order, reason, actor_id)
+
+
+# --- booking amount at move-in -------------------------------------------------------------------
+
+def credit_booking_amount(conn: psycopg.Connection, booking: dict, stay_id: UUID, actor_id: UUID) -> None:
+    """The booking amount counts as rent already paid (it is adjusted against the first month)."""
+    if booking["booking_amount_paise"] <= 0:
+        return
+    order = conn.execute("SELECT * FROM payment_orders WHERE booking_id = %s AND status = 'paid'",
+                         (booking["id"],)).fetchone()
+    if order:
+        conn.execute(
+            """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, method, external_ref, payment_order_id,
+                   reason, created_by)
+               VALUES (%s, 'payment', %s, %s, %s, %s, 'Booking amount', %s)""",
+            (stay_id, order["amount_paise"], LEDGER_METHOD[order["method"]], order["provider_payment_id"],
+             order["id"], actor_id))
+    elif booking.get("paid_reference"):  # marked received by the owner (paid to the PG directly)
+        conn.execute(
+            """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, method, external_ref, reason, created_by)
+               VALUES (%s, 'payment', %s, 'other', %s, 'Booking amount', %s)""",
+            (stay_id, booking["booking_amount_paise"], f"booking:{booking['id']}", actor_id))
+
+
+# --- pay links -----------------------------------------------------------------------------------
+
+def token_hash(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def create_link(conn: psycopg.Connection, *, stay_id: UUID, purpose: Literal["rent", "deposit"],
+                amount_paise: int, actor_id: UUID) -> tuple[dict, str]:
+    """A new pay link for this stay; earlier active links for the same purpose are cancelled."""
+    conn.execute("UPDATE payment_links SET status = 'cancelled' WHERE stay_id = %s AND purpose = %s "
+                 "AND status = 'active'", (stay_id, purpose))
+    token = secrets.token_urlsafe(16)
+    link = conn.execute(
+        """INSERT INTO payment_links (token_hash, stay_id, purpose, amount_paise, expires_at, created_by)
+           VALUES (%s, %s, %s, %s, now() + make_interval(days => %s), %s) RETURNING *""",
+        (token_hash(token), stay_id, purpose, amount_paise, settings.pay_link_days, actor_id)).fetchone()
+    return link, f"{settings.web_base_url}/pay/{token}"
+
+
+def link_by_token(conn: psycopg.Connection, token: str, *, lock: bool = False) -> dict:
+    if not (16 <= len(token) <= 64):
+        raise ApiError(404, "pay_link_not_found")
+    row = conn.execute(
+        f"""SELECT l.*, p.id AS property_id, p.name AS property, p.operator_id, s.move_out_date,
+                   res.phone AS resident_phone
+            FROM payment_links l JOIN stays s ON s.id = l.stay_id JOIN beds b ON b.id = s.bed_id
+            JOIN rooms r ON r.id = b.room_id JOIN properties p ON p.id = r.property_id
+            JOIN residents res ON res.id = s.resident_id
+            WHERE l.token_hash = %s {'FOR UPDATE OF l' if lock else ''}""", (token_hash(token),)).fetchone()
+    if row is None:
+        raise ApiError(404, "pay_link_not_found")
+    if row["status"] == "active" and row["expires_at"] < datetime.now(UTC):
+        row["status"] = "expired"
+    return row
+
+
+# --- reconciliation (worker) ---------------------------------------------------------------------
+
+def reconcile(conn: psycopg.Connection, *, older_than: timedelta = timedelta(minutes=5)) -> dict:
+    """Catches up on missed webhooks, expires stale orders and links, retries refunds that did not
+    reach the gateway. Safe to run repeatedly; every change goes through apply_update."""
+    counts = {"checked": 0, "applied": 0, "expired": 0, "refunds_retried": 0}
+    stale = conn.execute(
+        """SELECT * FROM payment_orders WHERE status IN ('created', 'pending') AND provider_order_id IS NOT NULL
+             AND created_at < now() - %s AND created_at > now() - interval '3 days'
+           ORDER BY created_at LIMIT 200""", (older_than,)).fetchall()
+    for order in stale:
+        adapter = gw.provider(order["provider"])
+        try:
+            updates = gw.call(adapter, "fetch_status",
+                              lambda a=adapter, o=order: a.fetch_status(o["reference"], o["provider_order_id"]))
+        except gw.PaymentProviderError:
+            continue
+        counts["checked"] += 1
+        for u in sorted(updates, key=lambda x: x.status != "paid"):  # a success wins over earlier failures
+            u.reference = u.reference or order["reference"]
+            if apply_update(conn, order["provider"], u) in ("applied", "refund_started"):
+                counts["applied"] += 1
+        conn.commit()
+    cur = conn.execute("""UPDATE payment_orders SET status = 'expired'
+                          WHERE status IN ('created', 'pending') AND expires_at < now() - interval '30 minutes'""")
+    counts["expired"] = cur.rowcount
+    conn.execute("UPDATE payment_links SET status = 'expired' WHERE status = 'active' AND expires_at < now()")
+    for refund in conn.execute(
+            """SELECT r.* FROM refunds r WHERE r.status = 'requested' AND r.created_at < now() - %s
+               ORDER BY r.created_at LIMIT 50""", (older_than,)).fetchall():
+        order = conn.execute("SELECT * FROM payment_orders WHERE id = %s", (refund["payment_order_id"],)).fetchone()
+        _call_refund(conn, order, refund)
+        counts["refunds_retried"] += 1
+    conn.commit()
+    return counts

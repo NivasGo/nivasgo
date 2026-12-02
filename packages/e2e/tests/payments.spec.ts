@@ -1,0 +1,207 @@
+import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import {
+  SEED_OWNER_PHONE,
+  WEB_URL,
+  clearRateLimits,
+  messageFromMailpit,
+  randomPhone,
+} from "../stack";
+import { en, loginWithOtp, openOwnerPage, useEnglish } from "./helpers";
+
+// Phase 6: online payments through the simulated gateway (the same webhook path as Razorpay/Cashfree).
+// Uses the seeded "Sri Sai Ladies Hostel" (owner +91 90000 10001).
+
+const PG = "Sri Sai Ladies Hostel";
+const shot = (page: Page, name: string) =>
+  page.screenshot({
+    path: `screenshots/phase-6/${name}.jpg`,
+    type: "jpeg",
+    quality: 70,
+    fullPage: true,
+  });
+
+const opened: BrowserContext[] = [];
+test.afterEach(async () => {
+  await Promise.all(opened.splice(0).map((c) => c.close()));
+});
+
+async function newPage(browser: Browser, viewport = { width: 1280, height: 900 }) {
+  const context = await browser.newContext({ viewport });
+  opened.push(context);
+  await useEnglish(context);
+  return context.newPage();
+}
+
+async function personPage(
+  browser: Browser,
+  phone: string,
+  viewport?: { width: number; height: number },
+) {
+  const page = await newPage(browser, viewport);
+  if (phone === SEED_OWNER_PHONE) clearRateLimits();
+  await loginWithOtp(page, WEB_URL, phone);
+  await expect(page).not.toHaveURL(/\/login/);
+  return page;
+}
+
+test("booking amount: the tenant pays online and the booking is confirmed by the gateway webhook", async ({
+  browser,
+}) => {
+  const name = `Meera${Date.now() % 100000} E2E`;
+  const tenant = await personPage(browser, randomPhone(), { width: 390, height: 844 });
+  await tenant.goto(`${WEB_URL}/search?city=hyderabad&q=sri%20sai%20ladies`);
+  await tenant.locator("main article h2 a", { hasText: PG }).first().click();
+  await tenant
+    .getByRole("link", { name: en("requestToBook") })
+    .first()
+    .click();
+  await tenant.getByLabel(en("request.yourName")).fill(name);
+  await tenant.getByLabel(en("book.occupation")).fill("Analyst");
+  await tenant.getByLabel(en("book.consent")).check();
+  await tenant
+    .locator("form")
+    .getByRole("button", { name: en("requestToBook") })
+    .click();
+  await expect(tenant).toHaveURL(/\/bookings\?sent=1/);
+
+  const owner = await personPage(browser, SEED_OWNER_PHONE);
+  await openOwnerPage(owner, "/owner/requests", PG);
+  const card = owner
+    .locator("article", { hasText: `${name.split(" ")[0]} · ${en("request.kind.booking")}` })
+    .filter({ hasText: "Analyst" });
+  await card.getByRole("button", { name: /Accept & hold/ }).click();
+  await expect(card.getByText(en("booking.accepted"))).toBeVisible();
+
+  await tenant.reload({ waitUntil: "networkidle" });
+  const detail = tenant.getByRole("region", { name: PG }).first();
+  const pay = detail.getByRole("button", { name: /^Pay ₹[\d,]+ booking amount$/ });
+  await expect(pay).toBeVisible();
+  await shot(tenant, "booking-pay-phone");
+  await pay.click();
+
+  // Simulated gateway page -> Pay -> back on NivasGo, confirmed by the signed webhook.
+  await expect(tenant).toHaveURL(/\/pay\/simulated\/ng_[0-9a-f]{24}$/);
+  await expect(tenant.getByText(en("sim.note"))).toBeVisible();
+  await shot(tenant, "simulated-gateway-phone");
+  await tenant.getByRole("button", { name: en("sim.pay") }).click();
+  await expect(tenant).toHaveURL(/\/payment\/ng_[0-9a-f]{24}$/);
+  await expect(tenant.getByRole("status")).toContainText(en("payment.paidBooking"));
+  await shot(tenant, "payment-confirmed-phone");
+
+  await tenant.goto(`${WEB_URL}/bookings`, { waitUntil: "networkidle" });
+  await expect(detail.getByText(/Booking amount ₹[\d,]+ paid online\./)).toBeVisible();
+  await expect(detail.getByText(en("step.paid"))).toBeVisible();
+  await owner.reload({ waitUntil: "networkidle" });
+  await expect(card.getByText(en("booking.confirmed"))).toBeVisible();
+
+  // The owner cancels the paid booking: the booking amount is refunded automatically (and the
+  // bed is free again for the next run).
+  await card.getByLabel(en("decline.reasonLabel")).fill("Rooms closed for repairs");
+  await card.getByRole("button", { name: en("owner.cancelBooking") }).click();
+  await expect(card.getByRole("button", { name: en("owner.cancelBooking") })).toHaveCount(0);
+  await tenant.reload({ waitUntil: "networkidle" });
+  await expect(detail.getByText(/₹[\d,]+ refunded to the account you paid from\./)).toBeVisible();
+  await shot(tenant, "booking-refunded-phone");
+});
+
+test("a failed payment takes nothing and can be tried again", async ({ browser }) => {
+  const name = `Nisha${Date.now() % 100000} E2E`;
+  const tenant = await personPage(browser, randomPhone());
+  await tenant.goto(`${WEB_URL}/search?city=hyderabad&q=sri%20sai%20ladies`);
+  await tenant.locator("main article h2 a", { hasText: PG }).first().click();
+  await tenant
+    .getByRole("link", { name: en("requestToBook") })
+    .first()
+    .click();
+  await tenant.getByLabel(en("request.yourName")).fill(name);
+  await tenant.getByLabel(en("book.consent")).check();
+  await tenant
+    .locator("form")
+    .getByRole("button", { name: en("requestToBook") })
+    .click();
+  await expect(tenant).toHaveURL(/\/bookings\?sent=1/);
+  const owner = await personPage(browser, SEED_OWNER_PHONE);
+  await openOwnerPage(owner, "/owner/requests", PG);
+  const card = owner.locator("article", {
+    hasText: `${name.split(" ")[0]} · ${en("request.kind.booking")}`,
+  });
+  await card.getByRole("button", { name: /Accept & hold/ }).click();
+  await expect(card.getByText(en("booking.accepted"))).toBeVisible();
+
+  await tenant.reload({ waitUntil: "networkidle" });
+  await tenant
+    .getByRole("button", { name: /^Pay ₹[\d,]+ booking amount$/ })
+    .first()
+    .click();
+  await tenant.getByRole("button", { name: en("sim.fail") }).click();
+  await expect(tenant.locator("main").getByRole("alert")).toContainText(en("payment.failed"));
+  await expect(tenant.locator("main").getByRole("alert")).toContainText(en("payment.noMoneyTaken"));
+  await tenant.getByRole("link", { name: en("payment.tryAgain") }).click();
+  await expect(
+    tenant.getByRole("button", { name: /^Pay ₹[\d,]+ booking amount$/ }).first(),
+  ).toBeVisible();
+
+  // Clean up: the tenant cancels, which releases the held bed.
+  await tenant
+    .getByRole("button", { name: en("request.cancel") })
+    .first()
+    .click();
+  await tenant
+    .getByRole("dialog")
+    .getByRole("button", { name: en("request.cancel") })
+    .click();
+  await expect(tenant.getByRole("button", { name: /^Pay ₹[\d,]+ booking amount$/ })).toHaveCount(0);
+});
+
+test("rent: the owner sends a pay link, the resident pays without logging in, receipt and owner view", async ({
+  browser,
+}) => {
+  const owner = await personPage(browser, SEED_OWNER_PHONE);
+  await openOwnerPage(owner, "/owner/payments", PG);
+  await expect(owner.getByText(`✓ ${en("oc.pay.onlineOn")}`)).toBeVisible();
+
+  // Make sure someone owes rent this month (safe to repeat), then send them a link.
+  const billRun = owner.getByRole("button", { name: en("oc.pay.billRun") });
+  await billRun.click();
+  await expect(owner.getByText(en("oc.pay.billed"))).toBeVisible();
+  await owner.reload({ waitUntil: "networkidle" });
+  const since = new Date();
+  await owner
+    .getByRole("button", { name: en("oc.pay.sendLink") })
+    .first()
+    .click();
+  await expect(owner.getByText(/Pay link sent to .+ by SMS\/WhatsApp\./)).toBeVisible();
+  await shot(owner, "owner-payments");
+
+  const text = await messageFromMailpit("rent.payment_link to", since);
+  const url = /https?:\/\/\S+\/pay\/[A-Za-z0-9_-]{16,64}/.exec(text)?.[0];
+  expect(url, "pay link in the message").toBeTruthy();
+  const path = new URL(url!).pathname;
+
+  // The resident opens the link on a phone, with no NivasGo account.
+  const resident = await newPage(browser, { width: 360, height: 780 });
+  await resident.goto(`${WEB_URL}${path}`);
+  await expect(resident.getByRole("heading", { level: 1, name: en("pay.title") })).toBeVisible();
+  await expect(resident.getByText(PG)).toBeVisible();
+  await shot(resident, "pay-link-phone");
+  await resident.getByRole("button", { name: /^Pay ₹[\d,]+$/ }).click();
+  await resident.getByRole("button", { name: en("sim.pay") }).click();
+  await expect(resident.getByRole("status")).toContainText(en("payment.paidRent"));
+
+  await resident.goto(`${WEB_URL}${path}`);
+  await expect(resident.getByRole("status")).toContainText(
+    /Paid\. Receipt RCT\/\d{4}-\d{2}\/\d{6}\./,
+  );
+  const [download] = await Promise.all([
+    resident.waitForEvent("download"),
+    resident.getByRole("link", { name: en("pay.receipt") }).click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/^RCT-\d{4}-\d{2}-\d{6}\.pdf$/);
+  // A paid link cannot be paid again.
+  await expect(resident.getByRole("button", { name: /^Pay ₹/ })).toHaveCount(0);
+
+  await owner.reload({ waitUntil: "networkidle" });
+  const recent = owner.locator("li", { hasText: en("oc.pay.viaOnline") }).first();
+  await expect(recent).toBeVisible();
+  await expect(recent.getByRole("link", { name: /^Receipt RCT\// })).toBeVisible();
+});

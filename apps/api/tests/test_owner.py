@@ -3,6 +3,7 @@ from datetime import date, timedelta
 
 import pytest
 
+from app.config import settings
 from tests.conftest import make_user, resident
 from tests.test_bookings import booking_body
 
@@ -227,12 +228,14 @@ def test_residents_are_audited_and_exports_work(client, db, world, pg):
     assert nov["rent_billed_paise"] == 750000 and 0 < nov["occupancy_percent"] <= 100
 
 
-def test_pending_rent_reminder_is_rate_limited(client, db, world, pg):
+def test_pending_rent_reminder_is_rate_limited(client, db, world, pg, monkeypatch):
+    monkeypatch.setattr(settings, "payments_provider", "none")  # plain reminder (pay links: test_payments.py)
     h = world["owner"]["h"]
     client.post("/v1/stays/move-in", headers=h, json={"bed_id": pg["r102"]["beds"][0]["id"],
                                                       "resident": resident(), "move_in_date": "2026-10-01"})
     client.post("/v1/billing/run", headers=h, json={"period": "2026-11"})
-    assert client.post("/v1/pending-rent/remind", headers=h, json={"property_id": pg["id"]}).json() == {"sent": 1}
+    r = client.post("/v1/pending-rent/remind", headers=h, json={"property_id": pg["id"]})
+    assert r.json() == {"sent": 1, "with_pay_link": False}
     v = outbox_vars(db, "rent.reminder")[-1]
     assert v == {"name": "Priya", "property": "Sri Sai Ladies Hostel", "amount": "₹7,500"}
     assert client.post("/v1/pending-rent/remind", headers=h, json={"property_id": pg["id"]}).status_code == 429

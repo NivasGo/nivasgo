@@ -12,6 +12,7 @@ import psycopg
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field, field_validator
 
+from app import payments as pay
 from app import requests as rq
 from app.auth import CurrentUser, audit, require
 from app.db import get_conn
@@ -220,6 +221,9 @@ class TenantBooking(BaseModel):
     listing: ListingRef
     contact: Contact | None = Field(description="Address and phone, only once the booking is accepted")
     events: list[RequestEvent]
+    pay_online: bool = Field(default=False, description="The booking amount can be paid online now")
+    payment_status: Literal["paid", "refund_processing", "refunded"] | None = Field(
+        default=None, description="Online payment of the booking amount, if any")
 
 
 def _bed_ref(conn, bed_id: UUID | None) -> dict | None:
@@ -232,9 +236,23 @@ def _bed_ref(conn, bed_id: UUID | None) -> dict | None:
 def _tenant_booking(conn, b: dict) -> dict:
     ref = _listing_ref(conn, b["property_id"])
     reveal = b["status"] in rq.BOOKING_REVEALS
+    paid = conn.execute(
+        """SELECT o.status::text AS status, (SELECT r.status FROM refunds r WHERE r.payment_order_id = o.id
+                   ORDER BY r.created_at DESC LIMIT 1) AS refund
+           FROM payment_orders o WHERE o.booking_id = %s AND o.status IN ('paid', 'refunded')
+           ORDER BY o.paid_at DESC LIMIT 1""", (b["id"],)).fetchone()
+    payment_status = None
+    if paid:
+        refunding = paid["refund"] in ("requested", "processing")
+        payment_status = "refunded" if paid["status"] == "refunded" else "refund_processing" if refunding else "paid"
+    pay_online = False
+    if b["status"] == "accepted" and b["booking_amount_paise"] >= 100:
+        op = conn.execute("SELECT operator_id FROM properties WHERE id = %s", (b["property_id"],)).fetchone()
+        pay_online = pay.online_status(conn, op["operator_id"])["available"]
     return b | {"listing": ref, "bed": _bed_ref(conn, b["bed_id"]),
                 "contact": {"address": ref["address"], "phone": ref["phone"]} if reveal else None,
-                "events": _events(conn, "booking_id", b["id"])}
+                "events": _events(conn, "booking_id", b["id"]), "pay_online": pay_online,
+                "payment_status": payment_status}
 
 
 @router.post("/bookings", status_code=201, response_model=TenantBooking)
@@ -257,6 +275,7 @@ def cancel_booking(booking_id: UUID, body: Reason, user: CurrentUser = Depends(r
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     b = rq.cancel_booking(conn, user.id, rq.booking_for_tenant(conn, user.id, booking_id, lock=True), body.reason,
                           "tenant")
+    pay.on_booking_closed(conn, b["id"], "tenant", user.id)
     return _tenant_booking(conn, b)
 
 
@@ -286,10 +305,8 @@ class OpenRequests(BaseModel):
 
 
 @router.get("/me/open-requests", response_model=OpenRequests)
-def my_open_requests(
-    user: CurrentUser = Depends(require("tenant")),
-    conn: psycopg.Connection = Depends(get_conn, scope="function"),
-):
+def my_open_requests(user: CurrentUser = Depends(require("tenant")),
+                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     from app.config import settings
     return {"open": rq._open_count(conn, user.id), "limit": settings.max_open_requests}
 
@@ -482,4 +499,5 @@ def owner_cancel_booking(booking_id: UUID, body: Reason, user: CurrentUser = Dep
                          conn: psycopg.Connection = Depends(get_conn, scope="function")):
     rq.cancel_booking(conn, user.id, rq.booking_for_operator(conn, user.operator_ids, booking_id, lock=True),
                       body.reason, "owner")
+    pay.on_booking_closed(conn, booking_id, "owner", user.id)
     return _owner_action(conn, user, "cancel", "booking", booking_id)

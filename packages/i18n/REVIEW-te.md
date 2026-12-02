@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 786 to review
+## UI strings (packages/i18n/src/te.ts): 856 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -795,6 +795,76 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.aadhaar_not_masked` | Only masked Aadhaar from UIDAI is allowed. | UIDAI నుండి మాస్క్ చేసిన ఆధార్ మాత్రమే అనుమతి. | |
 | `error.bed_conflict` | This bed is already taken for those dates. | ఈ తేదీలకు ఈ బెడ్ ఇప్పటికే తీసుకున్నారు. | |
 | `error.locality_not_found_owner` | Choose a locality from the list. | జాబితా నుండి ప్రాంతం ఎంచుకోండి. | |
+| `bookings.payOnline` | Pay {amount} booking amount | {amount} బుకింగ్ మొత్తం చెల్లించండి | |
+| `bookings.payOnlineNote` | UPI, cards or net banking. It goes straight to the PG's bank account and is adjusted against your first month's rent. | UPI, కార్డులు లేదా నెట్ బ్యాంకింగ్. డబ్బు నేరుగా PG బ్యాంక్ ఖాతాకు వెళ్తుంది, మీ మొదటి నెల అద్దెలో సర్దుబాటు అవుతుంది. | |
+| `bookings.paidOnline` | Booking amount {amount} paid online. | బుకింగ్ మొత్తం {amount} ఆన్‌లైన్‌లో చెల్లించారు. | |
+| `bookings.refunding` | Refund of {amount} is on its way to the account you paid from (3–7 working days). | {amount} వాపసు మీరు చెల్లించిన ఖాతాకు వస్తోంది (3–7 పని దినాలు). | |
+| `bookings.refunded` | {amount} refunded to the account you paid from. | {amount} మీరు చెల్లించిన ఖాతాకు వాపసు చేశాం. | |
+| `payment.title` | Payment | చెల్లింపు | |
+| `payment.confirming` | Confirming your payment with the bank… | బ్యాంక్‌తో మీ చెల్లింపును నిర్ధారిస్తున్నాం… | |
+| `payment.stillWaiting` | The bank has not confirmed yet. We will send you an SMS as soon as it does. | బ్యాంక్ ఇంకా నిర్ధారించలేదు. నిర్ధారించిన వెంటనే మీకు SMS పంపుతాం. | |
+| `payment.dontPayTwice` | Please don't pay {amount} again while we wait. | వేచి ఉండగా దయచేసి {amount} మళ్లీ చెల్లించవద్దు. | |
+| `payment.paid` | {amount} paid | {amount} చెల్లించారు | |
+| `payment.paidBooking` | Your booking is confirmed. The PG's address and phone are in Bookings & visits. | మీ బుకింగ్ నిర్ధారించబడింది. PG చిరునామా, ఫోన్ బుకింగ్‌లు & సందర్శనలులో ఉన్నాయి. | |
+| `payment.paidRent` | Thank you. Your receipt has been sent by SMS. | ధన్యవాదాలు. మీ రసీదు SMS ద్వారా పంపబడింది. | |
+| `payment.refunding` | A refund of {amount} is on its way to the account you paid from. | {amount} వాపసు మీరు చెల్లించిన ఖాతాకు వస్తోంది. | |
+| `payment.refunded` | {amount} was refunded to the account you paid from. | {amount} మీరు చెల్లించిన ఖాతాకు వాపసు చేశాం. | |
+| `payment.failed` | The payment did not go through. | చెల్లింపు పూర్తి కాలేదు. | |
+| `payment.expired` | This payment timed out. | ఈ చెల్లింపు సమయం ముగిసింది. | |
+| `payment.noMoneyTaken` | Nothing was charged. If your bank shows a debit, it is returned automatically. | డబ్బు తీసుకోలేదు. మీ బ్యాంక్‌లో డెబిట్ కనిపిస్తే, అది ఆటోమేటిక్‌గా తిరిగి వస్తుంది. | |
+| `payment.tryAgain` | Try again from Bookings & visits | బుకింగ్‌లు & సందర్శనలు నుండి మళ్లీ ప్రయత్నించండి | |
+| `pay.title` | Pay rent | అద్దె చెల్లించండి | |
+| `pay.titleDeposit` | Pay deposit | డిపాజిట్ చెల్లించండి | |
+| `pay.button` | Pay {amount} | {amount} చెల్లించండి | |
+| `pay.validTill` | Link valid till {date} | లింక్ {date} వరకు చెల్లుతుంది | |
+| `pay.paid` | Paid. Receipt {number}. | చెల్లించారు. రసీదు {number}. | |
+| `pay.receipt` | Download receipt (PDF) | రసీదు డౌన్‌లోడ్ (PDF) | |
+| `pay.expired` | This link has expired. Ask your PG for a new one. | ఈ లింక్ గడువు ముగిసింది. కొత్తది కోసం మీ PGని అడగండి. | |
+| `pay.replaced` | This link is no longer valid. Use the latest link your PG sent. | ఈ లింక్ ఇక చెల్లదు. మీ PG పంపిన తాజా లింక్ ఉపయోగించండి. | |
+| `pay.unavailable` | Online payment is not available for this PG right now. Please pay the PG directly. | ఈ PGకి ఇప్పుడు ఆన్‌లైన్ చెల్లింపు అందుబాటులో లేదు. దయచేసి నేరుగా PGకి చెల్లించండి. | |
+| `pay.inProgress` | A payment for this link may be in progress. If you already paid, wait for the SMS receipt. | ఈ లింక్‌కు చెల్లింపు జరుగుతూ ఉండవచ్చు. ఇప్పటికే చెల్లించి ఉంటే, SMS రసీదు కోసం వేచి ఉండండి. | |
+| `pay.secure` | Secure payment by UPI, card or net banking. It goes straight to the PG's bank account; NivasGo never holds it. | UPI, కార్డు లేదా నెట్ బ్యాంకింగ్‌తో సురక్షిత చెల్లింపు. డబ్బు నేరుగా PG బ్యాంక్ ఖాతాకు వెళ్తుంది; NivasGo దాన్ని ఎప్పుడూ ఉంచుకోదు. | |
+| `sim.title` | Test payment | పరీక్ష చెల్లింపు | |
+| `sim.note` | Test mode: this page stands in for the payment gateway. Nothing is charged. | పరీక్ష విధానం: ఈ పేజీ చెల్లింపు గేట్‌వేకు బదులు. నిజమైన డబ్బు కదలదు. | |
+| `sim.pay` | Pay (test) | చెల్లించండి (పరీక్ష) | |
+| `sim.fail` | Fail the payment (test) | చెల్లింపు విఫలం చేయండి (పరీక్ష) | |
+| `sim.done` | This test payment is already complete. | ఈ పరీక్ష చెల్లింపు ఇప్పటికే పూర్తయింది. | |
+| `oc.pay.online` | Online payments | ఆన్‌లైన్ చెల్లింపులు | |
+| `oc.pay.onlineOn` | On. Residents pay by UPI, card or net banking; payments settle straight to your bank account. | ఆన్. నివాసితులు UPI, కార్డు లేదా నెట్ బ్యాంకింగ్‌తో చెల్లిస్తారు; డబ్బు నేరుగా మీ బ్యాంక్ ఖాతాకు చేరుతుంది. | |
+| `oc.pay.onlineOff` | Not set up yet. Contact NivasGo support to link your bank account; until then, record payments here by hand. | ఇంకా సెటప్ కాలేదు. మీ బ్యాంక్ ఖాతాను జోడించడానికి NivasGo సపోర్ట్‌ను సంప్రదించండి; అప్పటివరకు చెల్లింపులను ఇక్కడ చేతితో నమోదు చేయండి. | |
+| `oc.pay.accountPending` | Your bank account is being verified by the payment partner. Online payments start once it is approved. | మీ బ్యాంక్ ఖాతాను చెల్లింపు భాగస్వామి ధృవీకరిస్తున్నారు. ఆమోదించిన తర్వాత ఆన్‌లైన్ చెల్లింపులు మొదలవుతాయి. | |
+| `oc.pay.sendLink` | Send pay link | చెల్లింపు లింక్ పంపండి | |
+| `oc.pay.linkSent` | Pay link sent to {name} by SMS/WhatsApp. | {name}కు SMS/WhatsApp ద్వారా చెల్లింపు లింక్ పంపాం. | |
+| `oc.pay.record` | Record a payment | చెల్లింపు నమోదు చేయండి | |
+| `oc.pay.recordButton` | Record payment | చెల్లింపు నమోదు | |
+| `oc.pay.recorded` | Payment recorded. Receipt created. | చెల్లింపు నమోదైంది. రసీదు తయారైంది. | |
+| `oc.pay.refHelp` | UPI transaction id, if any. The same id is never counted twice. | UPI లావాదేవీ ఐడీ, ఉంటే. ఒకే ఐడీ రెండుసార్లు లెక్కించబడదు. | |
+| `oc.pay.recent` | Recent payments | ఇటీవలి చెల్లింపులు | |
+| `oc.pay.noneYet` | No payments recorded yet. | ఇంకా చెల్లింపులు నమోదు కాలేదు. | |
+| `oc.pay.viaOnline` | Online | ఆన్‌లైన్ | |
+| `oc.pay.byHand` | Recorded by hand | చేతితో నమోదు | |
+| `oc.pay.receipt` | Receipt {number} | రసీదు {number} | |
+| `oc.pay.reverse` | Reverse | రద్దు చేయండి | |
+| `oc.pay.reverseReason` | Reason (kept with the entry) | కారణం (నమోదుతో ఉంటుంది) | |
+| `oc.pay.reversed` | Reversed. The original entry stays visible, struck through. | రద్దు చేశాం. అసలు నమోదు కొట్టివేసినట్లు కనిపిస్తుంది. | |
+| `oc.pay.billRun` | Add this month's rent | ఈ నెల అద్దె జోడించండి | |
+| `oc.pay.billed` | This month's rent was added for every current resident. Invoices created. | ప్రస్తుత నివాసితులందరికీ ఈ నెల అద్దె జోడించాం. ఇన్వాయిస్‌లు తయారయ్యాయి. | |
+| `entry.payment` | Payment | చెల్లింపు | |
+| `entry.deposit_received` | Deposit received | డిపాజిట్ అందింది | |
+| `entry.deposit_refund` | Deposit refunded | డిపాజిట్ వాపసు | |
+| `entry.reversal` | Reversal | రద్దు | |
+| `method.netbanking` | Net banking | నెట్ బ్యాంకింగ్ | |
+| `method.wallet` | Wallet | వాలెట్ | |
+| `method.other` | Other | ఇతర | |
+| `error.online_payments_unavailable` | Online payment is not set up for this PG. Please pay the PG directly. | ఈ PGకి ఆన్‌లైన్ చెల్లింపు సెటప్ కాలేదు. దయచేసి నేరుగా PGకి చెల్లించండి. | |
+| `error.payments_unavailable` | The payment service is not reachable right now. Please try again in a few minutes. | చెల్లింపు సేవ ఇప్పుడు అందుబాటులో లేదు. కొన్ని నిమిషాల తర్వాత మళ్లీ ప్రయత్నించండి. | |
+| `error.booking_not_payable` | This booking can't be paid now: the bed is no longer held for you. | ఈ బుకింగ్‌ను ఇప్పుడు చెల్లించలేరు: బెడ్ ఇక మీ కోసం ఉంచబడలేదు. | |
+| `error.payment_not_found` | Payment not found. | చెల్లింపు కనబడలేదు. | |
+| `error.payment_not_refundable` | Only a completed payment can be refunded. | పూర్తయిన చెల్లింపుకు మాత్రమే వాపసు ఇవ్వగలం. | |
+| `error.refund_exists` | This payment already has a refund. | ఈ చెల్లింపుకు ఇప్పటికే వాపసు ఉంది. | |
+| `error.pay_link_not_found` | This payment link is not valid. | ఈ చెల్లింపు లింక్ చెల్లదు. | |
+| `error.pay_link_inactive` | This link was already paid, has expired or was replaced by a newer one. | ఈ లింక్ ఇప్పటికే చెల్లించబడింది, గడువు ముగిసింది లేదా కొత్తదానితో మారింది. | |
+| `error.nothing_to_pay` | There is nothing to pay right now. | ఇప్పుడు చెల్లించాల్సింది ఏమీ లేదు. | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 14 to review
 
@@ -815,7 +885,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 | `booking_no_bed` | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. NivasGo యాప్‌లో వేరే బెడ్ ఎంచుకోండి లేదా తిరస్కరించండి. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 21 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 24 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -826,6 +896,8 @@ template approved by Meta. Settle the wording here before registering them.
 | `WA_OTP_TE` | {code} మీ ధృవీకరణ కోడ్. మీ భద్రత కోసం, ఈ కోడ్‌ను ఎవరితోనూ పంచుకోవద్దు. | |
 | `CONSENT_TE` | NivasGo: {property}లో మీ నివాసం కోసం గోప్యతా నోటీసుకు అంగీకరించడానికి మీ కోడ్ {code}. పోలీసులు కోరే నివాసితుల రిజిస్టర్ కోసం PG మరియు NivasGo మీ పేరు, ఫోన్, మాస్క్ చేసిన ID, చిరునామా, అత్యవసర సంప్రదింపు వివరాలు ఉంచుతాయి. ఈ కోడ్‌ను మీ ముందున్న PG సిబ్బందికి మాత్రమే ఇవ్వండి. | |
 | `RENT_REMINDER_TE` | NivasGo: నమస్తే {name}, {property}లో మీ బాకీ అద్దె {amount}. దయచేసి PGకి చెల్లించండి. ఇప్పటికే చెల్లించి ఉంటే దీన్ని పట్టించుకోవద్దు. | |
+| `RENT_LINK_TE` | NivasGo: నమస్తే {name}, {property}లో మీ బాకీ అద్దె {amount}. UPI లేదా కార్డుతో సురక్షితంగా చెల్లించండి: {link} | |
+| `RECEIPT_TE` | NivasGo: {property} కోసం {amount} అందింది. రసీదు {number}. ధన్యవాదాలు. | |
 | `VISIT_REQUESTED_TE` | NivasGo: {name} {when}న {property}ను చూడాలనుకుంటున్నారు. NivasGo యాప్‌లో నిర్ధారించండి లేదా వేరే సమయం సూచించండి. | |
 | `VISIT_TIME_ACCEPTED_TE` | NivasGo: {property} సందర్శనకు కొత్త సమయం {when}ను {name} అంగీకరించారు. | |
 | `VISIT_CANCELLED_TE` | NivasGo: {when}న {property} సందర్శనను {name} రద్దు చేశారు. | |
@@ -840,11 +912,12 @@ template approved by Meta. Settle the wording here before registering them.
 | `BOOKING_CANCELLED_TE` | NivasGo: {property}లో బుకింగ్ రద్దు చేయబడింది. కారణం: {reason}. | |
 | `BOOKING_EXPIRED_TE` | NivasGo: {property} బుకింగ్ అభ్యర్థన పూర్తికాకముందే గడువు ముగిసింది. | |
 | `BOOKING_HOLD_RELEASED_TE` | NivasGo: బుకింగ్ మొత్తం సమయానికి చెల్లించనందున {property}లో ఉంచిన బెడ్ మళ్లీ ఖాళీ అయింది. | |
+| `PAYMENT_REFUND_TE` | NivasGo: {property} కోసం మీ {amount} బుకింగ్ మొత్తం మీరు చెల్లించిన ఖాతాకు తిరిగి వస్తోంది. {reason} | |
 | `whatsapp.bot_reply` / whatsapp | {text} | |
 | `availability.weekly_check` / whatsapp | {property}: {beds} బెడ్లు ఖాళీగా చూపిస్తున్నాయి. సరైతే 'అవును' అని పంపండి. | |
 | `system.test_email` / email_ses | ఇది NivasGo నుండి పరీక్ష ఇమెయిల్ ({env}). | |
 
-## PDF labels (apps/api/app/pdf_text.py): 21 to review
+## PDF labels (apps/api/app/pdf_text.py): 46 to review
 
 | Label | Telugu draft | Corrected Telugu |
 |---|---|---|
@@ -869,3 +942,28 @@ template approved by Meta. Settle the wording here before registering them.
 | `POLICE_SUBMITTED_TE` | సమర్పించబడింది | |
 | `POLICE_NOT_STARTED_TE` | ప్రారంభించలేదు | |
 | `POLICE_REJECTED_TE` | తిరస్కరించబడింది | |
+| `RECEIPT_TITLE_TE` | చెల్లింపు రసీదు | |
+| `INVOICE_TITLE_TE` | అద్దె ఇన్వాయిస్ | |
+| `DOC_NUMBER_TE` | సంఖ్య | |
+| `DOC_DATE_TE` | తేదీ | |
+| `DOC_FROM_TE` | జారీ చేసినవారు | |
+| `DOC_GSTIN_TE` | GSTIN | |
+| `DOC_TO_TE` | నివాసి | |
+| `DOC_FOR_TE` | దేనికోసం | |
+| `DOC_RENT_FOR_TE` | {month} అద్దె · గది {room} · బెడ్ {bed} | |
+| `DOC_PAYMENT_FOR_TE` | అందిన చెల్లింపు · గది {room} · బెడ్ {bed} | |
+| `DOC_DEPOSIT_FOR_TE` | అందిన సెక్యూరిటీ డిపాజిట్ · గది {room} · బెడ్ {bed} | |
+| `DOC_METHOD_TE` | చెల్లించిన విధానం | |
+| `DOC_REFERENCE_TE` | రిఫరెన్స్ | |
+| `DOC_SAC_TE` | SAC | |
+| `DOC_TAXABLE_TE` | మొత్తం | |
+| `DOC_TAX_TE` | GST | |
+| `DOC_TOTAL_TE` | మొత్తం | |
+| `DOC_NOTE_TE` | కంప్యూటర్ రూపొందించిన పత్రం; సంతకం అవసరం లేదు. ఆన్‌లైన్ చెల్లింపులు నేరుగా PG బ్యాంక్ ఖాతాకు చేరుతాయి. | |
+| `METHOD_UPI_TE` | UPI | |
+| `METHOD_CASH_TE` | నగదు | |
+| `METHOD_BANK_TE` | బ్యాంక్ బదిలీ | |
+| `METHOD_CARD_TE` | కార్డు | |
+| `METHOD_NETBANKING_TE` | నెట్ బ్యాంకింగ్ | |
+| `METHOD_WALLET_TE` | వాలెట్ | |
+| `METHOD_OTHER_TE` | ఇతర | |

@@ -16,12 +16,14 @@ from app.config import settings
 from app.logging_setup import configure_logging
 from app.notifications.adapters import build_adapters
 from app.notifications.service import drain
+from app.payments import reconcile
 from app.requests import expire_due
 from jobs import cleanup
 
 log = logging.getLogger("jobs.send_outbox")
 CLEANUP_EVERY_SECONDS = 600
 EXPIRY_EVERY_SECONDS = 60
+RECONCILE_EVERY_SECONDS = 300
 
 
 def main(loop: bool = False) -> None:
@@ -29,6 +31,7 @@ def main(loop: bool = False) -> None:
     adapters = build_adapters(settings)
     last_cleanup = 0.0
     last_expiry = 0.0
+    last_reconcile = 0.0
     while True:
         try:
             with psycopg.connect(settings.database_url, row_factory=dict_row) as conn:
@@ -36,6 +39,11 @@ def main(loop: bool = False) -> None:
                     expire_due(conn)  # visits/bookings past their reply-by time, unpaid holds
                     conn.commit()
                     last_expiry = time.monotonic()
+                if time.monotonic() - last_reconcile > RECONCILE_EVERY_SECONDS:
+                    counts = reconcile(conn)  # missed webhooks, stale orders/links, refund retries
+                    if any(counts.values()):
+                        log.info("payments reconciled: %s", counts)
+                    last_reconcile = time.monotonic()
                 sent = drain(conn, adapters)
                 if time.monotonic() - last_cleanup > CLEANUP_EVERY_SECONDS:
                     cleanup.run(conn)

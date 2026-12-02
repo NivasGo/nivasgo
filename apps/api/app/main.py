@@ -15,6 +15,7 @@ from app.routers import (
     compliance,
     ledger,
     owner,
+    payments,
     properties,
     public,
     requests,
@@ -26,7 +27,7 @@ from app.routers import (
     whatsapp,
 )
 
-API_VERSION = "0.5.0"
+API_VERSION = "0.6.0"
 log = logging.getLogger(__name__)
 
 
@@ -63,8 +64,11 @@ TAGS = [
     {"name": "shortlist", "description": "The signed-in person's saved listings."},
     {"name": "bookings", "description": "Schedule visit and Request to book: tenant requests, owner replies, "
                                          "bed holds. Address and phones are shared only after acceptance."},
+    {"name": "payments", "description": "Online payments through the gateway's split settlement: paying, "
+     "pay links, receipts and invoices, platform fee (off by default)."},
     {"name": "admin", "description": "Platform staff operations (TOTP required)."},
-    {"name": "webhooks", "description": "Provider webhooks (WhatsApp, SES). Signature-verified."},
+    {"name": "webhooks", "description": "Provider webhooks (WhatsApp, SES, payment gateways). "
+                                        "Signature-verified, idempotent."},
 ]
 
 app = FastAPI(
@@ -84,7 +88,7 @@ errors.install(app)
 v1 = APIRouter(prefix="/v1", responses=errors.PROBLEM_RESPONSES)
 for r in (auth.router, users.router, properties.router, stays.router, ledger.router, compliance.router,
           uploads.router, public.router, shortlist.router,
-          requests.router, owner.router):
+          requests.router, owner.router, payments.router):
     v1.include_router(r)
 
 
@@ -109,6 +113,7 @@ def health() -> Health:
 app.include_router(v1)
 app.include_router(whatsapp.router, responses=errors.PROBLEM_RESPONSES)
 app.include_router(webhooks_ses.router, responses=errors.PROBLEM_RESPONSES)
+app.include_router(payments.webhooks, responses=errors.PROBLEM_RESPONSES)
 
 
 def custom_openapi() -> dict:

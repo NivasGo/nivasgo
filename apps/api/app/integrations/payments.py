@@ -1,0 +1,425 @@
+"""Payment gateways with split settlement (docs/adr/0019).
+
+PAYMENTS_PROVIDER selects the adapter for NEW orders: simulated (default; a dev checkout page),
+razorpay (Route: each order carries a transfer to the operator's linked account), cashfree (Easy
+Split: each order carries a split to the operator's vendor id) or none (online payment off; owners
+record payments by hand). Existing orders keep the provider they were created with.
+
+NivasGo never holds tenant money: the transfer/split sends the whole amount (less a platform fee,
+which is off by default) to the operator's account at the gateway.
+
+Amounts are integer paise everywhere in NivasGo. Cashfree's API takes rupees; conversion happens
+only here, with Decimal, never float. Webhooks are verified on the raw body before anything is
+parsed. Adapters raise PaymentProviderError(code) on failure; callers degrade (409/503 with a code)
+and the failure is recorded in integration_events. Request/response shapes were written against the
+providers' public API references (2026-12); items marked VERIFY in docs/runbooks/go-live-config.md
+need a sandbox run with real keys before launch.
+"""
+import base64
+import hashlib
+import hmac
+import json
+import logging
+import secrets
+from dataclasses import dataclass, field
+from decimal import ROUND_HALF_UP, Decimal
+from typing import Literal, Protocol
+
+import httpx2
+
+from app.config import settings
+from app.integrations import health
+
+log = logging.getLogger(__name__)
+TIMEOUT = 10.0
+
+UpdateStatus = Literal["paid", "failed", "pending", "refund_processed", "refund_failed", "ignored"]
+Method = Literal["upi", "card", "netbanking", "wallet", "other"]
+
+
+class PaymentProviderError(Exception):
+    """A gateway call failed. `code` is short and safe to log (http_401, timeout, not_configured)."""
+
+    def __init__(self, code: str):
+        super().__init__(code)
+        self.code = code
+
+
+@dataclass
+class OrderRequest:
+    reference: str              # ng_<24 hex>: our order id at the gateway (receipt / order_id)
+    amount_paise: int
+    transfer_paise: int         # to the operator's account (amount minus platform fee)
+    account_id: str             # linked account (Razorpay acc_…) or vendor id (Cashfree)
+    purpose: str
+    description: str
+    customer_id: str            # opaque id, never a phone or name
+    customer_phone: str | None  # Cashfree requires it; Razorpay does not get it
+    return_url: str
+
+
+@dataclass
+class Checkout:
+    """What the browser needs to open the gateway's checkout. No secrets."""
+    provider: str
+    provider_order_id: str
+    data: dict = field(default_factory=dict)
+
+
+@dataclass
+class PaymentUpdate:
+    """A webhook or status lookup, normalised across gateways."""
+    event_id: str
+    event_type: str
+    status: UpdateStatus
+    reference: str | None = None
+    provider_order_id: str | None = None
+    provider_payment_id: str | None = None
+    amount_paise: int | None = None
+    method: Method | None = None
+    failure_code: str | None = None
+    provider_refund_id: str | None = None
+
+
+@dataclass
+class RefundResult:
+    provider_refund_id: str
+    status: Literal["processing", "processed"]
+
+
+class PaymentProvider(Protocol):
+    name: str
+
+    def create_order(self, req: OrderRequest) -> Checkout: ...
+    def verify_webhook(self, headers: dict[str, str], body: bytes) -> bool: ...
+    def parse_webhook(self, headers: dict[str, str], body: bytes) -> PaymentUpdate: ...
+    def fetch_status(self, reference: str, provider_order_id: str) -> list[PaymentUpdate]: ...
+    def refund(self, *, reference: str, provider_order_id: str, provider_payment_id: str, amount_paise: int,
+               transfer_paise: int, account_id: str, refund_ref: str, reason: str) -> RefundResult: ...
+
+
+def _code(text: str | None) -> str | None:
+    if not text:
+        return None
+    return "".join(c if c.isalnum() else "_" for c in text.lower())[:40] or None
+
+
+def paise_to_rupees(paise: int) -> Decimal:
+    return (Decimal(paise) / 100).quantize(Decimal("0.01"))
+
+
+def rupees_to_paise(value: object) -> int:
+    return int((Decimal(str(value)) * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+
+
+def _json_with_amounts(obj: dict) -> bytes:
+    """JSON with Decimal amounts written as exact numbers (json.dumps cannot; floats are not allowed)."""
+    marks: dict[str, str] = {}
+
+    def enc(o):
+        if isinstance(o, Decimal):
+            key = f"__amount_{len(marks)}__"
+            marks[key] = format(o, "f")
+            return key
+        raise TypeError(type(o).__name__)
+
+    text = json.dumps(obj, default=enc, separators=(",", ":"))
+    for key, num in marks.items():
+        text = text.replace(f'"{key}"', num)
+    return text.encode()
+
+
+def _hmac_hex(secret: str, body: bytes) -> str:
+    return hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
+
+
+# --- none ----------------------------------------------------------------------------------------
+
+class NoPayments:
+    """PAYMENTS_PROVIDER=none: online payment is off; owners record payments by hand."""
+    name = "none"
+
+    def create_order(self, req):
+        raise PaymentProviderError("not_configured")
+
+    def verify_webhook(self, headers, body):
+        return False
+
+    def parse_webhook(self, headers, body):
+        raise PaymentProviderError("not_configured")
+
+    def fetch_status(self, reference, provider_order_id):
+        return []
+
+    def refund(self, **kwargs):
+        raise PaymentProviderError("not_configured")
+
+
+# --- simulated -----------------------------------------------------------------------------------
+
+SIMULATED_SIGNATURE_HEADER = "x-simulated-signature"
+
+
+class SimulatedPayments:
+    """Development and tests. Checkout is a NivasGo page (/pay/simulated/<reference>) whose buttons
+    make the API post a signed webhook to /webhooks/simulated, through the same code path as a real
+    gateway. Refunds complete at once. Refused in production (app/config.py)."""
+    name = "simulated"
+
+    def create_order(self, req):
+        return Checkout(self.name, f"sim_order_{req.reference[3:]}",
+                        {"url": f"{settings.web_base_url}/pay/simulated/{req.reference}"})
+
+    @staticmethod
+    def sign(body: bytes) -> str:
+        return _hmac_hex(settings.payments_simulated_secret, body)
+
+    def verify_webhook(self, headers, body):
+        sig = headers.get(SIMULATED_SIGNATURE_HEADER, "")
+        return bool(sig) and hmac.compare_digest(sig, self.sign(body))
+
+    def parse_webhook(self, headers, body):
+        d = json.loads(body)
+        status = {"payment.captured": "paid", "payment.failed": "failed",
+                  "refund.processed": "refund_processed"}.get(d.get("type"), "ignored")
+        return PaymentUpdate(event_id=str(d["event_id"]), event_type=str(d.get("type"))[:60], status=status,
+                             reference=d.get("reference"), provider_order_id=d.get("order_id"),
+                             provider_payment_id=d.get("payment_id"), amount_paise=d.get("amount_paise"),
+                             method=d.get("method") or "upi", failure_code=_code(d.get("failure_code")),
+                             provider_refund_id=d.get("refund_id"))
+
+    def fetch_status(self, reference, provider_order_id):
+        return []  # the simulated gateway keeps no state: unpaid orders simply expire
+
+    def refund(self, *, reference, provider_order_id, provider_payment_id, amount_paise, transfer_paise,
+               account_id, refund_ref, reason):
+        return RefundResult(f"sim_rfnd_{secrets.token_hex(8)}", "processed")
+
+    @staticmethod
+    def event(kind: Literal["payment.captured", "payment.failed"], *, reference: str, order_id: str,
+              amount_paise: int, method: str = "upi") -> bytes:
+        payment_id = f"sim_pay_{secrets.token_hex(8)}"
+        d = {"event_id": f"sim_evt_{secrets.token_hex(8)}", "type": kind, "reference": reference,
+             "order_id": order_id, "payment_id": payment_id, "amount_paise": amount_paise, "method": method}
+        if kind == "payment.failed":
+            d["failure_code"] = "payment_declined"
+        return json.dumps(d, separators=(",", ":")).encode()
+
+
+# --- Razorpay Route ------------------------------------------------------------------------------
+
+RAZORPAY_METHODS: dict[str, Method] = {"upi": "upi", "card": "card", "emi": "card", "netbanking": "netbanking",
+                                       "wallet": "wallet"}
+
+
+class RazorpayRoute:
+    """Orders API with `transfers` (Route): the captured amount moves to the operator's linked account
+    automatically. Webhook: X-Razorpay-Signature = hex HMAC-SHA256(raw body, webhook secret); the
+    event id header X-Razorpay-Event-Id makes deliveries idempotent."""
+    name = "razorpay"
+    BASE = "https://api.razorpay.com/v1"
+
+    def __init__(self, key_id: str, key_secret: str, webhook_secret: str):
+        self.key_id, self.key_secret, self.webhook_secret = key_id, key_secret, webhook_secret
+
+    def _call(self, method: str, path: str, payload: dict | None = None) -> dict:
+        r = httpx2.request(method, f"{self.BASE}{path}", auth=(self.key_id, self.key_secret), json=payload,
+                           timeout=TIMEOUT)
+        r.raise_for_status()
+        return r.json()
+
+    def create_order(self, req):
+        order = self._call("POST", "/orders", {
+            "amount": req.amount_paise, "currency": "INR", "receipt": req.reference,
+            "notes": {"reference": req.reference, "purpose": req.purpose},
+            "transfers": [{"account": req.account_id, "amount": req.transfer_paise, "currency": "INR",
+                           "notes": {"reference": req.reference}, "on_hold": False}],
+        })
+        return Checkout(self.name, order["id"], {"key_id": self.key_id, "order_id": order["id"],
+                                                 "amount_paise": req.amount_paise, "currency": "INR",
+                                                 "description": req.description})
+
+    def verify_webhook(self, headers, body):
+        sig = headers.get("x-razorpay-signature", "")
+        return bool(sig and self.webhook_secret) and hmac.compare_digest(sig, _hmac_hex(self.webhook_secret, body))
+
+    def verify_checkout(self, order_id: str, payment_id: str, signature: str) -> bool:
+        """Checkout handler signature (fast path for the success screen; the webhook stays authoritative)."""
+        expected = _hmac_hex(self.key_secret, f"{order_id}|{payment_id}".encode())
+        return hmac.compare_digest(signature, expected)
+
+    @staticmethod
+    def _from_payment(p: dict, event_id: str, event_type: str) -> PaymentUpdate:
+        status = {"captured": "paid", "failed": "failed"}.get(p.get("status", ""), "pending")
+        notes = p.get("notes") if isinstance(p.get("notes"), dict) else {}  # Razorpay sends [] when empty
+        return PaymentUpdate(event_id=event_id, event_type=event_type, status=status, reference=notes.get("reference"),
+                             provider_order_id=p.get("order_id"), provider_payment_id=p.get("id"),
+                             amount_paise=p.get("amount"), method=RAZORPAY_METHODS.get(p.get("method", ""), "other"),
+                             failure_code=_code(p.get("error_reason") or p.get("error_code")))
+
+    def parse_webhook(self, headers, body):
+        d = json.loads(body)
+        event = str(d.get("event", ""))
+        event_id = headers.get("x-razorpay-event-id") or hashlib.sha256(body).hexdigest()
+        payload = d.get("payload") or {}
+        if event in ("payment.captured", "payment.failed", "order.paid"):
+            u = self._from_payment((payload.get("payment") or {}).get("entity") or {}, event_id, event)
+            if event == "payment.failed":
+                u.status = "failed"
+            return u
+        if event in ("refund.processed", "refund.failed"):
+            rf = (payload.get("refund") or {}).get("entity") or {}
+            return PaymentUpdate(event_id=event_id, event_type=event,
+                                 status="refund_processed" if event == "refund.processed" else "refund_failed",
+                                 provider_payment_id=rf.get("payment_id"), provider_refund_id=rf.get("id"),
+                                 amount_paise=rf.get("amount"))
+        return PaymentUpdate(event_id=event_id, event_type=event[:60], status="ignored")
+
+    def fetch_status(self, reference, provider_order_id):
+        items = self._call("GET", f"/orders/{provider_order_id}/payments").get("items", [])
+        return [self._from_payment(p, f"poll:{p.get('id')}:{p.get('status')}", "poll") for p in items]
+
+    def refund(self, *, reference, provider_order_id, provider_payment_id, amount_paise, transfer_paise,
+               account_id, refund_ref, reason):
+        # reverse_all: also reverses the Route transfer, so the money comes back from the operator's
+        # account and NivasGo never funds a refund.
+        r = self._call("POST", f"/payments/{provider_payment_id}/refund", {
+            "amount": amount_paise, "speed": "normal", "receipt": refund_ref, "reverse_all": 1,
+            "notes": {"reference": reference, "reason": reason[:200]},
+        })
+        return RefundResult(r["id"], "processed" if r.get("status") == "processed" else "processing")
+
+
+# --- Cashfree Easy Split -------------------------------------------------------------------------
+
+CASHFREE_METHODS: dict[str, Method] = {"upi": "upi", "credit_card": "card", "debit_card": "card",
+                                       "prepaid_card": "card", "net_banking": "netbanking", "wallet": "wallet",
+                                       "app": "wallet"}
+
+
+class CashfreeSplit:
+    """PG Orders API (x-api-version 2023-08-01) with `order_splits` to the operator's vendor id.
+    Webhook: x-webhook-signature = base64 HMAC-SHA256(x-webhook-timestamp + raw body, secret key)."""
+    name = "cashfree"
+    VERSION = "2023-08-01"
+
+    def __init__(self, app_id: str, secret_key: str, env: str):
+        self.app_id, self.secret_key = app_id, secret_key
+        self.mode = "production" if env == "production" else "sandbox"
+        self.base = "https://api.cashfree.com/pg" if self.mode == "production" else "https://sandbox.cashfree.com/pg"
+
+    def _call(self, method: str, path: str, payload: dict | None = None):
+        r = httpx2.request(method, f"{self.base}{path}", timeout=TIMEOUT,
+                           content=_json_with_amounts(payload) if payload is not None else None,
+                           headers={"x-client-id": self.app_id, "x-client-secret": self.secret_key,
+                                    "x-api-version": self.VERSION, "content-type": "application/json"})
+        r.raise_for_status()
+        return r.json()
+
+    def create_order(self, req):
+        if not req.customer_phone:
+            raise PaymentProviderError("customer_phone_required")
+        order = self._call("POST", "/orders", {
+            "order_id": req.reference, "order_amount": paise_to_rupees(req.amount_paise), "order_currency": "INR",
+            "customer_details": {"customer_id": req.customer_id, "customer_phone": req.customer_phone[-10:]},
+            "order_meta": {"return_url": req.return_url},
+            "order_note": req.description[:200],
+            "order_splits": [{"vendor_id": req.account_id, "amount": paise_to_rupees(req.transfer_paise)}],
+        })
+        return Checkout(self.name, str(order.get("cf_order_id") or req.reference),
+                        {"payment_session_id": order["payment_session_id"], "mode": self.mode})
+
+    def verify_webhook(self, headers, body):
+        ts, sig = headers.get("x-webhook-timestamp", ""), headers.get("x-webhook-signature", "")
+        if not (ts and sig and self.secret_key):
+            return False
+        expected = base64.b64encode(hmac.new(self.secret_key.encode(), ts.encode() + body, hashlib.sha256)
+                                    .digest()).decode()
+        return hmac.compare_digest(sig, expected)
+
+    @staticmethod
+    def _from_payment(order_id: str | None, p: dict, event_id: str, event_type: str) -> PaymentUpdate:
+        st = str(p.get("payment_status", "")).upper()
+        status = "paid" if st == "SUCCESS" else "failed" if st in ("FAILED", "USER_DROPPED", "CANCELLED") \
+            else "pending"
+        amount = p.get("payment_amount")
+        err = p.get("error_details") or {}
+        return PaymentUpdate(event_id=event_id, event_type=event_type, status=status, reference=order_id,
+                             provider_payment_id=str(p["cf_payment_id"]) if p.get("cf_payment_id") else None,
+                             amount_paise=rupees_to_paise(amount) if amount is not None else None,
+                             method=CASHFREE_METHODS.get(str(p.get("payment_group", "")), "other"),
+                             failure_code=_code(err.get("error_code") or err.get("error_reason")))
+
+    def parse_webhook(self, headers, body):
+        d = json.loads(body)
+        kind = str(d.get("type", ""))
+        data = d.get("data") or {}
+        if kind in ("PAYMENT_SUCCESS_WEBHOOK", "PAYMENT_FAILED_WEBHOOK", "PAYMENT_USER_DROPPED_WEBHOOK"):
+            p = data.get("payment") or {}
+            return self._from_payment((data.get("order") or {}).get("order_id"), p,
+                                      f"{kind}:{p.get('cf_payment_id')}", kind)
+        if kind == "REFUND_STATUS_WEBHOOK":
+            rf = data.get("refund") or {}
+            st = str(rf.get("refund_status", "")).upper()
+            if st not in ("SUCCESS", "CANCELLED", "FAILED"):
+                return PaymentUpdate(event_id=f"{kind}:{rf.get('cf_refund_id')}:{st}", event_type=kind,
+                                     status="ignored")
+            return PaymentUpdate(event_id=f"{kind}:{rf.get('cf_refund_id')}:{st}", event_type=kind,
+                                 status="refund_processed" if st == "SUCCESS" else "refund_failed",
+                                 reference=rf.get("order_id"), provider_refund_id=str(rf.get("cf_refund_id")),
+                                 amount_paise=rupees_to_paise(rf["refund_amount"]) if rf.get("refund_amount")
+                                 is not None else None)
+        return PaymentUpdate(event_id=hashlib.sha256(body).hexdigest(), event_type=kind[:60], status="ignored")
+
+    def fetch_status(self, reference, provider_order_id):
+        items = self._call("GET", f"/orders/{reference}/payments") or []
+        return [self._from_payment(reference, p, f"poll:{p.get('cf_payment_id')}:{p.get('payment_status')}", "poll")
+                for p in items]
+
+    def refund(self, *, reference, provider_order_id, provider_payment_id, amount_paise, transfer_paise,
+               account_id, refund_ref, reason):
+        r = self._call("POST", f"/orders/{reference}/refunds", {
+            "refund_amount": paise_to_rupees(amount_paise), "refund_id": refund_ref, "refund_note": reason[:100],
+            # Recover the split from the vendor so NivasGo never funds a refund.
+            "refund_splits": [{"vendor_id": account_id, "amount": paise_to_rupees(transfer_paise)}],
+        })
+        done = str(r.get("refund_status", "")).upper() == "SUCCESS"
+        return RefundResult(str(r.get("cf_refund_id") or refund_ref), "processed" if done else "processing")
+
+
+# --- selection -----------------------------------------------------------------------------------
+
+def provider(name: str | None = None) -> PaymentProvider:
+    """The adapter for `name` (an order's provider), or for new orders (PAYMENTS_PROVIDER)."""
+    name = name or settings.payments_provider
+    if name == "razorpay":
+        if not (settings.razorpay_key_id and settings.razorpay_key_secret):
+            health.record("payments", name, False, "not_configured")
+            return NoPayments()
+        return RazorpayRoute(settings.razorpay_key_id, settings.razorpay_key_secret,
+                             settings.razorpay_webhook_secret)
+    if name == "cashfree":
+        if not (settings.cashfree_app_id and settings.cashfree_secret_key):
+            health.record("payments", name, False, "not_configured")
+            return NoPayments()
+        return CashfreeSplit(settings.cashfree_app_id, settings.cashfree_secret_key, settings.cashfree_env)
+    if name == "simulated" and not settings.is_production:
+        return SimulatedPayments()
+    return NoPayments()
+
+
+def call(adapter: PaymentProvider, what: str, fn):
+    """Runs one gateway call: success/failure goes to integration_events; errors become PaymentProviderError."""
+    try:
+        result = fn()
+    except PaymentProviderError as e:
+        health.record("payments", adapter.name, False, e.code)
+        raise
+    except Exception as e:  # network, HTTP or response-shape errors
+        code = health.code_for(e)
+        health.record("payments", adapter.name, False, code)
+        log.warning("payments %s %s failed: %s", adapter.name, what, code)
+        raise PaymentProviderError(code) from e
+    if adapter.name != "simulated":
+        health.record("payments", adapter.name, True)
+    return result

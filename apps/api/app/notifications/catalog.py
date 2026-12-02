@@ -95,6 +95,22 @@ CATALOG += [
                     ("whatsapp", f"{PLACEHOLDER}_rent_reminder_v1"))
 ]
 
+# --- payments (phase 6). To residents' phones (they may have no NivasGo account).
+RENT_LINK_EN = "NivasGo: Hi {name}, your pending rent at {property} is {amount}. Pay securely by UPI or card: {link}"
+RENT_LINK_TE = "NivasGo: నమస్తే {name}, {property}లో మీ బాకీ అద్దె {amount}. UPI లేదా కార్డుతో సురక్షితంగా చెల్లించండి: {link}"
+RECEIPT_EN = "NivasGo: {amount} received for {property}. Receipt {number}. Thank you."
+RECEIPT_TE = "NivasGo: {property} కోసం {amount} అందింది. రసీదు {number}. ధన్యవాదాలు."
+CATALOG += [
+    TemplateDef(event, ch, lang, body, "payments", variables, pid)
+    for event, variables, en, te in (
+        ("rent.payment_link", ("name", "property", "amount", "link"), RENT_LINK_EN, RENT_LINK_TE),
+        ("payment.receipt", ("amount", "property", "number"), RECEIPT_EN, RECEIPT_TE),
+    )
+    for lang, body in (("en", en), ("te", te))
+    for ch, pid in (("sms_dlt", f"{PLACEHOLDER}-DLT-{event.replace('.', '-').upper()}-{lang.upper()}"),
+                    ("whatsapp", f"{PLACEHOLDER}_{event.replace('.', '_')}_v1"))
+]
+
 # --- visits & bookings (phase 4). One text per event and language, sent by SMS (DLT), WhatsApp and
 # email in that order of preference. Variables starting with "_" are WhatsApp quick-reply payloads:
 # never part of the visible text or the DLT values.
@@ -126,6 +142,8 @@ BOOKING_EXPIRED_EN = "NivasGo: Your request to book {property} expired before it
 BOOKING_EXPIRED_TE = "NivasGo: {property} బుకింగ్ అభ్యర్థన పూర్తికాకముందే గడువు ముగిసింది."
 BOOKING_HOLD_RELEASED_EN = "NivasGo: The booking amount was not paid in time, so the held bed at {property} is available again."
 BOOKING_HOLD_RELEASED_TE = "NivasGo: బుకింగ్ మొత్తం సమయానికి చెల్లించనందున {property}లో ఉంచిన బెడ్ మళ్లీ ఖాళీ అయింది."
+PAYMENT_REFUND_EN = "NivasGo: Your {amount} booking amount for {property} is being refunded to the account you paid from. {reason}"
+PAYMENT_REFUND_TE = "NivasGo: {property} కోసం మీ {amount} బుకింగ్ మొత్తం మీరు చెల్లించిన ఖాతాకు తిరిగి వస్తోంది. {reason}"
 
 # event -> (category, variables, en, te, email subject en, email subject te)
 REQUEST_EVENTS = {
@@ -157,6 +175,8 @@ REQUEST_EVENTS = {
                         "Request to book expired", "బుకింగ్ అభ్యర్థన గడువు ముగిసింది"),
     "booking.hold_released": ("owner_ops", ("property",), BOOKING_HOLD_RELEASED_EN, BOOKING_HOLD_RELEASED_TE,
                               "Held bed released", "ఉంచిన బెడ్ విడుదల"),
+    "payment.refund": ("payments", ("amount", "property", "reason"), PAYMENT_REFUND_EN, PAYMENT_REFUND_TE,
+                       "Booking amount refund", "బుకింగ్ మొత్తం వాపసు"),
 }
 
 

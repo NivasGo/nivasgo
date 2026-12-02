@@ -120,6 +120,24 @@ class Settings:
     wa_access_token: str = field(default_factory=lambda: _env("WA_ACCESS_TOKEN"))
     expo_access_token: str = field(default_factory=lambda: _env("EXPO_ACCESS_TOKEN"))
 
+    # --- payments (docs/adr/0019, app/integrations/payments.py) ---------------------------------
+    # simulated (dev checkout page) | razorpay (Route) | cashfree (Easy Split) | none
+    payments_provider: str = field(default_factory=lambda: _env("PAYMENTS_PROVIDER", "simulated"))
+    razorpay_key_id: str = field(default_factory=lambda: _env("RAZORPAY_KEY_ID"))
+    razorpay_key_secret: str = field(default_factory=lambda: _env("RAZORPAY_KEY_SECRET"))
+    razorpay_webhook_secret: str = field(default_factory=lambda: _env("RAZORPAY_WEBHOOK_SECRET"))
+    cashfree_app_id: str = field(default_factory=lambda: _env("CASHFREE_APP_ID"))
+    cashfree_secret_key: str = field(default_factory=lambda: _env("CASHFREE_SECRET_KEY"))
+    cashfree_env: str = field(default_factory=lambda: _env("CASHFREE_ENV", "sandbox"))  # sandbox | production
+    # Signs the simulated gateway's webhooks (dev/test only; refused in production).
+    payments_simulated_secret: str = field(default_factory=lambda: _env("PAYMENTS_SIMULATED_SECRET", DEV_SECRET))
+    # Public web address used in pay links and gateway return URLs.
+    web_base_url: str = field(default_factory=lambda: _env("WEB_BASE_URL", "http://localhost:3100"))
+    pay_link_days: int = field(default_factory=lambda: _int("PAY_LINK_DAYS", 7))
+    # When a tenant cancels a paid (confirmed) booking: refund the booking amount in full, or not.
+    booking_refund_on_tenant_cancel: str = field(
+        default_factory=lambda: _env("BOOKING_REFUND_ON_TENANT_CANCEL", "full"))
+
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"
@@ -153,4 +171,15 @@ def check_production_settings(s: Settings = settings) -> list[str]:
         problems.append("Notification adapters must not be 'log' in production")
     if s.email_adapter == "smtp" and "localhost" in s.smtp_host:
         problems.append("Email must not go to a local SMTP server in production")
+    if s.payments_provider == "simulated":
+        problems.append("PAYMENTS_PROVIDER must not be 'simulated' in production")
+    if s.payments_provider == "razorpay" and not (s.razorpay_key_id and s.razorpay_key_secret
+                                                  and s.razorpay_webhook_secret):
+        problems.append("RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET must be set")
+    if s.payments_provider == "cashfree" and not (s.cashfree_app_id and s.cashfree_secret_key):
+        problems.append("CASHFREE_APP_ID and CASHFREE_SECRET_KEY must be set")
+    if s.payments_provider == "cashfree" and s.cashfree_env != "production":
+        problems.append("CASHFREE_ENV must be 'production' in production")
+    if not s.web_base_url.startswith("https://"):
+        problems.append("WEB_BASE_URL must be the https:// address of the web app")
     return problems
