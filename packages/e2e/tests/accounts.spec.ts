@@ -47,7 +47,7 @@ async function signUp(page: Page, phone: string, email: string, name = "Sravya E
 }
 
 async function emailLogin(page: Page, email: string, password: string) {
-  await page.goto(`${WEB_URL}/login`);
+  await page.goto(`${WEB_URL}/login`, { waitUntil: "networkidle" });
   await page.getByRole("button", { name: en("auth.email"), exact: true }).click();
   await page.getByLabel(en("auth.emailLabel")).fill(email);
   await page.getByLabel(en("password"), { exact: true }).fill(password);
@@ -64,7 +64,7 @@ async function verifiedAccount(browser: Browser) {
   const email = randomEmail();
   const since = await signUp(page, phone, email);
   const { link } = await emailFromMailpit(email, since, "Verify your email");
-  await page.goto(link!);
+  await page.goto(link!, { waitUntil: "networkidle" });
   await page.getByRole("button", { name: en("login.verify"), exact: true }).click();
   await expect(page.getByRole("status")).toHaveText(en("email.verified"));
   await page.goto(`${WEB_URL}/account`);
@@ -158,12 +158,14 @@ test("forgot password: link by email, reset, old password stops working", async 
   await page.goto(`${WEB_URL}/login`);
   await page.getByRole("button", { name: en("auth.email"), exact: true }).click();
   await page.getByRole("link", { name: en("password.forgot") }).click();
+  await expect(page).toHaveURL(/\/forgot-password/);
+  await page.waitForLoadState("networkidle"); // hydrated: the form submits through its action
   await page.getByLabel(en("auth.emailLabel")).fill(email);
   const since = new Date();
   await page.getByRole("button", { name: en("password.sendLink") }).click();
   await expect(page.getByRole("status")).toHaveText(en("password.linkSent"));
   const { link } = await emailFromMailpit(email, since, "Reset your NivasGo password");
-  await page.goto(link!);
+  await page.goto(link!, { waitUntil: "networkidle" });
   await page.getByLabel(en("password.new")).fill("a brand new phrase");
   await shot(page, "reset-password");
   await page.getByRole("button", { name: en("password.reset") }).click();
