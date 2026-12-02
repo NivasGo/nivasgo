@@ -6,10 +6,11 @@ Run on every deploy; safe to repeat. Provider ids come from NOTIFICATION_PROVIDE
 import psycopg
 from psycopg.rows import dict_row
 
-from app.config import settings
+from app.config import require_startup_settings, settings
 from app.notifications.catalog import PLACEHOLDER, sync_templates
 
 if __name__ == "__main__":
+    require_startup_settings("sync_templates")
     with psycopg.connect(settings.database_url, row_factory=dict_row) as conn:
         count = sync_templates(conn)
         placeholders = conn.execute(

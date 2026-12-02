@@ -12,7 +12,7 @@ import time
 import psycopg
 from psycopg.rows import dict_row
 
-from app.config import settings
+from app.config import require_startup_settings, settings
 from app.logging_setup import configure_logging
 from app.notifications.adapters import build_adapters
 from app.notifications.service import drain
@@ -59,4 +59,5 @@ def main(loop: bool = False) -> None:
 
 
 if __name__ == "__main__":
+    require_startup_settings("worker")
     main(loop=os.getenv("LOOP") == "1")

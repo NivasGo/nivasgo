@@ -12,7 +12,7 @@ import psycopg
 from psycopg.rows import dict_row
 
 from app.auth import audit
-from app.config import settings
+from app.config import require_startup_settings, settings
 
 
 def main() -> None:
@@ -42,4 +42,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    require_startup_settings("bootstrap")
     main()

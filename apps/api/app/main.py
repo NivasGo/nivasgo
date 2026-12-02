@@ -7,7 +7,7 @@ from fastapi.routing import APIRoute
 from pydantic import BaseModel
 
 from app import errors
-from app.config import check_production_settings
+from app.config import require_startup_settings
 from app.db import close_pool, open_pool
 from app.logging_setup import configure_logging
 from app.routers import (
@@ -35,9 +35,7 @@ log = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     configure_logging()
-    problems = check_production_settings()
-    if problems:
-        raise RuntimeError("Refusing to start in production: " + "; ".join(problems))
+    require_startup_settings("api")
     open_pool()
     yield
     close_pool()

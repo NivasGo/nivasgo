@@ -29,7 +29,9 @@ def migrate(dsn: str, until: str | None = None) -> list[str]:
 
 
 if __name__ == "__main__":
-    from app.config import settings
+    from app.config import require_startup_settings, settings
+
+    require_startup_settings("migrate")
 
     for name in migrate(settings.database_url):
         print("applied", name)

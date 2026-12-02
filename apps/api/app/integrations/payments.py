@@ -26,6 +26,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Literal, Protocol
 
 import httpx2
+import psycopg
 
 from app.config import settings
 from app.integrations import health
@@ -87,6 +88,14 @@ class RefundResult:
     status: Literal["processing", "processed"]
 
 
+@dataclass
+class GatewayRefund:
+    """A refund as the gateway records it (reconciliation compares these with ours)."""
+    provider_refund_id: str
+    amount_paise: int
+    status: Literal["processing", "processed", "failed"]
+
+
 class PaymentProvider(Protocol):
     name: str
 
@@ -96,6 +105,7 @@ class PaymentProvider(Protocol):
     def fetch_status(self, reference: str, provider_order_id: str) -> list[PaymentUpdate]: ...
     def refund(self, *, reference: str, provider_order_id: str, provider_payment_id: str, amount_paise: int,
                transfer_paise: int, account_id: str, refund_ref: str, reason: str) -> RefundResult: ...
+    def fetch_refunds(self, *, reference: str, provider_payment_id: str) -> list[GatewayRefund]: ...
 
 
 def _code(text: str | None) -> str | None:
@@ -154,6 +164,9 @@ class NoPayments:
     def refund(self, **kwargs):
         raise PaymentProviderError("not_configured")
 
+    def fetch_refunds(self, **kwargs):
+        raise PaymentProviderError("not_configured")
+
 
 # --- simulated -----------------------------------------------------------------------------------
 
@@ -163,7 +176,9 @@ SIMULATED_SIGNATURE_HEADER = "x-simulated-signature"
 class SimulatedPayments:
     """Development and tests. Checkout is a NivasGo page (/pay/simulated/<reference>) whose buttons
     make the API post a signed webhook to /webhooks/simulated, through the same code path as a real
-    gateway. Refunds complete at once. Refused in production (app/config.py)."""
+    gateway. Refunds complete at once and, like a real gateway's, are remembered outside NivasGo's
+    transactions (table simulated_gateway_refunds, own autocommit connection), so a rollback on our
+    side leaves them for reconciliation to find. Refused in production (app/config.py)."""
     name = "simulated"
 
     def create_order(self, req):
@@ -193,7 +208,21 @@ class SimulatedPayments:
 
     def refund(self, *, reference, provider_order_id, provider_payment_id, amount_paise, transfer_paise,
                account_id, refund_ref, reason):
-        return RefundResult(f"sim_rfnd_{secrets.token_hex(8)}", "processed")
+        with psycopg.connect(settings.database_url, autocommit=True) as gateway:
+            row = gateway.execute(  # idempotent on refund_ref, like Cashfree's refund_id
+                """INSERT INTO simulated_gateway_refunds (provider_refund_id, provider_payment_id, refund_ref,
+                       amount_paise) VALUES (%s, %s, %s, %s)
+                   ON CONFLICT (refund_ref) DO UPDATE SET refund_ref = EXCLUDED.refund_ref
+                   RETURNING provider_refund_id""",
+                (f"sim_rfnd_{secrets.token_hex(8)}", provider_payment_id, refund_ref, amount_paise)).fetchone()
+        return RefundResult(row[0], "processed")
+
+    def fetch_refunds(self, *, reference, provider_payment_id):
+        with psycopg.connect(settings.database_url, autocommit=True) as gateway:
+            rows = gateway.execute("""SELECT provider_refund_id, amount_paise FROM simulated_gateway_refunds
+                                      WHERE provider_payment_id = %s ORDER BY created_at""",
+                                   (provider_payment_id,)).fetchall()
+        return [GatewayRefund(r[0], r[1], "processed") for r in rows]
 
     @staticmethod
     def event(kind: Literal["payment.captured", "payment.failed"], *, reference: str, order_id: str,
@@ -288,6 +317,12 @@ class RazorpayRoute:
             "notes": {"reference": reference, "reason": reason[:200]},
         })
         return RefundResult(r["id"], "processed" if r.get("status") == "processed" else "processing")
+
+    def fetch_refunds(self, *, reference, provider_payment_id):
+        items = self._call("GET", f"/payments/{provider_payment_id}/refunds").get("items", [])
+        status = {"processed": "processed", "failed": "failed"}
+        return [GatewayRefund(str(r["id"]), int(r["amount"]), status.get(str(r.get("status")), "processing"))
+                for r in items]
 
 
 # --- Cashfree Easy Split -------------------------------------------------------------------------
@@ -385,6 +420,13 @@ class CashfreeSplit:
         })
         done = str(r.get("refund_status", "")).upper() == "SUCCESS"
         return RefundResult(str(r.get("cf_refund_id") or refund_ref), "processed" if done else "processing")
+
+    def fetch_refunds(self, *, reference, provider_payment_id):
+        items = self._call("GET", f"/orders/{reference}/refunds") or []
+        status = {"SUCCESS": "processed", "CANCELLED": "failed"}
+        return [GatewayRefund(str(r.get("cf_refund_id") or r.get("refund_id")), rupees_to_paise(r["refund_amount"]),
+                              status.get(str(r.get("refund_status", "")).upper(), "processing"))
+                for r in items]
 
 
 # --- selection -----------------------------------------------------------------------------------

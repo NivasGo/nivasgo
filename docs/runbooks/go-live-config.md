@@ -13,14 +13,14 @@ Legend: **S** secret (secret store only) · **P** plain config · **B** exposed 
 
 ### Core
 
-| Variable                                  | Kind | Production value         | Notes                                                                                                              |
-| ----------------------------------------- | ---- | ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `APP_ENV`                                 | P    | `production`             | `development` mirrors SMS/WhatsApp into Mailpit; `test` for CI.                                                    |
-| `DATABASE_URL`                            | S    | `postgresql://…`         | Postgres 16 + PostGIS 3. Also run `ALTER DATABASE … SET nivasgo.environment = 'production'`.                       |
-| `APP_SECRET`                              | S    | 64+ random chars         | HMAC for OTPs, rate limits, cursors, recovery codes. `python -c "import secrets;print(secrets.token_urlsafe(64))"` |
-| `TRUST_PROXY_HEADERS`                     | P    | `true` behind Cloudflare | Client IP for rate limits.                                                                                         |
-| `VACANCY_FRESH_DAYS`                      | P    | `7`                      | Listings not confirmed within this are hidden from search.                                                         |
-| `TERMS_VERSION`, `PRIVACY_NOTICE_VERSION` | P    | e.g. `2027-01`           | Recorded on every account; legal review first.                                                                     |
+| Variable                                  | Kind | Production value         | Notes                                                                                                                                                                                     |
+| ----------------------------------------- | ---- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_ENV`                                 | P    | `production`             | **Required, no default**: API, worker, jobs and scripts refuse to start unless it is development/test/staging/production. `development` mirrors SMS/WhatsApp into Mailpit; `test` for CI. |
+| `DATABASE_URL`                            | S    | `postgresql://…`         | Postgres 16 + PostGIS 3. Also run `ALTER DATABASE … SET nivasgo.environment = 'production'`.                                                                                              |
+| `APP_SECRET`                              | S    | 64+ random chars         | HMAC for OTPs, rate limits, cursors, recovery codes. `python -c "import secrets;print(secrets.token_urlsafe(64))"`                                                                        |
+| `TRUST_PROXY_HEADERS`                     | P    | `true` behind Cloudflare | Client IP for rate limits.                                                                                                                                                                |
+| `VACANCY_FRESH_DAYS`                      | P    | `7`                      | Listings not confirmed within this are hidden from search.                                                                                                                                |
+| `TERMS_VERSION`, `PRIVACY_NOTICE_VERSION` | P    | e.g. `2027-01`           | Recorded on every account; legal review first.                                                                                                                                            |
 
 ### Auth (ADR 0013; rotation: `secrets-and-keys.md`)
 
@@ -119,19 +119,20 @@ shows locality-level pins on a plain plan.
 
 ### Payments (phase 6, `app/integrations/payments.py`, ADR 0019)
 
-| Variable                          | Kind | Values                                                                                                                     |
-| --------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------- |
-| `PAYMENTS_PROVIDER`               | P    | `razorpay` (Route, default choice) · `cashfree` (Easy Split) · `none` · `simulated` (dev/test only; refused in production) |
-| `RAZORPAY_KEY_ID`                 | P    | Key id (`rzp_live_…`); also sent to the browser checkout                                                                   |
-| `RAZORPAY_KEY_SECRET`             | S    | Key secret (orders, refunds, checkout signature)                                                                           |
-| `RAZORPAY_WEBHOOK_SECRET`         | S    | Secret set on the webhook in the Razorpay dashboard                                                                        |
-| `CASHFREE_APP_ID`                 | P    | App id                                                                                                                     |
-| `CASHFREE_SECRET_KEY`             | S    | Secret key (API calls and webhook signature)                                                                               |
-| `CASHFREE_ENV`                    | P    | `production` (refused otherwise in production) · `sandbox`                                                                 |
-| `PAYMENTS_SIMULATED_SECRET`       | S    | Dev/test only: signs simulated webhooks                                                                                    |
-| `WEB_BASE_URL`                    | P    | `https://<web domain>`: pay links in SMS/WhatsApp and the gateway return URL (`/payment/<reference>`)                      |
-| `PAY_LINK_DAYS`                   | P    | Days a rent pay link stays valid (default 7)                                                                               |
-| `BOOKING_REFUND_ON_TENANT_CANCEL` | P    | `full` (default) · `none`: refund the booking amount when the tenant cancels a confirmed booking                           |
+| Variable                          | Kind | Values                                                                                                                                                                            |
+| --------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PAYMENTS_PROVIDER`               | P    | `razorpay` (Route, default choice) · `cashfree` (Easy Split) · `none` · `simulated` (dev/test only; refused in production, and in staging unless `ALLOW_SIMULATED_PAYMENTS=true`) |
+| `ALLOW_SIMULATED_PAYMENTS`        | P    | `true` only on a staging that deliberately uses the simulated gateway; unset elsewhere (refused in production)                                                                    |
+| `RAZORPAY_KEY_ID`                 | P    | Key id (`rzp_live_…`); also sent to the browser checkout                                                                                                                          |
+| `RAZORPAY_KEY_SECRET`             | S    | Key secret (orders, refunds, checkout signature)                                                                                                                                  |
+| `RAZORPAY_WEBHOOK_SECRET`         | S    | Secret set on the webhook in the Razorpay dashboard                                                                                                                               |
+| `CASHFREE_APP_ID`                 | P    | App id                                                                                                                                                                            |
+| `CASHFREE_SECRET_KEY`             | S    | Secret key (API calls and webhook signature)                                                                                                                                      |
+| `CASHFREE_ENV`                    | P    | `production` (refused otherwise in production) · `sandbox`                                                                                                                        |
+| `PAYMENTS_SIMULATED_SECRET`       | S    | Dev/test only: signs simulated webhooks                                                                                                                                           |
+| `WEB_BASE_URL`                    | P    | `https://<web domain>`: pay links in SMS/WhatsApp and the gateway return URL (`/payment/<reference>`)                                                                             |
+| `PAY_LINK_DAYS`                   | P    | Days a rent pay link stays valid (default 7)                                                                                                                                      |
+| `BOOKING_REFUND_ON_TENANT_CANCEL` | P    | `full` (default) · `none`: refund the booking amount when the tenant cancels a confirmed booking                                                                                  |
 
 Money never touches a NivasGo account: every order carries a **transfer** (Razorpay Route) or a
 **split** (Cashfree) to the operator's account at the gateway, and refunds reverse that transfer.
@@ -184,3 +185,7 @@ The worker reconciles every 5 minutes: it asks the gateway about orders still op
 6. Payments: `PAYMENTS_PROVIDER` is `razorpay` or `cashfree`; webhook URL and secret set at the gateway;
    every operator taking online payments has an **active** payment account; VERIFY items above done
    with a test-mode payment, a refund and a replayed webhook.
+7. Police register: verify the register columns and their order (owner console register PDF/CSV,
+   `app/routers/owner.py` `resident_register_pdf`) against the police **Form A** used in Hyderabad
+   and Vijayawada; fix any difference with the police station before launch.
+8. `APP_ENV` is set on every service (API, worker, cron jobs); a missing value stops the process.

@@ -369,13 +369,7 @@ def refund_payment(reference: str, body: RefundIn, user: CurrentUser = Depends(r
     if order is None:
         raise ApiError(404, "payment_not_found")
     refund = pay.start_refund(conn, order, body.reason, user.id)
-    entry = conn.execute("SELECT id FROM ledger_entries WHERE payment_order_id = %s AND entry_type <> 'reversal'",
-                         (order["id"],)).fetchone()
-    if entry:
-        conn.execute(
-            """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, reason, reverses_entry_id, created_by)
-               SELECT stay_id, 'reversal', amount_paise, %s, id, %s FROM ledger_entries WHERE id = %s""",
-            (f"Refunded: {body.reason}", user.id, entry["id"]))
+    pay.reverse_ledger_payment(conn, order, body.reason, user.id)
     audit(conn, user.id, "payment.refund", "payment_order", str(order["id"]), {"reason": body.reason})
     return refund
 

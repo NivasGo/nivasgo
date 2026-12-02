@@ -221,21 +221,39 @@ def start_refund(conn: psycopg.Connection, order: dict, reason: str, actor_id: U
     return _call_refund(conn, order, refund)
 
 
+def _note_attempt(refund_ref: str, order_id: UUID) -> None:
+    """Commits a refund attempt BEFORE the gateway is called, on its own connection, so it survives a
+    rollback of the caller's transaction. The caller's transaction marks it resolved; one left open
+    means the outcome was lost, and reconciliation asks the gateway (see reconcile)."""
+    with psycopg.connect(settings.database_url, autocommit=True) as side:
+        side.execute("""INSERT INTO refund_attempts (refund_ref, payment_order_id) VALUES (%s, %s)
+                        ON CONFLICT (refund_ref) DO UPDATE SET attempted_at = now(), resolved_at = NULL,
+                            outcome = NULL""", (refund_ref, order_id))
+
+
+def _resolve_attempt(conn, refund_ref: str, outcome: str) -> None:
+    conn.execute("UPDATE refund_attempts SET resolved_at = now(), outcome = %s WHERE refund_ref = %s",
+                 (outcome, refund_ref))
+
+
 def _call_refund(conn, order: dict, refund: dict) -> dict:
     adapter = gw.provider(order["provider"])
     acct = conn.execute("SELECT provider_account_id FROM payment_accounts WHERE id = %s",
                         (order["payment_account_id"],)).fetchone()
+    refund_ref = f"rf_{str(refund['id']).replace('-', '')[:24]}"
+    _note_attempt(refund_ref, order["id"])
     try:
         result = gw.call(adapter, "refund", lambda: adapter.refund(
             reference=order["reference"], provider_order_id=order["provider_order_id"],
             provider_payment_id=order["provider_payment_id"], amount_paise=refund["amount_paise"],
             transfer_paise=refund["amount_paise"] - order["platform_fee_paise"],
-            account_id=acct["provider_account_id"], refund_ref=f"rf_{str(refund['id']).replace('-', '')[:24]}",
-            reason=refund["reason"]))
+            account_id=acct["provider_account_id"], refund_ref=refund_ref, reason=refund["reason"]))
     except gw.PaymentProviderError as e:
+        # The attempt stays open: after a timeout the gateway may still have refunded.
         log.warning("refund %s not started: %s", refund["id"], e.code)
         return conn.execute("UPDATE refunds SET failure_code = %s, updated_at = now() WHERE id = %s RETURNING *",
                             (e.code, refund["id"])).fetchone()
+    _resolve_attempt(conn, refund_ref, "sent")
     refund = conn.execute(
         """UPDATE refunds SET provider_refund_id = %s, status = %s, failure_code = NULL, updated_at = now()
            WHERE id = %s RETURNING *""", (result.provider_refund_id, result.status, refund["id"])).fetchone()
@@ -250,6 +268,12 @@ def _apply_refund_update(conn, order: dict, u: gw.PaymentUpdate) -> str:
         """SELECT * FROM refunds WHERE payment_order_id = %s AND status IN ('requested', 'processing')
            ORDER BY created_at DESC LIMIT 1 FOR UPDATE""", (order["id"],)).fetchone()
     if refund is None:
+        # No refund of ours is waiting: if one was made at the gateway (our transaction rolled back
+        # after the call, or a refund from the gateway's dashboard), record it.
+        if u.status == "refund_processed" and u.provider_refund_id and record_gateway_refund(
+                conn, order, gw.GatewayRefund(u.provider_refund_id, u.amount_paise or order["amount_paise"],
+                                              "processed")):
+            return "applied"
         return "ignored"
     if u.status == "refund_processed":
         conn.execute("""UPDATE refunds SET status = 'processed', provider_refund_id = coalesce(provider_refund_id, %s),
@@ -260,6 +284,53 @@ def _apply_refund_update(conn, order: dict, u: gw.PaymentUpdate) -> str:
         conn.execute("UPDATE refunds SET status = 'failed', failure_code = 'gateway_failed', updated_at = now() "
                      "WHERE id = %s", (refund["id"],))
     return "applied"
+
+
+GATEWAY_REFUND_REASON = "Refund made at the payment gateway, recorded by reconciliation."
+
+
+def reverse_ledger_payment(conn, order: dict, reason: str, actor_id: UUID | None) -> None:
+    """Rent/deposit orders: a refund reverses the ledger payment (append-only; a reversal entry)."""
+    entry = conn.execute("SELECT id FROM ledger_entries WHERE payment_order_id = %s AND entry_type <> 'reversal'",
+                         (order["id"],)).fetchone()
+    if entry and not conn.execute("SELECT 1 FROM ledger_entries WHERE reverses_entry_id = %s",
+                                  (entry["id"],)).fetchone():
+        conn.execute(
+            """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, reason, reverses_entry_id, created_by)
+               SELECT stay_id, 'reversal', amount_paise, %s, id, %s FROM ledger_entries WHERE id = %s""",
+            (f"Refunded: {reason}", actor_id, entry["id"]))
+
+
+def record_gateway_refund(conn, order: dict, gr: gw.GatewayRefund) -> bool:
+    """Brings our records in line with a refund the gateway has made. Returns True if anything changed.
+    A refund of ours still waiting for its gateway id takes this one; otherwise a refund row is added
+    (with the ledger reversal and the tenant's notice that the lost transaction would have made)."""
+    if conn.execute("SELECT 1 FROM refunds WHERE provider_refund_id = %s", (gr.provider_refund_id,)).fetchone():
+        return False
+    waiting = conn.execute(
+        """SELECT id FROM refunds WHERE payment_order_id = %s AND status IN ('requested', 'processing')
+             AND provider_refund_id IS NULL FOR UPDATE""", (order["id"],)).fetchone()
+    if waiting:
+        conn.execute("""UPDATE refunds SET provider_refund_id = %s, status = %s, failure_code = NULL,
+                            updated_at = now() WHERE id = %s""", (gr.provider_refund_id, gr.status, waiting["id"]))
+    elif gr.status == "failed":
+        return False
+    else:
+        added = conn.execute(
+            """INSERT INTO refunds (payment_order_id, amount_paise, reason, status, provider_refund_id)
+               VALUES (%s, %s, %s, %s, %s) ON CONFLICT DO NOTHING RETURNING id""",
+            (order["id"], gr.amount_paise, GATEWAY_REFUND_REASON, gr.status, gr.provider_refund_id)).fetchone()
+        if added is None:
+            return False  # another refund of ours already covers this order
+        reverse_ledger_payment(conn, order, GATEWAY_REFUND_REASON, None)
+        _send_refund_notice(conn, order, GATEWAY_REFUND_REASON)
+        conn.execute("""INSERT INTO audit_log (actor_id, action, entity, entity_id, detail)
+                        VALUES (NULL, 'payment.refund_recorded', 'payment_order', %s, '{}')""", (str(order["id"]),))
+        log.warning("refund %s found at the gateway for order %s and recorded", added["id"], order["id"])
+    if gr.status == "processed":
+        conn.execute("UPDATE payment_orders SET status = 'refunded' WHERE id = %s AND status = 'paid'",
+                     (order["id"],))
+    return True
 
 
 def _send_refund_notice(conn, order: dict, reason: str) -> None:
@@ -346,7 +417,7 @@ def link_by_token(conn: psycopg.Connection, token: str, *, lock: bool = False) -
 def reconcile(conn: psycopg.Connection, *, older_than: timedelta = timedelta(minutes=5)) -> dict:
     """Catches up on missed webhooks, expires stale orders and links, retries refunds that did not
     reach the gateway. Safe to run repeatedly; every change goes through apply_update."""
-    counts = {"checked": 0, "applied": 0, "expired": 0, "refunds_retried": 0}
+    counts = {"checked": 0, "applied": 0, "expired": 0, "refunds_recorded": 0, "refunds_retried": 0}
     stale = conn.execute(
         """SELECT * FROM payment_orders WHERE status IN ('created', 'pending') AND provider_order_id IS NOT NULL
              AND created_at < now() - %s AND created_at > now() - interval '3 days'
@@ -368,6 +439,27 @@ def reconcile(conn: psycopg.Connection, *, older_than: timedelta = timedelta(min
                           WHERE status IN ('created', 'pending') AND expires_at < now() - interval '30 minutes'""")
     counts["expired"] = cur.rowcount
     conn.execute("UPDATE payment_links SET status = 'expired' WHERE status = 'active' AND expires_at < now()")
+    # Refund attempts whose outcome was never recorded (our transaction rolled back after the
+    # gateway call, or the call timed out): ask the gateway what it actually did.
+    for attempt in conn.execute(
+            """SELECT * FROM refund_attempts WHERE resolved_at IS NULL AND attempted_at < now() - %s
+               ORDER BY attempted_at LIMIT 50 FOR UPDATE SKIP LOCKED""", (older_than,)).fetchall():
+        order = conn.execute("SELECT * FROM payment_orders WHERE id = %s FOR UPDATE",
+                             (attempt["payment_order_id"],)).fetchone()
+        if order is None:
+            _resolve_attempt(conn, attempt["refund_ref"], "order_missing")
+            continue
+        adapter = gw.provider(order["provider"])
+        try:
+            found = gw.call(adapter, "fetch_refunds", lambda a=adapter, o=order: a.fetch_refunds(
+                reference=o["reference"], provider_payment_id=o["provider_payment_id"]))
+        except gw.PaymentProviderError:
+            continue
+        recorded = sum(record_gateway_refund(conn, order, gr) for gr in found)
+        counts["refunds_recorded"] += recorded
+        _resolve_attempt(conn, attempt["refund_ref"],
+                         "recorded" if recorded else "matched" if found else "not_at_gateway")
+    conn.commit()
     for refund in conn.execute(
             """SELECT r.* FROM refunds r WHERE r.status = 'requested' AND r.created_at < now() - %s
                ORDER BY r.created_at LIMIT 50""", (older_than,)).fetchall():

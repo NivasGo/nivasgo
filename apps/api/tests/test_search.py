@@ -234,6 +234,49 @@ def test_public_location_is_fuzzed_by_the_database(db, op):
     assert 150 <= d2 <= 400.5
 
 
+def test_small_location_corrections_keep_the_public_point(db, op):
+    """Re-fuzzing on every small edit would let repeated public points be averaged to find the PG."""
+    p = make_listing(db, op, "Corrections")
+
+    def points():
+        return db.execute("SELECT ST_AsText(location::geometry), ST_AsText(public_location::geometry), "
+                          "ST_Distance(location, public_location) FROM properties WHERE id = %s",
+                          (p["id"],)).fetchone()
+
+    def move(metres: float, toward_public: bool = False):
+        # Sideways (90° from the public point) keeps the distance in band; toward it shrinks it.
+        turn = "0" if toward_public else "pi() / 2"
+        db.execute(f"""UPDATE properties SET location = ST_Project(location, %s,
+                           ST_Azimuth(location, public_location) + {turn})::geography WHERE id = %s""",
+                   (metres, p["id"]))
+
+    real, public, _ = points()
+    move(90)
+    real2, public2, d = points()
+    assert real2 != real and public2 == public and 150 <= d <= 450
+
+    move(150)  # more than 100 m: a new public point
+    _, public3, d = points()
+    assert public3 != public2 and 150 <= d <= 400.5
+
+    # A small move toward the public point keeps it only while it stays at least 150 m away.
+    for _ in range(12):
+        move(300)  # re-fuzz to a fresh random distance
+        _, before, d_before = points()
+        move(99, toward_public=True)
+        _, after, d_after = points()
+        if d_before - 99 >= 150.5:
+            assert after == before
+        elif d_before - 99 < 149.5:
+            assert after != before
+        assert 150 <= d_after <= 450
+
+    # Still never settable by hand.
+    _, before, _ = points()
+    db.execute("UPDATE properties SET public_location = location WHERE id = %s", (p["id"],))
+    assert points()[1] == before
+
+
 def test_listing_detail(client, db, op):
     p = make_listing(db, op, "Detail PG", rooms=((2, True, True, 900000, 2), (3, False, False, 750000, 3)))
     db.execute("""UPDATE properties SET food_menu = '{"mon": {"breakfast": "Idli"}}',

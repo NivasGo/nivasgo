@@ -19,6 +19,11 @@ real point). Every public distance, distance sort and approximate-map circle use
 are rounded to 100 m. Probing from many points can only recover the fuzzed point. The real
 location is never returned publicly. The listing page shows a 600 m circle around the fuzzed point.
 
+_Amended 2026-12-01 (migration 016):_ a correction of the real location by at most 100 m keeps
+the existing public point, so many small edits cannot produce a cloud of public points to average.
+It is re-fuzzed when the location moves more than 100 m, or when keeping it would put it nearer
+than 150 m or further than 450 m from the new real point.
+
 **Search anchors** are our own reference data: cities, localities and landmarks (migration 011),
 with public centroids. A locality search covers a radius around its centre (default 4 km) plus
 every property in that locality. "Near me" is resolved in the browser to the nearest locality
