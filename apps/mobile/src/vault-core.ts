@@ -81,7 +81,13 @@ export type KeyValue = {
   set: (name: string, value: string) => Promise<void>;
   remove: (name: string) => Promise<void>;
 };
-export type Platform = { storage: KeyValue; secrets: KeyValue; random: (n: number) => Uint8Array };
+export type Platform = {
+  storage: KeyValue;
+  secrets: KeyValue;
+  random: (n: number) => Uint8Array;
+  /** The account's encrypted queued photos (a folder per account). */
+  photos: { removeFor: (userId: string) => void };
+};
 
 export const KEY_NAME = "nivasgo.queue-key";
 export const queueName = (userId: string) => `nivasgo.queue.${userId}`;
@@ -115,7 +121,10 @@ export function queueStore(p: Platform) {
       } catch {
         /* falls through: unreadable */
       }
-      await p.storage.remove(name); // not ours to read (other key, plaintext from an old build, changed)
+      // Not ours to read (other key, plaintext from an old build, changed): the queue and the photos it
+      // pointed to go together, since nothing could ever send those photos.
+      await p.storage.remove(name);
+      p.photos.removeFor(userId);
       return [];
     },
     async save(userId: string, items: QueueItem[]): Promise<void> {
@@ -124,8 +133,9 @@ export function queueStore(p: Platform) {
       const key = await installKey(p);
       await p.storage.set(name, sealText(JSON.stringify(items), key, p.random(NONCE_BYTES), name));
     },
-    clear(userId: string): Promise<void> {
-      return p.storage.remove(queueName(userId));
+    async clear(userId: string): Promise<void> {
+      await p.storage.remove(queueName(userId));
+      p.photos.removeFor(userId);
     },
   };
 }
