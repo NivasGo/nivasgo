@@ -105,7 +105,7 @@ def erase_user(conn: psycopg.Connection, user_id: UUID, actor_id: UUID, *, keep_
     """Carries out an erasure (caller checked erasure_blockers). Returns counts for the audit log.
     `keep_message`: dedupe key of the outcome message to the person, left to be delivered; the cleanup
     job scrubs its address once it has been sent."""
-    user = conn.execute("SELECT id, phone FROM users WHERE id = %s FOR UPDATE", (user_id,)).fetchone()
+    user = conn.execute("SELECT id, phone, email FROM users WHERE id = %s FOR UPDATE", (user_id,)).fetchone()
     actor = SimpleNamespace(id=actor_id)
     counts: dict[str, int] = {}
     for photo in conn.execute(
@@ -131,12 +131,15 @@ def erase_user(conn: psycopg.Connection, user_id: UUID, actor_id: UUID, *, keep_
     conn.execute("DELETE FROM notification_preferences WHERE user_id = %s", (user_id,))
     conn.execute("DELETE FROM push_tokens WHERE user_id = %s", (user_id,))
     conn.execute("DELETE FROM user_totp WHERE user_id = %s", (user_id,))
-    if user and user["phone"]:
-        conn.execute("DELETE FROM otp_challenges WHERE phone = %s", (user["phone"],))
+    # Codes and verify links: by phone, by email (login codes) and the account's own (contact changes).
+    conn.execute("DELETE FROM otp_challenges WHERE user_id = %s OR phone = %s OR email = %s",
+                 (user_id, user["phone"] if user else None, user["email"] if user else None))
+    if user and (user["phone"] or user["email"]):
+        conn.execute("DELETE FROM signup_tickets WHERE phone = %s OR email = %s", (user["phone"], user["email"]))
     counts["sessions"] = revoke_user_sessions(conn, user_id, "erased")
     conn.execute("UPDATE role_grants SET revoked_at = now(), revoked_by = %s, revoke_reason = 'Data erasure' "
                  "WHERE user_id = %s AND revoked_at IS NULL", (actor_id, user_id))
-    conn.execute("""UPDATE users SET phone = NULL, name = NULL, email = NULL, active = false, erased_at = now()
-                    WHERE id = %s""", (user_id,))
+    conn.execute("""UPDATE users SET phone = NULL, name = NULL, email = NULL, email_verified_at = NULL,
+                           active = false, erased_at = now() WHERE id = %s""", (user_id,))
     audit(conn, actor_id, "user.erase", "user", str(user_id), counts)
     return counts

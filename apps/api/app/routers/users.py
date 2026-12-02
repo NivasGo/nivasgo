@@ -4,22 +4,26 @@ from typing import Literal
 from uuid import UUID
 
 import psycopg
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 
+from app import accounts
 from app.auth import (
     OPERATOR_ROLES,
     PRIVILEGED_ROLES,
     CurrentUser,
     active_operator,
     audit,
+    client_ip,
     current_user,
     require,
     require_authenticated,
 )
+from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
-from app.routers.auth import Me, build_me
+from app.routers.auth import Me, OtpRequested, _OneIdentifier, build_me
+from app.security import otp
 from app.security.tokens import revoke_user_sessions
 
 router = APIRouter(tags=["users"])
@@ -48,6 +52,43 @@ def update_me(body: ProfileIn, user: CurrentUser = Depends(require_authenticated
     name = " ".join(body.name.split()) if body.name else None
     conn.execute("UPDATE users SET name = coalesce(%s, name), language = coalesce(%s, language) WHERE id = %s",
                  (name, body.language, user.id))
+    return build_me(conn, user.id, user.session_id)
+
+
+# --- contact details: one verified mobile, at most one verified email --------------------------------
+
+class ContactCodeIn(_OneIdentifier):
+    """The new mobile number or email address."""
+
+
+class ContactVerifyIn(_OneIdentifier):
+    code: str = Field(pattern=r"^\d{6}$")
+
+
+@router.post("/me/contact/code", status_code=202, response_model=OtpRequested)
+def send_contact_code(body: ContactCodeIn, request: Request, user: CurrentUser = Depends(require_authenticated),
+                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Add or change your mobile number or email: a code goes to the new one (an email also gets a verify
+    link). Nothing changes until it is verified. Same response whether or not someone else uses it."""
+    ident = body.ident
+    if ident.kind == "email":
+        accounts.offer_email(conn, user.id, ident.value, client_ip(request))
+    else:
+        otp.request_code(conn, ident, client_ip(request), user.language, purpose="contact", user_id=user.id)
+    return OtpRequested(expires_in_seconds=settings.otp_ttl_seconds, resend_after_seconds=30)
+
+
+@router.post("/me/contact/verify", response_model=Me)
+def verify_contact(body: ContactVerifyIn, request: Request, user: CurrentUser = Depends(require_authenticated),
+                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Confirms the new mobile number or email with its code. The old one is told about the change, and
+    the change is written to the audit log. 409 if another account already has it."""
+    ident = body.ident
+    otp.verify_code(conn, ident, body.code, client_ip(request), purpose="contact", user_id=user.id)
+    if ident.kind == "email":
+        accounts.confirm_email(conn, user.id, ident.value, via="code")
+    else:
+        accounts.change_phone(conn, user.id, ident.value)
     return build_me(conn, user.id, user.session_id)
 
 

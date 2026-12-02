@@ -30,10 +30,13 @@ def verify(client, code, phone=NEW_PHONE, **kw):
 
 
 def login(client, db, phone=NEW_PHONE, **kw):
+    """Sign up (or log in) with a mobile code; returns the tokens and `me`."""
     assert request(client, phone).status_code == 202
-    r = verify(client, latest_code(db, phone), phone, accept_terms=True, **kw)
+    r = verify(client, latest_code(db, phone), phone, accept_terms=True,
+               **({"profile": {"name": "Priya Reddy"}} | kw))
     assert r.status_code == 200, r.text
-    return r.json()
+    assert r.json()["status"] == "logged_in"
+    return r.json()["auth"]
 
 
 # --- OTP ------------------------------------------------------------------------------------------
@@ -51,7 +54,7 @@ def test_otp_and_tokens_never_logged(client, db, caplog):
     caplog.set_level(logging.DEBUG)
     request(client)
     code = latest_code(db, NEW_PHONE)
-    body = verify(client, code, accept_terms=True).json()
+    body = verify(client, code, accept_terms=True, profile={"name": "Priya Reddy"}).json()["auth"]
     logged = "\n".join(r.getMessage() for r in caplog.records)
     for secret in (code, body["access_token"], body["refresh_token"]):
         assert secret not in logged
@@ -60,11 +63,13 @@ def test_otp_and_tokens_never_logged(client, db, caplog):
 def test_new_phone_creates_tenant_account_with_terms_recorded(client, db):
     request(client)
     code = latest_code(db, NEW_PHONE)
-    no_terms = verify(client, code)
+    profile = {"name": "Priya Reddy"}
+    no_terms = verify(client, code, profile=profile)
     assert no_terms.status_code == 422 and no_terms.json()["code"] == "terms_not_accepted"
-    ok = verify(client, code, accept_terms=True, language="te")  # same code still valid
-    assert ok.status_code == 200
-    me = ok.json()["me"]
+    ok = verify(client, code, accept_terms=True, language="te", profile=profile)  # same code still valid
+    assert ok.status_code == 200 and ok.json()["status"] == "logged_in"
+    me = ok.json()["auth"]["me"]
+    assert me["name"] == "Priya Reddy" and me["email"] is None
     assert [g["role"] for g in me["grants"]] == ["tenant"] and me["language"] == "te"
     user = db.execute("SELECT terms_version, privacy_version, terms_accepted_at FROM users WHERE phone = %s",
                       (NEW_PHONE,)).fetchone()

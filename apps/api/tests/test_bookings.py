@@ -312,7 +312,8 @@ def test_every_request_event_has_all_channels_and_languages():
 
 
 def test_fallback_goes_sms_whatsapp_email_with_the_right_address(db, client, world, pg):
-    db.execute("UPDATE users SET email = 'priya@example.com' WHERE id = %s", (pg["tenant"]["id"],))
+    db.execute("UPDATE users SET email = 'priya@example.com', email_verified_at = now() WHERE id = %s",
+               (pg["tenant"]["id"],))
     b = client.post("/v1/bookings", headers=pg["tenant"]["h"], json=booking_body(pg)).json()
     client.post(f"/v1/owner/bookings/{b['id']}/decline", headers=world["owner"]["h"], json={"reason": "Full now"})
     db.execute("UPDATE notifications_outbox SET max_attempts = 1, not_before = now()")  # ignore quiet hours
@@ -338,7 +339,7 @@ def test_fallback_goes_sms_whatsapp_email_with_the_right_address(db, client, wor
     assert ("email_ses", "priya@example.com") in email.sent
 
     # Without an email the chain ends: recorded as undeliverable, never silently dropped.
-    db.execute("UPDATE users SET email = NULL")
+    db.execute("UPDATE users SET email = NULL, email_verified_at = NULL")
     b2 = client.post("/v1/bookings", headers=make_user(db, "+919811100009", "Ravi", [("tenant", None)])["h"],
                      json=booking_body(pg)).json()
     client.post(f"/v1/owner/bookings/{b2['id']}/decline", headers=world["owner"]["h"], json={"reason": "Full now"})

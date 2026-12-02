@@ -87,11 +87,16 @@ def client(db):
         yield c
 
 
-def make_user(db, phone, name=None, grants=(), *, client="web", mfa=False):
-    """A user with role grants and a live session. grants: [(role, operator_id | None), ...]."""
+def make_user(db, phone, name=None, grants=(), *, client="web", mfa=False, email=None):
+    """A user with role grants and a live session. grants: [(role, operator_id | None), ...]. Owners get a
+    verified email unless one is given (email=False: none), since a listing needs one to go live."""
+    if email is None and any(r == "owner" for r, _ in grants):
+        email = f"owner{phone[-6:]}@example.com"
     uid = db.execute(
-        """INSERT INTO users (phone, name, terms_version, terms_accepted_at, privacy_version, privacy_accepted_at)
-           VALUES (%s, %s, 'test', now(), 'test', now()) RETURNING id""", (phone, name)).fetchone()[0]
+        """INSERT INTO users (phone, name, email, email_verified_at, terms_version, terms_accepted_at,
+                              privacy_version, privacy_accepted_at)
+           VALUES (%s, %s, %s, CASE WHEN %s THEN now() END, 'test', now(), 'test', now()) RETURNING id""",
+        (phone, name, email or None, bool(email))).fetchone()[0]
     for role, operator_id in grants:
         db.execute("INSERT INTO role_grants (user_id, role, operator_id) VALUES (%s, %s, %s)",
                    (uid, role, operator_id))

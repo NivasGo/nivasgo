@@ -253,6 +253,15 @@ def search_listings(
     return result
 
 
+@router.get("/listings/cards", response_model=list[ListingCard])
+def listing_cards(ids: list[UUID] = Query(max_length=100, description="Property ids, e.g. a shortlist kept on "
+                                          "the device before login"),
+                  conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Cards for listed properties, in the order asked (unknown or hidden ones are left out)."""
+    cards = listings.cards_by_id(conn, list(dict.fromkeys(ids)))
+    return [cards[i] for i in dict.fromkeys(ids) if i in cards and cards[i]["listed"]]
+
+
 # --- listing page ------------------------------------------------------------------------------
 
 class RoomType(BaseModel):

@@ -602,7 +602,8 @@ class TestSendResult(BaseModel):
 def send_test_message(body: TestSendIn, user: CurrentUser = Depends(require(*ADMIN)),
                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Sends the 'integration.test' message to YOU (never to anyone else) through one channel."""
-    me = conn.execute("SELECT phone, email, language FROM users WHERE id = %s", (user.id,)).fetchone()
+    me = conn.execute("""SELECT phone, CASE WHEN email_verified_at IS NOT NULL THEN email END AS email, language
+                         FROM users WHERE id = %s""", (user.id,)).fetchone()
     if body.channel == "email" and not me["email"]:
         raise ApiError(409, "test_send_unavailable", "Add an email address to your account first")
     if body.channel == "push" and not conn.execute(
@@ -703,6 +704,7 @@ class AdminUser(BaseModel):
     phone: str | None
     name: str | None
     email: str | None
+    email_verified: bool
     language: str
     active: bool
     erased_at: datetime | None
@@ -715,7 +717,8 @@ class AdminUser(BaseModel):
 
 
 USER_SELECT = """
-    SELECT u.id, u.phone, u.name, u.email, u.language, u.active, u.erased_at, u.created_at, u.last_login_at,
+    SELECT u.id, u.phone, u.name, u.email, u.email_verified_at IS NOT NULL AS email_verified,
+           u.language, u.active, u.erased_at, u.created_at, u.last_login_at,
            coalesce((SELECT array_agg(DISTINCT g.role::text) FROM role_grants g
                      WHERE g.user_id = u.id AND g.revoked_at IS NULL), '{}') AS roles,
            (SELECT count(*) FROM bookings b WHERE b.tenant_user_id = u.id) AS bookings,
@@ -726,12 +729,23 @@ USER_SELECT = """
 
 
 @router.get("/users", response_model=list[AdminUser])
-def find_user(phone: str = Query(pattern=r"^\+[1-9][0-9]{7,14}$", description="Exact phone number, E.164"),
+def find_user(phone: str | None = Query(default=None, pattern=r"^\+[1-9][0-9]{7,14}$",
+                                        description="Exact phone number, E.164"),
+              email: str | None = Query(default=None, max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$",
+                                        description="Exact email address (any case)"),
               user: CurrentUser = Depends(require(*SUPPORT)),
               conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Look a person up by their exact phone number (no browsing or partial search). Logged."""
-    rows = conn.execute(USER_SELECT + " WHERE u.phone = %s", (phone,)).fetchall()
-    audit(conn, user.id, "user.lookup", "user", str(rows[0]["id"]) if rows else None, {"found": bool(rows)})
+    """Look a person up by their exact phone number or exact email (no browsing or partial search). An
+    email matches a verified address or one waiting for verification. Logged."""
+    if (phone is None) == (email is None):
+        raise ApiError(422, "validation_failed", "Give an exact phone number or email")
+    if phone:
+        rows = conn.execute(USER_SELECT + " WHERE u.phone = %s", (phone,)).fetchall()
+    else:
+        rows = conn.execute(USER_SELECT + " WHERE u.email = %s ORDER BY u.email_verified_at IS NULL",
+                            (email.strip().lower(),)).fetchall()
+    audit(conn, user.id, "user.lookup", "user", str(rows[0]["id"]) if rows else None,
+          {"found": bool(rows), "by": "phone" if phone else "email"})
     return rows
 
 

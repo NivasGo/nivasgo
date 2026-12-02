@@ -401,6 +401,10 @@ export type AdminUser = {
      */
     email: string | null;
     /**
+     * Email Verified
+     */
+    email_verified: boolean;
+    /**
      * Language
      */
     language: string;
@@ -950,6 +954,48 @@ export type Contact = {
 };
 
 /**
+ * ContactCodeIn
+ *
+ * The new mobile number or email address.
+ */
+export type ContactCodeIn = {
+    /**
+     * Phone
+     *
+     * Indian mobile number in E.164
+     */
+    phone?: string | null;
+    /**
+     * Email
+     *
+     * Email address
+     */
+    email?: string | null;
+};
+
+/**
+ * ContactVerifyIn
+ */
+export type ContactVerifyIn = {
+    /**
+     * Phone
+     *
+     * Indian mobile number in E.164
+     */
+    phone?: string | null;
+    /**
+     * Email
+     *
+     * Email address
+     */
+    email?: string | null;
+    /**
+     * Code
+     */
+    code: string;
+};
+
+/**
  * CoverPhoto
  */
 export type CoverPhoto = {
@@ -1386,6 +1432,52 @@ export type FinanceSummary = {
 };
 
 /**
+ * FinishIn
+ */
+export type FinishIn = {
+    /**
+     * Signup Token
+     */
+    signup_token: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Client
+     */
+    client: 'web' | 'mobile';
+    /**
+     * Language
+     */
+    language?: 'en' | 'te';
+    /**
+     * Accept Terms
+     *
+     * Must be true: accepts the current terms of use and privacy notice
+     */
+    accept_terms: boolean;
+    /**
+     * Email
+     *
+     * Optional when the mobile was verified (owners give one); a code and link are sent to it
+     */
+    email?: string | null;
+    /**
+     * Phone
+     *
+     * Indian mobile number in E.164
+     */
+    phone?: string | null;
+    /**
+     * Phone Code
+     *
+     * Needed with `phone` when the sign-up started from an email
+     */
+    phone_code?: string | null;
+};
+
+/**
  * Funnel
  */
 export type Funnel = {
@@ -1633,6 +1725,26 @@ export type LedgerEntry = {
      * Created At
      */
     created_at: string;
+};
+
+/**
+ * LinkIn
+ */
+export type LinkIn = {
+    /**
+     * Token
+     */
+    token: string;
+};
+
+/**
+ * LinkResult
+ */
+export type LinkResult = {
+    /**
+     * Status
+     */
+    status: 'verified';
 };
 
 /**
@@ -2242,6 +2354,16 @@ export type Me = {
      */
     name: string | null;
     /**
+     * Email
+     *
+     * Verified, or waiting for verification (see email_verified)
+     */
+    email: string | null;
+    /**
+     * Email Verified
+     */
+    email_verified: boolean;
+    /**
      * Language
      */
     language: 'en' | 'te';
@@ -2807,9 +2929,15 @@ export type OtpRequestIn = {
     /**
      * Phone
      *
-     * Indian mobile number in E.164, e.g. +919876543210
+     * Indian mobile number in E.164
      */
-    phone: string;
+    phone?: string | null;
+    /**
+     * Email
+     *
+     * Email address
+     */
+    email?: string | null;
     /**
      * Language
      */
@@ -2819,7 +2947,7 @@ export type OtpRequestIn = {
 /**
  * OtpRequested
  *
- * Identical for known and unknown numbers.
+ * Identical whether or not the phone or email has an account.
  */
 export type OtpRequested = {
     /**
@@ -2839,9 +2967,15 @@ export type OtpVerifyIn = {
     /**
      * Phone
      *
-     * Indian mobile number in E.164, e.g. +919876543210
+     * Indian mobile number in E.164
      */
-    phone: string;
+    phone?: string | null;
+    /**
+     * Email
+     *
+     * Email address
+     */
+    email?: string | null;
     /**
      * Code
      */
@@ -2860,6 +2994,10 @@ export type OtpVerifyIn = {
      * Language
      */
     language?: 'en' | 'te';
+    /**
+     * Sign-up and guest requests: create the account now (by mobile only), or log into the existing one
+     */
+    profile?: Profile | null;
 };
 
 /**
@@ -3890,6 +4028,25 @@ export type Problem = {
 };
 
 /**
+ * Profile
+ *
+ * What a sign-up or guest form collects. Used only when the account is new, or to fill what an existing
+ * account lacks (a name; an email, which gets a code + link).
+ */
+export type Profile = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Email
+     *
+     * Saved unverified; a code and link are sent to it
+     */
+    email?: string | null;
+};
+
+/**
  * ProfileIn
  */
 export type ProfileIn = {
@@ -4277,8 +4434,10 @@ export type PublishResult = {
     listed: boolean;
     /**
      * Missing
+     *
+     * owner_email: the business needs an owner with a verified email (and mobile)
      */
-    missing: Array<'rooms' | 'photos' | 'location'>;
+    missing: Array<'rooms' | 'photos' | 'location' | 'owner_email'>;
 };
 
 /**
@@ -5267,6 +5426,18 @@ export type ShortlistItem = {
 };
 
 /**
+ * ShortlistMergeIn
+ */
+export type ShortlistMergeIn = {
+    /**
+     * Property Ids
+     *
+     * Kept on the device before login
+     */
+    property_ids: Array<string>;
+};
+
+/**
  * ShortlistPage
  */
 export type ShortlistPage = {
@@ -5280,6 +5451,34 @@ export type ShortlistPage = {
      * Pass as `cursor` to get the next page; null on the last page
      */
     next_cursor: string | null;
+};
+
+/**
+ * SignupPending
+ */
+export type SignupPending = {
+    /**
+     * Signup Token
+     *
+     * Valid 15 minutes, once. Never log it.
+     */
+    signup_token: string;
+    /**
+     * Expires At
+     */
+    expires_at: string;
+    /**
+     * Verified
+     *
+     * What the code just proved
+     */
+    verified: 'phone' | 'email';
+    /**
+     * Needs
+     *
+     * What /auth/signup/finish still needs
+     */
+    needs: Array<'name' | 'phone'>;
 };
 
 /**
@@ -6011,6 +6210,24 @@ export type VerificationCheck = {
 };
 
 /**
+ * VerifyResult
+ */
+export type VerifyResult = {
+    /**
+     * Status
+     */
+    status: 'logged_in' | 'finish_account';
+    /**
+     * When logged in
+     */
+    auth?: AuthResult | null;
+    /**
+     * When the identifier has no account yet
+     */
+    signup?: SignupPending | null;
+};
+
+/**
  * VisitHour
  */
 export type VisitHour = {
@@ -6337,10 +6554,108 @@ export type VerifyOtpResponses = {
     /**
      * Successful Response
      */
-    200: AuthResult;
+    200: VerifyResult;
 };
 
 export type VerifyOtpResponse = VerifyOtpResponses[keyof VerifyOtpResponses];
+
+export type FinishSignupData = {
+    body: FinishIn;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/signup/finish';
+};
+
+export type FinishSignupErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type FinishSignupError = FinishSignupErrors[keyof FinishSignupErrors];
+
+export type FinishSignupResponses = {
+    /**
+     * Successful Response
+     */
+    200: AuthResult;
+};
+
+export type FinishSignupResponse = FinishSignupResponses[keyof FinishSignupResponses];
+
+export type VerifyEmailLinkData = {
+    body: LinkIn;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/email/verify-link';
+};
+
+export type VerifyEmailLinkErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type VerifyEmailLinkError = VerifyEmailLinkErrors[keyof VerifyEmailLinkErrors];
+
+export type VerifyEmailLinkResponses = {
+    /**
+     * Successful Response
+     */
+    200: LinkResult;
+};
+
+export type VerifyEmailLinkResponse = VerifyEmailLinkResponses[keyof VerifyEmailLinkResponses];
 
 export type RefreshData = {
     body: RefreshIn;
@@ -6684,6 +6999,104 @@ export type UpdateMeResponses = {
 };
 
 export type UpdateMeResponse = UpdateMeResponses[keyof UpdateMeResponses];
+
+export type SendContactCodeData = {
+    body: ContactCodeIn;
+    path?: never;
+    query?: never;
+    url: '/v1/me/contact/code';
+};
+
+export type SendContactCodeErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SendContactCodeError = SendContactCodeErrors[keyof SendContactCodeErrors];
+
+export type SendContactCodeResponses = {
+    /**
+     * Successful Response
+     */
+    202: OtpRequested;
+};
+
+export type SendContactCodeResponse = SendContactCodeResponses[keyof SendContactCodeResponses];
+
+export type VerifyContactData = {
+    body: ContactVerifyIn;
+    path?: never;
+    query?: never;
+    url: '/v1/me/contact/verify';
+};
+
+export type VerifyContactErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type VerifyContactError = VerifyContactErrors[keyof VerifyContactErrors];
+
+export type VerifyContactResponses = {
+    /**
+     * Successful Response
+     */
+    200: Me;
+};
+
+export type VerifyContactResponse = VerifyContactResponses[keyof VerifyContactResponses];
 
 export type GetNotificationSettingsData = {
     body?: never;
@@ -8912,6 +9325,64 @@ export type SearchListingsResponses = {
 
 export type SearchListingsResponse = SearchListingsResponses[keyof SearchListingsResponses];
 
+export type ListingCardsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Ids
+         *
+         * Property ids, e.g. a shortlist kept on the device before login
+         */
+        ids: Array<string>;
+    };
+    url: '/v1/public/listings/cards';
+};
+
+export type ListingCardsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListingCardsError = ListingCardsErrors[keyof ListingCardsErrors];
+
+export type ListingCardsResponses = {
+    /**
+     * Response Listing Cards
+     *
+     * Successful Response
+     */
+    200: Array<ListingCard>;
+};
+
+export type ListingCardsResponse = ListingCardsResponses[keyof ListingCardsResponses];
+
 export type GetListingData = {
     body?: never;
     path: {
@@ -9231,6 +9702,55 @@ export type AddToShortlistResponses = {
 };
 
 export type AddToShortlistResponse = AddToShortlistResponses[keyof AddToShortlistResponses];
+
+export type MergeShortlistData = {
+    body: ShortlistMergeIn;
+    path?: never;
+    query?: never;
+    url: '/v1/me/shortlist/merge';
+};
+
+export type MergeShortlistErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type MergeShortlistError = MergeShortlistErrors[keyof MergeShortlistErrors];
+
+export type MergeShortlistResponses = {
+    /**
+     * Successful Response
+     */
+    200: ShortlistIds;
+};
+
+export type MergeShortlistResponse = MergeShortlistResponses[keyof MergeShortlistResponses];
 
 export type VisitSlotsData = {
     body?: never;
@@ -15180,13 +15700,19 @@ export type FindUserData = {
         'x-operator-id'?: string | null;
     };
     path?: never;
-    query: {
+    query?: {
         /**
          * Phone
          *
          * Exact phone number, E.164
          */
-        phone: string;
+        phone?: string | null;
+        /**
+         * Email
+         *
+         * Exact email address (any case)
+         */
+        email?: string | null;
     };
     url: '/v1/admin/users';
 };

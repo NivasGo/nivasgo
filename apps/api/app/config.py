@@ -51,7 +51,7 @@ class Settings:
     # 32 bytes, base64. Encrypts TOTP secrets at rest (they must be recoverable, so not hashed).
     totp_encryption_key: str = field(
         default_factory=lambda: _env("TOTP_ENCRYPTION_KEY", "ZGV2LW9ubHktdG90cC1rZXktMzItYnl0ZXMtbG9uZyE="))
-    otp_ttl_seconds: int = 300
+    otp_ttl_seconds: int = 600
     otp_max_attempts: int = 5
     otp_length: int = 6
     # Rate limits: (max events, window seconds)

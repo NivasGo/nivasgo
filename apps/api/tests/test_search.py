@@ -57,8 +57,11 @@ def occupy(db, operator_id, property_id, *, notice_days_ago=None, n=1):
 
 @pytest.fixture()
 def op(db):
-    return db.execute("INSERT INTO operators (name, phone) VALUES ('Sri Sai Hostels', '+919800000001') "
-                      "RETURNING id").fetchone()[0]
+    """An operator whose owner has a verified mobile and email (needed before a listing goes live)."""
+    op_id = db.execute("INSERT INTO operators (name, phone) VALUES ('Sri Sai Hostels', '+919800000001') "
+                       "RETURNING id").fetchone()[0]
+    make_user(db, "+919800000071", "Search Owner", [("owner", op_id)])
+    return op_id
 
 
 def search(client, **params):

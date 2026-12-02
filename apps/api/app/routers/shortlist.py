@@ -81,6 +81,28 @@ def add_to_shortlist(property_id: UUID, user: CurrentUser = Depends(require_auth
     return {"property_id": property_id, "shortlisted": True}
 
 
+class ShortlistMergeIn(BaseModel):
+    property_ids: list[UUID] = Field(max_length=100, description="Kept on the device before login")
+
+
+@router.post("/merge", response_model=ShortlistIds)
+def merge_shortlist(body: ShortlistMergeIn, user: CurrentUser = Depends(require_authenticated),
+                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Adds a shortlist kept on the device (before login) to the account's. Listed properties only; ones
+    already there are kept; the shortlist stays at most 500. Returns the merged ids."""
+    room = 500 - conn.execute("SELECT count(*) AS n FROM shortlists WHERE user_id = %s", (user.id,)).fetchone()["n"]
+    ids = list(dict.fromkeys(body.property_ids))
+    if ids and room > 0:
+        conn.execute(
+            """INSERT INTO shortlists (user_id, property_id)
+               SELECT %s, p.id FROM properties p
+               WHERE p.id = ANY(%s) AND p.listed
+                 AND NOT EXISTS (SELECT 1 FROM shortlists s WHERE s.user_id = %s AND s.property_id = p.id)
+               ORDER BY array_position(%s, p.id) LIMIT %s
+               ON CONFLICT DO NOTHING""", (user.id, ids, user.id, ids, room))
+    return shortlist_ids(user, conn)
+
+
 @router.delete("/{property_id}", response_model=ShortlistChange)
 def remove_from_shortlist(property_id: UUID, user: CurrentUser = Depends(require_authenticated),
                           conn: psycopg.Connection = Depends(get_conn, scope="function")):

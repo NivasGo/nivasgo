@@ -33,8 +33,17 @@ class TemplateDef:
     sensitive: bool = False
 
 
-OTP_EN = "{code} is your NivasGo login code. It expires in 5 minutes. Do not share it with anyone."
-OTP_TE = "{code} మీ NivasGo లాగిన్ కోడ్. ఇది 5 నిమిషాల్లో గడువు ముగుస్తుంది. దీన్ని ఎవరితోనూ పంచుకోవద్దు."
+OTP_EN = "{code} is your NivasGo login code. It expires in 10 minutes. Do not share it with anyone."
+OTP_TE = "{code} మీ NivasGo లాగిన్ కోడ్. ఇది 10 నిమిషాల్లో గడువు ముగుస్తుంది. దీన్ని ఎవరితోనూ పంచుకోవద్దు."
+# Email: a login code, and a code + link to verify an address added to an account (docs/adr/0022).
+EMAIL_CODE_EN = "{code} is your NivasGo login code. It expires in 10 minutes. Do not share it with anyone. If you did not ask for it, ignore this email."
+EMAIL_CODE_TE = "{code} మీ NivasGo లాగిన్ కోడ్. ఇది 10 నిమిషాల్లో గడువు ముగుస్తుంది. దీన్ని ఎవరితోనూ పంచుకోవద్దు. మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు."
+VERIFY_EMAIL_EN = "Verify this email for your NivasGo account: enter {code} (valid 10 minutes) or open {link} (valid 24 hours). If you did not ask for it, ignore this email."
+VERIFY_EMAIL_TE = "మీ NivasGo ఖాతా కోసం ఈ ఇమెయిల్‌ను ధృవీకరించండి: {code} నమోదు చేయండి (10 నిమిషాలు చెల్లుతుంది) లేదా {link} తెరవండి (24 గంటలు చెల్లుతుంది). మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు."
+EMAIL_CHANGED_EN = "The email on your NivasGo account was changed. If you did not do this, contact NivasGo support at once."
+EMAIL_CHANGED_TE = "మీ NivasGo ఖాతాలోని ఇమెయిల్ మార్చబడింది. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి."
+PHONE_CHANGED_EN = "NivasGo: The mobile number on your account was changed to one ending {last4}. If you did not do this, contact NivasGo support at once."
+PHONE_CHANGED_TE = "NivasGo: మీ ఖాతాలోని మొబైల్ నంబర్ {last4}తో ముగిసే నంబర్‌కు మార్చబడింది. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి."
 # WhatsApp authentication templates have fixed, Meta-supplied wording.
 WA_OTP_EN = "{code} is your verification code. For your security, do not share this code."
 WA_OTP_TE = "{code} మీ ధృవీకరణ కోడ్. మీ భద్రత కోసం, ఈ కోడ్‌ను ఎవరితోనూ పంచుకోవద్దు."
@@ -49,6 +58,27 @@ CATALOG: list[TemplateDef] = [
                 f"{PLACEHOLDER}_nivasgo_login_otp", priority="urgent", sensitive=True),
     TemplateDef("auth.otp", "whatsapp", "te", WA_OTP_TE, "security", ("code",),
                 f"{PLACEHOLDER}_nivasgo_login_otp", priority="urgent", sensitive=True),
+    TemplateDef("auth.email_code", "email_ses", "en", EMAIL_CODE_EN, "security", ("code",),
+                subject="Your NivasGo login code", priority="urgent", sensitive=True),
+    TemplateDef("auth.email_code", "email_ses", "te", EMAIL_CODE_TE, "security", ("code",),
+                subject="మీ NivasGo లాగిన్ కోడ్", priority="urgent", sensitive=True),
+    TemplateDef("account.verify_email", "email_ses", "en", VERIFY_EMAIL_EN, "security", ("code", "link"),
+                subject="Verify your email for NivasGo", priority="urgent", sensitive=True),
+    TemplateDef("account.verify_email", "email_ses", "te", VERIFY_EMAIL_TE, "security", ("code", "link"),
+                subject="NivasGo కోసం మీ ఇమెయిల్‌ను ధృవీకరించండి", priority="urgent", sensitive=True),
+    # Sent to the OLD address or number after a change, so a takeover does not go unnoticed.
+    TemplateDef("account.email_changed", "email_ses", "en", EMAIL_CHANGED_EN, "security", (),
+                subject="Your NivasGo email was changed", priority="urgent"),
+    TemplateDef("account.email_changed", "email_ses", "te", EMAIL_CHANGED_TE, "security", (),
+                subject="మీ NivasGo ఇమెయిల్ మార్చబడింది", priority="urgent"),
+    TemplateDef("account.phone_changed", "sms_dlt", "en", PHONE_CHANGED_EN, "security", ("last4",),
+                f"{PLACEHOLDER}-DLT-PHONE-CHANGED-EN", priority="urgent"),
+    TemplateDef("account.phone_changed", "sms_dlt", "te", PHONE_CHANGED_TE, "security", ("last4",),
+                f"{PLACEHOLDER}-DLT-PHONE-CHANGED-TE", priority="urgent"),
+    TemplateDef("account.phone_changed", "whatsapp", "en", PHONE_CHANGED_EN, "security", ("last4",),
+                f"{PLACEHOLDER}_account_phone_changed_v1", priority="urgent"),
+    TemplateDef("account.phone_changed", "whatsapp", "te", PHONE_CHANGED_TE, "security", ("last4",),
+                f"{PLACEHOLDER}_account_phone_changed_v1", priority="urgent"),
     # --- owner operations over WhatsApp
     # Bot replies are sent inside the 24h customer-service window, where Meta allows free-form
     # text: registered as 'session' templates so they still go through the registry. Urgent: a reply
@@ -120,26 +150,26 @@ VISIT_TIME_ACCEPTED_EN = "NivasGo: {name} accepted the new visit time for {prope
 VISIT_TIME_ACCEPTED_TE = "NivasGo: {property} సందర్శనకు కొత్త సమయం {when}ను {name} అంగీకరించారు."
 VISIT_CANCELLED_EN = "NivasGo: {name} cancelled the visit to {property} on {when}."
 VISIT_CANCELLED_TE = "NivasGo: {when}న {property} సందర్శనను {name} రద్దు చేశారు."
-VISIT_CONFIRMED_EN = "NivasGo: Your visit to {property} is confirmed for {when}. Address: {address}. Phone: {phone}."
-VISIT_CONFIRMED_TE = "NivasGo: {property} సందర్శన {when}కి నిర్ధారించబడింది. చిరునామా: {address}. ఫోన్: {phone}."
-VISIT_NEW_TIME_EN = "NivasGo: {property} suggests a new visit time: {when}. Accept it or pick another in the NivasGo app."
-VISIT_NEW_TIME_TE = "NivasGo: {property} కొత్త సందర్శన సమయం సూచించారు: {when}. NivasGo యాప్‌లో అంగీకరించండి లేదా వేరే సమయం ఎంచుకోండి."
-VISIT_DECLINED_EN = "NivasGo: {property} could not take your visit. Reason: {reason}."
-VISIT_DECLINED_TE = "NivasGo: {property} మీ సందర్శనను స్వీకరించలేకపోయారు. కారణం: {reason}."
-VISIT_EXPIRED_EN = "NivasGo: {property} did not reply to your visit request in time, so it has expired."
-VISIT_EXPIRED_TE = "NivasGo: {property} సమయానికి స్పందించనందున మీ సందర్శన అభ్యర్థన గడువు ముగిసింది."
+VISIT_CONFIRMED_EN = "NivasGo: Your visit to {property} is confirmed for {when}. Address: {address}. Phone: {phone}. Details: {link}"
+VISIT_CONFIRMED_TE = "NivasGo: {property} సందర్శన {when}కి నిర్ధారించబడింది. చిరునామా: {address}. ఫోన్: {phone}. వివరాలు: {link}"
+VISIT_NEW_TIME_EN = "NivasGo: {property} suggests a new visit time: {when}. Accept it or pick another in the NivasGo app. Details: {link}"
+VISIT_NEW_TIME_TE = "NivasGo: {property} కొత్త సందర్శన సమయం సూచించారు: {when}. NivasGo యాప్‌లో అంగీకరించండి లేదా వేరే సమయం ఎంచుకోండి. వివరాలు: {link}"
+VISIT_DECLINED_EN = "NivasGo: {property} could not take your visit. Reason: {reason}. Details: {link}"
+VISIT_DECLINED_TE = "NivasGo: {property} మీ సందర్శనను స్వీకరించలేకపోయారు. కారణం: {reason}. వివరాలు: {link}"
+VISIT_EXPIRED_EN = "NivasGo: {property} did not reply to your visit request in time, so it has expired. Details: {link}"
+VISIT_EXPIRED_TE = "NivasGo: {property} సమయానికి స్పందించనందున మీ సందర్శన అభ్యర్థన గడువు ముగిసింది. వివరాలు: {link}"
 BOOKING_REQUESTED_EN = "NivasGo: {name} sent a request to book {property}: {room}, move-in {move_in}. Accept or decline in NivasGo."
 BOOKING_REQUESTED_TE = "NivasGo: {property}లో బుక్ చేయడానికి {name} అభ్యర్థన పంపారు: {room}, చేరిక {move_in}. NivasGoలో అంగీకరించండి లేదా తిరస్కరించండి."
-BOOKING_ACCEPTED_EN = "NivasGo: {property} accepted your request and is holding a bed. Pay the {amount} booking amount by {pay_by} to confirm."
-BOOKING_ACCEPTED_TE = "NivasGo: {property} మీ అభ్యర్థనను అంగీకరించి బెడ్ ఉంచారు. నిర్ధారించడానికి {pay_by} లోపు {amount} బుకింగ్ మొత్తం చెల్లించండి."
-BOOKING_DECLINED_EN = "NivasGo: {property} declined your request to book. Reason: {reason}."
-BOOKING_DECLINED_TE = "NivasGo: {property} మీ బుకింగ్ అభ్యర్థనను తిరస్కరించారు. కారణం: {reason}."
-BOOKING_CONFIRMED_EN = "NivasGo: Your booking at {property} is confirmed. Move-in {move_in}. Address: {address}. Phone: {phone}."
-BOOKING_CONFIRMED_TE = "NivasGo: {property}లో మీ బుకింగ్ నిర్ధారించబడింది. చేరిక {move_in}. చిరునామా: {address}. ఫోన్: {phone}."
-BOOKING_CANCELLED_EN = "NivasGo: The booking at {property} was cancelled. Reason: {reason}."
-BOOKING_CANCELLED_TE = "NivasGo: {property}లో బుకింగ్ రద్దు చేయబడింది. కారణం: {reason}."
-BOOKING_EXPIRED_EN = "NivasGo: Your request to book {property} expired before it was completed."
-BOOKING_EXPIRED_TE = "NivasGo: {property} బుకింగ్ అభ్యర్థన పూర్తికాకముందే గడువు ముగిసింది."
+BOOKING_ACCEPTED_EN = "NivasGo: {property} accepted your request and is holding a bed. Pay the {amount} booking amount by {pay_by} to confirm. Details: {link}"
+BOOKING_ACCEPTED_TE = "NivasGo: {property} మీ అభ్యర్థనను అంగీకరించి బెడ్ ఉంచారు. నిర్ధారించడానికి {pay_by} లోపు {amount} బుకింగ్ మొత్తం చెల్లించండి. వివరాలు: {link}"
+BOOKING_DECLINED_EN = "NivasGo: {property} declined your request to book. Reason: {reason}. Details: {link}"
+BOOKING_DECLINED_TE = "NivasGo: {property} మీ బుకింగ్ అభ్యర్థనను తిరస్కరించారు. కారణం: {reason}. వివరాలు: {link}"
+BOOKING_CONFIRMED_EN = "NivasGo: Your booking at {property} is confirmed. Move-in {move_in}. Address: {address}. Phone: {phone}. Details: {link}"
+BOOKING_CONFIRMED_TE = "NivasGo: {property}లో మీ బుకింగ్ నిర్ధారించబడింది. చేరిక {move_in}. చిరునామా: {address}. ఫోన్: {phone}. వివరాలు: {link}"
+BOOKING_CANCELLED_EN = "NivasGo: The booking at {property} was cancelled. Reason: {reason}. Details: {link}"
+BOOKING_CANCELLED_TE = "NivasGo: {property}లో బుకింగ్ రద్దు చేయబడింది. కారణం: {reason}. వివరాలు: {link}"
+BOOKING_EXPIRED_EN = "NivasGo: Your request to book {property} expired before it was completed. Details: {link}"
+BOOKING_EXPIRED_TE = "NivasGo: {property} బుకింగ్ అభ్యర్థన పూర్తికాకముందే గడువు ముగిసింది. వివరాలు: {link}"
 BOOKING_HOLD_RELEASED_EN = "NivasGo: The booking amount was not paid in time, so the held bed at {property} is available again."
 BOOKING_HOLD_RELEASED_TE = "NivasGo: బుకింగ్ మొత్తం సమయానికి చెల్లించనందున {property}లో ఉంచిన బెడ్ మళ్లీ ఖాళీ అయింది."
 REVIEW_PUBLISHED_EN = "NivasGo: Your review of {property} is now live. Thank you for helping others choose safely."
@@ -173,25 +203,25 @@ REQUEST_EVENTS = {
                             "Visit time accepted", "సందర్శన సమయం అంగీకరించారు"),
     "visit.cancelled": ("owner_ops", ("property", "name", "when"), VISIT_CANCELLED_EN, VISIT_CANCELLED_TE,
                         "Visit cancelled", "సందర్శన రద్దు"),
-    "visit.confirmed": ("bookings", ("property", "when", "address", "phone"), VISIT_CONFIRMED_EN, VISIT_CONFIRMED_TE,
+    "visit.confirmed": ("bookings", ("property", "when", "address", "phone", "link"), VISIT_CONFIRMED_EN, VISIT_CONFIRMED_TE,
                         "Your visit is confirmed", "మీ సందర్శన నిర్ధారించబడింది"),
-    "visit.new_time_proposed": ("bookings", ("property", "when"), VISIT_NEW_TIME_EN, VISIT_NEW_TIME_TE,
+    "visit.new_time_proposed": ("bookings", ("property", "when", "link"), VISIT_NEW_TIME_EN, VISIT_NEW_TIME_TE,
                                 "New time proposed for your visit", "మీ సందర్శనకు కొత్త సమయం"),
-    "visit.declined": ("bookings", ("property", "reason"), VISIT_DECLINED_EN, VISIT_DECLINED_TE,
+    "visit.declined": ("bookings", ("property", "reason", "link"), VISIT_DECLINED_EN, VISIT_DECLINED_TE,
                        "Visit declined", "సందర్శన తిరస్కరించబడింది"),
-    "visit.expired": ("bookings", ("property",), VISIT_EXPIRED_EN, VISIT_EXPIRED_TE,
+    "visit.expired": ("bookings", ("property", "link"), VISIT_EXPIRED_EN, VISIT_EXPIRED_TE,
                       "Visit request expired", "సందర్శన అభ్యర్థన గడువు ముగిసింది"),
     "booking.requested": ("owner_ops", ("property", "name", "room", "move_in", "_accept", "_decline"),
                           BOOKING_REQUESTED_EN, BOOKING_REQUESTED_TE, "New request to book", "కొత్త బుకింగ్ అభ్యర్థన"),
-    "booking.accepted": ("bookings", ("property", "amount", "pay_by"), BOOKING_ACCEPTED_EN, BOOKING_ACCEPTED_TE,
+    "booking.accepted": ("bookings", ("property", "amount", "pay_by", "link"), BOOKING_ACCEPTED_EN, BOOKING_ACCEPTED_TE,
                          "Payment due: your bed is held", "చెల్లింపు బాకీ: మీ బెడ్ ఉంచబడింది"),
-    "booking.declined": ("bookings", ("property", "reason"), BOOKING_DECLINED_EN, BOOKING_DECLINED_TE,
+    "booking.declined": ("bookings", ("property", "reason", "link"), BOOKING_DECLINED_EN, BOOKING_DECLINED_TE,
                          "Request to book declined", "బుకింగ్ అభ్యర్థన తిరస్కరించబడింది"),
-    "booking.confirmed": ("bookings", ("property", "move_in", "address", "phone"), BOOKING_CONFIRMED_EN,
+    "booking.confirmed": ("bookings", ("property", "move_in", "address", "phone", "link"), BOOKING_CONFIRMED_EN,
                           BOOKING_CONFIRMED_TE, "Booking confirmed", "బుకింగ్ నిర్ధారించబడింది"),
-    "booking.cancelled": ("bookings", ("property", "reason"), BOOKING_CANCELLED_EN, BOOKING_CANCELLED_TE,
+    "booking.cancelled": ("bookings", ("property", "reason", "link"), BOOKING_CANCELLED_EN, BOOKING_CANCELLED_TE,
                           "Booking cancelled", "బుకింగ్ రద్దు"),
-    "booking.expired": ("bookings", ("property",), BOOKING_EXPIRED_EN, BOOKING_EXPIRED_TE,
+    "booking.expired": ("bookings", ("property", "link"), BOOKING_EXPIRED_EN, BOOKING_EXPIRED_TE,
                         "Request to book expired", "బుకింగ్ అభ్యర్థన గడువు ముగిసింది"),
     "booking.hold_released": ("owner_ops", ("property",), BOOKING_HOLD_RELEASED_EN, BOOKING_HOLD_RELEASED_TE,
                               "Held bed released", "ఉంచిన బెడ్ విడుదల"),

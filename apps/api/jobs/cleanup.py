@@ -19,7 +19,10 @@ log = logging.getLogger("jobs.cleanup")
 def run(conn: psycopg.Connection) -> dict[str, int]:
     counts = {
         "otp_challenges": conn.execute(
-            "DELETE FROM otp_challenges WHERE expires_at < now() - interval '1 day'").rowcount,
+            """DELETE FROM otp_challenges WHERE expires_at < now() - interval '1 day'
+               AND (link_expires_at IS NULL OR link_expires_at < now())""").rowcount,
+        "signup_tickets": conn.execute(
+            "DELETE FROM signup_tickets WHERE expires_at < now() - interval '1 day'").rowcount,
         "rate_limit_events": conn.execute(
             "DELETE FROM rate_limit_events WHERE created_at < now() - interval '2 days'").rowcount,
         "refresh_tokens": conn.execute(

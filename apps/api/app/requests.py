@@ -170,13 +170,24 @@ def fmt_paise(p: int) -> str:
 
 
 def _send(conn, user_id: UUID, event_key: str, variables: dict, *, dedupe: str) -> None:
-    """One message to one person, in their language, SMS -> WhatsApp -> email (if they have one)."""
-    u = conn.execute("SELECT id, phone, email, language FROM users WHERE id = %s AND active", (user_id,)).fetchone()
+    """One message to one person, in their language, SMS -> WhatsApp -> email (only a verified one: an
+    address someone typed but never confirmed may not be theirs)."""
+    u = conn.execute("""SELECT id, phone, CASE WHEN email_verified_at IS NOT NULL THEN email END AS email, language
+                        FROM users WHERE id = %s AND active""", (user_id,)).fetchone()
     if not u:
         return
     channels = ["sms_dlt", "whatsapp"] + (["email_ses"] if u["email"] else [])
     notify(conn, event_key=event_key, channels=channels, language=u["language"], variables=variables,
            to_phone=u["phone"], to_email=u["email"], user_id=u["id"], dedupe_key=dedupe)
+
+
+def request_link(request_id: UUID) -> str:
+    """Where a message about a request points (Bookings & visits, that request open). Opening it needs a
+    login; the URL holds no personal data."""
+    return f"{settings.web_base_url}/bookings?id={request_id}"
+
+
+OWNER_REQUESTS_LINK = "/owner/requests"
 
 
 def _operator_people(conn, property_id: UUID) -> list[UUID]:
@@ -252,7 +263,8 @@ def request_visit(conn, tenant, body: VisitRequest) -> dict:
 
 def _visit_tenant_message(conn, visit: dict, event_key: str, extra: dict) -> None:
     p = conn.execute("SELECT name FROM properties WHERE id = %s", (visit["property_id"],)).fetchone()
-    _send(conn, visit["tenant_user_id"], event_key, {"property": p["name"], **extra},
+    _send(conn, visit["tenant_user_id"], event_key,
+          {"property": p["name"], "link": request_link(visit["id"]), **extra},
           dedupe=f"visit:{visit['id']}:{event_key}:{visit['updated_at'].timestamp()}")
 
 
@@ -418,7 +430,8 @@ def accept_booking(conn, actor_id: UUID, booking: dict, bed_id: UUID | None) -> 
                      (bed_id, hold_until, booking["id"])).fetchone()
     p = conn.execute("SELECT name FROM properties WHERE id = %s", (b["property_id"],)).fetchone()
     _send(conn, b["tenant_user_id"], "booking.accepted",
-          {"property": p["name"], "amount": fmt_paise(b["booking_amount_paise"]), "pay_by": fmt_when(hold_until)},
+          {"property": p["name"], "amount": fmt_paise(b["booking_amount_paise"]), "pay_by": fmt_when(hold_until),
+           "link": request_link(b["id"])},
           dedupe=f"booking:{b['id']}:accepted")
     return b
 
@@ -434,7 +447,8 @@ def decline_booking(conn, actor_id: UUID, booking: dict, reason: str) -> dict:
     b = conn.execute("UPDATE bookings SET status = 'declined', decline_reason = %s WHERE id = %s RETURNING *",
                      (reason, booking["id"])).fetchone()
     p = conn.execute("SELECT name FROM properties WHERE id = %s", (b["property_id"],)).fetchone()
-    _send(conn, b["tenant_user_id"], "booking.declined", {"property": p["name"], "reason": reason},
+    _send(conn, b["tenant_user_id"], "booking.declined",
+          {"property": p["name"], "reason": reason, "link": request_link(b["id"])},
           dedupe=f"booking:{b['id']}:declined")
     return b
 
@@ -448,7 +462,8 @@ def confirm_booking(conn, actor_id: UUID | None, booking: dict, reference: str) 
     p = conn.execute("SELECT p.name, p.address, coalesce(p.contact_phone, o.phone) AS phone FROM properties p "
                      "JOIN operators o ON o.id = p.operator_id WHERE p.id = %s", (b["property_id"],)).fetchone()
     _send(conn, b["tenant_user_id"], "booking.confirmed",
-          {"property": p["name"], "move_in": fmt_day(b["move_in_date"]), "address": p["address"], "phone": p["phone"]},
+          {"property": p["name"], "move_in": fmt_day(b["move_in_date"]), "address": p["address"], "phone": p["phone"],
+           "link": request_link(b["id"])},
           dedupe=f"booking:{b['id']}:confirmed")
     return b
 
@@ -462,9 +477,12 @@ def cancel_booking(conn, actor_id: UUID | None, booking: dict, reason: str, by: 
     p = conn.execute("SELECT name FROM properties WHERE id = %s", (b["property_id"],)).fetchone()
     variables = {"property": p["name"], "reason": reason}
     if by == "tenant":
-        tell_owners(conn, b["property_id"], "booking.cancelled", variables, dedupe=f"booking:{b['id']}:cancelled")
+        tell_owners(conn, b["property_id"], "booking.cancelled",
+                    variables | {"link": settings.web_base_url + OWNER_REQUESTS_LINK},
+                    dedupe=f"booking:{b['id']}:cancelled")
     else:
-        _send(conn, b["tenant_user_id"], "booking.cancelled", variables, dedupe=f"booking:{b['id']}:cancelled")
+        _send(conn, b["tenant_user_id"], "booking.cancelled", variables | {"link": request_link(b["id"])},
+              dedupe=f"booking:{b['id']}:cancelled")
     return b
 
 
@@ -489,7 +507,8 @@ def expire_due(conn: psycopg.Connection, *, now: datetime | None = None) -> dict
             counts["holds_released"] += 1
         b2 = conn.execute("UPDATE bookings SET status = 'expired' WHERE id = %s RETURNING *", (b["id"],)).fetchone()
         p = conn.execute("SELECT name FROM properties WHERE id = %s", (b2["property_id"],)).fetchone()
-        _send(conn, b2["tenant_user_id"], "booking.expired", {"property": p["name"]},
+        _send(conn, b2["tenant_user_id"], "booking.expired",
+              {"property": p["name"], "link": request_link(b2["id"])},
               dedupe=f"booking:{b2['id']}:expired")
         if b["status"] == "accepted":
             tell_owners(conn, b2["property_id"], "booking.hold_released", {"property": p["name"]},

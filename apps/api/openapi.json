@@ -12,7 +12,7 @@
           "auth"
         ],
         "summary": "Request Otp",
-        "description": "Sends a login code. Same response whether or not the number has an account.",
+        "description": "Sends a 6-digit code to a mobile number (SMS, WhatsApp fallback) or an email address. Always sent, and\nthe same response, whether or not it has an account.",
         "operationId": "request_otp",
         "requestBody": {
           "content": {
@@ -114,7 +114,7 @@
           "auth"
         ],
         "summary": "Verify Otp",
-        "description": "Checks the code and starts a session. The first login for a new number creates a tenant\naccount and needs `accept_terms: true` (the code stays valid until then).",
+        "description": "Checks the code. An identifier with an account logs in. One without gets a signup token to finish\ncreating the account, unless `profile` came with it (sign-up and guest forms, by mobile), which creates\nthe account now. A new account needs `accept_terms: true` (the code stays valid until then).",
         "operationId": "verify_otp",
         "requestBody": {
           "content": {
@@ -132,7 +132,211 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "$ref": "#/components/schemas/VerifyResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/signup/finish": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Finish Signup",
+        "description": "Finish creating your account after a verified code. Started from a mobile: a name (and an optional\nemail, which gets a code + link). Started from an email: a name and a mobile number with its code; if\nthat number already has an account, you are logged into it and the email is added to it.",
+        "operationId": "finish_signup",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinishIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
                   "$ref": "#/components/schemas/AuthResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/email/verify-link": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Verify Email Link",
+        "description": "The link in a \"verify your email\" message. One use, 24 hours. No login needed: the link itself proves\nthe person reads that inbox.",
+        "operationId": "verify_email_link",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkResult"
                 }
               }
             }
@@ -826,6 +1030,220 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/me/contact/code": {
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Send Contact Code",
+        "description": "Add or change your mobile number or email: a code goes to the new one (an email also gets a verify\nlink). Nothing changes until it is verified. Same response whether or not someone else uses it.",
+        "operationId": "send_contact_code",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactCodeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OtpRequested"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/me/contact/verify": {
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Verify Contact",
+        "description": "Confirms the new mobile number or email with its code. The old one is told about the change, and\nthe change is written to the audit log. 409 if another account already has it.",
+        "operationId": "verify_contact",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactVerifyIn"
               }
             }
           },
@@ -5799,6 +6217,120 @@
         }
       }
     },
+    "/v1/public/listings/cards": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Listing Cards",
+        "description": "Cards for listed properties, in the order asked (unknown or hidden ones are left out).",
+        "operationId": "listing_cards",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "maxItems": 100,
+              "description": "Property ids, e.g. a shortlist kept on the device before login",
+              "title": "Ids"
+            },
+            "description": "Property ids, e.g. a shortlist kept on the device before login"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ListingCard"
+                  },
+                  "title": "Response Listing Cards"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/public/listings/{slug}": {
       "get": {
         "tags": [
@@ -6434,6 +6966,113 @@
             }
           }
         }
+      }
+    },
+    "/v1/me/shortlist/merge": {
+      "post": {
+        "tags": [
+          "shortlist"
+        ],
+        "summary": "Merge Shortlist",
+        "description": "Adds a shortlist kept on the device (before login) to the account's. Listed properties only; ones\nalready there are kept; the shortlist stays at most 500. Returns the merged ids.",
+        "operationId": "merge_shortlist",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShortlistMergeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShortlistIds"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/v1/public/listings/{slug}/visit-slots": {
@@ -19262,7 +19901,7 @@
           "admin"
         ],
         "summary": "Find User",
-        "description": "Look a person up by their exact phone number (no browsing or partial search). Logged.",
+        "description": "Look a person up by their exact phone number or exact email (no browsing or partial search). An\nemail matches a verified address or one waiting for verification. Logged.",
         "operationId": "find_user",
         "security": [
           {
@@ -19273,14 +19912,41 @@
           {
             "name": "phone",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": "string",
-              "pattern": "^\\+[1-9][0-9]{7,14}$",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\+[1-9][0-9]{7,14}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
               "description": "Exact phone number, E.164",
               "title": "Phone"
             },
             "description": "Exact phone number, E.164"
+          },
+          {
+            "name": "email",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 254,
+                  "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exact email address (any case)",
+              "title": "Email"
+            },
+            "description": "Exact email address (any case)"
           },
           {
             "name": "x-operator-id",
@@ -21610,6 +22276,10 @@
             ],
             "title": "Email"
           },
+          "email_verified": {
+            "type": "boolean",
+            "title": "Email Verified"
+          },
           "language": {
             "type": "string",
             "title": "Language"
@@ -21673,6 +22343,7 @@
           "phone",
           "name",
           "email",
+          "email_verified",
           "language",
           "active",
           "erased_at",
@@ -22536,6 +23207,81 @@
         ],
         "title": "Contact"
       },
+      "ContactCodeIn": {
+        "properties": {
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\+91[6-9]\\d{9}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone",
+            "description": "Indian mobile number in E.164"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 254,
+                "pattern": "^[^@\\s]{1,64}@[^@\\s]+\\.[^@\\s]{2,}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "Email address"
+          }
+        },
+        "type": "object",
+        "title": "ContactCodeIn",
+        "description": "The new mobile number or email address."
+      },
+      "ContactVerifyIn": {
+        "properties": {
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\+91[6-9]\\d{9}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone",
+            "description": "Indian mobile number in E.164"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 254,
+                "pattern": "^[^@\\s]{1,64}@[^@\\s]+\\.[^@\\s]{2,}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "Email address"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$",
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "ContactVerifyIn"
+      },
       "CoverPhoto": {
         "properties": {
           "url": {
@@ -23268,6 +24014,92 @@
         ],
         "title": "FinanceSummary"
       },
+      "FinishIn": {
+        "properties": {
+          "signup_token": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 20,
+            "title": "Signup Token"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "client": {
+            "type": "string",
+            "enum": [
+              "web",
+              "mobile"
+            ],
+            "title": "Client"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "te"
+            ],
+            "title": "Language",
+            "default": "en"
+          },
+          "accept_terms": {
+            "type": "boolean",
+            "title": "Accept Terms",
+            "description": "Must be true: accepts the current terms of use and privacy notice"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 254,
+                "pattern": "^[^@\\s]{1,64}@[^@\\s]+\\.[^@\\s]{2,}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "Optional when the mobile was verified (owners give one); a code and link are sent to it"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\+91[6-9]\\d{9}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone",
+            "description": "Indian mobile number in E.164"
+          },
+          "phone_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Code",
+            "description": "Needed with `phone` when the sign-up started from an email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signup_token",
+          "name",
+          "client",
+          "accept_terms"
+        ],
+        "title": "FinishIn"
+      },
       "Funnel": {
         "properties": {
           "visits_requested": {
@@ -23731,6 +24563,35 @@
           "created_at"
         ],
         "title": "LedgerEntry"
+      },
+      "LinkIn": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 20,
+            "title": "Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "LinkIn"
+      },
+      "LinkResult": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "verified",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "LinkResult"
       },
       "ListingCard": {
         "properties": {
@@ -24993,6 +25854,22 @@
             ],
             "title": "Name"
           },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "Verified, or waiting for verification (see email_verified)"
+          },
+          "email_verified": {
+            "type": "boolean",
+            "title": "Email Verified"
+          },
           "language": {
             "type": "string",
             "enum": [
@@ -25030,6 +25907,8 @@
           "id",
           "phone",
           "name",
+          "email",
+          "email_verified",
           "language",
           "grants",
           "mfa",
@@ -26034,10 +26913,31 @@
       "OtpRequestIn": {
         "properties": {
           "phone": {
-            "type": "string",
-            "pattern": "^\\+91[6-9]\\d{9}$",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\+91[6-9]\\d{9}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Phone",
-            "description": "Indian mobile number in E.164, e.g. +919876543210"
+            "description": "Indian mobile number in E.164"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 254,
+                "pattern": "^[^@\\s]{1,64}@[^@\\s]+\\.[^@\\s]{2,}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "Email address"
           },
           "language": {
             "type": "string",
@@ -26050,9 +26950,6 @@
           }
         },
         "type": "object",
-        "required": [
-          "phone"
-        ],
         "title": "OtpRequestIn"
       },
       "OtpRequested": {
@@ -26072,15 +26969,36 @@
           "resend_after_seconds"
         ],
         "title": "OtpRequested",
-        "description": "Identical for known and unknown numbers."
+        "description": "Identical whether or not the phone or email has an account."
       },
       "OtpVerifyIn": {
         "properties": {
           "phone": {
-            "type": "string",
-            "pattern": "^\\+91[6-9]\\d{9}$",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\+91[6-9]\\d{9}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Phone",
-            "description": "Indian mobile number in E.164, e.g. +919876543210"
+            "description": "Indian mobile number in E.164"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 254,
+                "pattern": "^[^@\\s]{1,64}@[^@\\s]+\\.[^@\\s]{2,}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "Email address"
           },
           "code": {
             "type": "string",
@@ -26110,11 +27028,21 @@
             ],
             "title": "Language",
             "default": "en"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Profile"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sign-up and guest requests: create the account now (by mobile only), or log into the existing one"
           }
         },
         "type": "object",
         "required": [
-          "phone",
           "code",
           "client"
         ],
@@ -28045,6 +28973,36 @@
         "title": "Problem",
         "description": "RFC 9457 problem details. `code` is stable; `detail` is for humans."
       },
+      "Profile": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 254,
+                "pattern": "^[^@\\s]{1,64}@[^@\\s]+\\.[^@\\s]{2,}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "Saved unverified; a code and link are sent to it"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "Profile",
+        "description": "What a sign-up or guest form collects. Used only when the account is new, or to fill what an existing\naccount lacks (a name; an email, which gets a code + link)."
+      },
       "ProfileIn": {
         "properties": {
           "name": {
@@ -28720,11 +29678,13 @@
               "enum": [
                 "rooms",
                 "photos",
-                "location"
+                "location",
+                "owner_email"
               ]
             },
             "type": "array",
-            "title": "Missing"
+            "title": "Missing",
+            "description": "owner_email: the business needs an owner with a verified email (and mobile)"
           }
         },
         "type": "object",
@@ -30357,6 +31317,25 @@
         ],
         "title": "ShortlistItem"
       },
+      "ShortlistMergeIn": {
+        "properties": {
+          "property_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Property Ids",
+            "description": "Kept on the device before login"
+          }
+        },
+        "type": "object",
+        "required": [
+          "property_ids"
+        ],
+        "title": "ShortlistMergeIn"
+      },
       "ShortlistPage": {
         "properties": {
           "items": {
@@ -30385,6 +31364,49 @@
           "next_cursor"
         ],
         "title": "ShortlistPage"
+      },
+      "SignupPending": {
+        "properties": {
+          "signup_token": {
+            "type": "string",
+            "title": "Signup Token",
+            "description": "Valid 15 minutes, once. Never log it."
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "verified": {
+            "type": "string",
+            "enum": [
+              "phone",
+              "email"
+            ],
+            "title": "Verified",
+            "description": "What the code just proved"
+          },
+          "needs": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "name",
+                "phone"
+              ]
+            },
+            "type": "array",
+            "title": "Needs",
+            "description": "What /auth/signup/finish still needs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signup_token",
+          "expires_at",
+          "verified",
+          "needs"
+        ],
+        "title": "SignupPending"
       },
       "SimulatedOrder": {
         "properties": {
@@ -31705,6 +32727,45 @@
           "valid_until"
         ],
         "title": "VerificationCheck"
+      },
+      "VerifyResult": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "logged_in",
+              "finish_account"
+            ],
+            "title": "Status"
+          },
+          "auth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuthResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When logged in"
+          },
+          "signup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SignupPending"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the identifier has no account yet"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "VerifyResult"
       },
       "VisitHour": {
         "properties": {

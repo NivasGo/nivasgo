@@ -50,6 +50,10 @@ ERROR_CODES: dict[str, str] = {
     "totp_invalid": "The authenticator code is wrong.",
     "totp_already_enrolled": "TOTP is already enrolled for this account.",
     "terms_not_accepted": "New accounts must accept the current terms and privacy notice.",
+    "link_invalid": "This link has expired or was already used. Ask for a new one.",
+    "signup_expired": "This sign-up took too long. Ask for a new code and start again.",
+    "email_in_use": "Another account already uses this email.",
+    "phone_in_use": "Another account already uses this mobile number.",
     "grant_invalid": "The role/scope combination is not allowed.",
     # inventory / stays / money / compliance
     "property_not_found": "Property not found.",
