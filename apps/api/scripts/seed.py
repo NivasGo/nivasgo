@@ -26,7 +26,7 @@ from psycopg.types.json import Jsonb
 
 from app import requests, storage, uploads
 from app.auth import CurrentUser, load_grants
-from app.config import settings
+from app.config import require_startup_settings, settings
 from app.notifications.catalog import sync_templates
 from app.requests import now_ist
 
@@ -334,6 +334,7 @@ def main() -> None:
     ap.add_argument("--no-photos", action="store_true", help="skip photo upload (no object storage)")
     a = ap.parse_args()
 
+    require_startup_settings("seed")
     if settings.app_env == "production":
         sys.exit("Refusing to seed: APP_ENV=production.")
 

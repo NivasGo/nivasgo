@@ -9,10 +9,11 @@ import sys
 import psycopg
 from psycopg.rows import dict_row
 
-from app.config import settings
+from app.config import require_startup_settings, settings
 from app.notifications import notify
 
 if __name__ == "__main__":
+    require_startup_settings("notify_test")
     ap = argparse.ArgumentParser()
     ap.add_argument("--email", required=True)
     ap.add_argument("--language", choices=["en", "te"], default="en")

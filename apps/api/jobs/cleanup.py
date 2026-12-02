@@ -11,7 +11,7 @@ import logging
 import psycopg
 from psycopg.rows import dict_row
 
-from app.config import settings
+from app.config import require_startup_settings, settings
 
 log = logging.getLogger("jobs.cleanup")
 
@@ -37,5 +37,6 @@ def run(conn: psycopg.Connection) -> dict[str, int]:
 
 
 if __name__ == "__main__":
+    require_startup_settings("jobs.cleanup")
     with psycopg.connect(settings.database_url, row_factory=dict_row) as c:
         print(run(c))

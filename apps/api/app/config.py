@@ -1,5 +1,6 @@
-"""Settings from environment variables. Defaults are for local development only; in production the
-app refuses to start while any secret still has its dev default (see `check_production_settings`)."""
+"""Settings from environment variables. Defaults are for local development only. Every process (API,
+worker, jobs, scripts) calls `require_startup_settings` first: APP_ENV must be set explicitly, and
+production/staging refuse dev secrets and dev adapters (see `check_startup_settings`)."""
 import os
 from dataclasses import dataclass, field
 
@@ -17,14 +18,16 @@ def _bool(name: str, default: bool) -> bool:
 
 
 DEV_SECRET = "dev-only-change-me"
+APP_ENVS = ("development", "test", "staging", "production")
 
 
 @dataclass
 class Settings:
     # --- core -------------------------------------------------------------------------------
     database_url: str = field(default_factory=lambda: _env("DATABASE_URL", "postgresql://postgres@localhost:5432/nivasgo"))
-    # "development" | "test" | "staging" | "production"
-    app_env: str = field(default_factory=lambda: _env("APP_ENV", "development"))
+    # "development" | "test" | "staging" | "production". No default: every process refuses to start
+    # without it, so a forgotten variable can never make a server behave like a dev machine.
+    app_env: str = field(default_factory=lambda: _env("APP_ENV"))
     # HMAC key for cursors and OTP hashing (pepper). Long random string in production.
     app_secret: str = field(default_factory=lambda: _env("APP_SECRET", DEV_SECRET))
     # Behind Cloudflare/a load balancer: trust CF-Connecting-IP / X-Forwarded-For for client IPs.
@@ -129,6 +132,8 @@ class Settings:
     cashfree_app_id: str = field(default_factory=lambda: _env("CASHFREE_APP_ID"))
     cashfree_secret_key: str = field(default_factory=lambda: _env("CASHFREE_SECRET_KEY"))
     cashfree_env: str = field(default_factory=lambda: _env("CASHFREE_ENV", "sandbox"))  # sandbox | production
+    # The simulated gateway is refused in production, and in staging unless this is set to true.
+    allow_simulated_payments: bool = field(default_factory=lambda: _bool("ALLOW_SIMULATED_PAYMENTS", False))
     # Signs the simulated gateway's webhooks (dev/test only; refused in production).
     payments_simulated_secret: str = field(default_factory=lambda: _env("PAYMENTS_SIMULATED_SECRET", DEV_SECRET))
     # Public web address used in pay links and gateway return URLs.
@@ -150,6 +155,26 @@ class Settings:
 
 
 settings = Settings()
+
+
+def check_startup_settings(s: Settings = settings) -> list[str]:
+    """Problems that must stop any process from starting. Empty list = OK."""
+    if s.app_env not in APP_ENVS:
+        return [f"APP_ENV must be set to one of {', '.join(APP_ENVS)}"
+                + (" (it is not set)" if not s.app_env else f" (got {s.app_env[:20]!r})")]
+    problems = []
+    if s.app_env == "staging" and s.payments_provider == "simulated" and not s.allow_simulated_payments:
+        problems.append("PAYMENTS_PROVIDER must not be 'simulated' in staging unless ALLOW_SIMULATED_PAYMENTS=true")
+    if s.is_production and s.allow_simulated_payments:
+        problems.append("ALLOW_SIMULATED_PAYMENTS must not be set in production")
+    return problems + check_production_settings(s)
+
+
+def require_startup_settings(component: str, s: Settings = settings) -> None:
+    """Call first thing in every entry point (API, worker, jobs, scripts that touch data)."""
+    problems = check_startup_settings(s)
+    if problems:
+        raise RuntimeError(f"{component} refusing to start: " + "; ".join(problems))
 
 
 def check_production_settings(s: Settings = settings) -> list[str]:

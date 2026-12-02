@@ -4,7 +4,7 @@ Uses the 'availability.weekly_check' WhatsApp template (must be approved by Meta
 import psycopg
 from psycopg.rows import dict_row
 
-from app.config import settings
+from app.config import require_startup_settings, settings
 from app.notifications import notify
 
 
@@ -32,4 +32,5 @@ def run(dsn: str = settings.database_url) -> int:
 
 
 if __name__ == "__main__":
+    require_startup_settings("jobs.vacancy_ping")
     print("queued", run())
