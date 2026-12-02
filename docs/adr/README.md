@@ -26,6 +26,7 @@
 | 0022 | [Accounts: mobile codes, email + password, sign-up and guest requests](0022-accounts-guests-and-passwords.md)        | Proposed (needs review)              |
 | 0023 | [Authority access: jurisdiction views, approved requests, watermarked exports](0023-authority-access.md)             | Proposed (needs review)              |
 | 0024 | [Mobile app: session on the device, push, deep links, offline owner actions, EAS](0024-mobile-app.md)                | Proposed (needs review)              |
+| 0025 | [Least-privilege database roles, production secrets and log scrubbing](0025-database-roles-and-secrets.md)           | Proposed (needs review)              |
 
 ADRs 0001–0008 came with the v0.1 API and are kept inline below. New ADRs are one file each
 (`NNNN-short-title.md`): Context, Decision, Consequences.

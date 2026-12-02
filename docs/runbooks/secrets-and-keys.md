@@ -3,6 +3,15 @@
 Never log, print or commit any of these. The logging filter redacts tokens, OTPs and TOTP data as a
 safety net, but code must not pass them to loggers in the first place.
 
+## Where production secrets live
+
+All production and staging secrets are in **AWS Secrets Manager** (keys, passwords, tokens); non-secret
+settings are in **SSM Parameter Store**. ECS injects both into the task as environment variables when it
+starts (`infra/terraform`). There is no `.env` file in production: the API refuses to start if it finds
+one. Secrets never go in the database, the repo, Terraform outputs or plain task-definition values. To
+change one, put a new version in Secrets Manager, then force a new ECS deployment. Database passwords:
+`docs/runbooks/database-roles.md`.
+
 ## JWT signing keys (`JWT_KEYS`)
 
 Format: `kid:secret[,kid:secret...]`. The **first** key signs new access tokens; **all** listed keys
@@ -15,6 +24,10 @@ zero-downtime:
 3. Deploy with the new key **first**: `JWT_KEYS=k2026b:<new>,k2026a:<old>`.
 4. Wait at least 15 minutes (`ACCESS_TOKEN_TTL_SECONDS`), then remove the old key:
    `JWT_KEYS=k2026b:<new>`.
+
+Each step is a new secret version plus a forced ECS deployment. The rotation is tested in
+`apps/api/tests/test_db_roles.py`: old tokens verify during the overlap and fail after removal, and an
+unknown or missing `kid` is refused.
 
 Refresh tokens are opaque database records and are unaffected. If a key leaked, skip the wait:
 remove it immediately (everyone's access token fails once and is refreshed automatically).

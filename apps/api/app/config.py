@@ -3,6 +3,7 @@ worker, jobs, scripts) calls `require_startup_settings` first: APP_ENV must be s
 production/staging refuse dev secrets and dev adapters (see `check_startup_settings`)."""
 import os
 from dataclasses import dataclass, field
+from pathlib import Path
 
 
 def _env(name: str, default: str = "") -> str:
@@ -25,6 +26,8 @@ APP_ENVS = ("development", "test", "staging", "production")
 class Settings:
     # --- core -------------------------------------------------------------------------------
     database_url: str = field(default_factory=lambda: _env("DATABASE_URL", "postgresql://postgres@localhost:5432/nivasgo"))
+    # The schema owner, used only by app.migrate (docs/adr/0025). Empty: DATABASE_URL (local development).
+    migration_database_url: str = field(default_factory=lambda: _env("MIGRATION_DATABASE_URL"))
     # "development" | "test" | "staging" | "production". No default: every process refuses to start
     # without it, so a forgotten variable can never make a server behave like a dev machine.
     app_env: str = field(default_factory=lambda: _env("APP_ENV"))
@@ -186,9 +189,40 @@ def check_startup_settings(s: Settings = settings) -> list[str]:
     return problems + check_production_settings(s)
 
 
+# Which least-privilege database role each long-running component must use (docs/adr/0025).
+DB_ROLE_FOR = {"api": "nivasgo_api", "worker": "nivasgo_worker", "jobs.cleanup": "nivasgo_worker",
+               "jobs.vacancy_ping": "nivasgo_worker"}
+
+
+def check_database_role(component: str, dsn: str) -> list[str]:
+    """In staging and production the API and jobs must connect as a member of their role, never as a
+    superuser or the owner of the schema (who could ALTER, DROP or rewrite the append-only tables)."""
+    import psycopg  # local: config is imported everywhere, the check runs once at startup
+
+    role = DB_ROLE_FOR.get(component)
+    if role is None:
+        return []
+    with psycopg.connect(dsn, connect_timeout=10) as conn:
+        superuser, owns, member = conn.execute(
+            """SELECT r.rolsuper,
+                      EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tableowner = current_user),
+                      EXISTS (SELECT 1 FROM pg_roles WHERE rolname = %s) AND pg_has_role(current_user, %s, 'MEMBER')
+               FROM pg_roles r WHERE r.rolname = current_user""", (role, role)).fetchone()
+    problems = []
+    if superuser:
+        problems.append(f"DATABASE_URL must not be a superuser for {component}")
+    if owns:
+        problems.append(f"DATABASE_URL must not own the schema for {component} (use MIGRATION_DATABASE_URL to migrate)")
+    if not member:
+        problems.append(f"DATABASE_URL must be a member of {role}")
+    return problems
+
+
 def require_startup_settings(component: str, s: Settings = settings) -> None:
     """Call first thing in every entry point (API, worker, jobs, scripts that touch data)."""
     problems = check_startup_settings(s)
+    if not problems and s.app_env in ("staging", "production"):
+        problems = check_database_role(component, s.database_url)
     if problems:
         raise RuntimeError(f"{component} refusing to start: " + "; ".join(problems))
 
@@ -221,6 +255,8 @@ def check_production_settings(s: Settings = settings) -> list[str]:
         problems.append("CASHFREE_APP_ID and CASHFREE_SECRET_KEY must be set")
     if s.payments_provider == "cashfree" and s.cashfree_env != "production":
         problems.append("CASHFREE_ENV must be 'production' in production")
+    if Path(".env").exists():
+        problems.append("No .env file in production: secrets come from AWS Secrets Manager / SSM")
     if not s.web_base_url.startswith("https://"):
         problems.append("WEB_BASE_URL must be the https:// address of the web app")
     return problems

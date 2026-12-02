@@ -42,6 +42,14 @@ def database():
     migrate(TEST_DSN)
     with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
         sync_templates(c)
+    # The API under test connects as a login that is only a member of nivasgo_api (docs/adr/0025), as in
+    # production, so every API test also proves the app works with least privilege. Fixtures (`db`) keep the
+    # owner connection to set up data.
+    with psycopg.connect(admin, autocommit=True) as c:
+        if not c.execute("SELECT 1 FROM pg_roles WHERE rolname = 'nivasgo_api_tests'").fetchone():
+            c.execute("CREATE ROLE nivasgo_api_tests LOGIN PASSWORD 'api-tests-only' IN ROLE nivasgo_api")
+    settings.database_url = psycopg.conninfo.make_conninfo(TEST_DSN, user="nivasgo_api_tests",
+                                                           password="api-tests-only")
     yield
 
 
