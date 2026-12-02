@@ -286,7 +286,10 @@ class OpenRequests(BaseModel):
 
 
 @router.get("/me/open-requests", response_model=OpenRequests)
-def my_open_requests(user: CurrentUser = Depends(require("tenant")), conn: psycopg.Connection = Depends(get_conn, scope="function")):
+def my_open_requests(
+    user: CurrentUser = Depends(require("tenant")),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
+):
     from app.config import settings
     return {"open": rq._open_count(conn, user.id), "limit": settings.max_open_requests}
 
