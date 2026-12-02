@@ -2,7 +2,7 @@ import { t, type Locale } from "@nivasgo/i18n";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export type BottomTab = "home" | "search" | "shortlist" | "account";
+export type BottomTab = "home" | "search" | "bookings" | "shortlist" | "account";
 
 /** Phone bottom navigation (docs/design layout rules: one column + bottom nav below 768px). */
 export function BottomNav({
@@ -33,9 +33,20 @@ export function BottomNav({
       ),
     },
     {
+      id: "bookings",
+      href: "/bookings",
+      label: t(locale, "nav.bookings"),
+      icon: (
+        <>
+          <rect x="4" y="5" width="16" height="15" rx="2" />
+          <path d="M8 3v4M16 3v4M4 10h16" />
+        </>
+      ),
+    },
+    {
       id: "shortlist",
       href: "/shortlist",
-      label: t(locale, "nav.shortlist"),
+      label: t(locale, "nav.saved"),
       icon: <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />,
     },
     {
@@ -53,7 +64,7 @@ export function BottomNav({
   return (
     <nav
       aria-label={t(locale, "nav.main")}
-      className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-line bg-ground md:hidden"
+      className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-ground md:hidden"
     >
       {tabs.map((tab) => (
         <Link

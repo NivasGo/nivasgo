@@ -1,0 +1,353 @@
+import { myBookings, myVisits, type TenantBooking, type TenantVisit } from "@nivasgo/api-client";
+import {
+  errorMessage,
+  formatDate,
+  formatDayMonth,
+  formatPaise,
+  formatTime,
+  t,
+  type Locale,
+  type MessageKey,
+} from "@nivasgo/i18n";
+import { WEB_SESSION, currentUser, sessionClient } from "@nivasgo/web-session";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { PublicShell } from "@/components/PublicShell";
+import { AcceptTimeButton, CancelRequestButton, Countdown } from "@/components/RequestActions";
+import { roomTypeText } from "@/components/room-text";
+import { getLocale } from "@/lib/locale";
+import { getCity } from "@/lib/site";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "bookingsAndVisits"), robots: { index: false, follow: false } };
+}
+
+type Item = ({ kind: "visit" } & TenantVisit) | ({ kind: "booking" } & TenantBooking);
+
+const when = (iso: string) => `${formatDate(new Date(iso))}, ${formatTime(new Date(iso))}`;
+const OPEN = ["requested", "confirmed", "new_time_proposed", "accepted"];
+
+function statusLabel(locale: Locale, item: Item): string {
+  const key =
+    item.kind === "visit"
+      ? (
+          {
+            requested: "visit.requested",
+            confirmed: "visit.confirmed",
+            new_time_proposed: "visit.newTimeProposed",
+            completed: "visit.completed",
+            declined: "visit.declined",
+            expired: "visit.expired",
+            cancelled: "status.cancelled",
+          } as const
+        )[item.status]
+      : (
+          {
+            requested: "booking.requested",
+            accepted: "paymentDue",
+            confirmed: "booking.confirmed",
+            moved_in: "booking.movedIn",
+            moved_out: "booking.movedOut",
+            declined: "booking.declined",
+            expired: "booking.expired",
+            cancelled: "status.cancelled",
+          } as const
+        )[item.status];
+  return t(locale, key);
+}
+
+function summary(locale: Locale, item: Item): string {
+  if (item.kind === "visit") {
+    if (item.status === "new_time_proposed" && item.proposed_slot_at)
+      return t(locale, "visit.ownerSuggests", { when: when(item.proposed_slot_at) });
+    return t(locale, "visit.when", {
+      when: when(item.slot_at),
+      mode: t(locale, item.mode === "video" ? "visit.video" : "visit.inPerson"),
+    });
+  }
+  return `${roomTypeText(locale, item)} · ${t(locale, "moveIn")} ${formatDayMonth(item.move_in_date)}`;
+}
+
+function Outcome({ locale, item }: { locale: Locale; item: Item }) {
+  if (item.status === "declined" && item.decline_reason)
+    return (
+      <p className="text-danger">
+        {t(locale, "request.declined", { reason: item.decline_reason })}
+      </p>
+    );
+  if (item.status === "cancelled" && item.cancel_reason)
+    return (
+      <p className="text-ink-700">
+        {t(locale, "request.cancelled", { reason: item.cancel_reason })}
+      </p>
+    );
+  if (item.status === "expired")
+    return <p className="text-ink-700">{t(locale, "request.expired")}</p>;
+  if (item.status === "requested")
+    return (
+      <p className="text-ink-700">
+        {t(locale, "request.replyBy", { when: when(item.respond_by) })}
+      </p>
+    );
+  return null;
+}
+
+function ContactBlock({ locale, item }: { locale: Locale; item: Item }) {
+  if (!item.contact) return null;
+  const digits = item.contact.phone.replace(/\D/g, "");
+  return (
+    <section
+      aria-label={t(locale, "contact.title")}
+      className="flex flex-col gap-2 rounded-card-sm border border-line p-4"
+    >
+      <b>{t(locale, "contact.title")}</b>
+      <span>{item.contact.address}</span>
+      <div className="flex flex-wrap gap-2">
+        <a
+          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.contact.address)}`}
+          target="_blank"
+          rel="noreferrer"
+          className="flex h-11 items-center rounded-control border border-line-input px-4 text-ink-900 no-underline"
+        >
+          {t(locale, "contact.directions")}
+        </a>
+        <a
+          href={`tel:${item.contact.phone}`}
+          className="flex h-11 items-center rounded-control border border-line-input px-4 text-ink-900 no-underline"
+        >
+          {t(locale, "contact.call")}
+        </a>
+        <a
+          href={`https://wa.me/${digits}`}
+          target="_blank"
+          rel="noreferrer"
+          className="flex h-11 items-center rounded-control border border-line-input px-4 text-ink-900 no-underline"
+        >
+          {t(locale, "contact.whatsapp")}
+        </a>
+      </div>
+    </section>
+  );
+}
+
+function BookingSteps({ locale, b }: { locale: Locale; b: TenantBooking }) {
+  const at = (status: string) => b.events.find((e) => e.status === status)?.at;
+  const bed = b.bed ? `${b.bed.room_label} ${b.bed.bed_label}` : "";
+  const steps: {
+    done: boolean;
+    current: boolean;
+    text: string;
+    at?: string;
+    extra?: React.ReactNode;
+  }[] = [
+    { done: true, current: false, text: t(locale, "step.sent"), at: at("requested") },
+    {
+      done: ["accepted", "confirmed", "moved_in"].includes(b.status),
+      current: b.status === "requested",
+      text: b.bed ? t(locale, "step.accepted", { bed }) : t(locale, "booking.accepted"),
+      at: at("accepted"),
+    },
+    {
+      done: ["confirmed", "moved_in"].includes(b.status),
+      current: b.status === "accepted",
+      text:
+        b.status === "accepted" || b.status === "requested"
+          ? t(locale, "step.pay", { amount: formatPaise(b.booking_amount_paise) })
+          : t(locale, "step.paid"),
+      at: at("confirmed"),
+      extra:
+        b.status === "accepted" && b.hold_expires_at ? (
+          <span className="text-warn-text">
+            {" "}
+            · {t(locale, "step.payBy", { when: when(b.hold_expires_at) })}
+          </span>
+        ) : null,
+    },
+    {
+      done: b.status === "moved_in",
+      current: b.status === "confirmed",
+      text: t(locale, "step.moveIn", { date: formatDayMonth(b.move_in_date) }),
+    },
+  ];
+  return (
+    <ol aria-label={t(locale, "bookings.progress")} className="flex flex-col gap-3">
+      {steps.map((s, i) => (
+        <li key={i} className="flex items-start gap-3">
+          <span
+            aria-hidden
+            className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-caption ${
+              s.done
+                ? "bg-teal-700 text-ground"
+                : s.current
+                  ? "border-2 border-marigold"
+                  : "border-2 border-line-input"
+            }`}
+          >
+            {s.done ? "✓" : ""}
+          </span>
+          <span>
+            <b className={s.current ? "font-semibold" : "font-medium"}>{s.text}</b>
+            {s.at && <span className="text-ink-600"> · {when(s.at)}</span>}
+            {s.extra}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Detail({ locale, item }: { locale: Locale; item: Item }) {
+  const open = OPEN.includes(item.status);
+  return (
+    <section
+      aria-label={item.listing.name}
+      className="flex flex-col gap-4 rounded-card border border-line bg-ground p-5"
+    >
+      <div className="flex items-start gap-3">
+        <div className="size-16 shrink-0 overflow-hidden rounded-control bg-photo-placeholder">
+          {item.listing.cover_photo_url && (
+            // eslint-disable-next-line @next/next/no-img-element -- CDN WebP
+            <img src={item.listing.cover_photo_url} alt="" className="size-full object-cover" />
+          )}
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <b className="text-[16px]">{item.listing.name}</b>
+          <span className="text-caption text-ink-600">
+            {item.kind === "booking" && item.bed
+              ? `${t(locale, "owner.bedOption", { room: item.bed.room_label, bed: item.bed.bed_label })} · `
+              : ""}
+            {summary(locale, item)}
+            {item.kind === "booking" && ` · ${formatPaise(item.rent_paise)}`}
+          </span>
+        </div>
+        <Link
+          href={`/listing/${item.listing.slug}`}
+          className="flex min-h-11 items-center text-caption"
+        >
+          {t(locale, "bookings.viewListing")}
+        </Link>
+      </div>
+
+      {item.kind === "booking" &&
+        ["requested", "accepted", "confirmed", "moved_in"].includes(item.status) && (
+          <BookingSteps locale={locale} b={item} />
+        )}
+      <Outcome locale={locale} item={item} />
+
+      {item.kind === "booking" && item.status === "accepted" && item.hold_expires_at && (
+        <div className="flex flex-col gap-1 rounded-card-sm bg-warn-bg p-4 text-warn-text">
+          <b>
+            <Countdown until={item.hold_expires_at} locale={locale} labelKey="bookings.heldLeft" />
+          </b>
+          <span>
+            {t(locale, "bookings.payOwner", { amount: formatPaise(item.booking_amount_paise) })}
+          </span>
+        </div>
+      )}
+
+      {item.kind === "visit" && item.status === "new_time_proposed" && (
+        <div className="flex flex-col gap-2">
+          <span className="text-ink-700">
+            {t(locale, "visit.youAsked", { when: when(item.slot_at) })}
+          </span>
+          <div className="flex flex-wrap gap-2">
+            <AcceptTimeButton id={item.id} locale={locale} />
+            <Link
+              href={`/listing/${item.listing.slug}/request?reschedule=${item.id}`}
+              className="flex h-11 items-center rounded-control border border-line-input px-4 text-ink-900 no-underline"
+            >
+              {t(locale, "visit.pickAnother")}
+            </Link>
+          </div>
+        </div>
+      )}
+
+      <ContactBlock locale={locale} item={item} />
+      {open && (
+        <div>
+          <CancelRequestButton kind={item.kind} id={item.id} locale={locale} />
+        </div>
+      )}
+    </section>
+  );
+}
+
+// Bookings & visits (docs/design/screens/web/Account.dc.html, tenant/MyRequests.dc.html).
+export default async function BookingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ id?: string; sent?: string }>;
+}) {
+  const locale = await getLocale();
+  const city = await getCity();
+  if (!(await currentUser(WEB_SESSION))) redirect("/login?next=/bookings");
+  const { id, sent } = await searchParams;
+  const client = await sessionClient(WEB_SESSION);
+  const [visits, bookings] = await Promise.all([
+    myVisits({ client, query: { limit: 50 } }),
+    myBookings({ client, query: { limit: 50 } }),
+  ]);
+  const failed = !visits.data || !bookings.data;
+  const items: Item[] = [
+    ...(visits.data?.items ?? []).map((v) => ({ kind: "visit" as const, ...v })),
+    ...(bookings.data?.items ?? []).map((b) => ({ kind: "booking" as const, ...b })),
+  ].sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const selected = items.find((i) => i.id === id) ?? items[0];
+
+  return (
+    <PublicShell locale={locale} city={city} tab="bookings" muted>
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 py-6 sm:px-6">
+        <h1 className="text-title font-bold">{t(locale, "bookingsAndVisits")}</h1>
+        {sent && (
+          <p role="status" className="rounded-card-sm bg-teal-50 p-3 text-teal-800">
+            {t(locale, "request.sent")}
+          </p>
+        )}
+        {failed ? (
+          <p role="alert" className="text-danger">
+            {errorMessage(locale, "network_error")}
+          </p>
+        ) : items.length === 0 ? (
+          <p className="text-ink-700">
+            {t(locale, "bookings.empty")}{" "}
+            <Link href={`/search?city=${city}`}>{t(locale, "search")}</Link>
+          </p>
+        ) : (
+          <div className="flex flex-col gap-4 md:flex-row md:items-start">
+            <nav
+              aria-label={t(locale, "bookingsAndVisits")}
+              className="flex flex-col gap-2 md:w-[360px]"
+            >
+              {items.map((item) => (
+                <Link
+                  key={item.id}
+                  href={`/bookings?id=${item.id}`}
+                  aria-current={item.id === selected?.id ? "true" : undefined}
+                  className={`flex flex-col gap-1 rounded-card-sm border bg-ground p-3 text-ink-900 no-underline ${
+                    item.id === selected?.id ? "border-teal-700" : "border-line"
+                  }`}
+                >
+                  <span className="flex gap-2 text-[11px] font-bold uppercase tracking-wide">
+                    <span className="text-ink-600">
+                      {t(locale, `request.kind.${item.kind}` as MessageKey)}
+                    </span>
+                    <span className={OPEN.includes(item.status) ? "text-teal-700" : "text-ink-600"}>
+                      {statusLabel(locale, item)}
+                    </span>
+                  </span>
+                  <b>{item.listing.name}</b>
+                  <span className="text-caption text-ink-600">{summary(locale, item)}</span>
+                </Link>
+              ))}
+            </nav>
+            <div className="min-w-0 flex-1">
+              {selected && <Detail locale={locale} item={selected} />}
+            </div>
+          </div>
+        )}
+      </div>
+    </PublicShell>
+  );
+}

@@ -65,12 +65,7 @@ export function FiltersButton(props: Props) {
           </button>
         </div>
         <div className="p-4">
-          <FilterForm
-            key={JSON.stringify(props.query)}
-            {...props}
-            autoApply={false}
-            onApplied={() => dialog.current?.close()}
-          />
+          <FilterForm {...props} autoApply={false} onApplied={() => dialog.current?.close()} />
         </div>
       </dialog>
     </>

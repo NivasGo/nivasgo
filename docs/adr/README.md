@@ -18,6 +18,7 @@
 | 0014 | [Presigned uploads, two buckets, photo pipeline, private files, retention](0014-uploads-and-files.md)                | Accepted                             |
 | 0015 | [One notification outbox, template registry, channel adapters](0015-notifications.md)                                | Accepted                             |
 | 0016 | [Search, fuzzed public location, maps adapters (one vendor for map + geocoding)](0016-search-and-public-location.md) | Proposed (needs review)              |
+| 0017 | [Visits, booking requests, bed holds: DB state machines, one exclusion constraint](0017-visits-bookings-holds.md)    | Proposed (needs review)              |
 
 ADRs 0001–0008 came with the v0.1 API and are kept inline below. New ADRs are one file each
 (`NNNN-short-title.md`): Context, Decision, Consequences.

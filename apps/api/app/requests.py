@@ -1,0 +1,503 @@
+"""Visits and booking requests (Phase 4): the rules in one place, used by the HTTP routers, the
+WhatsApp quick replies and the expiry job.
+
+- Status changes are validated by the database (request_transitions + triggers); this module only
+  chooses which change to make and records who made it (`SET LOCAL nivasgo.actor`).
+- Bed holds go through bed_holds -> bed_claims (one exclusion constraint with stays).
+- Reveal rules: the tenant sees the street address and the PG's phone only once a visit is
+  confirmed or a booking accepted; the owner sees the tenant's phone only then too.
+- Every transition notifies the other side through notify() (SMS -> WhatsApp -> email).
+"""
+import hashlib
+import hmac
+import logging
+from dataclasses import dataclass
+from datetime import date, datetime, time, timedelta
+from uuid import UUID
+from zoneinfo import ZoneInfo
+
+import psycopg
+
+from app.config import settings
+from app.errors import ApiError
+from app.notifications.service import notify
+
+log = logging.getLogger(__name__)
+IST = ZoneInfo("Asia/Kolkata")
+
+OPEN_VISIT = ("requested", "confirmed", "new_time_proposed")
+OPEN_BOOKING = ("requested", "accepted", "confirmed")
+VISIT_REVEALS = ("confirmed", "completed")
+BOOKING_REVEALS = ("accepted", "confirmed", "moved_in")
+DEFAULT_HOURS = [(time(10, 0), time(13, 0)), (time(17, 0), time(20, 0))]  # when an owner set none
+SLOT_MINUTES = 30
+VISIT_DAYS_AHEAD = 7
+DECLINE_PRESETS = ("bed_taken", "dates_dont_work", "visit_first")
+
+
+def set_actor(conn: psycopg.Connection, user_id: UUID | None) -> None:
+    """Who is acting, for the request_events rows written by the status triggers."""
+    conn.execute("SELECT set_config('nivasgo.actor', %s, true)", (str(user_id) if user_id else "",))
+
+
+def now_ist() -> datetime:
+    return datetime.now(IST)
+
+
+# --- visiting hours -------------------------------------------------------------------------------
+
+def visit_slots(conn: psycopg.Connection, property_id: UUID, *, now: datetime | None = None) -> list[datetime]:
+    """Bookable visit times for the next 7 days: owner's hours (or defaults), every 30 minutes,
+    at least 2 hours from now."""
+    now = (now or now_ist()).astimezone(IST)
+    rows = conn.execute("SELECT weekday, starts, ends FROM property_visit_hours WHERE property_id = %s",
+                        (property_id,)).fetchall()
+    hours: dict[int, list[tuple[time, time]]] = {}
+    for r in rows:
+        hours.setdefault(r["weekday"], []).append((r["starts"], r["ends"]))
+    earliest = now + timedelta(hours=2)
+    out = []
+    for d in range(VISIT_DAYS_AHEAD + 1):
+        day = (now + timedelta(days=d)).date()
+        for starts, ends in hours.get(day.isoweekday(), DEFAULT_HOURS if not rows else []):
+            t = datetime.combine(day, starts, tzinfo=IST)
+            end = datetime.combine(day, ends, tzinfo=IST)
+            while t + timedelta(minutes=SLOT_MINUTES) <= end:
+                if t >= earliest:
+                    out.append(t)
+                t += timedelta(minutes=SLOT_MINUTES)
+    return sorted(out)
+
+
+def check_slot(conn: psycopg.Connection, property_id: UUID, slot_at: datetime) -> datetime:
+    slot = slot_at.astimezone(IST)
+    if slot not in visit_slots(conn, property_id):
+        raise ApiError(422, "slot_unavailable")
+    return slot
+
+
+# --- loading with scoping ------------------------------------------------------------------------
+
+def listed_property(conn: psycopg.Connection, property_id: UUID) -> dict:
+    row = conn.execute("SELECT p.*, o.phone AS operator_phone FROM properties p "
+                       "JOIN operators o ON o.id = p.operator_id WHERE p.id = %s AND p.listed",
+                       (property_id,)).fetchone()
+    if not row:
+        raise ApiError(404, "listing_not_found")
+    return row
+
+
+def _open_count(conn: psycopg.Connection, tenant_id: UUID) -> int:
+    return conn.execute(
+        """SELECT (SELECT count(*) FROM visits WHERE tenant_user_id = %(u)s AND status = ANY(%(v)s::visit_status[]))
+                + (SELECT count(*) FROM bookings WHERE tenant_user_id = %(u)s AND status = ANY(%(b)s::booking_status[]))
+           AS n""", {"u": tenant_id, "v": list(OPEN_VISIT), "b": list(OPEN_BOOKING)}).fetchone()["n"]
+
+
+def _check_open_limit(conn: psycopg.Connection, tenant_id: UUID) -> None:
+    # Serialise per tenant so two parallel requests cannot both pass the count.
+    conn.execute("SELECT pg_advisory_xact_lock(hashtext('open-requests:' || %s))", (str(tenant_id),))
+    if _open_count(conn, tenant_id) >= settings.max_open_requests:
+        raise ApiError(409, "too_many_open_requests")
+
+
+def visit_for_tenant(conn, tenant_id: UUID, visit_id: UUID, *, lock: bool = False) -> dict:
+    row = conn.execute("SELECT * FROM visits WHERE id = %s AND tenant_user_id = %s" + (" FOR UPDATE" if lock else ""),
+                       (visit_id, tenant_id)).fetchone()
+    if not row:
+        raise ApiError(404, "request_not_found")
+    return row
+
+
+def booking_for_tenant(conn, tenant_id: UUID, booking_id: UUID, *, lock: bool = False) -> dict:
+    row = conn.execute("SELECT * FROM bookings WHERE id = %s AND tenant_user_id = %s"
+                       + (" FOR UPDATE" if lock else ""), (booking_id, tenant_id)).fetchone()
+    if not row:
+        raise ApiError(404, "request_not_found")
+    return row
+
+
+def visit_for_operator(conn, operator_ids: tuple[UUID, ...], visit_id: UUID, *, lock: bool = False) -> dict:
+    row = conn.execute(
+        "SELECT v.* FROM visits v JOIN properties p ON p.id = v.property_id WHERE v.id = %s "
+        "AND p.operator_id = ANY(%s)" + (" FOR UPDATE OF v" if lock else ""),
+        (visit_id, list(operator_ids))).fetchone()
+    if not row:
+        raise ApiError(404, "request_not_found")
+    return row
+
+
+def booking_for_operator(conn, operator_ids: tuple[UUID, ...], booking_id: UUID, *, lock: bool = False) -> dict:
+    row = conn.execute(
+        "SELECT b.* FROM bookings b JOIN properties p ON p.id = b.property_id WHERE b.id = %s "
+        "AND p.operator_id = ANY(%s)" + (" FOR UPDATE OF b" if lock else ""),
+        (booking_id, list(operator_ids))).fetchone()
+    if not row:
+        raise ApiError(404, "request_not_found")
+    return row
+
+
+def _require_status(row: dict, *allowed: str) -> None:
+    if row["status"] not in allowed:
+        raise ApiError(409, "request_wrong_state")
+
+
+# --- notifications -------------------------------------------------------------------------------
+
+def fmt_when(dt: datetime) -> str:
+    """"Wed, 2 Dec, 6:00 PM" in IST (design format)."""
+    d = dt.astimezone(IST)
+    return f"{d:%a}, {d.day} {d:%b}, {d.hour % 12 or 12}:{d:%M} {'PM' if d.hour >= 12 else 'AM'}"
+
+
+def fmt_day(d: date) -> str:
+    return f"{d:%a}, {d.day} {d:%b}"
+
+
+def fmt_paise(p: int) -> str:
+    rupees = p // 100
+    s = str(rupees)
+    if len(s) > 3:  # Indian grouping: 1,38,500
+        head, tail = s[:-3], s[-3:]
+        groups = []
+        while len(head) > 2:
+            groups.insert(0, head[-2:])
+            head = head[:-2]
+        if head:
+            groups.insert(0, head)
+        s = ",".join(groups) + "," + tail
+    return f"₹{s}"
+
+
+def _send(conn, user_id: UUID, event_key: str, variables: dict, *, dedupe: str) -> None:
+    """One message to one person, in their language, SMS -> WhatsApp -> email (if they have one)."""
+    u = conn.execute("SELECT id, phone, email, language FROM users WHERE id = %s AND active", (user_id,)).fetchone()
+    if not u:
+        return
+    channels = ["sms_dlt", "whatsapp"] + (["email_ses"] if u["email"] else [])
+    notify(conn, event_key=event_key, channels=channels, language=u["language"], variables=variables,
+           to_phone=u["phone"], to_email=u["email"], user_id=u["id"], dedupe_key=dedupe)
+
+
+def _operator_people(conn, property_id: UUID) -> list[UUID]:
+    """Owners and wardens of the property's operator (who answer requests)."""
+    return [r["user_id"] for r in conn.execute(
+        """SELECT DISTINCT g.user_id FROM role_grants g JOIN properties p ON p.operator_id = g.operator_id
+           JOIN users u ON u.id = g.user_id
+           WHERE p.id = %s AND g.role IN ('owner', 'warden') AND g.revoked_at IS NULL AND u.active""",
+        (property_id,)).fetchall()]
+
+
+def tell_owners(conn, property_id: UUID, event_key: str, variables: dict, *, dedupe: str) -> None:
+    for uid in _operator_people(conn, property_id):
+        _send(conn, uid, event_key, variables, dedupe=f"{dedupe}:{uid}")
+
+
+def first_name(name: str | None) -> str:
+    return (name or "").strip().split(" ")[0][:40] or "-"
+
+
+# --- quick replies (WhatsApp buttons) ------------------------------------------------------------
+
+def quick_reply_token(booking_id: UUID, action: str) -> str:
+    """Payload for a WhatsApp button: unguessable (HMAC), so a forged tap does nothing."""
+    sig = hmac.new(settings.app_secret.encode(), f"bk:{booking_id}:{action}".encode(), hashlib.sha256).hexdigest()[:16]
+    return f"bk:{booking_id}:{action}:{sig}"
+
+
+def parse_quick_reply(payload: str) -> tuple[UUID, str] | None:
+    try:
+        kind, booking_id, action, sig = payload.split(":")
+        if kind != "bk" or action not in ("accept", "decline"):
+            return None
+        if not hmac.compare_digest(quick_reply_token(UUID(booking_id), action), payload):
+            return None
+        return UUID(booking_id), action
+    except ValueError:
+        return None
+
+
+# --- visits --------------------------------------------------------------------------------------
+
+@dataclass
+class VisitRequest:
+    property_id: UUID
+    slot_at: datetime
+    mode: str
+    note: str | None
+
+
+def request_visit(conn, tenant, body: VisitRequest) -> dict:
+    if not (tenant.name or "").strip():
+        raise ApiError(422, "validation_failed", "Add your name to your profile first")
+    p = listed_property(conn, body.property_id)
+    if body.mode == "video" and not p["video_visits"]:
+        raise ApiError(422, "video_visit_unavailable")
+    slot = check_slot(conn, p["id"], body.slot_at)
+    _check_open_limit(conn, tenant.id)
+    set_actor(conn, tenant.id)
+    respond_by = min(now_ist() + timedelta(hours=settings.request_respond_hours), slot - timedelta(minutes=30))
+    try:
+        visit = conn.execute(
+            """INSERT INTO visits (property_id, tenant_user_id, mode, slot_at, note, respond_by)
+               VALUES (%s, %s, %s, %s, %s, %s) RETURNING *""",
+            (p["id"], tenant.id, body.mode, slot, body.note, respond_by)).fetchone()
+    except psycopg.errors.UniqueViolation as e:
+        raise ApiError(409, "request_already_open") from e
+    tell_owners(conn, p["id"], "visit.requested",
+                {"property": p["name"], "name": first_name(tenant.name), "when": fmt_when(slot)},
+                dedupe=f"visit:{visit['id']}:requested")
+    return visit
+
+
+def _visit_tenant_message(conn, visit: dict, event_key: str, extra: dict) -> None:
+    p = conn.execute("SELECT name FROM properties WHERE id = %s", (visit["property_id"],)).fetchone()
+    _send(conn, visit["tenant_user_id"], event_key, {"property": p["name"], **extra},
+          dedupe=f"visit:{visit['id']}:{event_key}:{visit['updated_at'].timestamp()}")
+
+
+def confirm_visit(conn, actor_id: UUID, visit: dict) -> dict:
+    _require_status(visit, "requested")
+    set_actor(conn, actor_id)
+    v = conn.execute("UPDATE visits SET status = 'confirmed' WHERE id = %s RETURNING *", (visit["id"],)).fetchone()
+    p = conn.execute("SELECT p.address, coalesce(p.contact_phone, o.phone) AS phone FROM properties p "
+                     "JOIN operators o ON o.id = p.operator_id WHERE p.id = %s", (v["property_id"],)).fetchone()
+    _visit_tenant_message(conn, v, "visit.confirmed",
+                          {"when": fmt_when(v["slot_at"]), "address": p["address"], "phone": p["phone"]})
+    return v
+
+
+def propose_visit_time(conn, actor_id: UUID, visit: dict, slot_at: datetime) -> dict:
+    _require_status(visit, "requested", "confirmed")
+    slot = check_slot(conn, visit["property_id"], slot_at)
+    set_actor(conn, actor_id)
+    v = conn.execute("""UPDATE visits SET status = 'new_time_proposed', proposed_slot_at = %s,
+                        respond_by = %s WHERE id = %s RETURNING *""",
+                     (slot, slot - timedelta(minutes=30), visit["id"])).fetchone()
+    _visit_tenant_message(conn, v, "visit.new_time_proposed", {"when": fmt_when(slot)})
+    return v
+
+
+def decline_visit(conn, actor_id: UUID, visit: dict, reason: str) -> dict:
+    _require_status(visit, "requested", "new_time_proposed")
+    set_actor(conn, actor_id)
+    v = conn.execute("UPDATE visits SET status = 'declined', decline_reason = %s WHERE id = %s RETURNING *",
+                     (reason, visit["id"])).fetchone()
+    _visit_tenant_message(conn, v, "visit.declined", {"reason": reason})
+    return v
+
+
+def complete_visit(conn, actor_id: UUID | None, visit: dict) -> dict:
+    _require_status(visit, "confirmed")
+    set_actor(conn, actor_id)
+    return conn.execute("UPDATE visits SET status = 'completed' WHERE id = %s RETURNING *", (visit["id"],)).fetchone()
+
+
+def accept_proposed_time(conn, tenant, visit: dict) -> dict:
+    _require_status(visit, "new_time_proposed")
+    set_actor(conn, tenant.id)
+    v = conn.execute("""UPDATE visits SET status = 'confirmed', slot_at = proposed_slot_at, proposed_slot_at = NULL
+                        WHERE id = %s RETURNING *""", (visit["id"],)).fetchone()
+    p = conn.execute("SELECT name FROM properties WHERE id = %s", (v["property_id"],)).fetchone()
+    tell_owners(conn, v["property_id"], "visit.time_accepted",
+                {"property": p["name"], "name": first_name(tenant.name), "when": fmt_when(v["slot_at"])},
+                dedupe=f"visit:{v['id']}:time_accepted:{v['updated_at'].timestamp()}")
+    return v
+
+
+def reschedule_visit(conn, tenant, visit: dict, slot_at: datetime) -> dict:
+    _require_status(visit, "new_time_proposed")
+    slot = check_slot(conn, visit["property_id"], slot_at)
+    set_actor(conn, tenant.id)
+    respond_by = min(now_ist() + timedelta(hours=settings.request_respond_hours), slot - timedelta(minutes=30))
+    v = conn.execute("""UPDATE visits SET status = 'requested', slot_at = %s, proposed_slot_at = NULL,
+                        respond_by = %s WHERE id = %s RETURNING *""", (slot, respond_by, visit["id"])).fetchone()
+    p = conn.execute("SELECT name FROM properties WHERE id = %s", (v["property_id"],)).fetchone()
+    tell_owners(conn, v["property_id"], "visit.requested",
+                {"property": p["name"], "name": first_name(tenant.name), "when": fmt_when(slot)},
+                dedupe=f"visit:{v['id']}:requested:{v['updated_at'].timestamp()}")
+    return v
+
+
+def cancel_visit(conn, tenant, visit: dict, reason: str) -> dict:
+    _require_status(visit, *OPEN_VISIT)
+    set_actor(conn, tenant.id)
+    v = conn.execute("UPDATE visits SET status = 'cancelled', cancel_reason = %s WHERE id = %s RETURNING *",
+                     (reason, visit["id"])).fetchone()
+    p = conn.execute("SELECT name FROM properties WHERE id = %s", (v["property_id"],)).fetchone()
+    tell_owners(conn, v["property_id"], "visit.cancelled",
+                {"property": p["name"], "name": first_name(tenant.name), "when": fmt_when(v["slot_at"])},
+                dedupe=f"visit:{v['id']}:cancelled")
+    return v
+
+
+# --- bookings ------------------------------------------------------------------------------------
+
+@dataclass
+class BookingRequest:
+    property_id: UUID
+    sharing: int
+    ac: bool
+    attached_bath: bool
+    move_in_date: date
+    stay_months: int
+    note: str | None
+    occupation: str | None
+    employer_or_institute: str | None
+    tenant_name: str
+
+
+def request_booking(conn, tenant, body: BookingRequest) -> dict:
+    p = listed_property(conn, body.property_id)
+    today = now_ist().date()
+    if not today <= body.move_in_date <= today + timedelta(days=90):
+        raise ApiError(422, "move_in_out_of_range")
+    room = conn.execute(
+        """SELECT min(monthly_rent_paise) AS rent, min(deposit_paise) AS deposit,
+                  count(*) FILTER (WHERE status = 'available') AS available
+           FROM bed_availability WHERE property_id = %s AND sharing = %s AND ac = %s AND attached_bath = %s
+             AND status <> 'repair'""",
+        (p["id"], body.sharing, body.ac, body.attached_bath)).fetchone()
+    if room["rent"] is None:
+        raise ApiError(422, "room_type_not_found")
+    if room["available"] == 0:
+        raise ApiError(409, "bed_not_available")
+    _check_open_limit(conn, tenant.id)
+    set_actor(conn, tenant.id)
+    try:
+        b = conn.execute(
+            """INSERT INTO bookings (property_id, tenant_user_id, sharing, ac, attached_bath, rent_paise, deposit_paise,
+                                     booking_amount_paise, move_in_date, stay_months, note, tenant_name, occupation,
+                                     employer_or_institute, consent_shared_at, respond_by)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, now(), %s) RETURNING *""",
+            (p["id"], tenant.id, body.sharing, body.ac, body.attached_bath, room["rent"], room["deposit"],
+             p["booking_amount_paise"], body.move_in_date, body.stay_months, body.note, body.tenant_name,
+             body.occupation, body.employer_or_institute,
+             now_ist() + timedelta(hours=settings.request_respond_hours))).fetchone()
+    except psycopg.errors.UniqueViolation as e:
+        raise ApiError(409, "request_already_open") from e
+    tell_owners(conn, p["id"], "booking.requested",
+                {"property": p["name"], "name": first_name(body.tenant_name), "room": room_text(b),
+                 "move_in": fmt_day(b["move_in_date"]),
+                 "_accept": quick_reply_token(b["id"], "accept"), "_decline": quick_reply_token(b["id"], "decline")},
+                dedupe=f"booking:{b['id']}:requested")
+    return b
+
+
+def room_text(b: dict) -> str:
+    sharing = "Single room" if b["sharing"] == 1 else f"{b['sharing']} sharing"
+    return f"{sharing} · {'AC' if b['ac'] else 'non-AC'}"
+
+
+def candidate_beds(conn, booking: dict) -> list[dict]:
+    """Available beds of the requested room type (for the owner to hold)."""
+    return conn.execute(
+        """SELECT bed_id, bed_label, room_label, floor FROM bed_availability
+           WHERE property_id = %s AND sharing = %s AND ac = %s AND attached_bath = %s AND status = 'available'
+           ORDER BY room_label, bed_label""",
+        (booking["property_id"], booking["sharing"], booking["ac"], booking["attached_bath"])).fetchall()
+
+
+def accept_booking(conn, actor_id: UUID, booking: dict, bed_id: UUID | None) -> dict:
+    _require_status(booking, "requested")
+    beds = candidate_beds(conn, booking)
+    if bed_id is None:
+        if not beds:
+            raise ApiError(409, "bed_not_available")
+        bed_id = beds[0]["bed_id"]
+    elif bed_id not in {b["bed_id"] for b in beds}:
+        raise ApiError(409, "bed_not_available")
+    set_actor(conn, actor_id)
+    try:
+        conn.execute("INSERT INTO bed_holds (bed_id, booking_id) VALUES (%s, %s)", (bed_id, booking["id"]))
+    except (psycopg.errors.ExclusionViolation, psycopg.errors.UniqueViolation) as e:
+        raise ApiError(409, "bed_not_available") from e
+    hold_until = now_ist() + timedelta(hours=settings.booking_hold_hours)
+    b = conn.execute("""UPDATE bookings SET status = 'accepted', bed_id = %s, accepted_at = now(),
+                        hold_expires_at = %s WHERE id = %s RETURNING *""",
+                     (bed_id, hold_until, booking["id"])).fetchone()
+    p = conn.execute("SELECT name FROM properties WHERE id = %s", (b["property_id"],)).fetchone()
+    _send(conn, b["tenant_user_id"], "booking.accepted",
+          {"property": p["name"], "amount": fmt_paise(b["booking_amount_paise"]), "pay_by": fmt_when(hold_until)},
+          dedupe=f"booking:{b['id']}:accepted")
+    return b
+
+
+def _release_hold(conn, booking_id: UUID, reason: str) -> None:
+    conn.execute("UPDATE bed_holds SET released_at = now(), release_reason = %s "
+                 "WHERE booking_id = %s AND released_at IS NULL", (reason, booking_id))
+
+
+def decline_booking(conn, actor_id: UUID, booking: dict, reason: str) -> dict:
+    _require_status(booking, "requested")
+    set_actor(conn, actor_id)
+    b = conn.execute("UPDATE bookings SET status = 'declined', decline_reason = %s WHERE id = %s RETURNING *",
+                     (reason, booking["id"])).fetchone()
+    p = conn.execute("SELECT name FROM properties WHERE id = %s", (b["property_id"],)).fetchone()
+    _send(conn, b["tenant_user_id"], "booking.declined", {"property": p["name"], "reason": reason},
+          dedupe=f"booking:{b['id']}:declined")
+    return b
+
+
+def confirm_booking(conn, actor_id: UUID | None, booking: dict, reference: str) -> dict:
+    """Booking amount received (owner marks it today; phase 6 payments call this on success)."""
+    _require_status(booking, "accepted")
+    set_actor(conn, actor_id)
+    b = conn.execute("""UPDATE bookings SET status = 'confirmed', confirmed_at = now(), paid_reference = %s,
+                        hold_expires_at = NULL WHERE id = %s RETURNING *""", (reference, booking["id"])).fetchone()
+    p = conn.execute("SELECT p.name, p.address, coalesce(p.contact_phone, o.phone) AS phone FROM properties p "
+                     "JOIN operators o ON o.id = p.operator_id WHERE p.id = %s", (b["property_id"],)).fetchone()
+    _send(conn, b["tenant_user_id"], "booking.confirmed",
+          {"property": p["name"], "move_in": fmt_day(b["move_in_date"]), "address": p["address"], "phone": p["phone"]},
+          dedupe=f"booking:{b['id']}:confirmed")
+    return b
+
+
+def cancel_booking(conn, actor_id: UUID | None, booking: dict, reason: str, by: str) -> dict:
+    _require_status(booking, *OPEN_BOOKING)
+    set_actor(conn, actor_id)
+    _release_hold(conn, booking["id"], "cancelled")
+    b = conn.execute("""UPDATE bookings SET status = 'cancelled', cancel_reason = %s, cancelled_by = %s
+                        WHERE id = %s RETURNING *""", (reason, by, booking["id"])).fetchone()
+    p = conn.execute("SELECT name FROM properties WHERE id = %s", (b["property_id"],)).fetchone()
+    variables = {"property": p["name"], "reason": reason}
+    if by == "tenant":
+        tell_owners(conn, b["property_id"], "booking.cancelled", variables, dedupe=f"booking:{b['id']}:cancelled")
+    else:
+        _send(conn, b["tenant_user_id"], "booking.cancelled", variables, dedupe=f"booking:{b['id']}:cancelled")
+    return b
+
+
+# --- expiry (worker, every minute) ----------------------------------------------------------------
+
+def expire_due(conn: psycopg.Connection, *, now: datetime | None = None) -> dict[str, int]:
+    """Requests nobody answered in time expire; unpaid holds are released; confirmed visits whose
+    time has passed (+3 h) complete. Each change notifies the people involved."""
+    now = now or now_ist()
+    set_actor(conn, None)
+    counts = {"visits_expired": 0, "bookings_expired": 0, "holds_released": 0, "visits_completed": 0}
+    for v in conn.execute("""SELECT * FROM visits WHERE status IN ('requested', 'new_time_proposed')
+                             AND respond_by <= %s FOR UPDATE SKIP LOCKED""", (now,)).fetchall():
+        v2 = conn.execute("UPDATE visits SET status = 'expired' WHERE id = %s RETURNING *", (v["id"],)).fetchone()
+        _visit_tenant_message(conn, v2, "visit.expired", {})
+        counts["visits_expired"] += 1
+    for b in conn.execute("""SELECT * FROM bookings WHERE (status = 'requested' AND respond_by <= %(n)s)
+                             OR (status = 'accepted' AND hold_expires_at <= %(n)s) FOR UPDATE SKIP LOCKED""",
+                          {"n": now}).fetchall():
+        if b["status"] == "accepted":
+            _release_hold(conn, b["id"], "expired")
+            counts["holds_released"] += 1
+        b2 = conn.execute("UPDATE bookings SET status = 'expired' WHERE id = %s RETURNING *", (b["id"],)).fetchone()
+        p = conn.execute("SELECT name FROM properties WHERE id = %s", (b2["property_id"],)).fetchone()
+        _send(conn, b2["tenant_user_id"], "booking.expired", {"property": p["name"]},
+              dedupe=f"booking:{b2['id']}:expired")
+        if b["status"] == "accepted":
+            tell_owners(conn, b2["property_id"], "booking.hold_released", {"property": p["name"]},
+                        dedupe=f"booking:{b2['id']}:hold_released")
+        counts["bookings_expired"] += 1
+    done = conn.execute("""UPDATE visits SET status = 'completed' WHERE status = 'confirmed'
+                           AND slot_at <= %s - interval '3 hours' RETURNING id""", (now,)).fetchall()
+    counts["visits_completed"] = len(done)
+    if any(counts.values()):
+        log.info("requests expiry: %s", counts)
+    return counts

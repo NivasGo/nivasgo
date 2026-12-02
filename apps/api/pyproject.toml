@@ -37,3 +37,7 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
 ignore = ["B008"]  # FastAPI's Depends() in defaults is the intended pattern
+
+[tool.ruff.lint.per-file-ignores]
+# Message texts stay on one line: packages/i18n/scripts/review-file.ts reads them for Telugu review.
+"app/notifications/catalog.py" = ["E501"]

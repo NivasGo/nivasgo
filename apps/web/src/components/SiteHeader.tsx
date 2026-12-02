@@ -48,7 +48,10 @@ export async function SiteHeader({
           </span>
         )}
         {children}
-        <nav aria-label={t(locale, "nav.main")} className="ml-2 hidden gap-5 lg:flex">
+        <nav
+          aria-label={t(locale, "nav.main")}
+          className="ml-2 hidden gap-5 whitespace-nowrap xl:flex"
+        >
           {nav.map((n) => (
             <Link
               key={n.label}
@@ -65,7 +68,7 @@ export async function SiteHeader({
           </span>
           <Link
             href="/owner"
-            className="hidden h-9 items-center rounded-control border border-teal-700 px-3.5 font-semibold text-teal-700 no-underline md:flex"
+            className="hidden h-9 items-center whitespace-nowrap rounded-control border border-teal-700 px-3.5 font-semibold text-teal-700 no-underline md:flex"
           >
             {t(locale, "listYourPg")}
           </Link>

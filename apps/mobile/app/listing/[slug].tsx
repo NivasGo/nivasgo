@@ -246,12 +246,31 @@ export default function ListingScreen() {
         </View>
       </ScrollView>
       <View style={s.bar}>
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          {l.fresh && l.rooms.some((r) => r.available_beds) && (
+            <Button
+              label={tr("requestToBook")}
+              onPress={() => router.push(`/request/${l.slug}?type=book`)}
+              style={{ flex: 1 }}
+            />
+          )}
+          <Button
+            kind="secondary"
+            label={tr("scheduleVisit")}
+            onPress={() => router.push(`/request/${l.slug}?type=visit`)}
+            style={{ flex: 1 }}
+          />
+        </View>
+        <Txt size={12} tone="muted">
+          {tr("listing.noPaymentNow", { amount: formatPaise(l.booking_amount_paise) })}
+        </Txt>
         {shortlist.error && (
           <Txt size={12} tone="danger" accessibilityRole="alert">
             {shortlist.error}
           </Txt>
         )}
         <Button
+          kind="secondary"
           label={shortlist.saved ? `♥ ${tr("shortlist.saved")}` : `♡ ${tr("shortlist.add")}`}
           accessibilityLabel={tr(shortlist.saved ? "shortlist.removeNamed" : "shortlist.addNamed", {
             name: l.name,

@@ -161,12 +161,14 @@ def drain(conn: psycopg.Connection, adapters: Mapping[str, Adapter], batch: int 
            LIMIT %s FOR UPDATE OF o SKIP LOCKED""", (batch,)).fetchall()
     sent = 0
     for r in rows:
-        values = [str(r["variables"].get(v, "")) for v in r["template_variables"]]
+        # Variables starting with "_" are WhatsApp quick-reply payloads, never visible text.
+        values = [str(r["variables"].get(v, "")) for v in r["template_variables"] if not v.startswith("_")]
+        buttons = [str(r["variables"].get(v, "")) for v in r["template_variables"] if v.startswith("_")]
         msg = OutgoingMessage(
             channel=r["channel"], to=r["to_address"], language=r["language"], event_key=r["event_key"],
             provider_template_id=r["provider_template_id"], kind=r["kind"], subject=r["subject"],
             text=render(r["body"], r["variables"]), values=values, variables=dict(r["variables"]),
-            sensitive=r["sensitive"])
+            sensitive=r["sensitive"], buttons=buttons)
         try:
             provider_id = adapters[r["channel"]].send(msg)
         except Exception as exc:  # noqa: BLE001 — record, back off, maybe fall back
@@ -196,14 +198,38 @@ def _scrub(r: dict) -> dict:
     return {k: SCRUBBED for k in r["variables"]} if r["sensitive"] else r["variables"]
 
 
+def _fallback_address(conn: psycopg.Connection, r: dict, channel: str) -> str | None:
+    """Address for the next channel: the recipient's phone for SMS/WhatsApp, their email for email.
+    Without a recipient user, a phone address carries over between phone channels only."""
+    user = None
+    if r["recipient_user_id"]:
+        user = conn.execute("SELECT phone, email FROM users WHERE id = %s", (r["recipient_user_id"],)).fetchone()
+    if channel in ("sms_dlt", "whatsapp"):
+        if user:
+            return user["phone"]
+        return r["to_address"] if r["channel"] in ("sms_dlt", "whatsapp") else None
+    if channel == "email_ses":
+        return user["email"] if user else None
+    return None
+
+
 def _fallback(conn: psycopg.Connection, r: dict) -> None:
-    if not r["fallback_channels"]:
+    """Hand the message to the next channel in its chain. A message is never silently lost: when no
+    channel is left, it is recorded as undeliverable (admin Integrations page) and logged."""
+    chain = list(r["fallback_channels"] or [])
+    while chain:
+        nxt, chain = chain[0], chain[1:]
+        address = _fallback_address(conn, r, nxt)
+        if not address:
+            continue
+        t = _template(conn, r["event_key"], nxt, r["language"])
+        conn.execute(
+            """INSERT INTO notifications_outbox (event_key, channel, language, template_id, recipient_user_id,
+                   to_address, variables, priority, max_attempts, fallback_channels, fallback_of)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s::notification_channel[], %s)""",
+            (r["event_key"], nxt, r["language"], t["id"], r["recipient_user_id"], address,
+             Jsonb(r["variables"]), r["priority"], r["max_attempts"], chain, r["id"]))
         return
-    nxt, rest = r["fallback_channels"][0], r["fallback_channels"][1:]
-    t = _template(conn, r["event_key"], nxt, r["language"])
-    conn.execute(
-        """INSERT INTO notifications_outbox (event_key, channel, language, template_id, recipient_user_id,
-               to_address, variables, priority, max_attempts, fallback_channels, fallback_of)
-           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s::notification_channel[], %s)""",
-        (r["event_key"], nxt, r["language"], t["id"], r["recipient_user_id"], r["to_address"],
-         Jsonb(r["variables"]), r["priority"], r["max_attempts"], rest, r["id"]))
+    from app.integrations import health
+    health.record("notifications", "undeliverable", False, r["event_key"].replace(".", "_")[:40])
+    log.error("notify #%s %s: every channel failed; message undeliverable", r["id"], r["event_key"])

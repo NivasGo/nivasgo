@@ -107,6 +107,14 @@ export default async function OwnerPage({
             </p>
           </div>
           <div className="flex items-center gap-2">
+            {hasRole(user, "owner", "warden") && (
+              <Link
+                href="/owner/requests"
+                className="flex h-9 items-center rounded-control bg-teal-700 px-3 font-semibold text-ground no-underline hover:text-ground"
+              >
+                {t(locale, "owner.requestsTitle")}
+              </Link>
+            )}
             <LanguageSwitch current={locale} label={t(locale, "language.switch")} />
             <form action={logoutAction}>
               <button

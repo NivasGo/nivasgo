@@ -267,7 +267,7 @@ def listing_detail(conn: psycopg.Connection, slug: str) -> dict:
         """SELECT p.id, p.slug, p.name, p.kind::text AS kind, p.gender_policy::text AS gender_policy,
                   p.description, p.food_included, p.veg_only, p.meals, p.food_menu, p.amenities,
                   p.house_rules, p.gate_closes_at, p.visitors_until, p.notice_days, p.operating_since,
-                  p.manager_display_name, p.rent_includes, p.updated_at,
+                  p.manager_display_name, p.rent_includes, p.updated_at, p.booking_amount_paise, p.video_visits,
                   l.slug AS locality_slug, l.name AS locality, l.name_te AS locality_te,
                   c.slug AS city_slug, c.name AS city, c.name_te AS city_te, c.state,
                   pv.last_verified_at,

@@ -7,9 +7,10 @@ Adapters must never log message text or variables (they can contain OTP codes or
 import json
 import logging
 import smtplib
+import urllib.parse
 import urllib.request
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from email.message import EmailMessage
 from email.utils import make_msgid
 from typing import Protocol
@@ -32,6 +33,7 @@ class OutgoingMessage:
     values: list[str]         # variables in template order (DLT / WhatsApp positional params)
     variables: dict           # the same, by name (SES templates)
     sensitive: bool
+    buttons: list[str] = field(default_factory=list)  # WhatsApp quick-reply payloads ("_" variables)
 
 
 class Adapter(Protocol):
@@ -139,6 +141,64 @@ class UnconfiguredSmsProvider:
                            "(e.g. MSG91, Gupshup, Kaleyra) and set SMS_ADAPTER.")
 
 
+class Msg91Provider:
+    """MSG91 template ("Flow") API v5. MSG91 attaches the DLT template id and sender header to its
+    own template in its panel, so we send MSG91's template id, looked up from the DLT id in
+    MSG91_TEMPLATE_MAP (JSON {"<dlt id>": "<msg91 template id>"}). Template variables in the MSG91
+    panel must be named var1, var2, ... in DLT order."""
+
+    URL = "https://api.msg91.com/api/v5/flow/"
+
+    def __init__(self, auth_key: str, template_map: dict[str, str]):
+        self.auth_key, self.template_map = auth_key, template_map
+
+    def body(self, req: DltSmsRequest) -> dict:
+        template_id = self.template_map.get(req.dlt_template_id)
+        if not template_id:
+            raise RuntimeError("MSG91 template id not mapped for this DLT template")
+        recipient = {"mobiles": req.to.lstrip("+")} | {f"var{i + 1}": v for i, v in enumerate(req.values)}
+        return {"template_id": template_id, "short_url": 0, "recipients": [recipient]}
+
+    def send_dlt(self, req: DltSmsRequest) -> str:
+        data = json.dumps(self.body(req)).encode()
+        r = urllib.request.Request(self.URL, data=data, method="POST",
+                                   headers={"authkey": self.auth_key, "Content-Type": "application/json"})
+        with urllib.request.urlopen(r, timeout=10) as resp:
+            out = json.loads(resp.read())
+        if out.get("type") != "success":
+            raise RuntimeError("msg91 rejected the message")  # its message text may echo input: not logged
+        return f"msg91:{out.get('message', '')}"
+
+
+class GupshupProvider:
+    """Gupshup Enterprise SMS GatewayAPI (sendMessage v1.1) with DLT parameters on every message.
+    Telugu goes as Unicode_Text. The template text is rendered here: Gupshup matches it against the
+    registered DLT template."""
+
+    URL = "https://enterprise.smsgupshup.com/GatewayAPI/rest"
+
+    def __init__(self, user_id: str, password: str, texts: dict[str, str] | None = None):
+        self.user_id, self.password = user_id, password
+        self.texts = texts or {}
+
+    def params(self, req: DltSmsRequest, text: str) -> dict:
+        return {"method": "sendMessage", "v": "1.1", "userid": self.user_id, "password": self.password,
+                "auth_scheme": "plain", "send_to": req.to.lstrip("+"), "msg": text,
+                "msg_type": "Unicode_Text" if req.unicode else "TEXT", "format": "text",
+                "principalEntityId": req.dlt_entity_id, "dltTemplateId": req.dlt_template_id,
+                "mask": req.sender_header}
+
+    def send_dlt(self, req: DltSmsRequest, text: str = "") -> str:
+        query = urllib.parse.urlencode(self.params(req, text))
+        with urllib.request.urlopen(f"{self.URL}?{query}", timeout=10) as resp:
+            out = resp.read().decode("utf-8", "replace").strip()
+        parts = [x.strip() for x in out.split("|")]
+        if not parts or parts[0].lower() != "success":
+            code = parts[1] if len(parts) > 1 else "unknown"
+            raise RuntimeError(f"gupshup error {code}")
+        return f"gupshup:{parts[-1]}"
+
+
 class SmsDltAdapter:
     def __init__(self, provider: SmsProvider, s: Settings = settings):
         self.provider, self.s = provider, s
@@ -148,16 +208,19 @@ class SmsDltAdapter:
             raise RuntimeError("SMS requires a DLT template")  # also enforced by the DB
         if msg.provider_template_id.startswith("PLACEHOLDER"):
             raise RuntimeError("SMS template has a placeholder DLT id; register it first")
-        return self.provider.send_dlt(DltSmsRequest(
+        req = DltSmsRequest(
             to=msg.to, dlt_entity_id=self.s.dlt_entity_id, sender_header=self.s.sms_sender_header,
-            dlt_template_id=msg.provider_template_id, values=msg.values, unicode=msg.language == "te"))
+            dlt_template_id=msg.provider_template_id, values=msg.values, unicode=msg.language == "te")
+        if isinstance(self.provider, GupshupProvider):  # Gupshup takes the full rendered text
+            return self.provider.send_dlt(req, msg.text)
+        return self.provider.send_dlt(req)
 
 
 class WhatsAppCloudAdapter:
     """Meta WhatsApp Cloud API. Templates for business-initiated messages; 'session' messages are
     free-form replies allowed only inside the 24h customer-service window."""
 
-    def __init__(self, s: Settings = settings, api_version: str = "v21.0"):
+    def __init__(self, s: Settings = settings, api_version: str = "v27.0"):
         self.url = f"https://graph.facebook.com/{api_version}/{s.wa_phone_number_id}/messages"
         self.token = s.wa_access_token
 
@@ -171,6 +234,9 @@ class WhatsAppCloudAdapter:
         components = [{"type": "body", "parameters": params}] if params else []
         if msg.event_key == "auth.otp":  # authentication templates also need the copy-code button
             components.append({"type": "button", "sub_type": "url", "index": "0", "parameters": params[:1]})
+        for i, payload in enumerate(msg.buttons):  # quick replies: our signed payload per button
+            components.append({"type": "button", "sub_type": "quick_reply", "index": i,
+                               "parameters": [{"type": "payload", "payload": payload}]})
         return body | {"type": "template", "template": {"name": msg.provider_template_id,
                                                          "language": {"code": msg.language},
                                                          "components": components}}
@@ -201,7 +267,12 @@ class ExpoPushAdapter:
 
 def build_adapters(s: Settings = settings) -> dict[str, Adapter]:
     log_adapter = LogAdapter(s)
-    sms = {"log": log_adapter}.get(s.sms_adapter) or SmsDltAdapter(UnconfiguredSmsProvider(), s)
+    providers: dict[str, SmsProvider] = {
+        "msg91": Msg91Provider(s.msg91_auth_key, json.loads(s.msg91_template_map or "{}")),
+        "gupshup": GupshupProvider(s.gupshup_user_id, s.gupshup_password),
+    }
+    sms = (log_adapter if s.sms_adapter == "log"
+           else SmsDltAdapter(providers.get(s.sms_adapter, UnconfiguredSmsProvider()), s))
     whatsapp = log_adapter if s.whatsapp_adapter == "log" else WhatsAppCloudAdapter(s)
     email = {"log": log_adapter, "smtp": SmtpEmailAdapter(s)}.get(s.email_adapter) or SesEmailAdapter(s)
     push = log_adapter if s.push_adapter == "log" else ExpoPushAdapter(s)
