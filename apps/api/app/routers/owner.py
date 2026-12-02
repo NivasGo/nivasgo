@@ -249,7 +249,8 @@ class PublishResult(BaseModel):
 
 @router.post("/properties/{property_id}/publish", response_model=PublishResult)
 def publish_listing(property_id: UUID, listed: bool = Query(default=True),
-                    user: CurrentUser = Depends(require("owner")), conn: psycopg.Connection = Depends(get_conn, scope="function")):
+                    user: CurrentUser = Depends(require("owner")),
+                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Show the PG in search (needs at least one room and one approved photo) or hide it."""
     load_property(conn, user, property_id)
     missing = []
@@ -850,7 +851,8 @@ def _pdf_response(data: bytes, filename: str) -> Response:
             responses={200: {"description": "PDF (police register layout)",
                              "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}}})
 def resident_register_pdf(property_id: UUID, language: Literal["en", "te"] = "en",
-                          user: CurrentUser = Depends(require(*OPS)), conn: psycopg.Connection = Depends(get_conn, scope="function")):
+                          user: CurrentUser = Depends(require(*OPS)),
+                          conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Current residents, police-register layout, English or Telugu labels. Audited."""
     p = load_property(conn, user, property_id)
     rows = _register_rows(conn, property_id)
