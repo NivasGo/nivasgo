@@ -6,15 +6,15 @@ test.beforeEach(async ({ context }) => {
   await useEnglish(context);
 });
 
-test("tenant: OTP login creates an account, Lax session cookies, logout clears them", async ({
+test("tenant: a new number finishes creating its account, Lax session cookies, logout clears them", async ({
   page,
   context,
 }) => {
-  const phone = randomPhone(); // new number -> a tenant account is created on first login
-  await loginWithOtp(page, WEB_URL, phone);
+  const phone = randomPhone(); // new number -> "Finish creating your account" (name + terms)
+  await loginWithOtp(page, WEB_URL, phone, { name: "Lakshmi E2E" });
 
   await expect(page).toHaveURL(`${WEB_URL}/`);
-  await expect(page.getByTestId("logged-in-as")).toContainText(phone);
+  await expect(page.getByTestId("logged-in-as")).toContainText("Lakshmi E2E");
 
   const cookies = await context.cookies(WEB_URL);
   expectSessionCookie(cookieNamed(cookies, "ng_at"), "Lax");

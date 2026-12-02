@@ -90,6 +90,15 @@ NivasGo sends a signed payload per button and the webhook acts on the tap (owner
 Until a template id is set, that channel fails and the message falls back to the next channel
 (SMS → WhatsApp → email); if every channel fails it is recorded as undeliverable.
 
+**Accounts (ADR 0022).** Register: DLT + WhatsApp `account.phone_changed` (en, te; sent to the _old_
+number); the login OTP DLT template again (its text now says 10 minutes). Email only, through SES (no
+registration, but check the sender domain is verified): `auth.email_code`, `account.verify_email`,
+`account.email_changed`. The tenant updates `visit.confirmed`, `visit.new_time_proposed`,
+`visit.declined`, `visit.expired`, `booking.accepted`, `booking.declined`, `booking.confirmed`,
+`booking.cancelled` and `booking.expired` now end with "Details: {link}": register them again with the
+URL variable (DLT needs the domain whitelisted for URLs in SMS). `WEB_BASE_URL` must be the https web
+domain, since the links and the verify-email link use it.
+
 ### Maps & geocoding (phase 3, `app/integrations/maps.py`)
 
 | Variable        | Kind | Values                                                                                                 |
@@ -170,9 +179,10 @@ The worker reconciles every 5 minutes: it asks the gateway about orders still op
 
 ## Mobile (`apps/mobile`)
 
-| Variable              | Kind | Value                                          |
-| --------------------- | ---- | ---------------------------------------------- |
-| `EXPO_PUBLIC_API_URL` | B    | `https://api.<domain>` (dev: your PC's LAN IP) |
+| Variable              | Kind | Value                                                                     |
+| --------------------- | ---- | ------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_API_URL` | B    | `https://api.<domain>` (dev: your PC's LAN IP)                            |
+| `EXPO_PUBLIC_WEB_URL` | B    | `https://<domain>` (owner sign-up continues to "List your PG" on the web) |
 
 ## Checklist before launch
 

@@ -14,14 +14,15 @@ export async function useEnglish(context: BrowserContext): Promise<void> {
 }
 
 /**
- * Phone -> OTP from Mailpit -> logged in. `baseUrl` is the web or admin app. With `keepUrl` the
- * current page (already the login page, e.g. with ?next=) is used instead of opening /login.
+ * Phone -> code from Mailpit -> logged in. `baseUrl` is the web or admin app. With `keepUrl` the
+ * current page (already the login page, e.g. with ?next=) is used instead of opening /login. On the
+ * web a number with no account goes through "Finish creating your account" (name + terms).
  */
 export async function loginWithOtp(
   page: Page,
   baseUrl: string,
   phone: string,
-  options: { keepUrl?: boolean } = {},
+  options: { keepUrl?: boolean; name?: string } = {},
 ): Promise<void> {
   if (!options.keepUrl) await page.goto(`${baseUrl}/login`);
   const since = new Date();
@@ -29,8 +30,34 @@ export async function loginWithOtp(
   await page.getByRole("button", { name: en("login.sendOtp") }).click();
   const code = await otpFromMailpit(phone, since);
   await page.getByLabel(en("login.code")).fill(code);
-  await page.getByLabel(en("login.acceptTerms")).check();
+  if (baseUrl === ADMIN_URL) {
+    await page.getByLabel(en("login.acceptTerms")).check();
+    await page.getByRole("button", { name: en("login.verify"), exact: true }).click();
+    return;
+  }
   await page.getByRole("button", { name: en("login.verify"), exact: true }).click();
+  const finish = page.getByRole("heading", { name: en("finish.title") });
+  const terms = page.getByLabel(en("login.acceptTerms"));
+  const outcome = await Promise.race([
+    finish.waitFor().then(() => "finish" as const),
+    terms.waitFor().then(() => "terms" as const),
+    page.waitForURL((u) => !u.pathname.endsWith("/login")).then(() => "done" as const),
+    page
+      .locator("form [role=alert]")
+      .waitFor()
+      .then(() => "error" as const),
+  ]).catch(() => "done" as const);
+  if (outcome === "error" && !(await terms.isVisible())) {
+    throw new Error(`Login failed: ${await page.locator("form [role=alert]").innerText()}`);
+  }
+  if (outcome === "finish") {
+    await page.getByLabel(en("signup.name")).fill(options.name ?? "E2E Tenant");
+    await terms.check();
+    await page.getByRole("button", { name: en("finish.submit") }).click();
+  } else if (outcome === "terms" || outcome === "error") {
+    await terms.check();
+    await page.getByRole("button", { name: en("login.verify"), exact: true }).click();
+  }
 }
 
 export function cookieNamed(cookies: Cookie[], name: string): Cookie {
