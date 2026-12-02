@@ -8,7 +8,8 @@ code path for creating a user, attaching contact details and starting a session:
 - `create_account`: a tenant account for a verified phone (terms accepted), optionally with an email.
 - `fill_profile`: a name and email for an existing account, never overwriting what it already has.
 - `offer_email`: saves an unverified email (or a pending change) and sends a code + link to it.
-- `confirm_email` / `change_phone`: after a code (or link) to the new address; the old one is told.
+- `confirm_email` / `change_phone`: after a code (or link) to the new address. A change (not a first
+  email) ends every other session, tells the old address and is audited.
 - `offer_signup_email`: like offer_email, but an address another account already verified gets a
   "you already have an account" email instead (never shown on screen).
 - `set_password`: set or change a password (policy checked); other sessions end, the person is told.
@@ -63,8 +64,8 @@ def create_account(conn: psycopg.Connection, *, phone: str, name: str | None, la
 def fill_profile(conn: psycopg.Connection, user: dict, *, name: str | None, email: str | None, ip: str,
                  password: str | None = None) -> None:
     """Details typed on a sign-up, guest or finish form for an account that may already exist: a name only
-    if it has none; a password only if it has none (the mobile code was just verified); an email is
-    offered (code + link) unless it is already the verified one."""
+    if it has none; a password only if it has none (the mobile code was just verified); an email only if it
+    has no verified one (code + link). Replacing a verified email happens on the Account page only."""
     if name and not user["name"]:
         conn.execute("UPDATE users SET name = %s WHERE id = %s", (name, user["id"]))
     if password and not conn.execute("SELECT password_hash FROM users WHERE id = %s",
@@ -78,17 +79,20 @@ def fill_profile(conn: psycopg.Connection, user: dict, *, name: str | None, emai
                 raise
 
 
-def offer_email(conn: psycopg.Connection, user_id: UUID, email: str, ip: str) -> None:
+def offer_email(conn: psycopg.Connection, user_id: UUID, email: str, ip: str,
+                session_id: UUID | None = None, *, first_only: bool = False) -> None:
     """Add an email to an account. With no verified email yet, it is saved unverified (so messages can say
     where the link went) and a code + link is sent to it. With a verified one, it stays as it is until the
-    new address is verified (a change: the old address is then told)."""
+    new address is verified (a change: the old address is then told). With `first_only`, an account that
+    already has a verified email is left alone (callers that have not re-authenticated the session)."""
     email = email.strip().lower()
     u = conn.execute("SELECT email, email_verified_at, language FROM users WHERE id = %s", (user_id,)).fetchone()
-    if u["email_verified_at"] and u["email"] == email:
+    if u["email_verified_at"] and (u["email"] == email or first_only):
         return
     if not u["email_verified_at"]:
         conn.execute("UPDATE users SET email = %s WHERE id = %s", (email, user_id))
-    otp.request_code(conn, Identifier("email", email), ip, u["language"], purpose="contact", user_id=user_id)
+    otp.request_code(conn, Identifier("email", email), ip, u["language"], purpose="contact", user_id=user_id,
+                     session_id=session_id)
 
 
 def offer_signup_email(conn: psycopg.Connection, user_id: UUID, email: str, ip: str) -> None:
@@ -99,7 +103,7 @@ def offer_signup_email(conn: psycopg.Connection, user_id: UUID, email: str, ip: 
     owner = conn.execute("SELECT id, language FROM users WHERE email = %s AND email_verified_at IS NOT NULL",
                          (email,)).fetchone()
     if owner is None or owner["id"] == user_id:
-        offer_email(conn, user_id, email, ip)
+        offer_email(conn, user_id, email, ip, first_only=True)
         return
     ratelimit.hit(conn, "account_exists_email", email, settings.otp_request_per_phone)
     notify(conn, event_key="account.exists", channels=["email_ses"], language=owner["language"],
@@ -112,9 +116,11 @@ def _release_unverified(conn: psycopg.Connection, email: str, keep: UUID | None 
                     AND id IS DISTINCT FROM %s""", (email, keep))
 
 
-def confirm_email(conn: psycopg.Connection, user_id: UUID, email: str, *, via: str) -> None:
-    """The person proved control of `email` (code or link). It becomes the account's one verified email;
-    a previous verified address is told about the change."""
+def confirm_email(conn: psycopg.Connection, user_id: UUID, email: str, *, via: str,
+                  keep_session: UUID | None) -> None:
+    """The person proved control of `email` (code or link). It becomes the account's one verified email.
+    Replacing a verified address ends every session but `keep_session` (the one that asked for the change)
+    and tells the old address."""
     email = email.strip().lower()
     taken = conn.execute("SELECT 1 FROM users WHERE email = %s AND email_verified_at IS NOT NULL AND id <> %s",
                          (email, user_id)).fetchone()
@@ -127,24 +133,28 @@ def confirm_email(conn: psycopg.Connection, user_id: UUID, email: str, *, via: s
         return
     _release_unverified(conn, email, keep=user_id)
     conn.execute("UPDATE users SET email = %s, email_verified_at = now() WHERE id = %s", (email, user_id))
+    ended = 0
     if old:
+        ended = revoke_user_sessions(conn, user_id, "email_changed", except_session=keep_session)
         notify(conn, event_key="account.email_changed", channels=["email_ses"], language=u["language"],
                variables={}, to_email=old, user_id=user_id)
     audit(conn, user_id, "account.email_changed" if old else "account.email_verified", "user", str(user_id),
-          {"via": via})
+          {"via": via, "sessions_ended": ended})
 
 
-def change_phone(conn: psycopg.Connection, user_id: UUID, phone: str) -> None:
-    """The person proved control of a new mobile number. The old number is told."""
+def change_phone(conn: psycopg.Connection, user_id: UUID, phone: str, *, keep_session: UUID | None) -> None:
+    """The person proved control of a new mobile number. Every session but `keep_session` ends; the old
+    number is told; it is audited."""
     if conn.execute("SELECT 1 FROM users WHERE phone = %s AND id <> %s", (phone, user_id)).fetchone():
         raise ApiError(409, "phone_in_use")
     u = conn.execute("SELECT phone, language FROM users WHERE id = %s FOR UPDATE", (user_id,)).fetchone()
     if u["phone"] == phone:
         return
     conn.execute("UPDATE users SET phone = %s WHERE id = %s", (phone, user_id))
+    ended = revoke_user_sessions(conn, user_id, "phone_changed", except_session=keep_session)
     notify(conn, event_key="account.phone_changed", channels=["sms_dlt", "whatsapp"], language=u["language"],
            variables={"last4": phone[-4:]}, to_phone=u["phone"], user_id=user_id)
-    audit(conn, user_id, "account.phone_changed", "user", str(user_id))
+    audit(conn, user_id, "account.phone_changed", "user", str(user_id), {"sessions_ended": ended})
 
 
 # --- passwords -------------------------------------------------------------------------------------

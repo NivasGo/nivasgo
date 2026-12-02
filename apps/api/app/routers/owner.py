@@ -1043,5 +1043,6 @@ def onboard_owner(body: OnboardingIn, request: Request, user: CurrentUser = Depe
          body.your_name.split(" ")[0][:40] if len(body.your_name.split(" ")[0]) >= 2 else None)).fetchone()
     audit(conn, user.id, "property.create", "property", str(prop["id"]), {"via": "onboarding"})
     if body.email:  # the listing goes live only once an owner's email is verified: send the code + link now
-        accounts.offer_email(conn, user.id, body.email, client_ip(request))
+        # Only a first email: replacing a verified one needs "Confirm it's you" (Account page).
+        accounts.offer_email(conn, user.id, body.email, client_ip(request), first_only=True)
     return {"operator_id": op["id"], "property_id": prop["id"], "next": "rooms"}

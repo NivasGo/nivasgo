@@ -343,7 +343,7 @@ def verify_email_link(body: LinkIn, request: Request,
     """The link in a "verify your email" message. One use, 24 hours. No login needed: the link itself proves
     the person reads that inbox."""
     row = otp.use_link(conn, body.token, client_ip(request))
-    accounts.confirm_email(conn, row["user_id"], row["email"], via="link")
+    accounts.confirm_email(conn, row["user_id"], row["email"], via="link", keep_session=row["session_id"])
     return LinkResult(status="verified")
 
 

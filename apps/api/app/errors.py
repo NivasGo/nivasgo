@@ -58,7 +58,7 @@ ERROR_CODES: dict[str, str] = {
     "password_common": "This password is too common. Choose another one.",
     "password_personal": "Don't use your email, mobile number or name as your password.",
     "password_incorrect": "The current password is wrong.",
-    "reauth_required": "Enter your current password, or a code sent to your mobile.",
+    "reauth_required": "Confirm it's you: enter your password, or a code sent to your mobile.",
     "signup_expired": "This sign-up took too long. Ask for a new code and start again.",
     "email_in_use": "Another account already uses this email.",
     "phone_in_use": "Another account already uses this mobile number.",

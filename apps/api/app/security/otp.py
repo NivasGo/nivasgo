@@ -6,7 +6,8 @@ purpose. Phone codes go by SMS (WhatsApp fallback); email codes by SES. An email
 to an account ('contact') also carries a one-time verify link (24 hours; only its hash is stored).
 
 Purposes: 'login' proves control of a mobile (log in, sign up, guest request); 'contact' adds or changes
-a phone or email on a signed-in user's account, or re-confirms the user's own mobile (bound to that user).
+a phone or email on a signed-in user's account (bound to that user and the session that asked); 'reauth'
+goes to the user's own current mobile for "Confirm it's you" (app/security/reauth.py).
 Email login is email + password (app/security/passwords.py), not a code."""
 import hashlib
 import hmac
@@ -50,12 +51,18 @@ def _limit(conn: psycopg.Connection, ident: Identifier, ip: str) -> None:
     ratelimit.hit(conn, f"{bucket}_daily", ident.value, settings.otp_request_per_phone_daily)
 
 
+Purpose = Literal["login", "contact", "reauth"]
+
+
 def request_code(conn: psycopg.Connection, ident: Identifier, ip: str, language: str, *,
-                 purpose: Literal["login", "contact"] = "login", user_id: UUID | None = None) -> None:
+                 purpose: Purpose = "login", user_id: UUID | None = None,
+                 session_id: UUID | None = None) -> None:
     """Send a code. For 'login' the behaviour is the same whether or not the identifier has an account
     (no enumeration): the message's language is the account's if there is one."""
     if ident.kind == "email" and purpose != "contact":
         raise ValueError("email codes are only for verifying an address (email login uses a password)")
+    if (purpose == "login") != (user_id is None):
+        raise ValueError("contact and reauth codes are bound to a user; login codes are not")
     _limit(conn, ident, ip)
     if purpose == "login":
         where = "phone = %s AND active" if ident.kind == "phone" else "email = %s AND email_verified_at IS NOT NULL"
@@ -71,10 +78,11 @@ def request_code(conn: psycopg.Connection, ident: Identifier, ip: str, language:
     code = f"{secrets.randbelow(10 ** settings.otp_length):0{settings.otp_length}d}"
     token = secrets.token_urlsafe(32) if (ident.kind == "email" and purpose == "contact") else None
     challenge = conn.execute(
-        f"""INSERT INTO otp_challenges ({col}, purpose, user_id, code_hash, expires_at, link_hash, link_expires_at)
-            VALUES (%s, %s, %s, 'pending', now() + make_interval(secs => %s), %s,
+        f"""INSERT INTO otp_challenges ({col}, purpose, user_id, session_id, code_hash, expires_at, link_hash,
+                                        link_expires_at)
+            VALUES (%s, %s, %s, %s, 'pending', now() + make_interval(secs => %s), %s,
                     CASE WHEN %s THEN now() + make_interval(secs => %s) END) RETURNING id""",  # noqa: S608
-        (ident.value, purpose, user_id, settings.otp_ttl_seconds, link_hash(token) if token else None,
+        (ident.value, purpose, user_id, session_id, settings.otp_ttl_seconds, link_hash(token) if token else None,
          token is not None, LINK_TTL_SECONDS)).fetchone()
     conn.execute("UPDATE otp_challenges SET code_hash = %s WHERE id = %s",
                  (_code_hash(challenge["id"], code), challenge["id"]))
@@ -88,7 +96,7 @@ def request_code(conn: psycopg.Connection, ident: Identifier, ip: str, language:
 
 
 def verify_code(conn: psycopg.Connection, ident: Identifier, code: str, ip: str, *,
-                purpose: Literal["login", "contact"] = "login", user_id: UUID | None = None,
+                purpose: Purpose = "login", user_id: UUID | None = None,
                 consume: bool = True) -> UUID:
     """Check the latest live code for the identifier. Wrong codes count as attempts (committed even though
     the request fails). Returns the challenge id. With consume=False the code stays usable (used when the
@@ -117,12 +125,12 @@ def verify_code(conn: psycopg.Connection, ident: Identifier, code: str, ip: str,
 
 
 def use_link(conn: psycopg.Connection, token: str, ip: str) -> dict:
-    """A verify link from an email: one use, 24 hours. Returns the challenge's email and user."""
+    """A verify link from an email: one use, 24 hours. Returns the challenge's email, user and session."""
     ratelimit.hit(conn, "otp_verify_ip", ip, settings.otp_verify_per_ip)
     row = conn.execute(
         """UPDATE otp_challenges SET consumed_at = now()
            WHERE link_hash = %s AND consumed_at IS NULL AND link_expires_at > now()
-           RETURNING email, user_id""", (link_hash(token),)).fetchone()
+           RETURNING email, user_id, session_id""", (link_hash(token),)).fetchone()
     if not row:
         conn.commit()
         raise ApiError(401, "link_invalid")

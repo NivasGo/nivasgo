@@ -16,17 +16,21 @@ CREATE UNIQUE INDEX users_verified_email ON users (email) WHERE email_verified_a
 CREATE INDEX users_email ON users (email) WHERE email IS NOT NULL;
 
 -- Codes: for a phone (SMS/WhatsApp) or an email (SES). 'login' proves control of the identifier (log in,
--- sign up, guest request); 'contact' adds or changes one on a signed-in user's account. Email codes for
--- 'contact' also carry a one-time verify link (only its hash is stored).
+-- sign up, guest request); 'contact' adds or changes one on a signed-in user's account (session_id: the
+-- session that asked, kept when the change ends the others); 'reauth' goes to the user's own mobile to
+-- confirm it's them before a sensitive change. Email codes for 'contact' also carry a one-time verify
+-- link (only its hash is stored).
 ALTER TABLE otp_challenges
     ALTER COLUMN phone DROP NOT NULL,
     ADD COLUMN email           text CHECK (email = lower(email)),
-    ADD COLUMN purpose         text NOT NULL DEFAULT 'login' CHECK (purpose IN ('login', 'contact')),
+    ADD COLUMN purpose         text NOT NULL DEFAULT 'login' CHECK (purpose IN ('login', 'contact', 'reauth')),
     ADD COLUMN user_id         uuid REFERENCES users(id),
+    ADD COLUMN session_id      uuid REFERENCES auth_sessions(id),
     ADD COLUMN link_hash       text UNIQUE,
     ADD COLUMN link_expires_at timestamptz,
     ADD CONSTRAINT otp_one_identifier CHECK ((phone IS NULL) <> (email IS NULL)),
-    ADD CONSTRAINT otp_contact_has_user CHECK ((purpose = 'contact') = (user_id IS NOT NULL)),
+    ADD CONSTRAINT otp_contact_has_user CHECK ((purpose IN ('contact', 'reauth')) = (user_id IS NOT NULL)),
+    ADD CONSTRAINT otp_reauth_is_for_phone CHECK (purpose <> 'reauth' OR phone IS NOT NULL),
     ADD CONSTRAINT otp_link_is_for_email CHECK (
         (link_hash IS NULL) = (link_expires_at IS NULL) AND (link_hash IS NULL OR email IS NOT NULL));
 CREATE INDEX ON otp_challenges (email, created_at DESC) WHERE email IS NOT NULL;
@@ -49,6 +53,10 @@ ALTER TABLE users
     ADD COLUMN password_hash       text CHECK (password_hash LIKE '$argon2id$%'),
     ADD COLUMN password_changed_at timestamptz,
     ADD CONSTRAINT users_erased_has_no_password CHECK (erased_at IS NULL OR password_hash IS NULL);
+
+-- Step-up re-authentication: a session proves its user again (password, or a code to their own mobile)
+-- before changing the mobile, the email, the password or asking for erasure. Logging in counts.
+ALTER TABLE auth_sessions ADD COLUMN reauth_at timestamptz;
 
 -- "Forgot password?": single-use links, 30 minutes; only a SHA-256 of the 32-byte token is stored.
 CREATE TABLE password_resets (

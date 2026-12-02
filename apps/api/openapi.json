@@ -1436,7 +1436,7 @@
           "users"
         ],
         "summary": "Send Contact Code",
-        "description": "Add or change your mobile number or email: a code goes to the new one (an email also gets a verify\nlink). Nothing changes until it is verified. Same response whether or not someone else uses it.",
+        "description": "Add or change your mobile number or email: a code goes to the new one (an email also gets a verify\nlink). Nothing changes until it is verified. Same response whether or not someone else uses it.\nChanging the mobile, replacing a verified email, or setting your first password with a new email needs\na recent \"Confirm it's you\" (403 reauth_required).",
         "operationId": "send_contact_code",
         "requestBody": {
           "content": {
@@ -1543,7 +1543,7 @@
           "users"
         ],
         "summary": "Verify Contact",
-        "description": "Confirms the new mobile number or email with its code. The old one is told about the change, and\nthe change is written to the audit log. 409 if another account already has it.",
+        "description": "Confirms the new mobile number or email with its code. A change (not a first email) needs a recent\n\"Confirm it's you\", ends every other session, tells the old one and is audited. 409 if another account\nalready has it.",
         "operationId": "verify_contact",
         "requestBody": {
           "content": {
@@ -1650,7 +1650,7 @@
           "users"
         ],
         "summary": "Set My Password",
-        "description": "Set a password (none yet: being logged in is enough) or change it (the current password, or a fresh\ncode to your own mobile). Every other session ends; you are told by email and SMS; it is audited.",
+        "description": "Set your first password or change it. Confirm it's you in the same step (the current password, or a\ncode sent to your own mobile with POST /me/reauth/code), or within the 10 minutes before with POST\n/me/reauth; otherwise 403 reauth_required. A change ends every other session; you are told by email and\nSMS; it is audited.",
         "operationId": "set_my_password",
         "requestBody": {
           "content": {
@@ -1669,6 +1669,210 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/me/reauth/code": {
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Send Reauth Code",
+        "description": "A 6-digit code to the mobile number on your account (never another number), for \"Confirm it's you\".",
+        "operationId": "send_reauth_code",
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OtpRequested"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/me/reauth": {
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Reauthenticate",
+        "description": "Confirm it's you with your password or the code from POST /me/reauth/code. For the next 10 minutes\nthis session may change the mobile, the email or the password, or ask for erasure. Rate limited (5 per\n15 minutes) and audited; a wrong password is 401 password_incorrect, a wrong code 401 otp_invalid.",
+        "operationId": "reauthenticate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReauthIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReauthResult"
                 }
               }
             }
@@ -16888,7 +17092,7 @@
           "privacy"
         ],
         "summary": "Request Erasure",
-        "description": "Ask NivasGo to erase your account and personal data. Answered within 30 days.",
+        "description": "Ask NivasGo to erase your account and personal data. Answered within 30 days. Needs a recent\n\"Confirm it's you\" (403 reauth_required).",
         "operationId": "request_erasure",
         "security": [
           {
@@ -28121,7 +28325,8 @@
                 "type": "null"
               }
             ],
-            "title": "Current Password"
+            "title": "Current Password",
+            "description": "Confirms it's you in the same step (else a recent POST /me/reauth is needed)"
           },
           "phone_code": {
             "anyOf": [
@@ -28134,7 +28339,7 @@
               }
             ],
             "title": "Phone Code",
-            "description": "Instead of the current password: a fresh code sent to your own mobile with POST /me/contact/code"
+            "description": "Instead of the current password: a code sent to your own mobile with POST /me/reauth/code"
           }
         },
         "type": "object",
@@ -30448,6 +30653,54 @@
           "reason"
         ],
         "title": "ReasonIn"
+      },
+      "ReauthIn": {
+        "properties": {
+          "password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 256,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password",
+            "description": "Never logged"
+          },
+          "phone_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Code"
+          }
+        },
+        "type": "object",
+        "title": "ReauthIn",
+        "description": "Exactly one: your password, or the code sent to your current mobile."
+      },
+      "ReauthResult": {
+        "properties": {
+          "reauth_until": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Reauth Until",
+            "description": "Sensitive changes are allowed from this session until then"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reauth_until"
+        ],
+        "title": "ReauthResult"
       },
       "ReconcileResult": {
         "properties": {

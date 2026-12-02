@@ -3355,12 +3355,14 @@ export type PasswordIn = {
     password: string;
     /**
      * Current Password
+     *
+     * Confirms it's you in the same step (else a recent POST /me/reauth is needed)
      */
     current_password?: string | null;
     /**
      * Phone Code
      *
-     * Instead of the current password: a fresh code sent to your own mobile with POST /me/contact/code
+     * Instead of the current password: a code sent to your own mobile with POST /me/reauth/code
      */
     phone_code?: string | null;
 };
@@ -4641,6 +4643,36 @@ export type ReasonIn = {
      * Shown to the person affected
      */
     reason: string;
+};
+
+/**
+ * ReauthIn
+ *
+ * Exactly one: your password, or the code sent to your current mobile.
+ */
+export type ReauthIn = {
+    /**
+     * Password
+     *
+     * Never logged
+     */
+    password?: string | null;
+    /**
+     * Phone Code
+     */
+    phone_code?: string | null;
+};
+
+/**
+ * ReauthResult
+ */
+export type ReauthResult = {
+    /**
+     * Reauth Until
+     *
+     * Sensitive changes are allowed from this session until then
+     */
+    reauth_until: string;
 };
 
 /**
@@ -7372,6 +7404,104 @@ export type SetMyPasswordResponses = {
 };
 
 export type SetMyPasswordResponse = SetMyPasswordResponses[keyof SetMyPasswordResponses];
+
+export type SendReauthCodeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/reauth/code';
+};
+
+export type SendReauthCodeErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SendReauthCodeError = SendReauthCodeErrors[keyof SendReauthCodeErrors];
+
+export type SendReauthCodeResponses = {
+    /**
+     * Successful Response
+     */
+    202: OtpRequested;
+};
+
+export type SendReauthCodeResponse = SendReauthCodeResponses[keyof SendReauthCodeResponses];
+
+export type ReauthenticateData = {
+    body: ReauthIn;
+    path?: never;
+    query?: never;
+    url: '/v1/me/reauth';
+};
+
+export type ReauthenticateErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ReauthenticateError = ReauthenticateErrors[keyof ReauthenticateErrors];
+
+export type ReauthenticateResponses = {
+    /**
+     * Successful Response
+     */
+    200: ReauthResult;
+};
+
+export type ReauthenticateResponse = ReauthenticateResponses[keyof ReauthenticateResponses];
 
 export type GetNotificationSettingsData = {
     body?: never;

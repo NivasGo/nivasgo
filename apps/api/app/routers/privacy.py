@@ -17,6 +17,7 @@ from app.auth import CurrentUser, audit, require
 from app.db import get_conn
 from app.errors import ApiError
 from app.privacy import build_export
+from app.security import reauth
 from app.security.ratelimit import hit
 
 router = APIRouter(tags=["privacy"])
@@ -67,7 +68,9 @@ def export_my_data(user: CurrentUser = Depends(require("tenant")),
 @router.post("/me/data-requests", status_code=201, response_model=DataRequest)
 def request_erasure(body: ErasureIn, user: CurrentUser = Depends(require("tenant")),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Ask NivasGo to erase your account and personal data. Answered within 30 days."""
+    """Ask NivasGo to erase your account and personal data. Answered within 30 days. Needs a recent
+    "Confirm it's you" (403 reauth_required)."""
+    reauth.require_recent(conn, user)
     row = conn.execute(
         f"""INSERT INTO data_requests (user_id, kind, reason) VALUES (%s, 'erasure', %s)
             ON CONFLICT DO NOTHING RETURNING {DATA_REQUEST_COLUMNS}""",

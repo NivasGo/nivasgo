@@ -9,9 +9,13 @@
   passwords in `common_passwords.txt.gz` (the 8+ character entries of the NCSC "100k most used
   passwords" list, via SecLists, MIT licence; lowercased; checked offline, no external call), and the
   person's own email, mobile number or name.
+- Unicode: every password is NFKC-normalised before the policy check, hashing and verifying, so the same
+  text typed on different keyboards (Telugu input methods can produce composed or decomposed code points,
+  or compatibility forms) is the same password.
 - A password or hash is never logged, returned or written to the audit log.
 """
 import gzip
+import unicodedata
 from functools import cache
 from pathlib import Path
 
@@ -39,8 +43,13 @@ def _dummy_hash(time_cost: int, memory_kib: int, parallelism: int) -> str:
     return _hasher_for(time_cost, memory_kib, parallelism).hash("not-a-real-password: timing only")
 
 
+def normalize(password: str) -> str:
+    """NFKC: one form for text that looks the same (e.g. Telugu typed in NFC or NFD)."""
+    return unicodedata.normalize("NFKC", password)
+
+
 def hash_password(password: str) -> str:
-    return _hasher().hash(password)
+    return _hasher().hash(normalize(password))
 
 
 def verify(password_hash: str | None, password: str) -> bool:
@@ -50,7 +59,7 @@ def verify(password_hash: str | None, password: str) -> bool:
     target = password_hash or _dummy_hash(settings.argon2_time_cost, settings.argon2_memory_kib,
                                           settings.argon2_parallelism)
     try:
-        ok = h.verify(target, password)
+        ok = h.verify(target, normalize(password))
     except (VerifyMismatchError, VerificationError, InvalidHashError):
         ok = False
     return ok and password_hash is not None
@@ -82,7 +91,8 @@ def _personal(email: str | None, phone: str | None, name: str | None) -> set[str
 
 def check_policy(password: str, *, email: str | None, phone: str | None, name: str | None) -> None:
     """Raises 422 with a specific code: password_too_short / password_too_long / password_common /
-    password_personal."""
+    password_personal. Lengths count characters after NFKC normalisation."""
+    password = normalize(password)
     if len(password) < MIN_LENGTH:
         raise ApiError(422, "password_too_short")
     if len(password) > MAX_LENGTH:

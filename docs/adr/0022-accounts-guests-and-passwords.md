@@ -21,6 +21,11 @@ So each channel works the way its users expect. The extra risk of storing passwo
 rules below: argon2id, a list of common passwords, a cool-down, resets that end every session, and no
 password or hash ever logged or exported.
 
+**Srini's review (2026-12-02) added step-up re-authentication**: a stolen session (a copied cookie or
+refresh token) must not be able to take over an account. It also asked for NFKC-normalised passwords
+(Telugu keyboards can produce different code points for the same text) and for the reset link's token
+to stay out of referrers and the address bar.
+
 ## Decision
 
 **Log in** (web `/login`, `/owner/login`, the app) offers "Mobile | Email".
@@ -47,6 +52,8 @@ password or hash ever logged or exported.
   `python -m scripts.tune_argon2`. A hash made with older parameters is replaced at the next login.
 - **Rules.**
   - 8–128 characters, any characters (Telugu too), no composition rules.
+  - Every password is NFKC-normalised before the policy check, hashing and verifying, so the same text
+    typed in NFC or NFD (or with compatibility forms such as full-width Latin) is the same password.
   - Refused: common or breached passwords from an offline list, and the person's own email, mobile
     number or name. The list is bundled with the code: the 8+ character entries of the NCSC
     "100k most used passwords" list (SecLists, MIT licence). No external call is made.
@@ -58,10 +65,13 @@ password or hash ever logged or exported.
   - The answer is always "If there's an account, we've sent a link".
   - The link carries a random 32-byte token, stored as SHA-256. It is single-use and lasts 30
     minutes. Requests are rate-limited per email and per IP.
+  - The reset page is served with `Referrer-Policy: no-referrer` (so is `/verify-email`). The server
+    never reads the token: the page takes it from the address bar, removes it with
+    `history.replaceState` at once and keeps it in memory until submit.
   - Or: log in with a mobile code and set a password from Account.
 - **Set, change or reset.**
-  - Setting a first password needs only the logged-in session.
-  - Changing it needs the current password or a fresh code to the person's own mobile.
+  - Setting a first password or changing it needs "Confirm it's you" (below). A change can also give
+    the current password or a code to the person's own mobile in the same step.
   - A reset or change ends every other session and its refresh tokens.
   - The person is told by SMS/WhatsApp and email, and `audit_log` records it.
 
@@ -106,10 +116,32 @@ account at login (`POST /me/shortlist/merge`).
 
 - A code goes to the new mobile or email (an email also gets a link), and nothing changes until it
   is verified.
-- The old one is told, and the change is audited.
-- **Add email** asks for a password too when the account has none.
+- A change (a new mobile, or a new email replacing a verified one) needs "Confirm it's you", ends
+  every other session, tells the old one and is audited. A verify link keeps the session that asked
+  for the change.
+- **Add email** asks for a password too when the account has none (and so needs "Confirm it's you").
+- Sign-up, guest and owner onboarding forms only ever add a **first** email; they never start a change
+  of a verified one.
 - Taking an address or number another account has verified is refused, but only after the code
   proves control of it.
+
+**Step-up re-authentication, "Confirm it's you"** (`app/security/reauth.py`).
+
+- **What needs it.** Changing the mobile number; adding or changing an email when the account already
+  has a verified one; setting the first password; changing the password; the self-service erasure
+  request.
+- **The rule.** The session must have proved its user in the last **10 minutes**
+  (`auth_sessions.reauth_at`). Logging in counts, so a fresh login goes straight through. Otherwise the
+  API answers 403 `reauth_required`.
+- **How.** `POST /me/reauth` with the current password, or with a code from `POST /me/reauth/code`.
+  That code goes to the account's **current** mobile; the number is never taken from the request.
+  It has its own purpose (`reauth`) and is bound to the user, so a login code or a code proving a new
+  number never counts.
+- **Limits and audit.** 5 attempts per user per 15 minutes, plus a per-IP limit. Every success
+  (`auth.reauth`) and failure (`auth.reauth_failed`) is audited with the method, never the password or
+  code.
+- **Apps.** The web and the app show "Confirm it's you" (password, or a code to my mobile) when the
+  API answers `reauth_required`, then retry the action.
 
 **Unchanged.**
 
@@ -132,6 +164,8 @@ account at login (`POST /me/shortlist/merge`).
 - **Erasure** deletes the password hash, reset tokens, email codes, verify links and signup tickets,
   and clears the verified email. The data export never includes the hash.
 - **Admin lookup** by exact email as well as exact phone (both logged).
-- **Setting a first password** from a logged-in session needs no re-authentication. Someone with a
-  stolen session could therefore set one, but email login also needs a verified email. Adding or
-  changing an email sends a code to it and tells the old address.
+- **A stolen session** can still read what the account can read, until it expires or is revoked. It
+  cannot change the mobile, the email or the password, or ask for erasure, without the password or the
+  account's phone. Changing any of these logs out every other device.
+- **Friction.** Someone who logged in more than 10 minutes ago is asked to confirm before these
+  changes; in practice that is once per visit to the Account page.

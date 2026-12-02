@@ -3,6 +3,7 @@ account", guest requests, passwords (policy, cool-down, forgot/reset, change), c
 enumeration-safe responses, the owner listing rule, shortlist merge and erasure."""
 import logging
 import time
+import unicodedata
 from urllib.parse import parse_qs, urlparse
 
 import psycopg
@@ -43,6 +44,13 @@ def audits(db, action):
 def with_email(db, user, email=EMAIL, verified=True):
     db.execute("UPDATE users SET email = %s, email_verified_at = CASE WHEN %s THEN now() END WHERE id = %s",
                (email, verified, user["id"]))
+    return user
+
+
+def stale(db, user):
+    """The session last proved its user more than 10 minutes ago (no recent "Confirm it's you")."""
+    db.execute("UPDATE auth_sessions SET reauth_at = now() - interval '11 minutes' WHERE id = %s",
+               (user["session_id"],))
     return user
 
 
@@ -155,6 +163,20 @@ def test_any_characters_and_no_composition_rules(client, db):
     assert pw_login(client, password="చల్లని వాన").status_code == 200
 
 
+def test_passwords_are_nfkc_normalised_telugu_nfc_and_nfd_are_the_same(client, db):
+    nfc = unicodedata.normalize("NFC", "హైదరాబాద్ వర్షం")  # ై is U+0C48, or U+0C46 U+0C56 when decomposed
+    nfd = unicodedata.normalize("NFD", nfc)
+    assert nfc != nfd
+    user = with_email(db, make_user(db, PHONE, "Priya Reddy", [("tenant", None)]))
+    assert client.post("/v1/me/password", headers=user["h"], json={"password": nfd}).status_code == 200
+    assert pw_login(client, password=nfc).status_code == 200
+    assert pw_login(client, password=nfd).status_code == 200
+    # Compatibility forms too: full-width Latin typed on some keyboards is the same password.
+    wide = "ｍｏｎｓｏｏｎ ｋｉｔｅ ｇａｒｄｅｎ ４２"
+    with_email(db, make_user(db, "+919811100077", "Divya", [("tenant", None)], password=wide), "d@example.com")
+    assert pw_login(client, email="d@example.com", password=PASSWORD).status_code == 200
+
+
 # --- forgot / reset / change ------------------------------------------------------------------------
 
 def test_forgot_password_link_resets_once_and_ends_every_session(client, db):
@@ -198,8 +220,9 @@ def test_changing_the_password_needs_reauth_and_ends_other_sessions(client, db):
     user = with_email(db, make_user(db, PHONE, "Priya Reddy", [("tenant", None)], password=PASSWORD))
     other = pw_login(client).json()  # another device
     url = "/v1/me/password"
-    assert client.post(url, headers=user["h"], json={"password": "a brand new phrase"}).json()["code"] \
-        == "reauth_required"
+    stale(db, user)
+    nothing = client.post(url, headers=user["h"], json={"password": "a brand new phrase"})
+    assert nothing.status_code == 403 and nothing.json()["code"] == "reauth_required"
     assert client.post(url, headers=user["h"], json={"password": "a brand new phrase",
                                                       "current_password": "wrong one!"}).json()["code"] \
         == "password_incorrect"
@@ -210,8 +233,9 @@ def test_changing_the_password_needs_reauth_and_ends_other_sessions(client, db):
     assert client.post("/v1/auth/refresh", json={"refresh_token": other["refresh_token"]}).status_code == 401
     assert audits(db, "account.password_changed") == 1
 
-    # Or with a fresh code to the person's own mobile.
-    client.post("/v1/me/contact/code", headers=user["h"], json={"phone": PHONE})
+    # Or with a code to the person's own mobile.
+    stale(db, user)
+    assert client.post("/v1/me/reauth/code", headers=user["h"]).status_code == 202
     code = latest_code(db, PHONE)
     r = client.post(url, headers=user["h"], json={"password": "third phrase here", "phone_code": code})
     assert r.status_code == 200, r.text
@@ -359,11 +383,11 @@ def test_guest_request_attaches_to_the_existing_account(client, db, world, liste
     assert db.execute("SELECT count(*) FROM users WHERE phone = %s", (PHONE,)).fetchone()[0] == 1
     assert db.execute("SELECT tenant_user_id FROM bookings WHERE id = %s", (booking["id"],)).fetchone()[0] \
         == existing["id"]
-    # A verified email is never replaced by a form: the new one waits for its code (a change).
+    # A verified email is never replaced by a form (only from Account, after "Confirm it's you").
     row = db.execute("SELECT name, email, email_verified_at IS NOT NULL FROM users WHERE id = %s",
                      (existing["id"],)).fetchone()
     assert row == ("Priya Reddy", "old@example.com", True)
-    assert email_message(db, "new@example.com", "account.verify_email")["code"]
+    assert email_message(db, "new@example.com", "account.verify_email") is None
 
 
 # --- adding or changing a mobile or email -------------------------------------------------------------

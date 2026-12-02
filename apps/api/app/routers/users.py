@@ -23,7 +23,7 @@ from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
 from app.routers.auth import Me, OtpRequested, _OneIdentifier, build_me
-from app.security import otp, passwords, ratelimit
+from app.security import otp, ratelimit, reauth
 from app.security.tokens import revoke_user_sessions
 
 router = APIRouter(tags=["users"])
@@ -66,10 +66,23 @@ class ContactCodeIn(_OneIdentifier):
 
 class PasswordIn(BaseModel):
     password: str = Field(min_length=1, max_length=256, description="The new password (never logged)")
-    current_password: str | None = Field(default=None, min_length=1, max_length=256)
+    current_password: str | None = Field(default=None, min_length=1, max_length=256,
+                                         description="Confirms it's you in the same step (else a recent "
+                                                     "POST /me/reauth is needed)")
     phone_code: str | None = Field(default=None, pattern=r"^\d{6}$",
-                                   description="Instead of the current password: a fresh code sent to your "
-                                               "own mobile with POST /me/contact/code")
+                                   description="Instead of the current password: a code sent to your own mobile "
+                                               "with POST /me/reauth/code")
+
+
+class ReauthIn(BaseModel):
+    """Exactly one: your password, or the code sent to your current mobile."""
+
+    password: str | None = Field(default=None, min_length=1, max_length=256, description="Never logged")
+    phone_code: str | None = Field(default=None, pattern=r"^\d{6}$")
+
+
+class ReauthResult(BaseModel):
+    reauth_until: datetime = Field(description="Sensitive changes are allowed from this session until then")
 
 
 class ContactVerifyIn(_OneIdentifier):
@@ -80,54 +93,84 @@ class ContactVerifyIn(_OneIdentifier):
 def send_contact_code(body: ContactCodeIn, request: Request, user: CurrentUser = Depends(require_authenticated),
                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Add or change your mobile number or email: a code goes to the new one (an email also gets a verify
-    link). Nothing changes until it is verified. Same response whether or not someone else uses it."""
+    link). Nothing changes until it is verified. Same response whether or not someone else uses it.
+    Changing the mobile, replacing a verified email, or setting your first password with a new email needs
+    a recent "Confirm it's you" (403 reauth_required)."""
     ident = body.ident
     if ident.kind == "email":
-        has_password = conn.execute("SELECT password_hash IS NOT NULL AS p FROM users WHERE id = %s",
-                                    (user.id,)).fetchone()["p"]
-        if not has_password:
-            if not body.password:
-                raise ApiError(422, "password_required")
+        u = conn.execute("""SELECT password_hash IS NOT NULL AS has_password, email_verified_at IS NOT NULL AS verified
+                            FROM users WHERE id = %s""", (user.id,)).fetchone()
+        if not u["has_password"] and not body.password:
+            raise ApiError(422, "password_required")
+        if u["verified"] or not u["has_password"]:  # replacing a verified email, or setting the first password
+            reauth.require_recent(conn, user)
+        if not u["has_password"]:
             accounts.set_password(conn, user.id, body.password, via="add_email", session_id=user.session_id,
                                   email_hint=ident.value)
-        accounts.offer_email(conn, user.id, ident.value, client_ip(request))
+        accounts.offer_email(conn, user.id, ident.value, client_ip(request), session_id=user.session_id)
     else:
-        otp.request_code(conn, ident, client_ip(request), user.language, purpose="contact", user_id=user.id)
+        reauth.require_recent(conn, user)  # changing the mobile number
+        otp.request_code(conn, ident, client_ip(request), user.language, purpose="contact", user_id=user.id,
+                         session_id=user.session_id)
     return OtpRequested(expires_in_seconds=settings.otp_ttl_seconds, resend_after_seconds=30)
 
 
 @router.post("/me/contact/verify", response_model=Me)
 def verify_contact(body: ContactVerifyIn, request: Request, user: CurrentUser = Depends(require_authenticated),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Confirms the new mobile number or email with its code. The old one is told about the change, and
-    the change is written to the audit log. 409 if another account already has it."""
+    """Confirms the new mobile number or email with its code. A change (not a first email) needs a recent
+    "Confirm it's you", ends every other session, tells the old one and is audited. 409 if another account
+    already has it."""
     ident = body.ident
+    replacing = ident.kind == "phone" or conn.execute(
+        "SELECT email_verified_at IS NOT NULL AND email <> %s AS r FROM users WHERE id = %s",
+        (ident.value, user.id)).fetchone()["r"]
+    if replacing:
+        reauth.require_recent(conn, user)
     otp.verify_code(conn, ident, body.code, client_ip(request), purpose="contact", user_id=user.id)
     if ident.kind == "email":
-        accounts.confirm_email(conn, user.id, ident.value, via="code")
+        accounts.confirm_email(conn, user.id, ident.value, via="code", keep_session=user.session_id)
     else:
-        accounts.change_phone(conn, user.id, ident.value)
+        accounts.change_phone(conn, user.id, ident.value, keep_session=user.session_id)
     return build_me(conn, user.id, user.session_id)
 
 
 @router.post("/me/password", response_model=Me)
 def set_my_password(body: PasswordIn, request: Request, user: CurrentUser = Depends(require_authenticated),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Set a password (none yet: being logged in is enough) or change it (the current password, or a fresh
-    code to your own mobile). Every other session ends; you are told by email and SMS; it is audited."""
-    u = conn.execute("SELECT phone, password_hash FROM users WHERE id = %s", (user.id,)).fetchone()
-    if u["password_hash"]:
-        ratelimit.hit(conn, "password_change_user", str(user.id), (5, 15 * 60))
-        if body.current_password:
-            if not passwords.verify(u["password_hash"], body.current_password):
-                raise ApiError(401, "password_incorrect")
-        elif body.phone_code:
-            otp.verify_code(conn, otp.Identifier("phone", u["phone"]), body.phone_code, client_ip(request),
-                            purpose="contact", user_id=user.id)
-        else:
-            raise ApiError(422, "reauth_required")
+    """Set your first password or change it. Confirm it's you in the same step (the current password, or a
+    code sent to your own mobile with POST /me/reauth/code), or within the 10 minutes before with POST
+    /me/reauth; otherwise 403 reauth_required. A change ends every other session; you are told by email and
+    SMS; it is audited."""
+    ratelimit.hit(conn, "password_change_user", str(user.id), (5, 15 * 60))
+    if body.current_password or body.phone_code:
+        reauth.confirm(conn, user, client_ip(request), password=body.current_password, phone_code=body.phone_code)
+    else:
+        reauth.require_recent(conn, user)
     accounts.set_password(conn, user.id, body.password, via="account", session_id=user.session_id)
     return build_me(conn, user.id, user.session_id)
+
+
+# --- "Confirm it's you" (step-up re-authentication, app/security/reauth.py) -----------------------
+
+@router.post("/me/reauth/code", status_code=202, response_model=OtpRequested)
+def send_reauth_code(request: Request, user: CurrentUser = Depends(require_authenticated),
+                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """A 6-digit code to the mobile number on your account (never another number), for "Confirm it's you"."""
+    reauth.send_code(conn, user, client_ip(request))
+    return OtpRequested(expires_in_seconds=settings.otp_ttl_seconds, resend_after_seconds=30)
+
+
+@router.post("/me/reauth", response_model=ReauthResult)
+def reauthenticate(body: ReauthIn, request: Request, user: CurrentUser = Depends(require_authenticated),
+                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Confirm it's you with your password or the code from POST /me/reauth/code. For the next 10 minutes
+    this session may change the mobile, the email or the password, or ask for erasure. Rate limited (5 per
+    15 minutes) and audited; a wrong password is 401 password_incorrect, a wrong code 401 otp_invalid."""
+    if (body.password is None) == (body.phone_code is None):
+        raise ApiError(422, "validation_failed", "Send either password or phone_code")
+    until = reauth.confirm(conn, user, client_ip(request), password=body.password, phone_code=body.phone_code)
+    return ReauthResult(reauth_until=until)
 
 
 # --- notification preferences ---------------------------------------------------------------------

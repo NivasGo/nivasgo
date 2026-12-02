@@ -88,8 +88,9 @@ def create_session(conn: psycopg.Connection, user_id: UUID, client: str, *, priv
         raise ApiError(422, "validation_failed", "Unknown client")
     lifetime = (timedelta(hours=settings.privileged_refresh_ttl_hours) if privileged
                 else timedelta(days=settings.refresh_token_ttl_days))
-    session = conn.execute("""INSERT INTO auth_sessions (user_id, client, expires_at)
-                              VALUES (%s, %s, now() + %s) RETURNING id, expires_at""",
+    # Logging in proves the user, so a new session starts "recently re-authenticated" (docs/adr/0022).
+    session = conn.execute("""INSERT INTO auth_sessions (user_id, client, expires_at, reauth_at)
+                              VALUES (%s, %s, now() + %s, now()) RETURNING id, expires_at""",
                            (user_id, client, lifetime)).fetchone()
     refresh, _ = _new_refresh(conn, session["id"], session["expires_at"])
     access, access_exp = issue_access_token(user_id, session["id"], client)
