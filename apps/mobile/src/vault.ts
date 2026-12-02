@@ -2,14 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Crypto from "expo-crypto";
 import { Directory, File, Paths } from "expo-file-system";
 import * as SecureStore from "expo-secure-store";
-import {
-  installKey,
-  NONCE_BYTES,
-  open,
-  queueStore,
-  seal,
-  type Platform,
-} from "@/vault-core";
+import { installKey, NONCE_BYTES, open, queueStore, seal, type Platform } from "@/vault-core";
 
 /**
  * The phone's side of src/vault-core.ts: the key in expo-secure-store ("this device only", so it is never

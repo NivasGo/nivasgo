@@ -29,13 +29,22 @@ function memory(): KeyValue & { data: Map<string, string> } {
   };
 }
 
-function phone(): Platform & { storage: ReturnType<typeof memory>; secrets: ReturnType<typeof memory> } {
+function phone(): Platform & {
+  storage: ReturnType<typeof memory>;
+  secrets: ReturnType<typeof memory>;
+} {
   return { storage: memory(), secrets: memory(), random: (n) => new Uint8Array(randomBytes(n)) };
 }
 
 const payment: QueueItem = {
   key: "7d0c6a56-2f4e-4a57-9d55-0f5f0f2d8c11",
-  op: { kind: "record_payment", stayId: "s1", amountPaise: 450000, method: "cash", ref: "UPI-98765" },
+  op: {
+    kind: "record_payment",
+    stayId: "s1",
+    amountPaise: 450000,
+    method: "cash",
+    ref: "UPI-98765",
+  },
   label: "Cash ₹4,500 · Room 101 B",
   queuedAt: "2026-12-02T10:00:00.000Z",
   state: "waiting",

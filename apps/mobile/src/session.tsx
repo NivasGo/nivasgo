@@ -372,7 +372,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           }
           await apiLogout({ client }).catch(() => undefined);
         }
-        await endSession(queue, ends.current, "logout", userRef.current?.id ?? null, deleteAllPhotos);
+        await endSession(
+          queue,
+          ends.current,
+          "logout",
+          userRef.current?.id ?? null,
+          deleteAllPhotos,
+        );
         accessToken.current = null;
         await SecureStore.deleteItemAsync(REFRESH_KEY);
         await SecureStore.deleteItemAsync(ME_KEY);

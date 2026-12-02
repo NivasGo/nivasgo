@@ -47,7 +47,12 @@ export function fromHex(hex: string): Uint8Array {
 }
 
 /** version byte + nonce + ciphertext (with the GCM tag). */
-export function seal(plain: Uint8Array, key: Uint8Array, nonce: Uint8Array, aad: string): Uint8Array {
+export function seal(
+  plain: Uint8Array,
+  key: Uint8Array,
+  nonce: Uint8Array,
+  aad: string,
+): Uint8Array {
   if (key.length !== KEY_BYTES || nonce.length !== NONCE_BYTES) throw new Error("bad key or nonce");
   const body = gcm(key, nonce, utf8.encode(aad)).encrypt(plain);
   const out = new Uint8Array(1 + NONCE_BYTES + body.length);
