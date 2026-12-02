@@ -56,6 +56,7 @@ class Overview(BaseModel):
     refunds_unsettled: int = Field(description="Refunds requested/processing, plus unresolved refund attempts")
     integration_failures_24h: int
     listings_suspended: int
+    authority_requests_waiting: int = Field(description="Authority requests waiting for approval (two needed)")
 
 
 @router.get("/overview", response_model=Overview)
@@ -82,7 +83,9 @@ def admin_overview(user: CurrentUser = Depends(require(*ANY_PLATFORM)),
                + (SELECT count(*) FROM refund_attempts WHERE resolved_at IS NULL) AS refunds_unsettled,
              (SELECT count(*) FROM integration_events WHERE NOT ok AND at > now() - interval '24 hours')
                  AS integration_failures_24h,
-             (SELECT count(*) FROM properties WHERE suspended_at IS NOT NULL) AS listings_suspended""").fetchone()
+             (SELECT count(*) FROM properties WHERE suspended_at IS NOT NULL) AS listings_suspended,
+             (SELECT count(*) FROM authority_requests WHERE status = 'requested') AS authority_requests_waiting"""
+    ).fetchone()
 
 
 # --- compliance verification -------------------------------------------------------------------

@@ -81,6 +81,22 @@ ERROR_CODES: dict[str, str] = {
     "document_not_found": "Compliance document not found.",
     # search & listings
     "city_not_found": "No active city with this slug.",
+    # authority access (docs/adr/0023)
+    "authority_org_inactive": "This authority organisation is not active on NivasGo.",
+    "authority_request_not_found": "No such request for your organisation.",
+    "authority_property_required": "A hostel register request needs the hostel.",
+    "authority_person_required": "A request about one person needs their full name.",
+    "authority_confidential_reason_required": "Say why the hostel owner should not be told.",
+    "authority_access_closed": "This request is not approved, or its access window has ended.",
+    "authority_request_closed": "This request was already decided, revoked or has expired.",
+    "authority_already_approved_by_you": "You already approved this request; a second officer must approve it.",
+    "authority_approver_is_requester": "The person who made a request cannot approve it.",
+    "too_many_matches": "More than one person matches this name. Make a new request that adds the mobile or "
+                        "the hostel.",
+    "authority_email_not_government": "The officer needs a verified email on a government domain (for example "
+                                      "gov.in or nic.in). They add it in their account first.",
+    "authority_verification_note_required": "Say how the officer was verified (5 to 300 characters).",
+    "authority_role_conflict": "An authority user cannot also hold a NivasGo team role.",
     "locality_not_found": "No locality with this slug in the city.",
     "landmark_not_found": "No landmark with this slug in the city.",
     "listing_not_found": "No listed property with this slug.",
@@ -164,23 +180,24 @@ class Problem(BaseModel):
     errors: list[FieldError] | None = None
     retry_after: int | None = None
     constraint: str | None = None  # database constraint name, when a DB rule rejected the change
+    counts: dict[str, int] | None = None  # numbers only, never personal data (e.g. too_many_matches)
 
 
 class ApiError(Exception):
     def __init__(self, status: int, code: str, detail: str | None = None, *, retry_after: int | None = None,
-                 headers: dict[str, str] | None = None):
+                 headers: dict[str, str] | None = None, counts: dict[str, int] | None = None):
         if code not in ERROR_CODES:
             raise ValueError(f"Unregistered error code: {code}")  # programming error
         super().__init__(detail or code)
         self.status, self.code, self.detail = status, code, detail or ERROR_CODES[code]
-        self.retry_after, self.headers = retry_after, headers or {}
+        self.retry_after, self.headers, self.counts = retry_after, headers or {}, counts
 
 
 def problem_response(status: int, code: str, detail: str | None = None, *, errors=None,
                      retry_after: int | None = None, headers: dict[str, str] | None = None,
-                     constraint: str | None = None) -> JSONResponse:
+                     constraint: str | None = None, counts: dict[str, int] | None = None) -> JSONResponse:
     body = Problem(type=TYPE_BASE + code, title=HTTPStatus(status).phrase, status=status, code=code,
-                   detail=detail, errors=errors, retry_after=retry_after, constraint=constraint)
+                   detail=detail, errors=errors, retry_after=retry_after, constraint=constraint, counts=counts)
     hdrs = dict(headers or {})
     if retry_after is not None:
         hdrs["Retry-After"] = str(retry_after)
@@ -226,7 +243,8 @@ def problem_openapi(schema: dict) -> dict:
 def install(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     async def api_error(_: Request, exc: ApiError):
-        return problem_response(exc.status, exc.code, exc.detail, retry_after=exc.retry_after, headers=exc.headers)
+        return problem_response(exc.status, exc.code, exc.detail, retry_after=exc.retry_after, headers=exc.headers,
+                                counts=exc.counts)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(_: Request, exc: RequestValidationError):

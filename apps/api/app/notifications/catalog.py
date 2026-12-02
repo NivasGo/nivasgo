@@ -220,6 +220,10 @@ DISPUTE_RESOLVED_EN = "NivasGo: About the problem you reported with {property}: 
 DISPUTE_RESOLVED_TE = "NivasGo: {property} గురించి మీరు చెప్పిన సమస్యపై: {resolution}"
 DATA_REQUEST_CLOSED_EN = "NivasGo: Your data request is closed. {outcome}"
 DATA_REQUEST_CLOSED_TE = "NivasGo: మీ డేటా అభ్యర్థన ముగిసింది. {outcome}"
+AUTHORITY_ACCESS_NOTICE_EN = ("NivasGo: {org} viewed resident details for {property} under request {reference}, "
+                              "approved by two NivasGo officers. Questions: reply to this message.")
+AUTHORITY_ACCESS_NOTICE_TE = ("NivasGo: {reference} అభ్యర్థన కింద {org} {property} నివాసితుల వివరాలు చూసింది. "
+                              "ఇద్దరు NivasGo అధికారులు ఆమోదించారు. ప్రశ్నలుంటే ఈ సందేశానికి జవాబు ఇవ్వండి.")
 
 # event -> (category, variables, en, te, email subject en, email subject te)
 REQUEST_EVENTS = {
@@ -264,6 +268,9 @@ REQUEST_EVENTS = {
                          "Reply to the problem you reported", "మీరు చెప్పిన సమస్యకు జవాబు"),
     "data_request.closed": ("system", ("outcome",), DATA_REQUEST_CLOSED_EN, DATA_REQUEST_CLOSED_TE,
                             "Your data request", "మీ డేటా అభ్యర్థన"),
+    "authority.access_notice": ("system", ("org", "property", "reference"), AUTHORITY_ACCESS_NOTICE_EN,
+                                AUTHORITY_ACCESS_NOTICE_TE, "Resident details viewed by an authority",
+                                "అధికార సంస్థ నివాసితుల వివరాలు చూసింది"),
     "payment.refund": ("payments", ("amount", "property", "reason"), PAYMENT_REFUND_EN, PAYMENT_REFUND_TE,
                        "Booking amount refund", "బుకింగ్ మొత్తం వాపసు"),
 }
@@ -283,6 +290,28 @@ def _request_templates() -> list[TemplateDef]:
 
 
 CATALOG += _request_templates()
+
+# Authority access set-up (docs/adr/0023): every other platform admin is emailed when an organisation is
+# created or an officer is given authority_user, so no one sets up police access alone.
+AUTH_ORG_CREATED_EN = ("NivasGo admin: {by} created the authority organisation {org}. If you did not expect this, "
+                       "check it in the admin console (Authority organisations) and raise it with the team.")
+AUTH_ORG_CREATED_TE = ("NivasGo అడ్మిన్: {by} అధికార సంస్థ {org} ను సృష్టించారు. మీరు దీన్ని ఊహించకపోతే, అడ్మిన్ "
+                       "కన్సోల్‌లో (అధికార సంస్థలు) చూసి బృందానికి తెలియజేయండి.")
+AUTH_OFFICER_ADDED_EN = ("NivasGo admin: {by} gave {officer} access to the authority portal for {org}. If you did "
+                         "not expect this, check it in the admin console (Authority organisations) and raise it "
+                         "with the team.")
+AUTH_OFFICER_ADDED_TE = ("NivasGo అడ్మిన్: {by} {org} కోసం {officer} కు అధికార పోర్టల్ యాక్సెస్ ఇచ్చారు. మీరు దీన్ని "
+                         "ఊహించకపోతే, అడ్మిన్ కన్సోల్‌లో (అధికార సంస్థలు) చూసి బృందానికి తెలియజేయండి.")
+for _lang, _org, _off in (("en", AUTH_ORG_CREATED_EN, AUTH_OFFICER_ADDED_EN),
+                          ("te", AUTH_ORG_CREATED_TE, AUTH_OFFICER_ADDED_TE)):
+    CATALOG += [
+        TemplateDef("admin.authority_org_created", "email_ses", _lang, _org, "security", ("by", "org"),
+                    subject="NivasGo: authority organisation created" if _lang == "en"
+                    else "NivasGo: అధికార సంస్థ సృష్టించబడింది", priority="urgent"),
+        TemplateDef("admin.authority_officer_added", "email_ses", _lang, _off, "security", ("by", "officer", "org"),
+                    subject="NivasGo: authority officer added" if _lang == "en"
+                    else "NivasGo: అధికార అధికారి చేర్చబడ్డారు", priority="urgent"),
+    ]
 
 # Admin Integrations page: a test message to the signed-in admin, on any channel (incl. push).
 INTEGRATION_TEST_EN = "NivasGo test message ({channel}). If you can read this, the channel works."

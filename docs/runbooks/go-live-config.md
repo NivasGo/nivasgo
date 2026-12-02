@@ -100,6 +100,15 @@ verified): `account.verify_email`, `account.exists`, `account.password_reset`, `
 again with the URL variable (DLT needs the domain whitelisted for URLs in SMS). `WEB_BASE_URL` must be the
 https web domain (request links, verify-email and reset-password links use it).
 
+**Authority access (ADR 0023).** Register DLT + WhatsApp `authority.access_notice` (en, te; to hostel
+owners when an authority views their residents under an approved request); email goes through SES.
+`admin.authority_org_created` and `admin.authority_officer_added` are email only (SES; to the other
+platform admins). Organisations and officers are created in the admin console (Authority organisations).
+
+| Variable                  | Kind | Default         | Meaning                                                                                                  |
+| ------------------------- | ---- | --------------- | -------------------------------------------------------------------------------------------------------- |
+| `AUTHORITY_EMAIL_DOMAINS` | P    | `gov.in,nic.in` | Officers need a verified email on one of these domains (suffix match: `gov.in` covers `tspolice.gov.in`) |
+
 | Variable                       | Kind | Default | Meaning                                                                    |
 | ------------------------------ | ---- | ------- | -------------------------------------------------------------------------- |
 | `ARGON2_TIME_COST`             | P    | `3`     | argon2id passes. Tune with `python -m scripts.tune_argon2` to ~100–250 ms. |
@@ -207,3 +216,4 @@ The worker reconciles every 5 minutes: it asks the gateway about orders still op
    `app/routers/owner.py` `resident_register_pdf`) against the police **Form A** used in Hyderabad
    and Vijayawada; fix any difference with the police station before launch.
 8. `APP_ENV` is set on every service (API, worker, cron jobs); a missing value stops the process.
+9. Two different people hold platform_admin (needed for authority approvals).

@@ -31,6 +31,206 @@ export type ActiveIn = {
 };
 
 /**
+ * AdminAuthorityOrg
+ */
+export type AdminAuthorityOrg = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Kind
+     */
+    kind: 'police' | 'municipal' | 'other';
+    /**
+     * Jurisdiction
+     *
+     * Display name of the area, e.g. 'Madhapur Zone'
+     */
+    jurisdiction: string;
+    /**
+     * City Slug
+     */
+    city_slug: string | null;
+    /**
+     * Active
+     */
+    active: boolean;
+    /**
+     * Localities
+     */
+    localities: Array<LocalityRef>;
+    /**
+     * Officers
+     *
+     * People with an active authority_user grant for this organisation
+     */
+    officers: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * AdminAuthorityRequest
+ */
+export type AdminAuthorityRequest = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Reference
+     *
+     * REQ-<number>
+     */
+    reference: string;
+    /**
+     * Scope
+     */
+    scope: 'person' | 'register';
+    /**
+     * Property Id
+     */
+    property_id: string | null;
+    /**
+     * Property
+     */
+    property: string | null;
+    /**
+     * Locality
+     */
+    locality: string | null;
+    /**
+     * Person Name
+     */
+    person_name: string | null;
+    /**
+     * Person Phone
+     */
+    person_phone: string | null;
+    /**
+     * Purpose
+     */
+    purpose: 'missing_person' | 'investigation' | 'safety_inspection';
+    /**
+     * Legal Reference
+     */
+    legal_reference: string;
+    /**
+     * Access Hours
+     */
+    access_hours: number;
+    /**
+     * Confidential
+     */
+    confidential: boolean;
+    /**
+     * Status
+     */
+    status: 'requested' | 'approved' | 'rejected' | 'revoked' | 'expired';
+    /**
+     * Approvals
+     *
+     * 0, 1 or 2 (two are needed)
+     */
+    approvals: number;
+    /**
+     * Requested At
+     */
+    requested_at: string;
+    /**
+     * Approved At
+     */
+    approved_at: string | null;
+    /**
+     * Access Expires At
+     */
+    access_expires_at: string | null;
+    /**
+     * Access Open
+     *
+     * Approved and the window has not ended
+     */
+    access_open: boolean;
+    /**
+     * Closed At
+     */
+    closed_at: string | null;
+    /**
+     * Close Reason
+     *
+     * Why it was rejected or revoked
+     */
+    close_reason: string | null;
+    /**
+     * Follows Request Id
+     */
+    follows_request_id: string | null;
+    /**
+     * Follows Reference
+     *
+     * REQ-<number> of the request this one narrows
+     */
+    follows_reference: string | null;
+    /**
+     * Org
+     */
+    org: string;
+    /**
+     * Org Kind
+     */
+    org_kind: 'police' | 'municipal' | 'other';
+    /**
+     * Requested By
+     *
+     * The officer's name
+     */
+    requested_by: string;
+    /**
+     * Confidential Reason
+     */
+    confidential_reason: string | null;
+    /**
+     * Approvers
+     */
+    approvers: Array<Approval>;
+    /**
+     * Current Matches
+     *
+     * People the request covers right now (number only); waiting and open requests
+     */
+    current_matches: number | null;
+    /**
+     * Current Match Hostels
+     *
+     * Hostels those people stay in (number only)
+     */
+    current_match_hostels: number | null;
+};
+
+/**
+ * AdminAuthorityRequestPage
+ */
+export type AdminAuthorityRequestPage = {
+    /**
+     * Items
+     */
+    items: Array<AdminAuthorityRequest>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
+};
+
+/**
  * AdminBooking
  */
 export type AdminBooking = {
@@ -443,6 +643,34 @@ export type AdminUser = {
 };
 
 /**
+ * Approval
+ */
+export type Approval = {
+    /**
+     * Approver
+     */
+    approver: string;
+    /**
+     * Note
+     */
+    note: string | null;
+    /**
+     * Approved At
+     */
+    approved_at: string;
+};
+
+/**
+ * ApproveIn
+ */
+export type ApproveIn = {
+    /**
+     * Note
+     */
+    note?: string | null;
+};
+
+/**
  * ApproxLocation
  */
 export type ApproxLocation = {
@@ -545,6 +773,352 @@ export type AuthResult = {
      */
     token_type?: 'Bearer';
     me: Me;
+};
+
+/**
+ * AuthorityOrg
+ */
+export type AuthorityOrg = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Kind
+     */
+    kind: 'police' | 'municipal' | 'other';
+    /**
+     * Jurisdiction
+     *
+     * Display name of the area, e.g. 'Madhapur Zone'
+     */
+    jurisdiction: string;
+    /**
+     * City Slug
+     */
+    city_slug: string | null;
+    /**
+     * Active
+     */
+    active: boolean;
+    /**
+     * Localities
+     */
+    localities: Array<LocalityRef>;
+};
+
+/**
+ * AuthorityOverview
+ */
+export type AuthorityOverview = {
+    org: AuthorityOrg;
+    /**
+     * Hostels
+     */
+    hostels: number;
+    /**
+     * Police Registration On File
+     */
+    police_registration_on_file: number;
+    /**
+     * Cctv Problem
+     *
+     * Never checked, check overdue (7 days) or cameras not working
+     */
+    cctv_problem: number;
+    /**
+     * Fire Noc Expired
+     *
+     * Fire NOC missing or expired
+     */
+    fire_noc_expired: number;
+    /**
+     * Note
+     *
+     * No resident information is shown on these views
+     */
+    note: string;
+};
+
+/**
+ * AuthorityProperty
+ */
+export type AuthorityProperty = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Locality
+     */
+    locality: string;
+    /**
+     * Address
+     */
+    address: string;
+    /**
+     * Gender Policy
+     */
+    gender_policy: 'boys' | 'girls' | 'coed';
+    /**
+     * Kind
+     */
+    kind: 'pg' | 'hostel' | 'coliving';
+    /**
+     * Operator
+     *
+     * The business running the hostel
+     */
+    operator: string;
+    /**
+     * Operator Phone
+     *
+     * The business contact number the operator registered
+     */
+    operator_phone: string;
+    /**
+     * Beds Total
+     */
+    beds_total: number;
+    /**
+     * Beds Occupied
+     *
+     * A total only: no resident information
+     */
+    beds_occupied: number;
+    police_registration: DocumentState;
+    fire_noc: DocumentState;
+    cctv: CctvState;
+    /**
+     * Badge
+     */
+    badge: 'active' | 'pending' | 'none';
+    /**
+     * Badge Reasons
+     */
+    badge_reasons: Array<string>;
+};
+
+/**
+ * AuthorityPropertyPage
+ */
+export type AuthorityPropertyPage = {
+    /**
+     * Items
+     */
+    items: Array<AuthorityProperty>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
+};
+
+/**
+ * AuthorityRequest
+ */
+export type AuthorityRequest = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Reference
+     *
+     * REQ-<number>
+     */
+    reference: string;
+    /**
+     * Scope
+     */
+    scope: 'person' | 'register';
+    /**
+     * Property Id
+     */
+    property_id: string | null;
+    /**
+     * Property
+     */
+    property: string | null;
+    /**
+     * Locality
+     */
+    locality: string | null;
+    /**
+     * Person Name
+     */
+    person_name: string | null;
+    /**
+     * Person Phone
+     */
+    person_phone: string | null;
+    /**
+     * Purpose
+     */
+    purpose: 'missing_person' | 'investigation' | 'safety_inspection';
+    /**
+     * Legal Reference
+     */
+    legal_reference: string;
+    /**
+     * Access Hours
+     */
+    access_hours: number;
+    /**
+     * Confidential
+     */
+    confidential: boolean;
+    /**
+     * Status
+     */
+    status: 'requested' | 'approved' | 'rejected' | 'revoked' | 'expired';
+    /**
+     * Approvals
+     *
+     * 0, 1 or 2 (two are needed)
+     */
+    approvals: number;
+    /**
+     * Requested At
+     */
+    requested_at: string;
+    /**
+     * Approved At
+     */
+    approved_at: string | null;
+    /**
+     * Access Expires At
+     */
+    access_expires_at: string | null;
+    /**
+     * Access Open
+     *
+     * Approved and the window has not ended
+     */
+    access_open: boolean;
+    /**
+     * Closed At
+     */
+    closed_at: string | null;
+    /**
+     * Close Reason
+     *
+     * Why it was rejected or revoked
+     */
+    close_reason: string | null;
+    /**
+     * Follows Request Id
+     */
+    follows_request_id: string | null;
+    /**
+     * Follows Reference
+     *
+     * REQ-<number> of the request this one narrows
+     */
+    follows_reference: string | null;
+};
+
+/**
+ * AuthorityRequestPage
+ */
+export type AuthorityRequestPage = {
+    /**
+     * Items
+     */
+    items: Array<AuthorityRequest>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
+};
+
+/**
+ * AuthorityResidentRow
+ *
+ * Only the fields the request's purpose allows are present (see RequestResidents.fields). A safety
+ * inspection gets name, gender, room, bed, move-in date and police verification; never phone, address,
+ * ID, work or emergency contacts.
+ */
+export type AuthorityResidentRow = {
+    /**
+     * Property
+     */
+    property: string;
+    /**
+     * Locality
+     */
+    locality: string;
+    /**
+     * Room
+     */
+    room: string;
+    /**
+     * Bed
+     */
+    bed: string;
+    /**
+     * Full Name
+     */
+    full_name: string;
+    /**
+     * Gender
+     */
+    gender: string;
+    /**
+     * Move In Date
+     */
+    move_in_date: string;
+    /**
+     * Police Verification
+     */
+    police_verification: string;
+    /**
+     * Phone
+     */
+    phone?: string | null;
+    /**
+     * Id Type
+     */
+    id_type?: string | null;
+    /**
+     * Id Masked
+     */
+    id_masked?: string | null;
+    /**
+     * Permanent Address
+     */
+    permanent_address?: string | null;
+    /**
+     * Occupation
+     */
+    occupation?: string | null;
+    /**
+     * Employer Or Institute
+     */
+    employer_or_institute?: string | null;
+    /**
+     * Emergency Contact Name
+     */
+    emergency_contact_name?: string | null;
+    /**
+     * Emergency Contact Phone
+     */
+    emergency_contact_phone?: string | null;
+    /**
+     * Move Out Date
+     */
+    move_out_date?: string | null;
 };
 
 /**
@@ -769,6 +1343,30 @@ export type CctvCheckBody = {
      * A completed upload with purpose cctv_photo (photo of the DVR screen)
      */
     upload_id: string;
+};
+
+/**
+ * CctvState
+ */
+export type CctvState = {
+    /**
+     * Checked At
+     */
+    checked_at: string | null;
+    /**
+     * Cameras Total
+     */
+    cameras_total: number | null;
+    /**
+     * Cameras Working
+     */
+    cameras_working: number | null;
+    /**
+     * Overdue
+     *
+     * Never checked, or last check more than 7 days ago
+     */
+    overdue: boolean;
 };
 
 /**
@@ -1278,6 +1876,20 @@ export type DocumentIn = {
 };
 
 /**
+ * DocumentState
+ */
+export type DocumentState = {
+    /**
+     * Status
+     */
+    status: 'missing' | 'expired' | 'unverified' | 'expiring' | 'valid';
+    /**
+     * Expires On
+     */
+    expires_on: string | null;
+};
+
+/**
  * DocumentStatus
  */
 export type DocumentStatus = {
@@ -1577,6 +2189,12 @@ export type GrantIn = {
      * Authority Org Id
      */
     authority_org_id?: string | null;
+    /**
+     * Verification Note
+     *
+     * authority_user only, required (5-300 characters): how the officer was verified, e.g. 'letter from SHO, ref ...'. Stored on the grant.
+     */
+    verification_note?: string | null;
 };
 
 /**
@@ -2227,6 +2845,34 @@ export type ListingSearchPage = {
      */
     total_available_beds: number;
     anchor: SearchAnchor | null;
+};
+
+/**
+ * LocalitiesIn
+ */
+export type LocalitiesIn = {
+    /**
+     * Locality Ids
+     */
+    locality_ids: Array<string>;
+};
+
+/**
+ * LocalityRef
+ */
+export type LocalityRef = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Name Te
+     */
+    name_te: string | null;
 };
 
 /**
@@ -2949,6 +3595,32 @@ export type OperatorAccount = {
 };
 
 /**
+ * OrgIn
+ */
+export type OrgIn = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Kind
+     */
+    kind: 'police' | 'municipal' | 'other';
+    /**
+     * Jurisdiction
+     */
+    jurisdiction: string;
+    /**
+     * City Slug
+     */
+    city_slug: string;
+    /**
+     * Locality Ids
+     */
+    locality_ids: Array<string>;
+};
+
+/**
  * OtpRequestIn
  */
 export type OtpRequestIn = {
@@ -3092,6 +3764,12 @@ export type Overview = {
      * Listings Suspended
      */
     listings_suspended: number;
+    /**
+     * Authority Requests Waiting
+     *
+     * Authority requests waiting for approval (two needed)
+     */
+    authority_requests_waiting: number;
 };
 
 /**
@@ -4083,6 +4761,12 @@ export type Problem = {
      * Constraint
      */
     constraint?: string | null;
+    /**
+     * Counts
+     */
+    counts?: {
+        [key: string]: number;
+    } | null;
 };
 
 /**
@@ -4634,18 +5318,6 @@ export type Reason = {
 };
 
 /**
- * ReasonIn
- */
-export type ReasonIn = {
-    /**
-     * Reason
-     *
-     * Shown to the person affected
-     */
-    reason: string;
-};
-
-/**
  * ReauthIn
  *
  * Exactly one: your password, or the code sent to your current mobile.
@@ -4824,6 +5496,93 @@ export type RequestEvent = {
      * At
      */
     at: string;
+};
+
+/**
+ * RequestIn
+ */
+export type RequestIn = {
+    /**
+     * Scope
+     */
+    scope: 'person' | 'register';
+    /**
+     * Property Id
+     *
+     * Required for 'register'; narrows 'person'
+     */
+    property_id?: string | null;
+    /**
+     * Person Name
+     *
+     * 'person' only: the full name as the hostel would have it
+     */
+    person_name?: string | null;
+    /**
+     * Person Phone
+     *
+     * 'person' only
+     */
+    person_phone?: string | null;
+    /**
+     * Purpose
+     */
+    purpose: 'missing_person' | 'investigation' | 'safety_inspection';
+    /**
+     * Legal Reference
+     *
+     * FIR / notice / case number and the provision relied on
+     */
+    legal_reference: string;
+    /**
+     * Access Hours
+     */
+    access_hours?: 24 | 72;
+    /**
+     * Confidential
+     *
+     * Don't tell the hostel owner (a reason is required)
+     */
+    confidential?: boolean;
+    /**
+     * Confidential Reason
+     */
+    confidential_reason?: string | null;
+    /**
+     * Follows Request Id
+     *
+     * An earlier request of your organisation this one narrows (e.g. several people matched the name; this one adds the mobile or the hostel)
+     */
+    follows_request_id?: string | null;
+};
+
+/**
+ * RequestResidents
+ */
+export type RequestResidents = {
+    request: AuthorityRequest;
+    /**
+     * Residents
+     */
+    residents: Array<AuthorityResidentRow>;
+    /**
+     * Matches
+     *
+     * Distinct people covered (0: nobody matches; the read is still recorded)
+     */
+    matches: number;
+    /**
+     * Fields
+     *
+     * The fields this request's purpose allows, in display order
+     */
+    fields: Array<'full_name' | 'gender' | 'phone' | 'id_type' | 'id_masked' | 'permanent_address' | 'occupation' | 'employer_or_institute' | 'emergency_contact_name' | 'emergency_contact_phone' | 'room' | 'bed' | 'move_in_date' | 'move_out_date' | 'police_verification'>;
+    /**
+     * Notice
+     *
+     * Read-only, logged, for the stated purpose only
+     */
+    notice: string;
 };
 
 /**
@@ -5239,6 +5998,12 @@ export type RoleGrant = {
      * Last 4 mobile digits, on team listings only
      */
     phone_last4?: string | null;
+    /**
+     * Verification Note
+     *
+     * authority_user: how the officer was verified
+     */
+    verification_note?: string | null;
 };
 
 /**
@@ -6183,6 +6948,107 @@ export type TotpVerifyIn = {
 };
 
 /**
+ * TransparencyData
+ *
+ * One month of authority access, as counts only.
+ */
+export type TransparencyData = {
+    /**
+     * Requests Received
+     */
+    requests_received: number;
+    /**
+     * By Purpose
+     *
+     * missing_person, investigation, safety_inspection
+     */
+    by_purpose: {
+        [key: string]: number;
+    };
+    /**
+     * By Scope
+     *
+     * person, register
+     */
+    by_scope: {
+        [key: string]: number;
+    };
+    /**
+     * By Authority Kind
+     *
+     * police, municipal, other
+     */
+    by_authority_kind: {
+        [key: string]: number;
+    };
+    /**
+     * Confidential
+     *
+     * Requests where the hostel owner was not told
+     */
+    confidential: number;
+    /**
+     * Approved
+     */
+    approved: number;
+    /**
+     * Rejected
+     */
+    rejected: number;
+    /**
+     * Revoked
+     */
+    revoked: number;
+    /**
+     * Expired Undecided
+     */
+    expired_undecided: number;
+    /**
+     * Median Hours To Approval
+     */
+    median_hours_to_approval: number | null;
+    /**
+     * People Disclosed
+     *
+     * Distinct residents whose data was shown
+     */
+    people_disclosed: number;
+    /**
+     * Hostels Concerned
+     */
+    hostels_concerned: number;
+    /**
+     * Exports
+     *
+     * compliance, residents
+     */
+    exports: {
+        [key: string]: number;
+    };
+    /**
+     * Authorities
+     *
+     * Organisations that made at least one request
+     */
+    authorities: number;
+};
+
+/**
+ * TransparencyReport
+ */
+export type TransparencyReport = {
+    /**
+     * Month
+     */
+    month: string;
+    /**
+     * Published At
+     */
+    published_at: string;
+    data: TransparencyData;
+};
+
+/**
  * UploadIn
  */
 export type UploadIn = {
@@ -6462,6 +7328,30 @@ export type AppRoutersAdminFlagIn = {
      * Reason
      *
      * Why (kept in the audit log)
+     */
+    reason: string;
+};
+
+/**
+ * ReasonIn
+ */
+export type AppRoutersAdminReasonIn = {
+    /**
+     * Reason
+     *
+     * Shown to the person affected
+     */
+    reason: string;
+};
+
+/**
+ * ReasonIn
+ */
+export type AppRoutersAuthorityReasonIn = {
+    /**
+     * Reason
+     *
+     * Shown to the officer
      */
     reason: string;
 };
@@ -14918,7 +15808,7 @@ export type DocumentQueueResponses = {
 export type DocumentQueueResponse = DocumentQueueResponses[keyof DocumentQueueResponses];
 
 export type RejectDocumentData = {
-    body: ReasonIn;
+    body: AppRoutersAdminReasonIn;
     headers?: {
         /**
          * X-Operator-Id
@@ -15058,7 +15948,7 @@ export type AdminListingsResponses = {
 export type AdminListingsResponse = AdminListingsResponses[keyof AdminListingsResponses];
 
 export type SuspendListingData = {
-    body: ReasonIn;
+    body: AppRoutersAdminReasonIn;
     headers?: {
         /**
          * X-Operator-Id
@@ -15258,7 +16148,7 @@ export type AdminBookingsResponses = {
 export type AdminBookingsResponse = AdminBookingsResponses[keyof AdminBookingsResponses];
 
 export type AdminCancelBookingData = {
-    body: ReasonIn;
+    body: AppRoutersAdminReasonIn;
     headers?: {
         /**
          * X-Operator-Id
@@ -16549,6 +17439,1073 @@ export type CloseDataRequestResponses = {
 };
 
 export type CloseDataRequestResponse = CloseDataRequestResponses[keyof CloseDataRequestResponses];
+
+export type AuthorityOverviewData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/authority/overview';
+};
+
+export type AuthorityOverviewErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AuthorityOverviewError = AuthorityOverviewErrors[keyof AuthorityOverviewErrors];
+
+export type AuthorityOverviewResponses = {
+    /**
+     * Successful Response
+     */
+    200: AuthorityOverview;
+};
+
+export type AuthorityOverviewResponse = AuthorityOverviewResponses[keyof AuthorityOverviewResponses];
+
+export type AuthorityPropertiesData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Gender Policy
+         */
+        gender_policy?: 'boys' | 'girls' | 'coed' | null;
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/authority/properties';
+};
+
+export type AuthorityPropertiesErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AuthorityPropertiesError = AuthorityPropertiesErrors[keyof AuthorityPropertiesErrors];
+
+export type AuthorityPropertiesResponses = {
+    /**
+     * Successful Response
+     */
+    200: AuthorityPropertyPage;
+};
+
+export type AuthorityPropertiesResponse = AuthorityPropertiesResponses[keyof AuthorityPropertiesResponses];
+
+export type ExportAuthorityPropertiesData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Language
+         */
+        language?: 'en' | 'te';
+        /**
+         * Gender Policy
+         */
+        gender_policy?: 'boys' | 'girls' | 'coed' | null;
+    };
+    url: '/v1/authority/properties/export.pdf';
+};
+
+export type ExportAuthorityPropertiesErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ExportAuthorityPropertiesError = ExportAuthorityPropertiesErrors[keyof ExportAuthorityPropertiesErrors];
+
+export type ExportAuthorityPropertiesResponses = {
+    /**
+     * Watermarked PDF of the compliance list
+     */
+    200: Blob | File;
+};
+
+export type ExportAuthorityPropertiesResponse = ExportAuthorityPropertiesResponses[keyof ExportAuthorityPropertiesResponses];
+
+export type ListAuthorityRequestsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/authority/requests';
+};
+
+export type ListAuthorityRequestsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListAuthorityRequestsError = ListAuthorityRequestsErrors[keyof ListAuthorityRequestsErrors];
+
+export type ListAuthorityRequestsResponses = {
+    /**
+     * Successful Response
+     */
+    200: AuthorityRequestPage;
+};
+
+export type ListAuthorityRequestsResponse = ListAuthorityRequestsResponses[keyof ListAuthorityRequestsResponses];
+
+export type CreateAuthorityRequestData = {
+    body: RequestIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/authority/requests';
+};
+
+export type CreateAuthorityRequestErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type CreateAuthorityRequestError = CreateAuthorityRequestErrors[keyof CreateAuthorityRequestErrors];
+
+export type CreateAuthorityRequestResponses = {
+    /**
+     * Successful Response
+     */
+    201: AuthorityRequest;
+};
+
+export type CreateAuthorityRequestResponse = CreateAuthorityRequestResponses[keyof CreateAuthorityRequestResponses];
+
+export type GetAuthorityRequestData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Request Id
+         */
+        request_id: string;
+    };
+    query?: never;
+    url: '/v1/authority/requests/{request_id}';
+};
+
+export type GetAuthorityRequestErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type GetAuthorityRequestError = GetAuthorityRequestErrors[keyof GetAuthorityRequestErrors];
+
+export type GetAuthorityRequestResponses = {
+    /**
+     * Successful Response
+     */
+    200: AuthorityRequest;
+};
+
+export type GetAuthorityRequestResponse = GetAuthorityRequestResponses[keyof GetAuthorityRequestResponses];
+
+export type RequestResidentsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Request Id
+         */
+        request_id: string;
+    };
+    query?: never;
+    url: '/v1/authority/requests/{request_id}/residents';
+};
+
+export type RequestResidentsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RequestResidentsError = RequestResidentsErrors[keyof RequestResidentsErrors];
+
+export type RequestResidentsResponses = {
+    /**
+     * Successful Response
+     */
+    200: RequestResidents;
+};
+
+export type RequestResidentsResponse = RequestResidentsResponses[keyof RequestResidentsResponses];
+
+export type ExportRequestResidentsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Request Id
+         */
+        request_id: string;
+    };
+    query?: {
+        /**
+         * Language
+         */
+        language?: 'en' | 'te';
+    };
+    url: '/v1/authority/requests/{request_id}/residents.pdf';
+};
+
+export type ExportRequestResidentsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ExportRequestResidentsError = ExportRequestResidentsErrors[keyof ExportRequestResidentsErrors];
+
+export type ExportRequestResidentsResponses = {
+    /**
+     * Watermarked PDF of the residents the request covers
+     */
+    200: Blob | File;
+};
+
+export type ExportRequestResidentsResponse = ExportRequestResidentsResponses[keyof ExportRequestResidentsResponses];
+
+export type AdminLocalitiesData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query: {
+        /**
+         * City
+         */
+        city: string;
+    };
+    url: '/v1/admin/localities';
+};
+
+export type AdminLocalitiesErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AdminLocalitiesError = AdminLocalitiesErrors[keyof AdminLocalitiesErrors];
+
+export type AdminLocalitiesResponses = {
+    /**
+     * Response Admin Localities
+     *
+     * Successful Response
+     */
+    200: Array<LocalityRef>;
+};
+
+export type AdminLocalitiesResponse = AdminLocalitiesResponses[keyof AdminLocalitiesResponses];
+
+export type ListAuthorityOrgsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/authority-orgs';
+};
+
+export type ListAuthorityOrgsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListAuthorityOrgsError = ListAuthorityOrgsErrors[keyof ListAuthorityOrgsErrors];
+
+export type ListAuthorityOrgsResponses = {
+    /**
+     * Response List Authority Orgs
+     *
+     * Successful Response
+     */
+    200: Array<AdminAuthorityOrg>;
+};
+
+export type ListAuthorityOrgsResponse = ListAuthorityOrgsResponses[keyof ListAuthorityOrgsResponses];
+
+export type CreateAuthorityOrgData = {
+    body: OrgIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/authority-orgs';
+};
+
+export type CreateAuthorityOrgErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type CreateAuthorityOrgError = CreateAuthorityOrgErrors[keyof CreateAuthorityOrgErrors];
+
+export type CreateAuthorityOrgResponses = {
+    /**
+     * Successful Response
+     */
+    201: AdminAuthorityOrg;
+};
+
+export type CreateAuthorityOrgResponse = CreateAuthorityOrgResponses[keyof CreateAuthorityOrgResponses];
+
+export type SetAuthorityLocalitiesData = {
+    body: LocalitiesIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Org Id
+         */
+        org_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/authority-orgs/{org_id}/localities';
+};
+
+export type SetAuthorityLocalitiesErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SetAuthorityLocalitiesError = SetAuthorityLocalitiesErrors[keyof SetAuthorityLocalitiesErrors];
+
+export type SetAuthorityLocalitiesResponses = {
+    /**
+     * Successful Response
+     */
+    200: AdminAuthorityOrg;
+};
+
+export type SetAuthorityLocalitiesResponse = SetAuthorityLocalitiesResponses[keyof SetAuthorityLocalitiesResponses];
+
+export type AuthorityRequestQueueData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * State
+         */
+        state?: 'waiting' | 'open' | 'closed';
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/admin/authority-requests';
+};
+
+export type AuthorityRequestQueueErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AuthorityRequestQueueError = AuthorityRequestQueueErrors[keyof AuthorityRequestQueueErrors];
+
+export type AuthorityRequestQueueResponses = {
+    /**
+     * Successful Response
+     */
+    200: AdminAuthorityRequestPage;
+};
+
+export type AuthorityRequestQueueResponse = AuthorityRequestQueueResponses[keyof AuthorityRequestQueueResponses];
+
+export type ApproveAuthorityRequestData = {
+    body: ApproveIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Request Id
+         */
+        request_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/authority-requests/{request_id}/approve';
+};
+
+export type ApproveAuthorityRequestErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ApproveAuthorityRequestError = ApproveAuthorityRequestErrors[keyof ApproveAuthorityRequestErrors];
+
+export type ApproveAuthorityRequestResponses = {
+    /**
+     * Successful Response
+     */
+    200: AdminAuthorityRequest;
+};
+
+export type ApproveAuthorityRequestResponse = ApproveAuthorityRequestResponses[keyof ApproveAuthorityRequestResponses];
+
+export type RejectAuthorityRequestData = {
+    body: AppRoutersAuthorityReasonIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Request Id
+         */
+        request_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/authority-requests/{request_id}/reject';
+};
+
+export type RejectAuthorityRequestErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RejectAuthorityRequestError = RejectAuthorityRequestErrors[keyof RejectAuthorityRequestErrors];
+
+export type RejectAuthorityRequestResponses = {
+    /**
+     * Successful Response
+     */
+    200: AdminAuthorityRequest;
+};
+
+export type RejectAuthorityRequestResponse = RejectAuthorityRequestResponses[keyof RejectAuthorityRequestResponses];
+
+export type RevokeAuthorityRequestData = {
+    body: AppRoutersAuthorityReasonIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Request Id
+         */
+        request_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/authority-requests/{request_id}/revoke';
+};
+
+export type RevokeAuthorityRequestErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RevokeAuthorityRequestError = RevokeAuthorityRequestErrors[keyof RevokeAuthorityRequestErrors];
+
+export type RevokeAuthorityRequestResponses = {
+    /**
+     * Successful Response
+     */
+    200: AdminAuthorityRequest;
+};
+
+export type RevokeAuthorityRequestResponse = RevokeAuthorityRequestResponses[keyof RevokeAuthorityRequestResponses];
+
+export type TransparencyReportsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/transparency-reports';
+};
+
+export type TransparencyReportsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type TransparencyReportsError = TransparencyReportsErrors[keyof TransparencyReportsErrors];
+
+export type TransparencyReportsResponses = {
+    /**
+     * Response Transparency Reports
+     *
+     * Successful Response
+     */
+    200: Array<TransparencyReport>;
+};
+
+export type TransparencyReportsResponse = TransparencyReportsResponses[keyof TransparencyReportsResponses];
 
 export type HealthData = {
     body?: never;

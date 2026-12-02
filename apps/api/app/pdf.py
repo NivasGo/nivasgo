@@ -24,6 +24,9 @@ th, td { border: 0.5pt solid #DEDBD3; padding: 1.6mm 2mm; vertical-align: top; }
 td.num, th.num { text-align: right; white-space: nowrap; }
 tr.total td { font-weight: 700; background: #F7F6F2; }
 footer { position: running(footer); font-size: 8pt; color: #6B7078; }
+.wm { position: fixed; top: 38%; left: -10mm; right: -10mm; text-align: center; transform: rotate(-24deg);
+      font-size: 22pt; font-weight: 700; color: rgba(180, 35, 24, 0.16); line-height: 1.3; }
+.wm-line { color: #B42318; font-weight: 600; margin-bottom: 3mm; }
 """
 
 
@@ -32,10 +35,19 @@ def _esc(value: object) -> str:
 
 
 def table_pdf(*, title: str, subtitle: str, columns: Sequence[tuple[str, bool]], rows: Sequence[Sequence[object]],
-              footer: str, language: str, total: Sequence[object] | None = None) -> bytes:
-    """columns: (header, numeric). Values are escaped here."""
+              footer: str, language: str, total: Sequence[object] | None = None,
+              watermark: str | None = None) -> bytes:
+    """columns: (header, numeric). Values are escaped here. A `watermark` is printed diagonally across
+    every page and in a line under the title (authority exports, docs/adr/0023)."""
     from weasyprint import HTML  # imported lazily: heavy, and only PDF endpoints need it
 
+    return HTML(string=table_html(title=title, subtitle=subtitle, columns=columns, rows=rows, footer=footer,
+                                  language=language, total=total, watermark=watermark)).write_pdf()
+
+
+def table_html(*, title: str, subtitle: str, columns: Sequence[tuple[str, bool]], rows: Sequence[Sequence[object]],
+               footer: str, language: str, total: Sequence[object] | None = None,
+               watermark: str | None = None) -> str:
     head = "".join(f'<th class="{"num" if num else ""}">{_esc(h)}</th>' for h, num in columns)
     body = "".join(
         "<tr>" + "".join(f'<td class="{"num" if columns[i][1] else ""}">{_esc(v)}</td>' for i, v in enumerate(r))
@@ -43,10 +55,12 @@ def table_pdf(*, title: str, subtitle: str, columns: Sequence[tuple[str, bool]],
     if total is not None:
         body += '<tr class="total">' + "".join(
             f'<td class="{"num" if columns[i][1] else ""}">{_esc(v)}</td>' for i, v in enumerate(total)) + "</tr>"
-    doc = (f'<!doctype html><html lang="{language}"><head><meta charset="utf-8"><style>{CSS}</style></head><body>'
-           f"<footer>{_esc(footer)}</footer><h1>{_esc(title)}</h1><div class=\"sub\">{_esc(subtitle)}</div>"
-           f"<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></body></html>")
-    return HTML(string=doc).write_pdf()
+    mark = (f'<div class="wm" aria-hidden="true">{_esc(watermark)}</div><div class="wm-line">{_esc(watermark)}</div>'
+            if watermark else "")
+    foot = f"{footer} · {watermark}" if watermark else footer
+    return (f'<!doctype html><html lang="{language}"><head><meta charset="utf-8"><style>{CSS}</style></head><body>'
+            f"<footer>{_esc(foot)}</footer>{mark}<h1>{_esc(title)}</h1><div class=\"sub\">{_esc(subtitle)}</div>"
+            f"<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></body></html>")
 
 
 def generated_line(language: str, who: str) -> str:
