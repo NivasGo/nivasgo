@@ -4,6 +4,7 @@ from pathlib import Path
 import psycopg
 
 MIGRATIONS_DIR = Path(__file__).resolve().parent.parent / "db" / "migrations"
+GRANTS = Path(__file__).resolve().parent.parent / "db" / "grants.sql"
 
 
 def migrate(dsn: str, until: str | None = None) -> list[str]:
@@ -24,6 +25,10 @@ def migrate(dsn: str, until: str | None = None) -> list[str]:
             conn.execute(path.read_text())
             conn.execute("INSERT INTO schema_migrations (name) VALUES (%s)", (path.name,))
             applied_now.append(path.name)
+        # Least-privilege grants (docs/adr/0025), re-applied every run so new tables follow the same rules.
+        # Skipped by `until` (tests of old schemas), since the roles arrive with migration 021.
+        if until is None:
+            conn.execute(GRANTS.read_text())
         conn.commit()
     return applied_now
 
@@ -33,5 +38,7 @@ if __name__ == "__main__":
 
     require_startup_settings("migrate")
 
-    for name in migrate(settings.database_url):
+    # Migrations run as the schema owner (MIGRATION_DATABASE_URL); the API and worker use DATABASE_URL with a
+    # least-privilege user. Locally both are the same superuser.
+    for name in migrate(settings.migration_database_url or settings.database_url):
         print("applied", name)

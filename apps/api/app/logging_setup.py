@@ -1,5 +1,7 @@
-"""Logging with a redaction filter. Rule: OTP codes, tokens and TOTP secrets are never logged.
-Code must not pass them to loggers in the first place; this filter is the safety net."""
+"""Logging with a redaction filter. Rule: no OTP codes, tokens, TOTP secrets, passwords or personal data
+(phone numbers, emails, Aadhaar-like numbers) in logs. Code must not pass them to loggers in the first
+place; this filter is the safety net, on every handler (so records from child loggers are scrubbed too)
+and on exception tracebacks. App logs are kept 30 days (CloudWatch retention, infra/terraform)."""
 import logging
 import re
 
@@ -14,6 +16,14 @@ _PATTERNS = [
     (re.compile(r"\$argon2(?:id|i|d)\$\S+"), "[REDACTED_HASH]"),
     # otpauth:// URIs carry the TOTP secret
     (re.compile(r"otpauth://\S+"), "otpauth://[REDACTED]"),
+    # Expo push tokens identify a phone
+    (re.compile(r"Expo(?:nent)?PushToken\[[^\]]*\]"), "[REDACTED_PUSH_TOKEN]"),
+    # Email addresses
+    (re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"), "[REDACTED_EMAIL]"),
+    # Indian mobile numbers: +91 / 91 / 0 prefix optional, 10 digits starting 6-9
+    (re.compile(r"(?<![\w-])(?:\+?91[ -]?|0)?[6-9]\d{4}[ -]?\d{5}(?![\w-])"), "[REDACTED_PHONE]"),
+    # Aadhaar-like: 12 digits, optionally grouped 4-4-4 (after phones: "91" + a mobile is a phone)
+    (re.compile(r"(?<![\w-])\d{4}[ -]?\d{4}[ -]?\d{4}(?![\w-])"), "[REDACTED_ID]"),
 ]
 
 
@@ -32,6 +42,11 @@ class RedactingFilter(logging.Filter):
         cleaned = redact(message)
         if cleaned != message:
             record.msg, record.args = cleaned, None
+        if record.exc_info:  # tracebacks carry values too (e.g. a failing INSERT's parameters)
+            record.exc_text = redact(logging.Formatter().formatException(record.exc_info))
+            record.exc_info = None
+        elif record.exc_text:
+            record.exc_text = redact(record.exc_text)
         return True
 
 
@@ -44,7 +59,8 @@ def configure_logging(level: int = logging.INFO) -> None:
         return
     logging.basicConfig(level=level, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     flt = RedactingFilter()
-    for name in ("", "uvicorn", "uvicorn.error", "uvicorn.access", "app", "jobs"):
+    # Logger filters see only records made on that logger; handler filters see everything that is written.
+    for name in ("", "uvicorn", "uvicorn.error", "uvicorn.access", "app", "jobs", "psycopg", "httpx"):
         logger = logging.getLogger(name)
         logger.addFilter(flt)
         for handler in logger.handlers:

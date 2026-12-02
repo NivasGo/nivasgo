@@ -270,7 +270,10 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
     [online, withAuth, save, sendNow],
   );
 
-  const keepPhoto = useCallback((uri: string) => sealPhoto(uri), []);
+  const keepPhoto = useCallback(
+    (uri: string) => (userId ? sealPhoto(uri, userId) : Promise.reject(new Error("logged out"))),
+    [userId],
+  );
 
   const dismiss = useCallback(
     (key: string) => {

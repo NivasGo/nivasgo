@@ -32,8 +32,16 @@ function memory(): KeyValue & { data: Map<string, string> } {
 function phone(): Platform & {
   storage: ReturnType<typeof memory>;
   secrets: ReturnType<typeof memory>;
+  removedPhotos: string[];
 } {
-  return { storage: memory(), secrets: memory(), random: (n) => new Uint8Array(randomBytes(n)) };
+  const removedPhotos: string[] = [];
+  return {
+    storage: memory(),
+    secrets: memory(),
+    random: (n) => new Uint8Array(randomBytes(n)),
+    photos: { removeFor: (userId) => void removedPhotos.push(userId) },
+    removedPhotos,
+  };
 }
 
 const payment: QueueItem = {
@@ -107,9 +115,19 @@ describe("encrypted queue storage", () => {
     p.secrets.data.clear(); // a new install: a different key
     expect(await store.load("u1")).toEqual([]);
     expect(p.storage.data.has(queueName("u1"))).toBe(false);
+    expect(p.removedPhotos).toEqual(["u1"]); // its encrypted photos go with it
     p.storage.data.set(queueName("u2"), JSON.stringify([payment])); // plaintext from an older build
     expect(await store.load("u2")).toEqual([]);
     expect(p.storage.data.has(queueName("u2"))).toBe(false);
+  });
+
+  it("a readable queue keeps its photos; an empty slot removes none", async () => {
+    const p = phone();
+    const store = queueStore(p);
+    await store.save("u1", [payment]);
+    await store.load("u1");
+    await store.load("u2");
+    expect(p.removedPhotos).toEqual([]);
   });
 
   it("an empty queue leaves nothing behind", async () => {

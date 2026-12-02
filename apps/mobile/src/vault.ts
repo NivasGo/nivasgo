@@ -25,18 +25,35 @@ export const platform: Platform = {
     remove: (n) => SecureStore.deleteItemAsync(n),
   },
   random: (n) => Crypto.getRandomBytes(n),
+  photos: {
+    removeFor: (userId) => {
+      try {
+        const dir = photosOf(userId);
+        if (dir.exists) dir.delete();
+      } catch {
+        /* nothing there */
+      }
+    },
+  },
 };
 
 export const queue = queueStore(platform);
 
 const PHOTO_AAD = "nivasgo.queued-photo";
 const PHOTOS = () => new Directory(Paths.document, "queued-photos");
+/** One folder per account, so an account's photos can be removed with its queue. */
+function photosOf(userId: string) {
+  return new Directory(PHOTOS(), userId.replace(/[^0-9a-f-]/gi, ""));
+}
 
 /** Keeps an encrypted copy of a photo for a queued CCTV check; returns where it is and its real size. */
-export async function sealPhoto(sourceUri: string): Promise<{ uri: string; size: number }> {
+export async function sealPhoto(
+  sourceUri: string,
+  userId: string,
+): Promise<{ uri: string; size: number }> {
   const plain = await new File(sourceUri).bytes();
   const key = await installKey(platform);
-  const dir = PHOTOS();
+  const dir = photosOf(userId);
   if (!dir.exists) dir.create({ intermediates: true });
   const target = new File(dir, `${Crypto.randomUUID()}.bin`);
   target.create();
