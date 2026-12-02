@@ -1383,8 +1383,10 @@ export const en = {
   "authp.badge.active": "Active",
   "authp.badge.pending": "Pending",
   "authp.badge.none": "None",
-  "authp.noResidentData": "No resident information is shown here. Occupancy appears only as totals.",
-  "authp.requestHelp": "Needs a legal reference and approval by two NivasGo officers. Access is read-only and ends automatically.",
+  "authp.noResidentData":
+    "No resident information is shown here. Occupancy appears only as totals.",
+  "authp.requestHelp":
+    "Needs a legal reference and approval by two NivasGo officers. Access is read-only and ends automatically.",
   "authp.legalReference": "Legal reference / notice no.",
   "authp.purpose": "Purpose",
   "authp.purpose.missing_person": "Missing person inquiry",
@@ -1413,10 +1415,12 @@ export const en = {
   "authp.requestedAt": "Requested",
   "authp.closedBecause": "Reason: {reason}",
   "authp.residents": "Residents covered by this request ({n})",
-  "authp.readOnly": "Read-only. Use only for the stated purpose. Every view and export is logged and counted in the monthly transparency report.",
+  "authp.readOnly":
+    "Read-only. Use only for the stated purpose. Every view and export is logged and counted in the monthly transparency report.",
   "authp.nobodyFound": "Nobody in your zone matches this request.",
   "authp.now": "now",
-  "authp.queueHelp": "Two different NivasGo officers must approve; the officer who asked can never approve. Check the legal reference against the organisation and the scope against the purpose.",
+  "authp.queueHelp":
+    "Two different NivasGo officers must approve; the officer who asked can never approve. Check the legal reference against the organisation and the scope against the purpose.",
   "authp.queue.waiting": "Waiting for approval",
   "authp.queue.open": "Access open",
   "authp.queue.closed": "Closed",
@@ -1445,7 +1449,8 @@ export const en = {
   "authp.localities": "Localities it covers",
   "authp.createOrg": "Create organisation",
   "tp.title": "Transparency report",
-  "tp.intro": "How often police and officials asked NivasGo for resident details, what we approved and what was shown. Counts only; published on the 1st for the month before.",
+  "tp.intro":
+    "How often police and officials asked NivasGo for resident details, what we approved and what was shown. Counts only; published on the 1st for the month before.",
   "tp.rule1": "Every request needs a legal reference and two NivasGo officers' approval.",
   "tp.rule2": "Access is read-only and ends after 24 or 72 hours.",
   "tp.rule3": "Officers see only hostels in their own jurisdiction.",
