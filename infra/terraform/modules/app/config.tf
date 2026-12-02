@@ -68,15 +68,21 @@ locals {
 
   api_settings = merge({ for k, v in var.api_settings : k => v if v != "" }, local.api_computed_settings)
 
+  # The Next.js servers also build their Content-Security-Policy from these at runtime
+  # (packages/web-session/src/csp.ts): the storage origin, the media origin and their own https URL.
   next_computed_settings = merge(
     {
-      API_URL = "http://api.${aws_service_discovery_private_dns_namespace.this.name}:8000"
+      API_URL                = "http://api.${aws_service_discovery_private_dns_namespace.this.name}:8000"
+      S3_PUBLIC_ENDPOINT_URL = var.storage.s3_endpoint_url
+      MEDIA_PUBLIC_BASE_URL  = var.storage.media_public_base_url
     },
     var.otel_exporter_endpoint == "" ? {} : { OTEL_EXPORTER_OTLP_ENDPOINT = var.otel_exporter_endpoint },
   )
 
-  web_settings   = merge({ for k, v in var.web_settings : k => v if v != "" }, local.next_computed_settings)
-  admin_settings = merge({ for k, v in var.admin_settings : k => v if v != "" }, local.next_computed_settings)
+  web_settings = merge({ for k, v in var.web_settings : k => v if v != "" }, local.next_computed_settings,
+  { SITE_URL = "https://${var.hostnames.web}" })
+  admin_settings = merge({ for k, v in var.admin_settings : k => v if v != "" }, local.next_computed_settings,
+  { SITE_URL = "https://${var.hostnames.admin}" })
 
   ssm_parameters = merge(
     { for k, v in local.api_settings : "api/${k}" => { app = "api", key = k, value = v } },
