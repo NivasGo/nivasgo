@@ -70,6 +70,11 @@ class Settings:
     password_cooldown_seconds: int = 15 * 60
     password_reset_ttl_seconds: int = 30 * 60
     password_reset_per_email: tuple[int, int] = (3, 3600)
+    # Authority officers (docs/adr/0023): granting authority_user needs a verified email on one of these
+    # domains (suffix match: "gov.in" covers "tspolice.gov.in"). Comma-separated.
+    authority_email_domains: tuple[str, ...] = field(default_factory=lambda: tuple(
+        d.strip().lower().lstrip(".") for d in _env("AUTHORITY_EMAIL_DOMAINS", "gov.in,nic.in").split(",")
+        if d.strip()))
 
     # --- object storage (docs/adr/0012, 0014) ----------------------------------------------------
     s3_endpoint_url: str = field(default_factory=lambda: _env("S3_ENDPOINT_URL"))

@@ -305,8 +305,11 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
                     SELECT %s, id FROM localities
                     WHERE city_slug = 'hyderabad' AND slug IN ('gachibowli', 'madhapur', 'kondapur')""", (org,))
     officer = make_user(conn, "+919000019996", "Demo Inspector", "en", [])
-    conn.execute("INSERT INTO role_grants (user_id, role, authority_org_id) VALUES (%s, 'authority_user', %s)",
-                 (officer, org))
+    # Officers need a verified government email and a note on how we verified them (fictional address).
+    conn.execute("UPDATE users SET email = 'inspector@demo-police.example.gov.in', email_verified_at = now() "
+                 "WHERE id = %s", (officer,))
+    conn.execute("""INSERT INTO role_grants (user_id, role, authority_org_id, verification_note)
+                    VALUES (%s, 'authority_user', %s, 'Demo data: no real verification')""", (officer, org))
     make_user(conn, "+919000019995", "Demo Admin 2", "en", [("platform_admin", None)])
     logins += ["+919000019996  Demo Inspector: admin console, authority portal (OTP + TOTP)",
                "+919000019995  Demo Admin 2: admin console; the second approval for authority requests"]

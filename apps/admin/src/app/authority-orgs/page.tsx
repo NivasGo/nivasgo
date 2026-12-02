@@ -70,6 +70,11 @@ export default async function AuthorityOrgsPage({
                     <li key={g.id} className="flex flex-wrap items-center gap-2">
                       <span className="min-w-40">
                         {g.name ?? "—"} · ••{g.phone_last4}
+                        {g.verification_note && (
+                          <span className="block text-caption text-ink-600">
+                            {t(locale, "authp.verifiedBy", { note: g.verification_note })}
+                          </span>
+                        )}
                       </span>
                       <ReasonForm
                         action={removeOfficerAction.bind(null, g.id)}
@@ -80,19 +85,31 @@ export default async function AuthorityOrgsPage({
                     </li>
                   ))}
               </ul>
-              <form action={addOfficerAction.bind(null, o.id)} className="flex flex-wrap gap-2">
-                <input
-                  name="phone"
-                  required
-                  inputMode="tel"
-                  maxLength={14}
-                  placeholder={t(locale, "authp.officerPhone")}
-                  aria-label={t(locale, "authp.officerPhone")}
-                  className={`${input} flex-1`}
-                />
-                <button type="submit" className={btn.secondary}>
-                  {t(locale, "authp.addOfficer")}
-                </button>
+              <form action={addOfficerAction.bind(null, o.id)} className="flex flex-col gap-2">
+                <p className="text-caption text-ink-600">{t(locale, "authp.officerHelp")}</p>
+                <div className="grid gap-2 md:grid-cols-[1fr_2fr_auto]">
+                  <input
+                    name="phone"
+                    required
+                    inputMode="tel"
+                    maxLength={14}
+                    placeholder={t(locale, "authp.officerPhone")}
+                    aria-label={t(locale, "authp.officerPhone")}
+                    className={input}
+                  />
+                  <input
+                    name="verification_note"
+                    required
+                    minLength={5}
+                    maxLength={300}
+                    placeholder={t(locale, "authp.verificationNote")}
+                    aria-label={t(locale, "authp.verificationNote")}
+                    className={input}
+                  />
+                  <button type="submit" className={btn.secondary}>
+                    {t(locale, "authp.addOfficer")}
+                  </button>
+                </div>
               </form>
               {o.city_slug === city && (
                 <details>

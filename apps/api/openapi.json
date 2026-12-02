@@ -22353,7 +22353,7 @@
           "authority"
         ],
         "summary": "Request Residents",
-        "description": "The resident data the approved request covers, while its window is open (else 409\nauthority_access_closed). Every read is audited with the request; the hostel owner is told unless the\nrequest is confidential.",
+        "description": "The resident data the approved request covers, while its window is open (else 409\nauthority_access_closed), with only the fields its purpose allows. A request about one named person\nshows rows only when exactly one person matches: with more, 409 too_many_matches carries `counts`\n(matches, hostels) and nothing else; narrow it with a new request (follows_request_id) adding the mobile\nor the hostel. Every read is audited with the request; the hostel owner is told unless the request is\nconfidential.",
         "operationId": "request_residents",
         "security": [
           {
@@ -22874,7 +22874,7 @@
           "admin"
         ],
         "summary": "Create Authority Org",
-        "description": "A police station, municipal body or other authority, with the localities it covers. Officers are then\ngiven authority_user for it through POST /role-grants.",
+        "description": "A police station, municipal body or other authority, with the localities it covers. Every other\nplatform admin is emailed and it is audited. Officers are then given authority_user for it through\nPOST /role-grants (verified government email + a verification note).",
         "operationId": "create_authority_org",
         "security": [
           {
@@ -24774,6 +24774,30 @@
             "title": "Close Reason",
             "description": "Why it was rejected or revoked"
           },
+          "follows_request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follows Request Id"
+          },
+          "follows_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follows Reference",
+            "description": "REQ-<number> of the request this one narrows"
+          },
           "org": {
             "type": "string",
             "title": "Org"
@@ -24809,6 +24833,30 @@
             },
             "type": "array",
             "title": "Approvers"
+          },
+          "current_matches": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Matches",
+            "description": "People the request covers right now (number only); waiting and open requests"
+          },
+          "current_match_hostels": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Match Hostels",
+            "description": "Hostels those people stay in (number only)"
           }
         },
         "type": "object",
@@ -24833,11 +24881,15 @@
           "access_open",
           "closed_at",
           "close_reason",
+          "follows_request_id",
+          "follows_reference",
           "org",
           "org_kind",
           "requested_by",
           "confidential_reason",
-          "approvers"
+          "approvers",
+          "current_matches",
+          "current_match_hostels"
         ],
         "title": "AdminAuthorityRequest"
       },
@@ -26259,6 +26311,30 @@
             ],
             "title": "Close Reason",
             "description": "Why it was rejected or revoked"
+          },
+          "follows_request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follows Request Id"
+          },
+          "follows_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follows Reference",
+            "description": "REQ-<number> of the request this one narrows"
           }
         },
         "type": "object",
@@ -26282,7 +26358,9 @@
           "access_expires_at",
           "access_open",
           "closed_at",
-          "close_reason"
+          "close_reason",
+          "follows_request_id",
+          "follows_reference"
         ],
         "title": "AuthorityRequest"
       },
@@ -26341,20 +26419,57 @@
             "type": "string",
             "title": "Gender"
           },
-          "phone": {
+          "move_in_date": {
             "type": "string",
+            "format": "date",
+            "title": "Move In Date"
+          },
+          "police_verification": {
+            "type": "string",
+            "title": "Police Verification"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Phone"
           },
           "id_type": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Id Type"
           },
           "id_masked": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Id Masked"
           },
           "permanent_address": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Permanent Address"
           },
           "occupation": {
@@ -26380,17 +26495,26 @@
             "title": "Employer Or Institute"
           },
           "emergency_contact_name": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Emergency Contact Name"
           },
           "emergency_contact_phone": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Emergency Contact Phone"
-          },
-          "move_in_date": {
-            "type": "string",
-            "format": "date",
-            "title": "Move In Date"
           },
           "move_out_date": {
             "anyOf": [
@@ -26403,10 +26527,6 @@
               }
             ],
             "title": "Move Out Date"
-          },
-          "police_verification": {
-            "type": "string",
-            "title": "Police Verification"
           }
         },
         "type": "object",
@@ -26417,19 +26537,11 @@
           "bed",
           "full_name",
           "gender",
-          "phone",
-          "id_type",
-          "id_masked",
-          "permanent_address",
-          "occupation",
-          "employer_or_institute",
-          "emergency_contact_name",
-          "emergency_contact_phone",
           "move_in_date",
-          "move_out_date",
           "police_verification"
         ],
-        "title": "AuthorityResidentRow"
+        "title": "AuthorityResidentRow",
+        "description": "Only the fields the request's purpose allows are present (see RequestResidents.fields). A safety\ninspection gets name, gender, room, bed, move-in date and police verification; never phone, address,\nID, work or emergency contacts."
       },
       "BedEdit": {
         "properties": {
@@ -28234,6 +28346,19 @@
               }
             ],
             "title": "Authority Org Id"
+          },
+          "verification_note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Note",
+            "description": "authority_user only, required (5-300 characters): how the officer was verified, e.g. 'letter from SHO, ref ...'. Stored on the grant."
           }
         },
         "type": "object",
@@ -33121,6 +33246,20 @@
               }
             ],
             "title": "Constraint"
+          },
+          "counts": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Counts"
           }
         },
         "type": "object",
@@ -34455,6 +34594,19 @@
               }
             ],
             "title": "Confidential Reason"
+          },
+          "follows_request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follows Request Id",
+            "description": "An earlier request of your organisation this one narrows (e.g. several people matched the name; this one adds the mobile or the hostel)"
           }
         },
         "type": "object",
@@ -34477,6 +34629,36 @@
             "type": "array",
             "title": "Residents"
           },
+          "matches": {
+            "type": "integer",
+            "title": "Matches",
+            "description": "Distinct people covered (0: nobody matches; the read is still recorded)"
+          },
+          "fields": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "full_name",
+                "gender",
+                "phone",
+                "id_type",
+                "id_masked",
+                "permanent_address",
+                "occupation",
+                "employer_or_institute",
+                "emergency_contact_name",
+                "emergency_contact_phone",
+                "room",
+                "bed",
+                "move_in_date",
+                "move_out_date",
+                "police_verification"
+              ]
+            },
+            "type": "array",
+            "title": "Fields",
+            "description": "The fields this request's purpose allows, in display order"
+          },
           "notice": {
             "type": "string",
             "title": "Notice",
@@ -34487,6 +34669,8 @@
         "required": [
           "request",
           "residents",
+          "matches",
+          "fields",
           "notice"
         ],
         "title": "RequestResidents"
@@ -35181,6 +35365,18 @@
             ],
             "title": "Phone Last4",
             "description": "Last 4 mobile digits, on team listings only"
+          },
+          "verification_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Note",
+            "description": "authority_user: how the officer was verified"
           }
         },
         "type": "object",

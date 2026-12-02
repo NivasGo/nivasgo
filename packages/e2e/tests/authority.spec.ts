@@ -83,8 +83,13 @@ test("authority: zone compliance without resident data; register request with tw
   await admin.getByRole("button", { name: en("authp.createOrg") }).click();
   const card = admin.locator("section", { hasText: orgName });
   await expect(card).toBeVisible();
+  // An officer signs in first and verifies an official email (gov.in / nic.in); the admin then records
+  // how the officer was verified.
   const officerPhone = randomPhone();
+  sql(`INSERT INTO users (phone, email, email_verified_at)
+       VALUES ('${officerPhone}', 'e2e-${officerPhone.slice(-6)}@police.example.gov.in', now())`);
   await card.getByLabel(en("authp.officerPhone")).fill(officerPhone.slice(3));
+  await card.getByLabel(en("authp.verificationNote")).fill("Letter from the SHO, ref E2E/1");
   await card.getByRole("button", { name: en("authp.addOfficer") }).click();
   await expect(card).toContainText(en("authp.officers", { n: 1 }));
   await shot(admin, "admin-authority-orgs");
@@ -133,6 +138,10 @@ test("authority: zone compliance without resident data; register request with tw
     await item.getByRole("button", { name: en("authp.approve"), exact: true }).click();
     return item;
   };
+  await admin.goto(`${ADMIN_URL}/authority-requests`, { waitUntil: "networkidle" });
+  await expect(admin.locator("section", { hasText: reference })).toContainText(
+    en("authp.matchingNow"),
+  ); // approvers see how many people the request covers (a number only)
   await approveIn(admin);
   await expect(admin.locator("section", { hasText: reference })).toContainText(
     en("authp.status.waiting", { n: 1 }),

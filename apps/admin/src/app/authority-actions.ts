@@ -50,9 +50,14 @@ export async function createAuthorityRequestAction(f: FormData): Promise<void> {
       access_hours: text(f, "access_hours") === "24" ? 24 : 72,
       confidential,
       confidential_reason: confidential ? text(f, "confidential_reason") || null : null,
+      follows_request_id: text(f, "follows_request_id") || null,
     },
   });
-  if (error) redirect(`/authority/requests?error=${problemCode(error)}`);
+  const follows = text(f, "follows_request_id");
+  if (error)
+    redirect(
+      `/authority/requests?${follows ? `follows=${follows}&` : ""}error=${problemCode(error)}`,
+    );
   revalidatePath("/authority/requests");
   redirect(`/authority/requests/${data!.id}`);
 }
@@ -113,7 +118,10 @@ export async function setAuthorityLocalitiesAction(orgId: string, f: FormData): 
   );
 }
 
-/** Gives an officer the authority_user role for this organisation (they set up TOTP at first login). */
+/**
+ * Gives an officer the authority_user role for this organisation. The officer already has an account with a
+ * verified government email; the note says how we verified them. The other admins are emailed (API).
+ */
 export async function addOfficerAction(orgId: string, f: FormData): Promise<void> {
   const digits = text(f, "phone")
     .replace(/\D/g, "")
@@ -121,7 +129,12 @@ export async function addOfficerAction(orgId: string, f: FormData): Promise<void
   await run("/authority-orgs", async () =>
     createRoleGrant({
       client: await client(),
-      body: { phone: `+91${digits}`, role: "authority_user", authority_org_id: orgId },
+      body: {
+        phone: `+91${digits}`,
+        role: "authority_user",
+        authority_org_id: orgId,
+        verification_note: text(f, "verification_note") || null,
+      },
     }),
   );
 }

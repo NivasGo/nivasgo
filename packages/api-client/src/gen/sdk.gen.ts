@@ -2068,8 +2068,11 @@ export const getAuthorityRequest = <ThrowOnError extends boolean = false>(option
  * Request Residents
  *
  * The resident data the approved request covers, while its window is open (else 409
- * authority_access_closed). Every read is audited with the request; the hostel owner is told unless the
- * request is confidential.
+ * authority_access_closed), with only the fields its purpose allows. A request about one named person
+ * shows rows only when exactly one person matches: with more, 409 too_many_matches carries `counts`
+ * (matches, hostels) and nothing else; narrow it with a new request (follows_request_id) adding the mobile
+ * or the hostel. Every read is audited with the request; the hostel owner is told unless the request is
+ * confidential.
  */
 export const requestResidents = <ThrowOnError extends boolean = false>(options: Options<RequestResidentsData, ThrowOnError>): RequestResult<RequestResidentsResponses, RequestResidentsErrors, ThrowOnError> => (options.client ?? client).get<RequestResidentsResponses, RequestResidentsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2112,8 +2115,9 @@ export const listAuthorityOrgs = <ThrowOnError extends boolean = false>(options?
 /**
  * Create Authority Org
  *
- * A police station, municipal body or other authority, with the localities it covers. Officers are then
- * given authority_user for it through POST /role-grants.
+ * A police station, municipal body or other authority, with the localities it covers. Every other
+ * platform admin is emailed and it is audited. Officers are then given authority_user for it through
+ * POST /role-grants (verified government email + a verification note).
  */
 export const createAuthorityOrg = <ThrowOnError extends boolean = false>(options: Options<CreateAuthorityOrgData, ThrowOnError>): RequestResult<CreateAuthorityOrgResponses, CreateAuthorityOrgErrors, ThrowOnError> => (options.client ?? client).post<CreateAuthorityOrgResponses, CreateAuthorityOrgErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

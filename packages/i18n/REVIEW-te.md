@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 1378 to review
+## UI strings (packages/i18n/src/te.ts): 1394 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1253,6 +1253,10 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.password_personal` | Don't use your email, mobile number or name as your password. | మీ ఇమెయిల్, మొబైల్ నంబర్ లేదా పేరును పాస్‌వర్డ్‌గా వాడవద్దు. | |
 | `error.password_incorrect` | The current password is wrong. | ప్రస్తుత పాస్‌వర్డ్ తప్పు. | |
 | `error.reauth_required` | Confirm it's you: enter your password, or a code sent to your mobile. | ఇది మీరేనని నిర్ధారించండి: మీ పాస్‌వర్డ్ లేదా మీ మొబైల్‌కు వచ్చిన కోడ్ ఇవ్వండి. | |
+| `error.too_many_matches` | More than one person matches this name. Make a new request that adds the mobile or the hostel. | ఈ పేరుకు ఒకరికంటే ఎక్కువ మంది సరిపోతున్నారు. మొబైల్ లేదా హాస్టల్ జోడించి కొత్త అభ్యర్థన చేయండి. | |
+| `error.authority_email_not_government` | The officer needs a verified email on a government domain (gov.in or nic.in). They sign in and add it in their account first. | అధికారికి ప్రభుత్వ డొమైన్‌లో (gov.in లేదా nic.in) ధృవీకరించిన ఇమెయిల్ ఉండాలి. వారు ముందుగా సైన్ ఇన్ చేసి తమ ఖాతాలో దాన్ని జోడించాలి. | |
+| `error.authority_verification_note_required` | Say how the officer was verified (5 to 300 characters). | అధికారిని ఎలా ధృవీకరించారో రాయండి (5 నుంచి 300 అక్షరాలు). | |
+| `error.authority_role_conflict` | An authority officer cannot also hold a NivasGo team role. | అధికార సంస్థ అధికారి NivasGo బృందం పాత్రను కూడా కలిగి ఉండలేరు. | |
 | `reauth.title` | Confirm it's you | ఇది మీరేనని నిర్ధారించండి | |
 | `reauth.help` | To keep your account safe, enter your password or a code we send to your mobile. | మీ ఖాతా సురక్షితంగా ఉండటానికి, మీ పాస్‌వర్డ్ లేదా మీ మొబైల్‌కు మేము పంపే కోడ్ ఇవ్వండి. | |
 | `reauth.helpCode` | To keep your account safe, enter the code we send to your mobile. | మీ ఖాతా సురక్షితంగా ఉండటానికి, మీ మొబైల్‌కు మేము పంపే కోడ్ ఇవ్వండి. | |
@@ -1335,7 +1339,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `authp.closedBecause` | Reason: {reason} | కారణం: {reason} | |
 | `authp.residents` | Residents covered by this request ({n}) | ఈ అభ్యర్థన పరిధిలోని నివాసితులు ({n}) | |
 | `authp.readOnly` | Read-only. Use only for the stated purpose. Every view and export is logged and counted in the monthly transparency report. | చదవడానికి మాత్రమే. పేర్కొన్న ఉద్దేశ్యానికే వాడండి. ప్రతి వీక్షణ, ఎగుమతి నమోదవుతుంది, నెలవారీ పారదర్శకత నివేదికలో లెక్కించబడుతుంది. | |
-| `authp.nobodyFound` | Nobody in your zone matches this request. | మీ జోన్‌లో ఈ అభ్యర్థనకు సరిపోయేవారు ఎవరూ లేరు. | |
+| `authp.nobodyFound` | Nobody in your zone matches this request. This search was recorded. | మీ జోన్‌లో ఈ అభ్యర్థనకు సరిపోయేవారు ఎవరూ లేరు. ఈ శోధన నమోదైంది. | |
 | `authp.now` | now | ప్రస్తుతం | |
 | `authp.queueHelp` | Two different NivasGo officers must approve; the officer who asked can never approve. Check the legal reference against the organisation and the scope against the purpose. | ఇద్దరు వేర్వేరు NivasGo అధికారులు ఆమోదించాలి; అడిగిన అధికారి ఎప్పుడూ ఆమోదించలేరు. చట్టపరమైన రిఫరెన్స్‌ను సంస్థతో, పరిధిని ఉద్దేశ్యంతో సరిచూడండి. | |
 | `authp.queue.waiting` | Waiting for approval | ఆమోదం కోసం వేచి ఉన్నవి | |
@@ -1365,6 +1369,18 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `authp.jurisdictionName` | Jurisdiction (e.g. Madhapur Zone) | అధికార పరిధి (ఉదా. మాదాపూర్ జోన్) | |
 | `authp.localities` | Localities it covers | దాని పరిధిలోని ప్రాంతాలు | |
 | `authp.createOrg` | Create organisation | సంస్థను సృష్టించండి | |
+| `authp.colPolice` | Police verification | పోలీసు ధృవీకరణ | |
+| `authp.tooManyMatches` | {matches} people in {hostels} hostels match this name, so nothing is shown. Make a new request that adds the person's mobile or the hostel. | ఈ పేరుకు {hostels} హాస్టళ్లలో {matches} మంది సరిపోతున్నారు, అందుకే ఏమీ చూపడం లేదు. ఆ వ్యక్తి మొబైల్ లేదా హాస్టల్ జోడించి కొత్త అభ్యర్థన చేయండి. | |
+| `authp.narrow` | Make a narrower request | మరింత కచ్చితమైన అభ్యర్థన చేయండి | |
+| `authp.follows` | Narrows | దీనికి కొనసాగింపు | |
+| `authp.narrowing` | This request narrows {reference}: add the person's mobile or the hostel. | ఈ అభ్యర్థన {reference} ను కచ్చితం చేస్తుంది: ఆ వ్యక్తి మొబైల్ లేదా హాస్టల్ జోడించండి. | |
+| `authp.purposeFields` | A safety inspection shows names, rooms, beds, move-in dates and police verification only. Missing person and investigation requests also show phone, ID, address, work and emergency contact. | భద్రతా తనిఖీలో పేర్లు, గదులు, బెడ్లు, చేరిక తేదీలు, పోలీసు ధృవీకరణ మాత్రమే కనిపిస్తాయి. తప్పిపోయిన వ్యక్తి, దర్యాప్తు అభ్యర్థనల్లో ఫోన్, ID, చిరునామా, పని, అత్యవసర సంప్రదింపు కూడా కనిపిస్తాయి. | |
+| `authp.limitedFields` | Safety inspection: name, room, bed, move-in date and police verification only. | భద్రతా తనిఖీ: పేరు, గది, బెడ్, చేరిక తేదీ, పోలీసు ధృవీకరణ మాత్రమే. | |
+| `authp.matchingNow` | Matching now | ఇప్పుడు సరిపోతున్నవారు | |
+| `authp.matchCount` | {matches} people · {hostels} hostels | {matches} మంది · {hostels} హాస్టళ్లు | |
+| `authp.verificationNote` | How the officer was verified (e.g. letter from SHO, ref …) | అధికారిని ఎలా ధృవీకరించారు (ఉదా. SHO లేఖ, సంఖ్య …) | |
+| `authp.officerHelp` | The officer first signs in to NivasGo with this mobile and verifies an official email (gov.in or nic.in). Every other admin is emailed when you add an officer. | అధికారి ముందుగా ఈ మొబైల్‌తో NivasGo లో సైన్ ఇన్ చేసి అధికారిక ఇమెయిల్‌ను (gov.in లేదా nic.in) ధృవీకరించాలి. మీరు అధికారిని చేర్చినప్పుడు మిగతా అడ్మిన్లందరికీ ఇమెయిల్ వెళ్తుంది. | |
+| `authp.verifiedBy` | Verified: {note} | ధృవీకరణ: {note} | |
 | `tp.title` | Transparency report | పారదర్శకత నివేదిక | |
 | `tp.intro` | How often police and officials asked NivasGo for resident details, what we approved and what was shown. Counts only; published on the 1st for the month before. | పోలీసులు, అధికారులు NivasGoని నివాసితుల వివరాల కోసం ఎన్నిసార్లు అడిగారు, మేము ఏవి ఆమోదించాము, ఏమి చూపించాము. సంఖ్యలు మాత్రమే; ప్రతి నెల 1వ తేదీన గత నెలది ప్రచురిస్తాము. | |
 | `tp.rule1` | Every request needs a legal reference and two NivasGo officers' approval. | ప్రతి అభ్యర్థనకు చట్టపరమైన రిఫరెన్స్, ఇద్దరు NivasGo అధికారుల ఆమోదం అవసరం. | |

@@ -5,8 +5,10 @@
   never returned (404).
 - Compliance views carry no resident information: documents, CCTV, badge, bed totals.
 - Resident data only through `disclose()`: an approved request whose window is open. What it returns is
-  recorded per stay (`authority_disclosures`), audited, and the hostel owner is told the first time (unless
-  the request is confidential, with a reason).
+  recorded per stay (`authority_disclosures`, with the fields shown), audited, and the hostel owner is told the
+  first time (unless the request is confidential, with a reason).
+- Data minimisation: a request about one named person shows rows only when exactly one resident matches
+  (409 too_many_matches with counts otherwise); a safety inspection sees fewer fields (`fields_for`).
 - Exports are PDFs watermarked with the organisation, the officer, REQ-number, the time and the export id;
   each one is recorded with its sha256 (`authority_exports`).
 - `expire()` (worker, every 10 minutes) closes requests nobody decided in 7 days and windows that ended;
@@ -25,6 +27,7 @@ from pydantic import BaseModel, Field
 
 from app import pdf
 from app.auth import CurrentUser, audit
+from app.config import settings
 from app.errors import ApiError
 from app.notifications import notify
 from app.pdf import IST
@@ -38,6 +41,17 @@ EXPORTS_PER_HOUR = (20, 3600)
 VIEWS_PER_HOUR = (120, 3600)
 REQUESTS_PER_DAY = (20, 24 * 3600)
 PERSON_LOOKBACK_DAYS = 365  # a named person: current stays, or moved out within the last year
+
+# What each purpose may see (the same list is in the database: authority_fields_for()). A safety inspection
+# sees who is in which bed and whether police verification is done; nothing to contact or identify them by.
+SAFETY_FIELDS = ("full_name", "gender", "room", "bed", "move_in_date", "police_verification")
+FULL_FIELDS = ("full_name", "gender", "phone", "id_type", "id_masked", "permanent_address", "occupation",
+               "employer_or_institute", "emergency_contact_name", "emergency_contact_phone", "room", "bed",
+               "move_in_date", "move_out_date", "police_verification")
+
+
+def fields_for(purpose: str) -> tuple[str, ...]:
+    return SAFETY_FIELDS if purpose == "safety_inspection" else FULL_FIELDS
 
 
 def reference(number: int) -> str:
@@ -94,7 +108,32 @@ def create_org(conn: psycopg.Connection, user: CurrentUser, body: dict) -> dict:
                      (org["id"], lid, user.id))
     audit(conn, user.id, "authority.org_create", "authority_org", str(org["id"]),
           {"kind": body["kind"], "localities": [str(x) for x in dict.fromkeys(body["locality_ids"])]})
-    return load_org(conn, org["id"])
+    created = load_org(conn, org["id"])
+    tell_other_admins(conn, user, "admin.authority_org_created", {"org": created["name"]},
+                      dedupe=f"authority-org:{org['id']}")
+    return created
+
+
+def is_government_email(email: str | None) -> bool:
+    """Suffix match on the domain: "gov.in" covers "tspolice.gov.in" but not "notgov.in"."""
+    domain = (email or "").rsplit("@", 1)[-1].lower() if email and "@" in email else ""
+    return bool(domain) and any(domain == d or domain.endswith("." + d) for d in settings.authority_email_domains)
+
+
+def tell_other_admins(conn: psycopg.Connection, actor: CurrentUser, event_key: str, variables: dict[str, str],
+                      *, dedupe: str) -> int:
+    """Email every other active platform_admin with a verified email (organisation created, officer added),
+    so no one sets up authority access alone. Returns how many were told."""
+    admins = conn.execute(
+        """SELECT DISTINCT u.id, u.email, u.language FROM role_grants g JOIN users u ON u.id = g.user_id
+           WHERE g.role = 'platform_admin' AND g.revoked_at IS NULL AND u.active AND u.id <> %s
+             AND u.email IS NOT NULL AND u.email_verified_at IS NOT NULL""", (actor.id,)).fetchall()
+    by = actor.name or f"••{actor.phone[-4:]}"
+    for a in admins:
+        notify(conn, event_key=event_key, channels=["email_ses"], language=a["language"],
+               variables=variables | {"by": by}, to_email=a["email"], user_id=a["id"],
+               dedupe_key=f"{dedupe}:{a['id']}")
+    return len(admins)
 
 
 def set_localities(conn: psycopg.Connection, user: CurrentUser, org_id: UUID, locality_ids: list[UUID]) -> dict:
@@ -180,8 +219,10 @@ SELECT r.id, r.number, r.org_id, r.requested_by, r.scope, r.property_id, p.name 
        r.confidential_reason, r.status,
        (SELECT count(*) FROM authority_request_approvals a WHERE a.request_id = r.id)::int AS approvals,
        r.requested_at, r.approved_at, r.access_expires_at,
-       (r.status = 'approved' AND r.access_expires_at > now()) AS access_open, r.closed_at, r.close_reason
+       (r.status = 'approved' AND r.access_expires_at > now()) AS access_open, r.closed_at, r.close_reason,
+       r.follows_request_id, f.number AS follows_number
 FROM authority_requests r
+LEFT JOIN authority_requests f ON f.id = r.follows_request_id
 LEFT JOIN properties p ON p.id = r.property_id
 LEFT JOIN localities l ON l.id = p.locality_id"""
 
@@ -197,24 +238,29 @@ def create_request(conn: psycopg.Connection, user: CurrentUser, org: dict, body:
         raise ApiError(422, "authority_person_required")
     if body.get("confidential") and len((body.get("confidential_reason") or "").strip()) < 5:
         raise ApiError(422, "authority_confidential_reason_required")
+    if body.get("follows_request_id"):
+        load_request(conn, body["follows_request_id"], org_id=org["id"])  # your organisation's, else 404
     if body.get("property_id") and not conn.execute(
             "SELECT 1 FROM authority_properties WHERE org_id = %s AND property_id = %s",
             (org["id"], body["property_id"])).fetchone():
         raise ApiError(404, "property_not_found")
     row = conn.execute(
         """INSERT INTO authority_requests (org_id, requested_by, scope, property_id, person_name, person_phone,
-                                           purpose, legal_reference, access_hours, confidential, confidential_reason)
-           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id""",
+                                           purpose, legal_reference, access_hours, confidential, confidential_reason,
+                                           follows_request_id)
+           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id""",
         (org["id"], user.id, scope, body.get("property_id"),
          " ".join(body["person_name"].split()) if body.get("person_name") else None, body.get("person_phone"),
          body["purpose"], " ".join(body["legal_reference"].split()), body["access_hours"],
          bool(body.get("confidential")),
-         (body.get("confidential_reason") or "").strip() or None if body.get("confidential") else None)).fetchone()
+         (body.get("confidential_reason") or "").strip() or None if body.get("confidential") else None,
+         body.get("follows_request_id"))).fetchone()
     req = load_request(conn, row["id"], org_id=org["id"])
     audit(conn, user.id, "authority.request_create", "authority_request", str(req["id"]),
           {"reference": reference(req["number"]), "scope": scope, "purpose": body["purpose"],
            "property_id": str(body.get("property_id") or ""), "access_hours": body["access_hours"],
-           "confidential": bool(body.get("confidential"))})
+           "confidential": bool(body.get("confidential")),
+           "follows": reference(req["follows_number"]) if req["follows_number"] else None})
     return req
 
 
@@ -254,8 +300,12 @@ ADMIN_STATES = {
 }
 
 
-def _admin_shape(row: dict) -> dict:
-    return row | {"requested_by": row["requested_by_name"]}
+def _admin_shape(conn: psycopg.Connection, row: dict) -> dict:
+    """Waiting and open requests carry how many people (and hostels) match right now: numbers only."""
+    live = row["status"] == "requested" or row["access_open"]
+    counts = match_counts(conn, row) if live else {"matches": None, "hostels": None}
+    return row | {"requested_by": row["requested_by_name"], "current_matches": counts["matches"],
+                  "current_match_hostels": counts["hostels"]}
 
 
 def admin_request_rows(conn: psycopg.Connection, *, state: str, after: list | None, limit: int) -> list[dict]:
@@ -267,14 +317,14 @@ def admin_request_rows(conn: psycopg.Connection, *, state: str, after: list | No
               AND (%(a)s::timestamptz IS NULL OR (y.requested_at, y.id) {cmp} (%(a)s, %(i)s::uuid))
             ORDER BY y.requested_at {order}, y.id {order} LIMIT %(n)s""",  # noqa: S608
         {"a": after[0] if after else None, "i": after[1] if after else None, "n": limit}).fetchall()
-    return [_admin_shape(r) for r in rows]
+    return [_admin_shape(conn, r) for r in rows]
 
 
 def admin_request(conn: psycopg.Connection, request_id: UUID) -> dict:
     row = conn.execute(f"{ADMIN_REQUEST_SELECT} WHERE x.id = %s", (request_id,)).fetchone()  # noqa: S608
     if not row:
         raise ApiError(404, "authority_request_not_found")
-    return _admin_shape(row)
+    return _admin_shape(conn, row)
 
 
 def approve(conn: psycopg.Connection, user: CurrentUser, request_id: UUID, note: str | None) -> None:
@@ -317,9 +367,9 @@ def close(conn: psycopg.Connection, user: CurrentUser, request_id: UUID, status:
 # --- disclosure -------------------------------------------------------------------------------------
 
 RESIDENT_SELECT = """
-SELECT s.id AS stay_id, p.id AS property_id, p.operator_id, p.name AS property, l.name AS locality,
-       r.label AS room, b.label AS bed, res.full_name, res.gender, res.phone, res.id_type::text AS id_type,
-       res.id_masked, res.permanent_address, res.occupation, res.employer_or_institute,
+SELECT s.id AS stay_id, res.id AS resident_id, p.id AS property_id, p.operator_id, p.name AS property,
+       l.name AS locality, r.label AS room, b.label AS bed, res.full_name, res.gender, res.phone,
+       res.id_type::text AS id_type, res.id_masked, res.permanent_address, res.occupation, res.employer_or_institute,
        res.emergency_contact_name, res.emergency_contact_phone, s.move_in_date, s.move_out_date,
        res.police_verification::text AS police_verification
 FROM stays s
@@ -331,38 +381,74 @@ JOIN localities l ON l.id = p.locality_id
 JOIN authority_properties ap ON ap.property_id = p.id AND ap.org_id = %(org)s"""
 
 
-def _resident_rows(conn: psycopg.Connection, req: dict) -> list[dict]:
-    if req["scope"] == "register":  # the hostel's current residents
-        return conn.execute(
-            f"""{RESIDENT_SELECT} WHERE p.id = %(property)s AND s.move_out_date IS NULL
-                ORDER BY r.label, b.label""",  # noqa: S608
-            {"org": req["org_id"], "property": req["property_id"]}).fetchall()
-    # One named person: same name (spacing and case ignored), the phone too if given, in this jurisdiction
-    # (or the named hostel), staying now or moved out within the last year.
+def _match(req: dict) -> tuple[str, dict]:
+    """The WHERE clause and parameters for the stays a request covers.
+
+    - register: the hostel's current residents.
+    - person: the same name (spacing and case ignored), the phone too if given, in this jurisdiction (or the
+      named hostel), staying now or moved out within the last year. A safety inspection looks at who is
+      staying now only."""
+    params = {"org": req["org_id"], "property": req["property_id"]}
+    if req["scope"] == "register":
+        return "WHERE p.id = %(property)s AND s.move_out_date IS NULL", params
+    return ("""WHERE lower(regexp_replace(btrim(res.full_name), '\\s+', ' ', 'g')) = %(name)s
+                 AND (%(phone)s::text IS NULL OR res.phone = %(phone)s)
+                 AND (%(property)s::uuid IS NULL OR p.id = %(property)s)
+                 AND (s.move_out_date IS NULL
+                      OR (%(past)s AND s.move_out_date >= current_date - %(days)s))""",
+            params | {"name": _norm_name(req["person_name"] or ""), "phone": req["person_phone"],
+                      "past": req["purpose"] != "safety_inspection", "days": PERSON_LOOKBACK_DAYS})
+
+
+def match_counts(conn: psycopg.Connection, req: dict) -> dict[str, int]:
+    """How many distinct residents (and hostels) a request covers right now. Numbers only: approvers see
+    this before approving, and an officer gets it with 409 too_many_matches."""
+    where, params = _match(req)
     return conn.execute(
-        f"""{RESIDENT_SELECT}
-            WHERE lower(regexp_replace(btrim(res.full_name), '\\s+', ' ', 'g')) = %(name)s
-              AND (%(phone)s::text IS NULL OR res.phone = %(phone)s)
-              AND (%(property)s::uuid IS NULL OR p.id = %(property)s)
-              AND (s.move_out_date IS NULL OR s.move_out_date >= current_date - %(days)s)
-            ORDER BY s.move_in_date DESC""",  # noqa: S608
-        {"org": req["org_id"], "name": _norm_name(req["person_name"] or ""), "phone": req["person_phone"],
-         "property": req["property_id"], "days": PERSON_LOOKBACK_DAYS}).fetchall()
+        f"""SELECT count(DISTINCT x.resident_id)::int AS matches, count(DISTINCT x.property_id)::int AS hostels
+            FROM ({RESIDENT_SELECT} {where}) x""", params).fetchone()  # noqa: S608
 
 
-def disclose(conn: psycopg.Connection, user: CurrentUser, req: dict, *, via: Literal["view", "export"]) -> list[dict]:
-    """The rows an open request covers. Records each stay disclosed, audits the read, and tells each
-    hostel's owner the first time its residents are disclosed under this request (unless confidential)."""
+def _resident_rows(conn: psycopg.Connection, req: dict) -> list[dict]:
+    where, params = _match(req)
+    order = "ORDER BY r.label, b.label" if req["scope"] == "register" else "ORDER BY s.move_in_date DESC"
+    return conn.execute(f"{RESIDENT_SELECT} {where} {order}", params).fetchall()  # noqa: S608
+
+
+def _visible(row: dict, fields: tuple[str, ...]) -> dict:
+    """Only what the purpose allows; the other keys are absent, not null."""
+    return {"property": row["property"], "locality": row["locality"], **{f: row[f] for f in fields}}
+
+
+def disclose(conn: psycopg.Connection, user: CurrentUser, req: dict, *, via: Literal["view", "export"]) -> dict:
+    """The rows an open request covers, limited to the fields its purpose allows.
+
+    Records each stay disclosed (with the fields), audits the read, and tells each hostel's owner the first
+    time its residents are disclosed under this request (unless confidential). A request about one named
+    person shows rows only when exactly one resident matches; with more, the read is audited with the counts
+    and the officer gets 409 too_many_matches (counts only). No match is a read too: audited, nothing shown.
+    Returns {"rows", "matches", "fields"}."""
     if not req["access_open"]:
         raise ApiError(409, "authority_access_closed")
+    fields = fields_for(req["purpose"])
     rows = _resident_rows(conn, req)
+    people = {r["resident_id"] for r in rows}
+    hostels = {r["property_id"] for r in rows}
+    detail = {"reference": reference(req["number"]), "matches": len(people), "hostels": len(hostels),
+              "purpose": req["purpose"]}
+    if req["scope"] == "person" and len(people) > 1:
+        audit(conn, user.id, f"authority.residents_{via}", "authority_request", str(req["id"]),
+              detail | {"rows": 0, "outcome": "too_many_matches"})
+        conn.commit()  # keep the audit row (and the rate-limit hit): the error below rolls back otherwise
+        raise ApiError(409, "too_many_matches", counts={"matches": len(people), "hostels": len(hostels)})
     new_properties: dict[UUID, dict] = {}
     for r in rows:
         seen_before = conn.execute("SELECT 1 FROM authority_disclosures WHERE request_id = %s AND property_id = %s",
                                    (req["id"], r["property_id"])).fetchone()
         inserted = conn.execute(
-            """INSERT INTO authority_disclosures (request_id, stay_id, property_id) VALUES (%s, %s, %s)
-               ON CONFLICT DO NOTHING RETURNING stay_id""", (req["id"], r["stay_id"], r["property_id"])).fetchone()
+            """INSERT INTO authority_disclosures (request_id, stay_id, property_id, resident_id, fields)
+               VALUES (%s, %s, %s, %s, %s) ON CONFLICT DO NOTHING RETURNING stay_id""",
+            (req["id"], r["stay_id"], r["property_id"], r["resident_id"], list(fields))).fetchone()
         if inserted and not seen_before:
             new_properties[r["property_id"]] = r
     if not req["confidential"]:
@@ -370,9 +456,9 @@ def disclose(conn: psycopg.Connection, user: CurrentUser, req: dict, *, via: Lit
         for r in new_properties.values():
             _tell_owners(conn, r, org["name"], reference(req["number"]))
     audit(conn, user.id, f"authority.residents_{via}", "authority_request", str(req["id"]),
-          {"reference": reference(req["number"]), "rows": len(rows),
-           "properties": sorted({str(r["property_id"]) for r in rows})})
-    return rows
+          detail | {"rows": len(rows), "outcome": "shown" if rows else "no_match", "fields": list(fields),
+                    "properties": sorted(str(p) for p in hostels)})
+    return {"rows": [_visible(r, fields) for r in rows], "matches": len(people), "fields": list(fields)}
 
 
 def _tell_owners(conn: psycopg.Connection, row: dict, org: str, ref: str) -> None:
@@ -444,27 +530,45 @@ def compliance_pdf(conn: psycopg.Connection, user: CurrentUser, org: dict, rows:
                           data=data, ref=None)
 
 
-def residents_pdf(conn: psycopg.Connection, user: CurrentUser, org: dict, req: dict, rows: list[dict],
+# Residents PDF columns: (label, the fields it needs, value). A column appears only when the purpose allows
+# every field it needs.
+RESIDENT_COLUMNS = (
+    ("AUTH_COL_HOSTEL", (), lambda r, lb: f"{r['property']} · {r['locality']}"),
+    ("COL_ROOM_BED", ("room", "bed"), lambda r, lb: f"{r['room']} {r['bed']}"),
+    ("COL_NAME", ("full_name",), lambda r, lb: r["full_name"]),
+    ("COL_GENDER", ("gender",), lambda r, lb: r["gender"]),
+    ("COL_PHONE", ("phone",), lambda r, lb: r["phone"]),
+    ("COL_ID", ("id_type", "id_masked"), lambda r, lb: f"{r['id_type']} {r['id_masked']}"),
+    ("COL_ADDRESS", ("permanent_address",), lambda r, lb: r["permanent_address"]),
+    ("COL_WORK", ("occupation", "employer_or_institute"),
+     lambda r, lb: " · ".join(x for x in (r["occupation"], r["employer_or_institute"]) if x)),
+    ("COL_EMERGENCY", ("emergency_contact_name", "emergency_contact_phone"),
+     lambda r, lb: f"{r['emergency_contact_name']} {r['emergency_contact_phone']}"),
+    ("COL_MOVE_IN", ("move_in_date",), lambda r, lb: f"{r['move_in_date']:%d %b %Y}"),
+    ("AUTH_COL_MOVE_OUT", ("move_out_date",),
+     lambda r, lb: f"{r['move_out_date']:%d %b %Y}" if r["move_out_date"] else "—"),
+    ("COL_POLICE", ("police_verification",), lambda r, lb: lb(f"POLICE_{r['police_verification'].upper()}")),
+)
+
+
+def residents_pdf(conn: psycopg.Connection, user: CurrentUser, org: dict, req: dict, shown: dict,
                   language: str) -> Response:
+    """`shown` is what disclose() returned: the rows already limited to the purpose's fields."""
     export_id = uuid.uuid4()
     ref = reference(req["number"])
     lbl = lambda k: label(k, language)  # noqa: E731
+    allowed = set(shown["fields"])
+    cols = [c for c in RESIDENT_COLUMNS if set(c[1]) <= allowed]
     data = pdf.table_pdf(
         title=f"{lbl('AUTH_RESIDENTS_TITLE')} · {ref}",
         subtitle=f"{org['name']} · {req['legal_reference']}",
         language=language,
-        columns=[(lbl(k), False) for k in ("AUTH_COL_HOSTEL", "COL_ROOM_BED", "COL_NAME", "COL_PHONE", "COL_GENDER",
-                                           "COL_ID", "COL_ADDRESS", "COL_WORK", "COL_EMERGENCY", "COL_MOVE_IN",
-                                           "AUTH_COL_MOVE_OUT")],
-        rows=[[f"{r['property']} · {r['locality']}", f"{r['room']} {r['bed']}", r["full_name"], r["phone"],
-               r["gender"], f"{r['id_type']} {r['id_masked']}", r["permanent_address"],
-               " · ".join(x for x in (r["occupation"], r["employer_or_institute"]) if x),
-               f"{r['emergency_contact_name']} {r['emergency_contact_phone']}", f"{r['move_in_date']:%d %b %Y}",
-               f"{r['move_out_date']:%d %b %Y}" if r["move_out_date"] else "—"] for r in rows],
+        columns=[(lbl(k), False) for k, _, _ in cols],
+        rows=[[value(r, lbl) for _, _, value in cols] for r in shown["rows"]],
         footer=org["name"],
         watermark=_watermark(language, org=org["name"], officer=_officer(user), ref=ref, export_id=export_id))
     return _record_export(conn, user, org, export_id=export_id, kind="residents", request_id=req["id"],
-                          rows=len(rows), data=data, ref=ref)
+                          rows=len(shown["rows"]), data=data, ref=ref)
 
 
 # --- worker jobs ------------------------------------------------------------------------------------

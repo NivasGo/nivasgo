@@ -1332,6 +1332,13 @@ export const en = {
   "error.password_personal": "Don't use your email, mobile number or name as your password.",
   "error.password_incorrect": "The current password is wrong.",
   "error.reauth_required": "Confirm it's you: enter your password, or a code sent to your mobile.",
+  "error.too_many_matches":
+    "More than one person matches this name. Make a new request that adds the mobile or the hostel.",
+  "error.authority_email_not_government":
+    "The officer needs a verified email on a government domain (gov.in or nic.in). They sign in and add it in their account first.",
+  "error.authority_verification_note_required":
+    "Say how the officer was verified (5 to 300 characters).",
+  "error.authority_role_conflict": "An authority officer cannot also hold a NivasGo team role.",
   "reauth.title": "Confirm it's you",
   "reauth.help": "To keep your account safe, enter your password or a code we send to your mobile.",
   "reauth.helpCode": "To keep your account safe, enter the code we send to your mobile.",
@@ -1417,7 +1424,7 @@ export const en = {
   "authp.residents": "Residents covered by this request ({n})",
   "authp.readOnly":
     "Read-only. Use only for the stated purpose. Every view and export is logged and counted in the monthly transparency report.",
-  "authp.nobodyFound": "Nobody in your zone matches this request.",
+  "authp.nobodyFound": "Nobody in your zone matches this request. This search was recorded.",
   "authp.now": "now",
   "authp.queueHelp":
     "Two different NivasGo officers must approve; the officer who asked can never approve. Check the legal reference against the organisation and the scope against the purpose.",
@@ -1448,6 +1455,22 @@ export const en = {
   "authp.jurisdictionName": "Jurisdiction (e.g. Madhapur Zone)",
   "authp.localities": "Localities it covers",
   "authp.createOrg": "Create organisation",
+  "authp.colPolice": "Police verification",
+  "authp.tooManyMatches":
+    "{matches} people in {hostels} hostels match this name, so nothing is shown. Make a new request that adds the person's mobile or the hostel.",
+  "authp.narrow": "Make a narrower request",
+  "authp.follows": "Narrows",
+  "authp.narrowing": "This request narrows {reference}: add the person's mobile or the hostel.",
+  "authp.purposeFields":
+    "A safety inspection shows names, rooms, beds, move-in dates and police verification only. Missing person and investigation requests also show phone, ID, address, work and emergency contact.",
+  "authp.limitedFields":
+    "Safety inspection: name, room, bed, move-in date and police verification only.",
+  "authp.matchingNow": "Matching now",
+  "authp.matchCount": "{matches} people · {hostels} hostels",
+  "authp.verificationNote": "How the officer was verified (e.g. letter from SHO, ref …)",
+  "authp.officerHelp":
+    "The officer first signs in to NivasGo with this mobile and verifies an official email (gov.in or nic.in). Every other admin is emailed when you add an officer.",
+  "authp.verifiedBy": "Verified: {note}",
   "tp.title": "Transparency report",
   "tp.intro":
     "How often police and officials asked NivasGo for resident details, what we approved and what was shown. Counts only; published on the 1st for the month before.",

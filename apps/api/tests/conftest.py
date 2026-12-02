@@ -97,6 +97,8 @@ def make_user(db, phone, name=None, grants=(), *, client="web", mfa=False, email
     verified email unless one is given (email=False: none), since a listing needs one to go live."""
     if email is None and any(r == "owner" for r, _ in grants):
         email = f"owner{phone[-6:]}@example.com"
+    if email is None and any(r == "authority_user" for r, _ in grants):  # officers need a government email
+        email = f"officer{phone[-6:]}@police.example.gov.in"
     uid = db.execute(
         """INSERT INTO users (phone, name, email, email_verified_at, terms_version, terms_accepted_at,
                               privacy_version, privacy_accepted_at)
@@ -105,9 +107,11 @@ def make_user(db, phone, name=None, grants=(), *, client="web", mfa=False, email
     if password:
         db.execute("UPDATE users SET password_hash = %s WHERE id = %s", (_passwords.hash_password(password), uid))
     for role, scope_id in grants:  # operator id, or the authority org id for authority_user
-        db.execute("INSERT INTO role_grants (user_id, role, operator_id, authority_org_id) VALUES (%s, %s, %s, %s)",
-                   (uid, role, None if role == "authority_user" else scope_id,
-                    scope_id if role == "authority_user" else None))
+        officer = role == "authority_user"
+        db.execute("""INSERT INTO role_grants (user_id, role, operator_id, authority_org_id, verification_note)
+                      VALUES (%s, %s, %s, %s, %s)""",
+                   (uid, role, None if officer else scope_id, scope_id if officer else None,
+                    "Letter from the SHO, ref TEST/1" if officer else None))
     with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
         privileged = any(r in ("platform_admin", "support", "finance", "moderator", "authority_user")
                          for r, _ in grants)

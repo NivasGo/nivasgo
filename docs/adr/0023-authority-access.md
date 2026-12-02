@@ -25,6 +25,20 @@ police, municipal or other). Platform admins create organisations and give offic
 30-minute idle timeout. Officers use the admin console, which shows them only the authority portal
 (authority-navy chrome) and nothing else.
 
+**Officer onboarding.**
+
+- The officer signs in first and verifies an email on a government domain. The list is
+  `AUTHORITY_EMAIL_DOMAINS` (default `gov.in,nic.in`), matched as a suffix of the domain, so `gov.in`
+  covers `tspolice.gov.in` but not `notgov.in`. Granting `authority_user` to anyone else is refused
+  (422 `authority_email_not_government`); the grant never creates an account for an officer.
+- The grant needs a note on how the officer was verified (5–300 characters, e.g. "letter from SHO,
+  ref …"), stored on the grant (`role_grants.verification_note`, a database CHECK).
+- Creating an organisation or granting `authority_user` emails every other active platform admin and is
+  audited (`authority.org_create`, `authority.officer_grant`), so no one sets up police access alone.
+- The database refuses a person holding `authority_user` together with any platform role
+  (platform_admin, support, finance, moderator), in either order, and an `authority_user` grant without a
+  verified email.
+
 **Jurisdiction = localities.** An organisation covers a set of localities (`authority_jurisdictions`);
 a hostel is in it when its locality is (`authority_properties` view). Every authority query joins that
 view, so a hostel outside it, or another organisation's request, is a 404. A database trigger also
@@ -52,7 +66,22 @@ a watermarked PDF.
   - **One hostel register:** the hostel's current residents.
   - **One named person:** the full name (spacing and case ignored), optionally the mobile, optionally
     one hostel. It matches stays in the jurisdiction that are current or ended within the last 12
-    months.
+    months (current stays only for a safety inspection).
+- **One named person means one resident.** Rows are shown only when the request matches exactly one
+  distinct resident (`residents.id`; several stays of that person are fine).
+  - With more than one, the officer gets 409 `too_many_matches` with only the number of people and of
+    hostels, nothing else, and no disclosure rows are written. They narrow it with a **new** request
+    that adds the mobile or the hostel and references the first (`follows_request_id`, same
+    organisation only, a trigger); it needs two approvals like any other.
+  - With none, the officer is told so; the read is still audited.
+  - Approvers see the current match count (numbers only) on waiting and open requests before approving.
+  - A trigger refuses disclosure rows for a second resident under a one-person request.
+- **Fields follow the purpose.** A safety inspection shows name, gender, room, bed, move-in date and
+  police verification status: never phone, permanent address, ID type, masked ID, occupation, employer
+  or emergency contacts. Missing person and investigation requests keep the full set. The same rule
+  applies to the screen, the PDF export and the disclosure record (`authority_disclosures.fields`); the
+  list is in the database (`authority_fields_for()`) and a trigger refuses a disclosure with more fields
+  than the purpose allows.
 - **Access.** 24 or 72 hours, read-only. Numbered `REQ-<n>`; never edited or deleted (database
   triggers).
 - **Two-person approval.** Two different NivasGo platform admins must approve, and the requester never

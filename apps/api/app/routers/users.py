@@ -8,8 +8,10 @@ from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 
 from app import accounts
+from app import authority as au
 from app.auth import (
     OPERATOR_ROLES,
+    PLATFORM_ROLES,
     PRIVILEGED_ROLES,
     CurrentUser,
     active_operator,
@@ -243,6 +245,10 @@ class GrantIn(BaseModel):
     role: Role
     operator_id: UUID | None = None
     authority_org_id: UUID | None = None
+    verification_note: str | None = Field(
+        default=None, max_length=300,
+        description="authority_user only, required (5-300 characters): how the officer was verified, e.g. "
+                    "'letter from SHO, ref ...'. Stored on the grant.")
 
 
 class RoleGrant(BaseModel):
@@ -255,13 +261,15 @@ class RoleGrant(BaseModel):
     revoked_at: datetime | None
     name: str | None = Field(default=None, description="The person's name, on team listings only")
     phone_last4: str | None = Field(default=None, description="Last 4 mobile digits, on team listings only")
+    verification_note: str | None = Field(default=None, description="authority_user: how the officer was verified")
 
 
 class RevokeIn(BaseModel):
     reason: str = Field(min_length=5)
 
 
-GRANT_COLUMNS = "id, user_id, role::text AS role, operator_id, authority_org_id, granted_at, revoked_at"
+GRANT_COLUMNS = ("id, user_id, role::text AS role, operator_id, authority_org_id, granted_at, revoked_at, "
+                 "verification_note")
 
 
 def _may_manage(user: CurrentUser, role: str, operator_id: UUID | None) -> bool:
@@ -279,15 +287,41 @@ def create_role_grant(body: GrantIn, user: CurrentUser = Depends(require("platfo
     if (body.role in OPERATOR_ROLES) != (body.operator_id is not None) or \
             (body.role == "authority_user") != (body.authority_org_id is not None):
         raise ApiError(422, "grant_invalid")
-    target = conn.execute("SELECT id FROM users WHERE phone = %s", (body.phone,)).fetchone() or conn.execute(
-        "INSERT INTO users (phone) VALUES (%s) RETURNING id", (body.phone,)).fetchone()
+    officer = body.role == "authority_user"
+    note = " ".join((body.verification_note or "").split()) or None
+    if officer:
+        # docs/adr/0023: an officer already has an account with a verified government email, and we record
+        # how we verified them. The account is never created here for an officer.
+        if not note or len(note) < 5:
+            raise ApiError(422, "authority_verification_note_required")
+        org = au.load_org(conn, body.authority_org_id)
+        target = conn.execute("SELECT id, name, phone, email, email_verified_at FROM users WHERE phone = %s",
+                              (body.phone,)).fetchone()
+        if not target or not target["email_verified_at"] or not au.is_government_email(target["email"]):
+            raise ApiError(422, "authority_email_not_government")
+    else:
+        note = None
+        target = conn.execute("SELECT id FROM users WHERE phone = %s", (body.phone,)).fetchone() or conn.execute(
+            "INSERT INTO users (phone) VALUES (%s) RETURNING id", (body.phone,)).fetchone()
+    # An officer is never also on the NivasGo team (the database refuses it too).
+    clash = PLATFORM_ROLES if officer else (("authority_user",) if body.role in PLATFORM_ROLES else ())
+    if clash and conn.execute(
+            "SELECT 1 FROM role_grants WHERE user_id = %s AND revoked_at IS NULL AND role::text = ANY(%s)",
+            (target["id"], list(clash))).fetchone():
+        raise ApiError(409, "authority_role_conflict")
     row = conn.execute(
-        f"""INSERT INTO role_grants (user_id, role, operator_id, authority_org_id, granted_by)
-            VALUES (%s, %s, %s, %s, %s) RETURNING {GRANT_COLUMNS}""",
-        (target["id"], body.role, body.operator_id, body.authority_org_id, user.id)).fetchone()
+        f"""INSERT INTO role_grants (user_id, role, operator_id, authority_org_id, granted_by, verification_note)
+            VALUES (%s, %s, %s, %s, %s, %s) RETURNING {GRANT_COLUMNS}""",
+        (target["id"], body.role, body.operator_id, body.authority_org_id, user.id, note)).fetchone()
     audit(conn, user.id, "role_grant.create", "role_grant", str(row["id"]),
           {"user_id": str(target["id"]), "role": body.role, "operator_id": str(body.operator_id or ""),
-           "authority_org_id": str(body.authority_org_id or "")})
+           "authority_org_id": str(body.authority_org_id or "")} | ({"verification_note": note} if officer else {}))
+    if officer:
+        audit(conn, user.id, "authority.officer_grant", "authority_org", str(org["id"]),
+              {"grant_id": str(row["id"]), "user_id": str(target["id"]), "verification_note": note})
+        au.tell_other_admins(conn, user, "admin.authority_officer_added",
+                             {"org": org["name"], "officer": target["name"] or f"••{target['phone'][-4:]}"},
+                             dedupe=f"authority-officer:{row['id']}")
     return row
 
 

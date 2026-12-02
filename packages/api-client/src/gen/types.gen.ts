@@ -169,6 +169,16 @@ export type AdminAuthorityRequest = {
      */
     close_reason: string | null;
     /**
+     * Follows Request Id
+     */
+    follows_request_id: string | null;
+    /**
+     * Follows Reference
+     *
+     * REQ-<number> of the request this one narrows
+     */
+    follows_reference: string | null;
+    /**
      * Org
      */
     org: string;
@@ -190,6 +200,18 @@ export type AdminAuthorityRequest = {
      * Approvers
      */
     approvers: Array<Approval>;
+    /**
+     * Current Matches
+     *
+     * People the request covers right now (number only); waiting and open requests
+     */
+    current_matches: number | null;
+    /**
+     * Current Match Hostels
+     *
+     * Hostels those people stay in (number only)
+     */
+    current_match_hostels: number | null;
 };
 
 /**
@@ -993,6 +1015,16 @@ export type AuthorityRequest = {
      * Why it was rejected or revoked
      */
     close_reason: string | null;
+    /**
+     * Follows Request Id
+     */
+    follows_request_id: string | null;
+    /**
+     * Follows Reference
+     *
+     * REQ-<number> of the request this one narrows
+     */
+    follows_reference: string | null;
 };
 
 /**
@@ -1013,6 +1045,10 @@ export type AuthorityRequestPage = {
 
 /**
  * AuthorityResidentRow
+ *
+ * Only the fields the request's purpose allows are present (see RequestResidents.fields). A safety
+ * inspection gets name, gender, room, bed, move-in date and police verification; never phone, address,
+ * ID, work or emergency contacts.
  */
 export type AuthorityResidentRow = {
     /**
@@ -1040,49 +1076,49 @@ export type AuthorityResidentRow = {
      */
     gender: string;
     /**
-     * Phone
-     */
-    phone: string;
-    /**
-     * Id Type
-     */
-    id_type: string;
-    /**
-     * Id Masked
-     */
-    id_masked: string;
-    /**
-     * Permanent Address
-     */
-    permanent_address: string;
-    /**
-     * Occupation
-     */
-    occupation: string | null;
-    /**
-     * Employer Or Institute
-     */
-    employer_or_institute: string | null;
-    /**
-     * Emergency Contact Name
-     */
-    emergency_contact_name: string;
-    /**
-     * Emergency Contact Phone
-     */
-    emergency_contact_phone: string;
-    /**
      * Move In Date
      */
     move_in_date: string;
     /**
-     * Move Out Date
-     */
-    move_out_date: string | null;
-    /**
      * Police Verification
      */
     police_verification: string;
+    /**
+     * Phone
+     */
+    phone?: string | null;
+    /**
+     * Id Type
+     */
+    id_type?: string | null;
+    /**
+     * Id Masked
+     */
+    id_masked?: string | null;
+    /**
+     * Permanent Address
+     */
+    permanent_address?: string | null;
+    /**
+     * Occupation
+     */
+    occupation?: string | null;
+    /**
+     * Employer Or Institute
+     */
+    employer_or_institute?: string | null;
+    /**
+     * Emergency Contact Name
+     */
+    emergency_contact_name?: string | null;
+    /**
+     * Emergency Contact Phone
+     */
+    emergency_contact_phone?: string | null;
+    /**
+     * Move Out Date
+     */
+    move_out_date?: string | null;
 };
 
 /**
@@ -2153,6 +2189,12 @@ export type GrantIn = {
      * Authority Org Id
      */
     authority_org_id?: string | null;
+    /**
+     * Verification Note
+     *
+     * authority_user only, required (5-300 characters): how the officer was verified, e.g. 'letter from SHO, ref ...'. Stored on the grant.
+     */
+    verification_note?: string | null;
 };
 
 /**
@@ -4719,6 +4761,12 @@ export type Problem = {
      * Constraint
      */
     constraint?: string | null;
+    /**
+     * Counts
+     */
+    counts?: {
+        [key: string]: number;
+    } | null;
 };
 
 /**
@@ -5500,6 +5548,12 @@ export type RequestIn = {
      * Confidential Reason
      */
     confidential_reason?: string | null;
+    /**
+     * Follows Request Id
+     *
+     * An earlier request of your organisation this one narrows (e.g. several people matched the name; this one adds the mobile or the hostel)
+     */
+    follows_request_id?: string | null;
 };
 
 /**
@@ -5511,6 +5565,18 @@ export type RequestResidents = {
      * Residents
      */
     residents: Array<AuthorityResidentRow>;
+    /**
+     * Matches
+     *
+     * Distinct people covered (0: nobody matches; the read is still recorded)
+     */
+    matches: number;
+    /**
+     * Fields
+     *
+     * The fields this request's purpose allows, in display order
+     */
+    fields: Array<'full_name' | 'gender' | 'phone' | 'id_type' | 'id_masked' | 'permanent_address' | 'occupation' | 'employer_or_institute' | 'emergency_contact_name' | 'emergency_contact_phone' | 'room' | 'bed' | 'move_in_date' | 'move_out_date' | 'police_verification'>;
     /**
      * Notice
      *
@@ -5932,6 +5998,12 @@ export type RoleGrant = {
      * Last 4 mobile digits, on team listings only
      */
     phone_last4?: string | null;
+    /**
+     * Verification Note
+     *
+     * authority_user: how the officer was verified
+     */
+    verification_note?: string | null;
 };
 
 /**

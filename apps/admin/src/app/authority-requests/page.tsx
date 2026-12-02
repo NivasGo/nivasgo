@@ -70,6 +70,12 @@ export default async function AuthorityQueuePage({
                 <dd>{t(locale, `authp.purpose.${r.purpose}`)}</dd>
                 <dt className="text-ink-600">{t(locale, "authp.legalReference")}</dt>
                 <dd>{r.legal_reference}</dd>
+                {r.follows_reference && (
+                  <>
+                    <dt className="text-ink-600">{t(locale, "authp.follows")}</dt>
+                    <dd>{r.follows_reference}</dd>
+                  </>
+                )}
                 {r.person_name && (
                   <>
                     <dt className="text-ink-600">{t(locale, "authp.personName")}</dt>
@@ -84,6 +90,17 @@ export default async function AuthorityQueuePage({
                     <dt className="text-ink-600">{t(locale, "authp.hostel")}</dt>
                     <dd>
                       {r.property} · {r.locality}
+                    </dd>
+                  </>
+                )}
+                {r.current_matches !== null && r.current_matches !== undefined && (
+                  <>
+                    <dt className="text-ink-600">{t(locale, "authp.matchingNow")}</dt>
+                    <dd>
+                      {t(locale, "authp.matchCount", {
+                        matches: r.current_matches,
+                        hostels: r.current_match_hostels ?? 0,
+                      })}
                     </dd>
                   </>
                 )}

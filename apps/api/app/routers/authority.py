@@ -118,6 +118,9 @@ class RequestIn(BaseModel):
     access_hours: Literal[24, 72] = 72
     confidential: bool = Field(default=False, description="Don't tell the hostel owner (a reason is required)")
     confidential_reason: str | None = Field(default=None, max_length=300)
+    follows_request_id: UUID | None = Field(
+        default=None, description="An earlier request of your organisation this one narrows (e.g. several people "
+                                  "matched the name; this one adds the mobile or the hostel)")
 
 
 class AuthorityRequest(BaseModel):
@@ -141,6 +144,8 @@ class AuthorityRequest(BaseModel):
     access_open: bool = Field(description="Approved and the window has not ended")
     closed_at: datetime | None
     close_reason: str | None = Field(description="Why it was rejected or revoked")
+    follows_request_id: UUID | None
+    follows_reference: str | None = Field(description="REQ-<number> of the request this one narrows")
 
 
 class AuthorityRequestPage(Page[AuthorityRequest]):
@@ -159,6 +164,9 @@ class AdminAuthorityRequest(AuthorityRequest):
     requested_by: str = Field(description="The officer's name")
     confidential_reason: str | None
     approvers: list[Approval]
+    current_matches: int | None = Field(
+        description="People the request covers right now (number only); waiting and open requests")
+    current_match_hostels: int | None = Field(description="Hostels those people stay in (number only)")
 
 
 class AdminAuthorityRequestPage(Page[AdminAuthorityRequest]):
@@ -166,28 +174,39 @@ class AdminAuthorityRequestPage(Page[AdminAuthorityRequest]):
 
 
 class AuthorityResidentRow(BaseModel):
+    """Only the fields the request's purpose allows are present (see RequestResidents.fields). A safety
+    inspection gets name, gender, room, bed, move-in date and police verification; never phone, address,
+    ID, work or emergency contacts."""
+
     property: str
     locality: str
     room: str
     bed: str
     full_name: str
     gender: str
-    phone: str
-    id_type: str
-    id_masked: str
-    permanent_address: str
-    occupation: str | None
-    employer_or_institute: str | None
-    emergency_contact_name: str
-    emergency_contact_phone: str
     move_in_date: date
-    move_out_date: date | None
     police_verification: str
+    phone: str | None = None
+    id_type: str | None = None
+    id_masked: str | None = None
+    permanent_address: str | None = None
+    occupation: str | None = None
+    employer_or_institute: str | None = None
+    emergency_contact_name: str | None = None
+    emergency_contact_phone: str | None = None
+    move_out_date: date | None = None
+
+
+ResidentField = Literal["full_name", "gender", "phone", "id_type", "id_masked", "permanent_address", "occupation",
+                        "employer_or_institute", "emergency_contact_name", "emergency_contact_phone", "room", "bed",
+                        "move_in_date", "move_out_date", "police_verification"]
 
 
 class RequestResidents(BaseModel):
     request: AuthorityRequest
     residents: list[AuthorityResidentRow]
+    matches: int = Field(description="Distinct people covered (0: nobody matches; the read is still recorded)")
+    fields: list[ResidentField] = Field(description="The fields this request's purpose allows, in display order")
     notice: str = Field(description="Read-only, logged, for the stated purpose only")
 
 
@@ -239,7 +258,8 @@ def _active_org(conn: psycopg.Connection, user: CurrentUser) -> dict:
 
 
 def _request_out(row: dict) -> dict:
-    return row | {"reference": au.reference(row["number"])}
+    return row | {"reference": au.reference(row["number"]),
+                  "follows_reference": au.reference(row["follows_number"]) if row.get("follows_number") else None}
 
 
 # --- authority users ---------------------------------------------------------------------------------
@@ -312,17 +332,22 @@ def get_authority_request(request_id: UUID, user: CurrentUser = Depends(require(
     return _request_out(au.load_request(conn, request_id, org_id=org["id"]))
 
 
-@router.get("/requests/{request_id}/residents", response_model=RequestResidents)
+@router.get("/requests/{request_id}/residents", response_model=RequestResidents,
+            response_model_exclude_unset=True)
 def request_residents(request_id: UUID, user: CurrentUser = Depends(require(*OFFICER)),
                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """The resident data the approved request covers, while its window is open (else 409
-    authority_access_closed). Every read is audited with the request; the hostel owner is told unless the
-    request is confidential."""
+    authority_access_closed), with only the fields its purpose allows. A request about one named person
+    shows rows only when exactly one person matches: with more, 409 too_many_matches carries `counts`
+    (matches, hostels) and nothing else; narrow it with a new request (follows_request_id) adding the mobile
+    or the hostel. Every read is audited with the request; the hostel owner is told unless the request is
+    confidential."""
     org = _active_org(conn, user)
     req = au.load_request(conn, request_id, org_id=org["id"])
     ratelimit.hit(conn, "authority_residents_view", str(user.id), au.VIEWS_PER_HOUR)
-    rows = au.disclose(conn, user, req, via="view")
-    return {"request": _request_out(req), "residents": rows, "notice": au.READ_ONLY_NOTICE}
+    shown = au.disclose(conn, user, req, via="view")
+    return {"request": _request_out(req), "residents": shown["rows"], "matches": shown["matches"],
+            "fields": shown["fields"], "notice": au.READ_ONLY_NOTICE}
 
 
 @router.get("/requests/{request_id}/residents.pdf", response_class=Response,
@@ -336,8 +361,8 @@ def export_request_residents(request_id: UUID, language: Literal["en", "te"] = "
     org = _active_org(conn, user)
     req = au.load_request(conn, request_id, org_id=org["id"])
     ratelimit.hit(conn, "authority_export", str(user.id), au.EXPORTS_PER_HOUR)
-    rows = au.disclose(conn, user, req, via="export")
-    return au.residents_pdf(conn, user, org, req, rows, language)
+    shown = au.disclose(conn, user, req, via="export")
+    return au.residents_pdf(conn, user, org, req, shown, language)
 
 
 # --- platform admins ---------------------------------------------------------------------------------
@@ -359,8 +384,9 @@ def list_authority_orgs(user: CurrentUser = Depends(require(*ADMIN)),
 @admin_router.post("/authority-orgs", status_code=201, response_model=AdminAuthorityOrg)
 def create_authority_org(body: OrgIn, user: CurrentUser = Depends(require(*ADMIN)),
                          conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """A police station, municipal body or other authority, with the localities it covers. Officers are then
-    given authority_user for it through POST /role-grants."""
+    """A police station, municipal body or other authority, with the localities it covers. Every other
+    platform admin is emailed and it is audited. Officers are then given authority_user for it through
+    POST /role-grants (verified government email + a verification note)."""
     return au.create_org(conn, user, body.model_dump())
 
 
