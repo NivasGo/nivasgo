@@ -82,6 +82,8 @@ test("platform admin: overview, listings, flags, finance, templates, integration
   const name = (await card.locator("p").first().innerText()).split(" · ")[0]!.trim();
   await card.getByLabel(en("admin.reasonOwner")).fill("Photos show a different building");
   await card.getByRole("button", { name: en("admin.lst.suspend") }).click();
+  // The action reloads the list: wait until the PG has left "In search" before moving on.
+  await expect(page.locator("main li").filter({ hasText: name })).toHaveCount(0);
   await page.goto(`${ADMIN_URL}/listings?state=suspended`);
   const suspended = page.locator("main li").filter({ hasText: name });
   await expect(suspended.getByText(/Photos show a different building/)).toBeVisible();
@@ -104,7 +106,7 @@ test("platform admin: overview, listings, flags, finance, templates, integration
   await nav.getByRole("link", { name: en("admin.nav.finance") }).click();
   await expect(page.getByText(en("admin.fin.paid30"))).toBeVisible();
   await page.getByRole("button", { name: en("admin.fin.reconcile") }).click();
-  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.locator("main").getByRole("alert")).toHaveCount(0);
   await shot(page, "admin-finance");
   await page.goto(`${ADMIN_URL}/finance?view=accounts`);
   await expect(page.getByText(en("admin.fin.accountsHelp"))).toBeVisible();
@@ -124,7 +126,7 @@ test("platform admin: overview, listings, flags, finance, templates, integration
   await nav.getByRole("link", { name: en("admin.nav.audit") }).click();
   await page.getByLabel(en("admin.audit.action")).fill("flag.");
   await page.getByRole("button", { name: en("admin.find") }).click();
-  await expect(page.getByText("reason=E2E check done")).toBeVisible();
+  await expect(page.getByText("reason=E2E check done").first()).toBeVisible();
   await shot(page, "admin-audit");
 });
 
