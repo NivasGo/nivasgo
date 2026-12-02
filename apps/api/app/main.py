@@ -6,7 +6,7 @@ from fastapi import APIRouter, FastAPI
 from fastapi.routing import APIRoute
 from pydantic import BaseModel
 
-from app import errors
+from app import errors, tracing
 from app.config import require_startup_settings
 from app.db import close_pool, open_pool
 from app.logging_setup import configure_logging
@@ -93,6 +93,7 @@ app = FastAPI(
     openapi_tags=TAGS,
 )
 errors.install(app)
+tracing.setup(app)  # OpenTelemetry, only when OTEL_EXPORTER_OTLP_ENDPOINT is set
 
 # Everything is versioned under /v1, except provider webhooks whose URLs are registered externally.
 v1 = APIRouter(prefix="/v1", responses=errors.PROBLEM_RESPONSES)

@@ -184,3 +184,10 @@ def completed_upload(db, user_id, property_id, purpose="compliance_doc", content
            SELECT %s, 'uploaded', %s, operator_id, id, %s, 1234, %s, now() FROM properties WHERE id = %s
            RETURNING id""", (purpose, user_id, content_type, f"raw/{uuid.uuid4()}", property_id)).fetchone()[0])
 
+
+def scan_now() -> dict:
+    """What the worker does: scan every pending upload for malware (real clamd in docker-compose and CI)."""
+    from app.scanning import build_scanner, scan_pending
+
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        return scan_pending(c, build_scanner(), limit=100)

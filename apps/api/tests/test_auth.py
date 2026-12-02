@@ -217,7 +217,8 @@ def test_operator_scoping_holds_with_jwt_and_multi_operator_users(client, db, wo
 def test_totp_enrol_confirm_verify_replay_and_recovery(client, db):
     admin = make_user(db, "+919800000066", "New admin", [("support", None)])
     h = admin["h"]
-    assert client.get("/v1/me", headers=h).json()["mfa"] == {"required": True, "enrolled": False, "satisfied": False}
+    assert client.get("/v1/me", headers=h).json()["mfa"] == {"required": True, "optional": False, "enrolled": False,
+                                                               "satisfied": False}
     enrol = client.post("/v1/auth/totp/enroll", headers=h).json()
     secret = enrol["secret"]
     assert enrol["otpauth_uri"].startswith("otpauth://totp/")

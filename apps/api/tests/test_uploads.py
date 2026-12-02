@@ -13,7 +13,7 @@ from PIL import Image
 from app import retention, storage
 from app.config import settings
 from app.photos import InvalidImage, process_image, sniff
-from tests.conftest import make_user, resident
+from tests.conftest import scan_now, make_user, resident
 
 needs_s3 = pytest.mark.skipif(not settings.s3_endpoint_url, reason="S3_ENDPOINT_URL not set (start MinIO)")
 
@@ -130,7 +130,14 @@ def test_listing_photo_pipeline_pending_then_approved_on_cdn(client, db, world, 
     done = client.post(f"/v1/uploads/{t['upload_id']}/complete", headers=h, json={"label": "room"}).json()
     photo = done["photo"]
     assert done["status"] == "processed" and photo["status"] == "pending" and photo["label"] == "room"
-    assert "nivasgo-media" not in photo["url"]  # pending: private presigned preview, not public
+    # Not viewable until the worker's malware scan is clean: no preview, no approval.
+    assert done["scan_status"] == photo["scan_status"] == "pending" and photo["url"] is None
+    early = client.post(f"/v1/admin/photos/{photo['id']}/approve", headers=world["admin"]["h"])
+    assert early.status_code == 409 and early.json()["code"] == "file_scan_pending"
+    assert scan_now() == {"clean": 1, "quarantined": 0, "failed": 0}
+    listed = client.get(f"/v1/properties/{pid}/photos", headers=h).json()[0]
+    assert listed["scan_status"] == "clean"
+    assert "nivasgo-media" not in listed["url"]  # pending: private presigned preview, not public
     raw_key = db.execute("SELECT object_key FROM uploads WHERE id = %s", (t["upload_id"],)).fetchone()[0]
     assert not storage.exists(raw_key), "the raw original (with GPS) must be deleted"
     keys = db.execute("SELECT storage_key FROM photos WHERE id = %s", (photo["id"],)).fetchone()
@@ -189,6 +196,7 @@ def test_private_files_are_access_checked_audited_and_short_lived(client, db, wo
     t = upload(client, h, PDF, purpose="id_document", content_type="application/pdf", resident_id=rid,
                doc_kind="aadhaar_masked")
     assert client.post(f"/v1/uploads/{t['upload_id']}/complete", headers=h, json={}).json()["status"] == "uploaded"
+    assert scan_now()["clean"] == 1
 
     access = client.get(f"/v1/files/{t['upload_id']}", headers=world["warden"]["h"]).json()
     expires = int(parse_qs(urlparse(access["url"]).query)["X-Amz-Expires"][0])
@@ -214,7 +222,8 @@ def test_compliance_document_and_cctv_reference_uploads(client, db, world, girls
     again = client.post(f"/v1/properties/{pid}/compliance-documents", headers=h, json={
         "doc_type": "fssai", "doc_number": "X", "issued_on": "2026-01-01", "upload_id": t["upload_id"]})
     assert again.status_code == 409  # one upload, one document
-    # Platform admin (verifying documents) can read it; the read is logged.
+    # Platform admin (verifying documents) can read it once scanned; the read is logged.
+    scan_now()
     assert client.get(f"/v1/files/{t['upload_id']}", headers=world["admin"]["h"]).status_code == 200
 
     cctv = upload(client, world["warden"]["h"], jpeg_with_gps(1000, 700), purpose="cctv_photo",

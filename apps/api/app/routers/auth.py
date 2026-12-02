@@ -14,16 +14,18 @@ from datetime import datetime
 from typing import Literal
 
 import psycopg
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Header, Request
 from pydantic import BaseModel, Field, model_validator
 
-from app import accounts
+from app import accounts, devices
 from app.auth import (
+    OPERATOR_ROLES,
     PRIVILEGED_ROLES,
     CurrentUser,
     audit,
     client_ip,
     load_grants,
+    needs_totp,
     require_authenticated,
     user_is_privileged,
 )
@@ -31,6 +33,7 @@ from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
 from app.security import otp, ratelimit, totp
+from app.security.events import security_event
 from app.security.otp import Identifier
 from app.security.tokens import Tokens, create_session, revoke_session, revoke_user_sessions, rotate_refresh
 
@@ -113,7 +116,10 @@ class GrantOut(BaseModel):
 
 
 class MfaState(BaseModel):
-    required: bool = Field(description="User holds a platform/authority role")
+    required: bool = Field(description="TOTP is needed in this session before some of the user's roles count: a "
+                           "platform/authority role, or an owner/warden/staff role once an authenticator is added")
+    optional: bool = Field(description="The user may add (or remove) an authenticator app: owners, wardens and staff "
+                           "without a platform/authority role")
     enrolled: bool
     satisfied: bool = Field(description="TOTP verified in this session")
 
@@ -230,8 +236,14 @@ def build_me(conn: psycopg.Connection, user_id, session_id) -> Me:
         client=s["client"],
         grants=[GrantOut(id=str(g.id), role=g.role, operator_id=str(g.operator_id) if g.operator_id else None,
                          authority_org_id=str(g.authority_org_id) if g.authority_org_id else None) for g in grants],
-        mfa=MfaState(required=any(g.role in PRIVILEGED_ROLES for g in grants),
-                     enrolled=totp.is_enrolled(conn, user_id), satisfied=s["totp_verified_at"] is not None))
+        mfa=_mfa_state(grants, totp.is_enrolled(conn, user_id), s["totp_verified_at"] is not None))
+
+
+def _mfa_state(grants, enrolled: bool, satisfied: bool) -> MfaState:
+    privileged = any(g.role in PRIVILEGED_ROLES for g in grants)
+    return MfaState(required=any(needs_totp(g.role, enrolled) for g in grants),
+                    optional=not privileged and any(g.role in OPERATOR_ROLES for g in grants),
+                    enrolled=enrolled, satisfied=satisfied)
 
 
 def _result(conn, tokens: Tokens, user_id) -> AuthResult:
@@ -248,7 +260,11 @@ def request_otp(body: OtpRequestIn, request: Request, conn: psycopg.Connection =
     return OtpRequested(expires_in_seconds=settings.otp_ttl_seconds, resend_after_seconds=30)
 
 
-def _start(conn: psycopg.Connection, user: dict, client: str) -> AuthResult:
+DeviceId = Header(default=None, max_length=100, description="The client's random device id (web: httpOnly cookie "
+                  "kept by the BFF; mobile: secure store). Used only for \"New device logged in\" notices.")
+
+
+def _start(conn: psycopg.Connection, user: dict, client: str, device_id: str | None = None) -> AuthResult:
     """The one place a session starts (code or password): blocked accounts, admin access, audit. Privileged
     roles still need TOTP in the session before they count."""
     if not user["active"]:
@@ -259,6 +275,7 @@ def _start(conn: psycopg.Connection, user: dict, client: str) -> AuthResult:
     tokens = create_session(conn, user["id"], client, privileged=privileged)
     conn.execute("UPDATE users SET last_login_at = now() WHERE id = %s", (user["id"],))
     audit(conn, user["id"], "auth.login", "auth_session", str(tokens.session_id), {"client": client})
+    devices.note_login(conn, user["id"], device_id, client, tokens.session_id)
     return _result(conn, tokens, user["id"])
 
 
@@ -282,7 +299,8 @@ def _name(raw: str) -> str:
 
 
 @router.post("/otp/verify", response_model=VerifyResult)
-def verify_otp(body: OtpVerifyIn, request: Request, conn: psycopg.Connection = Depends(get_conn, scope="function")):
+def verify_otp(body: OtpVerifyIn, request: Request, x_device_id: str | None = DeviceId,
+               conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Checks the mobile code. A number with an account logs in. One without gets a signup token to finish
     creating the account, unless `profile` came with it (sign-up and guest forms), which creates the account
     now. A new account needs `accept_terms: true` (the code stays valid until then)."""
@@ -314,11 +332,12 @@ def verify_otp(body: OtpVerifyIn, request: Request, conn: psycopg.Connection = D
         if body.profile and body.client != "admin":
             accounts.fill_profile(conn, user, name=_name(body.profile.name), email=body.profile.email, ip=ip,
                                   password=pw)
-    return VerifyResult(status="logged_in", auth=_start(conn, user, body.client))
+    return VerifyResult(status="logged_in", auth=_start(conn, user, body.client, x_device_id))
 
 
 @router.post("/signup/finish", response_model=AuthResult)
-def finish_signup(body: FinishIn, request: Request, conn: psycopg.Connection = Depends(get_conn, scope="function")):
+def finish_signup(body: FinishIn, request: Request, x_device_id: str | None = DeviceId,
+                  conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Finish creating your account after a verified mobile code: a name, and optionally an email with a
     password (owners give both). The email gets a code + link, or a "you already have an account" email."""
     if not body.accept_terms:
@@ -334,7 +353,7 @@ def finish_signup(body: FinishIn, request: Request, conn: psycopg.Connection = D
     elif user["terms_accepted_at"] is None:  # created meanwhile: log into that account
         _accept_terms(conn, user["id"])
     accounts.fill_profile(conn, user, name=name, email=body.email, ip=ip, password=body.password)
-    return _start(conn, user, body.client)
+    return _start(conn, user, body.client, x_device_id)
 
 
 @router.post("/email/verify-link", response_model=LinkResult)
@@ -348,14 +367,14 @@ def verify_email_link(body: LinkIn, request: Request,
 
 
 @router.post("/password/login", response_model=AuthResult)
-def password_login(body: PasswordLoginIn, request: Request,
+def password_login(body: PasswordLoginIn, request: Request, x_device_id: str | None = DeviceId,
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Email + password (a verified email with a password set). Anything wrong is the same 401
     `login_failed` ("Email or password is incorrect") with the same timing. After 5 failures for an email,
     a 15-minute cool-down (no permanent lockout); the account's owner is told by email. Platform and
     authority roles still need TOTP afterwards."""
     user = accounts.login_with_password(conn, body.email, body.password, client_ip(request))
-    return _start(conn, user, body.client)
+    return _start(conn, user, body.client, x_device_id)
 
 
 @router.post("/password/forgot", status_code=202, response_model=Done)
@@ -422,6 +441,7 @@ def _totp_failure(conn: psycopg.Connection, user: CurrentUser) -> None:
         revoke_session(conn, user.session_id, "totp_failures")
         audit(conn, user.id, "auth.totp_lockout", "auth_session", str(user.session_id))
     conn.commit()
+    security_event("totp_invalid", user_id=user.id, client=user.client, session_failures=row["totp_failures"])
     raise ApiError(401, "totp_invalid")
 
 
@@ -457,4 +477,25 @@ def totp_verify(body: TotpVerifyIn, user: CurrentUser = Depends(require_authenti
     conn.execute("UPDATE auth_sessions SET totp_verified_at = now(), totp_failures = 0 WHERE id = %s",
                  (user.session_id,))
     audit(conn, user.id, "auth.totp_verified", "auth_session", str(user.session_id))
+    return build_me(conn, user.id, user.session_id).mfa
+
+
+@router.post("/totp/disable", response_model=MfaState)
+def totp_disable(body: TotpCodeIn, user: CurrentUser = Depends(require_authenticated),
+                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Removes the authenticator app (owners, wardens and staff only; platform and authority roles must keep
+    it). Needs a current code, in a session where TOTP was verified. Every other session ends."""
+    if user.is_privileged:
+        raise ApiError(409, "totp_required_for_role")
+    if not totp.is_enrolled(conn, user.id):
+        raise ApiError(409, "totp_not_enrolled")
+    if not user.mfa_satisfied:
+        raise ApiError(403, "totp_required")
+    _totp_allowed(conn, user)
+    if not totp.check_code(conn, user.id, body.code, require_confirmed=True):
+        _totp_failure(conn, user)
+    conn.execute("DELETE FROM totp_recovery_codes WHERE user_id = %s", (user.id,))
+    conn.execute("DELETE FROM user_totp WHERE user_id = %s", (user.id,))
+    ended = revoke_user_sessions(conn, user.id, "totp_removed", except_session=user.session_id)
+    audit(conn, user.id, "auth.totp_removed", "user", str(user.id), {"sessions_ended": ended})
     return build_me(conn, user.id, user.session_id).mfa

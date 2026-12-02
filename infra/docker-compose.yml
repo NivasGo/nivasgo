@@ -17,6 +17,9 @@ x-api-env: &api-env
   S3_ACCESS_KEY_ID: nivasgo
   S3_SECRET_ACCESS_KEY: nivasgo-dev-secret
   S3_AUTO_CREATE_BUCKET: "true"
+  # Malware scanning of uploads: the worker streams files to clamd (docs/adr/0026)
+  MALWARE_SCANNER: clamav
+  CLAMAV_HOST: clamav
   # Email goes to Mailpit locally (AWS SES ap-south-1 in production)
   SMTP_HOST: mailpit
   SMTP_PORT: "1025"
@@ -53,6 +56,18 @@ services:
       MINIO_ROOT_PASSWORD: nivasgo-dev-secret
     ports: ["${NIVASGO_S3_PORT:-9100}:9000", "${NIVASGO_S3_CONSOLE_PORT:-9101}:9001"] # S3 API, web console
     volumes: ["miniodata:/data"]
+
+  clamav:
+    # Malware scanner (clamd). The image ships with signatures; freshclam updates them once a day.
+    # Needs about 1.5 GB of memory. Takes 30-60 s to load signatures after it starts.
+    image: clamav/clamav:1.5.5
+    environment:
+      FRESHCLAM_CHECKS: "1" # signature updates per day
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 5s
+      retries: 60
+      start_period: 30s
 
   mailpit:
     image: axllent/mailpit:v1.34.1
@@ -101,6 +116,7 @@ services:
     volumes: ["../apps/api:/srv"]
     depends_on:
       api: { condition: service_healthy } # api runs the migrations
+      clamav: { condition: service_started } # files stay unviewable until clamd answers
 
   seed:
     # One-shot: `pnpm dev` runs it after the stack is healthy; it is a no-op once data exists.
@@ -119,6 +135,7 @@ services:
     depends_on:
       api: { condition: service_healthy }
       minio: { condition: service_started }
+      clamav: { condition: service_healthy } # the seed scans its demo files like the worker does
 
   api-test:
     # `pnpm test` runs this: pytest against real Postgres+PostGIS (nivasgo_test) and MinIO.
@@ -138,6 +155,7 @@ services:
     depends_on:
       db: { condition: service_healthy }
       minio: { condition: service_started }
+      clamav: { condition: service_healthy } # tests scan the EICAR test file with the real clamd
 
 volumes:
   pgdata:

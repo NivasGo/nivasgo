@@ -49,6 +49,10 @@ ERROR_CODES: dict[str, str] = {
     "totp_required": "This role needs a TOTP code (or enrolment) to continue.",
     "totp_invalid": "The authenticator code is wrong.",
     "totp_already_enrolled": "TOTP is already enrolled for this account.",
+    "totp_not_enrolled": "There is no authenticator app on this account.",
+    "totp_required_for_role": "Your role needs the authenticator app; it cannot be removed.",
+    "file_scan_pending": "The file is still being checked for viruses. Try again in a minute.",
+    "file_quarantined": "The file failed the virus check and was removed. Upload a clean copy.",
     "terms_not_accepted": "New accounts must accept the current terms and privacy notice.",
     "link_invalid": "This link has expired or was already used. Ask for a new one.",
     "login_failed": "Email or password is incorrect",
@@ -242,9 +246,25 @@ def problem_openapi(schema: dict) -> dict:
     return schema
 
 
+def _forbidden_event(request: Request, code: str) -> None:
+    """Every 403 is a security event (the route template, never the URL with its values)."""
+    from app.auth import client_ip  # app.auth imports this module
+    from app.security.events import security_event
+
+    route = getattr(request.scope.get("route"), "path", None)
+    if route and request.url.path.startswith("/v1/") and not route.startswith("/v1/"):
+        route = "/v1" + route  # the route of an included router lacks the /v1 prefix
+    authority = bool(route and route.startswith("/v1/authority"))
+    security_event("authority_access_denied" if authority else "forbidden",
+                   user_id=getattr(request.state, "user_id", None), ip=client_ip(request), error=code,
+                   method=request.method, route=route)
+
+
 def install(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
-    async def api_error(_: Request, exc: ApiError):
+    async def api_error(request: Request, exc: ApiError):
+        if exc.status == 403:
+            _forbidden_event(request, exc.code)
         return problem_response(exc.status, exc.code, exc.detail, retry_after=exc.retry_after, headers=exc.headers,
                                 counts=exc.counts)
 

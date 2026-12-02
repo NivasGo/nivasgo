@@ -142,6 +142,26 @@ class Settings:
     wa_access_token: str = field(default_factory=lambda: _env("WA_ACCESS_TOKEN"))
     expo_access_token: str = field(default_factory=lambda: _env("EXPO_ACCESS_TOKEN"))
 
+    # --- malware scanning (docs/adr/0026, app/scanning.py) ---------------------------------------
+    # clamav (clamd over TCP) | simulated (flags only the EICAR test string; refused in production).
+    malware_scanner: str = field(default_factory=lambda: _env("MALWARE_SCANNER", "clamav"))
+    clamav_host: str = field(default_factory=lambda: _env("CLAMAV_HOST", "localhost"))
+    clamav_port: int = field(default_factory=lambda: _int("CLAMAV_PORT", 3310))
+    clamav_timeout_seconds: int = field(default_factory=lambda: _int("CLAMAV_TIMEOUT_SECONDS", 60))
+    # Signatures older than this are reported to the Integrations page and the logs (freshclam runs daily).
+    scan_signatures_max_age_hours: int = field(default_factory=lambda: _int("SCAN_SIGNATURES_MAX_AGE_HOURS", 48))
+
+    # --- security events and new-device notices (app/security/events.py, app/devices.py) --------
+    # At most this many security-event log lines per key per minute; the rest are counted, not written.
+    security_events_per_key_per_minute: int = field(
+        default_factory=lambda: _int("SECURITY_EVENTS_PER_KEY_PER_MINUTE", 10))
+    # A device not seen for this long counts as new again.
+    known_device_days: int = field(default_factory=lambda: _int("KNOWN_DEVICE_DAYS", 90))
+
+    # --- tracing (OpenTelemetry). Off unless an endpoint is set. ------------------------------------
+    otel_exporter_otlp_endpoint: str = field(default_factory=lambda: _env("OTEL_EXPORTER_OTLP_ENDPOINT"))
+    otel_service_name: str = field(default_factory=lambda: _env("OTEL_SERVICE_NAME", "nivasgo-api"))
+
     # --- payments (docs/adr/0019, app/integrations/payments.py) ---------------------------------
     # simulated (dev checkout page) | razorpay (Route) | cashfree (Easy Split) | none
     payments_provider: str = field(default_factory=lambda: _env("PAYMENTS_PROVIDER", "simulated"))
@@ -260,6 +280,8 @@ def check_production_settings(s: Settings = settings) -> list[str]:
     for name, value in (("WA_APP_SECRET", s.wa_app_secret), ("WA_VERIFY_TOKEN", s.wa_verify_token)):
         if value in ("", "change-me") or len(value) < 16:
             problems.append(f"{name} must be set to a long random value")
+    if s.malware_scanner != "clamav":
+        problems.append("MALWARE_SCANNER must be 'clamav' in production")
     if Path(".env").exists():
         problems.append("No .env file in production: secrets come from AWS Secrets Manager / SSM")
     if not s.web_base_url.startswith("https://"):

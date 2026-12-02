@@ -20,6 +20,7 @@ from psycopg.types.json import Jsonb
 from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
+from app.security.events import security_event
 from app.security.tokens import decode_access_token
 
 TENANT = "tenant"
@@ -51,6 +52,9 @@ class CurrentUser:
     client: str
     grants: tuple[Grant, ...]
     mfa_satisfied: bool
+    # Owners, wardens and staff may add an authenticator app (optional); once they have, their operator
+    # roles also count only after TOTP in the session, like platform roles.
+    totp_enrolled: bool = False
     # Set by require(): the role used for this request and the operator scope it grants.
     role: str | None = None
     operator_id: UUID | None = None
@@ -59,6 +63,14 @@ class CurrentUser:
     @property
     def is_privileged(self) -> bool:
         return any(g.role in PRIVILEGED_ROLES for g in self.grants)
+
+    def needs_totp(self, role: str) -> bool:
+        return needs_totp(role, self.totp_enrolled)
+
+
+def needs_totp(role: str, totp_enrolled: bool) -> bool:
+    """Platform roles and authority_user always; operator roles once the person has an authenticator."""
+    return role in PRIVILEGED_ROLES or (totp_enrolled and role in OPERATOR_ROLES)
 
 
 def new_token() -> str:
@@ -88,7 +100,7 @@ def client_ip(request: Request) -> str:
 bearer = HTTPBearer(auto_error=False, description="Access token from /v1/auth/otp/verify or /v1/auth/refresh")
 
 
-def current_user(credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
+def current_user(request: Request, credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
                  conn: psycopg.Connection = Depends(get_conn, scope="function")) -> CurrentUser:
     if credentials is None or credentials.scheme.lower() != "bearer" or not credentials.credentials:
         raise ApiError(401, "unauthenticated")
@@ -96,15 +108,18 @@ def current_user(credentials: HTTPAuthorizationCredentials | None = Depends(bear
     row = conn.execute(
         """SELECT u.id, u.phone, u.name, u.language, u.active, s.id AS session_id, s.client, s.revoked_at,
                   s.expires_at < now() AS expired, s.totp_verified_at,
-                  extract(epoch FROM now() - s.last_activity_at) AS idle_seconds
+                  extract(epoch FROM now() - s.last_activity_at) AS idle_seconds,
+                  EXISTS (SELECT 1 FROM user_totp t WHERE t.user_id = u.id AND t.confirmed_at IS NOT NULL)
+                      AS totp_enrolled
            FROM auth_sessions s JOIN users u ON u.id = s.user_id
            WHERE s.id = %s AND u.id = %s""", (claims["sid"], claims["sub"])).fetchone()
     if not row or not row["active"] or row["revoked_at"] or row["expired"]:
         raise ApiError(401, "unauthenticated")
+    request.state.user_id = row["id"]  # for security events (app/errors.py)
     grants = load_grants(conn, row["id"])
     user = CurrentUser(id=row["id"], phone=row["phone"], name=row["name"], language=row["language"],
                        session_id=row["session_id"], client=row["client"], grants=grants,
-                       mfa_satisfied=row["totp_verified_at"] is not None)
+                       mfa_satisfied=row["totp_verified_at"] is not None, totp_enrolled=row["totp_enrolled"])
     if user.is_privileged and row["idle_seconds"] > settings.privileged_idle_timeout_seconds:
         conn.execute("UPDATE auth_sessions SET revoked_at = now(), revoke_reason = 'idle_timeout' WHERE id = %s",
                      (row["session_id"],))
@@ -131,7 +146,7 @@ def require(*roles: str):
 def authorize(user: CurrentUser, roles: tuple[str, ...], x_operator_id: UUID | None = None) -> CurrentUser:
     """Resolve which of `roles` the user acts as, and the operators that grants them. Raises 403."""
     matched = [g for g in user.grants if g.role in roles]
-    usable = [g for g in matched if g.role not in PRIVILEGED_ROLES or user.mfa_satisfied]
+    usable = [g for g in matched if not user.needs_totp(g.role) or user.mfa_satisfied]
     if not usable:
         raise ApiError(403, "totp_required" if matched else "forbidden")
     role = next(r for r in roles if any(g.role == r for g in usable))
@@ -166,6 +181,8 @@ def load_property(conn: psycopg.Connection, user: CurrentUser, property_id: UUID
     """Operator isolation: a user can only touch properties of operators they hold a grant for."""
     row = conn.execute("SELECT * FROM properties WHERE id = %s", (property_id,)).fetchone()
     if not row or not _can_see_operator(user, row["operator_id"]):
+        if row:  # exists, but another operator's: a denial, shown as 404
+            security_event("access_denied", user_id=user.id, role=user.role, entity="property")
         raise ApiError(404, "property_not_found")
     return row
 
@@ -178,6 +195,8 @@ def load_stay(conn: psycopg.Connection, user: CurrentUser, stay_id: UUID) -> dic
         (stay_id,),
     ).fetchone()
     if not row or not _can_see_operator(user, row["operator_id"]):
+        if row:
+            security_event("access_denied", user_id=user.id, role=user.role, entity="stay")
         raise ApiError(404, "stay_not_found")
     return row
 
