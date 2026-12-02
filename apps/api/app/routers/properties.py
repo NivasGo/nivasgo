@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from app.auth import ANY_OPERATOR_USER, OPS, CurrentUser, active_operator, load_property, require
 from app.db import get_conn
 from app.errors import ApiError
+from app.idempotency import IdempotencyKey, Idempotent
 
 router = APIRouter(tags=["inventory"])
 
@@ -171,12 +172,16 @@ def vacancy(property_id: UUID, user: CurrentUser = Depends(require(*ANY_OPERATOR
 
 
 @router.post("/properties/{property_id}/vacancy/confirm", status_code=201, response_model=PropertyAvailability)
-def confirm_vacancy(property_id: UUID, user: CurrentUser = Depends(require(*OPS)),
+def confirm_vacancy(property_id: UUID, idempotency_key: IdempotencyKey = None,
+                    user: CurrentUser = Depends(require(*OPS)),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     load_property(conn, user, property_id)
+    idem = Idempotent(conn, user, idempotency_key, "confirm_vacancy", {"property_id": property_id})
+    if (done := idem.replay()) is not None:
+        return done
     conn.execute(
         "INSERT INTO vacancy_confirmations (property_id, via, confirmed_by) VALUES (%s, 'web', %s)",
         (property_id, user.id),
     )
-    return conn.execute("SELECT * FROM property_vacancy WHERE property_id = %s",
-                        (property_id,)).fetchone()
+    return idem.save(conn.execute("SELECT * FROM property_vacancy WHERE property_id = %s",
+                                  (property_id,)).fetchone())

@@ -2161,6 +2161,7 @@
           "users"
         ],
         "summary": "Register Push Token",
+        "description": "This phone gets pushes for this session only (docs/adr/0024): when the session ends (logout, other\nsessions ended after a contact change, a revoked role), pushes stop. A token moves to whoever signs in\non the phone last.",
         "operationId": "register_push_token",
         "requestBody": {
           "content": {
@@ -2179,6 +2180,113 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PushTokenOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/me/push-tokens/unregister": {
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Unregister Push Token",
+        "description": "Stop pushes to this phone (logout, or notifications switched off on the phone).",
+        "operationId": "unregister_push_token",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushTokenRef"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushTokenRemoved"
                 }
               }
             }
@@ -3330,6 +3438,25 @@
             }
           },
           {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A UUID per action; a repeat with the same key returns the first response (7 days)",
+              "title": "Idempotency-Key"
+            },
+            "description": "A UUID per action; a repeat with the same key returns the first response (7 days)"
+          },
+          {
             "name": "x-operator-id",
             "in": "header",
             "required": false,
@@ -3831,6 +3958,7 @@
           "money"
         ],
         "summary": "Record Payment",
+        "description": "Rent received directly (cash, UPI to the owner...). Send an Idempotency-Key when the call may be\nrepeated (the phone's offline queue): a repeat returns the first entry and records nothing.",
         "operationId": "record_payment",
         "security": [
           {
@@ -3838,6 +3966,25 @@
           }
         ],
         "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A UUID per action; a repeat with the same key returns the first response (7 days)",
+              "title": "Idempotency-Key"
+            },
+            "description": "A UUID per action; a repeat with the same key returns the first response (7 days)"
+          },
           {
             "name": "x-operator-id",
             "in": "header",
@@ -4651,6 +4798,25 @@
               "format": "uuid",
               "title": "Property Id"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A UUID per action; a repeat with the same key returns the first response (7 days)",
+              "title": "Idempotency-Key"
+            },
+            "description": "A UUID per action; a repeat with the same key returns the first response (7 days)"
           },
           {
             "name": "x-operator-id",
@@ -10124,7 +10290,7 @@
           "bookings"
         ],
         "summary": "Owner Mark Booking Paid",
-        "description": "Booking amount received directly (UPI to the owner or cash). Owners only.",
+        "description": "Booking amount received directly (UPI to the owner or cash). Owners only. A repeat with the same\nIdempotency-Key returns the first answer.",
         "operationId": "owner_mark_booking_paid",
         "security": [
           {
@@ -10141,6 +10307,25 @@
               "format": "uuid",
               "title": "Booking Id"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A UUID per action; a repeat with the same key returns the first response (7 days)",
+              "title": "Idempotency-Key"
+            },
+            "description": "A UUID per action; a repeat with the same key returns the first response (7 days)"
           },
           {
             "name": "x-operator-id",
@@ -10682,6 +10867,25 @@
               "format": "uuid",
               "title": "Stay Id"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A UUID per action; a repeat with the same key returns the first response (7 days)",
+              "title": "Idempotency-Key"
+            },
+            "description": "A UUID per action; a repeat with the same key returns the first response (7 days)"
           },
           {
             "name": "x-operator-id",
@@ -12466,6 +12670,25 @@
               "format": "uuid",
               "title": "Stay Id"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A UUID per action; a repeat with the same key returns the first response (7 days)",
+              "title": "Idempotency-Key"
+            },
+            "description": "A UUID per action; a repeat with the same key returns the first response (7 days)"
           },
           {
             "name": "x-operator-id",
@@ -34068,6 +34291,33 @@
           "created_at"
         ],
         "title": "PushTokenOut"
+      },
+      "PushTokenRef": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "pattern": "^Expo(nent)?PushToken\\[.+\\]$",
+            "title": "Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "PushTokenRef"
+      },
+      "PushTokenRemoved": {
+        "properties": {
+          "removed": {
+            "type": "boolean",
+            "title": "Removed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "removed"
+        ],
+        "title": "PushTokenRemoved"
       },
       "QueueDocument": {
         "properties": {

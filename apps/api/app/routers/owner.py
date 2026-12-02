@@ -28,6 +28,7 @@ from app.auth import (
 from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
+from app.idempotency import IdempotencyKey, Idempotent
 from app.integrations import maps
 from app.notifications import notify
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
@@ -97,15 +98,19 @@ class NoticeOut(BaseModel):
 
 
 @router.post("/stays/{stay_id}/notice", response_model=NoticeOut)
-def give_notice(stay_id: UUID, body: NoticeIn, user: CurrentUser = Depends(require(*OPS)),
+def give_notice(stay_id: UUID, body: NoticeIn, idempotency_key: IdempotencyKey = None,
+                user: CurrentUser = Depends(require(*OPS)),
                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Resident gave notice: the bed shows "On notice" and is available from the move-out date."""
+    idem = Idempotent(conn, user, idempotency_key, "give_notice", {"stay_id": stay_id, **body.model_dump()})
     s = conn.execute(
         """SELECT s.id, s.move_in_date, s.move_out_date, p.operator_id FROM stays s JOIN beds b ON b.id = s.bed_id
            JOIN rooms r ON r.id = b.room_id JOIN properties p ON p.id = r.property_id WHERE s.id = %s""",
         (stay_id,)).fetchone()
     if not s or s["operator_id"] not in user.operator_ids:
         raise ApiError(404, "stay_not_found")
+    if (done := idem.replay()) is not None:
+        return done
     if s["move_out_date"] is not None:
         raise ApiError(409, "stay_closed")
     if not _today() <= body.expected_move_out_date <= _today() + timedelta(days=120):
@@ -115,7 +120,7 @@ def give_notice(stay_id: UUID, body: NoticeIn, user: CurrentUser = Depends(requi
            RETURNING id AS stay_id, notice_given_on, expected_move_out_date""",
         (_today(), body.expected_move_out_date, stay_id)).fetchone()
     audit(conn, user.id, "stay.notice", "stay", str(stay_id), {"expected": str(body.expected_move_out_date)})
-    return row
+    return idem.save(row)
 
 
 # --- listing editing ---------------------------------------------------------------------------------
@@ -582,14 +587,19 @@ class PoliceVerification(BaseModel):
 
 
 @router.put("/stays/{stay_id}/police-verification", response_model=ResidentRow)
-def set_police_verification(stay_id: UUID, body: PoliceVerification, user: CurrentUser = Depends(require(*OPS)),
+def set_police_verification(stay_id: UUID, body: PoliceVerification, idempotency_key: IdempotencyKey = None,
+                            user: CurrentUser = Depends(require(*OPS)),
                             conn: psycopg.Connection = Depends(get_conn, scope="function")):
     detail = resident_detail(stay_id, user, conn)
+    idem = Idempotent(conn, user, idempotency_key, "set_police_verification",
+                      {"stay_id": stay_id, **body.model_dump()})
+    if (done := idem.replay()) is not None:
+        return done
     conn.execute("UPDATE residents SET police_verification = %s WHERE id = %s",
                  (body.status, detail["resident"]["resident_id"]))
     audit(conn, user.id, "resident.police_verification", "resident", str(detail["resident"]["resident_id"]),
           {"status": body.status})
-    return detail["resident"] | {"police_verification": body.status}
+    return idem.save(detail["resident"] | {"police_verification": body.status})
 
 
 # --- photos ------------------------------------------------------------------------------------------

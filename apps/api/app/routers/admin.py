@@ -610,10 +610,10 @@ def send_test_message(body: TestSendIn, user: CurrentUser = Depends(require(*ADM
     if body.channel == "email" and not me["email"]:
         raise ApiError(409, "test_send_unavailable", "Add an email address to your account first")
     if body.channel == "push" and not conn.execute(
-            "SELECT 1 FROM push_tokens WHERE user_id = %s AND revoked_at IS NULL", (user.id,)).fetchone():
+            "SELECT 1 FROM live_push_tokens WHERE user_id = %s", (user.id,)).fetchone():
         raise ApiError(409, "test_send_unavailable", "Sign in to the NivasGo app on your phone first")
     ids = notify(conn, event_key="integration.test", channels=[CHANNELS[body.channel]], language=me["language"],
-                 variables={"channel": body.channel}, user_id=user.id,
+                 variables={} if body.channel == "push" else {"channel": body.channel}, user_id=user.id,
                  to_phone=me["phone"], to_email=me["email"])
     audit(conn, user.id, "integration.test", "integration", body.channel)
     to = (f"{me['email'][:2]}…@{me['email'].split('@')[-1]}" if body.channel == "email"

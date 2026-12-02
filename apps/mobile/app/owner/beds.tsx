@@ -1,0 +1,129 @@
+import { propertyBedMap, type BedMap } from "@nivasgo/api-client";
+import { errorMessage, formatDayMonth, formatPaise, type MessageKey } from "@nivasgo/i18n";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import { Pressable, View } from "react-native";
+import { useLocale } from "@/locale";
+import { canSeeResidents, useOwner } from "@/owner";
+import { QueueBanner, Screen, s } from "@/screen";
+import { useSession } from "@/session";
+import { color } from "@/theme";
+import { Button, StateView, Txt } from "@/ui";
+
+type Bed = BedMap["rooms"][number]["beds"][number];
+
+const STATUS: Record<Bed["status"], MessageKey> = {
+  available: "bed.available",
+  held: "bed.held",
+  occupied: "bed.occupied",
+  on_notice: "bed.onNotice",
+  repair: "bed.repair",
+};
+const TONE: Record<Bed["status"], string> = {
+  available: color["teal-50"],
+  held: color["warn-bg"],
+  occupied: color["ground-muted"],
+  on_notice: color["warn-bg"],
+  repair: color["ground-muted"],
+};
+
+/** Bed map by room. Staff see first names only; owners and wardens open the resident or move someone in. */
+export default function OwnerBeds() {
+  const { locale, tr } = useLocale();
+  const { withAuth } = useSession();
+  const { property, role } = useOwner();
+  const [map, setMap] = useState<BedMap | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const ops = canSeeResidents(role);
+
+  const load = useCallback(() => {
+    if (!property) return;
+    withAuth((client) => propertyBedMap({ client, path: { property_id: property.id } })).then(
+      (r) => {
+        if (r?.data) {
+          setMap(r.data);
+          setError(null);
+        } else setError((r?.error as { code?: string } | undefined)?.code ?? "network_error");
+      },
+    );
+  }, [property, withAuth]);
+  useFocusEffect(load);
+
+  return (
+    <Screen title={tr("oc.nav.beds")} back={false} onRefresh={load}>
+      <QueueBanner />
+      {error && !map && (
+        <StateView state="error" message={errorMessage(locale, error)} onRetry={load} />
+      )}
+      {!map && !error && <StateView state="loading" />}
+      {!ops && <Txt tone="muted">{tr("oc.staffNote")}</Txt>}
+      {map?.rooms.map((room) => (
+        <View key={room.room_id} style={s.card}>
+          <Txt weight="semibold">
+            {tr("oc.room", { label: room.label })} · {formatPaise(room.monthly_rent_paise)}
+          </Txt>
+          <View style={s.rowWrap}>
+            {room.beds.map((b) => {
+              const selected = open === b.bed_id;
+              return (
+                <Pressable
+                  key={b.bed_id}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: selected }}
+                  accessibilityLabel={tr("oc.bed.aria", {
+                    bed: b.label,
+                    status: tr(STATUS[b.status]),
+                  })}
+                  onPress={() => setOpen(selected ? null : b.bed_id)}
+                  style={{
+                    minWidth: 96,
+                    minHeight: 64,
+                    padding: 8,
+                    borderRadius: 8,
+                    backgroundColor: TONE[b.status],
+                    borderWidth: selected ? 2 : 1,
+                    borderColor: selected ? color["teal-700"] : color.line,
+                  }}
+                >
+                  <Txt weight="bold">{b.label}</Txt>
+                  <Txt size={12}>{b.resident_first_name ?? tr(STATUS[b.status])}</Txt>
+                  {b.available_from && (
+                    <Txt size={11} tone="muted">
+                      {tr("oc.bed.availableFrom", { date: formatDayMonth(b.available_from) })}
+                    </Txt>
+                  )}
+                </Pressable>
+              );
+            })}
+          </View>
+          {room.beds
+            .filter((b) => b.bed_id === open)
+            .map((b) => (
+              <View key={b.bed_id} style={{ gap: 8 }}>
+                {b.pending_rent_paise ? (
+                  <Txt size={13} tone="warn">
+                    {tr("oc.rentDue")}: {formatPaise(b.pending_rent_paise)}
+                  </Txt>
+                ) : null}
+                {ops && b.stay_id && (
+                  <Button
+                    label={tr("oc.action.viewResident")}
+                    onPress={() => router.push(`/owner/resident/${b.stay_id}`)}
+                  />
+                )}
+                {ops && b.status === "available" && (
+                  <Button
+                    label={tr("oc.action.moveIn")}
+                    onPress={() =>
+                      router.push({ pathname: "/owner/move-in", params: { bedId: b.bed_id } })
+                    }
+                  />
+                )}
+              </View>
+            ))}
+        </View>
+      ))}
+    </Screen>
+  );
+}

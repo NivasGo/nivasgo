@@ -276,6 +276,83 @@ REQUEST_EVENTS = {
 }
 
 
+# Push texts (docs/adr/0024, #15 review): a push shows on the lock screen, so its title and text are generic
+# per event: no PG name, address, amount, time, name or phone number, and no {variable}. The details show in
+# the app once it is opened. A push carries only the event and the link (data, not text).
+PUSH_TITLE = "NivasGo"
+PUSH_VISIT_REQUESTED_EN = "Someone wants to schedule a visit. Open NivasGo to reply."
+PUSH_VISIT_REQUESTED_TE = "ఎవరో సందర్శన షెడ్యూల్ చేయాలనుకుంటున్నారు. జవాబు ఇవ్వడానికి NivasGo తెరవండి."
+PUSH_VISIT_TIME_ACCEPTED_EN = "A visit time was accepted. Open NivasGo for the details."
+PUSH_VISIT_TIME_ACCEPTED_TE = "ఒక సందర్శన సమయం అంగీకరించబడింది. వివరాల కోసం NivasGo తెరవండి."
+PUSH_VISIT_CANCELLED_EN = "A visit was cancelled. Open NivasGo for the details."
+PUSH_VISIT_CANCELLED_TE = "ఒక సందర్శన రద్దయింది. వివరాల కోసం NivasGo తెరవండి."
+PUSH_VISIT_CONFIRMED_EN = "Your visit is confirmed. Open NivasGo for the details."
+PUSH_VISIT_CONFIRMED_TE = "మీ సందర్శన నిర్ధారించబడింది. వివరాల కోసం NivasGo తెరవండి."
+PUSH_VISIT_NEW_TIME_PROPOSED_EN = "A new time was proposed for your visit. Open NivasGo to answer."
+PUSH_VISIT_NEW_TIME_PROPOSED_TE = "మీ సందర్శనకు కొత్త సమయం సూచించబడింది. జవాబు ఇవ్వడానికి NivasGo తెరవండి."
+PUSH_VISIT_DECLINED_EN = "Your visit was declined. Open NivasGo to see the reason."
+PUSH_VISIT_DECLINED_TE = "మీ సందర్శన తిరస్కరించబడింది. కారణం చూడటానికి NivasGo తెరవండి."
+PUSH_VISIT_EXPIRED_EN = "Your visit request expired. Open NivasGo for the details."
+PUSH_VISIT_EXPIRED_TE = "మీ సందర్శన అభ్యర్థన గడువు ముగిసింది. వివరాల కోసం NivasGo తెరవండి."
+PUSH_BOOKING_REQUESTED_EN = "New request to book. Open NivasGo to reply."
+PUSH_BOOKING_REQUESTED_TE = "కొత్త బుకింగ్ అభ్యర్థన. జవాబు ఇవ్వడానికి NivasGo తెరవండి."
+PUSH_BOOKING_ACCEPTED_EN = "Your request to book was accepted. Payment due: open NivasGo to pay."
+PUSH_BOOKING_ACCEPTED_TE = "మీ బుకింగ్ అభ్యర్థన అంగీకరించబడింది. చెల్లింపు బాకీ: చెల్లించడానికి NivasGo తెరవండి."
+PUSH_BOOKING_DECLINED_EN = "Your request to book was declined. Open NivasGo to see the reason."
+PUSH_BOOKING_DECLINED_TE = "మీ బుకింగ్ అభ్యర్థన తిరస్కరించబడింది. కారణం చూడటానికి NivasGo తెరవండి."
+PUSH_BOOKING_CONFIRMED_EN = "Your booking is confirmed. Open NivasGo for the details."
+PUSH_BOOKING_CONFIRMED_TE = "మీ బుకింగ్ నిర్ధారించబడింది. వివరాల కోసం NivasGo తెరవండి."
+PUSH_BOOKING_CANCELLED_EN = "A booking was cancelled. Open NivasGo for the details."
+PUSH_BOOKING_CANCELLED_TE = "ఒక బుకింగ్ రద్దయింది. వివరాల కోసం NivasGo తెరవండి."
+PUSH_BOOKING_EXPIRED_EN = "Your request to book expired. Open NivasGo for the details."
+PUSH_BOOKING_EXPIRED_TE = "మీ బుకింగ్ అభ్యర్థన గడువు ముగిసింది. వివరాల కోసం NivasGo తెరవండి."
+PUSH_BOOKING_HOLD_RELEASED_EN = "A held bed was released. Open NivasGo for the details."
+PUSH_BOOKING_HOLD_RELEASED_TE = "ఉంచిన ఒక బెడ్ విడుదలైంది. వివరాల కోసం NivasGo తెరవండి."
+PUSH_REVIEW_PUBLISHED_EN = "Your review is live. Open NivasGo to see it."
+PUSH_REVIEW_PUBLISHED_TE = "మీ సమీక్ష ప్రచురించబడింది. చూడటానికి NivasGo తెరవండి."
+PUSH_REVIEW_REJECTED_EN = "Your review was not published. Open NivasGo to see the reason."
+PUSH_REVIEW_REJECTED_TE = "మీ సమీక్ష ప్రచురించబడలేదు. కారణం చూడటానికి NivasGo తెరవండి."
+PUSH_REVIEW_NEW_EN = "You have a new review. Open NivasGo to read it."
+PUSH_REVIEW_NEW_TE = "మీకు కొత్త సమీక్ష వచ్చింది. చదవడానికి NivasGo తెరవండి."
+PUSH_COMPLIANCE_REJECTED_EN = "A document was not accepted. Open NivasGo to see the reason."
+PUSH_COMPLIANCE_REJECTED_TE = "ఒక పత్రం ఆమోదించబడలేదు. కారణం చూడటానికి NivasGo తెరవండి."
+PUSH_LISTING_SUSPENDED_EN = "A listing was hidden from search. Open NivasGo to see the reason."
+PUSH_LISTING_SUSPENDED_TE = "ఒక జాబితా శోధనలో దాచబడింది. కారణం చూడటానికి NivasGo తెరవండి."
+PUSH_DISPUTE_RESOLVED_EN = "There is a reply to the problem you reported. Open NivasGo to read it."
+PUSH_DISPUTE_RESOLVED_TE = "మీరు చెప్పిన సమస్యకు జవాబు వచ్చింది. చదవడానికి NivasGo తెరవండి."
+PUSH_DATA_REQUEST_CLOSED_EN = "Your data request was answered. Open NivasGo for the details."
+PUSH_DATA_REQUEST_CLOSED_TE = "మీ డేటా అభ్యర్థనకు జవాబు వచ్చింది. వివరాల కోసం NivasGo తెరవండి."
+PUSH_AUTHORITY_ACCESS_NOTICE_EN = "There is an important notice for you. Open NivasGo to read it."
+PUSH_AUTHORITY_ACCESS_NOTICE_TE = "మీకు ఒక ముఖ్యమైన సూచన ఉంది. చదవడానికి NivasGo తెరవండి."
+PUSH_PAYMENT_REFUND_EN = "There is an update on a refund. Open NivasGo for the details."
+PUSH_PAYMENT_REFUND_TE = "ఒక వాపసుపై అప్‌డేట్ ఉంది. వివరాల కోసం NivasGo తెరవండి."
+PUSH_TEXT = {
+    "visit.requested": (PUSH_VISIT_REQUESTED_EN, PUSH_VISIT_REQUESTED_TE),
+    "visit.time_accepted": (PUSH_VISIT_TIME_ACCEPTED_EN, PUSH_VISIT_TIME_ACCEPTED_TE),
+    "visit.cancelled": (PUSH_VISIT_CANCELLED_EN, PUSH_VISIT_CANCELLED_TE),
+    "visit.confirmed": (PUSH_VISIT_CONFIRMED_EN, PUSH_VISIT_CONFIRMED_TE),
+    "visit.new_time_proposed": (PUSH_VISIT_NEW_TIME_PROPOSED_EN, PUSH_VISIT_NEW_TIME_PROPOSED_TE),
+    "visit.declined": (PUSH_VISIT_DECLINED_EN, PUSH_VISIT_DECLINED_TE),
+    "visit.expired": (PUSH_VISIT_EXPIRED_EN, PUSH_VISIT_EXPIRED_TE),
+    "booking.requested": (PUSH_BOOKING_REQUESTED_EN, PUSH_BOOKING_REQUESTED_TE),
+    "booking.accepted": (PUSH_BOOKING_ACCEPTED_EN, PUSH_BOOKING_ACCEPTED_TE),
+    "booking.declined": (PUSH_BOOKING_DECLINED_EN, PUSH_BOOKING_DECLINED_TE),
+    "booking.confirmed": (PUSH_BOOKING_CONFIRMED_EN, PUSH_BOOKING_CONFIRMED_TE),
+    "booking.cancelled": (PUSH_BOOKING_CANCELLED_EN, PUSH_BOOKING_CANCELLED_TE),
+    "booking.expired": (PUSH_BOOKING_EXPIRED_EN, PUSH_BOOKING_EXPIRED_TE),
+    "booking.hold_released": (PUSH_BOOKING_HOLD_RELEASED_EN, PUSH_BOOKING_HOLD_RELEASED_TE),
+    "review.published": (PUSH_REVIEW_PUBLISHED_EN, PUSH_REVIEW_PUBLISHED_TE),
+    "review.rejected": (PUSH_REVIEW_REJECTED_EN, PUSH_REVIEW_REJECTED_TE),
+    "review.new": (PUSH_REVIEW_NEW_EN, PUSH_REVIEW_NEW_TE),
+    "compliance.rejected": (PUSH_COMPLIANCE_REJECTED_EN, PUSH_COMPLIANCE_REJECTED_TE),
+    "listing.suspended": (PUSH_LISTING_SUSPENDED_EN, PUSH_LISTING_SUSPENDED_TE),
+    "dispute.resolved": (PUSH_DISPUTE_RESOLVED_EN, PUSH_DISPUTE_RESOLVED_TE),
+    "data_request.closed": (PUSH_DATA_REQUEST_CLOSED_EN, PUSH_DATA_REQUEST_CLOSED_TE),
+    "authority.access_notice": (PUSH_AUTHORITY_ACCESS_NOTICE_EN, PUSH_AUTHORITY_ACCESS_NOTICE_TE),
+    "payment.refund": (PUSH_PAYMENT_REFUND_EN, PUSH_PAYMENT_REFUND_TE),
+}
+
+
 def _request_templates() -> list[TemplateDef]:
     out = []
     for event, (category, variables, en, te, subj_en, subj_te) in REQUEST_EVENTS.items():
@@ -286,6 +363,11 @@ def _request_templates() -> list[TemplateDef]:
                 TemplateDef(event, "whatsapp", lang, body, category, variables, f"{PLACEHOLDER}_{slug}_v1"),
                 TemplateDef(event, "email_ses", lang, body, category, variables, subject=f"NivasGo: {subject}"),
             ]
+        # The phone app (docs/adr/0024): sent besides SMS/WhatsApp/email when the person is signed in. Generic
+        # text only; the one variable is the link, which goes in the push's data (the screen to open).
+        push_vars = ("link",) if "link" in variables else ()
+        for lang, text in zip(("en", "te"), PUSH_TEXT[event], strict=True):
+            out.append(TemplateDef(event, "push_expo", lang, text, category, push_vars, subject=PUSH_TITLE))
     return out
 
 
@@ -316,6 +398,8 @@ for _lang, _org, _off in (("en", AUTH_ORG_CREATED_EN, AUTH_OFFICER_ADDED_EN),
 # Admin Integrations page: a test message to the signed-in admin, on any channel (incl. push).
 INTEGRATION_TEST_EN = "NivasGo test message ({channel}). If you can read this, the channel works."
 INTEGRATION_TEST_TE = "NivasGo పరీక్ష సందేశం ({channel}). ఇది చదవగలిగితే, ఈ మార్గం పనిచేస్తోంది."
+PUSH_INTEGRATION_TEST_EN = "NivasGo test alert. If you can read this, alerts on this phone work."
+PUSH_INTEGRATION_TEST_TE = "NivasGo పరీక్ష అలర్ట్. ఇది చదవగలిగితే, ఈ ఫోన్‌లో అలర్ట్‌లు పనిచేస్తున్నాయి."
 for _lang, _body in (("en", INTEGRATION_TEST_EN), ("te", INTEGRATION_TEST_TE)):
     CATALOG += [
         TemplateDef("integration.test", "sms_dlt", _lang, _body, "security", ("channel",),
@@ -324,7 +408,8 @@ for _lang, _body in (("en", INTEGRATION_TEST_EN), ("te", INTEGRATION_TEST_TE)):
                     f"{PLACEHOLDER}_integration_test_v1", priority="urgent"),
         TemplateDef("integration.test", "email_ses", _lang, _body, "security", ("channel",),
                     subject="NivasGo: test message", priority="urgent"),
-        TemplateDef("integration.test", "push_expo", _lang, _body, "security", ("channel",), priority="urgent"),
+        TemplateDef("integration.test", "push_expo", _lang, PUSH_INTEGRATION_TEST_EN if _lang == "en"
+                    else PUSH_INTEGRATION_TEST_TE, "security", (), subject=PUSH_TITLE, priority="urgent"),
     ]
 
 

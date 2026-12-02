@@ -307,8 +307,10 @@ def test_every_request_event_has_all_channels_and_languages():
         by_key.setdefault(tdef.event_key, []).append(tdef)
     for event in REQUEST_EVENTS:
         combos = {(x.channel, x.language) for x in by_key[event]}
-        assert combos == {(c, lang) for c in ("sms_dlt", "whatsapp", "email_ses") for lang in ("en", "te")}
-        assert len({x.variables for x in by_key[event]}) == 1  # same variables on every channel
+        assert combos == {(c, lang) for c in ("sms_dlt", "whatsapp", "email_ses", "push_expo")
+                          for lang in ("en", "te")}
+        # Same variables on every text channel; a push has only the link (generic lock-screen text).
+        assert len({x.variables for x in by_key[event] if x.channel != "push_expo"}) == 1
 
 
 def test_fallback_goes_sms_whatsapp_email_with_the_right_address(db, client, world, pg):

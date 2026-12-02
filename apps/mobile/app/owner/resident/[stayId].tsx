@@ -1,0 +1,218 @@
+import { createPaymentLink, residentDetail, type ResidentDetail } from "@nivasgo/api-client";
+import { errorMessage, formatDate, formatPaise, type MessageKey } from "@nivasgo/i18n";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useState } from "react";
+import { View } from "react-native";
+import { useLocale } from "@/locale";
+import { useOffline } from "@/offline";
+import type { PoliceStatus } from "@/queue-core";
+import { RecordPayment } from "@/RecordPayment";
+import { Field, Note, QueueBanner, Screen, s } from "@/screen";
+import { useSession } from "@/session";
+import { Button, Chip, StateView, Txt } from "@/ui";
+
+const POLICE: PoliceStatus[] = ["not_started", "submitted", "verified", "rejected"];
+const UUID = /^[0-9a-f-]{36}$/i;
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * One resident (owner and warden only). Opening it is recorded in the activity log by the API. Police
+ * verification, notice and payments received work offline (queued, sent once).
+ */
+export default function ResidentScreen() {
+  const { stayId } = useLocalSearchParams<{ stayId: string }>();
+  const { locale, tr } = useLocale();
+  const { withAuth } = useSession();
+  const { run } = useOffline();
+  const [d, setD] = useState<ResidentDetail | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [notice, setNotice] = useState("");
+  const [paying, setPaying] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(() => {
+    if (!stayId || !UUID.test(stayId)) return setError("stay_not_found");
+    withAuth((client) => residentDetail({ client, path: { stay_id: stayId } })).then((r) => {
+      if (r?.data) {
+        setD(r.data);
+        setError(null);
+      } else setError((r?.error as { code?: string } | undefined)?.code ?? "network_error");
+    });
+  }, [stayId, withAuth]);
+  useFocusEffect(load);
+
+  const res = d?.resident;
+  const label = res ? `${res.room_label} ${res.bed_label}` : "";
+  const say = (r: { status: string; code?: string }, sent: string) =>
+    setMsg(
+      r.status === "sent"
+        ? sent
+        : r.status === "queued"
+          ? tr("app.queue.queued")
+          : errorMessage(locale, r.code ?? "generic"),
+    );
+
+  const police = async (status: PoliceStatus) => {
+    const r = await run(
+      { kind: "police_verification", stayId, status },
+      `${tr("oc.col.police")}: ${tr(`police.${status}`)} · ${label}`,
+    );
+    say(r, tr("app.saved"));
+    if (r.status === "sent") load();
+  };
+
+  const saveNotice = async () => {
+    if (!ISO.test(notice)) return setMsg(errorMessage(locale, "validation_failed"));
+    const r = await run(
+      { kind: "notice", stayId, date: notice },
+      `${tr("oc.action.notice")} · ${label}`,
+    );
+    say(r, tr("app.saved"));
+    if (r.status === "sent") load();
+  };
+
+  const payLink = async () => {
+    setBusy(true);
+    const r = await withAuth((client) =>
+      createPaymentLink({
+        client,
+        path: { stay_id: stayId },
+        body: { purpose: "rent", send: true },
+      }),
+    );
+    setBusy(false);
+    setMsg(
+      r?.data
+        ? tr("oc.pay.linkSent", { name: res?.full_name.split(" ")[0] ?? "" })
+        : errorMessage(
+            locale,
+            (r?.error as { code?: string } | undefined)?.code ?? "network_error",
+          ),
+    );
+  };
+
+  return (
+    <Screen title={res ? `${res.full_name}` : tr("oc.action.viewResident")} onRefresh={load}>
+      <QueueBanner />
+      {error && !d && (
+        <StateView state="error" message={errorMessage(locale, error)} onRetry={load} />
+      )}
+      {!d && !error && <StateView state="loading" />}
+      {d && res && (
+        <>
+          <Txt size={12} tone="muted">
+            {tr("oc.res.logged")}
+          </Txt>
+          {msg && <Note>{msg}</Note>}
+          <View style={s.card}>
+            <Txt weight="semibold">{tr("oc.room", { label })}</Txt>
+            <Txt>
+              {tr("oc.col.phone")}: {res.phone}
+            </Txt>
+            <Txt>
+              {tr("oc.col.rent")}: {formatPaise(res.rent_paise)} · {tr("oc.col.deposit")}:{" "}
+              {formatPaise(res.deposit_held_paise)}
+            </Txt>
+            {res.pending_rent_paise > 0 && (
+              <Txt tone="warn">
+                {tr("oc.rentDue")}: {formatPaise(res.pending_rent_paise)}
+              </Txt>
+            )}
+            <Txt size={13} tone="secondary">
+              {tr("moveIn")} {formatDate(new Date(res.move_in_date))}
+              {res.expected_move_out_date
+                ? ` · ${tr("oc.notice.date")}: ${formatDate(new Date(res.expected_move_out_date))}`
+                : ""}
+            </Txt>
+          </View>
+
+          <View style={s.card}>
+            <Txt weight="semibold">{tr("oc.col.police")}</Txt>
+            <View style={s.rowWrap}>
+              {POLICE.map((p) => (
+                <Chip
+                  key={p}
+                  label={tr(`police.${p}`)}
+                  selected={res.police_verification === p}
+                  onPress={() => void police(p)}
+                />
+              ))}
+            </View>
+          </View>
+
+          {res.pending_rent_paise > 0 && (
+            <View style={s.card}>
+              <Txt weight="semibold">{tr("oc.pay.record")}</Txt>
+              {paying ? (
+                <RecordPayment
+                  stayId={stayId}
+                  label={label}
+                  suggestedPaise={res.pending_rent_paise}
+                  onDone={(text) => {
+                    setPaying(false);
+                    setMsg(text);
+                    load();
+                  }}
+                />
+              ) : (
+                <Button
+                  label={tr("oc.pay.recordButton")}
+                  onPress={() => setPaying(true)}
+                  kind="secondary"
+                />
+              )}
+              <Button
+                label={tr("oc.pay.sendLink")}
+                onPress={() => void payLink()}
+                kind="secondary"
+                disabled={busy}
+              />
+            </View>
+          )}
+
+          <View style={s.card}>
+            <Txt weight="semibold">{tr("oc.res.idDocs")}</Txt>
+            <Txt>
+              {tr(`doc.${d.id_type === "aadhaar" ? "aadhaar_masked" : d.id_type}` as MessageKey)} ·{" "}
+              {d.id_masked}
+            </Txt>
+            <Txt size={13}>
+              {tr("oc.res.address")}: {d.permanent_address}
+            </Txt>
+            <Txt size={13}>
+              {tr("oc.res.emergency")}: {d.emergency_contact_name} · {d.emergency_contact_phone}
+            </Txt>
+          </View>
+
+          {!res.move_out_date && (
+            <View style={s.card}>
+              {!res.expected_move_out_date && (
+                <>
+                  <Field
+                    label={tr("oc.notice.date")}
+                    value={notice}
+                    onChange={setNotice}
+                    placeholder="2026-12-31"
+                    help={tr("app.dateHelp")}
+                    maxLength={10}
+                  />
+                  <Button
+                    label={tr("oc.notice.save")}
+                    onPress={() => void saveNotice()}
+                    kind="secondary"
+                  />
+                </>
+              )}
+              <Button
+                label={tr("oc.action.moveOut")}
+                onPress={() => router.push(`/owner/move-out/${stayId}`)}
+                kind="secondary"
+              />
+            </View>
+          )}
+        </>
+      )}
+    </Screen>
+  );
+}

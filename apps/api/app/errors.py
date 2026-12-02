@@ -91,12 +91,14 @@ ERROR_CODES: dict[str, str] = {
     "authority_request_closed": "This request was already decided, revoked or has expired.",
     "authority_already_approved_by_you": "You already approved this request; a second officer must approve it.",
     "authority_approver_is_requester": "The person who made a request cannot approve it.",
+    "idempotency_key_reused": "This Idempotency-Key was already used for a different request.",
     "too_many_matches": "More than one person matches this name. Make a new request that adds the mobile or "
                         "the hostel.",
     "authority_email_not_government": "The officer needs a verified email on a government domain (for example "
                                       "gov.in or nic.in). They add it in their account first.",
     "authority_verification_note_required": "Say how the officer was verified (5 to 300 characters).",
     "authority_role_conflict": "An authority user cannot also hold a NivasGo team role.",
+    "authority_email_required": "Ask a NivasGo admin to change your official email.",
     "locality_not_found": "No locality with this slug in the city.",
     "landmark_not_found": "No landmark with this slug in the city.",
     "listing_not_found": "No listed property with this slug.",

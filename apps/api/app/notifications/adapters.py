@@ -249,20 +249,39 @@ class WhatsAppCloudAdapter:
             return json.loads(resp.read())["messages"][0]["id"]
 
 
+class PushTokenGone(Exception):
+    """Expo says the app was uninstalled or the token is no longer valid: stop using it."""
+
+
 class ExpoPushAdapter:
     URL = "https://exp.host/--/api/v2/push/send"
 
     def __init__(self, s: Settings = settings):
         self.token = s.expo_access_token
 
+    @staticmethod
+    def payload(msg: OutgoingMessage) -> dict:
+        """Title, text and, when the message has one, the web link it points to; the app opens the matching
+        screen (docs/adr/0024). Links hold no personal data."""
+        data = {"event": msg.event_key}  # e.g. "booking.requested": the app opens the owner inbox
+        link = msg.variables.get("link")
+        if isinstance(link, str) and link.startswith(("https://", "http://", "/")):
+            data["url"] = link
+        return {"to": msg.to, "title": msg.subject or "NivasGo", "body": msg.text, "sound": "default", "data": data}
+
     def send(self, msg: OutgoingMessage) -> str:
-        data = json.dumps({"to": msg.to, "title": msg.subject or "NivasGo", "body": msg.text}).encode()
+        data = json.dumps(self.payload(msg)).encode()
         headers = {"Content-Type": "application/json"}
         if self.token:
             headers["Authorization"] = f"Bearer {self.token}"
         req = urllib.request.Request(self.URL, data=data, method="POST", headers=headers)
         with urllib.request.urlopen(req, timeout=10) as resp:
-            return json.loads(resp.read())["data"]["id"]
+            ticket = json.loads(resp.read())["data"]
+        if ticket.get("status") == "error":
+            if (ticket.get("details") or {}).get("error") == "DeviceNotRegistered":
+                raise PushTokenGone()
+            raise RuntimeError(f"expo push error: {ticket.get('details', {}).get('error', 'unknown')}")
+        return ticket["id"]
 
 
 def build_adapters(s: Settings = settings) -> dict[str, Adapter]:

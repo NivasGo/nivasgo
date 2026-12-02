@@ -23,6 +23,8 @@ def run(conn: psycopg.Connection) -> dict[str, int]:
                AND (link_expires_at IS NULL OR link_expires_at < now())""").rowcount,
         "signup_tickets": conn.execute(
             "DELETE FROM signup_tickets WHERE expires_at < now() - interval '1 day'").rowcount,
+        "idempotency_keys": conn.execute(
+            "DELETE FROM idempotency_keys WHERE created_at < now() - interval '7 days'").rowcount,
         "rate_limit_events": conn.execute(
             "DELETE FROM rate_limit_events WHERE created_at < now() - interval '2 days'").rowcount,
         "refresh_tokens": conn.execute(

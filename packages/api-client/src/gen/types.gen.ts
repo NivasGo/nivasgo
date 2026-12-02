@@ -5228,6 +5228,26 @@ export type PushTokenOut = {
 };
 
 /**
+ * PushTokenRef
+ */
+export type PushTokenRef = {
+    /**
+     * Token
+     */
+    token: string;
+};
+
+/**
+ * PushTokenRemoved
+ */
+export type PushTokenRemoved = {
+    /**
+     * Removed
+     */
+    removed: boolean;
+};
+
+/**
  * QueueDocument
  */
 export type QueueDocument = {
@@ -8540,6 +8560,55 @@ export type RegisterPushTokenResponses = {
 
 export type RegisterPushTokenResponse = RegisterPushTokenResponses[keyof RegisterPushTokenResponses];
 
+export type UnregisterPushTokenData = {
+    body: PushTokenRef;
+    path?: never;
+    query?: never;
+    url: '/v1/me/push-tokens/unregister';
+};
+
+export type UnregisterPushTokenErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type UnregisterPushTokenError = UnregisterPushTokenErrors[keyof UnregisterPushTokenErrors];
+
+export type UnregisterPushTokenResponses = {
+    /**
+     * Successful Response
+     */
+    200: PushTokenRemoved;
+};
+
+export type UnregisterPushTokenResponse = UnregisterPushTokenResponses[keyof UnregisterPushTokenResponses];
+
 export type ListRoleGrantsData = {
     body?: never;
     headers?: {
@@ -9031,6 +9100,12 @@ export type ConfirmVacancyData = {
     body?: never;
     headers?: {
         /**
+         * Idempotency-Key
+         *
+         * A UUID per action; a repeat with the same key returns the first response (7 days)
+         */
+        'Idempotency-Key'?: string | null;
+        /**
          * X-Operator-Id
          *
          * Active operator, when the user works for more than one
@@ -9273,6 +9348,12 @@ export type StatementResponse = StatementResponses[keyof StatementResponses];
 export type RecordPaymentData = {
     body: PaymentIn;
     headers?: {
+        /**
+         * Idempotency-Key
+         *
+         * A UUID per action; a repeat with the same key returns the first response (7 days)
+         */
+        'Idempotency-Key'?: string | null;
         /**
          * X-Operator-Id
          *
@@ -9641,6 +9722,12 @@ export type VerifyDocumentResponse = VerifyDocumentResponses[keyof VerifyDocumen
 export type AddCctvCheckData = {
     body: CctvCheckBody;
     headers?: {
+        /**
+         * Idempotency-Key
+         *
+         * A UUID per action; a repeat with the same key returns the first response (7 days)
+         */
+        'Idempotency-Key'?: string | null;
         /**
          * X-Operator-Id
          *
@@ -12174,6 +12261,12 @@ export type OwnerMarkBookingPaidData = {
     body: PaidBody;
     headers?: {
         /**
+         * Idempotency-Key
+         *
+         * A UUID per action; a repeat with the same key returns the first response (7 days)
+         */
+        'Idempotency-Key'?: string | null;
+        /**
          * X-Operator-Id
          *
          * Active operator, when the user works for more than one
@@ -12416,6 +12509,12 @@ export type VerifyMoveInConsentResponse = VerifyMoveInConsentResponses[keyof Ver
 export type GiveNoticeData = {
     body: NoticeIn;
     headers?: {
+        /**
+         * Idempotency-Key
+         *
+         * A UUID per action; a repeat with the same key returns the first response (7 days)
+         */
+        'Idempotency-Key'?: string | null;
         /**
          * X-Operator-Id
          *
@@ -13244,6 +13343,12 @@ export type ResidentDetailResponse = ResidentDetailResponses[keyof ResidentDetai
 export type SetPoliceVerificationData = {
     body: PoliceVerification;
     headers?: {
+        /**
+         * Idempotency-Key
+         *
+         * A UUID per action; a repeat with the same key returns the first response (7 days)
+         */
+        'Idempotency-Key'?: string | null;
         /**
          * X-Operator-Id
          *

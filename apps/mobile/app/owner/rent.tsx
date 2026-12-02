@@ -1,0 +1,103 @@
+import { pendingRent, remindPendingRent, type PendingRentRow } from "@nivasgo/api-client";
+import { errorMessage, formatPaise } from "@nivasgo/i18n";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import { View } from "react-native";
+import { RecordPayment } from "@/RecordPayment";
+import { useLocale } from "@/locale";
+import { useOwner } from "@/owner";
+import { Note, QueueBanner, Row, Screen, s } from "@/screen";
+import { useSession } from "@/session";
+import { Button, StateView, Txt } from "@/ui";
+
+/** Pending rent for the chosen PG: record cash/UPI received (works offline), remind everyone. */
+export default function OwnerRent() {
+  const { locale, tr } = useLocale();
+  const { withAuth } = useSession();
+  const { property } = useOwner();
+  const [rows, setRows] = useState<PendingRentRow[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(() => {
+    withAuth((client) => pendingRent({ client, query: { limit: 100 } })).then((r) => {
+      if (r?.data) {
+        setRows(r.data.items.filter((x) => !property || x.property === property.name));
+        setError(null);
+      } else setError((r?.error as { code?: string } | undefined)?.code ?? "network_error");
+    });
+  }, [withAuth, property]);
+  useFocusEffect(load);
+
+  const remind = async () => {
+    if (!property) return;
+    setBusy(true);
+    const r = await withAuth((client) =>
+      remindPendingRent({ client, body: { property_id: property.id } }),
+    );
+    setBusy(false);
+    setMsg(
+      r?.data
+        ? tr("oc.reminded", { count: r.data.sent })
+        : errorMessage(
+            locale,
+            (r?.error as { code?: string } | undefined)?.code ?? "network_error",
+          ),
+    );
+  };
+
+  const total = (rows ?? []).reduce((a, x) => a + x.rent_outstanding_paise, 0);
+  return (
+    <Screen title={tr("oc.kpi.pending")} back={false} onRefresh={load}>
+      <QueueBanner />
+      {error && !rows && (
+        <StateView state="error" message={errorMessage(locale, error)} onRetry={load} />
+      )}
+      {!rows && !error && <StateView state="loading" />}
+      {rows && rows.length === 0 && <StateView state="empty" message={tr("oc.pay.empty")} />}
+      {rows && rows.length > 0 && (
+        <>
+          <Txt weight="semibold">
+            {tr("oc.pay.total", { amount: formatPaise(total), count: rows.length })}
+          </Txt>
+          <Button
+            label={tr("oc.remindAll")}
+            onPress={() => void remind()}
+            kind="secondary"
+            disabled={busy}
+          />
+        </>
+      )}
+      {msg && <Note>{msg}</Note>}
+      {rows?.map((x) => (
+        <View key={x.stay_id} style={s.card}>
+          <Row
+            label={`${x.room} ${x.bed} · ${x.resident}`}
+            detail={formatPaise(x.rent_outstanding_paise)}
+            onPress={() => router.push(`/owner/resident/${x.stay_id}`)}
+          />
+          {open === x.stay_id ? (
+            <RecordPayment
+              stayId={x.stay_id}
+              label={`${x.room} ${x.bed}`}
+              suggestedPaise={x.rent_outstanding_paise}
+              onDone={(text) => {
+                setOpen(null);
+                setMsg(text);
+                load();
+              }}
+            />
+          ) : (
+            <Button
+              label={tr("oc.pay.record")}
+              onPress={() => setOpen(x.stay_id)}
+              kind="secondary"
+            />
+          )}
+        </View>
+      ))}
+    </Screen>
+  );
+}

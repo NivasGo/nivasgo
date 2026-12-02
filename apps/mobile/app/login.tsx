@@ -1,12 +1,22 @@
 import { localeNames } from "@nivasgo/i18n";
 import { router } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useApiStatus } from "@/api";
 import { LoginFlow } from "@/LoginFlow";
 import { useLocale } from "@/locale";
+import { useOffline } from "@/offline";
 import { PasswordSettings } from "@/PasswordSettings";
+import { Row } from "@/screen";
 import { useSession } from "@/session";
 import { color, font, tokens } from "@/theme";
 
@@ -22,7 +32,17 @@ export default function LoginScreen() {
   const other = locale === "en" ? "te" : "en";
   const [mode, setMode] = useState<Mode>("tenant");
 
+  const { items: queued } = useOffline();
   const user = session.user;
+  const logout = () => {
+    const waiting = queued.filter((x) => x.state === "waiting").length;
+    if (!waiting) return void session.logout();
+    // Queued owner actions are discarded at logout (nothing of the account stays on the phone): say so.
+    Alert.alert(tr("logout"), tr("app.queue.logoutWarning", { n: waiting }), [
+      { text: tr("account.cancel"), style: "cancel" },
+      { text: tr("logout"), style: "destructive", onPress: () => void session.logout() },
+    ]);
+  };
   const isOperator = !!user?.grants.some((g) => OPERATOR_ROLES.includes(g.role));
 
   return (
@@ -57,23 +77,28 @@ export default function LoginScreen() {
             <Text style={[font(locale, "semibold"), styles.ink]}>
               {tr(isOperator ? "mode.owner" : "mode.tenant")}
             </Text>
-            {user.grants.some((g) => g.role === "owner" || g.role === "warden") && (
+            {isOperator && (
               <Pressable
                 style={[styles.primary]}
-                onPress={() => router.push("/owner/requests")}
+                onPress={() => router.replace("/owner")}
                 accessibilityRole="button"
               >
                 <Text style={[font(locale, "semibold"), { color: color.ground }]}>
-                  {tr("owner.requestsTitle")}
+                  {tr("app.mode.owner")}
                 </Text>
               </Pressable>
             )}
+            <View style={styles.menu}>
+              <Row label={tr("nav.bookings")} onPress={() => router.push("/bookings")} />
+              <Row label={tr("review.mine")} onPress={() => router.push("/account/reviews")} />
+              <Row
+                label={tr("app.notifications.title")}
+                onPress={() => router.push("/account/notifications")}
+              />
+              <Row label={tr("account.data")} onPress={() => router.push("/account/privacy")} />
+            </View>
             <PasswordSettings />
-            <Pressable
-              style={[styles.secondary]}
-              onPress={() => void session.logout()}
-              accessibilityRole="button"
-            >
+            <Pressable style={[styles.secondary]} onPress={logout} accessibilityRole="button">
               <Text style={[font(locale, "semibold"), styles.ink]}>{tr("logout")}</Text>
             </Pressable>
           </>
@@ -209,6 +234,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   link: { minHeight: tokens.touchTarget, justifyContent: "center" },
+  menu: { borderWidth: 1, borderColor: color.line, borderRadius: 10, overflow: "hidden" },
   disabled: { opacity: 0.6 },
   status: {
     marginTop: 8,

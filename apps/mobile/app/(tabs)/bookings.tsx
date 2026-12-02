@@ -20,6 +20,7 @@ import { useCallback, useState } from "react";
 import { FlatList, Linking, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocale } from "@/locale";
+import { payBooking } from "@/pay";
 import { useSession } from "@/session";
 import { color } from "@/theme";
 import { Button, StateView, Txt, styles as ui } from "@/ui";
@@ -130,7 +131,24 @@ export default function Bookings() {
             <Txt size={13} tone="warn">
               {tr("bookings.payOwner", { amount: formatPaise(item.booking_amount_paise) })}
             </Txt>
+            <Button
+              label={tr("pay.button", { amount: formatPaise(item.booking_amount_paise) })}
+              disabled={busy}
+              onPress={async () => {
+                setBusy(true);
+                const code = await payBooking(withAuth, item.id);
+                setBusy(false);
+                if (code) setError(code);
+              }}
+            />
           </View>
+        )}
+        {item.kind === "booking" && item.status !== "requested" && (
+          <Button
+            kind="secondary"
+            label={tr("dispute.report")}
+            onPress={() => router.push(`/report/${item.id}`)}
+          />
         )}
         {item.contact && (
           <View style={{ gap: 6 }}>

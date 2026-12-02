@@ -22,7 +22,7 @@ from zoneinfo import ZoneInfo
 import psycopg
 from psycopg.types.json import Jsonb
 
-from app.notifications.adapters import Adapter, OutgoingMessage, mask_address
+from app.notifications.adapters import Adapter, OutgoingMessage, PushTokenGone, mask_address
 
 log = logging.getLogger(__name__)
 IST = ZoneInfo("Asia/Kolkata")
@@ -144,8 +144,8 @@ def _addresses(conn, channel: str, to_phone, to_email, user_id) -> list[str]:
             raise ValueError("email_ses needs to_email")
         return [to_email]
     if channel == "push_expo":
-        rows = conn.execute("SELECT token FROM push_tokens WHERE user_id = %s AND revoked_at IS NULL",
-                            (user_id,)).fetchall()
+        # Only phones whose session is still live (docs/adr/0024).
+        rows = conn.execute("SELECT token FROM live_push_tokens WHERE user_id = %s", (user_id,)).fetchall()
         return [r["token"] for r in rows]
     raise ValueError(channel)
 
@@ -171,6 +171,13 @@ def drain(conn: psycopg.Connection, adapters: Mapping[str, Adapter], batch: int 
             sensitive=r["sensitive"], buttons=buttons)
         try:
             provider_id = adapters[r["channel"]].send(msg)
+        except PushTokenGone:  # the app was removed from that phone: forget the token, no retry
+            conn.execute("UPDATE push_tokens SET revoked_at = now() WHERE token = %s AND revoked_at IS NULL",
+                         (r["to_address"],))
+            conn.execute("""UPDATE notifications_outbox SET status = 'failed', attempts = attempts + 1,
+                                last_error = 'DeviceNotRegistered', variables = %s WHERE id = %s""",
+                         (Jsonb(_scrub(r)), r["id"]))
+            continue
         except Exception as exc:  # noqa: BLE001 — record, back off, maybe fall back
             attempts = r["attempts"] + 1
             error = f"{type(exc).__name__}: {str(exc)[:300]}"

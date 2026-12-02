@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 1394 to review
+## UI strings (packages/i18n/src/te.ts): 1458 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1253,10 +1253,13 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.password_personal` | Don't use your email, mobile number or name as your password. | మీ ఇమెయిల్, మొబైల్ నంబర్ లేదా పేరును పాస్‌వర్డ్‌గా వాడవద్దు. | |
 | `error.password_incorrect` | The current password is wrong. | ప్రస్తుత పాస్‌వర్డ్ తప్పు. | |
 | `error.reauth_required` | Confirm it's you: enter your password, or a code sent to your mobile. | ఇది మీరేనని నిర్ధారించండి: మీ పాస్‌వర్డ్ లేదా మీ మొబైల్‌కు వచ్చిన కోడ్ ఇవ్వండి. | |
+| `error.idempotency_key_reused` | This action was already sent with different details. Please do it again. | ఈ చర్య వేరే వివరాలతో ఇప్పటికే పంపబడింది. దయచేసి మళ్లీ చేయండి. | |
+| `error.queue_too_old` | Saved more than 6 days ago, so it was not sent. Check and do it again. | 6 రోజుల కంటే ముందు సేవ్ అయింది, అందుకే పంపలేదు. సరిచూసి మళ్లీ చేయండి. | |
 | `error.too_many_matches` | More than one person matches this name. Make a new request that adds the mobile or the hostel. | ఈ పేరుకు ఒకరికంటే ఎక్కువ మంది సరిపోతున్నారు. మొబైల్ లేదా హాస్టల్ జోడించి కొత్త అభ్యర్థన చేయండి. | |
 | `error.authority_email_not_government` | The officer needs a verified email on a government domain (gov.in or nic.in). They sign in and add it in their account first. | అధికారికి ప్రభుత్వ డొమైన్‌లో (gov.in లేదా nic.in) ధృవీకరించిన ఇమెయిల్ ఉండాలి. వారు ముందుగా సైన్ ఇన్ చేసి తమ ఖాతాలో దాన్ని జోడించాలి. | |
 | `error.authority_verification_note_required` | Say how the officer was verified (5 to 300 characters). | అధికారిని ఎలా ధృవీకరించారో రాయండి (5 నుంచి 300 అక్షరాలు). | |
 | `error.authority_role_conflict` | An authority officer cannot also hold a NivasGo team role. | అధికార సంస్థ అధికారి NivasGo బృందం పాత్రను కూడా కలిగి ఉండలేరు. | |
+| `error.authority_email_required` | Ask a NivasGo admin to change your official email. | మీ అధికారిక ఇమెయిల్ మార్చడానికి NivasGo అడ్మిన్‌ను అడగండి. | |
 | `reauth.title` | Confirm it's you | ఇది మీరేనని నిర్ధారించండి | |
 | `reauth.help` | To keep your account safe, enter your password or a code we send to your mobile. | మీ ఖాతా సురక్షితంగా ఉండటానికి, మీ పాస్‌వర్డ్ లేదా మీ మొబైల్‌కు మేము పంపే కోడ్ ఇవ్వండి. | |
 | `reauth.helpCode` | To keep your account safe, enter the code we send to your mobile. | మీ ఖాతా సురక్షితంగా ఉండటానికి, మీ మొబైల్‌కు మేము పంపే కోడ్ ఇవ్వండి. | |
@@ -1381,6 +1384,67 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `authp.verificationNote` | How the officer was verified (e.g. letter from SHO, ref …) | అధికారిని ఎలా ధృవీకరించారు (ఉదా. SHO లేఖ, సంఖ్య …) | |
 | `authp.officerHelp` | The officer first signs in to NivasGo with this mobile and verifies an official email (gov.in or nic.in). Every other admin is emailed when you add an officer. | అధికారి ముందుగా ఈ మొబైల్‌తో NivasGo లో సైన్ ఇన్ చేసి అధికారిక ఇమెయిల్‌ను (gov.in లేదా nic.in) ధృవీకరించాలి. మీరు అధికారిని చేర్చినప్పుడు మిగతా అడ్మిన్లందరికీ ఇమెయిల్ వెళ్తుంది. | |
 | `authp.verifiedBy` | Verified: {note} | ధృవీకరణ: {note} | |
+| `app.back` | Back | వెనక్కి | |
+| `app.saved` | Saved. | సేవ్ అయింది. | |
+| `app.offline` | No network. Actions are saved on this phone and sent when you're back online. | నెట్‌వర్క్ లేదు. చర్యలు ఈ ఫోన్‌లో సేవ్ అవుతాయి, నెట్‌వర్క్ వచ్చాక పంపబడతాయి. | |
+| `app.dateHelp` | As YYYY-MM-DD, e.g. 2026-12-31 | YYYY-MM-DD గా, ఉదా. 2026-12-31 | |
+| `app.depositHelp` | Empty: the room's deposit. | ఖాళీగా ఉంటే: గది డిపాజిట్. | |
+| `app.employer` | Employer or college (optional) | ఉద్యోగ సంస్థ లేదా కాలేజీ (ఐచ్ఛికం) | |
+| `app.cameraDenied` | Allow the camera in the phone's settings to take the CCTV photo. | CCTV ఫోటో తీయడానికి ఫోన్ సెట్టింగ్స్‌లో కెమెరాను అనుమతించండి. | |
+| `app.docsOnWeb` | Upload or replace documents from the owner console on the web. | పత్రాలను వెబ్‌లోని యజమాని కన్సోల్ నుంచి అప్‌లోడ్ చేయండి లేదా మార్చండి. | |
+| `app.mode.owner` | Owner mode | యజమాని మోడ్ | |
+| `app.mode.tenant` | Switch to finding a PG | PG వెతకడానికి మారండి | |
+| `app.owner.requests` | Requests | అభ్యర్థనలు | |
+| `app.owner.more` | More | మరిన్ని | |
+| `app.owner.webConsole` | Open the web console | వెబ్ కన్సోల్ తెరవండి | |
+| `app.owner.webConsoleHelp` | Rooms, listing and photos, documents, team, reports and exports | గదులు, లిస్టింగ్ మరియు ఫోటోలు, పత్రాలు, బృందం, నివేదికలు మరియు ఎగుమతులు | |
+| `app.cctv.last` | Last check {date}: {working} of {total} cameras working | చివరి తనిఖీ {date}: {total} కెమెరాల్లో {working} పనిచేస్తున్నాయి | |
+| `app.cctv.total` | Cameras installed | అమర్చిన కెమెరాలు | |
+| `app.cctv.working` | Cameras working | పనిచేస్తున్న కెమెరాలు | |
+| `app.cctv.photo` | Take a photo of the DVR screen | DVR స్క్రీన్ ఫోటో తీయండి | |
+| `app.cctv.retake` | Take the photo again | ఫోటో మళ్లీ తీయండి | |
+| `app.cctv.photoReady` | Photo ready. | ఫోటో సిద్ధం. | |
+| `app.cctv.save` | Save CCTV check | CCTV తనిఖీ సేవ్ చేయండి | |
+| `app.cctv.saved` | CCTV check saved. | CCTV తనిఖీ సేవ్ అయింది. | |
+| `app.queue.title` | Waiting to send | పంపడానికి వేచి ఉన్నవి | |
+| `app.queue.help` | These actions were saved on this phone while there was no network. They go out by themselves. | నెట్‌వర్క్ లేనప్పుడు ఈ చర్యలు ఈ ఫోన్‌లో సేవ్ అయ్యాయి. అవి వాటంతట అవే పంపబడతాయి. | |
+| `app.queue.empty` | Nothing waiting. Everything has been sent. | ఏదీ వేచి లేదు. అన్నీ పంపబడ్డాయి. | |
+| `app.queue.sendNow` | Send now | ఇప్పుడే పంపండి | |
+| `app.queue.queued` | No network: saved on this phone. It will be sent when you're back online. | నెట్‌వర్క్ లేదు: ఈ ఫోన్‌లో సేవ్ అయింది. నెట్‌వర్క్ వచ్చాక పంపబడుతుంది. | |
+| `app.queue.savedAt` | Saved {when} | {when} న సేవ్ అయింది | |
+| `app.queue.waiting` | Waiting for the network | నెట్‌వర్క్ కోసం వేచి ఉంది | |
+| `app.queue.notSent` | Not sent: {reason} | పంపబడలేదు: {reason} | |
+| `app.queue.dismiss` | Dismiss | తీసివేయండి | |
+| `app.queue.waitingBanner` | {n} action(s) waiting to send. Tap to see them. | {n} చర్య(లు) పంపడానికి వేచి ఉన్నాయి. చూడటానికి నొక్కండి. | |
+| `app.queue.failedBanner` | {n} action(s) could not be sent. Tap to see why. | {n} చర్య(లు) పంపలేకపోయాం. కారణం చూడటానికి నొక్కండి. | |
+| `app.queue.logoutWarning` | {n} action(s) saved on this phone have not been sent yet. If you log out now, they are deleted from this phone. | ఈ ఫోన్‌లో సేవ్ అయిన {n} చర్య(లు) ఇంకా పంపబడలేదు. ఇప్పుడు లాగ్ అవుట్ చేస్తే, అవి ఈ ఫోన్ నుంచి తొలగించబడతాయి. | |
+| `app.push.title` | Alerts on this phone | ఈ ఫోన్‌లో అలర్ట్‌లు | |
+| `app.push.enable` | Get alerts on this phone | ఈ ఫోన్‌లో అలర్ట్‌లు పొందండి | |
+| `app.push.ownerHelp` | New visit and booking requests reach you at once, even when the app is closed. | కొత్త సందర్శన మరియు బుకింగ్ అభ్యర్థనలు యాప్ మూసి ఉన్నా వెంటనే మీకు చేరతాయి. | |
+| `app.push.state.unsupported` | Alerts need the NivasGo app from the Play Store or App Store. | అలర్ట్‌లకు Play Store లేదా App Store నుంచి NivasGo యాప్ కావాలి. | |
+| `app.push.state.off` | Alerts are off on this phone. You still get SMS and WhatsApp. | ఈ ఫోన్‌లో అలర్ట్‌లు ఆఫ్‌లో ఉన్నాయి. SMS మరియు WhatsApp వస్తూనే ఉంటాయి. | |
+| `app.push.state.asking` | Setting up alerts… | అలర్ట్‌లు సెట్ చేస్తున్నాం… | |
+| `app.push.state.on` | Alerts are on for this phone. They stop when you log out. | ఈ ఫోన్‌కు అలర్ట్‌లు ఆన్‌లో ఉన్నాయి. మీరు లాగ్ అవుట్ చేస్తే ఆగిపోతాయి. | |
+| `app.push.state.denied` | Alerts are blocked. Allow notifications for NivasGo in the phone's settings. | అలర్ట్‌లు బ్లాక్ అయ్యాయి. ఫోన్ సెట్టింగ్స్‌లో NivasGo కు నోటిఫికేషన్‌లను అనుమతించండి. | |
+| `app.notifications.title` | Notifications | నోటిఫికేషన్‌లు | |
+| `app.notifications.pushFor` | Send alerts on this phone for | ఈ ఫోన్‌లో వీటికి అలర్ట్‌లు పంపండి | |
+| `app.notifications.cat.bookings` | Bookings & visits | బుకింగ్‌లు & సందర్శనలు | |
+| `app.notifications.cat.payments` | Payments | చెల్లింపులు | |
+| `app.notifications.cat.owner_ops` | Requests for my PG | నా PG కి అభ్యర్థనలు | |
+| `app.notifications.cat.reviews` | Reviews | సమీక్షలు | |
+| `app.notifications.quiet` | Quiet hours {from}–{to} | నిశ్శబ్ద సమయం {from}–{to} | |
+| `app.notifications.quietHelp` | Messages wait until the morning. Login codes and urgent messages still come. | సందేశాలు ఉదయం వరకు ఆగుతాయి. లాగిన్ కోడ్‌లు మరియు అత్యవసర సందేశాలు వస్తూనే ఉంటాయి. | |
+| `app.pay.paid` | Paid. Your bed is confirmed. | చెల్లించారు. మీ బెడ్ నిర్ధారించబడింది. | |
+| `app.pay.notPaid` | The payment did not go through. Nothing was taken. You can try again from Bookings & visits. | చెల్లింపు జరగలేదు. ఏమీ తీసుకోలేదు. బుకింగ్‌లు & సందర్శనల నుంచి మళ్లీ ప్రయత్నించవచ్చు. | |
+| `app.pay.waiting` | Waiting for the payment gateway to confirm. This can take a minute. | చెల్లింపు గేట్‌వే నిర్ధారణ కోసం వేచి ఉన్నాం. దీనికి ఒక నిమిషం పట్టవచ్చు. | |
+| `app.reviews.none` | No reviews yet. | ఇంకా సమీక్షలు లేవు. | |
+| `app.reviews.reply` | Your reply (shown under the review) | మీ జవాబు (సమీక్ష కింద కనిపిస్తుంది) | |
+| `app.reviews.send` | Post reply | జవాబు పోస్ట్ చేయండి | |
+| `app.reviews.yourReply` | Your reply | మీ జవాబు | |
+| `app.reviews.incomplete` | Rate every part and write at least 20 characters. | ప్రతి అంశానికి రేటింగ్ ఇచ్చి కనీసం 20 అక్షరాలు రాయండి. | |
+| `app.web.opening` | Opening the payment page… | చెల్లింపు పేజీ తెరుస్తున్నాం… | |
+| `app.web.closed` | The payment window was closed. | చెల్లింపు విండో మూసివేయబడింది. | |
+| `app.web.backToApp` | Back to the NivasGo app | NivasGo యాప్‌కు తిరిగి వెళ్లండి | |
 | `tp.title` | Transparency report | పారదర్శకత నివేదిక | |
 | `tp.intro` | How often police and officials asked NivasGo for resident details, what we approved and what was shown. Counts only; published on the 1st for the month before. | పోలీసులు, అధికారులు NivasGoని నివాసితుల వివరాల కోసం ఎన్నిసార్లు అడిగారు, మేము ఏవి ఆమోదించాము, ఏమి చూపించాము. సంఖ్యలు మాత్రమే; ప్రతి నెల 1వ తేదీన గత నెలది ప్రచురిస్తాము. | |
 | `tp.rule1` | Every request needs a legal reference and two NivasGo officers' approval. | ప్రతి అభ్యర్థనకు చట్టపరమైన రిఫరెన్స్, ఇద్దరు NivasGo అధికారుల ఆమోదం అవసరం. | |
@@ -1423,7 +1487,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 | `booking_no_bed` | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. NivasGo యాప్‌లో వేరే బెడ్ ఎంచుకోండి లేదా తిరస్కరించండి. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 37 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 61 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -1463,7 +1527,31 @@ template approved by Meta. Settle the wording here before registering them.
 | `PAYMENT_REFUND_TE` | NivasGo: {property} కోసం మీ {amount} బుకింగ్ మొత్తం మీరు చెల్లించిన ఖాతాకు తిరిగి వస్తోంది. {reason} | |
 | `DISPUTE_RESOLVED_TE` | NivasGo: {property} గురించి మీరు చెప్పిన సమస్యపై: {resolution} | |
 | `DATA_REQUEST_CLOSED_TE` | NivasGo: మీ డేటా అభ్యర్థన ముగిసింది. {outcome} | |
+| `PUSH_VISIT_REQUESTED_TE` | ఎవరో సందర్శన షెడ్యూల్ చేయాలనుకుంటున్నారు. జవాబు ఇవ్వడానికి NivasGo తెరవండి. | |
+| `PUSH_VISIT_TIME_ACCEPTED_TE` | ఒక సందర్శన సమయం అంగీకరించబడింది. వివరాల కోసం NivasGo తెరవండి. | |
+| `PUSH_VISIT_CANCELLED_TE` | ఒక సందర్శన రద్దయింది. వివరాల కోసం NivasGo తెరవండి. | |
+| `PUSH_VISIT_CONFIRMED_TE` | మీ సందర్శన నిర్ధారించబడింది. వివరాల కోసం NivasGo తెరవండి. | |
+| `PUSH_VISIT_NEW_TIME_PROPOSED_TE` | మీ సందర్శనకు కొత్త సమయం సూచించబడింది. జవాబు ఇవ్వడానికి NivasGo తెరవండి. | |
+| `PUSH_VISIT_DECLINED_TE` | మీ సందర్శన తిరస్కరించబడింది. కారణం చూడటానికి NivasGo తెరవండి. | |
+| `PUSH_VISIT_EXPIRED_TE` | మీ సందర్శన అభ్యర్థన గడువు ముగిసింది. వివరాల కోసం NivasGo తెరవండి. | |
+| `PUSH_BOOKING_REQUESTED_TE` | కొత్త బుకింగ్ అభ్యర్థన. జవాబు ఇవ్వడానికి NivasGo తెరవండి. | |
+| `PUSH_BOOKING_ACCEPTED_TE` | మీ బుకింగ్ అభ్యర్థన అంగీకరించబడింది. చెల్లింపు బాకీ: చెల్లించడానికి NivasGo తెరవండి. | |
+| `PUSH_BOOKING_DECLINED_TE` | మీ బుకింగ్ అభ్యర్థన తిరస్కరించబడింది. కారణం చూడటానికి NivasGo తెరవండి. | |
+| `PUSH_BOOKING_CONFIRMED_TE` | మీ బుకింగ్ నిర్ధారించబడింది. వివరాల కోసం NivasGo తెరవండి. | |
+| `PUSH_BOOKING_CANCELLED_TE` | ఒక బుకింగ్ రద్దయింది. వివరాల కోసం NivasGo తెరవండి. | |
+| `PUSH_BOOKING_EXPIRED_TE` | మీ బుకింగ్ అభ్యర్థన గడువు ముగిసింది. వివరాల కోసం NivasGo తెరవండి. | |
+| `PUSH_BOOKING_HOLD_RELEASED_TE` | ఉంచిన ఒక బెడ్ విడుదలైంది. వివరాల కోసం NivasGo తెరవండి. | |
+| `PUSH_REVIEW_PUBLISHED_TE` | మీ సమీక్ష ప్రచురించబడింది. చూడటానికి NivasGo తెరవండి. | |
+| `PUSH_REVIEW_REJECTED_TE` | మీ సమీక్ష ప్రచురించబడలేదు. కారణం చూడటానికి NivasGo తెరవండి. | |
+| `PUSH_REVIEW_NEW_TE` | మీకు కొత్త సమీక్ష వచ్చింది. చదవడానికి NivasGo తెరవండి. | |
+| `PUSH_COMPLIANCE_REJECTED_TE` | ఒక పత్రం ఆమోదించబడలేదు. కారణం చూడటానికి NivasGo తెరవండి. | |
+| `PUSH_LISTING_SUSPENDED_TE` | ఒక జాబితా శోధనలో దాచబడింది. కారణం చూడటానికి NivasGo తెరవండి. | |
+| `PUSH_DISPUTE_RESOLVED_TE` | మీరు చెప్పిన సమస్యకు జవాబు వచ్చింది. చదవడానికి NivasGo తెరవండి. | |
+| `PUSH_DATA_REQUEST_CLOSED_TE` | మీ డేటా అభ్యర్థనకు జవాబు వచ్చింది. వివరాల కోసం NivasGo తెరవండి. | |
+| `PUSH_AUTHORITY_ACCESS_NOTICE_TE` | మీకు ఒక ముఖ్యమైన సూచన ఉంది. చదవడానికి NivasGo తెరవండి. | |
+| `PUSH_PAYMENT_REFUND_TE` | ఒక వాపసుపై అప్‌డేట్ ఉంది. వివరాల కోసం NivasGo తెరవండి. | |
 | `INTEGRATION_TEST_TE` | NivasGo పరీక్ష సందేశం ({channel}). ఇది చదవగలిగితే, ఈ మార్గం పనిచేస్తోంది. | |
+| `PUSH_INTEGRATION_TEST_TE` | NivasGo పరీక్ష అలర్ట్. ఇది చదవగలిగితే, ఈ ఫోన్‌లో అలర్ట్‌లు పనిచేస్తున్నాయి. | |
 | `whatsapp.bot_reply` / whatsapp | {text} | |
 | `availability.weekly_check` / whatsapp | {property}: {beds} బెడ్లు ఖాళీగా చూపిస్తున్నాయి. సరైతే 'అవును' అని పంపండి. | |
 | `system.test_email` / email_ses | ఇది NivasGo నుండి పరీక్ష ఇమెయిల్ ({env}). | |

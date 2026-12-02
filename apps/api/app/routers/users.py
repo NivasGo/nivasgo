@@ -100,6 +100,7 @@ def send_contact_code(body: ContactCodeIn, request: Request, user: CurrentUser =
     a recent "Confirm it's you" (403 reauth_required)."""
     ident = body.ident
     if ident.kind == "email":
+        accounts.keep_official_email(conn, user.id, ident.value)  # officers: before asking for a password
         u = conn.execute("""SELECT password_hash IS NOT NULL AS has_password, email_verified_at IS NOT NULL AS verified
                             FROM users WHERE id = %s""", (user.id,)).fetchone()
         if not u["has_password"] and not body.password:
@@ -229,13 +230,35 @@ class PushTokenOut(BaseModel):
     created_at: datetime
 
 
+class PushTokenRef(BaseModel):
+    token: str = Field(pattern=r"^Expo(nent)?PushToken\[.+\]$")
+
+
+class PushTokenRemoved(BaseModel):
+    removed: bool
+
+
 @router.post("/me/push-tokens", status_code=201, response_model=PushTokenOut)
 def register_push_token(body: PushTokenIn, user: CurrentUser = Depends(current_user),
                         conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """This phone gets pushes for this session only (docs/adr/0024): when the session ends (logout, other
+    sessions ended after a contact change, a revoked role), pushes stop. A token moves to whoever signs in
+    on the phone last."""
     return conn.execute(
-        """INSERT INTO push_tokens (user_id, token, platform) VALUES (%s, %s, %s)
-           ON CONFLICT (token) DO UPDATE SET user_id = EXCLUDED.user_id, revoked_at = NULL
-           RETURNING id, platform, created_at""", (user.id, body.token, body.platform)).fetchone()
+        """INSERT INTO push_tokens (user_id, token, platform, session_id) VALUES (%s, %s, %s, %s)
+           ON CONFLICT (token) DO UPDATE SET user_id = EXCLUDED.user_id, platform = EXCLUDED.platform,
+                                            session_id = EXCLUDED.session_id, revoked_at = NULL
+           RETURNING id, platform, created_at""", (user.id, body.token, body.platform, user.session_id)).fetchone()
+
+
+@router.post("/me/push-tokens/unregister", response_model=PushTokenRemoved)
+def unregister_push_token(body: PushTokenRef, user: CurrentUser = Depends(require_authenticated),
+                          conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Stop pushes to this phone (logout, or notifications switched off on the phone)."""
+    row = conn.execute("""UPDATE push_tokens SET revoked_at = now()
+                          WHERE token = %s AND user_id = %s AND revoked_at IS NULL RETURNING id""",
+                       (body.token, user.id)).fetchone()
+    return {"removed": bool(row)}
 
 
 # --- role grants ----------------------------------------------------------------------------------

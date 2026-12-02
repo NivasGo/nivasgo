@@ -29,12 +29,34 @@ import {
 } from "react";
 import { API_URL } from "@/api";
 import { clearDeviceShortlist, deviceShortlist } from "@/device-shortlist";
+import { deleteAllPhotos, queue } from "@/vault";
+import {
+  endSession,
+  refreshAnswer,
+  sessionEnded,
+  sessionEnds,
+  type SessionEnd,
+} from "@/vault-core";
 
 /**
- * Mobile session: the refresh token lives in the OS keychain/keystore (expo-secure-store); the
- * 15-minute access token only in memory. On launch the refresh token is rotated for a new pair.
+ * Mobile session (docs/adr/0024): the refresh token lives in the OS keychain/keystore (expo-secure-store,
+ * this device only); the 15-minute access token only in memory. On launch the refresh token is rotated for
+ * a new pair.
+ *
+ * - One refresh at a time: parallel calls that find the access token expired share one rotation (two
+ *   rotations of the same refresh token would look like token theft and end the session).
+ * - No network is not a logout: the owner keeps working (actions queue, src/offline.tsx) and the refresh is
+ *   tried again later. Only a refusal from the API ends the session on the phone.
+ * - X-Operator-Id: for people who work for more than one operator, the one chosen in owner mode.
+ * - Logout runs the registered hooks first (stop pushes to this phone), then ends the session on the server
+ *   and removes the refresh token from the keychain.
+ * - Any end of the session the app learns of (logout, a refresh the API refuses, the owner/warden role
+ *   removed) clears the encrypted offline queue and its photos (src/vault-core.ts `endSession`).
  */
 const REFRESH_KEY = "nivasgo.refresh_token";
+// The last /me, so an owner who opens the app with no network still sees owner mode (queued actions wait
+// for the network). Kept in the keychain with the refresh token and removed at logout.
+const ME_KEY = "nivasgo.me";
 
 export type Failure = { code: string; retryAfter?: number };
 export type Finish = { token: string };
@@ -85,6 +107,13 @@ type Session = {
   refreshMe: () => Promise<void>;
   /** An authenticated client; refreshes the access token once if it expired. Null when logged out. */
   withAuth: <T>(fn: (client: Client) => Promise<T & { error?: unknown }>) => Promise<T | null>;
+  /** The operator owner mode acts for (sent as X-Operator-Id); null: the person's only operator. */
+  operatorId: string | null;
+  setOperatorId: (id: string | null) => void;
+  /** Run before logout (e.g. stop pushes to this phone). Returns an unsubscribe. */
+  onLogout: (hook: (client: Client) => Promise<void>) => () => void;
+  /** Run on any end of the session: logout, refused refresh, role removed. Returns an unsubscribe. */
+  onSessionEnd: (hook: (why: SessionEnd) => Promise<void>) => () => void;
 };
 
 const SessionContext = createContext<Session | null>(null);
@@ -93,7 +122,46 @@ const anonymous = () => createApiClient(API_URL);
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<Me | null>(null);
   const [ready, setReady] = useState(false);
+  const [operatorId, setOperatorId] = useState<string | null>(null);
   const accessToken = useRef<string | null>(null);
+  const refreshing = useRef<Promise<string | "offline" | null> | null>(null);
+  const logoutHooks = useRef(new Set<(client: Client) => Promise<void>>());
+  const ends = useRef(sessionEnds());
+  const userRef = useRef<Me | null>(null);
+  /** Who is signed in now; when an update removes the owner/warden role, the session's queue ends. */
+  const setMe = useCallback(async (next: Me | null) => {
+    const before = userRef.current;
+    userRef.current = next;
+    setUser(next);
+    if (sessionEnded(before, next, "ok") === "role_removed" && next) {
+      await endSession(queue, ends.current, "role_removed", next.id, deleteAllPhotos);
+    }
+  }, []);
+  /** The API refused the refresh token (revoked, expired, reused): the session is over on this phone. */
+  const refused = useCallback(async () => {
+    const cached = await SecureStore.getItemAsync(ME_KEY).catch(() => null);
+    const id = userRef.current?.id ?? (cached ? (JSON.parse(cached) as Me).id : null);
+    await endSession(queue, ends.current, "revoked", id, deleteAllPhotos);
+    accessToken.current = null;
+    await SecureStore.deleteItemAsync(REFRESH_KEY);
+    await SecureStore.deleteItemAsync(ME_KEY);
+    userRef.current = null;
+    setUser(null);
+  }, []);
+  const operatorRef = useRef<string | null>(null);
+  useEffect(() => {
+    operatorRef.current = operatorId;
+  }, [operatorId]);
+
+  const authed = useCallback((token: string): Client => {
+    const client = createApiClient(API_URL, undefined, token);
+    if (operatorRef.current) {
+      client.setConfig({
+        headers: { Authorization: `Bearer ${token}`, "X-Operator-Id": operatorRef.current },
+      });
+    }
+    return client;
+  }, []);
 
   const adopt = useCallback(
     async (result: { access_token: string; refresh_token: string; me: Me }) => {
@@ -101,7 +169,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       await SecureStore.setItemAsync(REFRESH_KEY, result.refresh_token, {
         keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
       });
-      setUser(result.me);
+      await setMe(result.me);
+      await SecureStore.setItemAsync(ME_KEY, JSON.stringify(result.me), {
+        keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+      }).catch(() => undefined);
       // Listings saved on this device before login join the account's shortlist.
       const ids = await deviceShortlist();
       if (ids.length) {
@@ -110,7 +181,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         if (data) await clearDeviceShortlist();
       }
     },
-    [],
+    [setMe],
   );
 
   useEffect(() => {
@@ -121,34 +192,62 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           client: anonymous(),
           body: { refresh_token: stored },
         });
+        const answer = refreshAnswer(!!data, data ? null : problemCode(error));
         if (data) await adopt(data);
-        else if (problemCode(error) !== "network_error")
-          await SecureStore.deleteItemAsync(REFRESH_KEY);
+        else if (answer === "offline") {
+          const cached = await SecureStore.getItemAsync(ME_KEY);
+          if (cached) {
+            userRef.current = JSON.parse(cached) as Me; // offline start; refreshed on the next call
+            setUser(userRef.current);
+          }
+        } else await refused();
       }
       setReady(true);
     })();
-  }, [adopt]);
+  }, [adopt, refused]);
+
+  /** A new access token from the stored refresh token; one rotation at a time, shared by all callers. */
+  const refreshAccess = useCallback((): Promise<string | "offline" | null> => {
+    if (!refreshing.current) {
+      refreshing.current = (async () => {
+        const stored = await SecureStore.getItemAsync(REFRESH_KEY);
+        if (!stored) return null;
+        const { data, error } = await refresh({
+          client: anonymous(),
+          body: { refresh_token: stored },
+        });
+        if (data) {
+          await adopt(data);
+          return data.access_token;
+        }
+        if (refreshAnswer(false, problemCode(error)) === "offline") return "offline";
+        await refused();
+        return null;
+      })().finally(() => {
+        refreshing.current = null;
+      });
+    }
+    return refreshing.current;
+  }, [adopt, refused]);
 
   const withAuth = useCallback(
     async <T,>(fn: (client: Client) => Promise<T & { error?: unknown }>): Promise<T | null> => {
-      if (!accessToken.current) return null;
-      let result = await fn(createApiClient(API_URL, undefined, accessToken.current));
+      // No network while refreshing: answer like a failed call (the offline queue waits and retries).
+      const offline = { error: { code: "network_error" } } as unknown as T;
+      const current = accessToken.current ?? (await refreshAccess()); // e.g. the app started offline
+      if (current === "offline") return offline;
+      if (!current) return null;
+      let result = await fn(authed(current));
       const code = result.error ? problemCode(result.error) : null;
       if (code === "token_expired" || code === "unauthenticated") {
-        const stored = await SecureStore.getItemAsync(REFRESH_KEY);
-        if (!stored) return null;
-        const { data } = await refresh({ client: anonymous(), body: { refresh_token: stored } });
-        if (!data) {
-          accessToken.current = null;
-          setUser(null);
-          return null;
-        }
-        await adopt(data);
-        result = await fn(createApiClient(API_URL, undefined, data.access_token));
+        const token = await refreshAccess();
+        if (token === "offline") return offline;
+        if (!token) return null;
+        result = await fn(authed(token));
       }
       return result;
     },
-    [adopt],
+    [authed, refreshAccess],
   );
 
   const value = useMemo<Session>(
@@ -234,6 +333,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         }
       },
       withAuth,
+      operatorId,
+      setOperatorId,
+      onLogout(hook) {
+        logoutHooks.current.add(hook);
+        return () => {
+          logoutHooks.current.delete(hook);
+        };
+      },
+      onSessionEnd: (hook) => ends.current.on(hook),
       async sendReauthCode() {
         const r = await withAuth((client) => sendReauthCodeApi({ client }));
         if (!r) return { code: "unauthenticated" };
@@ -254,18 +362,32 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       },
       async refreshMe() {
         const r = await withAuth((client) => getMe({ client }));
-        if (r?.data) setUser(r.data);
+        if (r?.data) await setMe(r.data);
       },
       async logout() {
         if (accessToken.current) {
-          await apiLogout({ client: createApiClient(API_URL, undefined, accessToken.current) });
+          const client = createApiClient(API_URL, undefined, accessToken.current);
+          for (const hook of [...logoutHooks.current]) {
+            await hook(client).catch(() => undefined); // best effort: logging out must always work
+          }
+          await apiLogout({ client }).catch(() => undefined);
         }
+        await endSession(
+          queue,
+          ends.current,
+          "logout",
+          userRef.current?.id ?? null,
+          deleteAllPhotos,
+        );
         accessToken.current = null;
         await SecureStore.deleteItemAsync(REFRESH_KEY);
+        await SecureStore.deleteItemAsync(ME_KEY);
+        setOperatorId(null);
+        userRef.current = null;
         setUser(null);
       },
     }),
-    [user, ready, adopt, withAuth],
+    [user, ready, adopt, withAuth, operatorId, setMe],
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
