@@ -1,10 +1,8 @@
 "use server";
 
 import {
-  approvePhoto,
   createApiClient,
   problemCode,
-  rejectPhoto,
   requestOtp,
   retryAfter,
   totpConfirm,
@@ -21,7 +19,6 @@ import {
   sessionClient,
   storeSession,
 } from "@nivasgo/web-session";
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import QRCode from "qrcode";
 
@@ -94,22 +91,6 @@ export async function verifyTotpAction(code: string, recovery: boolean): Promise
     body: recovery ? { recovery_code: code } : { code },
   });
   return data ? { ok: true, next: "/dashboard" } : { ok: false, code: problemCode(error) };
-}
-
-export async function approvePhotoAction(photoId: string): Promise<void> {
-  await approvePhoto({ client: await sessionClient(ADMIN_SESSION), path: { photo_id: photoId } });
-  revalidatePath("/dashboard");
-}
-
-export async function rejectPhotoAction(photoId: string, formData: FormData): Promise<void> {
-  const reason = String(formData.get("reason") ?? "").trim();
-  if (reason.length < 5) return;
-  await rejectPhoto({
-    client: await sessionClient(ADMIN_SESSION),
-    path: { photo_id: photoId },
-    body: { reason },
-  });
-  revalidatePath("/dashboard");
 }
 
 export async function logoutAction(): Promise<void> {

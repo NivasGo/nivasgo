@@ -1,13 +1,9 @@
 import { reviewQueue } from "@nivasgo/api-client";
 import { t } from "@nivasgo/i18n";
-import { ADMIN_SESSION, hasRole, sessionClient } from "@nivasgo/web-session";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { decideReviewAction } from "@/app/reviews/actions";
 import { AdminShell } from "@/components/AdminShell";
-import { IdleLogout } from "@/components/IdleLogout";
-import { requireAdmin } from "@/lib/guard";
-import { getLocale } from "@/lib/locale";
+import { adminPage } from "@/lib/admin";
 
 const btn = "h-11 rounded-control px-3 font-semibold";
 
@@ -17,23 +13,16 @@ export default async function ReviewQueuePage({
 }: {
   searchParams: Promise<{ state?: string }>;
 }) {
-  const user = await requireAdmin("ready");
-  if (!hasRole(user, "platform_admin", "moderator")) redirect("/dashboard");
-  const locale = await getLocale();
+  const { user, locale, client } = await adminPage("/reviews");
   const state = (await searchParams).state === "flagged" ? "flagged" : "pending";
   const { data } = await reviewQueue({
-    client: await sessionClient(ADMIN_SESSION),
+    client,
     query: { state, limit: 50 },
   });
   const items = data?.items ?? [];
 
   return (
-    <AdminShell locale={locale}>
-      <IdleLogout />
-      <Link href="/dashboard" className="flex min-h-11 items-center">
-        ‹ {t(locale, "admin.title")}
-      </Link>
-      <h1 className="text-[22px] font-bold">{t(locale, "admin.reviews")}</h1>
+    <AdminShell locale={locale} user={user} current="/reviews" title={t(locale, "admin.reviews")}>
       <nav aria-label={t(locale, "admin.reviews")} className="flex gap-2">
         {(["pending", "flagged"] as const).map((s) => (
           <Link

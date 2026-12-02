@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 933 to review
+## UI strings (packages/i18n/src/te.ts): 1160 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -942,6 +942,233 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.review_not_found` | This review no longer exists. | ఈ సమీక్ష ఇప్పుడు లేదు. | |
 | `error.review_not_published` | You can reply once the review is published. | సమీక్ష ప్రచురించిన తర్వాత జవాబు ఇవ్వవచ్చు. | |
 | `error.review_wrong_state` | This review was already handled. | ఈ సమీక్షను ఇప్పటికే పరిశీలించారు. | |
+| `admin.nav.label` | Console sections | కన్సోల్ విభాగాలు | |
+| `admin.nav.overview` | Overview | సారాంశం | |
+| `admin.nav.verification` | Verification | ధృవీకరణ | |
+| `admin.nav.photos` | Photos | ఫోటోలు | |
+| `admin.nav.listings` | Listings | జాబితాలు | |
+| `admin.nav.reviews` | Reviews | సమీక్షలు | |
+| `admin.nav.bookings` | Bookings & disputes | బుకింగ్‌లు & వివాదాలు | |
+| `admin.nav.finance` | Finance & payouts | ఆర్థికం & చెల్లింపులు | |
+| `admin.nav.templates` | Messages (SMS · WhatsApp · email) | సందేశాలు (SMS · WhatsApp · ఇమెయిల్) | |
+| `admin.nav.integrations` | Integrations | అనుసంధానాలు | |
+| `admin.nav.users` | Users & data requests | వినియోగదారులు & డేటా అభ్యర్థనలు | |
+| `admin.nav.audit` | Audit log | ఆడిట్ లాగ్ | |
+| `admin.nav.flags` | Feature switches | ఫీచర్ స్విచ్‌లు | |
+| `admin.nothingHere` | Nothing here right now. | ప్రస్తుతం ఇక్కడ ఏమీ లేదు. | |
+| `admin.older` | Older | పాతవి | |
+| `admin.find` | Find | వెతకండి | |
+| `admin.save` | Save | సేవ్ చేయండి | |
+| `admin.reasonOwner` | Reason (shown to the owner) | కారణం (యజమానికి చూపబడుతుంది) | |
+| `admin.reasonTenant` | Reason (shown to the tenant) | కారణం (అద్దెదారుకు చూపబడుతుంది) | |
+| `admin.reasonPayer` | Reason (shown to the person who paid) | కారణం (చెల్లించిన వ్యక్తికి చూపబడుతుంది) | |
+| `admin.ov.documents` | Documents to verify | ధృవీకరించాల్సిన పత్రాలు | |
+| `admin.ov.photos` | Photos to check | తనిఖీ చేయాల్సిన ఫోటోలు | |
+| `admin.ov.reviews` | Reviews to check | తనిఖీ చేయాల్సిన సమీక్షలు | |
+| `admin.ov.flagged` | Reviews reported by owners | యజమానులు నివేదించిన సమీక్షలు | |
+| `admin.ov.suspended` | Suspended listings | నిలిపివేసిన జాబితాలు | |
+| `admin.ov.disputes` | Open disputes | తెరిచి ఉన్న వివాదాలు | |
+| `admin.ov.erasure` | Erasure requests | తొలగింపు అభ్యర్థనలు | |
+| `admin.ov.erasureOverdue` | Erasure requests past 30 days | 30 రోజులు దాటిన తొలగింపు అభ్యర్థనలు | |
+| `admin.ov.stuck` | Payments stuck over 1 hour | 1 గంట దాటి నిలిచిన చెల్లింపులు | |
+| `admin.ov.refunds` | Refunds not settled | పూర్తి కాని వాపసులు | |
+| `admin.ov.integrations` | Integration failures (24 h) | అనుసంధాన వైఫల్యాలు (24 గం) | |
+| `admin.ver.title` | Compliance verification | అనుమతి పత్రాల ధృవీకరణ | |
+| `admin.ver.waiting` | Waiting | వేచి ఉన్నవి | |
+| `admin.ver.expiring` | Expiring in 30 days | 30 రోజుల్లో గడువు ముగిసేవి | |
+| `admin.ver.rejected` | Rejected | తిరస్కరించినవి | |
+| `admin.ver.operator` | Operator: {operator} | నిర్వాహకులు: {operator} | |
+| `admin.ver.uploaded` | uploaded {when} | {when}న అప్‌లోడ్ చేశారు | |
+| `admin.ver.number` | Number | సంఖ్య | |
+| `admin.ver.issued` | Issued | జారీ తేదీ | |
+| `admin.ver.validUntil` | Valid until | చెల్లుబాటు గడువు | |
+| `admin.ver.open` | Open document (private, link valid 5 min, logged) | పత్రాన్ని తెరవండి (ప్రైవేట్, లింక్ 5 నిమిషాలు, నమోదవుతుంది) | |
+| `admin.ver.checkHint` | Check the number, dates and address against the document before verifying. | ధృవీకరించే ముందు సంఖ్య, తేదీలు, చిరునామాను పత్రంతో సరిపోల్చండి. | |
+| `admin.ver.verify` | Verify | ధృవీకరించండి | |
+| `admin.ver.reject` | Reject with reason | కారణంతో తిరస్కరించండి | |
+| `admin.ver.rejectedBecause` | Rejected: {reason} | తిరస్కరించారు: {reason} | |
+| `admin.lst.listed` | In search | శోధనలో ఉన్నవి | |
+| `admin.lst.unlisted` | Hidden by owner | యజమాని దాచినవి | |
+| `admin.lst.suspended` | Suspended | నిలిపివేసినవి | |
+| `admin.lst.search` | PG name | PG పేరు | |
+| `admin.lst.photos` | {approved} photos approved · {pending} waiting | {approved} ఫోటోలు ఆమోదం · {pending} వేచి ఉన్నాయి | |
+| `admin.lst.badge` | Safe Stay badge | సేఫ్ స్టే బ్యాడ్జ్ | |
+| `admin.lst.view` | View listing | జాబితా చూడండి | |
+| `admin.lst.suspend` | Suspend | నిలిపివేయండి | |
+| `admin.lst.reinstate` | Reinstate | తిరిగి అనుమతించండి | |
+| `admin.lst.suspendedBecause` | Suspended: {reason} | నిలిపివేశారు: {reason} | |
+| `admin.bk.bookings` | Bookings | బుకింగ్‌లు | |
+| `admin.bk.disputes` | Disputes | వివాదాలు | |
+| `admin.bk.dispute.open` | Open | తెరిచి ఉన్నవి | |
+| `admin.bk.dispute.resolved` | Resolved | పరిష్కరించినవి | |
+| `admin.bk.findId` | Booking id | బుకింగ్ ఐడి | |
+| `admin.bk.status` | Status | స్థితి | |
+| `admin.bk.anyStatus` | Any status | ఏ స్థితి అయినా | |
+| `admin.bk.logged` | Tenant names are personal data: this list is logged. | అద్దెదారుల పేర్లు వ్యక్తిగత సమాచారం: ఈ జాబితా చూడటం నమోదవుతుంది. | |
+| `admin.bk.hasDispute` | Dispute open | వివాదం తెరిచి ఉంది | |
+| `admin.bk.moveIn` | Move-in | చేరిక | |
+| `admin.bk.amount` | Booking amount | బుకింగ్ మొత్తం | |
+| `admin.bk.cancel` | Cancel booking | బుకింగ్ రద్దు చేయండి | |
+| `admin.bk.openBooking` | Open booking | బుకింగ్ చూడండి | |
+| `admin.bk.resolution` | Answer: | జవాబు: | |
+| `admin.bk.resolutionLabel` | What was done (shown to the tenant) | ఏమి చేశారు (అద్దెదారుకు చూపబడుతుంది) | |
+| `admin.bk.resolve` | Resolve | పరిష్కరించండి | |
+| `admin.pay.created` | Started | ప్రారంభమైంది | |
+| `admin.pay.pending` | Pending | పెండింగ్ | |
+| `admin.pay.paid` | Paid | చెల్లించారు | |
+| `admin.pay.failed` | Failed | విఫలమైంది | |
+| `admin.pay.expired` | Expired | గడువు ముగిసింది | |
+| `admin.pay.refunded` | Refunded | వాపసు అయింది | |
+| `admin.refund.requested` | requested | అభ్యర్థించారు | |
+| `admin.refund.processing` | processing | ప్రాసెస్ అవుతోంది | |
+| `admin.refund.processed` | done | పూర్తయింది | |
+| `admin.refund.failed` | failed | విఫలమైంది | |
+| `admin.fin.payments` | Payments | చెల్లింపులు | |
+| `admin.fin.accounts` | Payout accounts | చెల్లింపు ఖాతాలు | |
+| `admin.fin.fee` | Platform fee | ప్లాట్‌ఫారమ్ రుసుము | |
+| `admin.fin.paid30` | Paid online (30 days) | ఆన్‌లైన్‌లో చెల్లించినది (30 రోజులు) | |
+| `admin.fin.refunded30` | Refunded (30 days) | వాపసు (30 రోజులు) | |
+| `admin.fin.stuck` | Orders stuck over 1 hour | 1 గంట దాటి నిలిచిన ఆర్డర్లు | |
+| `admin.fin.refundsOpen` | Refunds open · attempts to check | తెరిచి ఉన్న వాపసులు · తనిఖీ చేయాల్సినవి | |
+| `admin.fin.refundsFailed` | Refunds failed | విఫలమైన వాపసులు | |
+| `admin.fin.accountsActive` | Payout accounts active | చురుకైన చెల్లింపు ఖాతాలు | |
+| `admin.fin.provider` | Payment gateway | చెల్లింపు గేట్‌వే | |
+| `admin.fin.reconcile` | Run reconciliation now | ఇప్పుడే సరిచూడండి | |
+| `admin.fin.reference` | Payment reference (ng_…) | చెల్లింపు రిఫరెన్స్ (ng_…) | |
+| `admin.fin.refund` | Refund | వాపసు | |
+| `admin.fin.refundFull` | Refund in full | పూర్తిగా వాపసు చేయండి | |
+| `admin.fin.feeTaken` | platform fee {fee} | ప్లాట్‌ఫారమ్ రుసుము {fee} | |
+| `admin.fin.purpose.booking_amount` | Booking amount | బుకింగ్ మొత్తం | |
+| `admin.fin.purpose.rent` | Rent | అద్దె | |
+| `admin.fin.purpose.deposit` | Deposit | డిపాజిట్ | |
+| `admin.fin.accountsHelp` | Each operator's payments settle straight to their own gateway account (Razorpay Route linked account or Cashfree vendor), created and KYC-checked at the gateway. NivasGo never holds tenants' payments. | ప్రతి నిర్వాహకుడి చెల్లింపులు నేరుగా వారి గేట్‌వే ఖాతాకు (Razorpay Route లింక్డ్ ఖాతా లేదా Cashfree వెండర్) చేరుతాయి; ఖాతా, KYC గేట్‌వేలోనే. అద్దెదారుల చెల్లింపులను NivasGo తన వద్ద ఉంచుకోదు. | |
+| `admin.fin.findOperator` | Operator name | నిర్వాహకుడి పేరు | |
+| `admin.fin.properties` | {n} PGs | {n} PGలు | |
+| `admin.fin.noAccount` | No payout account yet | ఇంకా చెల్లింపు ఖాతా లేదు | |
+| `admin.fin.accountId` | Linked account / vendor id | లింక్డ్ ఖాతా / వెండర్ ఐడి | |
+| `admin.fin.last4` | Bank a/c last 4 | బ్యాంక్ ఖాతా చివరి 4 | |
+| `admin.fin.accountStatus` | Account status | ఖాతా స్థితి | |
+| `admin.fin.acct.pending` | Pending KYC | KYC పెండింగ్ | |
+| `admin.fin.acct.active` | Active | చురుకుగా ఉంది | |
+| `admin.fin.acct.suspended` | Suspended | నిలిపివేశారు | |
+| `admin.fin.feeHelp` | Off by default. When on, it is taken from the operator's share of each new payment (never added to what the tenant pays) and shown on the invoice. | డిఫాల్ట్‌గా ఆఫ్. ఆన్ చేస్తే, కొత్త చెల్లింపుల్లో నిర్వాహకుడి భాగం నుంచి తీసుకుంటారు (అద్దెదారు చెల్లించే మొత్తానికి కలపరు), ఇన్వాయిస్‌లో చూపిస్తారు. | |
+| `admin.fin.feeOn` | Charge a platform fee | ప్లాట్‌ఫారమ్ రుసుము వసూలు చేయండి | |
+| `admin.fin.feeBps` | Fee in basis points (100 = 1%, at most 1000) | రుసుము బేసిస్ పాయింట్లలో (100 = 1%, గరిష్ఠం 1000) | |
+| `admin.fin.feeAppliesTo` | Applies to | వర్తించేవి | |
+| `admin.fin.feeAdminOnly` | Only a platform admin can change the fee. | రుసుమును ప్లాట్‌ఫారమ్ అడ్మిన్ మాత్రమే మార్చగలరు. | |
+| `admin.tpl.help` | Every message NivasGo sends, per channel and language. Red ids still need registering with the provider (DLT for SMS, Meta for WhatsApp). Wording changes go through the code and the provider's approval. | NivasGo పంపే ప్రతి సందేశం, మార్గం మరియు భాష వారీగా. ఎరుపు ఐడీలను ప్రొవైడర్ వద్ద నమోదు చేయాలి (SMSకు DLT, WhatsAppకు Meta). పదాల మార్పులు కోడ్ ద్వారా, ప్రొవైడర్ ఆమోదంతో మాత్రమే. | |
+| `admin.tpl.event` | Event (e.g. booking.) | ఈవెంట్ (ఉదా. booking.) | |
+| `admin.tpl.onlyPending` | Only those to register ({n}) | నమోదు చేయాల్సినవి మాత్రమే ({n}) | |
+| `admin.tpl.col.event` | Event | ఈవెంట్ | |
+| `admin.tpl.col.channel` | Channel · language | మార్గం · భాష | |
+| `admin.tpl.col.providerId` | Provider id | ప్రొవైడర్ ఐడి | |
+| `admin.tpl.col.body` | Text | పాఠ్యం | |
+| `admin.tpl.col.sent` | Sent (30 days) | పంపినవి (30 రోజులు) | |
+| `admin.tpl.inactive` | inactive | నిష్క్రియం | |
+| `admin.tpl.register` | register | నమోదు చేయాలి | |
+| `admin.tpl.failed` | {n} failed | {n} విఫలం | |
+| `admin.int.help` | Last success and failure per service (error codes only, never message content). A test goes only to your own phone, email or app. | ప్రతి సేవకు చివరి విజయం, వైఫల్యం (ఎర్రర్ కోడ్‌లు మాత్రమే, సందేశ పాఠ్యం కాదు). పరీక్ష సందేశం మీ ఫోన్, ఇమెయిల్ లేదా యాప్‌కు మాత్రమే వెళ్తుంది. | |
+| `admin.int.service.sms` | SMS (DLT) | SMS (DLT) | |
+| `admin.int.service.whatsapp` | WhatsApp | WhatsApp | |
+| `admin.int.service.email` | Email | ఇమెయిల్ | |
+| `admin.int.service.push` | App notifications | యాప్ నోటిఫికేషన్లు | |
+| `admin.int.service.maps` | Maps & places | మ్యాప్‌లు & ప్రాంతాలు | |
+| `admin.int.service.payments` | Payments | చెల్లింపులు | |
+| `admin.int.devAdapter` | Development adapter | డెవలప్‌మెంట్ అడాప్టర్ | |
+| `admin.int.ok` | Working | పనిచేస్తోంది | |
+| `admin.int.failing` | Failing | విఫలమవుతోంది | |
+| `admin.int.lastSuccess` | Last success | చివరి విజయం | |
+| `admin.int.lastFailure` | Last failure | చివరి వైఫల్యం | |
+| `admin.int.failures24h` | Failures (24 h) | వైఫల్యాలు (24 గం) | |
+| `admin.int.delivered24h` | Delivered (24 h) | చేరినవి (24 గం) | |
+| `admin.int.test` | Send me a test | నాకు పరీక్ష సందేశం పంపండి | |
+| `admin.int.queued` | Test queued to {to}. It arrives within a minute. | {to}కు పరీక్ష సందేశం సిద్ధం. ఒక నిమిషంలో చేరుతుంది. | |
+| `admin.flags.help` | Switch a feature off for everyone at once (for example during an incident). The apps explain it is paused. | ఒక ఫీచర్‌ను అందరికీ ఒకేసారి ఆపండి (ఉదా. సమస్య సమయంలో). అది తాత్కాలికంగా ఆగిందని యాప్‌లు చెబుతాయి. | |
+| `admin.flags.on` | On | ఆన్ | |
+| `admin.flags.off` | Off | ఆఫ్ | |
+| `admin.flags.changed` | Last changed {when} | చివరి మార్పు {when} | |
+| `admin.flags.reason` | Why (kept in the audit log) | ఎందుకు (ఆడిట్ లాగ్‌లో ఉంటుంది) | |
+| `admin.flags.turnOff` | Turn off | ఆఫ్ చేయండి | |
+| `admin.flags.turnOn` | Turn on | ఆన్ చేయండి | |
+| `admin.audit.action` | Action (prefix, e.g. payment.) | చర్య (ఆరంభం, ఉదా. payment.) | |
+| `admin.audit.entity` | Entity (e.g. user) | అంశం (ఉదా. user) | |
+| `admin.audit.entityId` | Entity id | అంశం ఐడి | |
+| `admin.audit.actor` | Who (user id) | ఎవరు (యూజర్ ఐడి) | |
+| `admin.audit.system` | System | సిస్టమ్ | |
+| `admin.usr.lookup` | Find a person | వ్యక్తిని వెతకండి | |
+| `admin.usr.requests` | Data requests | డేటా అభ్యర్థనలు | |
+| `admin.usr.req.requested` | Waiting | వేచి ఉన్నవి | |
+| `admin.usr.req.closed` | Closed | ముగిసినవి | |
+| `admin.usr.phone` | Phone number (10 digits) | ఫోన్ నంబర్ (10 అంకెలు) | |
+| `admin.usr.lookupHelp` | Exact number only. Every lookup is logged. | పూర్తి నంబర్ మాత్రమే. ప్రతి వెతుకులాట నమోదవుతుంది. | |
+| `admin.usr.none` | No account with this number. | ఈ నంబర్‌తో ఖాతా లేదు. | |
+| `admin.usr.noName` | No name given | పేరు ఇవ్వలేదు | |
+| `admin.usr.blocked` | Blocked | నిరోధించారు | |
+| `admin.usr.erased` | Erased | తొలగించారు | |
+| `admin.usr.counts` | {bookings} bookings · {reviews} reviews · {sessions} signed-in devices | {bookings} బుకింగ్‌లు · {reviews} సమీక్షలు · {sessions} లాగిన్ పరికరాలు | |
+| `admin.usr.lastLogin` | last login {when} | చివరి లాగిన్ {when} | |
+| `admin.usr.exportReason` | Reason for the export (e.g. request reference) | ఎగుమతికి కారణం (ఉదా. అభ్యర్థన రిఫరెన్స్) | |
+| `admin.usr.export` | Download their data | వారి డేటా డౌన్‌లోడ్ చేయండి | |
+| `admin.usr.blockReason` | Reason (kept in the audit log) | కారణం (ఆడిట్ లాగ్‌లో ఉంటుంది) | |
+| `admin.usr.block` | Block login | లాగిన్ నిరోధించండి | |
+| `admin.usr.unblock` | Unblock | నిరోధం తొలగించండి | |
+| `admin.usr.erasureHelp` | Erasure removes the person's name, phone, email, review text and the details they shared with owners. Payment records, the audit log and the PG's own resident register are kept, as the law requires. | తొలగింపు వ్యక్తి పేరు, ఫోన్, ఇమెయిల్, సమీక్ష పాఠ్యం, యజమానులతో పంచుకున్న వివరాలను తీసేస్తుంది. చట్టం ప్రకారం చెల్లింపు రికార్డులు, ఆడిట్ లాగ్, PG నివాసితుల రిజిస్టర్ ఉంటాయి. | |
+| `admin.usr.kind.export` | Copy of data | డేటా కాపీ | |
+| `admin.usr.kind.erasure` | Erasure | తొలగింపు | |
+| `admin.usr.due` | due {date} | గడువు {date} | |
+| `admin.usr.overdue` | Overdue | గడువు దాటింది | |
+| `admin.usr.history` | Their history in the audit log | ఆడిట్ లాగ్‌లో వారి చరిత్ర | |
+| `admin.usr.blockedBy` | Cannot erase yet: | ఇంకా తొలగించలేము: | |
+| `admin.usr.blocker.open_visit` | a visit is open | ఒక సందర్శన తెరిచి ఉంది | |
+| `admin.usr.blocker.open_booking` | a booking is open | ఒక బుకింగ్ తెరిచి ఉంది | |
+| `admin.usr.blocker.active_role` | they still have an owner or staff role | వారికి ఇంకా యజమాని లేదా సిబ్బంది పాత్ర ఉంది | |
+| `admin.usr.blocker.payment_in_progress` | a payment is in progress | ఒక చెల్లింపు జరుగుతోంది | |
+| `admin.usr.blocker.open_dispute` | a dispute is open | ఒక వివాదం తెరిచి ఉంది | |
+| `admin.usr.erase` | Erase now | ఇప్పుడే తొలగించండి | |
+| `admin.usr.rejectReason` | Why not (shown to the person) | ఎందుకు కాదు (వ్యక్తికి చూపబడుతుంది) | |
+| `admin.usr.rejectRequest` | Reject request | అభ్యర్థనను తిరస్కరించండి | |
+| `dispute.kind.booking_amount` | Booking amount | బుకింగ్ మొత్తం | |
+| `dispute.kind.refund` | Refund | వాపసు | |
+| `dispute.kind.listing_mismatch` | PG not as listed | జాబితాలో చెప్పినట్లు PG లేదు | |
+| `dispute.kind.conduct` | Behaviour of the owner or staff | యజమాని లేదా సిబ్బంది ప్రవర్తన | |
+| `dispute.kind.other` | Something else | ఇంకేదైనా | |
+| `error.feature_paused` | This is paused for a short while. Please try again later. | ఇది కొద్దిసేపు ఆగింది. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి. | |
+| `error.document_wrong_state` | This document was already verified or rejected. | ఈ పత్రాన్ని ఇప్పటికే ధృవీకరించారు లేదా తిరస్కరించారు. | |
+| `error.listing_suspended` | NivasGo has suspended this listing. See the reason, and contact support to reinstate it. | NivasGo ఈ జాబితాను నిలిపివేసింది. కారణం చూడండి; తిరిగి అనుమతికి సహాయాన్ని సంప్రదించండి. | |
+| `error.dispute_exists` | You already reported a problem with this booking. Support will reply. | ఈ బుకింగ్‌పై మీరు ఇప్పటికే సమస్య చెప్పారు. సహాయ బృందం జవాబిస్తుంది. | |
+| `error.dispute_not_found` | This report was not found or is already resolved. | ఈ నివేదిక కనబడలేదు లేదా ఇప్పటికే పరిష్కరించారు. | |
+| `error.data_request_exists` | You already asked for erasure. We will reply within 30 days. | మీరు ఇప్పటికే తొలగింపు కోరారు. 30 రోజుల్లో జవాబిస్తాము. | |
+| `error.data_request_not_found` | This data request was not found or is already closed. | ఈ డేటా అభ్యర్థన కనబడలేదు లేదా ఇప్పటికే ముగిసింది. | |
+| `error.erasure_blocked` | Erasure must wait until open bookings, visits, payments or roles are closed. | తెరిచి ఉన్న బుకింగ్‌లు, సందర్శనలు, చెల్లింపులు లేదా పాత్రలు ముగిసే వరకు తొలగింపు వేచి ఉండాలి. | |
+| `error.user_not_found` | No account with these details. | ఈ వివరాలతో ఖాతా లేదు. | |
+| `error.flag_not_found` | This feature switch does not exist. | ఈ ఫీచర్ స్విచ్ లేదు. | |
+| `error.test_send_unavailable` | A test cannot be sent on this channel yet (add an email or sign in to the app). | ఈ మార్గంలో ఇంకా పరీక్ష పంపలేము (ఇమెయిల్ జోడించండి లేదా యాప్‌లో లాగిన్ అవ్వండి). | |
+| `account.title` | Account | ఖాతా | |
+| `account.data` | Your data | మీ డేటా | |
+| `account.dataExplain` | Download a copy of everything NivasGo holds about you, or ask us to delete your account and data. | NivasGo వద్ద మీ గురించి ఉన్న ప్రతిదాని కాపీని డౌన్‌లోడ్ చేయండి, లేదా మీ ఖాతా, డేటాను తొలగించమని కోరండి. | |
+| `account.download` | Download my data | నా డేటా డౌన్‌లోడ్ చేయండి | |
+| `account.erase` | Delete my account and data | నా ఖాతా, డేటాను తొలగించండి | |
+| `account.eraseExplain` | We remove your name, phone, email, reviews and the details you shared with owners, within 30 days. Payment records and any resident register your PG keeps stay, as the law requires. Close any open visit or booking first. | 30 రోజుల్లో మీ పేరు, ఫోన్, ఇమెయిల్, సమీక్షలు, యజమానులతో పంచుకున్న వివరాలను తొలగిస్తాము. చట్టం ప్రకారం చెల్లింపు రికార్డులు, మీ PG ఉంచే నివాసితుల రిజిస్టర్ ఉంటాయి. ముందుగా తెరిచి ఉన్న సందర్శన లేదా బుకింగ్‌ను ముగించండి. | |
+| `account.eraseReason` | Anything you want to tell us (optional) | మాకు చెప్పాలనుకున్నది ఏదైనా (ఐచ్ఛికం) | |
+| `account.eraseConfirm` | Yes, delete my account | అవును, నా ఖాతాను తొలగించండి | |
+| `account.keep` | Keep my account | నా ఖాతా ఉంచండి | |
+| `account.erasePending` | Your deletion request is with us. We will finish it by {date}. | మీ తొలగింపు అభ్యర్థన మా వద్ద ఉంది. {date} లోపు పూర్తి చేస్తాము. | |
+| `account.req.export` | Copy of my data | నా డేటా కాపీ | |
+| `account.req.erasure` | Delete my account | నా ఖాతా తొలగింపు | |
+| `account.status.requested` | In progress | జరుగుతోంది | |
+| `account.status.completed` | Done | పూర్తయింది | |
+| `account.status.rejected` | Not done | చేయలేదు | |
+| `dispute.report` | Report a problem with this booking | ఈ బుకింగ్‌తో సమస్య తెలియజేయండి | |
+| `dispute.kind` | What is it about? | ఇది దేని గురించి? | |
+| `dispute.what` | What happened? | ఏమి జరిగింది? | |
+| `dispute.help` | At least 20 characters. NivasGo support replies here and by SMS. | కనీసం 20 అక్షరాలు. NivasGo సహాయ బృందం ఇక్కడ, SMS ద్వారా జవాబిస్తుంది. | |
+| `dispute.send` | Send to NivasGo | NivasGoకు పంపండి | |
+| `dispute.close` | Close | మూసివేయండి | |
+| `dispute.reported` | You reported: {kind} | మీరు తెలిపింది: {kind} | |
+| `dispute.answer` | NivasGo: {answer} | NivasGo: {answer} | |
+| `dispute.waiting` | NivasGo support will reply soon. | NivasGo సహాయ బృందం త్వరలో జవాబిస్తుంది. | |
+| `oc.comp.rejected` | Not accepted: {reason}. Upload a new document. | ఆమోదించలేదు: {reason}. కొత్త పత్రం అప్‌లోడ్ చేయండి. | |
+| `oc.le.suspended` | NivasGo has hidden this listing: {reason}. Contact support to fix it. | NivasGo ఈ జాబితాను దాచింది: {reason}. సరిచేయడానికి సహాయాన్ని సంప్రదించండి. | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 14 to review
 
@@ -962,7 +1189,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 | `booking_no_bed` | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. NivasGo యాప్‌లో వేరే బెడ్ ఎంచుకోండి లేదా తిరస్కరించండి. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 27 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 30 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -993,6 +1220,9 @@ template approved by Meta. Settle the wording here before registering them.
 | `REVIEW_REJECTED_TE` | NivasGo: {property} గురించి మీ సమీక్ష ప్రచురించబడలేదు. కారణం: {reason}. మీరు మళ్లీ రాయవచ్చు. | |
 | `REVIEW_NEW_TE` | NivasGo: {property}కు కొత్త సమీక్ష వచ్చింది. యజమాని కన్సోల్‌లో చదివి జవాబు ఇవ్వండి. | |
 | `PAYMENT_REFUND_TE` | NivasGo: {property} కోసం మీ {amount} బుకింగ్ మొత్తం మీరు చెల్లించిన ఖాతాకు తిరిగి వస్తోంది. {reason} | |
+| `DISPUTE_RESOLVED_TE` | NivasGo: {property} గురించి మీరు చెప్పిన సమస్యపై: {resolution} | |
+| `DATA_REQUEST_CLOSED_TE` | NivasGo: మీ డేటా అభ్యర్థన ముగిసింది. {outcome} | |
+| `INTEGRATION_TEST_TE` | NivasGo పరీక్ష సందేశం ({channel}). ఇది చదవగలిగితే, ఈ మార్గం పనిచేస్తోంది. | |
 | `whatsapp.bot_reply` / whatsapp | {text} | |
 | `availability.weekly_check` / whatsapp | {property}: {beds} బెడ్లు ఖాళీగా చూపిస్తున్నాయి. సరైతే 'అవును' అని పంపండి. | |
 | `system.test_email` / email_ses | ఇది NivasGo నుండి పరీక్ష ఇమెయిల్ ({env}). | |
