@@ -187,15 +187,21 @@ The worker reconciles every 5 minutes: it asks the gateway about orders still op
 
 ## Web (`apps/web`) and admin (`apps/admin`)
 
-| Variable                    | App        | Kind | Production value                                                                                                       |
-| --------------------------- | ---------- | ---- | ---------------------------------------------------------------------------------------------------------------------- |
-| `API_URL`                   | web, admin | P    | Internal URL of the API                                                                                                |
-| `COOKIE_SECURE`             | web, admin | P    | unset (Secure cookies)                                                                                                 |
-| `NEXT_PUBLIC_SITE_URL`      | web        | B    | `https://<domain>`: canonical URLs, JSON-LD, sitemap; an `https://` value also turns on indexing in robots.txt         |
-| `NEXT_PUBLIC_MAPS_PROVIDER` | web        | B    | same vendor as `MAPS_PROVIDER`                                                                                         |
-| `NEXT_PUBLIC_MAPS_API_KEY`  | web        | B    | browser key restricted to our domains                                                                                  |
-| `ANDROID_CERT_SHA256`       | web        | P    | SHA-256 fingerprint(s) of the Play app signing key (comma-separated); serves `/.well-known/assetlinks.json` (ADR 0024) |
-| `APPLE_TEAM_ID`             | web        | P    | Apple team id (10 characters); serves `/.well-known/apple-app-site-association` (ADR 0024)                             |
+| Variable                                                           | App        | Kind | Production value                                                                                                       |
+| ------------------------------------------------------------------ | ---------- | ---- | ---------------------------------------------------------------------------------------------------------------------- |
+| `API_URL`                                                          | web, admin | P    | Internal URL of the API                                                                                                |
+| `COOKIE_SECURE`                                                    | web, admin | P    | unset (Secure cookies)                                                                                                 |
+| `NEXT_PUBLIC_SITE_URL`                                             | web        | B    | `https://<domain>`: canonical URLs, JSON-LD, sitemap; an `https://` value also turns on indexing in robots.txt         |
+| `NEXT_PUBLIC_MAPS_PROVIDER`                                        | web        | B    | same vendor as `MAPS_PROVIDER`                                                                                         |
+| `NEXT_PUBLIC_MAPS_API_KEY`                                         | web        | B    | browser key restricted to our domains                                                                                  |
+| `ANDROID_CERT_SHA256`                                              | web        | P    | SHA-256 fingerprint(s) of the Play app signing key (comma-separated); serves `/.well-known/assetlinks.json` (ADR 0024) |
+| `APPLE_TEAM_ID`                                                    | web        | P    | Apple team id (10 characters); serves `/.well-known/apple-app-site-association` (ADR 0024)                             |
+| `S3_PUBLIC_ENDPOINT_URL`                                           | web, admin | P    | Storage origin browsers use for presigned URLs (same value as the API); allowed in the CSP (docs/security/headers.md)  |
+| `MEDIA_PUBLIC_BASE_URL`                                            | web, admin | P    | Public photo CDN (same value as the API); allowed in the CSP                                                           |
+| `SITE_URL`                                                         | web, admin | P    | The app's own `https://` URL (turns on `upgrade-insecure-requests` in the CSP)                                         |
+| `TERMS_VERSION`, `PRIVACY_NOTICE_VERSION`                          | web        | P    | Same values as the API: the version shown on the legal pages is the one sign-up records                                |
+| `LEGAL_REVIEWED`                                                   | web        | P    | `true` only after counsel signs off the legal pages (removes the draft notice)                                         |
+| `GRIEVANCE_OFFICER_NAME`, `_EMAIL`, `_PHONE`, `_ADDRESS`, `_HOURS` | web        | P    | The Grievance officer shown on `/legal/grievance` (IT Rules 2021, DPDP Act)                                            |
 
 ## Mobile (`apps/mobile`)
 
@@ -215,20 +221,74 @@ the API only if "enhanced push security" is turned on.
 
 ## Checklist before launch
 
-1. Every **S** variable set from the secret store; no dev defaults (startup check passes).
-2. `MAPS_PROVIDER` and `NEXT_PUBLIC_MAPS_PROVIDER` name the same vendor; VERIFY items above done.
-3. `NEXT_PUBLIC_SITE_URL` is the https domain; sitemap submitted in Search Console.
-4. `python -m scripts.sync_templates` run on deploy; `NOTIFICATION_PROVIDER_IDS` has no PLACEHOLDER.
-5. Reference data: locality and landmark centroids in migration 011 are approximate; correct them
-   (new migration) before marketing a locality.
-6. Payments: `PAYMENTS_PROVIDER` is `razorpay` or `cashfree`; webhook URL and secret set at the gateway;
-   every operator taking online payments has an **active** payment account; VERIFY items above done
-   with a test-mode payment, a refund and a replayed webhook.
-7. Police register: verify the register columns and their order (owner console register PDF/CSV,
-   `app/routers/owner.py` `resident_register_pdf`) against the police **Form A** used in Hyderabad
-   and Vijayawada; fix any difference with the police station before launch.
-8. `APP_ENV` is set on every service (API, worker, cron jobs); a missing value stops the process.
-9. Two different people hold platform_admin (needed for authority approvals).
-10. Mobile: a production build installed from the store opens `https://<domain>/bookings` links in the app
-    (App Links / universal links verified), receives a test push from the admin Integrations page, and stops
-    receiving pushes after logout.
+Tick each item in the launch PR, with who checked it and when. Items marked **(counsel)** need the
+lawyer's written OK; **(account)** means an account or paid plan someone must create.
+
+**Infrastructure and configuration**
+
+1. Terraform applied for production from `infra/terraform/envs/production` (README there); the plan was
+   reviewed by a second person. Database login users created (`docs/runbooks/database-roles.md`).
+2. Every **S** variable set in AWS Secrets Manager (no `.env` file anywhere; the startup check passes in
+   staging and production, including the database-role and WhatsApp-secret checks).
+3. `APP_ENV` is set on every service (API, worker, scheduled jobs); a missing value stops the process.
+4. `MAPS_PROVIDER` and `NEXT_PUBLIC_MAPS_PROVIDER` name the same vendor; VERIFY items above done.
+5. `NEXT_PUBLIC_SITE_URL` and `SITE_URL` are the https domains; sitemap submitted in Search Console.
+6. Cloudflare plan decided (Free or Pro, `infra/terraform/README.md`); WAF and rate-limit rules applied.
+7. **Backups:** a restore drill run on staging from a PITR restore and recorded in
+   `docs/runbooks/backup-and-restore.md` (target RPO 15 min, RTO 4 h).
+8. **Load test:** the `target` profile passed on staging (`docs/performance/load-test.md`): 200 req/s
+   search with p95 < 300 ms.
+9. **Smoke test** after the production deploy passed (`.github/workflows/deploy-smoke.yml`,
+   `docs/runbooks/deploy-and-smoke.md`).
+10. CI fully green on the release commit, including the dependency audit, secret scan and SBOM; the
+    cross-spawn audit exception in `pnpm-workspace.yaml` removed (due 2026-12-12).
+
+**Messages (register before launch: provider approval takes days)**
+
+11. `python -m scripts.sync_templates` runs on deploy; `NOTIFICATION_PROVIDER_IDS` has no PLACEHOLDER.
+    **62 SMS templates** to register on the DLT portal (31 events × en/te) and **64 WhatsApp templates**
+    with Meta (32 events × en/te), as listed in `apps/api/app/notifications/catalog.py`. Email (SES) and
+    app pushes need no registration. **(account)** DLT entity and header (sender id), WhatsApp Business
+    account, SES production access.
+12. A personal-data breach notice template (SMS + WhatsApp + email, en/te) drafted with counsel and
+    registered in advance, so it can go out within hours (`docs/runbooks/incident-and-breach.md`).
+    **(counsel)**
+
+**Accounts to create (account)**
+
+13. AWS account (organisation, billing alarm), Cloudflare (zone, R2), payment gateway (Razorpay or
+    Cashfree, with split settlement / Route enabled), DLT registration, Meta WhatsApp Business, Expo EAS
+    plan, Apple Developer Program, Google Play developer account, FCM and APNs keys in EAS.
+14. Payments: `PAYMENTS_PROVIDER` is `razorpay` or `cashfree`; webhook URL and secret set at the gateway;
+    every operator taking online payments has an **active** payment account; VERIFY items done with a
+    test-mode payment, a refund and a replayed webhook.
+
+**People and access**
+
+15. Two different people hold platform_admin (needed for authority approvals), both with TOTP.
+16. A Grievance officer appointed and their details set (`GRIEVANCE_OFFICER_*`); the incident roles in
+    `docs/runbooks/incident-and-breach.md` filled in. **(counsel)** for the officer's obligations.
+
+**Legal (counsel)**
+
+17. Terms of use, Privacy policy and Refunds pages signed off, then `LEGAL_REVIEWED=true`; if the text
+    changes, bump `TERMS_VERSION` / `PRIVACY_NOTICE_VERSION` on the API and web together.
+18. Every item marked "to confirm with counsel": the breach notice timelines (Board, people affected,
+    CERT-In 6 h), retention periods (ID images 90 days, register 3 years), erasure within 30 days and the
+    7-day R2 lock, residents not told of authority access, the governing-law clause.
+19. Police register: the register columns and their order (owner console register PDF/CSV,
+    `app/routers/owner.py` `resident_register_pdf`) checked against the police **Form A** used in
+    Hyderabad and Vijayawada; any difference fixed with the police station.
+
+**Content and apps**
+
+20. Telugu review: every row of `packages/i18n/REVIEW-te.md` (UI strings, WhatsApp replies, notification
+    templates, PDF labels, legal pages) reviewed by a native speaker and corrected in the source.
+21. Reference data: locality and landmark centroids (migration 011) checked before a locality is
+    marketed (fix with a new migration).
+22. **Phone check** on real devices, Android and iOS, from store builds:
+    - App Links / universal links open `https://<domain>/bookings` in the app.
+    - A test push arrives from the admin Integrations page; pushes stop after logout.
+    - Lock-screen pushes show generic text only.
+    - The owner offline queue sends after the network returns, and is gone after logout.
+    - Telugu and 360px-wide screens checked.

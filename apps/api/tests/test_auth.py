@@ -254,6 +254,37 @@ def test_totp_lockout_after_five_failures(client, db):
     assert client.get("/v1/me", headers=admin["h"]).status_code == 401  # session revoked
 
 
+def test_totp_failures_count_per_person_across_new_sessions(client, db):
+    """Logging in again must not buy fresh guesses (ASVS 2.2.1): 10 wrong codes in an hour, over any number
+    of sessions, end every session of that person and refuse further attempts until the hour has passed."""
+    from app.security.tokens import create_session
+
+    admin = make_user(db, "+919800000056", "x", [("finance", None)])
+    with psycopg.connect(TEST_DSN, row_factory=psycopg.rows.dict_row) as c:
+        totp.start_enrolment(c, admin["id"], "x")
+        totp.confirm(c, admin["id"])
+
+    def new_session():
+        with psycopg.connect(TEST_DSN, row_factory=psycopg.rows.dict_row) as c:
+            tokens = create_session(c, admin["id"], "admin", privileged=True)
+        return {"Authorization": f"Bearer {tokens.access_token}"}
+
+    sessions = [new_session() for _ in range(3)]
+    for h in sessions[:2]:  # 4 wrong codes in each of two sessions: under the per-session limit of 5
+        for _ in range(4):
+            assert client.post("/v1/auth/totp/verify", headers=h, json={"code": "000000"}).status_code == 401
+    live = sessions[2]
+    assert client.get("/v1/me", headers=live).status_code == 200
+    for _ in range(2):  # the 9th and 10th wrong codes for this person, from a third session
+        client.post("/v1/auth/totp/verify", headers=live, json={"code": "000000"})
+    for h in sessions:  # every session ended
+        assert client.get("/v1/me", headers=h).status_code == 401
+    fresh = new_session()  # a new login cannot try again within the hour
+    r = client.post("/v1/auth/totp/verify", headers=fresh, json={"code": "000000"})
+    assert r.status_code == 429 and r.json()["code"] == "rate_limited"
+    assert db.execute("SELECT count(*) FROM audit_log WHERE action = 'auth.totp_lockout_user'").fetchone()[0] == 1
+
+
 def test_privileged_sessions_time_out_after_30_idle_minutes(client, db, world):
     h = world["admin"]["h"]
     assert client.get("/v1/me", headers=h).status_code == 200

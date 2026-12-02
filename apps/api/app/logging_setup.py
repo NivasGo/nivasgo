@@ -16,6 +16,8 @@ _PATTERNS = [
     (re.compile(r"\$argon2(?:id|i|d)\$\S+"), "[REDACTED_HASH]"),
     # otpauth:// URIs carry the TOTP secret
     (re.compile(r"otpauth://\S+"), "otpauth://[REDACTED]"),
+    # Pay-link tokens travel in the URL path (/v1/pay/<token>): access logs must not keep them
+    (re.compile(r"(/pay/)[A-Za-z0-9_-]{8,}"), r"\1[REDACTED]"),
     # Expo push tokens identify a phone
     (re.compile(r"Expo(?:nent)?PushToken\[[^\]]*\]"), "[REDACTED_PUSH_TOKEN]"),
     # Email addresses

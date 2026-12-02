@@ -3,15 +3,21 @@ import type { MetadataRoute } from "next";
 import { publicClient } from "@/lib/api";
 import { siteUrl } from "@/lib/site";
 
+const LEGAL_PAGES = ["/legal/terms", "/legal/privacy", "/legal/refunds", "/legal/grievance"];
 const AUDIENCE_SLUG = { girls: "girls", boys: "boys", coed: "coliving" } as const;
 
-/** Home, city pages, locality pages (+ girls/boys/co-living where listings exist), fresh listings. */
+/** Home, the legal pages, city pages, locality pages (+ girls/boys/co-living where listings exist), fresh listings. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = siteUrl();
   const { data } = await sitemapData({ client: publicClient(3600) });
   if (!data) return [{ url: `${site}/` }];
   return [
     { url: `${site}/`, changeFrequency: "daily", priority: 1 },
+    ...LEGAL_PAGES.map((path) => ({
+      url: `${site}${path}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.2,
+    })),
     ...data.cities.map((c) => ({
       url: `${site}/pg/${c}`,
       changeFrequency: "daily" as const,
