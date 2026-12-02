@@ -1342,6 +1342,7 @@ export const en = {
   "error.authority_verification_note_required":
     "Say how the officer was verified (5 to 300 characters).",
   "error.authority_role_conflict": "An authority officer cannot also hold a NivasGo team role.",
+  "error.authority_email_required": "Ask a NivasGo admin to change your official email.",
   "reauth.title": "Confirm it's you",
   "reauth.help": "To keep your account safe, enter your password or a code we send to your mobile.",
   "reauth.helpCode": "To keep your account safe, enter the code we send to your mobile.",

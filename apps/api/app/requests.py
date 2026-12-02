@@ -182,7 +182,9 @@ def _send(conn, user_id: UUID, event_key: str, variables: dict, *, dedupe: str) 
     # Also a push to each phone signed in to the app (docs/adr/0024); tapping it opens the request. It is
     # in addition to the chain above, never instead: a push can be missed.
     if conn.execute("SELECT 1 FROM live_push_tokens WHERE user_id = %s", (u["id"],)).fetchone():
-        notify(conn, event_key=event_key, channels=["push_expo"], language=u["language"], variables=variables,
+        # Generic lock-screen text: the only variable a push gets is the link (the screen to open).
+        push_vars = {"link": variables["link"]} if "link" in variables else {}
+        notify(conn, event_key=event_key, channels=["push_expo"], language=u["language"], variables=push_vars,
                user_id=u["id"], dedupe_key=f"{dedupe}:push" if dedupe else None)
 
 

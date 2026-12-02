@@ -11,6 +11,10 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
  *   so https links in SMS, WhatsApp and email open the app; the web serves the matching
  *   /.well-known/assetlinks.json and apple-app-site-association.
  * - EAS_PROJECT_ID: needed for Expo push tokens.
+ *
+ * Backups (#15 review): Android auto-backup is off, and AsyncStorage (where the encrypted offline queue
+ * lives) is excluded from iCloud backup. The queue's key is in the keychain/keystore "this device only", so
+ * even a copy of the ciphertext cannot be opened on another phone.
  */
 export default ({ config }: ConfigContext): ExpoConfig => {
   const variant = process.env.APP_VARIANT ?? "development";
@@ -35,11 +39,13 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           "NivasGo uses the camera for the weekly CCTV check photo and for move-in documents.",
         NSPhotoLibraryUsageDescription:
           "NivasGo uses your photos for the weekly CCTV check and move-in documents.",
+        RCTAsyncStorageExcludeFromBackup: true,
       },
     },
     android: {
       ...config.android,
       package: `in.nivasgo.app${suffix}`,
+      allowBackup: false,
       ...(webHost
         ? {
             intentFilters: [

@@ -79,6 +79,17 @@ def fill_profile(conn: psycopg.Connection, user: dict, *, name: str | None, emai
                 raise
 
 
+def keep_official_email(conn: psycopg.Connection, user_id: UUID, email: str) -> None:
+    """An authority officer's verified government email is how they were vetted (docs/adr/0023), so they cannot
+    move their account to an address outside AUTHORITY_EMAIL_DOMAINS; a NivasGo admin changes it with them."""
+    from app.authority import is_government_email  # local: authority imports more than accounts needs
+
+    officer = conn.execute("""SELECT 1 FROM role_grants WHERE user_id = %s AND role = 'authority_user'
+                              AND revoked_at IS NULL""", (user_id,)).fetchone()
+    if officer and not is_government_email(email):
+        raise ApiError(409, "authority_email_required")
+
+
 def offer_email(conn: psycopg.Connection, user_id: UUID, email: str, ip: str,
                 session_id: UUID | None = None, *, first_only: bool = False) -> None:
     """Add an email to an account. With no verified email yet, it is saved unverified (so messages can say
@@ -89,6 +100,7 @@ def offer_email(conn: psycopg.Connection, user_id: UUID, email: str, ip: str,
     u = conn.execute("SELECT email, email_verified_at, language FROM users WHERE id = %s", (user_id,)).fetchone()
     if u["email_verified_at"] and (u["email"] == email or first_only):
         return
+    keep_official_email(conn, user_id, email)
     if not u["email_verified_at"]:
         conn.execute("UPDATE users SET email = %s WHERE id = %s", (email, user_id))
     otp.request_code(conn, Identifier("email", email), ip, u["language"], purpose="contact", user_id=user_id,
@@ -131,6 +143,7 @@ def confirm_email(conn: psycopg.Connection, user_id: UUID, email: str, *, via: s
     old = u["email"] if u["email_verified_at"] and u["email"] != email else None
     if u["email_verified_at"] and u["email"] == email:
         return
+    keep_official_email(conn, user_id, email)  # also here: the role may have been given after the code was sent
     _release_unverified(conn, email, keep=user_id)
     conn.execute("UPDATE users SET email = %s, email_verified_at = now() WHERE id = %s", (email, user_id))
     ended = 0

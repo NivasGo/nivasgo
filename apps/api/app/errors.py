@@ -98,6 +98,7 @@ ERROR_CODES: dict[str, str] = {
                                       "gov.in or nic.in). They add it in their account first.",
     "authority_verification_note_required": "Say how the officer was verified (5 to 300 characters).",
     "authority_role_conflict": "An authority user cannot also hold a NivasGo team role.",
+    "authority_email_required": "Ask a NivasGo admin to change your official email.",
     "locality_not_found": "No locality with this slug in the city.",
     "landmark_not_found": "No landmark with this slug in the city.",
     "listing_not_found": "No listed property with this slug.",

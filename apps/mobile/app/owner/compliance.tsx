@@ -78,16 +78,20 @@ export default function Compliance() {
     )
       return setMsg(errorMessage(locale, "validation_failed"));
     setBusy(true);
-    const uri = keepPhoto(photo.uri);
+    const kept = await keepPhoto(photo.uri).catch(() => null); // encrypted copy, sent now or later
+    if (!kept) {
+      setBusy(false);
+      return setMsg(errorMessage(locale, "generic"));
+    }
     const r = await run(
       {
         kind: "cctv_check",
         propertyId: property.id,
         total: t,
         working: w,
-        photoUri: uri,
+        photoUri: kept.uri,
         contentType: photo.mimeType ?? "image/jpeg",
-        size: photo.fileSize ?? 0,
+        size: kept.size,
       },
       `${tr("oc.week.cctv_due")} · ${w}/${t}`,
     );

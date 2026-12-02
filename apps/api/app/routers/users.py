@@ -100,6 +100,7 @@ def send_contact_code(body: ContactCodeIn, request: Request, user: CurrentUser =
     a recent "Confirm it's you" (403 reauth_required)."""
     ident = body.ident
     if ident.kind == "email":
+        accounts.keep_official_email(conn, user.id, ident.value)  # officers: before asking for a password
         u = conn.execute("""SELECT password_hash IS NOT NULL AS has_password, email_verified_at IS NOT NULL AS verified
                             FROM users WHERE id = %s""", (user.id,)).fetchone()
         if not u["has_password"] and not body.password:

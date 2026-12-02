@@ -42,11 +42,16 @@ Each of these touches the session or personal data on a device someone may lose,
     the app registers again at its next start.
 - `POST /v1/me/push-tokens/unregister` stops pushes to this phone for your account only.
 - Expo's `DeviceNotRegistered` revokes the token; no retry.
-- **Every visit and booking event also goes as a push** (`push_expo` templates, en/te, same text as SMS)
-  when the person is signed in to the app. It is in addition to SMS → WhatsApp → email, never instead,
-  because a push can be missed.
-- **The payload carries the event key and, if the message has one, its web link**: no personal data
-  beyond the message text.
+- **Every visit and booking event also goes as a push** (`push_expo` templates, en/te) when the person is
+  signed in to the app. It is in addition to SMS → WhatsApp → email, never instead, because a push can be
+  missed.
+- **Pushes are generic, because they show on the lock screen.** Each template has its own `push` text
+  (`PUSH_*` in the catalog), for example "New request to book. Open NivasGo to reply." Title "NivasGo".
+  - No PG name, address, amount, time, resident or tenant name, or phone number.
+  - The only variable is the link, and it is not in the text. The details show in the app once opened.
+  - A test renders every push-capable template with nothing but the link.
+- **The payload carries the event key and, if the message has one, its web link**, and no personal data.
+  The push's outbox row stores only that link.
 - **The app asks for permission only when the person taps "Get alerts on this phone".** If permission
   was already granted, it registers silently after login.
 
@@ -92,8 +97,18 @@ Each of these touches the session or personal data on a device someone may lose,
   - Nothing is dropped silently.
   - An item older than 6 days is not replayed (`queue_too_old`), because the API would no longer know
     its key.
-- **Storage.** The queue is stored per account in AsyncStorage. Its labels hold room and bed, never a
-  resident's name.
+- **Storage, encrypted.** The queue is stored per account in AsyncStorage as AES-256-GCM ciphertext
+  (`src/vault-core.ts`, `@noble/ciphers`).
+  - The key is 32 random bytes made once per install and kept in expo-secure-store, "this device only".
+  - Each write has a fresh nonce; the storage name is the associated data.
+  - Queued CCTV photos are encrypted with the same key; a plain copy exists only for the upload.
+  - Anything that does not open (another key after a reinstall or restore, a change) is dropped, never read.
+  - Labels hold room and bed, never a resident's name.
+- **Backups.** Android auto-backup is off (`allowBackup: false`). AsyncStorage is excluded from iCloud
+  backup (`RCTAsyncStorageExcludeFromBackup`). The photo folder can be in an iCloud backup, but only as
+  ciphertext whose key never leaves the phone.
+- **Cleared on any end of the session the app learns of:** logout, a refresh the API refuses (revoked,
+  expired or reused), and the account losing its owner/warden role on a `/me` update.
 
 **Roles in owner mode.**
 
@@ -117,8 +132,9 @@ name. Pushes need a development or store build: Expo Go cannot receive them on A
   or account-bound; they are listed in the go-live config, not set up.
 - **What stays on a phone.**
   - In the keychain: the refresh token and `/me` (name, phone, email).
-  - In app storage: the owner's queued actions (ids, amounts, dates) and CCTV photos until they are sent.
-  - All are removed at logout.
+  - In app storage, encrypted: the owner's queued actions (ids, amounts, dates) and CCTV photos until
+    they are sent.
+  - All are removed at logout, when the API refuses the session, or when the owner/warden role goes.
 - **Fallbacks.** Documents, listing and photos, rooms, team, reports and exports stay on the web console.
   The app opens it in the browser.
 - **Not tested on real devices in CI.**

@@ -11,6 +11,7 @@ from psycopg.rows import dict_row
 
 from app.notifications import adapters as ad
 from app.notifications.adapters import ExpoPushAdapter, OutgoingMessage, PushTokenGone
+from app.notifications.catalog import CATALOG, REQUEST_EVENTS
 from app.notifications.service import drain
 from jobs import cleanup
 from tests.conftest import TEST_DSN, make_user, resident
@@ -92,6 +93,30 @@ def test_booking_events_push_to_live_phones_with_a_link(client, db, world, pg): 
     assert payload["data"]["event"] == "booking.declined"
     assert payload["data"]["url"].endswith(f"/bookings?id={b2['id']}")  # opens that request in the app
     assert "+91" not in json.dumps(payload["data"])
+    # Lock-screen privacy: the push's outbox row holds only the link, and the text is the generic one.
+    assert set(row[0]) == {"link"}
+    assert row[1] == "NivasGo" and row[2] == "Your request to book was declined. Open NivasGo to see the reason."
+    pg_name = db.execute("SELECT name FROM properties WHERE id = %s", (pg["id"],)).fetchone()[0]
+    assert "Full now" not in row[2] and pg_name not in row[2]
+
+
+def test_every_push_text_is_generic_with_no_variable_but_the_link(db):
+    """Pushes show on the lock screen: every push-capable template has its own generic text (en + te) and
+    renders with no variable except the link (no PG, amount, time, name or phone)."""
+    push = [t for t in CATALOG if t.channel == "push_expo"]
+    events = {t.event_key for t in push}
+    assert set(REQUEST_EVENTS) <= events
+    assert {(e, lang) for e in events for lang in ("en", "te")} == {(t.event_key, t.language) for t in push}
+    sms = {(t.event_key, t.language): t.body for t in CATALOG if t.channel == "sms_dlt"}
+    for t in push:
+        assert set(t.variables) <= {"link"}, t.event_key
+        assert "{" not in t.body and "{" not in (t.subject or ""), t.event_key
+        assert t.body != sms.get((t.event_key, t.language)), t.event_key  # not the SMS text
+        assert t.body.format() == t.body  # renders with nothing filled in
+    # And what is in the database matches (sync_templates ran in the fixtures).
+    rows = db.execute("""SELECT event_key, variables, body FROM notification_templates
+                         WHERE channel = 'push_expo' AND active""").fetchall()
+    assert rows and all(set(r[1]) <= {"link"} and "{" not in r[2] for r in rows)
 
 
 def test_an_uninstalled_app_token_is_dropped(client, db, world, pg, monkeypatch):  # noqa: F811

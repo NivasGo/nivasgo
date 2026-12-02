@@ -611,3 +611,34 @@ def test_an_officer_never_holds_a_platform_role(client, db, world, zone):
                        json={"reason": "Transferred out of the station"}).status_code == 200
     assert client.post("/v1/role-grants", headers=admin["h"],
                        json={"phone": OFFICER_A, "role": "support"}).status_code == 201
+
+
+def test_an_officer_cannot_move_to_a_non_government_email(client, db, zone):
+    """#15 review (follow-up to #13): the government email is how an officer was vetted, so they cannot swap it
+    for a personal one; a NivasGo admin changes it with them (409 authority_email_required)."""
+    officer = zone["officer_a"]  # no password yet: the rule answers before "set a password"
+    r = client.post("/v1/me/contact/code", headers=officer["h"], json={"email": "inspector.rao@gmail.com"})
+    assert r.status_code == 409 and r.json()["code"] == "authority_email_required"
+    assert db.execute("SELECT count(*) FROM notifications_outbox WHERE to_address = 'inspector.rao@gmail.com'"
+                      ).fetchone()[0] == 0  # no code was sent to it
+    with_pw = make_user(db, "+919800000031", "SI C. Rao", [("authority_user", zone["a"]["id"])], mfa=True,
+                        password="Long enough passphrase 1")
+    r = client.post("/v1/me/contact/code", headers=with_pw["h"], json={"email": "inspector.rao@gmail.com"})
+    assert r.status_code == 409 and r.json()["code"] == "authority_email_required"
+    # Another government address is fine.
+    r = client.post("/v1/me/contact/code", headers=with_pw["h"], json={"email": "c.rao@cyberabad.tspolice.gov.in"})
+    assert r.status_code == 202
+
+    # The code step checks too: a code sent before the person became an officer cannot finish the change.
+    later = make_user(db, "+919800000032", "SI D. Rao", [("tenant", None)], email="d.rao@tspolice.gov.in",
+                      password="Long enough passphrase 1")
+    assert client.post("/v1/me/contact/code", headers=later["h"], json={"email": "d.rao@gmail.com"}
+                       ).status_code == 202
+    code = db.execute("""SELECT variables->>'code' FROM notifications_outbox WHERE to_address = 'd.rao@gmail.com'
+                         ORDER BY id DESC LIMIT 1""").fetchone()[0]
+    db.execute("""INSERT INTO role_grants (user_id, role, authority_org_id, verification_note)
+                  VALUES (%s, 'authority_user', %s, 'Letter from the SHO, ref TEST/2')""",
+               (later["id"], zone["a"]["id"]))
+    r = client.post("/v1/me/contact/verify", headers=later["h"], json={"email": "d.rao@gmail.com", "code": code})
+    assert r.status_code == 409 and r.json()["code"] == "authority_email_required"
+    assert db.execute("SELECT email FROM users WHERE id = %s", (later["id"],)).fetchone()[0] == "d.rao@tspolice.gov.in"

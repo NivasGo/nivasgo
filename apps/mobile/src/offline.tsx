@@ -1,4 +1,3 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import NetInfo from "@react-native-community/netinfo";
 import {
   addCctvCheck,
@@ -13,7 +12,6 @@ import {
   type Client,
 } from "@nivasgo/api-client";
 import * as Crypto from "expo-crypto";
-import { Directory, File, Paths } from "expo-file-system";
 import {
   createContext,
   useCallback,
@@ -34,16 +32,15 @@ import {
   type QueueItem,
 } from "@/queue-core";
 import { useSession } from "@/session";
+import { deleteAllPhotos, deleteFile, openPhoto, queue, sealPhoto } from "@/vault";
 
 /**
  * The owner's offline queue (docs/adr/0024; rules in src/queue-core.ts). `run()` sends an action now when
- * it can; with no network it is queued on the phone (AsyncStorage, per account) and sent when the network
- * is back, when the app comes to the foreground, or on "Send now". Every action carries an Idempotency-Key,
- * so a repeat is done once by the API. Logout discards the queue (and its photos) after a warning.
+ * it can; with no network it is queued on the phone (encrypted, per account: src/vault.ts) and sent when
+ * the network is back, when the app comes to the foreground, or on "Send now". Every action carries an
+ * Idempotency-Key, so a repeat is done once by the API. Any end of the session (logout after a warning, a
+ * refused refresh, the owner/warden role removed) discards the queue and its photos.
  */
-
-const keyFor = (userId: string) => `nivasgo.queue.${userId}`;
-const PHOTOS = () => new Directory(Paths.document, "queued-photos");
 
 type Result = { data?: unknown; error?: unknown; response?: Response };
 
@@ -115,17 +112,20 @@ async function send(withAuth: Parameters<typeof call>[0], item: QueueItem): Prom
           body: {
             purpose: "cctv_photo",
             content_type: op.contentType,
-            size_bytes: op.size || new File(op.photoUri).size,
+            size_bytes: op.size,
             property_id: op.propertyId,
           },
         });
         if (!ticket.data) return ticket;
-        const blob = await (await fetch(op.photoUri)).blob();
-        const put = await fetch(ticket.data.url, {
-          method: "PUT",
-          body: blob,
-          headers: ticket.data.headers,
-        }).catch(() => null);
+        // The kept photo is encrypted: a plain copy exists only for this upload.
+        const temp = await openPhoto(op.photoUri);
+        const put = await fetch(temp.uri)
+          .then((r) => r.blob())
+          .then((blob) =>
+            fetch(ticket.data.url, { method: "PUT", body: blob, headers: ticket.data.headers }),
+          )
+          .catch(() => null)
+          .finally(() => deleteFile(temp.uri));
         if (!put?.ok) return { error: { code: "network_error" } };
         uploadId = ticket.data.upload_id;
         return completeUpload({ client, path: { upload_id: ticket.data.upload_id }, body: {} });
@@ -145,13 +145,7 @@ async function send(withAuth: Parameters<typeof call>[0], item: QueueItem): Prom
 }
 
 function forget(item: QueueItem) {
-  if (item.op.kind === "cctv_check") {
-    try {
-      new File(item.op.photoUri).delete();
-    } catch {
-      /* already gone */
-    }
-  }
+  if (item.op.kind === "cctv_check") deleteFile(item.op.photoUri);
 }
 
 export type RunResult =
@@ -163,8 +157,8 @@ type OfflineValue = {
   sending: boolean;
   /** Send now if possible; queue it if there's no network. A refusal by the API is returned, not queued. */
   run: (op: QueuedOp, label: string) => Promise<RunResult>;
-  /** Keep a photo for a queued CCTV check (copied into the app's own storage). */
-  keepPhoto: (uri: string) => string;
+  /** Keep a photo for a queued CCTV check (an encrypted copy in the app's own storage). */
+  keepPhoto: (uri: string) => Promise<{ uri: string; size: number }>;
   sendNow: () => Promise<void>;
   dismiss: (key: string) => void;
 };
@@ -172,7 +166,7 @@ type OfflineValue = {
 const OfflineContext = createContext<OfflineValue | null>(null);
 
 export function OfflineProvider({ children }: { children: ReactNode }) {
-  const { user, withAuth, onLogout } = useSession();
+  const { user, withAuth, onSessionEnd } = useSession();
   const [items, setItems] = useState<QueueItem[]>([]);
   const [online, setOnline] = useState(true);
   const [sending, setSending] = useState(false);
@@ -184,7 +178,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
     async (next: QueueItem[]) => {
       itemsRef.current = next;
       setItems(next);
-      if (userId) await AsyncStorage.setItem(keyFor(userId), JSON.stringify(next));
+      if (userId) await queue.save(userId, next);
     },
     [userId],
   );
@@ -193,9 +187,8 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let alive = true;
     if (!userId) return; // logged out: the logout hook already cleared the queue
-    AsyncStorage.getItem(keyFor(userId)).then((raw) => {
+    void queue.load(userId).then((loaded) => {
       if (!alive) return;
-      const loaded = raw ? (JSON.parse(raw) as QueueItem[]) : [];
       itemsRef.current = loaded;
       setItems(loaded);
     });
@@ -235,16 +228,17 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
     };
   }, [sendNow]);
 
-  // Logout: nothing of this account stays on the phone.
+  // Any end of the session (logout, refused refresh, role removed): nothing of it stays on the phone.
   useEffect(
     () =>
-      onLogout(async () => {
+      onSessionEnd(async () => {
         itemsRef.current.forEach(forget);
-        if (userId) await AsyncStorage.removeItem(keyFor(userId));
+        deleteAllPhotos();
+        if (userId) await queue.clear(userId);
         itemsRef.current = [];
         setItems([]);
       }),
-    [onLogout, userId],
+    [onSessionEnd, userId],
   );
 
   const run = useCallback(
@@ -276,13 +270,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
     [online, withAuth, save, sendNow],
   );
 
-  const keepPhoto = useCallback((uri: string) => {
-    const dir = PHOTOS();
-    if (!dir.exists) dir.create({ intermediates: true });
-    const target = new File(dir, `${Crypto.randomUUID()}.jpg`);
-    new File(uri).copy(target);
-    return target.uri;
-  }, []);
+  const keepPhoto = useCallback((uri: string) => sealPhoto(uri), []);
 
   const dismiss = useCallback(
     (key: string) => {

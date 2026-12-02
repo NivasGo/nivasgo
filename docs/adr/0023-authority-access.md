@@ -38,6 +38,9 @@ police, municipal or other). Platform admins create organisations and give offic
 - The database refuses a person holding `authority_user` together with any platform role
   (platform_admin, support, finance, moderator), in either order, and an `authority_user` grant without a
   verified email.
+- An officer cannot change their email to one outside `AUTHORITY_EMAIL_DOMAINS` (409
+  `authority_email_required`: "Ask a NivasGo admin to change your official email"). It is checked when the
+  code is requested and again when it is entered, since the role may be given in between. (Added in #15.)
 
 **Jurisdiction = localities.** An organisation covers a set of localities (`authority_jurisdictions`);
 a hostel is in it when its locality is (`authority_properties` view). Every authority query joins that

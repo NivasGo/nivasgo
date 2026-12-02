@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 1457 to review
+## UI strings (packages/i18n/src/te.ts): 1458 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1259,6 +1259,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.authority_email_not_government` | The officer needs a verified email on a government domain (gov.in or nic.in). They sign in and add it in their account first. | అధికారికి ప్రభుత్వ డొమైన్‌లో (gov.in లేదా nic.in) ధృవీకరించిన ఇమెయిల్ ఉండాలి. వారు ముందుగా సైన్ ఇన్ చేసి తమ ఖాతాలో దాన్ని జోడించాలి. | |
 | `error.authority_verification_note_required` | Say how the officer was verified (5 to 300 characters). | అధికారిని ఎలా ధృవీకరించారో రాయండి (5 నుంచి 300 అక్షరాలు). | |
 | `error.authority_role_conflict` | An authority officer cannot also hold a NivasGo team role. | అధికార సంస్థ అధికారి NivasGo బృందం పాత్రను కూడా కలిగి ఉండలేరు. | |
+| `error.authority_email_required` | Ask a NivasGo admin to change your official email. | మీ అధికారిక ఇమెయిల్ మార్చడానికి NivasGo అడ్మిన్‌ను అడగండి. | |
 | `reauth.title` | Confirm it's you | ఇది మీరేనని నిర్ధారించండి | |
 | `reauth.help` | To keep your account safe, enter your password or a code we send to your mobile. | మీ ఖాతా సురక్షితంగా ఉండటానికి, మీ పాస్‌వర్డ్ లేదా మీ మొబైల్‌కు మేము పంపే కోడ్ ఇవ్వండి. | |
 | `reauth.helpCode` | To keep your account safe, enter the code we send to your mobile. | మీ ఖాతా సురక్షితంగా ఉండటానికి, మీ మొబైల్‌కు మేము పంపే కోడ్ ఇవ్వండి. | |
@@ -1486,7 +1487,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 | `booking_no_bed` | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. NivasGo యాప్‌లో వేరే బెడ్ ఎంచుకోండి లేదా తిరస్కరించండి. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 37 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 61 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -1526,7 +1527,31 @@ template approved by Meta. Settle the wording here before registering them.
 | `PAYMENT_REFUND_TE` | NivasGo: {property} కోసం మీ {amount} బుకింగ్ మొత్తం మీరు చెల్లించిన ఖాతాకు తిరిగి వస్తోంది. {reason} | |
 | `DISPUTE_RESOLVED_TE` | NivasGo: {property} గురించి మీరు చెప్పిన సమస్యపై: {resolution} | |
 | `DATA_REQUEST_CLOSED_TE` | NivasGo: మీ డేటా అభ్యర్థన ముగిసింది. {outcome} | |
+| `PUSH_VISIT_REQUESTED_TE` | ఎవరో సందర్శన షెడ్యూల్ చేయాలనుకుంటున్నారు. జవాబు ఇవ్వడానికి NivasGo తెరవండి. | |
+| `PUSH_VISIT_TIME_ACCEPTED_TE` | ఒక సందర్శన సమయం అంగీకరించబడింది. వివరాల కోసం NivasGo తెరవండి. | |
+| `PUSH_VISIT_CANCELLED_TE` | ఒక సందర్శన రద్దయింది. వివరాల కోసం NivasGo తెరవండి. | |
+| `PUSH_VISIT_CONFIRMED_TE` | మీ సందర్శన నిర్ధారించబడింది. వివరాల కోసం NivasGo తెరవండి. | |
+| `PUSH_VISIT_NEW_TIME_PROPOSED_TE` | మీ సందర్శనకు కొత్త సమయం సూచించబడింది. జవాబు ఇవ్వడానికి NivasGo తెరవండి. | |
+| `PUSH_VISIT_DECLINED_TE` | మీ సందర్శన తిరస్కరించబడింది. కారణం చూడటానికి NivasGo తెరవండి. | |
+| `PUSH_VISIT_EXPIRED_TE` | మీ సందర్శన అభ్యర్థన గడువు ముగిసింది. వివరాల కోసం NivasGo తెరవండి. | |
+| `PUSH_BOOKING_REQUESTED_TE` | కొత్త బుకింగ్ అభ్యర్థన. జవాబు ఇవ్వడానికి NivasGo తెరవండి. | |
+| `PUSH_BOOKING_ACCEPTED_TE` | మీ బుకింగ్ అభ్యర్థన అంగీకరించబడింది. చెల్లింపు బాకీ: చెల్లించడానికి NivasGo తెరవండి. | |
+| `PUSH_BOOKING_DECLINED_TE` | మీ బుకింగ్ అభ్యర్థన తిరస్కరించబడింది. కారణం చూడటానికి NivasGo తెరవండి. | |
+| `PUSH_BOOKING_CONFIRMED_TE` | మీ బుకింగ్ నిర్ధారించబడింది. వివరాల కోసం NivasGo తెరవండి. | |
+| `PUSH_BOOKING_CANCELLED_TE` | ఒక బుకింగ్ రద్దయింది. వివరాల కోసం NivasGo తెరవండి. | |
+| `PUSH_BOOKING_EXPIRED_TE` | మీ బుకింగ్ అభ్యర్థన గడువు ముగిసింది. వివరాల కోసం NivasGo తెరవండి. | |
+| `PUSH_BOOKING_HOLD_RELEASED_TE` | ఉంచిన ఒక బెడ్ విడుదలైంది. వివరాల కోసం NivasGo తెరవండి. | |
+| `PUSH_REVIEW_PUBLISHED_TE` | మీ సమీక్ష ప్రచురించబడింది. చూడటానికి NivasGo తెరవండి. | |
+| `PUSH_REVIEW_REJECTED_TE` | మీ సమీక్ష ప్రచురించబడలేదు. కారణం చూడటానికి NivasGo తెరవండి. | |
+| `PUSH_REVIEW_NEW_TE` | మీకు కొత్త సమీక్ష వచ్చింది. చదవడానికి NivasGo తెరవండి. | |
+| `PUSH_COMPLIANCE_REJECTED_TE` | ఒక పత్రం ఆమోదించబడలేదు. కారణం చూడటానికి NivasGo తెరవండి. | |
+| `PUSH_LISTING_SUSPENDED_TE` | ఒక జాబితా శోధనలో దాచబడింది. కారణం చూడటానికి NivasGo తెరవండి. | |
+| `PUSH_DISPUTE_RESOLVED_TE` | మీరు చెప్పిన సమస్యకు జవాబు వచ్చింది. చదవడానికి NivasGo తెరవండి. | |
+| `PUSH_DATA_REQUEST_CLOSED_TE` | మీ డేటా అభ్యర్థనకు జవాబు వచ్చింది. వివరాల కోసం NivasGo తెరవండి. | |
+| `PUSH_AUTHORITY_ACCESS_NOTICE_TE` | మీకు ఒక ముఖ్యమైన సూచన ఉంది. చదవడానికి NivasGo తెరవండి. | |
+| `PUSH_PAYMENT_REFUND_TE` | ఒక వాపసుపై అప్‌డేట్ ఉంది. వివరాల కోసం NivasGo తెరవండి. | |
 | `INTEGRATION_TEST_TE` | NivasGo పరీక్ష సందేశం ({channel}). ఇది చదవగలిగితే, ఈ మార్గం పనిచేస్తోంది. | |
+| `PUSH_INTEGRATION_TEST_TE` | NivasGo పరీక్ష అలర్ట్. ఇది చదవగలిగితే, ఈ ఫోన్‌లో అలర్ట్‌లు పనిచేస్తున్నాయి. | |
 | `whatsapp.bot_reply` / whatsapp | {text} | |
 | `availability.weekly_check` / whatsapp | {property}: {beds} బెడ్లు ఖాళీగా చూపిస్తున్నాయి. సరైతే 'అవును' అని పంపండి. | |
 | `system.test_email` / email_ses | ఇది NivasGo నుండి పరీక్ష ఇమెయిల్ ({env}). | |
