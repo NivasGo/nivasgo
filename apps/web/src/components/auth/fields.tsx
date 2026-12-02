@@ -149,7 +149,25 @@ export function TermsField({
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
       />
-      {t(locale, "login.acceptTerms")}
+      <span>
+        {t(locale, "login.acceptTerms")}{" "}
+        <span className="whitespace-nowrap">
+          (
+          <a href="/legal/terms" target="_blank" rel="noopener" className="text-teal-700 underline">
+            {t(locale, "legal.nav.terms")}
+          </a>
+          {" · "}
+          <a
+            href="/legal/privacy"
+            target="_blank"
+            rel="noopener"
+            className="text-teal-700 underline"
+          >
+            {t(locale, "legal.nav.privacy")}
+          </a>
+          )
+        </span>
+      </span>
     </label>
   );
 }

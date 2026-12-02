@@ -1,0 +1,23 @@
+# Weekly dependency update PRs (Phase 11, ASVS 14.2.1). Each PR still needs CI green and a review; new
+# versions are only merged once they are at least two weeks old.
+version: 2
+updates:
+  - package-ecosystem: npm # pnpm workspace (pnpm-lock.yaml)
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch: { update-types: [minor, patch] }
+  - package-ecosystem: uv
+    directory: /apps/api
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday }
+  - package-ecosystem: docker
+    directory: /apps/api
+    schedule: { interval: weekly, day: monday }
+  - package-ecosystem: terraform
+    directories: [/infra/terraform/envs/staging, /infra/terraform/envs/production]
+    schedule: { interval: weekly, day: monday }

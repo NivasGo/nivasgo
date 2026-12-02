@@ -14,7 +14,14 @@ const CITIES = [
   { href: "/pg/vijayawada", en: "Vijayawada", te: "విజయవాడ" },
 ];
 
-/** Footer. Only links to pages that exist (legal pages arrive with phase 11). */
+const LEGAL = [
+  { href: "/legal/terms", key: "legal.nav.terms" },
+  { href: "/legal/privacy", key: "legal.nav.privacy" },
+  { href: "/legal/refunds", key: "legal.nav.refunds" },
+  { href: "/legal/grievance", key: "legal.nav.grievance" },
+] as const;
+
+/** Footer. Only links to pages that exist. */
 export function SiteFooter({ locale }: { locale: Locale }) {
   const link =
     "flex min-h-11 items-center text-ink-700 no-underline hover:text-teal-700 sm:min-h-6";
@@ -62,6 +69,16 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           </span>
         </div>
       </div>
+      <nav
+        aria-label={t(locale, "legal.nav.title")}
+        className="mx-auto flex max-w-[1200px] flex-wrap gap-x-4 border-t border-line px-4 text-caption sm:px-6"
+      >
+        {LEGAL.map((l) => (
+          <Link key={l.href} href={l.href} className={link}>
+            {t(locale, l.key)}
+          </Link>
+        ))}
+      </nav>
       <div className="mx-auto flex max-w-[1200px] justify-between border-t border-line px-4 py-4 text-caption text-ink-600 sm:px-6">
         <span>{t(locale, "footer.copyright", { year: new Date().getFullYear() })}</span>
         <span>Hyderabad · Vijayawada</span>

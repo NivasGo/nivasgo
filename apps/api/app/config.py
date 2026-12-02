@@ -255,6 +255,11 @@ def check_production_settings(s: Settings = settings) -> list[str]:
         problems.append("CASHFREE_APP_ID and CASHFREE_SECRET_KEY must be set")
     if s.payments_provider == "cashfree" and s.cashfree_env != "production":
         problems.append("CASHFREE_ENV must be 'production' in production")
+    # The WhatsApp webhook is always reachable: its signature secret and verify token must be real values,
+    # or anyone could post messages as an owner's phone (ASVS 2.10.2).
+    for name, value in (("WA_APP_SECRET", s.wa_app_secret), ("WA_VERIFY_TOKEN", s.wa_verify_token)):
+        if value in ("", "change-me") or len(value) < 16:
+            problems.append(f"{name} must be set to a long random value")
     if Path(".env").exists():
         problems.append("No .env file in production: secrets come from AWS Secrets Manager / SSM")
     if not s.web_base_url.startswith("https://"):

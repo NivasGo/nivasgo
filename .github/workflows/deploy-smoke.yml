@@ -1,0 +1,47 @@
+name: Post-deploy smoke test
+
+# Run after every staging or production deploy (docs/runbooks/deploy-and-smoke.md): read-only checks of the
+# live API, web and admin (health, public data has no personal data, anonymous callers refused, security
+# headers). Called by the deploy workflow, or started by hand from the Actions tab.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: staging or production
+        required: true
+        type: choice
+        options: [staging, production]
+      expect_version:
+        description: API version that should be live (optional)
+        required: false
+  workflow_call:
+    inputs:
+      environment:
+        required: true
+        type: string
+      expect_version:
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Smoke (${{ inputs.environment }})
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Smoke test
+        env:
+          # Set per GitHub environment (Settings > Environments > staging/production > variables).
+          API_URL: ${{ vars.API_URL }}
+          WEB_URL: ${{ vars.WEB_URL }}
+          ADMIN_URL: ${{ vars.ADMIN_URL }}
+          SMOKE_ENV: ${{ inputs.environment }}
+          EXPECT_VERSION: ${{ inputs.expect_version }}
+        run: node scripts/smoke.mjs

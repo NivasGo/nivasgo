@@ -1,4 +1,5 @@
 import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { safeRedirectPath } from "@nivasgo/web-session/redirect";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
@@ -45,8 +46,9 @@ export function AuthShell({
 }
 
 /** A same-site path to go back to after logging in, or undefined. */
+/** Only a path on this site (no open redirect): packages/web-session/src/redirect.ts, unit-tested. */
 export function safeNext(next: string | undefined): string | undefined {
-  return next?.startsWith("/") && !next.startsWith("//") ? next : undefined;
+  return safeRedirectPath(next);
 }
 
 export const withNext = (path: string, next?: string) =>

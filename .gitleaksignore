@@ -1,0 +1,10 @@
+# Reviewed gitleaks findings (Phase 11): each is a test fixture or a public dev default, not a secret.
+# Format: fingerprint (commit:file:rule:line). Add new entries only after reviewing the finding.
+# fake JWT in a log-scrubber test
+3edf52f63613f0c4da1a74522e1218f106115ef4:apps/api/tests/test_logs.py:jwt:22
+# fake key in an encryption unit test
+d8923c2308e80748683a69ac33f0bed49750b38c:apps/mobile/test/vault.test.ts:generic-api-key:37
+# published dev-only TOTP_ENCRYPTION_KEY default; production refuses it at start
+58e32306b21054ebb8c65a42f4e92c65e31197c0:apps/api/app/config.py:generic-api-key:50
+# empty WA_ACCESS_TOKEN= in an example file (multi-line match)
+9ed06d4f3bd49fff155e60a75bb678856c9c3acc:_handoff/api-v0.1/.env.example:generic-api-key:6

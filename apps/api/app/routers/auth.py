@@ -30,9 +30,9 @@ from app.auth import (
 from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
-from app.security import otp, totp
+from app.security import otp, ratelimit, totp
 from app.security.otp import Identifier
-from app.security.tokens import Tokens, create_session, revoke_session, rotate_refresh
+from app.security.tokens import Tokens, create_session, revoke_session, revoke_user_sessions, rotate_refresh
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -398,10 +398,27 @@ def totp_enroll(user: CurrentUser = Depends(require_authenticated),
     return TotpEnrollment(otpauth_uri=uri, secret=secret)
 
 
+# Wrong second-factor codes per PERSON, across sessions (ASVS 2.2.1): logging in again must not buy fresh
+# guesses. 5 per session ends that session; 10 per person in an hour ends all their sessions and refuses
+# further attempts until the hour has passed.
+TOTP_FAILURES_PER_USER = (10, 3600)
+
+
+def _totp_allowed(conn: psycopg.Connection, user: CurrentUser) -> None:
+    max_failures, window = TOTP_FAILURES_PER_USER
+    if ratelimit.count(conn, "totp_failure_user", str(user.id), window) >= max_failures:
+        raise ApiError(429, "rate_limited", retry_after=window)
+
+
 def _totp_failure(conn: psycopg.Connection, user: CurrentUser) -> None:
     row = conn.execute("""UPDATE auth_sessions SET totp_failures = totp_failures + 1 WHERE id = %s
                           RETURNING totp_failures""", (user.session_id,)).fetchone()
-    if row["totp_failures"] >= 5:
+    ratelimit.record(conn, "totp_failure_user", str(user.id))
+    max_failures, window = TOTP_FAILURES_PER_USER
+    if ratelimit.count(conn, "totp_failure_user", str(user.id), window) >= max_failures:
+        ended = revoke_user_sessions(conn, user.id, "totp_failures_user")
+        audit(conn, user.id, "auth.totp_lockout_user", "user", str(user.id), {"sessions_ended": ended})
+    elif row["totp_failures"] >= 5:
         revoke_session(conn, user.session_id, "totp_failures")
         audit(conn, user.id, "auth.totp_lockout", "auth_session", str(user.session_id))
     conn.commit()
@@ -412,6 +429,7 @@ def _totp_failure(conn: psycopg.Connection, user: CurrentUser) -> None:
 def totp_confirm(body: TotpCodeIn, user: CurrentUser = Depends(require_authenticated),
                  conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Confirms enrolment with a first code; marks this session verified; returns recovery codes."""
+    _totp_allowed(conn, user)
     if totp.is_enrolled(conn, user.id):
         raise ApiError(409, "totp_already_enrolled")
     if not totp.check_code(conn, user.id, body.code, require_confirmed=False):
@@ -426,6 +444,7 @@ def totp_confirm(body: TotpCodeIn, user: CurrentUser = Depends(require_authentic
 def totp_verify(body: TotpVerifyIn, user: CurrentUser = Depends(require_authenticated),
                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Second factor for this session: an authenticator code, or a one-time recovery code."""
+    _totp_allowed(conn, user)
     ok = False
     if body.code:
         ok = totp.check_code(conn, user.id, body.code, require_confirmed=True)

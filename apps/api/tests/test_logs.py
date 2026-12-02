@@ -80,3 +80,9 @@ def test_a_real_flow_logs_no_personal_data(client, db, world, pg, caplog):  # no
     assert caplog.records, "expected some log lines from the flow"
     for pattern in PATTERNS:
         assert not pattern.search(raw), (pattern.pattern, pattern.search(raw))
+
+
+def test_pay_link_tokens_are_scrubbed_from_access_logs():
+    line = '172.18.0.1:5000 - "GET /v1/pay/Zx9_kQ2mW7vLp4Rt8sYb1Nc6/receipt.pdf HTTP/1.1" 200 OK'
+    cleaned = redact(line)
+    assert "Zx9_kQ2mW7vLp4Rt8sYb1Nc6" not in cleaned and "/v1/pay/[REDACTED]/receipt.pdf" in cleaned

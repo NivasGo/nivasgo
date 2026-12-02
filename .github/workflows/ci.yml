@@ -134,6 +134,40 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo run typecheck lint test --filter=@nivasgo/mobile
 
+  security:
+    name: Dependency audit, secret scan and SBOM
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # gitleaks scans the whole history
+      - name: Secret scan (gitleaks; reviewed findings in .gitleaksignore)
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: pnpm audit (high and critical fail; reviewed exceptions in pnpm-workspace.yaml)
+        run: pnpm audit --audit-level high
+      - name: pip-audit (locked production dependencies of the API)
+        working-directory: apps/api
+        run: |
+          uv export --frozen --no-dev --no-hashes --no-emit-project -o "$RUNNER_TEMP/requirements.txt"
+          uvx --from pip-audit==2.9.0 pip-audit -r "$RUNNER_TEMP/requirements.txt" --disable-pip --no-deps
+      - name: SBOM (CycloneDX JSON for the whole repo; Python and JavaScript lockfiles)
+        uses: anchore/sbom-action@v0.24.3
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+          artifact-name: sbom.cdx.json
+
   terraform:
     name: Terraform (OpenTofu fmt + validate, never applied)
     runs-on: ubuntu-latest

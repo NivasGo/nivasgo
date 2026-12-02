@@ -171,3 +171,20 @@ def test_production_refuses_a_dotenv_file(tmp_path, monkeypatch):
     assert not any(".env" in p for p in check_production_settings(prod))
     (tmp_path / ".env").write_text("APP_SECRET=x\n")
     assert any(".env" in p for p in check_production_settings(prod))
+
+
+def test_the_audit_log_is_append_only_even_for_the_owner(db):
+    db.execute("INSERT INTO audit_log (action, entity, entity_id) VALUES ('t.test', 'x', '1')")
+    for sql in ("UPDATE audit_log SET action = 'changed'", "DELETE FROM audit_log"):
+        with pytest.raises(psycopg.errors.CheckViolation):
+            db.execute(sql)
+
+
+def test_production_refuses_default_whatsapp_secrets():
+    from app.config import check_production_settings
+
+    for secret, token in (("change-me", "x" * 32), ("x" * 32, "change-me"), ("short", "x" * 32)):
+        prod = replace(settings, app_env="production", wa_app_secret=secret, wa_verify_token=token)
+        assert any(p.startswith("WA_") for p in check_production_settings(prod))
+    ok = replace(settings, app_env="production", wa_app_secret="s" * 32, wa_verify_token="t" * 32)
+    assert not any(p.startswith("WA_") for p in check_production_settings(ok))
