@@ -53,9 +53,34 @@ def db():
         yield c
 
 
+def consent_for(db, bed_id, phone) -> str:
+    """A verified, unused move-in consent challenge for this bed's operator and the resident's phone
+    (what POST /move-in/consent + verify produce; tests/test_owner.py covers the real flow)."""
+    return str(db.execute(
+        """INSERT INTO consent_challenges (operator_id, property_id, phone, code_hash, notice_version, language,
+                                           expires_at, verified_at, created_by)
+           SELECT p.operator_id, p.id, %s, 'test', 'test', 'en', now() + interval '15 minutes', now(),
+                  (SELECT id FROM users ORDER BY created_at LIMIT 1)
+           FROM beds b JOIN rooms r ON r.id = b.room_id JOIN properties p ON p.id = r.property_id
+           WHERE b.id = %s RETURNING id""", (phone, bed_id)).fetchone()[0])
+
+
+class _Client(TestClient):
+    """Adds a verified consent code to move-ins that don't send one, so older tests stay focused."""
+
+    def post(self, url, *args, **kwargs):
+        body = kwargs.get("json")
+        if (url == "/v1/stays/move-in" and isinstance(body, dict) and "consent_challenge_id" not in body
+                and isinstance(body.get("resident"), dict)):
+            with psycopg.connect(TEST_DSN, autocommit=True) as c:
+                kwargs["json"] = body | {"consent_challenge_id": consent_for(c, body["bed_id"],
+                                                                             body["resident"]["phone"])}
+        return super().post(url, *args, **kwargs)
+
+
 @pytest.fixture()
 def client(db):
-    with TestClient(app) as c:
+    with _Client(app) as c:
         yield c
 
 

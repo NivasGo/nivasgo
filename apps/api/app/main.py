@@ -14,6 +14,7 @@ from app.routers import (
     auth,
     compliance,
     ledger,
+    owner,
     properties,
     public,
     requests,
@@ -25,7 +26,7 @@ from app.routers import (
     whatsapp,
 )
 
-API_VERSION = "0.4.0"
+API_VERSION = "0.5.0"
 log = logging.getLogger(__name__)
 
 
@@ -57,6 +58,8 @@ TAGS = [
     {"name": "uploads", "description": "Presigned uploads, photo pipeline, private file access."},
     {"name": "public", "description": "Unauthenticated search, listings, places and sitemap data. Never contains "
                                        "personal data, addresses or real coordinates."},
+    {"name": "owner", "description": "Owner console: listing editing, bed map, residents (audited), notice, "
+                                      "move-in consent codes, dashboard, reports, exports, onboarding."},
     {"name": "shortlist", "description": "The signed-in person's saved listings."},
     {"name": "bookings", "description": "Schedule visit and Request to book: tenant requests, owner replies, "
                                          "bed holds. Address and phones are shared only after acceptance."},
@@ -81,7 +84,7 @@ errors.install(app)
 v1 = APIRouter(prefix="/v1", responses=errors.PROBLEM_RESPONSES)
 for r in (auth.router, users.router, properties.router, stays.router, ledger.router, compliance.router,
           uploads.router, public.router, shortlist.router,
-          requests.router):
+          requests.router, owner.router):
     v1.include_router(r)
 
 

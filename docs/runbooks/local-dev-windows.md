@@ -169,3 +169,5 @@ docker compose -f infra/docker-compose.yml down -v
 | No OTP in Mailpit                                           | `docker compose -f infra/docker-compose.yml logs worker`; codes are mirrored only with `APP_ENV=development`.     |
 | `429 rate_limited` while testing login                      | 3 codes per 15 min per phone. Wait, or `pnpm --filter @nivasgo/api seed:reset`.                                   |
 | `seed: data already present`                                | Expected; use `seed:reset` to start over.                                                                         |
+| API 500 `TemplateMissing` after pulling (e.g. move-in code) | New message templates: `docker compose -f infra/docker-compose.yml exec api python -m scripts.sync_templates`.    |
+| PDF export 500 `cannot load library 'libgobject-2.0-0'`     | The API image predates WeasyPrint: `docker compose -f infra/docker-compose.yml up -d --build api worker`.         |

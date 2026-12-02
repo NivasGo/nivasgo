@@ -318,6 +318,7 @@ class OwnerRequest(BaseModel):
     booking_amount_paise: int | None
     move_in_date: date | None
     stay_months: int | None
+    bed_id: UUID | None = Field(description="The held bed (accepted and confirmed bookings)")
     bed: BedRef | None
     respond_by: datetime
     hold_expires_at: datetime | None

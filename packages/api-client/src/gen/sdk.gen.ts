@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptVisitTimeData, AcceptVisitTimeErrors, AcceptVisitTimeResponses, AddCctvCheckData, AddCctvCheckErrors, AddCctvCheckResponses, AddDocumentData, AddDocumentErrors, AddDocumentResponses, AddToShortlistData, AddToShortlistErrors, AddToShortlistResponses, ApprovePhotoData, ApprovePhotoErrors, ApprovePhotoResponses, BedMapData, BedMapErrors, BedMapResponses, BookingCandidateBedsData, BookingCandidateBedsErrors, BookingCandidateBedsResponses, CancelBookingData, CancelBookingErrors, CancelBookingResponses, CancelVisitData, CancelVisitErrors, CancelVisitResponses, CompleteUploadData, CompleteUploadErrors, CompleteUploadResponses, ComplianceData, ComplianceErrors, ComplianceResponses, ConfirmVacancyData, ConfirmVacancyErrors, ConfirmVacancyResponses, CreatePropertyData, CreatePropertyErrors, CreatePropertyResponses, CreateRoleGrantData, CreateRoleGrantErrors, CreateRoleGrantResponses, CreateRoomData, CreateRoomErrors, CreateRoomResponses, CreateUploadData, CreateUploadErrors, CreateUploadResponses, GetListingData, GetListingErrors, GetListingResponses, GetNotificationSettingsData, GetNotificationSettingsErrors, GetNotificationSettingsResponses, HealthData, HealthErrors, HealthResponses, ListCitiesData, ListCitiesErrors, ListCitiesResponses, ListLocalitiesData, ListLocalitiesErrors, ListLocalitiesResponses, ListPropertiesData, ListPropertiesErrors, ListPropertiesResponses, ListRoleGrantsData, ListRoleGrantsErrors, ListRoleGrantsResponses, ListShortlistData, ListShortlistErrors, ListShortlistResponses, LogoutData, LogoutErrors, LogoutResponses, MeData, MeErrors, MeResponses, MoveInData, MoveInErrors, MoveInResponses, MoveOutData, MoveOutErrors, MoveOutResponses, MyBookingsData, MyBookingsErrors, MyBookingsResponses, MyOpenRequestsData, MyOpenRequestsErrors, MyOpenRequestsResponses, MyVisitsData, MyVisitsErrors, MyVisitsResponses, OwnerAcceptBookingData, OwnerAcceptBookingErrors, OwnerAcceptBookingResponses, OwnerCancelBookingData, OwnerCancelBookingErrors, OwnerCancelBookingResponses, OwnerCompleteVisitData, OwnerCompleteVisitErrors, OwnerCompleteVisitResponses, OwnerConfirmVisitData, OwnerConfirmVisitErrors, OwnerConfirmVisitResponses, OwnerDeclineBookingData, OwnerDeclineBookingErrors, OwnerDeclineBookingResponses, OwnerDeclineVisitData, OwnerDeclineVisitErrors, OwnerDeclineVisitResponses, OwnerMarkBookingPaidData, OwnerMarkBookingPaidErrors, OwnerMarkBookingPaidResponses, OwnerProposeVisitTimeData, OwnerProposeVisitTimeErrors, OwnerProposeVisitTimeResponses, OwnerRequestsData, OwnerRequestsErrors, OwnerRequestsResponses, PendingRentData, PendingRentErrors, PendingRentResponses, PhotoQueueData, PhotoQueueErrors, PhotoQueueResponses, PropertyPhotosData, PropertyPhotosErrors, PropertyPhotosResponses, ReadFileData, ReadFileErrors, ReadFileResponses, RecordPaymentData, RecordPaymentErrors, RecordPaymentResponses, RefreshData, RefreshErrors, RefreshResponses, RegisterPushTokenData, RegisterPushTokenErrors, RegisterPushTokenResponses, RejectPhotoData, RejectPhotoErrors, RejectPhotoResponses, RemoveFromShortlistData, RemoveFromShortlistErrors, RemoveFromShortlistResponses, RequestBookingData, RequestBookingErrors, RequestBookingResponses, RequestOtpData, RequestOtpErrors, RequestOtpResponses, RequestVisitData, RequestVisitErrors, RequestVisitResponses, RescheduleVisitData, RescheduleVisitErrors, RescheduleVisitResponses, ResidentRegisterData, ResidentRegisterErrors, ResidentRegisterResponses, ResolvePlaceData, ResolvePlaceErrors, ResolvePlaceResponses, ReverseEntryData, ReverseEntryErrors, ReverseEntryResponses, RevokeRoleGrantData, RevokeRoleGrantErrors, RevokeRoleGrantResponses, RunBillingData, RunBillingErrors, RunBillingResponses, SearchListingsData, SearchListingsErrors, SearchListingsResponses, SearchPlacesData, SearchPlacesErrors, SearchPlacesResponses, SesEventsWebhookData, SesEventsWebhookErrors, SesEventsWebhookResponses, ShortlistIdsData, ShortlistIdsErrors, ShortlistIdsResponses, SitemapDataData, SitemapDataErrors, SitemapDataResponses, StatementData, StatementErrors, StatementResponses, TotpConfirmData, TotpConfirmErrors, TotpConfirmResponses, TotpEnrollData, TotpEnrollErrors, TotpEnrollResponses, TotpVerifyData, TotpVerifyErrors, TotpVerifyResponses, UpdateMeData, UpdateMeErrors, UpdateMeResponses, UpdateNotificationSettingsData, UpdateNotificationSettingsErrors, UpdateNotificationSettingsResponses, VacancyData, VacancyErrors, VacancyResponses, VerifyDocumentData, VerifyDocumentErrors, VerifyDocumentResponses, VerifyOtpData, VerifyOtpErrors, VerifyOtpResponses, VisitSlotsData, VisitSlotsErrors, VisitSlotsResponses, WhatsappReceiveWebhookData, WhatsappReceiveWebhookErrors, WhatsappReceiveWebhookResponses, WhatsappVerifyWebhookData, WhatsappVerifyWebhookErrors, WhatsappVerifyWebhookResponses } from './types.gen';
+import type { AcceptVisitTimeData, AcceptVisitTimeErrors, AcceptVisitTimeResponses, AddBedData, AddBedErrors, AddBedResponses, AddCctvCheckData, AddCctvCheckErrors, AddCctvCheckResponses, AddDocumentData, AddDocumentErrors, AddDocumentResponses, AddToShortlistData, AddToShortlistErrors, AddToShortlistResponses, ApprovePhotoData, ApprovePhotoErrors, ApprovePhotoResponses, BedMapData, BedMapErrors, BedMapResponses, BookingCandidateBedsData, BookingCandidateBedsErrors, BookingCandidateBedsResponses, CancelBookingData, CancelBookingErrors, CancelBookingResponses, CancelVisitData, CancelVisitErrors, CancelVisitResponses, CompleteUploadData, CompleteUploadErrors, CompleteUploadResponses, ComplianceData, ComplianceErrors, ComplianceResponses, ConfirmVacancyData, ConfirmVacancyErrors, ConfirmVacancyResponses, CreatePropertyData, CreatePropertyErrors, CreatePropertyResponses, CreateRoleGrantData, CreateRoleGrantErrors, CreateRoleGrantResponses, CreateRoomData, CreateRoomErrors, CreateRoomResponses, CreateUploadData, CreateUploadErrors, CreateUploadResponses, DashboardData, DashboardErrors, DashboardResponses, DeletePhotoData, DeletePhotoErrors, DeletePhotoResponses, EditBedData, EditBedErrors, EditBedResponses, EditPhotoData, EditPhotoErrors, EditPhotoResponses, EditPropertyData, EditPropertyErrors, EditPropertyResponses, EditRoomData, EditRoomErrors, EditRoomResponses, GeocodeAddressData, GeocodeAddressErrors, GeocodeAddressResponses, GetListingData, GetListingErrors, GetListingResponses, GetNotificationSettingsData, GetNotificationSettingsErrors, GetNotificationSettingsResponses, GetVisitHoursData, GetVisitHoursErrors, GetVisitHoursResponses, GiveNoticeData, GiveNoticeErrors, GiveNoticeResponses, HealthData, HealthErrors, HealthResponses, ListCitiesData, ListCitiesErrors, ListCitiesResponses, ListLocalitiesData, ListLocalitiesErrors, ListLocalitiesResponses, ListPropertiesData, ListPropertiesErrors, ListPropertiesResponses, ListResidentsData, ListResidentsErrors, ListResidentsResponses, ListRoleGrantsData, ListRoleGrantsErrors, ListRoleGrantsResponses, ListShortlistData, ListShortlistErrors, ListShortlistResponses, LogoutData, LogoutErrors, LogoutResponses, MeData, MeErrors, MeResponses, MoveInData, MoveInErrors, MoveInResponses, MoveOutData, MoveOutErrors, MoveOutResponses, MyBookingsData, MyBookingsErrors, MyBookingsResponses, MyOpenRequestsData, MyOpenRequestsErrors, MyOpenRequestsResponses, MyVisitsData, MyVisitsErrors, MyVisitsResponses, OnboardOwnerData, OnboardOwnerErrors, OnboardOwnerResponses, OwnerAcceptBookingData, OwnerAcceptBookingErrors, OwnerAcceptBookingResponses, OwnerCancelBookingData, OwnerCancelBookingErrors, OwnerCancelBookingResponses, OwnerCompleteVisitData, OwnerCompleteVisitErrors, OwnerCompleteVisitResponses, OwnerConfirmVisitData, OwnerConfirmVisitErrors, OwnerConfirmVisitResponses, OwnerDeclineBookingData, OwnerDeclineBookingErrors, OwnerDeclineBookingResponses, OwnerDeclineVisitData, OwnerDeclineVisitErrors, OwnerDeclineVisitResponses, OwnerMarkBookingPaidData, OwnerMarkBookingPaidErrors, OwnerMarkBookingPaidResponses, OwnerProposeVisitTimeData, OwnerProposeVisitTimeErrors, OwnerProposeVisitTimeResponses, OwnerRequestsData, OwnerRequestsErrors, OwnerRequestsResponses, PendingRentData, PendingRentErrors, PendingRentResponses, PhotoQueueData, PhotoQueueErrors, PhotoQueueResponses, PropertyBedMapData, PropertyBedMapErrors, PropertyBedMapResponses, PropertyPhotosData, PropertyPhotosErrors, PropertyPhotosResponses, PropertySettingsData, PropertySettingsErrors, PropertySettingsResponses, PublishListingData, PublishListingErrors, PublishListingResponses, ReadFileData, ReadFileErrors, ReadFileResponses, RecordPaymentData, RecordPaymentErrors, RecordPaymentResponses, RefreshData, RefreshErrors, RefreshResponses, RegisterPushTokenData, RegisterPushTokenErrors, RegisterPushTokenResponses, RejectPhotoData, RejectPhotoErrors, RejectPhotoResponses, RemindPendingRentData, RemindPendingRentErrors, RemindPendingRentResponses, RemoveFromShortlistData, RemoveFromShortlistErrors, RemoveFromShortlistResponses, RentRollCsvData, RentRollCsvErrors, RentRollCsvResponses, RentRollPdfData, RentRollPdfErrors, RentRollPdfResponses, ReportsData, ReportsErrors, ReportsResponses, RequestBookingData, RequestBookingErrors, RequestBookingResponses, RequestOtpData, RequestOtpErrors, RequestOtpResponses, RequestVisitData, RequestVisitErrors, RequestVisitResponses, RescheduleVisitData, RescheduleVisitErrors, RescheduleVisitResponses, ResidentDetailData, ResidentDetailErrors, ResidentDetailResponses, ResidentRegisterData, ResidentRegisterErrors, ResidentRegisterPdfData, ResidentRegisterPdfErrors, ResidentRegisterPdfResponses, ResidentRegisterResponses, ResolvePlaceData, ResolvePlaceErrors, ResolvePlaceResponses, ReverseEntryData, ReverseEntryErrors, ReverseEntryResponses, RevokeRoleGrantData, RevokeRoleGrantErrors, RevokeRoleGrantResponses, RunBillingData, RunBillingErrors, RunBillingResponses, SearchListingsData, SearchListingsErrors, SearchListingsResponses, SearchPlacesData, SearchPlacesErrors, SearchPlacesResponses, SesEventsWebhookData, SesEventsWebhookErrors, SesEventsWebhookResponses, SetPoliceVerificationData, SetPoliceVerificationErrors, SetPoliceVerificationResponses, SetVisitHoursData, SetVisitHoursErrors, SetVisitHoursResponses, ShortlistIdsData, ShortlistIdsErrors, ShortlistIdsResponses, SitemapDataData, SitemapDataErrors, SitemapDataResponses, StartMoveInConsentData, StartMoveInConsentErrors, StartMoveInConsentResponses, StatementData, StatementErrors, StatementResponses, TotpConfirmData, TotpConfirmErrors, TotpConfirmResponses, TotpEnrollData, TotpEnrollErrors, TotpEnrollResponses, TotpVerifyData, TotpVerifyErrors, TotpVerifyResponses, UpdateMeData, UpdateMeErrors, UpdateMeResponses, UpdateNotificationSettingsData, UpdateNotificationSettingsErrors, UpdateNotificationSettingsResponses, VacancyData, VacancyErrors, VacancyResponses, VerifyDocumentData, VerifyDocumentErrors, VerifyDocumentResponses, VerifyMoveInConsentData, VerifyMoveInConsentErrors, VerifyMoveInConsentResponses, VerifyOtpData, VerifyOtpErrors, VerifyOtpResponses, VisitSlotsData, VisitSlotsErrors, VisitSlotsResponses, WhatsappReceiveWebhookData, WhatsappReceiveWebhookErrors, WhatsappReceiveWebhookResponses, WhatsappVerifyWebhookData, WhatsappVerifyWebhookErrors, WhatsappVerifyWebhookResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -837,6 +837,319 @@ export const ownerMarkBookingPaid = <ThrowOnError extends boolean = false>(optio
 export const ownerCancelBooking = <ThrowOnError extends boolean = false>(options: Options<OwnerCancelBookingData, ThrowOnError>): RequestResult<OwnerCancelBookingResponses, OwnerCancelBookingErrors, ThrowOnError> => (options.client ?? client).post<OwnerCancelBookingResponses, OwnerCancelBookingErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/owner/bookings/{booking_id}/cancel',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Start Move In Consent
+ *
+ * Sends the privacy notice summary and a 6-digit code to the resident's phone.
+ */
+export const startMoveInConsent = <ThrowOnError extends boolean = false>(options: Options<StartMoveInConsentData, ThrowOnError>): RequestResult<StartMoveInConsentResponses, StartMoveInConsentErrors, ThrowOnError> => (options.client ?? client).post<StartMoveInConsentResponses, StartMoveInConsentErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/move-in/consent',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Verify Move In Consent
+ *
+ * The resident tells the warden the code they received; 5 wrong tries end the code.
+ */
+export const verifyMoveInConsent = <ThrowOnError extends boolean = false>(options: Options<VerifyMoveInConsentData, ThrowOnError>): RequestResult<VerifyMoveInConsentResponses, VerifyMoveInConsentErrors, ThrowOnError> => (options.client ?? client).post<VerifyMoveInConsentResponses, VerifyMoveInConsentErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/move-in/consent/{challenge_id}/verify',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Give Notice
+ *
+ * Resident gave notice: the bed shows "On notice" and is available from the move-out date.
+ */
+export const giveNotice = <ThrowOnError extends boolean = false>(options: Options<GiveNoticeData, ThrowOnError>): RequestResult<GiveNoticeResponses, GiveNoticeErrors, ThrowOnError> => (options.client ?? client).post<GiveNoticeResponses, GiveNoticeErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/stays/{stay_id}/notice',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Property Settings
+ */
+export const propertySettings = <ThrowOnError extends boolean = false>(options: Options<PropertySettingsData, ThrowOnError>): RequestResult<PropertySettingsResponses, PropertySettingsErrors, ThrowOnError> => (options.client ?? client).get<PropertySettingsResponses, PropertySettingsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/properties/{property_id}/settings',
+    ...options
+});
+
+/**
+ * Edit Property
+ *
+ * Edit the listing. Only fields sent are changed. Moving the pin re-fuzzes the public location.
+ */
+export const editProperty = <ThrowOnError extends boolean = false>(options: Options<EditPropertyData, ThrowOnError>): RequestResult<EditPropertyResponses, EditPropertyErrors, ThrowOnError> => (options.client ?? client).patch<EditPropertyResponses, EditPropertyErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/properties/{property_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Geocode Address
+ *
+ * Candidate points for an address (the owner confirms one; nothing is stored here).
+ */
+export const geocodeAddress = <ThrowOnError extends boolean = false>(options: Options<GeocodeAddressData, ThrowOnError>): RequestResult<GeocodeAddressResponses, GeocodeAddressErrors, ThrowOnError> => (options.client ?? client).post<GeocodeAddressResponses, GeocodeAddressErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/properties/{property_id}/geocode',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Publish Listing
+ *
+ * Show the PG in search (needs at least one room and one approved photo) or hide it.
+ */
+export const publishListing = <ThrowOnError extends boolean = false>(options: Options<PublishListingData, ThrowOnError>): RequestResult<PublishListingResponses, PublishListingErrors, ThrowOnError> => (options.client ?? client).post<PublishListingResponses, PublishListingErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/properties/{property_id}/publish',
+    ...options
+});
+
+/**
+ * Get Visit Hours
+ */
+export const getVisitHours = <ThrowOnError extends boolean = false>(options: Options<GetVisitHoursData, ThrowOnError>): RequestResult<GetVisitHoursResponses, GetVisitHoursErrors, ThrowOnError> => (options.client ?? client).get<GetVisitHoursResponses, GetVisitHoursErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/properties/{property_id}/visit-hours',
+    ...options
+});
+
+/**
+ * Set Visit Hours
+ */
+export const setVisitHours = <ThrowOnError extends boolean = false>(options: Options<SetVisitHoursData, ThrowOnError>): RequestResult<SetVisitHoursResponses, SetVisitHoursErrors, ThrowOnError> => (options.client ?? client).put<SetVisitHoursResponses, SetVisitHoursErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/properties/{property_id}/visit-hours',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Edit Room
+ *
+ * Rent changes apply to new move-ins; current residents keep the rent on their stay.
+ */
+export const editRoom = <ThrowOnError extends boolean = false>(options: Options<EditRoomData, ThrowOnError>): RequestResult<EditRoomResponses, EditRoomErrors, ThrowOnError> => (options.client ?? client).patch<EditRoomResponses, EditRoomErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/rooms/{room_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Add Bed
+ *
+ * Adds a bed (sharing goes up by one).
+ */
+export const addBed = <ThrowOnError extends boolean = false>(options: Options<AddBedData, ThrowOnError>): RequestResult<AddBedResponses, AddBedErrors, ThrowOnError> => (options.client ?? client).post<AddBedResponses, AddBedErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/rooms/{room_id}/beds',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Edit Bed
+ */
+export const editBed = <ThrowOnError extends boolean = false>(options: Options<EditBedData, ThrowOnError>): RequestResult<EditBedResponses, EditBedErrors, ThrowOnError> => (options.client ?? client).patch<EditBedResponses, EditBedErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/beds/{bed_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Property Bed Map
+ */
+export const propertyBedMap = <ThrowOnError extends boolean = false>(options: Options<PropertyBedMapData, ThrowOnError>): RequestResult<PropertyBedMapResponses, PropertyBedMapErrors, ThrowOnError> => (options.client ?? client).get<PropertyBedMapResponses, PropertyBedMapErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/properties/{property_id}/bed-map',
+    ...options
+});
+
+/**
+ * List Residents
+ *
+ * Residents of a PG (current, or who moved out). Audited.
+ */
+export const listResidents = <ThrowOnError extends boolean = false>(options: Options<ListResidentsData, ThrowOnError>): RequestResult<ListResidentsResponses, ListResidentsErrors, ThrowOnError> => (options.client ?? client).get<ListResidentsResponses, ListResidentsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/properties/{property_id}/residents',
+    ...options
+});
+
+/**
+ * Resident Detail
+ *
+ * Full resident record for a stay. Every read is audit-logged.
+ */
+export const residentDetail = <ThrowOnError extends boolean = false>(options: Options<ResidentDetailData, ThrowOnError>): RequestResult<ResidentDetailResponses, ResidentDetailErrors, ThrowOnError> => (options.client ?? client).get<ResidentDetailResponses, ResidentDetailErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/stays/{stay_id}/resident',
+    ...options
+});
+
+/**
+ * Set Police Verification
+ */
+export const setPoliceVerification = <ThrowOnError extends boolean = false>(options: Options<SetPoliceVerificationData, ThrowOnError>): RequestResult<SetPoliceVerificationResponses, SetPoliceVerificationErrors, ThrowOnError> => (options.client ?? client).put<SetPoliceVerificationResponses, SetPoliceVerificationErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/stays/{stay_id}/police-verification',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete Photo
+ *
+ * Removes the photo and its files (public copy included).
+ */
+export const deletePhoto = <ThrowOnError extends boolean = false>(options: Options<DeletePhotoData, ThrowOnError>): RequestResult<DeletePhotoResponses, DeletePhotoErrors, ThrowOnError> => (options.client ?? client).delete<DeletePhotoResponses, DeletePhotoErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/photos/{photo_id}',
+    ...options
+});
+
+/**
+ * Edit Photo
+ *
+ * Label and order (0 = cover). Approval is not affected.
+ */
+export const editPhoto = <ThrowOnError extends boolean = false>(options: Options<EditPhotoData, ThrowOnError>): RequestResult<EditPhotoResponses, EditPhotoErrors, ThrowOnError> => (options.client ?? client).patch<EditPhotoResponses, EditPhotoErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/photos/{photo_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Dashboard
+ */
+export const dashboard = <ThrowOnError extends boolean = false>(options: Options<DashboardData, ThrowOnError>): RequestResult<DashboardResponses, DashboardErrors, ThrowOnError> => (options.client ?? client).get<DashboardResponses, DashboardErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/properties/{property_id}/dashboard',
+    ...options
+});
+
+/**
+ * Reports
+ *
+ * Occupancy (bed-nights), rent billed vs collected, move-ins/outs per month; request funnel.
+ */
+export const reports = <ThrowOnError extends boolean = false>(options: Options<ReportsData, ThrowOnError>): RequestResult<ReportsResponses, ReportsErrors, ThrowOnError> => (options.client ?? client).get<ReportsResponses, ReportsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/properties/{property_id}/reports',
+    ...options
+});
+
+/**
+ * Resident Register Pdf
+ *
+ * Current residents, police-register layout, English or Telugu labels. Audited.
+ */
+export const residentRegisterPdf = <ThrowOnError extends boolean = false>(options: Options<ResidentRegisterPdfData, ThrowOnError>): RequestResult<ResidentRegisterPdfResponses, ResidentRegisterPdfErrors, ThrowOnError> => (options.client ?? client).get<ResidentRegisterPdfResponses, ResidentRegisterPdfErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/properties/{property_id}/exports/resident-register.pdf',
+    ...options
+});
+
+/**
+ * Rent Roll Csv
+ *
+ * Current residents with rent, pending rent and deposit held (amounts in rupees). Audited.
+ */
+export const rentRollCsv = <ThrowOnError extends boolean = false>(options: Options<RentRollCsvData, ThrowOnError>): RequestResult<RentRollCsvResponses, RentRollCsvErrors, ThrowOnError> => (options.client ?? client).get<RentRollCsvResponses, RentRollCsvErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/properties/{property_id}/exports/rent-roll.csv',
+    ...options
+});
+
+/**
+ * Rent Roll Pdf
+ */
+export const rentRollPdf = <ThrowOnError extends boolean = false>(options: Options<RentRollPdfData, ThrowOnError>): RequestResult<RentRollPdfResponses, RentRollPdfErrors, ThrowOnError> => (options.client ?? client).get<RentRollPdfResponses, RentRollPdfErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/properties/{property_id}/exports/rent-roll.pdf',
+    ...options
+});
+
+/**
+ * Remind Pending Rent
+ *
+ * A polite reminder to every resident with pending rent (at most once a day per PG).
+ */
+export const remindPendingRent = <ThrowOnError extends boolean = false>(options: Options<RemindPendingRentData, ThrowOnError>): RequestResult<RemindPendingRentResponses, RemindPendingRentErrors, ThrowOnError> => (options.client ?? client).post<RemindPendingRentResponses, RemindPendingRentErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/pending-rent/remind',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Onboard Owner
+ *
+ * "List your PG": creates the business (operator), makes you its owner and adds the first PG,
+ * hidden from search until it has rooms and an approved photo. Platform staff verify documents
+ * before the "Verified" badge appears.
+ */
+export const onboardOwner = <ThrowOnError extends boolean = false>(options: Options<OnboardOwnerData, ThrowOnError>): RequestResult<OnboardOwnerResponses, OnboardOwnerErrors, ThrowOnError> => (options.client ?? client).post<OnboardOwnerResponses, OnboardOwnerErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/onboarding',
     ...options,
     headers: {
         'Content-Type': 'application/json',

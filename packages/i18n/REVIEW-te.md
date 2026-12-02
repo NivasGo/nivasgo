@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 482 to review
+## UI strings (packages/i18n/src/te.ts): 786 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -491,6 +491,310 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.room_type_not_found` | This room type is not offered here. | ఈ గది రకం ఇక్కడ లేదు. | |
 | `error.bed_not_available` | That bed is no longer available. | ఆ బెడ్ ఇప్పుడు ఖాళీగా లేదు. | |
 | `error.consent_to_share_required` | Please agree to share your details with the owner. | దయచేసి మీ వివరాలు యజమానితో పంచుకోవడానికి అంగీకరించండి. | |
+| `oc.nav.dashboard` | Dashboard | డాష్‌బోర్డ్ | |
+| `oc.nav.beds` | Bed map | బెడ్ మ్యాప్ | |
+| `oc.nav.residents` | Residents | నివాసితులు | |
+| `oc.nav.listing` | Listing & photos | లిస్టింగ్ & ఫోటోలు | |
+| `oc.nav.rooms` | Rooms & rent | గదులు & అద్దె | |
+| `oc.nav.compliance` | Compliance | నిబంధనల పత్రాలు | |
+| `oc.nav.team` | Team | బృందం | |
+| `oc.nav.reports` | Reports | నివేదికలు | |
+| `oc.switchProperty` | Switch PG | PG మార్చండి | |
+| `oc.menu` | Owner console menu | యజమాని కన్సోల్ మెనూ | |
+| `oc.openMenu` | Open menu | మెనూ తెరవండి | |
+| `oc.greeting.morning` | Good morning, {name} | శుభోదయం, {name} గారు | |
+| `oc.greeting.afternoon` | Good afternoon, {name} | శుభ మధ్యాహ్నం, {name} గారు | |
+| `oc.greeting.evening` | Good evening, {name} | శుభ సాయంత్రం, {name} గారు | |
+| `oc.freshness.warn` | Availability last confirmed {when}. Your listing hides from search on {date}. | లభ్యత చివరగా {when} నిర్ధారించారు. {date}న మీ లిస్టింగ్ శోధనలో కనిపించదు. | |
+| `oc.freshness.hidden` | Your listing is hidden from search: availability is not confirmed recently. | మీ లిస్టింగ్ శోధనలో కనిపించడం లేదు: లభ్యత ఇటీవల నిర్ధారించలేదు. | |
+| `oc.confirmBeds` | Confirm {count} available beds | {count} ఖాళీ బెడ్లను నిర్ధారించండి | |
+| `oc.confirmed` | Thanks, availability confirmed. | ధన్యవాదాలు, లభ్యత నిర్ధారించబడింది. | |
+| `oc.kpi.occupancy` | Occupancy | నిండిన బెడ్లు | |
+| `oc.kpi.occupancyDetail` | {percent}% · {notices} on notice | {percent}% · {notices} నోటీసులో | |
+| `oc.kpi.available` | Available beds | ఖాళీ బెడ్లు | |
+| `oc.kpi.availableDetail` | {held} held for bookings | {held} బుకింగ్‌ల కోసం ఉంచబడ్డాయి | |
+| `oc.kpi.pending` | Pending rent | బాకీ అద్దె | |
+| `oc.kpi.pendingDetail` | {count} residents · this month billed {due} | {count} నివాసితులు · ఈ నెల బిల్లు {due} | |
+| `oc.kpi.badge` | Safe Stay badge | సేఫ్ స్టే బ్యాడ్జ్ | |
+| `oc.badge.active` | ✓ Active | ✓ యాక్టివ్ | |
+| `oc.badge.inactive` | Not active | యాక్టివ్ కాదు | |
+| `oc.badge.fix` | See compliance | నిబంధనల పత్రాలు చూడండి | |
+| `oc.requestsWaiting` | Requests waiting for you | మీ కోసం వేచి ఉన్న అభ్యర్థనలు | |
+| `oc.viewAll` | View all | అన్నీ చూడండి | |
+| `oc.topPending` | Highest pending rent | అత్యధిక బాకీ అద్దె | |
+| `oc.remindAll` | Remind all on WhatsApp | అందరికీ WhatsAppలో గుర్తు చేయండి | |
+| `oc.reminded` | Reminder sent to {count} residents. | {count} నివాసితులకు గుర్తు చేశాం. | |
+| `oc.thisWeek` | This week | ఈ వారం | |
+| `oc.week.move_out` | Move-out · {room} {name} | వెళ్లిపోవడం · {room} {name} | |
+| `oc.week.move_in` | Move-in · {room} {name} | చేరిక · {room} {name} | |
+| `oc.week.cctv_due` | Weekly CCTV check due | వారపు CCTV తనిఖీ చేయాలి | |
+| `oc.week.document_expiring` | {doc} expires | {doc} గడువు ముగుస్తుంది | |
+| `oc.today` | Today | ఈరోజు | |
+| `oc.nothingThisWeek` | Nothing scheduled this week. | ఈ వారం ఏమీ షెడ్యూల్ లేదు. | |
+| `oc.noProperty` | Add your first PG to start. | ప్రారంభించడానికి మీ మొదటి PGని జోడించండి. | |
+| `oc.floor.n` | Floor {n} | అంతస్తు {n} | |
+| `oc.floor.ground` | Ground | గ్రౌండ్ | |
+| `oc.floors` | Floors | అంతస్తులు | |
+| `oc.legend` | Legend | సూచిక | |
+| `oc.rentDue` | Rent due | అద్దె బాకీ | |
+| `oc.bed.aria` | Bed {bed}: {status} | బెడ్ {bed}: {status} | |
+| `oc.room` | Room {label} | గది {label} | |
+| `oc.selectBed` | Select a bed to see details. | వివరాలకు ఒక బెడ్ ఎంచుకోండి. | |
+| `oc.bed.availableFrom` | Available from {date} | {date} నుండి ఖాళీ | |
+| `oc.action.moveIn` | Move in a resident | నివాసిని చేర్చండి | |
+| `oc.action.notice` | Record notice | నోటీసు నమోదు చేయండి | |
+| `oc.action.moveOut` | Start move-out | వెళ్లిపోవడం ప్రారంభించండి | |
+| `oc.action.repair` | Mark for repair | మరమ్మతుకు గుర్తించండి | |
+| `oc.action.repaired` | Repair done | మరమ్మతు పూర్తయింది | |
+| `oc.action.viewResident` | Resident details | నివాసి వివరాలు | |
+| `oc.staffNote` | Staff accounts see only the first name. Opening resident details is recorded in the activity log. | సిబ్బంది ఖాతాలకు మొదటి పేరు మాత్రమే కనిపిస్తుంది. నివాసి వివరాలు తెరిస్తే కార్యకలాప లాగ్‌లో నమోదవుతుంది. | |
+| `oc.notice.date` | Expected move-out date | వెళ్లిపోయే తేదీ | |
+| `oc.notice.save` | Save notice | నోటీసు సేవ్ చేయండి | |
+| `oc.res.current` | Current | ప్రస్తుతం | |
+| `oc.res.past` | Moved out | వెళ్లిపోయినవారు | |
+| `oc.res.empty` | No residents yet. | ఇంకా నివాసితులు లేరు. | |
+| `oc.col.roomBed` | Room / bed | గది / బెడ్ | |
+| `oc.col.name` | Name | పేరు | |
+| `oc.col.phone` | Phone | ఫోన్ | |
+| `oc.col.rent` | Rent | అద్దె | |
+| `oc.col.deposit` | Deposit held | ఉన్న డిపాజిట్ | |
+| `oc.col.police` | Police verification | పోలీసు ధృవీకరణ | |
+| `police.not_started` | Not started | ప్రారంభించలేదు | |
+| `police.submitted` | Submitted | సమర్పించారు | |
+| `police.verified` | Verified | ధృవీకరించారు | |
+| `police.rejected` | Rejected | తిరస్కరించారు | |
+| `oc.res.logged` | Opening resident details is recorded in the activity log. | నివాసి వివరాలు తెరిస్తే కార్యకలాప లాగ్‌లో నమోదవుతుంది. | |
+| `oc.res.id` | ID | గుర్తింపు | |
+| `oc.res.address` | Permanent address | శాశ్వత చిరునామా | |
+| `oc.res.work` | Occupation | వృత్తి | |
+| `oc.res.emergency` | Emergency contact | అత్యవసర సంప్రదింపు | |
+| `oc.res.consent` | Consent | సమ్మతి | |
+| `oc.res.consentOtp` | Confirmed by code on {date} (notice {version}) | {date}న కోడ్‌తో నిర్ధారించారు (నోటీసు {version}) | |
+| `oc.res.consentLegacy` | Recorded on {date} (before code confirmation) | {date}న నమోదు (కోడ్ నిర్ధారణకు ముందు) | |
+| `oc.res.idDocs` | ID documents | గుర్తింపు పత్రాలు | |
+| `oc.res.noIdDocs` | No ID document uploaded yet. | ఇంకా గుర్తింపు పత్రం అప్‌లోడ్ చేయలేదు. | |
+| `oc.res.uploadId` | Upload ID document | గుర్తింపు పత్రం అప్‌లోడ్ చేయండి | |
+| `oc.res.docKind` | Document type | పత్రం రకం | |
+| `doc.passport` | Passport | పాస్‌పోర్ట్ | |
+| `doc.voter_id` | Voter ID | ఓటర్ ID | |
+| `doc.driving_licence` | Driving licence | డ్రైవింగ్ లైసెన్స్ | |
+| `doc.pan` | PAN card | PAN కార్డ్ | |
+| `doc.aadhaar_masked` | Masked Aadhaar (from UIDAI) | మాస్క్ చేసిన ఆధార్ (UIDAI నుండి) | |
+| `oc.res.aadhaarRule` | Only the masked Aadhaar from UIDAI (last 4 digits visible). Full Aadhaar copies are refused. | UIDAI నుండి మాస్క్ చేసిన ఆధార్ మాత్రమే (చివరి 4 అంకెలు కనిపిస్తాయి). పూర్తి ఆధార్ కాపీలు అంగీకరించం. | |
+| `oc.res.viewFile` | View | చూడండి | |
+| `oc.res.uploaded` | Uploaded | అప్‌లోడ్ అయింది | |
+| `oc.export.title` | Exports | ఎగుమతులు | |
+| `oc.export.register` | Resident register (PDF) | నివాసితుల రిజిస్టర్ (PDF) | |
+| `oc.export.registerTe` | Resident register in Telugu (PDF) | తెలుగులో నివాసితుల రిజిస్టర్ (PDF) | |
+| `oc.export.registerCsv` | Resident register (CSV) | నివాసితుల రిజిస్టర్ (CSV) | |
+| `oc.export.rentRoll` | Rent roll (PDF) | అద్దె జాబితా (PDF) | |
+| `oc.export.rentRollCsv` | Rent roll (CSV) | అద్దె జాబితా (CSV) | |
+| `oc.export.note` | Exports contain personal data and are recorded in the activity log. | ఎగుమతుల్లో వ్యక్తిగత సమాచారం ఉంటుంది, అవి కార్యకలాప లాగ్‌లో నమోదవుతాయి. | |
+| `oc.mi.bed` | Bed | బెడ్ | |
+| `oc.mi.fromBooking` | From a confirmed booking | నిర్ధారించిన బుకింగ్ నుండి | |
+| `oc.mi.walkIn` | Walk-in (no booking) | నేరుగా వచ్చినవారు (బుకింగ్ లేదు) | |
+| `oc.mi.step1` | 1. Resident's phone and consent | 1. నివాసి ఫోన్ మరియు సమ్మతి | |
+| `oc.mi.sendCode` | Send consent code | సమ్మతి కోడ్ పంపండి | |
+| `oc.mi.codeSent` | We sent the privacy notice and a 6-digit code to {phone}. Ask the resident for the code. | {phone}కి గోప్యతా నోటీసు మరియు 6 అంకెల కోడ్ పంపాం. నివాసిని కోడ్ అడగండి. | |
+| `oc.mi.code` | Code from the resident | నివాసి చెప్పిన కోడ్ | |
+| `oc.mi.verify` | Confirm code | కోడ్ నిర్ధారించండి | |
+| `oc.mi.verified` | ✓ Consent confirmed | ✓ సమ్మతి నిర్ధారించబడింది | |
+| `oc.mi.step2` | 2. Resident details | 2. నివాసి వివరాలు | |
+| `oc.mi.name` | Full name | పూర్తి పేరు | |
+| `oc.mi.gender` | Gender | లింగం | |
+| `sex.female` | Female | స్త్రీ | |
+| `sex.male` | Male | పురుషుడు | |
+| `sex.other` | Other | ఇతర | |
+| `oc.mi.idType` | ID type | గుర్తింపు రకం | |
+| `id.aadhaar` | Aadhaar (masked) | ఆధార్ (మాస్క్ చేసినది) | |
+| `oc.mi.idMasked` | ID number (masked) | గుర్తింపు సంఖ్య (మాస్క్ చేసినది) | |
+| `oc.mi.idMaskedHelp` | Only the last 4 digits, e.g. XXXX-XXXX-1234. Never a full Aadhaar number. | చివరి 4 అంకెలు మాత్రమే, ఉదా. XXXX-XXXX-1234. పూర్తి ఆధార్ సంఖ్య ఎప్పుడూ వద్దు. | |
+| `oc.mi.address` | Permanent address | శాశ్వత చిరునామా | |
+| `oc.mi.emergencyName` | Emergency contact name | అత్యవసర సంప్రదింపు పేరు | |
+| `oc.mi.emergencyPhone` | Emergency contact phone | అత్యవసర సంప్రదింపు ఫోన్ | |
+| `oc.mi.language` | Language for messages | సందేశాల భాష | |
+| `oc.mi.step3` | 3. Rent and deposit | 3. అద్దె మరియు డిపాజిట్ | |
+| `oc.mi.rent` | Monthly rent (₹) | నెల అద్దె (₹) | |
+| `oc.mi.deposit` | Deposit (₹) | డిపాజిట్ (₹) | |
+| `oc.mi.depositPaid` | Deposit received now | డిపాజిట్ ఇప్పుడే అందింది | |
+| `oc.mi.method` | Paid by | చెల్లింపు విధానం | |
+| `method.upi` | UPI | UPI | |
+| `method.cash` | Cash | నగదు | |
+| `method.bank` | Bank transfer | బ్యాంక్ బదిలీ | |
+| `method.card` | Card | కార్డ్ | |
+| `oc.mi.ref` | Reference (optional) | రిఫరెన్స్ (ఐచ్ఛికం) | |
+| `oc.mi.submit` | Complete move-in | చేరిక పూర్తి చేయండి | |
+| `oc.mi.done` | {name} moved in. | {name} చేరారు. | |
+| `oc.mi.noBeds` | No bed is available right now. Check the bed map for holds and notices. | ప్రస్తుతం ఖాళీ బెడ్ లేదు. హోల్డ్‌లు, నోటీసుల కోసం బెడ్ మ్యాప్ చూడండి. | |
+| `oc.mo.title` | Move-out · {name}, Room {room} {bed} | వెళ్లిపోవడం · {name}, గది {room} {bed} | |
+| `oc.mo.stayed` | Stayed {from} – {to} | {from} – {to} వరకు ఉన్నారు | |
+| `oc.mo.noticeGiven` | notice given {date} | {date}న నోటీసు ఇచ్చారు | |
+| `oc.mo.deductions` | Deductions from the deposit | డిపాజిట్ నుండి కోతలు | |
+| `oc.mo.deductionsHelp` | Every deduction needs a reason. The resident sees this list. | ప్రతి కోతకు కారణం ఉండాలి. ఈ జాబితా నివాసికి కనిపిస్తుంది. | |
+| `oc.mo.reason` | Reason | కారణం | |
+| `oc.mo.amount` | Amount (₹) | మొత్తం (₹) | |
+| `oc.mo.addDeduction` | + Add deduction | + కోత జోడించండి | |
+| `oc.mo.remove` | Remove | తీసివేయండి | |
+| `oc.mo.settlement` | Settlement | సెటిల్‌మెంట్ | |
+| `oc.mo.held` | Deposit held | ఉన్న డిపాజిట్ | |
+| `oc.mo.deducted` | Deductions | కోతలు | |
+| `oc.mo.refund` | Refund to {name} | {name}కి తిరిగి చెల్లింపు | |
+| `oc.mo.balanced` | ✓ Deductions + refund = deposit held | ✓ కోతలు + తిరిగి చెల్లింపు = ఉన్న డిపాజిట్ | |
+| `oc.mo.unbalanced` | Deductions are more than the deposit held. | కోతలు ఉన్న డిపాజిట్ కంటే ఎక్కువ. | |
+| `oc.mo.refundBy` | Refund by | తిరిగి చెల్లింపు విధానం | |
+| `oc.mo.date` | Move-out date | వెళ్లిపోయే తేదీ | |
+| `oc.mo.submit` | Refund & complete move-out | తిరిగి చెల్లించి వెళ్లిపోవడం పూర్తి చేయండి | |
+| `oc.mo.after` | The bed becomes available immediately and shows in search. Settled entries can't be edited, only reversed with a reason. | బెడ్ వెంటనే ఖాళీ అయి శోధనలో కనిపిస్తుంది. సెటిల్ చేసిన ఎంట్రీలు మార్చలేరు, కారణంతో రివర్స్ మాత్రమే చేయగలరు. | |
+| `oc.mo.pendingNote` | Pending rent {amount} is not taken from the deposit automatically. Add it as a deduction if agreed. | బాకీ అద్దె {amount} డిపాజిట్ నుండి ఆటోమేటిక్‌గా తీసుకోము. అంగీకరిస్తే కోతగా జోడించండి. | |
+| `oc.mo.done` | Move-out complete. The bed is available. | వెళ్లిపోవడం పూర్తయింది. బెడ్ ఖాళీగా ఉంది. | |
+| `oc.pay.empty` | No pending rent. | బాకీ అద్దె లేదు. | |
+| `oc.pay.total` | Total pending: {amount} from {count} residents | మొత్తం బాకీ: {count} నివాసితుల నుండి {amount} | |
+| `oc.mo.photo` | Photo of the damage (optional) | నష్టం ఫోటో (ఐచ్ఛికం) | |
+| `oc.le.title` | Listing · {name} | లిస్టింగ్ · {name} | |
+| `oc.le.live` | Live on NivasGo | NivasGoలో కనిపిస్తోంది | |
+| `oc.le.hidden` | Hidden from search | శోధనలో కనిపించదు | |
+| `oc.le.preview` | Preview | ప్రివ్యూ | |
+| `oc.le.save` | Save changes | మార్పులు సేవ్ చేయండి | |
+| `oc.le.saved` | Saved | సేవ్ అయింది | |
+| `oc.le.details` | Details | వివరాలు | |
+| `oc.le.photos` | Photos ({count} of 20) | ఫోటోలు (20లో {count}) | |
+| `oc.le.photosHelp` | Location data is removed from photos automatically. Add photos of every room type, the bathroom and the food. | ఫోటోల నుండి లొకేషన్ సమాచారం ఆటోమేటిక్‌గా తొలగిస్తాం. ప్రతి గది రకం, బాత్‌రూమ్, భోజనం ఫోటోలు జోడించండి. | |
+| `oc.le.cover` | Cover | కవర్ | |
+| `oc.le.makeCover` | Make cover | కవర్‌గా చేయండి | |
+| `oc.le.moveEarlier` | Move earlier | ముందుకు జరపండి | |
+| `oc.le.moveLater` | Move later | వెనక్కి జరపండి | |
+| `oc.le.delete` | Delete | తొలగించండి | |
+| `oc.le.deleteConfirm` | Delete this photo? | ఈ ఫోటోను తొలగించాలా? | |
+| `oc.le.publish` | Publish listing | లిస్టింగ్ ప్రచురించండి | |
+| `oc.le.unpublish` | Hide from search | శోధన నుండి దాచండి | |
+| `oc.le.missing.rooms` | Add at least one room first. | ముందు కనీసం ఒక గది జోడించండి. | |
+| `oc.le.missing.photos` | Add a photo and wait for its approval first. | ముందు ఒక ఫోటో జోడించి ఆమోదం కోసం వేచి ఉండండి. | |
+| `oc.le.missing.location` | Set the map pin first. | ముందు మ్యాప్ పిన్ పెట్టండి. | |
+| `oc.le.quality` | Listing quality | లిస్టింగ్ నాణ్యత | |
+| `oc.le.qualityPercent` | {percent}% complete | {percent}% పూర్తి | |
+| `oc.q.photos` | Photos of the rooms | గదుల ఫోటోలు | |
+| `oc.q.bathroom` | A bathroom photo | బాత్‌రూమ్ ఫోటో | |
+| `oc.q.food` | Food photo and weekly menu | భోజనం ఫోటో మరియు వారపు మెనూ | |
+| `oc.q.rules` | House rules | ఇంటి నియమాలు | |
+| `oc.q.hours` | Visit hours | సందర్శన సమయాలు | |
+| `oc.q.description` | A description | వివరణ | |
+| `oc.q.location` | Map pin | మ్యాప్ పిన్ | |
+| `oc.le.name` | PG name | PG పేరు | |
+| `oc.le.description` | Description | వివరణ | |
+| `oc.le.address` | Street address (shared only after a visit or booking is accepted) | వీధి చిరునామా (సందర్శన లేదా బుకింగ్ అంగీకరించిన తర్వాతే పంచుకుంటాం) | |
+| `oc.le.locality` | Locality | ప్రాంతం | |
+| `oc.le.findOnMap` | Find on map | మ్యాప్‌లో వెతకండి | |
+| `oc.le.usePin` | Use this pin | ఈ పిన్ ఉపయోగించండి | |
+| `oc.le.pinSet` | Map pin set | మ్యాప్ పిన్ పెట్టారు | |
+| `oc.le.noPin` | No map pin yet. Search the address to set one. | ఇంకా మ్యాప్ పిన్ లేదు. చిరునామా వెతికి పెట్టండి. | |
+| `oc.le.noMatches` | No matching place found. Try the locality or a landmark. | సరిపోయే స్థలం కనిపించలేదు. ప్రాంతం లేదా గుర్తుతో ప్రయత్నించండి. | |
+| `oc.le.manager` | Name shown as manager | మేనేజర్‌గా చూపే పేరు | |
+| `oc.le.contact` | Phone shared after acceptance | అంగీకరించిన తర్వాత పంచుకునే ఫోన్ | |
+| `oc.le.bookingAmount` | Booking amount (₹) | బుకింగ్ మొత్తం (₹) | |
+| `oc.le.visitors` | Visitors until | సందర్శకులు ఎంతవరకు | |
+| `oc.le.videoVisits` | Offer video-call visits | వీడియో కాల్ సందర్శనలు అందించండి | |
+| `oc.le.foodIncluded` | Food included in rent | అద్దెలో భోజనం ఉంటుంది | |
+| `oc.le.meals` | Meals served | అందించే భోజనాలు | |
+| `oc.le.rentIncludes` | Rent includes | అద్దెలో ఉండేవి | |
+| `oc.hours.help` | Tenants pick 30-minute slots within these hours. Leave empty for 10 AM–1 PM and 5–8 PM every day. | అద్దెదారులు ఈ సమయాల్లో 30 నిమిషాల స్లాట్లు ఎంచుకుంటారు. ఖాళీగా వదిలితే ప్రతి రోజు ఉదయం 10–1, సాయంత్రం 5–8. | |
+| `oc.hours.add` | + Add hours | + సమయం జోడించండి | |
+| `oc.hours.from` | From | నుండి | |
+| `oc.hours.to` | To | వరకు | |
+| `oc.hours.day` | Day | రోజు | |
+| `oc.rooms.add` | Add room | గది జోడించండి | |
+| `oc.rooms.label` | Room number | గది నంబర్ | |
+| `oc.rooms.floor` | Floor | అంతస్తు | |
+| `oc.rooms.sharing` | Beds in the room | గదిలో బెడ్లు | |
+| `oc.rooms.rent` | Rent per bed (₹) | ఒక బెడ్ అద్దె (₹) | |
+| `oc.rooms.deposit` | Deposit per bed (₹, empty = one month's rent) | ఒక బెడ్ డిపాజిట్ (₹, ఖాళీ = ఒక నెల అద్దె) | |
+| `oc.rooms.addBed` | + Bed | + బెడ్ | |
+| `oc.rooms.save` | Save room | గది సేవ్ చేయండి | |
+| `oc.rooms.empty` | No rooms yet. Add your first room. | ఇంకా గదులు లేవు. మీ మొదటి గది జోడించండి. | |
+| `oc.rooms.rentNote` | Rent changes apply to new move-ins. Current residents keep their rent. | అద్దె మార్పులు కొత్త చేరికలకు మాత్రమే. ప్రస్తుత నివాసితుల అద్దె మారదు. | |
+| `oc.rooms.newDeposit` | New deposit per bed (₹, empty = no change) | ఒక్కో బెడ్‌కు కొత్త డిపాజిట్ (₹, ఖాళీగా ఉంటే మార్పు లేదు) | |
+| `oc.rooms.beds` | Beds ({count}) | బెడ్‌లు ({count}) | |
+| `oc.rooms.summary` | {rent} per bed / month · {sharing} sharing | ఒక్కో బెడ్‌కు నెలకు {rent} · {sharing} షేరింగ్ | |
+| `comp.valid` | Valid | చెల్లుబాటులో ఉంది | |
+| `comp.expiring` | Expiring soon | త్వరలో గడువు ముగుస్తుంది | |
+| `comp.expired` | Expired | గడువు ముగిసింది | |
+| `comp.missing` | Missing | లేదు | |
+| `comp.unverified` | Waiting for verification | ధృవీకరణ కోసం వేచి ఉంది | |
+| `oc.comp.upload` | Upload document | పత్రం అప్‌లోడ్ చేయండి | |
+| `oc.comp.number` | Document number | పత్రం సంఖ్య | |
+| `oc.comp.issued` | Issued on | జారీ తేదీ | |
+| `oc.comp.expires` | Expires on (optional) | గడువు తేదీ (ఐచ్ఛికం) | |
+| `oc.comp.file` | File (PDF or photo) | ఫైల్ (PDF లేదా ఫోటో) | |
+| `oc.comp.cctv` | Weekly CCTV check | వారపు CCTV తనిఖీ | |
+| `oc.comp.cctvHelp` | Upload a photo of the DVR screen showing all cameras. | అన్ని కెమెరాలు కనిపించే DVR స్క్రీన్ ఫోటో అప్‌లోడ్ చేయండి. | |
+| `oc.comp.cameras` | Cameras | కెమెరాలు | |
+| `oc.comp.working` | Working | పనిచేస్తున్నవి | |
+| `oc.comp.lastCheck` | Last check {date}: {working} of {total} working | చివరి తనిఖీ {date}: {total}లో {working} పనిచేస్తున్నాయి | |
+| `oc.comp.noCheck` | No CCTV check yet. | ఇంకా CCTV తనిఖీ లేదు. | |
+| `oc.comp.badgeOn` | Safe Stay badge is active. | సేఫ్ స్టే బ్యాడ్జ్ యాక్టివ్‌గా ఉంది. | |
+| `oc.comp.badgeOff` | Safe Stay badge is not active until every document is verified and a CCTV check from the last 7 days shows all cameras working. | అన్ని పత్రాలు ధృవీకరించి, గత 7 రోజుల CCTV తనిఖీలో అన్ని కెమెరాలు పనిచేస్తేనే సేఫ్ స్టే బ్యాడ్జ్ యాక్టివ్ అవుతుంది. | |
+| `oc.comp.submit` | Submit | సమర్పించండి | |
+| `oc.comp.sent` | Sent for verification. | ధృవీకరణకు పంపబడింది. | |
+| `oc.comp.documents` | Licences and registrations | లైసెన్సులు మరియు రిజిస్ట్రేషన్లు | |
+| `oc.comp.type` | Document | పత్రం | |
+| `oc.comp.dvrPhoto` | Photo of the DVR screen | DVR స్క్రీన్ ఫోటో | |
+| `oc.comp.cctvSaved` | CCTV check saved. | CCTV తనిఖీ సేవ్ అయింది. | |
+| `oc.comp.workingTooMany` | Working cameras can't be more than the total. | పనిచేసే కెమెరాలు మొత్తం కంటే ఎక్కువ ఉండకూడదు. | |
+| `oc.comp.why.neverChecked` | No CCTV check yet. | ఇంకా CCTV తనిఖీ లేదు. | |
+| `oc.comp.why.overdue` | The last CCTV check is more than 7 days old. | చివరి CCTV తనిఖీ 7 రోజుల కంటే పాతది. | |
+| `oc.comp.why.notWorking` | {count} cameras not working. | {count} కెమెరాలు పనిచేయడం లేదు. | |
+| `oc.team.add` | Add a person | వ్యక్తిని జోడించండి | |
+| `oc.team.role` | Role | పాత్ర | |
+| `role.owner` | Owner | యజమాని | |
+| `role.warden` | Warden | వార్డెన్ | |
+| `role.staff` | Staff | సిబ్బంది | |
+| `oc.team.help.warden` | Move-ins, move-outs, requests, photos and residents. | చేరికలు, వెళ్లిపోవడాలు, అభ్యర్థనలు, ఫోటోలు, నివాసితులు. | |
+| `oc.team.help.staff` | Bed map with first names only. No personal data. | మొదటి పేర్లతో బెడ్ మ్యాప్ మాత్రమే. వ్యక్తిగత సమాచారం ఉండదు. | |
+| `oc.team.remove` | Remove | తీసివేయండి | |
+| `oc.team.you` | (you) | (మీరు) | |
+| `oc.team.added` | Added. They can log in with this mobile number. | జోడించాం. వారు ఈ మొబైల్ నంబర్‌తో లాగిన్ అవ్వవచ్చు. | |
+| `oc.team.noName` | Name not added yet | పేరు ఇంకా జోడించలేదు | |
+| `oc.team.phoneEnds` | Mobile ending {digits} | {digits}తో ముగిసే మొబైల్ | |
+| `oc.team.reason` | Reason (kept in the activity log) | కారణం (కార్యకలాప లాగ్‌లో ఉంటుంది) | |
+| `oc.team.removed` | Removed. They no longer have access to this PG. | తొలగించాం. వారికి ఇక ఈ PG యాక్సెస్ లేదు. | |
+| `oc.rep.month` | Month | నెల | |
+| `oc.rep.occupancy` | Occupancy | నిండిన శాతం | |
+| `oc.rep.billed` | Rent billed | బిల్ చేసిన అద్దె | |
+| `oc.rep.collected` | Collected | వసూలైంది | |
+| `oc.rep.moveIns` | Move-ins | చేరికలు | |
+| `oc.rep.moveOuts` | Move-outs | వెళ్లిపోవడాలు | |
+| `oc.rep.funnel` | Requests in the last 30 days | గత 30 రోజుల అభ్యర్థనలు | |
+| `oc.rep.visitsRequested` | Visits requested | సందర్శన అభ్యర్థనలు | |
+| `oc.rep.visitsConfirmed` | Visits confirmed | నిర్ధారించిన సందర్శనలు | |
+| `oc.rep.bookingsRequested` | Requests to book | బుకింగ్ అభ్యర్థనలు | |
+| `oc.rep.bookingsAccepted` | Accepted | అంగీకరించినవి | |
+| `oc.rep.bookingsConfirmed` | Confirmed (paid) | నిర్ధారించినవి (చెల్లించినవి) | |
+| `oc.rep.movedIn` | Moved in | చేరారు | |
+| `oc.rep.monthly` | Last 6 months | గత 6 నెలలు | |
+| `ob.title` | List your PG on NivasGo | మీ PGని NivasGoలో లిస్ట్ చేయండి | |
+| `ob.intro` | No listing charges. Tenants find you by real availability and safety checks, and you run beds, residents and rent in one place. | లిస్టింగ్‌కు రుసుము లేదు. నిజమైన లభ్యత, భద్రతా తనిఖీలతో అద్దెదారులు మిమ్మల్ని కనుగొంటారు; బెడ్లు, నివాసితులు, అద్దె అన్నీ ఒకే చోట. | |
+| `ob.business` | Business name | వ్యాపారం పేరు | |
+| `ob.yourName` | Your name | మీ పేరు | |
+| `ob.email` | Email (optional, for reports) | ఇమెయిల్ (ఐచ్ఛికం, నివేదికల కోసం) | |
+| `ob.city` | City | నగరం | |
+| `ob.terms` | I agree to the owner terms and will list only real, available beds. | యజమాని నిబంధనలకు అంగీకరిస్తున్నాను, నిజమైన ఖాళీ బెడ్లను మాత్రమే లిస్ట్ చేస్తాను. | |
+| `ob.submit` | Create my PG | నా PG సృష్టించండి | |
+| `ob.loginFirst` | Log in with your mobile number to list your PG. | మీ PGని లిస్ట్ చేయడానికి మొబైల్ నంబర్‌తో లాగిన్ అవ్వండి. | |
+| `ob.alreadyOwner` | You already run a PG on NivasGo. | మీరు ఇప్పటికే NivasGoలో PG నడుపుతున్నారు. | |
+| `ob.goConsole` | Go to the owner console | యజమాని కన్సోల్‌కు వెళ్లండి | |
+| `ob.yourPg` | Your first PG | మీ మొదటి PG | |
+| `action.cancel` | Cancel | రద్దు చేయండి | |
+| `error.consent_required` | The resident must confirm consent with the code first. | ముందు నివాసి కోడ్‌తో సమ్మతి నిర్ధారించాలి. | |
+| `error.consent_not_found` | This consent code request no longer exists. | ఈ సమ్మతి కోడ్ అభ్యర్థన ఇప్పుడు లేదు. | |
+| `error.room_not_found` | This room no longer exists. | ఈ గది ఇప్పుడు లేదు. | |
+| `error.stay_not_found` | This stay no longer exists. | ఈ నివాసం ఇప్పుడు లేదు. | |
+| `error.gender_policy_mismatch` | This PG's policy does not allow this resident. | ఈ PG నియమం ఈ నివాసిని అనుమతించదు. | |
+| `error.deposit_mismatch` | Deductions and refund must add up to the deposit held. | కోతలు మరియు తిరిగి చెల్లింపు కలిపి ఉన్న డిపాజిట్‌కు సమానం కావాలి. | |
+| `error.location_incomplete` | Set both latitude and longitude, or neither. | అక్షాంశం, రేఖాంశం రెండూ ఇవ్వండి, లేదా ఏదీ వద్దు. | |
+| `error.stay_closed` | This resident has already moved out. | ఈ నివాసి ఇప్పటికే వెళ్లిపోయారు. | |
+| `error.conflict` | That conflicts with existing data. | ఇది ఇప్పటికే ఉన్న సమాచారంతో సరిపోలడం లేదు. | |
+| `error.aadhaar_not_masked` | Only masked Aadhaar from UIDAI is allowed. | UIDAI నుండి మాస్క్ చేసిన ఆధార్ మాత్రమే అనుమతి. | |
+| `error.bed_conflict` | This bed is already taken for those dates. | ఈ తేదీలకు ఈ బెడ్ ఇప్పటికే తీసుకున్నారు. | |
+| `error.locality_not_found_owner` | Choose a locality from the list. | జాబితా నుండి ప్రాంతం ఎంచుకోండి. | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 14 to review
 
@@ -511,29 +815,57 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 | `booking_no_bed` | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. NivasGo యాప్‌లో వేరే బెడ్ ఎంచుకోండి లేదా తిరస్కరించండి. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 19 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 21 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
 
 | Template | Telugu draft | Corrected Telugu |
 |---|---|---|
-| `OTP_TE` (auth.otp) | {code} మీ NivasGo లాగిన్ కోడ్. ఇది 5 నిమిషాల్లో గడువు ముగుస్తుంది. దీన్ని ఎవరితోనూ పంచుకోవద్దు. | |
-| `WA_OTP_TE` (auth.otp) | {code} మీ ధృవీకరణ కోడ్. మీ భద్రత కోసం, ఈ కోడ్‌ను ఎవరితోనూ పంచుకోవద్దు. | |
-| `VISIT_REQUESTED_TE` (auth.otp) | NivasGo: {name} {when}న {property}ను చూడాలనుకుంటున్నారు. NivasGo యాప్‌లో నిర్ధారించండి లేదా వేరే సమయం సూచించండి. | |
-| `VISIT_TIME_ACCEPTED_TE` (auth.otp) | NivasGo: {property} సందర్శనకు కొత్త సమయం {when}ను {name} అంగీకరించారు. | |
-| `VISIT_CANCELLED_TE` (auth.otp) | NivasGo: {when}న {property} సందర్శనను {name} రద్దు చేశారు. | |
-| `VISIT_CONFIRMED_TE` (auth.otp) | NivasGo: {property} సందర్శన {when}కి నిర్ధారించబడింది. చిరునామా: {address}. ఫోన్: {phone}. | |
-| `VISIT_NEW_TIME_TE` (auth.otp) | NivasGo: {property} కొత్త సందర్శన సమయం సూచించారు: {when}. NivasGo యాప్‌లో అంగీకరించండి లేదా వేరే సమయం ఎంచుకోండి. | |
-| `VISIT_DECLINED_TE` (auth.otp) | NivasGo: {property} మీ సందర్శనను స్వీకరించలేకపోయారు. కారణం: {reason}. | |
-| `VISIT_EXPIRED_TE` (auth.otp) | NivasGo: {property} సమయానికి స్పందించనందున మీ సందర్శన అభ్యర్థన గడువు ముగిసింది. | |
-| `BOOKING_REQUESTED_TE` (auth.otp) | NivasGo: {property}లో బుక్ చేయడానికి {name} అభ్యర్థన పంపారు: {room}, చేరిక {move_in}. NivasGoలో అంగీకరించండి లేదా తిరస్కరించండి. | |
-| `BOOKING_ACCEPTED_TE` (auth.otp) | NivasGo: {property} మీ అభ్యర్థనను అంగీకరించి బెడ్ ఉంచారు. నిర్ధారించడానికి {pay_by} లోపు {amount} బుకింగ్ మొత్తం చెల్లించండి. | |
-| `BOOKING_DECLINED_TE` (auth.otp) | NivasGo: {property} మీ బుకింగ్ అభ్యర్థనను తిరస్కరించారు. కారణం: {reason}. | |
-| `BOOKING_CONFIRMED_TE` (auth.otp) | NivasGo: {property}లో మీ బుకింగ్ నిర్ధారించబడింది. చేరిక {move_in}. చిరునామా: {address}. ఫోన్: {phone}. | |
-| `BOOKING_CANCELLED_TE` (auth.otp) | NivasGo: {property}లో బుకింగ్ రద్దు చేయబడింది. కారణం: {reason}. | |
-| `BOOKING_EXPIRED_TE` (auth.otp) | NivasGo: {property} బుకింగ్ అభ్యర్థన పూర్తికాకముందే గడువు ముగిసింది. | |
-| `BOOKING_HOLD_RELEASED_TE` (auth.otp) | NivasGo: బుకింగ్ మొత్తం సమయానికి చెల్లించనందున {property}లో ఉంచిన బెడ్ మళ్లీ ఖాళీ అయింది. | |
+| `OTP_TE` | {code} మీ NivasGo లాగిన్ కోడ్. ఇది 5 నిమిషాల్లో గడువు ముగుస్తుంది. దీన్ని ఎవరితోనూ పంచుకోవద్దు. | |
+| `WA_OTP_TE` | {code} మీ ధృవీకరణ కోడ్. మీ భద్రత కోసం, ఈ కోడ్‌ను ఎవరితోనూ పంచుకోవద్దు. | |
+| `CONSENT_TE` | NivasGo: {property}లో మీ నివాసం కోసం గోప్యతా నోటీసుకు అంగీకరించడానికి మీ కోడ్ {code}. పోలీసులు కోరే నివాసితుల రిజిస్టర్ కోసం PG మరియు NivasGo మీ పేరు, ఫోన్, మాస్క్ చేసిన ID, చిరునామా, అత్యవసర సంప్రదింపు వివరాలు ఉంచుతాయి. ఈ కోడ్‌ను మీ ముందున్న PG సిబ్బందికి మాత్రమే ఇవ్వండి. | |
+| `RENT_REMINDER_TE` | NivasGo: నమస్తే {name}, {property}లో మీ బాకీ అద్దె {amount}. దయచేసి PGకి చెల్లించండి. ఇప్పటికే చెల్లించి ఉంటే దీన్ని పట్టించుకోవద్దు. | |
+| `VISIT_REQUESTED_TE` | NivasGo: {name} {when}న {property}ను చూడాలనుకుంటున్నారు. NivasGo యాప్‌లో నిర్ధారించండి లేదా వేరే సమయం సూచించండి. | |
+| `VISIT_TIME_ACCEPTED_TE` | NivasGo: {property} సందర్శనకు కొత్త సమయం {when}ను {name} అంగీకరించారు. | |
+| `VISIT_CANCELLED_TE` | NivasGo: {when}న {property} సందర్శనను {name} రద్దు చేశారు. | |
+| `VISIT_CONFIRMED_TE` | NivasGo: {property} సందర్శన {when}కి నిర్ధారించబడింది. చిరునామా: {address}. ఫోన్: {phone}. | |
+| `VISIT_NEW_TIME_TE` | NivasGo: {property} కొత్త సందర్శన సమయం సూచించారు: {when}. NivasGo యాప్‌లో అంగీకరించండి లేదా వేరే సమయం ఎంచుకోండి. | |
+| `VISIT_DECLINED_TE` | NivasGo: {property} మీ సందర్శనను స్వీకరించలేకపోయారు. కారణం: {reason}. | |
+| `VISIT_EXPIRED_TE` | NivasGo: {property} సమయానికి స్పందించనందున మీ సందర్శన అభ్యర్థన గడువు ముగిసింది. | |
+| `BOOKING_REQUESTED_TE` | NivasGo: {property}లో బుక్ చేయడానికి {name} అభ్యర్థన పంపారు: {room}, చేరిక {move_in}. NivasGoలో అంగీకరించండి లేదా తిరస్కరించండి. | |
+| `BOOKING_ACCEPTED_TE` | NivasGo: {property} మీ అభ్యర్థనను అంగీకరించి బెడ్ ఉంచారు. నిర్ధారించడానికి {pay_by} లోపు {amount} బుకింగ్ మొత్తం చెల్లించండి. | |
+| `BOOKING_DECLINED_TE` | NivasGo: {property} మీ బుకింగ్ అభ్యర్థనను తిరస్కరించారు. కారణం: {reason}. | |
+| `BOOKING_CONFIRMED_TE` | NivasGo: {property}లో మీ బుకింగ్ నిర్ధారించబడింది. చేరిక {move_in}. చిరునామా: {address}. ఫోన్: {phone}. | |
+| `BOOKING_CANCELLED_TE` | NivasGo: {property}లో బుకింగ్ రద్దు చేయబడింది. కారణం: {reason}. | |
+| `BOOKING_EXPIRED_TE` | NivasGo: {property} బుకింగ్ అభ్యర్థన పూర్తికాకముందే గడువు ముగిసింది. | |
+| `BOOKING_HOLD_RELEASED_TE` | NivasGo: బుకింగ్ మొత్తం సమయానికి చెల్లించనందున {property}లో ఉంచిన బెడ్ మళ్లీ ఖాళీ అయింది. | |
 | `whatsapp.bot_reply` / whatsapp | {text} | |
 | `availability.weekly_check` / whatsapp | {property}: {beds} బెడ్లు ఖాళీగా చూపిస్తున్నాయి. సరైతే 'అవును' అని పంపండి. | |
 | `system.test_email` / email_ses | ఇది NivasGo నుండి పరీక్ష ఇమెయిల్ ({env}). | |
+
+## PDF labels (apps/api/app/pdf_text.py): 21 to review
+
+| Label | Telugu draft | Corrected Telugu |
+|---|---|---|
+| `REGISTER_TITLE_TE` | నివాసితుల రిజిస్టర్ | |
+| `RENT_ROLL_TITLE_TE` | అద్దె జాబితా | |
+| `COL_ROOM_BED_TE` | గది / బెడ్ | |
+| `COL_NAME_TE` | పేరు | |
+| `COL_PHONE_TE` | ఫోన్ | |
+| `COL_GENDER_TE` | లింగం | |
+| `COL_ID_TE` | గుర్తింపు (మాస్క్ చేసినది) | |
+| `COL_ADDRESS_TE` | శాశ్వత చిరునామా | |
+| `COL_WORK_TE` | వృత్తి | |
+| `COL_EMERGENCY_TE` | అత్యవసర సంప్రదింపు | |
+| `COL_MOVE_IN_TE` | చేరిక | |
+| `COL_POLICE_TE` | పోలీసు ధృవీకరణ | |
+| `COL_RENT_TE` | నెల అద్దె | |
+| `COL_PENDING_TE` | బాకీ అద్దె | |
+| `COL_DEPOSIT_TE` | ఉన్న డిపాజిట్ | |
+| `TOTAL_TE` | మొత్తం | |
+| `GENERATED_TE` | {when}న {who} రూపొందించారు · వ్యక్తిగత సమాచారం ఉంది: జాగ్రత్తగా ఉంచండి, పోలీసులకు లేదా చట్టం కోరినప్పుడు మాత్రమే పంచుకోండి. | |
+| `POLICE_VERIFIED_TE` | ధృవీకరించబడింది | |
+| `POLICE_SUBMITTED_TE` | సమర్పించబడింది | |
+| `POLICE_NOT_STARTED_TE` | ప్రారంభించలేదు | |
+| `POLICE_REJECTED_TE` | తిరస్కరించబడింది | |

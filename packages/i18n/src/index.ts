@@ -125,6 +125,15 @@ export function formatDayMonth(d: string | Date, now: Date = new Date()): string
   }).format(date);
 }
 
+/** "Nov 2026" from a "YYYY-MM-DD" month start (same en-IN style as formatDayMonth). */
+export function formatMonth(d: string): string {
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: IST,
+    month: "short",
+    year: "numeric",
+  }).format(new Date(`${d.slice(0, 10)}T12:00:00+05:30`));
+}
+
 /** "10:30 PM" from an "HH:MM[:SS]" wall-clock time (already local, no timezone shift). */
 export function formatClock(hhmm: string): string {
   const [h = 0, m = 0] = hhmm.split(":").map(Number);

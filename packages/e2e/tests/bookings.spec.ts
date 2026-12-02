@@ -1,6 +1,8 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { SEED_OWNER_PHONE, WEB_URL, clearRateLimits, randomPhone } from "../stack";
-import { en, loginWithOtp, useEnglish } from "./helpers";
+import { en, loginWithOtp, openOwnerPage, useEnglish } from "./helpers";
+
+const PG = "Sri Sai Ladies Hostel";
 
 // Phase 4: Schedule visit, Request to book, the owner's inbox and the tenant's Bookings & visits.
 // Uses the seeded "Sri Sai Ladies Hostel" (owner +91 90000 10001).
@@ -43,7 +45,7 @@ async function openListing(page: Page) {
 test("request to book: owner holds a bed, tenant sees the hold and address, owner marks paid", async ({
   browser,
 }) => {
-  const name = `E2E Kavya ${Date.now() % 10000}`;
+  const name = `Kavya${Date.now() % 100000} E2E`;
   const tenant = await personPage(browser, randomPhone());
   await openListing(tenant);
   await expect(tenant.getByText(/No payment now/)).toBeVisible();
@@ -76,7 +78,7 @@ test("request to book: owner holds a bed, tenant sees the hold and address, owne
 
   // Owner: inbox shows the first name and occupation, not the phone; holds the first bed.
   const owner = await personPage(browser, SEED_OWNER_PHONE);
-  await owner.goto(`${WEB_URL}/owner/requests`, { waitUntil: "networkidle" });
+  await openOwnerPage(owner, "/owner/requests", PG);
   const first = name.split(" ")[0] ?? name;
   const card = owner
     .locator("article", { hasText: `${first} · ${en("request.kind.booking")}` })
@@ -122,7 +124,7 @@ test("schedule visit: owner confirms, tenant gets the address; tenant can cancel
   await expect(tenant).toHaveURL(/\/bookings\?sent=1/);
 
   const owner = await personPage(browser, SEED_OWNER_PHONE);
-  await owner.goto(`${WEB_URL}/owner/requests`, { waitUntil: "networkidle" });
+  await openOwnerPage(owner, "/owner/requests", PG);
   const card = owner.locator("article", { hasText: "Coming with my father" }).first();
   await card.getByRole("button", { name: en("owner.confirmVisit") }).click();
   await expect(card.getByText(en("visit.confirmed"))).toBeVisible();
@@ -154,7 +156,7 @@ test.describe("phone (360px)", () => {
     await shot(tenant, "schedule-visit-phone");
 
     const owner = await personPage(browser, SEED_OWNER_PHONE, viewport);
-    await owner.goto(`${WEB_URL}/owner/requests`, { waitUntil: "networkidle" });
+    await openOwnerPage(owner, "/owner/requests", PG);
     await expect(owner.getByRole("heading", { level: 1 })).toHaveText(en("owner.requestsTitle"));
     expect(
       await owner.evaluate(() => document.documentElement.scrollWidth - innerWidth),

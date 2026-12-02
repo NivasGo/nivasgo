@@ -1,0 +1,132 @@
+import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { logoutAction } from "@/app/login/actions";
+import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { PropertySwitcher } from "@/components/owner/PropertySwitcher";
+import type { OwnerContext } from "@/lib/owner";
+
+export type OwnerSection =
+  | "dashboard"
+  | "beds"
+  | "requests"
+  | "residents"
+  | "payments"
+  | "listing"
+  | "rooms"
+  | "compliance"
+  | "team"
+  | "reports";
+
+const NAV: {
+  id: OwnerSection;
+  href: string;
+  label: MessageKey;
+  manage?: boolean;
+  owner?: boolean;
+}[] = [
+  { id: "dashboard", href: "/owner", label: "oc.nav.dashboard", manage: true },
+  { id: "beds", href: "/owner/beds", label: "oc.nav.beds" },
+  { id: "requests", href: "/owner/requests", label: "owner.requestsTitle", manage: true },
+  { id: "residents", href: "/owner/residents", label: "oc.nav.residents", manage: true },
+  { id: "payments", href: "/owner/payments", label: "payments", manage: true },
+  { id: "listing", href: "/owner/listing", label: "oc.nav.listing", manage: true },
+  { id: "rooms", href: "/owner/rooms", label: "oc.nav.rooms", manage: true },
+  { id: "compliance", href: "/owner/compliance", label: "oc.nav.compliance", manage: true },
+  { id: "team", href: "/owner/team", label: "oc.nav.team", owner: true },
+  { id: "reports", href: "/owner/reports", label: "oc.nav.reports", owner: true },
+];
+
+/** Owner console chrome (docs/design/screens/owner/Dashboard.dc.html): teal sidebar, PG switcher. */
+export function OwnerShell({
+  ctx,
+  locale,
+  active,
+  badge,
+  children,
+}: {
+  ctx: OwnerContext;
+  locale: Locale;
+  active: OwnerSection;
+  badge?: Partial<Record<OwnerSection, number>>;
+  children: ReactNode;
+}) {
+  const items = NAV.filter((n) => (n.owner ? ctx.isOwner : n.manage ? ctx.canManage : true));
+  return (
+    <div className="flex min-h-dvh flex-col bg-[#F6F5F1] lg:flex-row">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-ground focus:p-2"
+      >
+        {t(locale, "nav.skipToContent")}
+      </a>
+      <nav
+        aria-label={t(locale, "oc.menu")}
+        className="flex flex-col gap-4 bg-teal-900 p-4 text-[#DCE9E6] lg:min-h-dvh lg:w-60 lg:p-5"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <Link
+            href="/"
+            className="flex items-center gap-2 text-ground no-underline hover:text-ground"
+          >
+            <span aria-hidden className="size-7 rounded-control bg-[#F2B35E]" />
+            <b className="text-[18px]">NivasGo</b>
+            <span className="text-[11px] text-[#9FC2BC]">{t(locale, "role.owner")}</span>
+          </Link>
+          <span className="rounded-control bg-ground lg:hidden">
+            <LanguageSwitch current={locale} label={t(locale, "language.switch")} />
+          </span>
+        </div>
+        {ctx.properties.length > 0 && (
+          <PropertySwitcher
+            properties={ctx.properties.map((p) => ({
+              id: p.id,
+              name: p.name,
+              locality: p.locality,
+            }))}
+            current={ctx.property?.id ?? ""}
+            label={t(locale, "oc.switchProperty")}
+          />
+        )}
+        <ul className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
+          {items.map((n) => (
+            <li key={n.id} className="shrink-0">
+              <Link
+                href={n.href}
+                aria-current={active === n.id ? "page" : undefined}
+                className={`flex min-h-11 items-center justify-between gap-2 rounded-control px-3 text-[14px] no-underline lg:min-h-10 ${
+                  active === n.id
+                    ? "bg-[#1E524C] font-semibold text-ground"
+                    : "text-[#DCE9E6] hover:text-ground"
+                }`}
+              >
+                {t(locale, n.label)}
+                {badge?.[n.id] ? (
+                  <span className="rounded-chip bg-[#F2B35E] px-2 text-caption font-bold text-ink-900">
+                    {badge[n.id]}
+                  </span>
+                ) : null}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-col gap-2 lg:mt-auto">
+          <span className="hidden rounded-control bg-ground lg:block">
+            <LanguageSwitch current={locale} label={t(locale, "language.switch")} />
+          </span>
+          <form action={logoutAction}>
+            <button
+              type="submit"
+              className="min-h-11 w-full rounded-control border border-[#4C7570] px-3 text-[#DCE9E6]"
+            >
+              {t(locale, "logout")}
+            </button>
+          </form>
+        </div>
+      </nav>
+      <main id="main" className="flex min-w-0 flex-1 flex-col gap-5 p-4 sm:p-6 lg:p-8">
+        {children}
+      </main>
+    </div>
+  );
+}

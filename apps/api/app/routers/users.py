@@ -131,6 +131,8 @@ class RoleGrant(BaseModel):
     authority_org_id: UUID | None
     granted_at: datetime
     revoked_at: datetime | None
+    name: str | None = Field(default=None, description="The person's name, on team listings only")
+    phone_last4: str | None = Field(default=None, description="Last 4 mobile digits, on team listings only")
 
 
 class RevokeIn(BaseModel):
@@ -193,6 +195,8 @@ def list_role_grants(operator_id: UUID | None = None, user: CurrentUser = Depend
     if user.role != "platform_admin":
         operator_id = active_operator(user)
     return conn.execute(
-        f"""SELECT {GRANT_COLUMNS} FROM role_grants
-            WHERE revoked_at IS NULL AND (%s::uuid IS NULL OR operator_id = %s) ORDER BY granted_at""",
+        """SELECT g.id, g.user_id, g.role::text AS role, g.operator_id, g.authority_org_id, g.granted_at,
+                  g.revoked_at, u.name, right(u.phone, 4) AS phone_last4
+           FROM role_grants g JOIN users u ON u.id = g.user_id
+           WHERE g.revoked_at IS NULL AND (%s::uuid IS NULL OR g.operator_id = %s) ORDER BY g.granted_at""",
         (operator_id, operator_id)).fetchall()

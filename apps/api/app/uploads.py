@@ -46,6 +46,9 @@ PURPOSES: dict[str, PurposeRule] = {
     "cctv_photo": PurposeRule(frozenset({"image/jpeg", "image/png"}), 10 * MB, OPS, "property", photo=False,
                               read_roles=OPS),
     "id_document": PurposeRule(DOCS, 5 * MB, OPS, "resident", photo=False, read_roles=OPS),
+    # Evidence for a deposit deduction at move-out (private; EXIF stripped like CCTV photos).
+    "deduction_photo": PurposeRule(frozenset({"image/jpeg", "image/png"}), 10 * MB, OPS, "property", photo=False,
+                                   read_roles=OPS),
 }
 # Platform staff who may read private files for verification (TOTP-verified sessions only).
 REVIEWER_ROLES = ("platform_admin", "moderator", "support")
@@ -250,7 +253,9 @@ def attach_check(conn: psycopg.Connection, upload_id: UUID, purpose: str, proper
     if u["status"] not in ("uploaded", "processed"):
         raise ApiError(409, "upload_wrong_state")
     used = conn.execute("""SELECT 1 FROM compliance_documents WHERE upload_id = %(u)s
-                           UNION ALL SELECT 1 FROM cctv_checks WHERE upload_id = %(u)s""", {"u": upload_id}).fetchone()
+                           UNION ALL SELECT 1 FROM cctv_checks WHERE upload_id = %(u)s
+                           UNION ALL SELECT 1 FROM ledger_entries WHERE evidence_upload_id = %(u)s""",
+                        {"u": upload_id}).fetchone()
     if used:
         raise ApiError(409, "conflict", "Upload already attached")
 

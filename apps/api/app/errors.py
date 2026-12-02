@@ -85,6 +85,9 @@ ERROR_CODES: dict[str, str] = {
     "move_in_out_of_range": "Move-in date must be between today and 90 days from now.",
     "room_type_not_found": "This PG has no room of that type.",
     "consent_to_share_required": "Agree to share your name, phone and occupation with the owner to send a request.",
+    # owner console
+    "consent_not_found": "No such consent code request (or not yours).",
+    "room_not_found": "Room not found.",
     # uploads / files
     "upload_not_found": "Upload not found.",
     "upload_type_not_allowed": "File type not allowed for this purpose.",

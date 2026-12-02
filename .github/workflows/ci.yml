@@ -54,6 +54,8 @@ jobs:
             -e MINIO_ROOT_USER=nivasgo -e MINIO_ROOT_PASSWORD=nivasgo-ci-secret \
             "$MINIO_IMAGE" server /data
           for i in $(seq 1 30); do curl -sf http://localhost:9000/minio/health/live && break; sleep 1; done
+      - name: PDF rendering libraries (WeasyPrint) and Telugu fonts
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-noto-core
       - uses: astral-sh/setup-uv@v10.4.0
         with:
           version: ${{ env.UV_VERSION }}

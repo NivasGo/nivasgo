@@ -1,0 +1,214 @@
+"use client";
+
+import { errorMessage, formatPaise, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { moveOutAction } from "@/app/owner/actions";
+import { FileUpload } from "@/components/owner/FileUpload";
+import { Alert, btn, input } from "@/components/owner/ui";
+
+type Row = { key: number; reason: string; rupees: string; uploadId?: string };
+
+/** Move-out and deposit refund (docs/design/screens/owner/Checkout.dc.html). */
+export function MoveOutForm({
+  locale,
+  stayId,
+  propertyId,
+  name,
+  heldPaise,
+  pendingPaise,
+  today,
+}: {
+  locale: Locale;
+  stayId: string;
+  propertyId: string;
+  name: string;
+  heldPaise: number;
+  pendingPaise: number;
+  today: string;
+}) {
+  const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
+  const router = useRouter();
+  const [rows, setRows] = useState<Row[]>([]);
+  const [seq, setSeq] = useState(1);
+  const [method, setMethod] = useState<"upi" | "cash" | "bank">("upi");
+  const [ref, setRef] = useState("");
+  const [date, setDate] = useState(today);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const deducted = rows.reduce((sum, r) => sum + Math.round(Number(r.rupees || 0) * 100), 0);
+  const refund = heldPaise - deducted;
+  const valid =
+    refund >= 0 && rows.every((r) => r.reason.trim().length >= 5 && Number(r.rupees) > 0);
+  const update = (key: number, patch: Partial<Row>) =>
+    setRows(rows.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+
+  const submit = () =>
+    start(async () => {
+      setError(null);
+      const r = await moveOutAction(stayId, {
+        move_out_date: date,
+        deductions: rows.map((x) => ({
+          amount_paise: Math.round(Number(x.rupees) * 100),
+          reason: x.reason.trim(),
+          evidence_upload_id: x.uploadId ?? null,
+        })),
+        refund_paise: refund,
+        refund_method: refund > 0 ? method : null,
+        refund_ref: ref || null,
+      });
+      if (r.ok) router.push("/owner/beds?moved_out=1");
+      else setError(errorMessage(locale, r.code));
+    });
+
+  return (
+    <form
+      className="flex flex-col gap-4 xl:flex-row xl:items-start"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (valid) submit();
+      }}
+    >
+      <section
+        aria-labelledby="ded"
+        className="flex flex-1 flex-col gap-3 rounded-card border border-line bg-ground p-4 sm:p-5"
+      >
+        <h2 id="ded" className="text-section font-bold">
+          {tr("oc.mo.deductions")}
+        </h2>
+        <p className="text-ink-600">{tr("oc.mo.deductionsHelp")}</p>
+        {pendingPaise > 0 && (
+          <Alert tone="warn">
+            {tr("oc.mo.pendingNote", { amount: formatPaise(pendingPaise) })}
+          </Alert>
+        )}
+        {rows.map((r) => (
+          <div key={r.key} className="flex flex-col gap-2 rounded-card-sm border border-line p-3">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_160px]">
+              <label className="flex flex-col gap-1">
+                <span className="font-medium">{tr("oc.mo.reason")}</span>
+                <input
+                  value={r.reason}
+                  minLength={5}
+                  maxLength={200}
+                  required
+                  onChange={(e) => update(r.key, { reason: e.target.value })}
+                  className={input}
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="font-medium">{tr("oc.mo.amount")}</span>
+                <input
+                  value={r.rupees}
+                  inputMode="numeric"
+                  required
+                  onChange={(e) => update(r.key, { rupees: e.target.value.replace(/\D/g, "") })}
+                  className={input}
+                />
+              </label>
+            </div>
+            <FileUpload
+              purpose="deduction_photo"
+              propertyId={propertyId}
+              accept="image/jpeg,image/png"
+              label={tr("oc.mo.photo")}
+              locale={locale}
+              onUploaded={(uploadId) => update(r.key, { uploadId })}
+            />
+            <button
+              type="button"
+              onClick={() => setRows(rows.filter((x) => x.key !== r.key))}
+              className={`${btn.secondary} self-start`}
+            >
+              {tr("oc.mo.remove")}
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={() => {
+            setRows([...rows, { key: seq, reason: "", rupees: "" }]);
+            setSeq(seq + 1);
+          }}
+          className={`${btn.secondary} self-start`}
+        >
+          {tr("oc.mo.addDeduction")}
+        </button>
+      </section>
+      <aside
+        aria-labelledby="set"
+        className="flex flex-col gap-3 rounded-card border border-line bg-ground p-4 sm:p-5 xl:w-[360px]"
+      >
+        <h2 id="set" className="text-section font-bold">
+          {tr("oc.mo.settlement")}
+        </h2>
+        <dl className="flex flex-col gap-2">
+          <div className="flex justify-between">
+            <dt>{tr("oc.mo.held")}</dt>
+            <dd className="font-semibold">{formatPaise(heldPaise)}</dd>
+          </div>
+          <div className="flex justify-between">
+            <dt>{tr("oc.mo.deducted")}</dt>
+            <dd className="font-semibold">− {formatPaise(deducted)}</dd>
+          </div>
+          <div className="flex justify-between border-t border-line pt-2 text-[16px]">
+            <dt>{tr("oc.mo.refund", { name })}</dt>
+            <dd className="font-bold">{formatPaise(Math.max(0, refund))}</dd>
+          </div>
+        </dl>
+        {refund >= 0 ? (
+          <Alert tone="ok">{tr("oc.mo.balanced")}</Alert>
+        ) : (
+          <Alert tone="error">{tr("oc.mo.unbalanced")}</Alert>
+        )}
+        {refund > 0 && (
+          <>
+            <label className="flex flex-col gap-1">
+              <span className="font-medium">{tr("oc.mo.refundBy")}</span>
+              <select
+                value={method}
+                onChange={(e) => setMethod(e.target.value as typeof method)}
+                className={input}
+              >
+                {(["upi", "cash", "bank"] as const).map((m) => (
+                  <option key={m} value={m}>
+                    {tr(`method.${m}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="font-medium">{tr("oc.mi.ref")}</span>
+              <input
+                value={ref}
+                maxLength={80}
+                onChange={(e) => setRef(e.target.value)}
+                className={input}
+              />
+            </label>
+          </>
+        )}
+        <label className="flex flex-col gap-1">
+          <span className="font-medium">{tr("oc.mo.date")}</span>
+          <input
+            type="date"
+            value={date}
+            max={today}
+            onChange={(e) => setDate(e.target.value)}
+            className={input}
+            required
+          />
+        </label>
+        <button type="submit" disabled={!valid || pending} className={btn.primary}>
+          {tr("oc.mo.submit")}
+        </button>
+        <p className="text-caption text-ink-600">{tr("oc.mo.after")}</p>
+        {error && (
+          <p role="alert" className="text-danger">
+            {error}
+          </p>
+        )}
+      </aside>
+    </form>
+  );
+}

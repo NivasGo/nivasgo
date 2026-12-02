@@ -39,6 +39,11 @@ type MailpitSummary = { ID: string; Subject: string; Created: string };
  * mirrors SMS/WhatsApp into Mailpit with the subject "[DEV <channel>] auth.otp to <phone>".
  */
 export async function otpFromMailpit(phone: string, since: Date): Promise<string> {
+  return codeFromMailpit("auth.otp", phone, since);
+}
+
+/** The 6-digit code of the latest `event` message (auth.otp, resident.consent_code) sent to `phone`. */
+export async function codeFromMailpit(event: string, phone: string, since: Date): Promise<string> {
   const deadline = Date.now() + 20_000;
   while (Date.now() < deadline) {
     const list = (await (await fetch(`${MAILPIT_URL}/api/v1/messages?limit=50`)).json()) as {
@@ -46,7 +51,7 @@ export async function otpFromMailpit(phone: string, since: Date): Promise<string
     };
     const hit = list.messages.find(
       (m) =>
-        m.Subject.includes(`auth.otp to ${phone}`) &&
+        m.Subject.includes(`${event} to ${phone}`) &&
         new Date(m.Created).getTime() >= since.getTime() - 1000,
     );
     if (hit) {
@@ -59,5 +64,5 @@ export async function otpFromMailpit(phone: string, since: Date): Promise<string
     }
     await new Promise((r) => setTimeout(r, 500));
   }
-  throw new Error(`No OTP for ${phone} in Mailpit within 20s (is the worker running?)`);
+  throw new Error(`No ${event} for ${phone} in Mailpit within 20s (is the worker running?)`);
 }

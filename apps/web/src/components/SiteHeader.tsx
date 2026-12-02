@@ -67,7 +67,7 @@ export async function SiteHeader({
             <LanguageSwitch current={locale} label={t(locale, "language.switch")} />
           </span>
           <Link
-            href="/owner"
+            href="/list-your-pg"
             className="hidden h-9 items-center whitespace-nowrap rounded-control border border-teal-700 px-3.5 font-semibold text-teal-700 no-underline md:flex"
           >
             {t(locale, "listYourPg")}

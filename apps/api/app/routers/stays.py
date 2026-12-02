@@ -7,10 +7,11 @@ import psycopg
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
+from app import consent, requests
 from app.auth import OPS, CurrentUser, audit, load_stay, require
-from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
+from app.uploads import attach_check
 
 router = APIRouter(tags=["stays"])
 IST = ZoneInfo("Asia/Kolkata")
@@ -38,6 +39,9 @@ class ResidentIn(BaseModel):
 class MoveInIn(BaseModel):
     bed_id: UUID
     resident: ResidentIn
+    consent_challenge_id: UUID | None = Field(
+        default=None, description="Verified code from POST /move-in/consent (sent to the resident's own phone)")
+    booking_id: UUID | None = Field(default=None, description="The confirmed booking this move-in completes")
     move_in_date: date | None = None
     rent_paise: int | None = Field(default=None, gt=0, description="Defaults to the room rent")
     deposit_paise: int = Field(default=0, ge=0)
@@ -50,6 +54,7 @@ class Deduction(BaseModel):
     amount_paise: int = Field(gt=0)
     reason: str = Field(min_length=5)
     evidence_url: str | None = None
+    evidence_upload_id: UUID | None = Field(default=None, description="Completed upload, purpose deduction_photo")
 
 
 class MoveOutIn(BaseModel):
@@ -129,6 +134,22 @@ def move_in(body: MoveInIn, user: CurrentUser = Depends(require(*OPS)),
     ).fetchone()
     if not bed or bed["operator_id"] not in user.operator_ids:
         raise ApiError(404, "bed_not_found")
+    booking = None
+    if body.booking_id:
+        booking = conn.execute("SELECT * FROM bookings WHERE id = %s FOR UPDATE", (body.booking_id,)).fetchone()
+        if not booking or booking["property_id"] != bed["property_id"]:
+            raise ApiError(404, "request_not_found")
+        if booking["status"] != "confirmed" or booking["bed_id"] != body.bed_id:
+            raise ApiError(409, "request_wrong_state", "Only a confirmed booking for this bed can move in")
+        # The booking's hold gives way to the stay in the same transaction (bed_claims stays exclusive).
+        conn.execute("UPDATE bed_holds SET released_at = now(), release_reason = 'moved_in' "
+                     "WHERE booking_id = %s AND released_at IS NULL", (booking["id"],))
+        bed = conn.execute(
+            """SELECT bs.*, p.operator_id, p.gender_policy::text AS gender_policy
+               FROM bed_status bs JOIN properties p ON p.id = bs.property_id WHERE bs.bed_id = %s""",
+            (body.bed_id,)).fetchone()
+    challenge = consent.use(conn, body.consent_challenge_id, operator_id=bed["operator_id"],
+                            phone=body.resident.phone)
     if bed["status"] != "vacant":
         raise ApiError(409, "bed_not_available", f"The bed is {bed['status']}")
     policy, gender = bed["gender_policy"], body.resident.gender
@@ -139,26 +160,33 @@ def move_in(body: MoveInIn, user: CurrentUser = Depends(require(*OPS)),
     resident = conn.execute(
         """INSERT INTO residents (operator_id, full_name, phone, gender, id_type, id_masked,
                id_reference, permanent_address, occupation, employer_or_institute,
-               emergency_contact_name, emergency_contact_phone, consent_version, consent_at)
-           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, now())
+               emergency_contact_name, emergency_contact_phone, consent_version, consent_at,
+               consent_method, consent_challenge_id)
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, now(), 'otp', %s)
            ON CONFLICT (operator_id, phone) DO UPDATE SET
                full_name = EXCLUDED.full_name, permanent_address = EXCLUDED.permanent_address,
                occupation = EXCLUDED.occupation, employer_or_institute = EXCLUDED.employer_or_institute,
                emergency_contact_name = EXCLUDED.emergency_contact_name,
                emergency_contact_phone = EXCLUDED.emergency_contact_phone,
-               consent_version = EXCLUDED.consent_version, consent_at = now()
+               consent_version = EXCLUDED.consent_version, consent_at = now(),
+               consent_method = 'otp', consent_challenge_id = EXCLUDED.consent_challenge_id
            RETURNING id""",
         (bed["operator_id"], r.full_name, r.phone, r.gender, r.id_type, r.id_masked, r.id_reference,
          r.permanent_address, r.occupation, r.employer_or_institute, r.emergency_contact_name,
-         r.emergency_contact_phone, settings.privacy_notice_version),
+         r.emergency_contact_phone, challenge["notice_version"], challenge["id"]),
     ).fetchone()
 
     stay = conn.execute(
-        """INSERT INTO stays (bed_id, resident_id, move_in_date, rent_paise, deposit_paise, created_by)
-           VALUES (%s, %s, %s, %s, %s, %s) RETURNING *""",
+        """INSERT INTO stays (bed_id, resident_id, move_in_date, rent_paise, deposit_paise, created_by, booking_id)
+           VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING *""",
         (body.bed_id, resident["id"], move_in_date,
-         body.rent_paise or bed["monthly_rent_paise"], body.deposit_paise, user.id),
+         body.rent_paise or (booking["rent_paise"] if booking else bed["monthly_rent_paise"]),
+         body.deposit_paise, user.id, booking["id"] if booking else None),
     ).fetchone()
+    if booking:
+        requests.set_actor(conn, user.id)
+        conn.execute("UPDATE bookings SET status = 'moved_in', stay_id = %s WHERE id = %s",
+                     (stay["id"], booking["id"]))
 
     if body.deposit_paid and body.deposit_paise > 0:
         conn.execute(
@@ -188,11 +216,18 @@ def move_out(stay_id: UUID, body: MoveOutIn, user: CurrentUser = Depends(require
         raise ApiError(422, "deposit_mismatch",
                        f"Deposit held is {held} paise; deductions + refund = {settled}. They must match.")
 
+    if any(d.evidence_upload_id for d in body.deductions):
+        prop = conn.execute("SELECT r.property_id FROM stays s JOIN beds b ON b.id = s.bed_id "
+                            "JOIN rooms r ON r.id = b.room_id WHERE s.id = %s", (stay_id,)).fetchone()["property_id"]
+        for d in body.deductions:
+            if d.evidence_upload_id:
+                attach_check(conn, d.evidence_upload_id, "deduction_photo", prop)
     for d in body.deductions:
         conn.execute(
-            """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, reason, evidence_url, created_by)
-               VALUES (%s, 'deposit_deduction', %s, %s, %s, %s)""",
-            (stay_id, d.amount_paise, d.reason, d.evidence_url, user.id),
+            """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, reason, evidence_url, evidence_upload_id,
+                                           created_by)
+               VALUES (%s, 'deposit_deduction', %s, %s, %s, %s, %s)""",
+            (stay_id, d.amount_paise, d.reason, d.evidence_url, d.evidence_upload_id, user.id),
         )
     if body.refund_paise:
         conn.execute(

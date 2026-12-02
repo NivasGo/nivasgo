@@ -1,147 +1,224 @@
-import { listProperties, propertyPhotos, type Photo } from "@nivasgo/api-client";
-import { t, type Locale } from "@nivasgo/i18n";
-import { WEB_SESSION, currentUser, hasRole, sessionClient } from "@nivasgo/web-session";
+import { dashboard, ownerRequests, type Dashboard } from "@nivasgo/api-client";
+import {
+  formatDate,
+  formatDayMonth,
+  formatPaise,
+  formatTime,
+  freshnessText,
+  t,
+  type Locale,
+  type MessageKey,
+} from "@nivasgo/i18n";
+import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { logoutAction } from "@/app/login/actions";
-import { ApiStatus } from "@/components/ApiStatus";
-import { LanguageSwitch } from "@/components/LanguageSwitch";
-import { PhotoUploader } from "@/components/PhotoUploader";
+import { OpButton } from "@/components/owner/OpButton";
+import { OwnerShell } from "@/components/owner/OwnerShell";
+import { Alert, Card, Kpi, PageHeader, btn } from "@/components/owner/ui";
 import { getLocale } from "@/lib/locale";
+import { ownerContext } from "@/lib/owner";
 
-export const metadata: Metadata = { title: "NivasGo Owner", robots: { index: false } };
-
-function PhotoCard({ photo, locale }: { photo: Photo; locale: Locale }) {
-  const status =
-    photo.status === "rejected"
-      ? t(locale, "photo.rejected", { reason: photo.rejection_reason ?? "" })
-      : t(locale, photo.status === "approved" ? "photo.approved" : "photo.pending");
-  return (
-    <figure className="overflow-hidden rounded-card border border-line bg-ground">
-      <div className="aspect-[4/3] bg-[#E9E7E1]">
-        {photo.url && (
-          // eslint-disable-next-line @next/next/no-img-element -- presigned/CDN URLs, not optimizable
-          <img
-            src={photo.url}
-            alt={t(locale, `photo.label.${photo.label}`)}
-            className="size-full object-cover"
-          />
-        )}
-      </div>
-      <figcaption className="flex items-center justify-between gap-2 px-3 py-2 text-caption">
-        <span>{t(locale, `photo.label.${photo.label}`)}</span>
-        <span
-          className={
-            photo.status === "approved"
-              ? "text-available"
-              : photo.status === "rejected"
-                ? "text-danger"
-                : "rounded-chip bg-warn-bg px-2 text-warn-text"
-          }
-        >
-          {status}
-        </span>
-      </figcaption>
-    </figure>
-  );
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "oc.nav.dashboard"), robots: { index: false } };
 }
 
-// Owner console (shell + listing photos). Chrome follows docs/design/screens/owner/Dashboard.dc.html.
-export default async function OwnerPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ p?: string }>;
-}) {
+function greeting(locale: Locale, name: string): string {
+  const hour = Number(
+    new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      hour: "numeric",
+      hour12: false,
+    }).format(new Date()),
+  );
+  const key: MessageKey =
+    hour < 12 ? "oc.greeting.morning" : hour < 17 ? "oc.greeting.afternoon" : "oc.greeting.evening";
+  return t(locale, key, { name });
+}
+
+function weekText(locale: Locale, w: Dashboard["this_week"][number]): string {
+  const room = w.room_label ? `${w.room_label}${w.bed_label ?? ""}` : "";
+  if (w.kind === "document_expiring")
+    return t(locale, "oc.week.document_expiring", {
+      doc: t(locale, `check.${w.detail}` as MessageKey),
+    });
+  return t(locale, `oc.week.${w.kind}` as MessageKey, { room, name: w.first_name ?? "" }).trim();
+}
+
+// Owner dashboard (docs/design/screens/owner/Dashboard.dc.html).
+export default async function OwnerDashboard() {
   const locale = await getLocale();
-  const user = await currentUser(WEB_SESSION);
-  if (!user) redirect("/login?next=/owner");
-  const isOperator = hasRole(user, "owner", "warden", "staff");
+  const ctx = await ownerContext("/owner");
+  const p = ctx.property;
+  if (!ctx.canManage) {
+    redirect("/owner/beds");
+  }
   const client = await sessionClient(WEB_SESSION);
-  const properties = isOperator ? ((await listProperties({ client })).data ?? []) : [];
-  const { p } = await searchParams;
-  const selected = properties.find((x) => x.id === p) ?? properties[0];
-  const photos = selected
-    ? ((await propertyPhotos({ client, path: { property_id: selected.id } })).data ?? [])
-    : [];
-  const canUpload = hasRole(user, "owner", "warden");
+  const [{ data: d }, { data: reqs }] = p
+    ? await Promise.all([
+        dashboard({ client, path: { property_id: p.id } }),
+        ownerRequests({ client, query: { state: "open", property_id: p.id, limit: 5 } }),
+      ])
+    : [{ data: undefined }, { data: undefined }];
+  const name = (ctx.user.name ?? "").split(" ")[0] ?? "";
+  const now = new Date();
+  const waiting = (reqs?.items ?? []).filter(
+    (r) => r.status === "requested" || r.status === "new_time_proposed",
+  );
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#F6F5F1] md:flex-row">
-      <nav
-        aria-label="Owner console"
-        className="flex flex-col gap-4 bg-teal-900 p-5 text-[#DCE9E6] md:w-60"
-      >
-        <div className="flex items-center gap-2">
-          <span className="size-7 rounded-control bg-[#F2B35E]" aria-hidden />
-          <b className="text-[18px] text-ground">NivasGo</b>
-          <span className="text-[11px] text-[#9FC2BC]">Owner</span>
-        </div>
-        {properties.length > 0 && (
-          <div className="flex flex-col gap-1">
-            <span className="text-[11px] text-[#9FC2BC]">{t(locale, "owner.properties")}</span>
-            {properties.map((x) => (
-              <Link
-                key={x.id}
-                href={`/owner?p=${x.id}`}
-                className={`rounded-control px-2.5 py-2 text-[13px] no-underline ${
-                  x.id === selected?.id
-                    ? "bg-[#1E524C] font-semibold text-ground"
-                    : "text-[#DCE9E6]"
-                }`}
-              >
-                {x.name}
-                <span className="block text-[11px] text-[#9FC2BC]">{x.locality}</span>
-              </Link>
-            ))}
-          </div>
-        )}
-      </nav>
-      <main className="flex flex-1 flex-col gap-5 p-6 md:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-[22px] font-bold">{t(locale, "owner.title")}</h1>
-            <p className="text-caption text-ink-600" data-testid="logged-in-as">
-              {t(locale, "login.loggedInAs", { name: user.name ?? user.phone })} ·{" "}
-              {user.grants.map((g) => g.role).join(", ")}
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            {hasRole(user, "owner", "warden") && (
-              <Link
-                href="/owner/requests"
-                className="flex h-9 items-center rounded-control bg-teal-700 px-3 font-semibold text-ground no-underline hover:text-ground"
-              >
-                {t(locale, "owner.requestsTitle")}
-              </Link>
-            )}
-            <LanguageSwitch current={locale} label={t(locale, "language.switch")} />
-            <form action={logoutAction}>
-              <button
-                type="submit"
-                className="h-9 rounded-control border border-line-input bg-ground px-3"
-              >
-                {t(locale, "logout")}
-              </button>
-            </form>
-          </div>
-        </div>
-        <ApiStatus locale={locale} />
-        {!isOperator && <p className="text-ink-600">{t(locale, "owner.noAccess")}</p>}
-        {selected && (
-          <section className="flex flex-col gap-3">
-            <h2 className="text-[18px] font-bold">
-              {t(locale, "owner.photos")} · {selected.name}
-            </h2>
-            {canUpload && <PhotoUploader propertyId={selected.id} locale={locale} />}
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              {photos.map((photo) => (
-                <PhotoCard key={photo.id} photo={photo} locale={locale} />
-              ))}
+    <OwnerShell ctx={ctx} locale={locale} active="dashboard" badge={{ requests: d?.open_requests }}>
+      <PageHeader title={greeting(locale, name)} sub={formatDate(now)} />
+      {!p ? (
+        <Card>
+          <p>{t(locale, "oc.noProperty")}</p>
+        </Card>
+      ) : !d ? (
+        <Alert tone="error">{t(locale, "search.error")}</Alert>
+      ) : (
+        <>
+          {d.hides_on && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-warn-bg p-4 text-warn-text">
+              <span>
+                {new Date(d.hides_on) < now
+                  ? t(locale, "oc.freshness.hidden")
+                  : t(locale, "oc.freshness.warn", {
+                      when: d.last_verified_at
+                        ? freshnessText(locale, d.last_verified_at).toLowerCase()
+                        : "",
+                      date: formatDayMonth(d.hides_on),
+                    })}
+              </span>
+              <OpButton
+                op={{ op: "confirm_vacancy", propertyId: p.id }}
+                label={t(locale, "oc.confirmBeds", { count: d.available_beds })}
+                done={t(locale, "oc.confirmed")}
+                locale={locale}
+              />
             </div>
-          </section>
-        )}
-      </main>
-    </div>
+          )}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <Kpi
+              label={t(locale, "oc.kpi.occupancy")}
+              value={`${d.occupied_beds} / ${d.total_beds}`}
+              detail={t(locale, "oc.kpi.occupancyDetail", {
+                percent: d.total_beds ? Math.round((100 * d.occupied_beds) / d.total_beds) : 0,
+                notices: d.on_notice,
+              })}
+            />
+            <Kpi
+              label={t(locale, "oc.kpi.available")}
+              value={d.available_beds}
+              tone="ok"
+              detail={t(locale, "oc.kpi.availableDetail", { held: d.held_beds })}
+            />
+            <Kpi
+              label={t(locale, "oc.kpi.pending")}
+              value={formatPaise(d.pending_rent_paise)}
+              tone={d.pending_rent_paise ? "warn" : undefined}
+              detail={t(locale, "oc.kpi.pendingDetail", {
+                count: d.residents_with_pending,
+                due: formatPaise(d.rent_due_this_month_paise),
+              })}
+            />
+            <Kpi
+              label={t(locale, "oc.kpi.badge")}
+              value={d.verified ? t(locale, "oc.badge.active") : t(locale, "oc.badge.inactive")}
+              tone={d.verified ? "ok" : "warn"}
+              detail={
+                d.verified ? undefined : (
+                  <Link href="/owner/compliance">{t(locale, "oc.badge.fix")}</Link>
+                )
+              }
+            />
+          </div>
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_380px]">
+            <Card
+              title={t(locale, "oc.requestsWaiting")}
+              actions={<Link href="/owner/requests">{t(locale, "oc.viewAll")}</Link>}
+            >
+              {waiting.length === 0 ? (
+                <p className="text-ink-600">{t(locale, "owner.noRequests")}</p>
+              ) : (
+                <ul className="flex flex-col divide-y divide-line">
+                  {waiting.map((r) => (
+                    <li
+                      key={r.id}
+                      className="flex flex-wrap items-center justify-between gap-2 py-2"
+                    >
+                      <span>
+                        <b>{r.tenant_first_name}</b>
+                        <span className="block text-caption text-ink-600">
+                          {t(locale, `request.kind.${r.kind}` as MessageKey)} ·{" "}
+                          {r.kind === "visit" && r.slot_at
+                            ? `${formatDate(new Date(r.slot_at))}, ${formatTime(new Date(r.slot_at))}`
+                            : r.move_in_date
+                              ? `${t(locale, "moveIn")} ${formatDayMonth(r.move_in_date)}`
+                              : ""}
+                        </span>
+                      </span>
+                      <Link href="/owner/requests" className={btn.secondary}>
+                        {t(locale, "owner.requestsTitle")}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+            <div className="flex flex-col gap-4">
+              <Card
+                title={t(locale, "oc.topPending")}
+                actions={
+                  d.top_pending.length > 0 ? (
+                    <OpButton
+                      op={{ op: "remind", propertyId: p.id }}
+                      label={t(locale, "oc.remindAll")}
+                      kind="secondary"
+                      done={t(locale, "oc.reminded", { count: d.residents_with_pending })}
+                      locale={locale}
+                    />
+                  ) : undefined
+                }
+              >
+                {d.top_pending.length === 0 ? (
+                  <p className="text-ink-600">{t(locale, "oc.pay.empty")}</p>
+                ) : (
+                  <ul className="flex flex-col gap-2">
+                    {d.top_pending.map((x) => (
+                      <li key={x.stay_id} className="flex justify-between gap-2">
+                        <span>
+                          {t(locale, "oc.room", { label: `${x.room_label}${x.bed_label}` })} ·{" "}
+                          {x.first_name}
+                        </span>
+                        <b>{formatPaise(x.pending_rent_paise)}</b>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Card>
+              <Card title={t(locale, "oc.thisWeek")}>
+                {d.this_week.length === 0 ? (
+                  <p className="text-ink-600">{t(locale, "oc.nothingThisWeek")}</p>
+                ) : (
+                  <ul className="flex flex-col gap-2">
+                    {d.this_week.map((w, i) => (
+                      <li key={i} className="flex justify-between gap-2">
+                        <span>{weekText(locale, w)}</span>
+                        <span className="text-ink-600">
+                          {w.date === new Date().toISOString().slice(0, 10)
+                            ? t(locale, "oc.today")
+                            : formatDayMonth(w.date)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Card>
+            </div>
+          </div>
+        </>
+      )}
+    </OwnerShell>
   );
 }

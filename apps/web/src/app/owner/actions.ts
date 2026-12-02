@@ -1,42 +1,327 @@
 "use server";
 
-import { completeUpload, createUpload, problemCode, type UploadTicket } from "@nivasgo/api-client";
-import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
+import {
+  addBed,
+  addCctvCheck,
+  addDocument,
+  completeUpload,
+  confirmVacancy,
+  createRoleGrant,
+  createRoom,
+  createUpload,
+  deletePhoto,
+  editBed,
+  editPhoto,
+  editProperty,
+  editRoom,
+  geocodeAddress,
+  giveNotice,
+  moveIn,
+  moveOut,
+  onboardOwner,
+  problemCode,
+  publishListing,
+  remindPendingRent,
+  revokeRoleGrant,
+  setPoliceVerification,
+  setVisitHours,
+  startMoveInConsent,
+  verifyMoveInConsent,
+  type EditPropertyData,
+  type MoveInData,
+  type MoveOutData,
+  type OnboardOwnerData,
+  type UploadTicket,
+} from "@nivasgo/api-client";
+import { WEB_SESSION, currentUser, sessionClient } from "@nivasgo/web-session";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { OWNER_PROPERTY_COOKIE } from "@/lib/owner";
 
 type Label = "room" | "bathroom" | "food" | "building" | "other";
+type Purpose =
+  "listing_photo" | "compliance_doc" | "id_document" | "cctv_photo" | "deduction_photo";
 export type TicketResult = { ok: true; ticket: UploadTicket } | { ok: false; code: string };
-export type CompleteResult = { ok: true } | { ok: false; code: string };
+export type OpResult<T = undefined> = { ok: true; data?: T } | { ok: false; code: string };
 
-/** Step 1: ask the API for a presigned PUT. The browser then uploads straight to storage. */
+const fail = (error: unknown): { ok: false; code: string } => ({
+  ok: false,
+  code: problemCode(error),
+});
+
+async function client() {
+  if (!(await currentUser(WEB_SESSION))) return null;
+  return sessionClient(WEB_SESSION);
+}
+
+/** Step 1 of an upload: a presigned PUT for the browser (file goes straight to storage). */
+export async function createUploadAction(input: {
+  purpose: Purpose;
+  contentType: string;
+  size: number;
+  propertyId?: string;
+  residentId?: string;
+  docKind?: string;
+}): Promise<TicketResult> {
+  const c = await client();
+  if (!c) return { ok: false, code: "unauthenticated" };
+  const { data, error } = await createUpload({
+    client: c,
+    body: {
+      purpose: input.purpose,
+      content_type: input.contentType,
+      size_bytes: input.size,
+      property_id: input.propertyId ?? null,
+      resident_id: input.residentId ?? null,
+      doc_kind: input.docKind ?? null,
+    },
+  });
+  return data ? { ok: true, ticket: data } : fail(error);
+}
+
+/** Step 3: the API checks the file (and for photos strips EXIF/GPS and converts to WebP). */
+export async function completeUploadAction(uploadId: string, label?: Label): Promise<OpResult> {
+  const c = await client();
+  if (!c) return { ok: false, code: "unauthenticated" };
+  const { data, error } = await completeUpload({
+    client: c,
+    path: { upload_id: uploadId },
+    body: label ? { label } : {},
+  });
+  if (!data) return fail(error);
+  revalidatePath("/owner", "layout");
+  return { ok: true };
+}
+
+// Kept for the existing photo uploader component.
 export async function createPhotoUploadAction(
   propertyId: string,
   contentType: string,
   size: number,
-): Promise<TicketResult> {
-  const { data, error } = await createUpload({
-    client: await sessionClient(WEB_SESSION),
-    body: {
-      purpose: "listing_photo",
-      content_type: contentType,
-      size_bytes: size,
-      property_id: propertyId,
-    },
-  });
-  return data ? { ok: true, ticket: data } : { ok: false, code: problemCode(error) };
+) {
+  return createUploadAction({ purpose: "listing_photo", contentType, size, propertyId });
+}
+export async function completePhotoUploadAction(uploadId: string, label: Label) {
+  return completeUploadAction(uploadId, label);
 }
 
-/** Step 3: the API checks the file, strips EXIF/GPS, converts to WebP; status becomes pending. */
-export async function completePhotoUploadAction(
-  uploadId: string,
-  label: Label,
-): Promise<CompleteResult> {
-  const { data, error } = await completeUpload({
-    client: await sessionClient(WEB_SESSION),
-    path: { upload_id: uploadId },
-    body: { label },
-  });
-  if (!data) return { ok: false, code: problemCode(error) };
-  revalidatePath("/owner");
+export type OwnerOp =
+  | { op: "confirm_vacancy"; propertyId: string }
+  | { op: "remind"; propertyId: string }
+  | { op: "edit_property"; propertyId: string; body: EditPropertyData["body"] }
+  | { op: "publish"; propertyId: string; listed: boolean }
+  | {
+      op: "visit_hours";
+      propertyId: string;
+      hours: { weekday: number; starts: string; ends: string }[];
+    }
+  | {
+      op: "add_room";
+      propertyId: string;
+      body: {
+        label: string;
+        floor: number;
+        sharing: number;
+        ac: boolean;
+        attached_bath: boolean;
+        monthly_rent_paise: number;
+      };
+      depositPaise?: number | null;
+    }
+  | { op: "edit_room"; roomId: string; body: Record<string, unknown> }
+  | { op: "add_bed"; roomId: string; label: string }
+  | { op: "bed_active"; bedId: string; active: boolean }
+  | { op: "notice"; stayId: string; date: string }
+  | { op: "police"; stayId: string; status: "not_started" | "submitted" | "verified" | "rejected" }
+  | { op: "photo"; photoId: string; label?: Label; sortOrder?: number }
+  | { op: "delete_photo"; photoId: string }
+  | {
+      op: "add_document";
+      propertyId: string;
+      body: {
+        doc_type: string;
+        doc_number: string;
+        issued_on: string;
+        expires_on?: string | null;
+        upload_id: string;
+      };
+    }
+  | { op: "cctv"; propertyId: string; total: number; working: number; uploadId: string }
+  | { op: "grant"; phone: string; role: "warden" | "staff"; operatorId: string }
+  | { op: "revoke"; grantId: string; reason: string };
+
+/** Every owner-console change goes through here; the API checks scope and roles and audits it. */
+export async function ownerOp(a: OwnerOp): Promise<OpResult> {
+  const c = await client();
+  if (!c) return { ok: false, code: "unauthenticated" };
+  let r: { data?: unknown; error?: unknown };
+  switch (a.op) {
+    case "confirm_vacancy":
+      r = await confirmVacancy({ client: c, path: { property_id: a.propertyId } });
+      break;
+    case "remind":
+      r = await remindPendingRent({ client: c, body: { property_id: a.propertyId } });
+      break;
+    case "edit_property":
+      r = await editProperty({ client: c, path: { property_id: a.propertyId }, body: a.body });
+      break;
+    case "publish":
+      r = await publishListing({
+        client: c,
+        path: { property_id: a.propertyId },
+        query: { listed: a.listed },
+      });
+      if (r.data && (r.data as { missing: string[] }).missing.length) {
+        return { ok: false, code: `missing_${(r.data as { missing: string[] }).missing[0]}` };
+      }
+      break;
+    case "visit_hours":
+      r = await setVisitHours({
+        client: c,
+        path: { property_id: a.propertyId },
+        body: { hours: a.hours },
+      });
+      break;
+    case "add_room": {
+      r = await createRoom({ client: c, path: { property_id: a.propertyId }, body: a.body });
+      const room = r.data as { id?: string } | undefined;
+      if (room?.id && a.depositPaise != null) {
+        await editRoom({
+          client: c,
+          path: { room_id: room.id },
+          body: { deposit_paise: a.depositPaise },
+        });
+      }
+      break;
+    }
+    case "edit_room":
+      r = await editRoom({ client: c, path: { room_id: a.roomId }, body: a.body });
+      break;
+    case "add_bed":
+      r = await addBed({ client: c, path: { room_id: a.roomId }, body: { label: a.label } });
+      break;
+    case "bed_active":
+      r = await editBed({ client: c, path: { bed_id: a.bedId }, body: { active: a.active } });
+      break;
+    case "notice":
+      r = await giveNotice({
+        client: c,
+        path: { stay_id: a.stayId },
+        body: { expected_move_out_date: a.date },
+      });
+      break;
+    case "police":
+      r = await setPoliceVerification({
+        client: c,
+        path: { stay_id: a.stayId },
+        body: { status: a.status },
+      });
+      break;
+    case "photo":
+      r = await editPhoto({
+        client: c,
+        path: { photo_id: a.photoId },
+        body: { label: a.label ?? null, sort_order: a.sortOrder ?? null },
+      });
+      break;
+    case "delete_photo":
+      r = await deletePhoto({ client: c, path: { photo_id: a.photoId } });
+      break;
+    case "add_document":
+      r = await addDocument({
+        client: c,
+        path: { property_id: a.propertyId },
+        body: a.body as Parameters<typeof addDocument>[0]["body"],
+      });
+      break;
+    case "cctv":
+      r = await addCctvCheck({
+        client: c,
+        path: { property_id: a.propertyId },
+        body: { cameras_total: a.total, cameras_working: a.working, upload_id: a.uploadId },
+      });
+      break;
+    case "grant":
+      r = await createRoleGrant({
+        client: c,
+        body: { phone: a.phone, role: a.role, operator_id: a.operatorId },
+      });
+      break;
+    case "revoke":
+      r = await revokeRoleGrant({
+        client: c,
+        path: { grant_id: a.grantId },
+        body: { reason: a.reason },
+      });
+      break;
+  }
+  if (!r.data) return fail(r.error);
+  revalidatePath("/owner", "layout");
   return { ok: true };
+}
+
+export async function geocodeAction(propertyId: string, address: string) {
+  const c = await client();
+  if (!c) return [];
+  const { data } = await geocodeAddress({
+    client: c,
+    path: { property_id: propertyId },
+    body: { address },
+  });
+  return data ?? [];
+}
+
+export async function startConsentAction(propertyId: string, phone: string, language: "en" | "te") {
+  const c = await client();
+  if (!c) return { ok: false as const, code: "unauthenticated" };
+  const { data, error } = await startMoveInConsent({
+    client: c,
+    body: { property_id: propertyId, phone, language },
+  });
+  return data ? { ok: true as const, challengeId: data.challenge_id } : fail(error);
+}
+
+export async function verifyConsentAction(challengeId: string, code: string): Promise<OpResult> {
+  const c = await client();
+  if (!c) return { ok: false, code: "unauthenticated" };
+  const { data, error } = await verifyMoveInConsent({
+    client: c,
+    path: { challenge_id: challengeId },
+    body: { code },
+  });
+  return data ? { ok: true } : fail(error);
+}
+
+export async function moveInAction(body: MoveInData["body"]): Promise<OpResult<string>> {
+  const c = await client();
+  if (!c) return { ok: false, code: "unauthenticated" };
+  const { data, error } = await moveIn({ client: c, body });
+  if (!data) return fail(error);
+  revalidatePath("/owner", "layout");
+  return { ok: true, data: data.id };
+}
+
+export async function moveOutAction(stayId: string, body: MoveOutData["body"]): Promise<OpResult> {
+  const c = await client();
+  if (!c) return { ok: false, code: "unauthenticated" };
+  const { data, error } = await moveOut({ client: c, path: { stay_id: stayId }, body });
+  if (!data) return fail(error);
+  revalidatePath("/owner", "layout");
+  return { ok: true };
+}
+
+/** Creates the operator and first PG, then goes straight to the rooms page (server-side redirect). */
+export async function onboardAction(body: OnboardOwnerData["body"]): Promise<OpResult> {
+  const c = await client();
+  if (!c) return { ok: false, code: "unauthenticated" };
+  const { data, error } = await onboardOwner({ client: c, body });
+  if (!data) return fail(error);
+  // Same preference cookie the PG switcher writes (a PG id, not a secret).
+  (await cookies()).set(OWNER_PROPERTY_COOKIE, data.property_id, {
+    path: "/",
+    sameSite: "lax",
+    maxAge: 31_536_000,
+  });
+  redirect("/owner/rooms?welcome=1");
 }

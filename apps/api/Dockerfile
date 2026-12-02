@@ -9,6 +9,10 @@ ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
     PATH=/opt/venv/bin:$PATH \
     PYTHONUNBUFFERED=1
 
+# PDFs (receipts, registers) are rendered with WeasyPrint: Pango + HarfBuzz shape Telugu correctly;
+# Noto fonts cover English and Telugu.
+RUN apt-get update  && apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0       fonts-noto-core  && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /srv
 # Production builds skip dev tools; docker-compose (dev) passes UV_SYNC_ARGS="" to include pytest/ruff.
 ARG UV_SYNC_ARGS="--no-dev"
