@@ -5,12 +5,16 @@ import {
   requestVisit,
   updateMe,
   visitSlots,
+  type BookingIn,
+  type Client,
+  type VisitIn,
 } from "@nivasgo/api-client";
 import { errorMessage, formatDate, formatPaise, formatTime, type MessageKey } from "@nivasgo/i18n";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Switch, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { CodeInput, EmailInput, Field, MobileInput, TermsSwitch } from "@/auth-fields";
 import { publicApi, useApi } from "@/data";
 import { useLocale } from "@/locale";
 import { useSession } from "@/session";
@@ -20,11 +24,12 @@ import { Button, Chip, StateView, Txt } from "@/ui";
 const istDay = (iso: string) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date(iso));
 
-// Schedule visit / Request to book (docs/design/screens/tenant/Request.dc.html).
+// Schedule visit / Request to book (docs/design/screens/tenant/Request.dc.html). Not logged in: "Log in"
+// or "Continue as guest" (name, mobile, email; the mobile's code on this screen; no session kept).
 export default function RequestScreen() {
   const { slug, type } = useLocalSearchParams<{ slug: string; type?: string }>();
   const { locale, tr } = useLocale();
-  const { user, withAuth } = useSession();
+  const { user, withAuth, requestCode, guestRequest } = useSession();
   const listing = useApi(() => getListing({ client: publicApi, path: { slug } }), `l:${slug}`);
   const slotsQ = useApi(() => visitSlots({ client: publicApi, path: { slug } }), `s:${slug}`);
   const open = useApi(
@@ -47,15 +52,37 @@ export default function RequestScreen() {
   const [occupation, setOccupation] = useState("");
   const [consent, setConsent] = useState(false);
   const [now] = useState(() => Date.now()); // fixed when the screen opens
+  const [asGuest, setAsGuest] = useState(false);
+  const [g, setG] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    code: "",
+    terms: false,
+    sent: false,
+  });
+  const [guestDone, setGuestDone] = useState<string | null>(null);
 
-  if (!user) {
+  if (guestDone) {
+    return (
+      <SafeAreaView style={s.screen}>
+        <View style={s.pad} accessibilityLiveRegion="polite">
+          <Txt weight="bold" size={20} accessibilityRole="header">
+            {tr("guest.sentTitle")}
+          </Txt>
+          <Txt>{tr("guest.saved", { phone: `+91 XXXXX X${guestDone}` })}</Txt>
+          <Button label={tr("login")} onPress={() => router.replace("/login")} />
+        </View>
+      </SafeAreaView>
+    );
+  }
+  if (!user && !asGuest) {
     return (
       <SafeAreaView style={s.screen}>
         <View style={s.pad}>
-          <Txt weight="bold" size={20}>
-            {tr("request.loginTitle")}
-          </Txt>
+          <Txt>{tr("guest.choose")}</Txt>
           <Button label={tr("login")} onPress={() => router.push("/login")} />
+          <Button label={tr("guest.continue")} kind="secondary" onPress={() => setAsGuest(true)} />
         </View>
       </SafeAreaView>
     );
@@ -76,7 +103,71 @@ export default function RequestScreen() {
   const moveInIso = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(moveIn);
 
   const done = () => router.replace("/bookings");
+
+  /** Guest: first the code to the mobile, then verify + send the request (session ended at once). */
+  const submitAsGuest = async (request: { visit: VisitIn } | { booking: BookingIn }) => {
+    if (g.name.trim().length < 2 || g.phone.length !== 10 || !g.email.trim()) {
+      return setError(errorMessage(locale, "validation_failed"));
+    }
+    if (!g.terms) return setError(errorMessage(locale, "terms_not_accepted"));
+    setBusy(true);
+    setError(null);
+    const phone = `+91${g.phone}`;
+    if (!g.sent) {
+      const r = await requestCode(phone, locale);
+      setBusy(false);
+      if (r) setError(errorMessage(locale, r.code, r.retryAfter));
+      else setG({ ...g, sent: true });
+      return;
+    }
+    const send = (client: Client) =>
+      "visit" in request
+        ? requestVisit({ client, body: request.visit })
+        : requestBooking({ client, body: request.booking });
+    const r = await guestRequest(
+      {
+        phone,
+        code: g.code,
+        name: g.name.trim(),
+        email: g.email.trim(),
+        acceptTerms: g.terms,
+        language: locale,
+      },
+      send,
+    );
+    setBusy(false);
+    if (r) setError(errorMessage(locale, r.code));
+    else setGuestDone(g.phone.slice(-4));
+  };
+
   const submit = async () => {
+    if (!user) {
+      if (tab === "visit") {
+        if (!slot) return setError(errorMessage(locale, "slot_unavailable"));
+        return submitAsGuest({
+          visit: {
+            property_id: l.id,
+            slot_at: slot,
+            mode: video ? "video" : "in_person",
+            note: note || null,
+          },
+        });
+      }
+      if (!consent) return setError(tr("book.consentNeeded"));
+      if (!chosen) return;
+      return submitAsGuest({
+        booking: {
+          property_id: l.id,
+          sharing: chosen.sharing,
+          ac: chosen.ac,
+          attached_bath: chosen.attached_bath,
+          move_in_date: moveInIso,
+          stay_months: stay,
+          occupation: occupation || null,
+          share_consent: true,
+        },
+      });
+    }
     setBusy(true);
     setError(null);
     let code: string | null = null;
@@ -286,7 +377,36 @@ export default function RequestScreen() {
             </View>
           </>
         )}
-        {!user.name && (
+        {!user && (
+          <View style={s.guest}>
+            <Txt weight="bold">{tr("guest.details")}</Txt>
+            <Txt size={12} tone="muted">
+              {tr("guest.detailsHelp")}
+            </Txt>
+            <Field
+              label="signup.name"
+              value={g.name}
+              onChangeText={(name) => setG({ ...g, name })}
+              maxLength={80}
+            />
+            <MobileInput
+              value={g.phone}
+              onChange={(phone) => setG({ ...g, phone })}
+              editable={!g.sent}
+            />
+            <EmailInput value={g.email} onChange={(email) => setG({ ...g, email })} />
+            <TermsSwitch value={g.terms} onChange={(terms) => setG({ ...g, terms })} />
+            {g.sent && (
+              <>
+                <Txt size={12} tone="muted">
+                  {tr("login.codeSent", { phone: `+91 ${g.phone}` })}
+                </Txt>
+                <CodeInput value={g.code} onChange={(code) => setG({ ...g, code })} />
+              </>
+            )}
+          </View>
+        )}
+        {user && !user.name && (
           <TextInput
             value={name}
             onChangeText={setName}
@@ -304,16 +424,20 @@ export default function RequestScreen() {
         )}
         <Button
           label={
-            tab === "visit"
-              ? slot
-                ? tr("visit.submit", {
-                    when: `${formatDate(new Date(slot))}, ${formatTime(new Date(slot))}`,
-                  })
-                : tr("visit.pickTime")
-              : tr("requestToBook")
+            !user && !g.sent
+              ? tr("login.sendOtp")
+              : tab === "visit"
+                ? slot
+                  ? tr("visit.submit", {
+                      when: `${formatDate(new Date(slot))}, ${formatTime(new Date(slot))}`,
+                    })
+                  : tr("visit.pickTime")
+                : tr("requestToBook")
           }
           onPress={submit}
-          disabled={busy || (tab === "visit" ? !slot : !chosen)}
+          disabled={
+            busy || (tab === "visit" ? !slot : !chosen) || (!user && g.sent && g.code.length !== 6)
+          }
         />
       </ScrollView>
     </SafeAreaView>
@@ -334,4 +458,5 @@ const s = StyleSheet.create({
     color: color["ink-900"],
   },
   summary: { backgroundColor: color["ground-muted"], borderRadius: 10, padding: 12, gap: 4 },
+  guest: { borderWidth: 1, borderColor: color.line, borderRadius: 10, padding: 12, gap: 10 },
 });

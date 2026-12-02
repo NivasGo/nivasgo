@@ -29,3 +29,15 @@ def hit(conn: psycopg.Connection, bucket: str, key: str, limit: tuple[int, int])
         retry_after = max(1, math.ceil(oldest_s + window - float(row["now_s"])))
         raise ApiError(429, "rate_limited", retry_after=retry_after)
     conn.execute("INSERT INTO rate_limit_events (bucket, key_hash) VALUES (%s, %s)", (bucket, h))
+
+
+def count(conn: psycopg.Connection, bucket: str, key: str, window: int) -> int:
+    """Events recorded for `key` in the last `window` seconds (without recording one)."""
+    return conn.execute(
+        """SELECT count(*) AS n FROM rate_limit_events
+           WHERE bucket = %s AND key_hash = %s AND created_at > now() - make_interval(secs => %s)""",
+        (bucket, key_hash(bucket, key), window)).fetchone()["n"]
+
+
+def record(conn: psycopg.Connection, bucket: str, key: str) -> None:
+    conn.execute("INSERT INTO rate_limit_events (bucket, key_hash) VALUES (%s, %s)", (bucket, key_hash(bucket, key)))

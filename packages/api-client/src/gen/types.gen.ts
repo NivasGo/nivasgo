@@ -401,6 +401,10 @@ export type AdminUser = {
      */
     email: string | null;
     /**
+     * Email Verified
+     */
+    email_verified: boolean;
+    /**
      * Language
      */
     language: string;
@@ -950,6 +954,54 @@ export type Contact = {
 };
 
 /**
+ * ContactCodeIn
+ *
+ * The new mobile number or email address.
+ */
+export type ContactCodeIn = {
+    /**
+     * Phone
+     *
+     * Indian mobile number in E.164
+     */
+    phone?: string | null;
+    /**
+     * Email
+     *
+     * Email address
+     */
+    email?: string | null;
+    /**
+     * Password
+     *
+     * Adding an email to an account with no password: set one too
+     */
+    password?: string | null;
+};
+
+/**
+ * ContactVerifyIn
+ */
+export type ContactVerifyIn = {
+    /**
+     * Phone
+     *
+     * Indian mobile number in E.164
+     */
+    phone?: string | null;
+    /**
+     * Email
+     *
+     * Email address
+     */
+    email?: string | null;
+    /**
+     * Code
+     */
+    code: string;
+};
+
+/**
  * CoverPhoto
  */
 export type CoverPhoto = {
@@ -1254,6 +1306,16 @@ export type DocumentStatus = {
 };
 
 /**
+ * Done
+ */
+export type Done = {
+    /**
+     * Status
+     */
+    status: 'sent' | 'reset';
+};
+
+/**
  * ErasureIn
  */
 export type ErasureIn = {
@@ -1383,6 +1445,56 @@ export type FinanceSummary = {
      * PAYMENTS_PROVIDER for new orders
      */
     provider: string;
+};
+
+/**
+ * FinishIn
+ */
+export type FinishIn = {
+    /**
+     * Signup Token
+     */
+    signup_token: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Client
+     */
+    client: 'web' | 'mobile';
+    /**
+     * Language
+     */
+    language?: 'en' | 'te';
+    /**
+     * Accept Terms
+     *
+     * Must be true: accepts the current terms of use and privacy notice
+     */
+    accept_terms: boolean;
+    /**
+     * Email
+     *
+     * Optional (owners give one); a code and link are sent to it
+     */
+    email?: string | null;
+    /**
+     * Password
+     *
+     * Required with an email (email login)
+     */
+    password?: string | null;
+};
+
+/**
+ * ForgotIn
+ */
+export type ForgotIn = {
+    /**
+     * Email
+     */
+    email: string;
 };
 
 /**
@@ -1633,6 +1745,26 @@ export type LedgerEntry = {
      * Created At
      */
     created_at: string;
+};
+
+/**
+ * LinkIn
+ */
+export type LinkIn = {
+    /**
+     * Token
+     */
+    token: string;
+};
+
+/**
+ * LinkResult
+ */
+export type LinkResult = {
+    /**
+     * Status
+     */
+    status: 'verified';
 };
 
 /**
@@ -2242,6 +2374,22 @@ export type Me = {
      */
     name: string | null;
     /**
+     * Email
+     *
+     * Verified, or waiting for verification (see email_verified)
+     */
+    email: string | null;
+    /**
+     * Email Verified
+     */
+    email_verified: boolean;
+    /**
+     * Has Password
+     *
+     * Email login is possible once the email is verified too
+     */
+    has_password: boolean;
+    /**
      * Language
      */
     language: 'en' | 'te';
@@ -2819,7 +2967,7 @@ export type OtpRequestIn = {
 /**
  * OtpRequested
  *
- * Identical for known and unknown numbers.
+ * Identical whether or not the phone or email has an account.
  */
 export type OtpRequested = {
     /**
@@ -2860,6 +3008,10 @@ export type OtpVerifyIn = {
      * Language
      */
     language?: 'en' | 'te';
+    /**
+     * Sign-up and guest requests: create the account now (by mobile only), or log into the existing one
+     */
+    profile?: Profile | null;
 };
 
 /**
@@ -3189,6 +3341,50 @@ export type PaidBody = {
      * UPI reference or 'cash' note
      */
     reference: string;
+};
+
+/**
+ * PasswordIn
+ */
+export type PasswordIn = {
+    /**
+     * Password
+     *
+     * The new password (never logged)
+     */
+    password: string;
+    /**
+     * Current Password
+     *
+     * Confirms it's you in the same step (else a recent POST /me/reauth is needed)
+     */
+    current_password?: string | null;
+    /**
+     * Phone Code
+     *
+     * Instead of the current password: a code sent to your own mobile with POST /me/reauth/code
+     */
+    phone_code?: string | null;
+};
+
+/**
+ * PasswordLoginIn
+ */
+export type PasswordLoginIn = {
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Password
+     *
+     * Never logged, returned or audited
+     */
+    password: string;
+    /**
+     * Client
+     */
+    client: 'web' | 'admin' | 'mobile';
 };
 
 /**
@@ -3890,6 +4086,38 @@ export type Problem = {
 };
 
 /**
+ * Profile
+ *
+ * What a sign-up or guest form collects. Used only when the account is new, or to fill what an existing
+ * account lacks (a name; a password; an email, which gets a code + link, or a "you already have an
+ * account" email if another account verified it).
+ */
+export type Profile = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Email
+     *
+     * Saved unverified; a code and link are sent to it
+     */
+    email?: string | null;
+    /**
+     * Password
+     *
+     * Sign-up: required when an email is given (email login)
+     */
+    password?: string | null;
+    /**
+     * Purpose
+     *
+     * Guests give no password
+     */
+    purpose?: 'signup' | 'guest';
+};
+
+/**
  * ProfileIn
  */
 export type ProfileIn = {
@@ -4277,8 +4505,10 @@ export type PublishResult = {
     listed: boolean;
     /**
      * Missing
+     *
+     * owner_email: the business needs an owner with a verified email (and mobile)
      */
-    missing: Array<'rooms' | 'photos' | 'location'>;
+    missing: Array<'rooms' | 'photos' | 'location' | 'owner_email'>;
 };
 
 /**
@@ -4413,6 +4643,36 @@ export type ReasonIn = {
      * Shown to the person affected
      */
     reason: string;
+};
+
+/**
+ * ReauthIn
+ *
+ * Exactly one: your password, or the code sent to your current mobile.
+ */
+export type ReauthIn = {
+    /**
+     * Password
+     *
+     * Never logged
+     */
+    password?: string | null;
+    /**
+     * Phone Code
+     */
+    phone_code?: string | null;
+};
+
+/**
+ * ReauthResult
+ */
+export type ReauthResult = {
+    /**
+     * Reauth Until
+     *
+     * Sensitive changes are allowed from this session until then
+     */
+    reauth_until: string;
 };
 
 /**
@@ -4564,6 +4824,22 @@ export type RequestEvent = {
      * At
      */
     at: string;
+};
+
+/**
+ * ResetIn
+ */
+export type ResetIn = {
+    /**
+     * Token
+     */
+    token: string;
+    /**
+     * Password
+     *
+     * Never logged, returned or audited
+     */
+    password: string;
 };
 
 /**
@@ -5267,6 +5543,18 @@ export type ShortlistItem = {
 };
 
 /**
+ * ShortlistMergeIn
+ */
+export type ShortlistMergeIn = {
+    /**
+     * Property Ids
+     *
+     * Kept on the device before login
+     */
+    property_ids: Array<string>;
+};
+
+/**
  * ShortlistPage
  */
 export type ShortlistPage = {
@@ -5280,6 +5568,28 @@ export type ShortlistPage = {
      * Pass as `cursor` to get the next page; null on the last page
      */
     next_cursor: string | null;
+};
+
+/**
+ * SignupPending
+ */
+export type SignupPending = {
+    /**
+     * Signup Token
+     *
+     * Valid 15 minutes, once. Never log it.
+     */
+    signup_token: string;
+    /**
+     * Expires At
+     */
+    expires_at: string;
+    /**
+     * Needs
+     *
+     * What /auth/signup/finish still needs
+     */
+    needs: Array<'name'>;
 };
 
 /**
@@ -6011,6 +6321,24 @@ export type VerificationCheck = {
 };
 
 /**
+ * VerifyResult
+ */
+export type VerifyResult = {
+    /**
+     * Status
+     */
+    status: 'logged_in' | 'finish_account';
+    /**
+     * When logged in
+     */
+    auth?: AuthResult | null;
+    /**
+     * When the identifier has no account yet
+     */
+    signup?: SignupPending | null;
+};
+
+/**
  * VisitHour
  */
 export type VisitHour = {
@@ -6337,10 +6665,255 @@ export type VerifyOtpResponses = {
     /**
      * Successful Response
      */
-    200: AuthResult;
+    200: VerifyResult;
 };
 
 export type VerifyOtpResponse = VerifyOtpResponses[keyof VerifyOtpResponses];
+
+export type FinishSignupData = {
+    body: FinishIn;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/signup/finish';
+};
+
+export type FinishSignupErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type FinishSignupError = FinishSignupErrors[keyof FinishSignupErrors];
+
+export type FinishSignupResponses = {
+    /**
+     * Successful Response
+     */
+    200: AuthResult;
+};
+
+export type FinishSignupResponse = FinishSignupResponses[keyof FinishSignupResponses];
+
+export type VerifyEmailLinkData = {
+    body: LinkIn;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/email/verify-link';
+};
+
+export type VerifyEmailLinkErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type VerifyEmailLinkError = VerifyEmailLinkErrors[keyof VerifyEmailLinkErrors];
+
+export type VerifyEmailLinkResponses = {
+    /**
+     * Successful Response
+     */
+    200: LinkResult;
+};
+
+export type VerifyEmailLinkResponse = VerifyEmailLinkResponses[keyof VerifyEmailLinkResponses];
+
+export type PasswordLoginData = {
+    body: PasswordLoginIn;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/password/login';
+};
+
+export type PasswordLoginErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type PasswordLoginError = PasswordLoginErrors[keyof PasswordLoginErrors];
+
+export type PasswordLoginResponses = {
+    /**
+     * Successful Response
+     */
+    200: AuthResult;
+};
+
+export type PasswordLoginResponse = PasswordLoginResponses[keyof PasswordLoginResponses];
+
+export type ForgotPasswordData = {
+    body: ForgotIn;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/password/forgot';
+};
+
+export type ForgotPasswordErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ForgotPasswordError = ForgotPasswordErrors[keyof ForgotPasswordErrors];
+
+export type ForgotPasswordResponses = {
+    /**
+     * Successful Response
+     */
+    202: Done;
+};
+
+export type ForgotPasswordResponse = ForgotPasswordResponses[keyof ForgotPasswordResponses];
+
+export type ResetPasswordData = {
+    body: ResetIn;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/password/reset';
+};
+
+export type ResetPasswordErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ResetPasswordError = ResetPasswordErrors[keyof ResetPasswordErrors];
+
+export type ResetPasswordResponses = {
+    /**
+     * Successful Response
+     */
+    200: Done;
+};
+
+export type ResetPasswordResponse = ResetPasswordResponses[keyof ResetPasswordResponses];
 
 export type RefreshData = {
     body: RefreshIn;
@@ -6684,6 +7257,251 @@ export type UpdateMeResponses = {
 };
 
 export type UpdateMeResponse = UpdateMeResponses[keyof UpdateMeResponses];
+
+export type SendContactCodeData = {
+    body: ContactCodeIn;
+    path?: never;
+    query?: never;
+    url: '/v1/me/contact/code';
+};
+
+export type SendContactCodeErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SendContactCodeError = SendContactCodeErrors[keyof SendContactCodeErrors];
+
+export type SendContactCodeResponses = {
+    /**
+     * Successful Response
+     */
+    202: OtpRequested;
+};
+
+export type SendContactCodeResponse = SendContactCodeResponses[keyof SendContactCodeResponses];
+
+export type VerifyContactData = {
+    body: ContactVerifyIn;
+    path?: never;
+    query?: never;
+    url: '/v1/me/contact/verify';
+};
+
+export type VerifyContactErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type VerifyContactError = VerifyContactErrors[keyof VerifyContactErrors];
+
+export type VerifyContactResponses = {
+    /**
+     * Successful Response
+     */
+    200: Me;
+};
+
+export type VerifyContactResponse = VerifyContactResponses[keyof VerifyContactResponses];
+
+export type SetMyPasswordData = {
+    body: PasswordIn;
+    path?: never;
+    query?: never;
+    url: '/v1/me/password';
+};
+
+export type SetMyPasswordErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SetMyPasswordError = SetMyPasswordErrors[keyof SetMyPasswordErrors];
+
+export type SetMyPasswordResponses = {
+    /**
+     * Successful Response
+     */
+    200: Me;
+};
+
+export type SetMyPasswordResponse = SetMyPasswordResponses[keyof SetMyPasswordResponses];
+
+export type SendReauthCodeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/reauth/code';
+};
+
+export type SendReauthCodeErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SendReauthCodeError = SendReauthCodeErrors[keyof SendReauthCodeErrors];
+
+export type SendReauthCodeResponses = {
+    /**
+     * Successful Response
+     */
+    202: OtpRequested;
+};
+
+export type SendReauthCodeResponse = SendReauthCodeResponses[keyof SendReauthCodeResponses];
+
+export type ReauthenticateData = {
+    body: ReauthIn;
+    path?: never;
+    query?: never;
+    url: '/v1/me/reauth';
+};
+
+export type ReauthenticateErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ReauthenticateError = ReauthenticateErrors[keyof ReauthenticateErrors];
+
+export type ReauthenticateResponses = {
+    /**
+     * Successful Response
+     */
+    200: ReauthResult;
+};
+
+export type ReauthenticateResponse = ReauthenticateResponses[keyof ReauthenticateResponses];
 
 export type GetNotificationSettingsData = {
     body?: never;
@@ -8912,6 +9730,64 @@ export type SearchListingsResponses = {
 
 export type SearchListingsResponse = SearchListingsResponses[keyof SearchListingsResponses];
 
+export type ListingCardsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Ids
+         *
+         * Property ids, e.g. a shortlist kept on the device before login
+         */
+        ids: Array<string>;
+    };
+    url: '/v1/public/listings/cards';
+};
+
+export type ListingCardsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListingCardsError = ListingCardsErrors[keyof ListingCardsErrors];
+
+export type ListingCardsResponses = {
+    /**
+     * Response Listing Cards
+     *
+     * Successful Response
+     */
+    200: Array<ListingCard>;
+};
+
+export type ListingCardsResponse = ListingCardsResponses[keyof ListingCardsResponses];
+
 export type GetListingData = {
     body?: never;
     path: {
@@ -9231,6 +10107,55 @@ export type AddToShortlistResponses = {
 };
 
 export type AddToShortlistResponse = AddToShortlistResponses[keyof AddToShortlistResponses];
+
+export type MergeShortlistData = {
+    body: ShortlistMergeIn;
+    path?: never;
+    query?: never;
+    url: '/v1/me/shortlist/merge';
+};
+
+export type MergeShortlistErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type MergeShortlistError = MergeShortlistErrors[keyof MergeShortlistErrors];
+
+export type MergeShortlistResponses = {
+    /**
+     * Successful Response
+     */
+    200: ShortlistIds;
+};
+
+export type MergeShortlistResponse = MergeShortlistResponses[keyof MergeShortlistResponses];
 
 export type VisitSlotsData = {
     body?: never;
@@ -15180,13 +16105,19 @@ export type FindUserData = {
         'x-operator-id'?: string | null;
     };
     path?: never;
-    query: {
+    query?: {
         /**
          * Phone
          *
          * Exact phone number, E.164
          */
-        phone: string;
+        phone?: string | null;
+        /**
+         * Email
+         *
+         * Exact email address (any case)
+         */
+        email?: string | null;
     };
     url: '/v1/admin/users';
 };

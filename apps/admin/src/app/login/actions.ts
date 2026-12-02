@@ -58,9 +58,16 @@ export async function verifyOtpAction(
     client: createApiClient(apiUrl()),
     body: { phone: normalize(phone), code, client: "admin", accept_terms: acceptTerms, language },
   });
-  if (!data) return { ok: false, code: problemCode(error), retryAfter: retryAfter(error) };
-  await storeSession(ADMIN_SESSION, data);
-  return { ok: true, next: nextFor(data.me.mfa) };
+  // The admin console never creates accounts: an unknown number is refused like any non-admin one.
+  if (!data?.auth) {
+    return {
+      ok: false,
+      code: data ? "forbidden" : problemCode(error),
+      retryAfter: retryAfter(error),
+    };
+  }
+  await storeSession(ADMIN_SESSION, data.auth);
+  return { ok: true, next: nextFor(data.auth.me.mfa) };
 }
 
 export type Enrolment = { ok: true; qr: string; secret: string } | { ok: false; code: string };

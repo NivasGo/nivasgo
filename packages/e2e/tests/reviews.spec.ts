@@ -85,7 +85,7 @@ test("a resident reviews the stay, a moderator publishes it, the owner replies",
 
   // The resident (a NivasGo account with the same phone) writes the review on a phone.
   const tenant = await newPage(browser, { width: 390, height: 844 });
-  await loginWithOtp(tenant, WEB_URL, phone);
+  await loginWithOtp(tenant, WEB_URL, phone, { name: "Harika E2E" }); // as on the resident record
   await expect(tenant).not.toHaveURL(/\/login/);
   await tenant.goto(`${WEB_URL}/reviews`);
   await expect(tenant.getByText(PG)).toBeVisible();

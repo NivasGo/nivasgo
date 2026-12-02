@@ -90,6 +90,23 @@ NivasGo sends a signed payload per button and the webhook acts on the tap (owner
 Until a template id is set, that channel fails and the message falls back to the next channel
 (SMS → WhatsApp → email); if every channel fails it is recorded as undeliverable.
 
+**Accounts (ADR 0022).** Register: DLT + WhatsApp `account.phone_changed` and
+`account.password_changed` (en, te; sent to the account's number); the login OTP DLT template again (its
+text now says 10 minutes). Email only, through SES (no registration; check the sender domain is
+verified): `account.verify_email`, `account.exists`, `account.password_reset`, `account.login_cooldown`,
+`account.email_changed`, `account.password_changed`. The tenant updates `visit.confirmed`,
+`visit.new_time_proposed`, `visit.declined`, `visit.expired`, `booking.accepted`, `booking.declined`,
+`booking.confirmed`, `booking.cancelled` and `booking.expired` now end with "Details: {link}": register them
+again with the URL variable (DLT needs the domain whitelisted for URLs in SMS). `WEB_BASE_URL` must be the
+https web domain (request links, verify-email and reset-password links use it).
+
+| Variable                       | Kind | Default | Meaning                                                                    |
+| ------------------------------ | ---- | ------- | -------------------------------------------------------------------------- |
+| `ARGON2_TIME_COST`             | P    | `3`     | argon2id passes. Tune with `python -m scripts.tune_argon2` to ~100–250 ms. |
+| `ARGON2_MEMORY_KIB`            | P    | `65536` | argon2id memory (KiB). Old hashes are upgraded at the next login.          |
+| `ARGON2_PARALLELISM`           | P    | `4`     | argon2id lanes                                                             |
+| `PASSWORD_LOGIN_PER_IP_HOURLY` | P    | `60`    | Email + password attempts per IP per hour (plus 5 per email, then 15 min)  |
+
 ### Maps & geocoding (phase 3, `app/integrations/maps.py`)
 
 | Variable        | Kind | Values                                                                                                 |
@@ -170,9 +187,10 @@ The worker reconciles every 5 minutes: it asks the gateway about orders still op
 
 ## Mobile (`apps/mobile`)
 
-| Variable              | Kind | Value                                          |
-| --------------------- | ---- | ---------------------------------------------- |
-| `EXPO_PUBLIC_API_URL` | B    | `https://api.<domain>` (dev: your PC's LAN IP) |
+| Variable              | Kind | Value                                                                     |
+| --------------------- | ---- | ------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_API_URL` | B    | `https://api.<domain>` (dev: your PC's LAN IP)                            |
+| `EXPO_PUBLIC_WEB_URL` | B    | `https://<domain>` (owner sign-up continues to "List your PG" on the web) |
 
 ## Checklist before launch
 

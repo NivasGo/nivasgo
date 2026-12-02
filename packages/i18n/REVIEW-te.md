@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 1168 to review
+## UI strings (packages/i18n/src/te.ts): 1248 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -54,16 +54,16 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `home.searchPlaceholder` | Search locality, landmark or office | ప్రాంతం, ల్యాండ్‌మార్క్ లేదా ఆఫీస్ వెతకండి | |
 | `search` | Search | వెతకండి | |
 | `listYourPg` | List your PG | మీ PG ని జత చేయండి | |
-| `login` | Login | లాగిన్ | |
+| `login` | Log in | లాగిన్ అవ్వండి | |
 | `login.title` | Log in to NivasGo | NivasGo లో లాగిన్ అవ్వండి | |
 | `login.phone` | Mobile number | మొబైల్ నంబర్ | |
-| `login.sendOtp` | Send OTP | OTP పంపండి | |
+| `login.sendOtp` | Send code | కోడ్ పంపండి | |
 | `login.notYet` | Login is not enabled yet. | లాగిన్ ఇంకా అందుబాటులో లేదు. | |
 | `mode.tenant` | Find a bed | బెడ్ వెతకండి | |
 | `mode.owner` | I run a PG | నేను PG నడుపుతున్నాను | |
-| `login.codeSent` | We sent a 6-digit code to {phone}. It expires in 5 minutes. | {phone} కి 6 అంకెల కోడ్ పంపాము. ఇది 5 నిమిషాల్లో గడువు ముగుస్తుంది. | |
+| `login.codeSent` | We've sent a code to {phone}. It expires in 10 minutes. | {phone} కి కోడ్ పంపాము. ఇది 10 నిమిషాల్లో గడువు ముగుస్తుంది. | |
 | `login.code` | 6-digit code | 6 అంకెల కోడ్ | |
-| `login.verify` | Log in | లాగిన్ | |
+| `login.verify` | Verify | ధృవీకరించండి | |
 | `login.acceptTerms` | I agree to the Terms of use and Privacy policy | నేను వినియోగ నిబంధనలు మరియు గోప్యతా విధానాన్ని అంగీకరిస్తున్నాను | |
 | `login.changeNumber` | Change number | నంబర్ మార్చండి | |
 | `login.resend` | Send a new code | కొత్త కోడ్ పంపండి | |
@@ -778,7 +778,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `ob.city` | City | నగరం | |
 | `ob.terms` | I agree to the owner terms and will list only real, available beds. | యజమాని నిబంధనలకు అంగీకరిస్తున్నాను, నిజమైన ఖాళీ బెడ్లను మాత్రమే లిస్ట్ చేస్తాను. | |
 | `ob.submit` | Create my PG | నా PG సృష్టించండి | |
-| `ob.loginFirst` | Log in with your mobile number to list your PG. | మీ PGని లిస్ట్ చేయడానికి మొబైల్ నంబర్‌తో లాగిన్ అవ్వండి. | |
+| `ob.loginFirst` | Sign up or log in with your mobile number to list your PG. | మీ PGని జాబితా చేయడానికి మీ మొబైల్ నంబర్‌తో సైన్ అప్ చేయండి లేదా లాగిన్ అవ్వండి. | |
 | `ob.alreadyOwner` | You already run a PG on NivasGo. | మీరు ఇప్పటికే NivasGoలో PG నడుపుతున్నారు. | |
 | `ob.goConsole` | Go to the owner console | యజమాని కన్సోల్‌కు వెళ్లండి | |
 | `ob.yourPg` | Your first PG | మీ మొదటి PG | |
@@ -1177,6 +1177,86 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `dispute.waiting` | NivasGo support will reply soon. | NivasGo సహాయ బృందం త్వరలో జవాబిస్తుంది. | |
 | `oc.comp.rejected` | Not accepted: {reason}. Upload a new document. | ఆమోదించలేదు: {reason}. కొత్త పత్రం అప్‌లోడ్ చేయండి. | |
 | `oc.le.suspended` | NivasGo has hidden this listing: {reason}. Contact support to fix it. | NivasGo ఈ జాబితాను దాచింది: {reason}. సరిచేయడానికి సహాయాన్ని సంప్రదించండి. | |
+| `login.ownerTitle` | Log in to manage your PG | మీ PGని నిర్వహించడానికి లాగిన్ అవ్వండి | |
+| `login.noAccount` | New to NivasGo? | NivasGoకి కొత్తా? | |
+| `signup` | Sign up | సైన్ అప్ చేయండి | |
+| `signup.title` | Create your NivasGo account | మీ NivasGo ఖాతాను సృష్టించండి | |
+| `signup.ownerTitle` | Sign up to list your PG | మీ PGని జాబితా చేయడానికి సైన్ అప్ చేయండి | |
+| `signup.name` | Your name | మీ పేరు | |
+| `signup.emailOptional` | Email (optional) | ఇమెయిల్ (ఐచ్ఛికం) | |
+| `signup.haveAccount` | Already have an account? | ఇప్పటికే ఖాతా ఉందా? | |
+| `signup.ownerEmailHelp` | We'll send a code and a link to this email. Your PG shows in search once your mobile and email are both verified. | ఈ ఇమెయిల్‌కు కోడ్ మరియు లింక్ పంపుతాము. మీ మొబైల్ మరియు ఇమెయిల్ రెండూ ధృవీకరించిన తర్వాత మీ PG శోధనలో కనిపిస్తుంది. | |
+| `auth.mobile` | Mobile | మొబైల్ | |
+| `auth.email` | Email | ఇమెయిల్ | |
+| `auth.emailLabel` | Email address | ఇమెయిల్ చిరునామా | |
+| `auth.via` | Log in with | దీనితో లాగిన్ అవ్వండి | |
+| `finish.title` | Finish creating your account | మీ ఖాతా సృష్టించడం పూర్తి చేయండి | |
+| `finish.verified` | {id} is verified. A few details and you're in. | {id} ధృవీకరించబడింది. మరికొన్ని వివరాలు ఇస్తే చాలు. | |
+| `finish.submit` | Finish creating your account | మీ ఖాతా సృష్టించడం పూర్తి చేయండి | |
+| `guest.choose` | To send this request, log in or continue as a guest. | ఈ అభ్యర్థన పంపడానికి లాగిన్ అవ్వండి లేదా అతిథిగా కొనసాగండి. | |
+| `guest.continue` | Continue as guest | అతిథిగా కొనసాగండి | |
+| `guest.details` | Your details | మీ వివరాలు | |
+| `guest.detailsHelp` | We'll send a code to your mobile to confirm it's you. No password needed. | మీరేనని నిర్ధారించడానికి మీ మొబైల్‌కు కోడ్ పంపుతాము. పాస్‌వర్డ్ అవసరం లేదు. | |
+| `guest.sentTitle` | Request sent | అభ్యర్థన పంపబడింది | |
+| `guest.saved` | Your requests are saved to {phone}. Log in with this number any time to track them. | మీ అభ్యర్థనలు {phone}కి సేవ్ అయ్యాయి. వాటిని చూడటానికి ఎప్పుడైనా ఈ నంబర్‌తో లాగిన్ అవ్వండి. | |
+| `email.verifyTitle` | Verify your email | మీ ఇమెయిల్‌ను ధృవీకరించండి | |
+| `email.verifyExplain` | Press Verify to confirm this email for your NivasGo account. | మీ NivasGo ఖాతా కోసం ఈ ఇమెయిల్‌ను నిర్ధారించడానికి ధృవీకరించండి నొక్కండి. | |
+| `email.verified` | Your email is verified. | మీ ఇమెయిల్ ధృవీకరించబడింది. | |
+| `account.contact` | Mobile and email | మొబైల్ మరియు ఇమెయిల్ | |
+| `account.contactHelp` | To change either, we send a code to the new one and tell the old one. | ఏదైనా మార్చడానికి, కొత్తదానికి కోడ్ పంపి పాతదానికి తెలియజేస్తాము. | |
+| `account.change` | Change | మార్చండి | |
+| `account.addEmail` | Add email | ఇమెయిల్ జోడించండి | |
+| `account.newMobile` | New mobile number | కొత్త మొబైల్ నంబర్ | |
+| `account.newEmail` | New email address | కొత్త ఇమెయిల్ చిరునామా | |
+| `account.emailVerified` | Verified | ధృవీకరించబడింది | |
+| `account.emailUnverified` | Not verified yet | ఇంకా ధృవీకరించలేదు | |
+| `account.contactSaved` | Saved. We told your old contact about the change. | సేవ్ అయింది. మార్పు గురించి మీ పాత సంప్రదింపుకు తెలియజేశాము. | |
+| `account.cancel` | Cancel | రద్దు చేయండి | |
+| `shortlist.deviceNote` | Saved on this device. Log in to keep them in your account. | ఈ పరికరంలో సేవ్ అయ్యాయి. మీ ఖాతాలో ఉంచుకోవడానికి లాగిన్ అవ్వండి. | |
+| `oc.le.missing.ownerEmail` | Verify your email first (on the Account page). A listing goes live only when an owner's mobile and email are both verified. | ముందుగా మీ ఇమెయిల్‌ను ధృవీకరించండి (ఖాతా పేజీలో). యజమాని మొబైల్ మరియు ఇమెయిల్ రెండూ ధృవీకరించినప్పుడే జాబితా ప్రచురించబడుతుంది. | |
+| `error.link_invalid` | This link has expired or was already used. Ask for a new code. | ఈ లింక్ గడువు ముగిసింది లేదా ఇప్పటికే వాడబడింది. కొత్త కోడ్ అడగండి. | |
+| `error.signup_expired` | This took too long. Ask for a new code and start again. | దీనికి చాలా సమయం పట్టింది. కొత్త కోడ్ అడిగి మళ్లీ ప్రారంభించండి. | |
+| `error.email_in_use` | Another account already uses this email. | ఈ ఇమెయిల్‌ను మరో ఖాతా ఇప్పటికే వాడుతోంది. | |
+| `error.phone_in_use` | Another account already uses this mobile number. | ఈ మొబైల్ నంబర్‌ను మరో ఖాతా ఇప్పటికే వాడుతోంది. | |
+| `error.data_request_closed` | This data request is already closed. | ఈ డేటా అభ్యర్థన ఇప్పటికే ముగిసింది. | |
+| `password` | Password | పాస్‌వర్డ్ | |
+| `password.forgot` | Forgot password? | పాస్‌వర్డ్ మర్చిపోయారా? | |
+| `password.reset` | Reset password | పాస్‌వర్డ్ రీసెట్ చేయండి | |
+| `password.set` | Set password | పాస్‌వర్డ్ సెట్ చేయండి | |
+| `password.change` | Change password | పాస్‌వర్డ్ మార్చండి | |
+| `password.new` | New password | కొత్త పాస్‌వర్డ్ | |
+| `password.current` | Current password | ప్రస్తుత పాస్‌వర్డ్ | |
+| `password.show` | Show | చూపించు | |
+| `password.hide` | Hide | దాచు | |
+| `password.rules` | At least 8 characters. Any characters work; a short phrase is easy to remember. | కనీసం 8 అక్షరాలు. ఏ అక్షరాలైనా వాడవచ్చు; చిన్న వాక్యం గుర్తుంచుకోవడం సులభం. | |
+| `password.hintShort` | Too short: use at least 8 characters. | చాలా చిన్నది: కనీసం 8 అక్షరాలు వాడండి. | |
+| `password.hintLonger` | OK. A longer phrase is even stronger. | సరే. ఇంకా పొడవైన వాక్యం మరింత బలంగా ఉంటుంది. | |
+| `password.hintGood` | Good length. | మంచి పొడవు. | |
+| `password.forgotHelp` | Enter the email on your account. If there's an account, we'll send a link to reset your password. | మీ ఖాతాలోని ఇమెయిల్ ఇవ్వండి. ఖాతా ఉంటే, పాస్‌వర్డ్ రీసెట్ చేయడానికి లింక్ పంపుతాము. | |
+| `password.sendLink` | Send link | లింక్ పంపండి | |
+| `password.linkSent` | If there's an account, we've sent a link. It works once, for 30 minutes. | ఖాతా ఉంటే, లింక్ పంపాము. ఇది ఒక్కసారి, 30 నిమిషాలు పనిచేస్తుంది. | |
+| `password.resetDone` | Your password is reset. Other devices were logged out. | మీ పాస్‌వర్డ్ రీసెట్ అయింది. ఇతర పరికరాల నుండి లాగ్ అవుట్ చేయబడింది. | |
+| `password.orMobile` | Or log in with a code to your mobile: | లేదా మీ మొబైల్‌కు కోడ్‌తో లాగిన్ అవ్వండి: | |
+| `password.setHelp` | Set a password to log in with your email. You can always log in with a code to your mobile. | మీ ఇమెయిల్‌తో లాగిన్ అవ్వడానికి పాస్‌వర్డ్ సెట్ చేయండి. మీ మొబైల్‌కు కోడ్‌తో ఎప్పుడైనా లాగిన్ అవ్వవచ్చు. | |
+| `password.changeHelp` | Changing it logs out your other devices. We'll tell you by email and SMS. | దీన్ని మారిస్తే మీ ఇతర పరికరాల నుండి లాగ్ అవుట్ అవుతుంది. ఇమెయిల్ మరియు SMS ద్వారా తెలియజేస్తాము. | |
+| `password.saved` | Password saved. Other devices were logged out. | పాస్‌వర్డ్ సేవ్ అయింది. ఇతర పరికరాల నుండి లాగ్ అవుట్ చేయబడింది. | |
+| `password.useCode` | Use a code to my mobile instead | బదులుగా నా మొబైల్‌కు కోడ్ వాడండి | |
+| `password.useCurrent` | Use my current password instead | బదులుగా నా ప్రస్తుత పాస్‌వర్డ్ వాడండి | |
+| `signup.checkEmail` | Check your email | మీ ఇమెయిల్ చూడండి | |
+| `signup.checkEmailText` | We've sent a message to {email}. Open it to verify your email. | {email}కి సందేశం పంపాము. మీ ఇమెయిల్‌ను ధృవీకరించడానికి దాన్ని తెరవండి. | |
+| `signup.continue` | Continue | కొనసాగండి | |
+| `error.login_failed` | Email or password is incorrect | ఇమెయిల్ లేదా పాస్‌వర్డ్ తప్పు | |
+| `error.password_required` | Choose a password to go with your email. | మీ ఇమెయిల్‌తో పాటు పాస్‌వర్డ్ ఎంచుకోండి. | |
+| `error.password_too_short` | Use at least 8 characters. | కనీసం 8 అక్షరాలు వాడండి. | |
+| `error.password_too_long` | Use at most 128 characters. | గరిష్టంగా 128 అక్షరాలు వాడండి. | |
+| `error.password_common` | This password is too common. Choose another one. | ఈ పాస్‌వర్డ్ చాలా సాధారణం. వేరొకటి ఎంచుకోండి. | |
+| `error.password_personal` | Don't use your email, mobile number or name as your password. | మీ ఇమెయిల్, మొబైల్ నంబర్ లేదా పేరును పాస్‌వర్డ్‌గా వాడవద్దు. | |
+| `error.password_incorrect` | The current password is wrong. | ప్రస్తుత పాస్‌వర్డ్ తప్పు. | |
+| `error.reauth_required` | Confirm it's you: enter your password, or a code sent to your mobile. | ఇది మీరేనని నిర్ధారించండి: మీ పాస్‌వర్డ్ లేదా మీ మొబైల్‌కు వచ్చిన కోడ్ ఇవ్వండి. | |
+| `reauth.title` | Confirm it's you | ఇది మీరేనని నిర్ధారించండి | |
+| `reauth.help` | To keep your account safe, enter your password or a code we send to your mobile. | మీ ఖాతా సురక్షితంగా ఉండటానికి, మీ పాస్‌వర్డ్ లేదా మీ మొబైల్‌కు మేము పంపే కోడ్ ఇవ్వండి. | |
+| `reauth.helpCode` | To keep your account safe, enter the code we send to your mobile. | మీ ఖాతా సురక్షితంగా ఉండటానికి, మీ మొబైల్‌కు మేము పంపే కోడ్ ఇవ్వండి. | |
+| `reauth.confirm` | Confirm | నిర్ధారించండి | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 14 to review
 
@@ -1197,14 +1277,21 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 | `booking_no_bed` | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. NivasGo యాప్‌లో వేరే బెడ్ ఎంచుకోండి లేదా తిరస్కరించండి. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 30 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 37 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
 
 | Template | Telugu draft | Corrected Telugu |
 |---|---|---|
-| `OTP_TE` | {code} మీ NivasGo లాగిన్ కోడ్. ఇది 5 నిమిషాల్లో గడువు ముగుస్తుంది. దీన్ని ఎవరితోనూ పంచుకోవద్దు. | |
+| `OTP_TE` | {code} మీ NivasGo లాగిన్ కోడ్. ఇది 10 నిమిషాల్లో గడువు ముగుస్తుంది. దీన్ని ఎవరితోనూ పంచుకోవద్దు. | |
+| `ACCOUNT_EXISTS_TE` | ఈ ఇమెయిల్‌తో ఎవరో NivasGoలో సైన్ అప్ చేయడానికి ప్రయత్నించారు. మీకు ఇప్పటికే ఖాతా ఉంది. లాగిన్ అవ్వండి లేదా మీ పాస్‌వర్డ్ రీసెట్ చేయండి: {link}. అది మీరు కాకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు. | |
+| `PASSWORD_RESET_TE` | మీ NivasGo పాస్‌వర్డ్ రీసెట్ చేయండి: {link} (30 నిమిషాలు, ఒక్కసారి చెల్లుతుంది). మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు; మీ పాస్‌వర్డ్ మారదు. | |
+| `PASSWORD_CHANGED_TE` | NivasGo: మీ ఖాతా పాస్‌వర్డ్ మార్చబడింది, ఇతర పరికరాల నుండి లాగ్ అవుట్ చేయబడింది. మీరు చేయకపోతే వెంటనే రీసెట్ చేయండి లేదా NivasGo సహాయాన్ని సంప్రదించండి. | |
+| `LOGIN_COOLDOWN_TE` | మీ NivasGo ఖాతాకు 5 సార్లు తప్పు పాస్‌వర్డ్ వచ్చింది, కాబట్టి ఇమెయిల్ లాగిన్ 15 నిమిషాలు ఆపబడింది. మీ మొబైల్‌కు కోడ్‌తో ఇప్పటికీ లాగిన్ అవ్వవచ్చు. అది మీరు కాకపోతే పాస్‌వర్డ్ రీసెట్ చేయండి: {link} | |
+| `VERIFY_EMAIL_TE` | మీ NivasGo ఖాతా కోసం ఈ ఇమెయిల్‌ను ధృవీకరించండి: {code} నమోదు చేయండి (10 నిమిషాలు చెల్లుతుంది) లేదా {link} తెరవండి (24 గంటలు చెల్లుతుంది). మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు. | |
+| `EMAIL_CHANGED_TE` | మీ NivasGo ఖాతాలోని ఇమెయిల్ మార్చబడింది. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి. | |
+| `PHONE_CHANGED_TE` | NivasGo: మీ ఖాతాలోని మొబైల్ నంబర్ {last4}తో ముగిసే నంబర్‌కు మార్చబడింది. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి. | |
 | `WA_OTP_TE` | {code} మీ ధృవీకరణ కోడ్. మీ భద్రత కోసం, ఈ కోడ్‌ను ఎవరితోనూ పంచుకోవద్దు. | |
 | `CONSENT_TE` | NivasGo: {property}లో మీ నివాసం కోసం గోప్యతా నోటీసుకు అంగీకరించడానికి మీ కోడ్ {code}. పోలీసులు కోరే నివాసితుల రిజిస్టర్ కోసం PG మరియు NivasGo మీ పేరు, ఫోన్, మాస్క్ చేసిన ID, చిరునామా, అత్యవసర సంప్రదింపు వివరాలు ఉంచుతాయి. ఈ కోడ్‌ను మీ ముందున్న PG సిబ్బందికి మాత్రమే ఇవ్వండి. | |
 | `RENT_REMINDER_TE` | NivasGo: నమస్తే {name}, {property}లో మీ బాకీ అద్దె {amount}. దయచేసి PGకి చెల్లించండి. ఇప్పటికే చెల్లించి ఉంటే దీన్ని పట్టించుకోవద్దు. | |
@@ -1213,16 +1300,16 @@ template approved by Meta. Settle the wording here before registering them.
 | `VISIT_REQUESTED_TE` | NivasGo: {name} {when}న {property}ను చూడాలనుకుంటున్నారు. NivasGo యాప్‌లో నిర్ధారించండి లేదా వేరే సమయం సూచించండి. | |
 | `VISIT_TIME_ACCEPTED_TE` | NivasGo: {property} సందర్శనకు కొత్త సమయం {when}ను {name} అంగీకరించారు. | |
 | `VISIT_CANCELLED_TE` | NivasGo: {when}న {property} సందర్శనను {name} రద్దు చేశారు. | |
-| `VISIT_CONFIRMED_TE` | NivasGo: {property} సందర్శన {when}కి నిర్ధారించబడింది. చిరునామా: {address}. ఫోన్: {phone}. | |
-| `VISIT_NEW_TIME_TE` | NivasGo: {property} కొత్త సందర్శన సమయం సూచించారు: {when}. NivasGo యాప్‌లో అంగీకరించండి లేదా వేరే సమయం ఎంచుకోండి. | |
-| `VISIT_DECLINED_TE` | NivasGo: {property} మీ సందర్శనను స్వీకరించలేకపోయారు. కారణం: {reason}. | |
-| `VISIT_EXPIRED_TE` | NivasGo: {property} సమయానికి స్పందించనందున మీ సందర్శన అభ్యర్థన గడువు ముగిసింది. | |
+| `VISIT_CONFIRMED_TE` | NivasGo: {property} సందర్శన {when}కి నిర్ధారించబడింది. చిరునామా: {address}. ఫోన్: {phone}. వివరాలు: {link} | |
+| `VISIT_NEW_TIME_TE` | NivasGo: {property} కొత్త సందర్శన సమయం సూచించారు: {when}. NivasGo యాప్‌లో అంగీకరించండి లేదా వేరే సమయం ఎంచుకోండి. వివరాలు: {link} | |
+| `VISIT_DECLINED_TE` | NivasGo: {property} మీ సందర్శనను స్వీకరించలేకపోయారు. కారణం: {reason}. వివరాలు: {link} | |
+| `VISIT_EXPIRED_TE` | NivasGo: {property} సమయానికి స్పందించనందున మీ సందర్శన అభ్యర్థన గడువు ముగిసింది. వివరాలు: {link} | |
 | `BOOKING_REQUESTED_TE` | NivasGo: {property}లో బుక్ చేయడానికి {name} అభ్యర్థన పంపారు: {room}, చేరిక {move_in}. NivasGoలో అంగీకరించండి లేదా తిరస్కరించండి. | |
-| `BOOKING_ACCEPTED_TE` | NivasGo: {property} మీ అభ్యర్థనను అంగీకరించి బెడ్ ఉంచారు. నిర్ధారించడానికి {pay_by} లోపు {amount} బుకింగ్ మొత్తం చెల్లించండి. | |
-| `BOOKING_DECLINED_TE` | NivasGo: {property} మీ బుకింగ్ అభ్యర్థనను తిరస్కరించారు. కారణం: {reason}. | |
-| `BOOKING_CONFIRMED_TE` | NivasGo: {property}లో మీ బుకింగ్ నిర్ధారించబడింది. చేరిక {move_in}. చిరునామా: {address}. ఫోన్: {phone}. | |
-| `BOOKING_CANCELLED_TE` | NivasGo: {property}లో బుకింగ్ రద్దు చేయబడింది. కారణం: {reason}. | |
-| `BOOKING_EXPIRED_TE` | NivasGo: {property} బుకింగ్ అభ్యర్థన పూర్తికాకముందే గడువు ముగిసింది. | |
+| `BOOKING_ACCEPTED_TE` | NivasGo: {property} మీ అభ్యర్థనను అంగీకరించి బెడ్ ఉంచారు. నిర్ధారించడానికి {pay_by} లోపు {amount} బుకింగ్ మొత్తం చెల్లించండి. వివరాలు: {link} | |
+| `BOOKING_DECLINED_TE` | NivasGo: {property} మీ బుకింగ్ అభ్యర్థనను తిరస్కరించారు. కారణం: {reason}. వివరాలు: {link} | |
+| `BOOKING_CONFIRMED_TE` | NivasGo: {property}లో మీ బుకింగ్ నిర్ధారించబడింది. చేరిక {move_in}. చిరునామా: {address}. ఫోన్: {phone}. వివరాలు: {link} | |
+| `BOOKING_CANCELLED_TE` | NivasGo: {property}లో బుకింగ్ రద్దు చేయబడింది. కారణం: {reason}. వివరాలు: {link} | |
+| `BOOKING_EXPIRED_TE` | NivasGo: {property} బుకింగ్ అభ్యర్థన పూర్తికాకముందే గడువు ముగిసింది. వివరాలు: {link} | |
 | `BOOKING_HOLD_RELEASED_TE` | NivasGo: బుకింగ్ మొత్తం సమయానికి చెల్లించనందున {property}లో ఉంచిన బెడ్ మళ్లీ ఖాళీ అయింది. | |
 | `REVIEW_PUBLISHED_TE` | NivasGo: {property} గురించి మీ సమీక్ష ఇప్పుడు ప్రచురించబడింది. ఇతరులు సురక్షితంగా ఎంచుకోవడానికి సహాయపడినందుకు ధన్యవాదాలు. | |
 | `REVIEW_REJECTED_TE` | NivasGo: {property} గురించి మీ సమీక్ష ప్రచురించబడలేదు. కారణం: {reason}. మీరు మళ్లీ రాయవచ్చు. | |

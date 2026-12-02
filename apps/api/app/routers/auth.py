@@ -1,16 +1,23 @@
-"""Phone OTP login, token refresh/logout and TOTP (docs/adr/0013).
+"""Login, sign-up, token refresh/logout and TOTP (docs/adr/0013, 0022).
 
-Flow: POST /otp/request -> code by SMS (WhatsApp fallback) -> POST /otp/verify -> access + refresh
-tokens. Platform roles and authority_user then enrol (/totp/enroll + /totp/confirm) or verify
-(/totp/verify) TOTP in the same session before their privileged grants count.
+- Mobile: POST /otp/request -> 6-digit code by SMS (WhatsApp fallback) -> POST /otp/verify. A number with
+  an account logs in; one without gets a short-lived signup token -> POST /signup/finish (name; optional
+  email, with a password). Sign-up and guest forms send `profile` with the verify call instead, which
+  creates the account at once (or logs into the existing one).
+- Email: POST /password/login (a verified email with a password set). Wrong email or wrong password: the
+  same 401 "Email or password is incorrect", same timing. 5 failures: 15-minute cool-down for that email.
+  POST /password/forgot and /password/reset for "Forgot password?".
+Platform roles and authority_user then enrol (/totp/enroll + /totp/confirm) or verify (/totp/verify)
+TOTP in the same session before their privileged grants count, however they logged in.
 """
 from datetime import datetime
 from typing import Literal
 
 import psycopg
 from fastapi import APIRouter, Depends, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
+from app import accounts
 from app.auth import (
     PRIVILEGED_ROLES,
     CurrentUser,
@@ -24,13 +31,39 @@ from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
 from app.security import otp, totp
+from app.security.otp import Identifier
 from app.security.tokens import Tokens, create_session, revoke_session, rotate_refresh
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-Phone = Field(pattern=r"^\+91[6-9]\d{9}$", description="Indian mobile number in E.164, e.g. +919876543210")
+PHONE_PATTERN = r"^\+91[6-9]\d{9}$"
+EMAIL_PATTERN = r"^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$"
+Phone = Field(pattern=PHONE_PATTERN, description="Indian mobile number in E.164, e.g. +919876543210")
 Language = Literal["en", "te"]
 Client = Literal["web", "admin", "mobile"]
+
+
+def _phone_field():
+    return Field(default=None, pattern=PHONE_PATTERN, description="Indian mobile number in E.164")
+
+
+def _email_field(description: str = "Email address"):
+    return Field(default=None, pattern=EMAIL_PATTERN, max_length=254, description=description)
+
+
+class _OneIdentifier(BaseModel):
+    phone: str | None = _phone_field()
+    email: str | None = _email_field()
+
+    @model_validator(mode="after")
+    def exactly_one(self):
+        if (self.phone is None) == (self.email is None):
+            raise ValueError("Give a phone or an email, not both")
+        return self
+
+    @property
+    def ident(self) -> Identifier:
+        return Identifier.of(self.phone, self.email)
 
 
 class OtpRequestIn(BaseModel):
@@ -39,10 +72,25 @@ class OtpRequestIn(BaseModel):
 
 
 class OtpRequested(BaseModel):
-    """Identical for known and unknown numbers."""
+    """Identical whether or not the phone or email has an account."""
 
     expires_in_seconds: int
     resend_after_seconds: int
+
+
+Password = Field(min_length=1, max_length=256, description="Never logged, returned or audited")
+
+
+class Profile(BaseModel):
+    """What a sign-up or guest form collects. Used only when the account is new, or to fill what an existing
+    account lacks (a name; a password; an email, which gets a code + link, or a "you already have an
+    account" email if another account verified it)."""
+
+    name: str = Field(min_length=2, max_length=80)
+    email: str | None = _email_field("Saved unverified; a code and link are sent to it")
+    password: str | None = Field(default=None, min_length=1, max_length=256,
+                                 description="Sign-up: required when an email is given (email login)")
+    purpose: Literal["signup", "guest"] = Field(default="signup", description="Guests give no password")
 
 
 class OtpVerifyIn(BaseModel):
@@ -52,6 +100,8 @@ class OtpVerifyIn(BaseModel):
     accept_terms: bool = Field(default=False, description="Required for a new account: accepts the current "
                                "terms of use and privacy notice")
     language: Language = "en"
+    profile: Profile | None = Field(default=None, description="Sign-up and guest requests: create the account "
+                                    "now (by mobile only), or log into the existing one")
 
 
 class GrantOut(BaseModel):
@@ -72,6 +122,9 @@ class Me(BaseModel):
     id: str
     phone: str
     name: str | None
+    email: str | None = Field(description="Verified, or waiting for verification (see email_verified)")
+    email_verified: bool
+    has_password: bool = Field(description="Email login is possible once the email is verified too")
     language: Language
     grants: list[GrantOut]
     mfa: MfaState
@@ -86,6 +139,56 @@ class AuthResult(BaseModel):
     refresh_token_expires_at: datetime
     token_type: Literal["Bearer"] = "Bearer"
     me: Me
+
+
+class SignupPending(BaseModel):
+    signup_token: str = Field(description="Valid 15 minutes, once. Never log it.")
+    expires_at: datetime
+    needs: list[Literal["name"]] = Field(description="What /auth/signup/finish still needs")
+
+
+class VerifyResult(BaseModel):
+    status: Literal["logged_in", "finish_account"]
+    auth: AuthResult | None = Field(default=None, description="When logged in")
+    signup: SignupPending | None = Field(default=None, description="When the identifier has no account yet")
+
+
+class FinishIn(BaseModel):
+    signup_token: str = Field(min_length=20, max_length=100)
+    name: str = Field(min_length=2, max_length=80)
+    client: Literal["web", "mobile"]
+    language: Language = "en"
+    accept_terms: bool = Field(description="Must be true: accepts the current terms of use and privacy notice")
+    email: str | None = _email_field("Optional (owners give one); a code and link are sent to it")
+    password: str | None = Field(default=None, min_length=1, max_length=256,
+                                 description="Required with an email (email login)")
+
+
+class LinkIn(BaseModel):
+    token: str = Field(min_length=20, max_length=100)
+
+
+class LinkResult(BaseModel):
+    status: Literal["verified"]
+
+
+class PasswordLoginIn(BaseModel):
+    email: str = Field(pattern=EMAIL_PATTERN, max_length=254)
+    password: str = Password
+    client: Client
+
+
+class ForgotIn(BaseModel):
+    email: str = Field(pattern=EMAIL_PATTERN, max_length=254)
+
+
+class ResetIn(BaseModel):
+    token: str = Field(min_length=20, max_length=100)
+    password: str = Password
+
+
+class Done(BaseModel):
+    status: Literal["sent", "reset"]
 
 
 class RefreshIn(BaseModel):
@@ -116,11 +219,14 @@ class TotpConfirmed(BaseModel):
 
 
 def build_me(conn: psycopg.Connection, user_id, session_id) -> Me:
-    u = conn.execute("SELECT id, phone, name, language FROM users WHERE id = %s", (user_id,)).fetchone()
+    u = conn.execute("""SELECT id, phone, name, email, email_verified_at, password_hash IS NOT NULL AS has_password,
+                                language FROM users WHERE id = %s""", (user_id,)).fetchone()
     s = conn.execute("SELECT client, totp_verified_at FROM auth_sessions WHERE id = %s", (session_id,)).fetchone()
     grants = load_grants(conn, user_id)
     return Me(
-        id=str(u["id"]), phone=u["phone"], name=u["name"], language=u["language"], session_id=str(session_id),
+        id=str(u["id"]), phone=u["phone"], name=u["name"], email=u["email"],
+        email_verified=u["email_verified_at"] is not None, has_password=u["has_password"], language=u["language"],
+        session_id=str(session_id),
         client=s["client"],
         grants=[GrantOut(id=str(g.id), role=g.role, operator_id=str(g.operator_id) if g.operator_id else None,
                          authority_org_id=str(g.authority_org_id) if g.authority_org_id else None) for g in grants],
@@ -136,48 +242,135 @@ def _result(conn, tokens: Tokens, user_id) -> AuthResult:
 
 @router.post("/otp/request", status_code=202, response_model=OtpRequested)
 def request_otp(body: OtpRequestIn, request: Request, conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Sends a login code. Same response whether or not the number has an account."""
-    otp.request_otp(conn, body.phone, client_ip(request), body.language)
+    """Sends a 6-digit login code to a mobile number (SMS, WhatsApp fallback). Always sent, and the same
+    response, whether or not it has an account."""
+    otp.request_code(conn, Identifier("phone", body.phone), client_ip(request), body.language)
     return OtpRequested(expires_in_seconds=settings.otp_ttl_seconds, resend_after_seconds=30)
 
 
-@router.post("/otp/verify", response_model=AuthResult)
-def verify_otp(body: OtpVerifyIn, request: Request, conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Checks the code and starts a session. The first login for a new number creates a tenant
-    account and needs `accept_terms: true` (the code stays valid until then)."""
-    ip = client_ip(request)
-    user = conn.execute("SELECT id, terms_accepted_at, active FROM users WHERE phone = %s", (body.phone,)).fetchone()
-    needs_terms = user is None or user["terms_accepted_at"] is None
-    if needs_terms and not body.accept_terms:
-        otp.verify_otp(conn, body.phone, body.code, ip, consume=False)  # proves the code first: no enumeration
-        raise ApiError(422, "terms_not_accepted")
-    otp.verify_otp(conn, body.phone, body.code, ip)
-
-    if user is None:
-        user = conn.execute(
-            """INSERT INTO users (phone, language, terms_version, terms_accepted_at, privacy_version,
-                                  privacy_accepted_at)
-               VALUES (%s, %s, %s, now(), %s, now()) RETURNING id, active""",
-            (body.phone, body.language, settings.terms_version, settings.privacy_notice_version)).fetchone()
-        conn.execute("INSERT INTO role_grants (user_id, role) VALUES (%s, 'tenant')", (user["id"],))
-        audit(conn, user["id"], "account.created", "user", str(user["id"]),
-              {"terms_version": settings.terms_version, "privacy_version": settings.privacy_notice_version})
-    elif needs_terms:
-        conn.execute("""UPDATE users SET terms_version = %s, terms_accepted_at = now(), privacy_version = %s,
-                            privacy_accepted_at = now() WHERE id = %s""",
-                     (settings.terms_version, settings.privacy_notice_version, user["id"]))
-        audit(conn, user["id"], "account.terms_accepted", "user", str(user["id"]),
-              {"terms_version": settings.terms_version})
+def _start(conn: psycopg.Connection, user: dict, client: str) -> AuthResult:
+    """The one place a session starts (code or password): blocked accounts, admin access, audit. Privileged
+    roles still need TOTP in the session before they count."""
     if not user["active"]:
         raise ApiError(403, "forbidden", "Account disabled")
-
     privileged = user_is_privileged(conn, user["id"])
-    if body.client == "admin" and not privileged:
+    if client == "admin" and not privileged:
         raise ApiError(403, "forbidden", "This account has no admin access")
-    tokens = create_session(conn, user["id"], body.client, privileged=privileged)
+    tokens = create_session(conn, user["id"], client, privileged=privileged)
     conn.execute("UPDATE users SET last_login_at = now() WHERE id = %s", (user["id"],))
-    audit(conn, user["id"], "auth.login", "auth_session", str(tokens.session_id), {"client": body.client})
+    audit(conn, user["id"], "auth.login", "auth_session", str(tokens.session_id), {"client": client})
     return _result(conn, tokens, user["id"])
+
+
+def _accept_terms(conn: psycopg.Connection, user_id) -> None:
+    conn.execute("""UPDATE users SET terms_version = %s, terms_accepted_at = now(), privacy_version = %s,
+                        privacy_accepted_at = now() WHERE id = %s""",
+                 (settings.terms_version, settings.privacy_notice_version, user_id))
+    audit(conn, user_id, "account.terms_accepted", "user", str(user_id), {"terms_version": settings.terms_version})
+
+
+def _password_for_email(email: str | None, password: str | None) -> None:
+    if email and not password:
+        raise ApiError(422, "password_required")
+
+
+def _name(raw: str) -> str:
+    name = " ".join(raw.split())
+    if len(name) < 2:
+        raise ApiError(422, "validation_failed", "Give your name")
+    return name
+
+
+@router.post("/otp/verify", response_model=VerifyResult)
+def verify_otp(body: OtpVerifyIn, request: Request, conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Checks the mobile code. A number with an account logs in. One without gets a signup token to finish
+    creating the account, unless `profile` came with it (sign-up and guest forms), which creates the account
+    now. A new account needs `accept_terms: true` (the code stays valid until then)."""
+    ip, ident = client_ip(request), Identifier("phone", body.phone)
+    if body.profile and body.profile.purpose == "signup":
+        _password_for_email(body.profile.email, body.profile.password)
+    user = accounts.find_user(conn, ident)
+    creating = user is None and body.profile is not None and body.client != "admin"
+    needs_terms = creating or (user is not None and user["terms_accepted_at"] is None)
+    if needs_terms and not body.accept_terms:
+        otp.verify_code(conn, ident, body.code, ip, consume=False)  # proves the code first: no enumeration
+        raise ApiError(422, "terms_not_accepted")
+    otp.verify_code(conn, ident, body.code, ip)
+
+    if user is None and body.client == "admin":
+        raise ApiError(403, "forbidden", "This account has no admin access")
+    if user is None and not creating:
+        token, expires = accounts.issue_ticket(conn, ident.value)
+        return VerifyResult(status="finish_account", signup=SignupPending(
+            signup_token=token, expires_at=expires, needs=["name"]))
+    pw = body.profile.password if body.profile and body.profile.purpose == "signup" else None
+    if creating:
+        user = accounts.create_account(conn, phone=ident.value, name=_name(body.profile.name), language=body.language,
+                                       via=body.profile.purpose)
+        accounts.fill_profile(conn, user, name=None, email=body.profile.email, ip=ip, password=pw)
+    else:
+        if user["terms_accepted_at"] is None:
+            _accept_terms(conn, user["id"])
+        if body.profile and body.client != "admin":
+            accounts.fill_profile(conn, user, name=_name(body.profile.name), email=body.profile.email, ip=ip,
+                                  password=pw)
+    return VerifyResult(status="logged_in", auth=_start(conn, user, body.client))
+
+
+@router.post("/signup/finish", response_model=AuthResult)
+def finish_signup(body: FinishIn, request: Request, conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Finish creating your account after a verified mobile code: a name, and optionally an email with a
+    password (owners give both). The email gets a code + link, or a "you already have an account" email."""
+    if not body.accept_terms:
+        raise ApiError(422, "terms_not_accepted")
+    _password_for_email(body.email, body.password)
+    ip, name = client_ip(request), _name(body.name)
+    ticket = accounts.peek_ticket(conn, body.signup_token)
+    accounts.use_ticket(conn, ticket)
+    user = accounts.find_user(conn, ticket.ident)
+    if user is None:
+        user = accounts.create_account(conn, phone=ticket.ident.value, name=name, language=body.language,
+                                       via="finish")
+    elif user["terms_accepted_at"] is None:  # created meanwhile: log into that account
+        _accept_terms(conn, user["id"])
+    accounts.fill_profile(conn, user, name=name, email=body.email, ip=ip, password=body.password)
+    return _start(conn, user, body.client)
+
+
+@router.post("/email/verify-link", response_model=LinkResult)
+def verify_email_link(body: LinkIn, request: Request,
+                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """The link in a "verify your email" message. One use, 24 hours. No login needed: the link itself proves
+    the person reads that inbox."""
+    row = otp.use_link(conn, body.token, client_ip(request))
+    accounts.confirm_email(conn, row["user_id"], row["email"], via="link", keep_session=row["session_id"])
+    return LinkResult(status="verified")
+
+
+@router.post("/password/login", response_model=AuthResult)
+def password_login(body: PasswordLoginIn, request: Request,
+                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Email + password (a verified email with a password set). Anything wrong is the same 401
+    `login_failed` ("Email or password is incorrect") with the same timing. After 5 failures for an email,
+    a 15-minute cool-down (no permanent lockout); the account's owner is told by email. Platform and
+    authority roles still need TOTP afterwards."""
+    user = accounts.login_with_password(conn, body.email, body.password, client_ip(request))
+    return _start(conn, user, body.client)
+
+
+@router.post("/password/forgot", status_code=202, response_model=Done)
+def forgot_password(body: ForgotIn, request: Request, conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Always "If there's an account, we've sent a link". The link (single use, 30 minutes) goes only to a
+    verified email of an account."""
+    accounts.start_password_reset(conn, body.email, client_ip(request))
+    return Done(status="sent")
+
+
+@router.post("/password/reset", response_model=Done)
+def reset_password(body: ResetIn, request: Request, conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Sets a new password from a reset link. Every session ends; the person is told by email and SMS."""
+    accounts.use_password_reset(conn, body.token, body.password, client_ip(request))
+    return Done(status="reset")
 
 
 @router.post("/refresh", response_model=AuthResult)

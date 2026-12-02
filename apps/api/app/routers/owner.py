@@ -9,13 +9,22 @@ from typing import Literal
 from uuid import UUID
 
 import psycopg
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import Response
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field, field_validator
 
-from app import consent, listings, payments, pdf
-from app.auth import ANY_OPERATOR_USER, OPS, CurrentUser, audit, load_property, require, require_authenticated
+from app import accounts, consent, listings, payments, pdf
+from app.auth import (
+    ANY_OPERATOR_USER,
+    OPS,
+    CurrentUser,
+    audit,
+    client_ip,
+    load_property,
+    require,
+    require_authenticated,
+)
 from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
@@ -245,7 +254,8 @@ def geocode_address(property_id: UUID, body: GeocodeIn, user: CurrentUser = Depe
 
 class PublishResult(BaseModel):
     listed: bool
-    missing: list[Literal["rooms", "photos", "location"]]
+    missing: list[Literal["rooms", "photos", "location", "owner_email"]] = Field(
+        description="owner_email: the business needs an owner with a verified email (and mobile)")
 
 
 @router.post("/properties/{property_id}/publish", response_model=PublishResult)
@@ -263,6 +273,12 @@ def publish_listing(property_id: UUID, listed: bool = Query(default=True),
         if not conn.execute("SELECT 1 FROM photos WHERE property_id = %s AND status = 'approved' "
                             "AND purpose = 'listing_photo'", (property_id,)).fetchone():
             missing.append("photos")
+        if not conn.execute(
+                """SELECT 1 FROM role_grants g JOIN users u ON u.id = g.user_id
+                   WHERE g.operator_id = %s AND g.role = 'owner' AND g.revoked_at IS NULL AND u.active
+                     AND u.phone IS NOT NULL AND u.email_verified_at IS NOT NULL""",
+                (p["operator_id"],)).fetchone():
+            missing.append("owner_email")  # the database refuses it too (listing_needs_verified_owner)
     if not missing:
         conn.execute("UPDATE properties SET listed = %s, updated_at = now() WHERE id = %s", (listed, property_id))
         audit(conn, user.id, "property.publish" if listed else "property.unpublish", "property", str(property_id))
@@ -996,7 +1012,7 @@ class OnboardingOut(BaseModel):
 
 
 @router.post("/onboarding", status_code=201, response_model=OnboardingOut)
-def onboard_owner(body: OnboardingIn, user: CurrentUser = Depends(require_authenticated),
+def onboard_owner(body: OnboardingIn, request: Request, user: CurrentUser = Depends(require_authenticated),
                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """"List your PG": creates the business (operator), makes you its owner and adds the first PG,
     hidden from search until it has rooms and an approved photo. Platform staff verify documents
@@ -1026,4 +1042,7 @@ def onboard_owner(body: OnboardingIn, user: CurrentUser = Depends(require_authen
         (op["id"], pr.name, pr.gender_policy, pr.kind, pr.address, loc["id"], pr.food_included,
          body.your_name.split(" ")[0][:40] if len(body.your_name.split(" ")[0]) >= 2 else None)).fetchone()
     audit(conn, user.id, "property.create", "property", str(prop["id"]), {"via": "onboarding"})
+    if body.email:  # the listing goes live only once an owner's email is verified: send the code + link now
+        # Only a first email: replacing a verified one needs "Confirm it's you" (Account page).
+        accounts.offer_email(conn, user.id, body.email, client_ip(request), first_only=True)
     return {"operator_id": op["id"], "property_id": prop["id"], "next": "rooms"}

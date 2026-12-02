@@ -24,13 +24,14 @@ async function personPage(
   browser: Browser,
   phone: string,
   viewport = { width: 1280, height: 900 },
+  name?: string,
 ) {
   const context = await browser.newContext({ viewport });
   opened.push(context);
   await useEnglish(context);
   const page = await context.newPage();
   if (phone === SEED_OWNER_PHONE) clearRateLimits();
-  await loginWithOtp(page, WEB_URL, phone);
+  await loginWithOtp(page, WEB_URL, phone, { name });
   await expect(page).not.toHaveURL(/\/login/);
   return page;
 }
@@ -46,7 +47,7 @@ test("request to book: owner holds a bed, tenant sees the hold and address, owne
   browser,
 }) => {
   const name = `Kavya${Date.now() % 100000} E2E`;
-  const tenant = await personPage(browser, randomPhone());
+  const tenant = await personPage(browser, randomPhone(), undefined, name); // the name is on the account
   await openListing(tenant);
   await expect(tenant.getByText(/No payment now/)).toBeVisible();
   await tenant.getByRole("link", { name: en("requestToBook") }).click();
@@ -56,7 +57,6 @@ test("request to book: owner holds a bed, tenant sees the hold and address, owne
     "true",
   );
 
-  await tenant.getByLabel(en("request.yourName")).fill(name);
   await tenant.getByLabel(en("book.occupation")).fill("Designer");
   // Consent is required: without it the request is not sent.
   await tenant
@@ -108,7 +108,7 @@ test("request to book: owner holds a bed, tenant sees the hold and address, owne
 test("schedule visit: owner confirms, tenant gets the address; tenant can cancel with a reason", async ({
   browser,
 }) => {
-  const tenant = await personPage(browser, randomPhone());
+  const tenant = await personPage(browser, randomPhone(), undefined, "E2E Visitor");
   await openListing(tenant);
   await tenant
     .getByRole("link", { name: en("scheduleVisit") })
@@ -117,7 +117,6 @@ test("schedule visit: owner confirms, tenant gets the address; tenant can cancel
   await expect(tenant).toHaveURL(/\/request\?type=visit/);
   const times = tenant.getByRole("group", { name: en("visit.hours") }).getByRole("button");
   await times.first().click();
-  await tenant.getByLabel(en("request.yourName")).fill("E2E Visitor");
   await tenant.getByLabel(en("visit.note")).fill("Coming with my father");
   await shot(tenant, "schedule-visit");
   await tenant.getByRole("button", { name: /^Schedule visit · / }).click();

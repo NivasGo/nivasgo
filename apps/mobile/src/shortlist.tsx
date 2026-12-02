@@ -1,11 +1,11 @@
 import { addToShortlist, removeFromShortlist, shortlistIds } from "@nivasgo/api-client";
 import { errorMessage } from "@nivasgo/i18n";
-import { router } from "expo-router";
 import { useEffect, useState } from "react";
+import { deviceShortlist, setDeviceShortlisted } from "@/device-shortlist";
 import { useLocale } from "@/locale";
 import { useSession } from "@/session";
 
-/** Shortlist state for one listing; logged-out people are sent to log in. */
+/** Shortlist state for one listing. Logged out: kept on this device, merged into the account at login. */
 export function useShortlisted(propertyId: string | undefined) {
   const { user, withAuth } = useSession();
   const { locale } = useLocale();
@@ -14,8 +14,14 @@ export function useShortlisted(propertyId: string | undefined) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!user || !propertyId) return;
+    if (!propertyId) return;
     let alive = true;
+    if (!user) {
+      void deviceShortlist().then((ids) => alive && setSaved(ids.includes(propertyId)));
+      return () => {
+        alive = false;
+      };
+    }
     withAuth((client) => shortlistIds({ client })).then((r) => {
       if (alive && r?.data) setSaved(r.data.property_ids.includes(propertyId));
     });
@@ -27,7 +33,9 @@ export function useShortlisted(propertyId: string | undefined) {
   const toggle = async () => {
     if (!propertyId) return;
     if (!user) {
-      router.push("/login");
+      const next = !saved;
+      setSaved(next);
+      await setDeviceShortlisted(propertyId, next);
       return;
     }
     const next = !saved;
@@ -47,5 +55,5 @@ export function useShortlisted(propertyId: string | undefined) {
       );
     }
   };
-  return { saved: !!user && saved, busy, error, toggle };
+  return { saved, busy, error, toggle };
 }

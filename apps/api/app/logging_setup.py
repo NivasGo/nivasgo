@@ -8,8 +8,10 @@ _PATTERNS = [
     (re.compile(r"eyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}"), "[REDACTED_JWT]"),
     (re.compile(r"(?i)\b(bearer)\s+[A-Za-z0-9._~+/=-]{8,}"), r"\1 [REDACTED]"),
     # key=value / "key": "value" for secret-ish keys
-    (re.compile(r'(?i)\b(otp|code|token|refresh_token|access_token|secret|totp|password|recovery_code)'
+    (re.compile(r'(?i)\b(otp|code|token|refresh_token|access_token|secret|totp|\w*password|recovery_code)'
                 r'(["\']?\s*[:=]\s*["\']?)([^"\'\s&,}]+)'), r"\1\2[REDACTED]"),
+    # argon2 password hashes
+    (re.compile(r"\$argon2(?:id|i|d)\$\S+"), "[REDACTED_HASH]"),
     # otpauth:// URIs carry the TOTP secret
     (re.compile(r"otpauth://\S+"), "otpauth://[REDACTED]"),
 ]

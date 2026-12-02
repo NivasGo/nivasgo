@@ -1,6 +1,8 @@
 # 0013 — Phone OTP login, JWT + rotating refresh tokens, role grants, TOTP
 
-**Status:** Accepted (2026-12-01)
+**Status:** Accepted (2026-12-01). Login amended by [0022](0022-accounts-guests-and-passwords.md): mobile
+codes (10-minute expiry) plus email + password (argon2id), sign-up and guest requests, no auto-created
+account at login ("Finish creating your account").
 
 ## Context
 

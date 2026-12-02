@@ -179,11 +179,14 @@ DEMO_USERS = [
 
 
 def make_user(conn, phone: str, name: str, language: str, grants: list[tuple[str, object]]) -> object:
+    # Demo owners have a verified email (a listing needs one to go live); example.com never receives mail.
+    email = f"owner{phone[-4:]}@example.com" if any(r == "owner" for r, _ in grants) else None
     uid = conn.execute(
-        """INSERT INTO users (phone, name, language, terms_version, terms_accepted_at, privacy_version,
-                              privacy_accepted_at)
-           VALUES (%s, %s, %s, %s, now(), %s, now()) RETURNING id""",
-        (phone, name, language, settings.terms_version, settings.privacy_notice_version)).fetchone()["id"]
+        """INSERT INTO users (phone, name, language, email, email_verified_at, terms_version, terms_accepted_at,
+                              privacy_version, privacy_accepted_at)
+           VALUES (%s, %s, %s, %s, CASE WHEN %s THEN now() END, %s, now(), %s, now()) RETURNING id""",
+        (phone, name, language, email, email is not None, settings.terms_version,
+         settings.privacy_notice_version)).fetchone()["id"]
     for role, operator_id in grants:
         conn.execute("INSERT INTO role_grants (user_id, role, operator_id) VALUES (%s, %s, %s)",
                      (uid, role, operator_id))

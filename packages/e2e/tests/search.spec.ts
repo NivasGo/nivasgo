@@ -82,21 +82,15 @@ test("listing page: rooms, verification, approximate location, no address", asyn
   await shot(page, "listing-desktop");
 });
 
-test("shortlist: logged-out heart asks to log in, then saves", async ({ page }) => {
+test("shortlist: kept on the device without login, merged into the account at login", async ({
+  page,
+}) => {
   await page.goto(`${WEB_URL}/search?city=hyderabad`);
   await page.locator("main article h2 a").first().click();
   await expect(page).toHaveURL(/\/listing\//);
-  const listingUrl = page.url();
   const name = await page.getByRole("heading", { level: 1 }).innerText();
 
-  await page
-    .getByRole("button", { name: en("shortlist.addNamed", { name }) })
-    .first()
-    .click();
-  await expect(page).toHaveURL(/\/login\?next=%2Flisting%2F/);
-
-  await loginWithOtp(page, WEB_URL, randomPhone(), { keepUrl: true });
-  await expect(page).toHaveURL(listingUrl);
+  // No login asked: the heart saves on this device.
   await page
     .getByRole("button", { name: en("shortlist.addNamed", { name }) })
     .first()
@@ -104,8 +98,20 @@ test("shortlist: logged-out heart asks to log in, then saves", async ({ page }) 
   await expect(
     page.getByRole("button", { name: en("shortlist.removeNamed", { name }) }).first(),
   ).toBeVisible();
-
+  await expect(page).toHaveURL(/\/listing\//);
   await page.goto(`${WEB_URL}/shortlist`);
+  await expect(page.getByText(en("shortlist.deviceNote"))).toBeVisible();
+  await expect(page.locator("main article")).toContainText(name);
+
+  // Logging in merges it into the account.
+  await page
+    .locator("main")
+    .getByRole("link", { name: en("login"), exact: true })
+    .click();
+  await loginWithOtp(page, WEB_URL, randomPhone(), { keepUrl: true });
+  await expect(page).toHaveURL(`${WEB_URL}/shortlist`);
+  await expect(page.getByText(en("shortlist.deviceNote"))).toHaveCount(0);
+  await page.reload();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(en("shortlist.title"));
   await expect(page.locator("main article")).toContainText(name);
   await shot(page, "shortlist-desktop");

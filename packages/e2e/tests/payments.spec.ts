@@ -36,10 +36,11 @@ async function personPage(
   browser: Browser,
   phone: string,
   viewport?: { width: number; height: number },
+  name?: string,
 ) {
   const page = await newPage(browser, viewport);
   if (phone === SEED_OWNER_PHONE) clearRateLimits();
-  await loginWithOtp(page, WEB_URL, phone);
+  await loginWithOtp(page, WEB_URL, phone, { name });
   await expect(page).not.toHaveURL(/\/login/);
   return page;
 }
@@ -48,14 +49,13 @@ test("booking amount: the tenant pays online and the booking is confirmed by the
   browser,
 }) => {
   const name = `Meera${Date.now() % 100000} E2E`;
-  const tenant = await personPage(browser, randomPhone(), { width: 390, height: 844 });
+  const tenant = await personPage(browser, randomPhone(), { width: 390, height: 844 }, name);
   await tenant.goto(`${WEB_URL}/search?city=hyderabad&q=sri%20sai%20ladies`);
   await tenant.locator("main article h2 a", { hasText: PG }).first().click();
   await tenant
     .getByRole("link", { name: en("requestToBook") })
     .first()
     .click();
-  await tenant.getByLabel(en("request.yourName")).fill(name);
   await tenant.getByLabel(en("book.occupation")).fill("Analyst");
   await tenant.getByLabel(en("book.consent")).check();
   await tenant
@@ -106,14 +106,13 @@ test("booking amount: the tenant pays online and the booking is confirmed by the
 
 test("a failed payment takes nothing and can be tried again", async ({ browser }) => {
   const name = `Nisha${Date.now() % 100000} E2E`;
-  const tenant = await personPage(browser, randomPhone());
+  const tenant = await personPage(browser, randomPhone(), undefined, name);
   await tenant.goto(`${WEB_URL}/search?city=hyderabad&q=sri%20sai%20ladies`);
   await tenant.locator("main article h2 a", { hasText: PG }).first().click();
   await tenant
     .getByRole("link", { name: en("requestToBook") })
     .first()
     .click();
-  await tenant.getByLabel(en("request.yourName")).fill(name);
   await tenant.getByLabel(en("book.consent")).check();
   await tenant
     .locator("form")

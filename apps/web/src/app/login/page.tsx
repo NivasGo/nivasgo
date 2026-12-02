@@ -1,34 +1,29 @@
 import { t } from "@nivasgo/i18n";
-import Link from "next/link";
-import { LanguageSwitch } from "@/components/LanguageSwitch";
-import { Logo } from "@/components/Logo";
-import { OtpLoginForm } from "@/components/OtpLoginForm";
+import type { Metadata } from "next";
+import { AuthShell, safeNext, withNext } from "@/components/auth/AuthShell";
+import { LoginForm } from "@/components/auth/LoginForm";
 import { getLocale } from "@/lib/locale";
 
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return { title: t(locale, "login"), robots: { index: false, follow: false } };
+}
+
+/** Log in with a code to your mobile or email. No passwords (docs/adr/0022). */
 export default async function LoginPage({
   searchParams,
 }: {
   searchParams: Promise<{ next?: string }>;
 }) {
   const locale = await getLocale();
-  const { next } = await searchParams;
-  const safeNext = next?.startsWith("/") && !next.startsWith("//") ? next : undefined;
+  const next = safeNext((await searchParams).next);
   return (
-    <div className="min-h-dvh bg-ground-muted">
-      <header className="border-b border-line bg-ground">
-        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="no-underline">
-            <Logo />
-          </Link>
-          <LanguageSwitch current={locale} label={t(locale, "language.switch")} />
-        </div>
-      </header>
-      <main className="mx-auto mt-10 w-full max-w-sm px-4">
-        <div className="rounded-card border border-line bg-ground p-6">
-          <h1 className="mb-5 text-[22px] font-bold">{t(locale, "login.title")}</h1>
-          <OtpLoginForm locale={locale} next={safeNext} />
-        </div>
-      </main>
-    </div>
+    <AuthShell
+      locale={locale}
+      title="login.title"
+      other={{ question: "login.noAccount", href: withNext("/signup", next), text: "signup" }}
+    >
+      <LoginForm locale={locale} next={next} />
+    </AuthShell>
   );
 }

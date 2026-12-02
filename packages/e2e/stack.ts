@@ -32,7 +32,53 @@ export function randomPhone(): string {
   return `+918${digits}`;
 }
 
-type MailpitSummary = { ID: string; Subject: string; Created: string };
+/** Mailpit messages whose code a test already used: a later login never picks up an old code. */
+const usedMessages = new Set<string>();
+
+type MailpitSummary = {
+  ID: string;
+  Subject: string;
+  Created: string;
+  To?: { Address: string }[];
+};
+
+/**
+ * The newest email to `address` sent after `since` whose subject contains `subject` (local email goes to
+ * Mailpit over SMTP): its text, 6-digit code (if any) and first NivasGo link (if any).
+ */
+export async function emailFromMailpit(
+  address: string,
+  since: Date,
+  subject = "",
+): Promise<{ text: string; code: string | null; link: string | null }> {
+  const deadline = Date.now() + 20_000;
+  while (Date.now() < deadline) {
+    const list = (await (await fetch(`${MAILPIT_URL}/api/v1/messages?limit=50`)).json()) as {
+      messages: MailpitSummary[];
+    };
+    const hit = list.messages.find(
+      (m) =>
+        !usedMessages.has(m.ID) &&
+        m.Subject.includes(subject) &&
+        (m.To ?? []).some((t) => t.Address.toLowerCase() === address.toLowerCase()) &&
+        new Date(m.Created).getTime() >= since.getTime() - 1000,
+    );
+    if (hit) {
+      usedMessages.add(hit.ID);
+      const msg = (await (await fetch(`${MAILPIT_URL}/api/v1/message/${hit.ID}`)).json()) as {
+        Text: string;
+      };
+      const code = /\b(\d{6})\b/.exec(msg.Text)?.[1] ?? null;
+      const link =
+        /(https?:\/\/[^\s)]+\/(?:verify-email|reset-password|login|forgot-password)[^\s)]*)/
+          .exec(msg.Text)?.[1]
+          ?.replace(/[.,]$/, "") ?? null;
+      return { text: msg.Text, code, link };
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(`No email to ${address} in Mailpit within 20s (is the worker running?)`);
+}
 
 /**
  * The OTP sent to `phone` after `since`, read from Mailpit. In APP_ENV=development the log adapter
@@ -51,10 +97,12 @@ export async function codeFromMailpit(event: string, phone: string, since: Date)
     };
     const hit = list.messages.find(
       (m) =>
+        !usedMessages.has(m.ID) &&
         m.Subject.includes(`${event} to ${phone}`) &&
         new Date(m.Created).getTime() >= since.getTime() - 1000,
     );
     if (hit) {
+      usedMessages.add(hit.ID);
       const msg = (await (await fetch(`${MAILPIT_URL}/api/v1/message/${hit.ID}`)).json()) as {
         Text: string;
       };
