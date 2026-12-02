@@ -31,7 +31,8 @@ Role = Literal["tenant", "owner", "warden", "staff", "platform_admin", "support"
 
 
 @router.get("/me", response_model=Me)
-def me(user: CurrentUser = Depends(require_authenticated), conn: psycopg.Connection = Depends(get_conn)):
+def me(user: CurrentUser = Depends(require_authenticated),
+       conn: psycopg.Connection = Depends(get_conn, scope="function")):
     return build_me(conn, user.id, user.session_id)
 
 
@@ -75,13 +76,13 @@ def _settings(conn, user_id) -> NotificationSettings:
 
 @router.get("/me/notification-settings", response_model=NotificationSettings)
 def get_notification_settings(user: CurrentUser = Depends(current_user),
-                              conn: psycopg.Connection = Depends(get_conn)):
+                              conn: psycopg.Connection = Depends(get_conn, scope="function")):
     return _settings(conn, user.id)
 
 
 @router.put("/me/notification-settings", response_model=NotificationSettings)
 def update_notification_settings(body: NotificationSettings, user: CurrentUser = Depends(current_user),
-                                 conn: psycopg.Connection = Depends(get_conn)):
+                                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
     conn.execute("""UPDATE users SET quiet_hours_enabled = %s, quiet_hours_start = %s, quiet_hours_end = %s
                     WHERE id = %s""", (body.quiet_hours_enabled, body.quiet_hours_start, body.quiet_hours_end,
                                        user.id))
@@ -106,7 +107,7 @@ class PushTokenOut(BaseModel):
 
 @router.post("/me/push-tokens", status_code=201, response_model=PushTokenOut)
 def register_push_token(body: PushTokenIn, user: CurrentUser = Depends(current_user),
-                        conn: psycopg.Connection = Depends(get_conn)):
+                        conn: psycopg.Connection = Depends(get_conn, scope="function")):
     return conn.execute(
         """INSERT INTO push_tokens (user_id, token, platform) VALUES (%s, %s, %s)
            ON CONFLICT (token) DO UPDATE SET user_id = EXCLUDED.user_id, revoked_at = NULL
@@ -148,7 +149,7 @@ def _may_manage(user: CurrentUser, role: str, operator_id: UUID | None) -> bool:
 
 @router.post("/role-grants", status_code=201, response_model=RoleGrant)
 def create_role_grant(body: GrantIn, user: CurrentUser = Depends(require("platform_admin", "owner")),
-                      conn: psycopg.Connection = Depends(get_conn)):
+                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
     if not _may_manage(user, body.role, body.operator_id):
         raise ApiError(403, "forbidden")
     if (body.role in OPERATOR_ROLES) != (body.operator_id is not None) or \
@@ -168,7 +169,7 @@ def create_role_grant(body: GrantIn, user: CurrentUser = Depends(require("platfo
 
 @router.post("/role-grants/{grant_id}/revoke", response_model=RoleGrant)
 def revoke_role_grant(grant_id: UUID, body: RevokeIn, user: CurrentUser = Depends(require("platform_admin", "owner")),
-                      conn: psycopg.Connection = Depends(get_conn)):
+                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
     grant = conn.execute("SELECT * FROM role_grants WHERE id = %s AND revoked_at IS NULL", (grant_id,)).fetchone()
     if not grant or not _may_manage(user, str(grant["role"]), grant["operator_id"]):
         raise ApiError(404, "not_found")
@@ -187,7 +188,7 @@ def revoke_role_grant(grant_id: UUID, body: RevokeIn, user: CurrentUser = Depend
 
 @router.get("/role-grants", response_model=list[RoleGrant])
 def list_role_grants(operator_id: UUID | None = None, user: CurrentUser = Depends(require("platform_admin", "owner")),
-                     conn: psycopg.Connection = Depends(get_conn)):
+                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Active grants: an owner sees their operator's team; platform_admin can filter by operator."""
     if user.role != "platform_admin":
         operator_id = active_operator(user)
