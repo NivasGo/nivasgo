@@ -45,19 +45,24 @@ for (const size of [
     const problems: string[] = [];
     for (const href of hrefs) {
       await page.goto(`${WEB_URL}/`);
-      await page.waitForLoadState("networkidle");
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       errors.length = 0;
-      const link = page.locator(`footer a[href="${href}"]`).first();
       if (size.phone) {
-        // On phones the link columns are accordions: open the one that holds this link.
-        const group = page.locator("footer details", { has: link });
-        if ((await group.count()) && !(await group.first().getAttribute("open")))
+        // On phones the link columns are accordions: open the one that holds this link. (Each link is
+        // also in the desktop columns, hidden on phones, so only visible copies count.)
+        const group = page
+          .locator("footer details")
+          .filter({ has: page.locator(`a[href="${href}"]`) });
+        if ((await group.count()) && (await group.first().getAttribute("open")) === null)
           await group.first().locator("summary").click();
       }
-      await link.scrollIntoViewIfNeeded();
+      const link = page.locator(`footer a[href="${href}"]`).locator("visible=true").first();
       const path = href.split("#")[0]!;
       await Promise.all([page.waitForURL((u) => u.pathname === path), link.click()]);
-      await page.waitForLoadState("networkidle");
+      await page.waitForLoadState("load");
+      await expect(page.getByRole("heading", { level: 1 }).first())
+        .toBeVisible()
+        .catch(() => undefined);
       const h1 = page.getByRole("heading", { level: 1 });
       if (!(await h1.first().isVisible())) problems.push(`${href}: no page heading`);
       if (await page.getByRole("heading", { name: en("error.pageTitle") }).isVisible())
