@@ -8,7 +8,8 @@ image="${1:-ghcr.io/gitleaks/gitleaks:v8.30.1}"
 dir="$(mktemp -d)"
 trap 'rm -rf "$dir"' EXIT
 
-rand() { LC_ALL=C tr -dc "$1" < /dev/urandom | head -c "$2"; }
+# tr gets SIGPIPE when head has enough; only head's status matters here.
+rand() { (set +o pipefail; LC_ALL=C tr -dc "$1" < /dev/urandom | head -c "$2"); }
 b64url() { base64 | tr -d '=\n' | tr '/+' '_-'; }
 aws_key="AKIA$(rand 'A-Z2-7' 16)"
 jwt="$(printf '{"alg":"HS256","typ":"JWT"}' | b64url).$(printf '{"sub":"%s","iat":%s}' "$(rand 'a-z0-9' 12)" "$(date +%s)" | b64url).$(rand 'A-Za-z0-9_-' 43)"
@@ -17,8 +18,10 @@ AWS_ACCESS_KEY_ID=$aws_key
 SESSION_TOKEN=$jwt
 EOF
 
+# Git Bash on Windows: Docker needs the Windows form of the temp path.
+mount="$(cygpath -w "$dir" 2>/dev/null || echo "$dir")"
 set +e
-docker run --rm -v "$dir:/scan" "$image" dir /scan --no-banner --redact --report-format json --report-path /scan/report.json
+docker run --rm -v "$mount:/scan" "$image" dir /scan --no-banner --redact --report-format json --report-path /scan/report.json
 status=$?
 set -e
 if [[ $status -ne 1 ]]; then
