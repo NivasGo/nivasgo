@@ -83,6 +83,7 @@ export function CompactSearch({
         <SearchBox
           city={query.city}
           locale={locale}
+          initial={placeName ?? query.q ?? ""}
           bare={{
             id: `${id}-q`,
             value: where,
