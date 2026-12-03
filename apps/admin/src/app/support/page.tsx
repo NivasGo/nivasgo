@@ -14,7 +14,7 @@ export default async function SupportPage({
 }: {
   searchParams: Promise<{ status?: string; cursor?: string; error?: string }>;
 }) {
-  const { locale, client } = await adminPage("/support");
+  const { user, locale, client } = await adminPage("/support");
   const sp = await searchParams;
   const status = sp.status === "closed" ? "closed" : "open";
   const { data } = await adminSupportTickets({
@@ -23,7 +23,7 @@ export default async function SupportPage({
   });
   const error = errorCode(sp.error);
   return (
-    <AdminShell locale={locale} current="/support">
+    <AdminShell locale={locale} user={user} current="/support">
       <div className="flex flex-col gap-4">
         <h1 className="type-h2">{t(locale, "admin.support.title")}</h1>
         <p className="text-small text-ink-muted">{t(locale, "admin.support.logged")}</p>

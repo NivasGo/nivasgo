@@ -22,9 +22,9 @@ const SIZES = (process.env.SHOT_SIZES ?? "")
   .filter(Boolean)
   .map((s) => s.split("x").map(Number) as [number, number]);
 
-const composeFile = fileURLToPath(
-  new URL("../../../infra/docker-compose.railway.yml", import.meta.url),
-);
+const composeFile =
+  process.env.SHOT_COMPOSE_FILE ??
+  fileURLToPath(new URL("../../../infra/docker-compose.railway.yml", import.meta.url));
 const project = process.env.SHOT_COMPOSE_PROJECT ?? "nivasgo-local";
 
 async function shoot(page: Page, name: string, viewportOnly = false): Promise<void> {
