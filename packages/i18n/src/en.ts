@@ -505,10 +505,12 @@ export const en = {
   "listing.shortlistHint": "Shortlist places to compare them later.",
   "listing.about": "About this place",
   "notFound.title": "We couldn't find that page",
-  "notFound.body": "The page may have moved, or the link has a typo. Start from the home page or search for a place.",
+  "notFound.body":
+    "The page may have moved, or the link has a typo. Start from the home page or search for a place.",
   "notFound.home": "Go to home",
   "error.pageTitle": "Something went wrong",
-  "status.errorBody": "Something on our side didn't work. Try again; if it keeps happening, contact us with the reference below.",
+  "status.errorBody":
+    "Something on our side didn't work. Try again; if it keeps happening, contact us with the reference below.",
   "status.tryAgain": "Try again",
   "status.searchPlaces": "Search places",
   "status.reference": "Reference",

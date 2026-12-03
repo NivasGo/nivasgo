@@ -69,8 +69,7 @@ const publicScreens: Screen[] = [
   // With the local API stopped (docker stop nivasgo-local-api-1): a listing page shows the error boundary.
   {
     name: "error",
-    open: (p) =>
-      p.goto(`${WEB_URL}/listing/uncached-${Date.now()}`).then(() => undefined),
+    open: (p) => p.goto(`${WEB_URL}/listing/uncached-${Date.now()}`).then(() => undefined),
   },
   {
     name: "listing",
