@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 1639 to review
+## UI strings (packages/i18n/src/te.ts): 1643 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -472,9 +472,13 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `listing.shortlistHint` | Shortlist places to compare them later. | తర్వాత పోల్చడానికి వసతులను షార్ట్‌లిస్ట్ చేయండి. | |
 | `listing.about` | About this place | ఈ వసతి గురించి | |
 | `notFound.title` | We couldn't find that page | ఆ పేజీ కనిపించలేదు | |
-| `notFound.body` | The listing may have been removed, or the link is wrong. | ఈ లిస్టింగ్ తీసివేయబడి ఉండవచ్చు, లేదా లింక్ తప్పుగా ఉండవచ్చు. | |
+| `notFound.body` | The page may have moved, or the link has a typo. Start from the home page or search for a place. | పేజీ మారి ఉండవచ్చు, లేదా లింక్‌లో తప్పు ఉండవచ్చు. హోమ్ పేజీ నుండి మొదలుపెట్టండి లేదా నివాసం వెతకండి. | |
 | `notFound.home` | Go to home | హోమ్‌కు వెళ్లండి | |
 | `error.pageTitle` | Something went wrong | ఏదో పొరపాటు జరిగింది | |
+| `status.errorBody` | Something on our side didn't work. Try again; if it keeps happening, contact us with the reference below. | మా వైపు ఏదో పని చేయలేదు. మళ్లీ ప్రయత్నించండి; ఇలాగే జరుగుతుంటే, కింది రిఫరెన్స్‌తో మమ్మల్ని సంప్రదించండి. | |
+| `status.tryAgain` | Try again | మళ్లీ ప్రయత్నించండి | |
+| `status.searchPlaces` | Search places | నివాసాలు వెతకండి | |
+| `status.reference` | Reference | రిఫరెన్స్ | |
 | `error.city_not_found` | We don't cover this city yet. | ఈ నగరంలో ఇంకా సేవ అందుబాటులో లేదు. | |
 | `error.locality_not_found` | We don't know this locality. | ఈ ప్రాంతం మాకు తెలియదు. | |
 | `error.landmark_not_found` | We don't know this landmark. | ఈ గుర్తు మాకు తెలియదు. | |
