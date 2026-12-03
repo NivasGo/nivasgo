@@ -2,7 +2,8 @@
 
 import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { KINDS } from "@/lib/kinds";
 import { AMENITY_FILTERS, searchHref, type SearchQuery } from "@/lib/search";
 
 type Props = { query: SearchQuery; locale: Locale; activeCount: number; near?: string };
@@ -96,6 +97,28 @@ function FilterForm({
     if (rentMax === rupees(seen.rent_max_paise)) setRentMax(rupees(query.rent_max_paise));
   }
   const [rentError, setRentError] = useState(false);
+  // In the phone sheet the button says how many places the chosen filters show ("Show 12 places").
+  const [count, setCount] = useState<number | null>(null);
+  useEffect(() => {
+    if (autoApply) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const href = searchHref({ ...q, cursor: undefined, near });
+        const r = await fetch(`/api/listings-count${href.slice(href.indexOf("?"))}`, {
+          signal: controller.signal,
+        });
+        const data = (await r.json()) as { count: number | null };
+        setCount(data.count);
+      } catch {
+        /* offline or aborted: the button keeps its plain label */
+      }
+    }, 250);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [q, autoApply, near]);
   const [pending, start] = useTransition();
 
   const apply = (next: SearchQuery) => {
@@ -191,6 +214,31 @@ function FilterForm({
             onChange={() => change({ gender: undefined })}
           />
           {t(locale, "audience.any")}
+        </label>
+      </fieldset>
+      <fieldset>
+        <legend className={legend}>{t(locale, "filters.type")}</legend>
+        {KINDS.map((k) => (
+          <label key={k} className={row}>
+            <input
+              type="radio"
+              name={`${id}-kind`}
+              className={box}
+              checked={q.kind === k}
+              onChange={() => change({ kind: k })}
+            />
+            {t(locale, `kind.${k}`)}
+          </label>
+        ))}
+        <label className={row}>
+          <input
+            type="radio"
+            name={`${id}-kind`}
+            className={box}
+            checked={!q.kind}
+            onChange={() => change({ kind: undefined })}
+          />
+          {t(locale, "filters.anyType")}
         </label>
       </fieldset>
       <fieldset className="flex flex-col gap-2">
@@ -328,7 +376,13 @@ function FilterForm({
           type="submit"
           className="h-11 rounded-chip bg-ink font-semibold text-surface hover:bg-ink-hover"
         >
-          {t(locale, "filters.apply")}
+          {count === null
+            ? t(locale, "filters.apply")
+            : count === 0
+              ? t(locale, "filters.showNone")
+              : count === 1
+                ? t(locale, "filters.showOne")
+                : t(locale, "filters.showN", { count })}
         </button>
       )}
     </form>

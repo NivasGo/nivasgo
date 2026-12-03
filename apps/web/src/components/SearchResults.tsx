@@ -4,7 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { FiltersButton, FiltersSidebar } from "@/components/Filters";
-import { ResultRow } from "@/components/ListingCards";
+import { ActiveFilters } from "@/components/ActiveFilters";
+import { PlaceCard } from "@/components/ListingCards";
 import { MapView, type MapCircle, type MapPin } from "@/components/MapView";
 import { SortSelect } from "@/components/SortSelect";
 import { publicClient } from "@/lib/api";
@@ -61,7 +62,7 @@ export async function SearchResults({
     : "";
 
   return (
-    <div className="mx-auto flex max-w-[1240px] flex-col gap-3 px-4 pb-10 pt-4 sm:px-6">
+    <div className="page flex flex-col gap-4 pb-12 pt-5">
       <nav aria-label={t(locale, "breadcrumb")} className="text-small text-ink-muted">
         <ol className="flex flex-wrap items-center gap-1">
           {crumbs.map((c, i) => (
@@ -87,9 +88,9 @@ export async function SearchResults({
         />
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="type-h3">{heading}</h1>
-              {summary && <p className="text-small text-ink-muted">{summary}</p>}
+            <div className="flex flex-col gap-1">
+              <h1 className="type-h1">{heading}</h1>
+              {summary && <p className="text-ink-muted">{summary}</p>}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="lg:hidden">
@@ -115,6 +116,8 @@ export async function SearchResults({
             </div>
           </div>
 
+          <ActiveFilters query={query} locale={locale} near={near} placeName={anchorName} />
+
           {!data ? (
             <div role="alert" className="rounded-card border border-line bg-surface p-6">
               <p className="font-semibold">{errorMessage(locale, code ?? "generic")}</p>
@@ -135,10 +138,10 @@ export async function SearchResults({
             <ResultsMap locale={locale} items={data.items} query={query} />
           ) : (
             <>
-              <ul className="flex flex-col gap-3">
+              <ul className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
                 {data.items.map((card) => (
                   <li key={card.id}>
-                    <ResultRow card={card} locale={locale} saved={saved.has(card.id)} />
+                    <PlaceCard card={card} locale={locale} saved={saved.has(card.id)} level={2} />
                   </li>
                 ))}
               </ul>
