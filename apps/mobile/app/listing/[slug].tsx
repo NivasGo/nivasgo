@@ -1,4 +1,5 @@
 import { getListing } from "@nivasgo/api-client";
+import { typeWho } from "@/ListingCard";
 import {
   bedsAvailableText,
   errorMessage,
@@ -25,7 +26,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { publicApi, useApi } from "@/data";
 import { useLocale } from "@/locale";
 import { useShortlisted } from "@/shortlist";
-import { color } from "@/theme";
+import { color, tokens } from "@/theme";
 import { Button, StateView, Txt, styles as ui } from "@/ui";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -121,7 +122,10 @@ export default function ListingScreen() {
 
         <View style={s.body}>
           <View style={{ gap: 4 }}>
-            <Txt weight="bold" size="h3" accessibilityRole="header">
+            <Txt size="label" tone="accent">
+              {typeWho(locale, l)}
+            </Txt>
+            <Txt size="h1" accessibilityRole="header">
               {l.name}
             </Txt>
             {l.verified && (
@@ -243,40 +247,55 @@ export default function ListingScreen() {
           <Txt size="label" weight="semibold">
             {tr("listing.managedBy", { name: l.manager_name })}
           </Txt>
+          <View style={{ gap: 8 }}>
+            {l.fresh && l.rooms.some((r) => r.available_beds) && (
+              <Button
+                kind="secondary"
+                label={tr("requestToBook")}
+                onPress={() => router.push(`/request/${l.slug}?type=book`)}
+              />
+            )}
+            <Txt size="small" tone="muted">
+              {tr("listing.noPaymentNow", { amount: formatPaise(l.booking_amount_paise) })}
+            </Txt>
+            {shortlist.error && (
+              <Txt size="small" tone="danger" accessibilityRole="alert">
+                {shortlist.error}
+              </Txt>
+            )}
+            <Button
+              kind="secondary"
+              label={shortlist.saved ? `♥ ${tr("shortlist.saved")}` : `♡ ${tr("shortlist.add")}`}
+              accessibilityLabel={tr(
+                shortlist.saved ? "shortlist.removeNamed" : "shortlist.addNamed",
+                { name: l.name },
+              )}
+              onPress={shortlist.toggle}
+              disabled={shortlist.busy}
+            />
+          </View>
         </View>
       </ScrollView>
       <View style={s.bar}>
-        <View style={{ flexDirection: "row", gap: 8 }}>
-          {l.fresh && l.rooms.some((r) => r.available_beds) && (
-            <Button
-              label={tr("requestToBook")}
-              onPress={() => router.push(`/request/${l.slug}?type=book`)}
-              style={{ flex: 1 }}
-            />
+        <View style={{ flex: 1 }}>
+          {l.rent_from_paise != null && (
+            <>
+              <Txt size="small" tone="muted">
+                {tr("search.startsFrom")}
+              </Txt>
+              <Txt size="lead" weight="semibold" style={{ fontVariant: ["tabular-nums"] }}>
+                {formatPaise(l.rent_from_paise)}
+                <Txt size="small" tone="muted">
+                  {" "}
+                  {tr("card.aMonth")}
+                </Txt>
+              </Txt>
+            </>
           )}
-          <Button
-            kind="secondary"
-            label={tr("scheduleVisit")}
-            onPress={() => router.push(`/request/${l.slug}?type=visit`)}
-            style={{ flex: 1 }}
-          />
         </View>
-        <Txt size="small" tone="muted">
-          {tr("listing.noPaymentNow", { amount: formatPaise(l.booking_amount_paise) })}
-        </Txt>
-        {shortlist.error && (
-          <Txt size="small" tone="danger" accessibilityRole="alert">
-            {shortlist.error}
-          </Txt>
-        )}
         <Button
-          kind="secondary"
-          label={shortlist.saved ? `♥ ${tr("shortlist.saved")}` : `♡ ${tr("shortlist.add")}`}
-          accessibilityLabel={tr(shortlist.saved ? "shortlist.removeNamed" : "shortlist.addNamed", {
-            name: l.name,
-          })}
-          onPress={shortlist.toggle}
-          disabled={shortlist.busy}
+          label={tr("scheduleVisit")}
+          onPress={() => router.push(`/request/${l.slug}?type=visit`)}
         />
       </View>
     </SafeAreaView>
@@ -308,10 +327,18 @@ const s = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: color.line,
   },
-  warn: { backgroundColor: color["warn-bg"], borderRadius: 8, padding: 12, gap: 4 },
-  bar: {
+  warn: {
+    backgroundColor: color["warn-bg"],
+    borderRadius: tokens.radius.control,
     padding: 12,
-    gap: 6,
+    gap: 4,
+  },
+  bar: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    gap: 12,
     borderTopWidth: 1,
     borderTopColor: color.line,
     backgroundColor: color.surface,
