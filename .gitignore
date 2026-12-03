@@ -52,3 +52,6 @@ packages/e2e/screenshots/
 # Local test runs (scripts/local-test.mjs): lock file and logs
 .test-run.lock
 .test-runs/
+
+# pnpm local:up writes demo logins here (never commit)
+.local/

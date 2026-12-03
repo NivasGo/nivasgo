@@ -183,6 +183,8 @@ DEMO_USERS = [
     ("+919000019999", "Demo Admin", "en", [("platform_admin", None)], "admin console (OTP + TOTP)"),
     ("+919000019998", "Demo Warden", "te", [("warden", 0)], "web /owner as warden of Sri Sai Hostels"),
     ("+919000019997", "Demo Tenant", "en", [("tenant", None)], "web or mobile as a tenant"),
+    ("+919000019994", "Demo Support", "en", [("support", None)], "admin console as support (OTP + TOTP)"),
+    ("+919000019993", "Demo Finance", "en", [("finance", None)], "admin console as finance (OTP + TOTP)"),
 ]
 
 
