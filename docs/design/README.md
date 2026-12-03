@@ -85,6 +85,18 @@ The tests in `packages/ui-tokens/test` check every text pairing for 4.5:1 and in
 - Never below 13px. No uppercase letter-spaced labels. Prices use tabular numbers (`tabular-nums`).
 - Owner console and admin page titles use `type-h2` (a 44px h1 next to a sidebar is too loud).
 
+## Brand (interim)
+
+The final logo comes from a brand designer later. Until then: an arched door with a keyhole standing on
+a coral step, plus "NivasGo" in Instrument Sans 700, 24px, -0.02em (outlined, so no font is needed).
+
+- Everything lives in `packages/ui-tokens/brand`: `mark.svg`, `mark-white.svg`, `lockup.svg`,
+  `lockup-white.svg`, and `build_brand.py`, which renders every derived file from them: the app icon
+  (1024, navy with the white mark at 62%), Android adaptive icon, splash (navy + white mark), web and
+  admin favicons (16/32 .ico, SVG, 180 apple-touch, 192/512 for the web manifest) and the app's lockup PNGs.
+- Lockup: mark 30px, 10px gap, name. On ink backgrounds mark and name are white; the step stays coral.
+- To swap the logo: replace the SVGs (or the mark path in `build_brand.py`) and rerun the script.
+
 ## Wording (mandatory — use exactly these)
 
 | Use | Never |

@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useApiStatus } from "@/api";
 import { LoginFlow } from "@/LoginFlow";
+import { Logo } from "@/Logo";
 import { useLocale } from "@/locale";
 import { useOffline } from "@/offline";
 import { AuthenticatorSettings } from "@/Authenticator";
@@ -50,8 +51,7 @@ export default function LoginScreen() {
     <SafeAreaView style={styles.screen}>
       <View style={styles.topBar}>
         <View style={styles.brand}>
-          <View style={styles.mark} />
-          <Text style={[font("en", "bold", "h3"), styles.ink]}>NivasGo</Text>
+          <Logo />
         </View>
         <Pressable
           accessibilityRole="button"
@@ -189,7 +189,6 @@ const styles = StyleSheet.create({
     borderBottomColor: color.line,
   },
   brand: { flexDirection: "row", alignItems: "center", gap: 8 },
-  mark: { width: 26, height: 26, borderRadius: 7, backgroundColor: color.ink },
   langButton: {
     minHeight: tokens.touchTarget,
     minWidth: tokens.touchTarget,

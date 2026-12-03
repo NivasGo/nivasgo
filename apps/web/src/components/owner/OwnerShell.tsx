@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { logoutAction } from "@/app/login/actions";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { Logo } from "@/components/Logo";
 import { PropertySwitcher } from "@/components/owner/PropertySwitcher";
 import type { OwnerContext } from "@/lib/owner";
 
@@ -68,8 +69,7 @@ export function OwnerShell({
       >
         <div className="flex items-center justify-between gap-2">
           <Link href="/" className="flex items-center gap-2 text-ink no-underline hover:text-ink">
-            <span aria-hidden className="size-7 rounded-control bg-accent" />
-            <b className="text-lead">NivasGo</b>
+            <Logo height={26} />
             <span className="text-small text-ink-muted">{t(locale, "role.owner")}</span>
           </Link>
           <span className="rounded-control lg:hidden">
