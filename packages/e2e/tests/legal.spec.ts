@@ -13,13 +13,13 @@ test("legal pages: footer links, draft notice, version, grievance officer from c
   await page.goto(`${WEB_URL}/`);
   await page
     .getByRole("navigation", { name: en("legal.nav.title") })
-    .getByRole("link", { name: en("legal.nav.terms") })
+    .getByRole("link", { name: en("footer.terms") })
     .click();
   await expect(page).toHaveURL(/\/legal\/terms$/);
   await expect(page.getByRole("heading", { level: 1, name: en("legal.nav.terms") })).toBeVisible();
   await expect(page.getByRole("note")).toHaveText(en("legal.draft"));
   await expect(page.getByText(/Version 2026-11-v1/)).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(10);
+  await expect(page.locator("main").getByRole("heading", { level: 2 })).toHaveCount(10);
 
   for (const [path, title, sections] of [
     ["/legal/privacy", "legal.nav.privacy", 9],
@@ -27,7 +27,7 @@ test("legal pages: footer links, draft notice, version, grievance officer from c
   ] as const) {
     await page.goto(`${WEB_URL}${path}`);
     await expect(page.getByRole("heading", { level: 1, name: en(title) })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(sections);
+    await expect(page.locator("main").getByRole("heading", { level: 2 })).toHaveCount(sections);
   }
 
   await page.goto(`${WEB_URL}/legal/grievance`);
