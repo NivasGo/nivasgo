@@ -411,8 +411,18 @@ class CctvCheck(BaseModel):
     cameras_working: int
 
 
+class VerificationState(BaseModel):
+    kind: Literal["police_registration", "trade_licence", "fssai", "fire_noc", "building_approval"]
+    status: Literal["valid", "expiring", "expired", "unverified", "missing"] = Field(
+        description="expired: shown as Renewal pending; unverified/missing: not checked yet")
+    valid_until: date | None
+
+
 class Verification(BaseModel):
     checks: list[VerificationCheck] = Field(description="Verified, unexpired documents only")
+    all_checks: list[VerificationState] = Field(
+        default_factory=list, description="Every required check with its state (food licence only with meals)")
+    checked_at: datetime | None = Field(default=None, description="When NivasGo last checked a document or CCTV")
     cctv: CctvCheck | None
 
 
