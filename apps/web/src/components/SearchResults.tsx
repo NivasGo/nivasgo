@@ -62,13 +62,13 @@ export async function SearchResults({
 
   return (
     <div className="mx-auto flex max-w-[1240px] flex-col gap-3 px-4 pb-10 pt-4 sm:px-6">
-      <nav aria-label={t(locale, "breadcrumb")} className="text-caption text-ink-600">
+      <nav aria-label={t(locale, "breadcrumb")} className="text-small text-ink-muted">
         <ol className="flex flex-wrap items-center gap-1">
           {crumbs.map((c, i) => (
             <li key={i} className="flex items-center gap-1">
               {i > 0 && <span aria-hidden>›</span>}
               {c.href ? (
-                <Link href={c.href} className="text-ink-600">
+                <Link href={c.href} className="text-ink-muted">
                   {c.label}
                 </Link>
               ) : (
@@ -88,8 +88,8 @@ export async function SearchResults({
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-[20px] font-bold">{heading}</h1>
-              {summary && <p className="text-[13px] text-ink-600">{summary}</p>}
+              <h1 className="type-h3">{heading}</h1>
+              {summary && <p className="text-small text-ink-muted">{summary}</p>}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="lg:hidden">
@@ -108,7 +108,7 @@ export async function SearchResults({
                   near,
                   view: view === "map" ? undefined : "map",
                 })}
-                className="flex h-11 items-center gap-1.5 rounded-control border border-line-input bg-ground px-3 text-ink-900 no-underline md:h-[34px]"
+                className="flex h-11 items-center gap-1.5 rounded-control border border-line-input bg-surface px-3 text-ink no-underline md:h-[34px]"
               >
                 {view === "map" ? t(locale, "search.list") : t(locale, "search.map")}
               </Link>
@@ -116,9 +116,9 @@ export async function SearchResults({
           </div>
 
           {!data ? (
-            <div role="alert" className="rounded-card-sm border border-line bg-ground p-6">
+            <div role="alert" className="rounded-card border border-line bg-surface p-6">
               <p className="font-semibold">{errorMessage(locale, code ?? "generic")}</p>
-              <p className="mt-1 text-ink-700">{t(locale, "search.error")}</p>
+              <p className="mt-1 text-ink-muted">{t(locale, "search.error")}</p>
               <Link
                 href={searchHref({ ...query, cursor: undefined, near })}
                 className="mt-3 inline-flex min-h-11 items-center font-semibold"
@@ -127,9 +127,9 @@ export async function SearchResults({
               </Link>
             </div>
           ) : data.items.length === 0 ? (
-            <div className="rounded-card-sm border border-line bg-ground p-6">
+            <div className="rounded-card border border-line bg-surface p-6">
               <p className="font-semibold">{t(locale, "search.empty.title")}</p>
-              <p className="mt-1 text-ink-700">{t(locale, "search.empty.body")}</p>
+              <p className="mt-1 text-ink-muted">{t(locale, "search.empty.body")}</p>
             </div>
           ) : view === "map" ? (
             <ResultsMap locale={locale} items={data.items} query={query} />
@@ -150,7 +150,7 @@ export async function SearchResults({
                   {query.cursor && (
                     <Link
                       href={searchHref({ ...query, cursor: undefined, near })}
-                      className="flex h-11 items-center rounded-control border border-line-input bg-ground px-4 text-ink-900 no-underline"
+                      className="flex h-11 items-center rounded-chip border border-line-input bg-surface px-4 text-ink no-underline"
                     >
                       ‹ {t(locale, "search.firstPage")}
                     </Link>
@@ -158,7 +158,7 @@ export async function SearchResults({
                   {data.next_cursor && (
                     <Link
                       href={searchHref({ ...query, near }, { cursor: data.next_cursor })}
-                      className="flex h-11 items-center rounded-control bg-teal-700 px-4 font-semibold text-ground no-underline hover:text-ground"
+                      className="flex h-11 items-center rounded-chip bg-ink px-4 font-semibold text-surface no-underline hover:text-surface hover:bg-ink-hover"
                     >
                       {t(locale, "search.next")} ›
                     </Link>
@@ -224,13 +224,13 @@ async function ResultsMap({
         failedNote={t(locale, "map.unavailable")}
         height={420}
       />
-      <p className="text-caption text-ink-600">{t(locale, "map.approximate")}</p>
+      <p className="text-small text-ink-muted">{t(locale, "map.approximate")}</p>
       <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {pins.map((p) => (
           <li key={p.label}>
             <Link
               href={p.href ?? "#"}
-              className="flex min-h-11 items-center rounded-control border border-line bg-ground px-3 text-ink-900 no-underline"
+              className="flex min-h-11 items-center rounded-control border border-line bg-surface px-3 text-ink no-underline"
             >
               {p.label}
             </Link>

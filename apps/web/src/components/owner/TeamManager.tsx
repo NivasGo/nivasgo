@@ -45,7 +45,7 @@ export function TeamManager({
                 <span>
                   <b>{g.name ?? tr("oc.team.noName")}</b>{" "}
                   {g.user_id === myUserId && tr("oc.team.you")}
-                  <span className="block text-caption text-ink-600">
+                  <span className="block text-small text-ink-muted">
                     {tr(`role.${g.role}` as MessageKey)}
                     {g.phone_last4
                       ? ` · ${tr("oc.team.phoneEnds", { digits: g.phone_last4 })}`
@@ -151,13 +151,13 @@ export function TeamManager({
                 <input
                   type="radio"
                   name="role"
-                  className="mt-1 size-5 accent-teal-700"
+                  className="mt-1 size-5 accent-ink"
                   checked={role === r}
                   onChange={() => setRole(r)}
                 />
                 <span>
                   <b>{tr(`role.${r}`)}</b>
-                  <span className="block text-caption text-ink-600">{tr(`oc.team.help.${r}`)}</span>
+                  <span className="block text-small text-ink-muted">{tr(`oc.team.help.${r}`)}</span>
                 </span>
               </label>
             ))}

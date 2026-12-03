@@ -11,7 +11,7 @@ export async function UserMenu({ locale }: { locale: Locale }) {
     return (
       <Link
         href="/login"
-        className="flex h-9 items-center rounded-control bg-teal-700 px-4 font-semibold text-ground no-underline hover:text-ground"
+        className="flex h-9 items-center rounded-chip bg-ink px-4 font-semibold text-surface no-underline hover:text-surface hover:bg-ink-hover"
       >
         {t(locale, "login")}
       </Link>
@@ -30,14 +30,14 @@ export async function UserMenu({ locale }: { locale: Locale }) {
         {t(locale, "account.title")}
       </Link>
       <span
-        className="hidden whitespace-nowrap text-caption text-ink-600 2xl:inline"
+        className="hidden whitespace-nowrap text-small text-ink-muted 2xl:inline"
         data-testid="logged-in-as"
       >
         {t(locale, "login.loggedInAs", { name: user.name ?? user.phone })}
       </span>
       <button
         type="submit"
-        className="h-9 whitespace-nowrap rounded-control border border-line-input px-3 text-ink-900"
+        className="h-9 whitespace-nowrap rounded-control border border-line-input px-3 text-ink"
       >
         {t(locale, "logout")}
       </button>

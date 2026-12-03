@@ -108,16 +108,16 @@ export async function SeoPage({ params }: { params: SeoParams }) {
       />
       {nearby.length > 0 && (
         <section className="mx-auto max-w-[1240px] px-4 pb-10 sm:px-6">
-          <h2 className="mb-3 text-[18px] font-bold">{t(locale, "home.popularLocalities")}</h2>
+          <h2 className="mb-3 type-h3">{t(locale, "home.popularLocalities")}</h2>
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
             {nearby.map((l) => (
               <li key={l.slug}>
                 <Link
                   href={`/pg/${params.city}/${l.slug}`}
-                  className="flex min-h-11 flex-col justify-center rounded-card-sm border border-line bg-ground px-3 py-2 text-ink-900 no-underline"
+                  className="flex min-h-11 flex-col justify-center rounded-card border border-line bg-surface px-3 py-2 text-ink no-underline"
                 >
                   <b className="font-semibold">{nameIn(locale, l)}</b>
-                  <span className="text-caption text-ink-600">
+                  <span className="text-small text-ink-muted">
                     {l.listings === 1
                       ? t(locale, "home.pgCountOne")
                       : t(locale, "home.pgCount", { count: l.listings })}

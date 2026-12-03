@@ -28,7 +28,7 @@ export function SortSelect({
     "updated",
   ];
   return (
-    <label className="flex items-center gap-2 text-[13px] text-ink-600">
+    <label className="flex items-center gap-2 text-small text-ink-muted">
       {t(locale, "sort.label")}
       <select
         value={query.sort ?? "relevance"}
@@ -40,7 +40,7 @@ export function SortSelect({
             ),
           )
         }
-        className="h-11 rounded-control border border-line-input bg-ground px-2 text-ink-900 md:h-[34px]"
+        className="h-11 rounded-control border border-line-input bg-surface px-2 text-ink md:h-[34px]"
       >
         {sorts.map((s) => (
           <option key={s} value={s}>

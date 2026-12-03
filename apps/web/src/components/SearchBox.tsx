@@ -159,7 +159,8 @@ export function SearchBox({
             viewBox="0 0 24 24"
             aria-hidden="true"
             fill="none"
-            stroke="#6B7078"
+            stroke="currentColor"
+            className="text-ink-muted"
             strokeWidth="2"
           >
             <circle cx="11" cy="11" r="7" />
@@ -191,7 +192,7 @@ export function SearchBox({
                 setActive((a) => Math.max(-1, a - 1));
               } else if (e.key === "Escape") setOpen(false);
             }}
-            className="min-w-0 flex-1 border-0 bg-transparent text-[15px] outline-none"
+            className="min-w-0 flex-1 border-0 bg-transparent text-body outline-none"
             maxLength={80}
           />
         </label>
@@ -199,7 +200,7 @@ export function SearchBox({
           <button
             type="button"
             onClick={nearMe}
-            className="hidden h-11 shrink-0 items-center rounded-control px-3 text-teal-700 sm:flex"
+            className="hidden h-11 shrink-0 items-center rounded-control px-3 text-ink sm:flex"
           >
             {t(locale, "search.nearMe")}
           </button>
@@ -207,8 +208,8 @@ export function SearchBox({
         <button
           type="submit"
           disabled={pending}
-          className={`shrink-0 rounded-control bg-teal-700 font-semibold text-ground disabled:opacity-60 ${
-            compact ? "h-10 px-4" : "h-11 px-7 text-[15px]"
+          className={`shrink-0 rounded-control bg-ink font-semibold text-surface disabled:opacity-60 ${
+            compact ? "h-10 px-4" : "h-11 px-7 text-body"
           }`}
         >
           {t(locale, "search")}
@@ -219,10 +220,10 @@ export function SearchBox({
           id={listId}
           role="listbox"
           aria-label={t(locale, "search.suggestions")}
-          className="absolute left-0 right-0 top-full z-30 mt-1 max-h-80 overflow-auto rounded-card-sm border border-line bg-ground py-1 shadow-lg"
+          className="absolute left-0 right-0 top-full z-30 mt-1 max-h-80 overflow-auto rounded-card border border-line bg-surface py-1 shadow-float"
         >
           {items.length === 0 ? (
-            <li className="px-3 py-2 text-caption text-ink-600">
+            <li className="px-3 py-2 text-small text-ink-muted">
               {t(locale, "search.noSuggestions")}
             </li>
           ) : (
@@ -237,7 +238,7 @@ export function SearchBox({
                   go(p);
                 }}
                 className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 px-3 ${
-                  i === active ? "bg-teal-50" : ""
+                  i === active ? "bg-surface-subtle" : ""
                 }`}
               >
                 <span className="min-w-0">
@@ -245,10 +246,10 @@ export function SearchBox({
                     {locale === "te" && p.name_te ? p.name_te : p.name}
                   </span>
                   {p.secondary && (
-                    <span className="block truncate text-caption text-ink-600">{p.secondary}</span>
+                    <span className="block truncate text-small text-ink-muted">{p.secondary}</span>
                   )}
                 </span>
-                <span className="shrink-0 text-caption text-ink-600">
+                <span className="shrink-0 text-small text-ink-muted">
                   {t(locale, `place.${p.kind}` as MessageKey)}
                 </span>
               </li>
@@ -257,7 +258,7 @@ export function SearchBox({
         </ul>
       )}
       {error && (
-        <p role="status" className="mt-1 px-3 text-caption text-ink-700">
+        <p role="status" className="mt-1 px-3 text-small text-ink-muted">
           {error}
         </p>
       )}

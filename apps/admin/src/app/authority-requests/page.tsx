@@ -38,7 +38,7 @@ export default async function AuthorityQueuePage({
       title={t(locale, "admin.nav.authorityQueue")}
       error={errorCode(sp.error)}
     >
-      <p className="text-ink-700">{t(locale, "authp.queueHelp")}</p>
+      <p className="text-ink-muted">{t(locale, "authp.queueHelp")}</p>
       <Tabs
         locale={locale}
         label={t(locale, "admin.nav.authorityQueue")}
@@ -62,23 +62,23 @@ export default async function AuthorityQueuePage({
                 <RequestStatus locale={locale} r={r} />
               </div>
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-                <dt className="text-ink-600">{t(locale, "authp.officer")}</dt>
+                <dt className="text-ink-muted">{t(locale, "authp.officer")}</dt>
                 <dd>
                   {r.requested_by} · {when(r.requested_at)}
                 </dd>
-                <dt className="text-ink-600">{t(locale, "authp.purpose")}</dt>
+                <dt className="text-ink-muted">{t(locale, "authp.purpose")}</dt>
                 <dd>{t(locale, `authp.purpose.${r.purpose}`)}</dd>
-                <dt className="text-ink-600">{t(locale, "authp.legalReference")}</dt>
+                <dt className="text-ink-muted">{t(locale, "authp.legalReference")}</dt>
                 <dd>{r.legal_reference}</dd>
                 {r.follows_reference && (
                   <>
-                    <dt className="text-ink-600">{t(locale, "authp.follows")}</dt>
+                    <dt className="text-ink-muted">{t(locale, "authp.follows")}</dt>
                     <dd>{r.follows_reference}</dd>
                   </>
                 )}
                 {r.person_name && (
                   <>
-                    <dt className="text-ink-600">{t(locale, "authp.personName")}</dt>
+                    <dt className="text-ink-muted">{t(locale, "authp.personName")}</dt>
                     <dd>
                       {r.person_name}
                       {r.person_phone ? ` · ${r.person_phone}` : ""}
@@ -87,7 +87,7 @@ export default async function AuthorityQueuePage({
                 )}
                 {r.property && (
                   <>
-                    <dt className="text-ink-600">{t(locale, "authp.hostel")}</dt>
+                    <dt className="text-ink-muted">{t(locale, "authp.hostel")}</dt>
                     <dd>
                       {r.property} · {r.locality}
                     </dd>
@@ -95,7 +95,7 @@ export default async function AuthorityQueuePage({
                 )}
                 {r.current_matches !== null && r.current_matches !== undefined && (
                   <>
-                    <dt className="text-ink-600">{t(locale, "authp.matchingNow")}</dt>
+                    <dt className="text-ink-muted">{t(locale, "authp.matchingNow")}</dt>
                     <dd>
                       {t(locale, "authp.matchCount", {
                         matches: r.current_matches,
@@ -104,15 +104,15 @@ export default async function AuthorityQueuePage({
                     </dd>
                   </>
                 )}
-                <dt className="text-ink-600">{t(locale, "authp.accessFor")}</dt>
+                <dt className="text-ink-muted">{t(locale, "authp.accessFor")}</dt>
                 <dd>{t(locale, "authp.hours", { hours: r.access_hours })}</dd>
                 {r.confidential && (
                   <>
-                    <dt className="text-ink-600">{t(locale, "authp.confidentialShort")}</dt>
+                    <dt className="text-ink-muted">{t(locale, "authp.confidentialShort")}</dt>
                     <dd>{r.confidential_reason}</dd>
                   </>
                 )}
-                <dt className="text-ink-600">{t(locale, "authp.approvals")}</dt>
+                <dt className="text-ink-muted">{t(locale, "authp.approvals")}</dt>
                 <dd>
                   {r.approvers.length === 0
                     ? "—"
@@ -125,7 +125,7 @@ export default async function AuthorityQueuePage({
                 </dd>
               </dl>
               {r.close_reason && (
-                <p className="rounded-card-sm bg-warn-bg p-3 text-warn-text">
+                <p className="rounded-card bg-warn-bg p-3 text-warn-text">
                   {t(locale, "authp.closedBecause", { reason: r.close_reason })}
                 </p>
               )}

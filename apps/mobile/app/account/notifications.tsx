@@ -52,7 +52,7 @@ export default function NotificationScreen() {
     <Screen title={tr("app.notifications.title")}>
       <View style={s.card}>
         <Txt weight="semibold">{tr("app.push.title")}</Txt>
-        <Txt size={13} tone="muted">
+        <Txt size="small" tone="muted">
           {tr(`app.push.state.${push.state}` as MessageKey)}
         </Txt>
         {(push.state === "off" || push.state === "denied") && (
@@ -88,7 +88,7 @@ export default function NotificationScreen() {
               selected={n.quiet_hours_enabled}
               onPress={() => void save({ ...n, quiet_hours_enabled: !n.quiet_hours_enabled })}
             />
-            <Txt size={12} tone="muted">
+            <Txt size="small" tone="muted">
               {tr("app.notifications.quietHelp")}
             </Txt>
           </View>

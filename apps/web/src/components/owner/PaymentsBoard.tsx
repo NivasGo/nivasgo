@@ -70,7 +70,7 @@ export function PaymentsBoard({
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <Card title={tr("pendingRent")}>
           {owing.length === 0 ? (
-            <p className="text-ink-600">{tr("oc.pay.empty")}</p>
+            <p className="text-ink-muted">{tr("oc.pay.empty")}</p>
           ) : (
             <>
               <p className="font-semibold">
@@ -112,7 +112,7 @@ export function PaymentsBoard({
 
       <Card title={tr("oc.pay.recent")}>
         {payments.length === 0 ? (
-          <p className="text-ink-600">{tr("oc.pay.noneYet")}</p>
+          <p className="text-ink-muted">{tr("oc.pay.noneYet")}</p>
         ) : (
           <ul className="flex flex-col divide-y divide-line">
             {payments.map((p) => (
@@ -152,14 +152,14 @@ function PaymentItem({
   return (
     <li className="flex flex-col gap-2 py-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className={p.reversed ? "text-ink-600 line-through" : ""}>
+        <span className={p.reversed ? "text-ink-muted line-through" : ""}>
           <b>
             {sign}
             {formatPaise(p.amount_paise)}
           </b>{" "}
           · {tr(ENTRY[p.entry_type])} · {p.resident} ·{" "}
           {tr("oc.room", { label: `${p.room} ${p.bed}` })}
-          <span className="block text-caption text-ink-600">
+          <span className="block text-small text-ink-muted">
             {formatDayMonth(p.created_at)} ·{" "}
             {p.online ? tr("oc.pay.viaOnline") : tr("oc.pay.byHand")}
             {p.method ? ` · ${tr(`method.${p.method}` as MessageKey)}` : ""}
@@ -170,7 +170,7 @@ function PaymentItem({
           {p.document_number && (
             <a
               href={`/owner/documents/${p.ledger_entry_id}?language=${locale}`}
-              className="flex min-h-11 items-center text-teal-700 underline"
+              className="flex min-h-11 items-center text-ink underline"
             >
               {tr("oc.pay.receipt", { number: p.document_number })}
             </a>
@@ -302,7 +302,7 @@ function RecordPayment({
             onChange={(e) => setRef(e.target.value)}
             className={input}
           />
-          <span className="text-caption text-ink-600">{tr("oc.pay.refHelp")}</span>
+          <span className="text-small text-ink-muted">{tr("oc.pay.refHelp")}</span>
         </label>
         <button
           type="submit"

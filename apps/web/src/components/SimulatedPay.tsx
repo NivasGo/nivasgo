@@ -33,7 +33,7 @@ export function SimulatedPay({
         type="button"
         disabled={pending}
         onClick={() => go("success")}
-        className="flex h-12 items-center justify-center rounded-control bg-teal-700 font-semibold text-ground"
+        className="flex h-12 items-center justify-center rounded-chip bg-ink font-semibold text-surface hover:bg-ink-hover"
       >
         {t(locale, "sim.pay")}
       </button>

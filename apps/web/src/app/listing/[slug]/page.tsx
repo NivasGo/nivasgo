@@ -82,7 +82,7 @@ function Section({
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-h`} className="flex scroll-mt-24 flex-col gap-2.5">
-      <h2 id={`${id}-h`} className="text-section font-bold">
+      <h2 id={`${id}-h`} className="type-h3">
         {title}
       </h2>
       {children}
@@ -205,22 +205,22 @@ export default async function ListingPage({ params }: P) {
         }}
       />
       <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pb-12 pt-4 sm:px-6">
-        <nav aria-label={tr("breadcrumb")} className="text-caption text-ink-600">
+        <nav aria-label={tr("breadcrumb")} className="text-small text-ink-muted">
           <ol className="flex flex-wrap items-center gap-1">
             <li>
-              <Link href="/" className="text-ink-600">
+              <Link href="/" className="text-ink-muted">
                 {tr("nav.home")}
               </Link>
             </li>
             <li aria-hidden>›</li>
             <li>
-              <Link href={`/pg/${l.city_slug}`} className="text-ink-600">
+              <Link href={`/pg/${l.city_slug}`} className="text-ink-muted">
                 {tr("breadcrumb.pgInCity", { city })}
               </Link>
             </li>
             <li aria-hidden>›</li>
             <li>
-              <Link href={`/pg/${l.city_slug}/${l.locality_slug}`} className="text-ink-600">
+              <Link href={`/pg/${l.city_slug}/${l.locality_slug}`} className="text-ink-muted">
                 {locality}
               </Link>
             </li>
@@ -232,13 +232,13 @@ export default async function ListingPage({ params }: P) {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-1.5">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-title font-bold tracking-[-0.01em]">{l.name}</h1>
+              <h1 className="type-h1">{l.name}</h1>
               {l.verified && <VerifiedBadge locale={locale} />}
             </div>
-            <span className="text-ink-700">
+            <span className="text-ink-muted">
               {l.reviews && (
                 <>
-                  <a href="#reviews" className="text-ink-900 no-underline">
+                  <a href="#reviews" className="text-ink no-underline">
                     <RatingLine locale={locale} rating={l.reviews.rating} count={l.reviews.count} />
                   </a>{" "}
                   ·{" "}
@@ -277,7 +277,7 @@ export default async function ListingPage({ params }: P) {
         />
 
         {!l.fresh && (
-          <div role="status" className="rounded-card-sm bg-warn-bg p-4 text-warn-text">
+          <div role="status" className="rounded-card bg-warn-bg p-4 text-warn-text">
             <b>{tr("listing.stale.title")}</b>
             <p className="mt-1">{tr("listing.stale.body")}</p>
           </div>
@@ -292,7 +292,7 @@ export default async function ListingPage({ params }: P) {
               <li key={id}>
                 <a
                   href={`#${id}`}
-                  className="flex min-h-11 items-center text-ink-700 no-underline hover:text-teal-700"
+                  className="flex min-h-11 items-center text-ink-muted no-underline hover:text-ink"
                 >
                   {label}
                 </a>
@@ -311,19 +311,19 @@ export default async function ListingPage({ params }: P) {
               <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
                 {facts.map(([k, v]) => (
                   <div key={k}>
-                    <dt className="text-caption text-ink-600">{k}</dt>
+                    <dt className="text-small text-ink-muted">{k}</dt>
                     <dd className="mt-0.5 font-medium">{v}</dd>
                   </div>
                 ))}
               </dl>
-              {l.description && <p className="leading-relaxed text-ink-800">{l.description}</p>}
+              {l.description && <p className="leading-relaxed text-ink">{l.description}</p>}
             </section>
 
             <Section id="rooms" title={tr("tab.rooms")}>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[520px] border-collapse border border-line">
                   <thead>
-                    <tr className="bg-ground-muted text-left text-caption text-ink-700">
+                    <tr className="bg-surface-subtle text-left text-small text-ink-muted">
                       <th scope="col" className="p-3 font-semibold">
                         {tr("rooms.type")}
                       </th>
@@ -344,7 +344,7 @@ export default async function ListingPage({ params }: P) {
                       return (
                         <tr
                           key={i}
-                          className={`border-t border-line ${full ? "text-ink-600" : ""}`}
+                          className={`border-t border-line ${full ? "text-ink-muted" : ""}`}
                         >
                           <td className="p-3">{roomTypeText(locale, r)}</td>
                           <td className={`p-3 ${full ? "" : "font-semibold"}`}>
@@ -368,7 +368,7 @@ export default async function ListingPage({ params }: P) {
                   </tbody>
                 </table>
               </div>
-              <span className="text-caption text-ink-600">
+              <span className="text-small text-ink-muted">
                 {l.rent_includes.length > 0 &&
                   `${tr("rooms.includes", {
                     items: listText(
@@ -386,7 +386,7 @@ export default async function ListingPage({ params }: P) {
                 <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 sm:grid-cols-4">
                   {l.amenities.map((a) => (
                     <li key={a} className="flex items-center gap-2">
-                      <span aria-hidden className="size-1.5 rounded-full bg-teal-700" />
+                      <span aria-hidden className="size-1.5 rounded-full bg-ink" />
                       {amenityLabel(locale, a)}
                     </li>
                   ))}
@@ -396,15 +396,15 @@ export default async function ListingPage({ params }: P) {
 
             {l.food_included && (
               <Section id="food" title={tr("menu.title")}>
-                <p className="text-ink-700">
+                <p className="text-ink-muted">
                   {meals.length > 0 && tr("menu.meals", { meals: listText(locale, meals) })}{" "}
                   {l.veg_only && tr("menu.vegOnly")}
                 </p>
                 {l.food_menu && (
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[520px] border-collapse border border-line text-[13px]">
+                    <table className="w-full min-w-[520px] border-collapse border border-line text-small">
                       <thead>
-                        <tr className="bg-ground-muted text-left text-ink-700">
+                        <tr className="bg-surface-subtle text-left text-ink-muted">
                           <th scope="col" className="px-3 py-2 font-semibold">
                             {tr("menu.day")}
                           </th>
@@ -445,16 +445,16 @@ export default async function ListingPage({ params }: P) {
 
             <Section id="verification" title={tr("tab.verification")}>
               {l.verification.checks.length === 0 && !l.verification.cctv ? (
-                <p className="text-ink-700">{tr("verification.none")}</p>
+                <p className="text-ink-muted">{tr("verification.none")}</p>
               ) : (
-                <ul className="rounded-card-sm border border-line">
+                <ul className="rounded-card border border-line">
                   {l.verification.checks.map((c) => (
                     <li
                       key={c.kind}
-                      className="flex flex-wrap justify-between gap-2 border-t border-line-subtle px-3.5 py-2.5 first:border-t-0"
+                      className="flex flex-wrap justify-between gap-2 border-t border-line px-3.5 py-2.5 first:border-t-0"
                     >
                       <span>✓ {tr(`check.${c.kind}`)}</span>
-                      <span className="text-[13px] text-ink-600">
+                      <span className="text-small text-ink-muted">
                         {c.valid_until
                           ? tr("check.validTill", { date: formatDayMonth(c.valid_until) })
                           : tr("check.noExpiry")}
@@ -462,7 +462,7 @@ export default async function ListingPage({ params }: P) {
                     </li>
                   ))}
                   {l.verification.cctv && (
-                    <li className="flex flex-wrap justify-between gap-2 border-t border-line-subtle px-3.5 py-2.5">
+                    <li className="flex flex-wrap justify-between gap-2 border-t border-line px-3.5 py-2.5">
                       <span>
                         {l.verification.cctv.cameras_working === l.verification.cctv.cameras_total
                           ? "✓ "
@@ -472,7 +472,7 @@ export default async function ListingPage({ params }: P) {
                           total: l.verification.cctv.cameras_total,
                         })}
                       </span>
-                      <span className="text-[13px] text-ink-600">
+                      <span className="text-small text-ink-muted">
                         {tr("check.checkedOn", {
                           date: formatDayMonth(l.verification.cctv.checked_at),
                         })}
@@ -502,7 +502,7 @@ export default async function ListingPage({ params }: P) {
                   )}
                 </>
               ) : (
-                <p className="text-ink-700">{tr("review.none")}</p>
+                <p className="text-ink-muted">{tr("review.none")}</p>
               )}
             </Section>
 
@@ -520,11 +520,11 @@ export default async function ListingPage({ params }: P) {
                 failedNote={tr("map.unavailable")}
                 height={220}
               />
-              <span className="text-[13px] text-ink-600">{tr("location.approx")}</span>
+              <span className="text-small text-ink-muted">{tr("location.approx")}</span>
               {l.nearby.length > 0 && (
                 <ul
                   aria-label={tr("location.nearby")}
-                  className="grid grid-cols-1 gap-x-6 gap-y-2 text-[13px] sm:grid-cols-3"
+                  className="grid grid-cols-1 gap-x-6 gap-y-2 text-small sm:grid-cols-3"
                 >
                   {l.nearby.map((n) => (
                     <li key={n.name}>
@@ -541,7 +541,7 @@ export default async function ListingPage({ params }: P) {
 
           <aside
             aria-label={tr("listing.bookCard")}
-            className="flex flex-col gap-3 rounded-card border border-line-input p-5 shadow-[0_4px_16px_rgba(27,31,36,0.06)] lg:sticky lg:top-20 lg:w-[340px]"
+            className="flex flex-col gap-3 rounded-panel border border-line p-5 lg:sticky lg:top-20 lg:w-[340px]"
           >
             <RentCard
               slug={l.slug}
@@ -558,21 +558,19 @@ export default async function ListingPage({ params }: P) {
                 locale={locale}
                 variant="button"
               />
-              <span className="text-caption text-ink-600">{tr("listing.shortlistHint")}</span>
+              <span className="text-small text-ink-muted">{tr("listing.shortlistHint")}</span>
             </RentCard>
             <div className="flex items-center gap-2.5 border-t border-line pt-3">
               <span
                 aria-hidden
-                className="flex size-9 items-center justify-center rounded-full bg-teal-50 font-semibold text-teal-800"
+                className="flex size-9 items-center justify-center rounded-full bg-surface-subtle font-semibold text-ink-hover"
               >
                 {l.manager_name.charAt(0)}
               </span>
               <span className="flex flex-col">
-                <b className="text-[13px] font-semibold">
-                  {tr("listing.managedBy", { name: l.manager_name })}
-                </b>
+                <b className="text-label">{tr("listing.managedBy", { name: l.manager_name })}</b>
                 {l.reply_minutes != null && (
-                  <span className="text-caption text-ink-600">
+                  <span className="text-small text-ink-muted">
                     {replyTimeText(locale, l.reply_minutes)}
                   </span>
                 )}

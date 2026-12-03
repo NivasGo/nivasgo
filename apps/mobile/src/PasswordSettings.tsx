@@ -42,18 +42,18 @@ export function PasswordSettings() {
 
   return (
     <View style={{ gap: 8 }}>
-      <Txt size={18} weight="bold" accessibilityRole="header">
+      <Txt size="h3" weight="bold" accessibilityRole="header">
         {tr("password")}
       </Txt>
-      <Txt size={12} tone="muted">
+      <Txt size="small" tone="muted">
         {tr(hasPassword ? "password.changeHelp" : "password.setHelp")}
       </Txt>
-      {saved && <Txt tone="teal">{tr("password.saved")}</Txt>}
+      {saved && <Txt tone="primary">{tr("password.saved")}</Txt>}
       {open ? (
         <>
           <PasswordInput value={password} onChange={setPassword} label="password.new" isNew />
           {error && (
-            <Txt size={12} tone="warn" accessibilityRole="alert">
+            <Txt size="small" tone="warn" accessibilityRole="alert">
               {error}
             </Txt>
           )}

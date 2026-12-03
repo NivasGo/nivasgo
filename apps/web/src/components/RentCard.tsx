@@ -39,24 +39,24 @@ export function RentCard({
     <div className="flex flex-col gap-3">
       {rentFromPaise != null && (
         <div>
-          <span className="text-caption text-ink-600">{t(locale, "search.startsFrom")}</span>
+          <span className="text-small text-ink-muted">{t(locale, "search.startsFrom")}</span>
           <div>
-            <b className="text-[22px]">{formatPaise(rentFromPaise)}</b>
-            <span className="text-ink-600"> {t(locale, "listing.perBedMonth")}</span>
+            <b className="type-h3">{formatPaise(rentFromPaise)}</b>
+            <span className="text-ink-muted"> {t(locale, "listing.perBedMonth")}</span>
           </div>
         </div>
       )}
       {sorted.length > 0 && (
         <label
           htmlFor={`${id}-room`}
-          className="flex flex-col gap-1 text-caption font-medium text-ink-700"
+          className="flex flex-col gap-1 text-small font-medium text-ink-muted"
         >
           {t(locale, "rooms.type")}
           <select
             id={`${id}-room`}
             value={index}
             onChange={(e) => setIndex(Number(e.target.value))}
-            className="h-11 rounded-control border border-line-input bg-ground px-2 text-body text-ink-900"
+            className="h-11 rounded-control border border-line-input bg-surface px-2 text-body text-ink"
           >
             {sorted.map((r, i) => (
               <option key={i} value={i}>
@@ -68,7 +68,7 @@ export function RentCard({
       )}
       {room && fresh && (
         <span
-          className={`text-[13px] font-medium ${room.available_beds ? "text-available" : "text-ink-700"}`}
+          className={`text-small font-medium ${room.available_beds ? "text-available" : "text-ink-muted"}`}
         >
           {room.available_beds
             ? bedsAvailableText(locale, room.available_beds)
@@ -78,7 +78,7 @@ export function RentCard({
         </span>
       )}
       {fresh && rooms.every((r) => !r.available_beds) && (
-        <span className="text-[13px] text-ink-700">
+        <span className="text-small text-ink-muted">
           {next
             ? t(locale, "listing.nextAvailable", { date: formatDayMonth(next) })
             : t(locale, "listing.noBedsNow")}
@@ -87,18 +87,18 @@ export function RentCard({
       {fresh && rooms.some((r) => r.available_beds) && (
         <Link
           href={`/listing/${slug}/request?type=book`}
-          className="flex h-11 items-center justify-center rounded-control bg-teal-700 text-[15px] font-semibold text-ground no-underline hover:text-ground"
+          className="flex h-11 items-center justify-center rounded-chip bg-ink text-body font-semibold text-surface no-underline hover:text-surface hover:bg-ink-hover"
         >
           {t(locale, "requestToBook")}
         </Link>
       )}
       <Link
         href={`/listing/${slug}/request?type=visit`}
-        className="flex h-11 items-center justify-center rounded-control border border-teal-700 text-[15px] font-semibold text-teal-700 no-underline"
+        className="flex h-11 items-center justify-center rounded-control border border-ink text-body font-semibold text-ink no-underline"
       >
         {t(locale, "scheduleVisit")}
       </Link>
-      <span className="text-caption text-ink-600">
+      <span className="text-small text-ink-muted">
         {t(locale, "listing.noPaymentNow", { amount: formatPaise(bookingAmountPaise) })}
       </span>
       {children}

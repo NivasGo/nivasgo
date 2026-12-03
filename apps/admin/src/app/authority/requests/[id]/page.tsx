@@ -31,7 +31,7 @@ const COLUMNS: Column[] = [
     cell: (x) => (
       <>
         {x.property}
-        <div className="text-caption text-ink-600">{x.locality}</div>
+        <div className="text-small text-ink-muted">{x.locality}</div>
       </>
     ),
   },
@@ -42,7 +42,7 @@ const COLUMNS: Column[] = [
     cell: (x) => (
       <>
         <b>{x.full_name}</b>
-        <div className="text-caption text-ink-600">{x.gender}</div>
+        <div className="text-small text-ink-muted">{x.gender}</div>
       </>
     ),
   },
@@ -119,11 +119,11 @@ export default async function AuthorityRequestPage({
           <RequestStatus locale={locale} r={r} />
         </div>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-          <dt className="text-ink-600">{t(locale, "authp.legalReference")}</dt>
+          <dt className="text-ink-muted">{t(locale, "authp.legalReference")}</dt>
           <dd>{r.legal_reference}</dd>
           {r.follows_request_id && r.follows_reference && (
             <>
-              <dt className="text-ink-600">{t(locale, "authp.follows")}</dt>
+              <dt className="text-ink-muted">{t(locale, "authp.follows")}</dt>
               <dd>
                 <Link href={`/authority/requests/${r.follows_request_id}`}>
                   {r.follows_reference}
@@ -133,7 +133,7 @@ export default async function AuthorityRequestPage({
           )}
           {r.person_name && (
             <>
-              <dt className="text-ink-600">{t(locale, "authp.personName")}</dt>
+              <dt className="text-ink-muted">{t(locale, "authp.personName")}</dt>
               <dd>
                 {r.person_name}
                 {r.person_phone ? ` · ${r.person_phone}` : ""}
@@ -142,25 +142,25 @@ export default async function AuthorityRequestPage({
           )}
           {r.property && (
             <>
-              <dt className="text-ink-600">{t(locale, "authp.hostel")}</dt>
+              <dt className="text-ink-muted">{t(locale, "authp.hostel")}</dt>
               <dd>
                 {r.property} · {r.locality}
               </dd>
             </>
           )}
-          <dt className="text-ink-600">{t(locale, "authp.accessFor")}</dt>
+          <dt className="text-ink-muted">{t(locale, "authp.accessFor")}</dt>
           <dd>{t(locale, "authp.hours", { hours: r.access_hours })}</dd>
-          <dt className="text-ink-600">{t(locale, "authp.requestedAt")}</dt>
+          <dt className="text-ink-muted">{t(locale, "authp.requestedAt")}</dt>
           <dd>{when(r.requested_at)}</dd>
           {r.confidential && (
             <>
-              <dt className="text-ink-600">{t(locale, "authp.confidentialShort")}</dt>
+              <dt className="text-ink-muted">{t(locale, "authp.confidentialShort")}</dt>
               <dd>{t(locale, "authp.ownerNotTold")}</dd>
             </>
           )}
         </dl>
         {r.close_reason && (
-          <p className="rounded-card-sm bg-warn-bg p-3 text-warn-text">
+          <p className="rounded-card bg-warn-bg p-3 text-warn-text">
             {t(locale, "authp.closedBecause", { reason: r.close_reason })}
           </p>
         )}
@@ -168,7 +168,7 @@ export default async function AuthorityRequestPage({
 
       {tooMany && (
         <Card>
-          <p role="status" className="rounded-card-sm bg-warn-bg p-3 text-warn-text">
+          <p role="status" className="rounded-card bg-warn-bg p-3 text-warn-text">
             {t(locale, "authp.tooManyMatches", {
               matches: tooMany.matches ?? 0,
               hostels: tooMany.hostels ?? 0,
@@ -186,7 +186,7 @@ export default async function AuthorityRequestPage({
       {r.access_open && residents && (
         <>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-[18px] font-bold">
+            <h2 className="type-h3">
               {t(locale, "authp.residents", { n: residents.residents.length })}
             </h2>
             {residents.residents.length > 0 && (
@@ -198,24 +198,24 @@ export default async function AuthorityRequestPage({
               </a>
             )}
           </div>
-          <p className="rounded-control bg-warn-bg px-3 py-2 text-caption text-warn-text">
+          <p className="rounded-control bg-warn-bg px-3 py-2 text-small text-warn-text">
             {t(locale, "authp.readOnly")}
           </p>
           {r.purpose === "safety_inspection" && (
-            <p className="text-caption text-ink-600">{t(locale, "authp.limitedFields")}</p>
+            <p className="text-small text-ink-muted">{t(locale, "authp.limitedFields")}</p>
           )}
           {residents.residents.length === 0 ? (
-            <p role="status" className="text-ink-600">
+            <p role="status" className="text-ink-muted">
               {t(locale, "authp.nobodyFound")}
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-card border border-line bg-ground">
+            <div className="overflow-x-auto rounded-card border border-line bg-surface">
               <table
                 className={`w-full border-collapse text-left ${
                   columns.length > 6 ? "min-w-[900px]" : "min-w-[560px]"
                 }`}
               >
-                <thead className="bg-ground-muted text-caption text-ink-600">
+                <thead className="bg-surface-subtle text-small text-ink-muted">
                   <tr>
                     {columns.map((c) => (
                       <th key={c.head} scope="col" className="p-3 font-semibold">

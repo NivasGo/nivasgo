@@ -1,1 +1,1 @@
-export { tokens, type Tokens } from "./generated/tokens";
+export { tokens, type Tokens, type TextRole } from "./generated/tokens";

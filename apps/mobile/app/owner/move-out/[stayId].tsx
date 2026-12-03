@@ -77,7 +77,7 @@ export default function MoveOut() {
       {res.pending_rent_paise > 0 && <Note tone="warn">{tr("oc.mo.pendingNote")}</Note>}
       <View style={s.card}>
         <Txt weight="semibold">{tr("oc.mo.deductions")}</Txt>
-        <Txt size={13} tone="muted">
+        <Txt size="small" tone="muted">
           {tr("oc.mo.deductionsHelp")}
         </Txt>
         {lines.map((l, i) => (
@@ -123,12 +123,12 @@ export default function MoveOut() {
           {tr("oc.mo.refund", { name: res.full_name.split(" ")[0] ?? "" })}:{" "}
           {formatPaise(Math.max(refund, 0))}
         </Txt>
-        <Txt tone={refund >= 0 ? "teal" : "danger"}>
+        <Txt tone={refund >= 0 ? "primary" : "danger"}>
           {refund >= 0 ? tr("oc.mo.balanced") : tr("oc.mo.unbalanced")}
         </Txt>
         {refund > 0 && (
           <>
-            <Txt size={13} weight="medium" tone="secondary">
+            <Txt size="small" weight="medium" tone="secondary">
               {tr("oc.mo.refundBy")}
             </Txt>
             <View style={s.rowWrap}>

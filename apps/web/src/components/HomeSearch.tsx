@@ -26,7 +26,7 @@ export function HomeSearch({ city, locale }: { city: string; locale: Locale }) {
         : t(locale, "budget.over", { min: rupees(x.min ?? 0) });
 
   return (
-    <div className="max-w-[900px] rounded-card border border-line-input bg-ground shadow-[0_2px_10px_rgba(27,31,36,0.06)]">
+    <div className="max-w-[900px] rounded-card border border-line bg-surface shadow-float">
       <div
         role="radiogroup"
         aria-label={t(locale, "home.lookingFor")}
@@ -41,8 +41,8 @@ export function HomeSearch({ city, locale }: { city: string; locale: Locale }) {
             onClick={() => setAudience(a)}
             className={`h-11 border-b-2 px-4 ${
               audience === a
-                ? "border-teal-700 font-semibold text-teal-700"
-                : "border-transparent text-ink-700"
+                ? "border-ink font-semibold text-ink"
+                : "border-transparent text-ink-muted"
             }`}
           >
             {t(locale, `audience.${a}`)}
@@ -55,7 +55,7 @@ export function HomeSearch({ city, locale }: { city: string; locale: Locale }) {
           <select
             value={budget}
             onChange={(e) => setBudget(Number(e.target.value))}
-            className="h-11 w-full bg-ground px-3 text-ink-900 md:w-auto"
+            className="h-11 w-full bg-surface px-3 text-ink md:w-auto"
           >
             <option value={-1}>{t(locale, "budget.any")}</option>
             {BUDGETS.map((x, i) => (

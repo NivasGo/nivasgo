@@ -33,19 +33,19 @@ export function PhotoUploader({ propertyId, locale }: { propertyId: string; loca
 
   return (
     <form
-      className="flex flex-col gap-3 rounded-card border border-line bg-ground p-4 sm:flex-row sm:items-end"
+      className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 sm:flex-row sm:items-end"
       onSubmit={(e) => {
         e.preventDefault();
         upload();
       }}
     >
-      <label className="flex flex-1 flex-col gap-1 text-caption font-medium text-ink-600">
+      <label className="flex flex-1 flex-col gap-1 text-small font-medium text-ink-muted">
         {t(locale, "owner.uploadPhoto")}
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp"
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          className="min-h-11 text-body text-ink-900"
+          className="min-h-11 text-body text-ink"
           required
         />
       </label>
@@ -64,12 +64,12 @@ export function PhotoUploader({ propertyId, locale }: { propertyId: string; loca
       <button
         type="submit"
         disabled={!file || pending}
-        className="h-11 rounded-control bg-teal-700 px-4 font-semibold text-ground disabled:opacity-60"
+        className="h-11 rounded-chip bg-ink px-4 font-semibold text-surface disabled:opacity-60 hover:bg-ink-hover"
       >
         {pending ? t(locale, "owner.uploading") : t(locale, "owner.uploadPhoto")}
       </button>
       {error && (
-        <p role="alert" className="text-caption text-danger sm:basis-full">
+        <p role="alert" className="text-small text-danger sm:basis-full">
           {error}
         </p>
       )}

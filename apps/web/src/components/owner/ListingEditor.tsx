@@ -182,15 +182,12 @@ export function ListingEditor({
     <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
       <div className="flex min-w-0 flex-1 flex-col gap-4">
         <Card title={tr("oc.le.photos", { count: photos.length })}>
-          <p className="text-caption text-ink-600">{tr("oc.le.photosHelp")}</p>
+          <p className="text-small text-ink-muted">{tr("oc.le.photosHelp")}</p>
           <PhotoUploader propertyId={s.id} locale={locale} />
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {photos.map((ph, i) => (
-              <li
-                key={ph.id}
-                className="flex flex-col gap-1 rounded-card-sm border border-line p-2"
-              >
-                <div className="relative aspect-[4/3] overflow-hidden rounded-control bg-photo-placeholder">
+              <li key={ph.id} className="flex flex-col gap-1 rounded-card border border-line p-2">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-control bg-surface-subtle">
                   {ph.url && (
                     // eslint-disable-next-line @next/next/no-img-element -- CDN or short-lived preview
                     <img
@@ -200,13 +197,13 @@ export function ListingEditor({
                     />
                   )}
                   {i === 0 && (
-                    <span className="absolute left-1 top-1 rounded bg-ground px-1.5 text-[11px] font-semibold">
+                    <span className="absolute left-1 top-1 rounded bg-surface px-1.5 text-label">
                       {tr("oc.le.cover")}
                     </span>
                   )}
                 </div>
                 <span
-                  className={`text-caption ${ph.status === "approved" ? "text-available" : ph.status === "rejected" ? "text-danger" : "text-warn-text"}`}
+                  className={`text-small ${ph.status === "approved" ? "text-available" : ph.status === "rejected" ? "text-danger" : "text-warn-text"}`}
                 >
                   {ph.status === "rejected"
                     ? tr("photo.rejected", { reason: ph.rejection_reason ?? "" })
@@ -229,7 +226,7 @@ export function ListingEditor({
                       label: e.target.value as Photo["label"],
                     })
                   }
-                  className="h-11 rounded-control border border-line-input bg-ground px-1 text-caption"
+                  className="h-11 rounded-control border border-line-input bg-surface px-1 text-small"
                 >
                   {(["room", "bathroom", "food", "building", "other"] as const).map((l) => (
                     <option key={l} value={l}>
@@ -243,7 +240,7 @@ export function ListingEditor({
                       type="button"
                       disabled={pending}
                       onClick={() => reorder(i, 0)}
-                      className="min-h-11 text-caption text-teal-700"
+                      className="min-h-11 text-small text-ink"
                     >
                       {tr("oc.le.makeCover")}
                     </button>
@@ -254,7 +251,7 @@ export function ListingEditor({
                       aria-label={tr("oc.le.moveEarlier")}
                       disabled={pending}
                       onClick={() => reorder(i, i - 1)}
-                      className="min-h-11 min-w-11 text-teal-700"
+                      className="min-h-11 min-w-11 text-ink"
                     >
                       ←
                     </button>
@@ -265,7 +262,7 @@ export function ListingEditor({
                       aria-label={tr("oc.le.moveLater")}
                       disabled={pending}
                       onClick={() => reorder(i, i + 1)}
-                      className="min-h-11 min-w-11 text-teal-700"
+                      className="min-h-11 min-w-11 text-ink"
                     >
                       →
                     </button>
@@ -277,7 +274,7 @@ export function ListingEditor({
                       window.confirm(tr("oc.le.deleteConfirm")) &&
                       photoOp({ op: "delete_photo", photoId: ph.id })
                     }
-                    className="min-h-11 text-caption text-danger"
+                    className="min-h-11 text-small text-danger"
                   >
                     {tr("oc.le.delete")}
                   </button>
@@ -386,7 +383,7 @@ export function ListingEditor({
             </div>
             {pins &&
               (pins.length === 0 ? (
-                <p className="text-ink-600">{tr("oc.le.noMatches")}</p>
+                <p className="text-ink-muted">{tr("oc.le.noMatches")}</p>
               ) : (
                 <ul className="flex flex-col gap-1">
                   {pins.map((p) => (
@@ -395,7 +392,7 @@ export function ListingEditor({
                         <input
                           type="radio"
                           name="pin"
-                          className="size-5 accent-teal-700"
+                          className="size-5 accent-ink"
                           checked={pin?.lat === p.lat && pin?.lng === p.lng}
                           onChange={() => setPin({ lat: p.lat, lng: p.lng })}
                         />
@@ -481,7 +478,7 @@ export function ListingEditor({
             <label className={check}>
               <input
                 type="checkbox"
-                className="size-5 accent-teal-700"
+                className="size-5 accent-ink"
                 checked={f.video_visits}
                 onChange={(e) => setF({ ...f, video_visits: e.target.checked })}
               />
@@ -495,7 +492,7 @@ export function ListingEditor({
                 <label key={a} className={check}>
                   <input
                     type="checkbox"
-                    className="size-5 accent-teal-700"
+                    className="size-5 accent-ink"
                     checked={f.amenities.includes(a)}
                     onChange={() => setF({ ...f, amenities: toggle(f.amenities, a) })}
                   />
@@ -509,7 +506,7 @@ export function ListingEditor({
                 <label key={x} className={check}>
                   <input
                     type="checkbox"
-                    className="size-5 accent-teal-700"
+                    className="size-5 accent-ink"
                     checked={f.rent_includes.includes(x)}
                     onChange={() => setF({ ...f, rent_includes: toggle(f.rent_includes, x) })}
                   />
@@ -523,7 +520,7 @@ export function ListingEditor({
             <label className={check}>
               <input
                 type="checkbox"
-                className="size-5 accent-teal-700"
+                className="size-5 accent-ink"
                 checked={f.food_included}
                 onChange={(e) => setF({ ...f, food_included: e.target.checked })}
               />
@@ -537,7 +534,7 @@ export function ListingEditor({
                     <label key={m} className={check}>
                       <input
                         type="checkbox"
-                        className="size-5 accent-teal-700"
+                        className="size-5 accent-ink"
                         checked={f.meals.includes(m)}
                         onChange={() => setF({ ...f, meals: toggle(f.meals, m) })}
                       />
@@ -547,7 +544,7 @@ export function ListingEditor({
                   <label className={check}>
                     <input
                       type="checkbox"
-                      className="size-5 accent-teal-700"
+                      className="size-5 accent-ink"
                       checked={f.veg_only}
                       onChange={(e) => setF({ ...f, veg_only: e.target.checked })}
                     />
@@ -555,7 +552,7 @@ export function ListingEditor({
                   </label>
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[560px] border-collapse text-caption">
+                  <table className="w-full min-w-[560px] border-collapse text-small">
                     <thead>
                       <tr className="text-left">
                         <th className="p-1">{tr("menu.day")}</th>
@@ -603,7 +600,7 @@ export function ListingEditor({
                 <label key={r} className={check}>
                   <input
                     type="checkbox"
-                    className="size-5 accent-teal-700"
+                    className="size-5 accent-ink"
                     checked={f.house_rules.includes(r)}
                     onChange={() => setF({ ...f, house_rules: toggle(f.house_rules, r) })}
                   />
@@ -614,11 +611,11 @@ export function ListingEditor({
           </Card>
 
           <Card title={tr("oc.q.hours")}>
-            <p className="text-caption text-ink-600">{tr("oc.hours.help")}</p>
+            <p className="text-small text-ink-muted">{tr("oc.hours.help")}</p>
             {slots.map((h, i) => (
               <div key={i} className="flex flex-wrap items-end gap-2">
                 <label className={lbl}>
-                  <span className="text-caption">{tr("oc.hours.day")}</span>
+                  <span className="text-small">{tr("oc.hours.day")}</span>
                   <select
                     value={h.weekday}
                     onChange={(e) =>
@@ -628,7 +625,7 @@ export function ListingEditor({
                         ),
                       )
                     }
-                    className="h-11 rounded-control border border-line-input bg-ground px-2"
+                    className="h-11 rounded-control border border-line-input bg-surface px-2"
                   >
                     {DAYS.map((d, n) => (
                       <option key={d} value={n + 1}>
@@ -638,7 +635,7 @@ export function ListingEditor({
                   </select>
                 </label>
                 <label className={lbl}>
-                  <span className="text-caption">{tr("oc.hours.from")}</span>
+                  <span className="text-small">{tr("oc.hours.from")}</span>
                   <input
                     type="time"
                     value={h.starts}
@@ -651,7 +648,7 @@ export function ListingEditor({
                   />
                 </label>
                 <label className={lbl}>
-                  <span className="text-caption">{tr("oc.hours.to")}</span>
+                  <span className="text-small">{tr("oc.hours.to")}</span>
                   <input
                     type="time"
                     value={h.ends}
@@ -695,12 +692,12 @@ export function ListingEditor({
             aria-valuemax={100}
             aria-label={tr("oc.le.quality")}
           >
-            <div className="h-2 rounded-chip bg-marigold" style={{ width: `${score}%` }} />
+            <div className="h-2 rounded-chip bg-accent" style={{ width: `${score}%` }} />
           </div>
           <span className="font-semibold">{tr("oc.le.qualityPercent", { percent: score })}</span>
-          <ul className="flex flex-col gap-1 text-caption">
+          <ul className="flex flex-col gap-1 text-small">
             {quality.map(([k, ok]) => (
-              <li key={k} className={ok ? "text-available" : "text-ink-700"}>
+              <li key={k} className={ok ? "text-available" : "text-ink-muted"}>
                 {ok ? "✓" : "•"} {tr(k)}
               </li>
             ))}
@@ -708,7 +705,7 @@ export function ListingEditor({
         </Card>
         <Card title={s.listed ? tr("oc.le.live") : tr("oc.le.hidden")}>
           {s.suspension_reason && (
-            <p role="status" className="rounded-card-sm bg-warn-bg p-3 text-warn-text">
+            <p role="status" className="rounded-card bg-warn-bg p-3 text-warn-text">
               {tr("oc.le.suspended", { reason: s.suspension_reason })}
             </p>
           )}
@@ -763,7 +760,7 @@ function PublishButton({
         {t(locale, listed ? "oc.le.unpublish" : "oc.le.publish")}
       </button>
       {error && (
-        <p role="alert" className="text-caption text-danger">
+        <p role="alert" className="text-small text-danger">
           {error}
         </p>
       )}

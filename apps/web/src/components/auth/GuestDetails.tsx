@@ -41,12 +41,12 @@ export function GuestChoice({
   onGuest: () => void;
 }) {
   return (
-    <section className="flex flex-col gap-3 rounded-card border border-line bg-ground p-5">
+    <section className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5">
       <p>{t(locale, "guest.choose")}</p>
       <div className="flex flex-wrap gap-3">
         <Link
           href={loginHref}
-          className="flex h-11 items-center rounded-control bg-teal-700 px-5 font-semibold text-ground no-underline hover:text-ground"
+          className="flex h-11 items-center rounded-chip bg-ink px-5 font-semibold text-surface no-underline hover:text-surface hover:bg-ink-hover"
         >
           {t(locale, "login")}
         </Link>
@@ -72,9 +72,9 @@ export function GuestDetails({
 }) {
   const set = (patch: Partial<Guest>) => onChange({ ...guest, ...patch });
   return (
-    <fieldset className="flex flex-col gap-3 rounded-card-sm border border-line p-4">
-      <legend className="px-1 font-bold">{t(locale, "guest.details")}</legend>
-      <p className="text-caption text-ink-600">{t(locale, "guest.detailsHelp")}</p>
+    <fieldset className="flex flex-col gap-3 rounded-card border border-line p-4">
+      <legend className="px-1 font-semibold">{t(locale, "guest.details")}</legend>
+      <p className="text-small text-ink-muted">{t(locale, "guest.detailsHelp")}</p>
       <NameField locale={locale} value={guest.name} onChange={(name) => set({ name })} />
       <MobileField
         locale={locale}
@@ -86,7 +86,7 @@ export function GuestDetails({
       <TermsField locale={locale} checked={guest.terms} onChange={(terms) => set({ terms })} />
       {guest.codeSent && (
         <>
-          <p role="status" className="text-caption text-ink-600">
+          <p role="status" className="text-small text-ink-muted">
             {t(locale, "login.codeSent", { phone: `+91 ${guest.phone}` })}
           </p>
           <CodeField locale={locale} value={guest.code} onChange={(code) => set({ code })} />
@@ -104,13 +104,13 @@ export function GuestSent({ locale, last4 }: { locale: Locale; last4: string }) 
   return (
     <section
       role="status"
-      className="flex flex-col gap-3 rounded-card border border-line bg-ground p-5"
+      className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5"
     >
-      <h2 className="text-[18px] font-bold">{t(locale, "guest.sentTitle")}</h2>
+      <h2 className="type-h3">{t(locale, "guest.sentTitle")}</h2>
       <p>{t(locale, "guest.saved", { phone: maskedPhone(last4) })}</p>
       <Link
         href="/login?next=/bookings"
-        className="flex h-11 items-center self-start rounded-control bg-teal-700 px-5 font-semibold text-ground no-underline hover:text-ground"
+        className="flex h-11 items-center self-start rounded-chip bg-ink px-5 font-semibold text-surface no-underline hover:text-surface hover:bg-ink-hover"
       >
         {t(locale, "login")}
       </Link>

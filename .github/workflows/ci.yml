@@ -91,6 +91,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
+      - name: Design tokens only (no colours, font sizes or fonts outside packages/ui-tokens; canary first)
+        run: node scripts/ci/check-design-tokens.mjs --self-test && node scripts/ci/check-design-tokens.mjs
       - name: Lint, typecheck, test
         run: >-
           pnpm turbo run lint typecheck test

@@ -39,14 +39,14 @@ export function LegalShell({
     <PublicShell locale={locale} city={city}>
       <div className="mx-auto flex max-w-[860px] flex-col gap-4 px-4 py-8 sm:px-6">
         <nav aria-label={t(locale, "legal.nav.title")}>
-          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-caption">
+          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-small">
             {NAV.map((n) => (
               <li key={n.href}>
                 <Link
                   href={n.href}
                   aria-current={n.href === active ? "page" : undefined}
                   className={`flex min-h-11 items-center ${
-                    n.href === active ? "font-semibold text-ink-900" : "text-teal-700"
+                    n.href === active ? "font-semibold text-ink" : "text-ink"
                   }`}
                 >
                   {t(locale, n.key)}
@@ -55,19 +55,19 @@ export function LegalShell({
             ))}
           </ul>
         </nav>
-        <h1 className="text-title font-bold">{title}</h1>
+        <h1 className="type-h1">{title}</h1>
         {!legalReviewed() && (
-          <p role="note" className="rounded-md bg-warn-bg p-3 text-caption text-warn-text">
+          <p role="note" className="rounded-md bg-warn-bg p-3 text-small text-warn-text">
             {t(locale, "legal.draft")}
           </p>
         )}
         {version && (
-          <p className="text-caption text-ink-600">
+          <p className="text-small text-ink-muted">
             {t(locale, "legal.version", { version, date: UPDATED })}
           </p>
         )}
         {children}
-        <p className="border-t border-line pt-4 text-caption text-ink-600">
+        <p className="border-t border-line pt-4 text-small text-ink-muted">
           {t(locale, "legal.contact")}
         </p>
       </div>

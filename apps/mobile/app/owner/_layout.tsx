@@ -19,9 +19,9 @@ function OwnerTabs() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: color["teal-700"],
-        tabBarInactiveTintColor: color["ink-600"],
-        tabBarLabelStyle: { ...font(locale, "medium", 12), lineHeight: undefined },
+        tabBarActiveTintColor: color.ink,
+        tabBarInactiveTintColor: color["ink-muted"],
+        tabBarLabelStyle: { ...font(locale, "medium", "small"), lineHeight: undefined },
         tabBarIconStyle: { display: "none" },
         tabBarStyle: { minHeight: 56, borderTopColor: color.line },
         tabBarItemStyle: { justifyContent: "center" },

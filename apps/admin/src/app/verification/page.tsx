@@ -51,16 +51,16 @@ export default async function VerificationPage({
                 {t(locale, `check.${d.doc_type}` as Parameters<typeof t>[1])} · {d.property}
                 {d.locality ? ` ${d.locality}` : ""}
               </p>
-              <p className="text-caption text-ink-600">
+              <p className="text-small text-ink-muted">
                 {t(locale, "admin.ver.operator", { operator: d.operator })} ·{" "}
                 {t(locale, "admin.ver.uploaded", { when: when(d.created_at) })}
               </p>
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-                <dt className="text-ink-600">{t(locale, "admin.ver.number")}</dt>
+                <dt className="text-ink-muted">{t(locale, "admin.ver.number")}</dt>
                 <dd>{d.doc_number}</dd>
-                <dt className="text-ink-600">{t(locale, "admin.ver.issued")}</dt>
+                <dt className="text-ink-muted">{t(locale, "admin.ver.issued")}</dt>
                 <dd>{date(d.issued_on)}</dd>
-                <dt className="text-ink-600">{t(locale, "admin.ver.validUntil")}</dt>
+                <dt className="text-ink-muted">{t(locale, "admin.ver.validUntil")}</dt>
                 <dd>{date(d.expires_on)}</dd>
               </dl>
               {d.upload_id && (
@@ -73,9 +73,9 @@ export default async function VerificationPage({
                   {t(locale, "admin.ver.open")} ↗
                 </a>
               )}
-              <p className="text-caption text-ink-600">{t(locale, "admin.ver.checkHint")}</p>
+              <p className="text-small text-ink-muted">{t(locale, "admin.ver.checkHint")}</p>
               {d.rejection_reason && (
-                <p className="rounded-card-sm bg-warn-bg p-3 text-warn-text">
+                <p className="rounded-card bg-warn-bg p-3 text-warn-text">
                   {t(locale, "admin.ver.rejectedBecause", { reason: d.rejection_reason })}
                 </p>
               )}

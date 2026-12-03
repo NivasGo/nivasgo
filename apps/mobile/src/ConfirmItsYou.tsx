@@ -119,17 +119,17 @@ function ConfirmItsYou({
     >
       <View style={s.backdrop}>
         <View style={s.panel} accessibilityViewIsModal>
-          <Txt size={18} weight="bold" accessibilityRole="header">
+          <Txt size="h3" weight="bold" accessibilityRole="header">
             {tr("reauth.title")}
           </Txt>
-          <Txt size={12} tone="muted">
+          <Txt size="small" tone="muted">
             {tr(hasPassword ? "reauth.help" : "reauth.helpCode")}
           </Txt>
           {!useCode && <PasswordInput value={password} onChange={setPassword} />}
           {useCode &&
             (codeSent ? (
               <>
-                <Txt size={12} tone="muted">
+                <Txt size="small" tone="muted">
                   {tr("login.codeSent", { phone: session.user?.phone ?? "" })}
                 </Txt>
                 <CodeInput value={code} onChange={setCode} />
@@ -151,11 +151,11 @@ function ConfirmItsYou({
                 setError(null);
               }}
             >
-              <Txt tone="teal">{tr(useCode ? "password.useCurrent" : "password.useCode")}</Txt>
+              <Txt tone="primary">{tr(useCode ? "password.useCurrent" : "password.useCode")}</Txt>
             </Pressable>
           )}
           {error && (
-            <Txt size={12} tone="warn" accessibilityRole="alert">
+            <Txt size="small" tone="warn" accessibilityRole="alert">
               {error}
             </Txt>
           )}
@@ -183,13 +183,13 @@ const s = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     padding: 16,
-    backgroundColor: "rgba(0,0,0,0.5)",
+    backgroundColor: color.scrim,
   },
   panel: {
     gap: 12,
     padding: 20,
     borderRadius: tokens.radius.card,
-    backgroundColor: color.ground,
+    backgroundColor: color.surface,
   },
   link: { minHeight: 44, justifyContent: "center" },
 });

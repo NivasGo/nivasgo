@@ -71,19 +71,19 @@ export function MoveOutForm({
     >
       <section
         aria-labelledby="ded"
-        className="flex flex-1 flex-col gap-3 rounded-card border border-line bg-ground p-4 sm:p-5"
+        className="flex flex-1 flex-col gap-3 rounded-card border border-line bg-surface p-4 sm:p-5"
       >
-        <h2 id="ded" className="text-section font-bold">
+        <h2 id="ded" className="type-h3">
           {tr("oc.mo.deductions")}
         </h2>
-        <p className="text-ink-600">{tr("oc.mo.deductionsHelp")}</p>
+        <p className="text-ink-muted">{tr("oc.mo.deductionsHelp")}</p>
         {pendingPaise > 0 && (
           <Alert tone="warn">
             {tr("oc.mo.pendingNote", { amount: formatPaise(pendingPaise) })}
           </Alert>
         )}
         {rows.map((r) => (
-          <div key={r.key} className="flex flex-col gap-2 rounded-card-sm border border-line p-3">
+          <div key={r.key} className="flex flex-col gap-2 rounded-card border border-line p-3">
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_160px]">
               <label className="flex flex-col gap-1">
                 <span className="font-medium">{tr("oc.mo.reason")}</span>
@@ -137,9 +137,9 @@ export function MoveOutForm({
       </section>
       <aside
         aria-labelledby="set"
-        className="flex flex-col gap-3 rounded-card border border-line bg-ground p-4 sm:p-5 xl:w-[360px]"
+        className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 sm:p-5 xl:w-[360px]"
       >
-        <h2 id="set" className="text-section font-bold">
+        <h2 id="set" className="type-h3">
           {tr("oc.mo.settlement")}
         </h2>
         <dl className="flex flex-col gap-2">
@@ -151,9 +151,9 @@ export function MoveOutForm({
             <dt>{tr("oc.mo.deducted")}</dt>
             <dd className="font-semibold">− {formatPaise(deducted)}</dd>
           </div>
-          <div className="flex justify-between border-t border-line pt-2 text-[16px]">
+          <div className="flex justify-between border-t border-line pt-2 text-body">
             <dt>{tr("oc.mo.refund", { name })}</dt>
-            <dd className="font-bold">{formatPaise(Math.max(0, refund))}</dd>
+            <dd className="font-semibold">{formatPaise(Math.max(0, refund))}</dd>
           </div>
         </dl>
         {refund >= 0 ? (
@@ -202,7 +202,7 @@ export function MoveOutForm({
         <button type="submit" disabled={!valid || pending} className={btn.primary}>
           {tr("oc.mo.submit")}
         </button>
-        <p className="text-caption text-ink-600">{tr("oc.mo.after")}</p>
+        <p className="text-small text-ink-muted">{tr("oc.mo.after")}</p>
         {error && (
           <p role="alert" className="text-danger">
             {error}

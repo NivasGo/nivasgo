@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./theme.css": "./src/generated/theme.css",
-    "./tokens.json": "./src/tokens.json"
+    "./tokens.json": "./src/tokens.json",
+    "./base.css": "./src/base.css"
   },
   "scripts": {
     "generate": "node scripts/generate.mjs",

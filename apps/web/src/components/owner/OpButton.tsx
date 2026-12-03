@@ -55,7 +55,7 @@ export function OpButton({
       {msg && (
         <span
           role={msg.ok ? "status" : "alert"}
-          className={`text-caption ${msg.ok ? "text-available" : "text-danger"}`}
+          className={`text-small ${msg.ok ? "text-available" : "text-danger"}`}
         >
           {msg.text}
         </span>

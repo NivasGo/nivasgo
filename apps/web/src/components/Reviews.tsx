@@ -23,7 +23,7 @@ export function RatingLine({
 }) {
   return (
     <span className="inline-flex items-center gap-1">
-      <span aria-hidden className="text-marigold">
+      <span aria-hidden className="text-accent">
         ★
       </span>
       <span>
@@ -43,17 +43,17 @@ export function ReviewSummaryBlock({ locale, s }: { locale: Locale; s: ReviewSum
   );
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[16px] font-semibold">
+      <p className="text-body font-semibold">
         <RatingLine locale={locale} rating={s.rating} count={s.count} />
       </p>
       <dl className="grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">
         {rows.map(([label, text, value]) => (
           <div key={label} className="flex items-center gap-3">
-            <dt className="w-40 shrink-0 text-ink-700">{t(locale, label)}</dt>
+            <dt className="w-40 shrink-0 text-ink-muted">{t(locale, label)}</dt>
             <dd className="flex flex-1 items-center gap-2">
               <span className="h-1.5 flex-1 rounded-chip bg-line" aria-hidden>
                 <span
-                  className="block h-1.5 rounded-chip bg-marigold"
+                  className="block h-1.5 rounded-chip bg-accent"
                   style={{ width: `${(value / 5) * 100}%` }}
                 />
               </span>
@@ -63,7 +63,7 @@ export function ReviewSummaryBlock({ locale, s }: { locale: Locale; s: ReviewSum
         ))}
         {s.deposit_refund_percent != null && (
           <div className="flex items-center gap-3">
-            <dt className="w-40 shrink-0 text-ink-700">{t(locale, "review.depositOnTime")}</dt>
+            <dt className="w-40 shrink-0 text-ink-muted">{t(locale, "review.depositOnTime")}</dt>
             <dd className="font-semibold">{s.deposit_refund_percent}%</dd>
           </div>
         )}
@@ -79,12 +79,12 @@ export function ReviewItem({ locale, r }: { locale: Locale; r: PublicReview }) {
   );
   return (
     <article className="flex flex-col gap-1.5 border-b border-line pb-4 last:border-b-0">
-      <p className="text-caption text-ink-600">
-        <b className="text-ink-900">{r.author_display}</b> ·{" "}
+      <p className="text-small text-ink-muted">
+        <b className="text-ink">{r.author_display}</b> ·{" "}
         {t(locale, r.still_living_there ? "review.livingFor" : "review.stayed", {
           months: r.stayed_months,
         })}{" "}
-        · {month} · <span className="text-marigold">★</span> {oneDecimal(r.overall)}
+        · {month} · <span className="text-accent">★</span> {oneDecimal(r.overall)}
       </p>
       <p className="leading-relaxed">{r.body}</p>
       {r.photos.length > 0 && (
@@ -102,7 +102,7 @@ export function ReviewItem({ locale, r }: { locale: Locale; r: PublicReview }) {
         </ul>
       )}
       {r.owner_reply && (
-        <p className="rounded-card-sm bg-ground-muted p-3 text-ink-700">
+        <p className="rounded-card bg-surface-subtle p-3 text-ink-muted">
           <b>{t(locale, "review.ownerReply")}</b> {r.owner_reply}
         </p>
       )}

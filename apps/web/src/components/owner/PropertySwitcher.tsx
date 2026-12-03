@@ -16,8 +16,8 @@ export function PropertySwitcher({
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
-    <label className="flex flex-col gap-1 rounded-control bg-[#1E524C] px-3 py-2">
-      <span className="text-[11px] text-[#9FC2BC]">{label}</span>
+    <label className="flex flex-col gap-1 rounded-control border border-line bg-surface-subtle px-3 py-2">
+      <span className="text-label text-ink-muted">{label}</span>
       <select
         value={current}
         disabled={pending || properties.length < 2}
@@ -25,7 +25,7 @@ export function PropertySwitcher({
           document.cookie = `nivasgo-owner-p=${e.target.value}; path=/; max-age=31536000; samesite=lax`;
           start(() => router.refresh());
         }}
-        className="min-h-11 bg-transparent font-semibold text-ground outline-none [&>option]:text-ink-900"
+        className="min-h-11 bg-transparent font-semibold text-ink"
       >
         {properties.map((p) => (
           <option key={p.id} value={p.id}>

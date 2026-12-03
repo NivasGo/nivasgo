@@ -28,7 +28,7 @@ export default async function TemplatesPage({
       current="/templates"
       title={t(locale, "admin.nav.templates")}
     >
-      <p className="text-caption text-ink-600">{t(locale, "admin.tpl.help")}</p>
+      <p className="text-small text-ink-muted">{t(locale, "admin.tpl.help")}</p>
       <form className="flex flex-wrap items-center gap-2" action="/templates">
         <input
           name="event"
@@ -43,7 +43,7 @@ export default async function TemplatesPage({
             name="pending"
             value="1"
             defaultChecked={sp.pending === "1"}
-            className="size-5 accent-teal-700"
+            className="size-5 accent-ink"
           />
           {t(locale, "admin.tpl.onlyPending", { n: toRegister })}
         </label>
@@ -52,9 +52,9 @@ export default async function TemplatesPage({
         </button>
       </form>
       {data && rows.length === 0 && <Empty locale={locale} />}
-      <div className="overflow-x-auto rounded-card border border-line bg-ground">
-        <table className="w-full text-left text-caption">
-          <thead className="bg-ground-muted">
+      <div className="overflow-x-auto rounded-card border border-line bg-surface">
+        <table className="w-full text-left text-small">
+          <thead className="bg-surface-subtle">
             <tr>
               {(["event", "channel", "providerId", "body", "sent"] as const).map((h) => (
                 <th key={h} scope="col" className="p-2 font-semibold">

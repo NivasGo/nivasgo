@@ -12,14 +12,14 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
   );
   return (
     <main id="main" className="mx-auto flex max-w-[560px] flex-col items-start gap-3 px-4 py-16">
-      <h1 className="text-title font-bold">{t(locale, "error.pageTitle")}</h1>
-      <p role="alert" className="text-ink-700">
+      <h1 className="type-h1">{t(locale, "error.pageTitle")}</h1>
+      <p role="alert" className="text-ink-muted">
         {t(locale, "search.error")}
       </p>
       <button
         type="button"
         onClick={reset}
-        className="h-11 rounded-control bg-teal-700 px-5 font-semibold text-ground"
+        className="h-11 rounded-chip bg-ink px-5 font-semibold text-surface hover:bg-ink-hover"
       >
         {t(locale, "retry")}
       </button>

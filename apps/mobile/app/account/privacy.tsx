@@ -71,7 +71,7 @@ export default function Privacy() {
 
   return (
     <Screen title={tr("account.data")}>
-      <Txt size={13} tone="secondary">
+      <Txt size="small" tone="secondary">
         {tr("account.dataExplain")}
       </Txt>
       <Button
@@ -82,7 +82,7 @@ export default function Privacy() {
       />
       <View style={s.card}>
         <Txt weight="semibold">{tr("account.erase")}</Txt>
-        <Txt size={13} tone="secondary">
+        <Txt size="small" tone="secondary">
           {tr("account.eraseExplain")}
         </Txt>
         {confirming ? (
@@ -115,7 +115,7 @@ export default function Privacy() {
       </View>
       {msg && <Note>{msg}</Note>}
       {requests.map((q) => (
-        <Txt key={q.id} size={13}>
+        <Txt key={q.id} size="small">
           {tr(`account.req.${q.kind}`)} · {tr(`account.status.${q.status}`)} ·{" "}
           {formatDate(new Date(q.requested_at))}
         </Txt>

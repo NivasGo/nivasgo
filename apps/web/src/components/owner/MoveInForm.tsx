@@ -147,7 +147,7 @@ export function MoveInForm({
         aria-describedby={opts.help ? `${id}-${k}` : undefined}
       />
       {opts.help && (
-        <span id={`${id}-${k}`} className="text-caption text-ink-600">
+        <span id={`${id}-${k}`} className="text-small text-ink-muted">
           {opts.help}
         </span>
       )}
@@ -165,7 +165,7 @@ export function MoveInForm({
         submit();
       }}
     >
-      <fieldset className="flex flex-col gap-3 rounded-card border border-line bg-ground p-4">
+      <fieldset className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4">
         {bookings.length > 0 && (
           <label className="flex flex-col gap-1">
             <span className="font-medium">{tr("oc.mi.fromBooking")}</span>
@@ -193,8 +193,8 @@ export function MoveInForm({
         )}
       </fieldset>
 
-      <fieldset className="flex flex-col gap-3 rounded-card border border-line bg-ground p-4">
-        <legend className="px-1 text-section font-bold">{tr("oc.mi.step1")}</legend>
+      <fieldset className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4">
+        <legend className="px-1 type-h3">{tr("oc.mi.step1")}</legend>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_200px]">
           <label className="flex flex-col gap-1">
             <span className="font-medium">{tr("login.phone")}</span>
@@ -263,9 +263,9 @@ export function MoveInForm({
 
       <fieldset
         disabled={!verified}
-        className="flex flex-col gap-3 rounded-card border border-line bg-ground p-4 disabled:opacity-60"
+        className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 disabled:opacity-60"
       >
-        <legend className="px-1 text-section font-bold">{tr("oc.mi.step2")}</legend>
+        <legend className="px-1 type-h3">{tr("oc.mi.step2")}</legend>
         {field("full_name", tr("oc.mi.name"))}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1">
@@ -302,9 +302,9 @@ export function MoveInForm({
 
       <fieldset
         disabled={!verified}
-        className="flex flex-col gap-3 rounded-card border border-line bg-ground p-4 disabled:opacity-60"
+        className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 disabled:opacity-60"
       >
-        <legend className="px-1 text-section font-bold">{tr("oc.mi.step3")}</legend>
+        <legend className="px-1 type-h3">{tr("oc.mi.step3")}</legend>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1">
             <span className="font-medium">{tr("oc.mi.rent")}</span>
@@ -330,7 +330,7 @@ export function MoveInForm({
         <label className="flex min-h-11 items-center gap-2">
           <input
             type="checkbox"
-            className="size-5 accent-teal-700"
+            className="size-5 accent-ink"
             checked={paid}
             onChange={(e) => setPaid(e.target.checked)}
           />

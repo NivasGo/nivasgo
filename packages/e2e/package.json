@@ -6,7 +6,8 @@
   "scripts": {
     "e2e": "playwright test",
     "lint": "eslint .",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "shots": "playwright test -c playwright.shots.config.ts"
   },
   "devDependencies": {
     "@nivasgo/config": "workspace:*",

@@ -31,40 +31,40 @@ export function ListingCard({ card, compact = false }: { card: Card; compact?: b
             accessibilityLabel={photoAlt}
           />
         ) : (
-          <Txt size={12} tone="muted" style={s.noPhoto}>
+          <Txt size="small" tone="muted" style={s.noPhoto}>
             {t(locale, "card.noPhoto")}
           </Txt>
         )}
         {card.verified && (
           <View style={[ui.badge, s.badge]}>
-            <Txt size={11} weight="semibold" tone="teal">
+            <Txt size="label" weight="semibold" tone="primary">
               {t(locale, "verified")}
             </Txt>
           </View>
         )}
         {!compact && card.photo_count > 0 && (
           <View style={s.count}>
-            <Txt size={11} tone="onTeal">
+            <Txt size="small" tone="onPrimary">
               {t(locale, "card.photos", { n: card.photo_count })}
             </Txt>
           </View>
         )}
       </View>
       <View style={s.body}>
-        <Txt weight="semibold" size={15} numberOfLines={1}>
+        <Txt weight="semibold" size="body" numberOfLines={1}>
           {card.name}
         </Txt>
-        <Txt size={13} tone="muted" numberOfLines={1}>
+        <Txt size="small" tone="muted" numberOfLines={1}>
           {where}
         </Txt>
         <View style={s.row}>
-          <Txt size={13} weight="medium" tone="available">
+          <Txt size="small" weight="medium" tone="available">
             {bedsAvailableText(locale, card.available_beds)}
           </Txt>
           {card.rent_from_paise != null && (
-            <Txt size={15} weight="bold">
+            <Txt size="body" weight="bold">
               {formatPaise(card.rent_from_paise)}
-              <Txt size={12} tone="muted">
+              <Txt size="small" tone="muted">
                 {" "}
                 {t(locale, "card.perBed")}
               </Txt>
@@ -72,7 +72,7 @@ export function ListingCard({ card, compact = false }: { card: Card; compact?: b
           )}
         </View>
         {!compact && card.last_verified_at && (
-          <Txt size={12} tone="muted">
+          <Txt size="small" tone="muted">
             {freshnessText(locale, card.last_verified_at)}
           </Txt>
         )}
@@ -84,19 +84,19 @@ export function ListingCard({ card, compact = false }: { card: Card; compact?: b
 const s = StyleSheet.create({
   full: { width: "100%" },
   compact: { width: 240 },
-  photo: { height: 180, backgroundColor: color["photo-placeholder"], justifyContent: "center" },
+  photo: { height: 180, backgroundColor: color["surface-subtle"], justifyContent: "center" },
   photoCompact: {
     height: 140,
-    backgroundColor: color["photo-placeholder"],
+    backgroundColor: color["surface-subtle"],
     justifyContent: "center",
   },
   noPhoto: { textAlign: "center" },
-  badge: { position: "absolute", left: 8, top: 8, backgroundColor: color.ground },
+  badge: { position: "absolute", left: 8, top: 8, backgroundColor: color.surface },
   count: {
     position: "absolute",
     right: 8,
     bottom: 8,
-    backgroundColor: "rgba(27,31,36,0.7)",
+    backgroundColor: color.scrim,
     borderRadius: 4,
     paddingHorizontal: 6,
   },

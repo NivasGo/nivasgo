@@ -107,7 +107,7 @@ export function OnboardingForm({
           />
         </label>
       </div>
-      <h2 className="text-section font-bold">{tr("ob.yourPg")}</h2>
+      <h2 className="type-h3">{tr("ob.yourPg")}</h2>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className={`${lbl} sm:col-span-2`}>
           <span className="font-medium">{tr("oc.le.name")}</span>
@@ -201,7 +201,7 @@ export function OnboardingForm({
       <label className="flex min-h-11 items-center gap-2">
         <input
           type="checkbox"
-          className="size-5 accent-teal-700"
+          className="size-5 accent-ink"
           checked={f.food_included}
           onChange={(e) => setF({ ...f, food_included: e.target.checked })}
         />
@@ -211,7 +211,7 @@ export function OnboardingForm({
         <input
           type="checkbox"
           required
-          className="mt-1 size-5 accent-teal-700"
+          className="mt-1 size-5 accent-ink"
           checked={f.terms}
           onChange={(e) => setF({ ...f, terms: e.target.checked })}
         />

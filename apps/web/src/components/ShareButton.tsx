@@ -30,7 +30,7 @@ export function ShareButton({
           /* dismissed */
         }
       }}
-      className="flex h-11 items-center rounded-control border border-line-input bg-ground px-3 md:h-9"
+      className="flex h-11 items-center rounded-control border border-line-input bg-surface px-3 md:h-9"
     >
       <span aria-live="polite">{copied ? copiedLabel : label}</span>
     </button>

@@ -49,7 +49,7 @@ export default function Shortlist() {
   return (
     <SafeAreaView style={s.screen} edges={["top"]}>
       <View style={s.head}>
-        <Txt weight="bold" size={22} accessibilityRole="header">
+        <Txt weight="bold" size="h3" accessibilityRole="header">
           {tr("shortlist.title")}
         </Txt>
       </View>
@@ -88,7 +88,7 @@ export default function Shortlist() {
           renderItem={({ item }) => (
             <View style={{ gap: 4 }}>
               {(!item.listed || !item.fresh) && (
-                <Txt size={12} tone="warn">
+                <Txt size="small" tone="warn">
                   {!item.listed ? tr("shortlist.notListed") : tr("listing.stale.title")}
                 </Txt>
               )}
@@ -102,10 +102,10 @@ export default function Shortlist() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color["ground-muted"] },
+  screen: { flex: 1, backgroundColor: color["surface-subtle"] },
   head: {
     padding: 16,
-    backgroundColor: color.ground,
+    backgroundColor: color.surface,
     borderBottomWidth: 1,
     borderBottomColor: color.line,
   },

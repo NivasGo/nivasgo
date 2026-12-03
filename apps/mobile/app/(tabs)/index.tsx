@@ -41,7 +41,7 @@ export default function Home() {
         }
       >
         <View style={s.header}>
-          <Txt size={12} tone="muted">
+          <Txt size="small" tone="muted">
             {tr("city.label")}
           </Txt>
           <ScrollView
@@ -83,12 +83,12 @@ export default function Home() {
 
         <View style={s.section}>
           <View style={s.sectionHead}>
-            <Txt weight="bold" size={18} accessibilityRole="header">
+            <Txt weight="bold" size="h3" accessibilityRole="header">
               {tr("home.bedsIn", { city: current ? name(current) : "" })}
             </Txt>
             {!!near.data?.total_listings && (
               <Pressable accessibilityRole="link" onPress={() => go({})} style={s.link}>
-                <Txt weight="semibold" tone="teal">
+                <Txt weight="semibold" tone="primary">
                   {tr("home.seeAll", { count: near.data.total_listings })}
                 </Txt>
               </Pressable>
@@ -117,7 +117,7 @@ export default function Home() {
         </View>
 
         <View style={[s.section, { paddingHorizontal: 16 }]}>
-          <Txt weight="bold" size={18} accessibilityRole="header">
+          <Txt weight="bold" size="h3" accessibilityRole="header">
             {tr("home.popularLocalities")}
           </Txt>
           <View style={s.grid}>
@@ -129,7 +129,7 @@ export default function Home() {
                 style={s.tile}
               >
                 <Txt weight="semibold">{name(l)}</Txt>
-                <Txt size={12} tone="muted">
+                <Txt size="small" tone="muted">
                   {l.listings === 0
                     ? tr("home.pgCountNone")
                     : l.listings === 1
@@ -146,9 +146,9 @@ export default function Home() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color["ground-muted"] },
+  screen: { flex: 1, backgroundColor: color["surface-subtle"] },
   header: {
-    backgroundColor: color.ground,
+    backgroundColor: color.surface,
     padding: 16,
     gap: 10,
     borderBottomWidth: 1,
@@ -162,7 +162,7 @@ const s = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 14,
     justifyContent: "center",
-    backgroundColor: color.ground,
+    backgroundColor: color.surface,
   },
   section: { paddingVertical: 16, gap: 12 },
   sectionHead: {
@@ -180,6 +180,6 @@ const s = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
     borderColor: color.line,
-    backgroundColor: color.ground,
+    backgroundColor: color.surface,
   },
 });

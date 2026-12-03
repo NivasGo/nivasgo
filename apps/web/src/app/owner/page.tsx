@@ -139,7 +139,7 @@ export default async function OwnerDashboard() {
               actions={<Link href="/owner/requests">{t(locale, "oc.viewAll")}</Link>}
             >
               {waiting.length === 0 ? (
-                <p className="text-ink-600">{t(locale, "owner.noRequests")}</p>
+                <p className="text-ink-muted">{t(locale, "owner.noRequests")}</p>
               ) : (
                 <ul className="flex flex-col divide-y divide-line">
                   {waiting.map((r) => (
@@ -149,7 +149,7 @@ export default async function OwnerDashboard() {
                     >
                       <span>
                         <b>{r.tenant_first_name}</b>
-                        <span className="block text-caption text-ink-600">
+                        <span className="block text-small text-ink-muted">
                           {t(locale, `request.kind.${r.kind}` as MessageKey)} ·{" "}
                           {r.kind === "visit" && r.slot_at
                             ? `${formatDate(new Date(r.slot_at))}, ${formatTime(new Date(r.slot_at))}`
@@ -182,7 +182,7 @@ export default async function OwnerDashboard() {
                 }
               >
                 {d.top_pending.length === 0 ? (
-                  <p className="text-ink-600">{t(locale, "oc.pay.empty")}</p>
+                  <p className="text-ink-muted">{t(locale, "oc.pay.empty")}</p>
                 ) : (
                   <ul className="flex flex-col gap-2">
                     {d.top_pending.map((x) => (
@@ -199,13 +199,13 @@ export default async function OwnerDashboard() {
               </Card>
               <Card title={t(locale, "oc.thisWeek")}>
                 {d.this_week.length === 0 ? (
-                  <p className="text-ink-600">{t(locale, "oc.nothingThisWeek")}</p>
+                  <p className="text-ink-muted">{t(locale, "oc.nothingThisWeek")}</p>
                 ) : (
                   <ul className="flex flex-col gap-2">
                     {d.this_week.map((w, i) => (
                       <li key={i} className="flex justify-between gap-2">
                         <span>{weekText(locale, w)}</span>
-                        <span className="text-ink-600">
+                        <span className="text-ink-muted">
                           {w.date === new Date().toISOString().slice(0, 10)
                             ? t(locale, "oc.today")
                             : formatDayMonth(w.date)}

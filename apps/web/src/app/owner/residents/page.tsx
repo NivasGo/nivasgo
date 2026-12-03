@@ -57,8 +57,8 @@ export default async function ResidentsPage({
             aria-current={state === x ? "page" : undefined}
             className={`flex h-11 items-center rounded-chip border px-4 no-underline ${
               state === x
-                ? "border-teal-700 bg-teal-50 font-semibold text-teal-800"
-                : "border-line-input bg-ground text-ink-900"
+                ? "border-ink bg-surface-subtle font-semibold text-ink-hover"
+                : "border-line-input bg-surface text-ink"
             }`}
           >
             {t(locale, x === "current" ? "oc.res.current" : "oc.res.past")}
@@ -70,12 +70,12 @@ export default async function ResidentsPage({
           {!data ? (
             <Alert tone="error">{t(locale, "search.error")}</Alert>
           ) : data.items.length === 0 ? (
-            <p className="text-ink-600">{t(locale, "oc.res.empty")}</p>
+            <p className="text-ink-muted">{t(locale, "oc.res.empty")}</p>
           ) : (
-            <div className="overflow-x-auto rounded-card border border-line bg-ground">
+            <div className="overflow-x-auto rounded-card border border-line bg-surface">
               <table className="w-full min-w-[720px] border-collapse text-body">
                 <thead>
-                  <tr className="bg-ground-muted text-left text-caption text-ink-700">
+                  <tr className="bg-surface-subtle text-left text-small text-ink-muted">
                     {(
                       [
                         "oc.col.roomBed",
@@ -97,7 +97,7 @@ export default async function ResidentsPage({
                   {data.items.map((r) => (
                     <tr
                       key={r.stay_id}
-                      className={`border-t border-line ${r.stay_id === stay ? "bg-teal-50" : ""}`}
+                      className={`border-t border-line ${r.stay_id === stay ? "bg-surface-subtle" : ""}`}
                     >
                       <td className="p-3">
                         {r.room_label} {r.bed_label}
@@ -134,7 +134,7 @@ export default async function ResidentsPage({
           )}
           {p && (
             <Card title={t(locale, "oc.export.title")}>
-              <p className="text-caption text-ink-600">{t(locale, "oc.export.note")}</p>
+              <p className="text-small text-ink-muted">{t(locale, "oc.export.note")}</p>
               <div className="flex flex-wrap gap-2">
                 <a className={btn.secondary} href={exportHref("resident-register.pdf")}>
                   {t(locale, "oc.export.register")}

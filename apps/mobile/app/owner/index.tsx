@@ -89,7 +89,7 @@ export default function OwnerToday() {
       {push.state === "off" && (
         <View style={s.card}>
           <Txt weight="semibold">{tr("app.push.title")}</Txt>
-          <Txt size={13} tone="muted">
+          <Txt size="small" tone="muted">
             {tr("app.push.ownerHelp")}
           </Txt>
           <Button
@@ -107,7 +107,7 @@ export default function OwnerToday() {
         <>
           {(d.hides_on || !d.verified) && (
             <View style={s.card}>
-              <Txt size={13} tone="warn">
+              <Txt size="small" tone="warn">
                 {d.hides_on
                   ? tr("oc.freshness.warn", {
                       date: formatDayMonth(d.hides_on),
@@ -169,7 +169,7 @@ export default function OwnerToday() {
             <Txt weight="semibold">{tr("oc.thisWeek")}</Txt>
             {d.this_week.length === 0 && <Txt tone="muted">{tr("oc.nothingThisWeek")}</Txt>}
             {d.this_week.map((w, i) => (
-              <Txt key={`${w.kind}-${i}`} size={13}>
+              <Txt key={`${w.kind}-${i}`} size="small">
                 {formatDayMonth(w.date)} ·{" "}
                 {w.kind === "cctv_due"
                   ? tr("oc.week.cctv_due")
@@ -191,13 +191,13 @@ export default function OwnerToday() {
 function Kpi({ label, value, detail }: { label: string; value: string; detail: string }) {
   return (
     <View style={[s.card, { flexGrow: 1, flexBasis: 150 }]}>
-      <Txt size={12} tone="muted">
+      <Txt size="small" tone="muted">
         {label}
       </Txt>
-      <Txt weight="bold" size={20}>
+      <Txt weight="bold" size="h3">
         {value}
       </Txt>
-      <Txt size={12} tone="secondary">
+      <Txt size="small" tone="secondary">
         {detail}
       </Txt>
     </View>

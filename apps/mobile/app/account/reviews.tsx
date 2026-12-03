@@ -113,7 +113,7 @@ export default function MyReviews() {
           {stays.map((st) => (
             <View key={st.stay_id} style={{ gap: 8 }}>
               <Txt>{st.property}</Txt>
-              <Txt size={13} tone="muted">
+              <Txt size="small" tone="muted">
                 {tr("review.youStayed", {
                   from: formatDayMonth(st.stayed_from),
                   to: st.stayed_until ? formatDayMonth(st.stayed_until) : tr("review.now"),
@@ -123,7 +123,7 @@ export default function MyReviews() {
                 <>
                   {ASPECTS.filter(([k]) => k !== "food" || st.food_included).map(([k, label]) => (
                     <View key={k} style={{ gap: 4 }}>
-                      <Txt size={13} weight="medium">
+                      <Txt size="small" weight="medium">
                         {tr(label)}
                       </Txt>
                       <View style={s.rowWrap}>
@@ -138,7 +138,7 @@ export default function MyReviews() {
                       </View>
                     </View>
                   ))}
-                  <Txt size={13} weight="medium">
+                  <Txt size="small" weight="medium">
                     {tr("review.depositQuestion")}
                   </Txt>
                   <View style={s.rowWrap}>
@@ -159,7 +159,7 @@ export default function MyReviews() {
                     maxLength={2000}
                     help={tr("review.shownAs", { display: st.author_display })}
                   />
-                  <Txt size={12} tone="muted">
+                  <Txt size="small" tone="muted">
                     {tr("review.moderated")}
                   </Txt>
                   <Button label={tr("review.submit")} onPress={() => void submit()} />

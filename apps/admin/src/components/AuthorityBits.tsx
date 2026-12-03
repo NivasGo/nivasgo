@@ -10,13 +10,13 @@ export function RequestStatus({ locale, r }: { locale: Locale; r: AuthorityReque
       : r.access_open
         ? [
             t(locale, "authp.status.open", { until: when(r.access_expires_at) }),
-            "bg-teal-50 text-teal-800",
+            "bg-surface-subtle text-ink-hover",
           ]
         : [
             t(locale, `authp.status.${r.status === "approved" ? "expired" : r.status}`, {
               when: when(r.closed_at ?? r.access_expires_at),
             }),
-            "bg-ground-muted text-ink-700",
+            "bg-surface-subtle text-ink-muted",
           ];
-  return <span className={`rounded-chip px-3 py-1 text-caption ${tone}`}>{text}</span>;
+  return <span className={`rounded-chip px-3 py-1 text-small ${tone}`}>{text}</span>;
 }

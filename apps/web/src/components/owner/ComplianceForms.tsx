@@ -181,7 +181,7 @@ export function CctvForm({
         });
       }}
     >
-      <p className="text-caption text-ink-600">{tr("oc.comp.cctvHelp")}</p>
+      <p className="text-small text-ink-muted">{tr("oc.comp.cctvHelp")}</p>
       <div className="grid grid-cols-2 gap-3">
         <label className="flex flex-col gap-1">
           <span className="font-medium">{tr("oc.comp.cameras")}</span>
@@ -205,7 +205,7 @@ export function CctvForm({
         </label>
       </div>
       {Number(working) > Number(total) && (
-        <p className="text-caption text-danger">{tr("oc.comp.workingTooMany")}</p>
+        <p className="text-small text-danger">{tr("oc.comp.workingTooMany")}</p>
       )}
       <FileUpload
         purpose="cctv_photo"

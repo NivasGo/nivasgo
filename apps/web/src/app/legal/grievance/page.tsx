@@ -37,7 +37,7 @@ export default async function GrievancePage() {
       active="/legal/grievance"
       title={t(locale, "legal.nav.grievance")}
     >
-      <p className="text-ink-700">{t(locale, "legal.grievance.intro")}</p>
+      <p className="text-ink-muted">{t(locale, "legal.grievance.intro")}</p>
       <dl
         className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-2"
         data-testid="grievance-officer"
@@ -45,11 +45,11 @@ export default async function GrievancePage() {
         {rows.map((r) => (
           <div key={r.key} className="contents">
             <dt className="font-semibold">{t(locale, r.key)}</dt>
-            <dd className="break-words text-ink-700">
+            <dd className="break-words text-ink-muted">
               {!r.value ? (
                 t(locale, "legal.grievance.notSet")
               ) : "href" in r && r.href ? (
-                <a href={r.href} className="inline-flex min-h-11 items-center text-teal-700">
+                <a href={r.href} className="inline-flex min-h-11 items-center text-ink">
                   {r.value}
                 </a>
               ) : (
@@ -60,9 +60,9 @@ export default async function GrievancePage() {
         ))}
       </dl>
       <h2 className="text-body font-semibold">{t(locale, "legal.grievance.howTitle")}</h2>
-      <p className="text-ink-700">{t(locale, "legal.grievance.how")}</p>
+      <p className="text-ink-muted">{t(locale, "legal.grievance.how")}</p>
       <h2 className="text-body font-semibold">{t(locale, "legal.grievance.timesTitle")}</h2>
-      <p className="text-ink-700">{t(locale, "legal.grievance.times")}</p>
+      <p className="text-ink-muted">{t(locale, "legal.grievance.times")}</p>
     </LegalShell>
   );
 }

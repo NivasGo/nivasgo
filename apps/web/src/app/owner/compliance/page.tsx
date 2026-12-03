@@ -76,14 +76,14 @@ export default async function CompliancePage() {
                     className="flex flex-wrap items-center justify-between gap-2 py-2"
                   >
                     <span className="font-medium">{t(locale, `check.${d.doc_type}`)}</span>
-                    <span className={`text-caption font-semibold ${TONE[d.status]}`}>
+                    <span className={`text-small font-semibold ${TONE[d.status]}`}>
                       {t(locale, `comp.${d.status}`)}
                       {d.expires_on && d.status !== "missing"
                         ? ` · ${t(locale, "check.validTill", { date: formatDayMonth(d.expires_on) })}`
                         : ""}
                     </span>
                     {d.rejection_reason && d.status === "missing" && (
-                      <span className="w-full rounded-card-sm bg-warn-bg p-2 text-caption text-warn-text">
+                      <span className="w-full rounded-card bg-warn-bg p-2 text-small text-warn-text">
                         {t(locale, "oc.comp.rejected", { reason: d.rejection_reason })}
                       </span>
                     )}
@@ -107,7 +107,7 @@ export default async function CompliancePage() {
                     data.last_cctv &&
                     data.last_cctv.cameras_working === data.last_cctv.cameras_total
                       ? "text-available"
-                      : "text-ink-700"
+                      : "text-ink-muted"
                   }
                 >
                   {data.last_cctv
@@ -125,12 +125,12 @@ export default async function CompliancePage() {
                 />
               </Card>
               <Card title={t(locale, "oc.export.title")}>
-                <p className="text-caption text-ink-600">{t(locale, "oc.export.note")}</p>
+                <p className="text-small text-ink-muted">{t(locale, "oc.export.note")}</p>
                 <ul className="flex flex-col">
                   <li>
                     <a
                       href={exportLink("resident-register.pdf")}
-                      className="flex min-h-11 items-center text-teal-700 underline"
+                      className="flex min-h-11 items-center text-ink underline"
                     >
                       {t(locale, "oc.export.register")}
                     </a>
@@ -138,7 +138,7 @@ export default async function CompliancePage() {
                   <li>
                     <a
                       href={exportLink("resident-register.pdf", "te")}
-                      className="flex min-h-11 items-center text-teal-700 underline"
+                      className="flex min-h-11 items-center text-ink underline"
                     >
                       {t(locale, "oc.export.registerTe")}
                     </a>
@@ -146,7 +146,7 @@ export default async function CompliancePage() {
                   <li>
                     <a
                       href={exportLink("resident-register.csv")}
-                      className="flex min-h-11 items-center text-teal-700 underline"
+                      className="flex min-h-11 items-center text-ink underline"
                     >
                       {t(locale, "oc.export.registerCsv")}
                     </a>

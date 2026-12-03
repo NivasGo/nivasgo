@@ -99,13 +99,13 @@ export default async function BookingsPage({
                 <p className="font-semibold">
                   {t(locale, `dispute.kind.${d.kind}` as MessageKey)} · {d.property}
                 </p>
-                <p className="text-caption text-ink-600">
+                <p className="text-small text-ink-muted">
                   {d.tenant_name} · {t(locale, STATUS_KEY[d.booking_status])} · {when(d.created_at)}{" "}
                   · <a href={`/bookings?id=${d.booking_id}`}>{t(locale, "admin.bk.openBooking")}</a>
                 </p>
                 <p className="whitespace-pre-line">{d.description}</p>
                 {d.resolution && (
-                  <p className="rounded-card-sm bg-ground-muted p-3">
+                  <p className="rounded-card bg-surface-subtle p-3">
                     <b>{t(locale, "admin.bk.resolution")}</b> {d.resolution}
                   </p>
                 )}
@@ -178,7 +178,7 @@ export default async function BookingsPage({
           {t(locale, "admin.find")}
         </button>
       </form>
-      <p className="text-caption text-ink-600">{t(locale, "admin.bk.logged")}</p>
+      <p className="text-small text-ink-muted">{t(locale, "admin.bk.logged")}</p>
       {!data && <p role="alert">{t(locale, "search.error")}</p>}
       {data && items.length === 0 && <Empty locale={locale} />}
       <ul className="flex flex-col gap-3">
@@ -188,12 +188,12 @@ export default async function BookingsPage({
               <p className="font-semibold">
                 {b.property} · {t(locale, STATUS_KEY[b.status])}
                 {b.open_dispute && (
-                  <span className="ml-2 rounded-chip bg-warn-bg px-2 text-caption text-warn-text">
+                  <span className="ml-2 rounded-chip bg-warn-bg px-2 text-small text-warn-text">
                     {t(locale, "admin.bk.hasDispute")}
                   </span>
                 )}
               </p>
-              <p className="text-caption text-ink-600">
+              <p className="text-small text-ink-muted">
                 {b.tenant_name} · {t(locale, "admin.bk.moveIn")} {formatDayMonth(b.move_in_date)} ·{" "}
                 {formatPaise(b.rent_paise)} · {t(locale, "admin.bk.amount")}{" "}
                 {formatPaise(b.booking_amount_paise)}
@@ -202,7 +202,7 @@ export default async function BookingsPage({
                   : ""}{" "}
                 · {when(b.created_at)}
               </p>
-              <p className="break-all text-caption text-ink-600">{b.id}</p>
+              <p className="break-all text-small text-ink-muted">{b.id}</p>
               {OPEN.includes(b.status) &&
                 (REFUNDABLE.includes(b.payment_status ?? "") ? canRefund : canSupport) && (
                   <ReasonForm
@@ -215,7 +215,7 @@ export default async function BookingsPage({
               {OPEN.includes(b.status) &&
                 REFUNDABLE.includes(b.payment_status ?? "") &&
                 !canRefund && (
-                  <p className="text-caption text-ink-600">
+                  <p className="text-small text-ink-muted">
                     {t(locale, "admin.bk.paidNeedsFinance")}
                   </p>
                 )}

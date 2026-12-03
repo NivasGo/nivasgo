@@ -51,7 +51,7 @@ export function PayButton({
         {label}
       </button>
       {error && (
-        <span role="alert" className="text-caption text-danger">
+        <span role="alert" className="text-small text-danger">
           {error}
         </span>
       )}

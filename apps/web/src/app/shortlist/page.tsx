@@ -43,16 +43,16 @@ export default async function ShortlistPage({
       <PublicShell locale={locale} city={city} tab="shortlist" muted>
         <DeviceShortlist shown={ids} />
         <div className="mx-auto flex max-w-[960px] flex-col gap-4 px-4 py-6 sm:px-6">
-          <h1 className="text-title font-bold">{t(locale, "shortlist.title")}</h1>
-          <p className="text-ink-700">{t(locale, "shortlist.deviceNote")}</p>
+          <h1 className="type-h1">{t(locale, "shortlist.title")}</h1>
+          <p className="text-ink-muted">{t(locale, "shortlist.deviceNote")}</p>
           <Link
             href="/login?next=/shortlist"
-            className="flex h-11 items-center self-start rounded-control bg-teal-700 px-5 font-semibold text-ground no-underline hover:text-ground"
+            className="flex h-11 items-center self-start rounded-chip bg-ink px-5 font-semibold text-surface no-underline hover:text-surface hover:bg-ink-hover"
           >
             {t(locale, "login")}
           </Link>
           {(cards ?? []).length === 0 ? (
-            <p className="text-ink-700">{t(locale, "shortlist.empty")}</p>
+            <p className="text-ink-muted">{t(locale, "shortlist.empty")}</p>
           ) : (
             <ul className="flex flex-col gap-3">
               {(cards ?? []).map((card) => (
@@ -75,19 +75,19 @@ export default async function ShortlistPage({
   return (
     <PublicShell locale={locale} city={city} tab="shortlist" muted>
       <div className="mx-auto flex max-w-[960px] flex-col gap-4 px-4 py-6 sm:px-6">
-        <h1 className="text-title font-bold">{t(locale, "shortlist.title")}</h1>
+        <h1 className="type-h1">{t(locale, "shortlist.title")}</h1>
         {!data ? (
-          <p role="alert" className="text-ink-700">
+          <p role="alert" className="text-ink-muted">
             {errorMessage(locale, (error as { code?: string } | undefined)?.code ?? "generic")}
           </p>
         ) : data.items.length === 0 ? (
-          <p className="text-ink-700">{t(locale, "shortlist.empty")}</p>
+          <p className="text-ink-muted">{t(locale, "shortlist.empty")}</p>
         ) : (
           <ul className="flex flex-col gap-3">
             {data.items.map((item) => (
               <li key={item.property_id} className="flex flex-col gap-1">
                 {(!item.listed || !item.fresh) && (
-                  <span className="self-start rounded-chip bg-warn-bg px-2 py-0.5 text-caption text-warn-text">
+                  <span className="self-start rounded-chip bg-warn-bg px-2 py-0.5 text-small text-warn-text">
                     {!item.listed
                       ? t(locale, "shortlist.notListed")
                       : t(locale, "listing.stale.title")}
@@ -101,7 +101,7 @@ export default async function ShortlistPage({
         {data?.next_cursor && (
           <Link
             href={`/shortlist?cursor=${encodeURIComponent(data.next_cursor)}`}
-            className="flex h-11 items-center self-center rounded-control bg-teal-700 px-4 font-semibold text-ground no-underline hover:text-ground"
+            className="flex h-11 items-center self-center rounded-chip bg-ink px-4 font-semibold text-surface no-underline hover:text-surface hover:bg-ink-hover"
           >
             {t(locale, "search.next")} ›
           </Link>

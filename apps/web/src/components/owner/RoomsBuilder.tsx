@@ -51,7 +51,7 @@ export function RoomsBuilder({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-caption text-ink-600">{tr("oc.rooms.rentNote")}</p>
+      <p className="text-small text-ink-muted">{tr("oc.rooms.rentNote")}</p>
       {msg && <Alert tone={msg.ok ? "ok" : "error"}>{msg.text}</Alert>}
       {rooms.length === 0 && <Alert>{tr("oc.rooms.empty")}</Alert>}
       {rooms.map((room) => (
@@ -158,7 +158,7 @@ function RoomCard({
           <label className="flex min-h-11 items-center gap-2">
             <input
               type="checkbox"
-              className="size-5 accent-teal-700"
+              className="size-5 accent-ink"
               checked={f.ac}
               onChange={(e) => setF({ ...f, ac: e.target.checked })}
             />
@@ -167,7 +167,7 @@ function RoomCard({
           <label className="flex min-h-11 items-center gap-2">
             <input
               type="checkbox"
-              className="size-5 accent-teal-700"
+              className="size-5 accent-ink"
               checked={f.attached_bath}
               onChange={(e) => setF({ ...f, attached_bath: e.target.checked })}
             />
@@ -229,7 +229,7 @@ function RoomCard({
       >
         {tr("oc.rooms.addBed")}
       </button>
-      <p className="text-caption text-ink-600">
+      <p className="text-small text-ink-muted">
         {tr("oc.rooms.summary", {
           rent: formatPaise(room.monthly_rent_paise),
           sharing: room.sharing,
@@ -342,7 +342,7 @@ function AddRoom({
           <label className="flex min-h-11 items-center gap-2">
             <input
               type="checkbox"
-              className="size-5 accent-teal-700"
+              className="size-5 accent-ink"
               checked={f.ac}
               onChange={(e) => setF({ ...f, ac: e.target.checked })}
             />
@@ -351,7 +351,7 @@ function AddRoom({
           <label className="flex min-h-11 items-center gap-2">
             <input
               type="checkbox"
-              className="size-5 accent-teal-700"
+              className="size-5 accent-ink"
               checked={f.attached_bath}
               onChange={(e) => setF({ ...f, attached_bath: e.target.checked })}
             />

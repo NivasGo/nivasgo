@@ -117,7 +117,7 @@ export default function Compliance() {
             {c.badge?.eligible ? tr("oc.comp.badgeOn") : tr("oc.comp.badgeOff")}
           </Txt>
           {(c.badge?.reasons ?? []).map((r) => (
-            <Txt key={r} size={13} tone="warn">
+            <Txt key={r} size="small" tone="warn">
               {reasonText(locale, r)}
             </Txt>
           ))}
@@ -128,13 +128,13 @@ export default function Compliance() {
                 {doc.expires_on ? ` · ${formatDate(new Date(doc.expires_on))}` : ""}
               </Txt>
               {doc.rejection_reason && doc.status === "missing" && (
-                <Txt size={13} tone="danger">
+                <Txt size="small" tone="danger">
                   {tr("oc.comp.rejected", { reason: doc.rejection_reason })}
                 </Txt>
               )}
             </View>
           ))}
-          <Txt size={13} tone="muted">
+          <Txt size="small" tone="muted">
             {tr("app.docsOnWeb")}
           </Txt>
         </View>
@@ -142,7 +142,7 @@ export default function Compliance() {
       <View style={s.card}>
         <Txt weight="semibold">{tr("oc.week.cctv_due")}</Txt>
         {c?.last_cctv && (
-          <Txt size={13} tone="muted">
+          <Txt size="small" tone="muted">
             {tr("app.cctv.last", {
               date: formatDate(new Date(c.last_cctv.checked_at)),
               working: c.last_cctv.cameras_working,
@@ -170,7 +170,7 @@ export default function Compliance() {
           kind="secondary"
         />
         {photo && (
-          <Txt size={13} tone="teal">
+          <Txt size="small" tone="primary">
             {tr("app.cctv.photoReady")}
           </Txt>
         )}
