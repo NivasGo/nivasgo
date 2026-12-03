@@ -210,7 +210,7 @@ export default async function ListingPage({ params }: P) {
       />
       <div className="mx-auto flex max-w-[75rem] flex-col gap-4 px-4 pb-12 pt-4 sm:px-6">
         <nav aria-label={tr("breadcrumb")} className="text-small text-ink-muted">
-          <ol className="flex flex-wrap items-center gap-x-1 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
+          <ol className="flex flex-wrap items-center gap-x-1 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center">
             <li>
               <Link href="/" className="text-ink-muted">
                 {tr("nav.home")}
