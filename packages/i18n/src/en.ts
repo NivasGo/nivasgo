@@ -860,6 +860,16 @@ export const en = {
   "oc.le.foodIncluded": "Food included in rent",
   "oc.le.meals": "Meals served",
   "oc.le.rentIncludes": "Rent includes",
+  "oc.le.electricity": "Electricity",
+  "electricity.included": "Included in rent",
+  "electricity.metered": "Metered: residents pay for what they use",
+  "electricity.fixed": "A fixed amount a month",
+  "oc.le.electricityFixed": "Amount a month (₹)",
+  "oc.le.electricityUnit": "Rate per unit (₹, optional)",
+  "oc.le.visitorsFrom": "Visitors from",
+  "oc.le.warden": "A warden lives on site",
+  "error.electricity_terms":
+    "Choose how electricity is charged, and give the monthly amount for a fixed charge.",
   "oc.hours.help":
     "Tenants pick 30-minute slots within these hours. Leave empty for 10 AM–1 PM and 5–8 PM every day.",
   "oc.hours.add": "+ Add hours",

@@ -1326,6 +1326,20 @@ export type CandidateBed = {
 };
 
 /**
+ * CardCctv
+ */
+export type CardCctv = {
+    /**
+     * Checked At
+     */
+    checked_at: string;
+    /**
+     * Cameras Working
+     */
+    cameras_working: number;
+};
+
+/**
  * CctvCheckBody
  */
 export type CctvCheckBody = {
@@ -1928,6 +1942,28 @@ export type Done = {
 };
 
 /**
+ * Electricity
+ */
+export type Electricity = {
+    /**
+     * Terms
+     */
+    terms: 'included' | 'metered' | 'fixed';
+    /**
+     * Fixed Paise
+     *
+     * 'fixed': the amount a month
+     */
+    fixed_paise: number | null;
+    /**
+     * Unit Paise
+     *
+     * 'metered': the rate per unit (kWh), when the owner gave it
+     */
+    unit_paise: number | null;
+};
+
+/**
  * ErasureIn
  */
 export type ErasureIn = {
@@ -2498,6 +2534,50 @@ export type ListingCard = {
      */
     photo_count: number;
     cover_photo: CoverPhoto | null;
+    /**
+     * Availability Updated At
+     *
+     * When availability was last confirmed (derived from bed confirmations and stays)
+     */
+    availability_updated_at: string | null;
+    /**
+     * Nearest metro, railway or bus point within 3 km
+     */
+    transit: TransitPoint | null;
+    /**
+     * Safety Score
+     *
+     * Residents' average safety rating (1-5); null under 3 reviews
+     */
+    safety_score: number | null;
+    /**
+     * Meals
+     */
+    meals: Array<'breakfast' | 'lunch' | 'dinner'>;
+    /**
+     * Gate Closes At
+     */
+    gate_closes_at: string | null;
+    /**
+     * Warden On Site
+     */
+    warden_on_site: boolean;
+    /**
+     * Latest CCTV check: cameras working and when
+     */
+    cctv: CardCctv | null;
+    /**
+     * Food Veg
+     *
+     * Vegetarian food served
+     */
+    food_veg: boolean;
+    /**
+     * Food Nonveg
+     *
+     * Non-vegetarian food served
+     */
+    food_nonveg: boolean;
 };
 
 /**
@@ -2668,6 +2748,39 @@ export type ListingDetail = {
      * Video Visits
      */
     video_visits: boolean;
+    /**
+     * Transit
+     *
+     * The two nearest transit points within 3 km
+     */
+    transit: Array<TransitPoint>;
+    /**
+     * Safety Score
+     *
+     * Residents' average safety rating (1-5); null under 3 reviews
+     */
+    safety_score: number | null;
+    /**
+     * Availability Updated At
+     */
+    availability_updated_at: string | null;
+    /**
+     * Food Veg
+     */
+    food_veg: boolean;
+    /**
+     * Food Nonveg
+     */
+    food_nonveg: boolean;
+    electricity: Electricity;
+    /**
+     * Warden On Site
+     */
+    warden_on_site: boolean;
+    /**
+     * Visitors From
+     */
+    visitors_from: string | null;
 };
 
 /**
@@ -2772,6 +2885,30 @@ export type ListingEdit = {
      * Video Visits
      */
     video_visits?: boolean | null;
+    /**
+     * Electricity
+     */
+    electricity?: 'included' | 'metered' | 'fixed' | null;
+    /**
+     * Electricity Fixed Paise
+     *
+     * 'fixed': the amount a month
+     */
+    electricity_fixed_paise?: number | null;
+    /**
+     * Electricity Unit Paise
+     *
+     * 'metered': optional rate per unit (kWh)
+     */
+    electricity_unit_paise?: number | null;
+    /**
+     * Warden On Site
+     */
+    warden_on_site?: boolean | null;
+    /**
+     * Visitors From
+     */
+    visitors_from?: string | null;
 };
 
 /**
@@ -5066,6 +5203,26 @@ export type PropertySettings = {
      */
     video_visits: boolean;
     /**
+     * Electricity
+     */
+    electricity: 'included' | 'metered' | 'fixed';
+    /**
+     * Electricity Fixed Paise
+     */
+    electricity_fixed_paise: number | null;
+    /**
+     * Electricity Unit Paise
+     */
+    electricity_unit_paise: number | null;
+    /**
+     * Warden On Site
+     */
+    warden_on_site: boolean;
+    /**
+     * Visitors From
+     */
+    visitors_from: string | null;
+    /**
      * Updated At
      */
     updated_at: string;
@@ -7007,6 +7164,30 @@ export type TotpVerifyIn = {
      * Recovery Code
      */
     recovery_code?: string | null;
+};
+
+/**
+ * TransitPoint
+ */
+export type TransitPoint = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Name Te
+     */
+    name_te: string | null;
+    /**
+     * Mode
+     */
+    mode: 'metro' | 'railway' | 'bus';
+    /**
+     * Distance M
+     *
+     * From the approximate (public) location, rounded to 100 m
+     */
+    distance_m: number;
 };
 
 /**
