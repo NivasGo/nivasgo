@@ -16,6 +16,7 @@ from app.db import get_conn
 from app.errors import ApiError
 from app.integrations import maps
 from app.pagination import Page, PageParams, page_params
+from app.security import ratelimit
 
 router = APIRouter(prefix="/public", tags=["public"])
 
@@ -484,6 +485,31 @@ class ListingDetail(BaseModel):
 def get_listing(slug: str, conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """One listing by slug. Stale listings are still returned (fresh = false, availability hidden)."""
     return listings.listing_detail(conn, slug)
+
+
+# --- help centre -------------------------------------------------------------------------------
+
+class HelpFeedbackIn(BaseModel):
+    slug: str = Field(pattern=r"^[a-z0-9-]{2,60}$", description="The help article")
+    helpful: bool
+    language: Literal["en", "te", "hi"] = "en"
+
+
+class HelpFeedbackOut(BaseModel):
+    recorded: bool
+
+
+@router.post("/help-feedback", response_model=HelpFeedbackOut, status_code=201)
+def record_help_feedback(body: HelpFeedbackIn,
+                         conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """'Was this helpful?' on a help article. Stores the article, the answer and the language only (no
+    personal data, not even an IP). At most 300 answers an hour per article, which bounds storage; the page
+    also remembers in the browser that it was answered. (Answers come through the web server, so a per-IP
+    limit would count every visitor as one.)"""
+    ratelimit.hit(conn, "help_feedback", body.slug, (300, 3600))
+    conn.execute("INSERT INTO help_feedback (slug, helpful, language) VALUES (%s, %s, %s)",
+                 (body.slug, body.helpful, body.language))
+    return {"recorded": True}
 
 
 # --- sitemap -----------------------------------------------------------------------------------

@@ -193,6 +193,102 @@ export const en = {
   "help.ownerApp.body":
     "The NivasGo app for property owners (bed map, move-ins, rent, also offline) is coming to the App Store and Google Play. Until then, use the owner console on the web.",
   "help.pricing.body": "Pricing for property owners will be published here before launch.",
+  "help.heading": "How can we help?",
+  "help.search.label": "Search help",
+  "help.search.placeholder": "Search, e.g. booking amount",
+  "help.search.none": "No articles match “{q}”. Try other words, or contact us below.",
+  "help.search.count": "{n} articles match",
+  "help.tab.tenant": "Looking for a place",
+  "help.tab.owner": "Property owners",
+  "help.tabs": "Who is this for",
+  "help.topic.bookings": "Bookings & visits",
+  "help.topic.payments": "Payments & refunds",
+  "help.topic.safety": "Safety",
+  "help.topic.account": "Your account",
+  "help.topic.listing": "Listing your property",
+  "help.topic.rooms": "Rooms & beds",
+  "help.topic.rent": "Rent & residents",
+  "help.topic.payouts": "Payouts",
+  "help.popular": "Popular questions",
+  "help.readMore": "Read the full answer",
+  "help.contactCard.title": "Still need help?",
+  "help.feedback.question": "Was this helpful?",
+  "help.feedback.yes": "Yes",
+  "help.feedback.no": "No",
+  "help.feedback.thanks": "Thanks for telling us.",
+  "help.more": "More in {topic}",
+  "help.a.schedule-a-visit.title": "How do I schedule a visit?",
+  "help.a.schedule-a-visit.summary":
+    "Pick a day and time on the listing and send it. You pay nothing; the owner confirms or suggests another time.",
+  "help.a.request-to-book.title": "How does Request to book work?",
+  "help.a.request-to-book.summary":
+    "Choose a room type and move-in date and send a request. You pay nothing until the owner accepts.",
+  "help.a.cancel-a-request.title": "How do I cancel a visit or booking request?",
+  "help.a.cancel-a-request.summary":
+    "Open it in Bookings & visits, choose Cancel request and pick a reason. A booking amount paid online is refunded in full.",
+  "help.a.booking-amount.title": "What is the booking amount?",
+  "help.a.booking-amount.summary":
+    "An amount (₹2,000 unless the listing says otherwise) paid after the owner accepts. It counts towards your first month's rent.",
+  "help.a.pay-rent.title": "How do I pay my rent?",
+  "help.a.pay-rent.summary":
+    "Use the pay link the owner sends by SMS or WhatsApp, or pay the owner directly. Every recorded payment gets a receipt.",
+  "help.a.refunds.title": "How do refunds work?",
+  "help.a.refunds.summary":
+    "A booking amount paid online comes back in full to the same account in set cases. The owner refunds the deposit at move-out.",
+  "help.a.how-we-verify.title": "What does the Verified badge mean?",
+  "help.a.how-we-verify.summary":
+    "Our team checked the place's licences and registrations, plus a recent CCTV check. Every badge shows its reason.",
+  "help.a.visit-safely.title": "How do I visit a place safely?",
+  "help.a.visit-safely.summary":
+    "Visit before you pay, go at a confirmed time, take someone along, and check the place matches the listing.",
+  "help.a.report-a-problem.title": "How do I report a problem?",
+  "help.a.report-a-problem.summary":
+    "Use Report a problem on the booking in Bookings & visits, or write to the Grievance officer. We reply with what we found.",
+  "help.a.log-in.title": "How do I log in?",
+  "help.a.log-in.summary":
+    "Enter your mobile number and the 6-digit code we send. With a verified email you can also use email and password.",
+  "help.a.your-data.title": "What data do you keep, and how do I download or delete it?",
+  "help.a.your-data.summary":
+    "Download a copy of your data or ask us to delete your account from Account. We do not sell your data.",
+  "help.a.change-language.title": "How do I change the language?",
+  "help.a.change-language.summary":
+    "Use the Language switch in the site header, or in the menu on a phone. NivasGo works in English and Telugu.",
+  "help.a.list-your-property.title": "How do I list my property on NivasGo?",
+  "help.a.list-your-property.summary":
+    "Sign up with your mobile, add your property, rooms and photos, verify your email, then publish. There are no listing charges.",
+  "help.a.get-verified.title": "How do I get the Verified badge?",
+  "help.a.get-verified.summary":
+    "Upload your licences and registrations in Compliance and do a CCTV check every week. Our team verifies each document.",
+  "help.a.listing-photos.title": "What photos should I add to my listing?",
+  "help.a.listing-photos.summary":
+    "Add clear photos of every room type, a bathroom and the food. Our team reviews each photo before it appears.",
+  "help.a.rooms-and-beds.title": "How do I add rooms and beds?",
+  "help.a.rooms-and-beds.summary":
+    "In Rooms & rent, add each room with its floor, number of beds, rent per bed and deposit.",
+  "help.a.update-availability.title": "How do I keep my availability up to date?",
+  "help.a.update-availability.summary":
+    "Availability comes from your move-ins and move-outs. Confirm your available beds at least every 7 days to stay in search.",
+  "help.a.bed-statuses.title": "What do the bed statuses mean?",
+  "help.a.bed-statuses.summary":
+    "Each bed is Available, Held for booking, Occupied, On notice or Repair, based on your own records.",
+  "help.a.move-in-a-resident.title": "How do I move in a resident?",
+  "help.a.move-in-a-resident.summary":
+    "Choose the bed, confirm the resident's consent with a code sent to their phone, add their details, then rent and deposit.",
+  "help.a.collect-rent.title": "How do I collect rent?",
+  "help.a.collect-rent.summary":
+    "Add the month's rent, send pay links by SMS or WhatsApp, and record cash or UPI payments by hand. Every payment gets a receipt.",
+  "help.a.move-out-and-deposit.title": "How do I move out a resident and settle the deposit?",
+  "help.a.move-out-and-deposit.summary":
+    "Record each deduction with a reason; deductions plus refund must equal the deposit held. The bed becomes available at once.",
+  "help.a.how-payouts-work.title": "How do payouts work?",
+  "help.a.how-payouts-work.summary":
+    "Online payments settle through the payment gateway straight to your own bank account. NivasGo never holds them.",
+  "help.a.platform-fee.title": "Does NivasGo charge a platform fee?",
+  "help.a.platform-fee.summary":
+    "Not now. There is no charge while we launch: no listing charges and no fee taken from your payments.",
+  "help.a.payout-timing.title": "When do I receive online payments?",
+  "help.a.payout-timing.summary":
+    "The payment gateway settles each payment to your bank account in its usual settlement time. Payments lists every one.",
   "help.owners.body":
     "Add your property, rooms and photos from List your property. Our team checks your documents and photos before the listing shows in search.",
   "home.hero.line1": "Your place",

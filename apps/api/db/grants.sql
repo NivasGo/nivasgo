@@ -23,5 +23,5 @@ GRANT SELECT ON
   cities, localities, landmarks, rooms, beds, compliance_requirements, compliance_status, feature_flags,
   notification_templates, platform_fee_settings, integration_events, transparency_reports,
   bed_availability, property_vacancy, property_review_stats, property_reply_times, schema_migrations,
-  property_transit, place_shortcuts
+  property_transit, place_shortcuts, help_feedback
 TO nivasgo_reporting;
