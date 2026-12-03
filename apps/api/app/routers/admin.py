@@ -19,6 +19,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from app import payments as pay
+from app import permissions as perm
 from app import requests as rq
 from app.auth import CurrentUser, audit, require
 from app.config import settings
@@ -31,11 +32,6 @@ from app.routers.privacy import DATA_REQUEST_COLUMNS, Dispute
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
-ADMIN = ("platform_admin",)
-SUPPORT = ("platform_admin", "support")
-FINANCE = ("platform_admin", "finance")
-MODERATION = ("platform_admin", "moderator")
-ANY_PLATFORM = ("platform_admin", "support", "finance", "moderator")
 
 
 def _keyset(after: list | None) -> dict:
@@ -60,7 +56,7 @@ class Overview(BaseModel):
 
 
 @router.get("/overview", response_model=Overview)
-def admin_overview(user: CurrentUser = Depends(require(*ANY_PLATFORM)),
+def admin_overview(user: CurrentUser = Depends(require("platform.overview")),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Counts for every queue (no personal data)."""
     return conn.execute(
@@ -120,7 +116,7 @@ DOC_STATES = {
 
 @router.get("/compliance-documents", response_model=QueueDocumentPage)
 def document_queue(state: Literal["waiting", "expiring", "rejected"] = "waiting",
-                   page: PageParams = Depends(page_params), user: CurrentUser = Depends(require(*ADMIN)),
+                   page: PageParams = Depends(page_params), user: CurrentUser = Depends(require("compliance.verify")),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Documents waiting for a check (oldest first), verified ones expiring within 30 days, or rejected."""
     scope = f"documents:{state}"
@@ -140,7 +136,7 @@ class ReasonIn(BaseModel):
 
 
 @router.post("/compliance-documents/{document_id}/reject", response_model=QueueDocument)
-def reject_document(document_id: UUID, body: ReasonIn, user: CurrentUser = Depends(require(*ADMIN)),
+def reject_document(document_id: UUID, body: ReasonIn, user: CurrentUser = Depends(require("compliance.verify")),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """The document does not prove what it should (wrong, expired, unreadable). The owner is told why
     and uploads another; a rejected document never counts towards the Safe Stay badge."""
@@ -200,7 +196,7 @@ LISTING_SELECT = """
 @router.get("/listings", response_model=AdminListingPage)
 def admin_listings(state: Literal["listed", "unlisted", "suspended"] = "listed",
                    q: str | None = Query(default=None, max_length=60, description="Part of the PG name"),
-                   page: PageParams = Depends(page_params), user: CurrentUser = Depends(require(*MODERATION)),
+                   page: PageParams = Depends(page_params), user: CurrentUser = Depends(require("listings.moderate")),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     scope = f"listings:{state}:{q or ''}"
     after = decode_cursor(page.cursor, scope=scope)
@@ -214,7 +210,7 @@ def admin_listings(state: Literal["listed", "unlisted", "suspended"] = "listed",
 
 
 @router.post("/properties/{property_id}/suspend", response_model=AdminListing)
-def suspend_listing(property_id: UUID, body: ReasonIn, user: CurrentUser = Depends(require(*MODERATION)),
+def suspend_listing(property_id: UUID, body: ReasonIn, user: CurrentUser = Depends(require("listings.moderate")),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Takes a listing out of search (e.g. fake photos, safety complaint). The owner is told why and
     cannot list it again until a moderator reinstates it. Existing bookings are not touched."""
@@ -233,7 +229,7 @@ def suspend_listing(property_id: UUID, body: ReasonIn, user: CurrentUser = Depen
 
 
 @router.post("/properties/{property_id}/reinstate", response_model=AdminListing)
-def reinstate_listing(property_id: UUID, user: CurrentUser = Depends(require(*MODERATION)),
+def reinstate_listing(property_id: UUID, user: CurrentUser = Depends(require("listings.moderate")),
                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Lifts a suspension. The listing stays unlisted until the owner publishes it again."""
     row = conn.execute(
@@ -281,7 +277,7 @@ BOOKING_SELECT = """
 @router.get("/bookings", response_model=AdminBookingPage)
 def admin_bookings(status: BookingStatus | None = None, booking_id: UUID | None = None,
                    page: PageParams = Depends(page_params),
-                   user: CurrentUser = Depends(require(*SUPPORT, "finance")),
+                   user: CurrentUser = Depends(require("bookings.support")),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Newest first; filter by status or find one booking by id (from a tenant's message). Finance sees it
     too, to cancel bookings whose booking amount is paid."""
@@ -302,7 +298,7 @@ REFUNDABLE_ORDER = ["created", "pending", "paid"]  # an order that is, or may st
 
 
 @router.post("/bookings/{booking_id}/cancel", response_model=AdminBooking)
-def admin_cancel_booking(booking_id: UUID, body: ReasonIn, user: CurrentUser = Depends(require(*SUPPORT, "finance")),
+def admin_cancel_booking(booking_id: UUID, body: ReasonIn, user: CurrentUser = Depends(require("bookings.support")),
                          conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Cancel an open booking (e.g. the PG cannot honour it). The hold is released and the tenant is told
     why. Support cancels unpaid bookings only; once a booking amount is paid or being paid (a refund would
@@ -313,8 +309,7 @@ def admin_cancel_booking(booking_id: UUID, body: ReasonIn, user: CurrentUser = D
     refundable = conn.execute(
         "SELECT EXISTS (SELECT 1 FROM payment_orders WHERE booking_id = %s AND status::text = ANY(%s)) AS r",
         (booking_id, REFUNDABLE_ORDER)).fetchone()["r"]
-    allowed = FINANCE if refundable else SUPPORT
-    if not any(g.role in allowed for g in user.grants):
+    if not user.can(perm.PAYMENTS_REFUND if refundable else perm.BOOKINGS_CANCEL):
         raise ApiError(403, "forbidden", "A paid booking amount means a refund: finance or an admin cancels it"
                        if refundable else None)
     rq.cancel_booking(conn, user.id, booking, body.reason.strip(), "system")
@@ -335,7 +330,7 @@ class AdminDisputePage(Page[AdminDispute]):
 
 @router.get("/disputes", response_model=AdminDisputePage)
 def admin_disputes(state: Literal["open", "resolved"] = "open", page: PageParams = Depends(page_params),
-                   user: CurrentUser = Depends(require(*SUPPORT)),
+                   user: CurrentUser = Depends(require("disputes.resolve")),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     scope = f"disputes:{state}"
     after = decode_cursor(page.cursor, scope=scope)
@@ -354,7 +349,7 @@ class ResolutionIn(BaseModel):
 
 
 @router.post("/disputes/{dispute_id}/resolve", response_model=AdminDispute)
-def resolve_dispute(dispute_id: UUID, body: ResolutionIn, user: CurrentUser = Depends(require(*SUPPORT)),
+def resolve_dispute(dispute_id: UUID, body: ResolutionIn, user: CurrentUser = Depends(require("disputes.resolve")),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     row = conn.execute(
         """UPDATE disputes SET status = 'resolved', resolution = %s, resolved_by = %s, resolved_at = now()
@@ -392,7 +387,7 @@ class FinanceSummary(BaseModel):
 
 
 @router.get("/finance/summary", response_model=FinanceSummary)
-def finance_summary(user: CurrentUser = Depends(require(*FINANCE)),
+def finance_summary(user: CurrentUser = Depends(require("finance.read")),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     row = conn.execute(
         """SELECT
@@ -424,7 +419,7 @@ class ReconcileResult(BaseModel):
 
 
 @router.post("/finance/reconcile", response_model=ReconcileResult)
-def run_reconciliation(user: CurrentUser = Depends(require(*FINANCE)),
+def run_reconciliation(user: CurrentUser = Depends(require("finance.reconcile")),
                        conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Runs the worker's reconciliation now (it also runs every 5 minutes)."""
     counts = pay.reconcile(conn)
@@ -453,7 +448,7 @@ class AdminPaymentPage(Page[AdminPayment]):
 @router.get("/payments", response_model=AdminPaymentPage)
 def admin_payments(status: Literal["created", "pending", "paid", "failed", "expired", "refunded"] | None = None,
                    reference: str | None = Query(default=None, pattern=r"^ng_[0-9a-f]{24}$"),
-                   page: PageParams = Depends(page_params), user: CurrentUser = Depends(require(*FINANCE)),
+                   page: PageParams = Depends(page_params), user: CurrentUser = Depends(require("finance.read")),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Online payments, newest first. No payer details: amounts, references and statuses only."""
     scope = f"admin_payments:{status or ''}:{reference or ''}"
@@ -484,7 +479,7 @@ class OperatorAccount(BaseModel):
 
 @router.get("/payment-accounts", response_model=list[OperatorAccount])
 def payment_accounts(q: str | None = Query(default=None, max_length=60),
-                     user: CurrentUser = Depends(require(*FINANCE)),
+                     user: CurrentUser = Depends(require("finance.read")),
                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Operators and the gateway account their payments settle to (link one with PUT
     /v1/admin/operators/{operator_id}/payment-account)."""
@@ -518,7 +513,7 @@ class TemplateRow(BaseModel):
 
 @router.get("/templates", response_model=list[TemplateRow])
 def message_templates(event: str | None = Query(default=None, max_length=60),
-                      user: CurrentUser = Depends(require(*SUPPORT)),
+                      user: CurrentUser = Depends(require("templates.read")),
                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """The template registry: every (event, channel, language) with its provider id and recent delivery."""
     return conn.execute(
@@ -565,7 +560,7 @@ def _configured() -> dict[str, tuple[str, bool]]:
 
 
 @router.get("/integrations", response_model=list[IntegrationStatus])
-def integrations(user: CurrentUser = Depends(require(*ADMIN)),
+def integrations(user: CurrentUser = Depends(require("integrations.manage")),
                  conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Every external service: which adapter is configured, last success and failure (error codes
     only), and for messaging the last 24 h of deliveries. `configured = false` means a dev adapter."""
@@ -602,7 +597,7 @@ class TestSendResult(BaseModel):
 
 
 @router.post("/integrations/test", response_model=TestSendResult)
-def send_test_message(body: TestSendIn, user: CurrentUser = Depends(require(*ADMIN)),
+def send_test_message(body: TestSendIn, user: CurrentUser = Depends(require("integrations.manage")),
                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Sends the 'integration.test' message to YOU (never to anyone else) through one channel."""
     me = conn.execute("""SELECT phone, CASE WHEN email_verified_at IS NOT NULL THEN email END AS email, language
@@ -636,13 +631,13 @@ class FlagIn(BaseModel):
 
 
 @router.get("/flags", response_model=list[FeatureFlag])
-def feature_flags(user: CurrentUser = Depends(require(*ANY_PLATFORM)),
+def feature_flags(user: CurrentUser = Depends(require("platform.overview")),
                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
     return conn.execute("SELECT key, enabled, description, updated_at FROM feature_flags ORDER BY key").fetchall()
 
 
 @router.put("/flags/{key}", response_model=FeatureFlag)
-def set_feature_flag(key: str, body: FlagIn, user: CurrentUser = Depends(require(*ADMIN)),
+def set_feature_flag(key: str, body: FlagIn, user: CurrentUser = Depends(require("flags.set")),
                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
     row = conn.execute(
         """UPDATE feature_flags SET enabled = %s, updated_by = %s, updated_at = now() WHERE key = %s
@@ -675,7 +670,7 @@ def audit_log(action: str | None = Query(default=None, max_length=60, descriptio
               entity: str | None = Query(default=None, max_length=40),
               entity_id: str | None = Query(default=None, max_length=80),
               actor_id: UUID | None = None,
-              page: PageParams = Depends(page_params), user: CurrentUser = Depends(require(*ADMIN)),
+              page: PageParams = Depends(page_params), user: CurrentUser = Depends(require("audit.read")),
               conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Newest first. Viewing the audit log is itself logged."""
     scope = f"audit:{action or ''}:{entity or ''}:{entity_id or ''}:{actor_id or ''}"
@@ -736,7 +731,7 @@ def find_user(phone: str | None = Query(default=None, pattern=r"^\+[1-9][0-9]{7,
                                         description="Exact phone number, E.164"),
               email: str | None = Query(default=None, max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$",
                                         description="Exact email address (any case)"),
-              user: CurrentUser = Depends(require(*SUPPORT)),
+              user: CurrentUser = Depends(require("users.read")),
               conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Look a person up by their exact phone number or exact email (no browsing or partial search). An
     email matches a verified address or one waiting for verification. Logged."""
@@ -753,7 +748,7 @@ def find_user(phone: str | None = Query(default=None, pattern=r"^\+[1-9][0-9]{7,
 
 
 @router.get("/users/{user_id}", response_model=AdminUser)
-def admin_user(user_id: UUID, user: CurrentUser = Depends(require(*SUPPORT)),
+def admin_user(user_id: UUID, user: CurrentUser = Depends(require("users.read")),
                conn: psycopg.Connection = Depends(get_conn, scope="function")):
     row = conn.execute(USER_SELECT + " WHERE u.id = %s", (user_id,)).fetchone()
     if row is None:
@@ -768,7 +763,7 @@ class ActiveIn(BaseModel):
 
 
 @router.put("/users/{user_id}/active", response_model=AdminUser)
-def set_user_active(user_id: UUID, body: ActiveIn, user: CurrentUser = Depends(require(*ADMIN)),
+def set_user_active(user_id: UUID, body: ActiveIn, user: CurrentUser = Depends(require("users.manage")),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Blocks (or unblocks) a login, e.g. for abuse. Blocking ends every session at once."""
     from app.security.tokens import revoke_user_sessions
@@ -792,7 +787,7 @@ def set_user_active(user_id: UUID, body: ActiveIn, user: CurrentUser = Depends(r
 )
 def export_user_data(user_id: UUID,
                      request_id: UUID = Query(description="The open data request this export answers"),
-                     user: CurrentUser = Depends(require(*ADMIN)),
+                     user: CurrentUser = Depends(require("users.export")),
                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """A copy of someone else's data, only against their open data request (recorded by support with how
     their identity was confirmed). Answering an export request closes it. Logged with the request id."""
@@ -847,7 +842,7 @@ class OutsideRequestIn(BaseModel):
 
 
 @router.post("/data-requests", status_code=201, response_model=AdminDataRequest)
-def record_data_request(body: OutsideRequestIn, user: CurrentUser = Depends(require(*SUPPORT)),
+def record_data_request(body: OutsideRequestIn, user: CurrentUser = Depends(require("data_requests.manage")),
                         conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Record a request that came by email or letter, once the requester's identity is confirmed. A platform
     admin then answers it (download for an export, or erasure)."""
@@ -869,7 +864,7 @@ def record_data_request(body: OutsideRequestIn, user: CurrentUser = Depends(requ
 
 @router.get("/data-requests", response_model=AdminDataRequestPage)
 def data_requests(state: Literal["requested", "closed"] = "requested", page: PageParams = Depends(page_params),
-                  user: CurrentUser = Depends(require(*SUPPORT)),
+                  user: CurrentUser = Depends(require("data_requests.manage")),
                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Erasure requests waiting (soonest due first), or closed requests of every kind (newest first)."""
     scope = f"data_requests:{state}"
@@ -900,7 +895,7 @@ class CloseIn(BaseModel):
 
 
 @router.post("/data-requests/{request_id}/close", response_model=AdminDataRequest)
-def close_data_request(request_id: UUID, body: CloseIn, user: CurrentUser = Depends(require(*ADMIN)),
+def close_data_request(request_id: UUID, body: CloseIn, user: CurrentUser = Depends(require("data_requests.close")),
                        conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Carry out an erasure (refused while anything blocks it), or reject the request with a reason.
     The requester is told the outcome before their contact details are removed."""

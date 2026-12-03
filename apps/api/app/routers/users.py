@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 from app import accounts
 from app import authority as au
+from app import permissions as perm
 from app.auth import (
     OPERATOR_ROLES,
     PLATFORM_ROLES,
@@ -296,21 +297,22 @@ GRANT_COLUMNS = ("id, user_id, role::text AS role, operator_id, authority_org_id
 
 
 def _may_manage(user: CurrentUser, role: str, operator_id: UUID | None) -> bool:
-    """platform_admin (TOTP-verified): any grant. owner: warden/staff for their own operator."""
-    if user.role == "platform_admin":
+    """Platform scope (platform_admin, TOTP-verified): any grant. Operator scope (owner): warden/staff for an
+    operator they own."""
+    if user.scope == perm.PLATFORM:
         return True
-    return user.role == "owner" and role in ("warden", "staff") and operator_id in user.operator_ids
+    return user.scope == perm.OPERATOR and role in perm.OPERATOR_GRANTABLE and operator_id in user.operator_ids
 
 
 @router.post("/role-grants", status_code=201, response_model=RoleGrant)
-def create_role_grant(body: GrantIn, user: CurrentUser = Depends(require("platform_admin", "owner")),
+def create_role_grant(body: GrantIn, user: CurrentUser = Depends(require("team.manage")),
                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
     if not _may_manage(user, body.role, body.operator_id):
         raise ApiError(403, "forbidden")
     if (body.role in OPERATOR_ROLES) != (body.operator_id is not None) or \
-            (body.role == "authority_user") != (body.authority_org_id is not None):
+            (perm.ROLES[body.role].scope == perm.AUTHORITY) != (body.authority_org_id is not None):
         raise ApiError(422, "grant_invalid")
-    officer = body.role == "authority_user"
+    officer = perm.ROLES[body.role].scope == perm.AUTHORITY
     note = " ".join((body.verification_note or "").split()) or None
     if officer:
         # docs/adr/0023: an officer already has an account with a verified government email, and we record
@@ -349,7 +351,7 @@ def create_role_grant(body: GrantIn, user: CurrentUser = Depends(require("platfo
 
 
 @router.post("/role-grants/{grant_id}/revoke", response_model=RoleGrant)
-def revoke_role_grant(grant_id: UUID, body: RevokeIn, user: CurrentUser = Depends(require("platform_admin", "owner")),
+def revoke_role_grant(grant_id: UUID, body: RevokeIn, user: CurrentUser = Depends(require("team.manage")),
                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
     grant = conn.execute("SELECT * FROM role_grants WHERE id = %s AND revoked_at IS NULL", (grant_id,)).fetchone()
     if not grant or not _may_manage(user, str(grant["role"]), grant["operator_id"]):
@@ -368,10 +370,10 @@ def revoke_role_grant(grant_id: UUID, body: RevokeIn, user: CurrentUser = Depend
 
 
 @router.get("/role-grants", response_model=list[RoleGrant])
-def list_role_grants(operator_id: UUID | None = None, user: CurrentUser = Depends(require("platform_admin", "owner")),
+def list_role_grants(operator_id: UUID | None = None, user: CurrentUser = Depends(require("team.manage")),
                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Active grants: an owner sees their operator's team; platform_admin can filter by operator."""
-    if user.role != "platform_admin":
+    if user.scope != perm.PLATFORM:
         operator_id = active_operator(user)
     return conn.execute(
         """SELECT g.id, g.user_id, g.role::text AS role, g.operator_id, g.authority_org_id, g.granted_at,

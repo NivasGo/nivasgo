@@ -1,12 +1,32 @@
-"""Access sweep (docs/PLAYBOOK.md rules 12, 25, 34): every route either requires a logged-in user (it depends
-on `current_user`, which `require(...)` and `require_authenticated` both do) or is listed below as public, with
-the reason. A new route with neither fails CI. Role, operator and ownership checks are tested per feature
-(another operator -> 404); this sweep makes sure no route is left with no policy at all."""
+"""Access sweep (docs/adr/0027; docs/PLAYBOOK.md rules 12, 13, 25, 34).
+
+Every route either declares a permission (`require("residents.read")`), serves the caller's own account
+(`require_authenticated`, listed in SELF_SERVICE with the reason), or is public (PUBLIC, with the reason).
+For every route with a permission the sweep builds and runs three checks:
+
+1. no token -> 401;
+2. a logged-in user whose roles lack the permission -> 403;
+3. another scope's resource -> 404 (a resource of operator A / tenant A / organisation A, requested by
+   operator B / tenant B / organisation B), or, for an operator route without a resource in its path,
+   `X-Operator-Id` naming an operator the caller doesn't work for -> 403. Platform permissions cover the
+   whole platform, and self/authority routes without an id act only on the caller's own records or
+   organisation; the plan records that reason.
+
+A route for which a check can't be built (e.g. a path parameter whose owner the scope check doesn't know)
+fails CI. A canary plants such a route and an unpoliced one; the sweep must catch both.
+"""
+from datetime import date, timedelta
+from uuid import uuid4
+
+import pytest
 from fastapi import APIRouter, Depends, FastAPI
 from fastapi.routing import APIRoute
 
-from app.auth import current_user, require
+from app.auth import SCOPED_PARAMS, current_user, require, require_authenticated
 from app.main import app
+from app.permissions import AUTHORITY, OPERATOR, PLATFORM, ROLES, SELF, scopes_of
+from tests.conftest import make_user, resident
+from tests.test_authority import ask, zone  # noqa: F401  (fixture)
 
 # Public on purpose, by operation id. Each must say why it needs no login and what protects it instead.
 PUBLIC = {
@@ -49,6 +69,32 @@ PUBLIC = {
     "simulated_webhook": "dev-only simulated gateway; HMAC verified",
 }
 
+# Logged in, no permission: the caller's own account. Each says why no role or other-scope check applies.
+_OWN = "the caller's own account; nothing in the request names another person"
+SELF_SERVICE = {
+    **{name: _OWN for name in (
+        "logout", "totp_enroll", "totp_confirm", "totp_verify", "totp_disable", "me", "update_me",
+        "send_contact_code", "verify_contact", "set_my_password", "send_reauth_code", "reauthenticate",
+        "get_notification_settings", "update_notification_settings", "register_push_token",
+        "unregister_push_token")},
+    **{name: "the caller's own shortlist of public listings" for name in (
+        "list_shortlist", "shortlist_ids", "add_to_shortlist", "merge_shortlist", "remove_from_shortlist")},
+    "onboard_owner": "anyone logged in may list a PG; it creates their own operator",
+    # Uploads check a permission per purpose (PurposeRule.permission / read_permission in app/uploads.py) and
+    # the uploader / operator of the file; tests/test_uploads.py covers each purpose, other operators included.
+    "create_upload": "permission per purpose, checked in app/uploads.py",
+    "complete_upload": "only the uploader's own upload (app/uploads.py)",
+    "read_file": "read permission per purpose + the file's operator, or platform reviewers (app/uploads.py)",
+}
+
+# Path parameters that carry no ownership in a scope (none today). Adding one needs a reason.
+UNSCOPED_OK: dict[tuple[str, str], str] = {}
+
+NO_ID_REASON = {
+    SELF: "no id in the path: acts only on the caller's own records",
+    AUTHORITY: "no id in the path: queries are filtered to the officer's organisation and jurisdiction",
+}
+
 
 def api_routes(routes) -> list[APIRoute]:
     """Every APIRoute, including those inside included routers (FastAPI wraps them in _IncludedRouter)."""
@@ -69,31 +115,166 @@ def _calls(dependant):
         yield from _calls(d)
 
 
-def unpoliced(routes, public: dict[str, str]) -> list[str]:
-    return sorted(f"{r.name} ({', '.join(sorted(r.methods))} {r.path})" for r in api_routes(routes)
-                  if current_user not in set(_calls(r.dependant)) and r.name not in public)
+def permission_of(route: APIRoute) -> str | None:
+    return next((c.permission for c in _calls(route.dependant) if getattr(c, "permission", None)), None)
 
 
-def test_every_route_requires_login_or_is_listed_public_with_a_reason():
+def url_of(route: APIRoute) -> str:
+    return route.path if route.path.startswith("/v1") else f"/v1{route.path}"
+
+
+def plan(route: APIRoute, public: dict, self_service: dict) -> tuple[dict | None, list[str]]:
+    """The three checks for a route, or the problems that stop them being built."""
+    name = route.name
+    calls = set(_calls(route.dependant))
+    permission = permission_of(route)
+    if name in public:
+        return None, []
+    if permission is None:
+        if current_user in calls and name in self_service:
+            return {"no_token": True, "wrong_role": self_service[name], "other_scope": [self_service[name]]}, []
+        return None, ["no access policy: neither a permission, nor listed as public or self-service"]
+    problems, cross = [], []
+    params = [p.name for p in route.dependant.path_params]
+    for scope in sorted(scopes_of(permission) - {PLATFORM}):
+        unknown = [p for p in params if (scope, p) not in SCOPED_PARAMS and (scope, p) not in UNSCOPED_OK]
+        if unknown:
+            problems.append(f"{scope} scope can't check who owns path parameter(s) {unknown}")
+            continue
+        scoped = [p for p in params if (scope, p) in SCOPED_PARAMS]
+        if scoped:
+            cross += [("resource", scope, p) for p in scoped]
+        elif scope == OPERATOR:
+            cross.append(("operator_header", scope, None))
+        else:
+            cross.append(NO_ID_REASON[scope])
+    if not cross:
+        cross.append("platform-wide permission: every platform user with it covers the whole platform")
+    return {"no_token": True, "wrong_role": permission, "other_scope": cross}, problems
+
+
+# --- the world the checks run against ---------------------------------------------------------------------
+@pytest.fixture()
+def access(client, db, world, girls_pg, zone):  # noqa: F811
+    owner, h = world["owner"], world["owner"]["h"]
+    pid = girls_pg["property"]["id"]
+    client.post(f"/v1/properties/{pid}/vacancy/confirm", headers=h)
+    db.execute("UPDATE properties SET contact_phone = '+919800000077', listed = true WHERE id = %s", (pid,))
+    slug = db.execute("SELECT slug FROM properties WHERE id = %s", (pid,)).fetchone()[0]
+    tenant_a = make_user(db, "+919811100001", "Priya Tenant", [("tenant", None)])
+    tenant_b = make_user(db, "+919811100002", "Other Tenant", [("tenant", None)])
+
+    slot = client.get(f"/v1/public/listings/{slug}/visit-slots").json()["slots"][0]
+    visit = client.post("/v1/visits", headers=tenant_a["h"], json={"property_id": pid, "slot_at": slot})
+    assert visit.status_code == 201, visit.text
+    booking = client.post("/v1/bookings", headers=tenant_a["h"], json={
+        "property_id": pid, "sharing": 3, "ac": False, "attached_bath": False,
+        "move_in_date": str(date.today() + timedelta(days=5)), "stay_months": 6, "occupation": "IT employee",
+        "employer_or_institute": "Infosys", "share_consent": True})
+    assert booking.status_code == 201, booking.text
+    stay = client.post("/v1/stays/move-in", headers=h, json={
+        "bed_id": girls_pg["r102"]["beds"][0]["id"], "resident": resident(phone=tenant_a["phone"]),
+        "move_in_date": str(date.today() - timedelta(days=40))})
+    assert stay.status_code == 201, stay.text
+    review = client.post("/v1/reviews", headers=tenant_a["h"], json={
+        "stay_id": stay.json()["id"], "safety": 5, "cleanliness": 4, "food": 4, "owner_warden": 5, "value": 4,
+        "body": "Clean rooms and the warden is strict about gate time. Sunday biryani is good."})
+    assert review.status_code == 201, review.text
+    assert client.post("/v1/billing/run", headers=h, json={"period": date.today().strftime("%Y-%m")}).status_code == 200
+    entry = db.execute("SELECT id FROM ledger_entries ORDER BY id LIMIT 1").fetchone()[0]
+    photo = db.execute("""INSERT INTO photos (property_id, label, status, width, height, uploaded_by)
+                          VALUES (%s, 'room', 'pending', 10, 10, %s) RETURNING id""", (pid, owner["id"])).fetchone()[0]
+    challenge = client.post("/v1/move-in/consent", headers=h, json={"property_id": pid, "phone": "+919876500055"})
+    assert challenge.status_code in (200, 201), challenge.text
+    grant = db.execute("SELECT id FROM role_grants WHERE user_id = %s", (world["warden"]["id"],)).fetchone()[0]
+    request = ask(client, zone["officer_a"], property_id=pid)
+    assert request.status_code == 201, request.text
+    other_operator = db.execute("SELECT operator_id FROM role_grants WHERE user_id = %s",
+                                (world["other_owner"]["id"],)).fetchone()[0]
+    return {
+        # Resources of operator A, tenant A and organisation A.
+        OPERATOR: {"property_id": pid, "stay_id": stay.json()["id"], "room_id": girls_pg["r101"]["id"],
+                   "bed_id": girls_pg["r101"]["beds"][0]["id"], "booking_id": booking.json()["id"],
+                   "visit_id": visit.json()["id"], "entry_id": entry, "photo_id": photo,
+                   "review_id": review.json()["id"], "challenge_id": challenge.json()["challenge_id"],
+                   "grant_id": grant},
+        SELF: {"booking_id": booking.json()["id"], "visit_id": visit.json()["id"],
+               "review_id": review.json()["id"]},
+        AUTHORITY: {"request_id": request.json()["id"]},
+        # Who asks: someone in the other scope, holding the permission.
+        "outsider": {OPERATOR: world["other_owner"], SELF: tenant_b, AUTHORITY: zone["officer_b"]},
+        "owner_a": owner, "other_operator": other_operator,
+        # Wrong-role candidates, in order: staff (operator), a tenant only, a moderator (TOTP-verified).
+        "wrong": [("staff", world["staff"]), ("tenant", tenant_b),
+                  ("moderator", make_user(db, "+919800000031", "Mod", [("moderator", None)], mfa=True))],
+    }
+
+
+def _url(route: APIRoute, values: dict) -> str:
+    url = url_of(route)
+    for p in route.dependant.path_params:
+        url = url.replace("{" + p.name + "}", str(values.get(p.name, 1 if p.name == "entry_id" else uuid4())))
+    return url
+
+
+def _call(client, route: APIRoute, url: str, headers: dict):
+    method = sorted(route.methods)[0]
+    body = {"json": {}} if method in ("POST", "PUT", "PATCH") else {}
+    return client.request(method, url, headers=headers, **body)
+
+
+def test_every_route_has_all_three_access_checks_and_they_hold(client, access):
     routes = api_routes(app.routes)
-    # A sweep that finds nothing checks nothing (PLAYBOOK 25): the API has well over 150 operations.
-    assert len(routes) > 150, len(routes)
-    missing = unpoliced(app.routes, PUBLIC)
-    assert not missing, "Routes with no access policy: " + "; ".join(missing)
+    assert len(routes) > 150, len(routes)  # a sweep that finds nothing checks nothing (PLAYBOOK 25)
+    failures, problems, counts = [], [], {"no_token": 0, "wrong_role": 0, "other_scope": 0}
+
+    def expect(route, check, response, status):
+        counts[check] += 1
+        if response.status_code != status:
+            failures.append(f"{route.name} {check}: {response.status_code} (expected {status}) {response.text[:120]}")
+
+    for route in routes:
+        checks, route_problems = plan(route, PUBLIC, SELF_SERVICE)
+        problems += [f"{route.name}: {p}" for p in route_problems]
+        if checks is None:
+            continue
+        expect(route, "no_token", _call(client, route, _url(route, {}), {}), 401)
+        permission = permission_of(route)
+        if permission is None:
+            continue  # self-service: the reasons are recorded in the plan
+        role, wrong = next((r, u) for r, u in access["wrong"] if permission not in ROLES[r].permissions)
+        expect(route, "wrong_role", _call(client, route, _url(route, {}), wrong["h"]), 403)
+        for item in checks["other_scope"]:
+            if isinstance(item, str):
+                continue  # a recorded reason (platform-wide, own records)
+            kind, scope, param = item
+            if kind == "resource":
+                asker = access["outsider"][scope]
+                expect(route, "other_scope", _call(client, route, _url(route, access[scope]), asker["h"]), 404)
+            else:
+                headers = access["owner_a"]["h"] | {"X-Operator-Id": str(access["other_operator"])}
+                expect(route, "other_scope", _call(client, route, _url(route, {}), headers), 403)
+
+    assert not problems, "Routes without all three checks:\n" + "\n".join(problems)
+    assert not failures, "Access checks that failed:\n" + "\n".join(failures)
+    # Measure that the sweep did something (PLAYBOOK 39).
+    print("access sweep checks:", counts)
+    assert counts["no_token"] > 150 and counts["wrong_role"] > 120 and counts["other_scope"] > 60, counts
 
 
-def test_the_public_list_has_no_stale_entries_or_empty_reasons():
-    names = {r.name for r in api_routes(app.routes)}
-    assert not set(PUBLIC) - names, f"PUBLIC lists routes that no longer exist: {sorted(set(PUBLIC) - names)}"
-    assert all(reason.strip() for reason in PUBLIC.values())
-    # A public route must not also ask for a login (then it is not public: remove it from the list).
-    logged_in = {r.name for r in api_routes(app.routes) if current_user in set(_calls(r.dependant))}
-    assert not set(PUBLIC) & logged_in, sorted(set(PUBLIC) & logged_in)
+def test_the_lists_have_no_stale_entries_and_every_entry_has_a_reason():
+    routes = {r.name: r for r in api_routes(app.routes)}
+    for listed in (PUBLIC, SELF_SERVICE):
+        assert not set(listed) - set(routes), sorted(set(listed) - set(routes))
+        assert all(reason.strip() for reason in listed.values())
+    # Public routes ask for no login; self-service routes ask for one but no permission.
+    assert not [n for n in PUBLIC if current_user in set(_calls(routes[n].dependant))]
+    assert not [n for n in SELF_SERVICE if current_user not in set(_calls(routes[n].dependant))
+                or permission_of(routes[n])]
 
 
-def test_canary_the_sweep_catches_an_unpoliced_route():
-    """PLAYBOOK 34: plant a route with no policy (inside an included router, as in the app) and one that uses
-    require(); the sweep must flag the first and only the first."""
+def test_canary_the_sweep_catches_unpoliced_and_unscoped_routes():
+    """PLAYBOOK 34: plant routes the sweep must refuse (inside an included router, as in the app)."""
     canary = FastAPI()
     router = APIRouter(prefix="/v1")
 
@@ -101,12 +282,24 @@ def test_canary_the_sweep_catches_an_unpoliced_route():
     def canary_open() -> dict:
         return {}
 
-    @router.get("/canary/owner")
-    def canary_owner(user=Depends(require("owner"))) -> dict:
+    @router.get("/canary/things/{thing_id}")  # an operator permission over an id the scope check doesn't know
+    def canary_unscoped(thing_id: str, user=Depends(require("properties.read"))) -> dict:
+        return {}
+
+    @router.get("/canary/properties/{property_id}")  # scoped correctly
+    def canary_scoped(property_id: str, user=Depends(require("properties.read"))) -> dict:
+        return {}
+
+    @router.get("/canary/me")
+    def canary_me(user=Depends(require_authenticated)) -> dict:
         return {}
 
     canary.include_router(router)
-    assert len(api_routes(canary.routes)) == 2
-    flagged = unpoliced(canary.routes, {})
-    assert flagged == ["canary_open (GET /v1/canary/open)"], flagged
-    assert unpoliced(canary.routes, {"canary_open": "planted"}) == []
+    found = {r.name: plan(r, {}, {}) for r in api_routes(canary.routes)}
+    assert len(found) == 4
+    assert found["canary_open"][1] and found["canary_me"][1]  # no policy / not listed as self-service
+    assert any("thing_id" in p for p in found["canary_unscoped"][1]), found["canary_unscoped"]
+    assert found["canary_scoped"] == ({"no_token": True, "wrong_role": "properties.read",
+                                       "other_scope": [("resource", OPERATOR, "property_id")]}, [])
+    # Listed with a reason, the self-service route passes; the unscoped one still fails.
+    assert plan(api_routes(canary.routes)[3], {}, {"canary_me": "own account"})[1] == []
