@@ -172,17 +172,17 @@ export function HomeSearch({
           <span className="mr-1 font-semibold text-ink-muted">{tr("home.popular")}</span>
           {popular.map((p, i) => (
             <span key={p.href} className="flex items-center gap-x-1">
-              {i > 0 && (
-                <span aria-hidden="true" className="text-ink-subtle">
-                  ·
-                </span>
-              )}
               <Link
                 href={p.href}
                 className="inline-flex min-h-11 items-center text-ink underline-offset-4 hover:underline"
               >
                 {p.label}
               </Link>
+              {i < popular.length - 1 && (
+                <span aria-hidden="true" className="text-ink-subtle">
+                  ·
+                </span>
+              )}
             </span>
           ))}
         </p>
