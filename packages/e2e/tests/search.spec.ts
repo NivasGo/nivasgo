@@ -178,7 +178,9 @@ test.describe("phone (360px)", () => {
     await expect(dialog).toBeVisible();
     await shot(page, "filters-phone");
     await dialog.getByLabel(en("filters.verifiedOnly")).check();
-    await dialog.getByRole("button", { name: en("filters.apply") }).click();
+    await dialog
+      .getByRole("button", { name: /^Show (\d+ places|1 place|results)$|^No places match$/ })
+      .click();
     await expect(page).toHaveURL(/verified=1/);
     await expect(page.getByRole("button", { name: `${en("chip.more")} · 1` })).toBeVisible();
 
