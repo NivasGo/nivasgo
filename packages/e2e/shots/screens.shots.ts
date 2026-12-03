@@ -67,6 +67,19 @@ const publicScreens: Screen[] = [
       await p.goto(`${WEB_URL}${href}`);
     },
   },
+  {
+    // The phone menu sheet at 390, the language menu at 1440.
+    name: "header-open",
+    open: async (p) => {
+      await p.goto(`${WEB_URL}/`);
+      const phone = (p.viewportSize()?.width ?? 0) < 1024;
+      await p
+        .getByRole("button", { name: phone ? en("header.menu") : new RegExp(en("language.switch")) })
+        .first()
+        .click();
+    },
+  },
+  { name: "help", open: (p) => p.goto(`${WEB_URL}/help`).then(() => undefined) },
   { name: "hostels", open: (p) => p.goto(`${WEB_URL}/hostels/hyderabad`).then(() => undefined) },
   { name: "places", open: (p) => p.goto(`${WEB_URL}/places/hyderabad`).then(() => undefined) },
   { name: "login", open: (p) => p.goto(`${WEB_URL}/login`).then(() => undefined) },

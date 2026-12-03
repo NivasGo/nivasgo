@@ -179,7 +179,7 @@ export default async function HomePage() {
           </div>
         </section>
       </main>
-      <SiteFooter locale={locale} />
+      <SiteFooter locale={locale} city={slug} />
       <BottomNav locale={locale} active="home" city={slug} />
     </>
   );

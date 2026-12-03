@@ -2,7 +2,7 @@ import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { logoutAction } from "@/app/login/actions";
-import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { LanguageMenu } from "@/components/LanguageMenu";
 import { Logo } from "@/components/Logo";
 import { PropertySwitcher } from "@/components/owner/PropertySwitcher";
 import type { OwnerContext } from "@/lib/owner";
@@ -73,7 +73,7 @@ export function OwnerShell({
             <span className="text-small text-ink-muted">{t(locale, "role.owner")}</span>
           </Link>
           <span className="rounded-control lg:hidden">
-            <LanguageSwitch current={locale} label={t(locale, "language.switch")} />
+            <LanguageMenu current={locale} label={t(locale, "language.switch")} />
           </span>
         </div>
         {ctx.properties.length > 0 && (
@@ -111,7 +111,7 @@ export function OwnerShell({
         </ul>
         <div className="flex flex-col gap-2 lg:mt-auto">
           <span className="hidden rounded-control lg:block">
-            <LanguageSwitch current={locale} label={t(locale, "language.switch")} />
+            <LanguageMenu current={locale} label={t(locale, "language.switch")} />
           </span>
           <form action={logoutAction}>
             <button

@@ -1,5 +1,7 @@
 "use server";
 
+import { apiLanguage } from "@nivasgo/i18n";
+
 import {
   createApiClient,
   problemCode,
@@ -41,7 +43,7 @@ export async function requestOtpAction(phone: string, language: Locale): Promise
   if (!/^\+91[6-9]\d{9}$/.test(e164)) return { ok: false, code: "validation_failed" };
   const { error } = await requestOtp({
     client: createApiClient(apiUrl()),
-    body: { phone: e164, language },
+    body: { phone: e164, language: apiLanguage(language) },
   });
   return error
     ? { ok: false, code: problemCode(error), retryAfter: retryAfter(error) }
@@ -58,7 +60,13 @@ export async function verifyOtpAction(
   const { data, error } = await verifyOtp({
     client: createApiClient(apiUrl()),
     headers: { "x-device-id": await deviceId(ADMIN_SESSION) },
-    body: { phone: normalize(phone), code, client: "admin", accept_terms: acceptTerms, language },
+    body: {
+      phone: normalize(phone),
+      code,
+      client: "admin",
+      accept_terms: acceptTerms,
+      language: apiLanguage(language),
+    },
   });
   // The admin console never creates accounts: an unknown number is refused like any non-admin one.
   if (!data?.auth) {

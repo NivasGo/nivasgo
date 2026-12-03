@@ -1,6 +1,13 @@
 "use client";
 
-import { errorMessage, formatPaise, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import {
+  apiLanguage,
+  errorMessage,
+  formatPaise,
+  t,
+  type Locale,
+  type MessageKey,
+} from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { moveInAction, startConsentAction, verifyConsentAction } from "@/app/owner/actions";
@@ -43,7 +50,7 @@ export function MoveInForm({
   );
   const bedOpt = beds.find((b) => b.bedId === (chosenBooking?.bedId ?? bed));
   const [phone, setPhone] = useState("");
-  const [lang, setLang] = useState<"en" | "te">(locale);
+  const [lang, setLang] = useState<"en" | "te">(apiLanguage(locale));
   const [challenge, setChallenge] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [verified, setVerified] = useState(false);

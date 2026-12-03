@@ -24,7 +24,7 @@ export function PublicShell({
       <main id="main" className={`min-h-[60dvh] pb-16 md:pb-0 ${muted ? "bg-surface-subtle" : ""}`}>
         {children}
       </main>
-      <SiteFooter locale={locale} />
+      <SiteFooter locale={locale} city={city} />
       <BottomNav locale={locale} active={tab} city={city} />
     </>
   );

@@ -1,14 +1,21 @@
 import { en, type MessageKey } from "./en";
+import { hi } from "./hi";
 import { reviewedTe, te } from "./te";
 
-export { en, te, reviewedTe, type MessageKey };
+export { en, te, hi, reviewedTe, type MessageKey };
 
-export const locales = ["en", "te"] as const;
+/** English and Telugu are complete; Hindi is partial and falls back to English key by key. */
+export const locales = ["en", "te", "hi"] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "en";
-export const localeNames: Record<Locale, string> = { en: "English", te: "తెలుగు" };
+export const localeNames: Record<Locale, string> = { en: "English", te: "తెలుగు", hi: "हिन्दी" };
 
-const dictionaries: Record<Locale, Record<MessageKey, string>> = { en, te };
+/** The language the API stores and sends messages in (users.language, templates: en / te). */
+export function apiLanguage(locale: Locale): "en" | "te" {
+  return locale === "te" ? "te" : "en";
+}
+
+const dictionaries: Record<Locale, Partial<Record<MessageKey, string>>> = { en, te, hi };
 
 export function isLocale(value: unknown): value is Locale {
   return typeof value === "string" && (locales as readonly string[]).includes(value);
