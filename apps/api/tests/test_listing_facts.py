@@ -3,7 +3,7 @@ availability freshness and reminders, residents' safety score (migration 028).""
 import psycopg
 from psycopg.rows import dict_row
 
-from jobs import vacancy_ping
+from jobs import send_outbox, vacancy_ping
 from tests.conftest import TEST_DSN, make_user
 from tests.test_search import make_listing, occupy
 
@@ -168,3 +168,18 @@ def test_availability_reminders_weekly_then_out_of_date(db):
     detail_fresh = db.execute("SELECT is_fresh FROM property_vacancy WHERE property_id = %s",
                               (listing["id"],)).fetchone()[0]
     assert detail_fresh is False
+
+
+def test_a_failing_reminder_never_stops_the_outbox(db, monkeypatch, caplog):
+    """E.g. a new template not synced yet: the worker logs the error type and still sends OTPs."""
+    def broken(conn):
+        raise RuntimeError("No active template for availability.out_of_date/whatsapp/te")
+
+    sent = []
+    monkeypatch.setattr(vacancy_ping, "remind", broken)
+    monkeypatch.setattr(send_outbox, "drain", lambda conn, adapters: sent.append(1) or 0)
+    monkeypatch.setattr(send_outbox.settings, "database_url", TEST_DSN)
+    send_outbox.main(loop=False)
+    assert sent == [1]
+    assert "availability reminders failed: RuntimeError" in caplog.text
+    assert "out_of_date/whatsapp" not in caplog.text  # only the error type is logged

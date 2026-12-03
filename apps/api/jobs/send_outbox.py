@@ -54,9 +54,13 @@ def main(loop: bool = False) -> None:
                         log.info("payments reconciled: %s", counts)
                     last_reconcile = time.monotonic()
                 if time.monotonic() - last_remind > REMIND_EVERY_SECONDS:
-                    vacancy_ping.remind(conn)  # availability reminders (deduped per property, person, week)
-                    conn.commit()
                     last_remind = time.monotonic()
+                    try:  # availability reminders (deduped per property, person, week)
+                        vacancy_ping.remind(conn)
+                        conn.commit()
+                    except Exception as e:  # noqa: BLE001  never let a reminder stop OTPs going out
+                        conn.rollback()
+                        log.warning("availability reminders failed: %s", type(e).__name__)
                 sent = drain(conn, adapters)
                 if time.monotonic() - last_cleanup > CLEANUP_EVERY_SECONDS:
                     cleanup.run(conn)
