@@ -81,7 +81,11 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-h`} className="flex scroll-mt-[calc(var(--spacing-header)+1rem)] flex-col gap-4">
+    <section
+      id={id}
+      aria-labelledby={`${id}-h`}
+      className="flex scroll-mt-[calc(var(--spacing-header)+1rem)] flex-col gap-4"
+    >
       <h2 id={`${id}-h`} className="type-h2">
         {title}
       </h2>

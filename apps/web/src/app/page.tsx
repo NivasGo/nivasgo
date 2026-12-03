@@ -75,7 +75,10 @@ export default async function HomePage() {
       <main id="main" className="flex flex-col gap-section pb-24 md:pb-section">
         {/* Hero */}
         <section className="page pt-2">
-          <div className="relative flex flex-col justify-end overflow-hidden rounded-hero md:min-h-hero">
+          <div
+            data-hero
+            className="relative flex flex-col justify-end overflow-hidden rounded-hero md:min-h-hero"
+          >
             <Image
               src="/site/room-two-beds-rug.webp"
               alt=""

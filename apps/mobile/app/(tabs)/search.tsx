@@ -13,7 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ListingCard } from "@/ListingCard";
 import { publicApi, useApi, useCity } from "@/data";
 import { useLocale } from "@/locale";
-import { color, font, tokens } from "@/theme";
+import { color, font, tokens, TEXT_SCALING } from "@/theme";
 import { Chip, StateView, Txt } from "@/ui";
 
 type Sort = "relevance" | "rent" | "distance" | "updated";
@@ -168,6 +168,7 @@ export default function Search() {
     <SafeAreaView style={s.screen} edges={["top"]}>
       <View style={s.header}>
         <TextInput
+          {...TEXT_SCALING}
           value={text}
           onChangeText={(v) => {
             setText(v);

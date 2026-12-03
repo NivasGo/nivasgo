@@ -4,7 +4,7 @@ export { tokens };
 export type { TextRole };
 export const color = tokens.color;
 
-export { font, TELUGU_MIN, type Weight } from "./type-core";
+export { font, scaledSize, TELUGU_MIN, TEXT_SCALING, type Weight } from "./type-core";
 
 /** The font files app/_layout.tsx loads with expo-font, keyed by the names font() returns. */
 export const FONT_FILES = {

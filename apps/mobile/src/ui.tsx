@@ -11,7 +11,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useLocale } from "@/locale";
-import { color, font, tokens, type TextRole } from "@/theme";
+import { color, font, tokens, type TextRole, TEXT_SCALING } from "@/theme";
 
 type Weight = "regular" | "medium" | "semibold" | "bold";
 
@@ -56,6 +56,7 @@ export function Txt({
   } as const;
   return (
     <Text
+      {...TEXT_SCALING}
       numberOfLines={numberOfLines}
       accessibilityRole={accessibilityRole}
       style={[font(locale, weight, size), { color: tones[tone] }, style]}
