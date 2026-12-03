@@ -128,6 +128,19 @@ CATALOG: list[TemplateDef] = [
                 "{property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే లిస్టింగ్ సెర్చ్‌లో కనిపించడం లేదు. "
                 "{beds} బెడ్లు ఇంకా ఖాళీగా ఉంటే 'అవును' అని పంపండి, లేదా NivasGoలో మార్చండి.",
                 "owner_ops", ("property", "days", "beds"), f"{PLACEHOLDER}_availability_out_of_date_v1"),
+    # --- support (Contact us, grievance form): the ticket number to quote. Sent to the contact the person gave.
+    TemplateDef("support.ack", "email_ses", "en",
+                "We got your message. Your ticket number is {ref}. We will reply to this email; quote the number "
+                "if you write again.", "support", ("ref",), subject="We got your message (NivasGo)"),
+    TemplateDef("support.ack", "email_ses", "te",
+                "మీ సందేశం మాకు అందింది. మీ టికెట్ నంబర్ {ref}. ఈ ఇమెయిల్‌కే సమాధానం ఇస్తాం; మళ్లీ రాస్తే ఈ నంబర్ చెప్పండి.",
+                "support", ("ref",), subject="మీ సందేశం అందింది (NivasGo)"),
+    TemplateDef("support.ack", "sms_dlt", "en",
+                "NivasGo: we got your message. Your ticket number is {ref}. We will reply on this number.",
+                "support", ("ref",), f"{PLACEHOLDER}-DLT-SUPPORT-ACK-EN"),
+    TemplateDef("support.ack", "sms_dlt", "te",
+                "NivasGo: మీ సందేశం అందింది. మీ టికెట్ నంబర్ {ref}. ఈ నంబర్‌కే సమాధానం ఇస్తాం.",
+                "support", ("ref",), f"{PLACEHOLDER}-DLT-SUPPORT-ACK-TE"),
     # --- system: lets developers check the email path end to end (scripts/notify_test.py).
     TemplateDef("system.test_email", "email_ses", "en", "This is a test email from NivasGo ({env}).",
                 "system", ("env",), subject="NivasGo test email"),

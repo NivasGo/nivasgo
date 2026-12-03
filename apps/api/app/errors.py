@@ -74,6 +74,8 @@ ERROR_CODES: dict[str, str] = {
     "bed_conflict": "Conflicts with an existing stay for this bed.",
     "bed_not_available": "The bed is not available.",
     "location_incomplete": "Send both lat and lng, or neither.",
+    "contact_required": "Give a mobile number or an email so we can reply.",
+    "ticket_not_found": "No open ticket with that id.",
     "electricity_terms": "Send the electricity terms with their amount: a monthly amount for 'fixed'.",
     "consent_required": "Resident must accept the privacy notice before move-in.",
     "future_move_in": "Future move-ins are bookings (not supported yet).",

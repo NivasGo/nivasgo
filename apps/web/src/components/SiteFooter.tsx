@@ -41,7 +41,7 @@ export async function SiteFooter({ locale, city }: { locale: Locale; city: strin
       title: label("header.help"),
       links: [
         { href: "/help", label: label("footer.helpCentre") },
-        { href: "/help#contact", label: label("footer.contact") },
+        { href: "/contact", label: label("footer.contact") },
         { href: "/safety", label: label("footer.safety") },
         { href: "/legal/grievance", label: label("legal.nav.grievance") },
       ],

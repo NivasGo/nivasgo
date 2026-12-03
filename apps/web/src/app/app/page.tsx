@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/icons";
 import { PublicShell } from "@/components/PublicShell";
+import { WaitlistForm } from "@/components/WaitlistForm";
 import { getLocale } from "@/lib/locale";
 import { getCity } from "@/lib/site";
 
@@ -62,6 +63,15 @@ export default async function AppPage() {
               ))}
             </div>
             <p className="text-ink-muted">{t(locale, "app.storesSoon")}</p>
+            <section
+              aria-labelledby="notify-h"
+              className="flex flex-col gap-2 rounded-card border border-line bg-surface p-5"
+            >
+              <h2 id="notify-h" className="type-h3">
+                {t(locale, "app.notify.title")}
+              </h2>
+              <WaitlistForm locale={locale} />
+            </section>
             <Link
               href="/owner"
               className="flex h-12 items-center self-start rounded-chip bg-ink px-6 font-semibold text-surface no-underline hover:bg-ink-hover hover:text-surface"

@@ -100,6 +100,8 @@ class Settings:
     id_document_retention_days: int = field(default_factory=lambda: _int("ID_DOCUMENT_RETENTION_DAYS", 90))
     resident_register_retention_days: int = field(
         default_factory=lambda: _int("RESIDENT_REGISTER_RETENTION_DAYS", 3 * 365))
+    support_ticket_retention_days: int = field(
+        default_factory=lambda: _int("SUPPORT_TICKET_RETENTION_DAYS", 365))
 
     # --- visits & bookings (app/requests.py) --------------------------------------------------
     max_open_requests: int = field(default_factory=lambda: _int("MAX_OPEN_REQUESTS", 5))

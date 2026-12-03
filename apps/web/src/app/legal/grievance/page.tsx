@@ -1,6 +1,7 @@
 import { t } from "@nivasgo/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ContactForm } from "@/components/ContactForm";
 import { Icon } from "@/components/icons";
 import { LegalShell } from "@/components/LegalShell";
 import { grievanceOfficer } from "@/lib/legal";
@@ -19,7 +20,7 @@ export async function generateMetadata() {
 /**
  * Grievance officer (section 3g): a card with the officer's name, email, phone and hours from config. Until
  * they are set: "Being appointed. Write to us through Contact us meanwhile" (never a made-up name). Response
- * timelines are marked "to confirm with counsel". The complaint form comes with the Contact page.
+ * timelines are marked "to confirm with counsel". The complaint form makes a ticket with topic "grievance".
  */
 export default async function GrievancePage() {
   const locale = await getLocale();
@@ -85,7 +86,7 @@ export default async function GrievancePage() {
         ) : (
           <p className="flex flex-wrap items-center gap-x-2 text-ink-muted">
             {t(locale, "legal.grievance.appointing")}
-            <Link href="/help#contact" className="inline-flex min-h-11 items-center font-semibold">
+            <Link href="/contact" className="inline-flex min-h-11 items-center font-semibold">
               {t(locale, "footer.contact")} →
             </Link>
           </p>
@@ -96,6 +97,16 @@ export default async function GrievancePage() {
           {t(locale, "legal.grievance.whenTitle")}
         </h2>
         <p>{t(locale, "legal.grievance.how")}</p>
+      </section>
+      <section
+        id="complaint"
+        aria-labelledby="complaint-h"
+        className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5"
+      >
+        <h2 id="complaint-h" className="type-h3">
+          {t(locale, "grievance.form.title")}
+        </h2>
+        <ContactForm locale={locale} grievance />
       </section>
       <section id="times" aria-labelledby="times-h" className="flex flex-col gap-2">
         <h2 id="times-h" className="flex flex-wrap items-center gap-2 type-h3">

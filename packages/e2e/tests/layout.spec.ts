@@ -284,6 +284,13 @@ const publicPages: { name: string; open: (page: Page) => Promise<void> }[] = [
     },
   },
   {
+    name: "contact us",
+    open: async (p) => {
+      await p.goto(`${WEB_URL}/contact`);
+      await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
+    },
+  },
+  {
     name: "404",
     open: async (p) => {
       await p.goto(`${WEB_URL}/no-such-page`);

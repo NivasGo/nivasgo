@@ -138,14 +138,14 @@ export default async function HelpPage() {
               <h2 id="contact-h" className="type-h3">
                 {t(locale, "help.contactCard.title")}
               </h2>
-              <p className="max-w-[40rem] text-on-ink-muted">{t(locale, "help.contact.body")}</p>
+              <p className="max-w-[40rem] text-on-ink-muted">{t(locale, "contact.lead")}</p>
             </div>
           </div>
           <Link
-            href="/legal/grievance"
+            href="/contact"
             className="flex h-12 shrink-0 items-center rounded-chip bg-surface px-6 font-semibold text-ink no-underline hover:bg-surface-subtle hover:text-ink"
           >
-            {t(locale, "legal.nav.grievance")}
+            {t(locale, "footer.contact")}
           </Link>
         </section>
       </div>

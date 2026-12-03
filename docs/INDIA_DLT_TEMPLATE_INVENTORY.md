@@ -18,6 +18,12 @@ word. These templates changed text; register the new text (or re-register if the
 | `rent.reminder`      | sms_dlt, whatsapp                                | en, te    | `PLACEHOLDER-DLT-RENT-REMINDER-EN/TE`, `PLACEHOLDER_rent_reminder_v1`           | "Please pay the PG." / "దయచేసి PGకి చెల్లించండి."               | "Please pay the owner." / "దయచేసి యజమానికి చెల్లించండి."                   | re-register |
 | `upload.quarantined` | sms_dlt, whatsapp (email, push: no registration) | en, te    | `PLACEHOLDER-DLT-UPLOAD_QUARANTINED-EN/TE`, `PLACEHOLDER_upload_quarantined_v1` | "…or for your PG failed our virus check…" / "…మీ PG కోసం…" | "…or for your property failed our virus check…" / "…మీ ప్రాపర్టీ కోసం…" | re-register |
 
+## New: register before launch (contact form, December 2026)
+
+| Event         | Channels                         | Languages | Provider ids to fill                | Text                                                                                                                                                          |
+| ------------- | -------------------------------- | --------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `support.ack` | sms_dlt (email: no registration) | en, te    | `PLACEHOLDER-DLT-SUPPORT-ACK-EN/TE` | "NivasGo: we got your message. Your ticket number is {ref}. We will reply on this number." / "NivasGo: మీ సందేశం అందింది. మీ టికెట్ నంబర్ {ref}. ఈ నంబర్‌కే సమాధానం ఇస్తాం." |
+
 ## Proposed, waiting for Srini (privacy notice)
 
 `resident.consent_code` is the privacy notice a resident agrees to at move-in, so its wording is not

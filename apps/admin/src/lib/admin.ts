@@ -26,6 +26,7 @@ export const SECTIONS: { href: string; label: MessageKey; roles: ConsoleRole[] }
   { href: "/finance", label: "admin.nav.finance", roles: FINANCE },
   { href: "/templates", label: "admin.nav.templates", roles: SUPPORT },
   { href: "/integrations", label: "admin.nav.integrations", roles: ADMIN },
+  { href: "/support", label: "admin.nav.support", roles: SUPPORT },
   { href: "/users", label: "admin.nav.users", roles: SUPPORT },
   { href: "/audit", label: "admin.nav.audit", roles: ADMIN },
   { href: "/flags", label: "admin.nav.flags", roles: ALL },

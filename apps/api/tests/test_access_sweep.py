@@ -24,6 +24,8 @@ PUBLIC = {
     "list_property_types": "public catalogue (property types and their labels)",
     "list_shortcuts": "public catalogue (offices and colleges people search by, with nearby areas)",
     "record_help_feedback": "anonymous 'Was this helpful?' answer on a help article (no personal data, capped)",
+    "create_support_ticket": "Contact us / grievance form: anyone may write (rate-limited; returns the ticket number)",
+    "join_app_waitlist": "Tell me when the owner app is ready (rate-limited; same answer for new and known contacts)",
     "list_localities": "public catalogue",
     "search_places": "public place search (locality names)",
     "resolve_place": "public place lookup",

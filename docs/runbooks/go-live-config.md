@@ -37,16 +37,17 @@ Legend: **S** secret (secret store only) · **P** plain config · **B** exposed 
 
 ### Files: Cloudflare R2 (ADR 0014)
 
-| Variable                                                         | Kind | Production value                                          |
-| ---------------------------------------------------------------- | ---- | --------------------------------------------------------- |
-| `S3_ENDPOINT_URL`                                                | P    | `https://<account-id>.r2.cloudflarestorage.com`           |
-| `S3_PUBLIC_ENDPOINT_URL`                                         | P    | same (browsers PUT to it)                                 |
-| `S3_REGION`                                                      | P    | `auto`                                                    |
-| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`                       | S    | R2 API token (Object Read & Write, both buckets)          |
-| `S3_PRIVATE_BUCKET` / `S3_MEDIA_BUCKET`                          | P    | `nivasgo-private` / `nivasgo-media`                       |
-| `MEDIA_PUBLIC_BASE_URL`                                          | P    | `https://media.<domain>` (CDN domain of the media bucket) |
-| `S3_AUTO_CREATE_BUCKET`                                          | P    | `false`                                                   |
-| `ID_DOCUMENT_RETENTION_DAYS`, `RESIDENT_REGISTER_RETENTION_DAYS` | P    | `90`, `1095` (pending legal review)                       |
+| Variable                                                         | Kind | Production value                                                            |
+| ---------------------------------------------------------------- | ---- | --------------------------------------------------------------------------- |
+| `S3_ENDPOINT_URL`                                                | P    | `https://<account-id>.r2.cloudflarestorage.com`                             |
+| `S3_PUBLIC_ENDPOINT_URL`                                         | P    | same (browsers PUT to it)                                                   |
+| `S3_REGION`                                                      | P    | `auto`                                                                      |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`                       | S    | R2 API token (Object Read & Write, both buckets)                            |
+| `S3_PRIVATE_BUCKET` / `S3_MEDIA_BUCKET`                          | P    | `nivasgo-private` / `nivasgo-media`                                         |
+| `MEDIA_PUBLIC_BASE_URL`                                          | P    | `https://media.<domain>` (CDN domain of the media bucket)                   |
+| `S3_AUTO_CREATE_BUCKET`                                          | P    | `false`                                                                     |
+| `ID_DOCUMENT_RETENTION_DAYS`, `RESIDENT_REGISTER_RETENTION_DAYS` | P    | `90`, `1095` (pending legal review)                                         |
+| `SUPPORT_TICKET_RETENTION_DAYS`                                  | O    | `365`: closed support tickets are deleted after this (pending legal review) |
 
 ### Messaging (ADR 0015)
 
@@ -216,6 +217,7 @@ The worker reconciles every 5 minutes: it asks the gateway about orders still op
 | `TERMS_VERSION`, `PRIVACY_NOTICE_VERSION`                          | web        | P    | Same values as the API: the version shown on the legal pages is the one sign-up records                                |
 | `LEGAL_REVIEWED`                                                   | web        | P    | `true` only after counsel signs off the legal pages (removes the draft notice)                                         |
 | `GRIEVANCE_OFFICER_NAME`, `_EMAIL`, `_PHONE`, `_ADDRESS`, `_HOURS` | web        | P    | The Grievance officer shown on `/legal/grievance` (IT Rules 2021, DPDP Act)                                            |
+| `SUPPORT_PHONE`, `SUPPORT_WHATSAPP`, `SUPPORT_HOURS`               | web        | P    | "Call or WhatsApp" on `/contact`; unset = "Coming soon" (never a placeholder number).                                  |
 | `EMERGENCY_NUMBER`, `WOMEN_HELPLINE`                               | web        | P    | Emergency numbers on `/safety` (defaults 112 and 181). **Srini confirms before launch.**                               |
 | `OWNER_PRICING_NOTE`                                               | web        | O    | A pricing announcement on `/owners/pricing`; unset = "No charge while we launch". Never a price invented elsewhere.    |
 
