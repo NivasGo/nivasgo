@@ -12,7 +12,7 @@ import psycopg
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import Response
 from psycopg.types.json import Jsonb
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app import accounts, consent, listings, payments, pdf
 from app.auth import (
@@ -157,6 +157,31 @@ class ListingEdit(BaseModel):
     booking_amount_paise: int | None = Field(default=None, ge=0, le=5_000_000)
     contact_phone: str | None = Field(default=None, pattern=r"^\+91[6-9]\d{9}$")
     video_visits: bool | None = None
+    electricity: Literal["included", "metered", "fixed"] | None = None
+    electricity_fixed_paise: int | None = Field(default=None, gt=0, le=2_000_000,
+                                                description="'fixed': the amount a month")
+    electricity_unit_paise: int | None = Field(default=None, gt=0, le=10_000,
+                                               description="'metered': optional rate per unit (kWh)")
+    warden_on_site: bool | None = None
+    visitors_from: time | None = None
+
+    @model_validator(mode="after")
+    def _electricity(self) -> "ListingEdit":
+        """Electricity terms and their amounts go together: a fixed amount only for 'fixed' (and then
+        required), a unit rate only for 'metered'."""
+        sent = self.model_fields_set
+        amounts = {"electricity_fixed_paise", "electricity_unit_paise"} & sent
+        if amounts and "electricity" not in sent:
+            raise ApiError(422, "electricity_terms")
+        if "electricity" in sent:
+            if self.electricity == "fixed" and self.electricity_fixed_paise is None:
+                raise ApiError(422, "electricity_terms")
+            if self.electricity != "fixed":
+                self.electricity_fixed_paise = None
+            if self.electricity != "metered":
+                self.electricity_unit_paise = None
+            self.model_fields_set.update({"electricity_fixed_paise", "electricity_unit_paise"})
+        return self
 
 
 class PropertySettings(BaseModel):
@@ -187,6 +212,11 @@ class PropertySettings(BaseModel):
     booking_amount_paise: int
     contact_phone: str | None
     video_visits: bool
+    electricity: Literal["included", "metered", "fixed"]
+    electricity_fixed_paise: int | None
+    electricity_unit_paise: int | None
+    warden_on_site: bool
+    visitors_from: time | None
     updated_at: datetime
 
 

@@ -27352,6 +27352,25 @@
         ],
         "title": "CandidateBed"
       },
+      "CardCctv": {
+        "properties": {
+          "checked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Checked At"
+          },
+          "cameras_working": {
+            "type": "integer",
+            "title": "Cameras Working"
+          }
+        },
+        "type": "object",
+        "required": [
+          "checked_at",
+          "cameras_working"
+        ],
+        "title": "CardCctv"
+      },
       "CctvCheckBody": {
         "properties": {
           "cameras_total": {
@@ -28446,6 +28465,50 @@
         ],
         "title": "Done"
       },
+      "Electricity": {
+        "properties": {
+          "terms": {
+            "type": "string",
+            "enum": [
+              "included",
+              "metered",
+              "fixed"
+            ],
+            "title": "Terms"
+          },
+          "fixed_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixed Paise",
+            "description": "'fixed': the amount a month"
+          },
+          "unit_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Paise",
+            "description": "'metered': the rate per unit (kWh), when the owner gave it"
+          }
+        },
+        "type": "object",
+        "required": [
+          "terms",
+          "fixed_paise",
+          "unit_paise"
+        ],
+        "title": "Electricity"
+      },
       "ErasureIn": {
         "properties": {
           "kind": {
@@ -29392,6 +29455,91 @@
                 "type": "null"
               }
             ]
+          },
+          "availability_updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability Updated At",
+            "description": "When availability was last confirmed (derived from bed confirmations and stays)"
+          },
+          "transit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TransitPoint"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nearest metro, railway or bus point within 3 km"
+          },
+          "safety_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Safety Score",
+            "description": "Residents' average safety rating (1-5); null under 3 reviews"
+          },
+          "meals": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "breakfast",
+                "lunch",
+                "dinner"
+              ]
+            },
+            "type": "array",
+            "title": "Meals"
+          },
+          "gate_closes_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gate Closes At"
+          },
+          "warden_on_site": {
+            "type": "boolean",
+            "title": "Warden On Site"
+          },
+          "cctv": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CardCctv"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Latest CCTV check: cameras working and when"
+          },
+          "food_veg": {
+            "type": "boolean",
+            "title": "Food Veg",
+            "description": "Vegetarian food served"
+          },
+          "food_nonveg": {
+            "type": "boolean",
+            "title": "Food Nonveg",
+            "description": "Non-vegetarian food served"
           }
         },
         "type": "object",
@@ -29419,7 +29567,16 @@
           "verified",
           "distance_m",
           "photo_count",
-          "cover_photo"
+          "cover_photo",
+          "availability_updated_at",
+          "transit",
+          "safety_score",
+          "meals",
+          "gate_closes_at",
+          "warden_on_site",
+          "cctv",
+          "food_veg",
+          "food_nonveg"
         ],
         "title": "ListingCard"
       },
@@ -29712,6 +29869,65 @@
           "video_visits": {
             "type": "boolean",
             "title": "Video Visits"
+          },
+          "transit": {
+            "items": {
+              "$ref": "#/components/schemas/TransitPoint"
+            },
+            "type": "array",
+            "title": "Transit",
+            "description": "The two nearest transit points within 3 km"
+          },
+          "safety_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Safety Score",
+            "description": "Residents' average safety rating (1-5); null under 3 reviews"
+          },
+          "availability_updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability Updated At"
+          },
+          "food_veg": {
+            "type": "boolean",
+            "title": "Food Veg"
+          },
+          "food_nonveg": {
+            "type": "boolean",
+            "title": "Food Nonveg"
+          },
+          "electricity": {
+            "$ref": "#/components/schemas/Electricity"
+          },
+          "warden_on_site": {
+            "type": "boolean",
+            "title": "Warden On Site"
+          },
+          "visitors_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visitors From"
           }
         },
         "type": "object",
@@ -29753,7 +29969,15 @@
           "nearby",
           "updated_at",
           "booking_amount_paise",
-          "video_visits"
+          "video_visits",
+          "transit",
+          "safety_score",
+          "availability_updated_at",
+          "food_veg",
+          "food_nonveg",
+          "electricity",
+          "warden_on_site",
+          "visitors_from"
         ],
         "title": "ListingDetail"
       },
@@ -30122,6 +30346,73 @@
               }
             ],
             "title": "Video Visits"
+          },
+          "electricity": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "included",
+                  "metered",
+                  "fixed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Electricity"
+          },
+          "electricity_fixed_paise": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Electricity Fixed Paise",
+            "description": "'fixed': the amount a month"
+          },
+          "electricity_unit_paise": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Electricity Unit Paise",
+            "description": "'metered': optional rate per unit (kWh)"
+          },
+          "warden_on_site": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warden On Site"
+          },
+          "visitors_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visitors From"
           }
         },
         "type": "object",
@@ -34273,6 +34564,53 @@
             "type": "boolean",
             "title": "Video Visits"
           },
+          "electricity": {
+            "type": "string",
+            "enum": [
+              "included",
+              "metered",
+              "fixed"
+            ],
+            "title": "Electricity"
+          },
+          "electricity_fixed_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Electricity Fixed Paise"
+          },
+          "electricity_unit_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Electricity Unit Paise"
+          },
+          "warden_on_site": {
+            "type": "boolean",
+            "title": "Warden On Site"
+          },
+          "visitors_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visitors From"
+          },
           "updated_at": {
             "type": "string",
             "format": "date-time",
@@ -34308,6 +34646,11 @@
           "booking_amount_paise",
           "contact_phone",
           "video_visits",
+          "electricity",
+          "electricity_fixed_paise",
+          "electricity_unit_paise",
+          "warden_on_site",
+          "visitors_from",
           "updated_at"
         ],
         "title": "PropertySettings"
@@ -37605,6 +37948,47 @@
         },
         "type": "object",
         "title": "TotpVerifyIn"
+      },
+      "TransitPoint": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "name_te": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Te"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "metro",
+              "railway",
+              "bus"
+            ],
+            "title": "Mode"
+          },
+          "distance_m": {
+            "type": "integer",
+            "title": "Distance M",
+            "description": "From the approximate (public) location, rounded to 100 m"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "name_te",
+          "mode",
+          "distance_m"
+        ],
+        "title": "TransitPoint"
       },
       "TransparencyData": {
         "properties": {

@@ -1,7 +1,8 @@
 """Notification worker: delivers notifications_outbox through the configured channel adapters, scans uploads for
 malware (jobs/scan_uploads.py, in a thread) and runs periodic jobs: request expiry and authority request
-expiry (every minute), cleanup and the monthly transparency report (every 10 minutes; the report is published
-once, on the 1st). Locally all adapters are dev adapters (log / Mailpit).
+expiry (every minute), availability reminders to owners (hourly, jobs/vacancy_ping.py), cleanup and the
+monthly transparency report (every 10 minutes; the report is published once, on the 1st). Locally all
+adapters are dev adapters (log / Mailpit).
 
     python -m jobs.send_outbox          # one pass
     LOOP=1 python -m jobs.send_outbox   # forever (docker compose 'worker' service)
@@ -21,12 +22,13 @@ from app.notifications.adapters import build_adapters
 from app.notifications.service import drain
 from app.payments import reconcile
 from app.requests import expire_due
-from jobs import cleanup, scan_uploads
+from jobs import cleanup, scan_uploads, vacancy_ping
 
 log = logging.getLogger("jobs.send_outbox")
 CLEANUP_EVERY_SECONDS = 600
 EXPIRY_EVERY_SECONDS = 60
 RECONCILE_EVERY_SECONDS = 300
+REMIND_EVERY_SECONDS = 3600
 
 
 def main(loop: bool = False) -> None:
@@ -37,6 +39,7 @@ def main(loop: bool = False) -> None:
     last_cleanup = 0.0
     last_expiry = 0.0
     last_reconcile = 0.0
+    last_remind = 0.0
     while True:
         try:
             with psycopg.connect(settings.database_url, row_factory=dict_row) as conn:
@@ -50,6 +53,10 @@ def main(loop: bool = False) -> None:
                     if any(counts.values()):
                         log.info("payments reconciled: %s", counts)
                     last_reconcile = time.monotonic()
+                if time.monotonic() - last_remind > REMIND_EVERY_SECONDS:
+                    vacancy_ping.remind(conn)  # availability reminders (deduped per property, person, week)
+                    conn.commit()
+                    last_remind = time.monotonic()
                 sent = drain(conn, adapters)
                 if time.monotonic() - last_cleanup > CLEANUP_EVERY_SECONDS:
                     cleanup.run(conn)

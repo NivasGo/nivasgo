@@ -183,6 +183,18 @@ class CoverPhoto(BaseModel):
     height: int
 
 
+class TransitPoint(BaseModel):
+    name: str
+    name_te: str | None
+    mode: Literal["metro", "railway", "bus"]
+    distance_m: int = Field(description="From the approximate (public) location, rounded to 100 m")
+
+
+class CardCctv(BaseModel):
+    checked_at: datetime
+    cameras_working: int
+
+
 class ListingCard(BaseModel):
     id: UUID
     slug: str
@@ -210,6 +222,16 @@ class ListingCard(BaseModel):
     review_count: int = 0
     photo_count: int
     cover_photo: CoverPhoto | None
+    availability_updated_at: datetime | None = Field(
+        description="When availability was last confirmed (derived from bed confirmations and stays)")
+    transit: TransitPoint | None = Field(description="Nearest metro, railway or bus point within 3 km")
+    safety_score: float | None = Field(description="Residents' average safety rating (1-5); null under 3 reviews")
+    meals: list[Literal["breakfast", "lunch", "dinner"]]
+    gate_closes_at: time | None
+    warden_on_site: bool
+    cctv: CardCctv | None = Field(description="Latest CCTV check: cameras working and when")
+    food_veg: bool = Field(description="Vegetarian food served")
+    food_nonveg: bool = Field(description="Non-vegetarian food served")
 
 
 class SearchAnchor(BaseModel):
@@ -355,6 +377,12 @@ class ReviewSummary(BaseModel):
     deposit_refund_percent: int | None = Field(description="Movers-out who got the deposit back in full (3+ answers)")
 
 
+class Electricity(BaseModel):
+    terms: Literal["included", "metered", "fixed"]
+    fixed_paise: int | None = Field(description="'fixed': the amount a month")
+    unit_paise: int | None = Field(description="'metered': the rate per unit (kWh), when the owner gave it")
+
+
 class ListingDetail(BaseModel):
     id: UUID
     slug: str
@@ -397,6 +425,14 @@ class ListingDetail(BaseModel):
     updated_at: datetime
     booking_amount_paise: int = Field(description="Paid only after the owner accepts a request to book")
     video_visits: bool
+    transit: list[TransitPoint] = Field(description="The two nearest transit points within 3 km")
+    safety_score: float | None = Field(description="Residents' average safety rating (1-5); null under 3 reviews")
+    availability_updated_at: datetime | None
+    food_veg: bool
+    food_nonveg: bool
+    electricity: Electricity
+    warden_on_site: bool
+    visitors_from: time | None
 
 
 @router.get("/listings/{slug}", response_model=ListingDetail)

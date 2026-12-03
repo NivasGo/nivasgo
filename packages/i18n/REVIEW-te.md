@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 1630 to review
+## UI strings (packages/i18n/src/te.ts): 1639 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -798,6 +798,15 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.le.foodIncluded` | Food included in rent | అద్దెలో భోజనం ఉంటుంది | |
 | `oc.le.meals` | Meals served | అందించే భోజనాలు | |
 | `oc.le.rentIncludes` | Rent includes | అద్దెలో ఉండేవి | |
+| `oc.le.electricity` | Electricity | విద్యుత్ | |
+| `electricity.included` | Included in rent | అద్దెలో కలిపి | |
+| `electricity.metered` | Metered: residents pay for what they use | మీటర్ ప్రకారం: వాడినంతకు చెల్లింపు | |
+| `electricity.fixed` | A fixed amount a month | నెలకు స్థిర మొత్తం | |
+| `oc.le.electricityFixed` | Amount a month (₹) | నెలకు మొత్తం (₹) | |
+| `oc.le.electricityUnit` | Rate per unit (₹, optional) | యూనిట్‌కు రేటు (₹, ఐచ్ఛికం) | |
+| `oc.le.visitorsFrom` | Visitors from | సందర్శకులు ఎప్పటి నుండి | |
+| `oc.le.warden` | A warden lives on site | వార్డెన్ ఇక్కడే ఉంటారు | |
+| `error.electricity_terms` | Choose how electricity is charged, and give the monthly amount for a fixed charge. | విద్యుత్ ఛార్జీ ఎలా అనేది ఎంచుకోండి; స్థిర మొత్తం అయితే నెలవారీ మొత్తం ఇవ్వండి. | |
 | `oc.hours.help` | Tenants pick 30-minute slots within these hours. Leave empty for 10 AM–1 PM and 5–8 PM every day. | అద్దెదారులు ఈ సమయాల్లో 30 నిమిషాల స్లాట్లు ఎంచుకుంటారు. ఖాళీగా వదిలితే ప్రతి రోజు ఉదయం 10–1, సాయంత్రం 5–8. | |
 | `oc.hours.add` | + Add hours | + సమయం జోడించండి | |
 | `oc.hours.from` | From | నుండి | |
@@ -1659,7 +1668,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 | `booking_no_bed` | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. NivasGo యాప్‌లో వేరే బెడ్ ఎంచుకోండి లేదా తిరస్కరించండి. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 66 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 67 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -1731,6 +1740,7 @@ template approved by Meta. Settle the wording here before registering them.
 | `PUSH_INTEGRATION_TEST_TE` | NivasGo పరీక్ష అలర్ట్. ఇది చదవగలిగితే, ఈ ఫోన్‌లో అలర్ట్‌లు పనిచేస్తున్నాయి. | |
 | `whatsapp.bot_reply` / whatsapp | {text} | |
 | `availability.weekly_check` / whatsapp | {property}: {beds} బెడ్లు ఖాళీగా చూపిస్తున్నాయి. సరైతే 'అవును' అని పంపండి. | |
+| `availability.out_of_date` / whatsapp | {property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే లిస్టింగ్ సెర్చ్‌లో కనిపించడం లేదు.  | |
 | `system.test_email` / email_ses | ఇది NivasGo నుండి పరీక్ష ఇమెయిల్ ({env}). | |
 
 ## PDF labels (apps/api/app/pdf_text.py): 72 to review

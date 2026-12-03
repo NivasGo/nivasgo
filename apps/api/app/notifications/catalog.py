@@ -119,6 +119,15 @@ CATALOG: list[TemplateDef] = [
     TemplateDef("availability.weekly_check", "whatsapp", "te",
                 "{property}: {beds} బెడ్లు ఖాళీగా చూపిస్తున్నాయి. సరైతే 'అవును' అని పంపండి.",
                 "owner_ops", ("property", "beds"), f"{PLACEHOLDER}_availability_check_v1"),
+    # Availability not confirmed for 7+ days: the listing shows "may be out of date" and is out of search.
+    TemplateDef("availability.out_of_date", "whatsapp", "en",
+                "{property}: beds were last confirmed {days} days ago, so the listing is hidden from search. "
+                "Reply 'yes' if {beds} beds are still available, or update them in NivasGo.",
+                "owner_ops", ("property", "days", "beds"), f"{PLACEHOLDER}_availability_out_of_date_v1"),
+    TemplateDef("availability.out_of_date", "whatsapp", "te",
+                "{property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే లిస్టింగ్ సెర్చ్‌లో కనిపించడం లేదు. "
+                "{beds} బెడ్లు ఇంకా ఖాళీగా ఉంటే 'అవును' అని పంపండి, లేదా NivasGoలో మార్చండి.",
+                "owner_ops", ("property", "days", "beds"), f"{PLACEHOLDER}_availability_out_of_date_v1"),
     # --- system: lets developers check the email path end to end (scripts/notify_test.py).
     TemplateDef("system.test_email", "email_ses", "en", "This is a test email from NivasGo ({env}).",
                 "system", ("env",), subject="NivasGo test email"),

@@ -189,10 +189,18 @@ DEMO_PDF = (b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Typ
 def listing_content(i: int, name: str, kind: str, food: bool, owner_name: str) -> dict:
     """Demo listing text and facts (seed only; real owners fill these in the listing editor)."""
     meals = ["breakfast", "lunch", "dinner"] if food and i % 4 else (["breakfast", "dinner"] if food else [])
+    warden = kind != "coliving" and i % 6 != 5
+    # Electricity: co-living is metered (₹9 a unit), some PGs charge a fixed ₹500 a month, the rest include it.
+    electricity = "metered" if kind == "coliving" else ("fixed" if kind == "pg" and i % 3 == 0 else "included")
     return {
         "kind": kind,
-        "description": f"{name} is a demo listing for local development. Rooms are cleaned daily; "
-                      "the warden lives on site.",
+        "description": f"{name} is a demo listing for local development. Rooms are cleaned daily"
+                       + ("; the warden lives on site." if warden else "."),
+        "warden_on_site": warden,
+        "electricity": electricity,
+        "electricity_fixed_paise": 50000 if electricity == "fixed" else None,
+        "electricity_unit_paise": 900 if electricity == "metered" else None,
+        "visitors_from": "10:00",
         "amenities": ["wifi", *rng.sample(AMENITY_POOL, k=rng.randint(5, 10))],
         "meals": meals,
         "veg_only": food and i % 5 == 3,
@@ -295,7 +303,9 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
                    house_rules = %(house_rules)s, gate_closes_at = %(gate_closes_at)s,
                    visitors_until = %(visitors_until)s, notice_days = %(notice_days)s,
                    operating_since = %(operating_since)s, manager_display_name = %(manager_display_name)s,
-                   rent_includes = %(rent_includes)s
+                   rent_includes = %(rent_includes)s, warden_on_site = %(warden_on_site)s,
+                   electricity = %(electricity)s, electricity_fixed_paise = %(electricity_fixed_paise)s,
+                   electricity_unit_paise = %(electricity_unit_paise)s, visitors_from = %(visitors_from)s
                WHERE id = %(id)s""", content | {"id": prop, "food_menu": Jsonb(content["food_menu"])
                                                  if content["food_menu"] else None})
 
