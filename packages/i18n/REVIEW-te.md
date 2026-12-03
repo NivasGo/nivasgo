@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 1579 to review
+## UI strings (packages/i18n/src/te.ts): 1597 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -64,7 +64,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `login.codeSent` | We've sent a code to {phone}. It expires in 10 minutes. | {phone} కి కోడ్ పంపాము. ఇది 10 నిమిషాల్లో గడువు ముగుస్తుంది. | |
 | `login.code` | 6-digit code | 6 అంకెల కోడ్ | |
 | `login.verify` | Verify | ధృవీకరించండి | |
-| `login.acceptTerms` | I agree to the Terms of use and Privacy policy | నేను వినియోగ నిబంధనలు మరియు గోప్యతా విధానాన్ని అంగీకరిస్తున్నాను | |
+| `login.acceptTerms` | I agree to the Terms and Privacy Policy | నేను నిబంధనలు మరియు గోప్యతా విధానం అంగీకరిస్తున్నాను | |
 | `login.changeNumber` | Change number | నంబర్ మార్చండి | |
 | `login.resend` | Send a new code | కొత్త కోడ్ పంపండి | |
 | `login.loggedInAs` | Logged in as {name} | {name} గా లాగిన్ అయ్యారు | |
@@ -1237,6 +1237,24 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `signup.emailOptional` | Email (optional) | ఇమెయిల్ (ఐచ్ఛికం) | |
 | `signup.haveAccount` | Already have an account? | ఇప్పటికే ఖాతా ఉందా? | |
 | `signup.ownerEmailHelp` | We'll send a code and a link to this email. Your property shows in search once your mobile and email are both verified. | ఈ ఇమెయిల్‌కు కోడ్ మరియు లింక్ పంపుతాము. మీ మొబైల్ మరియు ఇమెయిల్ రెండూ ధృవీకరించిన తర్వాత మీ ప్రాపర్టీ శోధనలో కనిపిస్తుంది. | |
+| `auth.termsLink` | Terms | నిబంధనలు | |
+| `auth.privacyLink` | Privacy Policy | గోప్యతా విధానం | |
+| `auth.reason.verified` | Verified places | ధృవీకరించిన వసతులు | |
+| `auth.reason.availability` | Real availability | నిజమైన ఖాళీలు | |
+| `auth.reason.brokerage` | No brokerage | బ్రోకరేజ్ లేదు | |
+| `auth.choose.title` | How will you use NivasGo? | మీరు NivasGoను ఎలా ఉపయోగిస్తారు? | |
+| `auth.choose.tenant` | I'm looking for a place | నేను వసతి కోసం వెతుకుతున్నాను | |
+| `auth.choose.tenantText` | Find a bed, schedule visits and request to book. | బెడ్ వెతకండి, సందర్శనలు షెడ్యూల్ చేయండి, బుక్ చేయడానికి అభ్యర్థించండి. | |
+| `auth.choose.owner` | I own a property | నాకు ప్రాపర్టీ ఉంది | |
+| `auth.choose.ownerText` | List your property and run beds, residents and rent. | మీ ప్రాపర్టీని జత చేసి బెడ్లు, నివాసితులు, అద్దెను నిర్వహించండి. | |
+| `auth.choose.change` | Change | మార్చండి | |
+| `login.resendIn` | Send a new code in {seconds}s | {seconds} సె. తర్వాత కొత్త కోడ్ పంపవచ్చు | |
+| `auth.need.phone` | Enter your mobile number | మీ మొబైల్ నంబర్ నమోదు చేయండి | |
+| `auth.need.code` | Enter the 6-digit code | 6 అంకెల కోడ్ నమోదు చేయండి | |
+| `auth.need.name` | Enter your name | మీ పేరు నమోదు చేయండి | |
+| `auth.need.email` | Enter your email | మీ ఇమెయిల్ నమోదు చేయండి | |
+| `auth.need.password` | Enter your password | మీ పాస్‌వర్డ్ నమోదు చేయండి | |
+| `auth.need.terms` | Agree to the Terms to continue | కొనసాగడానికి నిబంధనలకు అంగీకరించండి | |
 | `auth.mobile` | Mobile | మొబైల్ | |
 | `auth.email` | Email | ఇమెయిల్ | |
 | `auth.emailLabel` | Email address | ఇమెయిల్ చిరునామా | |

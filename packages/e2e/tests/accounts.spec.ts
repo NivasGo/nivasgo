@@ -37,6 +37,7 @@ const randomEmail = () => `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}@
 /** /signup with name, mobile (code from Mailpit), email + password; returns once the code is verified. */
 async function signUp(page: Page, phone: string, email: string, name = "Sravya E2E") {
   await page.goto(`${WEB_URL}/signup`);
+  await page.getByRole("button", { name: en("auth.choose.tenant") }).click();
   await page.getByLabel(en("signup.name")).fill(name);
   await page.getByLabel(en("login.phone")).fill(phone.slice(3));
   await page.getByLabel(en("signup.emailOptional")).fill(email);
@@ -52,7 +53,7 @@ async function signUp(page: Page, phone: string, email: string, name = "Sravya E
 
 async function emailLogin(page: Page, email: string, password: string) {
   await page.goto(`${WEB_URL}/login`, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: en("auth.email"), exact: true }).click();
+  await page.getByRole("tab", { name: en("auth.email"), exact: true }).click();
   await page.getByLabel(en("auth.emailLabel")).fill(email);
   await page.getByLabel(en("password"), { exact: true }).fill(password);
   await page
@@ -160,7 +161,7 @@ test("forgot password: link by email, reset, old password stops working", async 
     .click();
 
   await page.goto(`${WEB_URL}/login`);
-  await page.getByRole("button", { name: en("auth.email"), exact: true }).click();
+  await page.getByRole("tab", { name: en("auth.email"), exact: true }).click();
   await page.getByRole("link", { name: en("password.forgot") }).click();
   await expect(page).toHaveURL(/\/forgot-password/);
   await page.waitForLoadState("networkidle"); // hydrated: the form submits through its action

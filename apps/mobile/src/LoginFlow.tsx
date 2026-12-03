@@ -6,6 +6,7 @@ import { Pressable, View } from "react-native";
 import {
   ChannelChoice,
   CodeInput,
+  ResendCode,
   EmailInput,
   Field,
   MobileInput,
@@ -36,6 +37,7 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
+  const [sentAt, setSentAt] = useState(0);
   const [askTerms, setAskTerms] = useState(false);
   const [terms, setTerms] = useState(false);
   const [finish, setFinish] = useState<Finish | null>(null);
@@ -85,7 +87,10 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
             onPress={() =>
               run(
                 () => session.requestCode(e164, locale),
-                () => setStep("code"),
+                () => {
+                  setStep("code");
+                  setSentAt(Date.now());
+                },
               )
             }
           />
@@ -110,13 +115,27 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
               )
             }
           />
-          <Pressable
-            style={{ minHeight: 44, justifyContent: "center" }}
-            onPress={() => (setStep("id"), setCode(""))}
-            accessibilityRole="button"
+          <View
+            style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}
           >
-            <Txt style={{ color: color.ink }}>{tr("login.changeNumber")}</Txt>
-          </Pressable>
+            <Pressable
+              style={{ minHeight: 44, justifyContent: "center" }}
+              onPress={() => (setStep("id"), setCode(""))}
+              accessibilityRole="button"
+            >
+              <Txt style={{ color: color.ink }}>{tr("login.changeNumber")}</Txt>
+            </Pressable>
+            <ResendCode
+              sentAt={sentAt}
+              disabled={busy}
+              onResend={() =>
+                run(
+                  () => session.requestCode(e164, locale),
+                  () => setSentAt(Date.now()),
+                )
+              }
+            />
+          </View>
         </>
       )}
       {error && (

@@ -74,9 +74,18 @@ const publicScreens: Screen[] = [
       await p.goto(`${WEB_URL}/`);
       const phone = (p.viewportSize()?.width ?? 0) < 1024;
       await p
-        .getByRole("button", { name: phone ? en("header.menu") : new RegExp(en("language.switch")) })
+        .getByRole("button", {
+          name: phone ? en("header.menu") : new RegExp(en("language.switch")),
+        })
         .first()
         .click();
+    },
+  },
+  {
+    name: "signup-form",
+    open: async (p) => {
+      await p.goto(`${WEB_URL}/signup`);
+      await p.getByRole("button", { name: en("auth.choose.owner") }).click();
     },
   },
   { name: "help", open: (p) => p.goto(`${WEB_URL}/help`).then(() => undefined) },

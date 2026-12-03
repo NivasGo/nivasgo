@@ -257,7 +257,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       user,
       ready,
       async requestCode(phone, language) {
-        const { error } = await requestOtp({ client: anonymous(), body: { phone, language: apiLanguage(language) } });
+        const { error } = await requestOtp({
+          client: anonymous(),
+          body: { phone, language: apiLanguage(language) },
+        });
         return error ? { code: problemCode(error), retryAfter: retryAfter(error) } : null;
       },
       async verifyCode({ phone, code, acceptTerms, language, profile }) {
