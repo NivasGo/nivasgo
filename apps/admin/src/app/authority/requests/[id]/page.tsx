@@ -211,9 +211,7 @@ export default async function AuthorityRequestPage({
           ) : (
             <div className="overflow-x-auto rounded-card border border-line bg-surface">
               <table
-                className={`w-full border-collapse text-left ${
-                  columns.length > 6 ? "min-w-[900px]" : "min-w-[560px]"
-                }`}
+                className={`data-table ${columns.length > 6 ? "min-w-[900px]" : "min-w-[560px]"}`}
               >
                 <thead className="bg-surface-subtle text-small text-ink-muted">
                   <tr>

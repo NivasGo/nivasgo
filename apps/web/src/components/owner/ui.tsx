@@ -94,12 +94,55 @@ export function Alert({
   const cls = {
     info: "bg-surface-subtle text-ink-hover",
     warn: "bg-warn-bg text-warn-text",
-    error: "bg-warn-bg text-danger",
+    error: "bg-danger-bg text-danger",
     ok: "bg-surface-subtle text-available",
   }[tone];
   return (
     <p role={tone === "error" ? "alert" : "status"} className={`rounded-card px-3 py-2 ${cls}`}>
       {children}
     </p>
+  );
+}
+
+/**
+ * A status as a pill: a dot and a text label, never colour alone. available = green; pending = amber
+ * (warn dot, text in warn-text for 4.5:1); issue = danger; neutral = grey (green only for availability).
+ */
+export function StatusPill({
+  tone,
+  children,
+}: {
+  tone: "available" | "pending" | "issue" | "neutral";
+  children: ReactNode;
+}) {
+  const cls = {
+    available: "bg-available-bg text-available",
+    pending: "bg-warn-bg text-warn-text",
+    issue: "bg-danger-bg text-danger",
+    neutral: "bg-surface-subtle text-ink-muted",
+  }[tone];
+  const dot = {
+    available: "bg-available",
+    pending: "bg-warn",
+    issue: "bg-danger",
+    neutral: "bg-ink-subtle",
+  }[tone];
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-chip px-2.5 py-0.5 text-label ${cls}`}
+    >
+      <span aria-hidden className={`size-1.5 rounded-full ${dot}`} />
+      {children}
+    </span>
+  );
+}
+
+/** An empty list: one line saying why, and the next thing to do. */
+export function EmptyState({ text, action }: { text: string; action?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-start gap-3 rounded-card border border-dashed border-line-input bg-surface p-5">
+      <p className="text-ink-muted">{text}</p>
+      {action}
+    </div>
   );
 }
