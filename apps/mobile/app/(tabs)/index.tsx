@@ -242,7 +242,7 @@ const s = StyleSheet.create({
     right: 0,
     bottom: 0,
     borderRadius: tokens.radius.hero,
-    backgroundColor: color["overlay-strong"],
+    backgroundColor: color["overlay-mid"],
   },
   heroBody: { padding: 20, gap: 14 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
