@@ -39,7 +39,7 @@ def main(loop: bool = False) -> None:
     last_cleanup = 0.0
     last_expiry = 0.0
     last_reconcile = 0.0
-    last_remind = 0.0
+    last_remind = float("-inf")  # first pass runs it (monotonic() can be small on a fresh machine)
     while True:
         try:
             with psycopg.connect(settings.database_url, row_factory=dict_row) as conn:
