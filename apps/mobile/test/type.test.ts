@@ -67,7 +67,7 @@ describe("app type scale", () => {
     const missing = files.flatMap((f) =>
       [
         ...readFileSync(f, "utf8").matchAll(
-          /<(Text|TextInput)(?=[\s>])(?! \{\.\.\.TEXT_SCALING\})/g,
+          /<(Text|TextInput)(?=[\s>])(?!\s+\{\.\.\.TEXT_SCALING\})/g,
         ),
       ].map((m) => `${f}: <${m[1]}>`),
     );
