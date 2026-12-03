@@ -26,7 +26,12 @@ export const tokens = {
     "overlay-strong": "rgba(9, 16, 30, 0.74)",
     "overlay-mid": "rgba(9, 16, 30, 0.5)",
     "overlay-soft": "rgba(9, 16, 30, 0.08)",
-    "on-ink-border": "rgba(255, 255, 255, 0.35)"
+    "on-ink-border": "rgba(255, 255, 255, 0.35)",
+    "accent-on-photo": "#FFD3C6",
+    "accent-tint": "#FDECE7",
+    "band-strong": "rgba(9, 16, 30, 0.82)",
+    "band-mid": "rgba(9, 16, 30, 0.55)",
+    "band-soft": "rgba(9, 16, 30, 0.15)"
   },
   "radius": {
     "control": 12,
@@ -34,7 +39,8 @@ export const tokens = {
     "photo": 18,
     "panel": 24,
     "hero": 28,
-    "chip": 999
+    "chip": 999,
+    "search": 20
   },
   "type": {
     "display": {
@@ -43,6 +49,15 @@ export const tokens = {
       "web": "min(clamp(2.125rem, 1.1rem + 2.6vw, 4rem), 6.4vh)",
       "webLineHeight": 1.05,
       "maxSize": 64,
+      "heading": true,
+      "stretch": 112
+    },
+    "band": {
+      "size": 34,
+      "lineHeight": 38,
+      "web": "clamp(2.25rem, 1.6rem + 1.6vw, 3rem)",
+      "webLineHeight": 1.08,
+      "maxSize": 48,
       "heading": true,
       "stretch": 112
     },
@@ -79,6 +94,14 @@ export const tokens = {
       "web": "clamp(1rem, 0.95rem + 0.3vw, 1.125rem)",
       "webLineHeight": 1.55,
       "maxSize": 18,
+      "heading": false
+    },
+    "value": {
+      "size": 17,
+      "lineHeight": 24,
+      "web": "1.0625rem",
+      "webLineHeight": 1.4,
+      "maxSize": 17,
       "heading": false
     },
     "body": {

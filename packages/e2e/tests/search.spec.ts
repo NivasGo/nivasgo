@@ -21,7 +21,7 @@ test.beforeEach(async ({ context }) => {
 
 test("search: suggestions, locality results, filters, sort, map", async ({ page }) => {
   await page.goto(`${WEB_URL}/`);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(en("home.hero.line1"));
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(en("home.band.title"));
   await expect(page.getByText(/beds? available/).first()).toBeVisible();
   await shot(page, "home-desktop");
 

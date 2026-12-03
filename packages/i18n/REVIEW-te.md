@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 1643 to review
+## UI strings (packages/i18n/src/te.ts): 1673 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -175,7 +175,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `home.hero.line2` | in a new city. | కొత్త నగరంలో. | |
 | `home.hero.lead` | PGs, hostels, co-living and student housing, each one verified, with real availability. Visit before you book. No brokerage. | PGలు, హాస్టళ్లు, కో-లివింగ్, విద్యార్థి వసతి — ప్రతి ఒక్కటి ధృవీకరించబడింది, నిజమైన ఖాళీలతో. బుక్ చేసే ముందు సందర్శించండి. బ్రోకరేజ్ లేదు. | |
 | `home.search.where` | Where | ఎక్కడ | |
-| `home.search.wherePlaceholder` | Area, landmark, college or office | ప్రాంతం, ల్యాండ్‌మార్క్, కళాశాల లేదా ఆఫీస్ | |
+| `home.search.wherePlaceholder` | Area, college or office | ప్రాంతం, కాలేజీ లేదా ఆఫీసు | |
 | `home.search.who` | Who's staying | ఎవరు ఉంటారు | |
 | `home.search.moveIn` | Move in | చేరిక | |
 | `home.search.anyTime` | Any time | ఎప్పుడైనా | |
@@ -205,6 +205,36 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `home.owners.title` | Fill beds faster, and run your property in one place. | బెడ్లను త్వరగా నింపండి, మీ ప్రాపర్టీని ఒకే చోట నడపండి. | |
 | `home.owners.text` | Rooms and beds, visits, bookings, rent, residents and police verification, on the web and in an app in Telugu and English. | గదులు, బెడ్లు, సందర్శనలు, బుకింగ్‌లు, అద్దె, నివాసితులు, పోలీసు ధృవీకరణ — వెబ్‌లో, తెలుగు మరియు ఇంగ్లీష్ యాప్‌లో. | |
 | `home.owners.how` | See how it works | ఇది ఎలా పనిచేస్తుందో చూడండి | |
+| `home.band.verified` | Every place verified by NivasGo | ప్రతి నివాసాన్ని NivasGo ధృవీకరించింది | |
+| `home.band.title` | Your place in a new city. | కొత్త నగరంలో మీ నివాసం. | |
+| `home.band.lead` | PGs, hostels, co-living and student housing with real availability. Visit before you book. No brokerage. | PGలు, హాస్టళ్లు, కో-లివింగ్, విద్యార్థి వసతి — నిజమైన ఖాళీలతో. బుక్ చేసే ముందు చూసి రండి. బ్రోకరేజ్ లేదు. | |
+| `home.search.near` | Near {place} | {place} దగ్గర | |
+| `trust.verified.title` | Verified places | ధృవీకరించిన నివాసాలు | |
+| `trust.verified.text` | Licences and CCTV checked | లైసెన్సులు, CCTV తనిఖీ చేశాం | |
+| `trust.real.title` | Real availability | నిజమైన ఖాళీలు | |
+| `trust.real.text` | Beds updated by owners | యజమానులు బెడ్లను అప్‌డేట్ చేస్తారు | |
+| `trust.visit.title` | Visit before you book | బుక్ చేసే ముందు చూసి రండి | |
+| `trust.visit.text` | Pay nothing until accepted | అంగీకరించే వరకు ఏమీ చెల్లించనక్కర్లేదు | |
+| `trust.broker.title` | No brokerage | బ్రోకరేజ్ లేదు | |
+| `trust.broker.text` | Deal with the owner directly | యజమానితో నేరుగా మాట్లాడండి | |
+| `trust.label` | Why NivasGo | NivasGo ఎందుకు | |
+| `home.nearYou.title` | Available now near you | మీకు దగ్గరలో ఇప్పుడు ఖాళీలు | |
+| `home.nearYou.sub` | Beds owners have confirmed in the last 24 hours | గత 24 గంటల్లో యజమానులు నిర్ధారించిన బెడ్లు | |
+| `home.nearYou.areas` | Areas | ప్రాంతాలు | |
+| `home.shortcuts.title` | Near your college or office | మీ కాలేజీ లేదా ఆఫీసు దగ్గర | |
+| `home.shortcuts.office` | Office area | ఆఫీసు ప్రాంతం | |
+| `home.shortcuts.college` | College | కాలేజీ | |
+| `home.areas.title` | Popular areas in {city} | {city}లో ప్రసిద్ధ ప్రాంతాలు | |
+| `home.areas.from` | from {price} | {price} నుండి | |
+| `card.transit` | {distance} from {place} | {place} నుండి {distance} | |
+| `card.mealsN` | {n} meals | {n} పూటల భోజనం | |
+| `card.ac` | AC | AC | |
+| `card.nonAc` | Non-AC | నాన్-AC | |
+| `card.gate` | gate {time} | గేట్ {time} | |
+| `card.cctv` | {n} CCTV · checked {date} | {n} CCTV · {date}న తనిఖీ | |
+| `card.warden` | Warden on site | వార్డెన్ ఇక్కడే | |
+| `footer.helpCentre` | Help centre | సహాయ కేంద్రం | |
+| `footer.transparency` | Transparency | పారదర్శకత | |
 | `card.aMonth` | a month | నెలకు | |
 | `card.mealsIncluded` | meals included | భోజనం సహా | |
 | `footer.forTenants` | For tenants | అద్దెదారుల కోసం | |

@@ -69,6 +69,7 @@ class SearchFilters:
     amenities: list[str] = field(default_factory=list)
     verified_only: bool = False
     move_in: date | None = None
+    confirmed_within_hours: int | None = None
     sort: Sort = "relevance"
 
 
@@ -195,6 +196,7 @@ WITH beds AS (
     WHERE p.listed
       AND c.slug = %(city)s
       AND pv.last_verified_at > now() - make_interval(days => %(fresh_days)s)
+      AND (%(within_hours)s::int IS NULL OR pv.last_verified_at > now() - make_interval(hours => %(within_hours)s))
       AND (%(gender)s::text IS NULL OR p.gender_policy::text = %(gender)s)
       AND (%(kind)s::text IS NULL OR p.kind::text = %(kind)s)
       AND (%(food)s::text IS NULL OR p.food_included = (%(food)s = 'included'))
@@ -242,7 +244,7 @@ def _params(f: SearchFilters) -> dict:
         "sharing": f.sharing, "ac": f.ac, "bath": f.attached_bath, "gender": f.gender, "kind": f.kind,
         "food": f.food, "veg_only": f.veg_only, "amenities": f.amenities, "verified_only": f.verified_only,
         "q": f.q.strip().lower() if f.q and f.q.strip() else None,
-        "fresh_days": settings.vacancy_fresh_days,
+        "fresh_days": settings.vacancy_fresh_days, "within_hours": f.confirmed_within_hours,
         "anchored": a is not None,
         "anchor": f"SRID=4326;POINT({a.lng} {a.lat})" if a else None,
         "radius": a.radius_m if a else None, "anchor_locality": a.locality_id if a else None,

@@ -52,6 +52,8 @@ describe("ui-tokens", () => {
       ["white on ink (buttons)", c.surface, c.ink],
       ["white on ink-hover", c.surface, c["ink-hover"]],
       ["coral label on ink (owners band)", c["accent-on-ink"], c.ink],
+      ["accent-text on accent-tint (icon tiles)", c["accent-text"], c["accent-tint"]],
+      ["ink on accent-tint", c.ink, c["accent-tint"]],
     ];
     for (const [name, fg, bg] of pairs) {
       expect(contrast(fg, bg), name).toBeGreaterThanOrEqual(4.5);
@@ -61,6 +63,9 @@ describe("ui-tokens", () => {
   it("input borders and the focus ring pass 3:1 (non-text contrast)", () => {
     expect(contrast(c["line-input"], c.surface)).toBeGreaterThanOrEqual(3);
     expect(contrast(c.focus, c.surface)).toBeGreaterThanOrEqual(3);
+    expect(contrast(c.accent, c["accent-tint"]), "coral icon on its tile").toBeGreaterThanOrEqual(
+      3,
+    );
   });
 
   it("nothing is green except availability", () => {

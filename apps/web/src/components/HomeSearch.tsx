@@ -1,8 +1,10 @@
 "use client";
 
 import { formatPaise, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, type ReactNode } from "react";
+import { Icon } from "@/components/icons";
 import { SearchBox } from "@/components/SearchBox";
 import { KINDS, type Kind } from "@/lib/kinds";
 
@@ -13,13 +15,22 @@ const BUDGETS: { min?: number; max?: number }[] = [
   { min: 12000 },
 ];
 
+export type PopularLink = { label: string; href: string };
+
 /**
- * Home hero search: type chips (All places · PG · Hostel · Co-living · Student housing) above a white
- * pill with Where · Who's staying · Move in · Budget and Search. Opens /search with those filters.
- * Phones (below 48rem): the chips scroll sideways; Where is full width, then Who · Move in · Budget in
- * one row, then a full-width Search button.
+ * The home search card (section 2): type tabs with icons (the selected one has ink text and a coral underline),
+ * bordered fields (Where, Who's staying, Move in, Budget), the Search button, and "Popular:" quick links from
+ * live data. Opens /search with those filters. Phones: the tabs scroll sideways, fields and Search go full width.
  */
-export function HeroSearch({ city, locale }: { city: string; locale: Locale }) {
+export function HomeSearch({
+  city,
+  locale,
+  popular,
+}: {
+  city: string;
+  locale: Locale;
+  popular: PopularLink[];
+}) {
   const router = useRouter();
   const id = useId();
   const [kind, setKind] = useState<Kind | "all">("all");
@@ -37,7 +48,6 @@ export function HeroSearch({ city, locale }: { city: string; locale: Locale }) {
         ? tr("budget.under", { max: rupees(x.max) })
         : tr("budget.over", { min: rupees(x.min ?? 0) });
 
-  // The filters chosen next to "Where": also carried when a suggestion is picked.
   const filters = (): Record<string, string | undefined> => {
     const b = BUDGETS[budget];
     return {
@@ -55,36 +65,38 @@ export function HeroSearch({ city, locale }: { city: string; locale: Locale }) {
     router.push(`/search?${p.toString()}`);
   };
 
-  const chips: { value: Kind | "all"; label: string }[] = [
+  const tabs: { value: Kind | "all"; label: string }[] = [
     { value: "all", label: tr("kinds.all") },
     ...KINDS.map((k) => ({ value: k, label: tr(`kind.${k}`) })),
   ];
   const control =
-    "w-full bg-transparent text-body text-ink-muted outline-none placeholder:text-ink-muted";
+    "w-full min-w-0 bg-transparent text-value text-ink outline-none placeholder:text-ink-subtle";
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col rounded-search bg-surface shadow-card">
       <div
         role="radiogroup"
         aria-label={tr("home.search.kind")}
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
+        className="flex gap-1 overflow-x-auto border-b border-line px-3 [scrollbar-width:none] md:px-5"
       >
-        {chips.map((c) => (
-          <button
-            key={c.value}
-            type="button"
-            role="radio"
-            aria-checked={kind === c.value}
-            onClick={() => setKind(c.value)}
-            className={`flex h-11 shrink-0 items-center whitespace-nowrap rounded-chip border px-4 text-small font-semibold ${
-              kind === c.value
-                ? "border-surface bg-surface text-ink"
-                : "border-on-ink-border bg-scrim text-surface hover:bg-overlay-strong"
-            }`}
-          >
-            {c.label}
-          </button>
-        ))}
+        {tabs.map((tab) => {
+          const on = kind === tab.value;
+          return (
+            <button
+              key={tab.value}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => setKind(tab.value)}
+              className={`flex min-h-12 shrink-0 items-center gap-2 whitespace-nowrap border-b-[3px] px-3 font-semibold ${
+                on ? "border-accent text-ink" : "border-transparent text-ink-muted hover:text-ink"
+              }`}
+            >
+              <Icon name={tab.value} size={18} />
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
       <form
         role="search"
@@ -92,9 +104,9 @@ export function HeroSearch({ city, locale }: { city: string; locale: Locale }) {
           e.preventDefault();
           submit();
         }}
-        className="grid grid-cols-3 gap-x-3 gap-y-3 rounded-panel bg-surface p-4 shadow-float md:flex md:items-center md:gap-0 md:rounded-chip md:py-2 md:pl-7 md:pr-2"
+        className="grid grid-cols-1 gap-3 p-4 md:grid-cols-[1.7fr_1fr_1fr_1fr_auto] md:p-5"
       >
-        <Field label={tr("home.search.where")} htmlFor={`${id}-q`} wide>
+        <Field label={tr("home.search.where")} htmlFor={`${id}-q`}>
           <SearchBox
             city={city}
             locale={locale}
@@ -149,35 +161,52 @@ export function HeroSearch({ city, locale }: { city: string; locale: Locale }) {
         </Field>
         <button
           type="submit"
-          className="col-span-3 flex h-12 items-center justify-center gap-2 rounded-chip bg-ink px-7 font-semibold text-surface hover:bg-ink-hover md:ml-3 md:h-14"
+          className="flex min-h-14 items-center justify-center gap-2 rounded-control bg-ink px-6 font-semibold text-surface hover:bg-ink-hover"
         >
+          <Icon name="search" size={18} />
           {tr("search")}
         </button>
       </form>
+      {popular.length > 0 && (
+        <p className="flex flex-wrap items-center gap-x-1 border-t border-line px-4 py-2 text-small md:px-5">
+          <span className="mr-1 font-semibold text-ink-muted">{tr("home.popular")}</span>
+          {popular.map((p, i) => (
+            <span key={p.href} className="flex items-center gap-x-1">
+              <Link
+                href={p.href}
+                className="inline-flex min-h-11 items-center text-ink underline-offset-4 hover:underline"
+              >
+                {p.label}
+              </Link>
+              {i < popular.length - 1 && (
+                <span aria-hidden="true" className="text-ink-subtle">
+                  ·
+                </span>
+              )}
+            </span>
+          ))}
+        </p>
+      )}
     </div>
   );
 }
 
+/** A bordered field box; the whole box is the label, so a tap anywhere focuses the control. */
 function Field({
   label,
   htmlFor,
-  wide = false,
   children,
 }: {
   label: string;
   htmlFor: string;
-  wide?: boolean;
   children: ReactNode;
 }) {
-  // The whole box is the label, so a tap anywhere in it (44px+) focuses the control.
   return (
     <label
       htmlFor={htmlFor}
-      className={`flex min-h-11 min-w-0 cursor-pointer flex-col justify-center gap-0.5 md:border-l md:border-line md:px-5 md:first:border-l-0 md:first:pl-0 ${
-        wide ? "col-span-3 md:flex-[1.6]" : "md:flex-1"
-      }`}
+      className="flex min-h-14 min-w-0 cursor-pointer flex-col justify-center gap-0.5 rounded-control border border-line-input px-3.5 py-1.5 focus-within:border-ink"
     >
-      <span className="truncate text-label text-ink">{label}</span>
+      <span className="text-label text-ink-muted">{label}</span>
       {children}
     </label>
   );

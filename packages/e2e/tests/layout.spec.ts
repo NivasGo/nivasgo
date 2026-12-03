@@ -235,6 +235,18 @@ for (const screen of publicPages) {
   });
 }
 
+test("home: at 1366x768 the search card and the trust strip are above the fold", async ({
+  browser,
+}) => {
+  const page = await newPage(browser, SIZES[6]!);
+  await page.goto(`${WEB_URL}/`);
+  await expect(page.locator("[data-trust]")).toBeVisible();
+  for (const part of ["[data-home-search]", "[data-trust]"]) {
+    const box = (await page.locator(part).boundingBox())!;
+    expect(box.y + box.height, `${part} bottom`).toBeLessThanOrEqual(768);
+  }
+});
+
 test("owner dashboard fits every screen size", async ({ browser }) => {
   clearRateLimits();
   const page = await newPage(browser, SIZES[6]!);

@@ -117,6 +117,7 @@ for (const screen of publicScreens) {
         const page = await newPage(browser, width, height);
         await screen.open(page);
         await shoot(page, screen.name, true);
+        if (process.env.SHOT_FULL) await shoot(page, `${screen.name}-full`, false);
         await page.context().close();
       }
       return;
