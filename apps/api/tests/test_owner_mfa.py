@@ -49,7 +49,7 @@ def test_owner_authenticator_is_optional_and_then_required_for_operator_roles(cl
     owner = world["owner"]
     pid = girls_pg["property"]["id"]
     me = client.get("/v1/me", headers=owner["h"]).json()
-    assert me["mfa"] == {"required": False, "optional": True, "enrolled": False, "satisfied": False}
+    assert me["mfa"] == {"required": False, "optional": True, "enrolled": False, "satisfied": False, "qa_off": False}
     assert client.get(f"/v1/properties/{pid}/photos", headers=owner["h"]).status_code == 200  # SMS code is enough
 
     secret = enrol(client, owner["h"])
@@ -58,7 +58,7 @@ def test_owner_authenticator_is_optional_and_then_required_for_operator_roles(cl
     # A new login: owner screens need the authenticator code first.
     h2 = new_session(owner["id"])
     assert client.get("/v1/me", headers=h2).json()["mfa"] == {
-        "required": True, "optional": True, "enrolled": True, "satisfied": False}
+        "required": True, "optional": True, "enrolled": True, "satisfied": False, "qa_off": False}
     blocked = client.get(f"/v1/properties/{pid}/photos", headers=h2)
     assert blocked.status_code == 403 and blocked.json()["code"] == "totp_required"
     assert client.get("/v1/me/shortlist", headers=h2).status_code != 403  # tenant features still work
@@ -77,7 +77,7 @@ def test_owner_can_remove_the_authenticator_with_a_code(client, db, world):
         "totp_invalid"
     r = client.post("/v1/auth/totp/disable", headers=owner["h"], json={"code": pyotp.TOTP(secret).now()})
     assert r.status_code == 200 and r.json() == {"required": False, "optional": True, "enrolled": False,
-                                                 "satisfied": True}
+                                                 "satisfied": True, "qa_off": False}
     assert client.get("/v1/me", headers=other).status_code == 401  # other sessions ended
     assert db.execute("SELECT count(*) FROM user_totp WHERE user_id = %s", (owner["id"],)).fetchone()[0] == 0
     assert db.execute("SELECT count(*) FROM audit_log WHERE action = 'auth.totp_removed'").fetchone()[0] == 1

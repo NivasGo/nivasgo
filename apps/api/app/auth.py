@@ -69,7 +69,10 @@ class CurrentUser:
 
 
 def needs_totp(role: str, totp_enrolled: bool) -> bool:
-    """Platform roles and authority_user always; operator roles once the person has an authenticator."""
+    """Platform roles and authority_user always; operator roles once the person has an authenticator. Never
+    when TOTP_REQUIRED=false (local and QA only; production refuses to start with it)."""
+    if not settings.totp_required:
+        return False
     return role in PRIVILEGED_ROLES or (totp_enrolled and role in OPERATOR_ROLES)
 
 

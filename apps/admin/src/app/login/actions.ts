@@ -32,6 +32,7 @@ function normalize(phone: string): string {
 
 /** Where a privileged user goes next: enrol TOTP, verify TOTP, or the dashboard. */
 function nextFor(mfa: MfaState): string {
+  if (mfa.qa_off) return "/dashboard";
   if (!mfa.enrolled) return "/mfa/enroll";
   return mfa.satisfied ? "/dashboard" : "/mfa/verify";
 }

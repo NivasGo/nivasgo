@@ -20,6 +20,9 @@ name: nivasgo-local
 
 x-api-env: &api-env
   APP_ENV: development
+  # Authenticator off for hand-verification (admin shows "Authenticator off (QA)"). To walk the TOTP path:
+  #   $env:NIVASGO_LOCAL_TOTP_REQUIRED = "true"; pnpm local:up
+  TOTP_REQUIRED: ${NIVASGO_LOCAL_TOTP_REQUIRED:-false}
   DATABASE_URL: postgresql://postgres:postgres@postgres:5432/nivasgo
   S3_ENDPOINT_URL: http://minio:9000
   # What browsers and the phone use for presigned uploads and media. scripts/local-stack.mjs sets
