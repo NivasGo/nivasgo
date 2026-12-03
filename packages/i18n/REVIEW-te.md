@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 1594 to review
+## UI strings (packages/i18n/src/te.ts): 1630 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -171,6 +171,42 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `help.ownerApp.body` | The NivasGo app for property owners (bed map, move-ins, rent, also offline) is coming to the App Store and Google Play. Until then, use the owner console on the web. | ప్రాపర్టీ యజమానుల కోసం NivasGo యాప్ (బెడ్ మ్యాప్, చేరికలు, అద్దె, ఆఫ్‌లైన్‌లో కూడా) త్వరలో App Store, Google Playలో వస్తుంది. అప్పటి వరకు వెబ్‌లో యజమాని కన్సోల్ ఉపయోగించండి. | |
 | `help.pricing.body` | Pricing for property owners will be published here before launch. | ప్రాపర్టీ యజమానుల ధరలు ప్రారంభానికి ముందు ఇక్కడ ప్రచురిస్తాము. | |
 | `help.owners.body` | Add your property, rooms and photos from List your property. Our team checks your documents and photos before the listing shows in search. | మీ ప్రాపర్టీని జత చేయండి నుండి మీ ప్రాపర్టీ, గదులు, ఫోటోలను జోడించండి. జాబితా శోధనలో కనిపించే ముందు మా బృందం మీ పత్రాలు, ఫోటోలను పరిశీలిస్తుంది. | |
+| `home.hero.line1` | Your place | మీ నివాసం | |
+| `home.hero.line2` | in a new city. | కొత్త నగరంలో. | |
+| `home.hero.lead` | PGs, hostels, co-living and student housing, each one verified, with real availability. Visit before you book. No brokerage. | PGలు, హాస్టళ్లు, కో-లివింగ్, విద్యార్థి వసతి — ప్రతి ఒక్కటి ధృవీకరించబడింది, నిజమైన ఖాళీలతో. బుక్ చేసే ముందు సందర్శించండి. బ్రోకరేజ్ లేదు. | |
+| `home.search.where` | Where | ఎక్కడ | |
+| `home.search.wherePlaceholder` | Area, landmark, college or office | ప్రాంతం, ల్యాండ్‌మార్క్, కళాశాల లేదా ఆఫీస్ | |
+| `home.search.who` | Who's staying | ఎవరు ఉంటారు | |
+| `home.search.moveIn` | Move in | చేరిక | |
+| `home.search.anyTime` | Any time | ఎప్పుడైనా | |
+| `home.search.budget` | Budget | బడ్జెట్ | |
+| `home.search.kind` | Kind of place | వసతి రకం | |
+| `who.any` | Anyone | ఎవరైనా | |
+| `who.girls` | Women | మహిళలు | |
+| `who.boys` | Men | పురుషులు | |
+| `who.coed` | Anyone | ఎవరైనా | |
+| `home.kinds.title` | Find the kind of place that suits you | మీకు సరిపోయే వసతిని కనుగొనండి | |
+| `home.kinds.sub` | Every listing shows rooms, rules, food and what's available now. | ప్రతి జాబితా గదులు, నియమాలు, భోజనం, ఇప్పుడు ఖాళీగా ఉన్నవి చూపుతుంది. | |
+| `home.tile.pg` | Rooms with meals, close to work | భోజనంతో గదులు, ఆఫీసుకు దగ్గరగా | |
+| `home.tile.hostel` | Shared rooms, warden on site | షేర్డ్ గదులు, వార్డెన్ అందుబాటులో | |
+| `home.tile.coliving` | Private rooms, shared spaces | ప్రైవేట్ గదులు, ఉమ్మడి స్థలాలు | |
+| `home.tile.student_housing` | Near colleges, study-friendly | కళాశాలలకు దగ్గరగా, చదువుకు అనుకూలం | |
+| `home.availableNear` | Available now near {area} | {area} దగ్గర ఇప్పుడు ఖాళీ | |
+| `home.availableSub` | Owners update beds as residents move in and out. | నివాసితులు చేరుతూ, వెళ్తూ ఉన్నప్పుడు యజమానులు బెడ్లను తాజాగా ఉంచుతారు. | |
+| `home.seeAllPlaces` | See all places | అన్ని వసతులు చూడండి | |
+| `home.how.title` | How it works | ఇది ఎలా పనిచేస్తుంది | |
+| `home.how.s1.title` | Search with real availability | నిజమైన ఖాళీలతో వెతకండి | |
+| `home.how.s1.text` | See which rooms and beds are open today, with photos, rent, food and house rules. | ఈ రోజు ఏ గదులు, బెడ్లు ఖాళీగా ఉన్నాయో ఫోటోలు, అద్దె, భోజనం, నియమాలతో చూడండి. | |
+| `home.how.s2.title` | Schedule a visit | సందర్శన షెడ్యూల్ చేయండి | |
+| `home.how.s2.text` | Pick a time that suits you. The owner confirms, and you see the place before you pay anything. | మీకు అనుకూలమైన సమయం ఎంచుకోండి. యజమాని నిర్ధారిస్తారు, ఏదైనా చెల్లించే ముందు మీరు వసతిని చూస్తారు. | |
+| `home.how.s3.title` | Request to book | బుక్ చేయడానికి అభ్యర్థించండి | |
+| `home.how.s3.text` | Once the owner accepts, pay the booking amount securely. Your bed is held for you until you move in. | యజమాని అంగీకరించిన తర్వాత బుకింగ్ మొత్తాన్ని సురక్షితంగా చెల్లించండి. మీరు చేరే వరకు బెడ్ మీ కోసం ఉంచబడుతుంది. | |
+| `home.owners.label` | For property owners | ప్రాపర్టీ యజమానుల కోసం | |
+| `home.owners.title` | Fill beds faster, and run your property in one place. | బెడ్లను త్వరగా నింపండి, మీ ప్రాపర్టీని ఒకే చోట నడపండి. | |
+| `home.owners.text` | Rooms and beds, visits, bookings, rent, residents and police verification, on the web and in an app in Telugu and English. | గదులు, బెడ్లు, సందర్శనలు, బుకింగ్‌లు, అద్దె, నివాసితులు, పోలీసు ధృవీకరణ — వెబ్‌లో, తెలుగు మరియు ఇంగ్లీష్ యాప్‌లో. | |
+| `home.owners.how` | See how it works | ఇది ఎలా పనిచేస్తుందో చూడండి | |
+| `card.aMonth` | a month | నెలకు | |
+| `card.mealsIncluded` | meals included | భోజనం సహా | |
 | `footer.forTenants` | For tenants | అద్దెదారుల కోసం | |
 | `footer.forOwners` | For owners | యజమానుల కోసం | |
 | `footer.popular` | Popular searches | ప్రముఖ శోధనలు | |
