@@ -217,6 +217,149 @@ export const en = {
   "help.feedback.no": "No",
   "help.feedback.thanks": "Thanks for telling us.",
   "help.more": "More in {topic}",
+  "safety.title": "Your safety comes first",
+  "safety.lead":
+    "How we check places before they show a Verified badge, what you see before you pay, and what to do if something is wrong.",
+  "safety.verify.title": "How we verify a place",
+  "safety.verify.sub":
+    "Our team checks each document before a place gets the Verified badge. Every badge shows what was checked, and when a check expires it says so.",
+  "safety.check.police.title": "Police registration",
+  "safety.check.police.text":
+    "Registered with the local police, with a resident register kept as required.",
+  "safety.check.fire.title": "Fire NOC",
+  "safety.check.fire.text": "A valid no-objection certificate from the fire department.",
+  "safety.check.trade.title": "Trade licence",
+  "safety.check.trade.text": "Licensed by the municipality to run as a place to live.",
+  "safety.check.food.title": "Food licence",
+  "safety.check.food.text": "An FSSAI licence wherever meals are served.",
+  "safety.check.building.title": "Building approval",
+  "safety.check.building.text": "The building is approved for the way it is used.",
+  "safety.check.cctv.title": "CCTV photo check",
+  "safety.check.cctv.text": "Photos show the cameras working, with the date of the last check.",
+  "safety.before.title": "What you see before you pay",
+  "safety.before.location.title": "Approximate location",
+  "safety.before.location.text":
+    "Public pages show the area only. The address is shared after the owner accepts your visit or booking.",
+  "safety.before.visit.title": "Visit before you book",
+  "safety.before.visit.text":
+    "Schedule a visit and see the room, the food and the people who run it.",
+  "safety.before.pay.title": "Nothing to pay until accepted",
+  "safety.before.pay.text":
+    "Sending a request costs nothing. You pay the booking amount only after the owner accepts.",
+  "safety.tips.title": "Tips for your visit",
+  "safety.tips.1": "Go in daylight, and tell someone where you are going.",
+  "safety.tips.2": "Check the room, the bathroom and the lock on the door.",
+  "safety.tips.3": "Ask to see the CCTV and the fire exits.",
+  "safety.tips.4": "Ask about gate time, visitors and the notice period.",
+  "safety.tips.5": "Talk to a resident if you can.",
+  "safety.tips.6": "Don't pay anything before the owner accepts your request.",
+  "safety.report.title": "Report a problem",
+  "safety.report.text":
+    "If a place is not as listed, or you feel unsafe, report it from Bookings & visits. Our team looks at every report.",
+  "safety.report.cta": "Report a problem",
+  "safety.emergency.title": "In an emergency",
+  "safety.emergency.text": "If you are in danger, call for help first.",
+  "safety.emergency.police": "Emergency (police, fire, ambulance)",
+  "safety.emergency.women": "Women's helpline",
+  "owners.title": "Fill beds faster, and run your property in one place",
+  "owners.lead":
+    "List your property with real availability, take visits and bookings, collect rent and keep the police register, on the web and in Telugu or English.",
+  "owners.get.title": "What you get",
+  "owners.get.beds.title": "Rooms & beds",
+  "owners.get.beds.text": "A bed map that shows who is where and which beds are available.",
+  "owners.get.requests.title": "Visits and bookings",
+  "owners.get.requests.text": "Accept, decline with a reason, or propose a new time.",
+  "owners.get.rent.title": "Rent",
+  "owners.get.rent.text": "Pending rent at a glance, reminders, and online payments to your bank.",
+  "owners.get.residents.title": "Residents",
+  "owners.get.residents.text": "Move-in with consent, move-out with deductions and their reasons.",
+  "owners.get.police.title": "Police verification",
+  "owners.get.police.text": "The resident register the police ask for, ready to export.",
+  "owners.steps.title": "How listing works",
+  "owners.steps.1.title": "Add your property",
+  "owners.steps.1.text": "Rooms, beds, rent, food and photos, in about 15 minutes.",
+  "owners.steps.2.title": "Get verified",
+  "owners.steps.2.text": "Upload your documents; our team checks them and your photos.",
+  "owners.steps.3.title": "Take visits and bookings",
+  "owners.steps.3.text": "Your listing shows in search with the beds you have available.",
+  "owners.pricingLink": "See pricing",
+  "owners.faq.title": "Questions owners ask",
+  "owners.shotAlt": "The owner console: {name}",
+  "pricing.title": "Pricing for property owners",
+  "pricing.launch": "No charge while we launch",
+  "pricing.lead":
+    "Listing, visits, bookings, rent and residents are included at no charge while NivasGo launches in Telangana and Andhra Pradesh.",
+  "pricing.included": "What's included",
+  "pricing.inc.1": "Your listing in search, with photos and real availability",
+  "pricing.inc.2": "Visits and requests to book, with reminders",
+  "pricing.inc.3": "Rent tracking and online payments to your bank",
+  "pricing.inc.4": "Move-ins with consent, move-outs and deposits",
+  "pricing.inc.5": "The police resident register and compliance reminders",
+  "pricing.inc.6": "Help in Telugu and English",
+  "pricing.future": "Any future pricing will be published on this page before it applies.",
+  "pricing.note": "Note from NivasGo: {note}",
+  "app.title": "The NivasGo app for property owners",
+  "app.lead":
+    "Your bed map, move-ins, rent and requests on your phone, in Telugu or English, even with a weak signal.",
+  "app.soon": "Coming soon",
+  "app.storesSoon":
+    "The app is coming to the App Store and Google Play. Until then, use the owner console on the web.",
+  "app.openConsole": "Open the owner console",
+  "app.features": "What the app does",
+  "app.f.beds": "See every bed and who is in it, and mark beds available.",
+  "app.f.requests": "Answer visit and booking requests as they come in.",
+  "app.f.movein": "Move residents in with their consent code, at the front desk.",
+  "app.f.rent": "Record rent and send reminders.",
+  "app.f.offline": "Keeps working offline and syncs when you are back online.",
+  "app.shotAlt": "The NivasGo app: {name}",
+  "app.store.apple": "App Store",
+  "app.store.google": "Google Play",
+  "legal.toc": "On this page",
+  "legal.summaryTitle": "Summary in plain words",
+  "legal.summaryNote":
+    "This summary helps you read the document; the full text below is what applies.",
+  "legal.print": "Print",
+  "legal.downloadPdf": "Download PDF",
+  "legal.pdfHint": "Opens the print window: choose “Save as PDF”.",
+  "legal.sectionLink": "Link to this section",
+  "legal.terms.summary.1":
+    "NivasGo helps you find a place to live and helps owners run theirs; each place is run by its owner.",
+  "legal.terms.summary.2":
+    "Sending a request costs nothing. You pay the booking amount only after the owner accepts.",
+  "legal.terms.summary.3":
+    "Payments go through a licensed payment gateway to the owner; NivasGo never holds your payment.",
+  "legal.terms.summary.4":
+    "Owners must keep listings accurate, run their property lawfully and give a reason when they decline.",
+  "legal.terms.summary.5":
+    "Only people who stayed can review, and every removed review comes with a reason.",
+  "legal.privacy.summary.1": "We collect only what we need to run NivasGo and keep residents safe.",
+  "legal.privacy.summary.2":
+    "Public pages never show an address, an exact location or anyone's personal details.",
+  "legal.privacy.summary.3":
+    "Your mobile number reaches an owner only after they accept your request.",
+  "legal.privacy.summary.4":
+    "Police and officials see resident details only through an approved, time-limited request, and we publish the numbers.",
+  "legal.privacy.summary.5": "You can download your data or ask us to delete it from your account.",
+  "legal.refunds.summary.1": "The booking amount is paid only after the owner accepts.",
+  "legal.refunds.summary.2":
+    "If the owner declines or cancels after you paid, you get it back in full.",
+  "legal.refunds.summary.3":
+    "Rent and the deposit are agreed between you and the owner; NivasGo does not hold deposits.",
+  "legal.refunds.summary.4":
+    "At move-out, every deduction from your deposit comes with a reason you can see.",
+  "legal.grievance.appointing": "Being appointed. Write to us through Contact us meanwhile.",
+  "legal.grievance.toConfirm": "To confirm with counsel",
+  "legal.grievance.cardTitle": "Grievance officer",
+  "legal.grievance.whenTitle": "When to write to the grievance officer",
+  "tp.month": "Month",
+  "tp.kpi.received": "Requests received",
+  "tp.kpi.approved": "Approved",
+  "tp.kpi.people": "People whose details were shown",
+  "tp.kpi.median": "Median hours to approval",
+  "tp.noneMonth": "No requests from authorities in {month}.",
+  "tp.showAll": "Show all figures",
+  "tp.rulesTitle": "The rules",
+  "tp.allFigures": "All figures for {month}",
   "help.a.schedule-a-visit.title": "How do I schedule a visit?",
   "help.a.schedule-a-visit.summary":
     "Pick a day and time on the listing and send it. You pay nothing; the owner confirms or suggests another time.",
@@ -1840,37 +1983,37 @@ export const en = {
   "legal.contact":
     "Questions or complaints: write to our Grievance officer (see the Grievance officer page).",
   "legal.terms.intro":
-    "These terms apply to everyone who uses NivasGo: people looking for a bed, residents, and PG owners and their teams.",
+    "These terms apply to everyone who uses NivasGo: people looking for a bed, residents, and property owners and their teams.",
   "legal.privacy.intro":
     "This policy explains what personal data NivasGo collects, why, who can see it, how long we keep it, and your rights under the Digital Personal Data Protection Act, 2023.",
   "legal.refunds.intro": "How booking amounts are refunded, and how rent and deposits are handled.",
   "legal.terms.s1.h": "Who we are",
   "legal.terms.s1.p":
-    "NivasGo is an online platform that helps people find beds in PGs and hostels in Telangana and Andhra Pradesh, and helps owners run them. NivasGo does not own or run any PG. Each listing is run by its owner (the operator), who is responsible for the PG, its rooms, its rules and its rent.",
+    "NivasGo is an online platform that helps people find beds in places to live in Telangana and Andhra Pradesh, and helps owners run them. NivasGo does not own or run any property. Each listing is run by its owner (the operator), who is responsible for the property, its rooms, its rules and its rent.",
   "legal.terms.s2.h": "Your account",
   "legal.terms.s2.p":
     "One account belongs to one mobile number. You must be 18 or older, give true details and keep your login codes and password to yourself. Tell us at once if you think someone else used your account. You can download your data or ask us to delete your account at any time from Account.",
   "legal.terms.s3.h": "Listings and availability",
   "legal.terms.s3.p":
-    "Owners describe their PGs and keep rooms, rent and photos up to date. Beds shown as Available come from the owner's own records of who lives where; owners must confirm them regularly, and a listing that is not confirmed for 7 days is hidden from search. A Verified badge means our team checked the documents listed with the badge and the reason; it is not a guarantee about the PG.",
+    "Owners describe their properties and keep rooms, rent and photos up to date. Beds shown as Available come from the owner's own records of who lives where; owners must confirm them regularly, and a listing that is not confirmed for 7 days is hidden from search. A Verified badge means our team checked the documents listed with the badge and the reason; it is not a guarantee about the property.",
   "legal.terms.s4.h": "Schedule visit and Request to book",
   "legal.terms.s4.p":
-    "You can schedule a visit or send a request to book. The owner may accept, decline (with a reason) or propose a new time. When an owner accepts a request to book, the bed is held for you until the time shown, and a booking amount is due. The PG's address and phone are shared with you only after the owner accepts; your mobile number is shared with the owner only then too.",
+    "You can schedule a visit or send a request to book. The owner may accept, decline (with a reason) or propose a new time. When an owner accepts a request to book, the bed is held for you until the time shown, and a booking amount is due. The property's address and phone are shared with you only after the owner accepts; your mobile number is shared with the owner only then too.",
   "legal.terms.s5.h": "Payments",
   "legal.terms.s5.p":
     "Online payments go through a licensed payment gateway and are settled directly to the owner's account. NivasGo never holds tenants' payments in its own account. The booking amount is adjusted against your first month's rent. Receipts are issued for every payment recorded. Refunds follow the Refunds and cancellations page.",
   "legal.terms.s6.h": "Owners' duties",
   "legal.terms.s6.p":
-    "Owners must run their PG lawfully: keep the resident register required by the police, get each resident's consent at move-in, record only a masked ID number, keep their compliance documents valid, state the rent and deposit honestly and give a reason for every deposit deduction. Owners are responsible for their wardens and staff on NivasGo.",
+    "Owners must run their property lawfully: keep the resident register required by the police, get each resident's consent at move-in, record only a masked ID number, keep their compliance documents valid, state the rent and deposit honestly and give a reason for every deposit deduction. Owners are responsible for their wardens and staff on NivasGo.",
   "legal.terms.s7.h": "Reviews",
   "legal.terms.s7.p":
-    "Only people who actually stayed can review a PG. Reviews are checked before they are published; a rejected or removed review always comes with a reason. Owners may reply and report a review but cannot edit or delete it. Do not include phone numbers, emails or other people's personal details.",
+    "Only people who actually stayed can review a place. Reviews are checked before they are published; a rejected or removed review always comes with a reason. Owners may reply and report a review but cannot edit or delete it. Do not include phone numbers, emails or other people's personal details.",
   "legal.terms.s8.h": "What is not allowed",
   "legal.terms.s8.p":
     "Do not post false listings or reviews, pretend to be someone else, collect other people's data, harass anyone, try to get around payments, or interfere with NivasGo's security. We may suspend a listing or an account that breaks these terms; we always give the reason, and you can ask the Grievance officer to look at it again.",
   "legal.terms.s9.h": "Our responsibility",
   "legal.terms.s9.p":
-    "We work to keep NivasGo accurate and available, but owners provide the listing details and run the PGs. To the extent the law allows, NivasGo is not responsible for an owner's acts, for the condition of a PG, or for losses that come from information an owner or another user gave. Nothing here limits rights you have under Indian consumer law.",
+    "We work to keep NivasGo accurate and available, but owners provide the listing details and run the properties. To the extent the law allows, NivasGo is not responsible for an owner's acts, for the condition of a property, or for losses that come from information an owner or another user gave. Nothing here limits rights you have under Indian consumer law.",
   "legal.terms.s10.h": "Law and changes",
   "legal.terms.s10.p":
     "These terms are governed by the laws of India, and the courts at Hyderabad have jurisdiction. When we change these terms we show the new version and its date here and ask you to accept it before you continue.",
@@ -1882,10 +2025,10 @@ export const en = {
     "To run your account and log you in; to show listings and handle visits, requests to book, payments and receipts; to help owners keep the records the law requires; to send you the messages you need (SMS, WhatsApp, email, app alerts); to keep NivasGo safe and prevent fraud. We do not sell your data and we do not use it for advertising.",
   "legal.privacy.s3.h": "Consent",
   "legal.privacy.s3.p":
-    "We process your personal data with your consent, which you give when you create an account or when a PG moves you in, and for the legitimate uses the Digital Personal Data Protection Act, 2023 allows (for example, keeping records the law requires). We record which version of this policy you accepted and when. You can withdraw consent at any time; some records must still be kept by law.",
+    "We process your personal data with your consent, which you give when you create an account or when an owner moves you in, and for the legitimate uses the Digital Personal Data Protection Act, 2023 allows (for example, keeping records the law requires). We record which version of this policy you accepted and when. You can withdraw consent at any time; some records must still be kept by law.",
   "legal.privacy.s4.h": "Who sees what",
   "legal.privacy.s4.p":
-    "Public pages show only a PG's locality, never its address or exact location. An owner sees your name and request; your mobile number only after they accept. A PG's staff see residents' first names only. Our team sees personal data only when their work needs it, and every such view is recorded. Police and government officials can see resident details only through an approved, time-limited request with a legal reference, and we publish a monthly count of these requests.",
+    "Public pages show only a property's locality, never its address or exact location. An owner sees your name and request; your mobile number only after they accept. A property's staff see residents' first names only. Our team sees personal data only when their work needs it, and every such view is recorded. Police and government officials can see resident details only through an approved, time-limited request with a legal reference, and we publish a monthly count of these requests.",
   "legal.privacy.s5.h": "Service providers",
   "legal.privacy.s5.p":
     "We use providers who process data on our behalf, under contract: cloud hosting and file storage (Amazon Web Services in India, Cloudflare), SMS, WhatsApp and email delivery, app notifications, maps and payment gateways. They may use the data only to provide their service to us.",
@@ -1912,7 +2055,7 @@ export const en = {
     "Refunds go back to the same payment method. Banks and the payment gateway usually take 5 to 7 working days to show it in your account.",
   "legal.refunds.s4.h": "Rent and deposit",
   "legal.refunds.s4.p":
-    "Rent and the security deposit are agreed between you and the PG. NivasGo does not hold deposits. At move-out the owner records the refund and every deduction with its reason, and you can see them in NivasGo.",
+    "Rent and the security deposit are agreed between you and the owner. NivasGo does not hold deposits. At move-out the owner records the refund and every deduction with its reason, and you can see them in NivasGo.",
   "legal.refunds.s5.h": "If something is wrong",
   "legal.refunds.s5.p":
     "Use Report a problem on the booking in Bookings & visits, or write to the Grievance officer. We reply with what we found and what was done.",

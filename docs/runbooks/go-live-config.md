@@ -216,6 +216,8 @@ The worker reconciles every 5 minutes: it asks the gateway about orders still op
 | `TERMS_VERSION`, `PRIVACY_NOTICE_VERSION`                          | web        | P    | Same values as the API: the version shown on the legal pages is the one sign-up records                                |
 | `LEGAL_REVIEWED`                                                   | web        | P    | `true` only after counsel signs off the legal pages (removes the draft notice)                                         |
 | `GRIEVANCE_OFFICER_NAME`, `_EMAIL`, `_PHONE`, `_ADDRESS`, `_HOURS` | web        | P    | The Grievance officer shown on `/legal/grievance` (IT Rules 2021, DPDP Act)                                            |
+| `EMERGENCY_NUMBER`, `WOMEN_HELPLINE`                               | web        | P    | Emergency numbers on `/safety` (defaults 112 and 181). **Srini confirms before launch.**                               |
+| `OWNER_PRICING_NOTE`                                               | web        | O    | A pricing announcement on `/owners/pricing`; unset = "No charge while we launch". Never a price invented elsewhere.    |
 
 ## Mobile (`apps/mobile`)
 

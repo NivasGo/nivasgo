@@ -25,9 +25,9 @@ export async function SiteFooter({ locale, city }: { locale: Locale; city: strin
       title: label("footer.owners"),
       links: [
         { href: "/list-your-pg", label: label("listYourPg") },
-        { href: "/help#owner-app", label: label("footer.ownerApp") },
-        { href: "/help#pricing", label: label("footer.pricing") },
-        { href: "/help#owners", label: label("footer.ownerHelp") },
+        { href: "/app", label: label("footer.ownerApp") },
+        { href: "/owners/pricing", label: label("footer.pricing") },
+        { href: "/owners", label: label("footer.ownerHelp") },
       ],
     },
     {
@@ -42,7 +42,7 @@ export async function SiteFooter({ locale, city }: { locale: Locale; city: strin
       links: [
         { href: "/help", label: label("footer.helpCentre") },
         { href: "/help#contact", label: label("footer.contact") },
-        { href: "/help#safety", label: label("footer.safety") },
+        { href: "/safety", label: label("footer.safety") },
         { href: "/legal/grievance", label: label("legal.nav.grievance") },
       ],
     },
@@ -53,7 +53,7 @@ export async function SiteFooter({ locale, city }: { locale: Locale; city: strin
     "flex h-11 items-center rounded-control border border-on-ink-line px-3 text-small font-semibold text-surface no-underline hover:text-surface hover:bg-on-ink-line";
 
   return (
-    <footer className="bg-ink pb-16 text-surface md:pb-0">
+    <footer className="bg-ink pb-16 text-surface md:pb-0 print:hidden">
       <div className="page grid gap-8 py-12 md:grid-cols-[1.4fr_repeat(4,1fr)] md:py-14">
         <div className="flex flex-col gap-4">
           <Link
@@ -66,10 +66,10 @@ export async function SiteFooter({ locale, city }: { locale: Locale; city: strin
           <p className="max-w-72 text-small text-on-ink-muted">{label("footer.tagline")}</p>
           <div className="flex flex-wrap gap-2" aria-label={label("footer.apps")} role="group">
             {/* Placeholder links until the apps are in the stores (help page, owner app section). */}
-            <Link href="/help#owner-app" className={badge}>
+            <Link href="/app" className={badge}>
               App Store
             </Link>
-            <Link href="/help#owner-app" className={badge}>
+            <Link href="/app" className={badge}>
               Google Play
             </Link>
           </div>

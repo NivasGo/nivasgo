@@ -64,10 +64,19 @@ export default async function HelpPage() {
                 <section id="owner-app" className={card}>
                   <h2 className="type-h3">{t(locale, "footer.ownerApp")}</h2>
                   <p className="text-ink-muted">{t(locale, "help.ownerApp.body")}</p>
+                  <Link href="/app" className="flex min-h-11 items-center self-start font-semibold">
+                    {t(locale, "footer.ownerApp")} →
+                  </Link>
                 </section>
                 <section id="pricing" className={card}>
                   <h2 className="type-h3">{t(locale, "footer.pricing")}</h2>
                   <p className="text-ink-muted">{t(locale, "help.pricing.body")}</p>
+                  <Link
+                    href="/owners/pricing"
+                    className="flex min-h-11 items-center self-start font-semibold"
+                  >
+                    {t(locale, "footer.pricing")} →
+                  </Link>
                 </section>
               </div>
             }

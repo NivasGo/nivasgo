@@ -64,7 +64,7 @@ export function BottomNav({
   return (
     <nav
       aria-label={t(locale, "nav.main")}
-      className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-surface md:hidden"
+      className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-surface md:hidden print:hidden"
     >
       {tabs.map((tab) => (
         <Link

@@ -235,6 +235,55 @@ const publicPages: { name: string; open: (page: Page) => Promise<void> }[] = [
     },
   },
   {
+    name: "safety",
+    open: async (p) => {
+      await p.goto(`${WEB_URL}/safety`);
+      await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
+    },
+  },
+  {
+    name: "for property owners",
+    open: async (p) => {
+      await p.goto(`${WEB_URL}/owners`);
+      await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
+    },
+  },
+  {
+    name: "pricing",
+    open: async (p) => {
+      await p.goto(`${WEB_URL}/owners/pricing`);
+      await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
+    },
+  },
+  {
+    name: "owner app",
+    open: async (p) => {
+      await p.goto(`${WEB_URL}/app`);
+      await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
+    },
+  },
+  {
+    name: "terms",
+    open: async (p) => {
+      await p.goto(`${WEB_URL}/legal/terms`);
+      await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
+    },
+  },
+  {
+    name: "grievance officer",
+    open: async (p) => {
+      await p.goto(`${WEB_URL}/legal/grievance`);
+      await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
+    },
+  },
+  {
+    name: "transparency report",
+    open: async (p) => {
+      await p.goto(`${WEB_URL}/transparency`);
+      await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
+    },
+  },
+  {
     name: "404",
     open: async (p) => {
       await p.goto(`${WEB_URL}/no-such-page`);

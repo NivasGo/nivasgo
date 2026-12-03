@@ -13,7 +13,7 @@ export function HeaderFrame({ children }: { children: ReactNode }) {
   }, []);
   return (
     <header
-      className={`sticky top-0 z-30 border-b bg-surface transition-colors ${
+      className={`sticky top-0 z-30 border-b bg-surface transition-colors print:hidden ${
         scrolled ? "border-line" : "border-transparent"
       }`}
     >
