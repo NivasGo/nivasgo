@@ -1,3 +1,4 @@
+import { apiLanguage } from "@nivasgo/i18n";
 import {
   createApiClient,
   finishSignup,
@@ -256,7 +257,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       user,
       ready,
       async requestCode(phone, language) {
-        const { error } = await requestOtp({ client: anonymous(), body: { phone, language } });
+        const { error } = await requestOtp({
+          client: anonymous(),
+          body: { phone, language: apiLanguage(language) },
+        });
         return error ? { code: problemCode(error), retryAfter: retryAfter(error) } : null;
       },
       async verifyCode({ phone, code, acceptTerms, language, profile }) {
@@ -268,7 +272,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             code,
             client: "mobile",
             accept_terms: acceptTerms,
-            language,
+            language: apiLanguage(language),
             profile: profile
               ? {
                   name: profile.name,
@@ -305,7 +309,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             signup_token: input.token,
             name: input.name,
             client: "mobile",
-            language: input.language,
+            language: apiLanguage(input.language),
             accept_terms: input.acceptTerms,
             email: input.email || null,
             password: input.email ? input.password || null : null,
@@ -324,7 +328,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             code: input.code,
             client: "mobile",
             accept_terms: input.acceptTerms,
-            language: input.language,
+            language: apiLanguage(input.language),
             profile: { name: input.name, email: input.email, purpose: "guest" },
           },
         });

@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 1554 to review
+## UI strings (packages/i18n/src/te.ts): 1579 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -146,6 +146,31 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `nav.skipToContent` | Skip to content | ముఖ్య విషయానికి వెళ్లండి | |
 | `city.label` | City | నగరం | |
 | `city.change` | Change city | నగరం మార్చండి | |
+| `header.findPlace` | Find a place | వసతి వెతకండి | |
+| `header.forOwners` | For property owners | ప్రాపర్టీ యజమానుల కోసం | |
+| `header.help` | Help | సహాయం | |
+| `header.menu` | Menu | మెనూ | |
+| `header.closeMenu` | Close menu | మెనూ మూసివేయండి | |
+| `header.city` | City | నగరం | |
+| `language.current` | Language: {name} | భాష: {name} | |
+| `footer.tagline` | Verified places to live across Telangana and Andhra Pradesh, with real availability. | తెలంగాణ, ఆంధ్రప్రదేశ్‌లో నిజమైన ఖాళీలతో ధృవీకరించిన వసతులు. | |
+| `footer.owners` | Property owners | ప్రాపర్టీ యజమానులు | |
+| `footer.ownerApp` | Owner app | యజమాని యాప్ | |
+| `footer.pricing` | Pricing | ధరలు | |
+| `footer.ownerHelp` | Owner help | యజమానులకు సహాయం | |
+| `footer.contact` | Contact us | మమ్మల్ని సంప్రదించండి | |
+| `footer.safety` | Safety | భద్రత | |
+| `footer.apps` | Get the app | యాప్ పొందండి | |
+| `footer.terms` | Terms | నిబంధనలు | |
+| `footer.privacy` | Privacy | గోప్యత | |
+| `footer.refunds` | Refunds | వాపసులు | |
+| `help.title` | Help | సహాయం | |
+| `help.intro` | Answers for people looking for a place and for property owners. | వసతి వెతుకుతున్నవారికి, ప్రాపర్టీ యజమానులకు సమాధానాలు. | |
+| `help.contact.body` | Questions about a place, a booking or your account: write to our grievance officer. Their email, phone and hours are on the Grievance officer page. | వసతి, బుకింగ్ లేదా మీ ఖాతా గురించి ప్రశ్నలు ఉంటే మా ఫిర్యాదుల అధికారికి రాయండి. వారి ఇమెయిల్, ఫోన్, సమయాలు ఫిర్యాదుల అధికారి పేజీలో ఉన్నాయి. | |
+| `help.safety.body` | A Verified badge means our team checked the documents listed with it, and every badge shows its reason. Public pages show only the locality until an owner accepts your visit or booking. Visit before you pay anything, and report a problem from Bookings & visits if a place is not as listed. | ధృవీకరించబడింది బ్యాడ్జ్ అంటే దానితో చూపిన పత్రాలను మా బృందం పరిశీలించింది; ప్రతి బ్యాడ్జ్ దాని కారణాన్ని చూపుతుంది. యజమాని మీ సందర్శన లేదా బుకింగ్‌ను అంగీకరించే వరకు పబ్లిక్ పేజీలు ప్రాంతాన్ని మాత్రమే చూపుతాయి. ఏదైనా చెల్లించే ముందు సందర్శించండి; వసతి జాబితాలో చెప్పినట్లు లేకపోతే బుకింగ్‌లు & సందర్శనలు నుండి సమస్యను నివేదించండి. | |
+| `help.ownerApp.body` | The NivasGo app for property owners (bed map, move-ins, rent, also offline) is coming to the App Store and Google Play. Until then, use the owner console on the web. | ప్రాపర్టీ యజమానుల కోసం NivasGo యాప్ (బెడ్ మ్యాప్, చేరికలు, అద్దె, ఆఫ్‌లైన్‌లో కూడా) త్వరలో App Store, Google Playలో వస్తుంది. అప్పటి వరకు వెబ్‌లో యజమాని కన్సోల్ ఉపయోగించండి. | |
+| `help.pricing.body` | Pricing for property owners will be published here before launch. | ప్రాపర్టీ యజమానుల ధరలు ప్రారంభానికి ముందు ఇక్కడ ప్రచురిస్తాము. | |
+| `help.owners.body` | Add your property, rooms and photos from List your property. Our team checks your documents and photos before the listing shows in search. | మీ ప్రాపర్టీని జత చేయండి నుండి మీ ప్రాపర్టీ, గదులు, ఫోటోలను జోడించండి. జాబితా శోధనలో కనిపించే ముందు మా బృందం మీ పత్రాలు, ఫోటోలను పరిశీలిస్తుంది. | |
 | `footer.forTenants` | For tenants | అద్దెదారుల కోసం | |
 | `footer.forOwners` | For owners | యజమానుల కోసం | |
 | `footer.popular` | Popular searches | ప్రముఖ శోధనలు | |

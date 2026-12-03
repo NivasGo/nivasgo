@@ -1,5 +1,5 @@
 import { moveIn, startMoveInConsent, verifyMoveInConsent } from "@nivasgo/api-client";
-import { errorMessage, type MessageKey } from "@nivasgo/i18n";
+import { apiLanguage, errorMessage, type MessageKey } from "@nivasgo/i18n";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
@@ -59,7 +59,7 @@ export default function MoveIn() {
     const r = await withAuth((client) =>
       startMoveInConsent({
         client,
-        body: { property_id: property.id, phone: e164(phone), language: locale },
+        body: { property_id: property.id, phone: e164(phone), language: apiLanguage(locale) },
       }),
     );
     setBusy(false);

@@ -1,6 +1,6 @@
 "use client";
 
-import { errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { apiLanguage, errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useState, useTransition } from "react";
 import { onboardAction } from "@/app/owner/actions";
 import { btn, input } from "@/components/owner/ui";
@@ -54,7 +54,7 @@ export function OnboardingForm({
             business_name: f.business_name.trim(),
             your_name: f.your_name.trim(),
             email: f.email.trim() || null,
-            language: locale,
+            language: apiLanguage(locale),
             accept_owner_terms: f.terms,
             property: {
               name: f.name.trim(),

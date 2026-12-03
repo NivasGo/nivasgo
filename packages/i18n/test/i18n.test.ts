@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { en, formatDate, formatPaise, formatTime, t, te } from "../src";
+import { en, formatDate, formatPaise, formatTime, hi, locales, t, te } from "../src";
 import { renderReviewFile } from "../scripts/review-file";
 
 describe("wording table (docs/design/README.md)", () => {
@@ -60,6 +60,17 @@ describe("wording table (docs/design/README.md)", () => {
   it("the PG check catches a planted umbrella use (canary)", () => {
     expect("List your PG").toMatch(/\bPGs?\b|PGలు|పీజీ/);
     expect("మీ PGలు").toMatch(/\bPGs?\b|PGలు|పీజీ/);
+  });
+
+  it("Hindi is partial: only known keys, the same {placeholders}, English for the rest", () => {
+    const vars = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+    for (const [key, value] of Object.entries(hi)) {
+      expect(key in en, key).toBe(true);
+      expect(vars(value!), key).toEqual(vars(en[key as keyof typeof en]));
+    }
+    expect(t("hi", "header.findPlace")).toBe("जगह खोजें");
+    expect(t("hi", "scheduleVisit")).toBe(en.scheduleVisit); // not translated yet: English
+    expect(locales).toEqual(["en", "te", "hi"]);
   });
 
   it("has Telugu for every English key", () => {

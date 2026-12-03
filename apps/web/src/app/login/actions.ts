@@ -1,5 +1,7 @@
 "use server";
 
+import { apiLanguage } from "@nivasgo/i18n";
+
 import {
   createApiClient,
   finishSignup,
@@ -60,7 +62,10 @@ function landing(auth: AuthResult): string {
 export async function sendCodeAction(phone: string, language: Locale): Promise<ActionResult> {
   const e164 = normalizePhone(phone);
   if (!phonePattern.test(e164)) return { ok: false, code: "validation_failed" };
-  const { error } = await requestOtp({ client: api(), body: { phone: e164, language } });
+  const { error } = await requestOtp({
+    client: api(),
+    body: { phone: e164, language: apiLanguage(language) },
+  });
   return error ? fail(error) : { ok: true };
 }
 
@@ -95,7 +100,7 @@ export async function verifyCodeAction(input: {
       code: input.code,
       client: "web",
       accept_terms: input.acceptTerms,
-      language: input.language,
+      language: apiLanguage(input.language),
       profile,
     },
   });
@@ -138,7 +143,7 @@ export async function finishAccountAction(input: {
       signup_token: input.token,
       name: input.name.trim(),
       client: "web",
-      language: input.language,
+      language: apiLanguage(input.language),
       accept_terms: input.acceptTerms,
       email: input.email ? cleanEmail(input.email) : null,
       password: input.email ? input.password || null : null,
@@ -192,7 +197,7 @@ export async function guestRequestAction(input: {
       code: input.code,
       client: "web",
       accept_terms: input.acceptTerms,
-      language: input.language,
+      language: apiLanguage(input.language),
       profile: { name: input.name.trim(), email, purpose: "guest" },
     },
   });
