@@ -220,6 +220,13 @@ const publicPages: { name: string; open: (page: Page) => Promise<void> }[] = [
       await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
     },
   },
+  {
+    name: "404",
+    open: async (p) => {
+      await p.goto(`${WEB_URL}/no-such-page`);
+      await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
+    },
+  },
 ];
 
 for (const screen of publicPages) {
