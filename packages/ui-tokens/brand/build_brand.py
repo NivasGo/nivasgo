@@ -127,6 +127,12 @@ def main() -> None:
         out.parent.mkdir(parents=True, exist_ok=True)
         cairosvg.svg2png(bytestring=svg.encode(), write_to=str(out), scale=3)
 
+    # The email header (app/notifications/email_layout.py): the lockup as a PNG, since email clients do
+    # not show SVG; 2x for sharp screens, displayed at 160px wide.
+    email = ROOT / "apps/web/public/brand/lockup-email.png"
+    email.parent.mkdir(parents=True, exist_ok=True)
+    cairosvg.svg2png(bytestring=lockup_svg(INK, INK).encode(), write_to=str(email), output_width=320)
+
     for app in ("web", "admin"):
         app_dir = ROOT / f"apps/{app}/src/app"
         public = ROOT / f"apps/{app}/public"
