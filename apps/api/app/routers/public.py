@@ -236,7 +236,8 @@ def search_listings(
     lat: float | None = Query(default=None, ge=6, le=37, description="Near a point (device location)"),
     lng: float | None = Query(default=None, ge=68, le=98),
     radius_km: float | None = Query(default=None, gt=0, le=listings.RADIUS_MAX_M / 1000),
-    q: str | None = Query(default=None, max_length=80, description="Name or locality text"),
+    q: str | None = Query(default=None, max_length=80, description="Typed text: a place name (locality, landmark, alias; "
+                                   "typos allowed) searches around that place, anything else matches property names"),
     gender: GenderPolicy | None = None,
     kind: PropertyKind | None = None,
     rent_min_paise: int | None = Query(default=None, ge=0),
@@ -256,6 +257,13 @@ def search_listings(
     """Listings with at least one matching bed and availability confirmed recently. Cursor-paginated;
     totals count all matching listings and beds."""
     city = listings.city_row(conn, city)["slug"]
+    # Typed text that names a place (a locality, landmark or alias, typos allowed) searches exactly like
+    # choosing that place from the suggestions; other text searches property names.
+    if q and q.strip() and not (locality or landmark or lat is not None or lng is not None):
+        place = listings.resolve_text(conn, city, q)
+        if place:
+            locality, landmark = (place[1], None) if place[0] == "locality" else (None, place[1])
+            q = None
     anchor = listings.resolve_anchor(conn, city, locality=locality, landmark=landmark, lat=lat, lng=lng,
                                      radius_km=radius_km)
     f = listings.SearchFilters(

@@ -24,7 +24,7 @@ from app.uploads import public_photo_url
 
 IST = ZoneInfo("Asia/Kolkata")
 
-Sort = Literal["relevance", "rent", "distance", "updated", "rating"]
+Sort = Literal["relevance", "rent", "distance", "updated", "rating", "newest"]
 Gender = Literal["boys", "girls", "coed"]
 # Keys of the property_types table (migration 025); tests/test_property_types.py keeps them in sync.
 PropertyKind = Literal["pg", "hostel", "coliving", "student_housing"]
@@ -81,6 +81,47 @@ def city_row(conn: psycopg.Connection, city: str) -> dict:
     return row
 
 
+def resolve_text(conn: psycopg.Connection, city: str, text: str) -> tuple[str, str] | None:
+    """What a typed search means, when it names a place: ("locality" | "landmark", slug). Tried in order:
+    the exact name (English or Telugu) or slug, an alias ("Hitech City", "HITEC"), then the closest name
+    with a small typo ("Madhapr"), using pg_trgm. None when the text is not a place (then it searches
+    property names)."""
+    q = " ".join(text.lower().split())
+    if len(q) < 2:
+        return None
+    row = conn.execute(
+        """SELECT kind, slug FROM (
+               SELECT 'locality' AS kind, slug, 1 AS rank FROM localities
+                WHERE city_slug = %(c)s AND (lower(name) = %(q)s OR name_te = %(raw)s OR slug = %(slug)s)
+               UNION ALL
+               SELECT 'landmark', slug, 2 FROM landmarks
+                WHERE city_slug = %(c)s AND (lower(name) = %(q)s OR name_te = %(raw)s OR slug = %(slug)s)
+               UNION ALL
+               SELECT CASE WHEN locality_slug IS NULL THEN 'landmark' ELSE 'locality' END,
+                      coalesce(locality_slug, landmark_slug), 3
+                 FROM place_aliases WHERE city_slug = %(c)s AND alias = %(q)s
+           ) x ORDER BY rank LIMIT 1""",
+        {"c": city, "q": q, "raw": text.strip(), "slug": q.replace(" ", "-")}).fetchone()
+    if row:
+        return row["kind"], row["slug"]
+    if len(q) < 4:
+        return None
+    # Typos: the most similar locality, landmark or alias name, if it is close enough.
+    row = conn.execute(
+        """SELECT kind, slug, sim FROM (
+               SELECT 'locality' AS kind, slug, similarity(lower(name), %(q)s) AS sim
+                 FROM localities WHERE city_slug = %(c)s
+               UNION ALL
+               SELECT 'landmark', slug, similarity(lower(name), %(q)s) FROM landmarks WHERE city_slug = %(c)s
+               UNION ALL
+               SELECT CASE WHEN locality_slug IS NULL THEN 'landmark' ELSE 'locality' END,
+                      coalesce(locality_slug, landmark_slug), similarity(alias, %(q)s)
+                 FROM place_aliases WHERE city_slug = %(c)s
+           ) x WHERE sim >= 0.45 ORDER BY sim DESC, kind DESC LIMIT 1""",
+        {"c": city, "q": q}).fetchone()
+    return (row["kind"], row["slug"]) if row else None
+
+
 def resolve_anchor(conn: psycopg.Connection, city: str, *, locality: str | None, landmark: str | None,
                    lat: float | None, lng: float | None, radius_km: float | None) -> Anchor | None:
     radius = int(radius_km * 1000) if radius_km else None
@@ -131,7 +172,7 @@ WITH beds AS (
            c.slug AS city_slug, c.name AS city, c.name_te AS city_te,
            p.food_included, p.veg_only, p.amenities,
            agg.available_beds, agg.rent_from_paise, agg.sharing_options, agg.has_ac, agg.has_non_ac,
-           pv.last_verified_at, coalesce(b.eligible, false) AS verified,
+           pv.last_verified_at, p.created_at AS listed_at, coalesce(b.eligible, false) AS verified,
            rs.bayesian_rating AS rating, coalesce(rs.review_count, 0)::int AS review_count,
            CASE WHEN %(anchored)s THEN round(ST_Distance(p.public_location, %(anchor)s::geography)::numeric, -2)::int
            END AS distance_m
@@ -152,7 +193,8 @@ WITH beds AS (
       AND p.amenities @> %(amenities)s::text[]
       AND (NOT %(verified_only)s OR coalesce(b.eligible, false))
       AND (%(q)s::text IS NULL OR position(%(q)s IN lower(p.name)) > 0
-           OR position(%(q)s IN lower(l.name)) > 0)
+           OR position(%(q)s IN lower(l.name)) > 0
+           OR (length(%(q)s) >= 4 AND similarity(lower(p.name), %(q)s) >= 0.35))
       AND (NOT %(anchored)s
            OR ST_DWithin(p.public_location, %(anchor)s::geography, %(radius)s)
            OR p.locality_id = %(anchor_locality)s)
@@ -177,6 +219,9 @@ _SORTS: dict[str, tuple[str, str, Any]] = {
     "rating": ("coalesce(rating, 0) DESC, id DESC",
                "(coalesce(rating, 0), id) < (%(c0)s::numeric, %(c1)s::uuid)",
                lambda r: [str(r["rating"] or 0), str(r["id"])]),
+    # Newest on NivasGo first (when the property was added).
+    "newest": ("listed_at DESC, id DESC", "(listed_at, id) < (%(c0)s::timestamptz, %(c1)s::uuid)",
+               lambda r: [r["listed_at"].isoformat(), str(r["id"])]),
     "updated": ("last_verified_at DESC, id DESC", "(last_verified_at, id) < (%(c0)s::timestamptz, %(c1)s::uuid)",
                 lambda r: [r["last_verified_at"].isoformat(), str(r["id"])]),
 }
