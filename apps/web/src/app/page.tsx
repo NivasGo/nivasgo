@@ -296,7 +296,7 @@ export default async function HomePage() {
                   {t(locale, "listYourPg")}
                 </Link>
                 <Link
-                  href="/help#owners"
+                  href="/owners"
                   className="flex h-12 items-center rounded-chip border border-on-ink-border px-6 font-semibold text-surface no-underline hover:bg-on-ink-line hover:text-surface"
                 >
                   {t(locale, "home.owners.how")}

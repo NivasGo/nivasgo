@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 1745 to review
+## UI strings (packages/i18n/src/te.ts): 1865 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -194,6 +194,126 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `help.feedback.no` | No | లేదు | |
 | `help.feedback.thanks` | Thanks for telling us. | చెప్పినందుకు ధన్యవాదాలు. | |
 | `help.more` | More in {topic} | {topic}లో మరిన్ని | |
+| `safety.title` | Your safety comes first | మీ భద్రతకే మొదటి ప్రాధాన్యం | |
+| `safety.lead` | How we check places before they show a Verified badge, what you see before you pay, and what to do if something is wrong. | Verified బ్యాడ్జ్ ఇచ్చే ముందు మేము నివాసాలను ఎలా తనిఖీ చేస్తాం, చెల్లించే ముందు మీకు ఏం కనిపిస్తుంది, ఏదైనా తప్పుగా ఉంటే ఏం చేయాలి. | |
+| `safety.verify.title` | How we verify a place | మేము నివాసాన్ని ఎలా ధృవీకరిస్తాం | |
+| `safety.verify.sub` | Our team checks each document before a place gets the Verified badge. Every badge shows what was checked, and when a check expires it says so. | Verified బ్యాడ్జ్ ఇచ్చే ముందు మా బృందం ప్రతి పత్రాన్నీ తనిఖీ చేస్తుంది. ప్రతి బ్యాడ్జ్ ఏం తనిఖీ చేశామో చూపిస్తుంది; గడువు ముగిస్తే అదీ చెబుతుంది. | |
+| `safety.check.police.title` | Police registration | పోలీస్ రిజిస్ట్రేషన్ | |
+| `safety.check.police.text` | Registered with the local police, with a resident register kept as required. | స్థానిక పోలీసుల వద్ద నమోదు, నిబంధనల ప్రకారం నివాసితుల రిజిస్టర్. | |
+| `safety.check.fire.title` | Fire NOC | ఫైర్ NOC | |
+| `safety.check.fire.text` | A valid no-objection certificate from the fire department. | అగ్నిమాపక శాఖ నుండి చెల్లుబాటయ్యే నిరభ్యంతర పత్రం. | |
+| `safety.check.trade.title` | Trade licence | ట్రేడ్ లైసెన్స్ | |
+| `safety.check.trade.text` | Licensed by the municipality to run as a place to live. | నివాసంగా నడపడానికి మున్సిపాలిటీ లైసెన్స్. | |
+| `safety.check.food.title` | Food licence | ఆహార లైసెన్స్ | |
+| `safety.check.food.text` | An FSSAI licence wherever meals are served. | భోజనం అందించే చోట FSSAI లైసెన్స్. | |
+| `safety.check.building.title` | Building approval | భవన అనుమతి | |
+| `safety.check.building.text` | The building is approved for the way it is used. | భవనాన్ని వాడుతున్న విధానానికి అనుమతి ఉంది. | |
+| `safety.check.cctv.title` | CCTV photo check | CCTV ఫోటో తనిఖీ | |
+| `safety.check.cctv.text` | Photos show the cameras working, with the date of the last check. | కెమెరాలు పనిచేస్తున్నట్లు ఫోటోలు, చివరి తనిఖీ తేదీతో. | |
+| `safety.before.title` | What you see before you pay | చెల్లించే ముందు మీకు కనిపించేవి | |
+| `safety.before.location.title` | Approximate location | సుమారు ప్రాంతం | |
+| `safety.before.location.text` | Public pages show the area only. The address is shared after the owner accepts your visit or booking. | పబ్లిక్ పేజీల్లో ప్రాంతం మాత్రమే. యజమాని మీ సందర్శన లేదా బుకింగ్‌ను అంగీకరించాక చిరునామా పంచుకుంటాం. | |
+| `safety.before.visit.title` | Visit before you book | బుక్ చేసే ముందు చూసి రండి | |
+| `safety.before.visit.text` | Schedule a visit and see the room, the food and the people who run it. | సందర్శన షెడ్యూల్ చేసి గది, భోజనం, నడిపేవారిని చూడండి. | |
+| `safety.before.pay.title` | Nothing to pay until accepted | అంగీకరించే వరకు చెల్లింపు లేదు | |
+| `safety.before.pay.text` | Sending a request costs nothing. You pay the booking amount only after the owner accepts. | అభ్యర్థన పంపడానికి ఖర్చు లేదు. యజమాని అంగీకరించాకే బుకింగ్ మొత్తం చెల్లిస్తారు. | |
+| `safety.tips.title` | Tips for your visit | సందర్శనకు చిట్కాలు | |
+| `safety.tips.1` | Go in daylight, and tell someone where you are going. | పగటిపూట వెళ్లండి, ఎక్కడికి వెళ్తున్నారో ఎవరికైనా చెప్పండి. | |
+| `safety.tips.2` | Check the room, the bathroom and the lock on the door. | గది, బాత్రూమ్, తలుపు తాళం చూసుకోండి. | |
+| `safety.tips.3` | Ask to see the CCTV and the fire exits. | CCTV, అత్యవసర ద్వారాలు చూపించమని అడగండి. | |
+| `safety.tips.4` | Ask about gate time, visitors and the notice period. | గేట్ సమయం, సందర్శకులు, నోటీసు గడువు గురించి అడగండి. | |
+| `safety.tips.5` | Talk to a resident if you can. | వీలైతే ఒక నివాసితుడితో మాట్లాడండి. | |
+| `safety.tips.6` | Don't pay anything before the owner accepts your request. | యజమాని మీ అభ్యర్థనను అంగీకరించే ముందు ఏమీ చెల్లించకండి. | |
+| `safety.report.title` | Report a problem | సమస్యను తెలియజేయండి | |
+| `safety.report.text` | If a place is not as listed, or you feel unsafe, report it from Bookings & visits. Our team looks at every report. | నివాసం లిస్టింగ్‌లో ఉన్నట్లు లేకపోతే, లేదా మీకు అసురక్షితంగా అనిపిస్తే, బుకింగ్‌లు & సందర్శనల నుండి తెలియజేయండి. ప్రతి ఫిర్యాదునూ మా బృందం చూస్తుంది. | |
+| `safety.report.cta` | Report a problem | సమస్యను తెలియజేయండి | |
+| `safety.emergency.title` | In an emergency | అత్యవసర పరిస్థితిలో | |
+| `safety.emergency.text` | If you are in danger, call for help first. | మీరు ప్రమాదంలో ఉంటే, ముందు సహాయం కోసం కాల్ చేయండి. | |
+| `safety.emergency.police` | Emergency (police, fire, ambulance) | అత్యవసరం (పోలీస్, అగ్నిమాపక, అంబులెన్స్) | |
+| `safety.emergency.women` | Women's helpline | మహిళా హెల్ప్‌లైన్ | |
+| `owners.title` | Fill beds faster, and run your property in one place | బెడ్లను త్వరగా నింపండి, మీ ఆస్తిని ఒకే చోట నడపండి | |
+| `owners.lead` | List your property with real availability, take visits and bookings, collect rent and keep the police register, on the web and in Telugu or English. | నిజమైన ఖాళీలతో మీ ఆస్తిని లిస్ట్ చేయండి; సందర్శనలు, బుకింగ్‌లు తీసుకోండి; అద్దె వసూలు చేయండి; పోలీస్ రిజిస్టర్ ఉంచండి — వెబ్‌లో, తెలుగు లేదా ఇంగ్లీష్‌లో. | |
+| `owners.get.title` | What you get | మీకు లభించేవి | |
+| `owners.get.beds.title` | Rooms & beds | గదులు & బెడ్లు | |
+| `owners.get.beds.text` | A bed map that shows who is where and which beds are available. | ఎవరు ఎక్కడ ఉన్నారో, ఏ బెడ్లు ఖాళీగా ఉన్నాయో చూపే బెడ్ మ్యాప్. | |
+| `owners.get.requests.title` | Visits and bookings | సందర్శనలు, బుకింగ్‌లు | |
+| `owners.get.requests.text` | Accept, decline with a reason, or propose a new time. | అంగీకరించండి, కారణంతో తిరస్కరించండి, లేదా కొత్త సమయం సూచించండి. | |
+| `owners.get.rent.title` | Rent | అద్దె | |
+| `owners.get.rent.text` | Pending rent at a glance, reminders, and online payments to your bank. | బాకీ అద్దె ఒక్క చూపులో, రిమైండర్లు, మీ బ్యాంకుకు ఆన్‌లైన్ చెల్లింపులు. | |
+| `owners.get.residents.title` | Residents | నివాసితులు | |
+| `owners.get.residents.text` | Move-in with consent, move-out with deductions and their reasons. | అంగీకారంతో చేరిక, కారణాలతో మినహాయింపులతో వెళ్లిపోవడం. | |
+| `owners.get.police.title` | Police verification | పోలీస్ ధృవీకరణ | |
+| `owners.get.police.text` | The resident register the police ask for, ready to export. | పోలీసులు అడిగే నివాసితుల రిజిస్టర్, ఎగుమతికి సిద్ధంగా. | |
+| `owners.steps.title` | How listing works | లిస్టింగ్ ఎలా పనిచేస్తుంది | |
+| `owners.steps.1.title` | Add your property | మీ ఆస్తిని జోడించండి | |
+| `owners.steps.1.text` | Rooms, beds, rent, food and photos, in about 15 minutes. | గదులు, బెడ్లు, అద్దె, భోజనం, ఫోటోలు — సుమారు 15 నిమిషాల్లో. | |
+| `owners.steps.2.title` | Get verified | ధృవీకరణ పొందండి | |
+| `owners.steps.2.text` | Upload your documents; our team checks them and your photos. | మీ పత్రాలు అప్‌లోడ్ చేయండి; మా బృందం వాటిని, మీ ఫోటోలను తనిఖీ చేస్తుంది. | |
+| `owners.steps.3.title` | Take visits and bookings | సందర్శనలు, బుకింగ్‌లు తీసుకోండి | |
+| `owners.steps.3.text` | Your listing shows in search with the beds you have available. | మీ ఖాళీ బెడ్లతో మీ లిస్టింగ్ సెర్చ్‌లో కనిపిస్తుంది. | |
+| `owners.pricingLink` | See pricing | ధరలు చూడండి | |
+| `owners.faq.title` | Questions owners ask | యజమానులు అడిగే ప్రశ్నలు | |
+| `owners.shotAlt` | The owner console: {name} | యజమాని కన్సోల్: {name} | |
+| `pricing.title` | Pricing for property owners | ఆస్తి యజమానులకు ధరలు | |
+| `pricing.launch` | No charge while we launch | ప్రారంభ సమయంలో ఎలాంటి ఛార్జీ లేదు | |
+| `pricing.lead` | Listing, visits, bookings, rent and residents are included at no charge while NivasGo launches in Telangana and Andhra Pradesh. | NivasGo తెలంగాణ, ఆంధ్రప్రదేశ్‌లో ప్రారంభమవుతున్న సమయంలో లిస్టింగ్, సందర్శనలు, బుకింగ్‌లు, అద్దె, నివాసితులు — అన్నీ ఛార్జీ లేకుండా. | |
+| `pricing.included` | What's included | ఇందులో ఉన్నవి | |
+| `pricing.inc.1` | Your listing in search, with photos and real availability | ఫోటోలు, నిజమైన ఖాళీలతో సెర్చ్‌లో మీ లిస్టింగ్ | |
+| `pricing.inc.2` | Visits and requests to book, with reminders | రిమైండర్లతో సందర్శనలు, బుకింగ్ అభ్యర్థనలు | |
+| `pricing.inc.3` | Rent tracking and online payments to your bank | అద్దె ట్రాకింగ్, మీ బ్యాంకుకు ఆన్‌లైన్ చెల్లింపులు | |
+| `pricing.inc.4` | Move-ins with consent, move-outs and deposits | అంగీకారంతో చేరికలు, వెళ్లిపోవడాలు, డిపాజిట్లు | |
+| `pricing.inc.5` | The police resident register and compliance reminders | పోలీస్ నివాసితుల రిజిస్టర్, నిబంధనల రిమైండర్లు | |
+| `pricing.inc.6` | Help in Telugu and English | తెలుగు, ఇంగ్లీష్‌లో సహాయం | |
+| `pricing.future` | Any future pricing will be published on this page before it applies. | భవిష్యత్తులో ధరలు ఉంటే, అవి అమల్లోకి రాకముందే ఈ పేజీలో ప్రచురిస్తాం. | |
+| `pricing.note` | Note from NivasGo: {note} | NivasGo నుండి గమనిక: {note} | |
+| `app.title` | The NivasGo app for property owners | ఆస్తి యజమానుల కోసం NivasGo యాప్ | |
+| `app.lead` | Your bed map, move-ins, rent and requests on your phone, in Telugu or English, even with a weak signal. | మీ బెడ్ మ్యాప్, చేరికలు, అద్దె, అభ్యర్థనలు మీ ఫోన్‌లో — తెలుగు లేదా ఇంగ్లీష్‌లో, సిగ్నల్ బలహీనంగా ఉన్నా. | |
+| `app.soon` | Coming soon | త్వరలో | |
+| `app.storesSoon` | The app is coming to the App Store and Google Play. Until then, use the owner console on the web. | యాప్ త్వరలో App Store, Google Playలో వస్తుంది. అప్పటి వరకు వెబ్‌లో యజమాని కన్సోల్ వాడండి. | |
+| `app.openConsole` | Open the owner console | యజమాని కన్సోల్ తెరవండి | |
+| `app.features` | What the app does | యాప్ ఏం చేస్తుంది | |
+| `app.f.beds` | See every bed and who is in it, and mark beds available. | ప్రతి బెడ్, అందులో ఎవరున్నారో చూడండి; బెడ్లను ఖాళీగా గుర్తించండి. | |
+| `app.f.requests` | Answer visit and booking requests as they come in. | సందర్శన, బుకింగ్ అభ్యర్థనలకు వచ్చిన వెంటనే స్పందించండి. | |
+| `app.f.movein` | Move residents in with their consent code, at the front desk. | ఫ్రంట్ డెస్క్ వద్దే అంగీకార కోడ్‌తో నివాసితులను చేర్చండి. | |
+| `app.f.rent` | Record rent and send reminders. | అద్దెను నమోదు చేయండి, రిమైండర్లు పంపండి. | |
+| `app.f.offline` | Keeps working offline and syncs when you are back online. | ఆఫ్‌లైన్‌లోనూ పనిచేస్తుంది, ఆన్‌లైన్ రాగానే సింక్ అవుతుంది. | |
+| `app.shotAlt` | The NivasGo app: {name} | NivasGo యాప్: {name} | |
+| `app.store.apple` | App Store | App Store | |
+| `app.store.google` | Google Play | Google Play | |
+| `legal.toc` | On this page | ఈ పేజీలో | |
+| `legal.summaryTitle` | Summary in plain words | సరళమైన మాటల్లో సారాంశం | |
+| `legal.summaryNote` | This summary helps you read the document; the full text below is what applies. | ఈ సారాంశం చదవడానికి సహాయం మాత్రమే; కింద ఉన్న పూర్తి పాఠమే వర్తిస్తుంది. | |
+| `legal.print` | Print | ప్రింట్ | |
+| `legal.downloadPdf` | Download PDF | PDF డౌన్‌లోడ్ | |
+| `legal.pdfHint` | Opens the print window: choose “Save as PDF”. | ప్రింట్ విండో తెరుచుకుంటుంది: “Save as PDF” ఎంచుకోండి. | |
+| `legal.sectionLink` | Link to this section | ఈ విభాగానికి లింక్ | |
+| `legal.terms.summary.1` | NivasGo helps you find a place to live and helps owners run theirs; each place is run by its owner. | NivasGo మీకు నివాసం వెతకడంలో, యజమానులకు వారి నివాసాన్ని నడపడంలో సహాయపడుతుంది; ప్రతి నివాసాన్ని దాని యజమానే నడుపుతారు. | |
+| `legal.terms.summary.2` | Sending a request costs nothing. You pay the booking amount only after the owner accepts. | అభ్యర్థన పంపడానికి ఖర్చు లేదు. యజమాని అంగీకరించాకే బుకింగ్ మొత్తం చెల్లిస్తారు. | |
+| `legal.terms.summary.3` | Payments go through a licensed payment gateway to the owner; NivasGo never holds your payment. | చెల్లింపులు లైసెన్స్ ఉన్న పేమెంట్ గేట్‌వే ద్వారా యజమానికి వెళ్తాయి; NivasGo మీ డబ్బును ఉంచుకోదు. | |
+| `legal.terms.summary.4` | Owners must keep listings accurate, run their property lawfully and give a reason when they decline. | యజమానులు లిస్టింగ్‌ను ఖచ్చితంగా ఉంచాలి, ఆస్తిని చట్టబద్ధంగా నడపాలి, తిరస్కరిస్తే కారణం చెప్పాలి. | |
+| `legal.terms.summary.5` | Only people who stayed can review, and every removed review comes with a reason. | ఉన్నవారే సమీక్షించగలరు; తొలగించిన ప్రతి సమీక్షకూ కారణం ఉంటుంది. | |
+| `legal.privacy.summary.1` | We collect only what we need to run NivasGo and keep residents safe. | NivasGo నడపడానికి, నివాసితుల భద్రతకు అవసరమైనంత మాత్రమే సేకరిస్తాం. | |
+| `legal.privacy.summary.2` | Public pages never show an address, an exact location or anyone's personal details. | పబ్లిక్ పేజీలు చిరునామా, ఖచ్చితమైన ప్రదేశం, ఎవరి వ్యక్తిగత వివరాలూ చూపవు. | |
+| `legal.privacy.summary.3` | Your mobile number reaches an owner only after they accept your request. | యజమాని మీ అభ్యర్థనను అంగీకరించాకే మీ మొబైల్ నంబర్ వారికి చేరుతుంది. | |
+| `legal.privacy.summary.4` | Police and officials see resident details only through an approved, time-limited request, and we publish the numbers. | పోలీసులు, అధికారులు ఆమోదించిన, పరిమిత కాల అభ్యర్థన ద్వారానే నివాసితుల వివరాలు చూస్తారు; ఆ సంఖ్యలను మేము ప్రచురిస్తాం. | |
+| `legal.privacy.summary.5` | You can download your data or ask us to delete it from your account. | మీ ఖాతా నుండి మీ డేటాను డౌన్‌లోడ్ చేయవచ్చు లేదా తొలగించమని అడగవచ్చు. | |
+| `legal.refunds.summary.1` | The booking amount is paid only after the owner accepts. | యజమాని అంగీకరించాకే బుకింగ్ మొత్తం చెల్లిస్తారు. | |
+| `legal.refunds.summary.2` | If the owner declines or cancels after you paid, you get it back in full. | మీరు చెల్లించాక యజమాని తిరస్కరించినా, రద్దు చేసినా, పూర్తిగా తిరిగి వస్తుంది. | |
+| `legal.refunds.summary.3` | Rent and the deposit are agreed between you and the owner; NivasGo does not hold deposits. | అద్దె, డిపాజిట్ మీకూ యజమానికీ మధ్య ఒప్పందం; NivasGo డిపాజిట్లు ఉంచుకోదు. | |
+| `legal.refunds.summary.4` | At move-out, every deduction from your deposit comes with a reason you can see. | వెళ్లిపోయేటప్పుడు డిపాజిట్ నుండి ప్రతి మినహాయింపుకూ మీకు కనిపించే కారణం ఉంటుంది. | |
+| `legal.grievance.appointing` | Being appointed. Write to us through Contact us meanwhile. | నియామకం జరుగుతోంది. అప్పటి వరకు “మమ్మల్ని సంప్రదించండి” ద్వారా రాయండి. | |
+| `legal.grievance.toConfirm` | To confirm with counsel | న్యాయ సలహాదారుతో నిర్ధారించాల్సి ఉంది | |
+| `legal.grievance.cardTitle` | Grievance officer | ఫిర్యాదుల అధికారి | |
+| `legal.grievance.whenTitle` | When to write to the grievance officer | ఫిర్యాదుల అధికారికి ఎప్పుడు రాయాలి | |
+| `tp.month` | Month | నెల | |
+| `tp.kpi.received` | Requests received | వచ్చిన అభ్యర్థనలు | |
+| `tp.kpi.approved` | Approved | ఆమోదించినవి | |
+| `tp.kpi.people` | People whose details were shown | వివరాలు చూపించిన వ్యక్తులు | |
+| `tp.kpi.median` | Median hours to approval | ఆమోదానికి మధ్యస్థ గంటలు | |
+| `tp.noneMonth` | No requests from authorities in {month}. | {month}లో అధికారుల నుండి ఎలాంటి అభ్యర్థనలూ రాలేదు. | |
+| `tp.showAll` | Show all figures | అన్ని సంఖ్యలు చూపించు | |
+| `tp.rulesTitle` | The rules | నియమాలు | |
+| `tp.allFigures` | All figures for {month} | {month} అన్ని సంఖ్యలు | |
 | `help.a.schedule-a-visit.title` | How do I schedule a visit? | సందర్శన ఎలా షెడ్యూల్ చేయాలి? | |
 | `help.a.schedule-a-visit.summary` | Pick a day and time on the listing and send it. You pay nothing; the owner confirms or suggests another time. | లిస్టింగ్‌లో రోజు, సమయం ఎంచుకుని పంపండి. ఏమీ చెల్లించనక్కర్లేదు; యజమాని నిర్ధారిస్తారు లేదా వేరే సమయం సూచిస్తారు. | |
 | `help.a.request-to-book.title` | How does Request to book work? | Request to book ఎలా పనిచేస్తుంది? | |
