@@ -54,7 +54,9 @@ test("search: suggestions, locality results, filters, sort, map", async ({ page 
   const more = page.getByRole("dialog", { name: en("filters.title") });
   await more.getByLabel(en("filters.rentMin")).fill("9000");
   await more.getByLabel(en("filters.rentMax")).fill("5000");
-  await more.getByRole("button", { name: en("filters.apply") }).click();
+  await more
+    .getByRole("button", { name: /^Show (\d+ places|1 place|results)$|^No places match$/ })
+    .click();
   await expect(more.getByRole("alert")).toHaveText(en("filters.rentInvalid"));
   await page.keyboard.press("Escape");
 
