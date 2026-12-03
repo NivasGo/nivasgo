@@ -202,7 +202,7 @@ test("emails", async ({ browser }) => {
   ).newPage();
   const seen = new Set<string>();
   for (const m of list.messages) {
-    const key = m.Subject.split(" · ")[0]!.replace(/[^a-z0-9_.\[\]-]/gi, "");
+    const key = m.Subject.split(" · ")[0]!.replace(/[^a-z0-9_.-]/gi, "");
     if (seen.has(key)) continue;
     seen.add(key);
     await page.goto(`${mailpit}/view/${m.ID}.html`);
@@ -217,7 +217,7 @@ test("emails", async ({ browser }) => {
     });
     if (seen.size === 0) console.log("email images:", images.join(", "));
     await page.screenshot({
-      path: `${outDir}${prefix}-email-${key.replace(/[\[\]]/g, "")}.jpg`,
+      path: `${outDir}${prefix}-email-${key}.jpg`,
       type: "jpeg",
       quality: 72,
       fullPage: true,

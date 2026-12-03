@@ -397,7 +397,7 @@ def test_cities_localities_and_sitemap(client, db, op):
     assert client.get("/v1/public/cities/nowhere/localities").json()["code"] == "city_not_found"
 
     sm = client.get("/v1/public/sitemap").json()
-    assert sm["cities"] == ["hyderabad", "vijayawada"]
+    assert sm["cities"] == ["hyderabad", "vijayawada", "visakhapatnam"]
     assert {(loc["slug"], tuple(loc["genders"])) for loc in sm["localities"]} == \
         {("gachibowli", ("girls",)), ("kondapur", ("boys",))}
     assert len(sm["listings"]) == 2   # stale listing not in the sitemap
