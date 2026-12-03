@@ -27,7 +27,7 @@ const FEATURES: { key: string; icon: IconName }[] = [
 const SHOTS: { file: string; name: MessageKey }[] = [
   { file: "app-owner-home", name: "oc.nav.dashboard" },
   { file: "app-owner-beds", name: "oc.nav.beds" },
-  { file: "app-owner-residents", name: "oc.nav.residents" },
+  { file: "app-owner-requests", name: "owner.requestsTitle" },
 ];
 
 /**
