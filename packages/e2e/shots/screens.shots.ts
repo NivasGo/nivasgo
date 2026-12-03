@@ -65,6 +65,11 @@ type Screen = { name: string; open: (page: Page) => Promise<void> };
 const publicScreens: Screen[] = [
   { name: "home", open: (p) => p.goto(`${WEB_URL}/`).then(() => undefined) },
   { name: "search", open: (p) => p.goto(`${WEB_URL}/search?q=Madhapur`).then(() => undefined) },
+  { name: "help", open: (p) => p.goto(`${WEB_URL}/help`).then(() => undefined) },
+  {
+    name: "help-article",
+    open: (p) => p.goto(`${WEB_URL}/help/booking-amount`).then(() => undefined),
+  },
   { name: "not-found", open: (p) => p.goto(`${WEB_URL}/no-such-page`).then(() => undefined) },
   // With the local API stopped (docker stop nivasgo-local-api-1): a listing page shows the error boundary.
   {
