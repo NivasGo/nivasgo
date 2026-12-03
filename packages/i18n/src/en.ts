@@ -1840,37 +1840,37 @@ export const en = {
   "legal.contact":
     "Questions or complaints: write to our Grievance officer (see the Grievance officer page).",
   "legal.terms.intro":
-    "These terms apply to everyone who uses NivasGo: people looking for a bed, residents, and PG owners and their teams.",
+    "These terms apply to everyone who uses NivasGo: people looking for a bed, residents, and property owners and their teams.",
   "legal.privacy.intro":
     "This policy explains what personal data NivasGo collects, why, who can see it, how long we keep it, and your rights under the Digital Personal Data Protection Act, 2023.",
   "legal.refunds.intro": "How booking amounts are refunded, and how rent and deposits are handled.",
   "legal.terms.s1.h": "Who we are",
   "legal.terms.s1.p":
-    "NivasGo is an online platform that helps people find beds in PGs and hostels in Telangana and Andhra Pradesh, and helps owners run them. NivasGo does not own or run any PG. Each listing is run by its owner (the operator), who is responsible for the PG, its rooms, its rules and its rent.",
+    "NivasGo is an online platform that helps people find beds in places to live in Telangana and Andhra Pradesh, and helps owners run them. NivasGo does not own or run any property. Each listing is run by its owner (the operator), who is responsible for the property, its rooms, its rules and its rent.",
   "legal.terms.s2.h": "Your account",
   "legal.terms.s2.p":
     "One account belongs to one mobile number. You must be 18 or older, give true details and keep your login codes and password to yourself. Tell us at once if you think someone else used your account. You can download your data or ask us to delete your account at any time from Account.",
   "legal.terms.s3.h": "Listings and availability",
   "legal.terms.s3.p":
-    "Owners describe their PGs and keep rooms, rent and photos up to date. Beds shown as Available come from the owner's own records of who lives where; owners must confirm them regularly, and a listing that is not confirmed for 7 days is hidden from search. A Verified badge means our team checked the documents listed with the badge and the reason; it is not a guarantee about the PG.",
+    "Owners describe their properties and keep rooms, rent and photos up to date. Beds shown as Available come from the owner's own records of who lives where; owners must confirm them regularly, and a listing that is not confirmed for 7 days is hidden from search. A Verified badge means our team checked the documents listed with the badge and the reason; it is not a guarantee about the property.",
   "legal.terms.s4.h": "Schedule visit and Request to book",
   "legal.terms.s4.p":
-    "You can schedule a visit or send a request to book. The owner may accept, decline (with a reason) or propose a new time. When an owner accepts a request to book, the bed is held for you until the time shown, and a booking amount is due. The PG's address and phone are shared with you only after the owner accepts; your mobile number is shared with the owner only then too.",
+    "You can schedule a visit or send a request to book. The owner may accept, decline (with a reason) or propose a new time. When an owner accepts a request to book, the bed is held for you until the time shown, and a booking amount is due. The property's address and phone are shared with you only after the owner accepts; your mobile number is shared with the owner only then too.",
   "legal.terms.s5.h": "Payments",
   "legal.terms.s5.p":
     "Online payments go through a licensed payment gateway and are settled directly to the owner's account. NivasGo never holds tenants' payments in its own account. The booking amount is adjusted against your first month's rent. Receipts are issued for every payment recorded. Refunds follow the Refunds and cancellations page.",
   "legal.terms.s6.h": "Owners' duties",
   "legal.terms.s6.p":
-    "Owners must run their PG lawfully: keep the resident register required by the police, get each resident's consent at move-in, record only a masked ID number, keep their compliance documents valid, state the rent and deposit honestly and give a reason for every deposit deduction. Owners are responsible for their wardens and staff on NivasGo.",
+    "Owners must run their property lawfully: keep the resident register required by the police, get each resident's consent at move-in, record only a masked ID number, keep their compliance documents valid, state the rent and deposit honestly and give a reason for every deposit deduction. Owners are responsible for their wardens and staff on NivasGo.",
   "legal.terms.s7.h": "Reviews",
   "legal.terms.s7.p":
-    "Only people who actually stayed can review a PG. Reviews are checked before they are published; a rejected or removed review always comes with a reason. Owners may reply and report a review but cannot edit or delete it. Do not include phone numbers, emails or other people's personal details.",
+    "Only people who actually stayed can review a place. Reviews are checked before they are published; a rejected or removed review always comes with a reason. Owners may reply and report a review but cannot edit or delete it. Do not include phone numbers, emails or other people's personal details.",
   "legal.terms.s8.h": "What is not allowed",
   "legal.terms.s8.p":
     "Do not post false listings or reviews, pretend to be someone else, collect other people's data, harass anyone, try to get around payments, or interfere with NivasGo's security. We may suspend a listing or an account that breaks these terms; we always give the reason, and you can ask the Grievance officer to look at it again.",
   "legal.terms.s9.h": "Our responsibility",
   "legal.terms.s9.p":
-    "We work to keep NivasGo accurate and available, but owners provide the listing details and run the PGs. To the extent the law allows, NivasGo is not responsible for an owner's acts, for the condition of a PG, or for losses that come from information an owner or another user gave. Nothing here limits rights you have under Indian consumer law.",
+    "We work to keep NivasGo accurate and available, but owners provide the listing details and run the properties. To the extent the law allows, NivasGo is not responsible for an owner's acts, for the condition of a property, or for losses that come from information an owner or another user gave. Nothing here limits rights you have under Indian consumer law.",
   "legal.terms.s10.h": "Law and changes",
   "legal.terms.s10.p":
     "These terms are governed by the laws of India, and the courts at Hyderabad have jurisdiction. When we change these terms we show the new version and its date here and ask you to accept it before you continue.",
@@ -1882,10 +1882,10 @@ export const en = {
     "To run your account and log you in; to show listings and handle visits, requests to book, payments and receipts; to help owners keep the records the law requires; to send you the messages you need (SMS, WhatsApp, email, app alerts); to keep NivasGo safe and prevent fraud. We do not sell your data and we do not use it for advertising.",
   "legal.privacy.s3.h": "Consent",
   "legal.privacy.s3.p":
-    "We process your personal data with your consent, which you give when you create an account or when a PG moves you in, and for the legitimate uses the Digital Personal Data Protection Act, 2023 allows (for example, keeping records the law requires). We record which version of this policy you accepted and when. You can withdraw consent at any time; some records must still be kept by law.",
+    "We process your personal data with your consent, which you give when you create an account or when an owner moves you in, and for the legitimate uses the Digital Personal Data Protection Act, 2023 allows (for example, keeping records the law requires). We record which version of this policy you accepted and when. You can withdraw consent at any time; some records must still be kept by law.",
   "legal.privacy.s4.h": "Who sees what",
   "legal.privacy.s4.p":
-    "Public pages show only a PG's locality, never its address or exact location. An owner sees your name and request; your mobile number only after they accept. A PG's staff see residents' first names only. Our team sees personal data only when their work needs it, and every such view is recorded. Police and government officials can see resident details only through an approved, time-limited request with a legal reference, and we publish a monthly count of these requests.",
+    "Public pages show only a property's locality, never its address or exact location. An owner sees your name and request; your mobile number only after they accept. A property's staff see residents' first names only. Our team sees personal data only when their work needs it, and every such view is recorded. Police and government officials can see resident details only through an approved, time-limited request with a legal reference, and we publish a monthly count of these requests.",
   "legal.privacy.s5.h": "Service providers",
   "legal.privacy.s5.p":
     "We use providers who process data on our behalf, under contract: cloud hosting and file storage (Amazon Web Services in India, Cloudflare), SMS, WhatsApp and email delivery, app notifications, maps and payment gateways. They may use the data only to provide their service to us.",
@@ -1912,7 +1912,7 @@ export const en = {
     "Refunds go back to the same payment method. Banks and the payment gateway usually take 5 to 7 working days to show it in your account.",
   "legal.refunds.s4.h": "Rent and deposit",
   "legal.refunds.s4.p":
-    "Rent and the security deposit are agreed between you and the PG. NivasGo does not hold deposits. At move-out the owner records the refund and every deduction with its reason, and you can see them in NivasGo.",
+    "Rent and the security deposit are agreed between you and the owner. NivasGo does not hold deposits. At move-out the owner records the refund and every deduction with its reason, and you can see them in NivasGo.",
   "legal.refunds.s5.h": "If something is wrong",
   "legal.refunds.s5.p":
     "Use Report a problem on the booking in Bookings & visits, or write to the Grievance officer. We reply with what we found and what was done.",
