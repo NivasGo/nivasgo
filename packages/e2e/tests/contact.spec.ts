@@ -42,7 +42,7 @@ test("a bad contact is explained, not sent", async ({ page }) => {
   await page.getByLabel(en("contact.contact")).fill("12345");
   await page.getByLabel(en("contact.message")).fill("Testing the contact form validation here.");
   await page.getByRole("button", { name: en("contact.send") }).click();
-  await expect(page.getByRole("alert")).toHaveText(en("contact.contactInvalid"));
+  await expect(page.locator("form").getByRole("alert")).toHaveText(en("contact.contactInvalid"));
 });
 
 test("the grievance form makes a grievance ticket", async ({ page }) => {
