@@ -8,20 +8,26 @@ import { en, loginWithOtp, useEnglish } from "../tests/helpers";
 
 // Evidence screenshots for PR descriptions (docs/PLAYBOOK.md H1): each screen at 1440 px and 390 px.
 // SHOT_PREFIX names the set (local-fresh-before / local-fresh-after); SHOT_SCREENS limits it to a
-// comma-separated list of screen names. See playwright.shots.config.ts.
+// comma-separated list of screen names. SHOT_SIZES (e.g. "1366x768,390x844") shoots the public screens at
+// those exact viewports instead, first screen only (what fits on the screen), named <screen>-<w>x<h>.
+// See playwright.shots.config.ts.
 
 const prefix = process.env.SHOT_PREFIX ?? "local-fresh";
 const only = (process.env.SHOT_SCREENS ?? "").split(",").filter(Boolean);
 const outDir = fileURLToPath(new URL("../../../.shots/", import.meta.url));
 mkdirSync(outDir, { recursive: true });
 const WIDTHS = [1440, 390] as const;
+const SIZES = (process.env.SHOT_SIZES ?? "")
+  .split(",")
+  .filter(Boolean)
+  .map((s) => s.split("x").map(Number) as [number, number]);
 
 const composeFile = fileURLToPath(
   new URL("../../../infra/docker-compose.railway.yml", import.meta.url),
 );
 const project = process.env.SHOT_COMPOSE_PROJECT ?? "nivasgo-local";
 
-async function shoot(page: Page, name: string): Promise<void> {
+async function shoot(page: Page, name: string, viewportOnly = false): Promise<void> {
   await page.waitForLoadState("networkidle").catch(() => undefined);
   // Lazy images below the fold: scroll through once so the full-page shot has them.
   await page.evaluate(async () => {
@@ -32,18 +38,18 @@ async function shoot(page: Page, name: string): Promise<void> {
     window.scrollTo(0, 0);
   });
   await page.waitForTimeout(300);
-  const width = page.viewportSize()?.width ?? 0;
+  const { width = 0, height = 0 } = page.viewportSize() ?? {};
   await page.screenshot({
-    path: `${outDir}${prefix}-${name}-${width}.jpg`,
+    path: `${outDir}${prefix}-${name}-${viewportOnly ? `${width}x${height}` : width}.jpg`,
     type: "jpeg",
     quality: 72,
-    fullPage: true,
+    fullPage: !viewportOnly,
   });
 }
 
-async function newPage(browser: Browser, width: number): Promise<Page> {
+async function newPage(browser: Browser, width: number, height?: number): Promise<Page> {
   const context = await browser.newContext({
-    viewport: { width, height: width > 600 ? 900 : 844 },
+    viewport: { width, height: height ?? (width > 600 ? 900 : 844) },
     deviceScaleFactor: 1,
     isMobile: width < 600,
     hasTouch: width < 600,
@@ -100,6 +106,15 @@ const publicScreens: Screen[] = [
 for (const screen of publicScreens) {
   test(`public: ${screen.name}`, async ({ browser }) => {
     test.skip(!want(screen.name));
+    if (SIZES.length) {
+      for (const [width, height] of SIZES) {
+        const page = await newPage(browser, width, height);
+        await screen.open(page);
+        await shoot(page, screen.name, true);
+        await page.context().close();
+      }
+      return;
+    }
     for (const width of WIDTHS) {
       const page = await newPage(browser, width);
       await screen.open(page);

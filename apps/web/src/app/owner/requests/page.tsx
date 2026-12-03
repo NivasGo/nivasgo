@@ -64,7 +64,7 @@ export default async function OwnerRequestsPage({
           }
         />
       ) : (
-        <div className="flex max-w-[960px] flex-col gap-3">
+        <div className="flex max-w-[60rem] flex-col gap-3">
           {data.items.map((item) => (
             <OwnerRequestCard
               key={`${item.kind}-${item.id}-${item.status}`}

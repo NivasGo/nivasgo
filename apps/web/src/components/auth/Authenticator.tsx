@@ -11,7 +11,7 @@ import {
 } from "@/app/account/actions";
 
 const input =
-  "h-11 w-full max-w-[220px] rounded-control border border-line-input px-3 text-body tracking-[0.2em]";
+  "h-11 w-full max-w-[13.75rem] rounded-control border border-line-input px-3 text-body tracking-[0.2em]";
 const primary =
   "flex h-11 items-center self-start rounded-chip bg-ink px-4 font-semibold text-surface disabled:opacity-60 hover:bg-ink-hover";
 const secondary =

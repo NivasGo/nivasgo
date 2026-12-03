@@ -20,7 +20,7 @@ export function AuthShell({
   return (
     <div className="min-h-dvh bg-surface-subtle">
       <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 sm:px-6">
+        <div className="page flex h-header items-center justify-between">
           <Link href="/" className="no-underline">
             <Logo />
           </Link>

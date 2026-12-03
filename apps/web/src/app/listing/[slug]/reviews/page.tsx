@@ -34,7 +34,7 @@ export default async function ListingReviewsPage({ params, searchParams }: P) {
 
   return (
     <PublicShell locale={locale} city={l.city_slug}>
-      <div className="mx-auto flex max-w-[820px] flex-col gap-5 px-4 py-6 sm:px-6">
+      <div className="mx-auto flex max-w-[51.25rem] flex-col gap-5 px-4 py-6 sm:px-6">
         <Link href={`/listing/${l.slug}`} className="flex min-h-11 items-center">
           ‹ {t(locale, "request.back")}
         </Link>

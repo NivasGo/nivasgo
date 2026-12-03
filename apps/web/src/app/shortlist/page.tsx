@@ -42,7 +42,7 @@ export default async function ShortlistPage({
     return (
       <PublicShell locale={locale} city={city} tab="shortlist" muted>
         <DeviceShortlist shown={ids} />
-        <div className="mx-auto flex max-w-[960px] flex-col gap-4 px-4 py-6 sm:px-6">
+        <div className="mx-auto flex max-w-[60rem] flex-col gap-4 px-4 py-6 sm:px-6">
           <h1 className="type-h1">{t(locale, "shortlist.title")}</h1>
           <p className="text-ink-muted">{t(locale, "shortlist.deviceNote")}</p>
           <Link
@@ -74,7 +74,7 @@ export default async function ShortlistPage({
 
   return (
     <PublicShell locale={locale} city={city} tab="shortlist" muted>
-      <div className="mx-auto flex max-w-[960px] flex-col gap-4 px-4 py-6 sm:px-6">
+      <div className="mx-auto flex max-w-[60rem] flex-col gap-4 px-4 py-6 sm:px-6">
         <h1 className="type-h1">{t(locale, "shortlist.title")}</h1>
         {!data ? (
           <p role="alert" className="text-ink-muted">

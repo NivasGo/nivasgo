@@ -99,7 +99,7 @@ export function PlaceCard({
     .join(", ");
   return (
     <article className="relative flex h-full flex-col">
-      <div className="relative h-[230px] overflow-hidden rounded-photo bg-surface-subtle">
+      <div className="relative h-[14.375rem] overflow-hidden rounded-photo bg-surface-subtle">
         <Link href={href} tabIndex={-1} aria-hidden="true">
           <Cover card={card} locale={locale} className="" />
         </Link>
@@ -172,7 +172,7 @@ export function ResultRow({
     .join(" · ");
   return (
     <article className="flex flex-col gap-3 rounded-card border border-line bg-surface p-3 sm:flex-row sm:gap-4">
-      <div className="relative aspect-[4/3] shrink-0 overflow-hidden rounded-control bg-surface-subtle sm:aspect-auto sm:h-[186px] sm:w-[248px]">
+      <div className="relative aspect-[4/3] shrink-0 overflow-hidden rounded-control bg-surface-subtle sm:aspect-auto sm:h-[11.625rem] sm:w-[15.5rem]">
         <Link href={href} tabIndex={-1} aria-hidden="true">
           <Cover card={card} locale={locale} className="" />
         </Link>
@@ -210,7 +210,7 @@ export function ResultRow({
           {card.last_verified_at && ` · ${freshnessText(locale, card.last_verified_at)}`}
         </span>
       </div>
-      <div className="flex shrink-0 flex-row items-end justify-between gap-1 border-line sm:w-[180px] sm:flex-col sm:border-l sm:pl-4">
+      <div className="flex shrink-0 flex-row items-end justify-between gap-1 border-line sm:w-[11.25rem] sm:flex-col sm:border-l sm:pl-4">
         <div className="flex flex-col sm:mt-auto sm:items-end">
           <span className="text-small text-ink-muted">{t(locale, "search.startsFrom")}</span>
           {card.rent_from_paise != null && (

@@ -144,12 +144,12 @@ export function BedMapView({
                           setSelected({ bed: b, room });
                           setError(null);
                         }}
-                        className={`relative flex h-14 min-w-[64px] flex-col items-center justify-center rounded-card border-[1.5px] px-2 ${STYLE[b.status]} ${
+                        className={`relative flex h-14 min-w-[4rem] flex-col items-center justify-center rounded-card border-[1.5px] px-2 ${STYLE[b.status]} ${
                           bed?.bed_id === b.bed_id ? "ring-[3px] ring-ink" : ""
                         }`}
                       >
                         <b>{b.label}</b>
-                        <span className="max-w-[88px] truncate text-small">{text}</span>
+                        <span className="max-w-[5.5rem] truncate text-small">{text}</span>
                         {(b.pending_rent_paise ?? 0) > 0 && (
                           <span
                             aria-hidden
@@ -165,7 +165,7 @@ export function BedMapView({
         </section>
         <aside
           aria-label={tr("oc.selectBed")}
-          className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 xl:sticky xl:top-4 xl:w-[340px]"
+          className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 xl:sticky xl:top-4 xl:w-[21.25rem]"
         >
           {!selected || !bed ? (
             <p className="text-ink-muted">{tr("oc.selectBed")}</p>

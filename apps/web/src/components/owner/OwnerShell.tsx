@@ -125,7 +125,7 @@ export function OwnerShell({
       </nav>
       <main
         id="main"
-        className="mx-auto flex w-full min-w-0 max-w-[1200px] flex-1 flex-col gap-5 p-5 md:p-8"
+        className="mx-auto flex w-full min-w-0 max-w-[75rem] flex-1 flex-col gap-5 p-5 md:p-8"
       >
         {children}
       </main>

@@ -70,7 +70,7 @@ export function AdminShell({
           </nav>
         )}
       </aside>
-      <main className="mx-auto flex w-full min-w-0 max-w-[1200px] flex-1 flex-col gap-4 p-5 md:p-8">
+      <main className="mx-auto flex w-full min-w-0 max-w-[75rem] flex-1 flex-col gap-4 p-5 md:p-8">
         {user && <IdleLogout />}
         <div className="flex items-center justify-between gap-3">
           <p className="rounded-control bg-warn-bg px-3 py-2 text-small text-warn-text">

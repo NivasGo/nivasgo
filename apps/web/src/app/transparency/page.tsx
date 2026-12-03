@@ -26,7 +26,7 @@ export default async function TransparencyPage() {
 
   return (
     <PublicShell locale={locale} city={city}>
-      <div className="mx-auto flex max-w-[860px] flex-col gap-4 px-4 py-8 sm:px-6">
+      <div className="mx-auto flex max-w-[53.75rem] flex-col gap-4 px-4 py-8 sm:px-6">
         <h1 className="type-h1">{t(locale, "tp.title")}</h1>
         <p className="text-ink-muted">{t(locale, "tp.intro")}</p>
         <ul className="flex flex-col gap-1 text-ink-muted">

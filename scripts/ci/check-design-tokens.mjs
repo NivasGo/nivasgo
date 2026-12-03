@@ -5,6 +5,7 @@
 //   node scripts/ci/check-design-tokens.mjs              check the apps
 //   node scripts/ci/check-design-tokens.mjs --self-test  prove each rule catches a planted case
 //
+// Lengths in Tailwind classes are rem (px only for border/ring/outline widths).
 // Allowed: Tailwind token classes (bg-ink, text-small, type-h2), var(--color-*) / var(--font-*) /
 // var(--text-*), and the tokens object (color.ink, tokens.type.body) in TypeScript. There is no
 // "ignore" comment: a new colour or size is a new token.
@@ -36,6 +37,11 @@ const RULES = [
     id: "font-size",
     why: "a font size: use a type token (text-body, type-h2, tokens.type.*)",
     re: /\btext-\[(?:length:)?\d|font-size\s*:(?!\s*var\(--)[^;}]+|\bfontSize\s*(?::|=\{?["\x27]?)\s*\d/g,
+  },
+  {
+    id: "px-length",
+    why: "a px length in a Tailwind class: use rem (zoom and OS text size must work); px only for borders",
+    re: /(?<![\w-])(?!(?:[a-z]+:)*(?:border|ring|outline|shadow|divide)(?![a-z]))(?:[a-z]+:)*[a-z][a-z0-9-]*-\[[^\]\s"'`]*\dpx/g,
   },
   {
     id: "font-family",
@@ -74,11 +80,13 @@ function selfTest() {
     "named-colour": '<Icon color="white" />',
     "arbitrary-colour": '<p className="text-[#C9D2DD]">',
     "font-size": '<h1 className="text-[22px] font-semibold">',
+    "px-length": '<div className="md:h-[560px] max-w-[640px]">',
     "font-family": "font-family: Inter, sans-serif;",
   };
   const extra = {
     "font-size": ["fontSize: 15,", "  font-size: 14px;", '<text fontSize="14">'],
     "font-family": ['fontFamily: "Inter_400Regular",', '<p className="font-[Sora]">'],
+    "px-length": ['<dialog className="w-[min(360px,100vw)]">', '<div className="grid-cols-[1fr_380px]">'],
   };
   const clean = [
     '<p className="bg-ink text-small text-ink-muted type-h2">',
@@ -87,6 +95,7 @@ function selfTest() {
     "style={{ color: color.ink, fontSize: tokens.type.body.size }}",
     'href="#reviews"',
     "&#8377;",
+    '<div className="border-l-[3px] ring-[3px] border-[1.5px] max-w-[40rem]">',
   ];
   let ok = true;
   for (const [rule, sample] of Object.entries(planted)) {

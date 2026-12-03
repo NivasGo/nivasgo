@@ -37,7 +37,7 @@ export default async function PayLinkPage({ params }: { params: Promise<{ token:
 
   return (
     <PublicShell locale={locale} city={await getCity()}>
-      <div className="mx-auto flex max-w-[480px] flex-col gap-4 px-4 py-10">
+      <div className="mx-auto flex max-w-[30rem] flex-col gap-4 px-4 py-10">
         <h1 className="type-h1">
           {t(locale, link.purpose === "rent" ? "pay.title" : "pay.titleDeposit")}
         </h1>

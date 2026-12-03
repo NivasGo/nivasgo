@@ -80,7 +80,7 @@ export default async function ResidentsPage({
             />
           ) : (
             <div className="overflow-x-auto rounded-card border border-line bg-surface">
-              <table className="data-table min-w-[720px]">
+              <table className="data-table min-w-[45rem]">
                 <thead>
                   <tr className="bg-surface-subtle text-left text-small text-ink-muted">
                     {(
@@ -180,7 +180,7 @@ export default async function ResidentsPage({
           )}
         </div>
         {detail.data && (
-          <div className="xl:w-[420px]">
+          <div className="xl:w-[26.25rem]">
             <ResidentPanel d={detail.data} locale={locale} />
           </div>
         )}

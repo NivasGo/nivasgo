@@ -38,63 +38,71 @@ export const tokens = {
   },
   "type": {
     "display": {
-      "size": 40,
-      "lineHeight": 44,
-      "desktopSize": 64,
-      "desktopLineHeight": 66,
+      "size": 34,
+      "lineHeight": 36,
+      "web": "min(clamp(2.125rem, 1.1rem + 2.6vw, 4rem), 6.4vh)",
+      "webLineHeight": 1.05,
+      "maxSize": 64,
       "heading": true,
       "stretch": 112
     },
     "h1": {
-      "size": 30,
-      "lineHeight": 36,
-      "desktopSize": 44,
-      "desktopLineHeight": 50,
+      "size": 28,
+      "lineHeight": 32,
+      "web": "clamp(1.75rem, 1.2rem + 1.6vw, 2.75rem)",
+      "webLineHeight": 1.15,
+      "maxSize": 44,
       "heading": true,
       "stretch": 108
     },
     "h2": {
-      "size": 26,
-      "lineHeight": 32,
-      "desktopSize": 34,
-      "desktopLineHeight": 40,
+      "size": 24,
+      "lineHeight": 30,
+      "web": "clamp(1.5rem, 1.1rem + 1.2vw, 2.125rem)",
+      "webLineHeight": 1.2,
+      "maxSize": 34,
       "heading": true,
       "stretch": 108
     },
     "h3": {
-      "size": 20,
-      "lineHeight": 26,
-      "desktopSize": 22,
-      "desktopLineHeight": 28,
+      "size": 18,
+      "lineHeight": 24,
+      "web": "clamp(1.125rem, 1rem + 0.4vw, 1.375rem)",
+      "webLineHeight": 1.3,
+      "maxSize": 22,
       "heading": true,
       "stretch": 106
     },
     "lead": {
-      "size": 17,
-      "lineHeight": 26,
-      "desktopSize": 18,
-      "desktopLineHeight": 28,
+      "size": 16,
+      "lineHeight": 25,
+      "web": "clamp(1rem, 0.95rem + 0.3vw, 1.125rem)",
+      "webLineHeight": 1.55,
+      "maxSize": 18,
       "heading": false
     },
     "body": {
       "size": 16,
       "lineHeight": 24,
-      "desktopSize": 16,
-      "desktopLineHeight": 24,
+      "web": "1rem",
+      "webLineHeight": 1.5,
+      "maxSize": 16,
       "heading": false
     },
     "small": {
       "size": 14,
       "lineHeight": 20,
-      "desktopSize": 14,
-      "desktopLineHeight": 20,
+      "web": "0.875rem",
+      "webLineHeight": 1.43,
+      "maxSize": 14,
       "heading": false
     },
     "label": {
       "size": 13,
       "lineHeight": 18,
-      "desktopSize": 13,
-      "desktopLineHeight": 18,
+      "web": "0.8125rem",
+      "webLineHeight": 1.38,
+      "maxSize": 13,
       "heading": false,
       "weight": 600
     }
@@ -127,11 +135,10 @@ export const tokens = {
     "telugu": 1.6
   },
   "layout": {
-    "container": 1280,
-    "gutter": 56,
     "gutterMobile": 20,
     "grid": 8
   },
+  "maxFontScale": 1.3,
   "minFontSize": 13,
   "touchTarget": 44
 } as const;
