@@ -536,9 +536,15 @@ export const en = {
   "listing.shortlistHint": "Shortlist places to compare them later.",
   "listing.about": "About this place",
   "notFound.title": "We couldn't find that page",
-  "notFound.body": "The listing may have been removed, or the link is wrong.",
+  "notFound.body":
+    "The page may have moved, or the link has a typo. Start from the home page or search for a place.",
   "notFound.home": "Go to home",
   "error.pageTitle": "Something went wrong",
+  "status.errorBody":
+    "Something on our side didn't work. Try again; if it keeps happening, contact us with the reference below.",
+  "status.tryAgain": "Try again",
+  "status.searchPlaces": "Search places",
+  "status.reference": "Reference",
   "error.city_not_found": "We don't cover this city yet.",
   "error.locality_not_found": "We don't know this locality.",
   "error.landmark_not_found": "We don't know this landmark.",
