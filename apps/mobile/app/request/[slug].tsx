@@ -18,7 +18,7 @@ import { CodeInput, EmailInput, Field, MobileInput, TermsSwitch } from "@/auth-f
 import { publicApi, useApi } from "@/data";
 import { useLocale } from "@/locale";
 import { useSession } from "@/session";
-import { color, font } from "@/theme";
+import { color, font, tokens } from "@/theme";
 import { Button, Chip, StateView, Txt } from "@/ui";
 
 const istDay = (iso: string) =>
@@ -453,10 +453,21 @@ const s = StyleSheet.create({
     minHeight: 48,
     borderWidth: 1,
     borderColor: color["line-input"],
-    borderRadius: 8,
+    borderRadius: tokens.radius.control,
     paddingHorizontal: 12,
     color: color.ink,
   },
-  summary: { backgroundColor: color["surface-subtle"], borderRadius: 10, padding: 12, gap: 4 },
-  guest: { borderWidth: 1, borderColor: color.line, borderRadius: 10, padding: 12, gap: 10 },
+  summary: {
+    backgroundColor: color["surface-subtle"],
+    borderRadius: tokens.radius.control,
+    padding: 12,
+    gap: 4,
+  },
+  guest: {
+    borderWidth: 1,
+    borderColor: color.line,
+    borderRadius: tokens.radius.control,
+    padding: 12,
+    gap: 10,
+  },
 });

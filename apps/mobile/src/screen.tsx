@@ -233,7 +233,7 @@ export const s = StyleSheet.create({
     backgroundColor: color.surface,
     borderWidth: 1,
     borderColor: color.line,
-    borderRadius: 10,
+    borderRadius: tokens.radius.control,
     padding: 12,
     gap: 8,
   },
