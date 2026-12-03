@@ -862,7 +862,8 @@ export const en = {
   "oc.le.electricityUnit": "Rate per unit (₹, optional)",
   "oc.le.visitorsFrom": "Visitors from",
   "oc.le.warden": "A warden lives on site",
-  "error.electricity_terms": "Choose how electricity is charged, and give the monthly amount for a fixed charge.",
+  "error.electricity_terms":
+    "Choose how electricity is charged, and give the monthly amount for a fixed charge.",
   "oc.hours.help":
     "Tenants pick 30-minute slots within these hours. Leave empty for 10 AM–1 PM and 5–8 PM every day.",
   "oc.hours.add": "+ Add hours",

@@ -26,7 +26,7 @@ Register on a DLT portal (Jio, Vodafone Idea "Vilpower", Airtel, BSNL or Tata) a
 | Webhook verify token (you choose)                            | `WA_VERIFY_TOKEN`                                                      | Callback URL `https://api.<domain>/webhooks/whatsapp`.                        |
 | Template: authentication OTP (en, te)                        | `NOTIFICATION_PROVIDER_IDS` (`auth.otp/whatsapp/en`, `/te`)            | Category **Authentication**, copy-code button. Name e.g. `nivasgo_login_otp`. |
 | Template: `availability_check_v1` (en, te)                   | `NOTIFICATION_PROVIDER_IDS` (`availability.weekly_check/whatsapp/...`) | Category Utility; two body variables (property, beds).                        |
-| Template: `availability_out_of_date_v1` (en, te)            | `NOTIFICATION_PROVIDER_IDS` (`availability.out_of_date/whatsapp/...`)  | Category Utility; three body variables (property, days, beds).                |
+| Template: `availability_out_of_date_v1` (en, te)             | `NOTIFICATION_PROVIDER_IDS` (`availability.out_of_date/whatsapp/...`)  | Category Utility; three body variables (property, days, beds).                |
 | Pricing                                                      |                                                                        | Conversation-based charges apply: **paid, confirm before go-live.**           |
 
 ## 3. Email: AWS SES in ap-south-1 (Mumbai)
