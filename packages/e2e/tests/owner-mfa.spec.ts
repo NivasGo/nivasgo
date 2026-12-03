@@ -8,7 +8,9 @@ import { cookieNamed, en, loginWithOtp, useEnglish } from "./helpers";
 // authenticator again at the end, so the test can run repeatedly.
 const OWNER = "+919000010003";
 
-test("owner: add an authenticator, log in on a new device, verify, remove it", async ({ browser }) => {
+test("owner: add an authenticator, log in on a new device, verify, remove it", async ({
+  browser,
+}) => {
   test.setTimeout(180_000); // waits for two fresh 30-second authenticator steps
   clearRateLimits();
   const first = await browser.newContext();
@@ -47,7 +49,7 @@ test("owner: add an authenticator, log in on a new device, verify, remove it", a
 
   await other.getByLabel(en("login.code")).fill("000000");
   await other.getByRole("button", { name: en("login.verify"), exact: true }).click();
-  await expect(other.getByRole("alert")).toHaveText(en("error.totp_invalid"));
+  await expect(other.locator("form [role=alert]")).toHaveText(en("error.totp_invalid"));
   // A fresh 30-second step: the code used to confirm enrolment cannot be replayed.
   await other.waitForTimeout(31_000 - (Date.now() % 30_000));
   await other.getByLabel(en("login.code")).fill(await generate({ secret }));

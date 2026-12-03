@@ -12,6 +12,8 @@
     "build": "turbo run build",
     "test": "turbo run test",
     "e2e": "pnpm --filter @nivasgo/e2e e2e",
+    "test:api:local": "node scripts/local-test.mjs api",
+    "e2e:spec": "node scripts/local-test.mjs e2e",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "gen:api": "pnpm --filter @nivasgo/api gen:openapi && pnpm --filter @nivasgo/api-client generate",

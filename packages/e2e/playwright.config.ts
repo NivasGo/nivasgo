@@ -2,8 +2,10 @@ import { defineConfig, devices } from "@playwright/test";
 import { ADMIN_URL, WEB_URL } from "./stack";
 
 // Smoke tests against the local stack (docs/runbooks/local-dev-windows.md section 6).
-// Locally: start `pnpm dev` first; the running web/admin servers are reused.
-// CI: the stack runs in Docker and the built apps are started here with `next start`.
+// Locally: start `pnpm dev` first; the running web/admin servers are reused. For a fresh, locked run of one
+// spec use `pnpm e2e:spec <spec>` (scripts/local-test.mjs), which sets CI=true.
+// CI: the stack runs in Docker and the built apps are started here with their standalone servers
+// (`pnpm start` -> scripts/start-standalone.mjs), the same server.js the Docker images run.
 const ci = !!process.env.CI;
 const server = (app: "web" | "admin", url: string) => ({
   command: `pnpm --filter @nivasgo/${app} ${ci ? "start" : "dev"}`,

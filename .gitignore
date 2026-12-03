@@ -48,3 +48,7 @@ blob-report/
 
 # Playwright screenshots (copied into docs/screenshots for PRs)
 packages/e2e/screenshots/
+
+# Local test runs (scripts/local-test.mjs): lock file and logs
+.test-run.lock
+.test-runs/
