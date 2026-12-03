@@ -132,6 +132,10 @@ const ownerScreens: Screen[] = [
     open: (p) => p.goto(`${WEB_URL}/owner/residents`).then(() => undefined),
   },
   {
+    name: "owner-listing",
+    open: (p) => p.goto(`${WEB_URL}/owner/listing`).then(() => undefined),
+  },
+  {
     name: "owner-payments",
     open: (p) => p.goto(`${WEB_URL}/owner/payments`).then(() => undefined),
   },
