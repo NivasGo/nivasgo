@@ -26,7 +26,8 @@ IST = ZoneInfo("Asia/Kolkata")
 
 Sort = Literal["relevance", "rent", "distance", "updated", "rating"]
 Gender = Literal["boys", "girls", "coed"]
-Kind = Literal["pg", "hostel", "coliving"]
+# Keys of the property_types table (migration 025); tests/test_property_types.py keeps them in sync.
+PropertyKind = Literal["pg", "hostel", "coliving", "student_housing"]
 
 AMENITIES = ("wifi", "washing_machine", "laundry_service", "housekeeping", "power_backup", "ro_water",
              "hot_water", "cctv", "biometric_entry", "security_guard", "study_table", "wardrobe",
@@ -57,7 +58,7 @@ class SearchFilters:
     anchor: Anchor | None = None
     q: str | None = None
     gender: Gender | None = None
-    kind: Kind | None = None
+    kind: PropertyKind | None = None
     rent_min_paise: int | None = None
     rent_max_paise: int | None = None
     sharing: list[int] = field(default_factory=list)  # 4 means "4 or more"

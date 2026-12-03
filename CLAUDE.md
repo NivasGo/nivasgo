@@ -130,6 +130,9 @@ docs/adr/           Decision records. docs/runbooks/ how-tos. docs/design/ the U
 | **Payments** (owner menu)                      | money                            |
 | **Bookings & visits** (tenant menu)            | my requests                      |
 | **Resident** (owner side)                      | tenant (on owner screens)        |
+| **Place to live** / **property** (umbrella)    | PG / PGs (only as the type name) |
+| **List your property** · **Property owner**    | List your PG · PG owner          |
+| **Move-in** (not a hotel)                      | tonight, stay the night          |
 
 This applies to code too: API paths, fields, DB columns and operation ids use the same words
 (`move_in_date`, `/v1/pending-rent`, `available_beds`). `apps/api/tests/test_health.py` fails if the

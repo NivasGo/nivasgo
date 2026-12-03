@@ -6372,6 +6372,102 @@
         }
       }
     },
+    "/v1/public/property-types": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "List Property Types",
+        "description": "The kinds of place NivasGo lists (PG, hostel, co-living, student housing), labelled, in display order.",
+        "operationId": "list_property_types",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PropertyType"
+                  },
+                  "type": "array",
+                  "title": "Response List Property Types"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/public/cities/{city}/localities": {
       "get": {
         "tags": [
@@ -6865,7 +6961,8 @@
                   "enum": [
                     "pg",
                     "hostel",
-                    "coliving"
+                    "coliving",
+                    "student_housing"
                   ],
                   "type": "string"
                 },
@@ -26436,7 +26533,8 @@
             "enum": [
               "pg",
               "hostel",
-              "coliving"
+              "coliving",
+              "student_housing"
             ],
             "title": "Kind"
           },
@@ -29143,7 +29241,8 @@
             "enum": [
               "pg",
               "hostel",
-              "coliving"
+              "coliving",
+              "student_housing"
             ],
             "title": "Kind"
           },
@@ -29343,7 +29442,8 @@
             "enum": [
               "pg",
               "hostel",
-              "coliving"
+              "coliving",
+              "student_housing"
             ],
             "title": "Kind"
           },
@@ -29678,7 +29778,8 @@
                 "enum": [
                   "pg",
                   "hostel",
-                  "coliving"
+                  "coliving",
+                  "student_housing"
                 ]
               },
               {
@@ -31309,7 +31410,8 @@
             "enum": [
               "pg",
               "hostel",
-              "coliving"
+              "coliving",
+              "student_housing"
             ],
             "title": "Kind",
             "default": "pg"
@@ -34258,6 +34360,50 @@
           "listed"
         ],
         "title": "PropertySummary"
+      },
+      "PropertyType": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "pg",
+              "hostel",
+              "coliving",
+              "student_housing"
+            ],
+            "title": "Key"
+          },
+          "label_en": {
+            "type": "string",
+            "title": "Label En"
+          },
+          "label_te": {
+            "type": "string",
+            "title": "Label Te"
+          },
+          "label_hi": {
+            "type": "string",
+            "title": "Label Hi"
+          },
+          "icon": {
+            "type": "string",
+            "title": "Icon"
+          },
+          "sort": {
+            "type": "integer",
+            "title": "Sort"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label_en",
+          "label_te",
+          "label_hi",
+          "icon",
+          "sort"
+        ],
+        "title": "PropertyType"
       },
       "PublicReview": {
         "properties": {

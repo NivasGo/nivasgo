@@ -110,6 +110,14 @@ a coral step, plus "NivasGo" in Instrument Sans 700, 24px, -0.02em (outlined, so
 | **Payments** (owner menu) | money |
 | **Bookings & visits** (tenant menu) | my requests |
 | **Resident** (owner side) | tenant (on owner screens) |
+| **Place to live**, **property**, **room**, **bed** (umbrella words) | PG / PGs as the umbrella word (only for the type itself: type labels, type pages) |
+| **Property owner** · **List your property** · **Your property** | PG owner · List your PG · Your PG |
+| **Move-in / Move-out** | tonight, stay the night, per night, check-in / check-out (not a hotel) |
+
+NivasGo lists **places to live**: PGs, hostels, co-living and student housing (more types later; the
+`property_types` table). Use a type name only where it is specific ("Hostel · Men" on a card, the
+/hostels/hyderabad page). "Who can stay" (women / men / anyone) is separate from the type. The i18n tests
+fail on "PG"/"PGs" outside type labels and type pages, and on hotel words.
 
 Status words:
 - Bed: Available · Held for booking · Occupied · On notice · Repair

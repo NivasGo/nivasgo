@@ -30,6 +30,7 @@ from app.db import get_conn
 from app.errors import ApiError
 from app.idempotency import IdempotencyKey, Idempotent
 from app.integrations import maps
+from app.listings import PropertyKind
 from app.notifications import notify
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
 from app.pdf_text import label
@@ -133,7 +134,7 @@ class MealDayIn(BaseModel):
 
 class ListingEdit(BaseModel):
     name: str | None = Field(default=None, min_length=3, max_length=80)
-    kind: Literal["pg", "hostel", "coliving"] | None = None
+    kind: PropertyKind | None = None
     gender_policy: Literal["boys", "girls", "coed"] | None = None
     description: str | None = Field(default=None, max_length=2000)
     address: str | None = Field(default=None, min_length=5, max_length=300)
@@ -999,7 +1000,7 @@ def remind_pending_rent(body: RemindIn, user: CurrentUser = Depends(require(*OPS
 class OnboardingProperty(BaseModel):
     name: str = Field(min_length=3, max_length=80)
     gender_policy: Literal["boys", "girls", "coed"]
-    kind: Literal["pg", "hostel", "coliving"] = "pg"
+    kind: PropertyKind = "pg"
     address: str = Field(min_length=5, max_length=300)
     city_slug: str = Field(pattern=r"^[a-z0-9-]{2,40}$")
     locality_slug: str = Field(pattern=r"^[a-z0-9-]{2,60}$")

@@ -2,6 +2,7 @@
  * One mapping between page URLs and the API's search query, shared by server pages and the
  * client filter form. URLs use rupees (readable, shareable); the API takes integer paise.
  */
+import { isKind } from "@/lib/kinds";
 import type { SearchListingsData } from "@nivasgo/api-client";
 
 export type SearchQuery = SearchListingsData["query"];
@@ -60,7 +61,7 @@ export function toApiQuery(params: Params, fixed: Partial<SearchQuery> = {}): Se
     radius_km: num(one(params.radius_km)),
     q: one(params.q)?.slice(0, 80) || undefined,
     gender: gender === "girls" || gender === "boys" || gender === "coed" ? gender : undefined,
-    kind: kind === "pg" || kind === "hostel" || kind === "coliving" ? kind : undefined,
+    kind: isKind(kind) ? kind : undefined,
     rent_min_paise: rentMin !== undefined && rentMin >= 0 ? Math.round(rentMin) * 100 : undefined,
     rent_max_paise: rentMax !== undefined && rentMax > 0 ? Math.round(rentMax) * 100 : undefined,
     sharing: many(params.sharing)

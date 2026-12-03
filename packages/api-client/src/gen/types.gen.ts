@@ -871,7 +871,7 @@ export type AuthorityProperty = {
     /**
      * Kind
      */
-    kind: 'pg' | 'hostel' | 'coliving';
+    kind: 'pg' | 'hostel' | 'coliving' | 'student_housing';
     /**
      * Operator
      *
@@ -2404,7 +2404,7 @@ export type ListingCard = {
     /**
      * Kind
      */
-    kind: 'pg' | 'hostel' | 'coliving';
+    kind: 'pg' | 'hostel' | 'coliving' | 'student_housing';
     /**
      * Gender Policy
      */
@@ -2519,7 +2519,7 @@ export type ListingDetail = {
     /**
      * Kind
      */
-    kind: 'pg' | 'hostel' | 'coliving';
+    kind: 'pg' | 'hostel' | 'coliving' | 'student_housing';
     /**
      * Gender Policy
      */
@@ -2681,7 +2681,7 @@ export type ListingEdit = {
     /**
      * Kind
      */
-    kind?: 'pg' | 'hostel' | 'coliving' | null;
+    kind?: 'pg' | 'hostel' | 'coliving' | 'student_housing' | null;
     /**
      * Gender Policy
      */
@@ -3509,7 +3509,7 @@ export type OnboardingProperty = {
     /**
      * Kind
      */
-    kind?: 'pg' | 'hostel' | 'coliving';
+    kind?: 'pg' | 'hostel' | 'coliving' | 'student_housing';
     /**
      * Address
      */
@@ -5103,6 +5103,36 @@ export type PropertySummary = {
      * Listed
      */
     listed: boolean;
+};
+
+/**
+ * PropertyType
+ */
+export type PropertyType = {
+    /**
+     * Key
+     */
+    key: 'pg' | 'hostel' | 'coliving' | 'student_housing';
+    /**
+     * Label En
+     */
+    label_en: string;
+    /**
+     * Label Te
+     */
+    label_te: string;
+    /**
+     * Label Hi
+     */
+    label_hi: string;
+    /**
+     * Icon
+     */
+    icon: string;
+    /**
+     * Sort
+     */
+    sort: number;
 };
 
 /**
@@ -10476,6 +10506,57 @@ export type ListCitiesResponses = {
 
 export type ListCitiesResponse = ListCitiesResponses[keyof ListCitiesResponses];
 
+export type ListPropertyTypesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/public/property-types';
+};
+
+export type ListPropertyTypesErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListPropertyTypesError = ListPropertyTypesErrors[keyof ListPropertyTypesErrors];
+
+export type ListPropertyTypesResponses = {
+    /**
+     * Response List Property Types
+     *
+     * Successful Response
+     */
+    200: Array<PropertyType>;
+};
+
+export type ListPropertyTypesResponse = ListPropertyTypesResponses[keyof ListPropertyTypesResponses];
+
 export type ListLocalitiesData = {
     body?: never;
     path: {
@@ -10695,7 +10776,7 @@ export type SearchListingsData = {
         /**
          * Kind
          */
-        kind?: 'pg' | 'hostel' | 'coliving' | null;
+        kind?: 'pg' | 'hostel' | 'coliving' | 'student_housing' | null;
         /**
          * Rent Min Paise
          */

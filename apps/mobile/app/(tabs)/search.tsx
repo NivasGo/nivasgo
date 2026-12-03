@@ -1,3 +1,4 @@
+import type { ListingCard as ApiListing } from "@nivasgo/api-client";
 import {
   listCities,
   searchListings,
@@ -63,8 +64,9 @@ export default function Search() {
       gender: (["girls", "boys", "coed"].includes(params.gender ?? "")
         ? params.gender
         : undefined) as "girls" | "boys" | "coed" | undefined,
-      kind: (["pg", "hostel", "coliving"].includes(params.kind ?? "") ? params.kind : undefined) as
-        "pg" | "hostel" | "coliving" | undefined,
+      kind: (["pg", "hostel", "coliving", "student_housing"].includes(params.kind ?? "")
+        ? params.kind
+        : undefined) as ApiListing["kind"] | undefined,
       rent_max_paise: params.rent_max ? Number(params.rent_max) * 100 : undefined,
       q: params.q || undefined,
       verified_only: verified || undefined,

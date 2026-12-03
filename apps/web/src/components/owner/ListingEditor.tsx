@@ -7,6 +7,7 @@ import { useState, useTransition } from "react";
 import { geocodeAction, ownerOp } from "@/app/owner/actions";
 import { PhotoUploader } from "@/components/PhotoUploader";
 import { Alert, Card, btn, input } from "@/components/owner/ui";
+import { KINDS, type Kind } from "@/lib/kinds";
 
 const AMENITIES = [
   "wifi",
@@ -100,7 +101,7 @@ export function ListingEditor({
       const phone = f.contact_phone.replace(/\D/g, "");
       const body = {
         name: f.name.trim(),
-        kind: f.kind as "pg" | "hostel" | "coliving",
+        kind: f.kind as Kind,
         gender_policy: f.gender_policy as "boys" | "girls" | "coed",
         description: f.description.trim() || null,
         address: f.address.trim(),
@@ -311,7 +312,7 @@ export function ListingEditor({
                   onChange={(e) => setF({ ...f, kind: e.target.value })}
                   className={input}
                 >
-                  {(["pg", "hostel", "coliving"] as const).map((k) => (
+                  {KINDS.map((k) => (
                     <option key={k} value={k}>
                       {tr(`kind.${k}`)}
                     </option>

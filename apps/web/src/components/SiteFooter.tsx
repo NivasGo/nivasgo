@@ -10,8 +10,8 @@ const POPULAR = [
 ];
 
 const CITIES = [
-  { href: "/pg/hyderabad", en: "Hyderabad", te: "హైదరాబాద్" },
-  { href: "/pg/vijayawada", en: "Vijayawada", te: "విజయవాడ" },
+  { href: "/places/hyderabad", en: "Hyderabad", te: "హైదరాబాద్" },
+  { href: "/places/vijayawada", en: "Vijayawada", te: "విజయవాడ" },
 ];
 
 const LEGAL = [
