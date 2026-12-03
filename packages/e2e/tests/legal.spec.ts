@@ -19,7 +19,7 @@ test("legal pages: footer links, draft notice, version, grievance officer from c
   await expect(page.getByRole("heading", { level: 1, name: en("legal.nav.terms") })).toBeVisible();
   await expect(page.getByRole("note")).toHaveText(en("legal.draft"));
   await expect(page.getByText(/Version 2026-11-v1/)).toBeVisible();
-  await expect(page.locator("main").getByRole("heading", { level: 2 })).toHaveCount(10);
+  await expect(page.locator("main section[id] > h2")).toHaveCount(10);
 
   for (const [path, title, sections] of [
     ["/legal/privacy", "legal.nav.privacy", 9],
