@@ -89,13 +89,14 @@ test("every filter applies, shows as a chip, and the chips remove it", async ({ 
   await expect(chips).toHaveCount(0);
 });
 
-test("sort: relevance, price, newest", async ({ page }) => {
+test("sort: relevance, price, newest, top rated", async ({ page }) => {
   await page.goto(`${WEB_URL}/search?city=hyderabad`);
   const sort = page.getByLabel(en("sort.label"));
   await expect(sort.locator("option")).toHaveText([
     en("sort.relevance"),
     en("sort.price"),
     en("sort.newest"),
+    en("sort.rating"),
   ]);
   await sort.selectOption("newest");
   await expect(page).toHaveURL(/sort=newest/);

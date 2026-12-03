@@ -20,11 +20,12 @@ export function SortSelect({
   const router = useRouter();
   const [pending, start] = useTransition();
   const anchored = !!(query.locality || query.landmark || query.lat != null);
-  // Relevance, price and newest (and distance around a place).
+  // Relevance, price, newest and top rated (and distance around a place).
   const sorts: Sort[] = [
     "relevance",
     "rent",
     "newest",
+    "rating",
     ...(anchored ? (["distance"] as Sort[]) : []),
   ];
   const label = (s: Sort) => t(locale, s === "rent" ? "sort.price" : `sort.${s}`);

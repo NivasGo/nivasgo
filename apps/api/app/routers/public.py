@@ -236,8 +236,9 @@ def search_listings(
     lat: float | None = Query(default=None, ge=6, le=37, description="Near a point (device location)"),
     lng: float | None = Query(default=None, ge=68, le=98),
     radius_km: float | None = Query(default=None, gt=0, le=listings.RADIUS_MAX_M / 1000),
-    q: str | None = Query(default=None, max_length=80, description="Typed text: a place name (locality, landmark, alias; "
-                                   "typos allowed) searches around that place, anything else matches property names"),
+    q: str | None = Query(default=None, max_length=80,
+                          description="Typed text: a place name (locality, landmark, alias; typos allowed) "
+                                      "searches around that place, anything else matches property names"),
     gender: GenderPolicy | None = None,
     kind: PropertyKind | None = None,
     rent_min_paise: int | None = Query(default=None, ge=0),

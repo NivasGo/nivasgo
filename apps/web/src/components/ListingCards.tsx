@@ -112,7 +112,14 @@ export function PlaceCard({
           <ShortlistButton propertyId={card.id} name={card.name} initial={saved} locale={locale} />
         </span>
       </div>
-      <p className="mt-3 text-label text-accent-text">{typeWho(locale, card)}</p>
+      <p className="mt-3 flex items-center justify-between gap-2 text-label">
+        <span className="text-accent-text">{typeWho(locale, card)}</span>
+        {card.rating != null && (card.review_count ?? 0) > 0 && (
+          <span className="font-medium text-ink-muted">
+            <RatingLine locale={locale} rating={card.rating} count={card.review_count ?? 0} />
+          </span>
+        )}
+      </p>
       <Heading className="type-h3 mt-0.5">
         <Link href={href} className="text-ink no-underline hover:text-ink-hover">
           {card.name}
