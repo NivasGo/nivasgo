@@ -71,7 +71,7 @@ export function HelpCentre({
             value={q}
             onChange={(e) => setQ(e.target.value.slice(0, 80))}
             placeholder={labels.placeholder}
-            className="min-w-0 flex-1 bg-transparent text-value outline-none placeholder:text-ink-subtle"
+            className="min-w-0 flex-1 self-stretch bg-transparent text-value outline-none placeholder:text-ink-subtle"
           />
         </div>
         {words.length > 0 && (
