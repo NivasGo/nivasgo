@@ -74,7 +74,9 @@ const publicScreens: Screen[] = [
       await p.goto(`${WEB_URL}/`);
       const phone = (p.viewportSize()?.width ?? 0) < 1024;
       await p
-        .getByRole("button", { name: phone ? en("header.menu") : new RegExp(en("language.switch")) })
+        .getByRole("button", {
+          name: phone ? en("header.menu") : new RegExp(en("language.switch")),
+        })
         .first()
         .click();
     },
