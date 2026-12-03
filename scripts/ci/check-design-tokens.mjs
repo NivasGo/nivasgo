@@ -86,7 +86,10 @@ function selfTest() {
   const extra = {
     "font-size": ["fontSize: 15,", "  font-size: 14px;", '<text fontSize="14">'],
     "font-family": ['fontFamily: "Inter_400Regular",', '<p className="font-[Sora]">'],
-    "px-length": ['<dialog className="w-[min(360px,100vw)]">', '<div className="grid-cols-[1fr_380px]">'],
+    "px-length": [
+      '<dialog className="w-[min(360px,100vw)]">',
+      '<div className="grid-cols-[1fr_380px]">',
+    ],
   };
   const clean = [
     '<p className="bg-ink text-small text-ink-muted type-h2">',
