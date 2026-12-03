@@ -23,7 +23,7 @@ export default async function SimulatedPaymentPage({
   if (!data) notFound();
   const locale = await getLocale();
   return (
-    <main id="main" className="mx-auto flex min-h-dvh max-w-[420px] flex-col gap-4 px-4 py-10">
+    <main id="main" className="mx-auto flex min-h-dvh max-w-[26.25rem] flex-col gap-4 px-4 py-10">
       <p className="rounded-card bg-warn-bg p-3 text-small text-warn-text">
         {t(locale, "sim.note")}
       </p>

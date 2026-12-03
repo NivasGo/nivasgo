@@ -64,7 +64,7 @@ export async function SearchResults({
   return (
     <div className="page flex flex-col gap-4 pb-12 pt-5">
       <nav aria-label={t(locale, "breadcrumb")} className="text-small text-ink-muted">
-        <ol className="flex flex-wrap items-center gap-1">
+        <ol className="flex flex-wrap items-center gap-x-1 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center">
           {crumbs.map((c, i) => (
             <li key={i} className="flex items-center gap-1">
               {i > 0 && <span aria-hidden>›</span>}
@@ -109,7 +109,7 @@ export async function SearchResults({
                   near,
                   view: view === "map" ? undefined : "map",
                 })}
-                className="flex h-11 items-center gap-1.5 rounded-control border border-line-input bg-surface px-3 text-ink no-underline md:h-[34px]"
+                className="flex h-11 items-center gap-1.5 rounded-control border border-line-input bg-surface px-3 text-ink no-underline md:h-[2.125rem]"
               >
                 {view === "map" ? t(locale, "search.list") : t(locale, "search.map")}
               </Link>
@@ -138,7 +138,7 @@ export async function SearchResults({
             <ResultsMap locale={locale} items={data.items} query={query} />
           ) : (
             <>
-              <ul className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
+              <ul className="grid grid-cards gap-x-6 gap-y-10">
                 {data.items.map((card) => (
                   <li key={card.id}>
                     <PlaceCard card={card} locale={locale} saved={saved.has(card.id)} level={2} />

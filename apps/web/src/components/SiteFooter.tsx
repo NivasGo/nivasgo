@@ -48,7 +48,7 @@ export async function SiteFooter({ locale, city }: { locale: Locale; city: strin
     },
   ];
   const link =
-    "flex min-h-11 items-center text-small text-on-ink-muted no-underline hover:text-surface md:min-h-8";
+    "flex min-h-11 min-w-11 items-center text-small text-on-ink-muted no-underline hover:text-surface md:min-h-8";
   const badge =
     "flex h-11 items-center rounded-control border border-on-ink-line px-3 text-small font-semibold text-surface no-underline hover:text-surface hover:bg-on-ink-line";
 
@@ -56,7 +56,11 @@ export async function SiteFooter({ locale, city }: { locale: Locale; city: strin
     <footer className="bg-ink pb-16 text-surface md:pb-0">
       <div className="page grid gap-8 py-12 md:grid-cols-[1.4fr_repeat(4,1fr)] md:py-14">
         <div className="flex flex-col gap-4">
-          <Link href="/" aria-label="NivasGo" className="self-start no-underline">
+          <Link
+            href="/"
+            aria-label="NivasGo"
+            className="flex min-h-11 items-center self-start no-underline"
+          >
             <Logo onDark />
           </Link>
           <p className="max-w-72 text-small text-on-ink-muted">{label("footer.tagline")}</p>

@@ -11,7 +11,7 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
       : "en",
   );
   return (
-    <main id="main" className="mx-auto flex max-w-[560px] flex-col items-start gap-3 px-4 py-16">
+    <main id="main" className="mx-auto flex max-w-[35rem] flex-col items-start gap-3 px-4 py-16">
       <h1 className="type-h1">{t(locale, "error.pageTitle")}</h1>
       <p role="alert" className="text-ink-muted">
         {t(locale, "search.error")}

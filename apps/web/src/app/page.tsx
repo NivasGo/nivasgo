@@ -72,10 +72,13 @@ export default async function HomePage() {
   return (
     <>
       <SiteHeader locale={locale} city={slug} />
-      <main id="main" className="flex flex-col gap-16 pb-24 md:gap-24 md:pb-16">
+      <main id="main" className="flex flex-col gap-section pb-24 md:pb-section">
         {/* Hero */}
         <section className="page pt-2">
-          <div className="relative flex min-h-[560px] flex-col justify-end overflow-hidden rounded-hero md:h-[560px]">
+          <div
+            data-hero
+            className="relative flex flex-col justify-end overflow-hidden rounded-hero md:min-h-hero"
+          >
             <Image
               src="/site/room-two-beds-rug.webp"
               alt=""
@@ -87,14 +90,14 @@ export default async function HomePage() {
             />
             <div className="absolute inset-0 bg-linear-to-b from-overlay-mid to-overlay-strong md:bg-[linear-gradient(90deg,var(--color-overlay-strong)_0%,var(--color-overlay-mid)_38%,var(--color-overlay-soft)_64%,transparent_80%)]" />
             <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-scrim to-transparent" />
-            <div className="relative flex flex-col gap-8 p-5 pt-16 md:px-12 md:pb-10">
-              <div className="flex max-w-[640px] flex-col gap-4 text-surface">
+            <div className="relative flex flex-col gap-6 p-4 pt-24 md:gap-8 md:px-12 md:pb-10 md:pt-12">
+              <div className="flex max-w-[40rem] flex-col gap-4 text-surface">
                 <h1 className="type-display">
                   {t(locale, "home.hero.line1")}
                   <br />
                   {t(locale, "home.hero.line2")}
                 </h1>
-                <p className="max-w-[540px] text-lead text-surface">
+                <p className="max-w-[33.75rem] text-lead text-surface">
                   {t(locale, "home.hero.lead")}
                 </p>
               </div>
@@ -116,7 +119,7 @@ export default async function HomePage() {
               <li key={tile.kind}>
                 <Link
                   href={`/${KIND_PATH[tile.kind]}/${slug}`}
-                  className="group relative flex h-[200px] flex-col justify-end overflow-hidden rounded-photo p-5 text-surface no-underline hover:text-surface"
+                  className="group relative flex h-[12.5rem] flex-col justify-end overflow-hidden rounded-photo p-5 text-surface no-underline hover:text-surface"
                 >
                   <Image
                     src={`/site/${tile.photo}.webp`}
@@ -152,7 +155,7 @@ export default async function HomePage() {
                 {t(locale, "home.seeAllPlaces")}
               </Link>
             </div>
-            <div className="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-3">
+            <div className="grid grid-cards-fit gap-x-6 gap-y-10">
               {items.map((card) => (
                 <PlaceCard key={card.id} card={card} locale={locale} saved={saved.has(card.id)} />
               ))}
@@ -206,7 +209,7 @@ export default async function HomePage() {
                 </Link>
               </div>
             </div>
-            <div className="relative min-h-[240px]">
+            <div className="relative min-h-[15rem]">
               <Image
                 src="/site/building-balconies.webp"
                 alt=""

@@ -45,7 +45,7 @@ export default async function RequestPage({ params, searchParams }: P) {
 
   return (
     <PublicShell locale={locale} city={listing.city_slug}>
-      <div className="mx-auto flex max-w-[640px] flex-col gap-5 px-4 py-6">
+      <div className="mx-auto flex max-w-[40rem] flex-col gap-5 px-4 py-6">
         <div>
           <Link href={`/listing/${slug}`} className="flex min-h-11 items-center text-small">
             ‹ {t(locale, "request.back")}

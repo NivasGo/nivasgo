@@ -553,7 +553,7 @@ export function ListingEditor({
                   </label>
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="data-table min-w-[560px]">
+                  <table className="data-table min-w-[35rem]">
                     <thead>
                       <tr className="text-left">
                         <th className="p-1">{tr("menu.day")}</th>
@@ -683,7 +683,7 @@ export function ListingEditor({
         </form>
       </div>
 
-      <aside className="flex flex-col gap-4 xl:sticky xl:top-4 xl:w-[300px]">
+      <aside className="flex flex-col gap-4 xl:sticky xl:top-4 xl:w-[18.75rem]">
         <Card title={tr("oc.le.quality")}>
           <div
             className="h-2 rounded-chip bg-line"

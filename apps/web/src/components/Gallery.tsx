@@ -29,7 +29,7 @@ export function Gallery({
   const [first, ...rest] = photos;
   return (
     <div className="relative">
-      <div className="grid h-[260px] grid-cols-1 gap-2 overflow-hidden rounded-photo sm:h-[440px] sm:grid-cols-4 sm:grid-rows-2">
+      <div className="grid h-[16.25rem] grid-cols-1 gap-2 overflow-hidden rounded-photo sm:h-[27.5rem] sm:grid-cols-4 sm:grid-rows-2">
         {first && (
           <button
             type="button"
@@ -64,14 +64,14 @@ export function Gallery({
       <button
         type="button"
         onClick={() => dialog.current?.showModal()}
-        className="absolute bottom-3 right-3 h-11 rounded-control border border-ink bg-surface px-3 font-semibold sm:h-[34px]"
+        className="absolute bottom-3 right-3 h-11 rounded-control border border-ink bg-surface px-3 font-semibold sm:h-[2.125rem]"
       >
         {viewAllLabel}
       </button>
       <dialog
         ref={dialog}
         aria-label={dialogLabel}
-        className="m-auto max-h-[92dvh] w-[min(960px,100vw)] max-w-none rounded-card bg-surface p-0 backdrop:bg-ink/60"
+        className="m-auto max-h-[92dvh] w-[min(60rem,100vw)] max-w-none rounded-card bg-surface p-0 backdrop:bg-ink/60"
       >
         <div className="sticky top-0 flex justify-end bg-surface p-2">
           <button

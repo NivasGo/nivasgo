@@ -21,7 +21,7 @@ import { FlatList, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocale } from "@/locale";
 import { useSession } from "@/session";
-import { color, font, tokens } from "@/theme";
+import { color, font, tokens, TEXT_SCALING } from "@/theme";
 import { Button, Chip, StateView, Txt, styles as ui } from "@/ui";
 
 const when = (iso: string) => `${formatDate(new Date(iso))}, ${formatTime(new Date(iso))}`;
@@ -101,6 +101,7 @@ export default function OwnerRequests() {
         )}
         {item.status === "accepted" && isOwner && (
           <TextInput
+            {...TEXT_SCALING}
             value={refs[item.id] ?? ""}
             onChangeText={(v) => setRefs({ ...refs, [item.id]: v })}
             placeholder={tr("owner.paidRef")}

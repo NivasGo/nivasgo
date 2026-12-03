@@ -81,7 +81,11 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-h`} className="flex scroll-mt-24 flex-col gap-4">
+    <section
+      id={id}
+      aria-labelledby={`${id}-h`}
+      className="flex scroll-mt-[calc(var(--spacing-header)+1rem)] flex-col gap-4"
+    >
       <h2 id={`${id}-h`} className="type-h2">
         {title}
       </h2>
@@ -204,9 +208,9 @@ export default async function ListingPage({ params }: P) {
           ],
         }}
       />
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pb-12 pt-4 sm:px-6">
+      <div className="mx-auto flex max-w-[75rem] flex-col gap-4 px-4 pb-12 pt-4 sm:px-6">
         <nav aria-label={tr("breadcrumb")} className="text-small text-ink-muted">
-          <ol className="flex flex-wrap items-center gap-1">
+          <ol className="flex flex-wrap items-center gap-x-1 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center">
             <li>
               <Link href="/" className="text-ink-muted">
                 {tr("nav.home")}
@@ -293,7 +297,7 @@ export default async function ListingPage({ params }: P) {
               <li key={id}>
                 <a
                   href={`#${id}`}
-                  className="flex min-h-11 items-center text-ink-muted no-underline hover:text-ink"
+                  className="flex min-h-11 min-w-11 items-center justify-center text-ink-muted no-underline hover:text-ink"
                 >
                   {label}
                 </a>
@@ -307,7 +311,7 @@ export default async function ListingPage({ params }: P) {
             <section
               id="overview"
               aria-label={tr("tab.overview")}
-              className="flex scroll-mt-24 flex-col gap-4"
+              className="flex scroll-mt-[calc(var(--spacing-header)+1rem)] flex-col gap-4"
             >
               <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
                 {facts.map(([k, v]) => (
@@ -322,7 +326,7 @@ export default async function ListingPage({ params }: P) {
 
             <Section id="rooms" title={tr("tab.rooms")}>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[520px] border-collapse border border-line">
+                <table className="w-full min-w-[32.5rem] border-collapse border border-line">
                   <thead>
                     <tr className="bg-surface-subtle text-left text-small text-ink-muted">
                       <th scope="col" className="p-3 font-semibold">
@@ -390,7 +394,7 @@ export default async function ListingPage({ params }: P) {
                 </p>
                 {l.food_menu && (
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[520px] border-collapse border border-line text-small">
+                    <table className="w-full min-w-[32.5rem] border-collapse border border-line text-small">
                       <thead>
                         <tr className="bg-surface-subtle text-left text-ink-muted">
                           <th scope="col" className="px-3 py-2 font-semibold">
@@ -542,7 +546,7 @@ export default async function ListingPage({ params }: P) {
 
           <aside
             aria-label={tr("listing.bookCard")}
-            className="flex flex-col gap-3 rounded-panel border border-line p-5 lg:sticky lg:top-20 lg:w-[340px]"
+            className="flex flex-col gap-3 rounded-panel border border-line p-5 lg:sticky lg:top-20 lg:w-[21.25rem]"
           >
             <RentCard
               slug={l.slug}

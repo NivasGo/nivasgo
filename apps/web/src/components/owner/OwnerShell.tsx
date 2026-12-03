@@ -68,7 +68,10 @@ export function OwnerShell({
         className="flex flex-col gap-4 border-b border-line bg-surface p-4 text-ink lg:min-h-dvh lg:w-64 lg:border-b-0 lg:border-r lg:p-5"
       >
         <div className="flex items-center justify-between gap-2">
-          <Link href="/" className="flex items-center gap-2 text-ink no-underline hover:text-ink">
+          <Link
+            href="/"
+            className="flex min-h-11 items-center gap-2 text-ink no-underline hover:text-ink"
+          >
             <Logo height={26} />
             <span className="text-small text-ink-muted">{t(locale, "role.owner")}</span>
           </Link>
@@ -125,7 +128,7 @@ export function OwnerShell({
       </nav>
       <main
         id="main"
-        className="mx-auto flex w-full min-w-0 max-w-[1200px] flex-1 flex-col gap-5 p-5 md:p-8"
+        className="mx-auto flex w-full min-w-0 max-w-[75rem] flex-1 flex-col gap-5 p-5 md:p-8"
       >
         {children}
       </main>

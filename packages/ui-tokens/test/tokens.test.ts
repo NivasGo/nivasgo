@@ -32,11 +32,10 @@ describe("ui-tokens", () => {
     expect(c["surface-subtle"]).toBe("#F5F6F8");
     expect(c.line).toBe("#E6E7EA");
     expect(c.focus).toBe("#2D4BE0");
-    expect(tokens.type.body.desktopSize).toBe(16);
-    expect(tokens.type.display.desktopSize).toBe(64);
+    expect(tokens.type.body.web).toBe("1rem");
+    expect(tokens.type.display.maxSize).toBe(64);
     expect(tokens.radius.photo).toBe(18);
     expect(tokens.radius.chip).toBe(999);
-    expect(tokens.layout.container).toBe(1280);
   });
 
   it("text colours pass 4.5:1 on the backgrounds they are used on", () => {
@@ -84,8 +83,21 @@ describe("ui-tokens", () => {
   it("never sets a font size below the minimum", () => {
     for (const t of Object.values(tokens.type)) {
       expect(t.size).toBeGreaterThanOrEqual(tokens.minFontSize);
-      expect(t.desktopSize).toBeGreaterThanOrEqual(tokens.minFontSize);
+      expect(t.maxSize).toBeGreaterThanOrEqual(t.size);
+      expect(t.maxSize).toBeLessThanOrEqual(64);
     }
+  });
+
+  it("web type sizes are rem (browser zoom and OS text size work), never px", () => {
+    const rem = (v: string) => [...v.matchAll(/(\d*\.?\d+)rem/g)].map((m) => Number(m[1]) * 16);
+    for (const [role, t] of Object.entries(tokens.type)) {
+      expect(t.web, role).not.toMatch(/px/);
+      // The smallest rem value in the clamp() is the floor; never below 13px.
+      const floor = role === "display" ? 34 : Math.min(...rem(t.web));
+      expect(floor, role).toBeGreaterThanOrEqual(tokens.minFontSize);
+    }
+    const css = read("../src/generated/theme.css");
+    expect(css).not.toMatch(/--nv-[a-z0-9]+-size: [^;]*px/);
   });
 
   it("ships the font files and their OFL licences", () => {

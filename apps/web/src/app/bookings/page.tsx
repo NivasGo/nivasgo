@@ -368,7 +368,7 @@ export default async function BookingsPage({
 
   return (
     <PublicShell locale={locale} city={city} tab="bookings" muted>
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 py-6 sm:px-6">
+      <div className="mx-auto flex max-w-[75rem] flex-col gap-4 px-4 py-6 sm:px-6">
         <h1 className="type-h1">{t(locale, "bookingsAndVisits")}</h1>
         {sent && (
           <p role="status" className="rounded-card bg-surface-subtle p-3 text-ink-hover">
@@ -388,7 +388,7 @@ export default async function BookingsPage({
           <div className="flex flex-col gap-4 md:flex-row md:items-start">
             <nav
               aria-label={t(locale, "bookingsAndVisits")}
-              className="flex flex-col gap-2 md:w-[360px]"
+              className="flex flex-col gap-2 md:w-[22.5rem]"
             >
               {items.map((item) => (
                 <Link

@@ -41,7 +41,10 @@ export function Card({
       {(title || actions) && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           {title && <h2 className="type-h3">{title}</h2>}
-          {actions}
+          {/* Links in the header row are 44px tap targets (phones). */}
+          <div className="flex items-center gap-2 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
+            {actions}
+          </div>
         </div>
       )}
       {children}

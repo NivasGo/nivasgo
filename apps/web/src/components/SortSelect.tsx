@@ -42,7 +42,7 @@ export function SortSelect({
             ),
           )
         }
-        className="h-11 rounded-control border border-line-input bg-surface px-2 text-ink md:h-[34px]"
+        className="h-11 rounded-control border border-line-input bg-surface px-2 text-ink md:h-[2.125rem]"
       >
         {sorts.map((s) => (
           <option key={s} value={s}>

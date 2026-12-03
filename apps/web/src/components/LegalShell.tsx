@@ -37,7 +37,7 @@ export function LegalShell({
 }) {
   return (
     <PublicShell locale={locale} city={city}>
-      <div className="mx-auto flex max-w-[860px] flex-col gap-4 px-4 py-8 sm:px-6">
+      <div className="mx-auto flex max-w-[53.75rem] flex-col gap-4 px-4 py-8 sm:px-6">
         <nav aria-label={t(locale, "legal.nav.title")}>
           <ul className="flex flex-wrap gap-x-4 gap-y-1 text-small">
             {NAV.map((n) => (

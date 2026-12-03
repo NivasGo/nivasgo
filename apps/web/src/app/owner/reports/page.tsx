@@ -51,7 +51,7 @@ export default async function ReportsPage() {
         <div className="flex flex-col gap-4">
           <Card title={t(locale, "oc.rep.monthly")}>
             <div className="overflow-x-auto">
-              <table className="data-table min-w-[560px]">
+              <table className="data-table min-w-[35rem]">
                 <caption className="sr-only">{t(locale, "oc.rep.monthly")}</caption>
                 <thead>
                   <tr>

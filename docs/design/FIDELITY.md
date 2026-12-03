@@ -65,3 +65,7 @@ and all 72 email templates (36 events, en + te), I looked at the following.
 - **App owner mode:** no emulator screenshots of owner mode (it needs an OTP login typed into the
   emulator). The owner screens changed only through tokens.
 - **iOS:** not checked (no simulator on this laptop).
+- **Search filters:** the Rent per bed inputs cut off their placeholder ("Minimum rent") in the 15.5rem
+  sidebar at laptop widths. Shorter placeholders ("Min" / "Max") or a stacked pair is a follow-up.
+- **App font scaling:** capped at 1.3× and unit-tested at 360dp and 430dp; not yet checked on an emulator
+  at the largest system font setting.

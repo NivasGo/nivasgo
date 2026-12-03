@@ -133,7 +133,7 @@ export default async function OwnerDashboard() {
               }
             />
           </div>
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_380px]">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_23.75rem]">
             <Card
               title={t(locale, "oc.requestsWaiting")}
               actions={<Link href="/owner/requests">{t(locale, "oc.viewAll")}</Link>}

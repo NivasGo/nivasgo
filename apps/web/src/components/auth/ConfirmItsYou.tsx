@@ -108,7 +108,7 @@ function ConfirmItsYou({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex w-full max-w-[420px] flex-col gap-3 rounded-card bg-surface p-5 shadow-float"
+        className="flex w-full max-w-[26.25rem] flex-col gap-3 rounded-card bg-surface p-5 shadow-float"
       >
         <h2 id={titleId} className="type-h3">
           {t(locale, "reauth.title")}

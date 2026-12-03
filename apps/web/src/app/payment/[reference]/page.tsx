@@ -26,7 +26,7 @@ export default async function PaymentReturnPage({
   const locale = await getLocale();
   return (
     <PublicShell locale={locale} city={await getCity()}>
-      <div className="mx-auto flex max-w-[560px] flex-col gap-4 px-4 py-10">
+      <div className="mx-auto flex max-w-[35rem] flex-col gap-4 px-4 py-10">
         <h1 className="type-h1">{t(locale, "payment.title")}</h1>
         <p className="text-ink-muted">{data.property}</p>
         <PaymentWatcher locale={locale} initial={data} />

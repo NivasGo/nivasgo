@@ -88,7 +88,7 @@ export default async function AuthorityHome({
       {page && items.length === 0 && <Empty locale={locale} />}
       {items.length > 0 && (
         <div className="overflow-x-auto rounded-card border border-line bg-surface">
-          <table className="data-table min-w-[760px]">
+          <table className="data-table min-w-[47.5rem]">
             <thead className="bg-surface-subtle text-small text-ink-muted">
               <tr>
                 {(

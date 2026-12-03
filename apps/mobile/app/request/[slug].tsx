@@ -18,7 +18,7 @@ import { CodeInput, EmailInput, Field, MobileInput, TermsSwitch } from "@/auth-f
 import { publicApi, useApi } from "@/data";
 import { useLocale } from "@/locale";
 import { useSession } from "@/session";
-import { color, font, tokens } from "@/theme";
+import { color, font, tokens, TEXT_SCALING } from "@/theme";
 import { Button, Chip, StateView, Txt } from "@/ui";
 
 const istDay = (iso: string) =>
@@ -293,6 +293,7 @@ export default function RequestScreen() {
                 </View>
               )}
               <TextInput
+                {...TEXT_SCALING}
                 value={note}
                 onChangeText={setNote}
                 placeholder={tr("visit.note")}
@@ -344,6 +345,7 @@ export default function RequestScreen() {
               ))}
             </View>
             <TextInput
+              {...TEXT_SCALING}
               value={occupation}
               onChangeText={setOccupation}
               placeholder={tr("book.occupation")}
@@ -408,6 +410,7 @@ export default function RequestScreen() {
         )}
         {user && !user.name && (
           <TextInput
+            {...TEXT_SCALING}
             value={name}
             onChangeText={setName}
             placeholder={tr("request.yourName")}

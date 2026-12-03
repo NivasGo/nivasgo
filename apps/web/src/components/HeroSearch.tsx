@@ -16,6 +16,8 @@ const BUDGETS: { min?: number; max?: number }[] = [
 /**
  * Home hero search: type chips (All places · PG · Hostel · Co-living · Student housing) above a white
  * pill with Where · Who's staying · Move in · Budget and Search. Opens /search with those filters.
+ * Phones (below 48rem): the chips scroll sideways; Where is full width, then Who · Move in · Budget in
+ * one row, then a full-width Search button.
  */
 export function HeroSearch({ city, locale }: { city: string; locale: Locale }) {
   const router = useRouter();
@@ -62,7 +64,11 @@ export function HeroSearch({ city, locale }: { city: string; locale: Locale }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div role="radiogroup" aria-label={tr("home.search.kind")} className="flex flex-wrap gap-2">
+      <div
+        role="radiogroup"
+        aria-label={tr("home.search.kind")}
+        className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
+      >
         {chips.map((c) => (
           <button
             key={c.value}
@@ -70,7 +76,7 @@ export function HeroSearch({ city, locale }: { city: string; locale: Locale }) {
             role="radio"
             aria-checked={kind === c.value}
             onClick={() => setKind(c.value)}
-            className={`flex h-11 items-center rounded-chip border px-4 text-small font-semibold ${
+            className={`flex h-11 shrink-0 items-center whitespace-nowrap rounded-chip border px-4 text-small font-semibold ${
               kind === c.value
                 ? "border-surface bg-surface text-ink"
                 : "border-on-ink-border bg-scrim text-surface hover:bg-overlay-strong"
@@ -86,7 +92,7 @@ export function HeroSearch({ city, locale }: { city: string; locale: Locale }) {
           e.preventDefault();
           submit();
         }}
-        className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-panel bg-surface p-4 shadow-float md:flex md:items-center md:gap-0 md:rounded-chip md:py-2 md:pl-7 md:pr-2"
+        className="grid grid-cols-3 gap-x-3 gap-y-3 rounded-panel bg-surface p-4 shadow-float md:flex md:items-center md:gap-0 md:rounded-chip md:py-2 md:pl-7 md:pr-2"
       >
         <Field label={tr("home.search.where")} htmlFor={`${id}-q`} wide>
           <SearchBox
@@ -143,7 +149,7 @@ export function HeroSearch({ city, locale }: { city: string; locale: Locale }) {
         </Field>
         <button
           type="submit"
-          className="col-span-2 flex h-12 items-center justify-center gap-2 rounded-chip bg-ink px-7 font-semibold text-surface hover:bg-ink-hover md:ml-3 md:h-14"
+          className="col-span-3 flex h-12 items-center justify-center gap-2 rounded-chip bg-ink px-7 font-semibold text-surface hover:bg-ink-hover md:ml-3 md:h-14"
         >
           {tr("search")}
         </button>
@@ -163,16 +169,16 @@ function Field({
   wide?: boolean;
   children: ReactNode;
 }) {
+  // The whole box is the label, so a tap anywhere in it (44px+) focuses the control.
   return (
-    <div
-      className={`flex min-h-11 flex-col justify-center gap-0.5 md:border-l md:border-line md:px-5 md:first:border-l-0 md:first:pl-0 ${
-        wide ? "col-span-2 md:flex-[1.6]" : "md:flex-1"
+    <label
+      htmlFor={htmlFor}
+      className={`flex min-h-11 min-w-0 cursor-pointer flex-col justify-center gap-0.5 md:border-l md:border-line md:px-5 md:first:border-l-0 md:first:pl-0 ${
+        wide ? "col-span-3 md:flex-[1.6]" : "md:flex-1"
       }`}
     >
-      <label htmlFor={htmlFor} className="text-label text-ink">
-        {label}
-      </label>
+      <span className="truncate text-label text-ink">{label}</span>
       {children}
-    </div>
+    </label>
   );
 }

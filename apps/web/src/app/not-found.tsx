@@ -8,7 +8,7 @@ export default async function NotFound() {
   const locale = await getLocale();
   return (
     <PublicShell locale={locale} city={await getCity()}>
-      <div className="mx-auto flex max-w-[560px] flex-col items-start gap-3 px-4 py-16">
+      <div className="mx-auto flex max-w-[35rem] flex-col items-start gap-3 px-4 py-16">
         <h1 className="type-h1">{t(locale, "notFound.title")}</h1>
         <p className="text-ink-muted">{t(locale, "notFound.body")}</p>
         <Link

@@ -17,7 +17,7 @@ export function FiltersSidebar(props: Props) {
   return (
     <aside
       aria-label={t(props.locale, "filters.title")}
-      className="hidden w-[248px] shrink-0 self-start rounded-card border border-line bg-surface p-4 lg:block"
+      className="hidden w-[15.5rem] shrink-0 self-start rounded-card border border-line bg-surface p-4 lg:block"
     >
       <FilterForm {...props} autoApply />
     </aside>
@@ -253,7 +253,7 @@ function FilterForm({
             onBlur={() => autoApply && apply(q)}
             aria-invalid={rentError}
             aria-describedby={rentError ? `${id}-rent` : undefined}
-            className="h-11 w-1/2 rounded-control border border-line-input px-2 lg:h-[34px]"
+            className="h-11 w-1/2 rounded-control border border-line-input px-2 lg:h-[2.125rem]"
           />
           <input
             aria-label={t(locale, "filters.rentMax")}
@@ -263,7 +263,7 @@ function FilterForm({
             onChange={(e) => setRentMax(e.target.value.replace(/[^\d]/g, ""))}
             onBlur={() => autoApply && apply(q)}
             aria-invalid={rentError}
-            className="h-11 w-1/2 rounded-control border border-line-input px-2 lg:h-[34px]"
+            className="h-11 w-1/2 rounded-control border border-line-input px-2 lg:h-[2.125rem]"
           />
         </div>
         {rentError && (
@@ -367,7 +367,7 @@ function FilterForm({
           value={q.move_in ?? ""}
           min={new Date().toISOString().slice(0, 10)}
           onChange={(e) => change({ move_in: e.target.value || undefined })}
-          className="h-11 rounded-control border border-line-input px-2 lg:h-[34px]"
+          className="h-11 rounded-control border border-line-input px-2 lg:h-[2.125rem]"
         />
         <span className="text-small text-ink-muted">{t(locale, "filters.moveInHelp")}</span>
       </label>

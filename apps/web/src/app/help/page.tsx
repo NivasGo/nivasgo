@@ -44,7 +44,7 @@ export default async function HelpPage() {
   const city = await getCity();
   return (
     <PublicShell locale={locale} city={city}>
-      <div className="page flex max-w-[860px] flex-col gap-8 py-10">
+      <div className="page flex max-w-[53.75rem] flex-col gap-8 py-10">
         <header className="flex flex-col gap-2">
           <h1 className="type-h1">{t(locale, "help.title")}</h1>
           <p className="text-lead text-ink-muted">{t(locale, "help.intro")}</p>
@@ -54,7 +54,7 @@ export default async function HelpPage() {
             key={s.id}
             id={s.id}
             aria-labelledby={`${s.id}-h`}
-            className="flex scroll-mt-24 flex-col gap-2 border-t border-line pt-6"
+            className="flex scroll-mt-[calc(var(--spacing-header)+1rem)] flex-col gap-2 border-t border-line pt-6"
           >
             <h2 id={`${s.id}-h`} className="type-h3">
               {t(locale, s.title)}

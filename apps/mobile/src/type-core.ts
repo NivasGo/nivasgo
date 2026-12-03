@@ -9,6 +9,19 @@ const HEADING_FILES = tokens.mobileFonts.heading;
 export const TELUGU_MIN = 14;
 
 /**
+ * On every Text and TextInput: follow the phone's font-size setting (accessibility), up to 1.3x the type
+ * scale so layouts still hold at the largest setting. test/type.test.ts checks no Text is missing it.
+ */
+export const TEXT_SCALING = {
+  allowFontScaling: true,
+  maxFontSizeMultiplier: tokens.maxFontScale,
+} as const;
+
+/** The size a role is drawn at for a device font scale (1 = default), as React Native applies it. */
+export const scaledSize = (role: TextRole, fontScale: number, locale: Locale = "en") =>
+  font(locale, "regular", role).fontSize * Math.min(Math.max(fontScale, 0), tokens.maxFontScale);
+
+/**
  * Text style for a type role (tokens.type: display, h1-h3, lead, body, small, label) in the given
  * language. Phone sizes from the type scale; Telugu gets the 1.6 line height so vowel signs never clip.
  */
