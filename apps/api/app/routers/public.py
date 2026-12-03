@@ -20,7 +20,7 @@ from app.pagination import Page, PageParams, page_params
 router = APIRouter(prefix="/public", tags=["public"])
 
 GenderPolicy = Literal["boys", "girls", "coed"]
-PropertyKind = Literal["pg", "hostel", "coliving"]
+PropertyKind = listings.PropertyKind
 PhotoLabel = Literal["room", "bathroom", "food", "building", "other"]
 
 
@@ -70,6 +70,22 @@ def list_cities(conn: psycopg.Connection = Depends(get_conn, scope="function")):
             LEFT JOIN counts k ON k.locality_id = l.id
             WHERE c.active GROUP BY c.slug ORDER BY c.name""",
         {"fresh": settings.vacancy_fresh_days}).fetchall()
+
+
+class PropertyType(BaseModel):
+    key: PropertyKind
+    label_en: str
+    label_te: str
+    label_hi: str
+    icon: str
+    sort: int
+
+
+@router.get("/property-types", response_model=list[PropertyType])
+def list_property_types(conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """The kinds of place NivasGo lists (PG, hostel, co-living, student housing), labelled, in display order."""
+    return conn.execute(
+        "SELECT key, label_en, label_te, label_hi, icon, sort FROM property_types ORDER BY sort").fetchall()
 
 
 @router.get("/cities/{city}/localities", response_model=list[LocalitySummary])

@@ -38,7 +38,7 @@ export function CityPicker({
         onChange={(e) => {
           const city = e.target.value;
           document.cookie = `nivasgo-city=${city}; path=/; max-age=31536000; samesite=lax`;
-          start(() => router.push(`/pg/${city}`));
+          start(() => router.push(`/places/${city}`));
         }}
         className="appearance-none bg-transparent pr-4 text-body text-ink outline-none"
       >

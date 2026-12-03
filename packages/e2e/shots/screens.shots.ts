@@ -67,6 +67,8 @@ const publicScreens: Screen[] = [
       await p.goto(`${WEB_URL}${href}`);
     },
   },
+  { name: "hostels", open: (p) => p.goto(`${WEB_URL}/hostels/hyderabad`).then(() => undefined) },
+  { name: "places", open: (p) => p.goto(`${WEB_URL}/places/hyderabad`).then(() => undefined) },
   { name: "login", open: (p) => p.goto(`${WEB_URL}/login`).then(() => undefined) },
   { name: "signup", open: (p) => p.goto(`${WEB_URL}/signup`).then(() => undefined) },
   { name: "owner-signup", open: (p) => p.goto(`${WEB_URL}/owner/signup`).then(() => undefined) },

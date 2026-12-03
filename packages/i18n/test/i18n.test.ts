@@ -32,10 +32,34 @@ describe("wording table (docs/design/README.md)", () => {
       /\bdues\b/i,
       /my requests/i,
       /\bmoney\b/i,
+      // Not a hotel (docs/design/README.md glossary): Move-in / Move-out, never nights.
+      /\btonight\b/i,
+      /stay the night/i,
+      /\bper night\b/i,
     ];
     for (const [key, value] of Object.entries(en)) {
       for (const re of banned) expect(value, `${key}: "${value}"`).not.toMatch(re);
     }
+  });
+
+  it("uses PG only as a type name (umbrella words: place to live, property, room, bed)", () => {
+    // Type labels and type pages name the type on purpose. Legal texts change only with a new terms
+    // version (Srini's decision), so they are exempt until then.
+    const exempt = /^(kind|kinds|typepage|legal)\./;
+    for (const [lang, strings] of [
+      ["en", en],
+      ["te", te],
+    ] as const) {
+      for (const [key, value] of Object.entries(strings)) {
+        if (exempt.test(key)) continue;
+        expect(value, `${lang} ${key}: "${value}"`).not.toMatch(/\bPGs?\b|PGలు|పీజీ/);
+      }
+    }
+  });
+
+  it("the PG check catches a planted umbrella use (canary)", () => {
+    expect("List your PG").toMatch(/\bPGs?\b|PGలు|పీజీ/);
+    expect("మీ PGలు").toMatch(/\bPGs?\b|PGలు|పీజీ/);
   });
 
   it("has Telugu for every English key", () => {

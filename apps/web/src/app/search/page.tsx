@@ -44,7 +44,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         crumbs={[
           { href: "/", label: t(locale, "nav.home") },
           {
-            href: `/pg/${query.city}`,
+            href: `/places/${query.city}`,
             label: t(locale, "breadcrumb.pgInCity", { city: cityName }),
           },
           { label: t(locale, "search") },

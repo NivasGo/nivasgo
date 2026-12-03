@@ -142,8 +142,8 @@ CATALOG += [
 ]
 
 # --- pending rent reminder (phase 5; phase 6 adds a UPI payment link).
-RENT_REMINDER_EN = "NivasGo: Hi {name}, your pending rent at {property} is {amount}. Please pay the PG. If you have already paid, please ignore this."
-RENT_REMINDER_TE = "NivasGo: నమస్తే {name}, {property}లో మీ బాకీ అద్దె {amount}. దయచేసి PGకి చెల్లించండి. ఇప్పటికే చెల్లించి ఉంటే దీన్ని పట్టించుకోవద్దు."
+RENT_REMINDER_EN = "NivasGo: Hi {name}, your pending rent at {property} is {amount}. Please pay the owner. If you have already paid, please ignore this."
+RENT_REMINDER_TE = "NivasGo: నమస్తే {name}, {property}లో మీ బాకీ అద్దె {amount}. దయచేసి యజమానికి చెల్లించండి. ఇప్పటికే చెల్లించి ఉంటే దీన్ని పట్టించుకోవద్దు."
 CATALOG += [
     TemplateDef("rent.reminder", ch, lang, body, "payments", ("name", "property", "amount"), pid)
     for lang, body in (("en", RENT_REMINDER_EN), ("te", RENT_REMINDER_TE))
@@ -397,8 +397,8 @@ for _lang, _org, _off in (("en", AUTH_ORG_CREATED_EN, AUTH_OFFICER_ADDED_EN),
 
 # Security notices (docs/adr/0026). No variables: the same text whatever happened, nothing about the file or
 # the device, so the SMS/WhatsApp templates register once.
-UPLOAD_QUARANTINED_EN = "NivasGo: A file uploaded from your account or for your PG failed our virus check, so it was removed. Please upload a clean copy. If this happens again, scan your phone or computer for viruses."
-UPLOAD_QUARANTINED_TE = "NivasGo: మీ ఖాతా నుండి లేదా మీ PG కోసం అప్‌లోడ్ చేసిన ఒక ఫైల్ మా వైరస్ తనిఖీలో విఫలమైంది, కాబట్టి దాన్ని తొలగించాము. దయచేసి సురక్షితమైన కాపీని అప్‌లోడ్ చేయండి. ఇది మళ్లీ జరిగితే, మీ ఫోన్ లేదా కంప్యూటర్‌ను వైరస్‌ల కోసం స్కాన్ చేయండి."
+UPLOAD_QUARANTINED_EN = "NivasGo: A file uploaded from your account or for your property failed our virus check, so it was removed. Please upload a clean copy. If this happens again, scan your phone or computer for viruses."
+UPLOAD_QUARANTINED_TE = "NivasGo: మీ ఖాతా నుండి లేదా మీ ప్రాపర్టీ కోసం అప్‌లోడ్ చేసిన ఒక ఫైల్ మా వైరస్ తనిఖీలో విఫలమైంది, కాబట్టి దాన్ని తొలగించాము. దయచేసి సురక్షితమైన కాపీని అప్‌లోడ్ చేయండి. ఇది మళ్లీ జరిగితే, మీ ఫోన్ లేదా కంప్యూటర్‌ను వైరస్‌ల కోసం స్కాన్ చేయండి."
 NEW_DEVICE_EN = "NivasGo: Your account was just logged in on a new device. If this was you, ignore this message. If not, contact NivasGo support at once."
 NEW_DEVICE_TE = "NivasGo: మీ ఖాతాలోకి ఇప్పుడే కొత్త పరికరం నుండి లాగిన్ అయ్యారు. అది మీరే అయితే ఈ సందేశాన్ని పట్టించుకోవద్దు. కాకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి."
 PUSH_UPLOAD_QUARANTINED_EN = "A file failed our virus check and was removed. Open NivasGo for the details."

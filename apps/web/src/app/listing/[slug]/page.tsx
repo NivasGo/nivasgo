@@ -214,7 +214,7 @@ export default async function ListingPage({ params }: P) {
             </li>
             <li aria-hidden>›</li>
             <li>
-              <Link href={`/pg/${l.city_slug}`} className="text-ink-muted">
+              <Link href={`/places/${l.city_slug}`} className="text-ink-muted">
                 {tr("breadcrumb.pgInCity", { city })}
               </Link>
             </li>

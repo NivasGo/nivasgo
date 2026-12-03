@@ -1,6 +1,7 @@
 import { sitemapData } from "@nivasgo/api-client";
 import type { MetadataRoute } from "next";
 import { publicClient } from "@/lib/api";
+import { ALL_PLACES_PATH, KIND_PATH } from "@/lib/kinds";
 import { siteUrl } from "@/lib/site";
 
 // Rendered per request from SITE_URL (runtime), never prerendered at build time (the build has no API and
@@ -10,7 +11,7 @@ export const dynamic = "force-dynamic";
 const LEGAL_PAGES = ["/legal/terms", "/legal/privacy", "/legal/refunds", "/legal/grievance"];
 const AUDIENCE_SLUG = { girls: "girls", boys: "boys", coed: "coliving" } as const;
 
-/** Home, the legal pages, city pages, locality pages (+ girls/boys/co-living where listings exist), fresh listings. */
+/** Home, the legal pages, city pages (all places and each type: /places, /pgs, /hostels, /co-living, /student-housing), locality pages (+ girls/boys/co-living where listings exist), fresh listings. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = siteUrl();
   const { data } = await sitemapData({ client: publicClient(3600) });
@@ -22,11 +23,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.2,
     })),
-    ...data.cities.map((c) => ({
-      url: `${site}/pg/${c}`,
-      changeFrequency: "daily" as const,
-      priority: 0.9,
-    })),
+    ...data.cities.flatMap((c) =>
+      [ALL_PLACES_PATH, ...Object.values(KIND_PATH)].map((prefix) => ({
+        url: `${site}/${prefix}/${c}`,
+        changeFrequency: "daily" as const,
+        priority: 0.9,
+      })),
+    ),
     ...data.localities.flatMap((l) => [
       {
         url: `${site}/pg/${l.city_slug}/${l.slug}`,
