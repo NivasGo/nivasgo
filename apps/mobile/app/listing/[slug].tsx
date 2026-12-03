@@ -31,7 +31,7 @@ import { Button, StateView, Txt, styles as ui } from "@/ui";
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View style={s.section}>
-      <Txt weight="bold" size={18} accessibilityRole="header">
+      <Txt weight="bold" size="h3" accessibilityRole="header">
         {title}
       </Txt>
       {children}
@@ -91,7 +91,7 @@ export default function ListingScreen() {
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
           style={s.back}
         >
-          <Txt size={22}>‹</Txt>
+          <Txt size="h3">‹</Txt>
         </Pressable>
         <Txt weight="semibold" numberOfLines={1} style={{ flex: 1 }}>
           {l.name}
@@ -108,7 +108,7 @@ export default function ListingScreen() {
             renderItem={({ item, index }) => (
               <Image
                 source={{ uri: item.url }}
-                style={{ width, height: 240, backgroundColor: color["photo-placeholder"] }}
+                style={{ width, height: 240, backgroundColor: color["surface-subtle"] }}
                 accessibilityLabel={`${tr("listing.photoAlt", { label: tr(`photo.label.${item.label}` as MessageKey), name: l.name })} (${index + 1}/${l.photos.length})`}
               />
             )}
@@ -121,12 +121,12 @@ export default function ListingScreen() {
 
         <View style={s.body}>
           <View style={{ gap: 4 }}>
-            <Txt weight="bold" size={22} accessibilityRole="header">
+            <Txt weight="bold" size="h3" accessibilityRole="header">
               {l.name}
             </Txt>
             {l.verified && (
               <View style={ui.badge}>
-                <Txt size={11} weight="semibold" tone="teal">
+                <Txt size="label" weight="semibold" tone="primary">
                   {tr("verified")}
                 </Txt>
               </View>
@@ -135,7 +135,7 @@ export default function ListingScreen() {
               {tr(`audience.${l.gender_policy}`)} · {place}, {city}
             </Txt>
             {l.rent_from_paise != null && (
-              <Txt size={20} weight="bold">
+              <Txt size="h3" weight="bold">
                 {formatPaise(l.rent_from_paise)}
                 <Txt tone="muted"> {tr("listing.perBedMonth")}</Txt>
               </Txt>
@@ -150,7 +150,7 @@ export default function ListingScreen() {
                 <Txt weight="semibold" tone="warn">
                   {tr("listing.stale.title")}
                 </Txt>
-                <Txt size={13} tone="warn">
+                <Txt size="small" tone="warn">
                   {tr("listing.stale.body")}
                 </Txt>
               </View>
@@ -162,13 +162,13 @@ export default function ListingScreen() {
               <View key={i} style={s.room}>
                 <View style={{ flex: 1 }}>
                   <Txt>{roomText(r)}</Txt>
-                  <Txt size={12} tone="muted">
+                  <Txt size="small" tone="muted">
                     {tr("rooms.deposit")}: {formatPaise(r.deposit_paise)}
                   </Txt>
                 </View>
                 <View style={{ alignItems: "flex-end" }}>
                   <Txt weight="semibold">{formatPaise(r.rent_paise)}</Txt>
-                  <Txt size={12} tone={r.available_beds ? "available" : "muted"}>
+                  <Txt size="small" tone={r.available_beds ? "available" : "muted"}>
                     {r.available_beds == null
                       ? tr("rooms.notConfirmed")
                       : r.available_beds > 0
@@ -211,7 +211,7 @@ export default function ListingScreen() {
                 {l.verification.checks.map((c) => (
                   <Txt key={c.kind}>
                     ✓ {tr(`check.${c.kind}`)} ·{" "}
-                    <Txt size={13} tone="muted">
+                    <Txt size="small" tone="muted">
                       {c.valid_until
                         ? tr("check.validTill", { date: formatDayMonth(c.valid_until) })
                         : tr("check.noExpiry")}
@@ -231,16 +231,16 @@ export default function ListingScreen() {
           </Section>
 
           <Section title={tr("tab.location")}>
-            <Txt size={13} tone="secondary">
+            <Txt size="small" tone="secondary">
               {tr("location.approx")}
             </Txt>
             {l.nearby.map((n) => (
-              <Txt key={n.name} size={13}>
+              <Txt key={n.name} size="small">
                 {(locale === "te" && n.name_te) || n.name} · {formatDistance(locale, n.distance_m)}
               </Txt>
             ))}
           </Section>
-          <Txt size={13} weight="semibold">
+          <Txt size="label" weight="semibold">
             {tr("listing.managedBy", { name: l.manager_name })}
           </Txt>
         </View>
@@ -261,11 +261,11 @@ export default function ListingScreen() {
             style={{ flex: 1 }}
           />
         </View>
-        <Txt size={12} tone="muted">
+        <Txt size="small" tone="muted">
           {tr("listing.noPaymentNow", { amount: formatPaise(l.booking_amount_paise) })}
         </Txt>
         {shortlist.error && (
-          <Txt size={12} tone="danger" accessibilityRole="alert">
+          <Txt size="small" tone="danger" accessibilityRole="alert">
             {shortlist.error}
           </Txt>
         )}
@@ -284,7 +284,7 @@ export default function ListingScreen() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.ground },
+  screen: { flex: 1, backgroundColor: color.surface },
   topBar: {
     flexDirection: "row",
     alignItems: "center",
@@ -297,7 +297,7 @@ const s = StyleSheet.create({
     height: 160,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: color["photo-placeholder"],
+    backgroundColor: color["surface-subtle"],
   },
   body: { padding: 16, gap: 20 },
   section: { gap: 8 },
@@ -314,6 +314,6 @@ const s = StyleSheet.create({
     gap: 6,
     borderTopWidth: 1,
     borderTopColor: color.line,
-    backgroundColor: color.ground,
+    backgroundColor: color.surface,
   },
 });

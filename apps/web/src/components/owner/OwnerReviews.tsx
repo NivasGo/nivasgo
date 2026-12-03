@@ -25,11 +25,11 @@ export function OwnerReviews({
       {reviews.map((r) => (
         <li
           key={r.id}
-          className="flex flex-col gap-3 rounded-card border border-line bg-ground p-4 sm:p-5"
+          className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 sm:p-5"
         >
           <ReviewItem locale={locale} r={r} />
           {r.deposit_outcome && (
-            <p className="text-caption text-ink-600">
+            <p className="text-small text-ink-muted">
               {tr("review.depositQuestion")} {tr(`review.deposit.${r.deposit_outcome}`)}
             </p>
           )}

@@ -29,7 +29,7 @@ export function ResidentPanel({ d, locale }: { d: ResidentDetail; locale: Locale
   const row = (label: string, value: string | null | undefined) =>
     value ? (
       <div className="flex flex-col">
-        <dt className="text-caption text-ink-600">{label}</dt>
+        <dt className="text-small text-ink-muted">{label}</dt>
         <dd>{value}</dd>
       </div>
     ) : null;
@@ -37,11 +37,11 @@ export function ResidentPanel({ d, locale }: { d: ResidentDetail; locale: Locale
   return (
     <section
       aria-label={r.full_name}
-      className="flex flex-col gap-4 rounded-card border border-line bg-ground p-4 sm:p-5"
+      className="flex flex-col gap-4 rounded-card border border-line bg-surface p-4 sm:p-5"
     >
       <div>
-        <b className="text-[18px]">{r.full_name}</b>
-        <div className="text-caption text-ink-600">
+        <b className="text-lead">{r.full_name}</b>
+        <div className="text-small text-ink-muted">
           {tr("oc.room", { label: `${r.room_label} ${r.bed_label}` })} · {tr("moveIn")}{" "}
           {formatDayMonth(r.move_in_date)}
         </div>
@@ -84,7 +84,7 @@ export function ResidentPanel({ d, locale }: { d: ResidentDetail; locale: Locale
               else setError(errorMessage(locale, res.code));
             })
           }
-          className="h-11 rounded-control border border-line-input bg-ground px-2"
+          className="h-11 rounded-control border border-line-input bg-surface px-2"
         >
           {(["not_started", "submitted", "verified", "rejected"] as const).map((s) => (
             <option key={s} value={s}>
@@ -96,7 +96,7 @@ export function ResidentPanel({ d, locale }: { d: ResidentDetail; locale: Locale
       <div className="flex flex-col gap-2">
         <b>{tr("oc.res.idDocs")}</b>
         {d.id_documents.length === 0 ? (
-          <p className="text-ink-600">{tr("oc.res.noIdDocs")}</p>
+          <p className="text-ink-muted">{tr("oc.res.noIdDocs")}</p>
         ) : (
           <ul className="flex flex-col gap-1">
             {d.id_documents.map((doc) => (
@@ -121,7 +121,7 @@ export function ResidentPanel({ d, locale }: { d: ResidentDetail; locale: Locale
           <select
             value={kind}
             onChange={(e) => setKind(e.target.value as (typeof KINDS)[number])}
-            className="h-11 rounded-control border border-line-input bg-ground px-2"
+            className="h-11 rounded-control border border-line-input bg-surface px-2"
           >
             {KINDS.map((k) => (
               <option key={k} value={k}>
@@ -130,7 +130,7 @@ export function ResidentPanel({ d, locale }: { d: ResidentDetail; locale: Locale
             ))}
           </select>
         </label>
-        <p className="text-caption text-warn-text">{tr("oc.res.aadhaarRule")}</p>
+        <p className="text-small text-warn-text">{tr("oc.res.aadhaarRule")}</p>
         <FileUpload
           purpose="id_document"
           residentId={r.resident_id}
@@ -153,7 +153,7 @@ export function ResidentPanel({ d, locale }: { d: ResidentDetail; locale: Locale
           {error}
         </p>
       )}
-      <p className="text-caption text-ink-600">{tr("oc.res.logged")}</p>
+      <p className="text-small text-ink-muted">{tr("oc.res.logged")}</p>
     </section>
   );
 }

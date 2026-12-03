@@ -1,0 +1,165 @@
+import { execFileSync } from "node:child_process";
+import { mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { test, type Browser, type Page } from "@playwright/test";
+import { generate } from "otplib";
+import { ADMIN_URL, WEB_URL, randomPhone } from "../stack";
+import { en, loginWithOtp, useEnglish } from "../tests/helpers";
+
+// Evidence screenshots for PR descriptions (docs/PLAYBOOK.md H1): each screen at 1440 px and 390 px.
+// SHOT_PREFIX names the set (local-fresh-before / local-fresh-after); SHOT_SCREENS limits it to a
+// comma-separated list of screen names. See playwright.shots.config.ts.
+
+const prefix = process.env.SHOT_PREFIX ?? "local-fresh";
+const only = (process.env.SHOT_SCREENS ?? "").split(",").filter(Boolean);
+const outDir = fileURLToPath(new URL("../../../.shots/", import.meta.url));
+mkdirSync(outDir, { recursive: true });
+const WIDTHS = [1440, 390] as const;
+
+const composeFile = fileURLToPath(
+  new URL("../../../infra/docker-compose.railway.yml", import.meta.url),
+);
+const project = process.env.SHOT_COMPOSE_PROJECT ?? "nivasgo-local";
+
+async function shoot(page: Page, name: string): Promise<void> {
+  await page.waitForLoadState("networkidle").catch(() => undefined);
+  // Lazy images below the fold: scroll through once so the full-page shot has them.
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 600) {
+      window.scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 60));
+    }
+    window.scrollTo(0, 0);
+  });
+  await page.waitForTimeout(300);
+  const width = page.viewportSize()?.width ?? 0;
+  await page.screenshot({
+    path: `${outDir}${prefix}-${name}-${width}.jpg`,
+    type: "jpeg",
+    quality: 72,
+    fullPage: true,
+  });
+}
+
+async function newPage(browser: Browser, width: number): Promise<Page> {
+  const context = await browser.newContext({
+    viewport: { width, height: width > 600 ? 900 : 844 },
+    deviceScaleFactor: 1,
+    isMobile: width < 600,
+    hasTouch: width < 600,
+  });
+  await useEnglish(context);
+  return context.newPage();
+}
+
+const want = (name: string) => only.length === 0 || only.includes(name);
+
+type Screen = { name: string; open: (page: Page) => Promise<void> };
+
+const publicScreens: Screen[] = [
+  { name: "home", open: (p) => p.goto(`${WEB_URL}/`).then(() => undefined) },
+  { name: "search", open: (p) => p.goto(`${WEB_URL}/search?q=Madhapur`).then(() => undefined) },
+  {
+    name: "listing",
+    open: async (p) => {
+      await p.goto(`${WEB_URL}/search?q=Gachibowli`);
+      const href = await p.locator('a[href^="/listing/"]').first().getAttribute("href");
+      await p.goto(`${WEB_URL}${href}`);
+    },
+  },
+  { name: "login", open: (p) => p.goto(`${WEB_URL}/login`).then(() => undefined) },
+  { name: "signup", open: (p) => p.goto(`${WEB_URL}/signup`).then(() => undefined) },
+  { name: "owner-signup", open: (p) => p.goto(`${WEB_URL}/owner/signup`).then(() => undefined) },
+  { name: "admin-login", open: (p) => p.goto(`${ADMIN_URL}/login`).then(() => undefined) },
+];
+
+for (const screen of publicScreens) {
+  test(`public: ${screen.name}`, async ({ browser }) => {
+    test.skip(!want(screen.name));
+    for (const width of WIDTHS) {
+      const page = await newPage(browser, width);
+      await screen.open(page);
+      await shoot(page, screen.name);
+      await page.context().close();
+    }
+  });
+}
+
+const ownerScreens: Screen[] = [
+  { name: "owner-dashboard", open: (p) => p.goto(`${WEB_URL}/owner`).then(() => undefined) },
+  { name: "owner-beds", open: (p) => p.goto(`${WEB_URL}/owner/beds`).then(() => undefined) },
+  {
+    name: "owner-residents",
+    open: (p) => p.goto(`${WEB_URL}/owner/residents`).then(() => undefined),
+  },
+  {
+    name: "owner-payments",
+    open: (p) => p.goto(`${WEB_URL}/owner/payments`).then(() => undefined),
+  },
+];
+
+test("owner console", async ({ browser }) => {
+  const screens = ownerScreens.filter((s) => want(s.name));
+  test.skip(screens.length === 0);
+  for (const width of WIDTHS) {
+    const page = await newPage(browser, width);
+    await loginWithOtp(page, WEB_URL, "+919000010001");
+    await page.waitForURL((u) => !u.pathname.endsWith("/login"));
+    for (const screen of screens) {
+      await screen.open(page);
+      await shoot(page, screen.name);
+    }
+    await page.context().close();
+  }
+});
+
+const adminScreens: Screen[] = [
+  { name: "admin-dashboard", open: (p) => p.goto(`${ADMIN_URL}/dashboard`).then(() => undefined) },
+  {
+    name: "admin-verification",
+    open: (p) => p.goto(`${ADMIN_URL}/verification`).then(() => undefined),
+  },
+  { name: "admin-listings", open: (p) => p.goto(`${ADMIN_URL}/listings`).then(() => undefined) },
+];
+
+test("admin console", async ({ browser }) => {
+  const screens = adminScreens.filter((s) => want(s.name));
+  test.skip(screens.length === 0);
+  // A throwaway local admin (scripts/bootstrap), enrolled in TOTP by the script itself.
+  const phone = randomPhone();
+  execFileSync(
+    "docker",
+    ["compose", "-p", project, "-f", composeFile, "exec", "-T", "api", "python", "-m"].concat([
+      "scripts.bootstrap",
+      "--admin",
+      "--owner",
+      "Shots Admin",
+      "--phone",
+      phone,
+      "--language",
+      "en",
+    ]),
+    { encoding: "utf8" },
+  );
+  // One login (a TOTP code works once), then each width by resizing the same page.
+  const page = await newPage(browser, WIDTHS[0]);
+  await loginWithOtp(page, ADMIN_URL, phone);
+  await page.waitForURL((u) => /\/(mfa\/enroll|dashboard)$/.test(u.pathname));
+  if (page.url().endsWith("/mfa/enroll")) {
+    const code = page.getByLabel(en("login.code"));
+    await page.getByRole("button", { name: en("mfa.start") }).click();
+    const secret = (await page.locator("code").first().innerText()).replace(/\s/g, "");
+    await code.fill(await generate({ secret }));
+    await page.getByRole("button", { name: en("mfa.confirm") }).click();
+    await page.getByRole("button", { name: en("mfa.continue") }).click();
+  }
+  await page.waitForURL(`${ADMIN_URL}/dashboard`);
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: width > 600 ? 900 : 844 });
+    for (const screen of screens) {
+      await screen.open(page);
+      await shoot(page, screen.name);
+    }
+  }
+  await page.context().close();
+});

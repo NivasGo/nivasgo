@@ -105,8 +105,8 @@ docs/adr/           Decision records. docs/runbooks/ how-tos. docs/design/ the U
 
 **UI**
 
-- Follow `docs/design/README.md`: tokens (via `@nivasgo/ui-tokens`), 14px body, never below 11px,
-  44px touch targets, contrast ≥ 4.5:1, the wording table below.
+- Follow `docs/design/README.md`: tokens (via `@nivasgo/ui-tokens`; CI fails on colours, sizes or fonts
+  outside them), 16px body, never below 13px, 44px touch targets, contrast ≥ 4.5:1, the wording table below.
 - Telugu + English on every screen. All user-facing strings live in `@nivasgo/i18n`; no hard-coded copy.
 - Always give the reason: badges, rejections and deposit deductions carry a reason.
 

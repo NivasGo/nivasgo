@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const primary =
-  "flex h-12 w-full items-center justify-center rounded-control bg-teal-700 px-5 text-[16px] font-semibold text-ground disabled:opacity-60";
+  "flex h-12 w-full items-center justify-center rounded-chip bg-ink px-5 text-body font-semibold text-surface disabled:opacity-60 hover:bg-ink-hover";
 
 /** A resident's pay link from SMS/WhatsApp. No login; shows the PG and the amount, nothing personal. */
 export default async function PayLinkPage({ params }: { params: Promise<{ token: string }> }) {
@@ -38,14 +38,14 @@ export default async function PayLinkPage({ params }: { params: Promise<{ token:
   return (
     <PublicShell locale={locale} city={await getCity()}>
       <div className="mx-auto flex max-w-[480px] flex-col gap-4 px-4 py-10">
-        <h1 className="text-title font-bold">
+        <h1 className="type-h1">
           {t(locale, link.purpose === "rent" ? "pay.title" : "pay.titleDeposit")}
         </h1>
-        <div className="flex flex-col gap-1 rounded-card border border-line bg-ground p-5">
-          <span className="text-ink-600">{link.property}</span>
-          <b className="text-[28px] leading-tight">{amount}</b>
+        <div className="flex flex-col gap-1 rounded-card border border-line bg-surface p-5">
+          <span className="text-ink-muted">{link.property}</span>
+          <b className="type-h1">{amount}</b>
           {link.status === "active" && (
-            <span className="text-caption text-ink-600">
+            <span className="text-small text-ink-muted">
               {t(locale, "pay.validTill", { date: formatDayMonth(link.expires_at) })}
             </span>
           )}
@@ -74,7 +74,7 @@ export default async function PayLinkPage({ params }: { params: Promise<{ token:
         ) : (
           <>
             {link.order_status === "pending" && (
-              <p className="rounded-card bg-ground-muted p-4">{t(locale, "pay.inProgress")}</p>
+              <p className="rounded-card bg-surface-subtle p-4">{t(locale, "pay.inProgress")}</p>
             )}
             <PayButton
               label={t(locale, "pay.button", { amount })}
@@ -82,7 +82,7 @@ export default async function PayLinkPage({ params }: { params: Promise<{ token:
               locale={locale}
               className={primary}
             />
-            <p className="text-caption text-ink-600">{t(locale, "pay.secure")}</p>
+            <p className="text-small text-ink-muted">{t(locale, "pay.secure")}</p>
           </>
         )}
       </div>

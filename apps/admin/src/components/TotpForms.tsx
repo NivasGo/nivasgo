@@ -9,9 +9,9 @@ import {
   verifyTotpAction,
 } from "@/app/login/actions";
 
-const input = "h-11 rounded-control border border-line-input px-3 text-[15px] tracking-[0.2em]";
+const input = "h-11 rounded-control border border-line-input px-3 text-body tracking-[0.2em]";
 const primary =
-  "h-11 rounded-control bg-teal-700 px-4 font-semibold text-ground disabled:opacity-60";
+  "h-11 rounded-chip bg-ink px-4 font-semibold text-surface disabled:opacity-60 hover:bg-ink-hover";
 
 export function EnrolTotp({ locale }: { locale: Locale }) {
   const router = useRouter();
@@ -24,11 +24,11 @@ export function EnrolTotp({ locale }: { locale: Locale }) {
   if (codes) {
     return (
       <div className="flex flex-col gap-3">
-        <h2 className="text-[18px] font-bold">{t(locale, "mfa.recoveryTitle")}</h2>
-        <p className="text-caption text-ink-600">{t(locale, "mfa.recoveryHelp")}</p>
+        <h2 className="type-h3">{t(locale, "mfa.recoveryTitle")}</h2>
+        <p className="text-small text-ink-muted">{t(locale, "mfa.recoveryHelp")}</p>
         <ul className="grid grid-cols-2 gap-2 font-mono text-body" data-testid="recovery-codes">
           {codes.map((c) => (
-            <li key={c} className="rounded-control bg-ground-muted px-2 py-1">
+            <li key={c} className="rounded-control bg-surface-subtle px-2 py-1">
               {c}
             </li>
           ))}
@@ -42,7 +42,7 @@ export function EnrolTotp({ locale }: { locale: Locale }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-caption text-ink-600">{t(locale, "mfa.enrolHelp")}</p>
+      <p className="text-small text-ink-muted">{t(locale, "mfa.enrolHelp")}</p>
       {!qr ? (
         <button
           type="button"
@@ -72,7 +72,7 @@ export function EnrolTotp({ locale }: { locale: Locale }) {
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- data URL generated on the server */}
           <img src={qr.qr} alt="TOTP QR code" width={220} height={220} className="self-center" />
-          <p className="text-caption text-ink-600">
+          <p className="text-small text-ink-muted">
             {t(locale, "mfa.secret")}: <code className="break-all">{qr.secret}</code>
           </p>
           <input
@@ -90,7 +90,7 @@ export function EnrolTotp({ locale }: { locale: Locale }) {
         </form>
       )}
       {error && (
-        <p role="alert" className="text-caption text-danger">
+        <p role="alert" className="text-small text-danger">
           {error}
         </p>
       )}
@@ -130,13 +130,13 @@ export function VerifyTotp({ locale }: { locale: Locale }) {
       </button>
       <button
         type="button"
-        className="min-h-11 text-caption text-teal-700"
+        className="min-h-11 text-small text-ink"
         onClick={() => setRecovery(!recovery)}
       >
         {t(locale, "mfa.useRecovery")}
       </button>
       {error && (
-        <p role="alert" className="text-caption text-danger">
+        <p role="alert" className="text-small text-danger">
           {error}
         </p>
       )}

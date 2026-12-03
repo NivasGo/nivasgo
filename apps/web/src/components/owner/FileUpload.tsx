@@ -94,16 +94,16 @@ export function FileUpload({
           const f = e.target.files?.[0];
           if (f) upload(f);
         }}
-        className="min-h-11 text-body file:mr-3 file:h-11 file:rounded-control file:border file:border-line-input file:bg-ground file:px-3"
+        className="min-h-11 text-body file:mr-3 file:h-11 file:rounded-control file:border file:border-line-input file:bg-surface file:px-3"
       />
       {state === "busy" && (
-        <span className="text-caption text-ink-600">{t(locale, "owner.uploading")}</span>
+        <span className="text-small text-ink-muted">{t(locale, "owner.uploading")}</span>
       )}
       {state === "done" && (
-        <span className="text-caption text-available">✓ {t(locale, "oc.res.uploaded")}</span>
+        <span className="text-small text-available">✓ {t(locale, "oc.res.uploaded")}</span>
       )}
       {error && (
-        <span role="alert" className="text-caption text-danger">
+        <span role="alert" className="text-small text-danger">
           {error}
         </span>
       )}

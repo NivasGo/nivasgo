@@ -30,7 +30,7 @@ export default async function OwnerReviewsPage() {
   return (
     <OwnerShell ctx={ctx} locale={locale} active="reviews">
       <PageHeader title={t(locale, "oc.nav.reviews")} sub={p?.name} />
-      <p className="text-ink-700">{t(locale, "oc.rev.help")}</p>
+      <p className="text-ink-muted">{t(locale, "oc.rev.help")}</p>
       {!data ? (
         <Alert tone="error">{t(locale, "search.error")}</Alert>
       ) : (

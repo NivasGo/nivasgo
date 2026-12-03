@@ -76,8 +76,8 @@ export function SignupForm({
   if (checkEmail) {
     return (
       <div role="status" className="flex flex-col gap-3">
-        <h2 className="text-[18px] font-bold">{t(locale, "signup.checkEmail")}</h2>
-        <p className="text-ink-700">{t(locale, "signup.checkEmailText", { email })}</p>
+        <h2 className="type-h3">{t(locale, "signup.checkEmail")}</h2>
+        <p className="text-ink-muted">{t(locale, "signup.checkEmailText", { email })}</p>
         <button
           type="button"
           className={ui.primary}
@@ -114,18 +114,18 @@ export function SignupForm({
       {(owner || email) && (
         <PasswordField locale={locale} value={password} onChange={setPassword} isNew />
       )}
-      {owner && <p className="text-caption text-ink-600">{t(locale, "signup.ownerEmailHelp")}</p>}
+      {owner && <p className="text-small text-ink-muted">{t(locale, "signup.ownerEmailHelp")}</p>}
       <TermsField locale={locale} checked={terms} onChange={setTerms} />
       {sent ? (
         <>
-          <p role="status" className="text-caption text-ink-600">
+          <p role="status" className="text-small text-ink-muted">
             {t(locale, "login.codeSent", { phone: `+91 ${phone}` })}
           </p>
           <CodeField locale={locale} value={code} onChange={setCode} />
           <button type="submit" className={ui.primary} disabled={pending || code.length !== 6}>
             {t(locale, "login.verify")}
           </button>
-          <div className="flex justify-between text-caption">
+          <div className="flex justify-between text-small">
             <button
               type="button"
               className={ui.link}

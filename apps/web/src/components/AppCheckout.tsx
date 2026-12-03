@@ -48,15 +48,15 @@ export function AppCheckout({ locale, reference }: { locale: Locale; reference: 
   const back = `nivasgo://payment/${reference}`;
   if (state === "opening") {
     return (
-      <p role="status" aria-live="polite" className="text-ink-700">
+      <p role="status" aria-live="polite" className="text-ink-muted">
         {t(locale, "app.web.opening")}
       </p>
     );
   }
   return (
-    <div className="flex flex-col gap-3 rounded-card bg-ground-muted p-5" role="status">
+    <div className="flex flex-col gap-3 rounded-card bg-surface-subtle p-5" role="status">
       <b>{t(locale, state === "error" ? "error.payments_unavailable" : "app.web.closed")}</b>
-      <span className="text-ink-700">{t(locale, "payment.noMoneyTaken")}</span>
+      <span className="text-ink-muted">{t(locale, "payment.noMoneyTaken")}</span>
       <a href={back} className="flex min-h-11 items-center font-semibold">
         {t(locale, "app.web.backToApp")}
       </a>

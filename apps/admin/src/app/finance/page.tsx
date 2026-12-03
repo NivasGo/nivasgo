@@ -69,7 +69,7 @@ export default async function FinancePage({
     const { data } = await paymentAccounts({ client, query: { q: q || undefined } });
     return shell(
       <>
-        <p className="text-caption text-ink-600">{t(locale, "admin.fin.accountsHelp")}</p>
+        <p className="text-small text-ink-muted">{t(locale, "admin.fin.accountsHelp")}</p>
         <form className="flex flex-wrap gap-2" action="/finance">
           <input type="hidden" name="view" value="accounts" />
           <input
@@ -90,7 +90,7 @@ export default async function FinancePage({
               <Card>
                 <p className="font-semibold">
                   {a.operator}{" "}
-                  <span className="font-normal text-ink-600">
+                  <span className="font-normal text-ink-muted">
                     · {t(locale, "admin.fin.properties", { n: a.properties })} ·{" "}
                     {a.status
                       ? `${a.provider} ${a.provider_account_id} · ${t(locale, `admin.fin.acct.${a.status}` as MessageKey)}`
@@ -165,7 +165,7 @@ export default async function FinancePage({
                 name="enabled"
                 defaultChecked={fee.enabled}
                 disabled={!canSet}
-                className="size-5 accent-teal-700"
+                className="size-5 accent-ink"
               />
               {t(locale, "admin.fin.feeOn")}
             </label>
@@ -191,7 +191,7 @@ export default async function FinancePage({
                     value={p}
                     defaultChecked={fee.applies_to.includes(p)}
                     disabled={!canSet}
-                    className="size-5 accent-teal-700"
+                    className="size-5 accent-ink"
                   />
                   {t(locale, `admin.fin.purpose.${p}`)}
                 </label>
@@ -202,7 +202,7 @@ export default async function FinancePage({
                 {t(locale, "admin.save")}
               </button>
             ) : (
-              <p className="text-caption text-ink-600">{t(locale, "admin.fin.feeAdminOnly")}</p>
+              <p className="text-small text-ink-muted">{t(locale, "admin.fin.feeAdminOnly")}</p>
             )}
           </form>
         )}
@@ -285,13 +285,13 @@ export default async function FinancePage({
                 {p.refund_status &&
                   ` · ${t(locale, "admin.fin.refund")} ${t(locale, `admin.refund.${p.refund_status}` as MessageKey)}`}
               </p>
-              <p className="text-caption text-ink-600">
+              <p className="text-small text-ink-muted">
                 {t(locale, `admin.fin.purpose.${p.purpose}` as MessageKey)} · {p.property} ·{" "}
                 {p.operator} · {p.provider} · {when(p.created_at)}
                 {p.platform_fee_paise > 0 &&
                   ` · ${t(locale, "admin.fin.feeTaken", { fee: formatPaise(p.platform_fee_paise) })}`}
               </p>
-              <p className="break-all text-caption text-ink-600">{p.reference}</p>
+              <p className="break-all text-small text-ink-muted">{p.reference}</p>
               {p.status === "paid" && (
                 <ReasonForm
                   action={refundAction.bind(null, p.reference)}

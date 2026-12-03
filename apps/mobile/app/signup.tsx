@@ -84,7 +84,7 @@ export default function SignupScreen() {
     return (
       <SafeAreaView style={st.screen} edges={["top", "bottom"]}>
         <View style={st.pad}>
-          <Txt weight="bold" size={20} accessibilityRole="header">
+          <Txt weight="bold" size="h3" accessibilityRole="header">
             {tr("signup.checkEmail")}
           </Txt>
           <Txt>{tr("signup.checkEmailText", { email: email.trim() })}</Txt>
@@ -97,7 +97,7 @@ export default function SignupScreen() {
   return (
     <SafeAreaView style={st.screen} edges={["top", "bottom"]}>
       <ScrollView contentContainerStyle={st.pad} keyboardShouldPersistTaps="handled">
-        <Txt weight="bold" size={22} accessibilityRole="header">
+        <Txt weight="bold" size="h3" accessibilityRole="header">
           {tr(mode === "owner" ? "signup.ownerTitle" : "signup.title")}
         </Txt>
         <Field
@@ -118,14 +118,14 @@ export default function SignupScreen() {
           <PasswordInput value={password} onChange={setPassword} isNew />
         )}
         {mode === "owner" && (
-          <Txt size={12} tone="muted">
+          <Txt size="small" tone="muted">
             {tr("signup.ownerEmailHelp")}
           </Txt>
         )}
         <TermsSwitch value={terms} onChange={setTerms} />
         {sent && (
           <>
-            <Txt size={12} tone="muted">
+            <Txt size="small" tone="muted">
               {tr("login.codeSent", { phone: `+91 ${phone}` })}
             </Txt>
             <CodeInput value={code} onChange={setCode} />
@@ -152,7 +152,7 @@ export default function SignupScreen() {
             accessibilityRole="link"
             onPress={() => router.replace("/login")}
           >
-            <Txt weight="semibold" style={{ color: color["teal-700"] }}>
+            <Txt weight="semibold" style={{ color: color.ink }}>
               {tr("login")}
             </Txt>
           </Pressable>
@@ -163,7 +163,7 @@ export default function SignupScreen() {
 }
 
 const st = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.ground },
+  screen: { flex: 1, backgroundColor: color.surface },
   pad: { padding: 16, gap: 12 },
   row: { flexDirection: "row", alignItems: "center", gap: 4, flexWrap: "wrap" },
   link: { minHeight: 44, justifyContent: "center" },

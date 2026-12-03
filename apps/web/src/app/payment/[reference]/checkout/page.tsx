@@ -27,7 +27,7 @@ export default async function AppCheckoutPage({
   return (
     <PublicShell locale={locale} city={await getCity()}>
       <div className="mx-auto flex max-w-[560px] flex-col gap-4 px-4 py-10">
-        <h1 className="text-title font-bold">{t(locale, "payment.title")}</h1>
+        <h1 className="type-h1">{t(locale, "payment.title")}</h1>
         <AppCheckout locale={locale} reference={reference} />
       </div>
     </PublicShell>

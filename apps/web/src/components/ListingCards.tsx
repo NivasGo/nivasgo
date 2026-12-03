@@ -22,8 +22,8 @@ import {
 export function VerifiedBadge({ locale, solid = false }: { locale: Locale; solid?: boolean }) {
   return (
     <span
-      className={`inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-semibold text-teal-800 ${
-        solid ? "bg-ground" : "bg-teal-50"
+      className={`inline-flex items-center rounded-chip px-2.5 py-1 text-label text-ink ${
+        solid ? "bg-surface" : "bg-surface-subtle"
       }`}
     >
       {t(locale, "verified")}
@@ -55,7 +55,7 @@ function Cover({
       className={`size-full object-cover ${className}`}
     />
   ) : (
-    <span className="flex size-full items-center justify-center text-caption text-ink-600">
+    <span className="flex size-full items-center justify-center text-small text-ink-muted">
       {t(locale, "card.noPhoto")}
     </span>
   );
@@ -79,7 +79,7 @@ export function ListingTile({
   const href = `/listing/${card.slug}`;
   return (
     <article className="relative flex flex-col gap-2">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-card-sm bg-photo-placeholder">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-surface-subtle">
         <Link href={href} tabIndex={-1} aria-hidden="true">
           <Cover card={card} locale={locale} className="" />
         </Link>
@@ -92,22 +92,22 @@ export function ListingTile({
           <ShortlistButton propertyId={card.id} name={card.name} initial={saved} locale={locale} />
         </span>
       </div>
-      <Link href={href} className="truncate text-[15px] font-semibold text-ink-900 no-underline">
+      <Link href={href} className="truncate text-body font-semibold text-ink no-underline">
         {card.name}
       </Link>
-      <span className="-mt-1 text-[13px] text-ink-600">{place(locale, card)}</span>
+      <span className="-mt-1 text-small text-ink-muted">{place(locale, card)}</span>
       {card.rating != null && (card.review_count ?? 0) > 0 && (
-        <span className="text-[13px]">
+        <span className="text-small">
           <RatingLine locale={locale} rating={card.rating} count={card.review_count ?? 0} />
         </span>
       )}
-      <span className="text-[13px] font-medium text-available">
+      <span className="text-small font-medium text-available">
         {bedsAvailableText(locale, card.available_beds)}
       </span>
       {card.rent_from_paise != null && (
         <span>
-          <b className="text-[15px]">{formatPaise(card.rent_from_paise)}</b>
-          <span className="text-caption text-ink-600"> {t(locale, "card.onwards")}</span>
+          <b className="text-body">{formatPaise(card.rent_from_paise)}</b>
+          <span className="text-small text-ink-muted"> {t(locale, "card.onwards")}</span>
         </span>
       )}
     </article>
@@ -137,13 +137,13 @@ export function ResultRow({
     .map((a) => amenityLabel(locale, a))
     .join(" · ");
   return (
-    <article className="flex flex-col gap-3 rounded-card-sm border border-line bg-ground p-3 sm:flex-row sm:gap-4">
-      <div className="relative aspect-[4/3] shrink-0 overflow-hidden rounded-control bg-photo-placeholder sm:aspect-auto sm:h-[186px] sm:w-[248px]">
+    <article className="flex flex-col gap-3 rounded-card border border-line bg-surface p-3 sm:flex-row sm:gap-4">
+      <div className="relative aspect-[4/3] shrink-0 overflow-hidden rounded-control bg-surface-subtle sm:aspect-auto sm:h-[186px] sm:w-[248px]">
         <Link href={href} tabIndex={-1} aria-hidden="true">
           <Cover card={card} locale={locale} className="" />
         </Link>
         {card.photo_count > 0 && (
-          <span className="absolute bottom-2 right-2 rounded bg-ink-900/70 px-1.5 py-0.5 text-[11px] text-ground">
+          <span className="absolute bottom-2 right-2 rounded bg-ink/70 px-1.5 py-0.5 text-small text-surface">
             {t(locale, "card.photos", { n: card.photo_count })}
           </span>
         )}
@@ -153,14 +153,14 @@ export function ResultRow({
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-[16px] font-semibold">
-            <Link href={href} className="text-ink-900 no-underline hover:text-teal-700">
+          <h2 className="text-body font-semibold">
+            <Link href={href} className="text-ink no-underline hover:text-ink">
               {card.name}
             </Link>
           </h2>
           {card.verified && <VerifiedBadge locale={locale} />}
         </div>
-        <span className="text-[13px] text-ink-600">
+        <span className="text-small text-ink-muted">
           {place(locale, card)}
           {card.rating != null && (card.review_count ?? 0) > 0 && (
             <>
@@ -169,30 +169,30 @@ export function ResultRow({
             </>
           )}
         </span>
-        <span className="text-[13px] text-ink-800">{tags}</span>
-        {amenities && <span className="text-[13px] text-ink-600">{amenities}</span>}
-        <span className="mt-auto text-[13px] font-medium text-available">
+        <span className="text-small text-ink">{tags}</span>
+        {amenities && <span className="text-small text-ink-muted">{amenities}</span>}
+        <span className="mt-auto text-small font-medium text-available">
           {bedsAvailableText(locale, card.available_beds)}
           {card.last_verified_at && ` · ${freshnessText(locale, card.last_verified_at)}`}
         </span>
       </div>
-      <div className="flex shrink-0 flex-row items-end justify-between gap-1 border-line-subtle sm:w-[180px] sm:flex-col sm:border-l sm:pl-4">
+      <div className="flex shrink-0 flex-row items-end justify-between gap-1 border-line sm:w-[180px] sm:flex-col sm:border-l sm:pl-4">
         <div className="flex flex-col sm:mt-auto sm:items-end">
-          <span className="text-caption text-ink-600">{t(locale, "search.startsFrom")}</span>
+          <span className="text-small text-ink-muted">{t(locale, "search.startsFrom")}</span>
           {card.rent_from_paise != null && (
-            <b className="text-[20px]">{formatPaise(card.rent_from_paise)}</b>
+            <b className="type-h3">{formatPaise(card.rent_from_paise)}</b>
           )}
-          <span className="text-caption text-ink-600">{t(locale, "perBedMonth")}</span>
+          <span className="text-small text-ink-muted">{t(locale, "perBedMonth")}</span>
         </div>
         <Link
           href={href}
-          className="flex h-11 items-center justify-center rounded-control bg-teal-700 px-4 font-semibold text-ground no-underline hover:text-ground sm:mt-2 sm:h-9 sm:w-full"
+          className="flex h-11 items-center justify-center rounded-chip bg-ink px-4 font-semibold text-surface no-underline hover:text-surface sm:mt-2 sm:h-9 sm:w-full hover:bg-ink-hover"
         >
           {t(locale, "search.viewDetails")}
         </Link>
         <Link
           href={`/listing/${card.slug}/request?type=visit`}
-          className="hidden h-9 w-full items-center justify-center rounded-control border border-line-input font-medium text-ink-900 no-underline sm:flex"
+          className="hidden h-9 w-full items-center justify-center rounded-control border border-line-input font-medium text-ink no-underline sm:flex"
         >
           {t(locale, "scheduleVisit")}
         </Link>

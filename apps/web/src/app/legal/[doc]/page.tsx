@@ -34,14 +34,14 @@ export default async function LegalPage({ params }: Props) {
       title={t(locale, d.title)}
       version={d.version}
     >
-      <p className="text-ink-700">{t(locale, `legal.${doc}.intro` as MessageKey)}</p>
+      <p className="text-ink-muted">{t(locale, `legal.${doc}.intro` as MessageKey)}</p>
       <ol className="flex flex-col gap-4">
         {sectionKeys(doc).map((s, i) => (
           <li key={s.h} className="flex flex-col gap-1">
             <h2 className="text-body font-semibold">
               {i + 1}. {t(locale, s.h)}
             </h2>
-            <p className="text-ink-700">{t(locale, s.p)}</p>
+            <p className="text-ink-muted">{t(locale, s.p)}</p>
           </li>
         ))}
       </ol>

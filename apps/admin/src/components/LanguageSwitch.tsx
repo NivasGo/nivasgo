@@ -22,7 +22,7 @@ export function LanguageSwitch({ current, label }: { current: Locale; label: str
         document.cookie = `${COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
         startTransition(() => router.refresh());
       }}
-      className="min-h-11 rounded-control px-2 text-ink-900 hover:text-teal-700"
+      className="min-h-11 rounded-control px-2 text-ink hover:text-ink"
     >
       {localeNames[next]}
     </button>

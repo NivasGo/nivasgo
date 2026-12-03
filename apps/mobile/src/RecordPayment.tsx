@@ -53,7 +53,7 @@ export function RecordPayment({
         onChange={setAmount}
         keyboardType="decimal-pad"
       />
-      <Txt size={13} weight="medium" tone="secondary">
+      <Txt size="small" weight="medium" tone="secondary">
         {tr("oc.mi.method")}
       </Txt>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>

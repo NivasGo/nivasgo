@@ -30,7 +30,7 @@ export default async function ReviewQueuePage({
             href={`/reviews?state=${s}`}
             aria-current={state === s ? "page" : undefined}
             className={`flex min-h-11 items-center rounded-chip border px-4 no-underline ${
-              state === s ? "border-teal-700 bg-teal-50 font-semibold" : "border-line-input"
+              state === s ? "border-ink bg-surface-subtle font-semibold" : "border-line-input"
             }`}
           >
             {t(locale, s === "pending" ? "admin.reviewsPending" : "admin.reviewsFlagged")}
@@ -38,23 +38,23 @@ export default async function ReviewQueuePage({
         ))}
       </nav>
       {!data && <p role="alert">{t(locale, "search.error")}</p>}
-      {data && items.length === 0 && <p className="text-ink-600">{t(locale, "admin.noReviews")}</p>}
+      {data && items.length === 0 && (
+        <p className="text-ink-muted">{t(locale, "admin.noReviews")}</p>
+      )}
       <ul className="flex flex-col gap-4">
         {items.map((r) => (
           <li
             key={r.id}
-            className="flex flex-col gap-2 rounded-card border border-line bg-ground p-4"
+            className="flex flex-col gap-2 rounded-card border border-line bg-surface p-4"
           >
-            <p className="text-caption text-ink-600">
-              <b className="text-ink-900">{r.property}</b> · {r.author_display} ·{" "}
+            <p className="text-small text-ink-muted">
+              <b className="text-ink">{r.property}</b> · {r.author_display} ·{" "}
               {t(locale, "admin.reviewStars", { overall: r.overall.toFixed(1) })}
             </p>
             <p className="whitespace-pre-line">{r.body}</p>
-            {r.photos.length > 0 && (
-              <p className="text-caption">{t(locale, "admin.reviewPhotos")}</p>
-            )}
+            {r.photos.length > 0 && <p className="text-small">{t(locale, "admin.reviewPhotos")}</p>}
             {r.flagged_reason && (
-              <p className="rounded-card-sm bg-warn-bg p-3 text-warn-text">
+              <p className="rounded-card bg-warn-bg p-3 text-warn-text">
                 {t(locale, "admin.flaggedBecause", { reason: r.flagged_reason })}
               </p>
             )}
@@ -66,7 +66,7 @@ export default async function ReviewQueuePage({
                   state === "pending" ? "publish" : "keep",
                 )}
               >
-                <button type="submit" className={`${btn} bg-teal-700 text-ground`}>
+                <button type="submit" className={`${btn} bg-ink text-surface`}>
                   {t(locale, state === "pending" ? "admin.publish" : "admin.keep")}
                 </button>
               </form>

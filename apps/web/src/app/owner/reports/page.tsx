@@ -84,7 +84,7 @@ export default async function ReportsPage() {
                         <span className="flex items-center gap-2">
                           <span className="h-2 w-16 rounded-chip bg-line" aria-hidden>
                             <span
-                              className="block h-2 rounded-chip bg-teal-700"
+                              className="block h-2 rounded-chip bg-ink"
                               style={{ width: `${Math.min(100, m.occupancy_percent)}%` }}
                             />
                           </span>
@@ -112,7 +112,7 @@ export default async function ReportsPage() {
                     </span>
                     <span className="h-2 rounded-chip bg-line" aria-hidden>
                       <span
-                        className="block h-2 rounded-chip bg-marigold"
+                        className="block h-2 rounded-chip bg-accent"
                         style={{ width: `${(100 * n) / top}%` }}
                       />
                     </span>
@@ -121,16 +121,16 @@ export default async function ReportsPage() {
               </ul>
             </Card>
             <Card title={t(locale, "oc.export.title")}>
-              <p className="text-caption text-ink-600">{t(locale, "oc.export.note")}</p>
+              <p className="text-small text-ink-muted">{t(locale, "oc.export.note")}</p>
               <a
                 href={exportLink("rent-roll.pdf")}
-                className="flex min-h-11 items-center text-teal-700 underline"
+                className="flex min-h-11 items-center text-ink underline"
               >
                 {t(locale, "oc.export.rentRoll")}
               </a>
               <a
                 href={exportLink("rent-roll.csv")}
-                className="flex min-h-11 items-center text-teal-700 underline"
+                className="flex min-h-11 items-center text-ink underline"
               >
                 {t(locale, "oc.export.rentRollCsv")}
               </a>

@@ -29,7 +29,7 @@ export function ErasureForm({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex h-11 items-center self-start rounded-control border border-danger px-4 text-danger"
+        className="flex h-11 items-center self-start rounded-chip border border-danger px-4 text-danger"
       >
         {t(locale, "account.erase")}
       </button>
@@ -37,7 +37,7 @@ export function ErasureForm({
   return (
     <>
       <form
-        className="flex flex-col gap-3 rounded-card-sm border border-danger p-4"
+        className="flex flex-col gap-3 rounded-card border border-danger p-4"
         onSubmit={(e) => {
           e.preventDefault();
           start(async () => {
@@ -67,14 +67,14 @@ export function ErasureForm({
           <button
             type="submit"
             disabled={pending}
-            className="flex h-11 items-center rounded-control bg-danger px-4 font-semibold text-ground disabled:opacity-60"
+            className="flex h-11 items-center rounded-chip bg-danger px-4 font-semibold text-surface disabled:opacity-60"
           >
             {t(locale, "account.eraseConfirm")}
           </button>
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="flex h-11 items-center rounded-control border border-line-input px-4"
+            className="flex h-11 items-center rounded-chip border border-line-input px-4"
           >
             {t(locale, "account.keep")}
           </button>

@@ -1,73 +1,135 @@
 // Generated from src/tokens.json by scripts/generate.mjs. Do not edit.
 export const tokens = {
   "color": {
-    "teal-700": "#0F5C55",
-    "teal-800": "#0B4540",
-    "teal-50": "#E8F1EF",
-    "teal-900": "#0F2E2B",
-    "available": "#1F7A45",
-    "available-dot": "#1F8A4C",
-    "warn-bg": "#FDF3E4",
-    "warn-text": "#6B4206",
-    "marigold": "#E8913A",
-    "danger": "#B42318",
-    "ink-900": "#1B1F24",
-    "ink-600": "#6B7078",
-    "ink-700": "#4A4F57",
-    "ink-800": "#3C4148",
-    "line": "#ECEAE4",
-    "line-input": "#DEDBD3",
-    "line-subtle": "#F0EEE8",
-    "ground": "#FFFFFF",
-    "ground-muted": "#F7F6F2",
-    "ground-hero": "#F2F6F5",
-    "line-hero": "#E3EBE9",
-    "photo-placeholder": "#E9E7E1",
-    "map-ground": "#E6EBE6",
-    "authority-navy": "#1F3A5F",
-    "admin-ink": "#16191E"
+    "ink": "#0E2236",
+    "ink-hover": "#22405F",
+    "ink-muted": "#4C5666",
+    "ink-subtle": "#6A7280",
+    "accent": "#E2583E",
+    "accent-text": "#B63A22",
+    "available": "#1E7A46",
+    "available-bg": "#E8F3EC",
+    "warn": "#B26A00",
+    "warn-bg": "#FFF4E0",
+    "warn-text": "#8A5300",
+    "danger": "#C62828",
+    "danger-bg": "#FDECEA",
+    "surface": "#FFFFFF",
+    "surface-subtle": "#F5F6F8",
+    "line": "#E6E7EA",
+    "line-input": "#8C939E",
+    "focus": "#2D4BE0",
+    "scrim": "rgba(9, 16, 30, 0.55)",
+    "on-ink-muted": "rgba(255, 255, 255, 0.72)",
+    "on-ink-line": "rgba(255, 255, 255, 0.16)"
   },
   "radius": {
-    "control": 8,
+    "control": 12,
     "card": 12,
-    "card-sm": 10,
+    "photo": 18,
+    "panel": 24,
+    "hero": 28,
     "chip": 999
   },
-  "fontSize": {
-    "caption": {
-      "size": 12,
-      "lineHeight": 1.4
+  "type": {
+    "display": {
+      "size": 40,
+      "lineHeight": 44,
+      "desktopSize": 64,
+      "desktopLineHeight": 66,
+      "heading": true,
+      "stretch": 112
+    },
+    "h1": {
+      "size": 30,
+      "lineHeight": 36,
+      "desktopSize": 44,
+      "desktopLineHeight": 50,
+      "heading": true,
+      "stretch": 108
+    },
+    "h2": {
+      "size": 26,
+      "lineHeight": 32,
+      "desktopSize": 34,
+      "desktopLineHeight": 40,
+      "heading": true,
+      "stretch": 108
+    },
+    "h3": {
+      "size": 20,
+      "lineHeight": 26,
+      "desktopSize": 22,
+      "desktopLineHeight": 28,
+      "heading": true,
+      "stretch": 106
+    },
+    "lead": {
+      "size": 17,
+      "lineHeight": 26,
+      "desktopSize": 18,
+      "desktopLineHeight": 28,
+      "heading": false
     },
     "body": {
+      "size": 16,
+      "lineHeight": 24,
+      "desktopSize": 16,
+      "desktopLineHeight": 24,
+      "heading": false
+    },
+    "small": {
       "size": 14,
-      "lineHeight": 1.5
+      "lineHeight": 20,
+      "desktopSize": 14,
+      "desktopLineHeight": 20,
+      "heading": false
     },
-    "price": {
-      "size": 15,
-      "lineHeight": 1.3
-    },
-    "section": {
-      "size": 18,
-      "lineHeight": 1.35
-    },
-    "title": {
-      "size": 24,
-      "lineHeight": 1.25
-    },
-    "display": {
-      "size": 30,
-      "lineHeight": 1.25
+    "label": {
+      "size": 13,
+      "lineHeight": 18,
+      "desktopSize": 13,
+      "desktopLineHeight": 18,
+      "heading": false,
+      "weight": 600
     }
   },
   "fontFamily": {
-    "sans": "Inter",
-    "telugu": "Noto Sans Telugu"
+    "heading": "'Anek Latin', 'Anek Telugu', sans-serif",
+    "body": "'Instrument Sans', 'Anek Telugu', system-ui, sans-serif"
   },
+  "mobileFonts": {
+    "body": {
+      "regular": "InstrumentSans-Regular",
+      "medium": "InstrumentSans-Medium",
+      "semibold": "InstrumentSans-SemiBold",
+      "bold": "InstrumentSans-Bold"
+    },
+    "telugu": {
+      "regular": "AnekTelugu-Regular",
+      "medium": "AnekTelugu-Medium",
+      "semibold": "AnekTelugu-SemiBold",
+      "bold": "AnekTelugu-SemiBold"
+    },
+    "heading": {
+      "106": "AnekLatin-SemiBold106",
+      "108": "AnekLatin-SemiBold108",
+      "112": "AnekLatin-SemiBold112"
+    }
+  },
+  "headingTracking": -0.01,
   "lineHeight": {
     "telugu": 1.6
   },
-  "minFontSize": 11,
+  "layout": {
+    "container": 1280,
+    "gutter": 56,
+    "gutterMobile": 20,
+    "grid": 8
+  },
+  "minFontSize": 13,
   "touchTarget": 44
 } as const;
 
 export type Tokens = typeof tokens;
+export type TextRole = keyof Tokens["type"];

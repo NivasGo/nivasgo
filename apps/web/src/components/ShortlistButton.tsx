@@ -62,8 +62,9 @@ export function ShortlistButton({
       height="18"
       viewBox="0 0 24 24"
       aria-hidden="true"
-      fill={saved ? "#B42318" : "none"}
-      stroke={saved ? "#B42318" : "currentColor"}
+      fill={saved ? "currentColor" : "none"}
+      stroke="currentColor"
+      className={saved ? "text-danger" : undefined}
       strokeWidth="2"
     >
       <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
@@ -80,7 +81,7 @@ export function ShortlistButton({
           aria-pressed={saved}
           aria-label={label}
           title={label}
-          className="flex size-11 items-center justify-center rounded-full bg-ground/90 text-ink-900 shadow-sm"
+          className="flex size-11 items-center justify-center rounded-full bg-surface/90 text-ink"
         >
           {heart}
         </button>
@@ -91,7 +92,7 @@ export function ShortlistButton({
           disabled={pending}
           aria-pressed={saved}
           aria-label={label}
-          className="flex h-11 items-center gap-1.5 rounded-control border border-line-input bg-ground px-3 md:h-9"
+          className="flex h-11 items-center gap-1.5 rounded-control border border-line-input bg-surface px-3 md:h-9"
         >
           {heart}
           {t(locale, saved ? "shortlist.saved" : "shortlist.add")}
@@ -100,7 +101,7 @@ export function ShortlistButton({
       {error && (
         <span
           role="alert"
-          className="absolute right-0 top-full z-10 mt-1 w-56 rounded-control bg-ground p-2 text-caption text-danger shadow"
+          className="absolute right-0 top-full z-10 mt-1 w-56 rounded-control bg-surface p-2 text-small text-danger shadow-float"
         >
           {error}
         </span>

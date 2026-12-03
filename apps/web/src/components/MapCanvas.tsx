@@ -1,5 +1,6 @@
 "use client";
 
+import { tokens } from "@nivasgo/ui-tokens";
 import { useEffect, useRef, useState } from "react";
 
 export type MapPin = { lat: number; lng: number; label: string; href?: string };
@@ -63,7 +64,7 @@ export function MapCanvas({
     return (
       <figure className="flex flex-col gap-2">
         <SchematicMap pins={pins} circles={circles} label={label} height={height} />
-        <figcaption className="text-caption text-ink-600">
+        <figcaption className="text-small text-ink-muted">
           {failed ? failedNote : fallbackNote}
         </figcaption>
       </figure>
@@ -75,7 +76,7 @@ export function MapCanvas({
       role="region"
       aria-label={label}
       style={{ height }}
-      className="w-full rounded-card-sm"
+      className="w-full rounded-card"
     />
   );
 }
@@ -117,7 +118,7 @@ async function draw(
   circles: MapCircle[],
 ) {
   const w = window as any;
-  const teal = "#0F5C55";
+  const teal = tokens.color.ink;
   if (provider === "google") {
     await loadScript(
       `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly`,
@@ -244,7 +245,7 @@ function SchematicMap({
       role="img"
       aria-label={label}
       viewBox={`0 0 ${W} ${H}`}
-      className="w-full rounded-card-sm bg-map-ground"
+      className="w-full rounded-card bg-surface-subtle"
       style={{ maxHeight: height }}
     >
       {circles.map((c, i) => (
@@ -253,8 +254,7 @@ function SchematicMap({
           cx={sx(c.lng)}
           cy={sy(c.lat)}
           r={Math.max(18, c.radiusM / (metresPerUnit || 1))}
-          fill="rgba(15,92,85,0.16)"
-          stroke="#0F5C55"
+          className="fill-ink/15 stroke-ink"
           strokeWidth="2"
         />
       ))}
@@ -265,17 +265,14 @@ function SchematicMap({
               cx={sx(p.lng)}
               cy={sy(p.lat)}
               r="7"
-              fill="#0F5C55"
-              stroke="#FFFFFF"
+              className="fill-ink stroke-surface"
               strokeWidth="2"
             />
             <text
               x={sx(p.lng) + 11}
               y={sy(p.lat) + 4}
-              fontSize="14"
-              fill="#1B1F24"
+              className="fill-ink stroke-surface-subtle text-small"
               paintOrder="stroke"
-              stroke="#E6EBE6"
               strokeWidth="4"
             >
               {p.label}

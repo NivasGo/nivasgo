@@ -23,11 +23,10 @@ const LEGAL = [
 
 /** Footer. Only links to pages that exist. */
 export function SiteFooter({ locale }: { locale: Locale }) {
-  const link =
-    "flex min-h-11 items-center text-ink-700 no-underline hover:text-teal-700 sm:min-h-6";
+  const link = "flex min-h-11 items-center text-ink-muted no-underline hover:text-ink sm:min-h-6";
   return (
-    <footer className="border-t border-line bg-ground-muted pb-16 md:pb-0">
-      <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-6 px-4 py-8 text-[13px] sm:px-6 md:grid-cols-4">
+    <footer className="border-t border-line bg-surface-subtle pb-16 md:pb-0">
+      <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-6 px-4 py-8 text-small sm:px-6 md:grid-cols-4">
         <div className="flex flex-col gap-1">
           <b>{t(locale, "footer.forTenants")}</b>
           <Link href="/search?city=hyderabad" className={link}>
@@ -71,7 +70,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
       </div>
       <nav
         aria-label={t(locale, "legal.nav.title")}
-        className="mx-auto flex max-w-[1200px] flex-wrap gap-x-4 border-t border-line px-4 text-caption sm:px-6"
+        className="mx-auto flex max-w-[1200px] flex-wrap gap-x-4 border-t border-line px-4 text-small sm:px-6"
       >
         {LEGAL.map((l) => (
           <Link key={l.href} href={l.href} className={link}>
@@ -79,7 +78,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           </Link>
         ))}
       </nav>
-      <div className="mx-auto flex max-w-[1200px] justify-between border-t border-line px-4 py-4 text-caption text-ink-600 sm:px-6">
+      <div className="mx-auto flex max-w-[1200px] justify-between border-t border-line px-4 py-4 text-small text-ink-muted sm:px-6">
         <span>{t(locale, "footer.copyright", { year: new Date().getFullYear() })}</span>
         <span>Hyderabad · Vijayawada</span>
       </div>

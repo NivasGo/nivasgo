@@ -22,7 +22,7 @@ export function VerifyEmailLink({ locale, token }: { locale: Locale; token: stri
   }
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-ink-700">{t(locale, "email.verifyExplain")}</p>
+      <p className="text-ink-muted">{t(locale, "email.verifyExplain")}</p>
       <button
         type="button"
         className={ui.primary}

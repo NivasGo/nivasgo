@@ -38,7 +38,7 @@ export default async function ListingReviewsPage({ params, searchParams }: P) {
         <Link href={`/listing/${l.slug}`} className="flex min-h-11 items-center">
           ‹ {t(locale, "request.back")}
         </Link>
-        <h1 className="text-title font-bold">{t(locale, "review.allTitle", { name: l.name })}</h1>
+        <h1 className="type-h1">{t(locale, "review.allTitle", { name: l.name })}</h1>
         {l.reviews ? (
           <ReviewSummaryBlock locale={locale} s={l.reviews} />
         ) : (

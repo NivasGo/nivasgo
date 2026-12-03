@@ -67,7 +67,7 @@ export default function RequestScreen() {
     return (
       <SafeAreaView style={s.screen}>
         <View style={s.pad} accessibilityLiveRegion="polite">
-          <Txt weight="bold" size={20} accessibilityRole="header">
+          <Txt weight="bold" size="h3" accessibilityRole="header">
             {tr("guest.sentTitle")}
           </Txt>
           <Txt>{tr("guest.saved", { phone: `+91 XXXXX X${guestDone}` })}</Txt>
@@ -224,16 +224,16 @@ export default function RequestScreen() {
 
   const roomText = (r: (typeof bookable)[number]) =>
     `${r.sharing === 1 ? tr("sharing.single") : tr("sharing.n", { n: r.sharing })} · ${r.ac ? tr("room.ac") : tr("room.nonAc")} · ${formatPaise(r.rent_paise)}`;
-  const input = [font(locale, "regular", 15), s.input];
+  const input = [font(locale, "regular", "body"), s.input];
 
   return (
     <SafeAreaView style={s.screen} edges={["top", "bottom"]}>
       <ScrollView contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled">
-        <Txt weight="bold" size={20} accessibilityRole="header">
+        <Txt weight="bold" size="h3" accessibilityRole="header">
           {l.name}
         </Txt>
         {open.data && (
-          <Txt size={12} tone="muted">
+          <Txt size="small" tone="muted">
             {tr("request.openLimit", { limit: open.data.limit, open: open.data.open })}
           </Txt>
         )}
@@ -296,12 +296,12 @@ export default function RequestScreen() {
                 value={note}
                 onChangeText={setNote}
                 placeholder={tr("visit.note")}
-                placeholderTextColor={color["ink-600"]}
+                placeholderTextColor={color["ink-muted"]}
                 style={input}
                 maxLength={300}
                 multiline
               />
-              <Txt size={12} tone="muted">
+              <Txt size="small" tone="muted">
                 {tr("visit.replyInfo", { hours: slotsQ.data?.respond_hours ?? 12 })}
               </Txt>
             </>
@@ -347,7 +347,7 @@ export default function RequestScreen() {
               value={occupation}
               onChangeText={setOccupation}
               placeholder={tr("book.occupation")}
-              placeholderTextColor={color["ink-600"]}
+              placeholderTextColor={color["ink-muted"]}
               style={input}
               maxLength={60}
             />
@@ -362,7 +362,7 @@ export default function RequestScreen() {
                 <Txt weight="bold">
                   {tr("bookingAmount")}: {formatPaise(l.booking_amount_paise)}
                 </Txt>
-                <Txt size={12} tone="muted">
+                <Txt size="small" tone="muted">
                   {tr("book.payInfo", { hours: slotsQ.data?.hold_hours ?? 24 })}
                 </Txt>
               </View>
@@ -380,7 +380,7 @@ export default function RequestScreen() {
         {!user && (
           <View style={s.guest}>
             <Txt weight="bold">{tr("guest.details")}</Txt>
-            <Txt size={12} tone="muted">
+            <Txt size="small" tone="muted">
               {tr("guest.detailsHelp")}
             </Txt>
             <Field
@@ -398,7 +398,7 @@ export default function RequestScreen() {
             <TermsSwitch value={g.terms} onChange={(terms) => setG({ ...g, terms })} />
             {g.sent && (
               <>
-                <Txt size={12} tone="muted">
+                <Txt size="small" tone="muted">
                   {tr("login.codeSent", { phone: `+91 ${g.phone}` })}
                 </Txt>
                 <CodeInput value={g.code} onChange={(code) => setG({ ...g, code })} />
@@ -411,7 +411,7 @@ export default function RequestScreen() {
             value={name}
             onChangeText={setName}
             placeholder={tr("request.yourName")}
-            placeholderTextColor={color["ink-600"]}
+            placeholderTextColor={color["ink-muted"]}
             style={input}
             maxLength={80}
             accessibilityLabel={tr("request.yourName")}
@@ -445,7 +445,7 @@ export default function RequestScreen() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.ground },
+  screen: { flex: 1, backgroundColor: color.surface },
   pad: { padding: 16, gap: 12 },
   row: { flexDirection: "row", gap: 8 },
   switchRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
@@ -455,8 +455,8 @@ const s = StyleSheet.create({
     borderColor: color["line-input"],
     borderRadius: 8,
     paddingHorizontal: 12,
-    color: color["ink-900"],
+    color: color.ink,
   },
-  summary: { backgroundColor: color["ground-muted"], borderRadius: 10, padding: 12, gap: 4 },
+  summary: { backgroundColor: color["surface-subtle"], borderRadius: 10, padding: 12, gap: 4 },
   guest: { borderWidth: 1, borderColor: color.line, borderRadius: 10, padding: 12, gap: 10 },
 });

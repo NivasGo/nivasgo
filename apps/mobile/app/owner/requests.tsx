@@ -64,27 +64,27 @@ export default function OwnerRequests() {
     const waiting = item.status === "requested" || item.status === "new_time_proposed";
     return (
       <View style={[ui.card, s.card]}>
-        <Txt weight="bold" size={15}>
+        <Txt weight="bold" size="body">
           {item.tenant_first_name} · {tr(`request.kind.${item.kind}` as MessageKey)}
         </Txt>
-        <Txt size={13} tone="muted">
+        <Txt size="small" tone="muted">
           {item.property_name}
           {item.occupation ? ` · ${item.occupation}` : ""}
         </Txt>
-        <Txt size={13}>
+        <Txt size="small">
           {isBooking
             ? `${item.sharing === 1 ? tr("sharing.single") : tr("sharing.n", { n: item.sharing ?? 0 })} · ${formatPaise(item.rent_paise ?? 0)} · ${tr("moveIn")} ${item.move_in_date ? formatDayMonth(item.move_in_date) : ""}`
             : `${item.slot_at ? when(item.slot_at) : ""} · ${tr(item.mode === "video" ? "visit.video" : "visit.inPerson")}`}
         </Txt>
-        {item.note && <Txt size={13}>“{item.note}”</Txt>}
-        <Txt size={12} tone="muted">
+        {item.note && <Txt size="small">“{item.note}”</Txt>}
+        <Txt size="small" tone="muted">
           {item.tenant_phone
             ? tr("owner.tenantPhone", { phone: item.tenant_phone })
             : tr("owner.phoneAfter")}
         </Txt>
         {waiting && (
           <>
-            <Txt size={13} weight="semibold">
+            <Txt size="label" weight="semibold">
               {tr("owner.declineWhy")}
             </Txt>
             <View style={s.row}>
@@ -104,8 +104,8 @@ export default function OwnerRequests() {
             value={refs[item.id] ?? ""}
             onChangeText={(v) => setRefs({ ...refs, [item.id]: v })}
             placeholder={tr("owner.paidRef")}
-            placeholderTextColor={color["ink-600"]}
-            style={[font(locale, "regular", 15), s.input]}
+            placeholderTextColor={color["ink-muted"]}
+            style={[font(locale, "regular", "body"), s.input]}
             maxLength={80}
           />
         )}
@@ -189,9 +189,9 @@ export default function OwnerRequests() {
           onPress={() => router.back()}
           style={s.back}
         >
-          <Txt size={22}>‹</Txt>
+          <Txt size="h3">‹</Txt>
         </Pressable>
-        <Txt weight="bold" size={20} accessibilityRole="header">
+        <Txt weight="bold" size="h3" accessibilityRole="header">
           {tr("owner.requestsTitle")}
         </Txt>
       </View>
@@ -217,13 +217,13 @@ export default function OwnerRequests() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color["ground-muted"] },
+  screen: { flex: 1, backgroundColor: color["surface-subtle"] },
   head: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
     padding: 8,
-    backgroundColor: color.ground,
+    backgroundColor: color.surface,
   },
   back: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   pad: { padding: 16, gap: 12 },
@@ -235,6 +235,6 @@ const s = StyleSheet.create({
     borderColor: color["line-input"],
     borderRadius: 8,
     paddingHorizontal: 12,
-    color: color["ink-900"],
+    color: color.ink,
   },
 });

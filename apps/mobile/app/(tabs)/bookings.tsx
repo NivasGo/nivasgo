@@ -107,28 +107,28 @@ export default function Bookings() {
     return (
       <View style={[ui.card, s.card]}>
         <View style={s.row}>
-          <Txt size={11} weight="bold" tone="muted">
+          <Txt size="label" weight="bold" tone="muted">
             {tr(`request.kind.${item.kind}` as MessageKey).toUpperCase()}
           </Txt>
-          <Txt size={11} weight="bold" tone={OPEN.includes(item.status) ? "teal" : "muted"}>
+          <Txt size="label" weight="bold" tone={OPEN.includes(item.status) ? "primary" : "muted"}>
             {status.toUpperCase()}
           </Txt>
         </View>
-        <Txt weight="semibold" size={15}>
+        <Txt weight="semibold" size="body">
           {item.listing.name}
         </Txt>
-        <Txt size={13} tone="muted">
+        <Txt size="small" tone="muted">
           {line}
         </Txt>
-        {item.status === "expired" && <Txt size={13}>{tr("request.expired")}</Txt>}
-        {reason && <Txt size={13}>{reason}</Txt>}
+        {item.status === "expired" && <Txt size="small">{tr("request.expired")}</Txt>}
+        {reason && <Txt size="small">{reason}</Txt>}
         {item.kind === "booking" && item.status === "accepted" && item.hold_expires_at && (
           <View style={s.warn}>
             <Txt weight="semibold" tone="warn">
               {tr("step.pay", { amount: formatPaise(item.booking_amount_paise) })} ·{" "}
               {tr("step.payBy", { when: when(item.hold_expires_at) })}
             </Txt>
-            <Txt size={13} tone="warn">
+            <Txt size="small" tone="warn">
               {tr("bookings.payOwner", { amount: formatPaise(item.booking_amount_paise) })}
             </Txt>
             <Button
@@ -152,7 +152,7 @@ export default function Bookings() {
         )}
         {item.contact && (
           <View style={{ gap: 6 }}>
-            <Txt size={13}>{item.contact.address}</Txt>
+            <Txt size="small">{item.contact.address}</Txt>
             <View style={s.row}>
               <Button
                 kind="secondary"
@@ -204,7 +204,7 @@ export default function Bookings() {
   return (
     <SafeAreaView style={s.screen} edges={["top"]}>
       <View style={s.head}>
-        <Txt weight="bold" size={22} accessibilityRole="header">
+        <Txt weight="bold" size="h3" accessibilityRole="header">
           {tr("bookingsAndVisits")}
         </Txt>
       </View>
@@ -235,10 +235,10 @@ export default function Bookings() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color["ground-muted"] },
+  screen: { flex: 1, backgroundColor: color["surface-subtle"] },
   head: {
     padding: 16,
-    backgroundColor: color.ground,
+    backgroundColor: color.surface,
     borderBottomWidth: 1,
     borderBottomColor: color.line,
   },

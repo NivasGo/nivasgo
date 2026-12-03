@@ -41,11 +41,11 @@ export default async function DashboardPage() {
     <AdminShell locale={locale} user={user} current="/dashboard" title={t(locale, "admin.title")}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-caption text-ink-600" data-testid="logged-in-as">
+          <p className="text-small text-ink-muted" data-testid="logged-in-as">
             {t(locale, "login.loggedInAs", { name: user.name ?? user.phone })} ·{" "}
             {user.grants.map((g) => g.role).join(", ")} · TOTP ✓
           </p>
-          <p className="text-caption text-ink-600">{t(locale, "admin.idleNotice")}</p>
+          <p className="text-small text-ink-muted">{t(locale, "admin.idleNotice")}</p>
         </div>
         <form action={logoutAction}>
           <button type="submit" className="h-11 rounded-control border border-line-input px-3">

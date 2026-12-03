@@ -1,0 +1,49 @@
+/* Base styles shared by web and admin (docs/design/README.md). Import after theme.css:
+     @import "tailwindcss";
+     @import "@nivasgo/ui-tokens/theme.css";
+     @import "@nivasgo/ui-tokens/base.css";
+   Body: Instrument Sans 16/24; headings: Anek Latin 600 (type-* utilities); Telugu: Anek Telugu. */
+@layer base {
+  html {
+    font-family: var(--font-body);
+    color: var(--color-ink);
+    background: var(--color-surface);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    letter-spacing: 0;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  /* Telugu needs room above and below for vowel signs: never clip them. */
+  :lang(te) {
+    line-height: 1.6;
+  }
+  :lang(te) :is(h1, h2, h3, .type-display, .type-h1, .type-h2, .type-h3) {
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+  a {
+    color: var(--color-ink);
+  }
+  a:hover {
+    color: var(--color-ink-hover);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  /* Prices and amounts line up: tabular numbers wherever a number is shown as money. */
+  [data-money],
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}

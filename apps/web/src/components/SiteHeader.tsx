@@ -31,10 +31,10 @@ export async function SiteHeader({
     { href: searchHref({ city, kind: "hostel" }), label: t(locale, "nav.hostels") },
   ];
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-ground">
+    <header className="sticky top-0 z-20 border-b border-line bg-surface">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-30 focus:rounded-control focus:bg-ground focus:p-2"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-30 focus:rounded-control focus:bg-surface focus:p-2"
       >
         {t(locale, "nav.skipToContent")}
       </a>
@@ -53,11 +53,7 @@ export async function SiteHeader({
           className="ml-2 hidden gap-5 whitespace-nowrap xl:flex"
         >
           {nav.map((n) => (
-            <Link
-              key={n.label}
-              href={n.href}
-              className="text-ink-900 no-underline hover:text-teal-700"
-            >
+            <Link key={n.label} href={n.href} className="text-ink no-underline hover:text-ink">
               {n.label}
             </Link>
           ))}
@@ -68,7 +64,7 @@ export async function SiteHeader({
           </span>
           <Link
             href="/list-your-pg"
-            className="hidden h-9 items-center whitespace-nowrap rounded-control border border-teal-700 px-3.5 font-semibold text-teal-700 no-underline md:flex"
+            className="hidden h-9 items-center whitespace-nowrap rounded-control border border-ink px-3.5 font-semibold text-ink no-underline md:flex"
           >
             {t(locale, "listYourPg")}
           </Link>

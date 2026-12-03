@@ -137,7 +137,7 @@ export function LoginForm({
         </>
       ) : (
         <>
-          <p role="status" className="text-caption text-ink-600">
+          <p role="status" className="text-small text-ink-muted">
             {tr("login.codeSent", { phone: `+91 ${phone}` })}
           </p>
           <CodeField locale={locale} value={code} onChange={setCode} />
@@ -145,7 +145,7 @@ export function LoginForm({
           <button type="submit" className={ui.primary} disabled={pending || code.length !== 6}>
             {tr("login.verify")}
           </button>
-          <div className="flex justify-between text-caption">
+          <div className="flex justify-between text-small">
             <button
               type="button"
               className={ui.link}

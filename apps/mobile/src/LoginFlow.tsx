@@ -73,7 +73,7 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
             accessibilityRole="link"
             onPress={() => void Linking.openURL(`${WEB_URL}/forgot-password`)}
           >
-            <Txt style={{ color: color["teal-700"] }}>{tr("password.forgot")}</Txt>
+            <Txt style={{ color: color.ink }}>{tr("password.forgot")}</Txt>
           </Pressable>
         </>
       ) : step === "id" ? (
@@ -92,7 +92,7 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
         </>
       ) : (
         <>
-          <Txt size={12} tone="muted">
+          <Txt size="small" tone="muted">
             {tr("login.codeSent", { phone: `+91 ${phone}` })}
           </Txt>
           <CodeInput value={code} onChange={setCode} />
@@ -115,7 +115,7 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
             onPress={() => (setStep("id"), setCode(""))}
             accessibilityRole="button"
           >
-            <Txt style={{ color: color["teal-700"] }}>{tr("login.changeNumber")}</Txt>
+            <Txt style={{ color: color.ink }}>{tr("login.changeNumber")}</Txt>
           </Pressable>
         </>
       )}
@@ -131,7 +131,7 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
           accessibilityRole="link"
           onPress={() => router.push(`/signup?mode=${mode}`)}
         >
-          <Txt weight="semibold" style={{ color: color["teal-700"] }}>
+          <Txt weight="semibold" style={{ color: color.ink }}>
             {tr("signup")}
           </Txt>
         </Pressable>
@@ -177,10 +177,10 @@ function FinishAccountView({
 
   return (
     <View style={{ gap: 12 }}>
-      <Txt weight="bold" size={18} accessibilityRole="header">
+      <Txt weight="bold" size="h3" accessibilityRole="header">
         {tr("finish.title")}
       </Txt>
-      <Txt size={12} tone="muted">
+      <Txt size="small" tone="muted">
         {tr("finish.verified", { id: shown })}
       </Txt>
       <Field

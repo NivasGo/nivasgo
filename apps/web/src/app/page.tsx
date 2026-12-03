@@ -50,24 +50,22 @@ export default async function HomePage() {
     <>
       <SiteHeader locale={locale} city={slug} />
       <main id="main" className="pb-16 md:pb-0">
-        <section className="border-b border-line-hero bg-ground-hero">
+        <section className="border-b border-line bg-surface-subtle">
           <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-4 py-8 sm:px-6 md:flex-row md:items-center md:py-10">
             <div className="flex min-w-0 flex-1 flex-col gap-4">
               <div>
-                <h1 className="text-[26px] font-bold leading-tight tracking-[-0.02em] sm:text-display">
-                  {t(locale, "home.titleCity", { city: cityLabel })}
-                </h1>
-                <p className="mt-1.5 text-[15px] text-ink-700">{t(locale, "home.subtitle")}</p>
+                <h1 className="type-h1">{t(locale, "home.titleCity", { city: cityLabel })}</h1>
+                <p className="mt-1.5 text-body text-ink-muted">{t(locale, "home.subtitle")}</p>
               </div>
               <HomeSearch city={slug} locale={locale} />
               {popular.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 text-ink-700">
+                <div className="flex flex-wrap items-center gap-2 text-ink-muted">
                   {t(locale, "home.popular")}
                   {popular.slice(0, 6).map((l) => (
                     <Link
                       key={l.slug}
                       href={`/pg/${slug}/${l.slug}`}
-                      className="flex min-h-11 items-center rounded-chip border border-line-input bg-ground px-3 text-[13px] text-ink-900 no-underline sm:min-h-[30px]"
+                      className="flex min-h-11 items-center rounded-chip border border-line-input bg-surface px-3 text-small text-ink no-underline sm:min-h-[30px]"
                     >
                       {name(l)}
                     </Link>
@@ -76,11 +74,11 @@ export default async function HomePage() {
               )}
             </div>
             {city && city.available_beds > 0 && (
-              <div className="rounded-card bg-ground p-5 shadow-[0_2px_8px_rgba(27,31,36,0.12)] md:w-[260px]">
-                <b className="block text-[22px] text-available">
+              <div className="rounded-card border border-line bg-surface p-5 md:w-[260px]">
+                <b className="block type-h3 text-available">
                   {bedsAvailableText(locale, city.available_beds)}
                 </b>
-                <span className="text-ink-600">
+                <span className="text-ink-muted">
                   {t(locale, "home.inCityToday", { city: cityLabel })}
                 </span>
               </div>
@@ -90,9 +88,7 @@ export default async function HomePage() {
 
         <section className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pb-2 pt-8 sm:px-6">
           <div className="flex items-baseline justify-between gap-3">
-            <h2 className="text-[20px] font-bold">
-              {t(locale, "home.bedsIn", { city: cityLabel })}
-            </h2>
+            <h2 className="type-h3">{t(locale, "home.bedsIn", { city: cityLabel })}</h2>
             {results && results.total_listings > 0 && (
               <Link href={searchHref({ city: slug })} className="font-semibold">
                 {t(locale, "home.seeAll", { count: results.total_listings })}
@@ -100,11 +96,11 @@ export default async function HomePage() {
             )}
           </div>
           {error || !results ? (
-            <p role="alert" className="text-ink-700">
+            <p role="alert" className="text-ink-muted">
               {t(locale, "search.error")}
             </p>
           ) : results.items.length === 0 ? (
-            <p className="text-ink-700">{t(locale, "home.noListings", { city: cityLabel })}</p>
+            <p className="text-ink-muted">{t(locale, "home.noListings", { city: cityLabel })}</p>
           ) : (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {results.items.map((card) => (
@@ -116,16 +112,16 @@ export default async function HomePage() {
 
         {(localities ?? []).length > 0 && (
           <section className="mx-auto flex max-w-[1200px] flex-col gap-3.5 px-4 py-8 sm:px-6">
-            <h2 className="text-[20px] font-bold">{t(locale, "home.popularLocalities")}</h2>
+            <h2 className="type-h3">{t(locale, "home.popularLocalities")}</h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {(localities ?? []).slice(0, 12).map((l) => (
                 <Link
                   key={l.slug}
                   href={`/pg/${slug}/${l.slug}`}
-                  className="flex min-h-11 flex-col gap-0.5 rounded-card-sm border border-line p-3 text-ink-900 no-underline hover:border-teal-700"
+                  className="flex min-h-11 flex-col gap-0.5 rounded-card border border-line p-3 text-ink no-underline hover:border-ink"
                 >
                   <b className="font-semibold">{name(l)}</b>
-                  <span className="text-caption text-ink-600">{countText(locale, l.listings)}</span>
+                  <span className="text-small text-ink-muted">{countText(locale, l.listings)}</span>
                 </Link>
               ))}
             </div>
@@ -160,14 +156,15 @@ export default async function HomePage() {
               ] as const
             ).map(([key, icon]) => (
               <div key={key} className="flex gap-3">
-                <span className="flex size-9 flex-none items-center justify-center rounded-control bg-teal-50">
+                <span className="flex size-9 flex-none items-center justify-center rounded-control bg-surface-subtle">
                   <svg
                     width="18"
                     height="18"
                     viewBox="0 0 24 24"
                     aria-hidden="true"
                     fill="none"
-                    stroke="#0F5C55"
+                    stroke="currentColor"
+                    className="text-ink"
                     strokeWidth="2"
                   >
                     {icon}
@@ -175,7 +172,7 @@ export default async function HomePage() {
                 </span>
                 <div>
                   <b className="font-semibold">{t(locale, `${key}.title`)}</b>
-                  <div className="mt-0.5 text-[13px] text-ink-600">{t(locale, `${key}.body`)}</div>
+                  <div className="mt-0.5 text-small text-ink-muted">{t(locale, `${key}.body`)}</div>
                 </div>
               </div>
             ))}

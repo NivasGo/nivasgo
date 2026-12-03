@@ -13,7 +13,7 @@ export function ForgotPasswordForm({ locale }: { locale: Locale }) {
   const [pending, start] = useTransition();
   if (sent) {
     return (
-      <p role="status" className="text-ink-700">
+      <p role="status" className="text-ink-muted">
         {t(locale, "password.linkSent")}
       </p>
     );
@@ -31,7 +31,7 @@ export function ForgotPasswordForm({ locale }: { locale: Locale }) {
         });
       }}
     >
-      <p className="text-caption text-ink-600">{t(locale, "password.forgotHelp")}</p>
+      <p className="text-small text-ink-muted">{t(locale, "password.forgotHelp")}</p>
       <EmailField locale={locale} value={email} onChange={setEmail} />
       <button type="submit" className={ui.primary} disabled={pending}>
         {t(locale, "password.sendLink")}

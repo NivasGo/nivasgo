@@ -1,4 +1,5 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
+import tokens from "@nivasgo/ui-tokens/tokens.json";
 
 /**
  * Build-time config on top of app.json (docs/adr/0024). Values come from the environment: EAS build
@@ -61,7 +62,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     plugins: [
       ...(config.plugins ?? []),
-      ["expo-notifications", { color: "#0F5C55", defaultChannel: "default" }],
+      ["expo-notifications", { color: tokens.color.ink, defaultChannel: "default" }],
       [
         "expo-image-picker",
         {

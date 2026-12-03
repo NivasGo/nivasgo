@@ -137,7 +137,7 @@ export default function MoveIn() {
         )}
         {challenge && !verified && (
           <>
-            <Txt size={13} tone="muted">
+            <Txt size="small" tone="muted">
               {tr("oc.mi.codeSent")}
             </Txt>
             <Field
@@ -150,7 +150,7 @@ export default function MoveIn() {
             <Button label={tr("oc.mi.verify")} onPress={() => void verify()} disabled={busy} />
           </>
         )}
-        {verified && <Txt tone="teal">{tr("oc.mi.verified")}</Txt>}
+        {verified && <Txt tone="primary">{tr("oc.mi.verified")}</Txt>}
       </View>
 
       {verified && (
@@ -163,7 +163,7 @@ export default function MoveIn() {
               onChange={(v) => set("name", v)}
               maxLength={120}
             />
-            <Txt size={13} weight="medium" tone="secondary">
+            <Txt size="small" weight="medium" tone="secondary">
               {tr("oc.mi.gender")}
             </Txt>
             <View style={s.rowWrap}>
@@ -176,7 +176,7 @@ export default function MoveIn() {
                 />
               ))}
             </View>
-            <Txt size={13} weight="medium" tone="secondary">
+            <Txt size="small" weight="medium" tone="secondary">
               {tr("oc.mi.idType")}
             </Txt>
             <View style={s.rowWrap}>

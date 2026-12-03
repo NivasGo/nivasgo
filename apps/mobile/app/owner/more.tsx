@@ -17,7 +17,7 @@ export default function OwnerMore() {
     <Screen title={tr("app.owner.more")} back={false}>
       {properties && properties.length > 1 && (
         <View style={{ gap: 8 }}>
-          <Txt size={13} weight="medium" tone="secondary">
+          <Txt size="small" weight="medium" tone="secondary">
             {tr("oc.switchProperty")}
           </Txt>
           <View style={s.rowWrap}>

@@ -3,11 +3,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 export const btn = {
-  primary: "h-11 rounded-control bg-teal-700 px-4 font-semibold text-ground",
-  secondary: "h-11 rounded-control border border-line-input bg-ground px-4",
-  danger: "h-11 rounded-control border border-danger bg-ground px-4 text-danger",
+  primary: "h-11 rounded-chip bg-ink px-4 font-semibold text-surface hover:bg-ink-hover",
+  secondary: "h-11 rounded-chip border border-line-input bg-surface px-4",
+  danger: "h-11 rounded-chip border border-danger bg-surface px-4 text-danger",
 };
-export const input = "h-11 min-w-0 rounded-control border border-line-input bg-ground px-3";
+export const input = "h-11 min-w-0 rounded-control border border-line-input bg-surface px-3";
 
 /** Link tabs (state lives in the URL, so every view can be shared and reloaded). */
 export function Tabs({
@@ -29,7 +29,7 @@ export function Tabs({
           href={tab.href}
           aria-current={current === tab.key ? "page" : undefined}
           className={`flex min-h-11 items-center rounded-chip border px-4 no-underline ${
-            current === tab.key ? "border-teal-700 bg-teal-50 font-semibold" : "border-line-input"
+            current === tab.key ? "border-ink bg-surface-subtle font-semibold" : "border-line-input"
           }`}
         >
           {t(locale, tab.text)}
@@ -77,7 +77,7 @@ export function ReasonForm({
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <section
-      className={`flex flex-col gap-2 rounded-card border border-line bg-ground p-4 ${className}`}
+      className={`flex flex-col gap-2 rounded-card border border-line bg-surface p-4 ${className}`}
     >
       {children}
     </section>
@@ -87,13 +87,13 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
 export function Stat({ label, value, href }: { label: string; value: ReactNode; href?: string }) {
   const body = (
     <>
-      <span className="text-caption text-ink-600">{label}</span>
-      <b className="text-[22px] tabular-nums">{value}</b>
+      <span className="text-small text-ink-muted">{label}</span>
+      <b className="type-h3 tabular-nums">{value}</b>
     </>
   );
-  const cls = "flex min-h-11 flex-col gap-1 rounded-card border border-line bg-ground p-4";
+  const cls = "flex min-h-11 flex-col gap-1 rounded-card border border-line bg-surface p-4";
   return href ? (
-    <Link href={href} className={`${cls} text-ink-900 no-underline hover:border-teal-700`}>
+    <Link href={href} className={`${cls} text-ink no-underline hover:border-ink`}>
       {body}
     </Link>
   ) : (
@@ -102,7 +102,7 @@ export function Stat({ label, value, href }: { label: string; value: ReactNode; 
 }
 
 export function Empty({ locale }: { locale: Locale }) {
-  return <p className="text-ink-600">{t(locale, "admin.nothingHere")}</p>;
+  return <p className="text-ink-muted">{t(locale, "admin.nothingHere")}</p>;
 }
 
 /** "Older →" link for cursor pagination. */

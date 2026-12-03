@@ -37,27 +37,53 @@ sizes and colours. Where a screen and this README disagree, this README wins.
 
 ## Tokens
 
+Source: `packages/ui-tokens/src/tokens.json` (generates the Tailwind theme for web/admin and the
+`tokens` object for mobile). CI (`scripts/ci/check-design-tokens.mjs`) fails on any hex/rgb colour,
+font size or font family written outside the tokens in apps/web, apps/admin and apps/mobile.
+
 | Token | Value | Use |
 |---|---|---|
-| `teal-700` (primary) | `#0F5C55` | Primary buttons, links, selected states |
-| `teal-50` | `#E8F1EF` | Selected chip, Verified badge background (text `#0B4540`) |
-| `teal-900` | `#0F2E2B` | Owner console sidebar |
-| `available` | `#1F7A45` text, `#1F8A4C` dot | "N beds available" |
-| `warn-bg` / `warn-text` | `#FDF3E4` / `#6B4206` | Bed held, payment due, expiring |
-| `marigold` | `#E8913A` | Progress, star ratings (fills only, never body text) |
-| `danger` | `#B42318` | Errors, expired, destructive |
-| `ink-900` / `ink-600` | `#1B1F24` / `#6B7078` | Body / secondary text |
-| `line` | `#ECEAE4` (borders) `#DEDBD3` (inputs) | Dividers, inputs |
-| `ground` | `#FFFFFF` pages, `#F7F6F2` list backgrounds | |
-| `authority-navy` | `#1F3A5F` | Authority portal chrome only |
-| `admin-ink` | `#16191E` | Admin sidebar only |
-| Radius | 8px controls, 10–12px cards, 999px chips | |
+| `ink` | `#0E2236` | Text, headings, primary buttons, footer background |
+| `ink-hover` | `#22405F` | Hover on ink buttons and links |
+| `ink-muted` | `#4C5666` | Secondary text (7.4:1 on white) |
+| `ink-subtle` | `#6A7280` | Captions, placeholders (large or non-essential text only) |
+| `accent` | `#E2583E` | Coral fills: logo step, small highlights. Never body text. |
+| `accent-text` | `#B63A22` | Coral text (type labels, step numbers) |
+| `available` / `available-bg` | `#1E7A46` / `#E8F3EC` | Only "beds available" / availability. Nothing else is green. |
+| `warn` / `warn-bg` / `warn-text` | `#B26A00` / `#FFF4E0` / `#8A5300` | Pending: amber border/dot on the pale background; text uses `warn-text` (amber `#B26A00` text is only 3.9:1 on `#FFF4E0`) |
+| `danger` / `danger-bg` | `#C62828` / `#FDECEA` | Errors only |
+| `surface` | `#FFFFFF` | Page background (no cream, no beige) |
+| `surface-subtle` | `#F5F6F8` | Bands and panels |
+| `line` | `#E6E7EA` | Borders, dividers |
+| `line-input` | `#8C939E` | Input borders (3:1 non-text contrast) |
+| `focus` | `#2D4BE0` | Focus ring, 2px, offset 2px |
+| `scrim`, `on-ink-muted`, `on-ink-line` | translucent | Photo overlays; text and dividers on ink |
+| Radius | 12 inputs and small cards (`control`, `card`) · 18 listing cards and photos (`photo`) · 24 panels (`panel`) · 28 hero (`hero`) · pill (`chip`) for buttons and chips only | |
+| Shadow | `shadow-float` = `0 14px 44px rgba(9,16,30,.16)` | Only the floating search bar and menus |
+
+The tests in `packages/ui-tokens/test` check every text pairing for 4.5:1 and input borders for 3:1.
 
 ## Type
 
-- **Inter** for everything; **Noto Sans Telugu** for Telugu (line-height 1.6).
-- Page title 22–30px/700 · section title 16–20px/700 · body **14px**/400 · caption 12px · never below 11px.
-- Prices bold, 15–22px. Weights: 400 / 500 / 600 / 700 only.
+- **Headings:** Anek Latin, weight 600, letter-spacing -0.01em, width 106–112% (`type-display`,
+  `type-h1`, `type-h2`, `type-h3`). Telugu headings: Anek Telugu.
+- **Body and UI:** Instrument Sans 400/500/600. Telugu body: Anek Telugu (line height 1.6).
+- All fonts are OFL (github.com/google/fonts), self-hosted: `packages/ui-tokens/fonts`
+  (licences in `fonts/src`), built by `scripts/build_fonts.py` (web WOFF2, mobile static TTFs).
+
+| Role | Desktop (≥768px) | Mobile | Class |
+|---|---|---|---|
+| display (home hero only) | 64/66, width 112% | 40/44 | `type-display` |
+| h1 (page titles) | 44/50 | 30/36 | `type-h1` |
+| h2 (sections) | 34/40, width 108% | 26/32 | `type-h2` |
+| h3 (card and panel titles) | 22/28, width 106% | 20/26 | `type-h3` |
+| lead | 18/28 | 17/26 | `text-lead` |
+| body | 16/24 | 16/24 | `text-body` |
+| small | 14/20 | 14/20 | `text-small` |
+| label | 13/18, weight 600 | 13/18 | `text-label` |
+
+- Never below 13px. No uppercase letter-spaced labels. Prices use tabular numbers (`tabular-nums`).
+- Owner console and admin page titles use `type-h2` (a 44px h1 next to a sidebar is too loud).
 
 ## Wording (mandatory — use exactly these)
 
@@ -94,7 +120,8 @@ Formats: ₹1,38,500 (Indian grouping) · "per bed / month" · "Wed, 2 Dec" · "
 
 ## Layout
 
+- 8px grid. Page container (`page` utility): max 1280px, 56px side padding (20px on phones).
 - Phone 360–767: one column, bottom navigation (Home · Search · Bookings · Account), sticky action bar.
-- Tablet 768–1279: two columns; owner sidebar collapses to icons.
-- Desktop ≥1280: 1200–1240px container; search = left filters + list (map behind a button);
-  listing = content + sticky booking card (340px).
+- Tablet 768–1279: two columns; owner sidebar collapses to the top bar.
+- Desktop ≥1280: search = left filters + list (map behind a button); listing = content + sticky
+  booking card (340px). Owner console and admin: left sidebar, content max 1200px.

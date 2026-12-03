@@ -16,8 +16,8 @@ import { AdminShell } from "@/components/AdminShell";
 import { Card, Empty, ReasonForm, btn, input } from "@/components/ui";
 import { adminPage, errorCode } from "@/lib/admin";
 
-const label = "flex flex-col gap-1 text-caption font-medium text-ink-600";
-const check = "flex min-h-11 items-center gap-2 text-body text-ink-900";
+const label = "flex flex-col gap-1 text-small font-medium text-ink-muted";
+const check = "flex min-h-11 items-center gap-2 text-body text-ink";
 
 /**
  * Authority organisations (docs/adr/0023): a police station, municipal body or other authority, the
@@ -58,7 +58,7 @@ export default async function AuthorityOrgsPage({
               <b>
                 {o.name} · {t(locale, `authp.kind.${o.kind}`)} · {o.jurisdiction}
               </b>
-              <p className="text-caption text-ink-600">
+              <p className="text-small text-ink-muted">
                 {o.localities.map(name).join(", ")} ·{" "}
                 {t(locale, "authp.officers", { n: o.officers })}
                 {o.active ? "" : ` · ${t(locale, "authp.inactive")}`}
@@ -71,7 +71,7 @@ export default async function AuthorityOrgsPage({
                       <span className="min-w-40">
                         {g.name ?? "—"} · ••{g.phone_last4}
                         {g.verification_note && (
-                          <span className="block text-caption text-ink-600">
+                          <span className="block text-small text-ink-muted">
                             {t(locale, "authp.verifiedBy", { note: g.verification_note })}
                           </span>
                         )}
@@ -86,7 +86,7 @@ export default async function AuthorityOrgsPage({
                   ))}
               </ul>
               <form action={addOfficerAction.bind(null, o.id)} className="flex flex-col gap-2">
-                <p className="text-caption text-ink-600">{t(locale, "authp.officerHelp")}</p>
+                <p className="text-small text-ink-muted">{t(locale, "authp.officerHelp")}</p>
                 <div className="grid gap-2 md:grid-cols-[1fr_2fr_auto]">
                   <input
                     name="phone"
@@ -145,7 +145,7 @@ export default async function AuthorityOrgsPage({
         ))}
       </ul>
 
-      <h2 className="text-[18px] font-bold">{t(locale, "authp.newOrg")}</h2>
+      <h2 className="type-h3">{t(locale, "authp.newOrg")}</h2>
       <nav aria-label={t(locale, "authp.city")} className="flex flex-wrap gap-2">
         {(cities ?? []).map((c) => (
           <Link
@@ -153,7 +153,7 @@ export default async function AuthorityOrgsPage({
             href={`/authority-orgs?city=${c.slug}`}
             aria-current={c.slug === city ? "page" : undefined}
             className={`flex min-h-11 items-center rounded-chip border px-4 no-underline ${
-              c.slug === city ? "border-teal-700 bg-teal-50 font-semibold" : "border-line-input"
+              c.slug === city ? "border-ink bg-surface-subtle font-semibold" : "border-line-input"
             }`}
           >
             {locale === "te" && c.name_te ? c.name_te : c.name}
@@ -183,7 +183,7 @@ export default async function AuthorityOrgsPage({
             </label>
           </div>
           <fieldset>
-            <legend className="text-caption font-medium text-ink-600">
+            <legend className="text-small font-medium text-ink-muted">
               {t(locale, "authp.localities")} · {cities?.find((c) => c.slug === city)?.name ?? city}
             </legend>
             <div className="grid grid-cols-2 gap-x-4 md:grid-cols-4">

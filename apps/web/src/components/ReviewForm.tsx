@@ -93,11 +93,19 @@ export function ReviewForm({
                 aria-checked={stars[a] === n}
                 aria-label={tr("review.stars", { n })}
                 onClick={() => setStars({ ...stars, [a]: n })}
-                className={`flex size-11 items-center justify-center text-[26px] leading-none ${
-                  (stars[a] ?? 0) >= n ? "text-marigold" : "text-line-input"
+                className={`flex size-11 items-center justify-center ${
+                  (stars[a] ?? 0) >= n ? "text-accent" : "text-line-input"
                 }`}
               >
-                ★
+                <svg
+                  width="26"
+                  height="26"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="currentColor"
+                >
+                  <path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" />
+                </svg>
               </button>
             ))}
           </span>
@@ -115,7 +123,7 @@ export function ReviewForm({
                 aria-pressed={deposit === d}
                 onClick={() => setDeposit(d)}
                 className={`min-h-11 rounded-chip border px-4 ${
-                  deposit === d ? "border-teal-700 bg-teal-50 font-semibold" : "border-line-input"
+                  deposit === d ? "border-ink bg-surface-subtle font-semibold" : "border-line-input"
                 }`}
               >
                 {tr(`review.deposit.${d}`)}
@@ -138,7 +146,7 @@ export function ReviewForm({
         />
         <span
           id="review-help"
-          className={`text-caption ${hasContact ? "text-danger" : "text-ink-600"}`}
+          className={`text-small ${hasContact ? "text-danger" : "text-ink-muted"}`}
         >
           {hasContact
             ? errorMessage(locale, "review_contains_contact")
@@ -160,7 +168,7 @@ export function ReviewForm({
           />
         )}
         {photos.length > 0 && (
-          <span className="text-caption text-ink-600">
+          <span className="text-small text-ink-muted">
             {tr("review.photosAdded", { n: photos.length })}
           </span>
         )}
@@ -174,11 +182,11 @@ export function ReviewForm({
       <button
         type="submit"
         disabled={!complete || pending}
-        className="flex h-12 items-center justify-center rounded-control bg-teal-700 font-semibold text-ground disabled:opacity-60"
+        className="flex h-12 items-center justify-center rounded-chip bg-ink font-semibold text-surface disabled:opacity-60 hover:bg-ink-hover"
       >
         {tr("review.submit")}
       </button>
-      <p className="text-caption text-ink-600">{tr("review.moderated")}</p>
+      <p className="text-small text-ink-muted">{tr("review.moderated")}</p>
     </form>
   );
 }

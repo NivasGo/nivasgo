@@ -47,16 +47,16 @@ export default async function RequestPage({ params, searchParams }: P) {
     <PublicShell locale={locale} city={listing.city_slug}>
       <div className="mx-auto flex max-w-[640px] flex-col gap-5 px-4 py-6">
         <div>
-          <Link href={`/listing/${slug}`} className="flex min-h-11 items-center text-caption">
+          <Link href={`/listing/${slug}`} className="flex min-h-11 items-center text-small">
             ‹ {t(locale, "request.back")}
           </Link>
-          <h1 className="text-title font-bold">{listing.name}</h1>
-          <p className="text-ink-700">
+          <h1 className="type-h1">{listing.name}</h1>
+          <p className="text-ink-muted">
             {place} · {t(locale, `gender.${listing.gender_policy}`)}
           </p>
         </div>
         {open && (
-          <p className="text-caption text-ink-600">
+          <p className="text-small text-ink-muted">
             {t(locale, "request.openLimit", { limit: open.limit, open: open.open })}
           </p>
         )}
