@@ -33,6 +33,9 @@ def record(service: str, adapter: str, ok: bool, code: str | None = None) -> Non
         _last_ok[key] = now
     try:
         with open_pool().connection() as conn:
+            # Never wait on locks: a caller holding one on this table (e.g. the seed's TRUNCATE before it
+            # scans uploads) would otherwise wait on its own second connection forever.
+            conn.execute("SET LOCAL lock_timeout = '2s'")
             conn.execute("INSERT INTO integration_events (service, adapter, ok, code) VALUES (%s, %s, %s, %s)",
                          (service, adapter, ok, (code or None) and _CODE.sub("_", code.lower())[:40]))
     except Exception:  # health logging must never break the caller

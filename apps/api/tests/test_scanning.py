@@ -154,3 +154,19 @@ def test_signature_age_from_clamd_version():
             return f"ClamAV 1.5.5/1/{(datetime.now(UTC) - timedelta(days=3)):%a %b %d %H:%M:%S %Y}"
 
     assert scanning.check_signatures(Stale()) is False
+
+
+def test_health_record_never_waits_on_a_lock_held_by_the_caller(db):
+    """The seed's reset TRUNCATEs every table in one transaction and then scans uploads; the scan records
+    health on a second connection. That write used to wait for the caller's own lock forever."""
+    import time
+
+    from app.integrations import health
+
+    health._last_ok.clear()
+    with psycopg.connect(TEST_DSN) as holder:
+        holder.execute("TRUNCATE integration_events")  # ACCESS EXCLUSIVE until rollback
+        started = time.monotonic()
+        health.record("malware_scan", "lock_test", True)
+        assert time.monotonic() - started < 10
+        holder.rollback()

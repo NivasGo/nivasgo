@@ -13,7 +13,7 @@ from PIL import Image
 from app import retention, storage
 from app.config import settings
 from app.photos import InvalidImage, process_image, sniff
-from tests.conftest import scan_now, make_user, resident
+from tests.conftest import make_user, resident, scan_now
 
 needs_s3 = pytest.mark.skipif(not settings.s3_endpoint_url, reason="S3_ENDPOINT_URL not set (start MinIO)")
 
