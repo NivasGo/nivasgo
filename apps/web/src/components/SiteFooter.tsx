@@ -9,7 +9,7 @@ type Col = { title: string; links: { href: string; label: string }[] };
 
 /**
  * Footer (every public page): ink background, links in white at 72%. Brand + four link columns, then
- * "© NivasGo" and Terms · Privacy · Refunds. Cities: only those that have places. No language links
+ * "© NivasGo" and Terms · Privacy · Refunds · Transparency. Cities: only those that have places. No language links
  * (the language menu is in the header). On phones the columns are accordions.
  */
 export async function SiteFooter({ locale, city }: { locale: Locale; city: string }) {
@@ -40,10 +40,10 @@ export async function SiteFooter({ locale, city }: { locale: Locale; city: strin
     {
       title: label("header.help"),
       links: [
+        { href: "/help", label: label("footer.helpCentre") },
         { href: "/help#contact", label: label("footer.contact") },
         { href: "/help#safety", label: label("footer.safety") },
         { href: "/legal/grievance", label: label("legal.nav.grievance") },
-        { href: "/transparency", label: label("tp.title") },
       ],
     },
   ];
@@ -121,7 +121,7 @@ export async function SiteFooter({ locale, city }: { locale: Locale; city: strin
       </div>
       <div className="page flex flex-col gap-2 border-t border-on-ink-line py-6 text-small text-on-ink-muted md:flex-row md:items-center md:justify-between">
         <span>{t(locale, "footer.copyright", { year: new Date().getFullYear() })}</span>
-        <nav aria-label={label("legal.nav.title")} className="flex items-center gap-1">
+        <nav aria-label={label("legal.nav.title")} className="flex flex-wrap items-center gap-x-1">
           <Link href="/legal/terms" className={link}>
             {label("footer.terms")}
           </Link>
@@ -132,6 +132,10 @@ export async function SiteFooter({ locale, city }: { locale: Locale; city: strin
           <span aria-hidden>·</span>
           <Link href="/legal/refunds" className={link}>
             {label("footer.refunds")}
+          </Link>
+          <span aria-hidden>·</span>
+          <Link href="/transparency" className={link}>
+            {label("footer.transparency")}
           </Link>
         </nav>
       </div>

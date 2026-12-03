@@ -3050,6 +3050,22 @@ export type LocalitySummary = {
      * Lng
      */
     lng: number;
+    /**
+     * Rent From Paise
+     *
+     * Lowest rent of an available bed (fresh listings)
+     */
+    rent_from_paise?: number | null;
+    /**
+     * Blurb
+     *
+     * One line about the area
+     */
+    blurb?: string | null;
+    /**
+     * Blurb Te
+     */
+    blurb_te?: string | null;
 };
 
 /**
@@ -3504,6 +3520,24 @@ export type MyReview = {
      * Created At
      */
     created_at: string;
+};
+
+/**
+ * NearbyArea
+ */
+export type NearbyArea = {
+    /**
+     * Slug
+     */
+    slug: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Name Te
+     */
+    name_te: string | null;
 };
 
 /**
@@ -4818,6 +4852,42 @@ export type PlacePoint = {
      * Lng
      */
     lng: number;
+};
+
+/**
+ * PlaceShortcut
+ */
+export type PlaceShortcut = {
+    /**
+     * Icon
+     */
+    icon: 'office' | 'college';
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Name Te
+     */
+    name_te: string;
+    /**
+     * Locality Slug
+     *
+     * Search this locality, or ...
+     */
+    locality_slug: string | null;
+    /**
+     * Landmark Slug
+     *
+     * ... around this landmark
+     */
+    landmark_slug: string | null;
+    /**
+     * Nearby
+     *
+     * Up to 3 nearby areas with places available, nearest first
+     */
+    nearby: Array<NearbyArea>;
 };
 
 /**
@@ -10794,6 +10864,62 @@ export type ListLocalitiesResponses = {
 
 export type ListLocalitiesResponse = ListLocalitiesResponses[keyof ListLocalitiesResponses];
 
+export type ListShortcutsData = {
+    body?: never;
+    path: {
+        /**
+         * City
+         */
+        city: string;
+    };
+    query?: never;
+    url: '/v1/public/cities/{city}/shortcuts';
+};
+
+export type ListShortcutsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListShortcutsError = ListShortcutsErrors[keyof ListShortcutsErrors];
+
+export type ListShortcutsResponses = {
+    /**
+     * Response List Shortcuts
+     *
+     * Successful Response
+     */
+    200: Array<PlaceShortcut>;
+};
+
+export type ListShortcutsResponse = ListShortcutsResponses[keyof ListShortcutsResponses];
+
 export type SearchPlacesData = {
     body?: never;
     path?: never;
@@ -11000,6 +11126,12 @@ export type SearchListingsData = {
          * Also beds on notice that are available by then
          */
         move_in?: string | null;
+        /**
+         * Confirmed Within Hours
+         *
+         * Only listings whose availability was confirmed this recently
+         */
+        confirmed_within_hours?: number | null;
         /**
          * Sort
          */
