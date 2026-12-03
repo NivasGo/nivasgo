@@ -108,7 +108,7 @@ export function PlaceCard({
             <VerifiedBadge locale={locale} solid />
           </span>
         )}
-        <span className="absolute right-2 top-2">
+        <span className="absolute right-2 top-2 z-10">
           <ShortlistButton propertyId={card.id} name={card.name} initial={saved} locale={locale} />
         </span>
       </div>
@@ -121,7 +121,10 @@ export function PlaceCard({
         )}
       </p>
       <Heading className="type-h3 mt-0.5">
-        <Link href={href} className="text-ink no-underline hover:text-ink-hover">
+        <Link
+          href={href}
+          className="text-ink no-underline after:absolute after:inset-x-0 after:bottom-0 after:top-[14.375rem] hover:text-ink-hover"
+        >
           {card.name}
         </Link>
       </Heading>

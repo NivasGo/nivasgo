@@ -64,7 +64,7 @@ export async function SearchResults({
   return (
     <div className="page flex flex-col gap-4 pb-12 pt-5">
       <nav aria-label={t(locale, "breadcrumb")} className="text-small text-ink-muted">
-        <ol className="flex flex-wrap items-center gap-1">
+        <ol className="flex flex-wrap items-center gap-x-1 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
           {crumbs.map((c, i) => (
             <li key={i} className="flex items-center gap-1">
               {i > 0 && <span aria-hidden>›</span>}

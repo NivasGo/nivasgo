@@ -104,12 +104,30 @@ async function audit(page: Page, size: Size): Promise<string[]> {
         );
         for (const el of targets) {
           if (!shown(el)) continue;
-          if (el.tagName === "A" && el.closest("p")) continue;
+          // A link inside a sentence (text right next to it) is exempt.
+          const parent = el.parentElement;
+          const inSentence =
+            el.tagName === "A" &&
+            (!!el.closest("p") ||
+              [...(parent?.childNodes ?? [])].some(
+                (n) => n.nodeType === 3 && n.textContent?.trim(),
+              ));
+          if (inSentence) continue;
           let box = el.getBoundingClientRect();
+          // A form control counts by the label box around it (a tap anywhere there focuses it).
+          const label = el.closest("label");
+          if (label && el.tagName !== "A" && el.tagName !== "BUTTON")
+            box = label.getBoundingClientRect();
           const type = el.getAttribute("type");
-          if (type === "checkbox" || type === "radio") {
-            const row = el.closest("label") ?? el.parentElement;
-            if (row) box = row.getBoundingClientRect();
+          if ((type === "checkbox" || type === "radio") && !label && el.parentElement)
+            box = el.parentElement.getBoundingClientRect();
+          // A stretched link (::after over its card) counts by the card.
+          if (
+            getComputedStyle(el, "::after").position === "absolute" &&
+            el instanceof HTMLElement
+          ) {
+            const card = el.offsetParent;
+            if (card) box = card.getBoundingClientRect();
           }
           if (box.height < 43.5 || box.width < 43.5)
             out.push(

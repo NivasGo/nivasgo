@@ -71,19 +71,27 @@ The tests in `packages/ui-tokens/test` check every text pairing for 4.5:1 and in
 - All fonts are OFL (github.com/google/fonts), self-hosted: `packages/ui-tokens/fonts`
   (licences in `fonts/src`), built by `scripts/build_fonts.py` (web WOFF2, mobile static TTFs).
 
-| Role | Desktop (≥768px) | Mobile | Class |
-|---|---|---|---|
-| display (home hero only) | 64/66, width 112% | 40/44 | `type-display` |
-| h1 (page titles) | 44/50 | 30/36 | `type-h1` |
-| h2 (sections) | 34/40, width 108% | 26/32 | `type-h2` |
-| h3 (card and panel titles) | 22/28, width 106% | 20/26 | `type-h3` |
-| lead | 18/28 | 17/26 | `text-lead` |
-| body | 16/24 | 16/24 | `text-body` |
-| small | 14/20 | 14/20 | `text-small` |
-| label | 13/18, weight 600 | 13/18 | `text-label` |
+Sizes are **rem** (root 16px, never changed), so browser zoom and the OS text-size setting work. Headings
+and lead are **fluid**: they grow with the window between a phone floor and a cap, so a 1366×768 laptop
+(or 1920×1080 at Windows 125–150% scaling) gets a smaller hero than a 1920×1080 monitor. Line heights are
+unitless. The app uses the phone end of the scale (`app` in tokens.json) and follows the phone's font-size
+setting up to 1.3× (`TEXT_SCALING` on every Text and TextInput).
 
-- Never below 13px. No uppercase letter-spaced labels. Prices use tabular numbers (`tabular-nums`).
+| Role | Web size | ≈ phone · 1366×768 · 1920×1080 | Line height | App | Class |
+|---|---|---|---|---|---|
+| display (home hero only) | `min(clamp(2.125rem, 1.1rem + 2.6vw, 4rem), 6.4vh)` | 34 · 49 · 64 | 1.05, width 112% | 34/36 | `type-display` |
+| h1 (page titles) | `clamp(1.75rem, 1.2rem + 1.6vw, 2.75rem)` | 28 · 41 · 44 | 1.15 | 28/32 | `type-h1` |
+| h2 (sections) | `clamp(1.5rem, 1.1rem + 1.2vw, 2.125rem)` | 24 · 34 · 34 | 1.2, width 108% | 24/30 | `type-h2` |
+| h3 (card and panel titles) | `clamp(1.125rem, 1rem + 0.4vw, 1.375rem)` | 18 · 21.5 · 22 | 1.3, width 106% | 18/24 | `type-h3` |
+| lead | `clamp(1rem, 0.95rem + 0.3vw, 1.125rem)` | 16 · 18 · 18 | 1.55 | 16/25 | `text-lead` |
+| body | `1rem` | 16 | 1.5 | 16/24 | `text-body` |
+| small | `0.875rem` | 14 | 1.43 | 14/20 | `text-small` |
+| label | `0.8125rem`, weight 600 | 13 | 1.38 | 13/18 | `text-label` |
+
+- Never below 13px, never above 64px. No uppercase letter-spaced labels. Prices use tabular numbers (`tabular-nums`).
 - Owner console and admin page titles use `type-h2` (a 44px h1 next to a sidebar is too loud).
+- No px font sizes anywhere; Tailwind lengths are rem (CI: `scripts/ci/check-design-tokens.mjs`, rule
+  `px-length`; px only for border and focus-ring widths).
 
 ## Brand (interim)
 
@@ -140,8 +148,23 @@ Formats: ₹1,38,500 (Indian grouping) · "per bed / month" · "Wed, 2 Dec" · "
 
 ## Layout
 
-- 8px grid. Page container (`page` utility): max 1280px, 56px side padding (20px on phones).
+The UI fits the screen it is opened on. Everything below is a token in `tokens.json` (`layout`).
+
+- 8px grid. Page container (`page` utility): max 80rem, side padding `clamp(1rem, 4vw, 3.5rem)`.
+- Header (`h-header`): 3.5rem on phones, 4rem from 48rem wide, 4.5rem at ≥ 1440px wide **and** ≥ 900px tall.
+  The full nav shows from 80rem (the `nav:` variant); narrower screens get the menu button, so the nav
+  never wraps.
+- Gaps between page sections: `gap-section` = `clamp(2.5rem, 6vw, 4.5rem)`.
+- Home hero: `min-h-hero` = `clamp(26rem, 66vh, 37.5rem)` from 48rem wide, so the next section peeks above
+  the fold on a 1366×768 laptop. Below 48rem the hero is as tall as its content: the type chips scroll
+  sideways and the search stacks (Where full width; Who · Move in · Budget; a full-width Search button).
+- Card grids: `grid-cards` = `repeat(auto-fill, minmax(17rem, 1fr))` (1 column on phones, 2 on tablets,
+  3–4 on wide screens); `grid-cards-fit` stretches a short row (the home page's 3 cards).
 - Phone 360–767: one column, bottom navigation (Home · Search · Bookings · Account), sticky action bar.
 - Tablet 768–1279: two columns; owner sidebar collapses to the top bar.
 - Desktop ≥1280: search = left filters + list (map behind a button); listing = content + sticky
-  booking card (340px). Owner console and admin: left sidebar, content max 1200px.
+  booking card. Owner console and admin: left sidebar, content max 75rem.
+- Tested sizes (`packages/e2e/tests/layout.spec.ts`, home, search, listing, log in, sign up, owner
+  dashboard, admin): 360×800, 390×844, 412×915, 768×1024, 1024×768, 1280×720, 1366×768, 1536×864,
+  1440×900, 1920×1080. It fails on horizontal scrolling, text below 13px or above 64px, tap targets under
+  44px on phones, a hero over 70% of a laptop screen, and a header nav that wraps.

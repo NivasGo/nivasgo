@@ -169,16 +169,16 @@ function Field({
   wide?: boolean;
   children: ReactNode;
 }) {
+  // The whole box is the label, so a tap anywhere in it (44px+) focuses the control.
   return (
-    <div
-      className={`flex min-h-11 min-w-0 flex-col justify-center gap-0.5 md:border-l md:border-line md:px-5 md:first:border-l-0 md:first:pl-0 ${
+    <label
+      htmlFor={htmlFor}
+      className={`flex min-h-11 min-w-0 cursor-pointer flex-col justify-center gap-0.5 md:border-l md:border-line md:px-5 md:first:border-l-0 md:first:pl-0 ${
         wide ? "col-span-3 md:flex-[1.6]" : "md:flex-1"
       }`}
     >
-      <label htmlFor={htmlFor} className="truncate text-label text-ink">
-        {label}
-      </label>
+      <span className="truncate text-label text-ink">{label}</span>
       {children}
-    </div>
+    </label>
   );
 }

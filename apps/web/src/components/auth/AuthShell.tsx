@@ -21,7 +21,7 @@ export function AuthShell({
     <div className="min-h-dvh bg-surface-subtle">
       <header className="border-b border-line bg-surface">
         <div className="page flex h-header items-center justify-between">
-          <Link href="/" className="no-underline">
+          <Link href="/" className="flex min-h-11 items-center no-underline">
             <Logo />
           </Link>
           <LanguageMenu current={locale} label={t(locale, "language.switch")} />
