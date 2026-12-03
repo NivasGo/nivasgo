@@ -66,8 +66,17 @@ function place(locale: Locale, card: ListingCard): string {
   return card.distance_m != null ? `${loc} · ${formatDistance(locale, card.distance_m)}` : loc;
 }
 
-/** Home grid card (4 per row on desktop, 1 on phones). */
-export function ListingTile({
+/** "Hostel · Men": the kind of place, then who can stay. */
+export function typeWho(locale: Locale, card: Pick<ListingCard, "kind" | "gender_policy">): string {
+  return `${t(locale, `kind.${card.kind}`)} · ${t(locale, `who.${card.gender_policy}`)}`;
+}
+
+/**
+ * Listing card (home and search grids): photo 230px with a Verified pill, "Type · who" in coral, the
+ * name, "Area · rooms", then the price a month (tabular) and beds available. Cards in a row are the same
+ * height (the price row sits at the bottom).
+ */
+export function PlaceCard({
   card,
   locale,
   saved,
@@ -77,39 +86,52 @@ export function ListingTile({
   saved: boolean;
 }) {
   const href = `/listing/${card.slug}`;
+  const rooms = [
+    sharingText(locale, card.sharing_options),
+    card.food_included ? t(locale, "card.mealsIncluded") : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
   return (
-    <article className="relative flex flex-col gap-2">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-surface-subtle">
+    <article className="relative flex h-full flex-col">
+      <div className="relative h-[230px] overflow-hidden rounded-photo bg-surface-subtle">
         <Link href={href} tabIndex={-1} aria-hidden="true">
           <Cover card={card} locale={locale} className="" />
         </Link>
         {card.verified && (
-          <span className="absolute left-2 top-2">
+          <span className="absolute left-3 top-3">
             <VerifiedBadge locale={locale} solid />
           </span>
         )}
-        <span className="absolute right-1 top-1">
+        <span className="absolute right-2 top-2">
           <ShortlistButton propertyId={card.id} name={card.name} initial={saved} locale={locale} />
         </span>
       </div>
-      <Link href={href} className="truncate text-body font-semibold text-ink no-underline">
-        {card.name}
-      </Link>
-      <span className="-mt-1 text-small text-ink-muted">{place(locale, card)}</span>
-      {card.rating != null && (card.review_count ?? 0) > 0 && (
-        <span className="text-small">
-          <RatingLine locale={locale} rating={card.rating} count={card.review_count ?? 0} />
+      <p className="mt-3 text-label text-accent-text">{typeWho(locale, card)}</p>
+      <h3 className="type-h3 mt-0.5">
+        <Link href={href} className="text-ink no-underline hover:text-ink-hover">
+          {card.name}
+        </Link>
+      </h3>
+      <p className="mt-1 line-clamp-1 text-ink-muted">
+        {place(locale, card)}
+        {rooms ? ` · ${rooms}` : ""}
+      </p>
+      <div className="mt-auto flex items-baseline justify-between gap-3 pt-3">
+        {card.rent_from_paise != null ? (
+          <span>
+            <b className="text-lead font-semibold tabular-nums">
+              {formatPaise(card.rent_from_paise)}
+            </b>{" "}
+            <span className="text-small text-ink-muted">{t(locale, "card.aMonth")}</span>
+          </span>
+        ) : (
+          <span />
+        )}
+        <span className="text-small font-semibold text-available">
+          {bedsAvailableText(locale, card.available_beds)}
         </span>
-      )}
-      <span className="text-small font-medium text-available">
-        {bedsAvailableText(locale, card.available_beds)}
-      </span>
-      {card.rent_from_paise != null && (
-        <span>
-          <b className="text-body">{formatPaise(card.rent_from_paise)}</b>
-          <span className="text-small text-ink-muted"> {t(locale, "card.onwards")}</span>
-        </span>
-      )}
+      </div>
     </article>
   );
 }

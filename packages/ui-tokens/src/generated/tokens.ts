@@ -21,7 +21,12 @@ export const tokens = {
     "focus": "#2D4BE0",
     "scrim": "rgba(9, 16, 30, 0.55)",
     "on-ink-muted": "rgba(255, 255, 255, 0.72)",
-    "on-ink-line": "rgba(255, 255, 255, 0.16)"
+    "on-ink-line": "rgba(255, 255, 255, 0.16)",
+    "accent-on-ink": "#F07A62",
+    "overlay-strong": "rgba(9, 16, 30, 0.74)",
+    "overlay-mid": "rgba(9, 16, 30, 0.5)",
+    "overlay-soft": "rgba(9, 16, 30, 0.08)",
+    "on-ink-border": "rgba(255, 255, 255, 0.35)"
   },
   "radius": {
     "control": 12,
