@@ -21,6 +21,9 @@ name: nivasgo-local
 x-api-env: &api-env
   APP_ENV: development
   DATABASE_URL: postgresql://postgres:postgres@postgres:5432/nivasgo
+  # Links in emails and messages, and the email header logo: the web app on this laptop (the phone uses
+  # the Wi-Fi address, see LOCAL_PUBLIC_HOST below).
+  WEB_BASE_URL: http://${LOCAL_PUBLIC_HOST:-localhost}:${NIVASGO_LOCAL_WEB_PORT:-3200}
   S3_ENDPOINT_URL: http://minio:9000
   # What browsers and the phone use for presigned uploads and media. scripts/local-stack.mjs sets
   # LOCAL_PUBLIC_HOST to this laptop's Wi-Fi address so Expo Go on the phone can reach it too.

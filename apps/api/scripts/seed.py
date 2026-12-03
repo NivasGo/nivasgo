@@ -38,23 +38,61 @@ OPERATORS = [
     {"name": "Sri Sai Hostels", "owner": "Ramesh K.", "phone": "+919000010001", "language": "te"},
     {"name": "Green Nest Living", "owner": "Anjali R.", "phone": "+919000010002", "language": "en"},
     {"name": "Krishna Residency Group", "owner": "Venkat P.", "phone": "+919000010003", "language": "te"},
+    {"name": "Lotus Living", "owner": "Meena S.", "phone": "+919000010004", "language": "en"},
+    {"name": "Coastal Homes", "owner": "Ravi T.", "phone": "+919000010005", "language": "te"},
+    {"name": "Scholar Residences", "owner": "Farhan A.", "phone": "+919000010006", "language": "en"},
 ]
 
-# (operator index, name, gender policy, locality, city, lat, lng, food)
+# (operator index, name, kind, gender policy, locality, city, lat, lng, food, base rent in rupees or None)
+# Local and QA only (never production). 33 places across Hyderabad, Vijayawada and Visakhapatnam, all four
+# kinds, varied names. The first 12 keep the original room set (ROOM_TYPES; e2e flows use "Sri Sai Ladies
+# Hostel"); the others get rooms and rents for their kind (ROOM_PLANS), from about 4,500 to 18,000 a month.
 PROPERTIES = [
-    (0, "Sri Sai Ladies Hostel", "girls", "Gachibowli", "Hyderabad", 17.4401, 78.3489, True),
-    (0, "Sri Sai Men's PG", "boys", "Gachibowli", "Hyderabad", 17.4435, 78.3550, True),
-    (1, "Green Nest Girls PG", "girls", "Kondapur", "Hyderabad", 17.4647, 78.3651, True),
-    (1, "Green Nest Co-living", "coed", "Madhapur", "Hyderabad", 17.4483, 78.3915, False),
-    (0, "Sri Sai Executive PG", "boys", "Madhapur", "Hyderabad", 17.4512, 78.3880, True),
-    (1, "Green Nest Kondapur Annexe", "boys", "Kondapur", "Hyderabad", 17.4610, 78.3700, True),
-    (0, "Sri Sai Ameerpet Ladies PG", "girls", "Ameerpet", "Hyderabad", 17.4375, 78.4482, True),
-    (1, "Green Nest Students Hostel", "boys", "Ameerpet", "Hyderabad", 17.4350, 78.4440, True),
-    (1, "Green Nest Kukatpally", "girls", "Kukatpally", "Hyderabad", 17.4849, 78.4138, True),
-    (0, "Sri Sai Women's Residency", "girls", "Gachibowli", "Hyderabad", 17.4380, 78.3620, True),
-    (2, "Krishna Ladies Hostel", "girls", "Benz Circle", "Vijayawada", 16.4996, 80.6560, True),
-    (2, "Krishna Men's Residency", "boys", "Benz Circle", "Vijayawada", 16.5030, 80.6510, True),
+    (0, "Sri Sai Ladies Hostel", "hostel", "girls", "Gachibowli", "Hyderabad", 17.4401, 78.3489, True, None),
+    (0, "Ashoka Men's PG", "pg", "boys", "Gachibowli", "Hyderabad", 17.4435, 78.3550, True, None),
+    (1, "Tulasi Women's PG", "pg", "girls", "Kondapur", "Hyderabad", 17.4647, 78.3651, True, None),
+    (1, "Orchid House", "coliving", "coed", "Madhapur", "Hyderabad", 17.4483, 78.3915, False, None),
+    (0, "Cyber Heights Executive PG", "pg", "boys", "Madhapur", "Hyderabad", 17.4512, 78.3880, True, None),
+    (1, "Banyan Men's Hostel", "hostel", "boys", "Kondapur", "Hyderabad", 17.4610, 78.3700, True, None),
+    (0, "Lakshmi Residency", "pg", "girls", "Ameerpet", "Hyderabad", 17.4375, 78.4482, True, None),
+    (1, "Scholars' Students Hostel", "student_housing", "boys", "Ameerpet", "Hyderabad", 17.4350, 78.4440,
+     True, None),
+    (1, "Kaveri Ladies Hostel", "hostel", "girls", "Kukatpally", "Hyderabad", 17.4849, 78.4138, True, None),
+    (0, "Nandini Women's Residency", "pg", "girls", "Gachibowli", "Hyderabad", 17.4380, 78.3620, True, None),
+    (2, "Krishna Ladies Hostel", "hostel", "girls", "Benz Circle", "Vijayawada", 16.4996, 80.6560, True, None),
+    (2, "Godavari Men's Residency", "pg", "boys", "Benz Circle", "Vijayawada", 16.5030, 80.6510, True, None),
+    (3, "The Nook Co-living", "coliving", "coed", "Kondapur", "Hyderabad", 17.4628, 78.3608, False, 13000),
+    (3, "Saffron Women's PG", "pg", "girls", "Madhapur", "Hyderabad", 17.4500, 78.3930, True, 9500),
+    (5, "Campus Corner Residence", "student_housing", "boys", "SR Nagar", "Hyderabad", 17.4416, 78.4404,
+     True, 7500),
+    (2, "Mehfil Men's Hostel", "hostel", "boys", "SR Nagar", "Hyderabad", 17.4430, 78.4390, True, 5000),
+    (3, "Garden View PG", "pg", "boys", "Begumpet", "Hyderabad", 17.4447, 78.4664, True, 8000),
+    (2, "Sunrise Ladies Hostel", "hostel", "girls", "Dilsukhnagar", "Hyderabad", 17.3687, 78.5247, True, 4800),
+    (5, "Metro Point Student Hostel", "student_housing", "boys", "Dilsukhnagar", "Hyderabad", 17.3700,
+     78.5260, True, 5500),
+    (3, "Indigo Co-living", "coliving", "coed", "Gachibowli", "Hyderabad", 17.4420, 78.3600, False, 15500),
+    (1, "Vasantha Women's PG", "pg", "girls", "Kukatpally", "Hyderabad", 17.4860, 78.4100, True, 7000),
+    (0, "Trident Men's PG", "pg", "boys", "Kukatpally", "Hyderabad", 17.4830, 78.4160, True, 6500),
+    (3, "Lotus Co-living Studios", "coliving", "coed", "Madhapur", "Hyderabad", 17.4470, 78.3880, False,
+     17000),
+    (5, "Bookworm Student Residence", "student_housing", "girls", "Ameerpet", "Hyderabad", 17.4360, 78.4460,
+     True, 8500),
+    (2, "Amaravati Women's PG", "pg", "girls", "Benz Circle", "Vijayawada", 16.5010, 80.6580, True, 6500),
+    (5, "Siddhartha Students' Hostel", "student_housing", "boys", "Kanuru", "Vijayawada", 16.4940, 80.6840,
+     True, 6000),
+    (4, "Riverside Co-living", "coliving", "coed", "Labbipet", "Vijayawada", 16.5050, 80.6390, False, 9500),
+    (2, "Pinnacle Men's Hostel", "hostel", "boys", "Patamata", "Vijayawada", 16.4910, 80.6650, True, 4500),
+    (4, "Sea Breeze Women's PG", "pg", "girls", "MVP Colony", "Visakhapatnam", 17.7425, 83.3360, True, 7500),
+    (4, "Waltair Men's PG", "pg", "boys", "Dwaraka Nagar", "Visakhapatnam", 17.7290, 83.3080, True, 7000),
+    (5, "AU Scholars Residence", "student_housing", "girls", "Maddilapalem", "Visakhapatnam", 17.7380,
+     83.3210, True, 6500),
+    (4, "Coastline Co-living", "coliving", "coed", "Rushikonda", "Visakhapatnam", 17.7820, 83.3850, False,
+     12000),
+    (4, "Harbour View Men's Hostel", "hostel", "boys", "Gajuwaka", "Visakhapatnam", 17.6960, 83.2110, True,
+     4800),
 ]
+# The one listing with no activity for 7+ days (hidden from search), to show freshness rules.
+STALE = "Godavari Men's Residency"
 
 # (label, floor, sharing, ac, attached_bath, rent in rupees)
 ROOM_TYPES = [
@@ -62,6 +100,25 @@ ROOM_TYPES = [
     ("201", 2, 3, False, False, 7000), ("202", 2, 4, False, False, 6000),
     ("301", 3, 1, True, True, 12000),
 ]
+# Rooms by kind for the newer places: (label, floor, sharing, ac, attached_bath, rent offset from base).
+ROOM_PLANS = {
+    "hostel": [("101", 1, 3, False, False, 0), ("102", 1, 4, False, False, -300), ("201", 2, 4, False, False, -300),
+               ("203", 2, 3, True, False, 1500)],
+    "pg": [("101", 1, 2, True, True, 2000), ("102", 1, 3, False, False, 0), ("201", 2, 2, False, False, 800),
+           ("202", 2, 3, False, True, 400)],
+    "coliving": [("101", 1, 1, True, True, 0), ("102", 1, 1, True, True, 1000), ("201", 2, 2, True, True, -3500),
+                 ("202", 2, 1, False, True, -1500)],
+    "student_housing": [("101", 1, 2, False, False, 0), ("102", 1, 3, False, False, -1000),
+                        ("201", 2, 2, True, False, 1500), ("202", 2, 4, False, False, -1500)],
+}
+
+
+def rooms_for(i: int, kind: str, base: int | None) -> list[tuple]:
+    if base is None:
+        return ROOM_TYPES[: 3 + i % 3]
+    return [(label, floor, sharing, ac, bath, min(18000, max(4500, base + off)))
+            for label, floor, sharing, ac, bath, off in ROOM_PLANS[kind]]
+
 
 FEMALE = ["Priya", "Sneha", "Divya", "Kavya", "Harika", "Manasa", "Sravya", "Ramya", "Lakshmi", "Anusha"]
 MALE = ["Rahul", "Kiran", "Suresh", "Arjun", "Vamsi", "Naveen", "Sai", "Teja", "Pavan", "Mahesh"]
@@ -71,9 +128,13 @@ WORK = [("IT employee", "Infosys"), ("IT employee", "TCS"), ("Student", "JNTU"),
 
 # Photos per property: (file, label). The building rotates so listings don't all look the same.
 BUILDINGS = ["building-pink.jpg", "building-windows.jpg", "building-balconies.jpg"]
-ROOMS = ["room-beds-neat.jpg", "room-twin-beds.jpg", "room-green-two-beds.jpg", "room-two-beds-rug.jpg",
-         "room-bunks-window.jpg", "room-bunk.jpg", "room-blue-linen.jpg", "room-white-linen.jpg",
-         "room-desk-bright.jpg"]
+# Room photos that match the kind: bunks for hostels, desks for student housing, private rooms for co-living.
+ROOMS_BY_KIND = {
+    "pg": ["room-twin-beds.jpg", "room-beds-neat.jpg", "room-green-two-beds.jpg", "room-two-beds-rug.jpg"],
+    "hostel": ["room-bunks-window.jpg", "room-bunk.jpg", "room-beds-neat.jpg"],
+    "coliving": ["room-white-linen.jpg", "room-blue-linen.jpg", "desk-laptop.jpg"],
+    "student_housing": ["room-desk-bright.jpg", "desk-corner.jpg", "room-bunk.jpg"],
+}
 FOOD = ["food-thali.jpg", "food-steel-plate.jpg", "food-roti.jpg", "food-tray.jpg"]
 
 
@@ -125,11 +186,11 @@ DEMO_PDF = (b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Typ
             b"endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 100]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n")
 
 
-def listing_content(i: int, name: str, food: bool, owner_name: str) -> dict:
+def listing_content(i: int, name: str, kind: str, food: bool, owner_name: str) -> dict:
     """Demo listing text and facts (seed only; real owners fill these in the listing editor)."""
     meals = ["breakfast", "lunch", "dinner"] if food and i % 4 else (["breakfast", "dinner"] if food else [])
     return {
-        "kind": "hostel" if "Hostel" in name else "coliving" if "Co-living" in name else "pg",
+        "kind": kind,
         "description": f"{name} is a demo listing for local development. Rooms are cleaned daily; "
                       "the warden lives on site.",
         "amenities": ["wifi", *rng.sample(AMENITY_POOL, k=rng.randint(5, 10))],
@@ -219,7 +280,7 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
     admin = acting_as(conn, conn.execute("SELECT id FROM users WHERE phone = '+919000019999'").fetchone()["id"])
 
     phone_seq = 20000
-    for i, (oi, name, policy, locality, city, lat, lng, food) in enumerate(PROPERTIES):
+    for i, (oi, name, kind, policy, locality, city, lat, lng, food, base) in enumerate(PROPERTIES):
         owner = owners[oi]
         prop = conn.execute(
             """INSERT INTO properties (operator_id, name, gender_policy, address, locality, city,
@@ -227,7 +288,7 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
                VALUES (%s,%s,%s,%s,%s,%s, ST_SetSRID(ST_MakePoint(%s,%s),4326)::geography, %s) RETURNING id""",
             (owner["operator_id"], name, policy, f"Plot {10 + i}, Demo Street (fictional)", locality, city,
              lng, lat, food)).fetchone()["id"]
-        content = listing_content(i, name, food, OPERATORS[oi]["owner"])
+        content = listing_content(i, name, kind, food, OPERATORS[oi]["owner"])
         conn.execute(
             """UPDATE properties SET kind = %(kind)s, description = %(description)s, amenities = %(amenities)s,
                    meals = %(meals)s, veg_only = %(veg_only)s, food_menu = %(food_menu)s,
@@ -239,7 +300,7 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
                                                  if content["food_menu"] else None})
 
         beds = []
-        for label, floor, sharing, ac, bath, rent in ROOM_TYPES[: 3 + i % 3]:
+        for label, floor, sharing, ac, bath, rent in rooms_for(i, kind, base):
             room = conn.execute(
                 """INSERT INTO rooms (property_id, floor, label, sharing, ac, attached_bath, monthly_rent_paise)
                    VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
@@ -250,7 +311,7 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
                 beds.append((bed, rent * 100))
 
         # Fill roughly 60-80% of beds with fake residents. Availability is whatever is left.
-        stale = i == len(PROPERTIES) - 1  # last listing: no activity in 7+ days -> hidden from search
+        stale = name == STALE  # no activity in 7+ days -> hidden from search
         occupied = rng.sample(beds, k=max(1, int(len(beds) * rng.uniform(0.6, 0.8))))
         for n_stay, (bed, rent) in enumerate(occupied):
             phone_seq += 1
@@ -286,8 +347,9 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
             make_verified(conn, acting_as(conn, owner["user_id"]), admin, prop, food, i)
 
         if with_photos:
-            photos = [(ROOMS[i % len(ROOMS)], "room"), (BUILDINGS[i % len(BUILDINGS)], "building"),
-                      (ROOMS[(i + 4) % len(ROOMS)], "room"), (FOOD[i % len(FOOD)], "food")]
+            rooms = ROOMS_BY_KIND[kind]
+            photos = [(rooms[i % len(rooms)], "room"), (BUILDINGS[i % len(BUILDINGS)], "building"),
+                      (rooms[(i + 1) % len(rooms)], "room"), (FOOD[i % len(FOOD)], "food")]
             for order, (file, label) in enumerate(photos if food else photos[:3]):
                 upload_demo_photo(conn, acting_as(conn, owner["user_id"]), admin, prop, file, label, order)
 

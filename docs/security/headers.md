@@ -13,7 +13,7 @@ only and is behind the same Cloudflare zone (WAF and rate limits in `infra/terra
 | Referrer-Policy              | `strict-origin-when-cross-origin`; `no-referrer` on reset/verify pages   | `no-referrer`                             |
 | Permissions-Policy           | no camera, microphone, payment, USB…; `geolocation=(self)` for "near me" | `geolocation=()` too                      |
 | Cross-Origin-Opener-Policy   | `same-origin-allow-popups` (gateway popup)                               | `same-origin`                             |
-| Cross-Origin-Resource-Policy | `same-origin`                                                            | same                                      |
+| Cross-Origin-Resource-Policy | `same-origin` (web `/brand/*`: `cross-origin`, the email logo)           | same                                      |
 | X-Robots-Tag                 | (indexed)                                                                | `noindex, nofollow`                       |
 | X-Powered-By                 | removed                                                                  | removed                                   |
 

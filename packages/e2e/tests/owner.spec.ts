@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { SEED_OWNER_PHONE, WEB_URL, clearRateLimits, codeFromMailpit, randomPhone } from "../stack";
-import { en, loginWithOtp, useEnglish } from "./helpers";
+import { en, loginWithOtp, openOwnerPage, useEnglish } from "./helpers";
 
 // Phase 5: the owner console. Uses the seeded owner (+91 90000 10001) and their first PG.
 
@@ -38,7 +38,9 @@ const uniqueRoom = () => `E${Date.now() % 100000}`;
 /** Adds a 1-bed ground-floor room on /owner/rooms and returns its label. */
 async function addRoom(page: Page, rent = "9000"): Promise<string> {
   const label = uniqueRoom();
-  await page.goto(`${WEB_URL}/owner/rooms`);
+  // The seed owner runs several places (girls, boys, co-living): always work on the girls' hostel, so the
+  // move-in below matches its policy whatever the console opened first.
+  await openOwnerPage(page, "/owner/rooms", "Sri Sai Ladies Hostel");
   const form = page
     .locator("form")
     .filter({ has: page.getByRole("button", { name: en("oc.rooms.add") }) });
