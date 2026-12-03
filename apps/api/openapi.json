@@ -6925,10 +6925,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Name or locality text",
+              "description": "Typed text: a place name (locality, landmark, alias; typos allowed) searches around that place, anything else matches property names",
               "title": "Q"
             },
-            "description": "Name or locality text"
+            "description": "Typed text: a place name (locality, landmark, alias; typos allowed) searches around that place, anything else matches property names"
           },
           {
             "name": "gender",
@@ -7145,7 +7145,8 @@
                 "rent",
                 "distance",
                 "updated",
-                "rating"
+                "rating",
+                "newest"
               ],
               "type": "string",
               "default": "relevance",

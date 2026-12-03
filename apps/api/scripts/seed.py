@@ -79,7 +79,7 @@ FOOD = ["food-thali.jpg", "food-steel-plate.jpg", "food-roti.jpg", "food-tray.jp
 
 def reset(conn: psycopg.Connection) -> None:
     keep = {"schema_migrations", "compliance_requirements", "spatial_ref_sys", "cities", "localities", "landmarks",
-            "request_transitions", "property_types"}
+            "request_transitions", "property_types", "place_aliases"}
     tables = [r["tablename"] for r in conn.execute(
         "SELECT tablename FROM pg_tables WHERE schemaname = 'public'") if r["tablename"] not in keep]
     conn.execute("TRUNCATE " + ", ".join(tables) + " RESTART IDENTITY CASCADE")

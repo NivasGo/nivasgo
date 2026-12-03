@@ -10766,7 +10766,7 @@ export type SearchListingsData = {
         /**
          * Q
          *
-         * Name or locality text
+         * Typed text: a place name (locality, landmark, alias; typos allowed) searches around that place, anything else matches property names
          */
         q?: string | null;
         /**
@@ -10822,7 +10822,7 @@ export type SearchListingsData = {
         /**
          * Sort
          */
-        sort?: 'relevance' | 'rent' | 'distance' | 'updated' | 'rating';
+        sort?: 'relevance' | 'rent' | 'distance' | 'updated' | 'rating' | 'newest';
         /**
          * Cursor
          *

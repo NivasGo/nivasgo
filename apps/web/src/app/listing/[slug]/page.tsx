@@ -16,7 +16,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Gallery } from "@/components/Gallery";
-import { VerifiedBadge } from "@/components/ListingCards";
+import { VerifiedBadge, typeWho } from "@/components/ListingCards";
 import { MapView } from "@/components/MapView";
 import { JsonLd, PublicShell } from "@/components/PublicShell";
 import { RentCard } from "@/components/RentCard";
@@ -81,8 +81,8 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-h`} className="flex scroll-mt-24 flex-col gap-2.5">
-      <h2 id={`${id}-h`} className="type-h3">
+    <section id={id} aria-labelledby={`${id}-h`} className="flex scroll-mt-24 flex-col gap-4">
+      <h2 id={`${id}-h`} className="type-h2">
         {title}
       </h2>
       {children}
@@ -133,8 +133,8 @@ export default async function ListingPage({ params }: P) {
   const sections = [
     ["overview", tr("tab.overview")],
     ["rooms", tr("tab.rooms")],
-    ...(l.amenities.length ? [["amenities", tr("tab.amenities")]] : []),
     ...(l.food_included ? [["food", tr("tab.food")]] : []),
+    ...(l.amenities.length ? [["amenities", tr("tab.amenities")]] : []),
     ["rules", tr("tab.rules")],
     ["verification", tr("tab.verification")],
     ["reviews", tr("tab.reviews")],
@@ -231,6 +231,7 @@ export default async function ListingPage({ params }: P) {
 
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-1.5">
+            <span className="text-label text-accent-text">{typeWho(locale, l)}</span>
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="type-h1">{l.name}</h1>
               {l.verified && <VerifiedBadge locale={locale} />}
@@ -244,7 +245,7 @@ export default async function ListingPage({ params }: P) {
                   ·{" "}
                 </>
               )}
-              {tr(`audience.${l.gender_policy}`)} · {locality}, {city}
+              {locality}, {city}
             </span>
           </div>
           <div className="flex gap-2">
@@ -381,21 +382,8 @@ export default async function ListingPage({ params }: P) {
               </span>
             </Section>
 
-            {l.amenities.length > 0 && (
-              <Section id="amenities" title={tr("tab.amenities")}>
-                <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 sm:grid-cols-4">
-                  {l.amenities.map((a) => (
-                    <li key={a} className="flex items-center gap-2">
-                      <span aria-hidden className="size-1.5 rounded-full bg-ink" />
-                      {amenityLabel(locale, a)}
-                    </li>
-                  ))}
-                </ul>
-              </Section>
-            )}
-
             {l.food_included && (
-              <Section id="food" title={tr("menu.title")}>
+              <Section id="food" title={tr("tab.food")}>
                 <p className="text-ink-muted">
                   {meals.length > 0 && tr("menu.meals", { meals: listText(locale, meals) })}{" "}
                   {l.veg_only && tr("menu.vegOnly")}
@@ -432,6 +420,19 @@ export default async function ListingPage({ params }: P) {
                     </table>
                   </div>
                 )}
+              </Section>
+            )}
+
+            {l.amenities.length > 0 && (
+              <Section id="amenities" title={tr("tab.amenities")}>
+                <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 sm:grid-cols-4">
+                  {l.amenities.map((a) => (
+                    <li key={a} className="flex items-center gap-2">
+                      <span aria-hidden className="size-1.5 rounded-full bg-ink" />
+                      {amenityLabel(locale, a)}
+                    </li>
+                  ))}
+                </ul>
               </Section>
             )}
 

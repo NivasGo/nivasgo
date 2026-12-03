@@ -34,7 +34,7 @@ test("search: suggestions, locality results, filters, sort, map", async ({ page 
 
   await expect(page).toHaveURL(/\/search\?.*locality=gachibowli/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    en("search.titleIn.any", { place: "Gachibowli" }),
+    en("search.heading.any", { type: en("kinds.any"), place: "Gachibowli" }),
   );
   await expect(page.getByText(/places? · \d+ beds available/)).toBeVisible();
   const results = page.locator("main article");

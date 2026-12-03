@@ -80,14 +80,19 @@ export function PlaceCard({
   card,
   locale,
   saved,
+  level = 3,
 }: {
   card: ListingCard;
   locale: Locale;
   saved: boolean;
+  /** The heading level of the name: 3 under a section heading (home), 2 right under the page title. */
+  level?: 2 | 3;
 }) {
+  const Heading = level === 2 ? "h2" : "h3";
   const href = `/listing/${card.slug}`;
   const rooms = [
     sharingText(locale, card.sharing_options),
+    card.has_ac ? acText(locale, card) : null,
     card.food_included ? t(locale, "card.mealsIncluded") : null,
   ]
     .filter(Boolean)
@@ -107,12 +112,19 @@ export function PlaceCard({
           <ShortlistButton propertyId={card.id} name={card.name} initial={saved} locale={locale} />
         </span>
       </div>
-      <p className="mt-3 text-label text-accent-text">{typeWho(locale, card)}</p>
-      <h3 className="type-h3 mt-0.5">
+      <p className="mt-3 flex items-center justify-between gap-2 text-label">
+        <span className="text-accent-text">{typeWho(locale, card)}</span>
+        {card.rating != null && (card.review_count ?? 0) > 0 && (
+          <span className="font-medium text-ink-muted">
+            <RatingLine locale={locale} rating={card.rating} count={card.review_count ?? 0} />
+          </span>
+        )}
+      </p>
+      <Heading className="type-h3 mt-0.5">
         <Link href={href} className="text-ink no-underline hover:text-ink-hover">
           {card.name}
         </Link>
-      </h3>
+      </Heading>
       <p className="mt-1 line-clamp-1 text-ink-muted">
         {place(locale, card)}
         {rooms ? ` · ${rooms}` : ""}
