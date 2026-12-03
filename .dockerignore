@@ -1,0 +1,34 @@
+# Build context for apps/web/Dockerfile and apps/admin/Dockerfile (context = repo root).
+# The API image builds from apps/api with its own apps/api/.dockerignore.
+
+# Never copy secrets into an image.
+**/.env
+**/.env.*
+!**/.env.example
+**/*.pem
+**/*.key
+**/*.tfvars
+**/*.tfstate*
+
+# Dependencies and build output (installed and built inside the image).
+**/node_modules
+**/.next
+**/.turbo
+**/*.tsbuildinfo
+**/next-env.d.ts
+.pnpm-store
+
+# Not part of the web/admin images.
+.git
+.github
+apps/api
+apps/mobile
+packages/e2e
+infra
+docs
+scripts
+**/test-results
+**/playwright-report
+**/blob-report
+**/coverage
+**/*.md

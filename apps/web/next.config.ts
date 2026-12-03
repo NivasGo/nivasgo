@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import type { NextConfig } from "next";
 import { securityHeaders as headersFor } from "@nivasgo/web-session/csp";
 
@@ -13,6 +14,15 @@ const config: NextConfig = {
     "@nivasgo/web-session",
   ],
   poweredByHeader: false,
+  // Docker image (apps/web/Dockerfile): a self-contained server in .next/standalone. This is a pnpm
+  // workspace, so tracing starts at the repo root to pick up the workspace packages.
+  output: "standalone",
+  outputFileTracingRoot: fileURLToPath(new URL("../..", import.meta.url)),
+  experimental: {
+    // Keep Next's caches (rendered pages, fetch and image caches) in memory, never written under .next:
+    // the containers run with a read-only root filesystem (infra/terraform/modules/app/ecs.tf).
+    isrFlushToDisk: false,
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

@@ -31,6 +31,27 @@ export async function storeSession(config: SessionConfig, result: AuthResult): P
   );
 }
 
+/** About 400 days: the longest lifetime browsers accept for a cookie. */
+const DEVICE_COOKIE_DAYS = 400;
+
+/**
+ * Server Actions only: this browser's device id, created on first use. A random value in an httpOnly
+ * cookie (never readable by page scripts), sent to the API as X-Device-Id when logging in so owners and
+ * wardens are told about logins from new devices. The API stores only a keyed hash of it.
+ */
+export async function deviceId(config: SessionConfig): Promise<string> {
+  const jar = await cookies();
+  const existing = jar.get(config.deviceCookie)?.value;
+  if (existing && /^[A-Za-z0-9_-]{16,64}$/.test(existing)) return existing;
+  const id = crypto.randomUUID();
+  jar.set(
+    config.deviceCookie,
+    id,
+    cookieOptions(config, new Date(Date.now() + DEVICE_COOKIE_DAYS * 86_400_000)),
+  );
+  return id;
+}
+
 /** Server Actions only: revoke the session at the API and drop the cookies. */
 export async function endSession(config: SessionConfig): Promise<void> {
   const jar = await cookies();

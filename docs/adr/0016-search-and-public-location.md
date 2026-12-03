@@ -36,7 +36,7 @@ matching bed; a stale listing page still renders, says so, and hides counts.
 
 **Maps** go through `app/integrations/maps.py`: `simulated` (our data), `none`, `google`, `ola`,
 `mappls`, chosen by `MAPS_PROVIDER`; the browser map uses the same vendor
-(`NEXT_PUBLIC_MAPS_PROVIDER`). Failures degrade to "no suggestions" and are logged to
+(`MAPS_PROVIDER` on the web app, read at runtime). Failures degrade to "no suggestions" and are logged to
 `integration_events` (codes only). Without a vendor the map is a plain plan of locality pins.
 
 **SEO**: indexable pages are `/pg/{city}`, `/pg/{city}/{locality}`, `/pg/{city}/{locality}/{girls|boys|coliving}`

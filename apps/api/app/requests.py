@@ -188,6 +188,11 @@ def _send(conn, user_id: UUID, event_key: str, variables: dict, *, dedupe: str) 
                user_id=u["id"], dedupe_key=f"{dedupe}:push" if dedupe else None)
 
 
+def send_to_user(conn, user_id: UUID, event_key: str, variables: dict, *, dedupe: str) -> None:
+    """The same delivery for messages outside visits and bookings (security notices)."""
+    _send(conn, user_id, event_key, variables, dedupe=dedupe)
+
+
 def request_link(request_id: UUID) -> str:
     """Where a message about a request points (Bookings & visits, that request open). Opening it needs a
     login; the URL holds no personal data."""

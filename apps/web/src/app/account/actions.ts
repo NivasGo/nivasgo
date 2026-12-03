@@ -8,8 +8,14 @@ import {
   sendContactCode,
   sendReauthCode,
   setMyPassword,
+  totpConfirm,
+  totpDisable,
+  totpEnroll,
+  totpVerify,
   verifyContact,
 } from "@nivasgo/api-client";
+import { safeRedirectPath } from "@nivasgo/web-session/redirect";
+import QRCode from "qrcode";
 import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import { revalidatePath } from "next/cache";
 
@@ -123,4 +129,50 @@ export async function verifyContactAction(target: ContactTarget, code: string): 
   if (error) return { ok: false, code: problemCode(error) };
   revalidatePath("/account");
   return { ok: true };
+}
+
+// --- Authenticator app (owners, wardens and staff; optional) ------------------------------------------
+
+export type Enrolment = { ok: true; qr: string; secret: string } | { ok: false; code: string };
+
+/** Starts adding an authenticator app. The QR (it encodes the secret) is drawn once, never stored. */
+export async function startTotpAction(): Promise<Enrolment> {
+  const { data, error } = await totpEnroll({ client: await sessionClient(WEB_SESSION) });
+  if (!data) return { ok: false, code: problemCode(error) };
+  const qr = await QRCode.toDataURL(data.otpauth_uri, { margin: 1, width: 220 });
+  return { ok: true, qr, secret: data.secret };
+}
+
+export type Confirmed = { ok: true; recoveryCodes: string[] } | { ok: false; code: string };
+
+export async function confirmTotpAction(code: string): Promise<Confirmed> {
+  const { data, error } = await totpConfirm({
+    client: await sessionClient(WEB_SESSION),
+    body: { code },
+  });
+  if (!data) return { ok: false, code: problemCode(error) };
+  revalidatePath("/account");
+  return { ok: true, recoveryCodes: data.recovery_codes };
+}
+
+/** Removes the authenticator app (a current code is needed). Other devices are logged out. */
+export async function removeTotpAction(code: string): Promise<Result> {
+  const { error } = await totpDisable({ client: await sessionClient(WEB_SESSION), body: { code } });
+  if (error) return { ok: false, code: problemCode(error) };
+  revalidatePath("/account");
+  return { ok: true };
+}
+
+/** The second step after logging in, for people who added an authenticator app. */
+export async function verifyTotpAction(
+  code: string,
+  recovery: boolean,
+  next: string,
+): Promise<{ ok: true; next: string } | { ok: false; code: string }> {
+  const { data, error } = await totpVerify({
+    client: await sessionClient(WEB_SESSION),
+    body: recovery ? { recovery_code: code.trim() } : { code },
+  });
+  if (!data) return { ok: false, code: problemCode(error) };
+  return { ok: true, next: safeRedirectPath(next) ?? "/owner" };
 }

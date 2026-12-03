@@ -10,7 +10,7 @@ cannot see (e.g. Cloudflare plan limits, instance-class availability in the chos
 infra/terraform/
   modules/network    VPC, 2 AZs, public + private subnets, NAT, S3 gateway endpoint, security groups
   modules/database   RDS PostgreSQL 16 (KMS, PITR, Multi-AZ option), parameter group, AWS Backup plan
-  modules/app        ECR, ECS Fargate (api, worker, web, admin), scheduled jobs, migrate task, ALB,
+  modules/app        ECR, ECS Fargate (api, worker, web, admin, clamav), scheduled jobs, migrate task, ALB,
                      Secrets Manager + SSM settings, IAM, CloudWatch logs and alarms, SNS
   modules/app/service  the one reusable "container on Fargate" module (task definition + service)
   modules/storage    Cloudflare R2 buckets, lifecycle, bucket lock, CORS, media custom domain
@@ -29,9 +29,9 @@ infra/terraform/
 4. ACM certificate in the same region as the ALB for the web, admin and api hostnames (DNS validation
    through Cloudflare); its ARN goes in `certificate_arn`. Cloudflare connects to the ALB in SSL mode
    _Full (strict)_, so the certificate must be valid for those names.
-5. Images pushed to ECR with an immutable tag (`image_tag`). **`apps/web` and `apps/admin` have no
-   Dockerfile yet**; they need one (Next.js standalone output, non-root uid 1000, listening on
-   3100/3101, `NEXT_PUBLIC_*` passed as build args since they are build-time).
+5. Images pushed to ECR with an immutable tag (`image_tag`): `apps/api/Dockerfile`, `apps/web/Dockerfile`
+   and `apps/admin/Dockerfile` (Next.js standalone, uid 1000, ports 3100/3101, read-only root filesystem).
+   The web/admin images take no build args; all their settings are runtime (`docs/runbooks/deploy-and-smoke.md`).
    On a first apply the ECR repositories must exist before the images: apply with
    `-target=module.app.aws_ecr_repository.this`, push, then apply everything.
 
@@ -133,8 +133,11 @@ Advanced Certificate Manager (paid).
 
 - Free: 5 custom WAF rules (we use 3), **1 rate-limiting rule, period 10 s, mitigation 10 s**, and rate-limit
   expressions limited to the URI path. The default `rate_limits` (two rules, 60 s period/timeout) need
-  **Pro or higher**; the production tfvars example shows the Free-plan variant (auth rule only, 10 s).
-- The Cloudflare Managed Ruleset (`enable_managed_waf`) needs **Pro (paid)**; default `false`.
+  **Pro or higher**. **Decision (2026-12-02): production uses Pro** (managed WAF on, default rate limits,
+  `production.tfvars.example`); the Free-plan variant (auth rule only, 10 s) is kept in
+  `staging.tfvars.example` for a staging zone of its own.
+- The Cloudflare Managed Ruleset (`enable_managed_waf`) needs **Pro (paid)**; default `false`, `true` in the
+  production example.
 - HEAD is allowed by the method rule (monitors and caches use it), in addition to the listed methods.
 
 **Other choices:**
@@ -143,8 +146,9 @@ Advanced Certificate Manager (paid).
   the schema owner's credentials). Migrations are the separate migrate task.
 - web/admin reach the API through private DNS (`api.<env>.nivasgo.internal:8000`, Cloud Map), so the API
   security group also admits 8000 from the web/admin group. That is the only non-ALB path to the API.
-- web/admin run with a writable root filesystem until their Dockerfiles exist (Next.js writes
-  `.next/cache`); marked TODO in `modules/app/ecs.tf`.
+- Every task, web and admin included, runs with a read-only root filesystem and a task-local `/tmp`.
+  The Next.js images keep Next's caches in memory (`experimental.isrFlushToDisk = false`), so they write
+  nothing under `.next`.
 - `cleanup` already runs inside the worker every 10 minutes; the scheduled run (daily 03:00 IST) is a
   backstop. `vacancy_ping` runs daily at 10:00 IST (its dedupe key makes it weekly per property).
 - ECS services ignore `desired_count` drift after creation (autoscaling owns it); change counts with
@@ -158,17 +162,18 @@ Advanced Certificate Manager (paid).
 
 Ask before applying (CLAUDE.md: "Ask before adding any paid service or new infrastructure").
 
-| Item                                                            | Staging                                                                                        | Production                                                     |
-| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| RDS                                                             | db.t4g.medium, single-AZ, 50 GB gp3                                                            | db.m7g.large **Multi-AZ** (2× instance), 50 GB gp3             |
-| RDS backups                                                     | PITR storage beyond DB size                                                                    | same, 14 days                                                  |
-| AWS Backup                                                      | daily snapshots ×35 days (snapshot storage)                                                    | same                                                           |
-| Fargate                                                         | api 2×(1 vCPU, 2 GB), worker, web, admin, job runs                                             | api 3–8×(1 vCPU, 2 GB), worker, web ×2, admin                  |
-| NAT gateways                                                    | 1 (hourly + per GB)                                                                            | 2                                                              |
-| ALB                                                             | 1 (hourly + LCU)                                                                               | 1                                                              |
-| Secrets Manager                                                 | ~23 secrets × $0.40/month                                                                      | same                                                           |
-| KMS                                                             | 1 customer key ($1/month + requests)                                                           | same                                                           |
-| CloudWatch                                                      | logs ingestion/storage (30 days), 4 alarms (10 free per account), extended-statistic p95 alarm | same                                                           |
-| Elastic IPs                                                     | 1                                                                                              | 2                                                              |
-| Cloud Map, ECR, SSM Standard, EventBridge Scheduler, SNS e-mail | small/free tiers                                                                               | same                                                           |
-| Cloudflare                                                      | R2 storage/operations beyond free tier; Free plan otherwise                                    | **Pro plan if** managed WAF or the 60 s rate limits are wanted |
+| Item                                                            | Staging                                                                                                                             | Production                                            |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| RDS                                                             | db.t4g.medium, single-AZ, 50 GB gp3                                                                                                 | db.m7g.large **Multi-AZ** (2× instance), 50 GB gp3    |
+| RDS backups                                                     | PITR storage beyond DB size                                                                                                         | same, 14 days                                         |
+| AWS Backup                                                      | daily snapshots ×35 days (snapshot storage)                                                                                         | same                                                  |
+| Fargate                                                         | api 2×(1 vCPU, 2 GB), worker, web, admin, job runs                                                                                  | api 3–8×(1 vCPU, 2 GB), worker, web ×2, admin         |
+| NAT gateways                                                    | 1 (hourly + per GB)                                                                                                                 | 2                                                     |
+| ALB                                                             | 1 (hourly + LCU)                                                                                                                    | 1                                                     |
+| Secrets Manager                                                 | ~23 secrets × $0.40/month                                                                                                           | same                                                  |
+| KMS                                                             | 1 customer key ($1/month + requests)                                                                                                | same                                                  |
+| CloudWatch                                                      | logs ingestion/storage (30 days), 8 alarms and 9 security-event metrics (10 of each free per account), extended-statistic p95 alarm | same                                                  |
+| Elastic IPs                                                     | 1                                                                                                                                   | 2                                                     |
+| Cloud Map, ECR, SSM Standard, EventBridge Scheduler, SNS e-mail | small/free tiers                                                                                                                    | same                                                  |
+| Cloudflare                                                      | R2 storage/operations beyond free tier; covered by production's zone                                                                | **Pro plan** (decided): managed WAF, 60 s rate limits |
+| ClamAV (malware scanning, ADR 0026)                             | 1 Fargate task, 0.5 vCPU / 3 GB, always on                                                                                          | same (roughly USD 25-30/month)                        |

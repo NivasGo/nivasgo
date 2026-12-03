@@ -70,8 +70,13 @@ locals {
 
   # The Next.js servers also build their Content-Security-Policy from these at runtime
   # (packages/web-session/src/csp.ts): the storage origin, the media origin and their own https URL.
+  # Everything is read at runtime: the web/admin images take no build args and are promoted from staging
+  # to production unchanged (docs/runbooks/deploy-and-smoke.md). APP_ENV=production lets robots.txt
+  # allow indexing; WEB_BASE_URL is the public site (admin links to listings on it).
   next_computed_settings = merge(
     {
+      APP_ENV                = var.environment
+      WEB_BASE_URL           = "https://${var.hostnames.web}"
       API_URL                = "http://api.${aws_service_discovery_private_dns_namespace.this.name}:8000"
       S3_PUBLIC_ENDPOINT_URL = var.storage.s3_endpoint_url
       MEDIA_PUBLIC_BASE_URL  = var.storage.media_public_base_url

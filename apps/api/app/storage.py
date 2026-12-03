@@ -116,6 +116,12 @@ def publish_to_media(private_key: str, media_key: str, content_type: str = "imag
                            CopySource={"Bucket": private_bucket(), "Key": private_key})
 
 
+def copy_private(source_key: str, target_key: str) -> None:
+    """Copy within the private bucket (quarantine)."""
+    internal().copy_object(Bucket=private_bucket(), Key=target_key,
+                           CopySource={"Bucket": private_bucket(), "Key": source_key})
+
+
 def delete(key: str, *, bucket: str | None = None) -> None:
     internal().delete_object(Bucket=bucket or private_bucket(), Key=key)
 

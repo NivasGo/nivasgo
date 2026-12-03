@@ -19,7 +19,7 @@ import {
   type VisitIn,
 } from "@nivasgo/api-client";
 import type { Locale } from "@nivasgo/i18n";
-import { WEB_SESSION, apiUrl, endSession, storeSession } from "@nivasgo/web-session";
+import { WEB_SESSION, apiUrl, deviceId, endSession, storeSession } from "@nivasgo/web-session";
 import { redirect } from "next/navigation";
 
 /**
@@ -45,11 +45,14 @@ function normalizePhone(phone: string): string {
 
 const cleanEmail = (email: string) => email.trim().toLowerCase();
 const api = () => createApiClient(apiUrl());
+/** This browser's device id for "New device logged in" notices (httpOnly cookie, never page scripts). */
+const device = async () => ({ "x-device-id": await deviceId(WEB_SESSION) });
 const fail = (error: unknown) =>
   ({ ok: false, code: problemCode(error), retryAfter: retryAfter(error) }) as const;
 
 function landing(auth: AuthResult): string {
   const operatorRole = auth.me.grants.some((g) => ["owner", "warden", "staff"].includes(g.role));
+  if (operatorRole && auth.me.mfa.required && !auth.me.mfa.satisfied) return "/owner/verify";
   return operatorRole ? "/owner" : "/";
 }
 
@@ -86,6 +89,7 @@ export async function verifyCodeAction(input: {
     : null;
   const { data, error } = await verifyOtp({
     client: api(),
+    headers: await device(),
     body: {
       phone,
       code: input.code,
@@ -110,6 +114,7 @@ export async function passwordLoginAction(email: string, password: string): Prom
     return { ok: false, code: "login_failed" };
   const { data, error } = await passwordLogin({
     client: api(),
+    headers: await device(),
     body: { email: cleanEmail(email), password, client: "web" },
   });
   if (!data) return fail(error);
@@ -128,6 +133,7 @@ export async function finishAccountAction(input: {
 }): Promise<ActionResult> {
   const { data, error } = await finishSignup({
     client: api(),
+    headers: await device(),
     body: {
       signup_token: input.token,
       name: input.name.trim(),
@@ -180,6 +186,7 @@ export async function guestRequestAction(input: {
   }
   const verified = await verifyOtp({
     client: api(),
+    headers: await device(),
     body: {
       phone,
       code: input.code,

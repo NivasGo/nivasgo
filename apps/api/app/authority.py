@@ -32,6 +32,7 @@ from app.errors import ApiError
 from app.notifications import notify
 from app.pdf import IST
 from app.pdf_text import label
+from app.security.events import security_event
 
 NO_RESIDENT_DATA_NOTE = "No resident information is shown here. Occupancy appears only as totals."
 READ_ONLY_NOTICE = ("Read-only. Shown under the request's legal reference, for its stated purpose only. "
@@ -243,6 +244,7 @@ def create_request(conn: psycopg.Connection, user: CurrentUser, org: dict, body:
     if body.get("property_id") and not conn.execute(
             "SELECT 1 FROM authority_properties WHERE org_id = %s AND property_id = %s",
             (org["id"], body["property_id"])).fetchone():
+        security_event("authority_access_denied", user_id=user.id, reason="outside_jurisdiction")
         raise ApiError(404, "property_not_found")
     row = conn.execute(
         """INSERT INTO authority_requests (org_id, requested_by, scope, property_id, person_name, person_phone,
@@ -269,6 +271,9 @@ def load_request(conn: psycopg.Connection, request_id: UUID, *, org_id: UUID | N
     row = conn.execute(f"{REQUEST_SELECT} WHERE r.id = %s AND (%s::uuid IS NULL OR r.org_id = %s)",  # noqa: S608
                        (request_id, org_id, org_id)).fetchone()
     if not row:
+        if org_id is not None and conn.execute("SELECT 1 FROM authority_requests WHERE id = %s",
+                                               (request_id,)).fetchone():
+            security_event("authority_access_denied", reason="other_organisation")
         raise ApiError(404, "authority_request_not_found")
     return row
 
@@ -429,6 +434,8 @@ def disclose(conn: psycopg.Connection, user: CurrentUser, req: dict, *, via: Lit
     and the officer gets 409 too_many_matches (counts only). No match is a read too: audited, nothing shown.
     Returns {"rows", "matches", "fields"}."""
     if not req["access_open"]:
+        security_event("authority_access_denied", user_id=user.id, reason="access_closed",
+                       request=reference(req["number"]))
         raise ApiError(409, "authority_access_closed")
     fields = fields_for(req["purpose"])
     rows = _resident_rows(conn, req)

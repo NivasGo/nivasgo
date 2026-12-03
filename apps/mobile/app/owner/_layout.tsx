@@ -1,6 +1,8 @@
 import { Redirect, Tabs } from "expo-router";
+import { VerifyAuthenticator } from "@/Authenticator";
 import { useLocale } from "@/locale";
 import { OwnerProvider, canSeeResidents, useOwner } from "@/owner";
+import { Screen } from "@/screen";
 import { useSession } from "@/session";
 import { color, font } from "@/theme";
 
@@ -42,8 +44,17 @@ function OwnerTabs() {
 
 export default function OwnerLayout() {
   const { user, ready } = useSession();
+  const { tr } = useLocale();
   if (ready && !user?.grants.some((g) => ["owner", "warden", "staff"].includes(g.role))) {
     return <Redirect href="/account" />;
+  }
+  // Added an authenticator app (Account): owner screens need its code in this session first.
+  if (user?.mfa.required && !user.mfa.satisfied) {
+    return (
+      <Screen title={tr("app.mode.owner")} back={false}>
+        <VerifyAuthenticator />
+      </Screen>
+    );
   }
   return (
     <OwnerProvider>

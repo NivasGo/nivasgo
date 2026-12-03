@@ -1,13 +1,14 @@
-"""Notification worker: delivers notifications_outbox through the configured channel adapters and
-runs periodic jobs: request expiry and authority request expiry (every minute), cleanup and the monthly
-transparency report (every 10 minutes; the report is published once, on the 1st). Locally all
-adapters are dev adapters (log / Mailpit).
+"""Notification worker: delivers notifications_outbox through the configured channel adapters, scans uploads for
+malware (jobs/scan_uploads.py, in a thread) and runs periodic jobs: request expiry and authority request
+expiry (every minute), cleanup and the monthly transparency report (every 10 minutes; the report is published
+once, on the 1st). Locally all adapters are dev adapters (log / Mailpit).
 
     python -m jobs.send_outbox          # one pass
     LOOP=1 python -m jobs.send_outbox   # forever (docker compose 'worker' service)
 """
 import logging
 import os
+import threading
 import time
 
 import psycopg
@@ -20,7 +21,7 @@ from app.notifications.adapters import build_adapters
 from app.notifications.service import drain
 from app.payments import reconcile
 from app.requests import expire_due
-from jobs import cleanup
+from jobs import cleanup, scan_uploads
 
 log = logging.getLogger("jobs.send_outbox")
 CLEANUP_EVERY_SECONDS = 600
@@ -31,6 +32,8 @@ RECONCILE_EVERY_SECONDS = 300
 def main(loop: bool = False) -> None:
     configure_logging()
     adapters = build_adapters(settings)
+    if loop:  # malware scanning of uploads, in its own thread so it never delays an OTP
+        threading.Thread(target=scan_uploads.loop, name="scan_uploads", daemon=True).start()
     last_cleanup = 0.0
     last_expiry = 0.0
     last_reconcile = 0.0

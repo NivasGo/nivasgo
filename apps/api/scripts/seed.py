@@ -24,7 +24,7 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from app import requests, storage, uploads
+from app import requests, scanning, storage, uploads
 from app.auth import CurrentUser, load_grants
 from app.config import require_startup_settings, settings
 from app.flags import ensure_defaults as ensure_flag_defaults
@@ -104,6 +104,7 @@ def upload_demo_photo(conn, owner: CurrentUser, admin: CurrentUser, property_id,
     httpx2.put(ticket["url"], content=data, headers=ticket["headers"], timeout=30).raise_for_status()
     done = uploads.complete_upload(conn, owner, ticket["upload_id"], label=label, is_demo=True)
     conn.execute("UPDATE photos SET sort_order = %s WHERE id = %s", (order, done["photo"]["id"]))
+    scan(conn, done["id"])  # what the worker does: approval needs a clean malware scan
     uploads.approve_photo(conn, admin, done["photo"]["id"])  # so listing screens have something to show
 
 
@@ -151,7 +152,14 @@ def upload_private(conn, owner: CurrentUser, purpose: str, content_type: str, da
                                    property_id=property_id)
     httpx2.put(ticket["url"], content=data, headers=ticket["headers"], timeout=30).raise_for_status()
     uploads.complete_upload(conn, owner, ticket["upload_id"])
+    scan(conn, ticket["upload_id"])
     return ticket["upload_id"]
+
+
+def scan(conn, upload_id) -> None:
+    """The worker's malware scan, run inline so the demo files are viewable at once."""
+    row = conn.execute("SELECT * FROM uploads WHERE id = %s FOR UPDATE", (upload_id,)).fetchone()
+    scanning.scan_upload(conn, scanning.build_scanner(), row)
 
 
 def make_verified(conn, owner: CurrentUser, admin: CurrentUser, property_id, food: bool, n: int) -> None:

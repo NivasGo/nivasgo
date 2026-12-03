@@ -1,32 +1,33 @@
 # Architecture Decision Records
 
-| #    | Decision                                                                                                             | Status                               |
-| ---- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| 0001 | Postgres is the rule engine: constraints, views and triggers encode business rules; no ORM                           | Accepted                             |
-| 0002 | Vacancy is derived from open stays, never stored or typed                                                            | Accepted                             |
-| 0003 | Money is an append-only ledger in integer paise; corrections are reversals                                           | Accepted                             |
-| 0004 | WhatsApp is the primary owner interface; inbound is idempotent, outbound uses an outbox                              | Accepted (outbox superseded by 0015) |
-| 0005 | Privacy by design: masked IDs only, consent versioned, role-gated personal data, audited exports                     | Accepted                             |
-| 0006 | Compliance requirements are versioned data (`tg-v1`); badges always carry reasons                                    | Accepted                             |
-| 0007 | Modular monolith (one FastAPI service, one Postgres); split only on measured need                                    | Accepted                             |
-| 0008 | Keyword intent parser first; LLM/voice later maps onto the same intents                                              | Accepted                             |
-| 0009 | [Monorepo layout: pnpm + Turborepo for TypeScript, uv for Python](0009-monorepo-layout.md)                           | Accepted                             |
-| 0010 | [Single backend; TypeScript client generated from OpenAPI](0010-single-backend-generated-client.md)                  | Accepted                             |
-| 0011 | [Design tokens package shared by web, admin and mobile](0011-design-tokens-package.md)                               | Accepted                             |
-| 0012 | [Local object storage: MinIO (Chainguard build) for dev only; R2 everywhere else](0012-local-object-storage.md)      | Accepted                             |
-| 0013 | [Phone OTP login, JWT + rotating refresh tokens, role grants, TOTP](0013-authentication-and-roles.md)                | Accepted                             |
-| 0014 | [Presigned uploads, two buckets, photo pipeline, private files, retention](0014-uploads-and-files.md)                | Accepted                             |
-| 0015 | [One notification outbox, template registry, channel adapters](0015-notifications.md)                                | Accepted                             |
-| 0016 | [Search, fuzzed public location, maps adapters (one vendor for map + geocoding)](0016-search-and-public-location.md) | Proposed (needs review)              |
-| 0017 | [Visits, booking requests, bed holds: DB state machines, one exclusion constraint](0017-visits-bookings-holds.md)    | Proposed (needs review)              |
-| 0018 | [Owner console: resident consent by code, PDF exports, team visibility](0018-owner-console-consent-and-exports.md)   | Proposed (needs review)              |
-| 0019 | [Online payments through gateway split settlement](0019-payments-split-settlement.md)                                | Proposed (needs review)              |
-| 0020 | [Verified-stay reviews: eligibility, moderation, Bayesian rating](0020-verified-stay-reviews.md)                     | Proposed (needs review)              |
-| 0021 | [Admin console, data rights (DPDP) and disputes](0021-admin-console-and-data-rights.md)                              | Proposed (needs review)              |
-| 0022 | [Accounts: mobile codes, email + password, sign-up and guest requests](0022-accounts-guests-and-passwords.md)        | Proposed (needs review)              |
-| 0023 | [Authority access: jurisdiction views, approved requests, watermarked exports](0023-authority-access.md)             | Proposed (needs review)              |
-| 0024 | [Mobile app: session on the device, push, deep links, offline owner actions, EAS](0024-mobile-app.md)                | Proposed (needs review)              |
-| 0025 | [Least-privilege database roles, production secrets and log scrubbing](0025-database-roles-and-secrets.md)           | Proposed (needs review)              |
+| #    | Decision                                                                                                                                | Status                               |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| 0001 | Postgres is the rule engine: constraints, views and triggers encode business rules; no ORM                                              | Accepted                             |
+| 0002 | Vacancy is derived from open stays, never stored or typed                                                                               | Accepted                             |
+| 0003 | Money is an append-only ledger in integer paise; corrections are reversals                                                              | Accepted                             |
+| 0004 | WhatsApp is the primary owner interface; inbound is idempotent, outbound uses an outbox                                                 | Accepted (outbox superseded by 0015) |
+| 0005 | Privacy by design: masked IDs only, consent versioned, role-gated personal data, audited exports                                        | Accepted                             |
+| 0006 | Compliance requirements are versioned data (`tg-v1`); badges always carry reasons                                                       | Accepted                             |
+| 0007 | Modular monolith (one FastAPI service, one Postgres); split only on measured need                                                       | Accepted                             |
+| 0008 | Keyword intent parser first; LLM/voice later maps onto the same intents                                                                 | Accepted                             |
+| 0009 | [Monorepo layout: pnpm + Turborepo for TypeScript, uv for Python](0009-monorepo-layout.md)                                              | Accepted                             |
+| 0010 | [Single backend; TypeScript client generated from OpenAPI](0010-single-backend-generated-client.md)                                     | Accepted                             |
+| 0011 | [Design tokens package shared by web, admin and mobile](0011-design-tokens-package.md)                                                  | Accepted                             |
+| 0012 | [Local object storage: MinIO (Chainguard build) for dev only; R2 everywhere else](0012-local-object-storage.md)                         | Accepted                             |
+| 0013 | [Phone OTP login, JWT + rotating refresh tokens, role grants, TOTP](0013-authentication-and-roles.md)                                   | Accepted                             |
+| 0014 | [Presigned uploads, two buckets, photo pipeline, private files, retention](0014-uploads-and-files.md)                                   | Accepted                             |
+| 0015 | [One notification outbox, template registry, channel adapters](0015-notifications.md)                                                   | Accepted                             |
+| 0016 | [Search, fuzzed public location, maps adapters (one vendor for map + geocoding)](0016-search-and-public-location.md)                    | Proposed (needs review)              |
+| 0017 | [Visits, booking requests, bed holds: DB state machines, one exclusion constraint](0017-visits-bookings-holds.md)                       | Proposed (needs review)              |
+| 0018 | [Owner console: resident consent by code, PDF exports, team visibility](0018-owner-console-consent-and-exports.md)                      | Proposed (needs review)              |
+| 0019 | [Online payments through gateway split settlement](0019-payments-split-settlement.md)                                                   | Proposed (needs review)              |
+| 0020 | [Verified-stay reviews: eligibility, moderation, Bayesian rating](0020-verified-stay-reviews.md)                                        | Proposed (needs review)              |
+| 0021 | [Admin console, data rights (DPDP) and disputes](0021-admin-console-and-data-rights.md)                                                 | Proposed (needs review)              |
+| 0022 | [Accounts: mobile codes, email + password, sign-up and guest requests](0022-accounts-guests-and-passwords.md)                           | Proposed (needs review)              |
+| 0023 | [Authority access: jurisdiction views, approved requests, watermarked exports](0023-authority-access.md)                                | Proposed (needs review)              |
+| 0024 | [Mobile app: session on the device, push, deep links, offline owner actions, EAS](0024-mobile-app.md)                                   | Proposed (needs review)              |
+| 0025 | [Least-privilege database roles, production secrets and log scrubbing](0025-database-roles-and-secrets.md)                              | Proposed (needs review)              |
+| 0026 | [Malware scanning, security events, owner authenticator and new-device notices](0026-malware-scanning-security-events-and-owner-mfa.md) | Proposed (needs review)              |
 
 ADRs 0001–0008 came with the v0.1 API and are kept inline below. New ADRs are one file each
 (`NNNN-short-title.md`): Context, Decision, Consequences.

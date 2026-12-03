@@ -395,6 +395,41 @@ for _lang, _org, _off in (("en", AUTH_ORG_CREATED_EN, AUTH_OFFICER_ADDED_EN),
                     else "NivasGo: అధికార అధికారి చేర్చబడ్డారు", priority="urgent"),
     ]
 
+# Security notices (docs/adr/0026). No variables: the same text whatever happened, nothing about the file or
+# the device, so the SMS/WhatsApp templates register once.
+UPLOAD_QUARANTINED_EN = "NivasGo: A file uploaded from your account or for your PG failed our virus check, so it was removed. Please upload a clean copy. If this happens again, scan your phone or computer for viruses."
+UPLOAD_QUARANTINED_TE = "NivasGo: మీ ఖాతా నుండి లేదా మీ PG కోసం అప్‌లోడ్ చేసిన ఒక ఫైల్ మా వైరస్ తనిఖీలో విఫలమైంది, కాబట్టి దాన్ని తొలగించాము. దయచేసి సురక్షితమైన కాపీని అప్‌లోడ్ చేయండి. ఇది మళ్లీ జరిగితే, మీ ఫోన్ లేదా కంప్యూటర్‌ను వైరస్‌ల కోసం స్కాన్ చేయండి."
+NEW_DEVICE_EN = "NivasGo: Your account was just logged in on a new device. If this was you, ignore this message. If not, contact NivasGo support at once."
+NEW_DEVICE_TE = "NivasGo: మీ ఖాతాలోకి ఇప్పుడే కొత్త పరికరం నుండి లాగిన్ అయ్యారు. అది మీరే అయితే ఈ సందేశాన్ని పట్టించుకోవద్దు. కాకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి."
+PUSH_UPLOAD_QUARANTINED_EN = "A file failed our virus check and was removed. Open NivasGo for the details."
+PUSH_UPLOAD_QUARANTINED_TE = "ఒక ఫైల్ వైరస్ తనిఖీలో విఫలమై తొలగించబడింది. వివరాల కోసం NivasGo తెరవండి."
+PUSH_NEW_DEVICE_EN = "Your account was logged in on a new device. Open NivasGo if this was not you."
+PUSH_NEW_DEVICE_TE = "మీ ఖాతాలోకి కొత్త పరికరం నుండి లాగిన్ అయ్యారు. అది మీరు కాకపోతే NivasGo తెరవండి."
+MALWARE_ADMIN_EN = "NivasGo admin: the virus scan quarantined upload {upload} ({purpose}, {signature}). The uploader and the owner were told. Details: audit log, action upload.quarantined."
+MALWARE_ADMIN_TE = "NivasGo అడ్మిన్: వైరస్ తనిఖీ అప్‌లోడ్ {upload} ను ({purpose}, {signature}) క్వారంటైన్ చేసింది. అప్‌లోడ్ చేసినవారికి, యజమానికి తెలియజేశాము. వివరాలు: ఆడిట్ లాగ్, చర్య upload.quarantined."
+for _lang, _upload, _device, _p_upload, _p_device, _admin in (
+        ("en", UPLOAD_QUARANTINED_EN, NEW_DEVICE_EN, PUSH_UPLOAD_QUARANTINED_EN, PUSH_NEW_DEVICE_EN, MALWARE_ADMIN_EN),
+        ("te", UPLOAD_QUARANTINED_TE, NEW_DEVICE_TE, PUSH_UPLOAD_QUARANTINED_TE, PUSH_NEW_DEVICE_TE, MALWARE_ADMIN_TE)):
+    for _event, _body, _push, _subject in (
+            ("upload.quarantined", _upload, _p_upload,
+             "a file failed the virus check" if _lang == "en" else "ఒక ఫైల్ వైరస్ తనిఖీలో విఫలమైంది"),
+            ("account.new_device", _device, _p_device,
+             "new device logged in" if _lang == "en" else "కొత్త పరికరం నుండి లాగిన్")):
+        _slug = _event.replace(".", "_")
+        CATALOG += [
+            TemplateDef(_event, "sms_dlt", _lang, _body, "security", (),
+                        f"{PLACEHOLDER}-DLT-{_slug.upper()}-{_lang.upper()}", priority="urgent"),
+            TemplateDef(_event, "whatsapp", _lang, _body, "security", (), f"{PLACEHOLDER}_{_slug}_v1",
+                        priority="urgent"),
+            TemplateDef(_event, "email_ses", _lang, _body, "security", (), subject=f"NivasGo: {_subject}",
+                        priority="urgent"),
+            TemplateDef(_event, "push_expo", _lang, _push, "security", (), subject=PUSH_TITLE, priority="urgent"),
+        ]
+    CATALOG.append(TemplateDef("admin.malware_found", "email_ses", _lang, _admin, "security",
+                               ("upload", "purpose", "signature"), priority="urgent",
+                               subject="NivasGo: file quarantined" if _lang == "en"
+                               else "NivasGo: ఫైల్ క్వారంటైన్ చేయబడింది"))
+
 # Admin Integrations page: a test message to the signed-in admin, on any channel (incl. push).
 INTEGRATION_TEST_EN = "NivasGo test message ({channel}). If you can read this, the channel works."
 INTEGRATION_TEST_TE = "NivasGo పరీక్ష సందేశం ({channel}). ఇది చదవగలిగితే, ఈ మార్గం పనిచేస్తోంది."

@@ -130,6 +130,7 @@ def erase_user(conn: psycopg.Connection, user_id: UUID, actor_id: UUID, *, keep_
     conn.execute("DELETE FROM shortlists WHERE user_id = %s", (user_id,))
     conn.execute("DELETE FROM notification_preferences WHERE user_id = %s", (user_id,))
     conn.execute("DELETE FROM push_tokens WHERE user_id = %s", (user_id,))
+    conn.execute("DELETE FROM known_devices WHERE user_id = %s", (user_id,))
     conn.execute("DELETE FROM idempotency_keys WHERE user_id = %s", (user_id,))
     conn.execute("DELETE FROM user_totp WHERE user_id = %s", (user_id,))
     # Codes and verify links: by phone, by email (login codes) and the account's own (contact changes).

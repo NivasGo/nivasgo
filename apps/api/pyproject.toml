@@ -17,6 +17,10 @@ dependencies = [
     "cryptography>=50.0",
     "weasyprint>=66",
     "argon2-cffi>=23.1",
+    "opentelemetry-sdk==1.45.2",
+    "opentelemetry-exporter-otlp-proto-http==1.45.2",
+    "opentelemetry-instrumentation-fastapi==0.66b2",
+    "opentelemetry-instrumentation-psycopg==0.66b2",
 ]
 
 [dependency-groups]
@@ -28,6 +32,8 @@ dev = [
 
 [tool.uv]
 package = false
+# Transitive versions held back until they are 2 weeks old (dependency policy); Dependabot lifts them.
+constraint-dependencies = ["certifi<2026.11.20", "charset-normalizer<3.5.3"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

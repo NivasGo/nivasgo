@@ -30,6 +30,7 @@ from app.config import settings
 from app.errors import ApiError
 from app.notifications import notify
 from app.security import otp, passwords, ratelimit
+from app.security.events import security_event
 from app.security.otp import Identifier
 from app.security.tokens import revoke_user_sessions
 
@@ -218,6 +219,9 @@ def login_with_password(conn: psycopg.Connection, email: str, password: str, ip:
                    user_id=user["id"])
             audit(conn, user["id"], "auth.password_cooldown", "user", str(user["id"]))
     conn.commit()  # keep the failure count and the notice
+    security_event("login_failed", user_id=user["id"] if user else None, identifier=email, ip=ip,
+                   reason="cooldown" if ok else "wrong_password" if user else "unknown_email",
+                   failures=failures if ok else failures + 1)
     raise ApiError(401, "login_failed")
 
 

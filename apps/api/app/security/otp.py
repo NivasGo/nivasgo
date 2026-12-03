@@ -22,6 +22,7 @@ from app.config import settings
 from app.errors import ApiError
 from app.notifications import notify
 from app.security import ratelimit
+from app.security.events import security_event
 
 LINK_TTL_SECONDS = 24 * 3600
 
@@ -110,6 +111,7 @@ def verify_code(conn: psycopg.Connection, ident: Identifier, code: str, ip: str,
         (ident.value, purpose, user_id)).fetchone()
     if not row:
         conn.commit()  # keep the rate-limit event
+        security_event("code_invalid", identifier=ident.value, ip=ip, purpose=purpose, reason="no_live_code")
         raise ApiError(401, "otp_invalid")
     if not hmac.compare_digest(row["code_hash"], _code_hash(row["id"], code)):
         attempts = row["attempts"] + 1
@@ -118,6 +120,8 @@ def verify_code(conn: psycopg.Connection, ident: Identifier, code: str, ip: str,
                             consumed_at = CASE WHEN %s THEN now() ELSE consumed_at END WHERE id = %s""",
                      (attempts, locked, row["id"]))
         conn.commit()
+        security_event("code_invalid", identifier=ident.value, ip=ip, purpose=purpose, attempts=attempts,
+                       locked=locked)
         raise ApiError(401, "otp_attempts_exceeded" if locked else "otp_invalid")
     if consume:
         conn.execute("UPDATE otp_challenges SET consumed_at = now() WHERE id = %s", (row["id"],))
@@ -133,6 +137,7 @@ def use_link(conn: psycopg.Connection, token: str, ip: str) -> dict:
            RETURNING email, user_id, session_id""", (link_hash(token),)).fetchone()
     if not row:
         conn.commit()
+        security_event("link_invalid", ip=ip)
         raise ApiError(401, "link_invalid")
     return row
 

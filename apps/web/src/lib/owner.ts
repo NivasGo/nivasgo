@@ -19,6 +19,10 @@ export async function ownerContext(next: string): Promise<OwnerContext> {
   const user = await currentUser(WEB_SESSION);
   if (!user) redirect(`/owner/login?next=${encodeURIComponent(next)}`);
   if (!hasRole(user, "owner", "warden", "staff")) redirect("/list-your-pg");
+  // Added an authenticator app (Account): owner screens need its code in this session first.
+  if (user.mfa.required && !user.mfa.satisfied) {
+    redirect(`/owner/verify?next=${encodeURIComponent(next)}`);
+  }
   const { data } = await listProperties({ client: await sessionClient(WEB_SESSION) });
   const properties = data ?? [];
   const wanted = (await cookies()).get(OWNER_PROPERTY_COOKIE)?.value;

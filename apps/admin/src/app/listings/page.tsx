@@ -23,7 +23,8 @@ export default async function ListingsPage({
   });
   const items = data?.items ?? [];
   const here = withQuery("/listings", { state, q });
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3100";
+  // The public web app's origin (the same WEB_BASE_URL the API uses), read at request time.
+  const site = process.env.WEB_BASE_URL ?? "http://localhost:3100";
 
   return (
     <AdminShell

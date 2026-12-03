@@ -100,6 +100,31 @@ export const en = {
   "mfa.continue": "Continue",
   "mfa.verifyTitle": "Enter your authenticator code",
   "mfa.useRecovery": "Use a recovery code instead",
+  "account.mfa.title": "Authenticator app",
+  "account.mfa.help":
+    "Optional, for owners and staff. Once added, owner screens also ask for a code from the app each time you log in, so someone with your SIM alone cannot open your PG's data.",
+  "account.mfa.on":
+    "On. Owner screens ask for a code from your authenticator app after each login.",
+  "account.mfa.add": "Add authenticator app",
+  "account.mfa.remove": "Remove authenticator app",
+  "account.mfa.removeHelp":
+    "Enter a code from the app to remove it. Your other devices will be logged out.",
+  "account.mfa.enrolHelp":
+    "Scan this QR code with an authenticator app (for example Google Authenticator), then enter the 6-digit code it shows.",
+  "account.mfa.qrAlt": "QR code for your authenticator app",
+  "mfa.openApp": "Open in authenticator app",
+  "mfa.mobileEnrolHelp":
+    "Tap the button to add NivasGo to the authenticator app on this phone, or type the key into it. Then enter the 6-digit code it shows.",
+  "owner.verify.help":
+    "You added an authenticator app to your account. Enter the 6-digit code it shows now.",
+  "photo.scanning": "Being checked for viruses",
+  "error.totp_required": "Enter the code from your authenticator app first.",
+  "error.totp_already_enrolled": "An authenticator app is already added.",
+  "error.totp_not_enrolled": "There is no authenticator app on this account.",
+  "error.totp_required_for_role": "Your role needs the authenticator app; it cannot be removed.",
+  "error.file_scan_pending": "This file is still being checked for viruses. Try again in a minute.",
+  "error.file_quarantined":
+    "This file failed the virus check and was removed. Please upload a clean copy.",
   "admin.idleNotice": "For security you are logged out after 30 minutes without activity.",
   "admin.photoQueue": "Photos waiting for review",
   "admin.noPhotos": "No photos waiting for review.",

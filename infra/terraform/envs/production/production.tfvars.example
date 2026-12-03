@@ -18,16 +18,10 @@ hostnames = {
 manage_cloudflare_zone  = true
 waf_admin_hostnames     = ["admin.example.in", "staging-admin.example.in"]
 admin_allowed_countries = ["IN"]
-enable_managed_waf      = false # true needs the Cloudflare Pro plan (PAID): ask first
-
-# Defaults need at least the Pro plan. On the Free plan keep one rule with period 10 / timeout 10:
-# rate_limits = [
-#   { name = "auth", path_prefix = "/v1/auth/", requests_per_period = 20, period = 10, mitigation_timeout = 10 },
-# ]
-rate_limits = [
-  { name = "auth", path_prefix = "/v1/auth/", requests_per_period = 20, period = 10, mitigation_timeout = 60 },
-  { name = "search", path_prefix = "/v1/search", requests_per_period = 300, period = 60, mitigation_timeout = 60 },
-]
+# Production runs on the Cloudflare Pro plan (PAID; decided 2026-12-02): managed WAF and the two
+# 60-second rate-limit rules (the module defaults). The Free-plan variant is in staging.tfvars.example.
+enable_managed_waf = true
+# rate_limits: the defaults (auth 20 per 10 s, search 300 per 60 s, both 60 s mitigation).
 
 certificate_arn = "arn:aws:acm:ap-south-1:<account>:certificate/<id>"
 image_tag       = "<git sha>"
@@ -43,6 +37,7 @@ services = {
   worker = { cpu = 512, memory = 1024, desired_count = 1 }
   web    = { cpu = 512, memory = 1024, desired_count = 2 }
   admin  = { cpu = 256, memory = 512, desired_count = 1 }
+  clamav = { cpu = 512, memory = 3072, desired_count = 1 } # malware scanning (about 1.5 GB of signatures)
 }
 api_autoscaling = { min_capacity = 3, max_capacity = 8, cpu_target_percent = 60 }
 
@@ -66,9 +61,13 @@ api_settings = {
   NOTIFICATION_PROVIDER_IDS = "<json, no PLACEHOLDER>"
 }
 
+# Read by the web server at runtime (the image has no build-time settings). MAPS_PROVIDER: the same vendor
+# as api_settings; MAPS_BROWSER_KEY: a browser key restricted to our domains (not the API's server key).
 web_settings = {
   ANDROID_CERT_SHA256 = "<play app signing sha256>"
   APPLE_TEAM_ID       = "<apple team id>"
+  MAPS_PROVIDER       = "<vendor>"
+  MAPS_BROWSER_KEY    = "<browser key, restricted to the web domain>"
 }
 
 enabled_optional_secrets = [

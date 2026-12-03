@@ -27,11 +27,19 @@ db_multi_az              = false
 db_backup_retention_days = 7
 nat_gateway_count        = 1
 
+# Cloudflare: staging hostnames live in production's zone, so production's rules (Pro) cover them. If staging
+# ever gets its own zone on the Free plan, set manage_cloudflare_zone = true with the Free-plan variant:
+#   enable_managed_waf = false
+#   rate_limits = [
+#     { name = "auth", path_prefix = "/v1/auth/", requests_per_period = 20, period = 10, mitigation_timeout = 10 },
+#   ]
+
 services = {
   api    = { cpu = 1024, memory = 2048, desired_count = 2 } # 2 x (1 vCPU, 2 GB)
   worker = { cpu = 512, memory = 1024, desired_count = 1 }
   web    = { cpu = 512, memory = 1024, desired_count = 1 }
   admin  = { cpu = 256, memory = 512, desired_count = 1 }
+  clamav = { cpu = 512, memory = 3072, desired_count = 1 } # malware scanning (about 1.5 GB of signatures)
 }
 api_autoscaling = null # fixed count so load-test runs are comparable
 
@@ -54,9 +62,13 @@ api_settings = {
   NOTIFICATION_PROVIDER_IDS = "{}"
 }
 
+# Read by the web server at runtime (the image has no build-time settings). MAPS_PROVIDER: google | ola |
+# mappls for a live browser map (with MAPS_BROWSER_KEY, a domain-restricted browser key); empty = plan.
 web_settings = {
   ANDROID_CERT_SHA256 = ""
   APPLE_TEAM_ID       = ""
+  MAPS_PROVIDER       = ""
+  MAPS_BROWSER_KEY    = ""
 }
 
 # Secrets that already hold a value (the core ones are always injected).

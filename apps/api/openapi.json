@@ -116,15 +116,36 @@
         "summary": "Verify Otp",
         "description": "Checks the mobile code. A number with an account logs in. One without gets a signup token to finish\ncreating the account, unless `profile` came with it (sign-up and guest forms), which creates the account\nnow. A new account needs `accept_terms: true` (the code stays valid until then).",
         "operationId": "verify_otp",
+        "parameters": [
+          {
+            "name": "x-device-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The client's random device id (web: httpOnly cookie kept by the BFF; mobile: secure store). Used only for \"New device logged in\" notices.",
+              "title": "X-Device-Id"
+            },
+            "description": "The client's random device id (web: httpOnly cookie kept by the BFF; mobile: secure store). Used only for \"New device logged in\" notices."
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/OtpVerifyIn"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -218,15 +239,36 @@
         "summary": "Finish Signup",
         "description": "Finish creating your account after a verified mobile code: a name, and optionally an email with a\npassword (owners give both). The email gets a code + link, or a \"you already have an account\" email.",
         "operationId": "finish_signup",
+        "parameters": [
+          {
+            "name": "x-device-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The client's random device id (web: httpOnly cookie kept by the BFF; mobile: secure store). Used only for \"New device logged in\" notices.",
+              "title": "X-Device-Id"
+            },
+            "description": "The client's random device id (web: httpOnly cookie kept by the BFF; mobile: secure store). Used only for \"New device logged in\" notices."
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/FinishIn"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -422,15 +464,36 @@
         "summary": "Password Login",
         "description": "Email + password (a verified email with a password set). Anything wrong is the same 401\n`login_failed` (\"Email or password is incorrect\") with the same timing. After 5 failures for an email,\na 15-minute cool-down (no permanent lockout); the account's owner is told by email. Platform and\nauthority roles still need TOTP afterwards.",
         "operationId": "password_login",
+        "parameters": [
+          {
+            "name": "x-device-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The client's random device id (web: httpOnly cookie kept by the BFF; mobile: secure store). Used only for \"New device logged in\" notices.",
+              "title": "X-Device-Id"
+            },
+            "description": "The client's random device id (web: httpOnly cookie kept by the BFF; mobile: secure store). Used only for \"New device logged in\" notices."
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/PasswordLoginIn"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -1135,6 +1198,113 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/TotpVerifyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MfaState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/auth/totp/disable": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Totp Disable",
+        "description": "Removes the authenticator app (owners, wardens and staff only; platform and authority roles must keep\nit). Needs a current code, in a session where TOTP was verified. Every other session ends.",
+        "operationId": "totp_disable",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TotpCodeIn"
               }
             }
           },
@@ -30422,7 +30592,12 @@
           "required": {
             "type": "boolean",
             "title": "Required",
-            "description": "User holds a platform/authority role"
+            "description": "TOTP is needed in this session before some of the user's roles count: a platform/authority role, or an owner/warden/staff role once an authenticator is added"
+          },
+          "optional": {
+            "type": "boolean",
+            "title": "Optional",
+            "description": "The user may add (or remove) an authenticator app: owners, wardens and staff without a platform/authority role"
           },
           "enrolled": {
             "type": "boolean",
@@ -30437,6 +30612,7 @@
         "type": "object",
         "required": [
           "required",
+          "optional",
           "enrolled",
           "satisfied"
         ],
@@ -33056,6 +33232,16 @@
             "type": "boolean",
             "title": "Is Demo"
           },
+          "scan_status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "clean",
+              "quarantined"
+            ],
+            "title": "Scan Status",
+            "description": "Malware scan. Pending: no preview and no approval yet (shown as \"Scanning the file\")."
+          },
           "url": {
             "anyOf": [
               {
@@ -33066,7 +33252,7 @@
               }
             ],
             "title": "Url",
-            "description": "Approved: public CDN URL. Pending: presigned preview (5 min) for the owner/moderator. Rejected: null (file deleted)."
+            "description": "Approved: public CDN URL. Pending: presigned preview (5 min) for the owner/moderator once the malware scan is clean. Rejected: null (file deleted)."
           },
           "created_at": {
             "type": "string",
@@ -33085,6 +33271,7 @@
           "width",
           "height",
           "is_demo",
+          "scan_status",
           "url",
           "created_at"
         ],
@@ -37500,6 +37687,16 @@
             ],
             "title": "Status"
           },
+          "scan_status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "clean",
+              "quarantined"
+            ],
+            "title": "Scan Status",
+            "description": "Malware scan by the worker; the file can be viewed only once it is clean"
+          },
           "content_type": {
             "type": "string",
             "title": "Content Type"
@@ -37541,6 +37738,7 @@
           "id",
           "purpose",
           "status",
+          "scan_status",
           "content_type",
           "size_bytes",
           "created_at",

@@ -15,6 +15,7 @@ import { useApiStatus } from "@/api";
 import { LoginFlow } from "@/LoginFlow";
 import { useLocale } from "@/locale";
 import { useOffline } from "@/offline";
+import { AuthenticatorSettings } from "@/Authenticator";
 import { PasswordSettings } from "@/PasswordSettings";
 import { Row } from "@/screen";
 import { useSession } from "@/session";
@@ -98,6 +99,7 @@ export default function LoginScreen() {
               <Row label={tr("account.data")} onPress={() => router.push("/account/privacy")} />
             </View>
             <PasswordSettings />
+            <AuthenticatorSettings />
             <Pressable style={[styles.secondary]} onPress={logout} accessibilityRole="button">
               <Text style={[font(locale, "semibold"), styles.ink]}>{tr("logout")}</Text>
             </Pressable>

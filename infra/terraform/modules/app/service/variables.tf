@@ -69,7 +69,9 @@ variable "execution_role_arn" {
 }
 
 variable "task_role_arn" {
-  type = string
+  description = "IAM role the container's code acts as, or null for none (ClamAV needs no AWS access)."
+  type        = string
+  default     = null
 }
 
 variable "log_group_name" {

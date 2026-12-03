@@ -19,8 +19,9 @@ resource "cloudflare_r2_bucket" "media" {
   location   = var.location_hint
 }
 
-# Abandoned multipart uploads hold storage; clear them after a day. No delete-by-age rule: retention
-# deletes are done by the app (app/retention.py) so each one is audit-logged.
+# Abandoned multipart uploads hold storage; clear them after a day. Retention deletes are done by the app
+# (app/retention.py) so each one is audit-logged. The one delete-by-age rule is quarantine/: files the
+# malware scan caught (already audit-logged when quarantined, never served), kept 30 days for analysis.
 resource "cloudflare_r2_bucket_lifecycle" "private" {
   account_id  = var.account_id
   bucket_name = cloudflare_r2_bucket.private.name
@@ -32,6 +33,12 @@ resource "cloudflare_r2_bucket_lifecycle" "private" {
       abort_multipart_uploads_transition = {
         condition = { type = "Age", max_age = 86400 }
       }
+    },
+    {
+      id                        = "quarantine-delete-30d"
+      enabled                   = true
+      conditions                = { prefix = "quarantine/" }
+      delete_objects_transition = { condition = { type = "Age", max_age = 2592000 } }
     },
   ]
 }

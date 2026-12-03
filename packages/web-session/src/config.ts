@@ -7,6 +7,8 @@ export type SessionConfig = {
   sameSite: "lax" | "strict";
   /** API client name recorded on the session. */
   client: "web" | "admin";
+  /** Long-lived random device id, sent as X-Device-Id at login ("New device logged in" notices). */
+  deviceCookie: string;
 };
 
 export const WEB_SESSION: SessionConfig = {
@@ -14,6 +16,7 @@ export const WEB_SESSION: SessionConfig = {
   refreshCookie: "ng_rt",
   sameSite: "lax",
   client: "web",
+  deviceCookie: "ng_dev",
 };
 
 /** Different names and SameSite=Strict: an admin session can never ride on the public site. */
@@ -22,6 +25,7 @@ export const ADMIN_SESSION: SessionConfig = {
   refreshCookie: "nga_rt",
   sameSite: "strict",
   client: "admin",
+  deviceCookie: "nga_dev",
 };
 
 export function apiUrl(): string {

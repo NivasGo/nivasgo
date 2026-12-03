@@ -1,7 +1,7 @@
 """Maps and geocoding (search box suggestions, owner address -> point).
 
 MAPS_PROVIDER selects one adapter: simulated (default; our own localities and landmarks only),
-google, ola, mappls, or none. The browser map must use the SAME vendor (NEXT_PUBLIC_MAPS_PROVIDER):
+google, ola, mappls, or none. The browser map must use the SAME vendor (MAPS_PROVIDER on the web app):
 Google's and Mappls' terms forbid showing their results on another vendor's map.
 
 Provider results are not stored: suggestions carry an opaque `ref` (e.g. "google:<place id>") that

@@ -54,8 +54,10 @@ class Photo(BaseModel):
     width: int
     height: int
     is_demo: bool
+    scan_status: Literal["pending", "clean", "quarantined"] = Field(
+        description="Malware scan. Pending: no preview and no approval yet (shown as \"Scanning the file\").")
     url: str | None = Field(description="Approved: public CDN URL. Pending: presigned preview (5 min) for the "
-                            "owner/moderator. Rejected: null (file deleted).")
+                            "owner/moderator once the malware scan is clean. Rejected: null (file deleted).")
     created_at: datetime
 
 
@@ -63,6 +65,8 @@ class UploadResult(BaseModel):
     id: UUID
     purpose: Purpose
     status: Literal["uploaded", "processed"]
+    scan_status: Literal["pending", "clean", "quarantined"] = Field(
+        description="Malware scan by the worker; the file can be viewed only once it is clean")
     content_type: str
     size_bytes: int
     created_at: datetime
@@ -84,14 +88,19 @@ class PhotoPage(Page[Photo]):
     pass
 
 
+# A photo's malware-scan state is its upload's; photos from before uploads existed count as clean.
+SCAN = "coalesce(u.scan_status, 'clean') AS scan_status"
+
+
 def photo_out(p: dict, *, preview: bool) -> dict:
     from app import storage
 
     url = uploads.public_photo_url(p)
-    if url is None and preview and p["status"] == "pending" and p["storage_key"]:
+    scan = p.get("scan_status") or "pending"
+    if url is None and preview and p["status"] == "pending" and p["storage_key"] and scan == "clean":
         url = storage.presign_get(p["storage_key"])
     return {**{k: p[k] for k in ("id", "property_id", "label", "status", "rejection_reason", "width", "height",
-                                 "is_demo", "created_at")},
+                                 "is_demo", "created_at")}, "scan_status": scan,
             "purpose": str(p["purpose"]), "label": str(p["label"]), "status": str(p["status"]), "url": url}
 
 
@@ -128,8 +137,9 @@ def property_photos(property_id: UUID, user: CurrentUser = Depends(require(*ANY_
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """All listing photos of a property with their moderation status and reason."""
     load_property(conn, user, property_id)
-    rows = conn.execute("""SELECT * FROM photos WHERE property_id = %s AND purpose = 'listing_photo'
-                           ORDER BY sort_order, created_at""", (property_id,)).fetchall()
+    rows = conn.execute(f"""SELECT p.*, {SCAN} FROM photos p LEFT JOIN uploads u ON u.id = p.upload_id
+                            WHERE p.property_id = %s AND p.purpose = 'listing_photo'
+                            ORDER BY p.sort_order, p.created_at""", (property_id,)).fetchall()  # noqa: S608
     return [photo_out(r, preview=True) for r in rows]
 
 
@@ -140,9 +150,9 @@ def photo_queue(status: Literal["pending", "approved", "rejected"] = "pending", 
     """Moderation queue, oldest first."""
     after = decode_cursor(page.cursor, scope="photo_queue")
     rows = conn.execute(
-        """SELECT * FROM photos WHERE status = %(s)s
-             AND (%(a_ts)s::timestamptz IS NULL OR (created_at, id) > (%(a_ts)s, %(a_id)s::uuid))
-           ORDER BY created_at, id LIMIT %(n)s""",
+        f"""SELECT p.*, {SCAN} FROM photos p LEFT JOIN uploads u ON u.id = p.upload_id WHERE p.status = %(s)s
+             AND (%(a_ts)s::timestamptz IS NULL OR (p.created_at, p.id) > (%(a_ts)s, %(a_id)s::uuid))
+           ORDER BY p.created_at, p.id LIMIT %(n)s""",  # noqa: S608
         {"s": status, "a_ts": after[0] if after else None, "a_id": after[1] if after else None,
          "n": page.limit + 1}).fetchall()
     result = make_page(rows, page.limit, scope="photo_queue", key=lambda r: [r["created_at"].isoformat(), str(r["id"])])
@@ -154,7 +164,8 @@ def photo_queue(status: Literal["pending", "approved", "rejected"] = "pending", 
 def approve_photo(photo_id: UUID, user: CurrentUser = Depends(require("moderator", "platform_admin")),
                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Publishes the processed WebP to the public media bucket (CDN)."""
-    return photo_out(uploads.approve_photo(conn, user, photo_id), preview=False)
+    row = uploads.approve_photo(conn, user, photo_id)
+    return photo_out(row | {"scan_status": uploads.scan_status(conn, row)}, preview=False)
 
 
 @router.post("/admin/photos/{photo_id}/reject", response_model=Photo, tags=["admin"])
@@ -163,4 +174,5 @@ def reject_photo(photo_id: UUID, body: RejectIn, user: CurrentUser = Depends(req
     """Rejects with a reason and deletes the photo files."""
     if not body.reason.strip():
         raise ApiError(422, "validation_failed")
-    return photo_out(uploads.reject_photo(conn, user, photo_id, body.reason), preview=False)
+    row = uploads.reject_photo(conn, user, photo_id, body.reason)
+    return photo_out(row | {"scan_status": uploads.scan_status(conn, row)}, preview=False)

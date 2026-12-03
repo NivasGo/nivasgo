@@ -6,6 +6,14 @@ Platform for PGs and hostels in Telangana and Andhra Pradesh (Hyderabad, Vijayaw
 - **Owners** run beds, residents, rent, deposits and compliance (web console + app + WhatsApp).
 - **Admin console** serves our team and, under strict controls, police and government officials.
 
+**Follow docs/PLAYBOOK.md. H1 and H2 have no exceptions.**
+
+## Working rules
+
+- Run only the tests for files you changed; CI runs the full suite.
+- One PR per feature.
+- Reports to Srini: 15 lines max. What shipped (PR + commit), what needs Srini, what's next.
+
 ## Roles and login
 
 One account per phone number (`users`); what a person may do comes from `role_grants`
@@ -141,7 +149,9 @@ pnpm dev                  # Docker stack + seed + web (3100) + admin (3101); API
 pnpm dev:mobile           # Expo (set EXPO_PUBLIC_API_URL to your PC's LAN IP for Expo Go)
 pnpm dev:down             # stop Docker services
 pnpm test                 # API pytest (in Docker) + package tests
-pnpm e2e                  # Playwright smoke tests against the running `pnpm dev` stack
+pnpm test:api:local       # API tests, locked and time-limited (see "Running tests")
+pnpm e2e:spec packages/e2e/tests/owner-mfa.spec.ts   # one e2e spec on a fresh stack (see "Running tests")
+pnpm e2e                  # the full e2e suite: CI runs it; not locally
 pnpm lint; pnpm typecheck; pnpm build
 pnpm gen:api              # API → openapi.json → packages/api-client (commit the result)
 pnpm --filter @nivasgo/api seed:reset      # wipe and re-seed demo data
@@ -153,6 +163,20 @@ Log in locally with the demo numbers the seed prints; OTP codes appear in Mailpi
 
 Local ports: Postgres 5442, API 8000, MinIO 9100 (console 9101), Mailpit 8125 (SMTP 1125).
 Override with `NIVASGO_*_PORT` env vars. See `docs/runbooks/local-dev-windows.md`.
+
+## Running tests
+
+1. CI is the gate for the full e2e suite. Locally run only the API tests, plus the specific e2e specs you
+   changed (e.g. `owner-mfa.spec.ts`), one at a time.
+2. Never start a test run while another is running. Before any run, check for and stop leftover processes
+   on the test ports, and reset Mailpit and the test database. `scripts/local-test.mjs`
+   (`pnpm test:api:local`, `pnpm e2e:spec <spec>`) does this and holds a lock file (`.test-run.lock`), so
+   a second run refuses to start.
+3. No silent waiting. Every long command gets a timeout (API tests 15 min, a single spec 10 min). While
+   anything runs in the background, check its log at least every 5 minutes. If it has printed nothing new
+   for 10 minutes, or the timeout passes, stop it, save the last 50 lines, and report what happened
+   instead of waiting. (`scripts/local-test.mjs` enforces the limits and saves the tail in `.test-runs/`.)
+4. If you're blocked or unsure, tell Srini right away in one line. Don't sit idle.
 
 ## Conventions
 
@@ -173,7 +197,8 @@ Override with `NIVASGO_*_PORT` env vars. See `docs/runbooks/local-dev-windows.md
 
 ## Definition of done
 
-- Works locally with `pnpm dev`; `pnpm test`, `pnpm e2e`, `pnpm lint`, `pnpm typecheck`, `pnpm build` pass.
+- Works locally with `pnpm dev`; the API tests and the changed e2e specs pass locally ("Running tests");
+  `pnpm lint`, `pnpm typecheck`, `pnpm build` pass; CI runs the full suite, e2e included.
 - CI green, including the generated-code check (`pnpm gen:api` produces no diff).
 - New behaviour has tests; privacy/scoping rules have tests that prove them (another operator → 404,
   audit row written, no personal data in public responses, nothing secret in logs).

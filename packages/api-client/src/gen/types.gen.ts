@@ -3097,9 +3097,15 @@ export type MfaState = {
     /**
      * Required
      *
-     * User holds a platform/authority role
+     * TOTP is needed in this session before some of the user's roles count: a platform/authority role, or an owner/warden/staff role once an authenticator is added
      */
     required: boolean;
+    /**
+     * Optional
+     *
+     * The user may add (or remove) an authenticator app: owners, wardens and staff without a platform/authority role
+     */
+    optional: boolean;
     /**
      * Enrolled
      */
@@ -4548,9 +4554,15 @@ export type Photo = {
      */
     is_demo: boolean;
     /**
+     * Scan Status
+     *
+     * Malware scan. Pending: no preview and no approval yet (shown as "Scanning the file").
+     */
+    scan_status: 'pending' | 'clean' | 'quarantined';
+    /**
      * Url
      *
-     * Approved: public CDN URL. Pending: presigned preview (5 min) for the owner/moderator. Rejected: null (file deleted).
+     * Approved: public CDN URL. Pending: presigned preview (5 min) for the owner/moderator once the malware scan is clean. Rejected: null (file deleted).
      */
     url: string | null;
     /**
@@ -7125,6 +7137,12 @@ export type UploadResult = {
      */
     status: 'uploaded' | 'processed';
     /**
+     * Scan Status
+     *
+     * Malware scan by the worker; the file can be viewed only once it is clean
+     */
+    scan_status: 'pending' | 'clean' | 'quarantined';
+    /**
      * Content Type
      */
     content_type: string;
@@ -7533,6 +7551,14 @@ export type RequestOtpResponse = RequestOtpResponses[keyof RequestOtpResponses];
 
 export type VerifyOtpData = {
     body: OtpVerifyIn;
+    headers?: {
+        /**
+         * X-Device-Id
+         *
+         * The client's random device id (web: httpOnly cookie kept by the BFF; mobile: secure store). Used only for "New device logged in" notices.
+         */
+        'x-device-id'?: string | null;
+    };
     path?: never;
     query?: never;
     url: '/v1/auth/otp/verify';
@@ -7582,6 +7608,14 @@ export type VerifyOtpResponse = VerifyOtpResponses[keyof VerifyOtpResponses];
 
 export type FinishSignupData = {
     body: FinishIn;
+    headers?: {
+        /**
+         * X-Device-Id
+         *
+         * The client's random device id (web: httpOnly cookie kept by the BFF; mobile: secure store). Used only for "New device logged in" notices.
+         */
+        'x-device-id'?: string | null;
+    };
     path?: never;
     query?: never;
     url: '/v1/auth/signup/finish';
@@ -7680,6 +7714,14 @@ export type VerifyEmailLinkResponse = VerifyEmailLinkResponses[keyof VerifyEmail
 
 export type PasswordLoginData = {
     body: PasswordLoginIn;
+    headers?: {
+        /**
+         * X-Device-Id
+         *
+         * The client's random device id (web: httpOnly cookie kept by the BFF; mobile: secure store). Used only for "New device logged in" notices.
+         */
+        'x-device-id'?: string | null;
+    };
     path?: never;
     query?: never;
     url: '/v1/auth/password/login';
@@ -8069,6 +8111,55 @@ export type TotpVerifyResponses = {
 };
 
 export type TotpVerifyResponse = TotpVerifyResponses[keyof TotpVerifyResponses];
+
+export type TotpDisableData = {
+    body: TotpCodeIn;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/totp/disable';
+};
+
+export type TotpDisableErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type TotpDisableError = TotpDisableErrors[keyof TotpDisableErrors];
+
+export type TotpDisableResponses = {
+    /**
+     * Successful Response
+     */
+    200: MfaState;
+};
+
+export type TotpDisableResponse = TotpDisableResponses[keyof TotpDisableResponses];
 
 export type MeData = {
     body?: never;

@@ -28,6 +28,7 @@ import {
   type ReactNode,
 } from "react";
 import { API_URL } from "@/api";
+import { deviceHeader } from "@/device-id";
 import { clearDeviceShortlist, deviceShortlist } from "@/device-shortlist";
 import { deleteAllPhotos, queue } from "@/vault";
 import {
@@ -261,6 +262,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       async verifyCode({ phone, code, acceptTerms, language, profile }) {
         const { data, error } = await verifyOtp({
           client: anonymous(),
+          headers: await deviceHeader(),
           body: {
             phone,
             code,
@@ -288,6 +290,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       async passwordLogin(email, password) {
         const { data, error } = await passwordLoginApi({
           client: anonymous(),
+          headers: await deviceHeader(),
           body: { email: email.trim().toLowerCase(), password, client: "mobile" },
         });
         if (!data) return { code: problemCode(error), retryAfter: retryAfter(error) };
@@ -297,6 +300,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       async finishAccount(input) {
         const { data, error } = await finishSignup({
           client: anonymous(),
+          headers: await deviceHeader(),
           body: {
             signup_token: input.token,
             name: input.name,
@@ -314,6 +318,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       async guestRequest(input, send) {
         const { data, error } = await verifyOtp({
           client: anonymous(),
+          headers: await deviceHeader(),
           body: {
             phone: input.phone,
             code: input.code,

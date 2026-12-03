@@ -26,7 +26,7 @@ only and is behind the same Cloudflare zone (WAF and rate limits in `infra/terra
   nonce-only, which is what blocks script injection.
 - `connect-src` / `img-src`: `'self'`, the storage origin (`S3_PUBLIC_ENDPOINT_URL`, presigned uploads and
   downloads), the media origin (`MEDIA_PUBLIC_BASE_URL`), and the chosen maps provider
-  (`NEXT_PUBLIC_MAPS_PROVIDER`). Web also lists the gateway (Razorpay, Cashfree) for checkout.
+  (`MAPS_PROVIDER`). Web also lists the gateway (Razorpay, Cashfree) for checkout.
 - `frame-src`: gateways only (web); `'none'` (admin). `frame-ancestors 'none'`, `base-uri 'none'`,
   `object-src 'none'`, `form-action 'self'` (+ gateways on web).
 - `upgrade-insecure-requests` when the site URL is https.
@@ -37,4 +37,4 @@ nonce changes per response and matches the page's scripts, and that pages load w
 Unit tests: `packages/web-session/test/csp.test.ts`.
 
 Set these on the web and admin servers in staging and production: `S3_PUBLIC_ENDPOINT_URL`,
-`MEDIA_PUBLIC_BASE_URL`, `NEXT_PUBLIC_SITE_URL` (https), `NEXT_PUBLIC_MAPS_PROVIDER`.
+`MEDIA_PUBLIC_BASE_URL`, `SITE_URL` (https), `MAPS_PROVIDER` (web). All are read per request at runtime.

@@ -7,9 +7,11 @@
    - photos (listing, review): EXIF/GPS stripped, resized, WebP -> photos row, status 'pending';
    - CCTV photos and image documents: metadata stripped, re-encoded, kept private;
    - PDFs: kept as uploaded (private).
-4. Moderators approve photos -> copied to the public MEDIA bucket (CDN). Rejected photos and their
+4. The worker scans every completed upload for malware (app/scanning.py). Until it is clean, nothing
+   below serves it: no preview, no approval, no private-file link.
+5. Moderators approve photos -> copied to the public MEDIA bucket (CDN). Rejected photos and their
    raw files are deleted. Unapproved photos never get a public URL.
-5. Private files are read only via read_private_file(): access-checked, audit-logged, presigned GET
+6. Private files are read only via read_private_file(): access-checked, audit-logged, presigned GET
    valid for at most 5 minutes.
 """
 from dataclasses import dataclass
@@ -147,7 +149,8 @@ def complete_upload(conn: psycopg.Connection, user: CurrentUser, upload_id: UUID
         status, final_key = "uploaded", upload["object_key"]  # PDF, stored as is (private)
     row = conn.execute(
         """UPDATE uploads SET status = %s, object_key = %s, completed_at = now() WHERE id = %s
-           RETURNING id, purpose::text AS purpose, status, content_type, size_bytes, created_at, completed_at""",
+           RETURNING id, purpose::text AS purpose, status, scan_status, content_type, size_bytes, created_at,
+                     completed_at""",
         (status, final_key, upload["id"])).fetchone()
     return {**row, "photo": photo}
 
@@ -176,6 +179,8 @@ def approve_photo(conn: psycopg.Connection, reviewer: CurrentUser, photo_id: UUI
         raise ApiError(404, "photo_not_found")
     if photo["status"] != "pending":
         raise ApiError(409, "upload_wrong_state")
+    if scan_status(conn, photo) != "clean":  # never published before the malware scan is clean
+        raise ApiError(409, "file_scan_pending")
     media_key = f"p/{photo_id}.webp"
     storage.publish_to_media(photo["storage_key"], media_key)
     row = conn.execute(
@@ -183,6 +188,14 @@ def approve_photo(conn: psycopg.Connection, reviewer: CurrentUser, photo_id: UUI
            WHERE id = %s RETURNING *""", (media_key, reviewer.id, photo_id)).fetchone()
     audit(conn, reviewer.id, "photo.approve", "photo", str(photo_id))
     return row
+
+
+def scan_status(conn: psycopg.Connection, photo: dict) -> str:
+    """A photo's malware-scan state (its upload's). Photos from before uploads existed count as clean."""
+    if not photo.get("upload_id"):
+        return "clean"
+    return conn.execute("SELECT scan_status FROM uploads WHERE id = %s", (photo["upload_id"],)).fetchone()[
+        "scan_status"]
 
 
 def reject_photo(conn: psycopg.Connection, reviewer: CurrentUser, photo_id: UUID, reason: str) -> dict:
@@ -234,6 +247,11 @@ def read_private_file(conn: psycopg.Connection, user: CurrentUser, upload_id: UU
             break
     if not allowed:
         raise ApiError(404, "file_not_found")
+    # Viewable only once the malware scan is clean (docs/adr/0026).
+    if upload["scan_status"] == "quarantined":
+        raise ApiError(410, "file_quarantined")
+    if upload["scan_status"] != "clean":
+        raise ApiError(409, "file_scan_pending")
     audit(conn, user.id, "file.read", "upload", str(upload_id),
           {"purpose": purpose, "resident_id": str(upload["resident_id"] or ""), "client": user.client})
     ttl = settings.private_get_ttl_seconds

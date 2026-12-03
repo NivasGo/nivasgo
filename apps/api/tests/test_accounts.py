@@ -126,7 +126,8 @@ def test_password_alone_never_opens_the_admin_console(client, db):
         assert r.status_code == 200, r.text
         auth = r.json()
         assert auth["me"]["id"] == str(admin["id"])
-        assert auth["me"]["mfa"] == {"required": True, "enrolled": False, "satisfied": False}
+        assert auth["me"]["mfa"] == {"required": True, "optional": False, "enrolled": False,
+                                      "satisfied": False}
         blocked = client.get("/v1/admin/overview", headers=bearer(auth))
         assert blocked.status_code == 403 and blocked.json()["code"] == "totp_required"
     hours = db.execute("SELECT extract(epoch FROM expires_at - created_at) / 3600 FROM auth_sessions "
