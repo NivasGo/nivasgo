@@ -173,16 +173,24 @@ def test_availability_reminders_weekly_then_out_of_date(db):
     assert detail_fresh is False
 
 
-def test_a_failing_reminder_never_stops_the_outbox(db, monkeypatch, caplog):
+def test_a_failing_reminder_never_stops_the_outbox(db, monkeypatch):
     """E.g. a new template not synced yet: the worker logs the error type and still sends OTPs."""
     def broken(conn):
         raise RuntimeError("No active template for availability.out_of_date/whatsapp/te")
 
-    sent = []
+    sent, warnings = [], []
+
+    class Log:
+        def warning(self, msg, *args):
+            warnings.append(msg % args)
+
+        def info(self, msg, *args):
+            pass
+
     monkeypatch.setattr(vacancy_ping, "remind", broken)
     monkeypatch.setattr(send_outbox, "drain", lambda conn, adapters: sent.append(1) or 0)
+    monkeypatch.setattr(send_outbox, "log", Log())
     monkeypatch.setattr(send_outbox.settings, "database_url", TEST_DSN)
     send_outbox.main(loop=False)
     assert sent == [1]
-    assert "availability reminders failed: RuntimeError" in caplog.text
-    assert "out_of_date/whatsapp" not in caplog.text  # only the error type is logged
+    assert warnings == ["availability reminders failed: RuntimeError"]  # only the error type is logged
