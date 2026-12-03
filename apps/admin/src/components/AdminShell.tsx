@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { IdleLogout } from "./IdleLogout";
 import { LanguageSwitch } from "./LanguageSwitch";
+import { Logo } from "./Logo";
 import { SECTIONS, canOpen, isOfficerOnly } from "@/lib/admin";
 
 /**
@@ -32,8 +33,7 @@ export function AdminShell({
     <div className="flex min-h-dvh flex-col md:flex-row">
       <aside className={`flex flex-col gap-3 p-4 text-surface md:w-64 md:p-5 bg-ink`}>
         <div className="flex items-center gap-2">
-          <span className="size-7 rounded-control bg-accent" aria-hidden />
-          <b className="text-lead">NivasGo</b>
+          <Logo onDark height={26} />
           <span className="text-small text-on-ink-muted">
             {officer ? t(locale, "authp.portal") : "Admin"}
           </span>
