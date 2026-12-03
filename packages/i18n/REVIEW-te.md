@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 1673 to review
+## UI strings (packages/i18n/src/te.ts): 1745 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -170,6 +170,78 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `help.safety.body` | A Verified badge means our team checked the documents listed with it, and every badge shows its reason. Public pages show only the locality until an owner accepts your visit or booking. Visit before you pay anything, and report a problem from Bookings & visits if a place is not as listed. | ధృవీకరించబడింది బ్యాడ్జ్ అంటే దానితో చూపిన పత్రాలను మా బృందం పరిశీలించింది; ప్రతి బ్యాడ్జ్ దాని కారణాన్ని చూపుతుంది. యజమాని మీ సందర్శన లేదా బుకింగ్‌ను అంగీకరించే వరకు పబ్లిక్ పేజీలు ప్రాంతాన్ని మాత్రమే చూపుతాయి. ఏదైనా చెల్లించే ముందు సందర్శించండి; వసతి జాబితాలో చెప్పినట్లు లేకపోతే బుకింగ్‌లు & సందర్శనలు నుండి సమస్యను నివేదించండి. | |
 | `help.ownerApp.body` | The NivasGo app for property owners (bed map, move-ins, rent, also offline) is coming to the App Store and Google Play. Until then, use the owner console on the web. | ప్రాపర్టీ యజమానుల కోసం NivasGo యాప్ (బెడ్ మ్యాప్, చేరికలు, అద్దె, ఆఫ్‌లైన్‌లో కూడా) త్వరలో App Store, Google Playలో వస్తుంది. అప్పటి వరకు వెబ్‌లో యజమాని కన్సోల్ ఉపయోగించండి. | |
 | `help.pricing.body` | Pricing for property owners will be published here before launch. | ప్రాపర్టీ యజమానుల ధరలు ప్రారంభానికి ముందు ఇక్కడ ప్రచురిస్తాము. | |
+| `help.heading` | How can we help? | మీకు ఎలా సహాయం చేయగలం? | |
+| `help.search.label` | Search help | సహాయం వెతకండి | |
+| `help.search.placeholder` | Search, e.g. booking amount | వెతకండి, ఉదా. బుకింగ్ మొత్తం | |
+| `help.search.none` | No articles match “{q}”. Try other words, or contact us below. | “{q}”కు సరిపోయే వ్యాసాలు లేవు. వేరే పదాలు ప్రయత్నించండి, లేదా కింద మమ్మల్ని సంప్రదించండి. | |
+| `help.search.count` | {n} articles match | {n} వ్యాసాలు సరిపోతున్నాయి | |
+| `help.tab.tenant` | Looking for a place | నివాసం కోసం చూస్తున్నారు | |
+| `help.tab.owner` | Property owners | ఆస్తి యజమానులు | |
+| `help.tabs` | Who is this for | ఇది ఎవరి కోసం | |
+| `help.topic.bookings` | Bookings & visits | బుకింగ్‌లు & సందర్శనలు | |
+| `help.topic.payments` | Payments & refunds | చెల్లింపులు & రీఫండ్‌లు | |
+| `help.topic.safety` | Safety | భద్రత | |
+| `help.topic.account` | Your account | మీ ఖాతా | |
+| `help.topic.listing` | Listing your property | మీ ఆస్తిని లిస్ట్ చేయడం | |
+| `help.topic.rooms` | Rooms & beds | గదులు & బెడ్లు | |
+| `help.topic.rent` | Rent & residents | అద్దె & నివాసితులు | |
+| `help.topic.payouts` | Payouts | మీకు డబ్బు అందడం | |
+| `help.popular` | Popular questions | ఎక్కువగా అడిగే ప్రశ్నలు | |
+| `help.readMore` | Read the full answer | పూర్తి సమాధానం చదవండి | |
+| `help.contactCard.title` | Still need help? | ఇంకా సహాయం కావాలా? | |
+| `help.feedback.question` | Was this helpful? | ఇది ఉపయోగపడిందా? | |
+| `help.feedback.yes` | Yes | అవును | |
+| `help.feedback.no` | No | లేదు | |
+| `help.feedback.thanks` | Thanks for telling us. | చెప్పినందుకు ధన్యవాదాలు. | |
+| `help.more` | More in {topic} | {topic}లో మరిన్ని | |
+| `help.a.schedule-a-visit.title` | How do I schedule a visit? | సందర్శన ఎలా షెడ్యూల్ చేయాలి? | |
+| `help.a.schedule-a-visit.summary` | Pick a day and time on the listing and send it. You pay nothing; the owner confirms or suggests another time. | లిస్టింగ్‌లో రోజు, సమయం ఎంచుకుని పంపండి. ఏమీ చెల్లించనక్కర్లేదు; యజమాని నిర్ధారిస్తారు లేదా వేరే సమయం సూచిస్తారు. | |
+| `help.a.request-to-book.title` | How does Request to book work? | Request to book ఎలా పనిచేస్తుంది? | |
+| `help.a.request-to-book.summary` | Choose a room type and move-in date and send a request. You pay nothing until the owner accepts. | గది రకం, చేరిక తేదీ ఎంచుకుని అభ్యర్థన పంపండి. యజమాని అంగీకరించే వరకు ఏమీ చెల్లించనక్కర్లేదు. | |
+| `help.a.cancel-a-request.title` | How do I cancel a visit or booking request? | సందర్శన లేదా బుకింగ్ అభ్యర్థనను ఎలా రద్దు చేయాలి? | |
+| `help.a.cancel-a-request.summary` | Open it in Bookings & visits, choose Cancel request and pick a reason. A booking amount paid online is refunded in full. | బుకింగ్‌లు & సందర్శనలులో దాన్ని తెరిచి, అభ్యర్థన రద్దు చేసి కారణం ఎంచుకోండి. ఆన్‌లైన్‌లో చెల్లించిన బుకింగ్ మొత్తం పూర్తిగా వాపసు వస్తుంది. | |
+| `help.a.booking-amount.title` | What is the booking amount? | బుకింగ్ మొత్తం అంటే ఏమిటి? | |
+| `help.a.booking-amount.summary` | An amount (₹2,000 unless the listing says otherwise) paid after the owner accepts. It counts towards your first month's rent. | యజమాని అంగీకరించిన తర్వాత చెల్లించే మొత్తం (లిస్టింగ్‌లో వేరేగా లేకపోతే ₹2,000). ఇది మొదటి నెల అద్దెలో కలుస్తుంది. | |
+| `help.a.pay-rent.title` | How do I pay my rent? | అద్దె ఎలా చెల్లించాలి? | |
+| `help.a.pay-rent.summary` | Use the pay link the owner sends by SMS or WhatsApp, or pay the owner directly. Every recorded payment gets a receipt. | యజమాని SMS లేదా WhatsAppలో పంపే చెల్లింపు లింక్ వాడండి, లేదా యజమానికి నేరుగా చెల్లించండి. ప్రతి చెల్లింపుకు రసీదు వస్తుంది. | |
+| `help.a.refunds.title` | How do refunds work? | వాపసులు ఎలా పనిచేస్తాయి? | |
+| `help.a.refunds.summary` | A booking amount paid online comes back in full to the same account in set cases. The owner refunds the deposit at move-out. | కొన్ని సందర్భాల్లో ఆన్‌లైన్‌లో చెల్లించిన బుకింగ్ మొత్తం అదే ఖాతాకు పూర్తిగా వాపసు వస్తుంది. డిపాజిట్‌ను వెళ్లిపోయేటప్పుడు యజమాని తిరిగి ఇస్తారు. | |
+| `help.a.how-we-verify.title` | What does the Verified badge mean? | ధృవీకరించబడింది బ్యాడ్జ్ అంటే ఏమిటి? | |
+| `help.a.how-we-verify.summary` | Our team checked the place's licences and registrations, plus a recent CCTV check. Every badge shows its reason. | ఆ చోటు లైసెన్సులు, నమోదులు, ఇటీవలి CCTV తనిఖీని మా బృందం పరిశీలించింది. ప్రతి బ్యాడ్జ్ దాని కారణం చూపిస్తుంది. | |
+| `help.a.visit-safely.title` | How do I visit a place safely? | ఒక చోటును సురక్షితంగా ఎలా సందర్శించాలి? | |
+| `help.a.visit-safely.summary` | Visit before you pay, go at a confirmed time, take someone along, and check the place matches the listing. | చెల్లించే ముందు సందర్శించండి, నిర్ధారించిన సమయంలో వెళ్లండి, ఎవరినైనా తోడు తీసుకెళ్లండి, లిస్టింగ్‌లో చెప్పినట్లే ఉందో చూడండి. | |
+| `help.a.report-a-problem.title` | How do I report a problem? | సమస్యను ఎలా తెలియజేయాలి? | |
+| `help.a.report-a-problem.summary` | Use Report a problem on the booking in Bookings & visits, or write to the Grievance officer. We reply with what we found. | బుకింగ్‌లు & సందర్శనలులో ఆ బుకింగ్‌పై సమస్య తెలియజేయండి, లేదా ఫిర్యాదుల అధికారికి రాయండి. మేము ఏమి కనుగొన్నామో చెబుతాం. | |
+| `help.a.log-in.title` | How do I log in? | లాగిన్ ఎలా అవ్వాలి? | |
+| `help.a.log-in.summary` | Enter your mobile number and the 6-digit code we send. With a verified email you can also use email and password. | మీ మొబైల్ నంబర్, మేము పంపే 6 అంకెల కోడ్ ఇవ్వండి. ధృవీకరించిన ఇమెయిల్ ఉంటే ఇమెయిల్, పాస్‌వర్డ్‌తో కూడా లాగిన్ అవ్వచ్చు. | |
+| `help.a.your-data.title` | What data do you keep, and how do I download or delete it? | మీరు ఏ డేటా ఉంచుకుంటారు, దాన్ని ఎలా డౌన్‌లోడ్ చేయాలి లేదా తొలగించాలి? | |
+| `help.a.your-data.summary` | Download a copy of your data or ask us to delete your account from Account. We do not sell your data. | ఖాతా పేజీ నుండి మీ డేటా కాపీ డౌన్‌లోడ్ చేయండి లేదా ఖాతా తొలగించమని అడగండి. మేము మీ డేటాను అమ్మము. | |
+| `help.a.change-language.title` | How do I change the language? | భాష ఎలా మార్చాలి? | |
+| `help.a.change-language.summary` | Use the Language switch in the site header, or in the menu on a phone. NivasGo works in English and Telugu. | సైట్ పైభాగంలో, ఫోన్‌లో అయితే మెనూలో ఉన్న భాష ఎంపిక వాడండి. NivasGo ఇంగ్లీష్, తెలుగులో పనిచేస్తుంది. | |
+| `help.a.list-your-property.title` | How do I list my property on NivasGo? | NivasGoలో నా ప్రాపర్టీని ఎలా జత చేయాలి? | |
+| `help.a.list-your-property.summary` | Sign up with your mobile, add your property, rooms and photos, verify your email, then publish. There are no listing charges. | మొబైల్‌తో సైన్ అప్ చేసి, ప్రాపర్టీ, గదులు, ఫోటోలు జోడించి, ఇమెయిల్ ధృవీకరించి, ప్రచురించండి. లిస్టింగ్ ఛార్జీలు లేవు. | |
+| `help.a.get-verified.title` | How do I get the Verified badge? | ధృవీకరించబడింది బ్యాడ్జ్ ఎలా పొందాలి? | |
+| `help.a.get-verified.summary` | Upload your licences and registrations in Compliance and do a CCTV check every week. Our team verifies each document. | నిబంధనల పత్రాలులో మీ లైసెన్సులు, నమోదులు అప్‌లోడ్ చేసి, ప్రతి వారం CCTV తనిఖీ చేయండి. ప్రతి పత్రాన్ని మా బృందం ధృవీకరిస్తుంది. | |
+| `help.a.listing-photos.title` | What photos should I add to my listing? | నా లిస్టింగ్‌కు ఏ ఫోటోలు జోడించాలి? | |
+| `help.a.listing-photos.summary` | Add clear photos of every room type, a bathroom and the food. Our team reviews each photo before it appears. | ప్రతి గది రకం, బాత్రూమ్, భోజనం స్పష్టమైన ఫోటోలు జోడించండి. ప్రతి ఫోటో కనిపించే ముందు మా బృందం పరిశీలిస్తుంది. | |
+| `help.a.rooms-and-beds.title` | How do I add rooms and beds? | గదులు, బెడ్లు ఎలా జోడించాలి? | |
+| `help.a.rooms-and-beds.summary` | In Rooms & rent, add each room with its floor, number of beds, rent per bed and deposit. | గదులు & అద్దెలో ప్రతి గదిని దాని అంతస్తు, బెడ్ల సంఖ్య, ఒక బెడ్ అద్దె, డిపాజిట్‌తో జోడించండి. | |
+| `help.a.update-availability.title` | How do I keep my availability up to date? | నా ఖాళీ బెడ్ల సమాచారం ఎలా తాజాగా ఉంచాలి? | |
+| `help.a.update-availability.summary` | Availability comes from your move-ins and move-outs. Confirm your available beds at least every 7 days to stay in search. | ఖాళీలు మీ చేరికలు, వెళ్లిపోవడాల నుండి వస్తాయి. సెర్చ్‌లో కనిపించడానికి కనీసం 7 రోజులకు ఒకసారి ఖాళీ బెడ్లను నిర్ధారించండి. | |
+| `help.a.bed-statuses.title` | What do the bed statuses mean? | బెడ్ స్థితులకు అర్థం ఏమిటి? | |
+| `help.a.bed-statuses.summary` | Each bed is Available, Held for booking, Occupied, On notice or Repair, based on your own records. | ప్రతి బెడ్ మీ రికార్డుల ఆధారంగా ఖాళీ, బుకింగ్ కోసం ఉంచబడింది, నిండింది, నోటీసులో ఉంది లేదా మరమ్మతులో ఉంది అని చూపుతుంది. | |
+| `help.a.move-in-a-resident.title` | How do I move in a resident? | నివాసిని ఎలా చేర్చాలి? | |
+| `help.a.move-in-a-resident.summary` | Choose the bed, confirm the resident's consent with a code sent to their phone, add their details, then rent and deposit. | బెడ్ ఎంచుకుని, నివాసి ఫోన్‌కు వచ్చే కోడ్‌తో వారి సమ్మతి నిర్ధారించి, వారి వివరాలు, అద్దె, డిపాజిట్ జోడించండి. | |
+| `help.a.collect-rent.title` | How do I collect rent? | అద్దె ఎలా వసూలు చేయాలి? | |
+| `help.a.collect-rent.summary` | Add the month's rent, send pay links by SMS or WhatsApp, and record cash or UPI payments by hand. Every payment gets a receipt. | నెల అద్దె జోడించి, SMS లేదా WhatsAppలో చెల్లింపు లింక్‌లు పంపండి, నగదు లేదా UPI చెల్లింపులు చేతితో నమోదు చేయండి. ప్రతి చెల్లింపుకు రసీదు వస్తుంది. | |
+| `help.a.move-out-and-deposit.title` | How do I move out a resident and settle the deposit? | నివాసి వెళ్లిపోవడం, డిపాజిట్ సెటిల్‌మెంట్ ఎలా చేయాలి? | |
+| `help.a.move-out-and-deposit.summary` | Record each deduction with a reason; deductions plus refund must equal the deposit held. The bed becomes available at once. | ప్రతి కోతను కారణంతో నమోదు చేయండి; కోతలు, తిరిగి ఇచ్చే మొత్తం కలిపి ఉన్న డిపాజిట్‌కు సమానం కావాలి. బెడ్ వెంటనే ఖాళీ అవుతుంది. | |
+| `help.a.how-payouts-work.title` | How do payouts work? | చెల్లింపులు నా ఖాతాకు ఎలా వస్తాయి? | |
+| `help.a.how-payouts-work.summary` | Online payments settle through the payment gateway straight to your own bank account. NivasGo never holds them. | ఆన్‌లైన్ చెల్లింపులు పేమెంట్ గేట్‌వే ద్వారా నేరుగా మీ బ్యాంక్ ఖాతాకు వస్తాయి. NivasGo వాటిని ఎప్పుడూ తన వద్ద ఉంచుకోదు. | |
+| `help.a.platform-fee.title` | Does NivasGo charge a platform fee? | NivasGo ప్లాట్‌ఫామ్ ఫీజు వసూలు చేస్తుందా? | |
+| `help.a.platform-fee.summary` | Not now. There is no charge while we launch: no listing charges and no fee taken from your payments. | ఇప్పుడు లేదు. ప్రారంభ సమయంలో NivasGo ఉచితం: లిస్టింగ్ ఛార్జీలు లేవు, మీ చెల్లింపుల నుండి ఫీజు తీసుకోము. | |
+| `help.a.payout-timing.title` | When do I receive online payments? | ఆన్‌లైన్ చెల్లింపులు నాకు ఎప్పుడు అందుతాయి? | |
+| `help.a.payout-timing.summary` | The payment gateway settles each payment to your bank account in its usual settlement time. Payments lists every one. | పేమెంట్ గేట్‌వే తన సాధారణ సెటిల్‌మెంట్ సమయంలో ప్రతి చెల్లింపును మీ బ్యాంక్ ఖాతాకు జమ చేస్తుంది. ప్రతిదీ చెల్లింపులులో కనిపిస్తుంది. | |
 | `help.owners.body` | Add your property, rooms and photos from List your property. Our team checks your documents and photos before the listing shows in search. | మీ ప్రాపర్టీని జత చేయండి నుండి మీ ప్రాపర్టీ, గదులు, ఫోటోలను జోడించండి. జాబితా శోధనలో కనిపించే ముందు మా బృందం మీ పత్రాలు, ఫోటోలను పరిశీలిస్తుంది. | |
 | `home.hero.line1` | Your place | మీ నివాసం | |
 | `home.hero.line2` | in a new city. | కొత్త నగరంలో. | |

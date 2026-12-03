@@ -2274,6 +2274,36 @@ export type Health = {
 };
 
 /**
+ * HelpFeedbackIn
+ */
+export type HelpFeedbackIn = {
+    /**
+     * Slug
+     *
+     * The help article
+     */
+    slug: string;
+    /**
+     * Helpful
+     */
+    helpful: boolean;
+    /**
+     * Language
+     */
+    language?: 'en' | 'te' | 'hi';
+};
+
+/**
+ * HelpFeedbackOut
+ */
+export type HelpFeedbackOut = {
+    /**
+     * Recorded
+     */
+    recorded: boolean;
+};
+
+/**
  * IdDocument
  */
 export type IdDocument = {
@@ -11303,6 +11333,55 @@ export type GetListingResponses = {
 };
 
 export type GetListingResponse = GetListingResponses[keyof GetListingResponses];
+
+export type RecordHelpFeedbackData = {
+    body: HelpFeedbackIn;
+    path?: never;
+    query?: never;
+    url: '/v1/public/help-feedback';
+};
+
+export type RecordHelpFeedbackErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RecordHelpFeedbackError = RecordHelpFeedbackErrors[keyof RecordHelpFeedbackErrors];
+
+export type RecordHelpFeedbackResponses = {
+    /**
+     * Successful Response
+     */
+    201: HelpFeedbackOut;
+};
+
+export type RecordHelpFeedbackResponse = RecordHelpFeedbackResponses[keyof RecordHelpFeedbackResponses];
 
 export type SitemapDataData = {
     body?: never;

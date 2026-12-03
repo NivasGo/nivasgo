@@ -221,6 +221,20 @@ const publicPages: { name: string; open: (page: Page) => Promise<void> }[] = [
     },
   },
   {
+    name: "help centre",
+    open: async (p) => {
+      await p.goto(`${WEB_URL}/help`);
+      await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
+    },
+  },
+  {
+    name: "help article",
+    open: async (p) => {
+      await p.goto(`${WEB_URL}/help/booking-amount`);
+      await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
+    },
+  },
+  {
     name: "404",
     open: async (p) => {
       await p.goto(`${WEB_URL}/no-such-page`);

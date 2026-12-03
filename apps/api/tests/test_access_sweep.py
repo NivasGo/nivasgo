@@ -23,6 +23,7 @@ PUBLIC = {
     "list_cities": "public catalogue",
     "list_property_types": "public catalogue (property types and their labels)",
     "list_shortcuts": "public catalogue (offices and colleges people search by, with nearby areas)",
+    "record_help_feedback": "anonymous 'Was this helpful?' answer on a help article (no personal data, capped)",
     "list_localities": "public catalogue",
     "search_places": "public place search (locality names)",
     "resolve_place": "public place lookup",
