@@ -45,7 +45,8 @@ describe("wording table (docs/design/README.md)", () => {
   it("uses PG only as a type name (umbrella words: place to live, property, room, bed)", () => {
     // Type labels and type pages name the type on purpose. Legal texts change only with a new terms
     // version (Srini's decision), so they are exempt until then.
-    const exempt = /^(kind|kinds|typepage|legal)\./;
+    // home.hero.lead lists the types on purpose ("PGs, hostels, co-living and student housing").
+    const exempt = /^(kind|kinds|typepage|legal)\.|^home\.hero\.lead$/;
     for (const [lang, strings] of [
       ["en", en],
       ["te", te],

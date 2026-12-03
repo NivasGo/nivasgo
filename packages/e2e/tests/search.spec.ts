@@ -21,13 +21,12 @@ test.beforeEach(async ({ context }) => {
 
 test("search: suggestions, locality results, filters, sort, map", async ({ page }) => {
   await page.goto(`${WEB_URL}/`);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    en("home.titleCity", { city: "Hyderabad" }),
-  );
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(en("home.hero.line1"));
   await expect(page.getByText(/beds? available/).first()).toBeVisible();
   await shot(page, "home-desktop");
 
-  const box = page.getByRole("combobox", { name: en("search.box") });
+  // The hero's "Where" field suggests localities, landmarks and places as you type.
+  const box = page.getByRole("combobox", { name: en("home.search.where") });
   await box.fill("gachi");
   const option = page.getByRole("option", { name: /^Gachibowli\s*Hyderabad/ });
   await expect(option).toBeVisible();
@@ -35,7 +34,7 @@ test("search: suggestions, locality results, filters, sort, map", async ({ page 
 
   await expect(page).toHaveURL(/\/search\?.*locality=gachibowli/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    en("search.titleIn.girls", { place: "Gachibowli" }),
+    en("search.titleIn.any", { place: "Gachibowli" }),
   );
   await expect(page.getByText(/places? · \d+ beds available/)).toBeVisible();
   const results = page.locator("main article");
@@ -151,7 +150,7 @@ test("Telugu: home and search render in Telugu", async ({ page, context }) => {
   await context.addCookies([{ name: "nivasgo-locale", value: "te", url: WEB_URL }]);
   await page.goto(`${WEB_URL}/`);
   await expect(page.locator("html")).toHaveAttribute("lang", "te");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("హైదరాబాద్");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("మీ నివాసం");
   await page.goto(`${WEB_URL}/pg/hyderabad/gachibowli`);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("గచ్చిబౌలి");
   await shot(page, "search-telugu-desktop");

@@ -52,6 +52,7 @@ describe("ui-tokens", () => {
       ["danger on danger-bg", c.danger, c["danger-bg"]],
       ["white on ink (buttons)", c.surface, c.ink],
       ["white on ink-hover", c.surface, c["ink-hover"]],
+      ["coral label on ink (owners band)", c["accent-on-ink"], c.ink],
     ];
     for (const [name, fg, bg] of pairs) {
       expect(contrast(fg, bg), name).toBeGreaterThanOrEqual(4.5);
