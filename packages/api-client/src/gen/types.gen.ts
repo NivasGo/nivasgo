@@ -1862,6 +1862,20 @@ export type DisputeIn = {
 };
 
 /**
+ * DistanceFrom
+ */
+export type DistanceFrom = {
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Name Te
+     */
+    name_te: string | null;
+};
+
+/**
  * DocumentIn
  */
 export type DocumentIn = {
@@ -3012,6 +3026,10 @@ export type ListingSearchPage = {
      */
     total_available_beds: number;
     anchor: SearchAnchor | null;
+    /**
+     * The place distances are measured from, when one was chosen
+     */
+    distance_from?: DistanceFrom | null;
 };
 
 /**
@@ -11156,6 +11174,34 @@ export type SearchListingsData = {
          * Also beds on notice that are available by then
          */
         move_in?: string | null;
+        /**
+         * From Locality
+         *
+         * Distance from this locality (measures, no filter)
+         */
+        from_locality?: string | null;
+        /**
+         * From Landmark
+         *
+         * Distance from this landmark (office, college)
+         */
+        from_landmark?: string | null;
+        /**
+         * From Lat
+         *
+         * Distance from a point the person chose (rounded to ~100 m)
+         */
+        from_lat?: number | null;
+        /**
+         * From Lng
+         */
+        from_lng?: number | null;
+        /**
+         * From Name
+         *
+         * Display name for from_lat/from_lng
+         */
+        from_name?: string | null;
         /**
          * Confirmed Within Hours
          *

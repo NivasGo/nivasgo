@@ -70,6 +70,8 @@ class SearchFilters:
     verified_only: bool = False
     move_in: date | None = None
     confirmed_within_hours: int | None = None
+    # "Distance from": a place the person chose (office, college). Only measures and sorts; never filters.
+    dist_from: Anchor | None = None
     sort: Sort = "relevance"
 
 
@@ -180,7 +182,10 @@ WITH beds AS (
            p.meals, p.gate_closes_at, p.warden_on_site,
            cc.checked_at AS cctv_checked_at, cc.cameras_working AS cctv_cameras_working,
            rs.bayesian_rating AS rating, coalesce(rs.review_count, 0)::int AS review_count,
-           CASE WHEN %(anchored)s THEN round(ST_Distance(p.public_location, %(anchor)s::geography)::numeric, -2)::int
+           CASE WHEN %(from_point)s::text IS NOT NULL
+                THEN round(ST_Distance(p.public_location, %(from_point)s::geography)::numeric, -2)::int
+                WHEN %(anchored)s
+                THEN round(ST_Distance(p.public_location, %(anchor)s::geography)::numeric, -2)::int
            END AS distance_m
     FROM properties p
     JOIN localities l        ON l.id = p.locality_id
@@ -248,6 +253,7 @@ def _params(f: SearchFilters) -> dict:
         "anchored": a is not None,
         "anchor": f"SRID=4326;POINT({a.lng} {a.lat})" if a else None,
         "radius": a.radius_m if a else None, "anchor_locality": a.locality_id if a else None,
+        "from_point": (f"SRID=4326;POINT({f.dist_from.lng} {f.dist_from.lat})" if f.dist_from else None),
     }
 
 
@@ -288,7 +294,7 @@ def _with_photos(conn: psycopg.Connection, rows: list[dict]) -> list[dict]:
 
 
 def search(conn: psycopg.Connection, f: SearchFilters, *, cursor: str | None, limit: int) -> dict:
-    if f.sort == "distance" and f.anchor is None:
+    if f.sort == "distance" and f.anchor is None and f.dist_from is None:
         raise ApiError(422, "sort_needs_location")
     order, after_sql, key = _SORTS[f.sort]
     scope = f"listings:{f.sort}"
