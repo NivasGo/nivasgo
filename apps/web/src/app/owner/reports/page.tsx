@@ -38,8 +38,9 @@ export default async function ReportsPage() {
     : [];
   const top = Math.max(1, ...funnel.map(([, n]) => n));
   const exportLink = (kind: string) => `/owner/exports/${kind}?property=${p?.id ?? ""}`;
-  const th = "p-2 text-left font-semibold";
-  const td = "p-2 tabular-nums";
+  // Every column after the month is a number: right-aligned, tabular (.data-table .num).
+  const th = "num";
+  const td = "num";
 
   return (
     <OwnerShell ctx={ctx} locale={locale} active="reports">
@@ -50,13 +51,11 @@ export default async function ReportsPage() {
         <div className="flex flex-col gap-4">
           <Card title={t(locale, "oc.rep.monthly")}>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[560px] border-collapse">
+              <table className="data-table min-w-[560px]">
                 <caption className="sr-only">{t(locale, "oc.rep.monthly")}</caption>
-                <thead className="border-b border-line">
+                <thead>
                   <tr>
-                    <th scope="col" className={th}>
-                      {t(locale, "oc.rep.month")}
-                    </th>
+                    <th scope="col">{t(locale, "oc.rep.month")}</th>
                     <th scope="col" className={th}>
                       {t(locale, "oc.rep.occupancy")}
                     </th>
@@ -77,7 +76,7 @@ export default async function ReportsPage() {
                 <tbody className="divide-y divide-line">
                   {[...data.months].reverse().map((m) => (
                     <tr key={m.month}>
-                      <th scope="row" className="p-2 text-left font-normal">
+                      <th scope="row" className="font-normal">
                         {formatMonth(m.month)}
                       </th>
                       <td className={td}>

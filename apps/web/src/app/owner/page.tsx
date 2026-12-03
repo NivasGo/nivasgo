@@ -15,7 +15,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { OpButton } from "@/components/owner/OpButton";
 import { OwnerShell } from "@/components/owner/OwnerShell";
-import { Alert, Card, Kpi, PageHeader, btn } from "@/components/owner/ui";
+import { Alert, Card, Kpi, PageHeader, btn, EmptyState } from "@/components/owner/ui";
 import { getLocale } from "@/lib/locale";
 import { ownerContext } from "@/lib/owner";
 
@@ -139,7 +139,14 @@ export default async function OwnerDashboard() {
               actions={<Link href="/owner/requests">{t(locale, "oc.viewAll")}</Link>}
             >
               {waiting.length === 0 ? (
-                <p className="text-ink-muted">{t(locale, "owner.noRequests")}</p>
+                <EmptyState
+                  text={t(locale, "owner.noRequests")}
+                  action={
+                    <Link href="/owner/listing" className={btn.secondary}>
+                      {t(locale, "oc.nav.listing")}
+                    </Link>
+                  }
+                />
               ) : (
                 <ul className="flex flex-col divide-y divide-line">
                   {waiting.map((r) => (
@@ -182,7 +189,7 @@ export default async function OwnerDashboard() {
                 }
               >
                 {d.top_pending.length === 0 ? (
-                  <p className="text-ink-muted">{t(locale, "oc.pay.empty")}</p>
+                  <EmptyState text={t(locale, "oc.pay.empty")} />
                 ) : (
                   <ul className="flex flex-col gap-2">
                     {d.top_pending.map((x) => (

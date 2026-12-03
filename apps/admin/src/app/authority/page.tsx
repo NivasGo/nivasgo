@@ -7,7 +7,7 @@ import {
 import { formatDate, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import Link from "next/link";
 import { AdminShell } from "@/components/AdminShell";
-import { Empty, Pager, Stat, Tabs, btn, withQuery } from "@/components/ui";
+import { Empty, Pager, Stat, Tabs, btn, withQuery, StatusPill } from "@/components/ui";
 import { adminPage, errorCode } from "@/lib/admin";
 
 /**
@@ -88,7 +88,7 @@ export default async function AuthorityHome({
       {page && items.length === 0 && <Empty locale={locale} />}
       {items.length > 0 && (
         <div className="overflow-x-auto rounded-card border border-line bg-surface">
-          <table className="w-full min-w-[760px] border-collapse text-left">
+          <table className="data-table min-w-[760px]">
             <thead className="bg-surface-subtle text-small text-ink-muted">
               <tr>
                 {(
@@ -166,17 +166,9 @@ function Row({ p, locale }: { p: AuthorityProperty; locale: Locale }) {
         )}
       </td>
       <td className="p-3">
-        <span
-          className={`rounded-chip px-2 py-0.5 text-small ${
-            p.badge === "active"
-              ? "bg-surface-subtle text-ink-hover"
-              : p.badge === "pending"
-                ? "bg-warn-bg text-warn-text"
-                : "bg-surface-subtle text-ink-muted"
-          }`}
-        >
+        <StatusPill tone={p.badge === "pending" ? "pending" : "neutral"}>
           {t(locale, `authp.badge.${p.badge}` as MessageKey)}
-        </span>
+        </StatusPill>
       </td>
     </tr>
   );

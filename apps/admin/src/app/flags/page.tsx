@@ -3,7 +3,7 @@ import { t } from "@nivasgo/i18n";
 import { hasRole } from "@nivasgo/web-session";
 import { setFlagAction } from "@/app/actions";
 import { AdminShell } from "@/components/AdminShell";
-import { Card, ReasonForm, when } from "@/components/ui";
+import { Card, ReasonForm, when, StatusPill } from "@/components/ui";
 import { adminPage, errorCode } from "@/lib/admin";
 
 /** Platform-wide switches. Everyone on the team can see them; only platform admins change them. */
@@ -32,13 +32,9 @@ export default async function FlagsPage({
             <Card>
               <p className="flex flex-wrap items-center gap-2 font-semibold">
                 <span className="font-mono">{f.key}</span>
-                <span
-                  className={`rounded-chip px-2 text-small ${
-                    f.enabled ? "bg-surface-subtle text-ink-hover" : "bg-warn-bg text-warn-text"
-                  }`}
-                >
+                <StatusPill tone={f.enabled ? "neutral" : "pending"}>
                   {t(locale, f.enabled ? "admin.flags.on" : "admin.flags.off")}
-                </span>
+                </StatusPill>
               </p>
               <p>{f.description}</p>
               <p className="text-small text-ink-muted">

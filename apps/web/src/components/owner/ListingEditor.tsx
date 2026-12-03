@@ -553,7 +553,7 @@ export function ListingEditor({
                   </label>
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[560px] border-collapse text-small">
+                  <table className="data-table min-w-[560px]">
                     <thead>
                       <tr className="text-left">
                         <th className="p-1">{tr("menu.day")}</th>
