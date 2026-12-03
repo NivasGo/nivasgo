@@ -242,6 +242,11 @@ def edit_property(property_id: UUID, body: ListingEdit, user: CurrentUser = Depe
     fields = body.model_dump(exclude_unset=True)
     if ("lat" in fields) != ("lng" in fields):
         raise ApiError(422, "location_incomplete")
+    if "electricity" in fields and "rent_includes" in fields:
+        # The electricity terms decide whether "electricity" is in rent_includes (the database trigger only
+        # lets rent_includes decide when the terms are not sent, for older clients).
+        fields["rent_includes"] = [x for x in fields["rent_includes"] if x != "electricity"] + (
+            ["electricity"] if fields["electricity"] == "included" else [])
     sets, params = [], {"id": property_id}
     if "locality_slug" in fields or "city_slug" in fields:
         city = fields.pop("city_slug", None) or conn.execute(

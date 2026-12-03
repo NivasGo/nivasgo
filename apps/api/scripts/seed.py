@@ -466,7 +466,7 @@ def main() -> None:
             return
         logins = seed(conn, with_photos)
 
-    print("seed: 3 operators, 12 properties, rooms, beds, residents and stays created.")
+    print(f"seed: {len(OPERATORS)} operators, {len(PROPERTIES)} properties, rooms, beds, residents and stays created.")
     print("Log in with phone OTP. Codes are not sent anywhere real: in development they appear in")
     print("Mailpit (http://localhost:8125) and in the worker log. Demo phone numbers:")
     for line in logins:

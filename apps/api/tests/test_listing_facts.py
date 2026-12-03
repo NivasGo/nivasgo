@@ -88,6 +88,9 @@ def test_electricity_terms_warden_and_visitor_hours(client, db):
     assert (s["electricity"], s["electricity_fixed_paise"], s["electricity_unit_paise"]) == ("metered", None, 900)
     s = client.patch(url, headers=h, json={"electricity": "included"}).json()
     assert "electricity" in s["rent_includes"] and s["electricity_unit_paise"] is None
+    # The editor sends the terms with a rent_includes list that leaves electricity out: the terms win.
+    s = client.patch(url, headers=h, json={"electricity": "included", "rent_includes": ["wifi"]}).json()
+    assert s["electricity"] == "included" and sorted(s["rent_includes"]) == ["electricity", "wifi"]
     # Older clients that only edit rent_includes keep the two in step.
     s = client.patch(url, headers=h, json={"rent_includes": ["wifi"]}).json()
     assert s["electricity"] == "metered"
