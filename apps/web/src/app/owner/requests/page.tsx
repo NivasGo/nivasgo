@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { OwnerRequestCard } from "@/components/OwnerRequestCard";
 import { OwnerShell } from "@/components/owner/OwnerShell";
-import { PageHeader } from "@/components/owner/ui";
+import { PageHeader, EmptyState, btn } from "@/components/owner/ui";
 import { getLocale } from "@/lib/locale";
 import { ownerContext } from "@/lib/owner";
 
@@ -55,7 +55,14 @@ export default async function OwnerRequestsPage({
           {errorMessage(locale, (error as { code?: string } | undefined)?.code ?? "generic")}
         </p>
       ) : data.items.length === 0 ? (
-        <p className="text-ink-muted">{t(locale, "owner.noRequests")}</p>
+        <EmptyState
+          text={t(locale, "owner.noRequests")}
+          action={
+            <Link href="/owner/listing" className={btn.secondary}>
+              {t(locale, "oc.nav.listing")}
+            </Link>
+          }
+        />
       ) : (
         <div className="flex max-w-[960px] flex-col gap-3">
           {data.items.map((item) => (
