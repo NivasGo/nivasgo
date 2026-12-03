@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 1865 to review
+## UI strings (packages/i18n/src/te.ts): 1894 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -546,10 +546,39 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `filters.distance` | Distance | దూరం | |
 | `filters.within` | Within {km} km | {km} కి.మీ లోపు | |
 | `sort.label` | Sort by | క్రమం | |
-| `sort.relevance` | Relevance | సంబంధితం | |
+| `sort.relevance` | Recommended | సిఫార్సు చేసినవి | |
 | `sort.rent` | Rent: low to high | అద్దె: తక్కువ నుండి ఎక్కువ | |
 | `sort.distance` | Distance | దూరం | |
 | `sort.updated` | Recently updated | ఇటీవల నవీకరించినవి | |
+| `chip.who` | Who | ఎవరికి | |
+| `chip.budget` | Budget | బడ్జెట్ | |
+| `chip.moveIn` | Move in | చేరిక | |
+| `chip.more` | More filters | మరిన్ని ఫిల్టర్లు | |
+| `chip.apply` | Apply | వర్తింపజేయండి | |
+| `chip.anyType` | Any type | ఏ రకమైనా | |
+| `chip.anyBudget` | Any budget | ఏ బడ్జెట్ అయినా | |
+| `chip.anyFood` | Any | ఏదైనా | |
+| `chip.anyRoom` | Any room | ఏ గది అయినా | |
+| `chip.anyTime` | Any time | ఎప్పుడైనా | |
+| `chip.label` | Filter results | ఫలితాలను ఫిల్టర్ చేయండి | |
+| `search.showMap` | Show map | మ్యాప్ చూపించు | |
+| `search.showList` | Show list | జాబితా చూపించు | |
+| `distFrom.label` | Distance from | దూరం దేని నుండి | |
+| `distFrom.add` | Add your office or college | మీ ఆఫీసు లేదా కాలేజీ జోడించండి | |
+| `distFrom.placeholder` | Office, college or area | ఆఫీసు, కాలేజీ లేదా ప్రాంతం | |
+| `distFrom.remove` | Remove the distance place | దూరం స్థలాన్ని తీసివేయండి | |
+| `distFrom.none` | No places match. Try another name. | సరిపోయే స్థలాలు లేవు. వేరే పేరు ప్రయత్నించండి. | |
+| `distFrom.note` | Used only for this search; nothing is saved. | ఈ వెతుకులాటకు మాత్రమే; ఏదీ సేవ్ చేయబడదు. | |
+| `result.photoCount` | 1 / {n} | 1 / {n} | |
+| `result.safety` | Safety {score} | భద్రత {score} | |
+| `result.safetyLabel` | Residents rate safety {score} out of 5 | నివాసితులు భద్రతకు 5కి {score} ఇచ్చారు | |
+| `result.fromRent` | From {price} a month | నెలకు {price} నుండి | |
+| `result.mealsIncluded` | meals included | భోజనం సహా | |
+| `result.mealsDay` | {n} meals a day | రోజుకు {n} భోజనాలు | |
+| `result.gate` | Gate {time} | గేట్ {time} | |
+| `result.cctv` | {n} CCTV · checked {date} | {n} CCTV · {date} తనిఖీ | |
+| `result.warden` | Warden on site | వార్డెన్ ఇక్కడే | |
+| `result.outOfDate` | Availability may be out of date | ఖాళీల సమాచారం పాతదై ఉండవచ్చు | |
 | `search.map` | Map | మ్యాప్ | |
 | `search.list` | List | జాబితా | |
 | `search.viewDetails` | View details | వివరాలు చూడండి | |

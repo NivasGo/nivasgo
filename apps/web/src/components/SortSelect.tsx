@@ -3,9 +3,9 @@
 import { t, type Locale } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { searchHref, type SearchQuery, type Sort } from "@/lib/search";
+import { hasDistanceFrom, searchHref, type SearchQuery, type Sort } from "@/lib/search";
 
-/** Sort select; "Distance" only when there is a point to measure from. */
+/** Sort: Recommended, Price low–high, Distance (only with a place to measure from), Newest. */
 export function SortSelect({
   query,
   locale,
@@ -19,14 +19,13 @@ export function SortSelect({
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
-  const anchored = !!(query.locality || query.landmark || query.lat != null);
-  // Relevance, price, newest and top rated (and distance around a place).
+  const anchored =
+    !!(query.locality || query.landmark || query.lat != null) || hasDistanceFrom(query);
   const sorts: Sort[] = [
     "relevance",
     "rent",
-    "newest",
-    "rating",
     ...(anchored ? (["distance"] as Sort[]) : []),
+    "newest",
   ];
   const label = (s: Sort) => t(locale, s === "rent" ? "sort.price" : `sort.${s}`);
   return (
@@ -42,7 +41,7 @@ export function SortSelect({
             ),
           )
         }
-        className="h-11 rounded-control border border-line-input bg-surface px-2 text-ink md:h-[2.125rem]"
+        className="h-11 rounded-chip border border-line-input bg-surface px-3 text-ink"
       >
         {sorts.map((s) => (
           <option key={s} value={s}>

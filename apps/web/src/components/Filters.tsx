@@ -6,7 +6,14 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { KINDS } from "@/lib/kinds";
 import { AMENITY_FILTERS, searchHref, type SearchQuery } from "@/lib/search";
 
-type Props = { query: SearchQuery; locale: Locale; activeCount: number; near?: string };
+type Props = {
+  query: SearchQuery;
+  locale: Locale;
+  activeCount: number;
+  near?: string;
+  /** Button text ("More filters" on the results page); the count of active filters is added. */
+  label?: string;
+};
 
 /**
  * Search filters. Desktop: a sidebar that applies each change at once. Phones: a "Filters · N"
@@ -26,13 +33,13 @@ export function FiltersSidebar(props: Props) {
 
 export function FiltersButton(props: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const { locale, activeCount } = props;
+  const { locale, activeCount, label } = props;
   return (
     <>
       <button
         type="button"
         onClick={() => dialog.current?.showModal()}
-        className="flex h-11 items-center gap-2 rounded-control border border-line-input bg-surface px-3"
+        className="flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-chip border border-line-input bg-surface px-4 font-semibold"
       >
         <svg
           width="16"
@@ -45,9 +52,13 @@ export function FiltersButton(props: Props) {
         >
           <path d="M4 6h16M7 12h10M10 18h4" />
         </svg>
-        {activeCount
-          ? t(locale, "filters.count", { count: activeCount })
-          : t(locale, "filters.title")}
+        {label
+          ? activeCount
+            ? `${label} · ${activeCount}`
+            : label
+          : activeCount
+            ? t(locale, "filters.count", { count: activeCount })
+            : t(locale, "filters.title")}
       </button>
       <dialog
         ref={dialog}

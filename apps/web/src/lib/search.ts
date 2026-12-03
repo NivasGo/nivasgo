@@ -52,6 +52,10 @@ export function toApiQuery(params: Params, fixed: Partial<SearchQuery> = {}): Se
   const sort = one(params.sort);
   const lat = num(one(params.lat));
   const lng = num(one(params.lng));
+  // "Distance from": a place slug, or a point rounded to 3 decimals (~100 m) with its display name.
+  const fromLat = num(one(params.from_lat));
+  const fromLng = num(one(params.from_lng));
+  const fromPoint = fromLat !== undefined && fromLng !== undefined;
   const query: SearchQuery = {
     city: slug(one(params.city)) ?? "hyderabad",
     locality: slug(one(params.locality)),
@@ -59,6 +63,11 @@ export function toApiQuery(params: Params, fixed: Partial<SearchQuery> = {}): Se
     lat: lat !== undefined && lng !== undefined ? lat : undefined,
     lng: lat !== undefined && lng !== undefined ? lng : undefined,
     radius_km: num(one(params.radius_km)),
+    from_locality: slug(one(params.from_locality)),
+    from_landmark: slug(one(params.from_landmark)),
+    from_lat: fromPoint ? Math.round(fromLat * 1000) / 1000 : undefined,
+    from_lng: fromPoint ? Math.round(fromLng * 1000) / 1000 : undefined,
+    from_name: fromPoint ? one(params.from_name)?.slice(0, 80) || undefined : undefined,
     q: one(params.q)?.slice(0, 80) || undefined,
     gender: gender === "girls" || gender === "boys" || gender === "coed" ? gender : undefined,
     kind: isKind(kind) ? kind : undefined,
@@ -83,17 +92,29 @@ export function toApiQuery(params: Params, fixed: Partial<SearchQuery> = {}): Se
       sort === "distance" ||
       sort === "updated" ||
       sort === "relevance" ||
-      sort === "rating"
+      sort === "rating" ||
+      sort === "newest"
         ? sort
         : undefined,
     cursor: one(params.cursor) || undefined,
     limit: 20,
     ...fixed,
   };
-  if (query.sort === "distance" && !query.locality && !query.landmark && query.lat === undefined) {
+  if (
+    query.sort === "distance" &&
+    !query.locality &&
+    !query.landmark &&
+    query.lat === undefined &&
+    !hasDistanceFrom(query)
+  ) {
     query.sort = undefined; // distance needs a point; fall back instead of an error page
   }
   return query;
+}
+
+/** Whether a "Distance from" place is set. */
+export function hasDistanceFrom(q: Partial<SearchQuery>): boolean {
+  return !!(q.from_locality || q.from_landmark || q.from_lat !== undefined);
 }
 
 /** API query (+ display extras) -> /search URL. */
@@ -115,6 +136,11 @@ export function searchHref(
     lng: q.lng,
     near: q.near,
     radius_km: q.radius_km,
+    from_locality: q.from_locality,
+    from_landmark: q.from_landmark,
+    from_lat: q.from_lat,
+    from_lng: q.from_lng,
+    from_name: q.from_name,
     q: q.q,
     gender: q.gender,
     kind: q.kind,
