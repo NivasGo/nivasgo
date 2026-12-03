@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 import { generate } from "otplib";
 import { ADMIN_URL, WEB_URL, randomPhone } from "../stack";
 import { en, loginWithOtp, useEnglish } from "../tests/helpers";
@@ -186,4 +186,42 @@ test("admin console", async ({ browser }) => {
     }
   }
   await page.context().close();
+});
+
+// Every email template as Mailpit shows it (sent by .shots/email_preview.py to preview@nivasgo.local).
+test("emails", async ({ browser }) => {
+  test.skip(!want("emails"));
+  const mailpit = process.env.E2E_MAILPIT_URL ?? "http://localhost:8225";
+  const list = (await (
+    await fetch(`${mailpit}/api/v1/search?query=to:preview@nivasgo.local&limit=200`)
+  ).json()) as {
+    messages: { ID: string; Subject: string }[];
+  };
+  const page = await (
+    await browser.newContext({ viewport: { width: 640, height: 900 } })
+  ).newPage();
+  const seen = new Set<string>();
+  for (const m of list.messages) {
+    const key = m.Subject.split(" · ")[0]!.replace(/[^a-z0-9_.\[\]-]/gi, "");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    await page.goto(`${mailpit}/view/${m.ID}.html`);
+    await page.waitForLoadState("networkidle").catch(() => undefined);
+    const images = await page.evaluate(async () => {
+      await Promise.all(
+        [...document.images].map((i) =>
+          i.complete ? null : new Promise((r) => (i.onload = i.onerror = r)),
+        ),
+      );
+      return [...document.images].map((i) => `${i.src} ${i.naturalWidth}`);
+    });
+    if (seen.size === 0) console.log("email images:", images.join(", "));
+    await page.screenshot({
+      path: `${outDir}${prefix}-email-${key.replace(/[\[\]]/g, "")}.jpg`,
+      type: "jpeg",
+      quality: 72,
+      fullPage: true,
+    });
+  }
+  expect(seen.size).toBeGreaterThan(60);
 });

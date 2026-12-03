@@ -32,6 +32,12 @@ const config: NextConfig = {
         source: "/(reset-password|verify-email)",
         headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
       },
+      // The public brand files (the email header logo) are meant to be shown in email clients on other
+      // origins. Only /brand/*; everything else stays same-origin.
+      {
+        source: "/brand/:path*",
+        headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
+      },
     ];
   },
 };
