@@ -28,7 +28,16 @@ export function Txt({
   children: ReactNode;
   weight?: Weight;
   size?: TextRole;
-  tone?: "ink" | "muted" | "secondary" | "available" | "danger" | "primary" | "onPrimary" | "warn";
+  tone?:
+    | "ink"
+    | "muted"
+    | "secondary"
+    | "available"
+    | "danger"
+    | "primary"
+    | "onPrimary"
+    | "warn"
+    | "accent";
   style?: StyleProp<TextStyle>;
   numberOfLines?: number;
   accessibilityRole?: "header" | "text" | "alert";

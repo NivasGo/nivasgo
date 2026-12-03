@@ -13,7 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ListingCard } from "@/ListingCard";
 import { publicApi, useApi, useCity } from "@/data";
 import { useLocale } from "@/locale";
-import { color, font } from "@/theme";
+import { color, font, tokens } from "@/theme";
 import { Chip, StateView, Txt } from "@/ui";
 
 type Sort = "relevance" | "rent" | "distance" | "updated";
@@ -296,14 +296,14 @@ const s = StyleSheet.create({
     minHeight: 48,
     borderWidth: 1,
     borderColor: color["line-input"],
-    borderRadius: 10,
+    borderRadius: tokens.radius.control,
     paddingHorizontal: 14,
     color: color.ink,
   },
   suggestions: {
     borderWidth: 1,
     borderColor: color.line,
-    borderRadius: 10,
+    borderRadius: tokens.radius.control,
     backgroundColor: color.surface,
   },
   suggestion: {

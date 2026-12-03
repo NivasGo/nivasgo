@@ -21,7 +21,7 @@ import { FlatList, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocale } from "@/locale";
 import { useSession } from "@/session";
-import { color, font } from "@/theme";
+import { color, font, tokens } from "@/theme";
 import { Button, Chip, StateView, Txt, styles as ui } from "@/ui";
 
 const when = (iso: string) => `${formatDate(new Date(iso))}, ${formatTime(new Date(iso))}`;
@@ -233,7 +233,7 @@ const s = StyleSheet.create({
     minHeight: 48,
     borderWidth: 1,
     borderColor: color["line-input"],
-    borderRadius: 8,
+    borderRadius: tokens.radius.control,
     paddingHorizontal: 12,
     color: color.ink,
   },

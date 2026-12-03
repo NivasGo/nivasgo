@@ -237,7 +237,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   link: { minHeight: tokens.touchTarget, justifyContent: "center" },
-  menu: { borderWidth: 1, borderColor: color.line, borderRadius: 10, overflow: "hidden" },
+  menu: {
+    borderWidth: 1,
+    borderColor: color.line,
+    borderRadius: tokens.radius.control,
+    overflow: "hidden",
+  },
   disabled: { opacity: 0.6 },
   status: {
     marginTop: 8,
@@ -252,5 +257,5 @@ const styles = StyleSheet.create({
   },
   statusOk: { backgroundColor: color["surface-subtle"], borderColor: color["surface-subtle"] },
   statusOff: { backgroundColor: color.surface, borderColor: color.line },
-  dot: { width: 8, height: 8, borderRadius: 4 },
+  dot: { width: 8, height: 8, borderRadius: tokens.radius.control },
 });
