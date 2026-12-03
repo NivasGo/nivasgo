@@ -81,6 +81,13 @@ const publicScreens: Screen[] = [
         .click();
     },
   },
+  {
+    name: "search-filtered",
+    open: (p) =>
+      p
+        .goto(`${WEB_URL}/search?city=hyderabad&kind=hostel&gender=girls&rent_max=9000&ac=1`)
+        .then(() => undefined),
+  },
   { name: "help", open: (p) => p.goto(`${WEB_URL}/help`).then(() => undefined) },
   { name: "hostels", open: (p) => p.goto(`${WEB_URL}/hostels/hyderabad`).then(() => undefined) },
   { name: "places", open: (p) => p.goto(`${WEB_URL}/places/hyderabad`).then(() => undefined) },

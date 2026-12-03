@@ -1,12 +1,12 @@
-"use client";
-
 import type { RoomType } from "@nivasgo/api-client";
 import { bedsAvailableText, formatDayMonth, formatPaise, t, type Locale } from "@nivasgo/i18n";
 import Link from "next/link";
-import { useId, useState } from "react";
 import { roomTypeText } from "@/components/room-text";
 
-/** Sticky card on the listing page: price, room type, availability for the chosen room type. */
+/**
+ * Sticky card on the listing page: the price, beds available by room type, then Schedule visit (ink)
+ * and Request to book (outline). No payment is asked to send either.
+ */
 export function RentCard({
   rooms,
   rentFromPaise,
@@ -24,80 +24,77 @@ export function RentCard({
   bookingAmountPaise: number;
   children?: React.ReactNode;
 }) {
-  const id = useId();
   const sorted = [...rooms].sort(
     (a, b) => (b.available_beds ?? 0) - (a.available_beds ?? 0) || a.rent_paise - b.rent_paise,
   );
-  const [index, setIndex] = useState(0);
-  const room = sorted[index];
   const next = rooms
     .map((r) => r.next_available_on)
     .filter((d): d is string => !!d)
     .sort()[0];
+  const anyAvailable = fresh && rooms.some((r) => r.available_beds);
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       {rentFromPaise != null && (
         <div>
           <span className="text-small text-ink-muted">{t(locale, "search.startsFrom")}</span>
           <div>
-            <b className="type-h3">{formatPaise(rentFromPaise)}</b>
+            <b className="type-h2 tabular-nums">{formatPaise(rentFromPaise)}</b>
             <span className="text-ink-muted"> {t(locale, "listing.perBedMonth")}</span>
           </div>
         </div>
       )}
       {sorted.length > 0 && (
-        <label
-          htmlFor={`${id}-room`}
-          className="flex flex-col gap-1 text-small font-medium text-ink-muted"
-        >
-          {t(locale, "rooms.type")}
-          <select
-            id={`${id}-room`}
-            value={index}
-            onChange={(e) => setIndex(Number(e.target.value))}
-            className="h-11 rounded-control border border-line-input bg-surface px-2 text-body text-ink"
-          >
+        <div className="flex flex-col gap-1">
+          <h2 className="text-label text-ink">{t(locale, "listing.bedsByRoom")}</h2>
+          <ul className="flex flex-col divide-y divide-line">
             {sorted.map((r, i) => (
-              <option key={i} value={i}>
-                {roomTypeText(locale, r)} · {formatPaise(r.rent_paise)}
-              </option>
+              <li key={i} className="flex items-start justify-between gap-3 py-2.5 text-small">
+                <span className="flex flex-col">
+                  <span className="font-medium text-ink">{roomTypeText(locale, r)}</span>
+                  <span className="tabular-nums text-ink-muted">{formatPaise(r.rent_paise)}</span>
+                </span>
+                {fresh && (
+                  <span
+                    className={`shrink-0 text-right font-semibold ${
+                      r.available_beds ? "text-available" : "text-ink-muted"
+                    }`}
+                  >
+                    {r.available_beds
+                      ? bedsAvailableText(locale, r.available_beds)
+                      : r.next_available_on
+                        ? t(locale, "rooms.fullFrom", {
+                            date: formatDayMonth(r.next_available_on),
+                          })
+                        : t(locale, "rooms.full")}
+                  </span>
+                )}
+              </li>
             ))}
-          </select>
-        </label>
+          </ul>
+        </div>
       )}
-      {room && fresh && (
-        <span
-          className={`text-small font-medium ${room.available_beds ? "text-available" : "text-ink-muted"}`}
-        >
-          {room.available_beds
-            ? bedsAvailableText(locale, room.available_beds)
-            : room.next_available_on
-              ? t(locale, "rooms.fullFrom", { date: formatDayMonth(room.next_available_on) })
-              : t(locale, "rooms.full")}
-        </span>
-      )}
-      {fresh && rooms.every((r) => !r.available_beds) && (
+      {fresh && !anyAvailable && (
         <span className="text-small text-ink-muted">
           {next
             ? t(locale, "listing.nextAvailable", { date: formatDayMonth(next) })
             : t(locale, "listing.noBedsNow")}
         </span>
       )}
-      {fresh && rooms.some((r) => r.available_beds) && (
+      <Link
+        href={`/listing/${slug}/request?type=visit`}
+        className="flex h-12 items-center justify-center rounded-chip bg-ink text-body font-semibold text-surface no-underline hover:bg-ink-hover hover:text-surface"
+      >
+        {t(locale, "scheduleVisit")}
+      </Link>
+      {anyAvailable && (
         <Link
           href={`/listing/${slug}/request?type=book`}
-          className="flex h-11 items-center justify-center rounded-chip bg-ink text-body font-semibold text-surface no-underline hover:text-surface hover:bg-ink-hover"
+          className="flex h-12 items-center justify-center rounded-chip border border-ink text-body font-semibold text-ink no-underline hover:bg-surface-subtle"
         >
           {t(locale, "requestToBook")}
         </Link>
       )}
-      <Link
-        href={`/listing/${slug}/request?type=visit`}
-        className="flex h-11 items-center justify-center rounded-control border border-ink text-body font-semibold text-ink no-underline"
-      >
-        {t(locale, "scheduleVisit")}
-      </Link>
       <span className="text-small text-ink-muted">
         {t(locale, "listing.noPaymentNow", { amount: formatPaise(bookingAmountPaise) })}
       </span>

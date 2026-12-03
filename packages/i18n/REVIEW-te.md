@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 1615 to review
+## UI strings (packages/i18n/src/te.ts): 1630 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -261,6 +261,21 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `search.yourLocation` | your location | మీ ప్రాంతం | |
 | `search.summary` | {listings} places · {beds} beds available | {listings} వసతులు · {beds} బెడ్లు ఖాళీ | |
 | `search.summaryOne` | 1 place · {beds} beds available | 1 వసతి · {beds} బెడ్లు ఖాళీ | |
+| `kinds.any` | Places | వసతులు | |
+| `search.heading.any` | {type} in {place} | {place}లో {type} | |
+| `search.heading.girls` | {type} for women in {place} | {place}లో మహిళలకు {type} | |
+| `search.heading.boys` | {type} for men in {place} | {place}లో పురుషులకు {type} | |
+| `search.heading.coed` | {type} for everyone in {place} | {place}లో అందరికీ {type} | |
+| `filters.showN` | Show {count} places | {count} వసతులు చూపండి | |
+| `filters.showOne` | Show 1 place | 1 వసతి చూపండి | |
+| `filters.showNone` | No places match | ఏ వసతీ సరిపోలేదు | |
+| `filters.active` | Active filters | ఎంచుకున్న ఫిల్టర్లు | |
+| `filters.remove` | Remove filter: {filter} | ఫిల్టర్ తీసివేయండి: {filter} | |
+| `filters.anyType` | Any type | ఏ రకమైనా | |
+| `sort.newest` | Newest | కొత్తవి | |
+| `sort.price` | Price: low to high | ధర: తక్కువ నుండి ఎక్కువ | |
+| `listing.photoN` | Photo {n} of {total} | {total}లో {n}వ ఫోటో | |
+| `listing.bedsByRoom` | Beds available by room type | గది రకం వారీగా ఖాళీ బెడ్లు | |
 | `filters.title` | Filters | ఫిల్టర్లు | |
 | `filters.clear` | Clear all | అన్నీ తీసివేయండి | |
 | `filters.apply` | Show results | ఫలితాలు చూపించు | |

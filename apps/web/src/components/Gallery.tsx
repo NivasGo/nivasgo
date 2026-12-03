@@ -29,7 +29,7 @@ export function Gallery({
   const [first, ...rest] = photos;
   return (
     <div className="relative">
-      <div className="grid h-[260px] grid-cols-1 gap-2 overflow-hidden rounded-card sm:h-[408px] sm:grid-cols-4 sm:grid-rows-2">
+      <div className="grid h-[260px] grid-cols-1 gap-2 overflow-hidden rounded-photo sm:h-[440px] sm:grid-cols-4 sm:grid-rows-2">
         {first && (
           <button
             type="button"
