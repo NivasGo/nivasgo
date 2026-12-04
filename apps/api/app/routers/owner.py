@@ -35,6 +35,7 @@ from app.notifications import notify
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
 from app.pdf_text import label
 from app.requests import fmt_paise, now_ist
+from app.routers import waitlist
 from app.security import ratelimit
 
 router = APIRouter(tags=["owner"])
@@ -724,12 +725,32 @@ class Dashboard(BaseModel):
     rent_due_this_month_paise: int
     residents_with_pending: int
     last_verified_at: datetime | None
+    listed: bool
+    freshness: Literal["fresh", "remind", "out_of_date", "hidden"] = Field(
+        description="fresh; remind: please confirm (VACANCY_REMIND_DAYS); out_of_date: people searching see "
+                    "'Availability may be out of date' (VACANCY_FRESH_DAYS); hidden: out of search results "
+                    "(VACANCY_HIDE_DAYS, or never confirmed) until beds are confirmed")
+    out_of_date_on: datetime | None = Field(
+        description="When people searching start to see 'Availability may be out of date'")
     hides_on: datetime | None = Field(
         description="When the listing drops out of search unless availability is confirmed")
     verified: bool
     open_requests: int
     top_pending: list[PendingItem]
     this_week: list[WeekItem]
+
+
+def _freshness(last: datetime | None, now: datetime | None = None) -> dict:
+    """Where a listing is on the freshness steps (settings VACANCY_REMIND/FRESH/HIDE_DAYS), the same boundaries
+    as search (listings.py) and the reminders (jobs/vacancy_ping.py): a step starts when its full days are up."""
+    if last is None:
+        return {"last_verified_at": None, "freshness": "hidden", "out_of_date_on": None, "hides_on": None}
+    now = now or datetime.now(last.tzinfo)
+    out_of_date_on = last + timedelta(days=settings.vacancy_fresh_days)
+    hides_on = last + timedelta(days=settings.vacancy_hide_days)
+    step = ("hidden" if now >= hides_on else "out_of_date" if now >= out_of_date_on
+            else "remind" if now >= last + timedelta(days=settings.vacancy_remind_days) else "fresh")
+    return {"last_verified_at": last, "freshness": step, "out_of_date_on": out_of_date_on, "hides_on": hides_on}
 
 
 @router.get("/properties/{property_id}/dashboard", response_model=Dashboard)
@@ -798,15 +819,90 @@ def dashboard(property_id: UUID, user: CurrentUser = Depends(require(*OPS)),
         week.append({"kind": "document_expiring", "date": d["expires_on"], "room_label": None, "bed_label": None,
                      "first_name": None, "detail": d["kind"]})
     last = pv["last_verified_at"] if pv else None
-    return {
+    return _freshness(last) | {
         "property_id": property_id, "total_beds": c["total"], "occupied_beds": c["occupied"],
         "available_beds": c["available"], "held_beds": c["held"], "on_notice": c["on_notice"],
         "repair_beds": c["repair"], "pending_rent_paise": int(money["pending"]),
         "rent_due_this_month_paise": int(money["due"]), "residents_with_pending": money["people"],
-        "last_verified_at": last, "hides_on": last + timedelta(days=settings.vacancy_fresh_days) if last else None,
+        "listed": conn.execute("SELECT listed FROM properties WHERE id = %s", (property_id,)).fetchone()["listed"],
         "verified": bool(badge and badge["eligible"]), "open_requests": open_requests,
         "top_pending": top, "this_week": sorted(week, key=lambda w: w["date"]),
     }
+
+
+# --- transit points: measured by the database, confirmed or hidden by the owner (migration 035) --------------
+
+class OwnerTransitPoint(BaseModel):
+    landmark_id: UUID
+    name: str
+    name_te: str | None
+    mode: Literal["metro", "railway", "bus"]
+    distance_m: int = Field(description="From the public (fuzzed) location, rounded to 100 m")
+    status: Literal["unreviewed", "confirmed", "hidden"] = Field(
+        description="hidden: never shown to people searching")
+
+
+class TransitReview(BaseModel):
+    status: Literal["confirmed", "hidden"]
+
+
+_TRANSIT = """SELECT t.landmark_id, lm.name, lm.name_te, lm.transit_mode AS mode, t.distance_m,
+                     coalesce(r.status, 'unreviewed') AS status
+              FROM property_transit t JOIN landmarks lm ON lm.id = t.landmark_id
+              LEFT JOIN property_transit_reviews r ON r.property_id = t.property_id AND r.landmark_id = t.landmark_id
+              WHERE t.property_id = %s"""
+
+
+@router.get("/properties/{property_id}/transit", response_model=list[OwnerTransitPoint])
+def list_transit_points(property_id: UUID, user: CurrentUser = Depends(require(*OPS)),
+                        conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """The nearest transit points the database measured from the location (up to 2, within 3 km), with the
+    owner's decision on each. They change only when the pin or a station moves."""
+    load_property(conn, user, property_id)
+    return conn.execute(_TRANSIT + " ORDER BY t.rank", (property_id,)).fetchall()
+
+
+@router.put("/properties/{property_id}/transit/{landmark_id}", response_model=OwnerTransitPoint)
+def review_transit_point(property_id: UUID, landmark_id: UUID, body: TransitReview,
+                         user: CurrentUser = Depends(require(*OPS)),
+                         conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Confirm a measured transit point, or hide it from the listing (and show it again by confirming it).
+    Points cannot be added or moved by hand."""
+    load_property(conn, user, property_id)
+    if not conn.execute("SELECT 1 FROM property_transit WHERE property_id = %s AND landmark_id = %s",
+                        (property_id, landmark_id)).fetchone():
+        raise ApiError(404, "transit_point_not_found")
+    conn.execute(
+        """INSERT INTO property_transit_reviews (property_id, landmark_id, status, decided_by)
+           VALUES (%s, %s, %s, %s)
+           ON CONFLICT (property_id, landmark_id) DO UPDATE
+               SET status = EXCLUDED.status, decided_by = EXCLUDED.decided_by, decided_at = now()""",
+        (property_id, landmark_id, body.status, user.id))
+    audit(conn, user.id, "property.transit_review", "property", str(property_id),
+          {"landmark_id": str(landmark_id), "status": body.status})
+    return conn.execute(_TRANSIT + " AND t.landmark_id = %s", (property_id, landmark_id)).fetchone()
+
+
+# --- waitlist counts: how many people wait for each room type (a count only, never who) -----------------------
+
+class WaitlistCount(BaseModel):
+    sharing: int
+    ac: bool
+    attached_bath: bool
+    waiting: int = Field(description="People waiting for a bed of this room type (active requests only)")
+
+
+@router.get("/properties/{property_id}/waitlist", response_model=list[WaitlistCount])
+def property_waitlist(property_id: UUID, user: CurrentUser = Depends(require(*OPS)),
+                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Counts per room type of the 'Notify me' requests that are still active. No names, phones or ids: who
+    is waiting stays with the person until they request to book."""
+    load_property(conn, user, property_id)
+    return conn.execute(
+        f"""SELECT w.sharing, w.ac, w.attached_bath, count(*)::int AS waiting
+            FROM room_waitlist w WHERE w.property_id = %s AND {waitlist.ACTIVE}
+            GROUP BY w.sharing, w.ac, w.attached_bath
+            ORDER BY w.sharing, w.ac, w.attached_bath""", (property_id,)).fetchall()  # noqa: S608
 
 
 # --- reports -----------------------------------------------------------------------------------------

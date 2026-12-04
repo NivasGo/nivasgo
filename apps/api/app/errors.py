@@ -109,6 +109,7 @@ ERROR_CODES: dict[str, str] = {
     "authority_email_required": "Ask a NivasGo admin to change your official email.",
     "locality_not_found": "No locality with this slug in the city.",
     "landmark_not_found": "No landmark with this slug in the city.",
+    "transit_point_not_found": "This transit point is not one of the nearest points measured for the property.",
     "listing_not_found": "No listed property with this slug.",
     "sort_needs_location": "Sorting by distance needs a locality, landmark or location.",
     "shortlist_full": "The shortlist holds at most 500 listings; remove some first.",
