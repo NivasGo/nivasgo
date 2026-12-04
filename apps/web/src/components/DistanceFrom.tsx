@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { removeSavedPlace, saveDistancePlace } from "@/app/search/actions";
 import { Icon } from "@/components/icons";
+import { locateNearestLocality } from "@/lib/nearest-locality";
 import { searchHref, type SearchQuery } from "@/lib/search";
 
 type Place = {
@@ -26,6 +27,9 @@ type Place = {
  * rounded to 3 decimals (~100 m) with its name. Results then show "X km from <place>" and sort by distance.
  * Nothing about it is stored on the server, unless a logged-in person saves it (part A2: up to 5 places, listed
  * here as "Your places"). `saved` is null for visitors.
+ * "Use my location" asks the browser for the position only when tapped, picks the nearest public locality centre
+ * in this city on the device, and measures from that locality: the position itself never leaves the browser.
+ * There is no map and no pin.
  */
 export function DistanceFrom({
   query,
@@ -146,6 +150,16 @@ export function DistanceFrom({
         : p.lat === query.from_lat && p.lng === query.from_lng;
   const alreadySaved = saved?.some(isCurrent) ?? false;
 
+  const [locating, setLocating] = useState(false);
+  const locateMe = async () => {
+    setError(null);
+    setLocating(true);
+    const nearest = await locateNearestLocality(query.city);
+    setLocating(false);
+    if (!nearest) return setError(t(locale, "distFrom.locationUnavailable"));
+    router.push(searchHref({ ...base, from_locality: nearest.slug }));
+  };
+
   const saveCurrent = () =>
     start(async () => {
       setError(null);
@@ -254,6 +268,20 @@ export function DistanceFrom({
               )}
             </div>
           )}
+          <button
+            type="button"
+            disabled={locating}
+            onClick={() => void locateMe()}
+            className="flex min-h-11 items-center gap-2 rounded-control px-3 text-left font-semibold text-ink hover:bg-surface-subtle disabled:opacity-60"
+          >
+            <Icon name="pin" size={16} />
+            {t(locale, locating ? "search.locating" : "distFrom.useLocation")}
+          </button>
+          {error && !saved?.length && (
+            <p role="alert" className="text-small text-danger">
+              {error}
+            </p>
+          )}
           <label htmlFor={`${id}-q`} className="text-label">
             {t(locale, "distFrom.label")}
           </label>
@@ -292,7 +320,8 @@ export function DistanceFrom({
             </ul>
           )}
           <p className="text-small text-ink-muted">
-            {t(locale, saved ? "distFrom.noteSignedIn" : "distFrom.note")}
+            {t(locale, saved ? "distFrom.noteSignedIn" : "distFrom.note")}{" "}
+            {t(locale, "distFrom.locationNote")}
           </p>
         </div>
       )}

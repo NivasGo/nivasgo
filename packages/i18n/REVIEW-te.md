@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2028 to review
+## UI strings (packages/i18n/src/te.ts): 2032 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -629,8 +629,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `distFrom.saved` | Saved | సేవ్ అయింది | |
 | `distFrom.yourPlaces` | Your places | మీ ప్రదేశాలు | |
 | `distFrom.removeSaved` | Remove {place} | {place} తీసివేయండి | |
-| `distFrom.useLocation` | Use my location | నా లొకేషన్ వాడండి | |
-| `distFrom.locationNote` | Your location stays on this phone. Only the nearest area is used. | మీ లొకేషన్ ఈ ఫోన్‌లోనే ఉంటుంది. దగ్గరి ప్రాంతం మాత్రమే వాడబడుతుంది. | |
+| `distFrom.useLocation` | Use my location | నా ప్రాంతాన్ని ఉపయోగించండి | |
+| `distFrom.locationUnavailable` | Your location isn't available or isn't near this city. Search for a place instead. | మీ ప్రాంతం అందుబాటులో లేదు లేదా ఈ నగరానికి దగ్గరగా లేదు. బదులుగా ఒక ప్రదేశం కోసం వెతకండి. | |
+| `distFrom.locationNote` | Your location stays on this device: distances are measured from the nearest area. | మీ ప్రాంతం ఈ పరికరంలోనే ఉంటుంది: దూరాలు దగ్గరలోని ప్రాంతం నుండి లెక్కిస్తాం. | |
 | `sheet.close` | Close | మూసివేయండి | |
 | `result.photoCount` | 1 / {n} | 1 / {n} | |
 | `result.safety` | Safety {score} | భద్రత {score} | |
@@ -917,6 +918,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `bookings.empty` | No visits or bookings yet. Find a place and schedule a visit. | ఇంకా సందర్శనలు లేదా బుకింగ్‌లు లేవు. వసతి వెతికి సందర్శన షెడ్యూల్ చేయండి. | |
 | `bookings.select` | Choose a request to see its details. | వివరాలు చూడటానికి ఒక అభ్యర్థన ఎంచుకోండి. | |
 | `bookings.viewListing` | View listing | లిస్టింగ్ చూడండి | |
+| `ref.label` | Ref {ref} | రిఫరెన్స్ {ref} | |
+| `ref.payment` | Payment ref {ref} | చెల్లింపు రిఫరెన్స్ {ref} | |
+| `ref.refund` | Refund ref {ref} | వాపసు రిఫరెన్స్ {ref} | |
 | `bookings.progress` | Booking progress | బుకింగ్ పురోగతి | |
 | `step.sent` | Request sent | అభ్యర్థన పంపబడింది | |
 | `step.accepted` | Accepted · bed {bed} held for you | అంగీకరించారు · బెడ్ {bed} మీ కోసం ఉంచబడింది | |
@@ -1501,7 +1505,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.bk.disputes` | Disputes | వివాదాలు | |
 | `admin.bk.dispute.open` | Open | తెరిచి ఉన్నవి | |
 | `admin.bk.dispute.resolved` | Resolved | పరిష్కరించినవి | |
-| `admin.bk.findId` | Booking id | బుకింగ్ ఐడి | |
+| `admin.bk.findId` | Booking reference (BK-…) | బుకింగ్ రిఫరెన్స్ (BK-…) | |
 | `admin.bk.status` | Status | స్థితి | |
 | `admin.bk.anyStatus` | Any status | ఏ స్థితి అయినా | |
 | `admin.bk.logged` | Tenant names are personal data: this list is logged. | అద్దెదారుల పేర్లు వ్యక్తిగత సమాచారం: ఈ జాబితా చూడటం నమోదవుతుంది. | |
@@ -1534,7 +1538,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.fin.accountsActive` | Payout accounts active | చురుకైన చెల్లింపు ఖాతాలు | |
 | `admin.fin.provider` | Payment gateway | చెల్లింపు గేట్‌వే | |
 | `admin.fin.reconcile` | Run reconciliation now | ఇప్పుడే సరిచూడండి | |
-| `admin.fin.reference` | Payment reference (ng_…) | చెల్లింపు రిఫరెన్స్ (ng_…) | |
+| `admin.fin.reference` | Payment reference (PY-…) | చెల్లింపు రిఫరెన్స్ (PY-…) | |
 | `admin.fin.refund` | Refund | వాపసు | |
 | `admin.fin.refundFull` | Refund in full | పూర్తిగా వాపసు చేయండి | |
 | `admin.fin.feeTaken` | platform fee {fee} | ప్లాట్‌ఫారమ్ రుసుము {fee} | |
