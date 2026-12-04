@@ -1,0 +1,88 @@
+# Owner: log in, accept the tenant's request to book (tenant.yaml runs first), record rent.
+# Demo owner from apps/api/scripts/seed.py: Anjali R. +919000010002, Green Nest Living (owns Orchid House).
+appId: in.nivasgo.app.preview
+env:
+  PHONE: "+919000010002"
+---
+- runScript: scripts/init.js
+# Fixture: this month's rent charges, so there is pending rent to record (scripts/raise-rent.js says why).
+- runScript: scripts/mailpit-clear.js
+- runScript:
+    file: scripts/request-code.js
+    env:
+      PHONE: ${PHONE}
+- runScript:
+    file: scripts/otp.js
+    env:
+      PHONE: ${PHONE}
+- runScript:
+    file: scripts/raise-rent.js
+    env:
+      PHONE: ${PHONE}
+
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+# An emulator app that hangs after boot can cover the screen with "<app> isn't responding": let it wait.
+- runFlow:
+    when:
+      visible: .*isn't responding
+    commands:
+      - tapOn: Wait
+- extendedWaitUntil:
+    visible:
+      id: tab-account
+    timeout: 60000
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      PHONE: ${PHONE}
+      MODE: I own a property
+- assertVisible: Logged in as Anjali R\.
+- takeScreenshot: ${output.shot}-owner-1-logged-in
+- tapOn: Owner mode
+
+# Accept the request to book: holds a bed for the tenant.
+- extendedWaitUntil:
+    visible:
+      id: tab-owner-requests
+    timeout: 30000
+- tapOn:
+    id: tab-owner-requests
+- extendedWaitUntil:
+    visible: Requests
+    timeout: 30000
+- scrollUntilVisible:
+    element: Accept & hold
+    direction: DOWN
+    timeout: 30000
+- takeScreenshot: ${output.shot}-owner-2-requests
+- tapOn: Accept & hold
+- extendedWaitUntil:
+    notVisible: Accept & hold
+    timeout: 30000
+- scrollUntilVisible:
+    element: Mark booking amount received
+    direction: DOWN
+    timeout: 30000
+- takeScreenshot: ${output.shot}-owner-3-accepted
+
+# Record rent received from the first resident with pending rent.
+- tapOn:
+    id: tab-owner-rent
+- extendedWaitUntil:
+    visible: Record a payment
+    timeout: 30000
+- tapOn:
+    text: Record a payment
+    index: 0
+- extendedWaitUntil:
+    visible: Record payment
+    timeout: 30000
+- takeScreenshot: ${output.shot}-owner-4-record-payment
+- tapOn: Record payment
+- extendedWaitUntil:
+    visible: Payment recorded\. Receipt created\.
+    timeout: 30000
+- takeScreenshot: ${output.shot}-owner-5-rent-recorded

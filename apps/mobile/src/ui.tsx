@@ -74,6 +74,7 @@ export function Button({
   disabled,
   accessibilityLabel,
   style,
+  testID,
 }: {
   label: string;
   onPress: () => void;
@@ -81,9 +82,12 @@ export function Button({
   disabled?: boolean;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  /** For device tests (Maestro) where the label alone is ambiguous. */
+  testID?: string;
 }) {
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: !!disabled }}
