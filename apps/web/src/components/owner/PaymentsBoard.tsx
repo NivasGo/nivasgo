@@ -166,6 +166,7 @@ function PaymentItem({
             {p.online ? tr("oc.pay.viaOnline") : tr("oc.pay.byHand")}
             {p.method ? ` · ${tr(`method.${p.method}` as MessageKey)}` : ""}
             {p.reason ? ` · ${p.reason}` : ""}
+            {p.payment_ref ? ` · ${p.payment_ref}` : ""}
           </span>
         </span>
         <span className="flex flex-wrap items-center gap-2">

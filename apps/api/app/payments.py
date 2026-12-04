@@ -373,7 +373,7 @@ def credit_booking_amount(conn: psycopg.Connection, booking: dict, stay_id: UUID
         conn.execute(
             """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, method, external_ref, reason, created_by)
                VALUES (%s, 'payment', %s, 'other', %s, 'Booking amount', %s)""",
-            (stay_id, booking["booking_amount_paise"], f"booking:{booking['id']}", actor_id))
+            (stay_id, booking["booking_amount_paise"], booking["ref"], actor_id))  # BK-: readable on the receipt
 
 
 # --- pay links -----------------------------------------------------------------------------------

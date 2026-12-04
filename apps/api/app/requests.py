@@ -193,10 +193,10 @@ def send_to_user(conn, user_id: UUID, event_key: str, variables: dict, *, dedupe
     _send(conn, user_id, event_key, variables, dedupe=dedupe)
 
 
-def request_link(request_id: UUID) -> str:
+def request_link(ref: str) -> str:
     """Where a message about a request points (Bookings & visits, that request open). Opening it needs a
-    login; the URL holds no personal data."""
-    return f"{settings.web_base_url}/bookings?id={request_id}"
+    login; the URL holds no personal data and no internal id, only the readable reference (BK-/VS-)."""
+    return f"{settings.web_base_url}/bookings?ref={ref}"
 
 
 OWNER_REQUESTS_LINK = "/owner/requests"
@@ -276,7 +276,7 @@ def request_visit(conn, tenant, body: VisitRequest) -> dict:
 def _visit_tenant_message(conn, visit: dict, event_key: str, extra: dict) -> None:
     p = conn.execute("SELECT name FROM properties WHERE id = %s", (visit["property_id"],)).fetchone()
     _send(conn, visit["tenant_user_id"], event_key,
-          {"property": p["name"], "link": request_link(visit["id"]), **extra},
+          {"property": p["name"], "link": request_link(visit["ref"]), **extra},
           dedupe=f"visit:{visit['id']}:{event_key}:{visit['updated_at'].timestamp()}")
 
 
@@ -443,7 +443,7 @@ def accept_booking(conn, actor_id: UUID, booking: dict, bed_id: UUID | None) -> 
     p = conn.execute("SELECT name FROM properties WHERE id = %s", (b["property_id"],)).fetchone()
     _send(conn, b["tenant_user_id"], "booking.accepted",
           {"property": p["name"], "amount": fmt_paise(b["booking_amount_paise"]), "pay_by": fmt_when(hold_until),
-           "link": request_link(b["id"])},
+           "link": request_link(b["ref"])},
           dedupe=f"booking:{b['id']}:accepted")
     return b
 
@@ -460,7 +460,7 @@ def decline_booking(conn, actor_id: UUID, booking: dict, reason: str) -> dict:
                      (reason, booking["id"])).fetchone()
     p = conn.execute("SELECT name FROM properties WHERE id = %s", (b["property_id"],)).fetchone()
     _send(conn, b["tenant_user_id"], "booking.declined",
-          {"property": p["name"], "reason": reason, "link": request_link(b["id"])},
+          {"property": p["name"], "reason": reason, "link": request_link(b["ref"])},
           dedupe=f"booking:{b['id']}:declined")
     return b
 
@@ -475,7 +475,7 @@ def confirm_booking(conn, actor_id: UUID | None, booking: dict, reference: str) 
                      "JOIN operators o ON o.id = p.operator_id WHERE p.id = %s", (b["property_id"],)).fetchone()
     _send(conn, b["tenant_user_id"], "booking.confirmed",
           {"property": p["name"], "move_in": fmt_day(b["move_in_date"]), "address": p["address"], "phone": p["phone"],
-           "link": request_link(b["id"])},
+           "link": request_link(b["ref"])},
           dedupe=f"booking:{b['id']}:confirmed")
     return b
 
@@ -493,7 +493,7 @@ def cancel_booking(conn, actor_id: UUID | None, booking: dict, reason: str, by: 
                     variables | {"link": settings.web_base_url + OWNER_REQUESTS_LINK},
                     dedupe=f"booking:{b['id']}:cancelled")
     else:
-        _send(conn, b["tenant_user_id"], "booking.cancelled", variables | {"link": request_link(b["id"])},
+        _send(conn, b["tenant_user_id"], "booking.cancelled", variables | {"link": request_link(b["ref"])},
               dedupe=f"booking:{b['id']}:cancelled")
     return b
 
@@ -520,7 +520,7 @@ def expire_due(conn: psycopg.Connection, *, now: datetime | None = None) -> dict
         b2 = conn.execute("UPDATE bookings SET status = 'expired' WHERE id = %s RETURNING *", (b["id"],)).fetchone()
         p = conn.execute("SELECT name FROM properties WHERE id = %s", (b2["property_id"],)).fetchone()
         _send(conn, b2["tenant_user_id"], "booking.expired",
-              {"property": p["name"], "link": request_link(b2["id"])},
+              {"property": p["name"], "link": request_link(b2["ref"])},
               dedupe=f"booking:{b2['id']}:expired")
         if b["status"] == "accepted":
             tell_owners(conn, b2["property_id"], "booking.hold_released", {"property": p["name"]},
