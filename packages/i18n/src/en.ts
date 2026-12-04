@@ -865,7 +865,8 @@ export const en = {
   "book.total": "Total before move-in",
   "book.split": "{amount} booking amount after the owner accepts, the rest at move-in",
   "book.moveIn": "Move-in date",
-  "book.payNothing": "You pay nothing now. The owner accepts first, then you pay the booking amount.",
+  "book.payNothing":
+    "You pay nothing now. The owner accepts first, then you pay the booking amount.",
   "book.managed": "Managed by {name} · Owner",
   "book.full": "This room is full right now. Choose another room, or schedule a visit.",
   "book.perMonth": "{price} a month",
