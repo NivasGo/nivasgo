@@ -1813,8 +1813,8 @@ export const reinstateListing = <ThrowOnError extends boolean = false>(options: 
 /**
  * Admin Bookings
  *
- * Newest first; filter by status or find one booking by id (from a tenant's message). Finance sees it
- * too, to cancel bookings whose booking amount is paid.
+ * Newest first; filter by status or find one booking by its reference (BK-, as quoted by a tenant or owner)
+ * or id. Finance sees it too, to cancel bookings whose booking amount is paid.
  */
 export const adminBookings = <ThrowOnError extends boolean = false>(options?: Options<AdminBookingsData, ThrowOnError>): RequestResult<AdminBookingsResponses, AdminBookingsErrors, ThrowOnError> => (options?.client ?? client).get<AdminBookingsResponses, AdminBookingsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

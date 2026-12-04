@@ -213,11 +213,13 @@ export default async function FinancePage({
   const status = PAY_STATUSES.includes(sp.status as PayStatus)
     ? (sp.status as PayStatus)
     : undefined;
-  const reference =
-    sp.reference && /^ng_[0-9a-f]{24}$/.test(sp.reference) ? sp.reference : undefined;
+  // People quote the readable reference (PY-…); the ng_ one still finds the payment for support.
+  const typed = sp.reference?.trim() ?? "";
+  const ref = /^PY-[2-9A-HJ-NP-Z]{6}$/i.test(typed) ? typed.toUpperCase() : undefined;
+  const reference = /^ng_[0-9a-f]{24}$/.test(typed) ? typed : undefined;
   const [{ data: s }, { data }] = await Promise.all([
     financeSummary({ client }),
-    adminPayments({ client, query: { status, reference, cursor: sp.cursor, limit: 20 } }),
+    adminPayments({ client, query: { status, reference, ref, cursor: sp.cursor, limit: 20 } }),
   ]);
   const items = data?.items ?? [];
 
@@ -252,7 +254,7 @@ export default async function FinancePage({
       <form className="flex flex-wrap gap-2" action="/finance">
         <input
           name="reference"
-          defaultValue={reference}
+          defaultValue={ref}
           placeholder={t(locale, "admin.fin.reference")}
           aria-label={t(locale, "admin.fin.reference")}
           className={`${input} flex-1`}
@@ -291,7 +293,10 @@ export default async function FinancePage({
                 {p.platform_fee_paise > 0 &&
                   ` · ${t(locale, "admin.fin.feeTaken", { fee: formatPaise(p.platform_fee_paise) })}`}
               </p>
-              <p className="break-all text-small text-ink-muted">{p.reference}</p>
+              <p className="text-small text-ink-muted tabular-nums">
+                {p.ref}
+                {p.refund_ref && ` · ${p.refund_ref}`}
+              </p>
               {p.status === "paid" && (
                 <ReasonForm
                   action={refundAction.bind(null, p.reference)}
