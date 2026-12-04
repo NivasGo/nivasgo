@@ -8134,6 +8134,10 @@ export type WaitlistEntry = {
      */
     attached_bath: boolean;
     /**
+     * Rent Paise
+     */
+    rent_paise: number | null;
+    /**
      * Notices Sent
      *
      * Notices sent so far (at most 3)
@@ -8403,6 +8407,12 @@ export type AppRoutersWaitlistWaitlistIn = {
      * Attached Bath
      */
     attached_bath: boolean;
+    /**
+     * Rent Paise
+     *
+     * The room type's rent as the listing shows it (rooms with the same sharing/AC/bath can differ in rent). Omitted: any rent.
+     */
+    rent_paise?: number | null;
 };
 
 /**

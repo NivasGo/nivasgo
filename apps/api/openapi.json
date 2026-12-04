@@ -41742,6 +41742,17 @@
             "type": "boolean",
             "title": "Attached Bath"
           },
+          "rent_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rent Paise"
+          },
           "notices_sent": {
             "type": "integer",
             "title": "Notices Sent",
@@ -41768,6 +41779,7 @@
           "sharing",
           "ac",
           "attached_bath",
+          "rent_paise",
           "notices_sent",
           "created_at",
           "expires_at"
@@ -42187,6 +42199,19 @@
           "attached_bath": {
             "type": "boolean",
             "title": "Attached Bath"
+          },
+          "rent_paise": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rent Paise",
+            "description": "The room type's rent as the listing shows it (rooms with the same sharing/AC/bath can differ in rent). Omitted: any rent."
           }
         },
         "type": "object",
