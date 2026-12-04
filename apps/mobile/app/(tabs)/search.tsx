@@ -224,57 +224,61 @@ export default function Search() {
             ))}
           </View>
         )}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={s.chips}
-          accessibilityLabel={tr("chip.label")}
-        >
-          <FilterChip
-            label={query.kind ? tr(`kind.${query.kind}`) : tr("filters.type")}
-            active={!!query.kind}
-            onPress={() => setSheet("kind")}
-            testID="chip-type"
-          />
-          <FilterChip
-            label={query.gender ? tr(`who.${query.gender}`) : tr("chip.who")}
-            active={!!query.gender}
-            onPress={() => setSheet("who")}
-          />
-          <FilterChip
-            label={
-              budget >= 0
-                ? budgetLabel(BUDGETS[budget]!)
-                : query.rent_min_paise || query.rent_max_paise
-                  ? tr("filters.rent")
-                  : tr("chip.budget")
-            }
-            active={!!(query.rent_min_paise || query.rent_max_paise)}
-            onPress={() => setSheet("budget")}
-          />
-          <FilterChip
-            label={roomCount ? `${tr("filters.room")} · ${roomCount}` : tr("filters.room")}
-            active={roomCount > 0}
-            onPress={() => setSheet("room")}
-          />
-          <FilterChip
-            label={
-              query.veg_only
-                ? tr("food.vegOnly")
-                : query.food === "included"
-                  ? tr("food.included")
-                  : query.food === "not_included"
-                    ? tr("card.noFood")
-                    : tr("filters.food")
-            }
-            active={!!(query.food || query.veg_only)}
-            onPress={() => setSheet("food")}
-          />
-          <FilterChip
-            label={query.move_in ? dayLabel(query.move_in) : tr("chip.moveIn")}
-            active={!!query.move_in}
-            onPress={() => setSheet("move")}
-          />
+        {/* The chips scroll sideways; "More filters" stays in view next to them, as on the web. */}
+        <View style={s.chipRow}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={s.chips}
+            accessibilityLabel={tr("chip.label")}
+            style={{ flex: 1 }}
+          >
+            <FilterChip
+              label={query.kind ? tr(`kind.${query.kind}`) : tr("filters.type")}
+              active={!!query.kind}
+              onPress={() => setSheet("kind")}
+              testID="chip-type"
+            />
+            <FilterChip
+              label={query.gender ? tr(`who.${query.gender}`) : tr("chip.who")}
+              active={!!query.gender}
+              onPress={() => setSheet("who")}
+            />
+            <FilterChip
+              label={
+                budget >= 0
+                  ? budgetLabel(BUDGETS[budget]!)
+                  : query.rent_min_paise || query.rent_max_paise
+                    ? tr("filters.rent")
+                    : tr("chip.budget")
+              }
+              active={!!(query.rent_min_paise || query.rent_max_paise)}
+              onPress={() => setSheet("budget")}
+            />
+            <FilterChip
+              label={roomCount ? `${tr("filters.room")} · ${roomCount}` : tr("filters.room")}
+              active={roomCount > 0}
+              onPress={() => setSheet("room")}
+            />
+            <FilterChip
+              label={
+                query.veg_only
+                  ? tr("food.vegOnly")
+                  : query.food === "included"
+                    ? tr("food.included")
+                    : query.food === "not_included"
+                      ? tr("card.noFood")
+                      : tr("filters.food")
+              }
+              active={!!(query.food || query.veg_only)}
+              onPress={() => setSheet("food")}
+            />
+            <FilterChip
+              label={query.move_in ? dayLabel(query.move_in) : tr("chip.moveIn")}
+              active={!!query.move_in}
+              onPress={() => setSheet("move")}
+            />
+          </ScrollView>
           <FilterChip
             label={more ? tr("filters.count", { count: more }) : tr("chip.more")}
             active={more > 0}
@@ -282,7 +286,7 @@ export default function Search() {
             caret={false}
             testID="chip-more"
           />
-        </ScrollView>
+        </View>
       </View>
 
       {loading ? (
@@ -633,6 +637,7 @@ const s = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: color.line,
   },
+  chipRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   chips: { gap: 8, paddingBottom: 4 },
   chip: {
     minHeight: tokens.touchTarget,

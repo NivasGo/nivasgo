@@ -17,13 +17,6 @@ adb install -r "$APK"
 # Listing photos are served from MinIO at localhost:9100 (MEDIA_PUBLIC_BASE_URL); let the emulator reach it.
 adb reverse tcp:9100 tcp:9100
 
-# Screenshot check: Maestro's captures came out all black (7657-byte PNGs) on this runner. Capture the first screen
-# with adb too, so the artifact shows whether the emulator renders at all (PLAYBOOK 20 and 65).
-if ! adb shell monkey -p "${APP_ID:-in.nivasgo.app.preview}" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; then echo "app launch for the screenshot check failed"; fi
-sleep 20
-adb exec-out screencap -p > "$OUT/$PREFIX-adb-first-screen.png" || echo "adb screencap failed"
-adb shell am force-stop "${APP_ID:-in.nivasgo.app.preview}"
-
 status=0
 # The exit status is kept (not hidden) and returned after the output is redacted.
 maestro test apps/mobile/.maestro \
