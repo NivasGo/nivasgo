@@ -180,7 +180,7 @@ Override with `NIVASGO_*_PORT` env vars. See `docs/runbooks/local-dev-windows.md
    changed (e.g. `owner-mfa.spec.ts`), one at a time.
 2. Never start a test run while another is running. Before any run, check for and stop leftover processes
    on the test ports, and reset Mailpit and the test database. `scripts/local-test.mjs`
-   (`pnpm test:api:local`, `pnpm e2e:spec <spec>`) does this and holds a lock file (`.test-run.lock`), so
+   (`pnpm test:api:local`, `pnpm e2e:spec <spec>`) does this and holds one lock per machine (`.git/nivasgo-test-run.lock`, shared by every worktree; `--wait-lock=<min>` waits for it), so
    a second run refuses to start.
 3. No silent waiting. Every long command gets a timeout (API tests 15 min, a single spec 10 min). While
    anything runs in the background, check its log at least every 5 minutes. If it has printed nothing new
