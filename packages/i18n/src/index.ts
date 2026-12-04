@@ -49,14 +49,18 @@ export function t(
 }
 
 /** ₹1,38,500 — Indian digit grouping, no decimals for whole rupees. Money is always integer paise. */
+/**
+ * Whole rupees for display, Indian grouping: 13850000 -> "₹1,38,500" (docs/design/MONEY-WORDS.md). Paise stay
+ * exact in the ledger and the API; a screen rounds to the nearest rupee (50 paise and up round up). Legal documents
+ * (invoices, receipts) are rendered by the API with the exact paise.
+ */
 export function formatPaise(paise: number): string {
   if (!Number.isInteger(paise)) throw new Error("Money must be integer paise");
-  const rupees = paise / 100;
+  const rupees = Math.sign(paise) * Math.round(Math.abs(paise) / 100);
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
-    minimumFractionDigits: paise % 100 === 0 ? 0 : 2,
-    maximumFractionDigits: 2,
+    maximumFractionDigits: 0,
   }).format(rupees);
 }
 
