@@ -132,15 +132,15 @@ H2. **Merge only after every check has finished green.** No merging while any ch
 
 33. **A backup counts only after it has been restored onto a wiped disk and the app passes its end-to-end test on it.**
     Why: a dump file proves nothing. The drill deletes the volume, restores, checks every table's row count and runs G1 on the result, in two minutes, so it can run every quarter.
-    NivasGo: `scripts/restore_drill/restore_drill.sh` restores into a scratch database and runs `checks.sql` (tables, row counts, migrations, roles). Running the e2e flow on the restored database is still open.
+    NivasGo: `scripts/restore_drill/restore_drill.sh` restores and runs `checks.sql` (migrations, rules, roles) and compares every table's row count with the source (`row_counts.sql`). The monthly `Restore drill` workflow wipes the database volume, restores a seeded stack's dump onto it and runs the whole Playwright suite on the result.
 
 34. **Prove every scanner works by planting a fake finding in a test; a scan with no findings proves nothing until it has caught one.**
     Why: gitleaks reported "0 leaks" for weeks because our config's empty `[extend]` turned its default rules off; with them on, history had 55 findings (all dead tokens). Canaries now run in `make ci` for gitleaks (a JWT and an AWS key, built at run time), semgrep (`pickle.loads`, `shell=True`) and the access-control sweep (an unpoliced route, an open route, a missing ownership check); turning the gitleaks defaults off again fails the build.
-    NivasGo: `scripts/ci/gitleaks-canary.sh` (CI security job), the planted personal data and secrets in `apps/api/tests/test_logs.py`, and the access-sweep canary in `apps/api/tests/test_access_sweep.py`. No semgrep yet.
+    NivasGo: `scripts/ci/gitleaks-canary.sh` (CI security job), the planted personal data and secrets in `apps/api/tests/test_logs.py`, and the access-sweep canary in `apps/api/tests/test_access_sweep.py`, and Semgrep with our rules (`apps/api/semgrep/nivasgo.yml`: `shell=True`, `pickle.loads`, SQL built with string formatting, a route without an access policy) whose canaries (`apps/api/semgrep/nivasgo.py`) must all be caught before the real scan runs.
 
 35. **Before a new host, run the app locally the way that host will run it, and make it part of CI.**
     Why: Railway has no SNS/SQS and no PostGIS. Reading its docs didn't show that our event flow depended on SNS; a compose overlay shaped like Railway (`make ci-railway`) did, and it now keeps the Redis Streams path tested. Also check the host's current config format: Railway stops reading `railway.toml` on 2026-12-01.
-    NivasGo: the hosts are AWS ECS and Cloudflare (`infra/terraform`). The CI `images` job builds the web/admin Dockerfiles, and e2e starts the same standalone servers.
+    NivasGo: the hosts are AWS ECS and Cloudflare (`infra/terraform`), with Railway prepared as the alternative (`.railway/railway.ts`, docs/runbooks/railway-deploy.md). The CI `images` job builds the web/admin Dockerfiles, e2e starts the same standalone servers, and `ci-railway` runs the Railway-shaped stack (`infra/docker-compose.railway.yml`) with the smoke test.
 
 36. **Before a pilot, run a long, mixed rehearsal with bots doing what people do, and measure fairness and alert noise, not only speed.**
     Why: the 5-minute k6 test passed with p95 under 100 ms, but two hours of a dinner rush showed orders waiting 52 minutes while newer ones got riders (dispatch wasn't oldest-first), connections dropped at uvicorn's 5 s keep-alive, and a payment alert that would page on every busy evening.

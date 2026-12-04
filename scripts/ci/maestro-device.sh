@@ -14,6 +14,10 @@ redact() { sed -E 's/\b[0-9]{6}\b/[code]/g'; }
 
 mkdir -p "$OUT"
 adb install -r "$APK"
+# The google_apis image's launcher hangs on CI and its "Pixel Launcher isn't responding" dialog covers the app
+# mid-flow: hide error dialogs and turn the launcher off (the app is started by Maestro, not from the launcher).
+adb shell settings put global hide_error_dialogs 1 || true
+adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher || true
 # Listing photos are served from MinIO at localhost:9100 (MEDIA_PUBLIC_BASE_URL); let the emulator reach it.
 adb reverse tcp:9100 tcp:9100
 
@@ -24,6 +28,12 @@ maestro test apps/mobile/.maestro \
   --format junit --output "$OUT/report.xml" \
   --test-output-dir "$OUT" \
   --debug-output "$OUT/debug" 2>&1 | redact || status=$?
+
+# The same app at the largest system font size (Settings maximum on Android 14), then back to normal. Runs even
+# if the normal pass failed, so its screenshots are there to look at; its own status counts too.
+adb shell settings put system font_scale 2.0
+maestro test apps/mobile/.maestro/large-font/large-font.yaml   -e SHOT_PREFIX="$PREFIX"   --format junit --output "$OUT/report-large-font.xml"   --test-output-dir "$OUT"   --debug-output "$OUT/debug-large-font" 2>&1 | redact || status=$?
+adb shell settings put system font_scale 1.0
 
 # Screenshots can land in Maestro's own run folder (PLAYBOOK 65); collect them next to the report.
 if [ -d "$HOME/.maestro/tests" ]; then

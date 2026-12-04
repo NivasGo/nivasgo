@@ -1,19 +1,13 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { SEED_OWNER_PHONE, WEB_URL, clearRateLimits, randomPhone } from "../stack";
-import { en, loginWithOtp, openOwnerPage, useEnglish } from "./helpers";
+import { en, loginWithOtp, openOwnerPage, useEnglish, screenshot } from "./helpers";
 
 const PG = "Sri Sai Ladies Hostel";
 
 // Phase 4: Schedule visit, Request to book, the owner's inbox and the tenant's Bookings & visits.
 // Uses the seeded "Sri Sai Ladies Hostel" (owner +91 90000 10001).
 
-const shot = (page: Page, name: string) =>
-  page.screenshot({
-    path: `screenshots/phase-4/${name}.jpg`,
-    type: "jpeg",
-    quality: 70,
-    fullPage: true,
-  });
+const shot = (page: Page, name: string) => screenshot(page, "phase-4", name, { fullPage: true });
 
 const opened: BrowserContext[] = [];
 test.afterEach(async () => {

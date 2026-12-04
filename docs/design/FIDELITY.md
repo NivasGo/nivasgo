@@ -55,17 +55,22 @@ and all 72 email templates (36 events, en + te), I looked at the following.
 - **Owner console on phones:** the sidebar sits on top (switcher, a horizontal nav row, language,
   Log out) before the content. It works, but a compact top bar with a menu sheet, like the public header,
   would be better.
-- **Admin listings on phones:** the "Reason" input placeholder is cut off next to Suspend.
-- **Search grid:** a 4-photo gallery on the listing page leaves one empty cell. A 3-photo layout for
-  listings with fewer photos is a follow-up.
 - **Legal texts** still say "PG" (they change with a new terms version), and the **consent notice**
   wording waits for an OK (see `docs/INDIA_DLT_TEMPLATE_INVENTORY.md`).
 - **Telugu:** Telugu strings are drafts until a native speaker reviews `packages/i18n/REVIEW-te.md`.
   Hindi is partial (header, footer, auth, home); the rest falls back to English.
-- **App owner mode:** no emulator screenshots of owner mode (it needs an OTP login typed into the
-  emulator). The owner screens changed only through tokens.
 - **iOS:** not checked (no simulator on this laptop).
-- **Search filters:** the Rent per bed inputs cut off their placeholder ("Minimum rent") in the 15.5rem
-  sidebar at laptop widths. Shorter placeholders ("Min" / "Max") or a stacked pair is a follow-up.
 - **App font scaling:** capped at 1.3× and unit-tested at 360dp and 430dp; not yet checked on an emulator
   at the largest system font setting.
+
+## Closed 2026-12-04
+
+- **Search filters:** the Rent per bed placeholders are "Min ₹" / "Max ₹" (te: "కనిష్ట ₹" / "గరిష్ట ₹"),
+  so they fit the 15.5rem sidebar; the inputs keep "Minimum rent (₹)" / "Maximum rent (₹)" as their
+  accessible names.
+- **Admin listings on phones:** the reason input takes at least 16rem and the Suspend button wraps below
+  it on a phone instead of squeezing the placeholder (every reason form in the admin console).
+- **Search grid:** the listing gallery already picks 1 + 4, 1 + 2 or 1 + 1 tall tiles by photo count, so
+  no cell is left empty.
+- **App owner mode:** the Maestro owner flow (`apps/mobile/.maestro/owner.yaml`) logs in on the emulator
+  and captures owner screens in CI (`ci-maestro-*` artifact of "Mobile on a device").
