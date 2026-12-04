@@ -77,7 +77,7 @@ export default async function AuditPage({
                     href={withQuery("/audit", { entity: e.entity, entity_id: e.entity_id })}
                     className="break-all font-mono"
                   >
-                    {e.entity_id}
+                    {e.entity_ref ?? e.entity}
                   </a>
                 </>
               )}

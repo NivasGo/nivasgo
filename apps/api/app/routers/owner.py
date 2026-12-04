@@ -525,6 +525,7 @@ def property_bed_map(property_id: UUID, user: CurrentUser = Depends(require(*ANY
 class ResidentRow(BaseModel):
     resident_id: UUID
     stay_id: UUID
+    stay_ref: str = Field(description="Readable move-in reference (MI-)")
     full_name: str
     phone: str
     room_label: str
@@ -544,7 +545,7 @@ class ResidentPage(Page[ResidentRow]):
 
 
 _RESIDENT_ROWS = """
-    SELECT res.id AS resident_id, s.id AS stay_id, res.full_name, res.phone, r.label AS room_label,
+    SELECT res.id AS resident_id, s.id AS stay_id, s.ref AS stay_ref, res.full_name, res.phone, r.label AS room_label,
            b.label AS bed_label, s.move_in_date, s.move_out_date, s.expected_move_out_date, s.rent_paise,
            coalesce(sb.rent_outstanding_paise, 0)::bigint AS pending_rent_paise,
            coalesce(sb.deposit_held_paise, 0)::bigint AS deposit_held_paise,

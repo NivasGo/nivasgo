@@ -116,6 +116,8 @@ docs/adr/           Decision records. docs/runbooks/ how-tos. docs/design/ the U
   outside them), 16px body, never below 13px, 44px touch targets, contrast ≥ 4.5:1, the wording table below.
 - Telugu + English on every screen. All user-facing strings live in `@nivasgo/i18n`; no hard-coded copy.
 - Always give the reason: badges, rejections and deposit deductions carry a reason.
+- People see readable references (BK-, VS-, PY-, RF-, MI-; ADR 0027), never a UUID, `ng_` or hex id, on
+  any screen, PDF or message. A reference never opens or pays anything.
 
 **Process**
 

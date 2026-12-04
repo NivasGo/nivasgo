@@ -43,7 +43,7 @@ export function ResidentPanel({ d, locale }: { d: ResidentDetail; locale: Locale
         <b className="text-lead">{r.full_name}</b>
         <div className="text-small text-ink-muted">
           {tr("oc.room", { label: `${r.room_label} ${r.bed_label}` })} · {tr("moveIn")}{" "}
-          {formatDayMonth(r.move_in_date)}
+          {formatDayMonth(r.move_in_date)} · <span className="tabular-nums">{r.stay_ref}</span>
         </div>
       </div>
       <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">

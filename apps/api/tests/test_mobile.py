@@ -91,7 +91,7 @@ def test_booking_events_push_to_live_phones_with_a_link(client, db, world, pg): 
                           variables=row[0], sensitive=False)
     payload = ExpoPushAdapter.payload(msg)
     assert payload["data"]["event"] == "booking.declined"
-    assert payload["data"]["url"].endswith(f"/bookings?id={b2['id']}")  # opens that request in the app
+    assert payload["data"]["url"].endswith(f"/bookings?ref={b2['ref']}")  # opens that request in the app
     assert "+91" not in json.dumps(payload["data"])
     # Lock-screen privacy: the push's outbox row holds only the link, and the text is the generic one.
     assert set(row[0]) == {"link"}

@@ -93,3 +93,17 @@ export async function openOwnerPage(page: Page, path: string, pgName: string): P
     await page.waitForLoadState("networkidle");
   }
 }
+
+/**
+ * What must never be on a screen (SaaradhiGo lessons, item 3): a UUID, our ng_/rf_ references, or a hex run
+ * of 8+ characters with letters and digits. People see readable references (BK-, VS-, PY-, RF-, MI-).
+ * The same pattern scans messages and PDFs in apps/api/tests/test_readable_references.py.
+ */
+export const RAW_ID =
+  /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|(?:ng|rf)_[0-9a-f]{8,}|(?<![0-9a-z])(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])[0-9a-f]{8,}(?![0-9a-z])/gi;
+
+/** The visible text of the page carries no raw id. */
+export async function expectNoRawIds(page: Page, where: string): Promise<void> {
+  const text = await page.locator("body").innerText();
+  expect(text.match(RAW_ID) ?? [], `${where}: raw ids on screen`).toEqual([]);
+}

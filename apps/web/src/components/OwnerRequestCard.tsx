@@ -115,6 +115,9 @@ export function OwnerRequestCard({
               {[item.occupation, item.employer_or_institute].filter(Boolean).join(" · ") ||
                 item.property_name}
             </div>
+            <div className="text-small text-ink-muted tabular-nums">
+              {tr("ref.label", { ref: item.ref })}
+            </div>
           </div>
         </div>
         <span className="rounded-chip bg-surface-subtle px-2 py-0.5 text-small font-semibold">
