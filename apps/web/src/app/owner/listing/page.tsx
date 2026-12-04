@@ -1,6 +1,7 @@
 import {
   getVisitHours,
   listLocalities,
+  listTransitPoints,
   propertyPhotos,
   propertySettings,
 } from "@nivasgo/api-client";
@@ -26,13 +27,14 @@ export default async function ListingEditorPage() {
   if (!ctx.canManage) redirect("/owner/beds");
   const p = ctx.property;
   const client = await sessionClient(WEB_SESSION);
-  const [settings, photos, hours] = p
+  const [settings, photos, hours, transit] = p
     ? await Promise.all([
         propertySettings({ client, path: { property_id: p.id } }),
         propertyPhotos({ client, path: { property_id: p.id } }),
         getVisitHours({ client, path: { property_id: p.id } }),
+        listTransitPoints({ client, path: { property_id: p.id } }),
       ])
-    : [{ data: undefined }, { data: undefined }, { data: undefined }];
+    : [{ data: undefined }, { data: undefined }, { data: undefined }, { data: undefined }];
   const { data: localities } = settings.data
     ? await listLocalities({ client: publicClient(3600), path: { city: settings.data.city_slug } })
     : { data: undefined };
@@ -48,6 +50,7 @@ export default async function ListingEditorPage() {
           s={settings.data}
           photos={photos.data}
           hours={hours.data}
+          transit={transit.data ?? []}
           localities={localities ?? []}
           isOwner={ctx.isOwner}
         />

@@ -131,7 +131,8 @@ Status words:
 - Bed: Available · Held for booking · Occupied · On notice · Repair
 - Visit: Requested · Confirmed · New time proposed · Completed · Declined · Expired
 - Booking: Requested · Accepted (bed held) · Confirmed (paid) · Moved in · Moved out · Declined · Expired
-- Freshness: "Updated today / yesterday / N days ago"; listings not confirmed in 7 days are hidden
+- Freshness: "Updated today / yesterday / N days ago"; owners are reminded at 5 days; at 7 days people see
+  "Availability may be out of date"; listings not confirmed in 14 days are hidden
 - Badge: "✓ Verified" or "Verification pending · <reason>"
 
 Formats: ₹1,38,500 (Indian grouping) · "per bed / month" · "Wed, 2 Dec" · "6:00 PM" · IST.

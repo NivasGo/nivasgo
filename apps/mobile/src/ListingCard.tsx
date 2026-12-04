@@ -137,6 +137,11 @@ function Bottom({ locale, card, from = false }: { locale: Locale; card: Card; fr
           </Txt>
         ) : null}
       </Txt>
+      {!card.fresh && (
+        <Txt size="small" weight="semibold" tone="warn">
+          {t(locale, "result.outOfDate")}
+        </Txt>
+      )}
     </View>
   );
 }
