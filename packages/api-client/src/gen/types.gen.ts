@@ -4750,6 +4750,12 @@ export type PendingRentPage = {
      * Pass as `cursor` to get the next page; null on the last page
      */
     next_cursor: string | null;
+    /**
+     * Total Paise
+     *
+     * Pending rent of every row on every page (show this, never a client-side sum)
+     */
+    total_paise: number;
 };
 
 /**
@@ -10241,6 +10247,10 @@ export type PendingRentData = {
     };
     path?: never;
     query?: {
+        /**
+         * Property Id
+         */
+        property_id?: string | null;
         /**
          * Cursor
          *

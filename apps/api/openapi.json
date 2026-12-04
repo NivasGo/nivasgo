@@ -4539,7 +4539,7 @@
           "money"
         ],
         "summary": "Pending Rent",
-        "description": "Open stays with rent outstanding, highest first. Cursor-paginated.",
+        "description": "Open stays with rent outstanding, highest first, for the operator or one of its properties.\nCursor-paginated; `total_paise` covers every page.",
         "operationId": "pending_rent",
         "security": [
           {
@@ -4547,6 +4547,23 @@
           }
         ],
         "parameters": [
+          {
+            "name": "property_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Property Id"
+            }
+          },
           {
             "name": "cursor",
             "in": "query",
@@ -34827,12 +34844,18 @@
             ],
             "title": "Next Cursor",
             "description": "Pass as `cursor` to get the next page; null on the last page"
+          },
+          "total_paise": {
+            "type": "integer",
+            "title": "Total Paise",
+            "description": "Pending rent of every row on every page (show this, never a client-side sum)"
           }
         },
         "type": "object",
         "required": [
           "items",
-          "next_cursor"
+          "next_cursor",
+          "total_paise"
         ],
         "title": "PendingRentPage"
       },

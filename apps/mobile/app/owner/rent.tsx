@@ -16,15 +16,19 @@ export default function OwnerRent() {
   const { withAuth } = useSession();
   const { property } = useOwner();
   const [rows, setRows] = useState<PendingRentRow[] | null>(null);
+  const [total, setTotal] = useState(0); // from the API: every page, never a client-side sum
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(() => {
-    withAuth((client) => pendingRent({ client, query: { limit: 100 } })).then((r) => {
+    withAuth((client) =>
+      pendingRent({ client, query: { limit: 100, property_id: property?.id } }),
+    ).then((r) => {
       if (r?.data) {
-        setRows(r.data.items.filter((x) => !property || x.property === property.name));
+        setRows(r.data.items);
+        setTotal(r.data.total_paise);
         setError(null);
       } else setError((r?.error as { code?: string } | undefined)?.code ?? "network_error");
     });
@@ -48,7 +52,6 @@ export default function OwnerRent() {
     );
   };
 
-  const total = (rows ?? []).reduce((a, x) => a + x.rent_outstanding_paise, 0);
   return (
     <Screen title={tr("oc.kpi.pending")} back={false} onRefresh={load}>
       <QueueBanner />

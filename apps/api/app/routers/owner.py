@@ -749,7 +749,7 @@ def dashboard(property_id: UUID, user: CurrentUser = Depends(require(*OPS)),
     money = conn.execute(
         """SELECT coalesce(sum(sb.rent_outstanding_paise) FILTER (WHERE sb.rent_outstanding_paise > 0), 0) AS pending,
                   count(*) FILTER (WHERE sb.rent_outstanding_paise > 0) AS people,
-                  (SELECT coalesce(sum(e.amount_paise), 0) FROM ledger_entries e JOIN stays s2 ON s2.id = e.stay_id
+                  (SELECT coalesce(sum(e.amount_paise), 0) FROM ledger_effective e JOIN stays s2 ON s2.id = e.stay_id
                    JOIN beds b2 ON b2.id = s2.bed_id JOIN rooms r2 ON r2.id = b2.room_id
                    WHERE r2.property_id = %(p)s AND e.entry_type = 'rent_due' AND e.period = %(m)s) AS due
            FROM stays s JOIN beds b ON b.id = s.bed_id JOIN rooms r ON r.id = b.room_id
@@ -857,9 +857,10 @@ def reports(property_id: UUID, months: int = Query(default=6, ge=1, le=24),
                    FROM st) AS bed_nights,
                   (least((m.month + interval '1 month')::date, %(today)s::date + 1) - m.month)
                     * (SELECT n FROM bed_count) AS capacity,
-                  (SELECT coalesce(sum(e.amount_paise), 0) FROM ledger_entries e JOIN st ON st.id = e.stay_id
+                  -- ledger_effective: reversed entries (a payment entered twice, a charge undone) don't count.
+                  (SELECT coalesce(sum(e.amount_paise), 0) FROM ledger_effective e JOIN st ON st.id = e.stay_id
                    WHERE e.entry_type = 'rent_due' AND e.period = m.month) AS billed,
-                  (SELECT coalesce(sum(e.amount_paise), 0) FROM ledger_entries e JOIN st ON st.id = e.stay_id
+                  (SELECT coalesce(sum(e.amount_paise), 0) FROM ledger_effective e JOIN st ON st.id = e.stay_id
                    WHERE e.entry_type = 'payment'
                      AND date_trunc('month', e.created_at AT TIME ZONE 'Asia/Kolkata')::date = m.month) AS collected,
                   (SELECT count(*) FROM st WHERE date_trunc('month', st.move_in_date)::date = m.month) AS ins,
