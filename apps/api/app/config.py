@@ -28,6 +28,12 @@ class Settings:
     database_url: str = field(default_factory=lambda: _env("DATABASE_URL", "postgresql://postgres@localhost:5432/nivasgo"))
     # The schema owner, used only by app.migrate (docs/adr/0025). Empty: DATABASE_URL (local development).
     migration_database_url: str = field(default_factory=lambda: _env("MIGRATION_DATABASE_URL"))
+    # Connection limits per process (docs/runbooks/go-live-config.md, "Database connections"): the API's pool
+    # holds at most DB_POOL_MAX; a request waits DB_POOL_TIMEOUT_SECONDS for one, then gets 503. An ops_event
+    # is logged (and alarmed) when a pool, or the database as a whole, is at DB_ALERT_PERCENT or more.
+    db_pool_max: int = field(default_factory=lambda: _int("DB_POOL_MAX", 10))
+    db_pool_timeout_seconds: int = field(default_factory=lambda: _int("DB_POOL_TIMEOUT_SECONDS", 10))
+    db_alert_percent: int = field(default_factory=lambda: _int("DB_ALERT_PERCENT", 80))
     # "development" | "test" | "staging" | "production". No default: every process refuses to start
     # without it, so a forgotten variable can never make a server behave like a dev machine.
     app_env: str = field(default_factory=lambda: _env("APP_ENV"))

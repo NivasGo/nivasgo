@@ -78,6 +78,7 @@ export const te: Record<MessageKey, string> = {
   "error.otp_invalid": "ఆ కోడ్ తప్పు లేదా గడువు ముగిసింది.",
   "error.otp_attempts_exceeded": "చాలా సార్లు తప్పు కోడ్ ఇచ్చారు. కొత్త కోడ్ అడగండి.",
   "error.rate_limited": "చాలా ప్రయత్నాలు. {seconds} సెకన్ల తర్వాత మళ్ళీ ప్రయత్నించండి.",
+  "error.service_busy": "ప్రస్తుతం రద్దీగా ఉంది. కొన్ని సెకన్ల తర్వాత మళ్ళీ ప్రయత్నించండి.",
   "error.terms_not_accepted": "కొనసాగడానికి వినియోగ నిబంధనలు మరియు గోప్యతా విధానాన్ని అంగీకరించండి.",
   "error.forbidden": "ఈ ఖాతాకు ఇక్కడ అనుమతి లేదు.",
   "error.totp_invalid": "ఆ ఆథెంటికేటర్ కోడ్ తప్పు.",
