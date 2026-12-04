@@ -5,6 +5,12 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
+# India's date everywhere (CLAUDE.md "Formats": IST). libpq sends PGTZ as the session TimeZone on every connection
+# this process opens (API pool, worker, jobs, scripts, tests), so SQL's current_date, now()::date, date_trunc and
+# to_char use India's calendar, not the server's UTC. Without it, 00:00-05:30 IST was still "yesterday" in SQL.
+DB_TIMEZONE = "Asia/Kolkata"
+os.environ["PGTZ"] = DB_TIMEZONE
+
 
 def _env(name: str, default: str = "") -> str:
     return os.getenv(name, default)
@@ -28,6 +34,12 @@ class Settings:
     database_url: str = field(default_factory=lambda: _env("DATABASE_URL", "postgresql://postgres@localhost:5432/nivasgo"))
     # The schema owner, used only by app.migrate (docs/adr/0025). Empty: DATABASE_URL (local development).
     migration_database_url: str = field(default_factory=lambda: _env("MIGRATION_DATABASE_URL"))
+    # Connection limits per process (docs/runbooks/go-live-config.md, "Database connections"): the API's pool
+    # holds at most DB_POOL_MAX; a request waits DB_POOL_TIMEOUT_SECONDS for one, then gets 503. An ops_event
+    # is logged (and alarmed) when a pool, or the database as a whole, is at DB_ALERT_PERCENT or more.
+    db_pool_max: int = field(default_factory=lambda: _int("DB_POOL_MAX", 10))
+    db_pool_timeout_seconds: int = field(default_factory=lambda: _int("DB_POOL_TIMEOUT_SECONDS", 10))
+    db_alert_percent: int = field(default_factory=lambda: _int("DB_ALERT_PERCENT", 80))
     # "development" | "test" | "staging" | "production". No default: every process refuses to start
     # without it, so a forgotten variable can never make a server behave like a dev machine.
     app_env: str = field(default_factory=lambda: _env("APP_ENV"))
@@ -223,12 +235,15 @@ def check_database_role(component: str, dsn: str) -> list[str]:
     if role is None:
         return []
     with psycopg.connect(dsn, connect_timeout=10) as conn:
+        timezone = conn.execute("SELECT current_setting('TimeZone')").fetchone()[0]
         superuser, owns, member = conn.execute(
             """SELECT r.rolsuper,
                       EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tableowner = current_user),
                       EXISTS (SELECT 1 FROM pg_roles WHERE rolname = %s) AND pg_has_role(current_user, %s, 'MEMBER')
                FROM pg_roles r WHERE r.rolname = current_user""", (role, role)).fetchone()
     problems = []
+    if timezone != DB_TIMEZONE:
+        problems.append(f"database sessions must use TimeZone {DB_TIMEZONE} for {component} (got {timezone})")
     if superuser:
         problems.append(f"DATABASE_URL must not be a superuser for {component}")
     if owns:
