@@ -103,13 +103,17 @@ export function screenshot(
   page: Page,
   area: string,
   name: string,
-  opts: { fullPage?: boolean } = {},
+  opts: { fullPage?: boolean; png?: boolean } = {},
 ): Promise<Buffer> {
   const prefix = process.env.CI ? "ci" : "local-fresh";
-  return page.screenshot({
-    path: `screenshots/${area}/${prefix}-${name}.jpg`,
-    type: "jpeg",
-    quality: 70,
-    ...opts,
-  });
+  const { png, ...rest } = opts;
+  // PNG for site artwork (converted to WebP once, losslessly sharp); JPEG for everything else.
+  return png
+    ? page.screenshot({ path: `screenshots/${area}/${prefix}-${name}.png`, type: "png", ...rest })
+    : page.screenshot({
+        path: `screenshots/${area}/${prefix}-${name}.jpg`,
+        type: "jpeg",
+        quality: 70,
+        ...rest,
+      });
 }
