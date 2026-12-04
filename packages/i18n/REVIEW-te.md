@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 1961 to review
+## UI strings (packages/i18n/src/te.ts): 1970 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -569,6 +569,11 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `distFrom.remove` | Remove the distance place | దూరం స్థలాన్ని తీసివేయండి | |
 | `distFrom.none` | No places match. Try another name. | సరిపోయే స్థలాలు లేవు. వేరే పేరు ప్రయత్నించండి. | |
 | `distFrom.note` | Used only for this search; nothing is saved. | ఈ వెతుకులాటకు మాత్రమే; ఏదీ సేవ్ చేయబడదు. | |
+| `distFrom.noteSignedIn` | Saved to your account only if you choose Save. | మీరు సేవ్ ఎంచుకుంటేనే మీ ఖాతాలో సేవ్ అవుతుంది. | |
+| `distFrom.save` | Save | సేవ్ చేయండి | |
+| `distFrom.saved` | Saved | సేవ్ అయింది | |
+| `distFrom.yourPlaces` | Your places | మీ ప్రదేశాలు | |
+| `distFrom.removeSaved` | Remove {place} | {place} తీసివేయండి | |
 | `result.photoCount` | 1 / {n} | 1 / {n} | |
 | `result.safety` | Safety {score} | భద్రత {score} | |
 | `result.safetyLabel` | Residents rate safety {score} out of 5 | నివాసితులు భద్రతకు 5కి {score} ఇచ్చారు | |
@@ -755,6 +760,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `room.select` | Select | ఎంచుకోండి | |
 | `room.selected` | Selected | ఎంచుకున్నారు | |
 | `room.fullTag` | Full | నిండింది | |
+| `room.notifyMe` | Notify me | నాకు తెలియజేయండి | |
+| `room.notifyOn` | We'll tell you when a bed is available (up to 3 times). | బెడ్ అందుబాటులోకి వచ్చినప్పుడు మీకు తెలియజేస్తాం (3 సార్లు వరకు). | |
 | `room.perBed` | per bed / month | ఒక్క బెడ్ / నెలకు | |
 | `room.bathAttached` | Attached bathroom | అటాచ్డ్ బాత్రూమ్ | |
 | `room.bathShared` | Shared bathroom | షేర్డ్ బాత్రూమ్ | |
@@ -801,6 +808,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.locality_not_found` | We don't know this locality. | ఈ ప్రాంతం మాకు తెలియదు. | |
 | `error.landmark_not_found` | We don't know this landmark. | ఈ గుర్తు మాకు తెలియదు. | |
 | `error.listing_not_found` | This listing is not available. | ఈ లిస్టింగ్ అందుబాటులో లేదు. | |
+| `error.beds_available` | A bed is available in this room now. Select it to request. | ఈ గదిలో ఇప్పుడు బెడ్ అందుబాటులో ఉంది. ఎంచుకుని అభ్యర్థించండి. | |
+| `error.saved_places_full` | You can save up to 5 places. Remove one first. | మీరు 5 ప్రదేశాల వరకు సేవ్ చేయవచ్చు. ముందుగా ఒకటి తీసివేయండి. | |
 | `error.sort_needs_location` | Choose a locality or landmark to sort by distance. | దూరం ప్రకారం క్రమపరచడానికి ఒక ప్రాంతం లేదా గుర్తు ఎంచుకోండి. | |
 | `error.place_not_found` | That place could not be found. Try a locality name. | ఆ స్థలం కనిపించలేదు. ప్రాంతం పేరుతో ప్రయత్నించండి. | |
 | `error.shortlist_full` | Your shortlist is full. Remove some listings first. | మీ షార్ట్‌లిస్ట్ నిండింది. ముందు కొన్నింటిని తీసివేయండి. | |
@@ -1990,7 +1999,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 | `booking_no_bed` | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. NivasGo యాప్‌లో వేరే బెడ్ ఎంచుకోండి లేదా తిరస్కరించండి. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 67 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 69 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -2030,6 +2039,8 @@ template approved by Meta. Settle the wording here before registering them.
 | `PAYMENT_REFUND_TE` | NivasGo: {property} కోసం మీ {amount} బుకింగ్ మొత్తం మీరు చెల్లించిన ఖాతాకు తిరిగి వస్తోంది. {reason} | |
 | `DISPUTE_RESOLVED_TE` | NivasGo: {property} గురించి మీరు చెప్పిన సమస్యపై: {resolution} | |
 | `DATA_REQUEST_CLOSED_TE` | NivasGo: మీ డేటా అభ్యర్థన ముగిసింది. {outcome} | |
+| `WAITLIST_OPEN_TE` | NivasGo: {property} ({room})లో బెడ్ ఖాళీ అయింది. అది పోకముందే బుక్ చేయమని అభ్యర్థించండి: {link} | |
+| `PUSH_WAITLIST_OPEN_TE` | మీరు అడిగిన బెడ్ ఖాళీ అయింది. అభ్యర్థించడానికి NivasGo తెరవండి. | |
 | `PUSH_VISIT_REQUESTED_TE` | ఎవరో సందర్శన షెడ్యూల్ చేయాలనుకుంటున్నారు. జవాబు ఇవ్వడానికి NivasGo తెరవండి. | |
 | `PUSH_VISIT_TIME_ACCEPTED_TE` | ఒక సందర్శన సమయం అంగీకరించబడింది. వివరాల కోసం NivasGo తెరవండి. | |
 | `PUSH_VISIT_CANCELLED_TE` | ఒక సందర్శన రద్దయింది. వివరాల కోసం NivasGo తెరవండి. | |

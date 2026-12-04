@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { WEB_URL, compose } from "../stack";
-import { en, useEnglish } from "./helpers";
+import { WEB_URL, compose, randomPhone } from "../stack";
+import { en, loginWithOtp, useEnglish } from "./helpers";
 
 // Listing page part C: choosing a room updates the booking panel, the cost box adds up from the room's real
 // rent and deposit, the request link carries the room and date, and the freshness labels.
@@ -74,4 +74,45 @@ test("a listing not confirmed for 7+ days says availability may be out of date",
   await page.goto(`${WEB_URL}/listing/${slug}`);
   await expect(page.getByText(en("listing.outOfDate")).first()).toBeVisible();
   await expect(page.getByText(en("listing.bedsUpdated.today"))).toHaveCount(0);
+});
+
+test("Notify me on a full room: log in, come back, and it is on", async ({ page }) => {
+  // A listed place with confirmed availability where one room type has no bed available (the seed
+  // fills rooms at random, so ask the database which one).
+  const row = compose(
+    "db",
+    "psql",
+    "-U",
+    "postgres",
+    "-d",
+    "nivasgo",
+    "-qtAc",
+    `SELECT p.slug || '|' || ba.sharing FROM properties p
+       JOIN property_vacancy pv ON pv.property_id = p.id
+       JOIN bed_availability ba ON ba.property_id = p.id
+     WHERE p.listed AND pv.last_verified_at > now() - interval '7 days'
+     GROUP BY p.slug, ba.sharing, ba.ac, ba.attached_bath
+     HAVING count(*) FILTER (WHERE ba.status = 'available') = 0
+     ORDER BY p.slug LIMIT 1`,
+  ).trim();
+  expect(row).not.toBe("");
+  const [slug] = row.split("|");
+
+  await page.goto(`${WEB_URL}/listing/${slug}`);
+  const fullCard = page
+    .locator("#rooms li")
+    .filter({ hasText: en("room.fullTag") })
+    .first();
+  await fullCard.getByRole("button", { name: en("room.notifyMe") }).click();
+
+  // Visitors log in first and come back to the rooms.
+  await expect(page).toHaveURL(/\/login\?next=/);
+  await loginWithOtp(page, WEB_URL, randomPhone(), { keepUrl: true });
+  await expect(page).toHaveURL(new RegExp(`/listing/${slug}`));
+  const again = page
+    .locator("#rooms li")
+    .filter({ hasText: en("room.fullTag") })
+    .first();
+  await again.getByRole("button", { name: en("room.notifyMe") }).click();
+  await expect(again.getByRole("status")).toHaveText(en("room.notifyOn"));
 });

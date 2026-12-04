@@ -235,7 +235,15 @@ AUTHORITY_ACCESS_NOTICE_TE = ("NivasGo: {reference} అభ్యర్థన క
                               "ఇద్దరు NivasGo అధికారులు ఆమోదించారు. ప్రశ్నలుంటే ఈ సందేశానికి జవాబు ఇవ్వండి.")
 
 # event -> (category, variables, en, te, email subject en, email subject te)
+# Part A2: "Notify me" on a full room type, when a bed opens (at most 3 notices per request).
+WAITLIST_OPEN_EN = "NivasGo: a bed is available at {property} ({room}). Request to book before it goes: {link}"
+WAITLIST_OPEN_TE = "NivasGo: {property} ({room})లో బెడ్ ఖాళీ అయింది. అది పోకముందే బుక్ చేయమని అభ్యర్థించండి: {link}"
+PUSH_WAITLIST_OPEN_EN = "A bed you asked about is available. Open NivasGo to request it."
+PUSH_WAITLIST_OPEN_TE = "మీరు అడిగిన బెడ్ ఖాళీ అయింది. అభ్యర్థించడానికి NivasGo తెరవండి."
+
 REQUEST_EVENTS = {
+    "waitlist.bed_open": ("bookings", ("property", "room", "link"), WAITLIST_OPEN_EN, WAITLIST_OPEN_TE,
+                          "A bed is available", "బెడ్ ఖాళీ అయింది"),
     "visit.requested": ("owner_ops", ("property", "name", "when"), VISIT_REQUESTED_EN, VISIT_REQUESTED_TE,
                         "New visit request", "కొత్త సందర్శన అభ్యర్థన"),
     "visit.time_accepted": ("owner_ops", ("property", "name", "when"), VISIT_TIME_ACCEPTED_EN, VISIT_TIME_ACCEPTED_TE,
@@ -336,6 +344,7 @@ PUSH_AUTHORITY_ACCESS_NOTICE_TE = "మీకు ఒక ముఖ్యమైన 
 PUSH_PAYMENT_REFUND_EN = "There is an update on a refund. Open NivasGo for the details."
 PUSH_PAYMENT_REFUND_TE = "ఒక వాపసుపై అప్‌డేట్ ఉంది. వివరాల కోసం NivasGo తెరవండి."
 PUSH_TEXT = {
+    "waitlist.bed_open": (PUSH_WAITLIST_OPEN_EN, PUSH_WAITLIST_OPEN_TE),
     "visit.requested": (PUSH_VISIT_REQUESTED_EN, PUSH_VISIT_REQUESTED_TE),
     "visit.time_accepted": (PUSH_VISIT_TIME_ACCEPTED_EN, PUSH_VISIT_TIME_ACCEPTED_TE),
     "visit.cancelled": (PUSH_VISIT_CANCELLED_EN, PUSH_VISIT_CANCELLED_TE),

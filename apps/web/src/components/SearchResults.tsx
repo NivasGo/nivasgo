@@ -14,6 +14,7 @@ import { MapView, type MapCircle, type MapPin } from "@/components/MapView";
 import { SortSelect } from "@/components/SortSelect";
 import { publicClient } from "@/lib/api";
 import { activeFilterCount, searchHref, type SearchQuery } from "@/lib/search";
+import { savedPlaces } from "@/lib/saved-places";
 import { savedIds } from "@/lib/shortlist";
 
 export type Crumb = { href?: string; label: string };
@@ -43,9 +44,10 @@ export async function SearchResults({
   after?: (items: ListingCard[]) => ReactNode;
 }) {
   const client = publicClient();
-  const [{ data, error }, saved] = await Promise.all([
+  const [{ data, error }, saved, places] = await Promise.all([
     searchListings({ client, query: view === "map" ? { ...query, limit: 100 } : query }),
     savedIds(),
+    savedPlaces(),
   ]);
   const code = data ? null : problemCode(error);
   if (strict && (code === "city_not_found" || code === "locality_not_found")) notFound();
@@ -127,7 +129,13 @@ export async function SearchResults({
               {summary && <p className="text-ink-muted">{summary}</p>}
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <DistanceFrom query={query} locale={locale} near={near} fromName={fromName} />
+              <DistanceFrom
+                query={query}
+                locale={locale}
+                near={near}
+                fromName={fromName}
+                saved={places}
+              />
               <SortSelect query={query} locale={locale} near={near} view={view} />
               <Link
                 href={mapHref}

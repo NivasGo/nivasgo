@@ -1,9 +1,11 @@
 "use client";
 
-import { t, type Locale } from "@nivasgo/i18n";
+import type { SavedPlace } from "@nivasgo/api-client";
+import { errorMessage, t, type Locale } from "@nivasgo/i18n";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { removeSavedPlace, saveDistancePlace } from "@/app/search/actions";
 import { Icon } from "@/components/icons";
 import { searchHref, type SearchQuery } from "@/lib/search";
 
@@ -22,18 +24,21 @@ type Place = {
  * "Distance from: Add your office or college" (part B). The person types an office, college or area (the same
  * place search as the home page); a locality or landmark is sent by its slug, a provider place as a point
  * rounded to 3 decimals (~100 m) with its name. Results then show "X km from <place>" and sort by distance.
- * Nothing about it is stored on the server.
+ * Nothing about it is stored on the server, unless a logged-in person saves it (part A2: up to 5 places, listed
+ * here as "Your places"). `saved` is null for visitors.
  */
 export function DistanceFrom({
   query,
   locale,
   near,
   fromName,
+  saved = null,
 }: {
   query: SearchQuery;
   locale: Locale;
   near?: string;
   fromName: string | null;
+  saved?: SavedPlace[] | null;
 }) {
   const router = useRouter();
   const id = useId();
@@ -41,6 +46,8 @@ export function DistanceFrom({
   const [q, setQ] = useState("");
   const [places, setPlaces] = useState<Place[] | null>(null);
   const box = useRef<HTMLDivElement>(null);
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
   const cleared = searchHref({
     ...query,
     from_locality: undefined,
@@ -86,17 +93,6 @@ export function DistanceFrom({
   }, [open]);
 
   const choose = async (p: Place) => {
-    const base = {
-      ...query,
-      from_locality: undefined,
-      from_landmark: undefined,
-      from_lat: undefined,
-      from_lng: undefined,
-      from_name: undefined,
-      sort: "distance" as const,
-      cursor: undefined,
-      near,
-    };
     if (p.kind === "locality" && p.slug)
       return router.push(searchHref({ ...base, from_locality: p.slug }));
     if (p.kind === "landmark" && p.slug)
@@ -120,19 +116,91 @@ export function DistanceFrom({
     );
   };
 
+  const base = {
+    ...query,
+    from_locality: undefined,
+    from_landmark: undefined,
+    from_lat: undefined,
+    from_lng: undefined,
+    from_name: undefined,
+    sort: "distance" as const,
+    cursor: undefined,
+    near,
+  };
+  const savedHref = (p: SavedPlace) =>
+    p.kind === "locality"
+      ? searchHref({ ...base, from_locality: p.locality_slug ?? undefined })
+      : p.kind === "landmark"
+        ? searchHref({ ...base, from_landmark: p.landmark_slug ?? undefined })
+        : searchHref({
+            ...base,
+            from_lat: p.lat ?? undefined,
+            from_lng: p.lng ?? undefined,
+            from_name: p.label,
+          });
+  const isCurrent = (p: SavedPlace) =>
+    p.kind === "locality"
+      ? p.locality_slug === query.from_locality
+      : p.kind === "landmark"
+        ? p.landmark_slug === query.from_landmark
+        : p.lat === query.from_lat && p.lng === query.from_lng;
+  const alreadySaved = saved?.some(isCurrent) ?? false;
+
+  const saveCurrent = () =>
+    start(async () => {
+      setError(null);
+      const r = await saveDistancePlace({
+        city: query.city,
+        label: fromName ?? "",
+        locality: query.from_locality ?? undefined,
+        landmark: query.from_landmark ?? undefined,
+        lat: query.from_lat ?? undefined,
+        lng: query.from_lng ?? undefined,
+      });
+      if (r.ok) router.refresh();
+      else setError(errorMessage(locale, r.code));
+    });
+  const remove = (id: string) =>
+    start(async () => {
+      setError(null);
+      const r = await removeSavedPlace(id);
+      if (r.ok) router.refresh();
+      else setError(errorMessage(locale, r.code));
+    });
+
   if (fromName)
     return (
-      <span className="flex min-h-11 items-center gap-2 rounded-chip border border-ink bg-surface pl-4 text-small">
-        <Icon name="pin" size={16} />
-        <span className="text-ink-muted">{t(locale, "distFrom.label")}:</span>
-        <b className="font-semibold">{fromName}</b>
-        <Link
-          href={cleared}
-          aria-label={t(locale, "distFrom.remove")}
-          className="flex size-11 items-center justify-center rounded-chip text-ink no-underline hover:bg-surface-subtle"
-        >
-          ✕
-        </Link>
+      <span className="flex flex-col gap-1">
+        <span className="flex min-h-11 items-center gap-2 rounded-chip border border-ink bg-surface pl-4 text-small">
+          <Icon name="pin" size={16} />
+          <span className="text-ink-muted">{t(locale, "distFrom.label")}:</span>
+          <b className="font-semibold">{fromName}</b>
+          {saved && !alreadySaved && (
+            <button
+              type="button"
+              disabled={pending}
+              onClick={saveCurrent}
+              className="flex h-11 items-center rounded-chip px-2 font-semibold text-ink underline hover:bg-surface-subtle disabled:opacity-60"
+            >
+              {t(locale, "distFrom.save")}
+            </button>
+          )}
+          {saved && alreadySaved && (
+            <span className="text-small text-ink-muted">{t(locale, "distFrom.saved")}</span>
+          )}
+          <Link
+            href={cleared}
+            aria-label={t(locale, "distFrom.remove")}
+            className="flex size-11 items-center justify-center rounded-chip text-ink no-underline hover:bg-surface-subtle"
+          >
+            ✕
+          </Link>
+        </span>
+        {error && (
+          <span role="alert" className="text-small text-danger">
+            {error}
+          </span>
+        )}
       </span>
     );
 
@@ -154,6 +222,38 @@ export function DistanceFrom({
           id={id}
           className="fixed inset-x-4 z-40 mt-2 flex flex-col gap-2 rounded-card border border-line bg-surface p-3 shadow-float md:absolute md:inset-x-auto md:right-0 md:w-[22rem]"
         >
+          {saved && saved.length > 0 && (
+            <div className="flex flex-col gap-1">
+              <span className="text-label">{t(locale, "distFrom.yourPlaces")}</span>
+              <ul className="flex flex-col">
+                {saved.map((p) => (
+                  <li key={p.id} className="flex items-center">
+                    <Link
+                      href={savedHref(p)}
+                      className="flex min-h-11 flex-1 items-center gap-2 rounded-control px-3 text-ink no-underline hover:bg-surface-subtle"
+                    >
+                      <Icon name={p.kind === "landmark" ? "college" : "pin"} size={16} />
+                      <span className="font-semibold">{p.label}</span>
+                    </Link>
+                    <button
+                      type="button"
+                      disabled={pending}
+                      onClick={() => remove(p.id)}
+                      aria-label={t(locale, "distFrom.removeSaved", { place: p.label })}
+                      className="flex size-11 items-center justify-center rounded-chip text-ink hover:bg-surface-subtle"
+                    >
+                      ✕
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {error && (
+                <p role="alert" className="text-small text-danger">
+                  {error}
+                </p>
+              )}
+            </div>
+          )}
           <label htmlFor={`${id}-q`} className="text-label">
             {t(locale, "distFrom.label")}
           </label>
@@ -191,7 +291,9 @@ export function DistanceFrom({
               ))}
             </ul>
           )}
-          <p className="text-small text-ink-muted">{t(locale, "distFrom.note")}</p>
+          <p className="text-small text-ink-muted">
+            {t(locale, saved ? "distFrom.noteSignedIn" : "distFrom.note")}
+          </p>
         </div>
       )}
     </div>

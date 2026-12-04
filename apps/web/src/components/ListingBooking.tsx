@@ -1,9 +1,19 @@
 "use client";
 
 import type { RoomType } from "@nivasgo/api-client";
-import { bedsAvailableText, formatDayMonth, formatPaise, t, type Locale } from "@nivasgo/i18n";
+import {
+  bedsAvailableText,
+  errorMessage,
+  formatDayMonth,
+  formatPaise,
+  t,
+  type Locale,
+} from "@nivasgo/i18n";
 import Link from "next/link";
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { createContext, useContext, useState, useTransition, type ReactNode } from "react";
+import { notifyMe } from "@/app/listing/[slug]/waitlist-actions";
+import { Icon } from "@/components/icons";
 import { roomTypeText } from "@/components/room-text";
 
 /** A room type's stable key in URLs (the request form preselects it): sharing-ac-bath-rent. */
@@ -33,7 +43,15 @@ function useSelection(): Selection {
 }
 
 /** One card per room type: title, details, price per bed, beds available, Select / Selected. */
-export function RoomChooser({ locale, fresh }: { locale: Locale; fresh: boolean }) {
+export function RoomChooser({
+  locale,
+  fresh,
+  propertyId,
+}: {
+  locale: Locale;
+  fresh: boolean;
+  propertyId?: string;
+}) {
   const { rooms, selected, select } = useSelection();
   return (
     <ul className="grid gap-3 sm:grid-cols-2">
@@ -86,11 +104,66 @@ export function RoomChooser({ locale, fresh }: { locale: Locale; fresh: boolean 
               >
                 {on ? t(locale, "room.selected") : t(locale, "room.select")}
               </button>
+              {full && propertyId && <NotifyMe locale={locale} propertyId={propertyId} room={r} />}
             </div>
           </li>
         );
       })}
     </ul>
+  );
+}
+
+/** "Notify me" on a full room type (part A2): logged-out visitors log in first and come back here. */
+function NotifyMe({
+  locale,
+  propertyId,
+  room,
+}: {
+  locale: Locale;
+  propertyId: string;
+  room: RoomType;
+}) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (done)
+    return (
+      <p role="status" className="text-small font-semibold text-ink">
+        {t(locale, "room.notifyOn")}
+      </p>
+    );
+  return (
+    <>
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() =>
+          start(async () => {
+            setError(null);
+            const r = await notifyMe({
+              propertyId,
+              sharing: room.sharing,
+              ac: room.ac,
+              attachedBath: room.attached_bath,
+            });
+            if (r.ok) setDone(true);
+            else if (r.code === "unauthenticated")
+              router.push(`/login?next=${encodeURIComponent(window.location.pathname)}`);
+            else setError(errorMessage(locale, r.code));
+          })
+        }
+        className="flex h-11 items-center justify-center gap-1.5 rounded-chip border border-line-input bg-surface font-semibold text-ink hover:bg-surface-subtle disabled:opacity-60"
+      >
+        <Icon name="bell" size={18} />
+        {t(locale, "room.notifyMe")}
+      </button>
+      {error && (
+        <p role="alert" className="text-small text-danger">
+          {error}
+        </p>
+      )}
+    </>
   );
 }
 
