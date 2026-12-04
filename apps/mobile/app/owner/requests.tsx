@@ -70,6 +70,7 @@ export default function OwnerRequests() {
         <Txt size="small" tone="muted">
           {item.property_name}
           {item.occupation ? ` · ${item.occupation}` : ""}
+          {` · ${item.ref}`}
         </Txt>
         <Txt size="small">
           {isBooking

@@ -56,6 +56,13 @@ export function PaymentWatcher({ locale, initial }: { locale: Locale; initial: P
   const amount = formatPaise(p.amount_paise);
   const booking = p.purpose === "booking_amount";
   const box = "flex flex-col gap-2 rounded-card p-5";
+  // The readable reference to quote to the owner or support (never the ng_ one in the address bar).
+  const refLine = (
+    <span className="text-small text-ink-muted tabular-nums">
+      {t(locale, "ref.payment", { ref: p.ref })}
+      {p.refund_ref && ` · ${t(locale, "ref.refund", { ref: p.refund_ref })}`}
+    </span>
+  );
 
   if (p.status === "paid" || (p.status === "refunded" && p.refund_status !== "processed")) {
     return (
@@ -72,6 +79,7 @@ export function PaymentWatcher({ locale, initial }: { locale: Locale; initial: P
             {t(locale, "nav.bookings")}
           </Link>
         )}
+        {refLine}
         <BackToApp locale={locale} reference={p.reference} />
       </div>
     );
@@ -80,6 +88,7 @@ export function PaymentWatcher({ locale, initial }: { locale: Locale; initial: P
     return (
       <div className={`${box} bg-surface-subtle`} role="status">
         <b>{t(locale, "payment.refunded", { amount })}</b>
+        {refLine}
       </div>
     );
   }
@@ -93,6 +102,7 @@ export function PaymentWatcher({ locale, initial }: { locale: Locale; initial: P
             {t(locale, "payment.tryAgain")}
           </Link>
         )}
+        {refLine}
         <BackToApp locale={locale} reference={p.reference} />
       </div>
     );
@@ -101,6 +111,7 @@ export function PaymentWatcher({ locale, initial }: { locale: Locale; initial: P
     <div className={`${box} bg-surface-subtle`} role="status" aria-live="polite">
       <b>{t(locale, gaveUp ? "payment.stillWaiting" : "payment.confirming")}</b>
       <span className="text-ink-muted">{t(locale, "payment.dontPayTwice", { amount })}</span>
+      {refLine}
       <BackToApp locale={locale} reference={p.reference} />
     </div>
   );

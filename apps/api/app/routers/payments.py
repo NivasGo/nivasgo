@@ -48,12 +48,15 @@ class OnlinePayments(BaseModel):
 
 class PaymentStatus(BaseModel):
     """Public by reference (an unguessable id from the gateway return URL); no personal data."""
-    reference: str
+    reference: str = Field(description="The unguessable ng_ reference: opens this page; never shown to people")
+    ref: str = Field(description="Readable payment reference (PY-) to show and quote; opens nothing",
+                     examples=["PY-7KQ4XM"])
     purpose: Purpose
     status: OrderStatus
     amount_paise: int
     property: str
     refund_status: Literal["requested", "processing", "processed", "failed"] | None
+    refund_ref: str | None = Field(default=None, description="The latest refund's readable reference (RF-)")
 
 
 # --- tenant: booking amount ----------------------------------------------------------------------
@@ -84,11 +87,12 @@ def payment_status(reference: str, conn: psycopg.Connection = Depends(get_conn, 
     if not reference.startswith("ng_") or len(reference) != 27:
         raise ApiError(404, "payment_not_found")
     row = conn.execute(
-        """SELECT o.reference, o.purpose::text AS purpose, o.status::text AS status, o.amount_paise,
-                  p.name AS property,
-                  (SELECT status FROM refunds r WHERE r.payment_order_id = o.id ORDER BY created_at DESC LIMIT 1)
-                      AS refund_status
-           FROM payment_orders o JOIN properties p ON p.id = o.property_id WHERE o.reference = %s""",
+        """SELECT o.reference, o.ref, o.purpose::text AS purpose, o.status::text AS status, o.amount_paise,
+                  p.name AS property, r.status AS refund_status, r.ref AS refund_ref
+           FROM payment_orders o JOIN properties p ON p.id = o.property_id
+           LEFT JOIN LATERAL (SELECT status, ref FROM refunds WHERE payment_order_id = o.id
+                              ORDER BY created_at DESC LIMIT 1) r ON true
+           WHERE o.reference = %s""",
         (reference,)).fetchone()
     if row is None:
         raise ApiError(404, "payment_not_found")
@@ -220,6 +224,7 @@ class PaymentRow(BaseModel):
     method: Literal["upi", "cash", "bank", "card", "netbanking", "wallet", "other"] | None
     external_ref: str | None
     online: bool
+    payment_ref: str | None = Field(description="Readable reference (PY-) of an online payment")
     resident: str
     room: str
     bed: str
@@ -242,12 +247,14 @@ def property_payments(property_id: UUID, page: PageParams = Depends(page_params)
     after = decode_cursor(page.cursor, scope="property_payments")
     rows = conn.execute(
         """SELECT le.id AS ledger_entry_id, le.stay_id, le.entry_type::text AS entry_type, le.amount_paise, le.method,
-                  le.external_ref, le.payment_order_id IS NOT NULL AS online, le.reason, le.created_at,
+                  le.external_ref, le.payment_order_id IS NOT NULL AS online, po.ref AS payment_ref, le.reason,
+                  le.created_at,
                   res.full_name AS resident, r.label AS room, b.label AS bed, d.number AS document_number,
                   EXISTS (SELECT 1 FROM ledger_entries x WHERE x.reverses_entry_id = le.id) AS reversed
            FROM ledger_entries le JOIN stays s ON s.id = le.stay_id JOIN beds b ON b.id = s.bed_id
            JOIN rooms r ON r.id = b.room_id JOIN residents res ON res.id = s.resident_id
            LEFT JOIN ledger_documents d ON d.ledger_entry_id = le.id
+           LEFT JOIN payment_orders po ON po.id = le.payment_order_id
            WHERE r.property_id = %(p)s
              AND le.entry_type IN ('payment', 'deposit_received', 'deposit_refund', 'reversal')
              AND (%(a)s::bigint IS NULL OR le.id < %(a)s)
@@ -259,10 +266,12 @@ def property_payments(property_id: UUID, page: PageParams = Depends(page_params)
 
 def _document_response(conn, entry_id: int, language: str) -> Response:
     row = conn.execute(
-        """SELECT le.*, d.number, d.kind, d.issued_at, d.seller_legal_name, d.seller_gstin, d.sac_code,
+        """SELECT le.*, coalesce(po.ref, le.external_ref) AS external_ref,  -- online: our PY-, not the gateway id
+                  d.number, d.kind, d.issued_at, d.seller_legal_name, d.seller_gstin, d.sac_code,
                   d.taxable_paise, d.tax_paise, p.name AS property, p.address, res.full_name AS resident,
                   r.label AS room, b.label AS bed
            FROM ledger_entries le JOIN ledger_documents d ON d.ledger_entry_id = le.id
+           LEFT JOIN payment_orders po ON po.id = le.payment_order_id
            JOIN stays s ON s.id = le.stay_id JOIN beds b ON b.id = s.bed_id JOIN rooms r ON r.id = b.room_id
            JOIN properties p ON p.id = r.property_id JOIN residents res ON res.id = s.resident_id
            WHERE le.id = %s""", (entry_id,)).fetchone()
@@ -358,6 +367,7 @@ class RefundIn(BaseModel):
 
 class Refund(BaseModel):
     id: UUID
+    ref: str = Field(description="Readable refund reference (RF-)", examples=["RF-7KQ4XM"])
     amount_paise: int
     reason: str
     status: Literal["requested", "processing", "processed", "failed"]
