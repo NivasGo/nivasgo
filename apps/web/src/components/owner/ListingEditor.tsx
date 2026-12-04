@@ -1,7 +1,13 @@
 "use client";
 
-import type { LocalitySummary, Photo, PropertySettings, VisitHours } from "@nivasgo/api-client";
-import { errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import type {
+  LocalitySummary,
+  OwnerTransitPoint,
+  Photo,
+  PropertySettings,
+  VisitHours,
+} from "@nivasgo/api-client";
+import { errorMessage, formatDistance, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { geocodeAction, ownerOp } from "@/app/owner/actions";
@@ -52,6 +58,7 @@ export function ListingEditor({
   s,
   photos,
   hours,
+  transit,
   localities,
   isOwner,
 }: {
@@ -59,6 +66,7 @@ export function ListingEditor({
   s: PropertySettings;
   photos: Photo[];
   hours: VisitHours;
+  transit: OwnerTransitPoint[];
   localities: LocalitySummary[];
   isOwner: boolean;
 }) {
@@ -670,6 +678,8 @@ export function ListingEditor({
             )}
           </Card>
 
+          <TransitCard locale={locale} propertyId={s.id} points={transit} />
+
           <Card title={tr("tab.rules")}>
             <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
               {RULES.map((r) => (
@@ -841,5 +851,85 @@ function PublishButton({
         </p>
       )}
     </>
+  );
+}
+
+/** Transit points the database measured from the location: the owner can only confirm or hide each one. */
+function TransitCard({
+  locale,
+  propertyId,
+  points,
+}: {
+  locale: Locale;
+  propertyId: string;
+  points: OwnerTransitPoint[];
+}) {
+  const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const review = (landmarkId: string, status: "confirmed" | "hidden") =>
+    start(async () => {
+      const r = await ownerOp({ op: "review_transit", propertyId, landmarkId, status });
+      setError(r.ok ? null : errorMessage(locale, r.code));
+      router.refresh();
+    });
+  return (
+    <Card title={tr("oc.le.transit")}>
+      <p className="text-small text-ink-muted">{tr("oc.le.transitHelp")}</p>
+      {points.length === 0 ? (
+        <p className="text-ink-muted">{tr("oc.le.transitNone")}</p>
+      ) : (
+        <ul className="flex flex-col divide-y divide-line">
+          {points.map((p) => (
+            <li
+              key={p.landmark_id}
+              className="flex flex-wrap items-center justify-between gap-2 py-2"
+            >
+              <span>
+                <span className={p.status === "hidden" ? "text-ink-muted line-through" : ""}>
+                  {(locale === "te" && p.name_te) || p.name} ·{" "}
+                  {formatDistance(locale, p.distance_m)}
+                </span>
+                <span
+                  className={`block text-small ${
+                    p.status === "confirmed"
+                      ? "text-available"
+                      : p.status === "hidden"
+                        ? "text-ink-muted"
+                        : "text-warn-text"
+                  }`}
+                >
+                  {tr(`oc.le.transit.${p.status}`)}
+                </span>
+              </span>
+              <span className="flex flex-wrap gap-2">
+                {p.status !== "confirmed" && (
+                  <button
+                    type="button"
+                    disabled={pending}
+                    className={btn.secondary}
+                    onClick={() => review(p.landmark_id, "confirmed")}
+                  >
+                    {tr(p.status === "hidden" ? "oc.le.transitShow" : "oc.le.transitConfirm")}
+                  </button>
+                )}
+                {p.status !== "hidden" && (
+                  <button
+                    type="button"
+                    disabled={pending}
+                    className={btn.secondary}
+                    onClick={() => review(p.landmark_id, "hidden")}
+                  >
+                    {tr("oc.le.transitHide")}
+                  </button>
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {error && <Alert tone="error">{error}</Alert>}
+    </Card>
   );
 }

@@ -12,5 +12,6 @@ appId: in.nivasgo.app.preview
     timeout: 30000
 - tapOn: ${LISTING}, .*
 - extendedWaitUntil:
-    visible: Schedule visit
+    visible:
+      id: listing-title
     timeout: 30000

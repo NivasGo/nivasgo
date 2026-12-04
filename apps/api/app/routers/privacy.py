@@ -50,7 +50,7 @@ DATA_REQUEST_COLUMNS = "id, kind, status, reason, outcome, requested_at, due_by,
     responses={200: {"description": "JSON file with everything NivasGo holds about you",
                      "content": {"application/json": {"schema": {"type": "string", "format": "binary"}}}}},
 )
-def export_my_data(user: CurrentUser = Depends(require("tenant")),
+def export_my_data(user: CurrentUser = Depends(require("my_data.request")),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Download a copy of your data (DPDP Act). Each download is recorded; at most 5 a day."""
     hit(conn, "data_export", str(user.id), SELF_EXPORT_LIMIT)
@@ -66,7 +66,7 @@ def export_my_data(user: CurrentUser = Depends(require("tenant")),
 
 
 @router.post("/me/data-requests", status_code=201, response_model=DataRequest)
-def request_erasure(body: ErasureIn, user: CurrentUser = Depends(require("tenant")),
+def request_erasure(body: ErasureIn, user: CurrentUser = Depends(require("my_data.request")),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Ask NivasGo to erase your account and personal data. Answered within 30 days. Needs a recent
     "Confirm it's you" (403 reauth_required)."""
@@ -82,7 +82,7 @@ def request_erasure(body: ErasureIn, user: CurrentUser = Depends(require("tenant
 
 
 @router.get("/me/data-requests", response_model=list[DataRequest])
-def my_data_requests(user: CurrentUser = Depends(require("tenant")),
+def my_data_requests(user: CurrentUser = Depends(require("my_data.request")),
                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
     return conn.execute(f"""SELECT {DATA_REQUEST_COLUMNS} FROM data_requests WHERE user_id = %s
                             ORDER BY requested_at DESC LIMIT 50""", (user.id,)).fetchall()
@@ -116,7 +116,7 @@ DISPUTE_SELECT = """SELECT d.id, d.booking_id, p.name AS property, d.kind, d.des
 
 
 @router.post("/bookings/{booking_id}/disputes", status_code=201, response_model=Dispute)
-def report_problem(booking_id: UUID, body: DisputeIn, user: CurrentUser = Depends(require("tenant")),
+def report_problem(booking_id: UUID, body: DisputeIn, user: CurrentUser = Depends(require("disputes.report")),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Report a problem with one of your bookings (booking amount, refund, the PG not matching its
     listing, conduct). One open report per booking."""
@@ -134,7 +134,7 @@ def report_problem(booking_id: UUID, body: DisputeIn, user: CurrentUser = Depend
 
 
 @router.get("/me/disputes", response_model=list[Dispute])
-def my_disputes(user: CurrentUser = Depends(require("tenant")),
+def my_disputes(user: CurrentUser = Depends(require("disputes.report")),
                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
     return conn.execute(DISPUTE_SELECT + " WHERE d.raised_by = %s ORDER BY d.created_at DESC LIMIT 50",
                         (user.id,)).fetchall()

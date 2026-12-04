@@ -14,6 +14,7 @@ import psycopg
 from fastapi import APIRouter, Depends, Response
 from pydantic import BaseModel, Field, model_validator
 
+from app import permissions as perm
 from app.auth import CurrentUser, require
 from app.config import settings
 from app.db import get_conn
@@ -24,7 +25,7 @@ router = APIRouter(tags=["waitlist"])
 MAX_NOTICES = 3
 EXPIRY_DAYS = 60
 # An entry that still counts: under 60 days old and fewer than 3 notices.
-_ACTIVE = f"w.created_at > now() - make_interval(days => {EXPIRY_DAYS}) AND w.notices_sent < {MAX_NOTICES}"
+ACTIVE = f"w.created_at > now() - make_interval(days => {EXPIRY_DAYS}) AND w.notices_sent < {MAX_NOTICES}"
 
 
 class WaitlistIn(BaseModel):
@@ -32,6 +33,8 @@ class WaitlistIn(BaseModel):
     sharing: int = Field(ge=1, le=12)
     ac: bool
     attached_bath: bool
+    rent_paise: int | None = Field(None, gt=0, description="The room type's rent as the listing shows it "
+                                   "(rooms with the same sharing/AC/bath can differ in rent). Omitted: any rent.")
 
 
 class WaitlistEntry(BaseModel):
@@ -42,53 +45,56 @@ class WaitlistEntry(BaseModel):
     sharing: int
     ac: bool
     attached_bath: bool
+    rent_paise: int | None
     notices_sent: int = Field(description="Notices sent so far (at most 3)")
     created_at: datetime
     expires_at: datetime = Field(description="60 days after it was made (or earlier, after the 3rd notice)")
 
 
 _ENTRY = """SELECT w.id, w.property_id, p.name AS property_name, p.slug AS property_slug, w.sharing, w.ac,
-                   w.attached_bath, w.notices_sent, w.created_at,
+                   w.attached_bath, w.rent_paise, w.notices_sent, w.created_at,
                    w.created_at + make_interval(days => 60) AS expires_at
             FROM room_waitlist w JOIN properties p ON p.id = w.property_id"""
 
 
 @router.post("/waitlist", response_model=WaitlistEntry, status_code=201)
-def join_waitlist(body: WaitlistIn, user: CurrentUser = Depends(require("tenant")),
+def join_waitlist(body: WaitlistIn, user: CurrentUser = Depends(require(perm.WAITLIST_JOIN)),
                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """'Notify me' on a room type that is full. Asking again for the same room type is the same request; after it
     expired (60 days, or 3 notices) asking again starts a new one."""
     room = conn.execute(
         """SELECT count(*) FILTER (WHERE ba.status = 'available') AS available, count(*) AS beds
            FROM properties p JOIN bed_availability ba ON ba.property_id = p.id
-           WHERE p.id = %s AND p.listed AND ba.sharing = %s AND ba.ac = %s AND ba.attached_bath = %s""",
-        (body.property_id, body.sharing, body.ac, body.attached_bath)).fetchone()
+           WHERE p.id = %s AND p.listed AND ba.sharing = %s AND ba.ac = %s AND ba.attached_bath = %s
+             AND ba.status <> 'repair' AND (%s::bigint IS NULL OR ba.monthly_rent_paise = %s)""",
+        (body.property_id, body.sharing, body.ac, body.attached_bath, body.rent_paise, body.rent_paise)).fetchone()
     if not room or room["beds"] == 0:
         raise ApiError(404, "listing_not_found")
     if room["available"] > 0:
         raise ApiError(409, "beds_available")
     conn.execute(
-        """INSERT INTO room_waitlist (user_id, property_id, sharing, ac, attached_bath) VALUES (%s, %s, %s, %s, %s)
-           ON CONFLICT (user_id, property_id, sharing, ac, attached_bath) DO UPDATE
+        """INSERT INTO room_waitlist (user_id, property_id, sharing, ac, attached_bath, rent_paise)
+           VALUES (%s, %s, %s, %s, %s, %s)
+           ON CONFLICT ON CONSTRAINT room_waitlist_one_per_room_type DO UPDATE
                SET created_at = now(), notices_sent = 0, was_available = false, last_notified_at = NULL
                WHERE room_waitlist.created_at <= now() - make_interval(days => 60)
                   OR room_waitlist.notices_sent >= 3""",
-        (user.id, body.property_id, body.sharing, body.ac, body.attached_bath))
+        (user.id, body.property_id, body.sharing, body.ac, body.attached_bath, body.rent_paise))
     return conn.execute(
         _ENTRY + " WHERE w.user_id = %s AND w.property_id = %s AND w.sharing = %s AND w.ac = %s "
-                 "AND w.attached_bath = %s",
-        (user.id, body.property_id, body.sharing, body.ac, body.attached_bath)).fetchone()
+                 "AND w.attached_bath = %s AND w.rent_paise IS NOT DISTINCT FROM %s",
+        (user.id, body.property_id, body.sharing, body.ac, body.attached_bath, body.rent_paise)).fetchone()
 
 
 @router.get("/waitlist", response_model=list[WaitlistEntry])
-def my_waitlist(user: CurrentUser = Depends(require("tenant")),
+def my_waitlist(user: CurrentUser = Depends(require(perm.WAITLIST_JOIN)),
                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    return conn.execute(_ENTRY + f" WHERE w.user_id = %s AND {_ACTIVE} ORDER BY w.created_at DESC",
+    return conn.execute(_ENTRY + f" WHERE w.user_id = %s AND {ACTIVE} ORDER BY w.created_at DESC",
                         (user.id,)).fetchall()
 
 
 @router.delete("/waitlist/{entry_id}", status_code=204, response_class=Response)
-def leave_waitlist(entry_id: UUID, user: CurrentUser = Depends(require("tenant")),
+def leave_waitlist(entry_id: UUID, user: CurrentUser = Depends(require(perm.WAITLIST_JOIN)),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     if not conn.execute("DELETE FROM room_waitlist WHERE id = %s AND user_id = %s RETURNING id",
                         (entry_id, user.id)).fetchone():
@@ -104,10 +110,11 @@ def notify_when_beds_open(conn: psycopg.Connection) -> int:
                   coalesce(pv.last_verified_at > now() - make_interval(days => %(fresh)s), false) AS fresh,
                   (SELECT count(*) FROM bed_availability ba
                    WHERE ba.property_id = w.property_id AND ba.sharing = w.sharing AND ba.ac = w.ac
-                     AND ba.attached_bath = w.attached_bath AND ba.status = 'available') AS available
+                     AND ba.attached_bath = w.attached_bath AND ba.status = 'available'
+                     AND (w.rent_paise IS NULL OR ba.monthly_rent_paise = w.rent_paise)) AS available
            FROM room_waitlist w JOIN properties p ON p.id = w.property_id
            JOIN property_vacancy pv ON pv.property_id = p.id
-           WHERE p.listed AND """ + _ACTIVE,
+           WHERE p.listed AND """ + ACTIVE,
         {"fresh": settings.vacancy_fresh_days}).fetchall()
     sent = 0
     for r in rows:
@@ -129,7 +136,7 @@ def notify_when_beds_open(conn: psycopg.Connection) -> int:
 
 def expire_waitlist(conn: psycopg.Connection) -> int:
     """Delete requests that have expired (60 days old, or 3 notices sent): nothing is kept longer than needed."""
-    return conn.execute(f"DELETE FROM room_waitlist w WHERE NOT ({_ACTIVE})").rowcount
+    return conn.execute(f"DELETE FROM room_waitlist w WHERE NOT ({ACTIVE})").rowcount
 
 
 # --- saved "Distance from" places ----------------------------------------------------------------------
@@ -173,14 +180,14 @@ def _float(v: Decimal | None) -> float | None:
 
 
 @router.get("/me/saved-places", response_model=list[SavedPlace])
-def my_saved_places(user: CurrentUser = Depends(require("tenant")),
+def my_saved_places(user: CurrentUser = Depends(require(perm.SAVED_PLACES_MANAGE)),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     return [_place(r) for r in conn.execute(
         "SELECT * FROM saved_places WHERE user_id = %s ORDER BY created_at", (user.id,)).fetchall()]
 
 
 @router.post("/me/saved-places", response_model=SavedPlace, status_code=201)
-def save_place(body: SavedPlaceIn, user: CurrentUser = Depends(require("tenant")),
+def save_place(body: SavedPlaceIn, user: CurrentUser = Depends(require(perm.SAVED_PLACES_MANAGE)),
                conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Save a 'Distance from' place (at most 5). A point is rounded to 3 decimals before it is stored."""
     if conn.execute("SELECT count(*) AS n FROM saved_places WHERE user_id = %s", (user.id,)).fetchone()["n"] >= 5:
@@ -194,7 +201,7 @@ def save_place(body: SavedPlaceIn, user: CurrentUser = Depends(require("tenant")
 
 
 @router.delete("/me/saved-places/{place_id}", status_code=204, response_class=Response)
-def delete_saved_place(place_id: UUID, user: CurrentUser = Depends(require("tenant")),
+def delete_saved_place(place_id: UUID, user: CurrentUser = Depends(require(perm.SAVED_PLACES_MANAGE)),
                        conn: psycopg.Connection = Depends(get_conn, scope="function")):
     if not conn.execute("DELETE FROM saved_places WHERE id = %s AND user_id = %s RETURNING id",
                         (place_id, user.id)).fetchone():
