@@ -25,7 +25,8 @@ test("site artwork: the owner console with demo data", async ({ browser }) => {
   await loginWithOtp(page, WEB_URL, SEED_OWNER_PHONE);
   await expect(page).not.toHaveURL(/\/login/);
   for (const shot of SHOTS) {
-    if (shot.path === "/owner") await page.goto(`${WEB_URL}${shot.path}`, { waitUntil: "networkidle" });
+    if (shot.path === "/owner")
+      await page.goto(`${WEB_URL}${shot.path}`, { waitUntil: "networkidle" });
     else await openOwnerPage(page, shot.path, PLACE);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.waitForLoadState("networkidle");
