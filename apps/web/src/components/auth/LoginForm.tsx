@@ -16,10 +16,15 @@ import {
   CodeField,
   EmailField,
   ErrorNote,
+  FieldError,
   MobileField,
   PasswordField,
+  ResendCode,
   TermsField,
+  fieldFor,
   ui,
+  validMobile,
+  type FieldName,
 } from "@/components/auth/fields";
 
 /**
@@ -47,13 +52,19 @@ export function LoginForm({
   const [askTerms, setAskTerms] = useState(false);
   const [terms, setTerms] = useState(false);
   const [finish, setFinish] = useState<{ token: string } | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ field: FieldName; message: string } | null>(null);
+  const [sentAt, setSentAt] = useState(0);
   const [pending, start] = useTransition();
+  const errorFor = (f: FieldName) => (error?.field === f ? error.message : null);
 
   const fail = (r: ActionResult) => {
     if (r.ok) return;
     if (r.code === "terms_not_accepted") setAskTerms(true);
-    setError(errorMessage(locale, r.code, r.retryAfter));
+    const field = fieldFor(r.code);
+    setError({
+      field: channel === "email" && field === "code" ? "password" : field,
+      message: errorMessage(locale, r.code, r.retryAfter),
+    });
   };
   const go = (to?: string) => {
     router.push(next ?? to ?? (audience === "owner" ? "/owner" : "/"));
@@ -64,8 +75,10 @@ export function LoginForm({
     start(async () => {
       setError(null);
       const r = await sendCodeAction(phone, locale);
-      if (r.ok) setStep("code");
-      else fail(r);
+      if (r.ok) {
+        setStep("code");
+        setSentAt(Date.now());
+      } else fail(r);
     });
 
   const verify = () =>
@@ -119,20 +132,39 @@ export function LoginForm({
       )}
       {channel === "email" ? (
         <>
-          <EmailField locale={locale} value={email} onChange={setEmail} />
-          <PasswordField locale={locale} value={password} onChange={setPassword} />
-          <button type="submit" className={ui.primary} disabled={pending}>
-            {tr("login")}
+          <EmailField locale={locale} value={email} onChange={setEmail} error={errorFor("email")} />
+          <div className="flex flex-col gap-1">
+            <PasswordField locale={locale} value={password} onChange={setPassword} />
+            <FieldError message={errorFor("password")} />
+            <Link
+              href="/forgot-password"
+              className="flex min-h-11 items-center self-end text-small font-semibold"
+            >
+              {tr("password.forgot")}
+            </Link>
+          </div>
+          <button
+            type="submit"
+            className={ui.primary}
+            disabled={pending || !email.includes("@") || !password}
+          >
+            {!email.includes("@")
+              ? tr("auth.need.email")
+              : !password
+                ? tr("auth.need.password")
+                : tr("login")}
           </button>
-          <Link href="/forgot-password" className="flex min-h-11 items-center self-start">
-            {tr("password.forgot")}
-          </Link>
         </>
       ) : step === "id" ? (
         <>
-          <MobileField locale={locale} value={phone} onChange={setPhone} />
-          <button type="submit" className={ui.primary} disabled={pending}>
-            {tr("login.sendOtp")}
+          <MobileField
+            locale={locale}
+            value={phone}
+            onChange={setPhone}
+            error={errorFor("phone")}
+          />
+          <button type="submit" className={ui.primary} disabled={pending || !validMobile(phone)}>
+            {validMobile(phone) ? tr("login.sendOtp") : tr("auth.need.phone")}
           </button>
         </>
       ) : (
@@ -140,12 +172,19 @@ export function LoginForm({
           <p role="status" className="text-small text-ink-muted">
             {tr("login.codeSent", { phone: `+91 ${phone}` })}
           </p>
-          <CodeField locale={locale} value={code} onChange={setCode} />
-          {askTerms && <TermsField locale={locale} checked={terms} onChange={setTerms} />}
+          <CodeField locale={locale} value={code} onChange={setCode} error={errorFor("code")} />
+          {askTerms && (
+            <TermsField
+              locale={locale}
+              checked={terms}
+              onChange={setTerms}
+              error={errorFor("terms")}
+            />
+          )}
           <button type="submit" className={ui.primary} disabled={pending || code.length !== 6}>
-            {tr("login.verify")}
+            {code.length === 6 ? tr("login.verify") : tr("auth.need.code")}
           </button>
-          <div className="flex justify-between text-small">
+          <div className="flex items-center justify-between text-small">
             <button
               type="button"
               className={ui.link}
@@ -156,13 +195,11 @@ export function LoginForm({
             >
               {tr("login.changeNumber")}
             </button>
-            <button type="button" className={ui.link} onClick={send} disabled={pending}>
-              {tr("login.resend")}
-            </button>
+            <ResendCode locale={locale} sentAt={sentAt} onResend={send} disabled={pending} />
           </div>
         </>
       )}
-      <ErrorNote message={error} />
+      <ErrorNote message={errorFor("form")} />
     </form>
   );
 }
