@@ -25,6 +25,12 @@ maestro test apps/mobile/.maestro \
   --test-output-dir "$OUT" \
   --debug-output "$OUT/debug" 2>&1 | redact || status=$?
 
+# The same app at the largest system font size (Settings maximum on Android 14), then back to normal. Runs even
+# if the normal pass failed, so its screenshots are there to look at; its own status counts too.
+adb shell settings put system font_scale 2.0
+maestro test apps/mobile/.maestro/large-font/large-font.yaml   -e SHOT_PREFIX="$PREFIX"   --format junit --output "$OUT/report-large-font.xml"   --test-output-dir "$OUT"   --debug-output "$OUT/debug-large-font" 2>&1 | redact || status=$?
+adb shell settings put system font_scale 1.0
+
 # Screenshots can land in Maestro's own run folder (PLAYBOOK 65); collect them next to the report.
 if [ -d "$HOME/.maestro/tests" ]; then
   find "$HOME/.maestro/tests" -name "$PREFIX-*.png" -exec cp {} "$OUT/" \;

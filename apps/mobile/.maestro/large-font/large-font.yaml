@@ -1,0 +1,40 @@
+# The app at the phone's largest font size (docs/design/FIDELITY.md; overnight plan 2026-12-04 item 5).
+# scripts/ci/maestro-device.sh sets Android's font scale to 2.0 (the largest in Settings on Android 14) before this
+# flow and back to 1.0 after it. The app follows it up to 1.3x (src/type-core.ts, tokens maxFontScale). Logged out:
+# home, search results, a listing and the login screen, each captured for checking clipped or overlapping text.
+# In its own folder so the normal pass (tenant, owner) doesn't run it.
+appId: in.nivasgo.app.preview
+env:
+  LISTING: Orchid House
+---
+- runScript: ../scripts/init.js
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- runFlow:
+    when:
+      visible: .*isn't responding
+    commands:
+      - tapOn: Wait
+- extendedWaitUntil:
+    visible:
+      id: tab-account
+    timeout: 60000
+- takeScreenshot: ${output.shot}-largefont-1-home
+- runFlow:
+    file: ../subflows/open-listing.yaml
+    env:
+      LISTING: ${LISTING}
+- takeScreenshot: ${output.shot}-largefont-3-listing
+- back
+- extendedWaitUntil:
+    visible: ${LISTING}, .*
+    timeout: 30000
+- takeScreenshot: ${output.shot}-largefont-2-search
+- tapOn:
+    id: tab-account
+- extendedWaitUntil:
+    visible: Log in to NivasGo
+    timeout: 30000
+- takeScreenshot: ${output.shot}-largefont-4-login
