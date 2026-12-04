@@ -317,7 +317,12 @@ export default function Search() {
                 </Txt>
               )}
               <View style={s.tools}>
-                <DistanceFrom city={query.city} fromName={page?.from ?? null} onChange={setFrom} />
+                <DistanceFrom
+                  city={query.city}
+                  current={query}
+                  fromName={page?.from ?? null}
+                  onChange={setFrom}
+                />
                 <FilterChip
                   label={`${tr("sort.label")}: ${tr(`sort.${query.sort ?? "relevance"}` as MessageKey)}`}
                   active={false}

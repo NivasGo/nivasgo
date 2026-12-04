@@ -140,6 +140,32 @@ env:
 - tapOn:
     id: sheet-close
 
+# Distance from: choose an area, then Save it to the account (signed in); the pill then says Saved.
+- tapOn:
+    id: distance-from
+- tapOn:
+    id: distance-from-input
+- inputText: Madhapur
+- tapOn:
+    id: distance-place-locality-madhapur
+- extendedWaitUntil:
+    visible:
+      id: distance-from-save
+    timeout: 30000
+- tapOn:
+    id: distance-from-save
+- extendedWaitUntil:
+    visible:
+      id: distance-from-saved
+    timeout: 30000
+- takeScreenshot: ${output.shot}-tenant-8b-distance-saved
+# Remove it from the search again (the saved place stays under "Your places").
+- tapOn: Remove the distance place
+- extendedWaitUntil:
+    visible:
+      id: distance-from
+    timeout: 30000
+
 # Listing: the carousel, title block and key facts; choose another room; Notify me on the full room.
 - scrollUntilVisible:
     element: ${PG}, .*
