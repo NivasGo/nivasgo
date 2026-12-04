@@ -554,7 +554,8 @@ export const runBilling = <ThrowOnError extends boolean = false>(options: Option
 /**
  * Pending Rent
  *
- * Open stays with rent outstanding, highest first. Cursor-paginated.
+ * Open stays with rent outstanding, highest first, for the operator or one of its properties.
+ * Cursor-paginated; `total_paise` covers every page.
  */
 export const pendingRent = <ThrowOnError extends boolean = false>(options?: Options<PendingRentData, ThrowOnError>): RequestResult<PendingRentResponses, PendingRentErrors, ThrowOnError> => (options?.client ?? client).get<PendingRentResponses, PendingRentErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
