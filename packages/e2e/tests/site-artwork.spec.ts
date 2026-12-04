@@ -8,11 +8,13 @@ import { loginWithOtp, openOwnerPage, screenshot, useEnglish } from "./helpers";
 // 1200 × 750, the size the page shows them at (2x on a phone is not needed: they are illustrations).
 
 const PLACE = "Sri Sai Ladies Hostel";
+// The dashboard last: its heading is the greeting, not the property, so it is opened directly once the
+// property pages have picked the place.
 const SHOTS: { name: string; path: string }[] = [
-  { name: "owner-dashboard", path: "/owner" },
   { name: "owner-beds", path: "/owner/beds" },
   { name: "owner-payments", path: "/owner/payments" },
   { name: "owner-residents", path: "/owner/residents" },
+  { name: "owner-dashboard", path: "/owner" },
 ];
 
 test("site artwork: the owner console with demo data", async ({ browser }) => {
@@ -23,7 +25,8 @@ test("site artwork: the owner console with demo data", async ({ browser }) => {
   await loginWithOtp(page, WEB_URL, SEED_OWNER_PHONE);
   await expect(page).not.toHaveURL(/\/login/);
   for (const shot of SHOTS) {
-    await openOwnerPage(page, shot.path, PLACE);
+    if (shot.path === "/owner") await page.goto(`${WEB_URL}${shot.path}`, { waitUntil: "networkidle" });
+    else await openOwnerPage(page, shot.path, PLACE);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.waitForLoadState("networkidle");
     await screenshot(page, "site", shot.name, { png: true });
