@@ -173,7 +173,7 @@ test("listing shows ratings, aspect bars and reviews; search can sort by rating"
   await first.locator("h2 a").click();
   await expect(page).toHaveURL(/\/listing\//);
   const section = page.locator("#reviews");
-  await expect(section.getByRole("heading", { name: en("tab.reviews") })).toBeVisible();
+  await expect(section.getByRole("heading", { name: en("reviews.title") })).toBeVisible();
   await expect(section.getByText(en("review.safety"))).toBeVisible();
   await expect(section.locator("article").first()).toBeVisible();
   await section.scrollIntoViewIfNeeded();

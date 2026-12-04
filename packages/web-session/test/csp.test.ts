@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { contentSecurityPolicy, newNonce, securityHeaders, type CspInput } from "../src/csp";
+import {
+  contentSecurityPolicy,
+  isNoindexPath,
+  newNonce,
+  securityHeaders,
+  webRobotsDisallow,
+  type CspInput,
+} from "../src/csp";
 
 const base: CspInput = {
   nonce: "abc123==",
@@ -90,5 +97,48 @@ describe("static security headers", () => {
     }
     expect(get("admin", "X-Robots-Tag")).toBe("noindex, nofollow");
     expect(get("web", "X-Robots-Tag")).toBeUndefined();
+  });
+});
+
+describe("noindex paths", () => {
+  it("covers private web pages, by whole path segment", () => {
+    for (const p of [
+      "/owner",
+      "/owner/payments",
+      "/owner/login",
+      "/account",
+      "/login",
+      "/signup",
+      "/pay/abc",
+      "/payment/ng_123/checkout",
+      "/bookings",
+      "/reset-password",
+      "/listing/sunrise-pg/request",
+    ]) {
+      expect(isNoindexPath("web", p), p).toBe(true);
+    }
+    for (const p of [
+      "/",
+      "/owners",
+      "/owners/pricing",
+      "/listing/sunrise-pg",
+      "/pg/hyderabad",
+      "/help",
+    ]) {
+      expect(isNoindexPath("web", p), p).toBe(false);
+    }
+  });
+
+  it("covers every admin page, authority pages included", () => {
+    expect(isNoindexPath("admin", "/authority/requests")).toBe(true);
+    expect(isNoindexPath("admin", "/")).toBe(true);
+  });
+
+  it("disallows the same pages in robots.txt without blocking public ones", () => {
+    const lines = webRobotsDisallow();
+    expect(lines).toEqual(
+      expect.arrayContaining(["/owner$", "/owner/", "/account/", "/pay/", "/login$"]),
+    );
+    expect(lines).not.toContain("/owner"); // a bare prefix would also block the public /owners page
   });
 });

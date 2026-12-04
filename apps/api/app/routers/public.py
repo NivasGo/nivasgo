@@ -285,10 +285,17 @@ class SearchAnchor(BaseModel):
     radius_m: int
 
 
+class DistanceFrom(BaseModel):
+    name: str | None
+    name_te: str | None
+
+
 class ListingSearchPage(Page[ListingCard]):
     total_listings: int
     total_available_beds: int
     anchor: SearchAnchor | None
+    distance_from: DistanceFrom | None = Field(
+        default=None, description="The place distances are measured from, when one was chosen")
 
 
 SharingChoice = Annotated[int, Field(ge=1, le=4, description="4 means 4 or more")]
@@ -317,6 +324,12 @@ def search_listings(
     amenities: list[listings.Amenity] = Query(default=[]),
     verified_only: bool = False,
     move_in: date | None = Query(default=None, description="Also beds on notice that are available by then"),
+    from_locality: str | None = Query(default=None, description="Distance from this locality (measures, no filter)"),
+    from_landmark: str | None = Query(default=None, description="Distance from this landmark (office, college)"),
+    from_lat: float | None = Query(default=None, ge=6, le=37,
+                                   description="Distance from a point the person chose (rounded to ~100 m)"),
+    from_lng: float | None = Query(default=None, ge=68, le=98),
+    from_name: str | None = Query(default=None, max_length=80, description="Display name for from_lat/from_lng"),
     confirmed_within_hours: int | None = Query(
         default=None, ge=1, le=168, description="Only listings whose availability was confirmed this recently"),
     sort: listings.Sort = "relevance",
@@ -335,14 +348,25 @@ def search_listings(
             q = None
     anchor = listings.resolve_anchor(conn, city, locality=locality, landmark=landmark, lat=lat, lng=lng,
                                      radius_km=radius_km)
+    dist_from = None
+    if from_locality or from_landmark:
+        dist_from = listings.resolve_anchor(conn, city, locality=from_locality, landmark=from_landmark,
+                                            lat=None, lng=None, radius_km=None)
+    elif from_lat is not None or from_lng is not None:
+        if from_lat is None or from_lng is None:
+            raise ApiError(422, "location_incomplete")
+        # Rounded before use: the point is never more precise than ~100 m (it may be someone's office).
+        dist_from = listings.Anchor("near", round(from_lat, 3), round(from_lng, 3), 0,
+                                    name=(from_name or "").strip() or None)
     f = listings.SearchFilters(
         city=city, anchor=anchor, q=q, gender=gender, kind=kind, rent_min_paise=rent_min_paise,
         rent_max_paise=rent_max_paise, sharing=sorted(set(sharing)), ac=ac, attached_bath=attached_bath,
         food=food, veg_only=veg_only, amenities=sorted(set(amenities)), verified_only=verified_only,
-        move_in=move_in, confirmed_within_hours=confirmed_within_hours, sort=sort)
+        move_in=move_in, confirmed_within_hours=confirmed_within_hours, dist_from=dist_from, sort=sort)
     result = listings.search(conn, f, cursor=page.cursor, limit=page.limit)
     result["anchor"] = ({"kind": anchor.kind, "name": anchor.name, "name_te": anchor.name_te,
                          "radius_m": anchor.radius_m} if anchor else None)
+    result["distance_from"] = ({"name": dist_from.name, "name_te": dist_from.name_te} if dist_from else None)
     return result
 
 
@@ -387,8 +411,18 @@ class CctvCheck(BaseModel):
     cameras_working: int
 
 
+class VerificationState(BaseModel):
+    kind: Literal["police_registration", "trade_licence", "fssai", "fire_noc", "building_approval"]
+    status: Literal["valid", "expiring", "expired", "unverified", "missing"] = Field(
+        description="expired: shown as Renewal pending; unverified/missing: not checked yet")
+    valid_until: date | None
+
+
 class Verification(BaseModel):
     checks: list[VerificationCheck] = Field(description="Verified, unexpired documents only")
+    all_checks: list[VerificationState] = Field(
+        default_factory=list, description="Every required check with its state (food licence only with meals)")
+    checked_at: datetime | None = Field(default=None, description="When NivasGo last checked a document or CCTV")
     cctv: CctvCheck | None
 
 

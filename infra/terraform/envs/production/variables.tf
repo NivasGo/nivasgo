@@ -215,3 +215,9 @@ variable "alb_deletion_protection" {
   type    = bool
   default = true
 }
+
+variable "origin_shared_secret" {
+  description = "X-Origin-Auth value Cloudflare adds (edge module). Pass as TF_VAR_origin_shared_secret; never in a tfvars file in git. Same value as ORIGIN_SHARED_SECRET in Secrets Manager (production and staging)."
+  type        = string
+  sensitive   = true
+}

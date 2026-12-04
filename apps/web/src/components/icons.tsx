@@ -27,6 +27,7 @@ export type IconName =
   | "camera"
   | "warden"
   | "pin"
+  | "bell"
   | "bolt"
   | "clock"
   | "check"
@@ -119,6 +120,7 @@ const PATHS: Record<IconName, ReactNode> = {
       <circle cx="12" cy="9" r="2.5" />
     </>
   ),
+  bell: <path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2Zm4 4h4" />,
   bolt: <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />,
   clock: (
     <>

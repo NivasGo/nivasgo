@@ -245,3 +245,44 @@ resource "aws_cloudwatch_metric_alarm" "malware_found" {
   alarm_actions       = local.alarm_actions
   depends_on          = [aws_cloudwatch_log_metric_filter.security_events]
 }
+
+# --- Database connections (apps/api/app/ops.py) ----------------------------------------------------------------
+# The API logs `ops_event {"event": "db_pool_high", ...}` when its pool is at DB_ALERT_PERCENT (80%) of DB_POOL_MAX
+# or requests wait for a connection; the worker logs "db_connections_high" when the whole database is at 80% of
+# max_connections (every process counts there). At most one line a minute per process. Runbook:
+# docs/runbooks/go-live-config.md, "Database connections".
+
+locals {
+  ops_events = { "api-db_pool_high" = "api", "worker-db_connections_high" = "worker" }
+}
+
+resource "aws_cloudwatch_log_metric_filter" "ops_events" {
+  for_each       = local.ops_events
+  name           = "${var.name}-ops-${each.key}"
+  log_group_name = aws_cloudwatch_log_group.this[each.value].name
+  pattern        = "\"ops_event\" \"${split("-", each.key)[1]}\""
+
+  metric_transformation {
+    namespace     = "NivasGo/${var.environment}/Ops"
+    name          = split("-", each.key)[1]
+    value         = "1"
+    default_value = "0"
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "db_connections" {
+  for_each            = { for k, v in local.ops_events : split("-", k)[1] => v }
+  alarm_name          = "${var.name}-ops-${each.key}"
+  alarm_description   = each.key == "db_pool_high" ? "An API task's database pool is 80% used or requests are waiting for a connection (503 service_busy). Raise DB_POOL_MAX within the budget or add API tasks." : "The database is at 80% of max_connections. Lower DB_POOL_MAX or API max tasks, or move to a bigger instance class."
+  namespace           = "NivasGo/${var.environment}/Ops"
+  metric_name         = each.key
+  statistic           = "Sum"
+  period              = 300
+  evaluation_periods  = 1
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  threshold           = 1
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = local.alarm_actions
+  ok_actions          = local.alarm_actions
+  depends_on          = [aws_cloudwatch_log_metric_filter.ops_events]
+}

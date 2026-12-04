@@ -2,7 +2,10 @@ import { Tabs } from "expo-router";
 import { useLocale } from "@/locale";
 import { color, font } from "@/theme";
 
-/** Tenant mode: Home · Search · Shortlist · Account (docs/design layout: bottom navigation). */
+/**
+ * Tenant mode: Home · Search · Shortlist · Account (docs/design layout: bottom navigation). The tab test ids
+ * are for the device tests (apps/mobile/.maestro).
+ */
 export default function TabsLayout() {
   const { locale, tr } = useLocale();
   return (
@@ -17,11 +20,26 @@ export default function TabsLayout() {
         tabBarItemStyle: { justifyContent: "center" },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: tr("nav.home") }} />
-      <Tabs.Screen name="search" options={{ title: tr("nav.search") }} />
-      <Tabs.Screen name="bookings" options={{ title: tr("nav.bookings") }} />
-      <Tabs.Screen name="shortlist" options={{ title: tr("nav.saved") }} />
-      <Tabs.Screen name="account" options={{ title: tr("nav.account") }} />
+      <Tabs.Screen
+        name="index"
+        options={{ title: tr("nav.home"), tabBarButtonTestID: "tab-index" }}
+      />
+      <Tabs.Screen
+        name="search"
+        options={{ title: tr("nav.search"), tabBarButtonTestID: "tab-search" }}
+      />
+      <Tabs.Screen
+        name="bookings"
+        options={{ title: tr("nav.bookings"), tabBarButtonTestID: "tab-bookings" }}
+      />
+      <Tabs.Screen
+        name="shortlist"
+        options={{ title: tr("nav.saved"), tabBarButtonTestID: "tab-shortlist" }}
+      />
+      <Tabs.Screen
+        name="account"
+        options={{ title: tr("nav.account"), tabBarButtonTestID: "tab-account" }}
+      />
     </Tabs>
   );
 }

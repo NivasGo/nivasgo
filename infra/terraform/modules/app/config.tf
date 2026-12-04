@@ -8,7 +8,8 @@
 locals {
   # id => env var name, whether every API-image task needs it (core), and which tasks get it.
   #   consumers: "app" = api, worker, jobs and migrate (the startup check needs the same settings
-  #   everywhere); "api", "worker" (worker + jobs), "migrate" = only those; "none" = stored, not injected.
+  #   everywhere); "api", "worker" (worker + jobs), "migrate" = only those; "next" = web and admin;
+  #   "none" = stored, not injected.
   secret_catalog = {
     "database-url-api"          = { env = "DATABASE_URL", core = true, consumers = "api", note = "postgresql://nivasgo_api_login:...@<rds>/nivasgo?sslmode=require" }
     "database-url-worker"       = { env = "DATABASE_URL", core = true, consumers = "worker", note = "postgresql://nivasgo_worker_login:...@<rds>/nivasgo?sslmode=require" }
@@ -34,6 +35,7 @@ locals {
     "razorpay-webhook-secret"   = { env = "RAZORPAY_WEBHOOK_SECRET", core = false, consumers = "app", note = "PAYMENTS_PROVIDER=razorpay" }
     "cashfree-secret-key"       = { env = "CASHFREE_SECRET_KEY", core = false, consumers = "app", note = "PAYMENTS_PROVIDER=cashfree" }
     "payments-simulated-secret" = { env = "PAYMENTS_SIMULATED_SECRET", core = false, consumers = "app", note = "staging with ALLOW_SIMULATED_PAYMENTS only; never production" }
+    "origin-shared-secret"      = { env = "ORIGIN_SHARED_SECRET", core = true, consumers = "next", note = "48+ random chars; the same value as the Cloudflare Transform Rule (edge module, origin_shared_secret)" }
   }
 
   injected_secret_ids = toset([
@@ -45,6 +47,10 @@ locals {
   app_secret_env = {
     for id in local.injected_secret_ids : local.secret_catalog[id].env => aws_secretsmanager_secret.this[id].arn
     if local.secret_catalog[id].consumers == "app"
+  }
+  next_secret_env = {
+    for id in local.injected_secret_ids : local.secret_catalog[id].env => aws_secretsmanager_secret.this[id].arn
+    if local.secret_catalog[id].consumers == "next"
   }
 
   # --- SSM settings ---------------------------------------------------------------------------------
@@ -79,7 +85,6 @@ locals {
       APP_ENV                = var.environment
       WEB_BASE_URL           = "https://${var.hostnames.web}"
       API_URL                = "http://api.${aws_service_discovery_private_dns_namespace.this.name}:8000"
-      CLIENT_IP_HEADER       = "cf-connecting-ip" # set by Cloudflare; the ALB accepts only Cloudflare
       S3_PUBLIC_ENDPOINT_URL = var.storage.s3_endpoint_url
       MEDIA_PUBLIC_BASE_URL  = var.storage.media_public_base_url
     },
@@ -128,7 +133,7 @@ locals {
     api     = merge(local.ssm_env.api, local.app_secret_env, { DATABASE_URL = aws_secretsmanager_secret.this["database-url-api"].arn })
     worker  = merge(local.ssm_env.api, local.app_secret_env, { DATABASE_URL = aws_secretsmanager_secret.this["database-url-worker"].arn })
     migrate = merge(local.ssm_env.api, local.app_secret_env, { MIGRATION_DATABASE_URL = aws_secretsmanager_secret.this["migration-database-url"].arn })
-    web     = local.ssm_env.web
-    admin   = local.ssm_env.admin
+    web     = merge(local.ssm_env.web, local.next_secret_env)
+    admin   = merge(local.ssm_env.admin, local.next_secret_env)
   }
 }

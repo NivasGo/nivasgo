@@ -72,7 +72,7 @@ class PendingRentRow(BaseModel):
 
 
 class PendingRentPage(Page[PendingRentRow]):
-    pass
+    total_paise: int = Field(description="Pending rent of every row on every page (show this, never a client-side sum)")
 
 
 def ledger_entry(row: dict) -> dict:
@@ -159,9 +159,11 @@ def run_billing(body: BillingRunIn, user: CurrentUser = Depends(require("owner")
 
 
 @router.get("/pending-rent", response_model=PendingRentPage)
-def pending_rent(page: PageParams = Depends(page_params), user: CurrentUser = Depends(require(*OPS)),
+def pending_rent(page: PageParams = Depends(page_params), property_id: UUID | None = None,
+                 user: CurrentUser = Depends(require(*OPS)),
                  conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Open stays with rent outstanding, highest first. Cursor-paginated."""
+    """Open stays with rent outstanding, highest first, for the operator or one of its properties.
+    Cursor-paginated; `total_paise` covers every page."""
     after = decode_cursor(page.cursor, scope="pending_rent")
     rows = conn.execute(
         """SELECT s.id AS stay_id, p.name AS property, r.label AS room, b.label AS bed,
@@ -170,11 +172,19 @@ def pending_rent(page: PageParams = Depends(page_params), user: CurrentUser = De
            JOIN beds b ON b.id = s.bed_id JOIN rooms r ON r.id = b.room_id
            JOIN properties p ON p.id = r.property_id JOIN residents res ON res.id = s.resident_id
            WHERE p.operator_id = %(op)s AND s.move_out_date IS NULL AND sb.rent_outstanding_paise > 0
+             AND (%(prop)s::uuid IS NULL OR p.id = %(prop)s)
              AND (%(a_amt)s::bigint IS NULL OR (sb.rent_outstanding_paise, s.id) < (%(a_amt)s, %(a_id)s::uuid))
            ORDER BY sb.rent_outstanding_paise DESC, s.id DESC
            LIMIT %(n)s""",
-        {"op": active_operator(user), "a_amt": after[0] if after else None, "a_id": after[1] if after else None,
-         "n": page.limit + 1},
+        {"op": active_operator(user), "prop": property_id, "a_amt": after[0] if after else None,
+         "a_id": after[1] if after else None, "n": page.limit + 1},
     ).fetchall()
+    total = conn.execute(
+        """SELECT coalesce(sum(sb.rent_outstanding_paise), 0)::bigint AS total FROM stay_balances sb
+           JOIN stays s ON s.id = sb.stay_id JOIN beds b ON b.id = s.bed_id JOIN rooms r ON r.id = b.room_id
+           JOIN properties p ON p.id = r.property_id
+           WHERE p.operator_id = %s AND s.move_out_date IS NULL AND sb.rent_outstanding_paise > 0
+             AND (%s::uuid IS NULL OR p.id = %s)""",
+        (active_operator(user), property_id, property_id)).fetchone()["total"]
     return make_page(rows, page.limit, scope="pending_rent",
-                     key=lambda r: [r["rent_outstanding_paise"], str(r["stay_id"])])
+                     key=lambda r: [r["rent_outstanding_paise"], str(r["stay_id"])]) | {"total_paise": int(total)}

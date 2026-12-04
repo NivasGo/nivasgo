@@ -41,6 +41,9 @@ type Props = {
   rescheduleVisitId?: string;
   /** Not logged in: offer "Log in" or "Continue as guest". */
   guest?: { loginHref: string };
+  /** From the listing page's booking panel: the chosen room type (roomKey) and move-in date. */
+  initialRoomKey?: string;
+  initialMoveIn?: string;
 };
 
 const istDay = (iso: string) =>
@@ -69,7 +72,16 @@ export function RequestForm(p: Props) {
 
   // booking
   const bookable = p.rooms.filter((r) => (r.available_beds ?? 0) > 0);
-  const [room, setRoom] = useState(0);
+  const [room, setRoom] = useState(() =>
+    Math.max(
+      0,
+      bookable.findIndex(
+        (r) =>
+          `${r.sharing}-${r.ac ? 1 : 0}-${r.attached_bath ? 1 : 0}-${r.rent_paise}` ===
+          p.initialRoomKey,
+      ),
+    ),
+  );
   // Move-in window: today .. today + 90 days (IST calendar dates), fixed when the form opens.
   const [[today, max]] = useState(() => {
     const day = (d: Date) =>
@@ -77,7 +89,9 @@ export function RequestForm(p: Props) {
     const now = new Date();
     return [day(now), day(new Date(now.getTime() + 90 * 86_400_000))] as const;
   });
-  const [moveIn, setMoveIn] = useState(today);
+  const [moveIn, setMoveIn] = useState(
+    p.initialMoveIn && p.initialMoveIn >= today && p.initialMoveIn <= max ? p.initialMoveIn : today,
+  );
   const [stay, setStay] = useState<1 | 3 | 6 | 12>(6);
   const [occupation, setOccupation] = useState("");
   const [employer, setEmployer] = useState("");

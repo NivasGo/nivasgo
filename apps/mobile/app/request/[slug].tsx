@@ -372,6 +372,7 @@ export default function RequestScreen() {
             <View style={s.switchRow}>
               <Txt style={{ flex: 1 }}>{tr("book.consent")}</Txt>
               <Switch
+                testID="book-consent"
                 value={consent}
                 onValueChange={setConsent}
                 accessibilityLabel={tr("book.consent")}
@@ -438,6 +439,7 @@ export default function RequestScreen() {
                 : tr("requestToBook")
           }
           onPress={submit}
+          testID="request-submit"
           disabled={
             busy || (tab === "visit" ? !slot : !chosen) || (!user && g.sent && g.code.length !== 6)
           }

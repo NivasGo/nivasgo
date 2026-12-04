@@ -1,7 +1,7 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Locale, MessageKey } from "@nivasgo/i18n";
+import { REFUND_DAYS_TEXT, type Locale, type MessageKey } from "@nivasgo/i18n";
 import type { IconName } from "@/components/icons";
 
 /**
@@ -91,7 +91,8 @@ export async function articleSource(locale: Locale, slug: string): Promise<strin
   if (!ARTICLES.includes(slug)) return null; // never a path from the URL that is not a known article
   for (const lang of locale === "te" ? ["te", "en"] : ["en"]) {
     try {
-      return await readFile(join(ROOT, lang, `${slug}.mdx`), "utf8");
+      const text = await readFile(join(ROOT, lang, `${slug}.mdx`), "utf8");
+      return text.replaceAll("{refundDays}", REFUND_DAYS_TEXT[lang as Locale]);
     } catch {
       // fall through to English
     }

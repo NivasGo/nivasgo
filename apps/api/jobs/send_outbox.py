@@ -1,7 +1,5 @@
 """Notification worker: delivers notifications_outbox through the configured channel adapters, scans uploads for
-malware (jobs/scan_uploads.py, in a thread) and runs periodic jobs: request expiry and authority request
-expiry (every minute), availability reminders to owners (hourly, jobs/vacancy_ping.py), cleanup and the
-monthly transparency report (every 10 minutes; the report is published once, on the 1st). Locally all
+malware (jobs/scan_uploads.py, in a thread) and runs the periodic jobs listed in PERIODIC below. Locally all
 adapters are dev adapters (log / Mailpit).
 
     python -m jobs.send_outbox          # one pass
@@ -11,24 +9,66 @@ import logging
 import os
 import threading
 import time
+from collections.abc import Callable
 
 import psycopg
 from psycopg.rows import dict_row
 
-from app import authority
+from app import authority, ops
 from app.config import require_startup_settings, settings
 from app.logging_setup import configure_logging
 from app.notifications.adapters import build_adapters
 from app.notifications.service import drain
 from app.payments import reconcile
 from app.requests import expire_due
+from app.routers import waitlist
 from jobs import cleanup, scan_uploads, vacancy_ping
 
 log = logging.getLogger("jobs.send_outbox")
-CLEANUP_EVERY_SECONDS = 600
-EXPIRY_EVERY_SECONDS = 60
-RECONCILE_EVERY_SECONDS = 300
-REMIND_EVERY_SECONDS = 3600
+APPLICATION_NAME = "nivasgo-worker"  # shows in pg_stat_activity, so connection counts can be told apart
+
+
+def _transparency(conn: psycopg.Connection) -> None:
+    if month := authority.publish_transparency(conn):  # on the 1st: last month's report
+        log.info("transparency report published for %s", month)
+
+
+def _reconcile(conn: psycopg.Connection) -> None:
+    counts = reconcile(conn)  # missed webhooks, stale orders/links, refund retries
+    if any(counts.values()):
+        log.info("payments reconciled: %s", counts)
+
+
+# Everything the worker consumes besides the outbox, in the order it runs: (name, every N seconds, job).
+# tests/test_worker_queues.py lists these; a job that exists but is not here would never run.
+PERIODIC: list[tuple[str, int, Callable[[psycopg.Connection], object]]] = [
+    ("request_expiry", 60, expire_due),  # visits/bookings past their reply-by time, unpaid holds
+    ("authority_expiry", 60, authority.expire),  # undecided authority requests, ended access windows
+    ("db_connections", 60, ops.check_database),  # ops_event at DB_ALERT_PERCENT of max_connections
+    ("payments_reconcile", 300, _reconcile),
+    ("availability_reminders", 3600, vacancy_ping.remind),  # deduped per property, person, week
+    ("waitlist_notices", 300, waitlist.notify_when_beds_open),  # "Notify me": at most 3 per request
+    ("waitlist_expiry", 300, waitlist.expire_waitlist),
+    ("cleanup", 600, cleanup.run),  # expired codes, tokens, rate-limit rows; retention deletes
+    ("transparency_report", 600, _transparency),  # published once, on the 1st
+]
+
+
+def run_due(conn: psycopg.Connection, last: dict[str, float], now: float) -> None:
+    """Run each periodic job whose interval has passed, each in its own transaction: one job failing never
+    stops the others or the outbox (OTPs keep going out)."""
+    for name, every, job in PERIODIC:
+        if now - last.get(name, float("-inf")) <= every:
+            continue
+        last[name] = now
+        try:
+            job(conn)
+            conn.commit()
+        except psycopg.OperationalError:
+            raise  # the database is gone: the loop waits and reconnects
+        except Exception as e:  # noqa: BLE001
+            conn.rollback()
+            log.warning("worker job %s failed: %s", name, type(e).__name__)
 
 
 def main(loop: bool = False) -> None:
@@ -36,38 +76,13 @@ def main(loop: bool = False) -> None:
     adapters = build_adapters(settings)
     if loop:  # malware scanning of uploads, in its own thread so it never delays an OTP
         threading.Thread(target=scan_uploads.loop, name="scan_uploads", daemon=True).start()
-    last_cleanup = 0.0
-    last_expiry = 0.0
-    last_reconcile = 0.0
-    last_remind = float("-inf")  # first pass runs it (monotonic() can be small on a fresh machine)
+    last: dict[str, float] = {}  # first pass runs every job (monotonic() can be small on a fresh machine)
     while True:
         try:
-            with psycopg.connect(settings.database_url, row_factory=dict_row) as conn:
-                if time.monotonic() - last_expiry > EXPIRY_EVERY_SECONDS:
-                    expire_due(conn)  # visits/bookings past their reply-by time, unpaid holds
-                    authority.expire(conn)  # undecided authority requests, ended access windows
-                    conn.commit()
-                    last_expiry = time.monotonic()
-                if time.monotonic() - last_reconcile > RECONCILE_EVERY_SECONDS:
-                    counts = reconcile(conn)  # missed webhooks, stale orders/links, refund retries
-                    if any(counts.values()):
-                        log.info("payments reconciled: %s", counts)
-                    last_reconcile = time.monotonic()
-                if time.monotonic() - last_remind > REMIND_EVERY_SECONDS:
-                    last_remind = time.monotonic()
-                    try:  # availability reminders (deduped per property, person, week)
-                        vacancy_ping.remind(conn)
-                        conn.commit()
-                    except Exception as e:  # noqa: BLE001  never let a reminder stop OTPs going out
-                        conn.rollback()
-                        log.warning("availability reminders failed: %s", type(e).__name__)
+            with psycopg.connect(settings.database_url, row_factory=dict_row,
+                                 application_name=APPLICATION_NAME) as conn:
+                run_due(conn, last, time.monotonic())
                 sent = drain(conn, adapters)
-                if time.monotonic() - last_cleanup > CLEANUP_EVERY_SECONDS:
-                    cleanup.run(conn)
-                    if month := authority.publish_transparency(conn):  # on the 1st: last month's report
-                        log.info("transparency report published for %s", month)
-                    conn.commit()
-                    last_cleanup = time.monotonic()
         except psycopg.OperationalError as e:  # DB restarting: wait and retry
             log.warning("database unavailable: %s", type(e).__name__)
             sent = 0
