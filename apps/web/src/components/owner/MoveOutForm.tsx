@@ -84,7 +84,7 @@ export function MoveOutForm({
         )}
         {rows.map((r) => (
           <div key={r.key} className="flex flex-col gap-2 rounded-card border border-line p-3">
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_160px]">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_10rem]">
               <label className="flex flex-col gap-1">
                 <span className="font-medium">{tr("oc.mo.reason")}</span>
                 <input
@@ -137,7 +137,7 @@ export function MoveOutForm({
       </section>
       <aside
         aria-labelledby="set"
-        className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 sm:p-5 xl:w-[360px]"
+        className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 sm:p-5 xl:w-[22.5rem]"
       >
         <h2 id="set" className="type-h3">
           {tr("oc.mo.settlement")}

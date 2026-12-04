@@ -2,10 +2,18 @@
 
 import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { KINDS } from "@/lib/kinds";
 import { AMENITY_FILTERS, searchHref, type SearchQuery } from "@/lib/search";
 
-type Props = { query: SearchQuery; locale: Locale; activeCount: number; near?: string };
+type Props = {
+  query: SearchQuery;
+  locale: Locale;
+  activeCount: number;
+  near?: string;
+  /** Button text ("More filters" on the results page); the count of active filters is added. */
+  label?: string;
+};
 
 /**
  * Search filters. Desktop: a sidebar that applies each change at once. Phones: a "Filters · N"
@@ -16,7 +24,7 @@ export function FiltersSidebar(props: Props) {
   return (
     <aside
       aria-label={t(props.locale, "filters.title")}
-      className="hidden w-[248px] shrink-0 self-start rounded-card border border-line bg-surface p-4 lg:block"
+      className="hidden w-[15.5rem] shrink-0 self-start rounded-card border border-line bg-surface p-4 lg:block"
     >
       <FilterForm {...props} autoApply />
     </aside>
@@ -25,13 +33,13 @@ export function FiltersSidebar(props: Props) {
 
 export function FiltersButton(props: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const { locale, activeCount } = props;
+  const { locale, activeCount, label } = props;
   return (
     <>
       <button
         type="button"
         onClick={() => dialog.current?.showModal()}
-        className="flex h-11 items-center gap-2 rounded-control border border-line-input bg-surface px-3"
+        className="flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-chip border border-line-input bg-surface px-4 font-semibold"
       >
         <svg
           width="16"
@@ -44,9 +52,13 @@ export function FiltersButton(props: Props) {
         >
           <path d="M4 6h16M7 12h10M10 18h4" />
         </svg>
-        {activeCount
-          ? t(locale, "filters.count", { count: activeCount })
-          : t(locale, "filters.title")}
+        {label
+          ? activeCount
+            ? `${label} · ${activeCount}`
+            : label
+          : activeCount
+            ? t(locale, "filters.count", { count: activeCount })
+            : t(locale, "filters.title")}
       </button>
       <dialog
         ref={dialog}
@@ -96,6 +108,28 @@ function FilterForm({
     if (rentMax === rupees(seen.rent_max_paise)) setRentMax(rupees(query.rent_max_paise));
   }
   const [rentError, setRentError] = useState(false);
+  // In the phone sheet the button says how many places the chosen filters show ("Show 12 places").
+  const [count, setCount] = useState<number | null>(null);
+  useEffect(() => {
+    if (autoApply) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const href = searchHref({ ...q, cursor: undefined, near });
+        const r = await fetch(`/api/listings-count${href.slice(href.indexOf("?"))}`, {
+          signal: controller.signal,
+        });
+        const data = (await r.json()) as { count: number | null };
+        setCount(data.count);
+      } catch {
+        /* offline or aborted: the button keeps its plain label */
+      }
+    }, 250);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [q, autoApply, near]);
   const [pending, start] = useTransition();
 
   const apply = (next: SearchQuery) => {
@@ -193,29 +227,54 @@ function FilterForm({
           {t(locale, "audience.any")}
         </label>
       </fieldset>
+      <fieldset>
+        <legend className={legend}>{t(locale, "filters.type")}</legend>
+        {KINDS.map((k) => (
+          <label key={k} className={row}>
+            <input
+              type="radio"
+              name={`${id}-kind`}
+              className={box}
+              checked={q.kind === k}
+              onChange={() => change({ kind: k })}
+            />
+            {t(locale, `kind.${k}`)}
+          </label>
+        ))}
+        <label className={row}>
+          <input
+            type="radio"
+            name={`${id}-kind`}
+            className={box}
+            checked={!q.kind}
+            onChange={() => change({ kind: undefined })}
+          />
+          {t(locale, "filters.anyType")}
+        </label>
+      </fieldset>
       <fieldset className="flex flex-col gap-2">
         <legend className={legend}>{t(locale, "filters.rent")}</legend>
         <div className="flex gap-2">
           <input
             aria-label={t(locale, "filters.rentMin")}
-            placeholder={t(locale, "filters.rentMin")}
+            placeholder={t(locale, "filters.rentMinShort")}
             inputMode="numeric"
             value={rentMin}
             onChange={(e) => setRentMin(e.target.value.replace(/[^\d]/g, ""))}
             onBlur={() => autoApply && apply(q)}
             aria-invalid={rentError}
             aria-describedby={rentError ? `${id}-rent` : undefined}
-            className="h-11 w-1/2 rounded-control border border-line-input px-2 lg:h-[34px]"
+            className="h-11 w-1/2 rounded-control border border-line-input px-2 lg:h-[2.125rem]"
           />
           <input
             aria-label={t(locale, "filters.rentMax")}
-            placeholder={t(locale, "filters.rentMax")}
+            placeholder={t(locale, "filters.rentMaxShort")}
             inputMode="numeric"
             value={rentMax}
             onChange={(e) => setRentMax(e.target.value.replace(/[^\d]/g, ""))}
             onBlur={() => autoApply && apply(q)}
             aria-invalid={rentError}
-            className="h-11 w-1/2 rounded-control border border-line-input px-2 lg:h-[34px]"
+            className="h-11 w-1/2 rounded-control border border-line-input px-2 lg:h-[2.125rem]"
           />
         </div>
         {rentError && (
@@ -319,7 +378,7 @@ function FilterForm({
           value={q.move_in ?? ""}
           min={new Date().toISOString().slice(0, 10)}
           onChange={(e) => change({ move_in: e.target.value || undefined })}
-          className="h-11 rounded-control border border-line-input px-2 lg:h-[34px]"
+          className="h-11 rounded-control border border-line-input px-2 lg:h-[2.125rem]"
         />
         <span className="text-small text-ink-muted">{t(locale, "filters.moveInHelp")}</span>
       </label>
@@ -328,7 +387,13 @@ function FilterForm({
           type="submit"
           className="h-11 rounded-chip bg-ink font-semibold text-surface hover:bg-ink-hover"
         >
-          {t(locale, "filters.apply")}
+          {count === null
+            ? t(locale, "filters.apply")
+            : count === 0
+              ? t(locale, "filters.showNone")
+              : count === 1
+                ? t(locale, "filters.showOne")
+                : t(locale, "filters.showN", { count })}
         </button>
       )}
     </form>

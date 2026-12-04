@@ -11,7 +11,7 @@ import { getLocale } from "@/lib/locale";
 
 type P = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ type?: string; reschedule?: string }>;
+  searchParams: Promise<{ type?: string; reschedule?: string; room?: string; move_in?: string }>;
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // "Log in" or "Continue as guest" (docs/adr/0022).
 export default async function RequestPage({ params, searchParams }: P) {
   const { slug } = await params;
-  const { type, reschedule } = await searchParams;
+  const { type, reschedule, room, move_in } = await searchParams;
   const locale = await getLocale();
   const here = `/listing/${slug}/request${type ? `?type=${type === "book" ? "book" : "visit"}` : ""}`;
   const user = await currentUser(WEB_SESSION);
@@ -45,7 +45,7 @@ export default async function RequestPage({ params, searchParams }: P) {
 
   return (
     <PublicShell locale={locale} city={listing.city_slug}>
-      <div className="mx-auto flex max-w-[640px] flex-col gap-5 px-4 py-6">
+      <div className="mx-auto flex max-w-[40rem] flex-col gap-5 px-4 py-6">
         <div>
           <Link href={`/listing/${slug}`} className="flex min-h-11 items-center text-small">
             ‹ {t(locale, "request.back")}
@@ -67,6 +67,8 @@ export default async function RequestPage({ params, searchParams }: P) {
           slots={slots?.slots ?? []}
           videoVisits={listing.video_visits}
           rooms={listing.fresh ? listing.rooms : []}
+          initialRoomKey={room && /^\d-[01]-[01]-\d{1,9}$/.test(room) ? room : undefined}
+          initialMoveIn={move_in && /^\d{4}-\d{2}-\d{2}$/.test(move_in) ? move_in : undefined}
           bookingAmountPaise={listing.booking_amount_paise}
           respondHours={slots?.respond_hours ?? 12}
           holdHours={slots?.hold_hours ?? 24}

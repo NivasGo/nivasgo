@@ -2,7 +2,8 @@ import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { logoutAction } from "@/app/login/actions";
-import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { LanguageMenu } from "@/components/LanguageMenu";
+import { Logo } from "@/components/Logo";
 import { PropertySwitcher } from "@/components/owner/PropertySwitcher";
 import type { OwnerContext } from "@/lib/owner";
 
@@ -67,13 +68,15 @@ export function OwnerShell({
         className="flex flex-col gap-4 border-b border-line bg-surface p-4 text-ink lg:min-h-dvh lg:w-64 lg:border-b-0 lg:border-r lg:p-5"
       >
         <div className="flex items-center justify-between gap-2">
-          <Link href="/" className="flex items-center gap-2 text-ink no-underline hover:text-ink">
-            <span aria-hidden className="size-7 rounded-control bg-accent" />
-            <b className="text-lead">NivasGo</b>
+          <Link
+            href="/"
+            className="flex min-h-11 items-center gap-2 text-ink no-underline hover:text-ink"
+          >
+            <Logo height={26} />
             <span className="text-small text-ink-muted">{t(locale, "role.owner")}</span>
           </Link>
           <span className="rounded-control lg:hidden">
-            <LanguageSwitch current={locale} label={t(locale, "language.switch")} />
+            <LanguageMenu current={locale} label={t(locale, "language.switch")} />
           </span>
         </div>
         {ctx.properties.length > 0 && (
@@ -111,7 +114,7 @@ export function OwnerShell({
         </ul>
         <div className="flex flex-col gap-2 lg:mt-auto">
           <span className="hidden rounded-control lg:block">
-            <LanguageSwitch current={locale} label={t(locale, "language.switch")} />
+            <LanguageMenu current={locale} label={t(locale, "language.switch")} />
           </span>
           <form action={logoutAction}>
             <button
@@ -125,7 +128,7 @@ export function OwnerShell({
       </nav>
       <main
         id="main"
-        className="mx-auto flex w-full min-w-0 max-w-[1200px] flex-1 flex-col gap-5 p-5 md:p-8"
+        className="mx-auto flex w-full min-w-0 max-w-[75rem] flex-1 flex-col gap-5 p-5 md:p-8"
       >
         {children}
       </main>

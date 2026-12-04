@@ -1,4 +1,4 @@
-import { listResidents, onlinePayments, propertyPayments } from "@nivasgo/api-client";
+import { dashboard, listResidents, onlinePayments, propertyPayments } from "@nivasgo/api-client";
 import { t } from "@nivasgo/i18n";
 import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
@@ -12,7 +12,7 @@ import { ownerContext } from "@/lib/owner";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  return { title: t(locale, "payments"), robots: { index: false } };
+  return { title: t(locale, "payments"), robots: { index: false, follow: false } };
 }
 
 /** Pending rent, pay links, payments received (by hand and online), receipts and reversals. */
@@ -22,13 +22,14 @@ export default async function PaymentsPage() {
   if (!ctx.canManage) redirect("/owner/beds");
   const p = ctx.property;
   const client = await sessionClient(WEB_SESSION);
-  const [residents, payments, online] = p
+  const [residents, payments, online, dash] = p
     ? await Promise.all([
         listResidents({ client, path: { property_id: p.id }, query: { limit: 100 } }),
         propertyPayments({ client, path: { property_id: p.id }, query: { limit: 30 } }),
         onlinePayments({ client, path: { property_id: p.id } }),
+        dashboard({ client, path: { property_id: p.id } }),
       ])
-    : [{ data: undefined }, { data: undefined }, { data: undefined }];
+    : [{ data: undefined }, { data: undefined }, { data: undefined }, { data: undefined }];
   const period = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Kolkata",
     year: "numeric",
@@ -67,7 +68,7 @@ export default async function PaymentsPage() {
           ) : undefined
         }
       />
-      {!residents.data || !payments.data || !online.data ? (
+      {!residents.data || !payments.data || !online.data || !dash.data ? (
         <Alert tone="error">{t(locale, "search.error")}</Alert>
       ) : (
         <PaymentsBoard
@@ -76,6 +77,7 @@ export default async function PaymentsPage() {
           residents={residents.data.items}
           payments={payments.data.items}
           isOwner={ctx.isOwner}
+          total={dash.data.pending_rent_paise}
         />
       )}
     </OwnerShell>

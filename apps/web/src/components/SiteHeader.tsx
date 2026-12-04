@@ -1,15 +1,22 @@
 import { listCities } from "@nivasgo/api-client";
 import { t, type Locale } from "@nivasgo/i18n";
+import { WEB_SESSION, currentUser } from "@nivasgo/web-session";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { logoutAction } from "@/app/login/actions";
 import { CityPicker } from "@/components/CityPicker";
-import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { HeaderFrame, MobileMenu } from "@/components/HeaderFrame";
+import { LanguageMenu } from "@/components/LanguageMenu";
 import { Logo } from "@/components/Logo";
-import { UserMenu } from "@/components/UserMenu";
+import { ShortlistSync } from "@/components/ShortlistSync";
 import { publicClient } from "@/lib/api";
-import { searchHref } from "@/lib/search";
+import { ALL_PLACES_PATH } from "@/lib/kinds";
 
-/** Tenant site header (docs/design/screens/web/Home.dc.html). Nav links show from 1024px. */
+/**
+ * Site header (every public page), 3.5–4.5rem tall (token: h-header), white; a line underneath once the page scrolls.
+ * Wide screens (80rem+, the nav: variant; the full row needs that width): lockup + city pill · Find a place · For property owners · Help · language · Log in · Sign up.
+ * Narrower (phones, tablets, small laptops): lockup + menu button; the sheet holds the same items.
+ */
 export async function SiteHeader({
   locale,
   city,
@@ -19,58 +26,136 @@ export async function SiteHeader({
   city: string;
   children?: ReactNode;
 }) {
-  const { data: cities } = await listCities({ client: publicClient(3600) });
+  const [{ data: cities }, user] = await Promise.all([
+    listCities({ client: publicClient(3600) }),
+    currentUser(WEB_SESSION),
+  ]);
   const options = (cities ?? []).map((c) => ({
     slug: c.slug,
     name: locale === "te" ? c.name_te : c.name,
   }));
   const nav = [
-    { href: searchHref({ city, gender: "girls" }), label: t(locale, "nav.girlsPg") },
-    { href: searchHref({ city, gender: "boys" }), label: t(locale, "nav.boysPg") },
-    { href: searchHref({ city, kind: "coliving" }), label: t(locale, "nav.coliving") },
-    { href: searchHref({ city, kind: "hostel" }), label: t(locale, "nav.hostels") },
+    { href: `/${ALL_PLACES_PATH}/${city}`, label: t(locale, "header.findPlace") },
+    { href: "/list-your-pg", label: t(locale, "header.forOwners") },
+    { href: "/help", label: t(locale, "header.help") },
   ];
+  const cityPicker =
+    options.length > 0 ? (
+      <CityPicker cities={options} current={city} label={t(locale, "city.change")} />
+    ) : null;
+  const navLink =
+    "flex min-h-11 items-center font-medium text-ink no-underline hover:text-ink-hover";
+
+  const auth = (marker: boolean) =>
+    user ? (
+      <form action={logoutAction} className="flex items-center gap-1">
+        {marker && <ShortlistSync />}
+        <Link href="/bookings" className={`${navLink} whitespace-nowrap px-3`}>
+          {t(locale, "bookingsAndVisits")}
+        </Link>
+        <Link href="/account" className={`${navLink} whitespace-nowrap px-3`}>
+          {t(locale, "account.title")}
+        </Link>
+        {marker && (
+          <span className="sr-only" data-testid="logged-in-as">
+            {t(locale, "login.loggedInAs", { name: user.name ?? user.phone })}
+          </span>
+        )}
+        <button
+          type="submit"
+          className="h-11 whitespace-nowrap rounded-chip border border-line-input px-4 font-medium text-ink hover:bg-surface-subtle"
+        >
+          {t(locale, "logout")}
+        </button>
+      </form>
+    ) : (
+      <div className="flex items-center gap-1">
+        <Link href="/login" className={`${navLink} px-3`}>
+          {t(locale, "login")}
+        </Link>
+        <Link
+          href="/signup"
+          className="flex h-11 items-center whitespace-nowrap rounded-chip bg-ink px-5 font-semibold text-surface no-underline hover:bg-ink-hover hover:text-surface"
+        >
+          {t(locale, "signup")}
+        </Link>
+      </div>
+    );
+
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-surface">
+    <HeaderFrame>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-30 focus:rounded-control focus:bg-surface focus:p-2"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-40 focus:rounded-control focus:bg-surface focus:p-2"
       >
         {t(locale, "nav.skipToContent")}
       </a>
-      <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-3 px-4 sm:gap-5 sm:px-6">
+      <div className="page flex h-header items-center gap-4">
         <Link href="/" className="flex min-h-11 items-center no-underline" aria-label="NivasGo">
           <Logo />
         </Link>
-        {options.length > 0 && (
-          <span className="hidden sm:block">
-            <CityPicker cities={options} current={city} label={t(locale, "city.change")} />
-          </span>
-        )}
+        <span className="hidden nav:block">{cityPicker}</span>
         {children}
         <nav
           aria-label={t(locale, "nav.main")}
-          className="ml-2 hidden gap-5 whitespace-nowrap xl:flex"
+          className="ml-auto hidden items-center gap-6 whitespace-nowrap nav:flex"
         >
           {nav.map((n) => (
-            <Link key={n.label} href={n.href} className="text-ink no-underline hover:text-ink">
+            <Link key={n.href} href={n.href} className={navLink}>
               {n.label}
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-2 sm:gap-3">
-          <span className="hidden sm:block">
-            <LanguageSwitch current={locale} label={t(locale, "language.switch")} />
-          </span>
-          <Link
-            href="/list-your-pg"
-            className="hidden h-9 items-center whitespace-nowrap rounded-control border border-ink px-3.5 font-semibold text-ink no-underline md:flex"
-          >
-            {t(locale, "listYourPg")}
-          </Link>
-          <UserMenu locale={locale} />
+        <div className="hidden items-center gap-2 nav:flex">
+          <LanguageMenu current={locale} label={t(locale, "language.switch")} />
+          {auth(true)}
+        </div>
+        <div className="ml-auto nav:hidden">
+          <MobileMenu label={t(locale, "header.menu")} closeLabel={t(locale, "header.closeMenu")}>
+            <nav aria-label={t(locale, "nav.main")} className="flex flex-col">
+              {nav.map((n) => (
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  className="flex min-h-12 items-center border-b border-line type-h3 text-ink no-underline"
+                >
+                  {n.label}
+                </Link>
+              ))}
+            </nav>
+            {cityPicker && (
+              <div className="mt-4 flex flex-col gap-1">
+                <span className="text-label text-ink-muted">{t(locale, "header.city")}</span>
+                {cityPicker}
+              </div>
+            )}
+            <div className="mt-2 flex flex-col gap-1">
+              <span className="text-label text-ink-muted">{t(locale, "language.switch")}</span>
+              <LanguageMenu current={locale} label={t(locale, "language.switch")} block />
+            </div>
+            <div className="mt-auto flex flex-col gap-2 pt-6">
+              {user ? (
+                auth(false)
+              ) : (
+                <>
+                  <Link
+                    href="/signup"
+                    className="flex h-12 items-center justify-center rounded-chip bg-ink font-semibold text-surface no-underline hover:text-surface"
+                  >
+                    {t(locale, "signup")}
+                  </Link>
+                  <Link
+                    href="/login"
+                    className="flex h-12 items-center justify-center rounded-chip border border-line-input font-semibold text-ink no-underline"
+                  >
+                    {t(locale, "login")}
+                  </Link>
+                </>
+              )}
+            </div>
+          </MobileMenu>
         </div>
       </div>
-    </header>
+    </HeaderFrame>
   );
 }

@@ -51,28 +51,33 @@ css.push("  --shadow-*: initial;");
 for (const [k, v] of Object.entries(t.shadow)) css.push(`  --shadow-${k}: ${v};`);
 css.push(`  --font-heading: ${t.fontFamily.heading};`, `  --font-body: ${t.fontFamily.body};`);
 css.push(`  --font-sans: ${t.fontFamily.body};`);
-// Text roles: the size and line height switch at the desktop breakpoint through --nv-* variables.
+// Text roles: rem sizes, fluid (clamp) for headings and lead, so browser zoom and the OS text size work.
 css.push("  --text-*: initial;");
 for (const [k, v] of Object.entries(t.type)) {
   if (v.heading) continue;
-  css.push(`  --text-${k}: var(--nv-${k}-size);`, `  --text-${k}--line-height: var(--nv-${k}-lh);`);
+  css.push(`  --text-${k}: var(--nv-${k}-size);`, `  --text-${k}--line-height: ${v.lineHeight};`);
   if (v.weight) css.push(`  --text-${k}--font-weight: ${v.weight};`);
 }
-css.push(`  --container-page: ${t.layout.container};`);
-css.push(`  --breakpoint-md: ${t.layout.desktopFrom};`);
+const L = t.layout;
+css.push(`  --container-page: ${L.container};`);
+css.push(`  --breakpoint-md: ${L.desktopFrom};`);
+// Layout lengths as spacing tokens: h-header, top-header, gap-section, min-h-hero.
+css.push("  --spacing-header: var(--nv-header-h);");
+css.push(`  --spacing-section: ${L.sectionGap};`);
+css.push(`  --spacing-hero: ${L.hero};`);
+css.push(`  --spacing-gutter: ${L.gutter};`);
 css.push("}", "");
 
-const sizes = (which) =>
-  Object.entries(t.type).flatMap(([k, v]) => [
-    `    --nv-${k}-size: ${v[which][0]}px;`,
-    `    --nv-${k}-lh: ${v[which][1]}px;`,
-  ]);
-css.push("@layer base {", "  :root {", ...sizes("mobile"), "  }");
+css.push("@layer base {", "  :root {");
+for (const [k, v] of Object.entries(t.type)) css.push(`    --nv-${k}-size: ${v.size};`);
 css.push(
-  `  @media (min-width: ${t.layout.desktopFrom}) {`,
-  "    :root {",
-  ...sizes("desktop").map((l) => `  ${l}`),
-  "    }",
+  `    --nv-header-h: ${L.header.phone};`,
+  "  }",
+  `  @media (min-width: ${L.desktopFrom}) {`,
+  `    :root { --nv-header-h: ${L.header.laptop}; }`,
+  "  }",
+  `  @media ${L.wideFrom} {`,
+  `    :root { --nv-header-h: ${L.header.wide}; }`,
   "  }",
   "}",
   "",
@@ -88,26 +93,33 @@ for (const [k, v] of Object.entries(t.type)) {
     `  font-stretch: ${v.stretch}%;`,
     `  letter-spacing: ${t.headingTracking};`,
     `  font-size: var(--nv-${k}-size);`,
-    `  line-height: var(--nv-${k}-lh);`,
+    `  line-height: ${v.lineHeight};`,
     "}",
   );
 }
-// The page container: max 1280 px, 56 px side padding on desktop, 20 px on phones.
+// The page container: max 80rem, fluid side padding (1rem on phones up to 3.5rem on wide screens).
 css.push(
   "@utility page {",
   "  width: 100%;",
-  `  max-width: ${t.layout.container};`,
+  `  max-width: ${L.container};`,
   "  margin-inline: auto;",
-  `  padding-inline: ${t.layout.gutterMobile};`,
-  `  @media (min-width: ${t.layout.desktopFrom}) {`,
-  `    padding-inline: ${t.layout.gutter};`,
-  "  }",
+  `  padding-inline: ${L.gutter};`,
   "}",
+  // Card grids: as many columns as fit at 17rem each (1 on phones, 2 on tablets, 3-4 on wide screens).
+  // grid-cards keeps empty columns (results); grid-cards-fit stretches a short row (home, 3 cards).
+  "@utility grid-cards {",
+  `  grid-template-columns: repeat(auto-fill, minmax(min(${L.cardMin}, 100%), 1fr));`,
+  "}",
+  "@utility grid-cards-fit {",
+  `  grid-template-columns: repeat(auto-fit, minmax(min(${L.cardMin}, 100%), 1fr));`,
+  "}",
+  // The full header nav needs this much width; below it the header shows the menu button.
+  "@custom-variant nav (@media (min-width: " + L.navFrom + "));",
   "",
 );
 writeFileSync(new URL("generated/theme.css", root), css.join("\n"));
 
-// Mobile: React Native uses the phone sizes and one static font file per weight / heading width
+// Mobile: React Native uses the phone sizes in px (scaled by the device font setting, up to maxFontScale) and one static font file per weight / heading width
 // (apps/mobile/assets/fonts, loaded with expo-font under these names).
 const ts = {
   color: t.color,
@@ -116,10 +128,11 @@ const ts = {
     Object.entries(t.type).map(([k, v]) => [
       k,
       {
-        size: v.mobile[0],
-        lineHeight: v.mobile[1],
-        desktopSize: v.desktop[0],
-        desktopLineHeight: v.desktop[1],
+        size: v.app[0],
+        lineHeight: v.app[1],
+        web: v.size,
+        webLineHeight: v.lineHeight,
+        maxSize: v.max,
         heading: !!v.heading,
         ...(v.stretch ? { stretch: v.stretch } : {}),
         ...(v.weight ? { weight: v.weight } : {}),
@@ -149,11 +162,10 @@ const ts = {
   headingTracking: -0.01,
   lineHeight: { telugu: Number(t.lineHeight.telugu) },
   layout: {
-    container: px(t.layout.container),
-    gutter: px(t.layout.gutter),
-    gutterMobile: px(t.layout.gutterMobile),
+    gutterMobile: px(t.layout.gutterApp),
     grid: px(t.layout.grid),
   },
+  maxFontScale: t.maxFontScale,
   minFontSize: px(t.minFontSize),
   touchTarget: px(t.touchTarget),
 };

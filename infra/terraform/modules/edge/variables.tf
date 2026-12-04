@@ -86,3 +86,14 @@ variable "hsts_max_age_seconds" {
   type        = number
   default     = 31536000
 }
+
+variable "origin_shared_secret" {
+  description = <<-EOT
+    Value Cloudflare adds as X-Origin-Auth on every request (zone-wide, set only where manage_zone = true).
+    The same value goes in ORIGIN_SHARED_SECRET of web and admin in every environment of the zone (Secrets
+    Manager, out of band). Empty: no rule (the apps then refuse to start in production/staging).
+  EOT
+  type        = string
+  default     = ""
+  sensitive   = true
+}

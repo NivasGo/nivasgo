@@ -1,9 +1,10 @@
 "use client";
 
-import { errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { apiLanguage, errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useState, useTransition } from "react";
 import { onboardAction } from "@/app/owner/actions";
 import { btn, input } from "@/components/owner/ui";
+import { KINDS, type Kind } from "@/lib/kinds";
 
 export type CityOption = {
   slug: string;
@@ -28,7 +29,7 @@ export function OnboardingForm({
     email: "",
     name: "",
     gender_policy: "girls" as "boys" | "girls" | "coed",
-    kind: "pg" as "pg" | "hostel" | "coliving",
+    kind: "pg" as Kind,
     address: "",
     city_slug: cities[0]?.slug ?? "",
     locality_slug: cities[0]?.localities[0]?.slug ?? "",
@@ -53,7 +54,7 @@ export function OnboardingForm({
             business_name: f.business_name.trim(),
             your_name: f.your_name.trim(),
             email: f.email.trim() || null,
-            language: locale,
+            language: apiLanguage(locale),
             accept_owner_terms: f.terms,
             property: {
               name: f.name.trim(),
@@ -143,7 +144,7 @@ export function OnboardingForm({
             onChange={(e) => setF({ ...f, kind: e.target.value as typeof f.kind })}
             className={input}
           >
-            {(["pg", "hostel", "coliving"] as const).map((k) => (
+            {KINDS.map((k) => (
               <option key={k} value={k}>
                 {tr(`kind.${k}`)}
               </option>

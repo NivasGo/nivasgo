@@ -53,7 +53,7 @@ export default async function TemplatesPage({
       </form>
       {data && rows.length === 0 && <Empty locale={locale} />}
       <div className="overflow-x-auto rounded-card border border-line bg-surface">
-        <table className="w-full text-left text-small">
+        <table className="data-table">
           <thead className="bg-surface-subtle">
             <tr>
               {(["event", "channel", "providerId", "body", "sent"] as const).map((h) => (

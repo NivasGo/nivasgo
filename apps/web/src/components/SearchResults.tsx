@@ -3,12 +3,18 @@ import { errorMessage, t, type Locale } from "@nivasgo/i18n";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { FiltersButton, FiltersSidebar } from "@/components/Filters";
+import { CompactSearch } from "@/components/CompactSearch";
+import { DistanceFrom } from "@/components/DistanceFrom";
+import { FilterChips } from "@/components/FilterChips";
+import { FiltersButton } from "@/components/Filters";
+import { Icon } from "@/components/icons";
+import { ActiveFilters } from "@/components/ActiveFilters";
 import { ResultRow } from "@/components/ListingCards";
 import { MapView, type MapCircle, type MapPin } from "@/components/MapView";
 import { SortSelect } from "@/components/SortSelect";
 import { publicClient } from "@/lib/api";
 import { activeFilterCount, searchHref, type SearchQuery } from "@/lib/search";
+import { savedPlaces } from "@/lib/saved-places";
 import { savedIds } from "@/lib/shortlist";
 
 export type Crumb = { href?: string; label: string };
@@ -38,9 +44,10 @@ export async function SearchResults({
   after?: (items: ListingCard[]) => ReactNode;
 }) {
   const client = publicClient();
-  const [{ data, error }, saved] = await Promise.all([
+  const [{ data, error }, saved, places] = await Promise.all([
     searchListings({ client, query: view === "map" ? { ...query, limit: 100 } : query }),
     savedIds(),
+    savedPlaces(),
   ]);
   const code = data ? null : problemCode(error);
   if (strict && (code === "city_not_found" || code === "locality_not_found")) notFound();
@@ -60,60 +67,87 @@ export async function SearchResults({
         })
     : "";
 
+  const fromName = data?.distance_from
+    ? locale === "te" && data.distance_from.name_te
+      ? data.distance_from.name_te
+      : data.distance_from.name
+    : null;
+  const mapHref = searchHref({
+    ...query,
+    cursor: undefined,
+    near,
+    view: view === "map" ? undefined : "map",
+  });
+
   return (
-    <div className="mx-auto flex max-w-[1240px] flex-col gap-3 px-4 pb-10 pt-4 sm:px-6">
-      <nav aria-label={t(locale, "breadcrumb")} className="text-small text-ink-muted">
-        <ol className="flex flex-wrap items-center gap-1">
-          {crumbs.map((c, i) => (
-            <li key={i} className="flex items-center gap-1">
-              {i > 0 && <span aria-hidden>›</span>}
-              {c.href ? (
-                <Link href={c.href} className="text-ink-muted">
-                  {c.label}
-                </Link>
-              ) : (
-                <span aria-current="page">{c.label}</span>
-              )}
-            </li>
-          ))}
-        </ol>
-      </nav>
-      <div className="flex items-start gap-6">
-        <FiltersSidebar
-          query={query}
-          locale={locale}
-          near={near}
-          activeCount={activeFilterCount(query)}
-        />
+    <div className="flex flex-col">
+      <div className="border-b border-line bg-surface">
+        <div className="page flex flex-col gap-3 py-3">
+          <CompactSearch query={query} locale={locale} placeName={anchorName} />
+          <div className="flex items-center gap-2">
+            <div className="min-w-0 flex-1">
+              <FilterChips query={query} locale={locale} near={near} view={view} />
+            </div>
+            <FiltersButton
+              query={query}
+              locale={locale}
+              near={near}
+              activeCount={activeFilterCount(query)}
+              label={t(locale, "chip.more")}
+            />
+            <Link
+              href={mapHref}
+              className="hidden h-11 shrink-0 items-center gap-1.5 rounded-chip border border-line-input bg-surface px-4 font-semibold text-ink no-underline hover:bg-surface-subtle sm:flex"
+            >
+              <Icon name="pin" size={16} />
+              {view === "map" ? t(locale, "search.showList") : t(locale, "search.showMap")}
+            </Link>
+          </div>
+        </div>
+      </div>
+      <div className="page flex flex-col gap-4 pb-12 pt-5">
+        <nav aria-label={t(locale, "breadcrumb")} className="text-small text-ink-muted">
+          <ol className="flex flex-wrap items-center gap-x-1 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center">
+            {crumbs.map((c, i) => (
+              <li key={i} className="flex items-center gap-1">
+                {i > 0 && <span aria-hidden="true">›</span>}
+                {c.href ? (
+                  <Link href={c.href} className="text-ink-muted">
+                    {c.label}
+                  </Link>
+                ) : (
+                  <span aria-current="page">{c.label}</span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
         <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="type-h3">{heading}</h1>
-              {summary && <p className="text-small text-ink-muted">{summary}</p>}
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="flex flex-col gap-1">
+              <h1 className="type-h1">{heading}</h1>
+              {summary && <p className="text-ink-muted">{summary}</p>}
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="lg:hidden">
-                <FiltersButton
-                  query={query}
-                  locale={locale}
-                  near={near}
-                  activeCount={activeFilterCount(query)}
-                />
-              </span>
+              <DistanceFrom
+                query={query}
+                locale={locale}
+                near={near}
+                fromName={fromName}
+                saved={places}
+              />
               <SortSelect query={query} locale={locale} near={near} view={view} />
               <Link
-                href={searchHref({
-                  ...query,
-                  cursor: undefined,
-                  near,
-                  view: view === "map" ? undefined : "map",
-                })}
-                className="flex h-11 items-center gap-1.5 rounded-control border border-line-input bg-surface px-3 text-ink no-underline md:h-[34px]"
+                href={mapHref}
+                className="flex h-11 items-center gap-1.5 rounded-chip border border-line-input bg-surface px-4 font-semibold text-ink no-underline sm:hidden"
               >
-                {view === "map" ? t(locale, "search.list") : t(locale, "search.map")}
+                <Icon name="pin" size={16} />
+                {view === "map" ? t(locale, "search.showList") : t(locale, "search.showMap")}
               </Link>
             </div>
           </div>
+
+          <ActiveFilters query={query} locale={locale} near={near} placeName={anchorName} />
 
           {!data ? (
             <div role="alert" className="rounded-card border border-line bg-surface p-6">
@@ -135,10 +169,15 @@ export async function SearchResults({
             <ResultsMap locale={locale} items={data.items} query={query} />
           ) : (
             <>
-              <ul className="flex flex-col gap-3">
+              <ul className="flex flex-col gap-4">
                 {data.items.map((card) => (
                   <li key={card.id}>
-                    <ResultRow card={card} locale={locale} saved={saved.has(card.id)} />
+                    <ResultRow
+                      card={card}
+                      locale={locale}
+                      saved={saved.has(card.id)}
+                      fromName={fromName}
+                    />
                   </li>
                 ))}
               </ul>

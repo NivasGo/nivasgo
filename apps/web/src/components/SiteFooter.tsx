@@ -1,86 +1,143 @@
-import { t, type Locale } from "@nivasgo/i18n";
+import { listCities } from "@nivasgo/api-client";
+import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import Link from "next/link";
-import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { Logo } from "@/components/Logo";
+import { publicClient } from "@/lib/api";
+import { KINDS, KIND_PATH } from "@/lib/kinds";
 
-const POPULAR = [
-  { href: "/pg/hyderabad/gachibowli/girls", girls: true, en: "Gachibowli", te: "గచ్చిబౌలి" },
-  { href: "/pg/hyderabad/ameerpet", girls: false, en: "Ameerpet", te: "అమీర్‌పేట్" },
-  { href: "/pg/hyderabad/madhapur", girls: false, en: "Madhapur", te: "మాదాపూర్" },
-  { href: "/pg/vijayawada/benz-circle", girls: false, en: "Benz Circle", te: "బెంజ్ సర్కిల్" },
-];
+type Col = { title: string; links: { href: string; label: string }[] };
 
-const CITIES = [
-  { href: "/pg/hyderabad", en: "Hyderabad", te: "హైదరాబాద్" },
-  { href: "/pg/vijayawada", en: "Vijayawada", te: "విజయవాడ" },
-];
+/**
+ * Footer (every public page): ink background, links in white at 72%. Brand + four link columns, then
+ * "© NivasGo" and Terms · Privacy · Refunds · Transparency. Cities: only those that have places. No language links
+ * (the language menu is in the header). On phones the columns are accordions.
+ */
+export async function SiteFooter({ locale, city }: { locale: Locale; city: string }) {
+  const { data: cities } = await listCities({ client: publicClient(3600) });
+  const live = (cities ?? []).filter((c) => c.listings > 0);
+  const label = (key: MessageKey) => t(locale, key);
+  const cols: Col[] = [
+    {
+      title: label("header.findPlace"),
+      links: KINDS.map((k) => ({ href: `/${KIND_PATH[k]}/${city}`, label: label(`kinds.${k}`) })),
+    },
+    {
+      title: label("footer.owners"),
+      links: [
+        { href: "/list-your-pg", label: label("listYourPg") },
+        { href: "/app", label: label("footer.ownerApp") },
+        { href: "/owners/pricing", label: label("footer.pricing") },
+        { href: "/owners", label: label("footer.ownerHelp") },
+      ],
+    },
+    {
+      title: label("footer.cities"),
+      links: live.map((c) => ({
+        href: `/places/${c.slug}`,
+        label: locale === "te" ? c.name_te : c.name,
+      })),
+    },
+    {
+      title: label("header.help"),
+      links: [
+        { href: "/help", label: label("footer.helpCentre") },
+        { href: "/contact", label: label("footer.contact") },
+        { href: "/safety", label: label("footer.safety") },
+        { href: "/legal/grievance", label: label("legal.nav.grievance") },
+      ],
+    },
+  ];
+  const link =
+    "flex min-h-11 min-w-11 items-center text-small text-on-ink-muted no-underline hover:text-surface md:min-h-8";
+  const badge =
+    "flex h-11 items-center rounded-control border border-on-ink-line px-3 text-small font-semibold text-surface no-underline hover:text-surface hover:bg-on-ink-line";
 
-const LEGAL = [
-  { href: "/legal/terms", key: "legal.nav.terms" },
-  { href: "/legal/privacy", key: "legal.nav.privacy" },
-  { href: "/legal/refunds", key: "legal.nav.refunds" },
-  { href: "/legal/grievance", key: "legal.nav.grievance" },
-] as const;
-
-/** Footer. Only links to pages that exist. */
-export function SiteFooter({ locale }: { locale: Locale }) {
-  const link = "flex min-h-11 items-center text-ink-muted no-underline hover:text-ink sm:min-h-6";
   return (
-    <footer className="border-t border-line bg-surface-subtle pb-16 md:pb-0">
-      <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-6 px-4 py-8 text-small sm:px-6 md:grid-cols-4">
-        <div className="flex flex-col gap-1">
-          <b>{t(locale, "footer.forTenants")}</b>
-          <Link href="/search?city=hyderabad" className={link}>
-            {t(locale, "search")}
+    <footer className="bg-ink pb-16 text-surface md:pb-0 print:hidden">
+      <div className="page grid gap-8 py-12 md:grid-cols-[1.4fr_repeat(4,1fr)] md:py-14">
+        <div className="flex flex-col gap-4">
+          <Link
+            href="/"
+            aria-label="NivasGo"
+            className="flex min-h-11 items-center self-start no-underline"
+          >
+            <Logo onDark />
           </Link>
-          <Link href="/shortlist" className={link}>
-            {t(locale, "nav.shortlist")}
-          </Link>
-          <Link href="/transparency" className={link}>
-            {t(locale, "tp.title")}
-          </Link>
-        </div>
-        <div className="flex flex-col gap-1">
-          <b>{t(locale, "footer.forOwners")}</b>
-          <Link href="/list-your-pg" className={link}>
-            {t(locale, "listYourPg")}
-          </Link>
-        </div>
-        <div className="flex flex-col gap-1">
-          <b>{t(locale, "footer.popular")}</b>
-          {POPULAR.map((p) => {
-            const place = locale === "te" ? p.te : p.en;
-            return (
-              <Link key={p.href} href={p.href} className={link}>
-                {t(locale, p.girls ? "footer.girlsPgIn" : "footer.pgIn", { place })}
-              </Link>
-            );
-          })}
-        </div>
-        <div className="flex flex-col gap-1">
-          <b>{t(locale, "footer.cities")}</b>
-          {CITIES.map((c) => (
-            <Link key={c.href} href={c.href} className={link}>
-              {locale === "te" ? c.te : c.en}
+          <p className="max-w-72 text-small text-on-ink-muted">{label("footer.tagline")}</p>
+          <div className="flex flex-wrap gap-2" aria-label={label("footer.apps")} role="group">
+            {/* Placeholder links until the apps are in the stores (help page, owner app section). */}
+            <Link href="/app" className={badge}>
+              App Store
             </Link>
-          ))}
-          <span className="sm:hidden">
-            <LanguageSwitch current={locale} label={t(locale, "language.switch")} />
-          </span>
+            <Link href="/app" className={badge}>
+              Google Play
+            </Link>
+          </div>
         </div>
-      </div>
-      <nav
-        aria-label={t(locale, "legal.nav.title")}
-        className="mx-auto flex max-w-[1200px] flex-wrap gap-x-4 border-t border-line px-4 text-small sm:px-6"
-      >
-        {LEGAL.map((l) => (
-          <Link key={l.href} href={l.href} className={link}>
-            {t(locale, l.key)}
-          </Link>
+        {cols.map((c) => (
+          <div key={c.title}>
+            {/* Desktop: a plain column. */}
+            <div className="hidden md:block">
+              <h2 className="mb-2 text-small font-semibold text-surface">{c.title}</h2>
+              <ul>
+                {c.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className={link}>
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {/* Phone: an accordion. */}
+            <details className="group border-b border-on-ink-line md:hidden">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between font-semibold">
+                {c.title}
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="transition-transform group-open:rotate-180"
+                >
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </summary>
+              <ul className="pb-3">
+                {c.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className={link}>
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </div>
         ))}
-      </nav>
-      <div className="mx-auto flex max-w-[1200px] justify-between border-t border-line px-4 py-4 text-small text-ink-muted sm:px-6">
+      </div>
+      <div className="page flex flex-col gap-2 border-t border-on-ink-line py-6 text-small text-on-ink-muted md:flex-row md:items-center md:justify-between">
         <span>{t(locale, "footer.copyright", { year: new Date().getFullYear() })}</span>
-        <span>Hyderabad · Vijayawada</span>
+        <nav aria-label={label("legal.nav.title")} className="flex flex-wrap items-center gap-x-1">
+          <Link href="/legal/terms" className={link}>
+            {label("footer.terms")}
+          </Link>
+          <span aria-hidden>·</span>
+          <Link href="/legal/privacy" className={link}>
+            {label("footer.privacy")}
+          </Link>
+          <span aria-hidden>·</span>
+          <Link href="/legal/refunds" className={link}>
+            {label("footer.refunds")}
+          </Link>
+          <span aria-hidden>·</span>
+          <Link href="/transparency" className={link}>
+            {label("footer.transparency")}
+          </Link>
+        </nav>
       </div>
     </footer>
   );

@@ -17,6 +17,7 @@ import psycopg
 from app import storage
 from app.auth import audit
 from app.config import settings
+from app.routers import support
 
 log = logging.getLogger(__name__)
 
@@ -80,4 +81,5 @@ def expire_abandoned_uploads(conn: psycopg.Connection) -> int:
 def run(conn: psycopg.Connection) -> dict[str, int]:
     return {"id_documents_deleted": delete_expired_id_documents(conn),
             "residents_anonymized": anonymize_expired_residents(conn),
-            "uploads_expired": expire_abandoned_uploads(conn)}
+            "uploads_expired": expire_abandoned_uploads(conn),
+            **support.purge_expired(conn)}

@@ -25,3 +25,28 @@ export async function getCity(): Promise<string> {
   const value = (await cookies()).get(CITY_COOKIE)?.value;
   return value && /^[a-z0-9-]{2,40}$/.test(value) ? value : DEFAULT_CITY;
 }
+
+/**
+ * Emergency numbers on /safety, from the web server's environment (docs/runbooks/go-live-config.md).
+ * Defaults: 112 (India's single emergency number) and 181 (women's helpline). Srini confirms before launch.
+ */
+export function emergencyNumbers(): { police: string; women: string } {
+  return {
+    police: process.env.EMERGENCY_NUMBER?.trim() || "112",
+    women: process.env.WOMEN_HELPLINE?.trim() || "181",
+  };
+}
+
+/** A future owner-pricing note (e.g. a fee announcement), only when set; never an invented price. */
+export function ownerPricingNote(): string | null {
+  return process.env.OWNER_PRICING_NOTE?.trim() || null;
+}
+
+/** Support phone / WhatsApp and hours on /contact, from config. Until set, the page says "Coming soon". */
+export function supportLine(): { phone: string; whatsapp: string; hours: string } {
+  return {
+    phone: process.env.SUPPORT_PHONE?.trim() ?? "",
+    whatsapp: process.env.SUPPORT_WHATSAPP?.trim() ?? "",
+    hours: process.env.SUPPORT_HOURS?.trim() ?? "",
+  };
+}

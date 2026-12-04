@@ -13,6 +13,13 @@ Platform for PGs and hostels in Telangana and Andhra Pradesh (Hyderabad, Vijayaw
 - Run only the tests for files you changed; CI runs the full suite.
 - One PR per feature.
 - Reports to Srini: 15 lines max. What shipped (PR + commit), what needs Srini, what's next.
+- Ask Srini before starting anything you estimate at over 2 hours: give the estimate and the plan in a few lines.
+- No load tests, synthetic big datasets or simulated-user agents unless Srini asks for them.
+- Worktrees go under one folder outside the repo, `C:\Users\srini\nivasgo-worktrees\`, at most two at a
+  time. When a PR merges, remove its worktree and local branch in the same session. At the end of every run,
+  `git worktree list` shows only the main checkout plus worktrees with an open PR.
+- Design freeze: no new or reworked screen is built until its design is approved, with a row (canvas link or
+  screenshot) in `docs/design/APPROVED.md`. Fixes to an approved screen don't need a new row.
 
 ## Roles and login
 
@@ -130,6 +137,9 @@ docs/adr/           Decision records. docs/runbooks/ how-tos. docs/design/ the U
 | **Payments** (owner menu)                      | money                            |
 | **Bookings & visits** (tenant menu)            | my requests                      |
 | **Resident** (owner side)                      | tenant (on owner screens)        |
+| **Place to live** / **property** (umbrella)    | PG / PGs (only as the type name) |
+| **List your property** · **Property owner**    | List your PG · PG owner          |
+| **Move-in** (not a hotel)                      | tonight, stay the night          |
 
 This applies to code too: API paths, fields, DB columns and operation ids use the same words
 (`move_in_date`, `/v1/pending-rent`, `available_beds`). `apps/api/tests/test_health.py` fails if the
@@ -170,7 +180,7 @@ Override with `NIVASGO_*_PORT` env vars. See `docs/runbooks/local-dev-windows.md
    changed (e.g. `owner-mfa.spec.ts`), one at a time.
 2. Never start a test run while another is running. Before any run, check for and stop leftover processes
    on the test ports, and reset Mailpit and the test database. `scripts/local-test.mjs`
-   (`pnpm test:api:local`, `pnpm e2e:spec <spec>`) does this and holds a lock file (`.test-run.lock`), so
+   (`pnpm test:api:local`, `pnpm e2e:spec <spec>`) does this and holds one lock per machine (`.git/nivasgo-test-run.lock`, shared by every worktree; `--wait-lock=<min>` waits for it), so
    a second run refuses to start.
 3. No silent waiting. Every long command gets a timeout (API tests 15 min, a single spec 10 min). While
    anything runs in the background, check its log at least every 5 minutes. If it has printed nothing new

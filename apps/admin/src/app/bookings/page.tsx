@@ -3,7 +3,18 @@ import { formatDayMonth, formatPaise, t, type MessageKey } from "@nivasgo/i18n";
 import { hasRole } from "@nivasgo/web-session";
 import { cancelBookingAction, resolveDisputeAction } from "@/app/actions";
 import { AdminShell } from "@/components/AdminShell";
-import { Card, Empty, Pager, ReasonForm, Tabs, btn, input, when, withQuery } from "@/components/ui";
+import {
+  Card,
+  Empty,
+  Pager,
+  ReasonForm,
+  Tabs,
+  btn,
+  input,
+  when,
+  withQuery,
+  StatusPill,
+} from "@/components/ui";
 import { adminPage, errorCode } from "@/lib/admin";
 
 const STATUSES = [
@@ -188,8 +199,8 @@ export default async function BookingsPage({
               <p className="font-semibold">
                 {b.property} · {t(locale, STATUS_KEY[b.status])}
                 {b.open_dispute && (
-                  <span className="ml-2 rounded-chip bg-warn-bg px-2 text-small text-warn-text">
-                    {t(locale, "admin.bk.hasDispute")}
+                  <span className="ml-2 align-middle">
+                    <StatusPill tone="issue">{t(locale, "admin.bk.hasDispute")}</StatusPill>
                   </span>
                 )}
               </p>

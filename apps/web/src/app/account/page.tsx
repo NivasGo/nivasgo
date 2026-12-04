@@ -31,7 +31,7 @@ export default async function AccountPage() {
 
   return (
     <PublicShell locale={locale} city={city} tab="account" muted>
-      <div className="mx-auto flex max-w-[720px] flex-col gap-5 px-4 py-6 sm:px-6">
+      <div className="mx-auto flex max-w-[45rem] flex-col gap-5 px-4 py-6 sm:px-6">
         <h1 className="type-h1">{t(locale, "account.title")}</h1>
         <p className="text-ink-muted">
           {t(locale, "login.loggedInAs", { name: user.name ?? user.phone })}

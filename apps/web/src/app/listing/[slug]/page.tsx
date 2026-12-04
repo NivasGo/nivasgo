@@ -5,7 +5,6 @@ import {
   formatDayMonth,
   formatDistance,
   formatPaise,
-  freshnessText,
   listText,
   t,
   type Locale,
@@ -16,15 +15,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Gallery } from "@/components/Gallery";
-import { VerifiedBadge } from "@/components/ListingCards";
+import { VerifiedBadge, typeWho } from "@/components/ListingCards";
 import { MapView } from "@/components/MapView";
 import { JsonLd, PublicShell } from "@/components/PublicShell";
-import { RentCard } from "@/components/RentCard";
+import {
+  BookingPanel,
+  ListingSelection,
+  PhoneBookingBar,
+  RoomChooser,
+} from "@/components/ListingBooking";
 import { RatingLine, ReviewItem, ReviewSummaryBlock, replyTimeText } from "@/components/Reviews";
 import { ShareButton } from "@/components/ShareButton";
 import { ShortlistButton } from "@/components/ShortlistButton";
-import { amenityLabel } from "@/components/listing-text";
-import { roomTypeText } from "@/components/room-text";
+import { Icon, type IconName } from "@/components/icons";
+import { amenityLabel, transitText } from "@/components/listing-text";
 import { publicClient } from "@/lib/api";
 import { getLocale } from "@/lib/locale";
 import { savedIds } from "@/lib/shortlist";
@@ -81,8 +85,12 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-h`} className="flex scroll-mt-24 flex-col gap-2.5">
-      <h2 id={`${id}-h`} className="type-h3">
+    <section
+      id={id}
+      aria-labelledby={`${id}-h`}
+      className="flex scroll-mt-[calc(var(--spacing-header)+1rem)] flex-col gap-4"
+    >
+      <h2 id={`${id}-h`} className="type-h2">
         {title}
       </h2>
       {children}
@@ -101,40 +109,131 @@ export default async function ListingPage({ params }: P) {
   const locality = name(locale, l);
   const photoAlt = (label: string) =>
     tr("listing.photoAlt", { label: tr(`photo.label.${label}` as MessageKey), name: l.name });
-  const deposits = new Set(l.rooms.map((r) => r.deposit_paise === r.rent_paise));
   const meals = l.meals.map((m) => tr(`meal.${m}`));
   const site = siteUrl();
 
-  const facts: [string, string][] = [
-    [tr("fact.for"), tr(`gender.${l.gender_policy}`)],
-    [tr("fact.type"), tr(`kind.${l.kind}`)],
-    [
-      tr("fact.food"),
-      l.food_included && meals.length ? listText(locale, meals) : tr("food.notProvided"),
-    ],
-    [
-      tr("fact.deposit"),
-      deposits.size === 1 && deposits.has(true) ? tr("deposit.oneMonth") : tr("deposit.varies"),
-    ],
-    [tr("fact.notice"), tr("days.n", { n: l.notice_days })],
-    ...(l.gate_closes_at
-      ? ([[tr("fact.gate"), formatClock(l.gate_closes_at)]] as [string, string][])
-      : []),
-    ...(l.operating_since
-      ? ([[tr("fact.since"), String(l.operating_since)]] as [string, string][])
-      : []),
-  ];
   const rules = [
     ...(l.gate_closes_at ? [tr("rule.gate", { time: formatClock(l.gate_closes_at) })] : []),
     tr("rule.notice", { days: l.notice_days }),
     ...(l.visitors_until ? [tr("rule.visitors", { time: formatClock(l.visitors_until) })] : []),
     ...l.house_rules.map((r) => tr(`rule.${r}` as MessageKey)),
   ];
+  // Part C: the facts the redesigned page shows.
+  const allChecks = l.verification.all_checks ?? [];
+  const updated = l.availability_updated_at ?? l.last_verified_at;
+  const updatedDays = updated
+    ? Math.max(
+        0,
+        Math.round(
+          (Date.parse(new Date().toISOString().slice(0, 10)) -
+            Date.parse(new Date(updated).toISOString().slice(0, 10))) /
+            86_400_000,
+        ),
+      )
+    : null;
+  const bedsUpdated =
+    updatedDays == null
+      ? null
+      : updatedDays === 0
+        ? tr("listing.bedsUpdated.today")
+        : updatedDays === 1
+          ? tr("listing.bedsUpdated.yesterday")
+          : tr("listing.bedsUpdated.days", { days: updatedDays });
+  const passed = allChecks.filter((c) => c.status === "valid" || c.status === "expiring").length;
+  const cctv = l.verification.cctv;
+  const sameDeposit = new Set(l.rooms.map((r) => r.deposit_paise)).size === 1;
+  const keyFacts: { icon: IconName; title: string; lines: string[] }[] = [
+    {
+      icon: "meals",
+      title: tr("kf.meals"),
+      lines:
+        l.food_included && l.meals.length
+          ? [
+              tr("kf.mealsValue", { n: l.meals.length }),
+              l.food_nonveg ? tr("kf.vegNonveg") : tr("kf.vegOnly"),
+            ]
+          : [tr("kf.noMeals")],
+    },
+    {
+      icon: "shield",
+      title: tr("kf.verified"),
+      lines: l.verification.checked_at
+        ? [
+            tr("kf.verifiedOn", { date: formatDayMonth(l.verification.checked_at) }),
+            tr("kf.checksPassed", {
+              passed: passed + (cctv ? 1 : 0),
+              total: allChecks.length + 1,
+            }),
+          ]
+        : [tr("kf.notVerified")],
+    },
+    {
+      icon: "camera",
+      title: tr("kf.cctv"),
+      lines: cctv
+        ? [
+            tr("kf.cctvWorking", { working: cctv.cameras_working, total: cctv.cameras_total }),
+            tr("kf.verifiedOn", { date: formatDayMonth(cctv.checked_at) }),
+          ]
+        : [tr("kf.noCctv")],
+    },
+    {
+      icon: "warden",
+      title: tr("kf.warden"),
+      lines: [l.warden_on_site ? tr("kf.wardenYes") : tr("kf.wardenNo")],
+    },
+    {
+      icon: "gate",
+      title: tr("kf.hours"),
+      lines: [
+        ...(l.gate_closes_at ? [tr("kf.gate", { time: formatClock(l.gate_closes_at) })] : []),
+        ...(l.visitors_until
+          ? [
+              l.visitors_from
+                ? tr("kf.visitors", {
+                    from: formatClock(l.visitors_from),
+                    until: formatClock(l.visitors_until),
+                  })
+                : tr("kf.visitorsUntil", { until: formatClock(l.visitors_until) }),
+            ]
+          : []),
+      ].concat(l.gate_closes_at || l.visitors_until ? [] : [tr("kf.noHours")]),
+    },
+    {
+      icon: "wallet",
+      title: tr("kf.deposit"),
+      lines: [
+        sameDeposit && l.rooms[0]
+          ? tr("kf.depositAmount", { amount: formatPaise(l.rooms[0].deposit_paise) })
+          : tr("kf.depositVaries"),
+        tr("kf.notice", { days: l.notice_days }),
+      ],
+    },
+  ];
+  const includesText = l.rent_includes.length
+    ? listText(
+        locale,
+        l.rent_includes.map((x) => tr(`include.${x}` as MessageKey)),
+      )
+    : null;
+  const electricityText =
+    l.electricity.terms === "included"
+      ? tr("elec.included")
+      : l.electricity.terms === "fixed" && l.electricity.fixed_paise != null
+        ? tr("elec.fixed", { amount: formatPaise(l.electricity.fixed_paise) })
+        : l.electricity.unit_paise != null
+          ? tr("elec.meteredRate", { rate: formatPaise(l.electricity.unit_paise) })
+          : tr("elec.metered");
+  // This week's menu: today and the next three days, today highlighted; the full week behind a link.
+  const todayKey = DAYS[(new Date().getDay() + 6) % 7]!;
+  const menuDays = DAYS.filter((d) => l.food_menu?.[d]);
+  const start = Math.max(0, menuDays.indexOf(todayKey));
+  const shownDays = [...menuDays.slice(start), ...menuDays.slice(0, start)].slice(0, 4);
   const sections = [
     ["overview", tr("tab.overview")],
     ["rooms", tr("tab.rooms")],
-    ...(l.amenities.length ? [["amenities", tr("tab.amenities")]] : []),
     ...(l.food_included ? [["food", tr("tab.food")]] : []),
+    ...(l.amenities.length ? [["amenities", tr("tab.amenities")]] : []),
     ["rules", tr("tab.rules")],
     ["verification", tr("tab.verification")],
     ["reviews", tr("tab.reviews")],
@@ -204,9 +303,9 @@ export default async function ListingPage({ params }: P) {
           ],
         }}
       />
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pb-12 pt-4 sm:px-6">
+      <div className="mx-auto flex max-w-[75rem] flex-col gap-4 px-4 pb-28 pt-4 sm:px-6 lg:pb-12">
         <nav aria-label={tr("breadcrumb")} className="text-small text-ink-muted">
-          <ol className="flex flex-wrap items-center gap-1">
+          <ol className="flex flex-wrap items-center gap-x-1 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center">
             <li>
               <Link href="/" className="text-ink-muted">
                 {tr("nav.home")}
@@ -214,7 +313,7 @@ export default async function ListingPage({ params }: P) {
             </li>
             <li aria-hidden>›</li>
             <li>
-              <Link href={`/pg/${l.city_slug}`} className="text-ink-muted">
+              <Link href={`/places/${l.city_slug}`} className="text-ink-muted">
                 {tr("breadcrumb.pgInCity", { city })}
               </Link>
             </li>
@@ -231,21 +330,32 @@ export default async function ListingPage({ params }: P) {
 
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-1.5">
+            <span className="text-label text-accent-text">{typeWho(locale, l)}</span>
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="type-h1">{l.name}</h1>
               {l.verified && <VerifiedBadge locale={locale} />}
             </div>
-            <span className="text-ink-muted">
-              {l.reviews && (
-                <>
-                  <a href="#reviews" className="text-ink no-underline">
-                    <RatingLine locale={locale} rating={l.reviews.rating} count={l.reviews.count} />
-                  </a>{" "}
-                  ·{" "}
-                </>
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-ink-muted">
+              <span>
+                {locality}, {city}
+              </span>
+              {l.transit[0] && (
+                <span className="flex items-center gap-1.5">
+                  <Icon name={l.transit[0].mode} size={16} />
+                  {transitText(locale, l.transit[0])}
+                </span>
               )}
-              {tr(`audience.${l.gender_policy}`)} · {locality}, {city}
-            </span>
+              {l.reviews && (
+                <a href="#reviews" className="text-ink no-underline">
+                  <RatingLine locale={locale} rating={l.reviews.rating} count={l.reviews.count} />
+                </a>
+              )}
+              {l.fresh && bedsUpdated ? (
+                <span className="font-semibold text-available">{bedsUpdated}</span>
+              ) : (
+                <span className="font-semibold text-warn-text">{tr("listing.outOfDate")}</span>
+              )}
+            </p>
           </div>
           <div className="flex gap-2">
             <ShareButton
@@ -292,7 +402,7 @@ export default async function ListingPage({ params }: P) {
               <li key={id}>
                 <a
                   href={`#${id}`}
-                  className="flex min-h-11 items-center text-ink-muted no-underline hover:text-ink"
+                  className="flex min-h-11 min-w-11 items-center justify-center text-ink-muted no-underline hover:text-ink"
                 >
                   {label}
                 </a>
@@ -301,256 +411,287 @@ export default async function ListingPage({ params }: P) {
           </ul>
         </nav>
 
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10">
-          <div className="flex min-w-0 flex-1 flex-col gap-7">
-            <section
-              id="overview"
-              aria-label={tr("tab.overview")}
-              className="flex scroll-mt-24 flex-col gap-4"
-            >
-              <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
-                {facts.map(([k, v]) => (
-                  <div key={k}>
-                    <dt className="text-small text-ink-muted">{k}</dt>
-                    <dd className="mt-0.5 font-medium">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-              {l.description && <p className="leading-relaxed text-ink">{l.description}</p>}
-            </section>
+        <ListingSelection rooms={l.rooms}>
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10">
+            <div className="flex min-w-0 flex-1 flex-col gap-10">
+              <section
+                id="overview"
+                aria-label={tr("tab.overview")}
+                className="flex scroll-mt-[calc(var(--spacing-header)+1rem)] flex-col gap-4"
+              >
+                <ul
+                  aria-label={tr("kf.title")}
+                  className="grid grid-cols-1 gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2 lg:grid-cols-3"
+                >
+                  {keyFacts.map((f) => (
+                    <li key={f.title} className="flex gap-3 bg-surface p-4">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-accent-tint text-accent">
+                        <Icon name={f.icon} size={20} />
+                      </span>
+                      <span className="flex flex-col">
+                        <b className="text-label text-ink-muted">{f.title}</b>
+                        {f.lines.map((line) => (
+                          <span key={line} className="text-small text-ink">
+                            {line}
+                          </span>
+                        ))}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {l.description && <p className="leading-relaxed text-ink">{l.description}</p>}
+              </section>
 
-            <Section id="rooms" title={tr("tab.rooms")}>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[520px] border-collapse border border-line">
-                  <thead>
-                    <tr className="bg-surface-subtle text-left text-small text-ink-muted">
-                      <th scope="col" className="p-3 font-semibold">
-                        {tr("rooms.type")}
-                      </th>
-                      <th scope="col" className="p-3 font-semibold">
-                        {tr("rooms.rent")}
-                      </th>
-                      <th scope="col" className="p-3 font-semibold">
-                        {tr("rooms.deposit")}
-                      </th>
-                      <th scope="col" className="p-3 font-semibold">
-                        {tr("rooms.availability")}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {l.rooms.map((r, i) => {
-                      const full = r.available_beds === 0;
+              <Section id="rooms" title={tr("room.choose")}>
+                <RoomChooser locale={locale} fresh={l.fresh} propertyId={l.id} />
+                <div className="flex flex-col gap-1 text-small text-ink-muted">
+                  {includesText && <span>{tr("rooms.includes", { items: includesText })}</span>}
+                  <span className="flex items-center gap-1.5">
+                    <Icon name="bolt" size={16} />
+                    {electricityText}
+                  </span>
+                </div>
+              </Section>
+
+              <Section id="verification" title={tr("safety.section")}>
+                <div className="flex flex-col gap-3 rounded-panel bg-surface-subtle p-4 md:p-6">
+                  <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {allChecks.map((c) => {
+                      const ok = c.status === "valid" || c.status === "expiring";
+                      const expired = c.status === "expired";
                       return (
-                        <tr
-                          key={i}
-                          className={`border-t border-line ${full ? "text-ink-muted" : ""}`}
-                        >
-                          <td className="p-3">{roomTypeText(locale, r)}</td>
-                          <td className={`p-3 ${full ? "" : "font-semibold"}`}>
-                            {formatPaise(r.rent_paise)}
-                          </td>
-                          <td className="p-3">{formatPaise(r.deposit_paise)}</td>
-                          <td className={`p-3 ${r.available_beds ? "text-available" : ""}`}>
-                            {r.available_beds == null
-                              ? tr("rooms.notConfirmed")
-                              : r.available_beds > 0
-                                ? bedsAvailableText(locale, r.available_beds)
-                                : r.next_available_on
-                                  ? tr("rooms.fullFrom", {
-                                      date: formatDayMonth(r.next_available_on),
-                                    })
-                                  : tr("rooms.full")}
-                          </td>
-                        </tr>
+                        <li key={c.kind} className="flex gap-3 rounded-card bg-surface p-3.5">
+                          <span
+                            className={`flex size-8 shrink-0 items-center justify-center rounded-chip ${
+                              ok
+                                ? "bg-available-bg text-available"
+                                : expired
+                                  ? "bg-warn-bg text-warn-text"
+                                  : "bg-surface-subtle text-ink-muted"
+                            }`}
+                          >
+                            <Icon name={ok ? "check" : expired ? "alert" : "clock"} size={16} />
+                          </span>
+                          <span className="flex flex-col">
+                            <b className="text-small font-semibold">{tr(`check.${c.kind}`)}</b>
+                            <span
+                              className={`text-small ${expired ? "font-semibold text-warn-text" : "text-ink-muted"}`}
+                            >
+                              {ok
+                                ? c.valid_until
+                                  ? tr("check.validTill2", { date: formatDayMonth(c.valid_until) })
+                                  : tr("check.noExpiry")
+                                : expired
+                                  ? tr("check.renewal")
+                                  : tr("check.notYet")}
+                            </span>
+                          </span>
+                        </li>
                       );
                     })}
-                  </tbody>
-                </table>
-              </div>
-              <span className="text-small text-ink-muted">
-                {l.rent_includes.length > 0 &&
-                  `${tr("rooms.includes", {
-                    items: listText(
-                      locale,
-                      l.rent_includes.map((x) => tr(`include.${x}` as MessageKey)),
-                    ),
-                  })} `}
-                {l.last_verified_at &&
-                  tr("rooms.updated", { when: freshnessText(locale, l.last_verified_at) })}
-              </span>
-            </Section>
-
-            {l.amenities.length > 0 && (
-              <Section id="amenities" title={tr("tab.amenities")}>
-                <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 sm:grid-cols-4">
-                  {l.amenities.map((a) => (
-                    <li key={a} className="flex items-center gap-2">
-                      <span aria-hidden className="size-1.5 rounded-full bg-ink" />
-                      {amenityLabel(locale, a)}
+                    <li className="flex gap-3 rounded-card bg-surface p-3.5">
+                      <span
+                        className={`flex size-8 shrink-0 items-center justify-center rounded-chip ${
+                          cctv
+                            ? "bg-available-bg text-available"
+                            : "bg-surface-subtle text-ink-muted"
+                        }`}
+                      >
+                        <Icon name={cctv ? "check" : "clock"} size={16} />
+                      </span>
+                      <span className="flex flex-col">
+                        <b className="text-small font-semibold">{tr("check.cctvTitle")}</b>
+                        <span className="text-small text-ink-muted">
+                          {cctv
+                            ? tr("check.cctvResult", {
+                                working: cctv.cameras_working,
+                                total: cctv.cameras_total,
+                                date: formatDayMonth(cctv.checked_at),
+                              })
+                            : tr("check.notYet")}
+                        </span>
+                      </span>
                     </li>
+                  </ul>
+                  {l.verification.checked_at && (
+                    <p className="flex items-center gap-2 text-small text-ink-muted">
+                      <Icon name="shield" size={16} />
+                      {tr("safety.checkedBy", { date: formatDayMonth(l.verification.checked_at) })}
+                    </p>
+                  )}
+                </div>
+              </Section>
+
+              {l.food_included && (
+                <Section id="food" title={tr("tab.food")}>
+                  <p className="flex flex-wrap items-center gap-2">
+                    <span className="flex items-center gap-1.5 rounded-chip bg-available-bg px-3 py-1 text-small font-semibold text-available">
+                      <Icon name="leaf" size={14} />
+                      {tr("food.veg")}
+                    </span>
+                    {l.food_nonveg && (
+                      <span className="flex items-center gap-1.5 rounded-chip bg-danger-bg px-3 py-1 text-small font-semibold text-danger">
+                        <Icon name="drumstick" size={14} />
+                        {tr("food.nonveg")}
+                      </span>
+                    )}
+                    {meals.length > 0 && (
+                      <span className="text-small text-ink-muted">
+                        {tr("menu.meals", { meals: listText(locale, meals) })}
+                      </span>
+                    )}
+                  </p>
+                  {l.food_menu && shownDays.length > 0 && (
+                    <div className="flex flex-col gap-2">
+                      <b className="text-small">{tr("menu.thisWeek")}</b>
+                      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                        {shownDays.map((d) => (
+                          <li
+                            key={d}
+                            className={`flex flex-col gap-1 rounded-card border p-3 text-small ${
+                              d === todayKey ? "border-ink bg-surface" : "border-line bg-surface"
+                            }`}
+                          >
+                            <b className="flex items-center justify-between">
+                              {tr(`day.${d}`)}
+                              {d === todayKey && (
+                                <span className="rounded-chip bg-ink px-2 py-0.5 text-label text-surface">
+                                  {tr("menu.today")}
+                                </span>
+                              )}
+                            </b>
+                            {MEALS.filter((m) => l.meals.includes(m)).map((m) => (
+                              <span key={m} className="text-ink-muted">
+                                <span className="text-ink">{tr(`meal.${m}`)}:</span>{" "}
+                                {l.food_menu?.[d]?.[m] ?? "—"}
+                              </span>
+                            ))}
+                          </li>
+                        ))}
+                      </ul>
+                      {menuDays.length > shownDays.length && (
+                        <details className="group">
+                          <summary className="flex min-h-11 cursor-pointer items-center font-semibold">
+                            {tr("menu.fullWeek")}
+                          </summary>
+                          <ul className="grid gap-2 pt-2 sm:grid-cols-2 lg:grid-cols-4">
+                            {menuDays.map((d) => (
+                              <li
+                                key={d}
+                                className="flex flex-col gap-1 rounded-card border border-line p-3 text-small"
+                              >
+                                <b>{tr(`day.${d}`)}</b>
+                                {MEALS.filter((m) => l.meals.includes(m)).map((m) => (
+                                  <span key={m} className="text-ink-muted">
+                                    <span className="text-ink">{tr(`meal.${m}`)}:</span>{" "}
+                                    {l.food_menu?.[d]?.[m] ?? "—"}
+                                  </span>
+                                ))}
+                              </li>
+                            ))}
+                          </ul>
+                        </details>
+                      )}
+                    </div>
+                  )}
+                </Section>
+              )}
+
+              {l.amenities.length > 0 && (
+                <Section id="amenities" title={tr("tab.amenities")}>
+                  <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 sm:grid-cols-4">
+                    {l.amenities.map((a) => (
+                      <li key={a} className="flex items-center gap-2">
+                        <Icon name="check" size={16} className="shrink-0 text-ink-muted" />
+                        {amenityLabel(locale, a)}
+                      </li>
+                    ))}
+                  </ul>
+                </Section>
+              )}
+
+              <Section id="rules" title={tr("tab.rules")}>
+                <ul className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
+                  {rules.map((r) => (
+                    <li key={r}>{r}</li>
                   ))}
                 </ul>
               </Section>
-            )}
 
-            {l.food_included && (
-              <Section id="food" title={tr("menu.title")}>
-                <p className="text-ink-muted">
-                  {meals.length > 0 && tr("menu.meals", { meals: listText(locale, meals) })}{" "}
-                  {l.veg_only && tr("menu.vegOnly")}
-                </p>
-                {l.food_menu && (
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[520px] border-collapse border border-line text-small">
-                      <thead>
-                        <tr className="bg-surface-subtle text-left text-ink-muted">
-                          <th scope="col" className="px-3 py-2 font-semibold">
-                            {tr("menu.day")}
-                          </th>
-                          {MEALS.filter((m) => l.meals.includes(m)).map((m) => (
-                            <th key={m} scope="col" className="px-3 py-2 font-semibold">
-                              {tr(`meal.${m}`)}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {DAYS.filter((d) => l.food_menu?.[d]).map((d) => (
-                          <tr key={d} className="border-t border-line">
-                            <th scope="row" className="px-3 py-2 text-left font-normal">
-                              {tr(`day.${d}`)}
-                            </th>
-                            {MEALS.filter((m) => l.meals.includes(m)).map((m) => (
-                              <td key={m} className="px-3 py-2">
-                                {l.food_menu?.[d]?.[m] ?? "—"}
-                              </td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+              <Section id="reviews" title={tr("reviews.title")}>
+                {l.reviews ? (
+                  <>
+                    <p className="text-small text-ink-muted">
+                      {l.reviews.count === 1
+                        ? tr("reviews.basisOne")
+                        : tr("reviews.basis", { n: l.reviews.count })}
+                    </p>
+                    <ReviewSummaryBlock locale={locale} s={l.reviews} />
+                    <div className="mt-2 flex flex-col gap-4">
+                      {(reviews?.items ?? []).map((r) => (
+                        <ReviewItem key={r.id} locale={locale} r={r} />
+                      ))}
+                    </div>
+                    {l.reviews.count > 3 && (
+                      <Link
+                        href={`/listing/${l.slug}/reviews`}
+                        className="flex min-h-11 items-center font-semibold"
+                      >
+                        {tr("review.readAll", { count: l.reviews.count })}
+                      </Link>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-ink-muted">{tr("review.none")}</p>
                 )}
               </Section>
-            )}
 
-            <Section id="rules" title={tr("tab.rules")}>
-              <ul className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
-                {rules.map((r) => (
-                  <li key={r}>{r}</li>
-                ))}
-              </ul>
-            </Section>
-
-            <Section id="verification" title={tr("tab.verification")}>
-              {l.verification.checks.length === 0 && !l.verification.cctv ? (
-                <p className="text-ink-muted">{tr("verification.none")}</p>
-              ) : (
-                <ul className="rounded-card border border-line">
-                  {l.verification.checks.map((c) => (
-                    <li
-                      key={c.kind}
-                      className="flex flex-wrap justify-between gap-2 border-t border-line px-3.5 py-2.5 first:border-t-0"
-                    >
-                      <span>✓ {tr(`check.${c.kind}`)}</span>
-                      <span className="text-small text-ink-muted">
-                        {c.valid_until
-                          ? tr("check.validTill", { date: formatDayMonth(c.valid_until) })
-                          : tr("check.noExpiry")}
-                      </span>
-                    </li>
-                  ))}
-                  {l.verification.cctv && (
-                    <li className="flex flex-wrap justify-between gap-2 border-t border-line px-3.5 py-2.5">
-                      <span>
-                        {l.verification.cctv.cameras_working === l.verification.cctv.cameras_total
-                          ? "✓ "
-                          : ""}
-                        {tr("check.cctv", {
-                          working: l.verification.cctv.cameras_working,
-                          total: l.verification.cctv.cameras_total,
+              <Section id="location" title={tr("tab.location")}>
+                <MapView
+                  pins={[]}
+                  circles={[
+                    {
+                      lat: l.approx_location.lat,
+                      lng: l.approx_location.lng,
+                      radiusM: l.approx_location.radius_m,
+                    },
+                  ]}
+                  label={tr("location.approx")}
+                  failedNote={tr("map.unavailable")}
+                  height={220}
+                />
+                <span className="text-small text-ink-muted">{tr("location.approx")}</span>
+                {l.nearby.length > 0 && (
+                  <ul
+                    aria-label={tr("location.nearby")}
+                    className="grid grid-cols-1 gap-x-6 gap-y-2 text-small sm:grid-cols-3"
+                  >
+                    {l.nearby.map((n) => (
+                      <li key={n.name}>
+                        {tr("location.distance", {
+                          place: locale === "te" && n.name_te ? n.name_te : n.name,
+                          distance: formatDistance(locale, n.distance_m),
                         })}
-                      </span>
-                      <span className="text-small text-ink-muted">
-                        {tr("check.checkedOn", {
-                          date: formatDayMonth(l.verification.cctv.checked_at),
-                        })}
-                      </span>
-                    </li>
-                  )}
-                </ul>
-              )}
-            </Section>
-
-            <Section id="reviews" title={tr("tab.reviews")}>
-              {l.reviews ? (
-                <>
-                  <ReviewSummaryBlock locale={locale} s={l.reviews} />
-                  <div className="mt-2 flex flex-col gap-4">
-                    {(reviews?.items ?? []).map((r) => (
-                      <ReviewItem key={r.id} locale={locale} r={r} />
+                      </li>
                     ))}
-                  </div>
-                  {l.reviews.count > 3 && (
-                    <Link
-                      href={`/listing/${l.slug}/reviews`}
-                      className="flex min-h-11 items-center font-semibold"
-                    >
-                      {tr("review.readAll", { count: l.reviews.count })}
-                    </Link>
-                  )}
-                </>
-              ) : (
-                <p className="text-ink-muted">{tr("review.none")}</p>
-              )}
-            </Section>
+                  </ul>
+                )}
+              </Section>
+            </div>
 
-            <Section id="location" title={tr("tab.location")}>
-              <MapView
-                pins={[]}
-                circles={[
-                  {
-                    lat: l.approx_location.lat,
-                    lng: l.approx_location.lng,
-                    radiusM: l.approx_location.radius_m,
-                  },
-                ]}
-                label={tr("location.approx")}
-                failedNote={tr("map.unavailable")}
-                height={220}
-              />
-              <span className="text-small text-ink-muted">{tr("location.approx")}</span>
-              {l.nearby.length > 0 && (
-                <ul
-                  aria-label={tr("location.nearby")}
-                  className="grid grid-cols-1 gap-x-6 gap-y-2 text-small sm:grid-cols-3"
-                >
-                  {l.nearby.map((n) => (
-                    <li key={n.name}>
-                      {tr("location.distance", {
-                        place: locale === "te" && n.name_te ? n.name_te : n.name,
-                        distance: formatDistance(locale, n.distance_m),
-                      })}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Section>
-          </div>
-
-          <aside
-            aria-label={tr("listing.bookCard")}
-            className="flex flex-col gap-3 rounded-panel border border-line p-5 lg:sticky lg:top-20 lg:w-[340px]"
-          >
-            <RentCard
-              slug={l.slug}
-              bookingAmountPaise={l.booking_amount_paise}
-              rooms={l.rooms}
-              rentFromPaise={l.rent_from_paise ?? null}
-              fresh={l.fresh}
-              locale={locale}
+            <aside
+              aria-label={tr("listing.bookCard")}
+              className="flex flex-col gap-3 rounded-panel border border-line bg-surface p-5 lg:sticky lg:top-[calc(var(--spacing-header)+1rem)] lg:w-[22.5rem]"
             >
+              <BookingPanel
+                locale={locale}
+                slug={l.slug}
+                fresh={l.fresh}
+                updatedText={bedsUpdated}
+                bookingAmountPaise={l.booking_amount_paise}
+                includes={includesText}
+                managerName={l.manager_name}
+              />
               <ShortlistButton
                 propertyId={l.id}
                 name={l.name}
@@ -558,26 +699,15 @@ export default async function ListingPage({ params }: P) {
                 locale={locale}
                 variant="button"
               />
-              <span className="text-small text-ink-muted">{tr("listing.shortlistHint")}</span>
-            </RentCard>
-            <div className="flex items-center gap-2.5 border-t border-line pt-3">
-              <span
-                aria-hidden
-                className="flex size-9 items-center justify-center rounded-full bg-surface-subtle font-semibold text-ink-hover"
-              >
-                {l.manager_name.charAt(0)}
-              </span>
-              <span className="flex flex-col">
-                <b className="text-label">{tr("listing.managedBy", { name: l.manager_name })}</b>
-                {l.reply_minutes != null && (
-                  <span className="text-small text-ink-muted">
-                    {replyTimeText(locale, l.reply_minutes)}
-                  </span>
-                )}
-              </span>
-            </div>
-          </aside>
-        </div>
+              {l.reply_minutes != null && (
+                <span className="text-small text-ink-muted">
+                  {replyTimeText(locale, l.reply_minutes)}
+                </span>
+              )}
+            </aside>
+          </div>
+          <PhoneBookingBar locale={locale} slug={l.slug} fresh={l.fresh} />
+        </ListingSelection>
       </div>
     </PublicShell>
   );

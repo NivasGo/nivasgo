@@ -1,7 +1,8 @@
 "use server";
 
+import { apiLanguage } from "@nivasgo/i18n";
+
 import {
-  createApiClient,
   finishSignup,
   forgotPassword,
   logout,
@@ -19,7 +20,7 @@ import {
   type VisitIn,
 } from "@nivasgo/api-client";
 import type { Locale } from "@nivasgo/i18n";
-import { WEB_SESSION, apiUrl, deviceId, endSession, storeSession } from "@nivasgo/web-session";
+import { WEB_SESSION, deviceId, endSession, storeSession, apiClient } from "@nivasgo/web-session";
 import { redirect } from "next/navigation";
 
 /**
@@ -44,7 +45,7 @@ function normalizePhone(phone: string): string {
 }
 
 const cleanEmail = (email: string) => email.trim().toLowerCase();
-const api = () => createApiClient(apiUrl());
+const api = () => apiClient();
 /** This browser's device id for "New device logged in" notices (httpOnly cookie, never page scripts). */
 const device = async () => ({ "x-device-id": await deviceId(WEB_SESSION) });
 const fail = (error: unknown) =>
@@ -60,7 +61,10 @@ function landing(auth: AuthResult): string {
 export async function sendCodeAction(phone: string, language: Locale): Promise<ActionResult> {
   const e164 = normalizePhone(phone);
   if (!phonePattern.test(e164)) return { ok: false, code: "validation_failed" };
-  const { error } = await requestOtp({ client: api(), body: { phone: e164, language } });
+  const { error } = await requestOtp({
+    client: await api(),
+    body: { phone: e164, language: apiLanguage(language) },
+  });
   return error ? fail(error) : { ok: true };
 }
 
@@ -88,14 +92,14 @@ export async function verifyCodeAction(input: {
       }
     : null;
   const { data, error } = await verifyOtp({
-    client: api(),
+    client: await api(),
     headers: await device(),
     body: {
       phone,
       code: input.code,
       client: "web",
       accept_terms: input.acceptTerms,
-      language: input.language,
+      language: apiLanguage(input.language),
       profile,
     },
   });
@@ -113,7 +117,7 @@ export async function passwordLoginAction(email: string, password: string): Prom
   if (!emailPattern.test(cleanEmail(email)) || !password)
     return { ok: false, code: "login_failed" };
   const { data, error } = await passwordLogin({
-    client: api(),
+    client: await api(),
     headers: await device(),
     body: { email: cleanEmail(email), password, client: "web" },
   });
@@ -132,13 +136,13 @@ export async function finishAccountAction(input: {
   language: Locale;
 }): Promise<ActionResult> {
   const { data, error } = await finishSignup({
-    client: api(),
+    client: await api(),
     headers: await device(),
     body: {
       signup_token: input.token,
       name: input.name.trim(),
       client: "web",
-      language: input.language,
+      language: apiLanguage(input.language),
       accept_terms: input.acceptTerms,
       email: input.email ? cleanEmail(input.email) : null,
       password: input.email ? input.password || null : null,
@@ -153,13 +157,13 @@ export async function finishAccountAction(input: {
 export async function forgotPasswordAction(email: string): Promise<ActionResult> {
   const e = cleanEmail(email);
   if (!emailPattern.test(e)) return { ok: false, code: "validation_failed" };
-  const { error } = await forgotPassword({ client: api(), body: { email: e } });
+  const { error } = await forgotPassword({ client: await api(), body: { email: e } });
   return error ? fail(error) : { ok: true };
 }
 
 export async function resetPasswordAction(token: string, password: string): Promise<ActionResult> {
   if (!/^[A-Za-z0-9_-]{20,100}$/.test(token)) return { ok: false, code: "link_invalid" };
-  const { error } = await resetPassword({ client: api(), body: { token, password } });
+  const { error } = await resetPassword({ client: await api(), body: { token, password } });
   return error ? fail(error) : { ok: true };
 }
 
@@ -185,20 +189,20 @@ export async function guestRequestAction(input: {
     return { ok: false, code: "validation_failed" };
   }
   const verified = await verifyOtp({
-    client: api(),
+    client: await api(),
     headers: await device(),
     body: {
       phone,
       code: input.code,
       client: "web",
       accept_terms: input.acceptTerms,
-      language: input.language,
+      language: apiLanguage(input.language),
       profile: { name: input.name.trim(), email, purpose: "guest" },
     },
   });
   const auth = verified.data?.auth;
   if (!auth) return { ok: false, code: verified.data ? "generic" : problemCode(verified.error) };
-  const client = createApiClient(apiUrl(), undefined, auth.access_token);
+  const client = await apiClient(auth.access_token);
   try {
     const sent =
       "visit" in input.request
@@ -216,7 +220,7 @@ export async function verifyEmailLinkAction(
   token: string,
 ): Promise<{ ok: boolean; code?: string }> {
   if (!/^[A-Za-z0-9_-]{20,100}$/.test(token)) return { ok: false, code: "link_invalid" };
-  const { data, error } = await verifyEmailLink({ client: api(), body: { token } });
+  const { data, error } = await verifyEmailLink({ client: await api(), body: { token } });
   return data ? { ok: true } : { ok: false, code: problemCode(error) };
 }
 

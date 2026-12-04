@@ -12,7 +12,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocale } from "@/locale";
 import { useOffline } from "@/offline";
-import { color, font, tokens } from "@/theme";
+import { color, font, tokens, TEXT_SCALING } from "@/theme";
 import { Txt } from "@/ui";
 
 /** A screen: safe area, a 56px top bar (back + title), scrolling content with pull-to-refresh. */
@@ -119,6 +119,7 @@ export function Field({
         {label}
       </Txt>
       <TextInput
+        {...TEXT_SCALING}
         accessibilityLabel={label}
         value={value}
         onChangeText={onChange}
@@ -233,7 +234,7 @@ export const s = StyleSheet.create({
     backgroundColor: color.surface,
     borderWidth: 1,
     borderColor: color.line,
-    borderRadius: 10,
+    borderRadius: tokens.radius.control,
     padding: 12,
     gap: 8,
   },

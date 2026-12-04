@@ -13,13 +13,14 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useApiStatus } from "@/api";
 import { LoginFlow } from "@/LoginFlow";
+import { Logo } from "@/Logo";
 import { useLocale } from "@/locale";
 import { useOffline } from "@/offline";
 import { AuthenticatorSettings } from "@/Authenticator";
 import { PasswordSettings } from "@/PasswordSettings";
 import { Row } from "@/screen";
 import { useSession } from "@/session";
-import { color, font, tokens } from "@/theme";
+import { color, font, tokens, TEXT_SCALING } from "@/theme";
 
 type Mode = "tenant" | "owner";
 const OPERATOR_ROLES = ["owner", "warden", "staff"];
@@ -50,8 +51,7 @@ export default function LoginScreen() {
     <SafeAreaView style={styles.screen}>
       <View style={styles.topBar}>
         <View style={styles.brand}>
-          <View style={styles.mark} />
-          <Text style={[font("en", "bold", "h3"), styles.ink]}>NivasGo</Text>
+          <Logo />
         </View>
         <Pressable
           accessibilityRole="button"
@@ -59,7 +59,9 @@ export default function LoginScreen() {
           onPress={() => setLocale(other)}
           style={styles.langButton}
         >
-          <Text style={[font(other, "medium"), styles.ink]}>{localeNames[other]}</Text>
+          <Text {...TEXT_SCALING} style={[font(other, "medium"), styles.ink]}>
+            {localeNames[other]}
+          </Text>
         </Pressable>
       </View>
 
@@ -68,16 +70,20 @@ export default function LoginScreen() {
           <ActivityIndicator color={color.ink} />
         ) : user ? (
           <>
-            <Text style={[font(locale, "bold", "h3"), styles.ink]} testID="logged-in-as">
+            <Text
+              {...TEXT_SCALING}
+              style={[font(locale, "bold", "h3"), styles.ink]}
+              testID="logged-in-as"
+            >
               {tr("login.loggedInAs", { name: user.name ?? user.phone })}
             </Text>
-            <Text style={[font(locale, "medium", "small"), styles.muted]}>
+            <Text {...TEXT_SCALING} style={[font(locale, "medium", "small"), styles.muted]}>
               {tr("login.yourRoles")}
             </Text>
-            <Text style={[font("en"), styles.ink]}>
+            <Text {...TEXT_SCALING} style={[font("en"), styles.ink]}>
               {user.grants.map((g) => g.role).join(", ")}
             </Text>
-            <Text style={[font(locale, "semibold"), styles.ink]}>
+            <Text {...TEXT_SCALING} style={[font(locale, "semibold"), styles.ink]}>
               {tr(isOperator ? "mode.owner" : "mode.tenant")}
             </Text>
             {isOperator && (
@@ -86,7 +92,10 @@ export default function LoginScreen() {
                 onPress={() => router.replace("/owner")}
                 accessibilityRole="button"
               >
-                <Text style={[font(locale, "semibold"), { color: color.surface }]}>
+                <Text
+                  {...TEXT_SCALING}
+                  style={[font(locale, "semibold"), { color: color.surface }]}
+                >
                   {tr("app.mode.owner")}
                 </Text>
               </Pressable>
@@ -103,12 +112,16 @@ export default function LoginScreen() {
             <PasswordSettings />
             <AuthenticatorSettings />
             <Pressable style={[styles.secondary]} onPress={logout} accessibilityRole="button">
-              <Text style={[font(locale, "semibold"), styles.ink]}>{tr("logout")}</Text>
+              <Text {...TEXT_SCALING} style={[font(locale, "semibold"), styles.ink]}>
+                {tr("logout")}
+              </Text>
             </Pressable>
           </>
         ) : (
           <>
-            <Text style={[font(locale, "bold", "h2"), styles.ink]}>{tr("login.title")}</Text>
+            <Text {...TEXT_SCALING} style={[font(locale, "bold", "h2"), styles.ink]}>
+              {tr("login.title")}
+            </Text>
             <View style={styles.tabs} accessibilityRole="tablist">
               {(["tenant", "owner"] as const).map((m) => (
                 <Pressable
@@ -119,6 +132,7 @@ export default function LoginScreen() {
                   style={[styles.tab, mode === m && styles.tabSelected]}
                 >
                   <Text
+                    {...TEXT_SCALING}
                     style={[
                       font(locale, mode === m ? "semibold" : "regular"),
                       { color: mode === m ? color["ink-hover"] : color["ink-muted"] },
@@ -153,6 +167,7 @@ export default function LoginScreen() {
             ]}
           />
           <Text
+            {...TEXT_SCALING}
             style={[
               font(locale, "medium", "small"),
               {
@@ -189,7 +204,6 @@ const styles = StyleSheet.create({
     borderBottomColor: color.line,
   },
   brand: { flexDirection: "row", alignItems: "center", gap: 8 },
-  mark: { width: 26, height: 26, borderRadius: 7, backgroundColor: color.ink },
   langButton: {
     minHeight: tokens.touchTarget,
     minWidth: tokens.touchTarget,
@@ -238,7 +252,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   link: { minHeight: tokens.touchTarget, justifyContent: "center" },
-  menu: { borderWidth: 1, borderColor: color.line, borderRadius: 10, overflow: "hidden" },
+  menu: {
+    borderWidth: 1,
+    borderColor: color.line,
+    borderRadius: tokens.radius.control,
+    overflow: "hidden",
+  },
   disabled: { opacity: 0.6 },
   status: {
     marginTop: 8,
@@ -253,5 +272,5 @@ const styles = StyleSheet.create({
   },
   statusOk: { backgroundColor: color["surface-subtle"], borderColor: color["surface-subtle"] },
   statusOff: { backgroundColor: color.surface, borderColor: color.line },
-  dot: { width: 8, height: 8, borderRadius: 4 },
+  dot: { width: 8, height: 8, borderRadius: tokens.radius.control },
 });

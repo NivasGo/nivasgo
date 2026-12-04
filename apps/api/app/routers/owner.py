@@ -12,7 +12,7 @@ import psycopg
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import Response
 from psycopg.types.json import Jsonb
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app import accounts, consent, listings, payments, pdf
 from app.auth import (
@@ -30,6 +30,7 @@ from app.db import get_conn
 from app.errors import ApiError
 from app.idempotency import IdempotencyKey, Idempotent
 from app.integrations import maps
+from app.listings import PropertyKind
 from app.notifications import notify
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
 from app.pdf_text import label
@@ -133,7 +134,7 @@ class MealDayIn(BaseModel):
 
 class ListingEdit(BaseModel):
     name: str | None = Field(default=None, min_length=3, max_length=80)
-    kind: Literal["pg", "hostel", "coliving"] | None = None
+    kind: PropertyKind | None = None
     gender_policy: Literal["boys", "girls", "coed"] | None = None
     description: str | None = Field(default=None, max_length=2000)
     address: str | None = Field(default=None, min_length=5, max_length=300)
@@ -156,6 +157,31 @@ class ListingEdit(BaseModel):
     booking_amount_paise: int | None = Field(default=None, ge=0, le=5_000_000)
     contact_phone: str | None = Field(default=None, pattern=r"^\+91[6-9]\d{9}$")
     video_visits: bool | None = None
+    electricity: Literal["included", "metered", "fixed"] | None = None
+    electricity_fixed_paise: int | None = Field(default=None, gt=0, le=2_000_000,
+                                                description="'fixed': the amount a month")
+    electricity_unit_paise: int | None = Field(default=None, gt=0, le=10_000,
+                                               description="'metered': optional rate per unit (kWh)")
+    warden_on_site: bool | None = None
+    visitors_from: time | None = None
+
+    @model_validator(mode="after")
+    def _electricity(self) -> "ListingEdit":
+        """Electricity terms and their amounts go together: a fixed amount only for 'fixed' (and then
+        required), a unit rate only for 'metered'."""
+        sent = self.model_fields_set
+        amounts = {"electricity_fixed_paise", "electricity_unit_paise"} & sent
+        if amounts and "electricity" not in sent:
+            raise ApiError(422, "electricity_terms")
+        if "electricity" in sent:
+            if self.electricity == "fixed" and self.electricity_fixed_paise is None:
+                raise ApiError(422, "electricity_terms")
+            if self.electricity != "fixed":
+                self.electricity_fixed_paise = None
+            if self.electricity != "metered":
+                self.electricity_unit_paise = None
+            self.model_fields_set.update({"electricity_fixed_paise", "electricity_unit_paise"})
+        return self
 
 
 class PropertySettings(BaseModel):
@@ -186,6 +212,11 @@ class PropertySettings(BaseModel):
     booking_amount_paise: int
     contact_phone: str | None
     video_visits: bool
+    electricity: Literal["included", "metered", "fixed"]
+    electricity_fixed_paise: int | None
+    electricity_unit_paise: int | None
+    warden_on_site: bool
+    visitors_from: time | None
     updated_at: datetime
 
 
@@ -211,6 +242,11 @@ def edit_property(property_id: UUID, body: ListingEdit, user: CurrentUser = Depe
     fields = body.model_dump(exclude_unset=True)
     if ("lat" in fields) != ("lng" in fields):
         raise ApiError(422, "location_incomplete")
+    if "electricity" in fields and "rent_includes" in fields:
+        # The electricity terms decide whether "electricity" is in rent_includes (the database trigger only
+        # lets rent_includes decide when the terms are not sent, for older clients).
+        fields["rent_includes"] = [x for x in fields["rent_includes"] if x != "electricity"] + (
+            ["electricity"] if fields["electricity"] == "included" else [])
     sets, params = [], {"id": property_id}
     if "locality_slug" in fields or "city_slug" in fields:
         city = fields.pop("city_slug", None) or conn.execute(
@@ -231,6 +267,8 @@ def edit_property(property_id: UUID, body: ListingEdit, user: CurrentUser = Depe
         params[k] = Jsonb({d: m for d, m in v.items()}) if k == "food_menu" and v is not None else v
     if sets:
         sets.append("updated_at = now()")
+        # SQL text from fixed fragments: column names are the request model's own field names; values are parameters.
+        # nosemgrep: nivasgo-sql-built-with-string-formatting
         conn.execute(f"UPDATE properties SET {', '.join(sets)} WHERE id = %(id)s", params)  # noqa: S608
         audit(conn, user.id, "property.edit", "property", str(property_id), {"fields": sorted(body.model_fields_set)})
     return _settings(conn, property_id)
@@ -712,7 +750,7 @@ def dashboard(property_id: UUID, user: CurrentUser = Depends(require(*OPS)),
     money = conn.execute(
         """SELECT coalesce(sum(sb.rent_outstanding_paise) FILTER (WHERE sb.rent_outstanding_paise > 0), 0) AS pending,
                   count(*) FILTER (WHERE sb.rent_outstanding_paise > 0) AS people,
-                  (SELECT coalesce(sum(e.amount_paise), 0) FROM ledger_entries e JOIN stays s2 ON s2.id = e.stay_id
+                  (SELECT coalesce(sum(e.amount_paise), 0) FROM ledger_effective e JOIN stays s2 ON s2.id = e.stay_id
                    JOIN beds b2 ON b2.id = s2.bed_id JOIN rooms r2 ON r2.id = b2.room_id
                    WHERE r2.property_id = %(p)s AND e.entry_type = 'rent_due' AND e.period = %(m)s) AS due
            FROM stays s JOIN beds b ON b.id = s.bed_id JOIN rooms r ON r.id = b.room_id
@@ -820,9 +858,10 @@ def reports(property_id: UUID, months: int = Query(default=6, ge=1, le=24),
                    FROM st) AS bed_nights,
                   (least((m.month + interval '1 month')::date, %(today)s::date + 1) - m.month)
                     * (SELECT n FROM bed_count) AS capacity,
-                  (SELECT coalesce(sum(e.amount_paise), 0) FROM ledger_entries e JOIN st ON st.id = e.stay_id
+                  -- ledger_effective: reversed entries (a payment entered twice, a charge undone) don't count.
+                  (SELECT coalesce(sum(e.amount_paise), 0) FROM ledger_effective e JOIN st ON st.id = e.stay_id
                    WHERE e.entry_type = 'rent_due' AND e.period = m.month) AS billed,
-                  (SELECT coalesce(sum(e.amount_paise), 0) FROM ledger_entries e JOIN st ON st.id = e.stay_id
+                  (SELECT coalesce(sum(e.amount_paise), 0) FROM ledger_effective e JOIN st ON st.id = e.stay_id
                    WHERE e.entry_type = 'payment'
                      AND date_trunc('month', e.created_at AT TIME ZONE 'Asia/Kolkata')::date = m.month) AS collected,
                   (SELECT count(*) FROM st WHERE date_trunc('month', st.move_in_date)::date = m.month) AS ins,
@@ -999,7 +1038,7 @@ def remind_pending_rent(body: RemindIn, user: CurrentUser = Depends(require(*OPS
 class OnboardingProperty(BaseModel):
     name: str = Field(min_length=3, max_length=80)
     gender_policy: Literal["boys", "girls", "coed"]
-    kind: Literal["pg", "hostel", "coliving"] = "pg"
+    kind: PropertyKind = "pg"
     address: str = Field(min_length=5, max_length=300)
     city_slug: str = Field(pattern=r"^[a-z0-9-]{2,40}$")
     locality_slug: str = Field(pattern=r"^[a-z0-9-]{2,60}$")

@@ -23,7 +23,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const query = toApiQuery(params);
   const near = one(params.near)?.slice(0, 80);
   const view = one(params.view) === "map" ? "map" : undefined;
-  const audience = query.kind === "hostel" ? "hostel" : (query.gender ?? "any");
+  // "Hostels for men in Madhapur": the heading follows the filters.
+  const typeLabel = query.kind ? t(locale, `kinds.${query.kind}`) : t(locale, "kinds.any");
+  const heading = (place: string) =>
+    t(locale, `search.heading.${query.gender ?? "any"}`, { type: typeLabel, place });
   const city = await cityInfo(query.city);
   const cityName = city ? nameIn(locale, city) : query.city;
 
@@ -35,16 +38,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         near={near}
         view={view}
         title={(anchor) =>
-          anchor
-            ? t(locale, `search.titleIn.${audience}`, { place: anchor })
-            : query.q
-              ? `“${query.q}”`
-              : t(locale, "search.titleCity", { city: cityName })
+          anchor ? heading(anchor) : query.q ? `“${query.q}”` : heading(cityName)
         }
         crumbs={[
           { href: "/", label: t(locale, "nav.home") },
           {
-            href: `/pg/${query.city}`,
+            href: `/places/${query.city}`,
             label: t(locale, "breadcrumb.pgInCity", { city: cityName }),
           },
           { label: t(locale, "search") },

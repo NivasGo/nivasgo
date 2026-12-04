@@ -11,7 +11,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useLocale } from "@/locale";
-import { color, font, tokens, type TextRole } from "@/theme";
+import { color, font, tokens, type TextRole, TEXT_SCALING } from "@/theme";
 
 type Weight = "regular" | "medium" | "semibold" | "bold";
 
@@ -28,7 +28,16 @@ export function Txt({
   children: ReactNode;
   weight?: Weight;
   size?: TextRole;
-  tone?: "ink" | "muted" | "secondary" | "available" | "danger" | "primary" | "onPrimary" | "warn";
+  tone?:
+    | "ink"
+    | "muted"
+    | "secondary"
+    | "available"
+    | "danger"
+    | "primary"
+    | "onPrimary"
+    | "warn"
+    | "accent";
   style?: StyleProp<TextStyle>;
   numberOfLines?: number;
   accessibilityRole?: "header" | "text" | "alert";
@@ -47,6 +56,7 @@ export function Txt({
   } as const;
   return (
     <Text
+      {...TEXT_SCALING}
       numberOfLines={numberOfLines}
       accessibilityRole={accessibilityRole}
       style={[font(locale, weight, size), { color: tones[tone] }, style]}
@@ -64,6 +74,7 @@ export function Button({
   disabled,
   accessibilityLabel,
   style,
+  testID,
 }: {
   label: string;
   onPress: () => void;
@@ -71,9 +82,12 @@ export function Button({
   disabled?: boolean;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  /** For device tests (Maestro) where the label alone is ambiguous. */
+  testID?: string;
 }) {
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: !!disabled }}

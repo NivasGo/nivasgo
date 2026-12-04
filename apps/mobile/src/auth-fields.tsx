@@ -1,7 +1,7 @@
 import type { MessageKey } from "@nivasgo/i18n";
 import { Pressable, StyleSheet, Switch, TextInput, View, type TextInputProps } from "react-native";
 import { useLocale } from "@/locale";
-import { color, font, tokens } from "@/theme";
+import { color, font, tokens, TEXT_SCALING } from "@/theme";
 import { Txt } from "@/ui";
 
 /** Labelled input (44px+), used by log in, sign up, finish and guest forms. */
@@ -19,6 +19,7 @@ export function Field({
       <View style={[s.inputRow, input.editable === false && { opacity: 0.7 }]}>
         {prefix && <Txt weight="medium">{prefix}</Txt>}
         <TextInput
+          {...TEXT_SCALING}
           placeholderTextColor={color["ink-muted"]}
           accessibilityLabel={tr(label)}
           {...input}
@@ -39,6 +40,7 @@ export function MobileInput(p: {
     <Field
       label={p.label ?? "login.phone"}
       prefix="+91"
+      testID="mobile-input"
       keyboardType="phone-pad"
       autoComplete="tel"
       maxLength={10}
@@ -74,6 +76,7 @@ export function CodeInput(p: { value: string; onChange: (v: string) => void }) {
   return (
     <Field
       label="login.code"
+      testID="code-input"
       keyboardType="number-pad"
       autoComplete="sms-otp"
       textContentType="oneTimeCode"

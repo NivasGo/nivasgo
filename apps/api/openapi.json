@@ -4539,7 +4539,7 @@
           "money"
         ],
         "summary": "Pending Rent",
-        "description": "Open stays with rent outstanding, highest first. Cursor-paginated.",
+        "description": "Open stays with rent outstanding, highest first, for the operator or one of its properties.\nCursor-paginated; `total_paise` covers every page.",
         "operationId": "pending_rent",
         "security": [
           {
@@ -4547,6 +4547,23 @@
           }
         ],
         "parameters": [
+          {
+            "name": "property_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Property Id"
+            }
+          },
           {
             "name": "cursor",
             "in": "query",
@@ -6372,6 +6389,102 @@
         }
       }
     },
+    "/v1/public/property-types": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "List Property Types",
+        "description": "The kinds of place NivasGo lists (PG, hostel, co-living, student housing), labelled, in display order.",
+        "operationId": "list_property_types",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PropertyType"
+                  },
+                  "type": "array",
+                  "title": "Response List Property Types"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/public/cities/{city}/localities": {
       "get": {
         "tags": [
@@ -6402,6 +6515,113 @@
                     "$ref": "#/components/schemas/LocalitySummary"
                   },
                   "title": "Response List Localities"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/public/cities/{city}/shortcuts": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "List Shortcuts",
+        "description": "'Near your college or office' on the home page: offices and colleges people search by, each with the\nnearby areas that have places available (within 5 km).",
+        "operationId": "list_shortcuts",
+        "parameters": [
+          {
+            "name": "city",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "City"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlaceShortcut"
+                  },
+                  "title": "Response List Shortcuts"
                 }
               }
             }
@@ -6829,10 +7049,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Name or locality text",
+              "description": "Typed text: a place name (locality, landmark, alias; typos allowed) searches around that place, anything else matches property names",
               "title": "Q"
             },
-            "description": "Name or locality text"
+            "description": "Typed text: a place name (locality, landmark, alias; typos allowed) searches around that place, anything else matches property names"
           },
           {
             "name": "gender",
@@ -6865,7 +7085,8 @@
                   "enum": [
                     "pg",
                     "hostel",
-                    "coliving"
+                    "coliving",
+                    "student_housing"
                   ],
                   "type": "string"
                 },
@@ -7039,6 +7260,119 @@
             "description": "Also beds on notice that are available by then"
           },
           {
+            "name": "from_locality",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Distance from this locality (measures, no filter)",
+              "title": "From Locality"
+            },
+            "description": "Distance from this locality (measures, no filter)"
+          },
+          {
+            "name": "from_landmark",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Distance from this landmark (office, college)",
+              "title": "From Landmark"
+            },
+            "description": "Distance from this landmark (office, college)"
+          },
+          {
+            "name": "from_lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 37,
+                  "minimum": 6
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Distance from a point the person chose (rounded to ~100 m)",
+              "title": "From Lat"
+            },
+            "description": "Distance from a point the person chose (rounded to ~100 m)"
+          },
+          {
+            "name": "from_lng",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 98,
+                  "minimum": 68
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From Lng"
+            }
+          },
+          {
+            "name": "from_name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Display name for from_lat/from_lng",
+              "title": "From Name"
+            },
+            "description": "Display name for from_lat/from_lng"
+          },
+          {
+            "name": "confirmed_within_hours",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 168,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only listings whose availability was confirmed this recently",
+              "title": "Confirmed Within Hours"
+            },
+            "description": "Only listings whose availability was confirmed this recently"
+          },
+          {
             "name": "sort",
             "in": "query",
             "required": false,
@@ -7048,7 +7382,8 @@
                 "rent",
                 "distance",
                 "updated",
-                "rating"
+                "rating",
+                "newest"
               ],
               "type": "string",
               "default": "relevance",
@@ -7310,6 +7645,108 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ListingDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/public/help-feedback": {
+      "post": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Record Help Feedback",
+        "description": "'Was this helpful?' on a help article. Stores the article, the answer and the language only (no\npersonal data, not even an IP). At most 300 answers an hour per article, which bounds storage; the page\nalso remembers in the browser that it was answered. (Answers come through the web server, so a per-IP\nlimit would count every visitor as one.)",
+        "operationId": "record_help_feedback",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelpFeedbackIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpFeedbackOut"
                 }
               }
             }
@@ -21809,7 +22246,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CloseIn"
+                "$ref": "#/components/schemas/app__routers__admin__CloseIn"
               }
             }
           }
@@ -24214,6 +24651,1350 @@
         }
       }
     },
+    "/v1/public/support-tickets": {
+      "post": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Create Support Ticket",
+        "description": "'Write to us' (and the grievance form, topic 'grievance'): stores the ticket for support. The ticket number\nis returned (shown on screen) and sent by email if one was given; by SMS only to a logged-in person's verified\nmobile, never to a number typed into the form.",
+        "operationId": "create_support_ticket",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketCreated"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/public/app-waitlist": {
+      "post": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Join App Waitlist",
+        "description": "'Tell me when it's ready' on /app. Double opt-in: an email gets a confirm link, a mobile number a code by\nSMS. The answer is the same whether or not the contact was already on the list (it reveals nothing).",
+        "operationId": "join_app_waitlist",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__routers__support__WaitlistIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaitlistOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/public/app-waitlist/confirm": {
+      "post": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Confirm App Waitlist",
+        "description": "Confirm a waitlist entry with the email link's token, or the mobile number and the SMS code (5 tries).",
+        "operationId": "confirm_app_waitlist",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WaitlistConfirmIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaitlistConfirmed"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/support-tickets": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Admin Support Tickets",
+        "description": "Tickets for the support team, oldest open first. Reading them is audit-logged (personal data).",
+        "operationId": "admin_support_tickets",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "open",
+                "closed"
+              ],
+              "type": "string",
+              "default": "open",
+              "title": "Status"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque cursor from a previous page",
+              "title": "Cursor"
+            },
+            "description": "Opaque cursor from a previous page"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportTicketPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/support-tickets/{ticket_id}/close": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Close Support Ticket",
+        "operationId": "close_support_ticket",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Ticket Id"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__routers__support__CloseIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportTicket"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/waitlist": {
+      "post": {
+        "tags": [
+          "waitlist"
+        ],
+        "summary": "Join Waitlist",
+        "description": "'Notify me' on a room type that is full. Asking again for the same room type is the same request; after it\nexpired (60 days, or 3 notices) asking again starts a new one.",
+        "operationId": "join_waitlist",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__routers__waitlist__WaitlistIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaitlistEntry"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "waitlist"
+        ],
+        "summary": "My Waitlist",
+        "operationId": "my_waitlist",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WaitlistEntry"
+                  },
+                  "title": "Response My Waitlist"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/waitlist/{entry_id}": {
+      "delete": {
+        "tags": [
+          "waitlist"
+        ],
+        "summary": "Leave Waitlist",
+        "operationId": "leave_waitlist",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Entry Id"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/saved-places": {
+      "get": {
+        "tags": [
+          "waitlist"
+        ],
+        "summary": "My Saved Places",
+        "operationId": "my_saved_places",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SavedPlace"
+                  },
+                  "title": "Response My Saved Places"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "waitlist"
+        ],
+        "summary": "Save Place",
+        "description": "Save a 'Distance from' place (at most 5). A point is rounded to 3 decimals before it is stored.",
+        "operationId": "save_place",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavedPlaceIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedPlace"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/saved-places/{place_id}": {
+      "delete": {
+        "tags": [
+          "waitlist"
+        ],
+        "summary": "Delete Saved Place",
+        "operationId": "delete_saved_place",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "place_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Place Id"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/health": {
       "get": {
         "tags": [
@@ -26436,7 +28217,8 @@
             "enum": [
               "pg",
               "hostel",
-              "coliving"
+              "coliving",
+              "student_housing"
             ],
             "title": "Kind"
           },
@@ -27253,6 +29035,25 @@
         ],
         "title": "CandidateBed"
       },
+      "CardCctv": {
+        "properties": {
+          "checked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Checked At"
+          },
+          "cameras_working": {
+            "type": "integer",
+            "title": "Cameras Working"
+          }
+        },
+        "type": "object",
+        "required": [
+          "checked_at",
+          "cameras_working"
+        ],
+        "title": "CardCctv"
+      },
       "CctvCheckBody": {
         "properties": {
           "cameras_total": {
@@ -27369,37 +29170,6 @@
           "available_beds"
         ],
         "title": "CitySummary"
-      },
-      "CloseIn": {
-        "properties": {
-          "action": {
-            "type": "string",
-            "enum": [
-              "erase",
-              "reject"
-            ],
-            "title": "Action"
-          },
-          "outcome": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 1000,
-                "minLength": 5
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Outcome",
-            "description": "Required to reject: why (shown to the requester)"
-          }
-        },
-        "type": "object",
-        "required": [
-          "action"
-        ],
-        "title": "CloseIn"
       },
       "CompleteIn": {
         "properties": {
@@ -28182,6 +29952,38 @@
         ],
         "title": "DisputeIn"
       },
+      "DistanceFrom": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "name_te": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Te"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "name_te"
+        ],
+        "title": "DistanceFrom"
+      },
       "DocumentIn": {
         "properties": {
           "doc_type": {
@@ -28346,6 +30148,50 @@
           "status"
         ],
         "title": "Done"
+      },
+      "Electricity": {
+        "properties": {
+          "terms": {
+            "type": "string",
+            "enum": [
+              "included",
+              "metered",
+              "fixed"
+            ],
+            "title": "Terms"
+          },
+          "fixed_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixed Paise",
+            "description": "'fixed': the amount a month"
+          },
+          "unit_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Paise",
+            "description": "'metered': the rate per unit (kWh), when the owner gave it"
+          }
+        },
+        "type": "object",
+        "required": [
+          "terms",
+          "fixed_paise",
+          "unit_paise"
+        ],
+        "title": "Electricity"
       },
       "ErasureIn": {
         "properties": {
@@ -28842,6 +30688,49 @@
         ],
         "title": "Health"
       },
+      "HelpFeedbackIn": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{2,60}$",
+            "title": "Slug",
+            "description": "The help article"
+          },
+          "helpful": {
+            "type": "boolean",
+            "title": "Helpful"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "te",
+              "hi"
+            ],
+            "title": "Language",
+            "default": "en"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "helpful"
+        ],
+        "title": "HelpFeedbackIn"
+      },
+      "HelpFeedbackOut": {
+        "properties": {
+          "recorded": {
+            "type": "boolean",
+            "title": "Recorded"
+          }
+        },
+        "type": "object",
+        "required": [
+          "recorded"
+        ],
+        "title": "HelpFeedbackOut"
+      },
       "IdDocument": {
         "properties": {
           "upload_id": {
@@ -29143,7 +31032,8 @@
             "enum": [
               "pg",
               "hostel",
-              "coliving"
+              "coliving",
+              "student_housing"
             ],
             "title": "Kind"
           },
@@ -29292,6 +31182,91 @@
                 "type": "null"
               }
             ]
+          },
+          "availability_updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability Updated At",
+            "description": "When availability was last confirmed (derived from bed confirmations and stays)"
+          },
+          "transit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TransitPoint"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nearest metro, railway or bus point within 3 km"
+          },
+          "safety_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Safety Score",
+            "description": "Residents' average safety rating (1-5); null under 3 reviews"
+          },
+          "meals": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "breakfast",
+                "lunch",
+                "dinner"
+              ]
+            },
+            "type": "array",
+            "title": "Meals"
+          },
+          "gate_closes_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gate Closes At"
+          },
+          "warden_on_site": {
+            "type": "boolean",
+            "title": "Warden On Site"
+          },
+          "cctv": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CardCctv"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Latest CCTV check: cameras working and when"
+          },
+          "food_veg": {
+            "type": "boolean",
+            "title": "Food Veg",
+            "description": "Vegetarian food served"
+          },
+          "food_nonveg": {
+            "type": "boolean",
+            "title": "Food Nonveg",
+            "description": "Non-vegetarian food served"
           }
         },
         "type": "object",
@@ -29319,7 +31294,16 @@
           "verified",
           "distance_m",
           "photo_count",
-          "cover_photo"
+          "cover_photo",
+          "availability_updated_at",
+          "transit",
+          "safety_score",
+          "meals",
+          "gate_closes_at",
+          "warden_on_site",
+          "cctv",
+          "food_veg",
+          "food_nonveg"
         ],
         "title": "ListingCard"
       },
@@ -29343,7 +31327,8 @@
             "enum": [
               "pg",
               "hostel",
-              "coliving"
+              "coliving",
+              "student_housing"
             ],
             "title": "Kind"
           },
@@ -29611,6 +31596,65 @@
           "video_visits": {
             "type": "boolean",
             "title": "Video Visits"
+          },
+          "transit": {
+            "items": {
+              "$ref": "#/components/schemas/TransitPoint"
+            },
+            "type": "array",
+            "title": "Transit",
+            "description": "The two nearest transit points within 3 km"
+          },
+          "safety_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Safety Score",
+            "description": "Residents' average safety rating (1-5); null under 3 reviews"
+          },
+          "availability_updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availability Updated At"
+          },
+          "food_veg": {
+            "type": "boolean",
+            "title": "Food Veg"
+          },
+          "food_nonveg": {
+            "type": "boolean",
+            "title": "Food Nonveg"
+          },
+          "electricity": {
+            "$ref": "#/components/schemas/Electricity"
+          },
+          "warden_on_site": {
+            "type": "boolean",
+            "title": "Warden On Site"
+          },
+          "visitors_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visitors From"
           }
         },
         "type": "object",
@@ -29652,7 +31696,15 @@
           "nearby",
           "updated_at",
           "booking_amount_paise",
-          "video_visits"
+          "video_visits",
+          "transit",
+          "safety_score",
+          "availability_updated_at",
+          "food_veg",
+          "food_nonveg",
+          "electricity",
+          "warden_on_site",
+          "visitors_from"
         ],
         "title": "ListingDetail"
       },
@@ -29678,7 +31730,8 @@
                 "enum": [
                   "pg",
                   "hostel",
-                  "coliving"
+                  "coliving",
+                  "student_housing"
                 ]
               },
               {
@@ -30020,6 +32073,73 @@
               }
             ],
             "title": "Video Visits"
+          },
+          "electricity": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "included",
+                  "metered",
+                  "fixed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Electricity"
+          },
+          "electricity_fixed_paise": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Electricity Fixed Paise",
+            "description": "'fixed': the amount a month"
+          },
+          "electricity_unit_paise": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Electricity Unit Paise",
+            "description": "'metered': optional rate per unit (kWh)"
+          },
+          "warden_on_site": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warden On Site"
+          },
+          "visitors_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visitors From"
           }
         },
         "type": "object",
@@ -30145,6 +32265,17 @@
                 "type": "null"
               }
             ]
+          },
+          "distance_from": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DistanceFrom"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The place distances are measured from, when one was chosen"
           }
         },
         "type": "object",
@@ -30248,6 +32379,41 @@
           "lng": {
             "type": "number",
             "title": "Lng"
+          },
+          "rent_from_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rent From Paise",
+            "description": "Lowest rent of an available bed (fresh listings)"
+          },
+          "blurb": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blurb",
+            "description": "One line about the area"
+          },
+          "blurb_te": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blurb Te"
           }
         },
         "type": "object",
@@ -31095,6 +33261,36 @@
         ],
         "title": "MyReview"
       },
+      "NearbyArea": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "name_te": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Te"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "name_te"
+        ],
+        "title": "NearbyArea"
+      },
       "NearbyPlace": {
         "properties": {
           "name": {
@@ -31315,7 +33511,8 @@
             "enum": [
               "pg",
               "hostel",
-              "coliving"
+              "coliving",
+              "student_housing"
             ],
             "title": "Kind",
             "default": "pg"
@@ -33114,12 +35311,18 @@
             ],
             "title": "Next Cursor",
             "description": "Pass as `cursor` to get the next page; null on the last page"
+          },
+          "total_paise": {
+            "type": "integer",
+            "title": "Total Paise",
+            "description": "Pending rent of every row on every page (show this, never a client-side sum)"
           }
         },
         "type": "object",
         "required": [
           "items",
-          "next_cursor"
+          "next_cursor",
+          "total_paise"
         ],
         "title": "PendingRentPage"
       },
@@ -33495,6 +35698,68 @@
           "lng"
         ],
         "title": "PlacePoint"
+      },
+      "PlaceShortcut": {
+        "properties": {
+          "icon": {
+            "type": "string",
+            "enum": [
+              "office",
+              "college"
+            ],
+            "title": "Icon"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "name_te": {
+            "type": "string",
+            "title": "Name Te"
+          },
+          "locality_slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locality Slug",
+            "description": "Search this locality, or ..."
+          },
+          "landmark_slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landmark Slug",
+            "description": "... around this landmark"
+          },
+          "nearby": {
+            "items": {
+              "$ref": "#/components/schemas/NearbyArea"
+            },
+            "type": "array",
+            "title": "Nearby",
+            "description": "Up to 3 nearby areas with places available, nearest first"
+          }
+        },
+        "type": "object",
+        "required": [
+          "icon",
+          "name",
+          "name_te",
+          "locality_slug",
+          "landmark_slug",
+          "nearby"
+        ],
+        "title": "PlaceShortcut"
       },
       "PlatformFee": {
         "properties": {
@@ -34176,6 +36441,53 @@
             "type": "boolean",
             "title": "Video Visits"
           },
+          "electricity": {
+            "type": "string",
+            "enum": [
+              "included",
+              "metered",
+              "fixed"
+            ],
+            "title": "Electricity"
+          },
+          "electricity_fixed_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Electricity Fixed Paise"
+          },
+          "electricity_unit_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Electricity Unit Paise"
+          },
+          "warden_on_site": {
+            "type": "boolean",
+            "title": "Warden On Site"
+          },
+          "visitors_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visitors From"
+          },
           "updated_at": {
             "type": "string",
             "format": "date-time",
@@ -34211,6 +36523,11 @@
           "booking_amount_paise",
           "contact_phone",
           "video_visits",
+          "electricity",
+          "electricity_fixed_paise",
+          "electricity_unit_paise",
+          "warden_on_site",
+          "visitors_from",
           "updated_at"
         ],
         "title": "PropertySettings"
@@ -34264,6 +36581,50 @@
           "listed"
         ],
         "title": "PropertySummary"
+      },
+      "PropertyType": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "pg",
+              "hostel",
+              "coliving",
+              "student_housing"
+            ],
+            "title": "Key"
+          },
+          "label_en": {
+            "type": "string",
+            "title": "Label En"
+          },
+          "label_te": {
+            "type": "string",
+            "title": "Label Te"
+          },
+          "label_hi": {
+            "type": "string",
+            "title": "Label Hi"
+          },
+          "icon": {
+            "type": "string",
+            "title": "Icon"
+          },
+          "sort": {
+            "type": "integer",
+            "title": "Sort"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label_en",
+          "label_te",
+          "label_hi",
+          "icon",
+          "sort"
+        ],
+        "title": "PropertyType"
       },
       "PublicReview": {
         "properties": {
@@ -36186,6 +38547,166 @@
         ],
         "title": "SafeStayBadge"
       },
+      "SavedPlace": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "city_slug": {
+            "type": "string",
+            "title": "City Slug"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "locality",
+              "landmark",
+              "point"
+            ],
+            "title": "Kind"
+          },
+          "locality_slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locality Slug"
+          },
+          "landmark_slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landmark Slug"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat",
+            "description": "Rounded to 3 decimals (~100 m)"
+          },
+          "lng": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lng"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "city_slug",
+          "label",
+          "kind",
+          "locality_slug",
+          "landmark_slug",
+          "lat",
+          "lng",
+          "created_at"
+        ],
+        "title": "SavedPlace"
+      },
+      "SavedPlaceIn": {
+        "properties": {
+          "city_slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{2,40}$",
+            "title": "City Slug"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Label"
+          },
+          "locality_slug": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9-]{1,80}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locality Slug"
+          },
+          "landmark_slug": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9-]{1,80}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landmark Slug"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 37.0,
+                "minimum": 6.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lng": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 98.0,
+                "minimum": 68.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lng"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city_slug",
+          "label"
+        ],
+        "title": "SavedPlaceIn"
+      },
       "SearchAnchor": {
         "properties": {
           "kind": {
@@ -36876,6 +39397,164 @@
         ],
         "title": "StaySummary"
       },
+      "SupportTicket": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "ref": {
+            "type": "string",
+            "title": "Ref"
+          },
+          "topic": {
+            "type": "string",
+            "enum": [
+              "booking",
+              "payment",
+              "safety",
+              "listing",
+              "account",
+              "other",
+              "grievance"
+            ],
+            "title": "Topic"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "booking_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking Ref"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "te",
+              "hi"
+            ],
+            "title": "Language"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed"
+            ],
+            "title": "Status"
+          },
+          "close_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Close Note"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "ref",
+          "topic",
+          "name",
+          "phone",
+          "email",
+          "booking_ref",
+          "message",
+          "language",
+          "status",
+          "close_note",
+          "created_at",
+          "closed_at"
+        ],
+        "title": "SupportTicket"
+      },
+      "SupportTicketPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SupportTicket"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor",
+            "description": "Pass as `cursor` to get the next page; null on the last page"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "SupportTicketPage"
+      },
       "TemplateRow": {
         "properties": {
           "event_key": {
@@ -37379,6 +40058,117 @@
         ],
         "title": "TestSendResult"
       },
+      "TicketCreated": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "title": "Ref",
+            "description": "The ticket number to quote, e.g. NG-7K2QAB"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ref"
+        ],
+        "title": "TicketCreated"
+      },
+      "TicketIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\+91[6-9]\\d{9}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone",
+            "description": "Mobile number or email (at least one)"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 254,
+                "pattern": "^[^@\\s]{1,64}@[^@\\s]+\\.[^@\\s]{2,}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "topic": {
+            "type": "string",
+            "enum": [
+              "booking",
+              "payment",
+              "safety",
+              "listing",
+              "account",
+              "other",
+              "grievance"
+            ],
+            "title": "Topic"
+          },
+          "booking_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking Ref"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Message"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "te",
+              "hi"
+            ],
+            "title": "Language",
+            "default": "en"
+          },
+          "turnstile_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turnstile Token",
+            "description": "From the Turnstile widget; required unless logged in"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "topic",
+          "message"
+        ],
+        "title": "TicketIn"
+      },
       "TotpCodeIn": {
         "properties": {
           "code": {
@@ -37464,6 +40254,47 @@
         },
         "type": "object",
         "title": "TotpVerifyIn"
+      },
+      "TransitPoint": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "name_te": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Te"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "metro",
+              "railway",
+              "bus"
+            ],
+            "title": "Mode"
+          },
+          "distance_m": {
+            "type": "integer",
+            "title": "Distance M",
+            "description": "From the approximate (public) location, rounded to 100 m"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "name_te",
+          "mode",
+          "distance_m"
+        ],
+        "title": "TransitPoint"
       },
       "TransparencyData": {
         "properties": {
@@ -37809,6 +40640,27 @@
             "title": "Checks",
             "description": "Verified, unexpired documents only"
           },
+          "all_checks": {
+            "items": {
+              "$ref": "#/components/schemas/VerificationState"
+            },
+            "type": "array",
+            "title": "All Checks",
+            "description": "Every required check with its state (food licence only with meals)"
+          },
+          "checked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At",
+            "description": "When NivasGo last checked a document or CCTV"
+          },
           "cctv": {
             "anyOf": [
               {
@@ -37860,6 +40712,52 @@
           "valid_until"
         ],
         "title": "VerificationCheck"
+      },
+      "VerificationState": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "police_registration",
+              "trade_licence",
+              "fssai",
+              "fire_noc",
+              "building_approval"
+            ],
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "valid",
+              "expiring",
+              "expired",
+              "unverified",
+              "missing"
+            ],
+            "title": "Status",
+            "description": "expired: shown as Renewal pending; unverified/missing: not checked yet"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "status",
+          "valid_until"
+        ],
+        "title": "VerificationState"
       },
       "VerifyResult": {
         "properties": {
@@ -38022,6 +40920,149 @@
         ],
         "title": "VisitSlots"
       },
+      "WaitlistConfirmIn": {
+        "properties": {
+          "token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token",
+            "description": "From the email link"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\+91[6-9]\\d{9}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "title": "WaitlistConfirmIn"
+      },
+      "WaitlistConfirmed": {
+        "properties": {
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "confirmed"
+        ],
+        "title": "WaitlistConfirmed"
+      },
+      "WaitlistEntry": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "property_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Property Id"
+          },
+          "property_name": {
+            "type": "string",
+            "title": "Property Name"
+          },
+          "property_slug": {
+            "type": "string",
+            "title": "Property Slug"
+          },
+          "sharing": {
+            "type": "integer",
+            "title": "Sharing"
+          },
+          "ac": {
+            "type": "boolean",
+            "title": "Ac"
+          },
+          "attached_bath": {
+            "type": "boolean",
+            "title": "Attached Bath"
+          },
+          "notices_sent": {
+            "type": "integer",
+            "title": "Notices Sent",
+            "description": "Notices sent so far (at most 3)"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At",
+            "description": "60 days after it was made (or earlier, after the 3rd notice)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "property_id",
+          "property_name",
+          "property_slug",
+          "sharing",
+          "ac",
+          "attached_bath",
+          "notices_sent",
+          "created_at",
+          "expires_at"
+        ],
+        "title": "WaitlistEntry"
+      },
+      "WaitlistOut": {
+        "properties": {
+          "recorded": {
+            "type": "boolean",
+            "title": "Recorded"
+          },
+          "confirm_by": {
+            "type": "string",
+            "enum": [
+              "email_link",
+              "sms_code"
+            ],
+            "title": "Confirm By",
+            "description": "How to confirm: the link in the email, or the code sent by SMS (POST .../confirm)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "recorded",
+          "confirm_by"
+        ],
+        "title": "WaitlistOut"
+      },
       "WeekItem": {
         "properties": {
           "kind": {
@@ -38094,6 +41135,37 @@
           "detail"
         ],
         "title": "WeekItem"
+      },
+      "app__routers__admin__CloseIn": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "erase",
+              "reject"
+            ],
+            "title": "Action"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000,
+                "minLength": 5
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome",
+            "description": "Required to reject: why (shown to the requester)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "title": "CloseIn"
       },
       "app__routers__admin__FlagIn": {
         "properties": {
@@ -38291,6 +41363,106 @@
           "reason"
         ],
         "title": "FlagIn"
+      },
+      "app__routers__support__CloseIn": {
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 2,
+            "title": "Note",
+            "description": "What was done (kept with the ticket)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "note"
+        ],
+        "title": "CloseIn"
+      },
+      "app__routers__support__WaitlistIn": {
+        "properties": {
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\+91[6-9]\\d{9}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 254,
+                "pattern": "^[^@\\s]{1,64}@[^@\\s]+\\.[^@\\s]{2,}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "te",
+              "hi"
+            ],
+            "title": "Language",
+            "default": "en"
+          },
+          "turnstile_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turnstile Token"
+          }
+        },
+        "type": "object",
+        "title": "WaitlistIn"
+      },
+      "app__routers__waitlist__WaitlistIn": {
+        "properties": {
+          "property_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Property Id"
+          },
+          "sharing": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Sharing"
+          },
+          "ac": {
+            "type": "boolean",
+            "title": "Ac"
+          },
+          "attached_bath": {
+            "type": "boolean",
+            "title": "Attached Bath"
+          }
+        },
+        "type": "object",
+        "required": [
+          "property_id",
+          "sharing",
+          "ac",
+          "attached_bath"
+        ],
+        "title": "WaitlistIn"
       },
       "app__routers__whatsapp__WebhookAck": {
         "properties": {

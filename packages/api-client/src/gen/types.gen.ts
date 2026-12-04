@@ -871,7 +871,7 @@ export type AuthorityProperty = {
     /**
      * Kind
      */
-    kind: 'pg' | 'hostel' | 'coliving';
+    kind: 'pg' | 'hostel' | 'coliving' | 'student_housing';
     /**
      * Operator
      *
@@ -1326,6 +1326,20 @@ export type CandidateBed = {
 };
 
 /**
+ * CardCctv
+ */
+export type CardCctv = {
+    /**
+     * Checked At
+     */
+    checked_at: string;
+    /**
+     * Cameras Working
+     */
+    cameras_working: number;
+};
+
+/**
  * CctvCheckBody
  */
 export type CctvCheckBody = {
@@ -1399,22 +1413,6 @@ export type CitySummary = {
      * Available Beds
      */
     available_beds: number;
-};
-
-/**
- * CloseIn
- */
-export type CloseIn = {
-    /**
-     * Action
-     */
-    action: 'erase' | 'reject';
-    /**
-     * Outcome
-     *
-     * Required to reject: why (shown to the requester)
-     */
-    outcome?: string | null;
 };
 
 /**
@@ -1848,6 +1846,20 @@ export type DisputeIn = {
 };
 
 /**
+ * DistanceFrom
+ */
+export type DistanceFrom = {
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Name Te
+     */
+    name_te: string | null;
+};
+
+/**
  * DocumentIn
  */
 export type DocumentIn = {
@@ -1925,6 +1937,28 @@ export type Done = {
      * Status
      */
     status: 'sent' | 'reset';
+};
+
+/**
+ * Electricity
+ */
+export type Electricity = {
+    /**
+     * Terms
+     */
+    terms: 'included' | 'metered' | 'fixed';
+    /**
+     * Fixed Paise
+     *
+     * 'fixed': the amount a month
+     */
+    fixed_paise: number | null;
+    /**
+     * Unit Paise
+     *
+     * 'metered': the rate per unit (kWh), when the owner gave it
+     */
+    unit_paise: number | null;
 };
 
 /**
@@ -2238,6 +2272,36 @@ export type Health = {
 };
 
 /**
+ * HelpFeedbackIn
+ */
+export type HelpFeedbackIn = {
+    /**
+     * Slug
+     *
+     * The help article
+     */
+    slug: string;
+    /**
+     * Helpful
+     */
+    helpful: boolean;
+    /**
+     * Language
+     */
+    language?: 'en' | 'te' | 'hi';
+};
+
+/**
+ * HelpFeedbackOut
+ */
+export type HelpFeedbackOut = {
+    /**
+     * Recorded
+     */
+    recorded: boolean;
+};
+
+/**
  * IdDocument
  */
 export type IdDocument = {
@@ -2404,7 +2468,7 @@ export type ListingCard = {
     /**
      * Kind
      */
-    kind: 'pg' | 'hostel' | 'coliving';
+    kind: 'pg' | 'hostel' | 'coliving' | 'student_housing';
     /**
      * Gender Policy
      */
@@ -2498,6 +2562,50 @@ export type ListingCard = {
      */
     photo_count: number;
     cover_photo: CoverPhoto | null;
+    /**
+     * Availability Updated At
+     *
+     * When availability was last confirmed (derived from bed confirmations and stays)
+     */
+    availability_updated_at: string | null;
+    /**
+     * Nearest metro, railway or bus point within 3 km
+     */
+    transit: TransitPoint | null;
+    /**
+     * Safety Score
+     *
+     * Residents' average safety rating (1-5); null under 3 reviews
+     */
+    safety_score: number | null;
+    /**
+     * Meals
+     */
+    meals: Array<'breakfast' | 'lunch' | 'dinner'>;
+    /**
+     * Gate Closes At
+     */
+    gate_closes_at: string | null;
+    /**
+     * Warden On Site
+     */
+    warden_on_site: boolean;
+    /**
+     * Latest CCTV check: cameras working and when
+     */
+    cctv: CardCctv | null;
+    /**
+     * Food Veg
+     *
+     * Vegetarian food served
+     */
+    food_veg: boolean;
+    /**
+     * Food Nonveg
+     *
+     * Non-vegetarian food served
+     */
+    food_nonveg: boolean;
 };
 
 /**
@@ -2519,7 +2627,7 @@ export type ListingDetail = {
     /**
      * Kind
      */
-    kind: 'pg' | 'hostel' | 'coliving';
+    kind: 'pg' | 'hostel' | 'coliving' | 'student_housing';
     /**
      * Gender Policy
      */
@@ -2668,6 +2776,39 @@ export type ListingDetail = {
      * Video Visits
      */
     video_visits: boolean;
+    /**
+     * Transit
+     *
+     * The two nearest transit points within 3 km
+     */
+    transit: Array<TransitPoint>;
+    /**
+     * Safety Score
+     *
+     * Residents' average safety rating (1-5); null under 3 reviews
+     */
+    safety_score: number | null;
+    /**
+     * Availability Updated At
+     */
+    availability_updated_at: string | null;
+    /**
+     * Food Veg
+     */
+    food_veg: boolean;
+    /**
+     * Food Nonveg
+     */
+    food_nonveg: boolean;
+    electricity: Electricity;
+    /**
+     * Warden On Site
+     */
+    warden_on_site: boolean;
+    /**
+     * Visitors From
+     */
+    visitors_from: string | null;
 };
 
 /**
@@ -2681,7 +2822,7 @@ export type ListingEdit = {
     /**
      * Kind
      */
-    kind?: 'pg' | 'hostel' | 'coliving' | null;
+    kind?: 'pg' | 'hostel' | 'coliving' | 'student_housing' | null;
     /**
      * Gender Policy
      */
@@ -2772,6 +2913,30 @@ export type ListingEdit = {
      * Video Visits
      */
     video_visits?: boolean | null;
+    /**
+     * Electricity
+     */
+    electricity?: 'included' | 'metered' | 'fixed' | null;
+    /**
+     * Electricity Fixed Paise
+     *
+     * 'fixed': the amount a month
+     */
+    electricity_fixed_paise?: number | null;
+    /**
+     * Electricity Unit Paise
+     *
+     * 'metered': optional rate per unit (kWh)
+     */
+    electricity_unit_paise?: number | null;
+    /**
+     * Warden On Site
+     */
+    warden_on_site?: boolean | null;
+    /**
+     * Visitors From
+     */
+    visitors_from?: string | null;
 };
 
 /**
@@ -2845,6 +3010,10 @@ export type ListingSearchPage = {
      */
     total_available_beds: number;
     anchor: SearchAnchor | null;
+    /**
+     * The place distances are measured from, when one was chosen
+     */
+    distance_from?: DistanceFrom | null;
 };
 
 /**
@@ -2913,6 +3082,22 @@ export type LocalitySummary = {
      * Lng
      */
     lng: number;
+    /**
+     * Rent From Paise
+     *
+     * Lowest rent of an available bed (fresh listings)
+     */
+    rent_from_paise?: number | null;
+    /**
+     * Blurb
+     *
+     * One line about the area
+     */
+    blurb?: string | null;
+    /**
+     * Blurb Te
+     */
+    blurb_te?: string | null;
 };
 
 /**
@@ -3376,6 +3561,24 @@ export type MyReview = {
 };
 
 /**
+ * NearbyArea
+ */
+export type NearbyArea = {
+    /**
+     * Slug
+     */
+    slug: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Name Te
+     */
+    name_te: string | null;
+};
+
+/**
  * NearbyPlace
  */
 export type NearbyPlace = {
@@ -3515,7 +3718,7 @@ export type OnboardingProperty = {
     /**
      * Kind
      */
-    kind?: 'pg' | 'hostel' | 'coliving';
+    kind?: 'pg' | 'hostel' | 'coliving' | 'student_housing';
     /**
      * Address
      */
@@ -4481,6 +4684,12 @@ export type PendingRentPage = {
      * Pass as `cursor` to get the next page; null on the last page
      */
     next_cursor: string | null;
+    /**
+     * Total Paise
+     *
+     * Pending rent of every row on every page (show this, never a client-side sum)
+     */
+    total_paise: number;
 };
 
 /**
@@ -4687,6 +4896,42 @@ export type PlacePoint = {
      * Lng
      */
     lng: number;
+};
+
+/**
+ * PlaceShortcut
+ */
+export type PlaceShortcut = {
+    /**
+     * Icon
+     */
+    icon: 'office' | 'college';
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Name Te
+     */
+    name_te: string;
+    /**
+     * Locality Slug
+     *
+     * Search this locality, or ...
+     */
+    locality_slug: string | null;
+    /**
+     * Landmark Slug
+     *
+     * ... around this landmark
+     */
+    landmark_slug: string | null;
+    /**
+     * Nearby
+     *
+     * Up to 3 nearby areas with places available, nearest first
+     */
+    nearby: Array<NearbyArea>;
 };
 
 /**
@@ -5072,6 +5317,26 @@ export type PropertySettings = {
      */
     video_visits: boolean;
     /**
+     * Electricity
+     */
+    electricity: 'included' | 'metered' | 'fixed';
+    /**
+     * Electricity Fixed Paise
+     */
+    electricity_fixed_paise: number | null;
+    /**
+     * Electricity Unit Paise
+     */
+    electricity_unit_paise: number | null;
+    /**
+     * Warden On Site
+     */
+    warden_on_site: boolean;
+    /**
+     * Visitors From
+     */
+    visitors_from: string | null;
+    /**
      * Updated At
      */
     updated_at: string;
@@ -5109,6 +5374,36 @@ export type PropertySummary = {
      * Listed
      */
     listed: boolean;
+};
+
+/**
+ * PropertyType
+ */
+export type PropertyType = {
+    /**
+     * Key
+     */
+    key: 'pg' | 'hostel' | 'coliving' | 'student_housing';
+    /**
+     * Label En
+     */
+    label_en: string;
+    /**
+     * Label Te
+     */
+    label_te: string;
+    /**
+     * Label Hi
+     */
+    label_hi: string;
+    /**
+     * Icon
+     */
+    icon: string;
+    /**
+     * Sort
+     */
+    sort: number;
 };
 
 /**
@@ -6259,6 +6554,80 @@ export type SafeStayBadge = {
 };
 
 /**
+ * SavedPlace
+ */
+export type SavedPlace = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * City Slug
+     */
+    city_slug: string;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Kind
+     */
+    kind: 'locality' | 'landmark' | 'point';
+    /**
+     * Locality Slug
+     */
+    locality_slug: string | null;
+    /**
+     * Landmark Slug
+     */
+    landmark_slug: string | null;
+    /**
+     * Lat
+     *
+     * Rounded to 3 decimals (~100 m)
+     */
+    lat: number | null;
+    /**
+     * Lng
+     */
+    lng: number | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * SavedPlaceIn
+ */
+export type SavedPlaceIn = {
+    /**
+     * City Slug
+     */
+    city_slug: string;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Locality Slug
+     */
+    locality_slug?: string | null;
+    /**
+     * Landmark Slug
+     */
+    landmark_slug?: string | null;
+    /**
+     * Lat
+     */
+    lat?: number | null;
+    /**
+     * Lng
+     */
+    lng?: number | null;
+};
+
+/**
  * SearchAnchor
  */
 export type SearchAnchor = {
@@ -6662,6 +7031,80 @@ export type StaySummary = {
 };
 
 /**
+ * SupportTicket
+ */
+export type SupportTicket = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Ref
+     */
+    ref: string;
+    /**
+     * Topic
+     */
+    topic: 'booking' | 'payment' | 'safety' | 'listing' | 'account' | 'other' | 'grievance';
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Phone
+     */
+    phone: string | null;
+    /**
+     * Email
+     */
+    email: string | null;
+    /**
+     * Booking Ref
+     */
+    booking_ref: string | null;
+    /**
+     * Message
+     */
+    message: string;
+    /**
+     * Language
+     */
+    language: 'en' | 'te' | 'hi';
+    /**
+     * Status
+     */
+    status: 'open' | 'closed';
+    /**
+     * Close Note
+     */
+    close_note: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Closed At
+     */
+    closed_at: string | null;
+};
+
+/**
+ * SupportTicketPage
+ */
+export type SupportTicketPage = {
+    /**
+     * Items
+     */
+    items: Array<SupportTicket>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
+};
+
+/**
  * TemplateRow
  */
 export type TemplateRow = {
@@ -6931,6 +7374,60 @@ export type TestSendResult = {
 };
 
 /**
+ * TicketCreated
+ */
+export type TicketCreated = {
+    /**
+     * Ref
+     *
+     * The ticket number to quote, e.g. NG-7K2QAB
+     */
+    ref: string;
+};
+
+/**
+ * TicketIn
+ */
+export type TicketIn = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Phone
+     *
+     * Mobile number or email (at least one)
+     */
+    phone?: string | null;
+    /**
+     * Email
+     */
+    email?: string | null;
+    /**
+     * Topic
+     */
+    topic: 'booking' | 'payment' | 'safety' | 'listing' | 'account' | 'other' | 'grievance';
+    /**
+     * Booking Ref
+     */
+    booking_ref?: string | null;
+    /**
+     * Message
+     */
+    message: string;
+    /**
+     * Language
+     */
+    language?: 'en' | 'te' | 'hi';
+    /**
+     * Turnstile Token
+     *
+     * From the Turnstile widget; required unless logged in
+     */
+    turnstile_token?: string | null;
+};
+
+/**
  * TotpCodeIn
  */
 export type TotpCodeIn = {
@@ -6983,6 +7480,30 @@ export type TotpVerifyIn = {
      * Recovery Code
      */
     recovery_code?: string | null;
+};
+
+/**
+ * TransitPoint
+ */
+export type TransitPoint = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Name Te
+     */
+    name_te: string | null;
+    /**
+     * Mode
+     */
+    mode: 'metro' | 'railway' | 'bus';
+    /**
+     * Distance M
+     *
+     * From the approximate (public) location, rounded to 100 m
+     */
+    distance_m: number;
 };
 
 /**
@@ -7213,6 +7734,18 @@ export type Verification = {
      * Verified, unexpired documents only
      */
     checks: Array<VerificationCheck>;
+    /**
+     * All Checks
+     *
+     * Every required check with its state (food licence only with meals)
+     */
+    all_checks?: Array<VerificationState>;
+    /**
+     * Checked At
+     *
+     * When NivasGo last checked a document or CCTV
+     */
+    checked_at?: string | null;
     cctv: AppRoutersPublicCctvCheck | null;
 };
 
@@ -7224,6 +7757,26 @@ export type VerificationCheck = {
      * Kind
      */
     kind: 'police_registration' | 'trade_licence' | 'fssai' | 'fire_noc' | 'building_approval' | 'labour_licence';
+    /**
+     * Valid Until
+     */
+    valid_until: string | null;
+};
+
+/**
+ * VerificationState
+ */
+export type VerificationState = {
+    /**
+     * Kind
+     */
+    kind: 'police_registration' | 'trade_licence' | 'fssai' | 'fire_noc' | 'building_approval';
+    /**
+     * Status
+     *
+     * expired: shown as Renewal pending; unverified/missing: not checked yet
+     */
+    status: 'valid' | 'expiring' | 'expired' | 'unverified' | 'missing';
     /**
      * Valid Until
      */
@@ -7331,6 +7884,102 @@ export type VisitSlots = {
 };
 
 /**
+ * WaitlistConfirmIn
+ */
+export type WaitlistConfirmIn = {
+    /**
+     * Token
+     *
+     * From the email link
+     */
+    token?: string | null;
+    /**
+     * Phone
+     */
+    phone?: string | null;
+    /**
+     * Code
+     */
+    code?: string | null;
+};
+
+/**
+ * WaitlistConfirmed
+ */
+export type WaitlistConfirmed = {
+    /**
+     * Confirmed
+     */
+    confirmed: boolean;
+};
+
+/**
+ * WaitlistEntry
+ */
+export type WaitlistEntry = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Property Name
+     */
+    property_name: string;
+    /**
+     * Property Slug
+     */
+    property_slug: string;
+    /**
+     * Sharing
+     */
+    sharing: number;
+    /**
+     * Ac
+     */
+    ac: boolean;
+    /**
+     * Attached Bath
+     */
+    attached_bath: boolean;
+    /**
+     * Notices Sent
+     *
+     * Notices sent so far (at most 3)
+     */
+    notices_sent: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Expires At
+     *
+     * 60 days after it was made (or earlier, after the 3rd notice)
+     */
+    expires_at: string;
+};
+
+/**
+ * WaitlistOut
+ */
+export type WaitlistOut = {
+    /**
+     * Recorded
+     */
+    recorded: boolean;
+    /**
+     * Confirm By
+     *
+     * How to confirm: the link in the email, or the code sent by SMS (POST .../confirm)
+     */
+    confirm_by: 'email_link' | 'sms_code';
+};
+
+/**
  * WeekItem
  */
 export type WeekItem = {
@@ -7358,6 +8007,22 @@ export type WeekItem = {
      * Detail
      */
     detail: string | null;
+};
+
+/**
+ * CloseIn
+ */
+export type AppRoutersAdminCloseIn = {
+    /**
+     * Action
+     */
+    action: 'erase' | 'reject';
+    /**
+     * Outcome
+     *
+     * Required to reject: why (shown to the requester)
+     */
+    outcome?: string | null;
 };
 
 /**
@@ -7494,6 +8159,62 @@ export type AppRoutersReviewsFlagIn = {
      * Reason
      */
     reason: string;
+};
+
+/**
+ * CloseIn
+ */
+export type AppRoutersSupportCloseIn = {
+    /**
+     * Note
+     *
+     * What was done (kept with the ticket)
+     */
+    note: string;
+};
+
+/**
+ * WaitlistIn
+ */
+export type AppRoutersSupportWaitlistIn = {
+    /**
+     * Phone
+     */
+    phone?: string | null;
+    /**
+     * Email
+     */
+    email?: string | null;
+    /**
+     * Language
+     */
+    language?: 'en' | 'te' | 'hi';
+    /**
+     * Turnstile Token
+     */
+    turnstile_token?: string | null;
+};
+
+/**
+ * WaitlistIn
+ */
+export type AppRoutersWaitlistWaitlistIn = {
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Sharing
+     */
+    sharing: number;
+    /**
+     * Ac
+     */
+    ac: boolean;
+    /**
+     * Attached Bath
+     */
+    attached_bath: boolean;
 };
 
 /**
@@ -9637,6 +10358,10 @@ export type PendingRentData = {
     path?: never;
     query?: {
         /**
+         * Property Id
+         */
+        property_id?: string | null;
+        /**
          * Cursor
          *
          * Opaque cursor from a previous page
@@ -10482,6 +11207,57 @@ export type ListCitiesResponses = {
 
 export type ListCitiesResponse = ListCitiesResponses[keyof ListCitiesResponses];
 
+export type ListPropertyTypesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/public/property-types';
+};
+
+export type ListPropertyTypesErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListPropertyTypesError = ListPropertyTypesErrors[keyof ListPropertyTypesErrors];
+
+export type ListPropertyTypesResponses = {
+    /**
+     * Response List Property Types
+     *
+     * Successful Response
+     */
+    200: Array<PropertyType>;
+};
+
+export type ListPropertyTypesResponse = ListPropertyTypesResponses[keyof ListPropertyTypesResponses];
+
 export type ListLocalitiesData = {
     body?: never;
     path: {
@@ -10537,6 +11313,62 @@ export type ListLocalitiesResponses = {
 };
 
 export type ListLocalitiesResponse = ListLocalitiesResponses[keyof ListLocalitiesResponses];
+
+export type ListShortcutsData = {
+    body?: never;
+    path: {
+        /**
+         * City
+         */
+        city: string;
+    };
+    query?: never;
+    url: '/v1/public/cities/{city}/shortcuts';
+};
+
+export type ListShortcutsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListShortcutsError = ListShortcutsErrors[keyof ListShortcutsErrors];
+
+export type ListShortcutsResponses = {
+    /**
+     * Response List Shortcuts
+     *
+     * Successful Response
+     */
+    200: Array<PlaceShortcut>;
+};
+
+export type ListShortcutsResponse = ListShortcutsResponses[keyof ListShortcutsResponses];
 
 export type SearchPlacesData = {
     body?: never;
@@ -10691,7 +11523,7 @@ export type SearchListingsData = {
         /**
          * Q
          *
-         * Name or locality text
+         * Typed text: a place name (locality, landmark, alias; typos allowed) searches around that place, anything else matches property names
          */
         q?: string | null;
         /**
@@ -10701,7 +11533,7 @@ export type SearchListingsData = {
         /**
          * Kind
          */
-        kind?: 'pg' | 'hostel' | 'coliving' | null;
+        kind?: 'pg' | 'hostel' | 'coliving' | 'student_housing' | null;
         /**
          * Rent Min Paise
          */
@@ -10745,9 +11577,43 @@ export type SearchListingsData = {
          */
         move_in?: string | null;
         /**
+         * From Locality
+         *
+         * Distance from this locality (measures, no filter)
+         */
+        from_locality?: string | null;
+        /**
+         * From Landmark
+         *
+         * Distance from this landmark (office, college)
+         */
+        from_landmark?: string | null;
+        /**
+         * From Lat
+         *
+         * Distance from a point the person chose (rounded to ~100 m)
+         */
+        from_lat?: number | null;
+        /**
+         * From Lng
+         */
+        from_lng?: number | null;
+        /**
+         * From Name
+         *
+         * Display name for from_lat/from_lng
+         */
+        from_name?: string | null;
+        /**
+         * Confirmed Within Hours
+         *
+         * Only listings whose availability was confirmed this recently
+         */
+        confirmed_within_hours?: number | null;
+        /**
          * Sort
          */
-        sort?: 'relevance' | 'rent' | 'distance' | 'updated' | 'rating';
+        sort?: 'relevance' | 'rent' | 'distance' | 'updated' | 'rating' | 'newest';
         /**
          * Cursor
          *
@@ -10915,6 +11781,55 @@ export type GetListingResponses = {
 };
 
 export type GetListingResponse = GetListingResponses[keyof GetListingResponses];
+
+export type RecordHelpFeedbackData = {
+    body: HelpFeedbackIn;
+    path?: never;
+    query?: never;
+    url: '/v1/public/help-feedback';
+};
+
+export type RecordHelpFeedbackErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RecordHelpFeedbackError = RecordHelpFeedbackErrors[keyof RecordHelpFeedbackErrors];
+
+export type RecordHelpFeedbackResponses = {
+    /**
+     * Successful Response
+     */
+    201: HelpFeedbackOut;
+};
+
+export type RecordHelpFeedbackResponse = RecordHelpFeedbackResponses[keyof RecordHelpFeedbackResponses];
 
 export type SitemapDataData = {
     body?: never;
@@ -17581,7 +18496,7 @@ export type RecordDataRequestResponses = {
 export type RecordDataRequestResponse = RecordDataRequestResponses[keyof RecordDataRequestResponses];
 
 export type CloseDataRequestData = {
-    body: CloseIn;
+    body: AppRoutersAdminCloseIn;
     headers?: {
         /**
          * X-Operator-Id
@@ -18708,6 +19623,643 @@ export type TransparencyReportsResponses = {
 };
 
 export type TransparencyReportsResponse = TransparencyReportsResponses[keyof TransparencyReportsResponses];
+
+export type CreateSupportTicketData = {
+    body: TicketIn;
+    path?: never;
+    query?: never;
+    url: '/v1/public/support-tickets';
+};
+
+export type CreateSupportTicketErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type CreateSupportTicketError = CreateSupportTicketErrors[keyof CreateSupportTicketErrors];
+
+export type CreateSupportTicketResponses = {
+    /**
+     * Successful Response
+     */
+    201: TicketCreated;
+};
+
+export type CreateSupportTicketResponse = CreateSupportTicketResponses[keyof CreateSupportTicketResponses];
+
+export type JoinAppWaitlistData = {
+    body: AppRoutersSupportWaitlistIn;
+    path?: never;
+    query?: never;
+    url: '/v1/public/app-waitlist';
+};
+
+export type JoinAppWaitlistErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type JoinAppWaitlistError = JoinAppWaitlistErrors[keyof JoinAppWaitlistErrors];
+
+export type JoinAppWaitlistResponses = {
+    /**
+     * Successful Response
+     */
+    201: WaitlistOut;
+};
+
+export type JoinAppWaitlistResponse = JoinAppWaitlistResponses[keyof JoinAppWaitlistResponses];
+
+export type ConfirmAppWaitlistData = {
+    body: WaitlistConfirmIn;
+    path?: never;
+    query?: never;
+    url: '/v1/public/app-waitlist/confirm';
+};
+
+export type ConfirmAppWaitlistErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ConfirmAppWaitlistError = ConfirmAppWaitlistErrors[keyof ConfirmAppWaitlistErrors];
+
+export type ConfirmAppWaitlistResponses = {
+    /**
+     * Successful Response
+     */
+    200: WaitlistConfirmed;
+};
+
+export type ConfirmAppWaitlistResponse = ConfirmAppWaitlistResponses[keyof ConfirmAppWaitlistResponses];
+
+export type AdminSupportTicketsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Status
+         */
+        status?: 'open' | 'closed';
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/admin/support-tickets';
+};
+
+export type AdminSupportTicketsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AdminSupportTicketsError = AdminSupportTicketsErrors[keyof AdminSupportTicketsErrors];
+
+export type AdminSupportTicketsResponses = {
+    /**
+     * Successful Response
+     */
+    200: SupportTicketPage;
+};
+
+export type AdminSupportTicketsResponse = AdminSupportTicketsResponses[keyof AdminSupportTicketsResponses];
+
+export type CloseSupportTicketData = {
+    body: AppRoutersSupportCloseIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Ticket Id
+         */
+        ticket_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/support-tickets/{ticket_id}/close';
+};
+
+export type CloseSupportTicketErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type CloseSupportTicketError = CloseSupportTicketErrors[keyof CloseSupportTicketErrors];
+
+export type CloseSupportTicketResponses = {
+    /**
+     * Successful Response
+     */
+    200: SupportTicket;
+};
+
+export type CloseSupportTicketResponse = CloseSupportTicketResponses[keyof CloseSupportTicketResponses];
+
+export type MyWaitlistData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/waitlist';
+};
+
+export type MyWaitlistErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type MyWaitlistError = MyWaitlistErrors[keyof MyWaitlistErrors];
+
+export type MyWaitlistResponses = {
+    /**
+     * Response My Waitlist
+     *
+     * Successful Response
+     */
+    200: Array<WaitlistEntry>;
+};
+
+export type MyWaitlistResponse = MyWaitlistResponses[keyof MyWaitlistResponses];
+
+export type JoinWaitlistData = {
+    body: AppRoutersWaitlistWaitlistIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/waitlist';
+};
+
+export type JoinWaitlistErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type JoinWaitlistError = JoinWaitlistErrors[keyof JoinWaitlistErrors];
+
+export type JoinWaitlistResponses = {
+    /**
+     * Successful Response
+     */
+    201: WaitlistEntry;
+};
+
+export type JoinWaitlistResponse = JoinWaitlistResponses[keyof JoinWaitlistResponses];
+
+export type LeaveWaitlistData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Entry Id
+         */
+        entry_id: string;
+    };
+    query?: never;
+    url: '/v1/waitlist/{entry_id}';
+};
+
+export type LeaveWaitlistErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type LeaveWaitlistError = LeaveWaitlistErrors[keyof LeaveWaitlistErrors];
+
+export type LeaveWaitlistResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type LeaveWaitlistResponse = LeaveWaitlistResponses[keyof LeaveWaitlistResponses];
+
+export type MySavedPlacesData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/saved-places';
+};
+
+export type MySavedPlacesErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type MySavedPlacesError = MySavedPlacesErrors[keyof MySavedPlacesErrors];
+
+export type MySavedPlacesResponses = {
+    /**
+     * Response My Saved Places
+     *
+     * Successful Response
+     */
+    200: Array<SavedPlace>;
+};
+
+export type MySavedPlacesResponse = MySavedPlacesResponses[keyof MySavedPlacesResponses];
+
+export type SavePlaceData = {
+    body: SavedPlaceIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/saved-places';
+};
+
+export type SavePlaceErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SavePlaceError = SavePlaceErrors[keyof SavePlaceErrors];
+
+export type SavePlaceResponses = {
+    /**
+     * Successful Response
+     */
+    201: SavedPlace;
+};
+
+export type SavePlaceResponse = SavePlaceResponses[keyof SavePlaceResponses];
+
+export type DeleteSavedPlaceData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Place Id
+         */
+        place_id: string;
+    };
+    query?: never;
+    url: '/v1/me/saved-places/{place_id}';
+};
+
+export type DeleteSavedPlaceErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type DeleteSavedPlaceError = DeleteSavedPlaceErrors[keyof DeleteSavedPlaceErrors];
+
+export type DeleteSavedPlaceResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteSavedPlaceResponse = DeleteSavedPlaceResponses[keyof DeleteSavedPlaceResponses];
 
 export type HealthData = {
     body?: never;

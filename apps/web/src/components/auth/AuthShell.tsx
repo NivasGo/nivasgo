@@ -2,7 +2,7 @@ import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { safeRedirectPath } from "@nivasgo/web-session/redirect";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { LanguageMenu } from "@/components/LanguageMenu";
 import { Logo } from "@/components/Logo";
 
 /** Frame of the log in, sign up and verify-email pages, with the link to the other one. */
@@ -20,11 +20,11 @@ export function AuthShell({
   return (
     <div className="min-h-dvh bg-surface-subtle">
       <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="no-underline">
+        <div className="page flex h-header items-center justify-between">
+          <Link href="/" className="flex min-h-11 items-center no-underline">
             <Logo />
           </Link>
-          <LanguageSwitch current={locale} label={t(locale, "language.switch")} />
+          <LanguageMenu current={locale} label={t(locale, "language.switch")} />
         </div>
       </header>
       <main className="mx-auto mt-10 w-full max-w-sm px-4 pb-10">

@@ -46,7 +46,7 @@ test-results/
 playwright-report/
 blob-report/
 
-# Playwright screenshots (copied into docs/screenshots for PRs)
+# Playwright screenshots (ci-* in CI, uploaded as the ci-screenshots artifact; local-fresh-* locally)
 packages/e2e/screenshots/
 
 # Local test runs (scripts/local-test.mjs): lock file and logs
@@ -56,3 +56,4 @@ packages/e2e/screenshots/
 # pnpm local:up writes demo logins here (never commit)
 .local/
 .shots/
+lighthouse-a11y.json
