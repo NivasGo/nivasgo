@@ -653,6 +653,11 @@ export const en = {
   "distFrom.saved": "Saved",
   "distFrom.yourPlaces": "Your places",
   "distFrom.removeSaved": "Remove {place}",
+  "distFrom.useLocation": "Use my location",
+  "distFrom.locationUnavailable":
+    "Your location isn't available or isn't near this city. Search for a place instead.",
+  "distFrom.locationNote":
+    "Your location stays on this device: distances are measured from the nearest area.",
   "result.photoCount": "1 / {n}",
   "result.safety": "Safety {score}",
   "result.safetyLabel": "Residents rate safety {score} out of 5",
