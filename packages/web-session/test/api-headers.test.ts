@@ -32,7 +32,8 @@ describe("no server-side API call without the origin header", () => {
       else if (/\.(ts|tsx)$/.test(name)) files.push(p);
     }
   };
-  for (const dir of ["apps/web/src", "apps/admin/src", "packages/web-session/src"]) walk(join(root, dir));
+  for (const dir of ["apps/web/src", "apps/admin/src", "packages/web-session/src"])
+    walk(join(root, dir));
 
   it("finds the call sites", () => {
     expect(files.length).toBeGreaterThan(50);
@@ -40,7 +41,8 @@ describe("no server-side API call without the origin header", () => {
 
   it.each(files)("%s", (file) => {
     const text = readFileSync(file, "utf-8");
-    const calls = text.match(/createApiClient\(apiUrl\(\)[^;]*|fetch\(`\$\{apiUrl\(\)\}[^;]*/g) ?? [];
+    const calls =
+      text.match(/createApiClient\(apiUrl\(\)[^;]*|fetch\(`\$\{apiUrl\(\)\}[^;]*/g) ?? [];
     for (const call of calls) expect(call, file).toContain("apiHeaders(");
     // Raw fetches of a URL built from apiUrl() elsewhere in the file (owner exports) must use it too.
     if (/= `\$\{apiUrl\(\)\}/.test(text) && /fetch\(url/.test(text)) {
