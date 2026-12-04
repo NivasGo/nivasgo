@@ -211,3 +211,12 @@ variable "security_alarm_thresholds" {
     authority_denials_per_15_min = 5
   }
 }
+
+variable "trusted_proxy_cidrs" {
+  description = "Networks whose X-Forwarded-For the API believes (client IP for rate limits): the VPC (web/admin, ALB) and Cloudflare."
+  type        = list(string)
+  validation {
+    condition     = length(var.trusted_proxy_cidrs) > 0 && !contains(var.trusted_proxy_cidrs, "0.0.0.0/0") && !contains(var.trusted_proxy_cidrs, "::/0")
+    error_message = "List the VPC and Cloudflare ranges; never every address."
+  }
+}

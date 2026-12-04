@@ -1,6 +1,6 @@
 import "server-only";
 import { createApiClient, type Client } from "@nivasgo/api-client";
-import { apiUrl } from "@nivasgo/web-session";
+import { apiUrl, visitorHeaders } from "@nivasgo/web-session";
 
 /**
  * Client for public (unauthenticated) API data. Responses are cached by Next for `revalidate`
@@ -13,8 +13,11 @@ export function publicClient(revalidate = 60): Client {
   return createApiClient(apiUrl(), cachedFetch);
 }
 
-/** Client for public data that must never be cached (payment status, pay links). */
-export function liveClient(): Client {
+/**
+ * Client for public data that must never be cached (payment status, pay links, help feedback). Never cached,
+ * so it can carry the visitor's IP for the API's per-IP limits.
+ */
+export async function liveClient(): Promise<Client> {
   const noStore: typeof fetch = (input, init) => fetch(input, { ...init, cache: "no-store" });
-  return createApiClient(apiUrl(), noStore);
+  return createApiClient(apiUrl(), noStore, undefined, await visitorHeaders());
 }
