@@ -411,7 +411,7 @@ export const en = {
     "In Rooms & rent, add each room with its floor, number of beds, rent per bed and deposit.",
   "help.a.update-availability.title": "How do I keep my availability up to date?",
   "help.a.update-availability.summary":
-    "Availability comes from your move-ins and move-outs. Confirm your available beds at least every 7 days to stay in search.",
+    "Availability comes from your move-ins and move-outs. Confirm your available beds at least every 7 days. After 7 days tenants see a warning; after 14 days the listing leaves search.",
   "help.a.bed-statuses.title": "What do the bed statuses mean?",
   "help.a.bed-statuses.summary":
     "Each bed is Available, Held for booking, Occupied, On notice or Repair, based on your own records.",
@@ -2126,7 +2126,7 @@ export const en = {
     "One account belongs to one mobile number. You must be 18 or older, give true details and keep your login codes and password to yourself. Tell us at once if you think someone else used your account. You can download your data or ask us to delete your account at any time from Account.",
   "legal.terms.s3.h": "Listings and availability",
   "legal.terms.s3.p":
-    "Owners describe their properties and keep rooms, rent and photos up to date. Beds shown as Available come from the owner's own records of who lives where; owners must confirm them regularly, and a listing that is not confirmed for 7 days is hidden from search. A Verified badge means our team checked the documents listed with the badge and the reason; it is not a guarantee about the property.",
+    "Owners describe their properties and keep rooms, rent and photos up to date. Beds shown as Available come from the owner's own records of who lives where; owners must confirm them regularly. When beds are not confirmed for 7 days, tenants see a warning that availability may be out of date; after 14 days the listing leaves search until the owner confirms again. A Verified badge means our team checked the documents listed with the badge and the reason; it is not a guarantee about the property.",
   "legal.terms.s4.h": "Schedule visit and Request to book",
   "legal.terms.s4.p":
     "You can schedule a visit or send a request to book. The owner may accept, decline (with a reason) or propose a new time. When an owner accepts a request to book, the bed is held for you until the time shown, and a booking amount is due. The property's address and phone are shared with you only after the owner accepts; your mobile number is shared with the owner only then too.",
