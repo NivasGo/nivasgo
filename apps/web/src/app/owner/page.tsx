@@ -21,7 +21,7 @@ import { ownerContext } from "@/lib/owner";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  return { title: t(locale, "oc.nav.dashboard"), robots: { index: false } };
+  return { title: t(locale, "oc.nav.dashboard"), robots: { index: false, follow: false } };
 }
 
 function greeting(locale: Locale, name: string): string {

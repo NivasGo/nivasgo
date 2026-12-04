@@ -8,11 +8,13 @@
  * - API unreachable -> request passes through unchanged (no logout on a network blip).
  * - Every page gets a strict Content-Security-Policy with a fresh nonce (src/csp.ts): set on the request
  *   (Next.js reads the nonce from it for its own scripts; pages can read `x-nonce`) and on the response.
+ * - Private pages (account, owner console, sign-in, pay links; every admin page) get
+ *   `X-Robots-Tag: noindex, nofollow`, redirects included (src/csp.ts: isNoindexPath).
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { createApiClient, problemCode, refresh, type AuthResult } from "@nivasgo/api-client";
 import { apiUrl, cookieOptions, type SessionConfig } from "./config";
-import { cspFromEnv, newNonce, type AppKind } from "./csp";
+import { cspFromEnv, isNoindexPath, newNonce, NOINDEX, type AppKind } from "./csp";
 import { needsRefresh } from "./jwt";
 
 type Outcome = { kind: "ok"; result: AuthResult } | { kind: "keep" } | { kind: "clear" };
@@ -43,6 +45,10 @@ export function createSessionProxy(config: SessionConfig, app: AppKind) {
     request.headers.set("Content-Security-Policy", csp);
     const res = await session(request);
     res.headers.set("Content-Security-Policy", csp);
+    // Admin sends it on every response from next.config (securityHeaders); setting it twice would repeat it.
+    if (app === "web" && isNoindexPath(app, request.nextUrl.pathname)) {
+      res.headers.set("X-Robots-Tag", NOINDEX);
+    }
     return res;
   };
 

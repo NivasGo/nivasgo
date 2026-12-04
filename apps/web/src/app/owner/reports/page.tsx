@@ -10,7 +10,7 @@ import { ownerContext } from "@/lib/owner";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  return { title: t(locale, "oc.nav.reports"), robots: { index: false } };
+  return { title: t(locale, "oc.nav.reports"), robots: { index: false, follow: false } };
 }
 
 /** Monthly occupancy and rent, the request funnel and rent-roll exports. Owner only. */
