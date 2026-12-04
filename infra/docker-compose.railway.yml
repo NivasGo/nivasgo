@@ -156,6 +156,9 @@ services:
       # The CSP allows uploads and photos from the storage origin (packages/web-session/src/csp.ts).
       S3_PUBLIC_ENDPOINT_URL: http://${LOCAL_PUBLIC_HOST:-localhost}:${NIVASGO_LOCAL_S3_PORT:-9200}
       MEDIA_PUBLIC_BASE_URL: http://${LOCAL_PUBLIC_HOST:-localhost}:${NIVASGO_LOCAL_S3_PORT:-9200}/nivasgo-media
+      # Empty locally (no origin check). CI's ci-railway job sets it: then requests without X-Origin-Auth get 403,
+      # as on Railway behind Cloudflare (packages/web-session/src/visitor-ip.ts).
+      ORIGIN_SHARED_SECRET: ${ORIGIN_SHARED_SECRET:-}
     ports: ["${NIVASGO_LOCAL_WEB_PORT:-3200}:3100"]
     read_only: true # as on ECS/Railway: Next keeps its caches in memory; only /tmp is writable
     tmpfs: ["/tmp"]
@@ -174,6 +177,7 @@ services:
       # The CSP allows uploads and photos from the storage origin (packages/web-session/src/csp.ts).
       S3_PUBLIC_ENDPOINT_URL: http://${LOCAL_PUBLIC_HOST:-localhost}:${NIVASGO_LOCAL_S3_PORT:-9200}
       MEDIA_PUBLIC_BASE_URL: http://${LOCAL_PUBLIC_HOST:-localhost}:${NIVASGO_LOCAL_S3_PORT:-9200}/nivasgo-media
+      ORIGIN_SHARED_SECRET: ${ORIGIN_SHARED_SECRET:-}
     ports: ["${NIVASGO_LOCAL_ADMIN_PORT:-3201}:3101"]
     read_only: true
     tmpfs: ["/tmp"]
