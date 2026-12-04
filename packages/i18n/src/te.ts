@@ -681,6 +681,10 @@ export const te: Record<MessageKey, string> = {
   "distFrom.saved": "సేవ్ అయింది",
   "distFrom.yourPlaces": "మీ ప్రదేశాలు",
   "distFrom.removeSaved": "{place} తీసివేయండి",
+  "distFrom.useLocation": "నా ప్రాంతాన్ని ఉపయోగించండి",
+  "distFrom.locationUnavailable":
+    "మీ ప్రాంతం అందుబాటులో లేదు లేదా ఈ నగరానికి దగ్గరగా లేదు. బదులుగా ఒక ప్రదేశం కోసం వెతకండి.",
+  "distFrom.locationNote": "మీ ప్రాంతం ఈ పరికరంలోనే ఉంటుంది: దూరాలు దగ్గరలోని ప్రాంతం నుండి లెక్కిస్తాం.",
   "result.photoCount": "1 / {n}",
   "result.safety": "భద్రత {score}",
   "result.safetyLabel": "నివాసితులు భద్రతకు 5కి {score} ఇచ్చారు",
