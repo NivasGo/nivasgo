@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 1971 to review
+## UI strings (packages/i18n/src/te.ts): 1974 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -575,6 +575,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `distFrom.saved` | Saved | సేవ్ అయింది | |
 | `distFrom.yourPlaces` | Your places | మీ ప్రదేశాలు | |
 | `distFrom.removeSaved` | Remove {place} | {place} తీసివేయండి | |
+| `distFrom.useLocation` | Use my location | నా లొకేషన్ వాడండి | |
+| `distFrom.locationNote` | Your location stays on this phone. Only the nearest area is used. | మీ లొకేషన్ ఈ ఫోన్‌లోనే ఉంటుంది. దగ్గరి ప్రాంతం మాత్రమే వాడబడుతుంది. | |
+| `sheet.close` | Close | మూసివేయండి | |
 | `result.photoCount` | 1 / {n} | 1 / {n} | |
 | `result.safety` | Safety {score} | భద్రత {score} | |
 | `result.safetyLabel` | Residents rate safety {score} out of 5 | నివాసితులు భద్రతకు 5కి {score} ఇచ్చారు | |
