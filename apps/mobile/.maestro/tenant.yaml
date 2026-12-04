@@ -114,7 +114,6 @@ env:
 - tapOn: Locality, landmark or office
 - eraseText: 40
 - pressKey: Enter
-- hideKeyboard
 - tapOn:
     id: chip-type
 - tapOn:
