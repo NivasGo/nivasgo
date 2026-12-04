@@ -64,8 +64,10 @@ def test_one_worker_pass_sends_a_due_message_on_every_channel(db):
                                                  priority)
                SELECT event_key, channel, language, id, %s, %s, %s FROM notification_templates WHERE id = %s""",
             (to, psycopg.types.json.Jsonb({v: "1" for v in variables}), priority, tid))
+    dev = Settings()  # the dev adapters: this checks every queue is read, not that providers are reachable
+    dev.sms_adapter = dev.whatsapp_adapter = dev.email_adapter = dev.push_adapter = "log"
     with psycopg.connect(TEST_DSN, row_factory=dict_row) as conn:
-        assert drain(conn, build_adapters(settings)) == len(templates)
+        assert drain(conn, build_adapters(dev)) == len(templates)
         conn.commit()
     assert db.execute("SELECT count(*) FROM notifications_outbox WHERE status = 'pending'").fetchone()[0] == 0
 
