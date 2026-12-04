@@ -12,10 +12,10 @@ import {
   type Client,
   type Me,
 } from "@nivasgo/api-client";
-import { apiUrl, cookieOptions, type SessionConfig } from "./config";
+import { apiHeaders, apiUrl, cookieOptions, type SessionConfig } from "./config";
 import { forwardFor, visitorIpFrom } from "./visitor-ip";
 
-export { ADMIN_SESSION, WEB_SESSION, apiUrl, type SessionConfig } from "./config";
+export { ADMIN_SESSION, WEB_SESSION, apiHeaders, apiUrl, type SessionConfig } from "./config";
 export { forwardFor, originAuthorized, originConfigProblems, visitorIpFrom } from "./visitor-ip";
 
 /** X-Forwarded-For for the current visitor (Server Components, Server Actions, Route Handlers). */
@@ -32,7 +32,7 @@ export async function visitorHeaders(): Promise<Record<string, string>> {
  * them alone. Not for cached public reads (the header would split Next's fetch cache per visitor).
  */
 export async function apiClient(accessToken?: string): Promise<Client> {
-  return createApiClient(apiUrl(), undefined, accessToken, await visitorHeaders());
+  return createApiClient(apiUrl(), undefined, accessToken, apiHeaders(await visitorHeaders()));
 }
 
 /** Server Actions only: store the tokens returned by verifyOtp / refresh. */

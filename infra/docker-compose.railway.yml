@@ -80,7 +80,11 @@ services:
 
   api:
     <<: *api-image
-    environment: *api-env
+    environment:
+      <<: *api-env
+      # As on Railway behind Cloudflare: when CI's ci-railway job sets it, the API answers 403 without
+      # X-Origin-Auth (apps/api/app/origin.py); web/admin send it on their own calls. Empty locally (no check).
+      ORIGIN_SHARED_SECRET: ${ORIGIN_SHARED_SECRET:-}
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
     ports: ["${NIVASGO_LOCAL_API_PORT:-8200}:8000"]
     depends_on:

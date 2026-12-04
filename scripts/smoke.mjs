@@ -5,7 +5,8 @@
 //   API_URL=https://api.staging.example WEB_URL=https://staging.example ADMIN_URL=https://admin.staging.example \
 //     SMOKE_ENV=staging EXPECT_VERSION=0.11.0 node scripts/smoke.mjs
 //
-// ORIGIN_AUTH=<ORIGIN_SHARED_SECRET> only when checking web/admin around Cloudflare (their origin addresses).
+// ORIGIN_AUTH=<ORIGIN_SHARED_SECRET> only when checking the origins directly (web, admin and API addresses, not
+// through Cloudflare): sent as X-Origin-Auth on every request, as Cloudflare would.
 //
 // Node 24 (built-in fetch), no dependencies.
 
@@ -42,8 +43,7 @@ function assert(cond, message) {
   if (!cond) throw new Error(message);
 }
 async function get(url, init) {
-  const toNext = ORIGIN_AUTH && (url.startsWith(WEB) || url.startsWith(ADMIN));
-  const headers = toNext ? { "X-Origin-Auth": ORIGIN_AUTH } : {};
+  const headers = ORIGIN_AUTH ? { "X-Origin-Auth": ORIGIN_AUTH } : {};
   const r = await fetch(url, {
     redirect: "manual",
     signal: AbortSignal.timeout(10_000),
