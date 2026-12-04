@@ -17,12 +17,13 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// Screenshots of the real owner console (seeded demo data), apps/web/public/site/owner-*.webp.
+// Screenshots of the real owner console (seeded demo data), taken in CI: apps/web/public/site/ci-owner-*.webp
+// (packages/e2e/tests/site-artwork.spec.ts; convert with scripts/site-artwork.py).
 const GET: { key: string; icon: IconName; shot: string }[] = [
-  { key: "beds", icon: "pg", shot: "owner-beds" },
-  { key: "requests", icon: "calendar", shot: "owner-dashboard" },
-  { key: "rent", icon: "wallet", shot: "owner-payments" },
-  { key: "residents", icon: "door", shot: "owner-residents" },
+  { key: "beds", icon: "pg", shot: "ci-owner-beds" },
+  { key: "requests", icon: "calendar", shot: "ci-owner-dashboard" },
+  { key: "rent", icon: "wallet", shot: "ci-owner-payments" },
+  { key: "residents", icon: "door", shot: "ci-owner-residents" },
 ];
 const FAQ = [
   "list-your-property",
