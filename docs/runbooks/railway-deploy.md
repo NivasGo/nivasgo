@@ -51,7 +51,7 @@ as a (sealed) variable, and `railway config apply` never touches it. No value is
      the R2 values (step 5), SES (`EMAIL_FROM`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`), the provider
      choices and their keys. Staging may use the simulated adapters; production refuses them at start-up.
    - `web`, `admin`: `SITE_URL`, `WEB_BASE_URL`, `S3_PUBLIC_ENDPOINT_URL`, `MEDIA_PUBLIC_BASE_URL`,
-     `ORIGIN_SHARED_SECRET` (step 7).
+     `ORIGIN_SHARED_SECRET` (step 7; the same value on `api` too).
 5. **[Srini] R2.** Two buckets per environment, `nivasgo-<env>-private` and `nivasgo-<env>-media`; an API
    token with Object Read & Write on both (→ `S3_ACCESS_KEY_ID`/`S3_SECRET_ACCESS_KEY`); a custom domain
    `media.<domain>` on the media bucket only (→ `MEDIA_PUBLIC_BASE_URL`); the CORS rule on the private
@@ -72,8 +72,9 @@ as a (sealed) variable, and `railway config apply` never touches it. No value is
      `api.<domain>` → api); in Cloudflare add the CNAMEs Railway shows, **proxied (orange cloud)**. SSL/TLS
      mode **Full (strict)**; "Always use HTTPS" on; minimum TLS 1.2.
    - The origin secret header: the Transform Rule in `docs/runbooks/go-live-config.md` ("Cloudflare origin
-     header"), the same value as `ORIGIN_SHARED_SECRET` on web and admin. From then on web and admin answer
-     403 to anything that didn't come through Cloudflare, including their own `*.up.railway.app` addresses.
+     header"), the same value as `ORIGIN_SHARED_SECRET` on web, admin and api. From then on all three answer
+     403 to anything that didn't come through Cloudflare, including their own `*.up.railway.app` addresses
+     and Railway's edge called with our host names (health checks excepted).
    - WAF: the Cloudflare Free Managed Ruleset on; a rate-limiting rule on `/v1/auth/*` (e.g. 20 requests per
      10 s per IP, block 60 s); Bot Fight Mode on for web only (the app calls the API directly).
    - Then remove the generated `*.up.railway.app` domain from `api` in Railway (web and admin already
@@ -117,9 +118,6 @@ are priced per use, as in `go-live-config.md`.
 
 ## Not done yet (needs a decision or Srini's accounts)
 
-- The API has no origin check of its own: once its `*.up.railway.app` domain is removed, the only way
-  around Cloudflare is to call Railway's edge directly with the API's host name. Closing that (an origin
-  header check in the API, or Cloudflare Tunnel) is an auth change: it waits for Srini.
 - Backups: Railway's volume backups (daily and weekly) must be switched on per environment in the volume's
   settings **[Srini]**; the logical backup and restore drill (docs/runbooks/backup-and-restore.md) still
   target the AWS layout and need an R2 bucket of their own on Railway.
