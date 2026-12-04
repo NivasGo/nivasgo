@@ -28,7 +28,8 @@
 | 0024 | [Mobile app: session on the device, push, deep links, offline owner actions, EAS](0024-mobile-app.md)                                   | Proposed (needs review)              |
 | 0025 | [Least-privilege database roles, production secrets and log scrubbing](0025-database-roles-and-secrets.md)                              | Proposed (needs review)              |
 | 0026 | [Malware scanning, security events, owner authenticator and new-device notices](0026-malware-scanning-security-events-and-owner-mfa.md) | Proposed (needs review)              |
-| 0028 | [Authenticator off for local and QA (`TOTP_REQUIRED`; production refuses it)](0028-totp-off-for-local-and-qa.md)                        | Proposed (needs review)              |
+| 0027 | [Readable references](0027-readable-references.md)                                                                                      | Accepted                             |
+| 0028 | [Authenticator off for local and QA (`TOTP_REQUIRED`; production refuses it)](0028-totp-off-for-local-and-qa.md)                        | Accepted                             |
 
 ADRs 0001–0008 came with the v0.1 API and are kept inline below. New ADRs are one file each
 (`NNNN-short-title.md`): Context, Decision, Consequences.

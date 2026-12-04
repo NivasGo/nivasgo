@@ -239,6 +239,12 @@ export type AdminBooking = {
      */
     id: string;
     /**
+     * Ref
+     *
+     * Readable booking reference (BK-), as the tenant and owner see it
+     */
+    ref: string;
+    /**
      * Property
      */
     property: string;
@@ -520,8 +526,22 @@ export type AdminListingPage = {
 export type AdminPayment = {
     /**
      * Reference
+     *
+     * The ng_ reference (refund actions use it); never shown
      */
     reference: string;
+    /**
+     * Ref
+     *
+     * Readable payment reference (PY-), shown and searched
+     */
+    ref: string;
+    /**
+     * Refund Ref
+     *
+     * The latest refund's readable reference (RF-)
+     */
+    refund_ref?: string | null;
     /**
      * Property
      */
@@ -722,10 +742,20 @@ export type AuditEntry = {
     entity: string;
     /**
      * Entity Id
+     *
+     * For links and filters only; never shown
      */
     entity_id: string | null;
     /**
+     * Entity Ref
+     *
+     * What the page shows for the entity: its readable reference (BK-, VS-, PY-, RF-, MI-, REQ-n) or one derived from its id (ID-)
+     */
+    entity_ref: string | null;
+    /**
      * Detail
+     *
+     * For display: ids and hashes shortened
      */
     detail: {
         [key: string]: string | number | boolean | null;
@@ -4000,6 +4030,12 @@ export type OwnerRequest = {
      */
     id: string;
     /**
+     * Ref
+     *
+     * Readable reference (VS- or BK-), shown to people
+     */
+    ref: string;
+    /**
      * Status
      */
     status: string;
@@ -4551,6 +4587,12 @@ export type PaymentRow = {
      */
     online: boolean;
     /**
+     * Payment Ref
+     *
+     * Readable reference (PY-) of an online payment
+     */
+    payment_ref: string | null;
+    /**
      * Resident
      */
     resident: string;
@@ -4620,8 +4662,16 @@ export type PaymentStart = {
 export type PaymentStatus = {
     /**
      * Reference
+     *
+     * The unguessable ng_ reference: opens this page; never shown to people
      */
     reference: string;
+    /**
+     * Ref
+     *
+     * Readable payment reference (PY-) to show and quote; opens nothing
+     */
+    ref: string;
     /**
      * Purpose
      */
@@ -4642,6 +4692,12 @@ export type PaymentStatus = {
      * Refund Status
      */
     refund_status: 'requested' | 'processing' | 'processed' | 'failed' | null;
+    /**
+     * Refund Ref
+     *
+     * The latest refund's readable reference (RF-)
+     */
+    refund_ref?: string | null;
 };
 
 /**
@@ -5725,6 +5781,12 @@ export type Refund = {
      */
     id: string;
     /**
+     * Ref
+     *
+     * Readable refund reference (RF-)
+     */
+    ref: string;
+    /**
      * Amount Paise
      */
     amount_paise: number;
@@ -6071,6 +6133,12 @@ export type ResidentRow = {
      * Stay Id
      */
     stay_id: string;
+    /**
+     * Stay Ref
+     *
+     * Readable move-in reference (MI-)
+     */
+    stay_ref: string;
     /**
      * Full Name
      */
@@ -6937,6 +7005,12 @@ export type Stay = {
      */
     id: string;
     /**
+     * Ref
+     *
+     * Readable move-in reference (MI-), shown to the owner and the resident
+     */
+    ref: string;
+    /**
      * Bed Id
      */
     bed_id: string;
@@ -7004,6 +7078,12 @@ export type StaySummary = {
      * Id
      */
     id: string;
+    /**
+     * Ref
+     *
+     * Readable move-in reference (MI-), shown to the owner and the resident
+     */
+    ref: string;
     /**
      * Bed Id
      */
@@ -7173,6 +7253,12 @@ export type TenantBooking = {
      */
     id: string;
     /**
+     * Ref
+     *
+     * Readable reference shown to people (BK-), never used to open anything
+     */
+    ref: string;
+    /**
      * Status
      */
     status: 'requested' | 'accepted' | 'confirmed' | 'moved_in' | 'moved_out' | 'declined' | 'expired' | 'cancelled';
@@ -7256,6 +7342,18 @@ export type TenantBooking = {
      * Online payment of the booking amount, if any
      */
     payment_status?: 'paid' | 'refund_processing' | 'refunded' | null;
+    /**
+     * Payment Ref
+     *
+     * The online payment's readable reference (PY-)
+     */
+    payment_ref?: string | null;
+    /**
+     * Refund Ref
+     *
+     * The latest refund's readable reference (RF-)
+     */
+    refund_ref?: string | null;
 };
 
 /**
@@ -7282,6 +7380,12 @@ export type TenantVisit = {
      * Id
      */
     id: string;
+    /**
+     * Ref
+     *
+     * Readable reference shown to people (VS-), never used to open anything
+     */
+    ref: string;
     /**
      * Status
      */
@@ -17209,6 +17313,10 @@ export type AdminBookingsData = {
          */
         booking_id?: string | null;
         /**
+         * Ref
+         */
+        ref?: string | null;
+        /**
          * Cursor
          *
          * Opaque cursor from a previous page
@@ -17594,6 +17702,10 @@ export type AdminPaymentsData = {
          * Reference
          */
         reference?: string | null;
+        /**
+         * Ref
+         */
+        ref?: string | null;
         /**
          * Cursor
          *

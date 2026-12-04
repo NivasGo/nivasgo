@@ -3,12 +3,13 @@
 The EICAR test file is the industry-standard harmless "virus": every scanner reports it."""
 import logging
 from datetime import UTC, datetime, timedelta
+from uuid import UUID
 
 import psycopg
 import pytest
 from psycopg.rows import dict_row
 
-from app import scanning, storage
+from app import refs, scanning, storage
 from app.config import Settings, check_production_settings, settings
 from tests.conftest import TEST_DSN, scan_now
 from tests.test_uploads import _resident_id, upload
@@ -79,7 +80,8 @@ def test_infected_pdf_is_quarantined_people_told_admins_alerted_and_audited(clie
     alert = db.execute("""SELECT recipient_user_id, variables FROM notifications_outbox
                           WHERE event_key = 'admin.malware_found'""").fetchall()
     assert len(alert) == 1 and alert[0][0] == world["admin"]["id"]
-    assert alert[0][1] == {"upload": t["upload_id"], "purpose": "compliance_doc", "signature": row[1]}
+    assert alert[0][1] == {"upload": refs.from_uuid("UP", UUID(t["upload_id"])), "purpose": "compliance_doc",
+                           "signature": row[1]}
     events = [r.getMessage() for r in caplog.records if "malware_found" in r.getMessage()]
     assert len(events) == 1 and t["upload_id"] in events[0]
 

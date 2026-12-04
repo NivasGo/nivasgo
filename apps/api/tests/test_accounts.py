@@ -368,7 +368,7 @@ def test_guest_request_creates_a_tenant_and_the_owner_hears_about_it(client, db,
     sent = db.execute("""SELECT to_address, variables->>'link' FROM notifications_outbox
                          WHERE event_key = 'booking.declined'""").fetchall()
     assert [s[0] for s in sent] == [PHONE]
-    assert sent[0][1] == f"{settings.web_base_url}/bookings?id={booking['id']}"
+    assert sent[0][1] == f"{settings.web_base_url}/bookings?ref={booking['ref']}"
 
     # The verify link (no login needed) verifies the email; from then on email updates go there too.
     token = parse_qs(urlparse(link).query)["token"][0]

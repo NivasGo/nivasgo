@@ -19294,7 +19294,7 @@
           "admin"
         ],
         "summary": "Admin Bookings",
-        "description": "Newest first; filter by status or find one booking by id (from a tenant's message). Finance sees it\ntoo, to cancel bookings whose booking amount is paid.",
+        "description": "Newest first; filter by status or find one booking by its reference (BK-, as quoted by a tenant or owner)\nor id. Finance sees it too, to cancel bookings whose booking amount is paid.",
         "operationId": "admin_bookings",
         "security": [
           {
@@ -19343,6 +19343,23 @@
                 }
               ],
               "title": "Booking Id"
+            }
+          },
+          {
+            "name": "ref",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^BK-[2-9A-HJ-NP-Z]{6}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ref"
             }
           },
           {
@@ -20203,6 +20220,23 @@
                 }
               ],
               "title": "Reference"
+            }
+          },
+          {
+            "name": "ref",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^PY-[2-9A-HJ-NP-Z]{6}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ref"
             }
           },
           {
@@ -27103,6 +27137,11 @@
             "format": "uuid",
             "title": "Id"
           },
+          "ref": {
+            "type": "string",
+            "title": "Ref",
+            "description": "Readable booking reference (BK-), as the tenant and owner see it"
+          },
           "property": {
             "type": "string",
             "title": "Property"
@@ -27163,6 +27202,7 @@
         "type": "object",
         "required": [
           "id",
+          "ref",
           "property",
           "status",
           "tenant_name",
@@ -27630,7 +27670,25 @@
         "properties": {
           "reference": {
             "type": "string",
-            "title": "Reference"
+            "title": "Reference",
+            "description": "The ng_ reference (refund actions use it); never shown"
+          },
+          "ref": {
+            "type": "string",
+            "title": "Ref",
+            "description": "Readable payment reference (PY-), shown and searched"
+          },
+          "refund_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refund Ref",
+            "description": "The latest refund's readable reference (RF-)"
           },
           "property": {
             "type": "string",
@@ -27692,6 +27750,7 @@
         "type": "object",
         "required": [
           "reference",
+          "ref",
           "property",
           "operator",
           "purpose",
@@ -27979,7 +28038,20 @@
                 "type": "null"
               }
             ],
-            "title": "Entity Id"
+            "title": "Entity Id",
+            "description": "For links and filters only; never shown"
+          },
+          "entity_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Ref",
+            "description": "What the page shows for the entity: its readable reference (BK-, VS-, PY-, RF-, MI-, REQ-n) or one derived from its id (ID-)"
           },
           "detail": {
             "additionalProperties": {
@@ -27999,7 +28071,8 @@
               ]
             },
             "type": "object",
-            "title": "Detail"
+            "title": "Detail",
+            "description": "For display: ids and hashes shortened"
           }
         },
         "type": "object",
@@ -28011,6 +28084,7 @@
           "action",
           "entity",
           "entity_id",
+          "entity_ref",
           "detail"
         ],
         "title": "AuditEntry"
@@ -33983,6 +34057,14 @@
             "format": "uuid",
             "title": "Id"
           },
+          "ref": {
+            "type": "string",
+            "title": "Ref",
+            "description": "Readable reference (VS- or BK-), shown to people",
+            "examples": [
+              "BK-7KQ4XM"
+            ]
+          },
           "status": {
             "type": "string",
             "title": "Status"
@@ -34238,6 +34320,7 @@
         "required": [
           "kind",
           "id",
+          "ref",
           "status",
           "property_id",
           "property_name",
@@ -35078,6 +35161,18 @@
             "type": "boolean",
             "title": "Online"
           },
+          "payment_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Ref",
+            "description": "Readable reference (PY-) of an online payment"
+          },
           "resident": {
             "type": "string",
             "title": "Resident"
@@ -35131,6 +35226,7 @@
           "method",
           "external_ref",
           "online",
+          "payment_ref",
           "resident",
           "room",
           "bed",
@@ -35196,7 +35292,16 @@
         "properties": {
           "reference": {
             "type": "string",
-            "title": "Reference"
+            "title": "Reference",
+            "description": "The unguessable ng_ reference: opens this page; never shown to people"
+          },
+          "ref": {
+            "type": "string",
+            "title": "Ref",
+            "description": "Readable payment reference (PY-) to show and quote; opens nothing",
+            "examples": [
+              "PY-7KQ4XM"
+            ]
           },
           "purpose": {
             "type": "string",
@@ -35243,11 +35348,24 @@
               }
             ],
             "title": "Refund Status"
+          },
+          "refund_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refund Ref",
+            "description": "The latest refund's readable reference (RF-)"
           }
         },
         "type": "object",
         "required": [
           "reference",
+          "ref",
           "purpose",
           "status",
           "amount_paise",
@@ -37148,6 +37266,14 @@
             "format": "uuid",
             "title": "Id"
           },
+          "ref": {
+            "type": "string",
+            "title": "Ref",
+            "description": "Readable refund reference (RF-)",
+            "examples": [
+              "RF-7KQ4XM"
+            ]
+          },
           "amount_paise": {
             "type": "integer",
             "title": "Amount Paise"
@@ -37175,6 +37301,7 @@
         "type": "object",
         "required": [
           "id",
+          "ref",
           "amount_paise",
           "reason",
           "status",
@@ -37730,6 +37857,11 @@
             "format": "uuid",
             "title": "Stay Id"
           },
+          "stay_ref": {
+            "type": "string",
+            "title": "Stay Ref",
+            "description": "Readable move-in reference (MI-)"
+          },
           "full_name": {
             "type": "string",
             "title": "Full Name"
@@ -37800,6 +37932,7 @@
         "required": [
           "resident_id",
           "stay_id",
+          "stay_ref",
           "full_name",
           "phone",
           "room_label",
@@ -39233,6 +39366,11 @@
             "format": "uuid",
             "title": "Id"
           },
+          "ref": {
+            "type": "string",
+            "title": "Ref",
+            "description": "Readable move-in reference (MI-), shown to the owner and the resident"
+          },
           "bed_id": {
             "type": "string",
             "format": "uuid",
@@ -39301,6 +39439,7 @@
         "type": "object",
         "required": [
           "id",
+          "ref",
           "bed_id",
           "resident_id",
           "move_in_date",
@@ -39349,6 +39488,11 @@
             "format": "uuid",
             "title": "Id"
           },
+          "ref": {
+            "type": "string",
+            "title": "Ref",
+            "description": "Readable move-in reference (MI-), shown to the owner and the resident"
+          },
           "bed_id": {
             "type": "string",
             "format": "uuid",
@@ -39388,6 +39532,7 @@
         "type": "object",
         "required": [
           "id",
+          "ref",
           "bed_id",
           "resident_id",
           "move_in_date",
@@ -39650,6 +39795,14 @@
             "format": "uuid",
             "title": "Id"
           },
+          "ref": {
+            "type": "string",
+            "title": "Ref",
+            "description": "Readable reference shown to people (BK-), never used to open anything",
+            "examples": [
+              "BK-7KQ4XM"
+            ]
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -39806,11 +39959,36 @@
             ],
             "title": "Payment Status",
             "description": "Online payment of the booking amount, if any"
+          },
+          "payment_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Ref",
+            "description": "The online payment's readable reference (PY-)"
+          },
+          "refund_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refund Ref",
+            "description": "The latest refund's readable reference (RF-)"
           }
         },
         "type": "object",
         "required": [
           "id",
+          "ref",
           "status",
           "sharing",
           "ac",
@@ -39868,6 +40046,14 @@
             "type": "string",
             "format": "uuid",
             "title": "Id"
+          },
+          "ref": {
+            "type": "string",
+            "title": "Ref",
+            "description": "Readable reference shown to people (VS-), never used to open anything",
+            "examples": [
+              "VS-7KQ4XM"
+            ]
           },
           "status": {
             "type": "string",
@@ -39975,6 +40161,7 @@
         "type": "object",
         "required": [
           "id",
+          "ref",
           "status",
           "mode",
           "slot_at",

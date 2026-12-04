@@ -1,6 +1,6 @@
 # 0028 — Authenticator off for local and QA (TOTP_REQUIRED)
 
-- Status: Proposed (needs review)
+- Status: Accepted (Srini, 4 Dec 2026)
 - Date: 2026-12-03
 - Phase: brand upgrade, section 2
 
