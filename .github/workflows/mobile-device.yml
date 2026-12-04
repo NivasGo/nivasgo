@@ -110,15 +110,26 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
-          # ATD: Google's image for automated tests (no launcher or Play apps, which hang on CI runners; run
-          # 47277371420 stopped on "Pixel Launcher isn't responding").
-          target: aosp_atd
-          channel: canary
+          # google_apis, not ATD: on the ATD image every screenshot came out as the same blank PNG (run 47325225708),
+          # so nothing could be checked by eye. ATD was chosen because "Pixel Launcher isn't responding" stopped run
+          # 47277371420; the flows now tap "Wait" on that dialog.
+          target: google_apis
+          channel: stable
           profile: pixel_6
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save
           script: bash scripts/ci/maestro-device.sh
+
+      - name: Screenshots are not blank (same-size PNGs mean the emulator rendered nothing)
+        if: always()
+        run: |
+          n=$(find maestro-output -name 'ci-*.png' | wc -l)
+          sizes=$(find maestro-output -name 'ci-*.png' -printf '%s\n' | sort -u | wc -l)
+          echo "screenshots: $n, distinct sizes: $sizes" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$n" -gt 1 ] && [ "$sizes" -le 1 ]; then
+            echo "::warning::every screenshot is the same blank image"
+          fi
 
       - name: Stack logs (metadata only; OTP codes and tokens are never logged)
         if: failure()
