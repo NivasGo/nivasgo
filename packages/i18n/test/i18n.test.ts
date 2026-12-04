@@ -92,6 +92,11 @@ describe("formats", () => {
     expect(formatPaise(13850000)).toBe("₹1,38,500");
     expect(formatPaise(750000)).toBe("₹7,500");
     expect(() => formatPaise(10.5)).toThrow();
+    // Whole rupees on screen (MONEY-WORDS.md): never "₹7,500.50".
+    expect(formatPaise(750050)).toBe("₹7,501");
+    expect(formatPaise(750049)).toBe("₹7,500");
+    expect(formatPaise(-750050)).toBe("-₹7,501");
+    expect(formatPaise(0)).toBe("₹0");
   });
   it("formats dates and times in IST", () => {
     const d = new Date("2026-12-02T12:30:00Z"); // 6:00 PM IST
