@@ -34,7 +34,7 @@ export async function payBookingAction(bookingId: string): Promise<Result<Paymen
 export async function startLinkAction(token: string): Promise<Result<PaymentStart>> {
   if (!TOKEN.test(token)) return { ok: false, code: "pay_link_not_found" };
   try {
-    const { data, error } = await startLinkPayment({ client: liveClient(), path: { token } });
+    const { data, error } = await startLinkPayment({ client: await liveClient(), path: { token } });
     return data ? { ok: true, data } : { ok: false, code: problemCode(error) };
   } catch {
     return { ok: false, code: "network_error" };
@@ -44,7 +44,10 @@ export async function startLinkAction(token: string): Promise<Result<PaymentStar
 export async function statusAction(reference: string): Promise<Result<PaymentStatus>> {
   if (!REFERENCE.test(reference)) return { ok: false, code: "payment_not_found" };
   try {
-    const { data, error } = await paymentStatus({ client: liveClient(), path: { reference } });
+    const { data, error } = await paymentStatus({
+      client: await liveClient(),
+      path: { reference },
+    });
     return data ? { ok: true, data } : { ok: false, code: problemCode(error) };
   } catch {
     return { ok: false, code: "network_error" };
@@ -53,7 +56,7 @@ export async function statusAction(reference: string): Promise<Result<PaymentSta
 
 export async function linkAction(token: string): Promise<Result<PayLink>> {
   if (!TOKEN.test(token)) return { ok: false, code: "pay_link_not_found" };
-  const { data, error } = await getPayLink({ client: liveClient(), path: { token } });
+  const { data, error } = await getPayLink({ client: await liveClient(), path: { token } });
   return data ? { ok: true, data } : { ok: false, code: problemCode(error) };
 }
 
@@ -64,7 +67,7 @@ export async function simulatedOutcomeAction(
 ): Promise<Result<null>> {
   if (!REFERENCE.test(reference)) return { ok: false, code: "payment_not_found" };
   const { data, error } = await simulatedComplete({
-    client: liveClient(),
+    client: await liveClient(),
     path: { reference },
     body: { outcome },
   });

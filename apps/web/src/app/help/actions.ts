@@ -12,7 +12,10 @@ export async function sendHelpFeedback(
 ): Promise<{ ok: boolean }> {
   if (!ARTICLES.includes(slug)) return { ok: false };
   try {
-    const r = await recordHelpFeedback({ client: liveClient(), body: { slug, helpful, language } });
+    const r = await recordHelpFeedback({
+      client: await liveClient(),
+      body: { slug, helpful, language },
+    });
     return { ok: !r.error };
   } catch {
     return { ok: false };
