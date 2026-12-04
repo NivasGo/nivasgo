@@ -89,6 +89,11 @@ export function ListingCard({ card, compact = false }: { card: Card; compact?: b
             {bedsAvailableText(locale, card.available_beds)}
           </Txt>
         </View>
+        {!card.fresh && (
+          <Txt size="small" weight="semibold" tone="warn">
+            {t(locale, "result.outOfDate")}
+          </Txt>
+        )}
       </View>
     </Pressable>
   );

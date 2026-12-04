@@ -41,6 +41,41 @@ test("distance from an office: each card says how far, and they are nearest firs
   await expect(page.getByRole("button", { name: new RegExp(en("distFrom.add")) })).toBeVisible();
 });
 
+test("distance from my location: asked only on tap, and only the nearest area goes into the URL", async ({
+  page,
+  context,
+}) => {
+  // A device in Madhapur (near the seeded locality centre). Count position requests made by the page.
+  await context.grantPermissions(["geolocation"], { origin: WEB_URL });
+  await context.setGeolocation({ latitude: 17.4489, longitude: 78.3907 });
+  await page.addInitScript(() => {
+    const w = window as unknown as { __positionAsks: number };
+    w.__positionAsks = 0;
+    const real = navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);
+    navigator.geolocation.getCurrentPosition = (...args) => {
+      w.__positionAsks += 1;
+      return real(...args);
+    };
+  });
+  const asks = () =>
+    page.evaluate(() => (window as unknown as { __positionAsks: number }).__positionAsks);
+
+  await page.goto(`${WEB_URL}/search?city=hyderabad`);
+  await page.getByRole("button", { name: new RegExp(en("distFrom.add")) }).click();
+  expect(await asks()).toBe(0); // opening the panel asks for nothing
+  await page.getByRole("button", { name: en("distFrom.useLocation") }).click();
+  await expect(page).toHaveURL(/from_locality=madhapur/);
+  expect(await asks()).toBe(1);
+  // The device's position never leaves the browser: no coordinates in the URL, only the locality.
+  expect(page.url()).not.toMatch(/from_lat|from_lng|17\.44|78\.39/);
+  await expect(
+    page
+      .locator("main article")
+      .getByText(/ from Madhapur$/)
+      .first(),
+  ).toBeVisible();
+});
+
 test("result cards: freshness, price line, beds and facts", async ({ page }) => {
   await page.goto(`${WEB_URL}/search?city=hyderabad&locality=gachibowli`);
   const card = page.locator("main article").first();
