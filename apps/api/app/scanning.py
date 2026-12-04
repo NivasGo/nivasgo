@@ -26,7 +26,7 @@ from uuid import UUID
 
 import psycopg
 
-from app import storage
+from app import refs, storage
 from app.auth import audit
 from app.config import settings
 from app.integrations import health
@@ -203,7 +203,8 @@ def quarantine(conn: psycopg.Connection, upload: dict, key: str | None, result: 
         """UPDATE uploads SET scan_status = 'quarantined', scanned_at = now(), scan_engine = %s,
                               scan_signature = %s, object_key = %s WHERE id = %s""",
         (result.engine, result.signature, target, upload_id))
-    detail = {"purpose": str(upload["purpose"]), "signature": result.signature, "engine": result.engine}
+    detail = {"purpose": str(upload["purpose"]), "signature": result.signature, "engine": result.engine,
+              "upload_ref": refs.from_uuid("UP", upload_id)}  # the reference in the admin email
     audit(conn, None, "upload.quarantined", "upload", str(upload_id), detail)
     security_event("malware_found", user_id=upload["uploaded_by"], upload_id=str(upload_id),
                    purpose=str(upload["purpose"]), signature=result.signature)
@@ -232,5 +233,5 @@ def _alert_admins(conn: psycopg.Connection, upload_id: UUID, purpose: str, signa
            ORDER BY u.id""").fetchall()
     for a in admins:
         notify(conn, event_key="admin.malware_found", channels=["email_ses"], language=a["language"],
-               variables={"upload": str(upload_id), "purpose": purpose, "signature": signature},
+               variables={"upload": refs.from_uuid("UP", upload_id), "purpose": purpose, "signature": signature},
                to_email=a["email"], user_id=a["id"], dedupe_key=f"admin.malware_found:{upload_id}:{a['id']}")
