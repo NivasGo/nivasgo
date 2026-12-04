@@ -41,8 +41,9 @@ env:
     timeout: 30000
 - tapOn:
     # Needs AM/PM: a bare time also matches the status-bar clock on the google_apis image. Any separator,
-    # because Intl puts a narrow no-break space before PM.
-    text: \d{1,2}:\d{2}.{0,3}[AP]M.*
+    # because Intl puts a narrow no-break space before PM. No trailing ".*": that also matches the wrapper
+    # around all the slots, and its centre is the gap between two chips.
+    text: \d{1,2}:\d{2}.{0,3}[AP]M
     index: 0
 - takeScreenshot: ${output.shot}-tenant-3-schedule-visit
 - tapOn: Schedule visit · .*
