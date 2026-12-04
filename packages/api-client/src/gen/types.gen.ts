@@ -7536,6 +7536,18 @@ export type Verification = {
      * Verified, unexpired documents only
      */
     checks: Array<VerificationCheck>;
+    /**
+     * All Checks
+     *
+     * Every required check with its state (food licence only with meals)
+     */
+    all_checks?: Array<VerificationState>;
+    /**
+     * Checked At
+     *
+     * When NivasGo last checked a document or CCTV
+     */
+    checked_at?: string | null;
     cctv: AppRoutersPublicCctvCheck | null;
 };
 
@@ -7547,6 +7559,26 @@ export type VerificationCheck = {
      * Kind
      */
     kind: 'police_registration' | 'trade_licence' | 'fssai' | 'fire_noc' | 'building_approval' | 'labour_licence';
+    /**
+     * Valid Until
+     */
+    valid_until: string | null;
+};
+
+/**
+ * VerificationState
+ */
+export type VerificationState = {
+    /**
+     * Kind
+     */
+    kind: 'police_registration' | 'trade_licence' | 'fssai' | 'fire_noc' | 'building_approval';
+    /**
+     * Status
+     *
+     * expired: shown as Renewal pending; unverified/missing: not checked yet
+     */
+    status: 'valid' | 'expiring' | 'expired' | 'unverified' | 'missing';
     /**
      * Valid Until
      */

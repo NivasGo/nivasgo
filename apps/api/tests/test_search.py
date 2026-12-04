@@ -291,7 +291,7 @@ def test_listing_detail(client, db, op):
     assert d["rooms"][0]["deposit_paise"] == 900000          # default: one month's rent
     assert d["food_menu"] == {"mon": {"breakfast": "Idli", "lunch": None, "dinner": None}}
     assert d["manager_name"] == "Ramesh K." and d["gate_closes_at"] == "22:30:00"
-    assert d["verification"] == {"checks": [], "cctv": None} and d["verified"] is False
+    assert d["verification"]["checks"] == [] and d["verification"]["cctv"] is None and d["verified"] is False
     assert {n["name"] for n in d["nearby"]} >= {"Gachibowli bus stop"}
     assert d["city_te"] == "హైదరాబాద్"
 

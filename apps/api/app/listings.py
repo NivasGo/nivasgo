@@ -405,6 +405,15 @@ def listing_detail(conn: psycopg.Connection, slug: str) -> dict:
     checks = conn.execute(
         """SELECT doc_type::text AS kind, expires_on AS valid_until FROM compliance_status
            WHERE property_id = %s AND status IN ('valid', 'expiring') ORDER BY doc_type""", (p["id"],)).fetchall()
+    # Every check the listing page shows (part C), with its state: an expired one says "Renewal pending".
+    all_checks = conn.execute(
+        """SELECT DISTINCT ON (doc_type) doc_type::text AS kind, status, expires_on AS valid_until
+           FROM compliance_status WHERE property_id = %s AND doc_type <> 'labour_licence'
+           ORDER BY doc_type, rules_version DESC""", (p["id"],)).fetchall()
+    checked_at = conn.execute(
+        """SELECT greatest((SELECT max(verified_at) FROM compliance_documents WHERE property_id = %(id)s),
+                           (SELECT max(checked_at) FROM cctv_checks WHERE property_id = %(id)s)) AS at""",
+        {"id": p["id"]}).fetchone()["at"]
     cctv = conn.execute(
         """SELECT checked_at, cameras_total, cameras_working FROM cctv_checks
            WHERE property_id = %s ORDER BY checked_at DESC LIMIT 1""", (p["id"],)).fetchone()
@@ -441,6 +450,8 @@ def listing_detail(conn: psycopg.Connection, slug: str) -> dict:
                     "label": ph["label"], "width": ph["width"], "height": ph["height"]} for ph in photos],
         "verification": {
             "checks": checks,
+            "all_checks": all_checks,
+            "checked_at": checked_at,
             "cctv": ({"checked_at": cctv["checked_at"], "cameras_total": cctv["cameras_total"],
                       "cameras_working": cctv["cameras_working"]} if cctv else None),
         },

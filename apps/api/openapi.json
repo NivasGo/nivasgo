@@ -38869,6 +38869,27 @@
             "title": "Checks",
             "description": "Verified, unexpired documents only"
           },
+          "all_checks": {
+            "items": {
+              "$ref": "#/components/schemas/VerificationState"
+            },
+            "type": "array",
+            "title": "All Checks",
+            "description": "Every required check with its state (food licence only with meals)"
+          },
+          "checked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At",
+            "description": "When NivasGo last checked a document or CCTV"
+          },
           "cctv": {
             "anyOf": [
               {
@@ -38920,6 +38941,52 @@
           "valid_until"
         ],
         "title": "VerificationCheck"
+      },
+      "VerificationState": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "police_registration",
+              "trade_licence",
+              "fssai",
+              "fire_noc",
+              "building_approval"
+            ],
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "valid",
+              "expiring",
+              "expired",
+              "unverified",
+              "missing"
+            ],
+            "title": "Status",
+            "description": "expired: shown as Renewal pending; unverified/missing: not checked yet"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "status",
+          "valid_until"
+        ],
+        "title": "VerificationState"
       },
       "VerifyResult": {
         "properties": {

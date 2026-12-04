@@ -1,0 +1,257 @@
+"use client";
+
+import type { RoomType } from "@nivasgo/api-client";
+import { bedsAvailableText, formatDayMonth, formatPaise, t, type Locale } from "@nivasgo/i18n";
+import Link from "next/link";
+import { createContext, useContext, useState, type ReactNode } from "react";
+import { roomTypeText } from "@/components/room-text";
+
+/** A room type's stable key in URLs (the request form preselects it): sharing-ac-bath-rent. */
+export const roomKey = (r: RoomType) =>
+  `${r.sharing}-${r.ac ? 1 : 0}-${r.attached_bath ? 1 : 0}-${r.rent_paise}`;
+
+type Selection = { rooms: RoomType[]; selected: number; select: (i: number) => void };
+const Ctx = createContext<Selection | null>(null);
+
+/**
+ * The listing page's room choice (part C): "Choose a room" in the main column and the booking panel in the
+ * side column (a bottom bar on phones) share it. Starts on the cheapest room with a bed available.
+ */
+export function ListingSelection({ rooms, children }: { rooms: RoomType[]; children: ReactNode }) {
+  const firstOpen = rooms
+    .map((r, i) => ({ r, i }))
+    .filter(({ r }) => (r.available_beds ?? 0) > 0)
+    .sort((a, b) => a.r.rent_paise - b.r.rent_paise)[0]?.i;
+  const [selected, select] = useState(firstOpen ?? 0);
+  return <Ctx.Provider value={{ rooms, selected, select }}>{children}</Ctx.Provider>;
+}
+
+function useSelection(): Selection {
+  const s = useContext(Ctx);
+  if (!s) throw new Error("ListingSelection missing");
+  return s;
+}
+
+/** One card per room type: title, details, price per bed, beds available, Select / Selected. */
+export function RoomChooser({ locale, fresh }: { locale: Locale; fresh: boolean }) {
+  const { rooms, selected, select } = useSelection();
+  return (
+    <ul className="grid gap-3 sm:grid-cols-2">
+      {rooms.map((r, i) => {
+        const full = fresh && r.available_beds === 0;
+        const on = i === selected;
+        return (
+          <li key={roomKey(r)}>
+            <div
+              className={`flex h-full flex-col gap-2 rounded-card border p-4 ${
+                on ? "border-ink ring-1 ring-ink" : "border-line"
+              } ${full ? "bg-surface-subtle text-ink-muted" : "bg-surface"}`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <b className="font-semibold">{roomTypeText(locale, r)}</b>
+                {full && (
+                  <span className="rounded-chip bg-line px-2.5 py-0.5 text-label text-ink-muted">
+                    {t(locale, "room.fullTag")}
+                  </span>
+                )}
+              </div>
+              <span className="text-small">
+                {t(locale, r.ac ? "room.ac" : "room.nonAc")} ·{" "}
+                {t(locale, r.attached_bath ? "room.bathAttached" : "room.bathShared")}
+              </span>
+              <span>
+                <b className={`text-lead tabular-nums ${full ? "" : "text-ink"}`}>
+                  {formatPaise(r.rent_paise)}
+                </b>{" "}
+                <span className="text-small">{t(locale, "room.perBed")}</span>
+              </span>
+              <span className={`text-small font-semibold ${full ? "" : "text-available"}`}>
+                {!fresh || r.available_beds == null
+                  ? t(locale, "rooms.notConfirmed")
+                  : r.available_beds > 0
+                    ? bedsAvailableText(locale, r.available_beds)
+                    : r.next_available_on
+                      ? t(locale, "rooms.fullFrom", { date: formatDayMonth(r.next_available_on) })
+                      : t(locale, "rooms.full")}
+              </span>
+              <button
+                type="button"
+                aria-pressed={on}
+                onClick={() => select(i)}
+                className={`mt-auto flex h-11 items-center justify-center rounded-chip font-semibold ${
+                  on
+                    ? "bg-ink text-surface"
+                    : "border border-line-input bg-surface text-ink hover:bg-surface-subtle"
+                }`}
+              >
+                {on ? t(locale, "room.selected") : t(locale, "room.select")}
+              </button>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+type PanelProps = {
+  locale: Locale;
+  slug: string;
+  fresh: boolean;
+  updatedText: string | null;
+  bookingAmountPaise: number;
+  includes: string | null;
+  managerName: string;
+};
+
+/**
+ * The booking panel (sticky in the side column): the selected room and price, beds and when updated, a
+ * move-in date, the cost box (monthly rent, deposit, total before move-in and how it is split), Request to
+ * book and Schedule visit, and who manages the place. Amounts are the listing's real settings.
+ */
+export function BookingPanel(p: PanelProps) {
+  const { locale } = p;
+  const { rooms, selected } = useSelection();
+  const r = rooms[selected];
+  const [moveIn, setMoveIn] = useState("");
+  if (!r) return null;
+  const full = p.fresh && r.available_beds === 0;
+  const canBook = p.fresh && (r.available_beds ?? 0) > 0;
+  const bookHref = `/listing/${p.slug}/request?type=book&room=${roomKey(r)}${
+    moveIn ? `&move_in=${moveIn}` : ""
+  }`;
+  const row = "flex items-baseline justify-between gap-3";
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-0.5">
+        <span className="text-label text-ink-muted">{t(locale, "book.selectedRoom")}</span>
+        <b className="text-lead font-semibold">{roomTypeText(locale, r)}</b>
+        <span>
+          <b className="type-h2 tabular-nums" data-testid="panel-price">
+            {formatPaise(r.rent_paise)}
+          </b>{" "}
+          <span className="text-ink-muted">{t(locale, "room.perBed")}</span>
+        </span>
+        {p.fresh && r.available_beds != null && (
+          <span
+            className={`text-small font-semibold ${full ? "text-ink-muted" : "text-available"}`}
+          >
+            {full ? t(locale, "rooms.full") : bedsAvailableText(locale, r.available_beds)}
+            {p.updatedText && (
+              <span className="font-normal text-ink-muted"> · {p.updatedText}</span>
+            )}
+          </span>
+        )}
+      </div>
+      <label className="flex flex-col gap-1">
+        <span className="text-label">{t(locale, "book.moveIn")}</span>
+        <input
+          type="date"
+          value={moveIn}
+          onChange={(e) => setMoveIn(e.target.value)}
+          className="min-h-11 rounded-control border border-line-input bg-surface px-3"
+        />
+      </label>
+      <dl className="flex flex-col gap-2 rounded-card bg-surface-subtle p-4" data-testid="cost-box">
+        <div className={row}>
+          <dt>{t(locale, "book.monthlyRent")}</dt>
+          <dd className="tabular-nums" data-testid="cost-rent">
+            {formatPaise(r.rent_paise)}
+          </dd>
+        </div>
+        {p.includes && (
+          <p className="-mt-1 text-small text-ink-muted">
+            {t(locale, "book.includes", { items: p.includes })}
+          </p>
+        )}
+        <div className={row}>
+          <dt className="flex flex-col">
+            {t(locale, "book.deposit")}
+            <span className="text-small text-ink-muted">{t(locale, "book.depositNote")}</span>
+          </dt>
+          <dd className="tabular-nums" data-testid="cost-deposit">
+            {formatPaise(r.deposit_paise)}
+          </dd>
+        </div>
+        <div className={`${row} border-t border-line pt-2 font-semibold`}>
+          <dt>{t(locale, "book.total")}</dt>
+          <dd className="tabular-nums" data-testid="cost-total">
+            {formatPaise(r.rent_paise + r.deposit_paise)}
+          </dd>
+        </div>
+        <p className="text-small text-ink-muted">
+          {t(locale, "book.split", { amount: formatPaise(p.bookingAmountPaise) })}
+        </p>
+      </dl>
+      {full && <p className="text-small text-ink-muted">{t(locale, "book.full")}</p>}
+      {canBook ? (
+        <Link
+          href={bookHref}
+          className="flex h-12 items-center justify-center rounded-chip bg-ink font-semibold text-surface no-underline hover:bg-ink-hover hover:text-surface"
+        >
+          {t(locale, "requestToBook")}
+        </Link>
+      ) : null}
+      <Link
+        href={`/listing/${p.slug}/request?type=visit`}
+        className={`flex h-12 items-center justify-center rounded-chip font-semibold no-underline ${
+          canBook
+            ? "border border-ink text-ink hover:bg-surface-subtle"
+            : "bg-ink text-surface hover:bg-ink-hover hover:text-surface"
+        }`}
+      >
+        {t(locale, "scheduleVisit")}
+      </Link>
+      <p className="text-small text-ink-muted">{t(locale, "book.payNothing")}</p>
+      <p className="flex items-center gap-2.5 border-t border-line pt-3">
+        <span
+          aria-hidden
+          className="flex size-9 items-center justify-center rounded-full bg-surface-subtle font-semibold text-ink-hover"
+        >
+          {p.managerName.charAt(0)}
+        </span>
+        <span className="text-small">{t(locale, "book.managed", { name: p.managerName })}</span>
+      </p>
+    </div>
+  );
+}
+
+/** Phones: the selected room's price and Request to book, fixed above the bottom navigation. */
+export function PhoneBookingBar({
+  locale,
+  slug,
+  fresh,
+}: {
+  locale: Locale;
+  slug: string;
+  fresh: boolean;
+}) {
+  const { rooms, selected } = useSelection();
+  const r = rooms[selected];
+  if (!r) return null;
+  const canBook = fresh && (r.available_beds ?? 0) > 0;
+  return (
+    <div
+      aria-label={t(locale, "book.bar")}
+      role="region"
+      className="fixed inset-x-0 bottom-[3.5rem] z-20 flex items-center justify-between gap-3 border-t border-line bg-surface px-4 py-2 md:bottom-0 lg:hidden print:hidden"
+    >
+      <span className="flex flex-col">
+        <b className="tabular-nums">
+          {t(locale, "book.perMonth", { price: formatPaise(r.rent_paise) })}
+        </b>
+        <span className="text-small text-ink-muted">{roomTypeText(locale, r)}</span>
+      </span>
+      <Link
+        href={
+          canBook
+            ? `/listing/${slug}/request?type=book&room=${roomKey(r)}`
+            : `/listing/${slug}/request?type=visit`
+        }
+        className="flex h-11 items-center rounded-chip bg-ink px-5 font-semibold text-surface no-underline hover:text-surface"
+      >
+        {canBook ? t(locale, "requestToBook") : t(locale, "scheduleVisit")}
+      </Link>
+    </div>
+  );
+}

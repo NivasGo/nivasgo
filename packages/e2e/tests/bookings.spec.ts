@@ -49,7 +49,7 @@ test("request to book: owner holds a bed, tenant sees the hold and address, owne
   const name = `Kavya${Date.now() % 100000} E2E`;
   const tenant = await personPage(browser, randomPhone(), undefined, name); // the name is on the account
   await openListing(tenant);
-  await expect(tenant.getByText(/No payment now/)).toBeVisible();
+  await expect(tenant.getByText(/You pay nothing now/).first()).toBeVisible();
   await tenant.getByRole("link", { name: en("requestToBook") }).click();
   await expect(tenant).toHaveURL(/\/request\?type=book/);
   await expect(tenant.getByRole("tab", { name: en("requestToBook") })).toHaveAttribute(
