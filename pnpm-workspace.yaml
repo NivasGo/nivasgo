@@ -17,3 +17,7 @@ auditConfig:
     # path and same fix (7.1.0) as above; Srini approved the same exception (2026-12-03). REMOVE with it on or
     # after 2026-12-12.
     - GHSA-m6qr-m48x-3xhh
+    # cross-spawn < 7.1.1 (high): command injection on Windows when the command is not a plain program name or
+    # path (published 2026-12-04). Same build-time path (@hey-api/openapi-ts), fixed in 7.1.1 (2026-11-28), so
+    # the same 2026-12-12 override covers it. NEEDS SRINI'S OK like the two above. REMOVE with them.
+    - GHSA-w3gc-668g-rf8f
