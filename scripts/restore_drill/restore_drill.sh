@@ -11,13 +11,20 @@
 #                     source server
 #   MIGRATIONS_DIR    apps/api/db/migrations, to check every migration is in the restored copy (optional)
 #   GRANTS_FILE       apps/api/db/grants.sql, re-applied when the roles exist on the target (optional)
+#   ROLES_FILE        `pg_dumpall --roles-only` output, applied to the target server before the restore (a
+#                     wiped server has none of the nivasgo_* roles; pg_dump doesn't carry them). Roles that
+#                     already exist there (the bootstrap superuser, or a role restored earlier) are skipped.
+#   SCRATCH_DB        name of the database to restore into (default nivasgo_drill_<time>); it must not exist.
+#                     The scheduled drill restores into `nivasgo` on a wiped server and runs the e2e suite on it.
+#   EXPECTED_ROW_COUNTS  a `table|count` file from row_counts.sql on a quiet source: every table's row count
+#                     in the restored copy must match it exactly (missing or extra tables fail too)
 #   KEEP=1            keep the scratch database for inspection
 #   REPORT_FILE       where to write the JSON report (default: stdout only)
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
 stamp="$(date -u +%Y%m%d%H%M%S)"
-scratch="nivasgo_drill_${stamp}"
+scratch="${SCRATCH_DB:-nivasgo_drill_${stamp}}"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
@@ -49,7 +56,13 @@ else
 fi
 dump_bytes=$(wc -c < "$dump" | tr -d ' ')
 
-# 2. Restore into a fresh scratch database.
+# 2. Roles first (server-wide; not in a pg_dump), then the database.
+if [[ -n "${ROLES_FILE:-}" ]]; then
+  log "restoring roles"
+  existing=$(psql "$admin_dsn" -Atc "SELECT string_agg(quote_ident(rolname), '|') FROM pg_roles")
+  # Drop the statements for roles the server already has; everything else must apply cleanly.
+  grep -vE "^(CREATE|ALTER) ROLE (${existing//|/|})( |;)" "$ROLES_FILE"     | psql "$admin_dsn" -v ON_ERROR_STOP=1 -q > /dev/null
+fi
 log "creating scratch database $scratch"
 psql "$admin_dsn" -v ON_ERROR_STOP=1 -qc "CREATE DATABASE \"$scratch\""
 cleanup_db() {
@@ -82,6 +95,18 @@ log "running smoke checks"
 psql "$scratch_dsn" -v ON_ERROR_STOP=1 -q -At \
   -v expected_migrations="$expected_migrations" -v latest_migration="$latest_migration" \
   -f "$here/checks.sql" > "$work/checks.out"
+
+# 5. Row count of every table, compared with the source's when given.
+psql "$scratch_dsn" -v ON_ERROR_STOP=1 -q -At -f "$here/row_counts.sql" > "$work/rows.txt"
+if [[ -n "${EXPECTED_ROW_COUNTS:-}" ]]; then
+  if ! diff <(sort "$EXPECTED_ROW_COUNTS") <(sort "$work/rows.txt") > "$work/rows.diff"; then
+    log "row counts differ from the source (< source, > restored):"
+    cat "$work/rows.diff" >&2
+    fail "row counts differ"
+  fi
+  log "row counts match the source for all $(wc -l < "$work/rows.txt" | tr -d ' ') tables"
+fi
+row_counts_json=$(awk -F'|' 'BEGIN { printf "{" } { printf "%s\"%s\": %s", (NR > 1 ? ", " : ""), $1, $2 } END { printf "}" }' "$work/rows.txt")
 t_checked=$(now)
 
 newest=$(grep '^newest|' "$work/checks.out" | cut -d'|' -f2)
@@ -103,6 +128,8 @@ report=$(cat <<JSON
   "data_age_seconds_at_restore": ${data_age:-null},
   "tables": $tables,
   "rows": $rows,
+  "row_counts_compared": $([[ -n "${EXPECTED_ROW_COUNTS:-}" ]] && echo true || echo false),
+  "row_counts": $row_counts_json,
   "checks": "passed"
 }
 JSON
