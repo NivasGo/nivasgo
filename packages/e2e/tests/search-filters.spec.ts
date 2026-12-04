@@ -36,31 +36,22 @@ test("typed place = chosen place (name, lower case, typo, alias)", async ({ page
 
 test("every filter applies, shows as a chip, and the chips remove it", async ({ page }) => {
   await page.goto(`${WEB_URL}/search?city=hyderabad`);
-  const sidebar = page.getByRole("complementary", { name: en("filters.title") });
+  const row = page.getByRole("group", { name: en("chip.label") });
   const chips = page.getByRole("group", { name: en("filters.active") });
+  // Open a filter chip (its name is the filter, or its current value) and pick an option.
+  const pick = (chip: string | RegExp, option: string) => async () => {
+    await row.getByRole("button", { name: chip }).click();
+    await row.getByRole("link", { name: option, exact: true }).click();
+  };
 
   const steps: [() => Promise<void>, RegExp, string][] = [
-    [() => sidebar.getByLabel(en("kind.hostel")).check(), /kind=hostel/, en("kind.hostel")],
-    [() => sidebar.getByLabel(en("gender.girls")).check(), /gender=girls/, en("who.girls")],
-    [
-      () => sidebar.getByLabel(en("sharing.n", { n: 3 })).check(),
-      /sharing=3/,
-      en("sharing.n", { n: 3 }),
-    ],
-    [() => sidebar.getByLabel(en("room.ac"), { exact: true }).check(), /ac=1/, en("room.ac")],
-    [() => sidebar.getByLabel(en("room.attachedBath")).check(), /bath=1/, en("room.attachedBath")],
-    [
-      () => sidebar.getByLabel(en("food.included")).check(),
-      /food=included/,
-      en("card.foodIncluded"),
-    ],
-    [() => sidebar.getByLabel(en("food.vegOnly")).check(), /veg=1/, en("food.vegOnly")],
-    [() => sidebar.getByLabel(en("amenity.wifi")).check(), /amenities=wifi/, en("amenity.wifi")],
-    [
-      () => sidebar.getByLabel(en("filters.verifiedOnly")).check(),
-      /verified=1/,
-      en("filters.verifiedOnly"),
-    ],
+    [pick(en("filters.type"), en("kind.hostel")), /kind=hostel/, en("kind.hostel")],
+    [pick(en("chip.who"), en("audience.girls")), /gender=girls/, en("who.girls")],
+    [pick(en("filters.room"), en("sharing.n", { n: 3 })), /sharing=3/, en("sharing.n", { n: 3 })],
+    [pick(/^Room · 1/, en("room.ac")), /ac=1/, en("room.ac")],
+    [pick(/^Room · 2/, en("room.attachedBath")), /bath=1/, en("room.attachedBath")],
+    [pick(en("filters.food"), en("food.included")), /food=included/, en("card.foodIncluded")],
+    [pick(en("food.included"), en("food.vegOnly")), /veg=1/, en("food.vegOnly")],
   ];
   for (const [act, url, chip] of steps) {
     await act();
@@ -70,13 +61,25 @@ test("every filter applies, shows as a chip, and the chips remove it", async ({ 
     ).toBeVisible();
   }
 
-  // Rent and move-in date.
-  await sidebar.getByLabel(en("filters.rentMin")).fill("5000");
-  await sidebar.getByLabel(en("filters.rentMax")).fill("12000");
-  await sidebar.getByLabel(en("filters.rentMax")).blur();
-  await expect(page).toHaveURL(/rent_min=5000.*rent_max=12000|rent_max=12000.*rent_min=5000/);
-  await sidebar.getByLabel(en("filters.moveIn")).fill("2027-01-15");
+  // Budget and move-in date from their chips.
+  await row.getByRole("button", { name: en("chip.budget") }).click();
+  await row.getByRole("link", { name: /6,000 – ₹9,000/ }).click();
+  await expect(page).toHaveURL(/rent_min=6000.*rent_max=9000|rent_max=9000.*rent_min=6000/);
+  await row.getByRole("button", { name: en("chip.moveIn") }).click();
+  await row.getByLabel(en("filters.moveIn")).fill("2027-01-15");
+  await row.getByRole("button", { name: en("chip.apply") }).click();
   await expect(page).toHaveURL(/move_in=2027-01-15/);
+
+  // The rest in More filters (applied with its button).
+  await page.getByRole("button", { name: new RegExp(en("chip.more")) }).click();
+  const more = page.getByRole("dialog", { name: en("filters.title") });
+  await more.getByLabel(en("amenity.wifi")).check();
+  await more.getByLabel(en("filters.verifiedOnly")).check();
+  await more
+    .getByRole("button", { name: /^Show (\d+ places|1 place)$|^No places match$|^Apply$/ })
+    .click();
+  await expect(page).toHaveURL(/amenities=wifi/);
+  await expect(page).toHaveURL(/verified=1/);
 
   // A chip removes just its filter; "Clear all" removes them all.
   await chips
@@ -89,14 +92,13 @@ test("every filter applies, shows as a chip, and the chips remove it", async ({ 
   await expect(chips).toHaveCount(0);
 });
 
-test("sort: relevance, price, newest, top rated", async ({ page }) => {
+test("sort: recommended, price, newest (and distance once there is a place)", async ({ page }) => {
   await page.goto(`${WEB_URL}/search?city=hyderabad`);
   const sort = page.getByLabel(en("sort.label"));
   await expect(sort.locator("option")).toHaveText([
     en("sort.relevance"),
     en("sort.price"),
     en("sort.newest"),
-    en("sort.rating"),
   ]);
   await sort.selectOption("newest");
   await expect(page).toHaveURL(/sort=newest/);
@@ -114,7 +116,7 @@ test.describe("phone (390px)", () => {
       await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
     ).toBeLessThanOrEqual(0);
 
-    await page.getByRole("button", { name: new RegExp(en("filters.title")) }).click();
+    await page.getByRole("button", { name: new RegExp(en("chip.more")) }).click();
     const sheet = page.getByRole("dialog", { name: en("filters.title") });
     await sheet.getByLabel(en("kind.hostel")).check();
     const show = sheet.getByRole("button", {

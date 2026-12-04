@@ -7243,6 +7243,99 @@
             "description": "Also beds on notice that are available by then"
           },
           {
+            "name": "from_locality",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Distance from this locality (measures, no filter)",
+              "title": "From Locality"
+            },
+            "description": "Distance from this locality (measures, no filter)"
+          },
+          {
+            "name": "from_landmark",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Distance from this landmark (office, college)",
+              "title": "From Landmark"
+            },
+            "description": "Distance from this landmark (office, college)"
+          },
+          {
+            "name": "from_lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 37,
+                  "minimum": 6
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Distance from a point the person chose (rounded to ~100 m)",
+              "title": "From Lat"
+            },
+            "description": "Distance from a point the person chose (rounded to ~100 m)"
+          },
+          {
+            "name": "from_lng",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "maximum": 98,
+                  "minimum": 68
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From Lng"
+            }
+          },
+          {
+            "name": "from_name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Display name for from_lat/from_lng",
+              "title": "From Name"
+            },
+            "description": "Display name for from_lat/from_lng"
+          },
+          {
             "name": "confirmed_within_hours",
             "in": "query",
             "required": false,
@@ -28529,6 +28622,38 @@
         ],
         "title": "DisputeIn"
       },
+      "DistanceFrom": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "name_te": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Te"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "name_te"
+        ],
+        "title": "DistanceFrom"
+      },
       "DocumentIn": {
         "properties": {
           "doc_type": {
@@ -30810,6 +30935,17 @@
                 "type": "null"
               }
             ]
+          },
+          "distance_from": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DistanceFrom"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The place distances are measured from, when one was chosen"
           }
         },
         "type": "object",
