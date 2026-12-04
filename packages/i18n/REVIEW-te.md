@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 1974 to review
+## UI strings (packages/i18n/src/te.ts): 2028 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -195,6 +195,58 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `help.feedback.no` | No | లేదు | |
 | `help.feedback.thanks` | Thanks for telling us. | చెప్పినందుకు ధన్యవాదాలు. | |
 | `help.more` | More in {topic} | {topic}లో మరిన్ని | |
+| `contact.lead` | Questions about a place, a booking, a payment or your account. We reply on the mobile number or email you give. | నివాసం, బుకింగ్, చెల్లింపు లేదా మీ ఖాతా గురించి ప్రశ్నలు. మీరు ఇచ్చిన మొబైల్ నంబర్ లేదా ఇమెయిల్‌కే సమాధానం ఇస్తాం. | |
+| `contact.write.title` | Write to us | మాకు రాయండి | |
+| `contact.name` | Your name | మీ పేరు | |
+| `contact.contact` | Mobile number or email | మొబైల్ నంబర్ లేదా ఇమెయిల్ | |
+| `contact.contactHint` | We reply here, and send your ticket number here. | ఇక్కడికే సమాధానం, టికెట్ నంబర్ పంపుతాం. | |
+| `contact.contactInvalid` | Enter a 10-digit mobile number or an email address. | 10 అంకెల మొబైల్ నంబర్ లేదా ఇమెయిల్ చిరునామా ఇవ్వండి. | |
+| `contact.topic` | Topic | విషయం | |
+| `contact.topic.booking` | A booking or visit | బుకింగ్ లేదా సందర్శన | |
+| `contact.topic.payment` | A payment | చెల్లింపు | |
+| `contact.topic.safety` | Safety | భద్రత | |
+| `contact.topic.listing` | A listing | లిస్టింగ్ | |
+| `contact.topic.account` | Your account | మీ ఖాతా | |
+| `contact.topic.other` | Something else | ఇంకేదైనా | |
+| `contact.topic.grievance` | Grievance | ఫిర్యాదు | |
+| `contact.bookingRef` | Booking reference (optional) | బుకింగ్ రిఫరెన్స్ (ఐచ్ఛికం) | |
+| `contact.message` | Message | సందేశం | |
+| `contact.messageHint` | At least 10 characters. | కనీసం 10 అక్షరాలు. | |
+| `contact.send` | Send | పంపండి | |
+| `contact.sentEmail` | Thanks. Your ticket number is {ref}. We have emailed it to you too; quote it if you write again. | ధన్యవాదాలు. మీ టికెట్ నంబర్ {ref}. దాన్ని మీకు ఇమెయిల్ కూడా చేశాం; మళ్లీ రాస్తే ఈ నంబర్ చెప్పండి. | |
+| `contact.sentSms` | Thanks. Your ticket number is {ref}. We have sent it to your mobile too; quote it if you write again. | ధన్యవాదాలు. మీ టికెట్ నంబర్ {ref}. దాన్ని మీ మొబైల్‌కు కూడా పంపాం; మళ్లీ రాస్తే ఈ నంబర్ చెప్పండి. | |
+| `contact.sentScreen` | Thanks. Your ticket number is {ref}. Please note it down: quote it if you write again. We will reply on the number you gave. | ధన్యవాదాలు. మీ టికెట్ నంబర్ {ref}. దయచేసి దీన్ని రాసుకోండి: మళ్లీ రాస్తే ఈ నంబర్ చెప్పండి. మీరు ఇచ్చిన నంబర్‌కే సమాధానం ఇస్తాం. | |
+| `contact.privacy` | We use these details only to reply to you. | ఈ వివరాలను మీకు సమాధానం ఇవ్వడానికి మాత్రమే వాడతాం. | |
+| `contact.call.title` | Call or WhatsApp | కాల్ లేదా WhatsApp | |
+| `contact.call.soon` | Coming soon. Until then, write to us here. | త్వరలో. అప్పటి వరకు ఇక్కడ మాకు రాయండి. | |
+| `contact.call.phone` | Call {n} | {n}కి కాల్ చేయండి | |
+| `contact.call.wa` | WhatsApp {n} | WhatsApp {n} | |
+| `contact.call.hours` | Hours: {hours} | సమయం: {hours} | |
+| `contact.grievance.text` | If we could not resolve your complaint, or it is about how we handle your personal data, write to our grievance officer. | మేము మీ ఫిర్యాదును పరిష్కరించలేకపోతే, లేదా మీ వ్యక్తిగత డేటా గురించి అయితే, మా ఫిర్యాదుల అధికారికి రాయండి. | |
+| `contact.grievance.cta` | Grievance officer page | ఫిర్యాదుల అధికారి పేజీ | |
+| `grievance.form.title` | Make a complaint | ఫిర్యాదు చేయండి | |
+| `app.notify.title` | Tell me when it's ready | సిద్ధమైనప్పుడు చెప్పండి | |
+| `app.notify.cta` | Notify me | నాకు తెలియజేయండి | |
+| `app.notify.done` | Thanks. We will tell you once, when the app is in the stores. | ధన్యవాదాలు. యాప్ స్టోర్‌లలోకి వచ్చినప్పుడు ఒక్కసారి తెలియజేస్తాం. | |
+| `app.notify.checkEmail` | Almost done: open the link we emailed you to confirm. It works for 24 hours. | దాదాపు అయిపోయింది: నిర్ధారించడానికి మేము ఇమెయిల్ చేసిన లింక్ తెరవండి. అది 24 గంటలు పనిచేస్తుంది. | |
+| `app.notify.code` | Code | కోడ్ | |
+| `app.notify.codeSent` | Enter the 6-digit code we sent to your mobile by SMS. | మీ మొబైల్‌కు SMS ద్వారా పంపిన 6 అంకెల కోడ్ ఇవ్వండి. | |
+| `app.notify.confirm` | Confirm | నిర్ధారించండి | |
+| `app.notify.optIn` | We will ask you to confirm first. Unconfirmed requests are deleted after 7 days. | ముందు మిమ్మల్ని నిర్ధారించమని అడుగుతాం. నిర్ధారించని అభ్యర్థనలను 7 రోజుల తర్వాత తొలగిస్తాం. | |
+| `app.confirm.title` | Confirm: owner app in the stores | నిర్ధారించండి: స్టోర్లలో యజమాని యాప్ | |
+| `admin.nav.support` | Support | సపోర్ట్ | |
+| `admin.support.title` | Support tickets | సపోర్ట్ టికెట్లు | |
+| `admin.support.open` | Open | తెరిచినవి | |
+| `admin.support.closed` | Closed | మూసినవి | |
+| `admin.support.none` | No tickets here. | ఇక్కడ టికెట్లు లేవు. | |
+| `admin.support.close` | Close with a note | గమనికతో మూసివేయండి | |
+| `admin.support.note` | What was done | ఏం చేశారు | |
+| `admin.support.logged` | Viewing tickets is recorded in the activity log. | టికెట్లు చూడటం యాక్టివిటీ లాగ్‌లో నమోదవుతుంది. | |
+| `error.contact_required` | Give a mobile number or an email so we can reply. | సమాధానం ఇవ్వడానికి మొబైల్ నంబర్ లేదా ఇమెయిల్ ఇవ్వండి. | |
+| `error.captcha_failed` | The check that you are a person did not pass. Try again. | మీరు మనిషే అని చూసే తనిఖీ పూర్తి కాలేదు. మళ్లీ ప్రయత్నించండి. | |
+| `error.captcha_unavailable` | We could not run the check that you are a person. Try again in a minute. | మీరు మనిషే అని చూసే తనిఖీ చేయలేకపోయాం. ఒక నిమిషం తర్వాత మళ్లీ ప్రయత్నించండి. | |
+| `error.confirm_invalid` | That link or code is wrong or has expired. Ask again to get a new one. | ఆ లింక్ లేదా కోడ్ తప్పు లేదా గడువు ముగిసింది. కొత్తది కోసం మళ్లీ అడగండి. | |
+| `error.ticket_not_found` | That ticket is already closed. | ఆ టికెట్ ఇప్పటికే మూసివేయబడింది. | |
 | `safety.title` | Your safety comes first | మీ భద్రతకే మొదటి ప్రాధాన్యం | |
 | `safety.lead` | How we check places before they show a Verified badge, what you see before you pay, and what to do if something is wrong. | Verified బ్యాడ్జ్ ఇచ్చే ముందు మేము నివాసాలను ఎలా తనిఖీ చేస్తాం, చెల్లించే ముందు మీకు ఏం కనిపిస్తుంది, ఏదైనా తప్పుగా ఉంటే ఏం చేయాలి. | |
 | `safety.verify.title` | How we verify a place | మేము నివాసాన్ని ఎలా ధృవీకరిస్తాం | |
@@ -509,6 +561,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `filters.rent` | Rent per bed | ఒక బెడ్ అద్దె | |
 | `filters.rentMin` | Minimum rent (₹) | కనిష్ట అద్దె (₹) | |
 | `filters.rentMax` | Maximum rent (₹) | గరిష్ట అద్దె (₹) | |
+| `filters.rentMinShort` | Min ₹ | కనిష్ట ₹ | |
+| `filters.rentMaxShort` | Max ₹ | గరిష్ట ₹ | |
 | `filters.rentInvalid` | Minimum rent must be less than maximum rent. | కనిష్ట అద్దె గరిష్ట అద్దె కంటే తక్కువగా ఉండాలి. | |
 | `filters.sharing` | Sharing | షేరింగ్ | |
 | `sharing.single` | Single room | సింగిల్ రూమ్ | |
@@ -883,7 +937,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `cancel.found_other` | Found another place | వేరే చోటు దొరికింది | |
 | `cancel.plans_changed` | Plans changed | ప్లాన్లు మారాయి | |
 | `cancel.too_far` | Too far from office or college | ఆఫీసు లేదా కళాశాలకు చాలా దూరం | |
-| `contact.title` | Address and phone | చిరునామా మరియు ఫోన్ | |
+| `contact.title` | Contact us | మమ్మల్ని సంప్రదించండి | |
 | `contact.directions` | Directions | దారి | |
 | `contact.call` | Call | కాల్ చేయండి | |
 | `contact.whatsapp` | WhatsApp the owner | యజమానికి WhatsApp చేయండి | |
@@ -2003,7 +2057,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 | `booking_no_bed` | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. NivasGo యాప్‌లో వేరే బెడ్ ఎంచుకోండి లేదా తిరస్కరించండి. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 69 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 73 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -2078,7 +2132,11 @@ template approved by Meta. Settle the wording here before registering them.
 | `whatsapp.bot_reply` / whatsapp | {text} | |
 | `availability.weekly_check` / whatsapp | {property}: {beds} బెడ్లు ఖాళీగా చూపిస్తున్నాయి. సరైతే 'అవును' అని పంపండి. | |
 | `availability.out_of_date` / whatsapp | {property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే లిస్టింగ్ సెర్చ్‌లో కనిపించడం లేదు.  | |
+| `support.ack` / email_ses | మీ సందేశం మాకు అందింది. మీ టికెట్ నంబర్ {ref}. ఈ ఇమెయిల్‌కే సమాధానం ఇస్తాం; మళ్లీ రాస్తే ఈ నంబర్ చెప్పండి. | |
+| `support.ack` / sms_dlt | NivasGo: మీ సందేశం అందింది. మీ టికెట్ నంబర్ {ref}. ఈ నంబర్‌కే సమాధానం ఇస్తాం. | |
 | `system.test_email` / email_ses | ఇది NivasGo నుండి పరీక్ష ఇమెయిల్ ({env}). | |
+| `app_waitlist.confirm` / email_ses | NivasGo యజమాని యాప్ యాప్ స్టోర్లలోకి వచ్చినప్పుడు తెలియాలంటే నిర్ధారించండి: {link} . మీరు అడగకపోతే ఈ  | |
+| `app_waitlist.code` / sms_dlt | యజమాని యాప్ వెయిట్‌లిస్ట్ నిర్ధారణకు మీ NivasGo కోడ్ {code}. ఎవరికీ చెప్పకండి. | |
 
 ## PDF labels (apps/api/app/pdf_text.py): 72 to review
 

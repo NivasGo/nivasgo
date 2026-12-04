@@ -14,8 +14,25 @@ only and is behind the same Cloudflare zone (WAF and rate limits in `infra/terra
 | Permissions-Policy           | no camera, microphone, payment, USB…; `geolocation=(self)` for "near me" | `geolocation=()` too                      |
 | Cross-Origin-Opener-Policy   | `same-origin-allow-popups` (gateway popup)                               | `same-origin`                             |
 | Cross-Origin-Resource-Policy | `same-origin` (web `/brand/*`: `cross-origin`, the email logo)           | same                                      |
-| X-Robots-Tag                 | (indexed)                                                                | `noindex, nofollow`                       |
+| X-Robots-Tag                 | `noindex, nofollow` on private pages (below); public pages indexed       | `noindex, nofollow`                       |
 | X-Powered-By                 | removed                                                                  | removed                                   |
+
+## Private pages are never indexed
+
+`packages/web-session/src/csp.ts` (`WEB_NOINDEX_PREFIXES`, `isNoindexPath`) lists the web pages that must not
+be indexed: `/owner/*`, `/account/*`, sign-in, sign-up, password and email links, pay links (`/pay/*`,
+`/payment/*`), bookings and visits, the shortlist, review forms and the request form under a listing. Each
+gets three things:
+
+- `X-Robots-Tag: noindex, nofollow` from the session proxy, on redirects too (an unsigned visit to
+  `/owner` redirects to sign-in);
+- a robots meta tag (`robots: { index: false, follow: false }` in the page's metadata);
+- a Disallow line in production's robots.txt (`apps/web/src/app/robots.ts`). Outside production the whole
+  site is disallowed.
+
+Admin, including every authority page, sends the header on every response and disallows everything in
+robots.txt. Test: `packages/e2e/tests/security-headers.spec.ts`. A page already indexed is dropped only once
+a crawler sees the header, which robots.txt then blocks; ask for removal in Search Console if that happens.
 
 ## Content-Security-Policy
 
@@ -26,8 +43,9 @@ only and is behind the same Cloudflare zone (WAF and rate limits in `infra/terra
   nonce-only, which is what blocks script injection.
 - `connect-src` / `img-src`: `'self'`, the storage origin (`S3_PUBLIC_ENDPOINT_URL`, presigned uploads and
   downloads), the media origin (`MEDIA_PUBLIC_BASE_URL`), and the chosen maps provider
-  (`MAPS_PROVIDER`). Web also lists the gateway (Razorpay, Cashfree) for checkout.
-- `frame-src`: gateways only (web); `'none'` (admin). `frame-ancestors 'none'`, `base-uri 'none'`,
+  (`MAPS_PROVIDER`). Web also lists the gateway (Razorpay, Cashfree) for checkout and Cloudflare Turnstile
+  (`https://challenges.cloudflare.com`, the bot check on the public forms).
+- `frame-src`: gateways and Turnstile (web); `'none'` (admin). `frame-ancestors 'none'`, `base-uri 'none'`,
   `object-src 'none'`, `form-action 'self'` (+ gateways on web).
 - `upgrade-insecure-requests` when the site URL is https.
 

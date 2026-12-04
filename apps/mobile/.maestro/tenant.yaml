@@ -40,7 +40,11 @@ env:
     visible: Owner's visiting hours
     timeout: 30000
 - tapOn:
-    text: \d{1,2}:\d{2}.*
+    # The first time chip. "below" keeps out the status-bar clock (its description reads "1:26 PM" on the
+    # google_apis image). No trailing ".*": that also matches the wrapper around all the chips, whose centre
+    # is the gap between two of them. Any separator before AM/PM (Intl may use a narrow no-break space).
+    text: \d{1,2}:\d{2}.{0,3}[AP]M
+    below: Owner's visiting hours
     index: 0
 - takeScreenshot: ${output.shot}-tenant-3-schedule-visit
 - tapOn: Schedule visit · .*

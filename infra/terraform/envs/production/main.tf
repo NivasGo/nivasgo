@@ -114,6 +114,9 @@ module "app" {
   db_instance_id          = module.database.instance_id
   alarm_email             = var.alarm_email
   alb_deletion_protection = var.alb_deletion_protection
+
+  # Client IP for rate limits: the API believes X-Forwarded-For only from the VPC and Cloudflare.
+  trusted_proxy_cidrs = concat([var.vpc_cidr], data.cloudflare_ip_ranges.this.ipv4_cidrs, data.cloudflare_ip_ranges.this.ipv6_cidrs)
 }
 
 module "edge" {
@@ -131,4 +134,5 @@ module "edge" {
   admin_allowed_countries = var.admin_allowed_countries
   rate_limits             = var.rate_limits
   enable_managed_waf      = var.enable_managed_waf
+  origin_shared_secret    = var.origin_shared_secret
 }

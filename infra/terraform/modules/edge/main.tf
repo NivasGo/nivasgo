@@ -141,3 +141,31 @@ resource "cloudflare_ruleset" "waf_managed" {
     },
   ]
 }
+
+# --- Zone-wide: origin header -------------------------------------------------------------------------
+# Cloudflare adds X-Origin-Auth to every request it sends on. The web and admin servers answer 403 without
+# it (packages/web-session/src/visitor-ip.ts), so nobody reaches them around Cloudflare (a host's own
+# domain, e.g. Railway's, is public) and CF-Connecting-IP can be believed. One secret for the zone: staging
+# puts the same value in its ORIGIN_SHARED_SECRET.
+
+resource "cloudflare_ruleset" "origin_auth" {
+  count       = var.manage_zone && var.origin_shared_secret != "" ? 1 : 0
+  zone_id     = var.zone_id
+  name        = "NivasGo origin header"
+  description = "Managed by Terraform (infra/terraform/modules/edge)"
+  kind        = "zone"
+  phase       = "http_request_late_transform"
+  rules = [
+    {
+      description = "Add X-Origin-Auth so the origin knows the request came through Cloudflare"
+      expression  = "true"
+      action      = "rewrite"
+      enabled     = true
+      action_parameters = {
+        headers = {
+          "X-Origin-Auth" = { operation = "set", value = var.origin_shared_secret }
+        }
+      }
+    }
+  ]
+}

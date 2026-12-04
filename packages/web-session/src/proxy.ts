@@ -8,22 +8,27 @@
  * - API unreachable -> request passes through unchanged (no logout on a network blip).
  * - Every page gets a strict Content-Security-Policy with a fresh nonce (src/csp.ts): set on the request
  *   (Next.js reads the nonce from it for its own scripts; pages can read `x-nonce`) and on the response.
+ * - Behind Cloudflare (ORIGIN_SHARED_SECRET set), a request without Cloudflare's X-Origin-Auth header gets
+ *   403 before anything else (src/visitor-ip.ts), so nobody reaches the app around Cloudflare.
+ * - Private pages (account, owner console, sign-in, pay links; every admin page) get
+ *   `X-Robots-Tag: noindex, nofollow`, redirects included (src/csp.ts: isNoindexPath).
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { createApiClient, problemCode, refresh, type AuthResult } from "@nivasgo/api-client";
 import { apiUrl, cookieOptions, type SessionConfig } from "./config";
-import { cspFromEnv, newNonce, type AppKind } from "./csp";
+import { cspFromEnv, isNoindexPath, newNonce, NOINDEX, type AppKind } from "./csp";
 import { needsRefresh } from "./jwt";
+import { forwardFor, originAuthorized, visitorIpFrom } from "./visitor-ip";
 
 type Outcome = { kind: "ok"; result: AuthResult } | { kind: "keep" } | { kind: "clear" };
 
 export function createSessionProxy(config: SessionConfig, app: AppKind) {
   const inflight = new Map<string, Promise<Outcome>>();
 
-  async function doRefresh(token: string): Promise<Outcome> {
+  async function doRefresh(token: string, ip: string | null): Promise<Outcome> {
     try {
       const { data, error } = await refresh({
-        client: createApiClient(apiUrl()),
+        client: createApiClient(apiUrl(), undefined, undefined, forwardFor(ip)),
         body: { refresh_token: token },
       });
       if (data) return { kind: "ok", result: data };
@@ -37,12 +42,22 @@ export function createSessionProxy(config: SessionConfig, app: AppKind) {
   }
 
   return async function proxy(request: NextRequest): Promise<NextResponse> {
+    if (!originAuthorized(request.headers, process.env, request.nextUrl.pathname)) {
+      return new NextResponse("Forbidden", {
+        status: 403,
+        headers: { "Cache-Control": "no-store", "Content-Type": "text/plain" },
+      });
+    }
     const nonce = newNonce();
     const csp = cspFromEnv(app, nonce);
     request.headers.set("x-nonce", nonce);
     request.headers.set("Content-Security-Policy", csp);
     const res = await session(request);
     res.headers.set("Content-Security-Policy", csp);
+    // Admin sends it on every response from next.config (securityHeaders); setting it twice would repeat it.
+    if (app === "web" && isNoindexPath(app, request.nextUrl.pathname)) {
+      res.headers.set("X-Robots-Tag", NOINDEX);
+    }
     return res;
   };
 
@@ -55,7 +70,7 @@ export function createSessionProxy(config: SessionConfig, app: AppKind) {
 
     let pending = inflight.get(refreshToken);
     if (!pending) {
-      pending = doRefresh(refreshToken);
+      pending = doRefresh(refreshToken, visitorIpFrom(request.headers));
       inflight.set(refreshToken, pending);
       setTimeout(() => inflight.delete(refreshToken), 10_000);
     }

@@ -410,6 +410,8 @@ def match_counts(conn: psycopg.Connection, req: dict) -> dict[str, int]:
     this before approving, and an officer gets it with 409 too_many_matches."""
     where, params = _match(req)
     return conn.execute(
+        # SQL text from fixed fragments: where comes from _match(): fixed SQL; the request's values are parameters.
+        # nosemgrep: nivasgo-sql-built-with-string-formatting
         f"""SELECT count(DISTINCT x.resident_id)::int AS matches, count(DISTINCT x.property_id)::int AS hostels
             FROM ({RESIDENT_SELECT} {where}) x""", params).fetchone()  # noqa: S608
 
@@ -417,6 +419,8 @@ def match_counts(conn: psycopg.Connection, req: dict) -> dict[str, int]:
 def _resident_rows(conn: psycopg.Connection, req: dict) -> list[dict]:
     where, params = _match(req)
     order = "ORDER BY r.label, b.label" if req["scope"] == "register" else "ORDER BY s.move_in_date DESC"
+    # SQL text from fixed fragments: where comes from _match(), order is one of two literals; values are parameters.
+    # nosemgrep: nivasgo-sql-built-with-string-formatting
     return conn.execute(f"{RESIDENT_SELECT} {where} {order}", params).fetchall()  # noqa: S608
 
 
@@ -623,6 +627,8 @@ def transparency_data(conn: psycopg.Connection, month: date) -> dict[str, Any]:
 
     def counts(column: str, keys: tuple[str, ...], join: str = "") -> dict[str, int]:
         rows = conn.execute(
+            # SQL text from fixed fragments: column and join come from this function's own calls.
+            # nosemgrep: nivasgo-sql-built-with-string-formatting
             f"""SELECT {column} AS k, count(*)::int AS n FROM authority_requests r {join}
                 WHERE r.requested_at >= %(s)s AND r.requested_at < %(e)s GROUP BY 1""", q).fetchall()  # noqa: S608
         found = {r["k"]: r["n"] for r in rows}

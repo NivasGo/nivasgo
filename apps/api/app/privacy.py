@@ -30,6 +30,8 @@ KEPT_NOTE = ("Kept as the law requires: payment and invoice records, the audit l
 
 
 def _rows(conn, sql: str, params: tuple) -> list[dict]:
+    # SQL text from fixed fragments: sql is one of build_export's fixed queries; values are parameters.
+    # nosemgrep: nivasgo-sql-built-with-string-formatting
     return [dict(r) for r in conn.execute(sql, params).fetchall()]
 
 
