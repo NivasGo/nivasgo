@@ -82,8 +82,10 @@ def test_public_search_shows_fresh_listings_without_personal_data(db, client, wo
     filtered = client.get("/v1/public/listings", params={"city": "Hyderabad", "rent_max_paise": 700000}).json()["items"]
     assert filtered == []
 
-    # Make it stale: backdate all activity beyond the freshness window.
+    # Past VACANCY_FRESH_DAYS (7) it stays in search marked out of date; past VACANCY_HIDE_DAYS (14) it leaves.
     db.execute("UPDATE stays SET created_at = now() - interval '10 days'")
+    assert [i["fresh"] for i in client.get("/v1/public/listings", params={"city": "Hyderabad"}).json()["items"]]         == [False]
+    db.execute("UPDATE stays SET created_at = now() - interval '15 days'")
     assert client.get("/v1/public/listings", params={"city": "Hyderabad"}).json()["items"] == []
     client.post(f"/v1/properties/{pid}/vacancy/confirm", headers=world["warden"]["h"])
     assert len(client.get("/v1/public/listings", params={"city": "Hyderabad"}).json()["items"]) == 1
