@@ -146,6 +146,7 @@ function NotifyMe({
               sharing: room.sharing,
               ac: room.ac,
               attachedBath: room.attached_bath,
+              rentPaise: room.rent_paise,
             });
             if (r.ok) setDone(true);
             else if (r.code === "unauthenticated")

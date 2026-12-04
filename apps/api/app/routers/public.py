@@ -32,7 +32,8 @@ class CitySummary(BaseModel):
     name: str
     name_te: str
     state: str
-    listings: int = Field(description="Listed properties with fresh availability and a bed available")
+    listings: int = Field(description="Listed properties in search (availability confirmed within VACANCY_HIDE_DAYS) "
+                                      "with a bed available")
     available_beds: int
 
 
@@ -56,7 +57,7 @@ _COUNTS = """
     JOIN property_vacancy pv ON pv.property_id = p.id
     JOIN LATERAL (SELECT count(*) AS n, min(ba.monthly_rent_paise) AS rent FROM bed_availability ba
                   WHERE ba.property_id = p.id AND ba.status = 'available') v ON v.n > 0
-    WHERE p.listed AND pv.last_verified_at > now() - make_interval(days => %(fresh)s)
+    WHERE p.listed AND pv.last_verified_at > now() - make_interval(days => %(shown)s)
     GROUP BY p.locality_id
 """
 
@@ -73,7 +74,7 @@ def list_cities(conn: psycopg.Connection = Depends(get_conn, scope="function")):
             LEFT JOIN localities l ON l.city_slug = c.slug
             LEFT JOIN counts k ON k.locality_id = l.id
             WHERE c.active GROUP BY c.slug ORDER BY c.name""",
-        {"fresh": settings.vacancy_fresh_days}).fetchall()
+        {"shown": settings.vacancy_hide_days}).fetchall()
 
 
 class PropertyType(BaseModel):
@@ -105,7 +106,7 @@ def list_localities(city: str, conn: psycopg.Connection = Depends(get_conn, scop
             FROM localities l LEFT JOIN counts k ON k.locality_id = l.id
             WHERE l.city_slug = %(city)s
             ORDER BY l.popular DESC, coalesce(k.listings, 0) DESC, l.name""",
-        {"city": city, "fresh": settings.vacancy_fresh_days}).fetchall()
+        {"city": city, "shown": settings.vacancy_hide_days}).fetchall()
 
 
 class NearbyArea(BaseModel):
@@ -144,7 +145,7 @@ def list_shortcuts(city: str, conn: psycopg.Connection = Depends(get_conn, scope
                                    WHERE l2.city_slug = t.city_slug AND ST_DWithin(l2.centroid, t.point, 5000)
                                    ORDER BY d LIMIT 3) n), '[]') AS nearby
             FROM target t ORDER BY t.rank""",
-        {"city": city, "fresh": settings.vacancy_fresh_days}).fetchall()
+        {"city": city, "shown": settings.vacancy_hide_days}).fetchall()
 
 
 # --- places autocomplete -----------------------------------------------------------------------
@@ -260,6 +261,8 @@ class ListingCard(BaseModel):
     has_ac: bool
     has_non_ac: bool
     last_verified_at: datetime | None = Field(description="When availability was last confirmed")
+    fresh: bool = Field(description="Availability confirmed within VACANCY_FRESH_DAYS; false: show "
+                                    "'Availability may be out of date'")
     verified: bool = Field(description="Safe-stay checks passed (documents + CCTV)")
     distance_m: int | None = Field(description="From the search point, approximate (100 m); null if none")
     rating: float | None = Field(default=None, description="Bayesian average of published reviews (1-5)")

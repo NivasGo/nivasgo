@@ -58,7 +58,12 @@ class Settings:
         default_factory=lambda: _cidrs(_env("TRUSTED_PROXY_CIDRS")))
 
     # --- product ----------------------------------------------------------------------------
+    # Availability freshness, in days since beds were last confirmed (or a move-in/move-out):
+    # REMIND: the owner gets a WhatsApp reminder; FRESH: past it tenants see "Availability may be out of date";
+    # HIDE: the listing leaves search results until someone confirms. Must be REMIND < FRESH < HIDE.
+    vacancy_remind_days: int = field(default_factory=lambda: _int("VACANCY_REMIND_DAYS", 5))
     vacancy_fresh_days: int = field(default_factory=lambda: _int("VACANCY_FRESH_DAYS", 7))
+    vacancy_hide_days: int = field(default_factory=lambda: _int("VACANCY_HIDE_DAYS", 14))
     privacy_notice_version: str = field(default_factory=lambda: _env("PRIVACY_NOTICE_VERSION", "2026-11-v1"))
     terms_version: str = field(default_factory=lambda: _env("TERMS_VERSION", "2026-11-v1"))
 
@@ -235,6 +240,8 @@ def check_startup_settings(s: Settings = settings) -> list[str]:
         problems.append("PAYMENTS_PROVIDER must not be 'simulated' in staging unless ALLOW_SIMULATED_PAYMENTS=true")
     if s.is_production and s.allow_simulated_payments:
         problems.append("ALLOW_SIMULATED_PAYMENTS must not be set in production")
+    if not 1 <= s.vacancy_remind_days < s.vacancy_fresh_days < s.vacancy_hide_days:
+        problems.append("VACANCY_REMIND_DAYS < VACANCY_FRESH_DAYS < VACANCY_HIDE_DAYS is required (days, from 1)")
     return problems + check_production_settings(s)
 
 
