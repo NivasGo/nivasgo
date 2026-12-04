@@ -17,7 +17,7 @@ import { ownerContext } from "@/lib/owner";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  return { title: t(locale, "oc.nav.listing"), robots: { index: false } };
+  return { title: t(locale, "oc.nav.listing"), robots: { index: false, follow: false } };
 }
 
 export default async function ListingEditorPage() {

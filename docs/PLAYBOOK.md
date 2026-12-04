@@ -338,7 +338,7 @@ N23. **Every environment, QA included, reports errors (Sentry DSN) before tester
 
 N24. **Signed-in and admin pages send `X-Robots-Tag: noindex`; robots.txt alone is not enough.**
     Why: the console was excluded only by robots, and `/ops/` missed the `/ops` root.
-    NivasGo: apps/admin sets the robots meta tag; the header on admin and `/owner` is still open.
+    NivasGo: done (2026-12-04): header, meta tag and robots.txt on admin and every private web page (docs/security/headers.md).
 
 N25. **A key committed once is rotated, not just deleted. When the code repo is public, defect write-ups, audits and test-account screenshots go in a private repo.**
     Why: keys stayed valid in public history, and the audit's own comments mapped where the access checks were weak.

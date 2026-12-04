@@ -12,7 +12,7 @@ import { ownerContext } from "@/lib/owner";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  return { title: t(locale, "payments"), robots: { index: false } };
+  return { title: t(locale, "payments"), robots: { index: false, follow: false } };
 }
 
 /** Pending rent, pay links, payments received (by hand and online), receipts and reversals. */
