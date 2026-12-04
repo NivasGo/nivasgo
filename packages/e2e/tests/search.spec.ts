@@ -1,12 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { WEB_URL, randomPhone } from "../stack";
-import { en, loginWithOtp, useEnglish } from "./helpers";
+import { en, loginWithOtp, useEnglish, screenshot } from "./helpers";
 
 // Phase 3: search and listings on the tenant site, against the seeded stack.
-// Screenshots of key screens go to screenshots/ (attached to the PR description).
+// Screenshots of key screens go to screenshots/ (helpers.ts: screenshot; CI uploads them as ci-screenshots).
 
-const shot = (page: Page, name: string) =>
-  page.screenshot({ path: `screenshots/phase-3/${name}.jpg`, type: "jpeg", quality: 70 });
+const shot = (page: Page, name: string) => screenshot(page, "phase-3", name);
 
 async function noHorizontalScroll(page: Page) {
   const overflow = await page.evaluate(
