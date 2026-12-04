@@ -893,6 +893,8 @@ export const en = {
   "error.locality_not_found": "We don't know this locality.",
   "error.landmark_not_found": "We don't know this landmark.",
   "error.listing_not_found": "This listing is not available.",
+  "error.transit_point_not_found":
+    "This point is no longer one of the nearest to your location. Reload the page.",
   "error.beds_available": "A bed is available in this room now. Select it to request.",
   "error.saved_places_full": "You can save up to 5 places. Remove one first.",
   "error.sort_needs_location": "Choose a locality or landmark to sort by distance.",
@@ -1038,10 +1040,20 @@ export const en = {
   "oc.greeting.morning": "Good morning, {name}",
   "oc.greeting.afternoon": "Good afternoon, {name}",
   "oc.greeting.evening": "Good evening, {name}",
-  "oc.freshness.warn":
-    "Availability last confirmed {when}. Your listing hides from search on {date}.",
+  "oc.bedsUpToDate": "Beds are up to date",
+  "oc.freshness.fresh": "Beds last confirmed on {date}.",
+  "oc.freshness.remind":
+    "Beds last confirmed on {date}. Please check them: from {outOfDate}, people searching see “Availability may be out of date”.",
+  "oc.freshness.outOfDate":
+    "Beds last confirmed on {date}, so people searching now see “Availability may be out of date”. Your listing leaves search results on {hides}.",
   "oc.freshness.hidden":
-    "Your listing is hidden from search: availability is not confirmed recently.",
+    "Your listing is not in search results because beds were last confirmed on {date}. Check your beds and tap “Beds are up to date” to bring it back.",
+  "oc.freshness.never":
+    "Your listing is not in search results because beds have not been confirmed yet. Check your beds and tap “Beds are up to date” to bring it back.",
+  "oc.waitlist.title": "Waiting for a bed",
+  "oc.waitlist.help":
+    "People who tapped “Notify me” on a full room type. You see a count only; you see who they are when they request to book.",
+  "oc.waitlist.count": "{count} waiting",
   "oc.confirmBeds": "Confirm {count} available beds",
   "oc.confirmed": "Thanks, availability confirmed.",
   "oc.kpi.occupancy": "Occupancy",
@@ -1227,6 +1239,16 @@ export const en = {
   "oc.le.findOnMap": "Find on map",
   "oc.le.usePin": "Use this pin",
   "oc.le.pinSet": "Map pin set",
+  "oc.le.transit": "Nearest metro, railway and bus",
+  "oc.le.transitHelp":
+    "Measured automatically from your location (up to 3 km). Confirm each one, or hide it if it is wrong: hidden points are never shown to people searching.",
+  "oc.le.transitNone": "No metro, railway or bus point within 3 km of your location.",
+  "oc.le.transitConfirm": "Confirm",
+  "oc.le.transitHide": "Hide",
+  "oc.le.transitShow": "Show again",
+  "oc.le.transit.unreviewed": "Not checked yet",
+  "oc.le.transit.confirmed": "Confirmed",
+  "oc.le.transit.hidden": "Hidden from your listing",
   "oc.le.noPin": "No map pin yet. Search the address to set one.",
   "oc.le.noMatches": "No matching place found. Try the locality or a landmark.",
   "oc.le.manager": "Name shown as manager",
@@ -2003,6 +2025,8 @@ export const en = {
   "app.owner.more": "More",
   "app.owner.webConsole": "Open the web console",
   "app.owner.webConsoleHelp": "Rooms, listing and photos, documents, team, reports and exports",
+  "app.owner.listingHelp":
+    "Property type, who can stay, electricity, food, visitor hours, transit points. Opens the web console.",
   "app.cctv.last": "Last check {date}: {working} of {total} cameras working",
   "app.cctv.total": "Cameras installed",
   "app.cctv.working": "Cameras working",

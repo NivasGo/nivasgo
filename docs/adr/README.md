@@ -45,6 +45,8 @@ Aadhaar numbers, and partial unique indexes for idempotency. Use plain SQL throu
 
 **Decision:** `bed_status` and `property_vacancy` are views over open stays. Freshness is the
 latest stay event or explicit confirmation; public search hides anything older than 7 days.
+(Since 2026-12-04 the steps are settings: owner reminder at 5 days, "Availability may be out of date" at 7,
+out of search at 14; see docs/runbooks/go-live-config.md.)
 **Why:** Typed-in vacancy fields go stale within days, and stale vacancy kills a marketplace.
 
 ## 0003 — Append-only ledger

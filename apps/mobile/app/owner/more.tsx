@@ -8,7 +8,8 @@ import { Chip, Txt } from "@/ui";
 
 const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? "";
 
-/** More: compliance and CCTV, reviews, actions waiting to send, the web console, switch PG or mode. */
+/** More: compliance and CCTV, reviews, actions waiting to send, the listing editor and the web console (both on
+ * the web), switch property or mode. */
 export default function OwnerMore() {
   const { tr } = useLocale();
   const { properties, property, choose, role } = useOwner();
@@ -38,6 +39,13 @@ export default function OwnerMore() {
         )}
         {ops && <Row label={tr("oc.nav.reviews")} onPress={() => router.push("/owner/reviews")} />}
         <Row label={tr("app.queue.title")} onPress={() => router.push("/owner/queue")} />
+        {ops && WEB_URL && (
+          <Row
+            label={tr("oc.nav.listing")}
+            detail={tr("app.owner.listingHelp")}
+            onPress={() => void WebBrowser.openBrowserAsync(`${WEB_URL}/owner/listing`)}
+          />
+        )}
         {ops && WEB_URL && (
           <Row
             label={tr("app.owner.webConsole")}

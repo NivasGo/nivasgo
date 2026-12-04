@@ -139,6 +139,20 @@ test("rooms, move-in with the resident's consent code, then move-out with a dedu
   await expect(page).toHaveURL(/\/owner\/beds\?moved_out=1/);
 });
 
+test("one tap says beds are up to date; the listing editor lists transit points to confirm or hide", async ({
+  browser,
+}) => {
+  const page = await personPage(browser, SEED_OWNER_PHONE);
+  await page.goto(`${WEB_URL}/owner`);
+  await page.getByRole("button", { name: en("oc.bedsUpToDate") }).click();
+  await expect(page.getByText(en("oc.confirmed"))).toBeVisible();
+  await expect(page.getByText(/^Beds last confirmed on /)).toBeVisible();
+
+  await page.goto(`${WEB_URL}/owner/listing`);
+  const transit = page.getByRole("region", { name: en("oc.le.transit") });
+  await expect(transit.getByText(en("oc.le.transitHelp"))).toBeVisible();
+});
+
 test("listing editor saves details and shows approved photos", async ({ browser }) => {
   const page = await personPage(browser, SEED_OWNER_PHONE);
   await page.goto(`${WEB_URL}/owner/listing`);
