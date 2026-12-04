@@ -13,20 +13,22 @@ Legend: **S** secret (secret store only) · **P** plain config · **B** exposed 
 
 ### Core
 
-| Variable                                  | Kind | Production value         | Notes                                                                                                                                                                                                   |
-| ----------------------------------------- | ---- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `APP_ENV`                                 | P    | `production`             | **Required, no default**: API, worker, jobs and scripts refuse to start unless it is development/test/staging/production. `development` mirrors SMS/WhatsApp into Mailpit; `test` for CI.               |
-| `DATABASE_URL`                            | S    | `postgresql://…`         | Postgres 16 + PostGIS 3. Also run `ALTER DATABASE … SET nivasgo.environment = 'production'`.                                                                                                            |
-| `MIGRATION_DATABASE_URL`                  | S    | `postgresql://…`         | The schema owner, used only by `python -m app.migrate` in the deploy. `DATABASE_URL` is then the least-privilege user (`nivasgo_api_login` or `nivasgo_worker_login`, docs/runbooks/database-roles.md). |
-| `DB_POOL_MAX`                             | P    | `10`                     | Most connections one API task holds (its pool). See "Database connections" below for the budget.                                                                                                        |
-| `DB_POOL_TIMEOUT_SECONDS`                 | P    | `10`                     | How long a request waits for a pooled connection before it gets 503 `service_busy` (Retry-After: 5).                                                                                                    |
-| `DB_ALERT_PERCENT`                        | P    | `80`                     | `ops_event` (and the CloudWatch alarm) when a pool, or the whole database, is this full.                                                                                                                |
-| `APP_SECRET`                              | S    | 64+ random chars         | HMAC for OTPs, rate limits, cursors, recovery codes. `python -c "import secrets;print(secrets.token_urlsafe(64))"`                                                                                      |
-| `TRUST_PROXY_HEADERS`                     | P    | `true` behind Cloudflare | Client IP for rate limits.                                                                                                                                                                              |
-| `VACANCY_REMIND_DAYS`                     | P    | `5`                      | Days without a bed confirmation before owners and wardens get the WhatsApp reminder (`availability.weekly_check`). Must be below `VACANCY_FRESH_DAYS`.                                                  |
-| `VACANCY_FRESH_DAYS`                      | P    | `7`                      | From this many days, people searching see "Availability may be out of date" and the page does not state availability (`availability.out_of_date` reminder).                                             |
-| `VACANCY_HIDE_DAYS`                       | P    | `14`                     | From this many days, the listing leaves search results until someone confirms (`availability.hidden` reminder). Must be above `VACANCY_FRESH_DAYS`; startup refuses another order.                      |
-| `TERMS_VERSION`, `PRIVACY_NOTICE_VERSION` | P    | e.g. `2027-01`           | Recorded on every account; legal review first.                                                                                                                                                          |
+| Variable                                  | Kind | Production value            | Notes                                                                                                                                                                                                   |
+| ----------------------------------------- | ---- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_ENV`                                 | P    | `production`                | **Required, no default**: API, worker, jobs and scripts refuse to start unless it is development/test/staging/production. `development` mirrors SMS/WhatsApp into Mailpit; `test` for CI.               |
+| `DATABASE_URL`                            | S    | `postgresql://…`            | Postgres 16 + PostGIS 3. Also run `ALTER DATABASE … SET nivasgo.environment = 'production'`.                                                                                                            |
+| `MIGRATION_DATABASE_URL`                  | S    | `postgresql://…`            | The schema owner, used only by `python -m app.migrate` in the deploy. `DATABASE_URL` is then the least-privilege user (`nivasgo_api_login` or `nivasgo_worker_login`, docs/runbooks/database-roles.md). |
+| `DB_POOL_MAX`                             | P    | `10`                        | Most connections one API task holds (its pool). See "Database connections" below for the budget.                                                                                                        |
+| `DB_POOL_TIMEOUT_SECONDS`                 | P    | `10`                        | How long a request waits for a pooled connection before it gets 503 `service_busy` (Retry-After: 5).                                                                                                    |
+| `DB_ALERT_PERCENT`                        | P    | `80`                        | `ops_event` (and the CloudWatch alarm) when a pool, or the whole database, is this full.                                                                                                                |
+| `APP_SECRET`                              | S    | 64+ random chars            | HMAC for OTPs, rate limits, cursors, recovery codes. `python -c "import secrets;print(secrets.token_urlsafe(64))"`                                                                                      |
+| `TRUSTED_PROXY_CIDRS`                     | P    | VPC + Cloudflare ranges     | Client IP for rate limits: X-Forwarded-For is believed only from these networks (Terraform sets it). Production refuses an empty list or `0.0.0.0/0`.                                                   |
+| `TURNSTILE_SECRET_KEY`                    | S    | Cloudflare Turnstile secret | Checks the bot test on Contact us, the grievance form and the app waitlist. Dev/CI default: Cloudflare's always-pass test secret; production refuses test keys.                                         |
+| `APP_WAITLIST_UNCONFIRMED_DAYS`           | P    | `7`                         | Unconfirmed owner-app waitlist entries are deleted after this.                                                                                                                                          |
+| `VACANCY_REMIND_DAYS`                     | P    | `5`                         | Days without a bed confirmation before owners and wardens get the WhatsApp reminder (`availability.weekly_check`). Must be below `VACANCY_FRESH_DAYS`.                                                  |
+| `VACANCY_FRESH_DAYS`                      | P    | `7`                         | From this many days, people searching see "Availability may be out of date" and the page does not state availability (`availability.out_of_date` reminder).                                             |
+| `VACANCY_HIDE_DAYS`                       | P    | `14`                        | From this many days, the listing leaves search results until someone confirms (`availability.hidden` reminder). Must be above `VACANCY_FRESH_DAYS`; startup refuses another order.                      |
+| `TERMS_VERSION`, `PRIVACY_NOTICE_VERSION` | P    | e.g. `2027-01`              | Recorded on every account; legal review first.                                                                                                                                                          |
 
 ### Auth (ADR 0013; rotation: `secrets-and-keys.md`)
 
@@ -42,16 +44,17 @@ Legend: **S** secret (secret store only) · **P** plain config · **B** exposed 
 
 ### Files: Cloudflare R2 (ADR 0014)
 
-| Variable                                                         | Kind | Production value                                          |
-| ---------------------------------------------------------------- | ---- | --------------------------------------------------------- |
-| `S3_ENDPOINT_URL`                                                | P    | `https://<account-id>.r2.cloudflarestorage.com`           |
-| `S3_PUBLIC_ENDPOINT_URL`                                         | P    | same (browsers PUT to it)                                 |
-| `S3_REGION`                                                      | P    | `auto`                                                    |
-| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`                       | S    | R2 API token (Object Read & Write, both buckets)          |
-| `S3_PRIVATE_BUCKET` / `S3_MEDIA_BUCKET`                          | P    | `nivasgo-private` / `nivasgo-media`                       |
-| `MEDIA_PUBLIC_BASE_URL`                                          | P    | `https://media.<domain>` (CDN domain of the media bucket) |
-| `S3_AUTO_CREATE_BUCKET`                                          | P    | `false`                                                   |
-| `ID_DOCUMENT_RETENTION_DAYS`, `RESIDENT_REGISTER_RETENTION_DAYS` | P    | `90`, `1095` (pending legal review)                       |
+| Variable                                                         | Kind | Production value                                                            |
+| ---------------------------------------------------------------- | ---- | --------------------------------------------------------------------------- |
+| `S3_ENDPOINT_URL`                                                | P    | `https://<account-id>.r2.cloudflarestorage.com`                             |
+| `S3_PUBLIC_ENDPOINT_URL`                                         | P    | same (browsers PUT to it)                                                   |
+| `S3_REGION`                                                      | P    | `auto`                                                                      |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`                       | S    | R2 API token (Object Read & Write, both buckets)                            |
+| `S3_PRIVATE_BUCKET` / `S3_MEDIA_BUCKET`                          | P    | `nivasgo-private` / `nivasgo-media`                                         |
+| `MEDIA_PUBLIC_BASE_URL`                                          | P    | `https://media.<domain>` (CDN domain of the media bucket)                   |
+| `S3_AUTO_CREATE_BUCKET`                                          | P    | `false`                                                                     |
+| `ID_DOCUMENT_RETENTION_DAYS`, `RESIDENT_REGISTER_RETENTION_DAYS` | P    | `90`, `1095` (pending legal review)                                         |
+| `SUPPORT_TICKET_RETENTION_DAYS`                                  | O    | `365`: closed support tickets are deleted after this (pending legal review) |
 
 ### Messaging (ADR 0015)
 
@@ -230,24 +233,28 @@ Connections name their process (`application_name`: `nivasgo-api`, `nivasgo-work
 
 ## Web (`apps/web`) and admin (`apps/admin`)
 
-| Variable                                                           | App        | Kind | Production value                                                                                                       |
-| ------------------------------------------------------------------ | ---------- | ---- | ---------------------------------------------------------------------------------------------------------------------- |
-| `API_URL`                                                          | web, admin | P    | Internal URL of the API                                                                                                |
-| `COOKIE_SECURE`                                                    | web, admin | P    | unset (Secure cookies)                                                                                                 |
-| `MAPS_PROVIDER`                                                    | web        | P    | same vendor as the API's `MAPS_PROVIDER` (browser map; allowed in the CSP)                                             |
-| `MAPS_BROWSER_KEY`                                                 | web        | P    | browser key restricted to our domains (sent to browsers; never the API's server `MAPS_API_KEY`)                        |
-| `ANDROID_CERT_SHA256`                                              | web        | P    | SHA-256 fingerprint(s) of the Play app signing key (comma-separated); serves `/.well-known/assetlinks.json` (ADR 0024) |
-| `APPLE_TEAM_ID`                                                    | web        | P    | Apple team id (10 characters); serves `/.well-known/apple-app-site-association` (ADR 0024)                             |
-| `S3_PUBLIC_ENDPOINT_URL`                                           | web, admin | P    | Storage origin browsers use for presigned URLs (same value as the API); allowed in the CSP (docs/security/headers.md)  |
-| `MEDIA_PUBLIC_BASE_URL`                                            | web, admin | P    | Public photo CDN (same value as the API); allowed in the CSP                                                           |
-| `SITE_URL`                                                         | web, admin | P    | The app's own `https://` URL: CSP `upgrade-insecure-requests`; on web also canonical URLs, JSON-LD, sitemap            |
-| `APP_ENV`                                                          | web        | P    | `production` (with an https `SITE_URL`) lets robots.txt allow indexing; anything else: `Disallow: /`                   |
-| `WEB_BASE_URL`                                                     | admin      | P    | The public web app's `https://` URL (links from admin to listings)                                                     |
-| `TERMS_VERSION`, `PRIVACY_NOTICE_VERSION`                          | web        | P    | Same values as the API: the version shown on the legal pages is the one sign-up records                                |
-| `LEGAL_REVIEWED`                                                   | web        | P    | `true` only after counsel signs off the legal pages (removes the draft notice)                                         |
-| `GRIEVANCE_OFFICER_NAME`, `_EMAIL`, `_PHONE`, `_ADDRESS`, `_HOURS` | web        | P    | The Grievance officer shown on `/legal/grievance` (IT Rules 2021, DPDP Act)                                            |
-| `EMERGENCY_NUMBER`, `WOMEN_HELPLINE`                               | web        | P    | Emergency numbers on `/safety` (defaults 112 and 181). **Srini confirms before launch.**                               |
-| `OWNER_PRICING_NOTE`                                               | web        | O    | A pricing announcement on `/owners/pricing`; unset = "No charge while we launch". Never a price invented elsewhere.    |
+| Variable                                                           | App        | Kind | Production value                                                                                                                                                                                                                                                               |
+| ------------------------------------------------------------------ | ---------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `API_URL`                                                          | web, admin | P    | Internal URL of the API                                                                                                                                                                                                                                                        |
+| `ORIGIN_SHARED_SECRET`                                             | web, admin | S    | 48+ random characters, the same value as the Cloudflare Transform Rule (Terraform `origin_shared_secret`). Requests without `X-Origin-Auth: <value>` get 403 (except `/healthz`); only then is `CF-Connecting-IP` believed. Production and staging refuse to start without it. |
+| `CLIENT_IP_SOURCE`                                                 | web, admin | O    | Unset (default) with Cloudflare, or in dev/CI where no visitor IP is forwarded. `forwarded` only when another proxy in front appends to X-Forwarded-For: then the right-most address outside `TRUSTED_PROXY_CIDRS` is the visitor.                                             |
+| `COOKIE_SECURE`                                                    | web, admin | P    | unset (Secure cookies)                                                                                                                                                                                                                                                         |
+| `MAPS_PROVIDER`                                                    | web        | P    | same vendor as the API's `MAPS_PROVIDER` (browser map; allowed in the CSP)                                                                                                                                                                                                     |
+| `MAPS_BROWSER_KEY`                                                 | web        | P    | browser key restricted to our domains (sent to browsers; never the API's server `MAPS_API_KEY`)                                                                                                                                                                                |
+| `ANDROID_CERT_SHA256`                                              | web        | P    | SHA-256 fingerprint(s) of the Play app signing key (comma-separated); serves `/.well-known/assetlinks.json` (ADR 0024)                                                                                                                                                         |
+| `APPLE_TEAM_ID`                                                    | web        | P    | Apple team id (10 characters); serves `/.well-known/apple-app-site-association` (ADR 0024)                                                                                                                                                                                     |
+| `S3_PUBLIC_ENDPOINT_URL`                                           | web, admin | P    | Storage origin browsers use for presigned URLs (same value as the API); allowed in the CSP (docs/security/headers.md)                                                                                                                                                          |
+| `MEDIA_PUBLIC_BASE_URL`                                            | web, admin | P    | Public photo CDN (same value as the API); allowed in the CSP                                                                                                                                                                                                                   |
+| `SITE_URL`                                                         | web, admin | P    | The app's own `https://` URL: CSP `upgrade-insecure-requests`; on web also canonical URLs, JSON-LD, sitemap                                                                                                                                                                    |
+| `APP_ENV`                                                          | web        | P    | `production` (with an https `SITE_URL`) lets robots.txt allow indexing; anything else: `Disallow: /`                                                                                                                                                                           |
+| `WEB_BASE_URL`                                                     | admin      | P    | The public web app's `https://` URL (links from admin to listings)                                                                                                                                                                                                             |
+| `TERMS_VERSION`, `PRIVACY_NOTICE_VERSION`                          | web        | P    | Same values as the API: the version shown on the legal pages is the one sign-up records                                                                                                                                                                                        |
+| `LEGAL_REVIEWED`                                                   | web        | P    | `true` only after counsel signs off the legal pages (removes the draft notice)                                                                                                                                                                                                 |
+| `GRIEVANCE_OFFICER_NAME`, `_EMAIL`, `_PHONE`, `_ADDRESS`, `_HOURS` | web        | P    | The Grievance officer shown on `/legal/grievance` (IT Rules 2021, DPDP Act)                                                                                                                                                                                                    |
+| `SUPPORT_PHONE`, `SUPPORT_WHATSAPP`, `SUPPORT_HOURS`               | web        | P    | "Call or WhatsApp" on `/contact`; unset = "Coming soon" (never a placeholder number).                                                                                                                                                                                          |
+| `EMERGENCY_NUMBER`, `WOMEN_HELPLINE`                               | web        | P    | Emergency numbers on `/safety` (defaults 112 and 181). **Srini confirms before launch.**                                                                                                                                                                                       |
+| `OWNER_PRICING_NOTE`                                               | web        | O    | A pricing announcement on `/owners/pricing`; unset = "No charge while we launch". Never a price invented elsewhere.                                                                                                                                                            |
+| `TURNSTILE_SITE_KEY`                                               | web        | P    | Cloudflare Turnstile site key for our domains (same widget as `TURNSTILE_SECRET_KEY`); unset = the always-pass test key. Allowed in the CSP.                                                                                                                                   |
 
 ## Mobile (`apps/mobile`)
 
@@ -264,6 +271,22 @@ steps, not done:** Expo EAS plan (builds), Apple Developer Program, Google Play 
 signing key fingerprint goes to `ANDROID_CERT_SHA256` on the web, the Apple team id to `APPLE_TEAM_ID`. Push:
 upload the FCM service-account key (Android) and the APNs key (iOS) to EAS credentials; `EXPO_ACCESS_TOKEN` on
 the API only if "enhanced push security" is turned on.
+
+## Cloudflare origin header
+
+Behind Cloudflare, the web and admin servers trust `CF-Connecting-IP` only on requests that carry Cloudflare's
+secret header; anything else gets 403. This matters wherever the host's own address is reachable (Railway's
+`*.up.railway.app` domain, an ALB's DNS name).
+
+1. Make a value: `openssl rand -base64 48`.
+2. Put it in `ORIGIN_SHARED_SECRET` for web and admin in every environment of the zone (Secrets Manager
+   `nivasgo/<env>/origin-shared-secret` on AWS; a sealed variable on Railway).
+3. Cloudflare Transform Rule (Rules → Transform Rules → Modify request header), zone-wide: set
+   `X-Origin-Auth` to the value on every request. Terraform does this in production:
+   `TF_VAR_origin_shared_secret=<value> tofu apply` (module `edge`, ruleset `origin_auth`).
+4. Check: `curl -sI https://<origin-host>/login` → 403; through Cloudflare → 200; `/healthz` → 200 both ways.
+5. To rotate: set the new value in the rule and the apps at the same time (a few seconds of 403s), or briefly
+   accept both by deploying the apps first with the new value only after the rule changes.
 
 ## Checklist before launch
 

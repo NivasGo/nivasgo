@@ -1416,22 +1416,6 @@ export type CitySummary = {
 };
 
 /**
- * CloseIn
- */
-export type CloseIn = {
-    /**
-     * Action
-     */
-    action: 'erase' | 'reject';
-    /**
-     * Outcome
-     *
-     * Required to reject: why (shown to the requester)
-     */
-    outcome?: string | null;
-};
-
-/**
  * CompleteIn
  */
 export type CompleteIn = {
@@ -7097,6 +7081,80 @@ export type StaySummary = {
 };
 
 /**
+ * SupportTicket
+ */
+export type SupportTicket = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Ref
+     */
+    ref: string;
+    /**
+     * Topic
+     */
+    topic: 'booking' | 'payment' | 'safety' | 'listing' | 'account' | 'other' | 'grievance';
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Phone
+     */
+    phone: string | null;
+    /**
+     * Email
+     */
+    email: string | null;
+    /**
+     * Booking Ref
+     */
+    booking_ref: string | null;
+    /**
+     * Message
+     */
+    message: string;
+    /**
+     * Language
+     */
+    language: 'en' | 'te' | 'hi';
+    /**
+     * Status
+     */
+    status: 'open' | 'closed';
+    /**
+     * Close Note
+     */
+    close_note: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Closed At
+     */
+    closed_at: string | null;
+};
+
+/**
+ * SupportTicketPage
+ */
+export type SupportTicketPage = {
+    /**
+     * Items
+     */
+    items: Array<SupportTicket>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
+};
+
+/**
  * TemplateRow
  */
 export type TemplateRow = {
@@ -7363,6 +7421,60 @@ export type TestSendResult = {
      * Where it goes: always the signed-in admin's own phone or email (masked)
      */
     to: string;
+};
+
+/**
+ * TicketCreated
+ */
+export type TicketCreated = {
+    /**
+     * Ref
+     *
+     * The ticket number to quote, e.g. NG-7K2QAB
+     */
+    ref: string;
+};
+
+/**
+ * TicketIn
+ */
+export type TicketIn = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Phone
+     *
+     * Mobile number or email (at least one)
+     */
+    phone?: string | null;
+    /**
+     * Email
+     */
+    email?: string | null;
+    /**
+     * Topic
+     */
+    topic: 'booking' | 'payment' | 'safety' | 'listing' | 'account' | 'other' | 'grievance';
+    /**
+     * Booking Ref
+     */
+    booking_ref?: string | null;
+    /**
+     * Message
+     */
+    message: string;
+    /**
+     * Language
+     */
+    language?: 'en' | 'te' | 'hi';
+    /**
+     * Turnstile Token
+     *
+     * From the Turnstile widget; required unless logged in
+     */
+    turnstile_token?: string | null;
 };
 
 /**
@@ -7832,6 +7944,36 @@ export type VisitSlots = {
 };
 
 /**
+ * WaitlistConfirmIn
+ */
+export type WaitlistConfirmIn = {
+    /**
+     * Token
+     *
+     * From the email link
+     */
+    token?: string | null;
+    /**
+     * Phone
+     */
+    phone?: string | null;
+    /**
+     * Code
+     */
+    code?: string | null;
+};
+
+/**
+ * WaitlistConfirmed
+ */
+export type WaitlistConfirmed = {
+    /**
+     * Confirmed
+     */
+    confirmed: boolean;
+};
+
+/**
  * WaitlistCount
  */
 export type WaitlistCount = {
@@ -7906,25 +8048,19 @@ export type WaitlistEntry = {
 };
 
 /**
- * WaitlistIn
+ * WaitlistOut
  */
-export type WaitlistIn = {
+export type WaitlistOut = {
     /**
-     * Property Id
+     * Recorded
      */
-    property_id: string;
+    recorded: boolean;
     /**
-     * Sharing
+     * Confirm By
+     *
+     * How to confirm: the link in the email, or the code sent by SMS (POST .../confirm)
      */
-    sharing: number;
-    /**
-     * Ac
-     */
-    ac: boolean;
-    /**
-     * Attached Bath
-     */
-    attached_bath: boolean;
+    confirm_by: 'email_link' | 'sms_code';
 };
 
 /**
@@ -7955,6 +8091,22 @@ export type WeekItem = {
      * Detail
      */
     detail: string | null;
+};
+
+/**
+ * CloseIn
+ */
+export type AppRoutersAdminCloseIn = {
+    /**
+     * Action
+     */
+    action: 'erase' | 'reject';
+    /**
+     * Outcome
+     *
+     * Required to reject: why (shown to the requester)
+     */
+    outcome?: string | null;
 };
 
 /**
@@ -8091,6 +8243,62 @@ export type AppRoutersReviewsFlagIn = {
      * Reason
      */
     reason: string;
+};
+
+/**
+ * CloseIn
+ */
+export type AppRoutersSupportCloseIn = {
+    /**
+     * Note
+     *
+     * What was done (kept with the ticket)
+     */
+    note: string;
+};
+
+/**
+ * WaitlistIn
+ */
+export type AppRoutersSupportWaitlistIn = {
+    /**
+     * Phone
+     */
+    phone?: string | null;
+    /**
+     * Email
+     */
+    email?: string | null;
+    /**
+     * Language
+     */
+    language?: 'en' | 'te' | 'hi';
+    /**
+     * Turnstile Token
+     */
+    turnstile_token?: string | null;
+};
+
+/**
+ * WaitlistIn
+ */
+export type AppRoutersWaitlistWaitlistIn = {
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Sharing
+     */
+    sharing: number;
+    /**
+     * Ac
+     */
+    ac: boolean;
+    /**
+     * Attached Bath
+     */
+    attached_bath: boolean;
 };
 
 /**
@@ -18566,7 +18774,7 @@ export type RecordDataRequestResponses = {
 export type RecordDataRequestResponse = RecordDataRequestResponses[keyof RecordDataRequestResponses];
 
 export type CloseDataRequestData = {
-    body: CloseIn;
+    body: AppRoutersAdminCloseIn;
     headers?: {
         /**
          * X-Operator-Id
@@ -19694,6 +19902,287 @@ export type TransparencyReportsResponses = {
 
 export type TransparencyReportsResponse = TransparencyReportsResponses[keyof TransparencyReportsResponses];
 
+export type CreateSupportTicketData = {
+    body: TicketIn;
+    path?: never;
+    query?: never;
+    url: '/v1/public/support-tickets';
+};
+
+export type CreateSupportTicketErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type CreateSupportTicketError = CreateSupportTicketErrors[keyof CreateSupportTicketErrors];
+
+export type CreateSupportTicketResponses = {
+    /**
+     * Successful Response
+     */
+    201: TicketCreated;
+};
+
+export type CreateSupportTicketResponse = CreateSupportTicketResponses[keyof CreateSupportTicketResponses];
+
+export type JoinAppWaitlistData = {
+    body: AppRoutersSupportWaitlistIn;
+    path?: never;
+    query?: never;
+    url: '/v1/public/app-waitlist';
+};
+
+export type JoinAppWaitlistErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type JoinAppWaitlistError = JoinAppWaitlistErrors[keyof JoinAppWaitlistErrors];
+
+export type JoinAppWaitlistResponses = {
+    /**
+     * Successful Response
+     */
+    201: WaitlistOut;
+};
+
+export type JoinAppWaitlistResponse = JoinAppWaitlistResponses[keyof JoinAppWaitlistResponses];
+
+export type ConfirmAppWaitlistData = {
+    body: WaitlistConfirmIn;
+    path?: never;
+    query?: never;
+    url: '/v1/public/app-waitlist/confirm';
+};
+
+export type ConfirmAppWaitlistErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ConfirmAppWaitlistError = ConfirmAppWaitlistErrors[keyof ConfirmAppWaitlistErrors];
+
+export type ConfirmAppWaitlistResponses = {
+    /**
+     * Successful Response
+     */
+    200: WaitlistConfirmed;
+};
+
+export type ConfirmAppWaitlistResponse = ConfirmAppWaitlistResponses[keyof ConfirmAppWaitlistResponses];
+
+export type AdminSupportTicketsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Status
+         */
+        status?: 'open' | 'closed';
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/admin/support-tickets';
+};
+
+export type AdminSupportTicketsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AdminSupportTicketsError = AdminSupportTicketsErrors[keyof AdminSupportTicketsErrors];
+
+export type AdminSupportTicketsResponses = {
+    /**
+     * Successful Response
+     */
+    200: SupportTicketPage;
+};
+
+export type AdminSupportTicketsResponse = AdminSupportTicketsResponses[keyof AdminSupportTicketsResponses];
+
+export type CloseSupportTicketData = {
+    body: AppRoutersSupportCloseIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Ticket Id
+         */
+        ticket_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/support-tickets/{ticket_id}/close';
+};
+
+export type CloseSupportTicketErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type CloseSupportTicketError = CloseSupportTicketErrors[keyof CloseSupportTicketErrors];
+
+export type CloseSupportTicketResponses = {
+    /**
+     * Successful Response
+     */
+    200: SupportTicket;
+};
+
+export type CloseSupportTicketResponse = CloseSupportTicketResponses[keyof CloseSupportTicketResponses];
+
 export type MyWaitlistData = {
     body?: never;
     headers?: {
@@ -19754,7 +20243,7 @@ export type MyWaitlistResponses = {
 export type MyWaitlistResponse = MyWaitlistResponses[keyof MyWaitlistResponses];
 
 export type JoinWaitlistData = {
-    body: WaitlistIn;
+    body: AppRoutersWaitlistWaitlistIn;
     headers?: {
         /**
          * X-Operator-Id

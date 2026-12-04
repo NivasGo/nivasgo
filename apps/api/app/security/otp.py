@@ -73,12 +73,16 @@ def request_code(conn: psycopg.Connection, ident: Identifier, ip: str, language:
         lang, recipient = language, user_id
 
     col = ident.kind
+    # SQL text from fixed fragments: col is Identifier.kind, 'phone' or 'email' (a column name); values are parameters.
+    # nosemgrep: nivasgo-sql-built-with-string-formatting
     conn.execute(f"""UPDATE otp_challenges SET consumed_at = now()
                      WHERE {col} = %s AND purpose = %s AND user_id IS NOT DISTINCT FROM %s
                        AND consumed_at IS NULL""", (ident.value, purpose, user_id))  # noqa: S608
     code = f"{secrets.randbelow(10 ** settings.otp_length):0{settings.otp_length}d}"
     token = secrets.token_urlsafe(32) if (ident.kind == "email" and purpose == "contact") else None
     challenge = conn.execute(
+        # SQL text from fixed fragments: col is Identifier.kind, 'phone' or 'email' (a column name).
+        # nosemgrep: nivasgo-sql-built-with-string-formatting
         f"""INSERT INTO otp_challenges ({col}, purpose, user_id, session_id, code_hash, expires_at, link_hash,
                                         link_expires_at)
             VALUES (%s, %s, %s, %s, 'pending', now() + make_interval(secs => %s), %s,
@@ -104,6 +108,8 @@ def verify_code(conn: psycopg.Connection, ident: Identifier, code: str, ip: str,
     caller must first collect terms acceptance)."""
     ratelimit.hit(conn, "otp_verify_ip", ip, settings.otp_verify_per_ip)
     row = conn.execute(
+        # SQL text from fixed fragments: ident.kind is 'phone' or 'email' (a column name); values are parameters.
+        # nosemgrep: nivasgo-sql-built-with-string-formatting
         f"""SELECT id, code_hash, attempts FROM otp_challenges
             WHERE {ident.kind} = %s AND purpose = %s AND user_id IS NOT DISTINCT FROM %s
               AND consumed_at IS NULL AND expires_at > now()

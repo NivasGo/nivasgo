@@ -1,6 +1,7 @@
 "use server";
 
 import {
+  closeSupportTicket,
   adminCancelBooking,
   approvePhoto,
   closeDataRequest,
@@ -98,6 +99,16 @@ export async function resolveDisputeAction(id: string, f: FormData): Promise<voi
       client: await client(),
       path: { dispute_id: id },
       body: { resolution: text(f, "resolution") },
+    }),
+  );
+}
+
+export async function closeTicketAction(id: string, f: FormData): Promise<void> {
+  await run("/support", async () =>
+    closeSupportTicket({
+      client: await client(),
+      path: { ticket_id: id },
+      body: { note: text(f, "note") },
     }),
   );
 }

@@ -1,16 +1,10 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { SEED_OWNER_PHONE, WEB_URL, clearRateLimits, codeFromMailpit, randomPhone } from "../stack";
-import { en, loginWithOtp, openOwnerPage, useEnglish } from "./helpers";
+import { en, loginWithOtp, openOwnerPage, useEnglish, screenshot } from "./helpers";
 
 // Phase 5: the owner console. Uses the seeded owner (+91 90000 10001) and their first PG.
 
-const shot = (page: Page, name: string) =>
-  page.screenshot({
-    path: `screenshots/phase-5/${name}.jpg`,
-    type: "jpeg",
-    quality: 70,
-    fullPage: true,
-  });
+const shot = (page: Page, name: string) => screenshot(page, "phase-5", name, { fullPage: true });
 
 const opened: BrowserContext[] = [];
 test.afterEach(async () => {

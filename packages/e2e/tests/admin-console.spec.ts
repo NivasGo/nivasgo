@@ -1,18 +1,12 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { generate } from "otplib";
 import { ADMIN_URL, WEB_URL, compose, randomPhone } from "../stack";
-import { en, loginWithOtp, useEnglish } from "./helpers";
+import { en, loginWithOtp, useEnglish, screenshot } from "./helpers";
 
 // Phase 8: the admin console. A platform admin works through the sections; a tenant downloads their
 // data and asks for erasure, which the admin carries out.
 
-const shot = (page: Page, name: string) =>
-  page.screenshot({
-    path: `screenshots/phase-8/${name}.jpg`,
-    type: "jpeg",
-    quality: 70,
-    fullPage: true,
-  });
+const shot = (page: Page, name: string) => screenshot(page, "phase-8", name, { fullPage: true });
 
 const opened: BrowserContext[] = [];
 test.afterEach(async () => {
