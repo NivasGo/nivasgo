@@ -155,12 +155,67 @@ jobs:
         if: failure()
         run: docker compose -f infra/docker-compose.yml logs --no-color --tail 200 api worker
       - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          # Every screenshot the specs take (packages/e2e/tests/helpers.ts: screenshot), each named ci-*.jpg: the
+          # screenshots docs and PR descriptions link to (PLAYBOOK H1; docs/screenshots/README.md).
+          name: ci-screenshots
+          path: packages/e2e/screenshots
+          if-no-files-found: warn
+          retention-days: 90
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           # ci- prefix: screenshots and traces in it are CI captures (PLAYBOOK H1).
           name: ci-playwright-report
           path: packages/e2e/playwright-report
           retention-days: 7
+
+  # The stack the way .railway/railway.ts runs it (docs/PLAYBOOK.md rule 35; docs/runbooks/railway-deploy.md):
+  # Railway's Postgres image + PostGIS with no init script, migrations as a pre-deploy step, API, worker and
+  # ClamAV as separate services, web and admin as standalone servers with read-only filesystems, and the
+  # Cloudflare origin secret switched on. Then the post-deploy smoke test against it.
+  railway:
+    name: Railway-shaped stack (ci-railway)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: A throwaway origin secret for this run (web and admin answer 403 without it, as behind Cloudflare)
+        run: |
+          secret=$(openssl rand -hex 24)
+          echo "::add-mask::$secret"
+          echo "ORIGIN_SHARED_SECRET=$secret" >> "$GITHUB_ENV"
+      - name: Build, migrate (pre-deploy), seed and wait for every service (scripts/local-stack.mjs limits)
+        run: node scripts/local-stack.mjs up
+      - name: Migrations ran as their own step and exited 0
+        run: |
+          test "$(docker compose -f infra/docker-compose.railway.yml ps -a --format '{{.State}} {{.ExitCode}}' migrate)" = "exited 0"
+      - name: Around Cloudflare (no origin secret) web and admin answer 403; their health checks still answer
+        run: |
+          for url in http://localhost:3200/login http://localhost:3201/login; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$url"); echo "$url $code"; test "$code" = 403
+          done
+          for url in http://localhost:3200/healthz http://localhost:3201/healthz; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$url"); echo "$url $code"; test "$code" = 200
+          done
+      - name: Post-deploy smoke test (scripts/smoke.mjs), as Cloudflare would send it
+        env:
+          API_URL: http://localhost:8200
+          WEB_URL: http://localhost:3200
+          ADMIN_URL: http://localhost:3201
+          SMOKE_ENV: staging
+          ORIGIN_AUTH: ${{ env.ORIGIN_SHARED_SECRET }}
+        run: node scripts/smoke.mjs
+      - name: Stack logs (metadata only; OTP codes and tokens are never logged)
+        if: failure()
+        run: docker compose -f infra/docker-compose.railway.yml logs --no-color --tail 100 migrate api worker web admin
+      - name: Tear down
+        if: always()
+        run: docker compose -f infra/docker-compose.railway.yml --profile tools down -v --remove-orphans
 
   mobile:
     name: Mobile (typecheck, lint)

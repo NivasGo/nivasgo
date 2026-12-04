@@ -9,19 +9,13 @@ import {
   compose,
   randomPhone,
 } from "../stack";
-import { en, loginWithOtp, openOwnerPage, useEnglish } from "./helpers";
+import { en, loginWithOtp, openOwnerPage, useEnglish, screenshot } from "./helpers";
 
 // Phase 7: a resident who stayed 30+ days writes a review, a moderator publishes it, the owner
 // replies, and the listing shows it. Uses the seeded "Sri Sai Ladies Hostel".
 
 const PG = "Sri Sai Ladies Hostel";
-const shot = (page: Page, name: string) =>
-  page.screenshot({
-    path: `screenshots/phase-7/${name}.jpg`,
-    type: "jpeg",
-    quality: 70,
-    fullPage: true,
-  });
+const shot = (page: Page, name: string) => screenshot(page, "phase-7", name, { fullPage: true });
 
 const opened: BrowserContext[] = [];
 test.afterEach(async () => {
