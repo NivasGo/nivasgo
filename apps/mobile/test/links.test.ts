@@ -22,6 +22,22 @@ describe("deep links", () => {
     expect(appPathFor({ url: "/owner" }, host)).toBe("/owner");
   });
 
+  it("maps message links with a readable booking or visit reference", () => {
+    expect(appPathFor({ url: "https://nivasgo.in/bookings?ref=BK-7KQ4XM" }, host)).toBe(
+      "/bookings?ref=BK-7KQ4XM",
+    );
+    expect(appPathFor({ url: "nivasgo://bookings?ref=VS-23AB9Z" }, host)).toBe(
+      "/bookings?ref=VS-23AB9Z",
+    );
+    // 0, O, 1 and I are never in a reference; a payment reference (PY-) opens nothing here.
+    expect(appPathFor({ url: "https://nivasgo.in/bookings?ref=BK-0O1I00" }, host)).toBe(
+      "/bookings",
+    );
+    expect(appPathFor({ url: "https://nivasgo.in/bookings?ref=PY-7KQ4XM" }, host)).toBe(
+      "/bookings",
+    );
+  });
+
   it("accepts the app scheme", () => {
     expect(appPathFor({ url: `nivasgo://bookings?id=${id}` }, host)).toBe(`/bookings?id=${id}`);
     expect(appPathFor({ url: "nivasgo://owner/requests" }, host)).toBe("/owner/requests");

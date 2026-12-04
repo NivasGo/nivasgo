@@ -120,6 +120,9 @@ export default function Bookings() {
         <Txt size="small" tone="muted">
           {line}
         </Txt>
+        <Txt size="small" tone="muted">
+          {tr("ref.label", { ref: item.ref })}
+        </Txt>
         {item.status === "expired" && <Txt size="small">{tr("request.expired")}</Txt>}
         {reason && <Txt size="small">{reason}</Txt>}
         {item.kind === "booking" && item.status === "accepted" && item.hold_expires_at && (

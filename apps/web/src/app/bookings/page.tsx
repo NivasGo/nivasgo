@@ -258,6 +258,9 @@ function Detail({ locale, item, disputes }: { locale: Locale; item: Item; disput
             {summary(locale, item)}
             {item.kind === "booking" && ` · ${formatPaise(item.rent_paise)}`}
           </span>
+          <span className="text-small text-ink-muted tabular-nums">
+            {t(locale, "ref.label", { ref: item.ref })}
+          </span>
         </div>
         <Link
           href={`/listing/${item.listing.slug}`}
@@ -308,6 +311,12 @@ function Detail({ locale, item, disputes }: { locale: Locale; item: Item; disput
                 : "bookings.refunding",
             { amount: formatPaise(item.booking_amount_paise) },
           )}
+          {item.payment_ref && (
+            <span className="block text-small text-ink-muted tabular-nums">
+              {t(locale, "ref.payment", { ref: item.payment_ref })}
+              {item.refund_ref && ` · ${t(locale, "ref.refund", { ref: item.refund_ref })}`}
+            </span>
+          )}
         </p>
       )}
 
@@ -343,14 +352,20 @@ function Detail({ locale, item, disputes }: { locale: Locale; item: Item; disput
 export default async function BookingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ id?: string; sent?: string }>;
+  searchParams: Promise<{ ref?: string; id?: string; sent?: string }>;
 }) {
   const locale = await getLocale();
   const city = await getCity();
-  const { id, sent } = await searchParams;
+  const { ref: rawRef, id, sent } = await searchParams;
+  // Links in SMS/email point here with the readable reference (BK-/VS-); older ones with the id.
+  const ref = rawRef && /^(BK|VS)-[2-9A-HJ-NP-Z]{6}$/.test(rawRef) ? rawRef : undefined;
   if (!(await currentUser(WEB_SESSION))) {
-    // Links in SMS/email point here with the request id; it survives the login.
-    const back = id && /^[0-9a-f-]{36}$/i.test(id) ? `/bookings?id=${id}` : "/bookings";
+    // The reference survives the login.
+    const back = ref
+      ? `/bookings?ref=${ref}`
+      : id && /^[0-9a-f-]{36}$/i.test(id)
+        ? `/bookings?id=${id}`
+        : "/bookings";
     redirect(`/login?next=${encodeURIComponent(back)}`);
   }
   const client = await sessionClient(WEB_SESSION);
@@ -364,7 +379,7 @@ export default async function BookingsPage({
     ...(visits.data?.items ?? []).map((v) => ({ kind: "visit" as const, ...v })),
     ...(bookings.data?.items ?? []).map((b) => ({ kind: "booking" as const, ...b })),
   ].sort((a, b) => b.created_at.localeCompare(a.created_at));
-  const selected = items.find((i) => i.id === id) ?? items[0];
+  const selected = items.find((i) => (ref ? i.ref === ref : i.id === id)) ?? items[0];
 
   return (
     <PublicShell locale={locale} city={city} tab="bookings" muted>
@@ -393,7 +408,7 @@ export default async function BookingsPage({
               {items.map((item) => (
                 <Link
                   key={item.id}
-                  href={`/bookings?id=${item.id}`}
+                  href={`/bookings?ref=${item.ref}`}
                   aria-current={item.id === selected?.id ? "true" : undefined}
                   className={`flex flex-col gap-1 rounded-card border bg-surface p-3 text-ink no-underline ${
                     item.id === selected?.id ? "border-ink" : "border-line"
@@ -409,6 +424,7 @@ export default async function BookingsPage({
                   </span>
                   <b>{item.listing.name}</b>
                   <span className="text-small text-ink-muted">{summary(locale, item)}</span>
+                  <span className="text-small text-ink-muted tabular-nums">{item.ref}</span>
                 </Link>
               ))}
             </nav>

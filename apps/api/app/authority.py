@@ -25,7 +25,7 @@ from fastapi.responses import Response
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
-from app import pdf
+from app import pdf, refs
 from app.auth import CurrentUser, audit
 from app.config import settings
 from app.errors import ApiError
@@ -494,7 +494,7 @@ def _officer(user: CurrentUser) -> str:
 
 def _watermark(language: str, *, org: str, officer: str, ref: str | None, export_id: UUID) -> str:
     when = pdf.generated_line(language, officer)
-    parts = [org, ref, when, label("AUTH_EXPORT_ID", language).format(id=str(export_id)[:8].upper()),
+    parts = [org, ref, when, label("AUTH_EXPORT_ID", language).format(id=refs.from_uuid("EX", export_id)),
              label("AUTH_DO_NOT_SHARE", language)]
     return " · ".join(p for p in parts if p)
 
@@ -506,7 +506,8 @@ def _record_export(conn: psycopg.Connection, user: CurrentUser, org: dict, *, ex
         """INSERT INTO authority_exports (id, org_id, user_id, request_id, kind, row_count, sha256)
            VALUES (%s, %s, %s, %s, %s, %s, %s)""", (export_id, org["id"], user.id, request_id, kind, rows, digest))
     audit(conn, user.id, f"authority.export_{kind}", "authority_export", str(export_id),
-          {"reference": ref, "rows": rows, "sha256": digest, "request_id": str(request_id or "")})
+          {"reference": ref, "export_ref": refs.from_uuid("EX", export_id), "rows": rows, "sha256": digest,
+           "request_id": str(request_id or "")})
     name = f"nivasgo-{(ref or 'compliance').lower()}-{date.today()}.pdf"
     return Response(data, media_type="application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store",
