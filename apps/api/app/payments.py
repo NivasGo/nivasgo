@@ -350,7 +350,7 @@ def on_booking_closed(conn: psycopg.Connection, booking_id: UUID, by: Literal["o
                          (booking_id,)).fetchone()
     if order is None or (by == "tenant" and settings.booking_refund_on_tenant_cancel == "none"):
         return
-    reason = ("The PG cancelled your booking." if by == "owner" else "You cancelled your booking.")
+    reason = ("The owner cancelled your booking." if by == "owner" else "You cancelled your booking.")
     start_refund(conn, order, reason, actor_id)
 
 

@@ -176,12 +176,15 @@ CATALOG += [
 # --- payments (phase 6). To residents' phones (they may have no NivasGo account).
 RENT_LINK_EN = "NivasGo: Hi {name}, your pending rent at {property} is {amount}. Pay securely by UPI or card: {link}"
 RENT_LINK_TE = "NivasGo: నమస్తే {name}, {property}లో మీ బాకీ అద్దె {amount}. UPI లేదా కార్డుతో సురక్షితంగా చెల్లించండి: {link}"
+DEPOSIT_LINK_EN = "NivasGo: Hi {name}, your deposit for {property} is {amount}. Pay securely by UPI or card: {link}"
+DEPOSIT_LINK_TE = "NivasGo: నమస్తే {name}, {property}లో మీ డిపాజిట్ {amount}. UPI లేదా కార్డుతో సురక్షితంగా చెల్లించండి: {link}"
 RECEIPT_EN = "NivasGo: {amount} received for {property}. Receipt {number}. Thank you."
 RECEIPT_TE = "NivasGo: {property} కోసం {amount} అందింది. రసీదు {number}. ధన్యవాదాలు."
 CATALOG += [
     TemplateDef(event, ch, lang, body, "payments", variables, pid)
     for event, variables, en, te in (
         ("rent.payment_link", ("name", "property", "amount", "link"), RENT_LINK_EN, RENT_LINK_TE),
+        ("deposit.payment_link", ("name", "property", "amount", "link"), DEPOSIT_LINK_EN, DEPOSIT_LINK_TE),
         ("payment.receipt", ("amount", "property", "number"), RECEIPT_EN, RECEIPT_TE),
     )
     for lang, body in (("en", en), ("te", te))
@@ -226,8 +229,8 @@ REVIEW_REJECTED_EN = "NivasGo: Your review of {property} was not published. Reas
 REVIEW_REJECTED_TE = "NivasGo: {property} గురించి మీ సమీక్ష ప్రచురించబడలేదు. కారణం: {reason}. మీరు మళ్లీ రాయవచ్చు."
 REVIEW_NEW_EN = "NivasGo: {property} has a new review. Read it and reply in the owner console."
 REVIEW_NEW_TE = "NivasGo: {property}కు కొత్త సమీక్ష వచ్చింది. యజమాని కన్సోల్‌లో చదివి జవాబు ఇవ్వండి."
-PAYMENT_REFUND_EN = "NivasGo: Your {amount} booking amount for {property} is being refunded to the account you paid from. {reason}"
-PAYMENT_REFUND_TE = "NivasGo: {property} కోసం మీ {amount} బుకింగ్ మొత్తం మీరు చెల్లించిన ఖాతాకు తిరిగి వస్తోంది. {reason}"
+PAYMENT_REFUND_EN = "NivasGo: The {amount} you paid for {property} is being refunded to the account you paid from. {reason}"
+PAYMENT_REFUND_TE = "NivasGo: {property} కోసం మీరు చెల్లించిన {amount} మీరు చెల్లించిన ఖాతాకు తిరిగి వస్తోంది. {reason}"
 
 # Phase 8: admin console decisions the affected person must hear about (always with the reason).
 COMPLIANCE_REJECTED_EN = ("NivasGo: A compliance document for {property} was not accepted. Reason: {reason}. "
@@ -302,12 +305,12 @@ REQUEST_EVENTS = {
                                 AUTHORITY_ACCESS_NOTICE_TE, "Resident details viewed by an authority",
                                 "అధికార సంస్థ నివాసితుల వివరాలు చూసింది"),
     "payment.refund": ("payments", ("amount", "property", "reason"), PAYMENT_REFUND_EN, PAYMENT_REFUND_TE,
-                       "Booking amount refund", "బుకింగ్ మొత్తం వాపసు"),
+                       "Refund", "వాపసు"),
 }
 
 
 # Push texts (docs/adr/0024, #15 review): a push shows on the lock screen, so its title and text are generic
-# per event: no PG name, address, amount, time, name or phone number, and no {variable}. The details show in
+# per event: no property name, address, amount, time, name or phone number, and no {variable}. The details show in
 # the app once it is opened. A push carries only the event and the link (data, not text).
 PUSH_TITLE = "NivasGo"
 PUSH_VISIT_REQUESTED_EN = "Someone wants to schedule a visit. Open NivasGo to reply."
