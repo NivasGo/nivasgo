@@ -3,7 +3,6 @@
 import { apiLanguage } from "@nivasgo/i18n";
 
 import {
-  createApiClient,
   problemCode,
   requestOtp,
   retryAfter,
@@ -16,11 +15,11 @@ import {
 import type { Locale } from "@nivasgo/i18n";
 import {
   ADMIN_SESSION,
-  apiUrl,
   deviceId,
   endSession,
   sessionClient,
   storeSession,
+  apiClient,
 } from "@nivasgo/web-session";
 import { redirect } from "next/navigation";
 import QRCode from "qrcode";
@@ -42,7 +41,7 @@ export async function requestOtpAction(phone: string, language: Locale): Promise
   const e164 = normalize(phone);
   if (!/^\+91[6-9]\d{9}$/.test(e164)) return { ok: false, code: "validation_failed" };
   const { error } = await requestOtp({
-    client: createApiClient(apiUrl()),
+    client: await apiClient(),
     body: { phone: e164, language: apiLanguage(language) },
   });
   return error
@@ -58,7 +57,7 @@ export async function verifyOtpAction(
 ): Promise<ActionResult> {
   // client "admin": the API refuses accounts without a platform/authority role.
   const { data, error } = await verifyOtp({
-    client: createApiClient(apiUrl()),
+    client: await apiClient(),
     headers: { "x-device-id": await deviceId(ADMIN_SESSION) },
     body: {
       phone: normalize(phone),
