@@ -25,6 +25,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from app import authority as au
+from app import permissions as perm
 from app.auth import CurrentUser, audit, require
 from app.db import get_conn
 from app.errors import ApiError
@@ -36,8 +37,6 @@ router = APIRouter(prefix="/authority", tags=["authority"])
 admin_router = APIRouter(prefix="/admin", tags=["admin"])
 public_router = APIRouter(tags=["public"])
 
-OFFICER = ("authority_user",)
-ADMIN = ("platform_admin",)
 
 OrgKind = Literal["police", "municipal", "other"]
 Purpose = Literal["missing_person", "investigation", "safety_inspection"]
@@ -245,10 +244,9 @@ class TransparencyReport(BaseModel):
 # --- helpers ----------------------------------------------------------------------------------------
 
 def _org_id(user: CurrentUser) -> UUID:
-    orgs = {g.authority_org_id for g in user.grants if g.role == "authority_user" and g.authority_org_id}
-    if len(orgs) != 1:  # one organisation per officer (docs/adr/0023)
+    if user.scope != perm.AUTHORITY or len(user.org_ids) != 1:  # one organisation per officer (docs/adr/0023)
         raise ApiError(403, "forbidden")
-    return next(iter(orgs))
+    return next(iter(user.org_ids))
 
 
 def _active_org(conn: psycopg.Connection, user: CurrentUser) -> dict:
@@ -266,7 +264,7 @@ def _request_out(row: dict) -> dict:
 # --- authority users ---------------------------------------------------------------------------------
 
 @router.get("/overview", response_model=AuthorityOverview)
-def authority_overview(user: CurrentUser = Depends(require(*OFFICER)),
+def authority_overview(user: CurrentUser = Depends(require("authority.read")),
                        conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Your organisation, its localities and the compliance totals for the hostels there."""
     org = _active_org(conn, user)
@@ -277,7 +275,8 @@ def authority_overview(user: CurrentUser = Depends(require(*OFFICER)),
 
 @router.get("/properties", response_model=AuthorityPropertyPage)
 def authority_properties(gender_policy: Literal["boys", "girls", "coed"] | None = None,
-                         page: PageParams = Depends(page_params), user: CurrentUser = Depends(require(*OFFICER)),
+                         page: PageParams = Depends(page_params),
+                         user: CurrentUser = Depends(require("authority.read")),
                          conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Hostels in your jurisdiction with their compliance (no resident information; occupancy as totals)."""
     org = _active_org(conn, user)
@@ -294,7 +293,7 @@ def authority_properties(gender_policy: Literal["boys", "girls", "coed"] | None 
                              "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}}})
 def export_authority_properties(language: Literal["en", "te"] = "en",
                                 gender_policy: Literal["boys", "girls", "coed"] | None = None,
-                                user: CurrentUser = Depends(require(*OFFICER)),
+                                user: CurrentUser = Depends(require("authority.read")),
                                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """The compliance list as a PDF, watermarked with your organisation, your name, the time and the export
     id (also in the X-Export-Id header). Recorded and audited."""
@@ -305,7 +304,7 @@ def export_authority_properties(language: Literal["en", "te"] = "en",
 
 
 @router.post("/requests", status_code=201, response_model=AuthorityRequest)
-def create_authority_request(body: RequestIn, user: CurrentUser = Depends(require(*OFFICER)),
+def create_authority_request(body: RequestIn, user: CurrentUser = Depends(require("authority.request")),
                              conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Ask for resident data: one hostel's register or one named person, with a legal reference. Nothing is
     shown until two NivasGo officers approve; access then lasts 24 or 72 hours, read-only."""
@@ -316,7 +315,8 @@ def create_authority_request(body: RequestIn, user: CurrentUser = Depends(requir
 
 
 @router.get("/requests", response_model=AuthorityRequestPage)
-def list_authority_requests(page: PageParams = Depends(page_params), user: CurrentUser = Depends(require(*OFFICER)),
+def list_authority_requests(page: PageParams = Depends(page_params),
+                            user: CurrentUser = Depends(require("authority.request")),
                             conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Your organisation's requests, newest first."""
     org = _active_org(conn, user)
@@ -327,7 +327,7 @@ def list_authority_requests(page: PageParams = Depends(page_params), user: Curre
 
 
 @router.get("/requests/{request_id}", response_model=AuthorityRequest)
-def get_authority_request(request_id: UUID, user: CurrentUser = Depends(require(*OFFICER)),
+def get_authority_request(request_id: UUID, user: CurrentUser = Depends(require("authority.request")),
                           conn: psycopg.Connection = Depends(get_conn, scope="function")):
     org = _active_org(conn, user)
     return _request_out(au.load_request(conn, request_id, org_id=org["id"]))
@@ -335,7 +335,7 @@ def get_authority_request(request_id: UUID, user: CurrentUser = Depends(require(
 
 @router.get("/requests/{request_id}/residents", response_model=RequestResidents,
             response_model_exclude_unset=True)
-def request_residents(request_id: UUID, user: CurrentUser = Depends(require(*OFFICER)),
+def request_residents(request_id: UUID, user: CurrentUser = Depends(require("authority.residents")),
                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """The resident data the approved request covers, while its window is open (else 409
     authority_access_closed), with only the fields its purpose allows. A request about one named person
@@ -355,7 +355,7 @@ def request_residents(request_id: UUID, user: CurrentUser = Depends(require(*OFF
             responses={200: {"description": "Watermarked PDF of the residents the request covers",
                              "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}}})
 def export_request_residents(request_id: UUID, language: Literal["en", "te"] = "en",
-                             user: CurrentUser = Depends(require(*OFFICER)),
+                             user: CurrentUser = Depends(require("authority.residents")),
                              conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """The same data as a PDF, watermarked with REQ-number, organisation, officer, time and export id (also in
     X-Export-Id). Only while the window is open. Recorded (sha256) and audited."""
@@ -369,7 +369,7 @@ def export_request_residents(request_id: UUID, language: Literal["en", "te"] = "
 # --- platform admins ---------------------------------------------------------------------------------
 
 @admin_router.get("/localities", response_model=list[LocalityRef])
-def admin_localities(city: str, user: CurrentUser = Depends(require(*ADMIN)),
+def admin_localities(city: str, user: CurrentUser = Depends(require("authority.admin")),
                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """A city's localities with their ids, for drawing an organisation's jurisdiction."""
     return conn.execute("SELECT id, name, name_te FROM localities WHERE city_slug = %s ORDER BY name",
@@ -377,13 +377,13 @@ def admin_localities(city: str, user: CurrentUser = Depends(require(*ADMIN)),
 
 
 @admin_router.get("/authority-orgs", response_model=list[AdminAuthorityOrg])
-def list_authority_orgs(user: CurrentUser = Depends(require(*ADMIN)),
+def list_authority_orgs(user: CurrentUser = Depends(require("authority.admin")),
                         conn: psycopg.Connection = Depends(get_conn, scope="function")):
     return au.org_rows(conn)
 
 
 @admin_router.post("/authority-orgs", status_code=201, response_model=AdminAuthorityOrg)
-def create_authority_org(body: OrgIn, user: CurrentUser = Depends(require(*ADMIN)),
+def create_authority_org(body: OrgIn, user: CurrentUser = Depends(require("authority.admin")),
                          conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """A police station, municipal body or other authority, with the localities it covers. Every other
     platform admin is emailed and it is audited. Officers are then given authority_user for it through
@@ -392,7 +392,7 @@ def create_authority_org(body: OrgIn, user: CurrentUser = Depends(require(*ADMIN
 
 
 @admin_router.put("/authority-orgs/{org_id}/localities", response_model=AdminAuthorityOrg)
-def set_authority_localities(org_id: UUID, body: LocalitiesIn, user: CurrentUser = Depends(require(*ADMIN)),
+def set_authority_localities(org_id: UUID, body: LocalitiesIn, user: CurrentUser = Depends(require("authority.admin")),
                              conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Replace the localities an organisation covers (audited with what was added and removed)."""
     return au.set_localities(conn, user, org_id, body.locality_ids)
@@ -400,7 +400,8 @@ def set_authority_localities(org_id: UUID, body: LocalitiesIn, user: CurrentUser
 
 @admin_router.get("/authority-requests", response_model=AdminAuthorityRequestPage)
 def authority_request_queue(state: Literal["waiting", "open", "closed"] = "waiting",
-                            page: PageParams = Depends(page_params), user: CurrentUser = Depends(require(*ADMIN)),
+                            page: PageParams = Depends(page_params),
+                            user: CurrentUser = Depends(require("authority.admin")),
                             conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Waiting for approval (oldest first), open (access running) or closed (newest first)."""
     scope = f"authority_queue:{state}"
@@ -413,7 +414,8 @@ def authority_request_queue(state: Literal["waiting", "open", "closed"] = "waiti
 
 
 @admin_router.post("/authority-requests/{request_id}/approve", response_model=AdminAuthorityRequest)
-def approve_authority_request(request_id: UUID, body: ApproveIn, user: CurrentUser = Depends(require(*ADMIN)),
+def approve_authority_request(request_id: UUID, body: ApproveIn,
+                              user: CurrentUser = Depends(require("authority.approve")),
                               conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """One of the two approvals. The second (by a different admin, never the requester) opens the window.
     409 authority_already_approved_by_you / authority_request_closed; 403 authority_approver_is_requester."""
@@ -422,7 +424,7 @@ def approve_authority_request(request_id: UUID, body: ApproveIn, user: CurrentUs
 
 
 @admin_router.post("/authority-requests/{request_id}/reject", response_model=AdminAuthorityRequest)
-def reject_authority_request(request_id: UUID, body: ReasonIn, user: CurrentUser = Depends(require(*ADMIN)),
+def reject_authority_request(request_id: UUID, body: ReasonIn, user: CurrentUser = Depends(require("authority.admin")),
                              conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Refuse a waiting request, with a reason the officer sees."""
     au.close(conn, user, request_id, "rejected", body.reason)
@@ -430,7 +432,7 @@ def reject_authority_request(request_id: UUID, body: ReasonIn, user: CurrentUser
 
 
 @admin_router.post("/authority-requests/{request_id}/revoke", response_model=AdminAuthorityRequest)
-def revoke_authority_request(request_id: UUID, body: ReasonIn, user: CurrentUser = Depends(require(*ADMIN)),
+def revoke_authority_request(request_id: UUID, body: ReasonIn, user: CurrentUser = Depends(require("authority.admin")),
                              conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """End an approved request's access early, with a reason the officer sees."""
     au.close(conn, user, request_id, "revoked", body.reason)

@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 from app import payments as pay
 from app import requests as rq
-from app.auth import OPS, CurrentUser, audit, load_property, load_stay, require
+from app.auth import CurrentUser, audit, load_property, load_stay, require
 from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
@@ -62,7 +62,7 @@ class PaymentStatus(BaseModel):
 # --- tenant: booking amount ----------------------------------------------------------------------
 
 @router.post("/bookings/{booking_id}/pay", response_model=PaymentStart)
-def pay_booking_amount(booking_id: UUID, user: CurrentUser = Depends(require("tenant")),
+def pay_booking_amount(booking_id: UUID, user: CurrentUser = Depends(require("bookings.request")),
                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Pay the booking amount online. Only while the booking is accepted and its bed is held."""
     require_flag(conn, "payments.online")
@@ -164,7 +164,7 @@ def pay_link_receipt(token: str, language: Literal["en", "te"] = "en",
 # --- owner -------------------------------------------------------------------------------------
 
 @router.get("/properties/{property_id}/online-payments", response_model=OnlinePayments)
-def online_payments(property_id: UUID, user: CurrentUser = Depends(require(*OPS)),
+def online_payments(property_id: UUID, user: CurrentUser = Depends(require("ledger.read")),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     p = load_property(conn, user, property_id)
     return pay.online_status(conn, p["operator_id"])
@@ -185,7 +185,7 @@ class PayLinkOut(BaseModel):
 
 
 @router.post("/stays/{stay_id}/payment-link", status_code=201, response_model=PayLinkOut)
-def create_payment_link(stay_id: UUID, body: PayLinkIn, user: CurrentUser = Depends(require(*OPS)),
+def create_payment_link(stay_id: UUID, body: PayLinkIn, user: CurrentUser = Depends(require("ledger.write")),
                         conn: psycopg.Connection = Depends(get_conn, scope="function")):
     stay = load_stay(conn, user, stay_id)
     if stay["move_out_date"] is not None:
@@ -239,7 +239,7 @@ class PaymentPage(Page[PaymentRow]):
 
 @router.get("/properties/{property_id}/payments", response_model=PaymentPage)
 def property_payments(property_id: UUID, page: PageParams = Depends(page_params),
-                      user: CurrentUser = Depends(require(*OPS)),
+                      user: CurrentUser = Depends(require("ledger.read")),
                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Money received and refunded at this PG, newest first: by hand and online."""
     load_property(conn, user, property_id)
@@ -285,7 +285,8 @@ def _document_response(conn, entry_id: int, language: str) -> Response:
 @router.get("/ledger/{entry_id}/document.pdf", response_class=Response,
             responses={200: {"description": "Invoice (rent charge) or receipt (payment), PDF",
                              "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}}})
-def ledger_document(entry_id: int, language: Literal["en", "te"] = "en", user: CurrentUser = Depends(require(*OPS)),
+def ledger_document(entry_id: int, language: Literal["en", "te"] = "en",
+                    user: CurrentUser = Depends(require("ledger.read")),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     entry = conn.execute("SELECT stay_id FROM ledger_entries WHERE id = %s", (entry_id,)).fetchone()
     if entry is None:
@@ -317,7 +318,7 @@ class PaymentAccount(BaseModel):
 
 @router.put("/admin/operators/{operator_id}/payment-account", response_model=PaymentAccount)
 def set_payment_account(operator_id: UUID, body: PaymentAccountIn,
-                        user: CurrentUser = Depends(require("platform_admin", "finance")),
+                        user: CurrentUser = Depends(require("payouts.configure")),
                         conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Links an operator to the account the gateway settles to (created and KYC-verified at the gateway)."""
     if not conn.execute("SELECT 1 FROM operators WHERE id = %s", (operator_id,)).fetchone():
@@ -342,13 +343,13 @@ class PlatformFee(BaseModel):
 
 
 @router.get("/admin/platform-fee", response_model=PlatformFee)
-def get_platform_fee(user: CurrentUser = Depends(require("platform_admin", "finance")),
+def get_platform_fee(user: CurrentUser = Depends(require("finance.read")),
                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
     return conn.execute("SELECT enabled, fee_bps, applies_to, updated_at FROM platform_fee_settings").fetchone()
 
 
 @router.put("/admin/platform-fee", response_model=PlatformFee)
-def set_platform_fee(body: PlatformFee, user: CurrentUser = Depends(require("platform_admin")),
+def set_platform_fee(body: PlatformFee, user: CurrentUser = Depends(require("platform_fee.set")),
                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Off by default. Applies to orders created after the change."""
     row = conn.execute(
@@ -374,7 +375,7 @@ class Refund(BaseModel):
 
 
 @router.post("/admin/payments/{reference}/refund", status_code=201, response_model=Refund)
-def refund_payment(reference: str, body: RefundIn, user: CurrentUser = Depends(require("platform_admin", "finance")),
+def refund_payment(reference: str, body: RefundIn, user: CurrentUser = Depends(require("payments.refund")),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Full refund of an online payment (disputes, mistakes). Rent/deposit refunds also post a
     reversal of the ledger payment."""

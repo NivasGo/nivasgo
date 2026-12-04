@@ -14,6 +14,7 @@ import psycopg
 from fastapi import APIRouter, Depends, Response
 from pydantic import BaseModel, Field, model_validator
 
+from app import permissions as perm
 from app.auth import CurrentUser, require
 from app.config import settings
 from app.db import get_conn
@@ -57,7 +58,7 @@ _ENTRY = """SELECT w.id, w.property_id, p.name AS property_name, p.slug AS prope
 
 
 @router.post("/waitlist", response_model=WaitlistEntry, status_code=201)
-def join_waitlist(body: WaitlistIn, user: CurrentUser = Depends(require("tenant")),
+def join_waitlist(body: WaitlistIn, user: CurrentUser = Depends(require(perm.WAITLIST_JOIN)),
                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """'Notify me' on a room type that is full. Asking again for the same room type is the same request; after it
     expired (60 days, or 3 notices) asking again starts a new one."""
@@ -86,14 +87,14 @@ def join_waitlist(body: WaitlistIn, user: CurrentUser = Depends(require("tenant"
 
 
 @router.get("/waitlist", response_model=list[WaitlistEntry])
-def my_waitlist(user: CurrentUser = Depends(require("tenant")),
+def my_waitlist(user: CurrentUser = Depends(require(perm.WAITLIST_JOIN)),
                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
     return conn.execute(_ENTRY + f" WHERE w.user_id = %s AND {ACTIVE} ORDER BY w.created_at DESC",
                         (user.id,)).fetchall()
 
 
 @router.delete("/waitlist/{entry_id}", status_code=204, response_class=Response)
-def leave_waitlist(entry_id: UUID, user: CurrentUser = Depends(require("tenant")),
+def leave_waitlist(entry_id: UUID, user: CurrentUser = Depends(require(perm.WAITLIST_JOIN)),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     if not conn.execute("DELETE FROM room_waitlist WHERE id = %s AND user_id = %s RETURNING id",
                         (entry_id, user.id)).fetchone():
@@ -179,14 +180,14 @@ def _float(v: Decimal | None) -> float | None:
 
 
 @router.get("/me/saved-places", response_model=list[SavedPlace])
-def my_saved_places(user: CurrentUser = Depends(require("tenant")),
+def my_saved_places(user: CurrentUser = Depends(require(perm.SAVED_PLACES_MANAGE)),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     return [_place(r) for r in conn.execute(
         "SELECT * FROM saved_places WHERE user_id = %s ORDER BY created_at", (user.id,)).fetchall()]
 
 
 @router.post("/me/saved-places", response_model=SavedPlace, status_code=201)
-def save_place(body: SavedPlaceIn, user: CurrentUser = Depends(require("tenant")),
+def save_place(body: SavedPlaceIn, user: CurrentUser = Depends(require(perm.SAVED_PLACES_MANAGE)),
                conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Save a 'Distance from' place (at most 5). A point is rounded to 3 decimals before it is stored."""
     if conn.execute("SELECT count(*) AS n FROM saved_places WHERE user_id = %s", (user.id,)).fetchone()["n"] >= 5:
@@ -200,7 +201,7 @@ def save_place(body: SavedPlaceIn, user: CurrentUser = Depends(require("tenant")
 
 
 @router.delete("/me/saved-places/{place_id}", status_code=204, response_class=Response)
-def delete_saved_place(place_id: UUID, user: CurrentUser = Depends(require("tenant")),
+def delete_saved_place(place_id: UUID, user: CurrentUser = Depends(require(perm.SAVED_PLACES_MANAGE)),
                        conn: psycopg.Connection = Depends(get_conn, scope="function")):
     if not conn.execute("DELETE FROM saved_places WHERE id = %s AND user_id = %s RETURNING id",
                         (place_id, user.id)).fetchone():
