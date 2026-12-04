@@ -221,6 +221,69 @@ const publicPages: { name: string; open: (page: Page) => Promise<void> }[] = [
     },
   },
   {
+    name: "help centre",
+    open: async (p) => {
+      await p.goto(`${WEB_URL}/help`);
+      await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
+    },
+  },
+  {
+    name: "help article",
+    open: async (p) => {
+      await p.goto(`${WEB_URL}/help/booking-amount`);
+      await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
+    },
+  },
+  {
+    name: "safety",
+    open: async (p) => {
+      await p.goto(`${WEB_URL}/safety`);
+      await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
+    },
+  },
+  {
+    name: "for property owners",
+    open: async (p) => {
+      await p.goto(`${WEB_URL}/owners`);
+      await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
+    },
+  },
+  {
+    name: "pricing",
+    open: async (p) => {
+      await p.goto(`${WEB_URL}/owners/pricing`);
+      await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
+    },
+  },
+  {
+    name: "owner app",
+    open: async (p) => {
+      await p.goto(`${WEB_URL}/app`);
+      await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
+    },
+  },
+  {
+    name: "terms",
+    open: async (p) => {
+      await p.goto(`${WEB_URL}/legal/terms`);
+      await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
+    },
+  },
+  {
+    name: "grievance officer",
+    open: async (p) => {
+      await p.goto(`${WEB_URL}/legal/grievance`);
+      await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
+    },
+  },
+  {
+    name: "transparency report",
+    open: async (p) => {
+      await p.goto(`${WEB_URL}/transparency`);
+      await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
+    },
+  },
+  {
     name: "404",
     open: async (p) => {
       await p.goto(`${WEB_URL}/no-such-page`);
@@ -234,6 +297,18 @@ for (const screen of publicPages) {
     await checkAll(screen.open, (size) => newPage(browser, size));
   });
 }
+
+test("home: at 1366x768 the search card and the trust strip are above the fold", async ({
+  browser,
+}) => {
+  const page = await newPage(browser, SIZES[6]!);
+  await page.goto(`${WEB_URL}/`);
+  await expect(page.locator("[data-trust]")).toBeVisible();
+  for (const part of ["[data-home-search]", "[data-trust]"]) {
+    const box = (await page.locator(part).boundingBox())!;
+    expect(box.y + box.height, `${part} bottom`).toBeLessThanOrEqual(768);
+  }
+});
 
 test("owner dashboard fits every screen size", async ({ browser }) => {
   clearRateLimits();

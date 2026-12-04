@@ -216,6 +216,8 @@ The worker reconciles every 5 minutes: it asks the gateway about orders still op
 | `TERMS_VERSION`, `PRIVACY_NOTICE_VERSION`                          | web        | P    | Same values as the API: the version shown on the legal pages is the one sign-up records                                |
 | `LEGAL_REVIEWED`                                                   | web        | P    | `true` only after counsel signs off the legal pages (removes the draft notice)                                         |
 | `GRIEVANCE_OFFICER_NAME`, `_EMAIL`, `_PHONE`, `_ADDRESS`, `_HOURS` | web        | P    | The Grievance officer shown on `/legal/grievance` (IT Rules 2021, DPDP Act)                                            |
+| `EMERGENCY_NUMBER`, `WOMEN_HELPLINE`                               | web        | P    | Emergency numbers on `/safety` (defaults 112 and 181). **Srini confirms before launch.**                               |
+| `OWNER_PRICING_NOTE`                                               | web        | O    | A pricing announcement on `/owners/pricing`; unset = "No charge while we launch". Never a price invented elsewhere.    |
 
 ## Mobile (`apps/mobile`)
 
@@ -256,7 +258,8 @@ lawyer's written OK; **(account)** means an account or paid plan someone must cr
 9. **Smoke test** after the production deploy passed (`.github/workflows/deploy-smoke.yml`,
    `docs/runbooks/deploy-and-smoke.md`).
 10. CI fully green on the release commit, including the dependency audit, secret scan and SBOM; the
-    cross-spawn audit exception in `pnpm-workspace.yaml` removed (due 2026-12-12).
+    cross-spawn audit exceptions (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh) in `pnpm-workspace.yaml` removed
+    and replaced by an override to 7.1.0+ (due 2026-12-12).
 
 **Messages (register before launch: provider approval takes days)**
 

@@ -65,6 +65,21 @@ type Screen = { name: string; open: (page: Page) => Promise<void> };
 const publicScreens: Screen[] = [
   { name: "home", open: (p) => p.goto(`${WEB_URL}/`).then(() => undefined) },
   { name: "search", open: (p) => p.goto(`${WEB_URL}/search?q=Madhapur`).then(() => undefined) },
+  { name: "safety", open: (p) => p.goto(`${WEB_URL}/safety`).then(() => undefined) },
+  { name: "owners", open: (p) => p.goto(`${WEB_URL}/owners`).then(() => undefined) },
+  {
+    name: "owners-pricing",
+    open: (p) => p.goto(`${WEB_URL}/owners/pricing`).then(() => undefined),
+  },
+  { name: "owner-app-page", open: (p) => p.goto(`${WEB_URL}/app`).then(() => undefined) },
+  { name: "legal-terms", open: (p) => p.goto(`${WEB_URL}/legal/terms`).then(() => undefined) },
+  { name: "grievance", open: (p) => p.goto(`${WEB_URL}/legal/grievance`).then(() => undefined) },
+  { name: "transparency", open: (p) => p.goto(`${WEB_URL}/transparency`).then(() => undefined) },
+  { name: "help-centre", open: (p) => p.goto(`${WEB_URL}/help`).then(() => undefined) },
+  {
+    name: "help-article",
+    open: (p) => p.goto(`${WEB_URL}/help/booking-amount`).then(() => undefined),
+  },
   { name: "not-found", open: (p) => p.goto(`${WEB_URL}/no-such-page`).then(() => undefined) },
   // With the local API stopped (docker stop nivasgo-local-api-1): a listing page shows the error boundary.
   {
@@ -117,6 +132,7 @@ for (const screen of publicScreens) {
         const page = await newPage(browser, width, height);
         await screen.open(page);
         await shoot(page, screen.name, true);
+        if (process.env.SHOT_FULL) await shoot(page, `${screen.name}-full`, false);
         await page.context().close();
       }
       return;

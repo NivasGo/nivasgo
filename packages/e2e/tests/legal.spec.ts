@@ -19,7 +19,7 @@ test("legal pages: footer links, draft notice, version, grievance officer from c
   await expect(page.getByRole("heading", { level: 1, name: en("legal.nav.terms") })).toBeVisible();
   await expect(page.getByRole("note")).toHaveText(en("legal.draft"));
   await expect(page.getByText(/Version 2026-11-v1/)).toBeVisible();
-  await expect(page.locator("main").getByRole("heading", { level: 2 })).toHaveCount(10);
+  await expect(page.locator("main section[id] > h2")).toHaveCount(10);
 
   for (const [path, title, sections] of [
     ["/legal/privacy", "legal.nav.privacy", 9],
@@ -27,14 +27,14 @@ test("legal pages: footer links, draft notice, version, grievance officer from c
   ] as const) {
     await page.goto(`${WEB_URL}${path}`);
     await expect(page.getByRole("heading", { level: 1, name: en(title) })).toBeVisible();
-    await expect(page.locator("main").getByRole("heading", { level: 2 })).toHaveCount(sections);
+    await expect(page.locator("main section[id] > h2")).toHaveCount(sections);
   }
 
   await page.goto(`${WEB_URL}/legal/grievance`);
   const officer = page.getByTestId("grievance-officer");
   await expect(officer).toBeVisible();
-  // The local stack has no officer configured: each detail says it will be announced (never invented).
-  await expect(officer.getByText(en("legal.grievance.notSet")).first()).toBeVisible();
+  // The local stack has no officer configured: the card says one is being appointed (never invented).
+  await expect(officer.getByText(en("legal.grievance.appointing"))).toBeVisible();
 
   expect((await page.request.get(`${WEB_URL}/legal/nope`)).status()).toBe(404);
 });

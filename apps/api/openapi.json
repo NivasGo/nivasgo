@@ -6575,6 +6575,113 @@
         }
       }
     },
+    "/v1/public/cities/{city}/shortcuts": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "List Shortcuts",
+        "description": "'Near your college or office' on the home page: offices and colleges people search by, each with the\nnearby areas that have places available (within 5 km).",
+        "operationId": "list_shortcuts",
+        "parameters": [
+          {
+            "name": "city",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "City"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlaceShortcut"
+                  },
+                  "title": "Response List Shortcuts"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/public/places": {
       "get": {
         "tags": [
@@ -7136,6 +7243,26 @@
             "description": "Also beds on notice that are available by then"
           },
           {
+            "name": "confirmed_within_hours",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 168,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only listings whose availability was confirmed this recently",
+              "title": "Confirmed Within Hours"
+            },
+            "description": "Only listings whose availability was confirmed this recently"
+          },
+          {
             "name": "sort",
             "in": "query",
             "required": false,
@@ -7408,6 +7535,108 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ListingDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/public/help-feedback": {
+      "post": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Record Help Feedback",
+        "description": "'Was this helpful?' on a help article. Stores the article, the answer and the language only (no\npersonal data, not even an IP). At most 300 answers an hour per article, which bounds storage; the page\nalso remembers in the browser that it was answered. (Answers come through the web server, so a per-IP\nlimit would count every visitor as one.)",
+        "operationId": "record_help_feedback",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelpFeedbackIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpFeedbackOut"
                 }
               }
             }
@@ -29004,6 +29233,49 @@
         ],
         "title": "Health"
       },
+      "HelpFeedbackIn": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{2,60}$",
+            "title": "Slug",
+            "description": "The help article"
+          },
+          "helpful": {
+            "type": "boolean",
+            "title": "Helpful"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "te",
+              "hi"
+            ],
+            "title": "Language",
+            "default": "en"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "helpful"
+        ],
+        "title": "HelpFeedbackIn"
+      },
+      "HelpFeedbackOut": {
+        "properties": {
+          "recorded": {
+            "type": "boolean",
+            "title": "Recorded"
+          }
+        },
+        "type": "object",
+        "required": [
+          "recorded"
+        ],
+        "title": "HelpFeedbackOut"
+      },
       "IdDocument": {
         "properties": {
           "upload_id": {
@@ -30641,6 +30913,41 @@
           "lng": {
             "type": "number",
             "title": "Lng"
+          },
+          "rent_from_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rent From Paise",
+            "description": "Lowest rent of an available bed (fresh listings)"
+          },
+          "blurb": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blurb",
+            "description": "One line about the area"
+          },
+          "blurb_te": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blurb Te"
           }
         },
         "type": "object",
@@ -31481,6 +31788,36 @@
           "created_at"
         ],
         "title": "MyReview"
+      },
+      "NearbyArea": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "name_te": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Te"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "name_te"
+        ],
+        "title": "NearbyArea"
       },
       "NearbyPlace": {
         "properties": {
@@ -33883,6 +34220,68 @@
           "lng"
         ],
         "title": "PlacePoint"
+      },
+      "PlaceShortcut": {
+        "properties": {
+          "icon": {
+            "type": "string",
+            "enum": [
+              "office",
+              "college"
+            ],
+            "title": "Icon"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "name_te": {
+            "type": "string",
+            "title": "Name Te"
+          },
+          "locality_slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locality Slug",
+            "description": "Search this locality, or ..."
+          },
+          "landmark_slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landmark Slug",
+            "description": "... around this landmark"
+          },
+          "nearby": {
+            "items": {
+              "$ref": "#/components/schemas/NearbyArea"
+            },
+            "type": "array",
+            "title": "Nearby",
+            "description": "Up to 3 nearby areas with places available, nearest first"
+          }
+        },
+        "type": "object",
+        "required": [
+          "icon",
+          "name",
+          "name_te",
+          "locality_slug",
+          "landmark_slug",
+          "nearby"
+        ],
+        "title": "PlaceShortcut"
       },
       "PlatformFee": {
         "properties": {

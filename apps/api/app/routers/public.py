@@ -16,6 +16,7 @@ from app.db import get_conn
 from app.errors import ApiError
 from app.integrations import maps
 from app.pagination import Page, PageParams, page_params
+from app.security import ratelimit
 
 router = APIRouter(prefix="/public", tags=["public"])
 
@@ -44,13 +45,16 @@ class LocalitySummary(BaseModel):
     available_beds: int
     lat: float = Field(description="Public centre of the locality (not a property)")
     lng: float
+    rent_from_paise: int | None = Field(default=None, description="Lowest rent of an available bed (fresh listings)")
+    blurb: str | None = Field(default=None, description="One line about the area")
+    blurb_te: str | None = None
 
 
 _COUNTS = """
-    SELECT p.locality_id, count(*) AS listings, sum(v.n) AS available_beds
+    SELECT p.locality_id, count(*) AS listings, sum(v.n) AS available_beds, min(v.rent) AS rent_from_paise
     FROM properties p
     JOIN property_vacancy pv ON pv.property_id = p.id
-    JOIN LATERAL (SELECT count(*) AS n FROM bed_availability ba
+    JOIN LATERAL (SELECT count(*) AS n, min(ba.monthly_rent_paise) AS rent FROM bed_availability ba
                   WHERE ba.property_id = p.id AND ba.status = 'available') v ON v.n > 0
     WHERE p.listed AND pv.last_verified_at > now() - make_interval(days => %(fresh)s)
     GROUP BY p.locality_id
@@ -96,10 +100,50 @@ def list_localities(city: str, conn: psycopg.Connection = Depends(get_conn, scop
         f"""WITH counts AS ({_COUNTS})
             SELECT l.slug, l.name, l.name_te, l.popular,
                    coalesce(k.listings, 0)::int AS listings, coalesce(k.available_beds, 0)::int AS available_beds,
-                   ST_Y(l.centroid::geometry) AS lat, ST_X(l.centroid::geometry) AS lng
+                   ST_Y(l.centroid::geometry) AS lat, ST_X(l.centroid::geometry) AS lng,
+                   k.rent_from_paise, l.blurb, l.blurb_te
             FROM localities l LEFT JOIN counts k ON k.locality_id = l.id
             WHERE l.city_slug = %(city)s
             ORDER BY l.popular DESC, coalesce(k.listings, 0) DESC, l.name""",
+        {"city": city, "fresh": settings.vacancy_fresh_days}).fetchall()
+
+
+class NearbyArea(BaseModel):
+    slug: str
+    name: str
+    name_te: str | None
+
+
+class PlaceShortcut(BaseModel):
+    icon: Literal["office", "college"]
+    name: str
+    name_te: str
+    locality_slug: str | None = Field(description="Search this locality, or ...")
+    landmark_slug: str | None = Field(description="... around this landmark")
+    nearby: list[NearbyArea] = Field(description="Up to 3 nearby areas with places available, nearest first")
+
+
+@router.get("/cities/{city}/shortcuts", response_model=list[PlaceShortcut])
+def list_shortcuts(city: str, conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """'Near your college or office' on the home page: offices and colleges people search by, each with the
+    nearby areas that have places available (within 5 km)."""
+    city = listings.city_row(conn, city)["slug"]
+    return conn.execute(
+        f"""WITH counts AS ({_COUNTS}),
+            target AS (
+                SELECT s.*, coalesce(lm.location, l.centroid) AS point, l.id AS own_locality
+                FROM place_shortcuts s
+                LEFT JOIN landmarks lm ON lm.city_slug = s.city_slug AND lm.slug = s.landmark_slug
+                LEFT JOIN localities l ON l.city_slug = s.city_slug AND l.slug = s.locality_slug
+                WHERE s.city_slug = %(city)s)
+            SELECT t.icon, t.name, t.name_te, t.locality_slug, t.landmark_slug,
+                   coalesce((SELECT json_agg(json_build_object('slug', n.slug, 'name', n.name, 'name_te', n.name_te)
+                                             ORDER BY n.d)
+                             FROM (SELECT l2.slug, l2.name, l2.name_te, ST_Distance(l2.centroid, t.point) AS d
+                                   FROM localities l2 JOIN counts k ON k.locality_id = l2.id
+                                   WHERE l2.city_slug = t.city_slug AND ST_DWithin(l2.centroid, t.point, 5000)
+                                   ORDER BY d LIMIT 3) n), '[]') AS nearby
+            FROM target t ORDER BY t.rank""",
         {"city": city, "fresh": settings.vacancy_fresh_days}).fetchall()
 
 
@@ -273,6 +317,8 @@ def search_listings(
     amenities: list[listings.Amenity] = Query(default=[]),
     verified_only: bool = False,
     move_in: date | None = Query(default=None, description="Also beds on notice that are available by then"),
+    confirmed_within_hours: int | None = Query(
+        default=None, ge=1, le=168, description="Only listings whose availability was confirmed this recently"),
     sort: listings.Sort = "relevance",
     page: PageParams = Depends(page_params),
     conn: psycopg.Connection = Depends(get_conn, scope="function"),
@@ -293,7 +339,7 @@ def search_listings(
         city=city, anchor=anchor, q=q, gender=gender, kind=kind, rent_min_paise=rent_min_paise,
         rent_max_paise=rent_max_paise, sharing=sorted(set(sharing)), ac=ac, attached_bath=attached_bath,
         food=food, veg_only=veg_only, amenities=sorted(set(amenities)), verified_only=verified_only,
-        move_in=move_in, sort=sort)
+        move_in=move_in, confirmed_within_hours=confirmed_within_hours, sort=sort)
     result = listings.search(conn, f, cursor=page.cursor, limit=page.limit)
     result["anchor"] = ({"kind": anchor.kind, "name": anchor.name, "name_te": anchor.name_te,
                          "radius_m": anchor.radius_m} if anchor else None)
@@ -439,6 +485,31 @@ class ListingDetail(BaseModel):
 def get_listing(slug: str, conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """One listing by slug. Stale listings are still returned (fresh = false, availability hidden)."""
     return listings.listing_detail(conn, slug)
+
+
+# --- help centre -------------------------------------------------------------------------------
+
+class HelpFeedbackIn(BaseModel):
+    slug: str = Field(pattern=r"^[a-z0-9-]{2,60}$", description="The help article")
+    helpful: bool
+    language: Literal["en", "te", "hi"] = "en"
+
+
+class HelpFeedbackOut(BaseModel):
+    recorded: bool
+
+
+@router.post("/help-feedback", response_model=HelpFeedbackOut, status_code=201)
+def record_help_feedback(body: HelpFeedbackIn,
+                         conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """'Was this helpful?' on a help article. Stores the article, the answer and the language only (no
+    personal data, not even an IP). At most 300 answers an hour per article, which bounds storage; the page
+    also remembers in the browser that it was answered. (Answers come through the web server, so a per-IP
+    limit would count every visitor as one.)"""
+    ratelimit.hit(conn, "help_feedback", body.slug, (300, 3600))
+    conn.execute("INSERT INTO help_feedback (slug, helpful, language) VALUES (%s, %s, %s)",
+                 (body.slug, body.helpful, body.language))
+    return {"recorded": True}
 
 
 # --- sitemap -----------------------------------------------------------------------------------

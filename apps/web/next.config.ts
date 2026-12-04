@@ -18,6 +18,8 @@ const config: NextConfig = {
   // workspace, so tracing starts at the repo root to pick up the workspace packages.
   output: "standalone",
   outputFileTracingRoot: fileURLToPath(new URL("../..", import.meta.url)),
+  // Help articles are read from disk at request time (src/lib/help.ts): ship them with the server.
+  outputFileTracingIncludes: { "/help/**": ["./src/content/help/**/*"] },
   experimental: {
     // Keep Next's caches (rendered pages, fetch and image caches) in memory, never written under .next:
     // the containers run with a read-only root filesystem (infra/terraform/modules/app/ecs.tf).
