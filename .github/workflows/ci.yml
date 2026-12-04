@@ -144,6 +144,13 @@ jobs:
         run: pnpm turbo run build --filter=@nivasgo/web --filter=@nivasgo/admin
       - name: Playwright (starts both apps with their standalone servers, as in the Docker images)
         run: pnpm e2e
+      - name: Lighthouse accessibility of the public pages (report only, target 95; see the job summary)
+        continue-on-error: true
+        run: |
+          pnpm --filter @nivasgo/web start > /tmp/web.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3100/login > /dev/null && break; sleep 2; done
+          export CHROME_PATH=$(cd packages/e2e && node -e "console.log(require('playwright').chromium.executablePath())")
+          node scripts/ci/lighthouse-a11y.mjs http://localhost:3100
       - name: Stack logs (metadata only; OTP codes and tokens are never logged)
         if: failure()
         run: docker compose -f infra/docker-compose.yml logs --no-color --tail 200 api worker

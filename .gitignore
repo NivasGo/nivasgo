@@ -56,3 +56,4 @@ packages/e2e/screenshots/
 # pnpm local:up writes demo logins here (never commit)
 .local/
 .shots/
+lighthouse-a11y.json
