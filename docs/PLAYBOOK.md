@@ -132,7 +132,7 @@ H2. **Merge only after every check has finished green.** No merging while any ch
 
 33. **A backup counts only after it has been restored onto a wiped disk and the app passes its end-to-end test on it.**
     Why: a dump file proves nothing. The drill deletes the volume, restores, checks every table's row count and runs G1 on the result, in two minutes, so it can run every quarter.
-    NivasGo: `scripts/restore_drill/restore_drill.sh` restores into a scratch database and runs `checks.sql` (tables, row counts, migrations, roles). Running the e2e flow on the restored database is still open.
+    NivasGo: `scripts/restore_drill/restore_drill.sh` restores and runs `checks.sql` (migrations, rules, roles) and compares every table's row count with the source (`row_counts.sql`). The monthly `Restore drill` workflow wipes the database volume, restores a seeded stack's dump onto it and runs the whole Playwright suite on the result.
 
 34. **Prove every scanner works by planting a fake finding in a test; a scan with no findings proves nothing until it has caught one.**
     Why: gitleaks reported "0 leaks" for weeks because our config's empty `[extend]` turned its default rules off; with them on, history had 55 findings (all dead tokens). Canaries now run in `make ci` for gitleaks (a JWT and an AWS key, built at run time), semgrep (`pickle.loads`, `shell=True`) and the access-control sweep (an unpoliced route, an open route, a missing ownership check); turning the gitleaks defaults off again fails the build.
