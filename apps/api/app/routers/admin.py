@@ -9,6 +9,7 @@ Document verification, templates, integrations, feature flags and the audit log:
 
 Reads of personal data (user lookup, booking lists, exports) and every action are audit-logged."""
 import json
+import re
 from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
@@ -19,6 +20,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from app import payments as pay
+from app import refs
 from app import requests as rq
 from app.auth import CurrentUser, audit, require
 from app.config import settings
@@ -254,6 +256,7 @@ BookingStatus = Literal["requested", "accepted", "confirmed", "moved_in", "moved
 
 class AdminBooking(BaseModel):
     id: UUID
+    ref: str = Field(description="Readable booking reference (BK-), as the tenant and owner see it")
     property: str
     status: BookingStatus
     tenant_name: str = Field(description="As shared with the owner (personal data; this list is audit-logged)")
@@ -270,7 +273,7 @@ class AdminBookingPage(Page[AdminBooking]):
 
 
 BOOKING_SELECT = """
-    SELECT b.id, p.name AS property, b.status::text AS status, b.tenant_name, b.move_in_date, b.rent_paise,
+    SELECT b.id, b.ref, p.name AS property, b.status::text AS status, b.tenant_name, b.move_in_date, b.rent_paise,
            b.booking_amount_paise, b.created_at,
            (SELECT o.status FROM payment_orders o WHERE o.booking_id = b.id ORDER BY o.created_at DESC LIMIT 1)
                AS payment_status,
@@ -280,19 +283,21 @@ BOOKING_SELECT = """
 
 @router.get("/bookings", response_model=AdminBookingPage)
 def admin_bookings(status: BookingStatus | None = None, booking_id: UUID | None = None,
+                   ref: str | None = Query(default=None, pattern=r"^BK-[2-9A-HJ-NP-Z]{6}$"),
                    page: PageParams = Depends(page_params),
                    user: CurrentUser = Depends(require(*SUPPORT, "finance")),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Newest first; filter by status or find one booking by id (from a tenant's message). Finance sees it
-    too, to cancel bookings whose booking amount is paid."""
-    scope = f"admin_bookings:{status or ''}:{booking_id or ''}"
+    """Newest first; filter by status or find one booking by its reference (BK-, as quoted by a tenant or owner)
+    or id. Finance sees it too, to cancel bookings whose booking amount is paid."""
+    scope = f"admin_bookings:{status or ''}:{booking_id or ''}:{ref or ''}"
     after = decode_cursor(page.cursor, scope=scope)
     rows = conn.execute(
         BOOKING_SELECT + """
         WHERE (%(s)s::booking_status IS NULL OR b.status = %(s)s) AND (%(b)s::uuid IS NULL OR b.id = %(b)s)
+          AND (%(ref)s::text IS NULL OR b.ref = %(ref)s)
           AND (%(a)s::timestamptz IS NULL OR (b.created_at, b.id) < (%(a)s, %(i)s::uuid))
         ORDER BY b.created_at DESC, b.id DESC LIMIT %(n)s""",
-        _keyset(after) | {"s": status, "b": booking_id, "n": page.limit + 1}).fetchall()
+        _keyset(after) | {"s": status, "b": booking_id, "ref": ref, "n": page.limit + 1}).fetchall()
     audit(conn, user.id, "admin.bookings.list", "booking", str(booking_id) if booking_id else None,
           {"status": status or "", "rows": min(len(rows), page.limit)})
     return make_page(rows, page.limit, scope=scope, key=lambda r: [r["created_at"].isoformat(), str(r["id"])])
@@ -433,7 +438,9 @@ def run_reconciliation(user: CurrentUser = Depends(require(*FINANCE)),
 
 
 class AdminPayment(BaseModel):
-    reference: str
+    reference: str = Field(description="The ng_ reference (refund actions use it); never shown")
+    ref: str = Field(description="Readable payment reference (PY-), shown and searched")
+    refund_ref: str | None = Field(default=None, description="The latest refund's readable reference (RF-)")
     property: str
     operator: str
     purpose: str
@@ -453,21 +460,24 @@ class AdminPaymentPage(Page[AdminPayment]):
 @router.get("/payments", response_model=AdminPaymentPage)
 def admin_payments(status: Literal["created", "pending", "paid", "failed", "expired", "refunded"] | None = None,
                    reference: str | None = Query(default=None, pattern=r"^ng_[0-9a-f]{24}$"),
+                   ref: str | None = Query(default=None, pattern=r"^PY-[2-9A-HJ-NP-Z]{6}$"),
                    page: PageParams = Depends(page_params), user: CurrentUser = Depends(require(*FINANCE)),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Online payments, newest first. No payer details: amounts, references and statuses only."""
-    scope = f"admin_payments:{status or ''}:{reference or ''}"
+    scope = f"admin_payments:{status or ''}:{reference or ''}:{ref or ''}"
     after = decode_cursor(page.cursor, scope=scope)
     rows = conn.execute(
-        """SELECT o.reference, p.name AS property, op.name AS operator, o.purpose::text AS purpose, o.amount_paise,
-                  o.platform_fee_paise, o.provider, o.status, o.created_at, o.paid_at,
-                  (SELECT r.status FROM refunds r WHERE r.payment_order_id = o.id ORDER BY r.created_at DESC
-                   LIMIT 1) AS refund_status, o.id
+        """SELECT o.reference, o.ref, p.name AS property, op.name AS operator, o.purpose::text AS purpose,
+                  o.amount_paise, o.platform_fee_paise, o.provider, o.status, o.created_at, o.paid_at,
+                  rf.status AS refund_status, rf.ref AS refund_ref, o.id
            FROM payment_orders o JOIN properties p ON p.id = o.property_id JOIN operators op ON op.id = o.operator_id
+           LEFT JOIN LATERAL (SELECT status, ref FROM refunds WHERE payment_order_id = o.id
+                              ORDER BY created_at DESC LIMIT 1) rf ON true
            WHERE (%(s)s::text IS NULL OR o.status::text = %(s)s) AND (%(r)s::text IS NULL OR o.reference = %(r)s)
+             AND (%(ref)s::text IS NULL OR o.ref = %(ref)s)
              AND (%(a)s::timestamptz IS NULL OR (o.created_at, o.id) < (%(a)s, %(i)s::uuid))
            ORDER BY o.created_at DESC, o.id DESC LIMIT %(n)s""",
-        _keyset(after) | {"s": status, "r": reference, "n": page.limit + 1}).fetchall()
+        _keyset(after) | {"s": status, "r": reference, "ref": ref, "n": page.limit + 1}).fetchall()
     return make_page(rows, page.limit, scope=scope, key=lambda r: [r["created_at"].isoformat(), str(r["id"])])
 
 
@@ -662,8 +672,10 @@ class AuditEntry(BaseModel):
     actor: str | None = Field(description="Name and last 4 digits, or 'system'")
     action: str
     entity: str
-    entity_id: str | None
-    detail: dict[str, str | int | bool | None]
+    entity_id: str | None = Field(description="For links and filters only; never shown")
+    entity_ref: str | None = Field(description="What the page shows for the entity: its readable reference "
+                                               "(BK-, VS-, PY-, RF-, MI-, REQ-n) or one derived from its id (ID-)")
+    detail: dict[str, str | int | bool | None] = Field(description="For display: ids and hashes shortened")
 
 
 class AuditPage(Page[AuditEntry]):
@@ -694,10 +706,52 @@ def audit_log(action: str | None = Query(default=None, max_length=60, descriptio
          "n": page.limit + 1}).fetchall()
     audit(conn, user.id, "audit.view", "audit_log", None,
           {"action": action or "", "entity": entity or "", "entity_id": entity_id or ""})
+    stored = _entity_refs(conn, rows)
     for r in rows:  # detail is free-form JSON: flatten nested values to text for display
-        r["detail"] = {k: (v if isinstance(v, (str, int, bool)) or v is None else json.dumps(v, default=str))
+        derived = _DERIVED.get(r["entity"])
+        r["entity_ref"] = stored.get((r["entity"], r["entity_id"])) or (
+            refs.from_uuid(derived, UUID(r["entity_id"])) if derived and r["entity_id"]
+            and _UUID_TEXT.match(r["entity_id"]) else _display_value(r["entity_id"]))
+        r["detail"] = {k: _display_value(v if isinstance(v, (str, int, bool)) or v is None
+                                         else json.dumps(v, default=str))
                        for k, v in (r["detail"] or {}).items()}
     return make_page(rows, page.limit, scope=scope, key=lambda r: [r["id"]])
+
+
+# Entities with a stored readable reference (migration 034) and how to read it.
+_REF_SQL = {
+    "booking": "SELECT id::text AS id, ref FROM bookings WHERE id = ANY(%s::uuid[])",
+    "visit": "SELECT id::text AS id, ref FROM visits WHERE id = ANY(%s::uuid[])",
+    "payment_order": "SELECT id::text AS id, ref FROM payment_orders WHERE id = ANY(%s::uuid[])",
+    "refund": "SELECT id::text AS id, ref FROM refunds WHERE id = ANY(%s::uuid[])",
+    "stay": "SELECT id::text AS id, ref FROM stays WHERE id = ANY(%s::uuid[])",
+    "authority_request": "SELECT id::text AS id, 'REQ-' || number AS ref FROM authority_requests "
+                         "WHERE id = ANY(%s::uuid[])",
+}
+# Entities quoted by a derived reference elsewhere (authority PDF watermark, admin malware email).
+_DERIVED = {"authority_export": "EX", "upload": "UP"}
+_UUID_TEXT = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+_HEXISH = re.compile(r"^(?:[a-z]{2,4}_)?[0-9a-fA-F]{12,}$")  # ng_ references, sha256 digests, tokens
+
+
+def _entity_refs(conn: psycopg.Connection, rows: list[dict]) -> dict[tuple[str, str], str]:
+    found: dict[tuple[str, str], str] = {}
+    for entity, sql in _REF_SQL.items():
+        ids = sorted({r["entity_id"] for r in rows if r["entity"] == entity and r["entity_id"]
+                      and _UUID_TEXT.match(r["entity_id"])})
+        if ids:
+            found |= {(entity, r["id"]): r["ref"] for r in conn.execute(sql, (ids,)).fetchall()}
+    return found
+
+
+def _display_value(v):
+    """No raw ids or hex on an admin screen: a uuid becomes ID-XXXXXX (stable, derived from it), a hash or
+    hex reference shows only its last 4 characters."""
+    if isinstance(v, str) and _UUID_TEXT.match(v):
+        return refs.from_uuid("ID", UUID(v))
+    if isinstance(v, str) and _HEXISH.match(v):
+        return f"…{v[-4:]}"
+    return v
 
 
 # --- users & data requests -----------------------------------------------------------------------
