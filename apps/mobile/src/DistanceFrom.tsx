@@ -1,0 +1,277 @@
+import {
+  listLocalities,
+  mySavedPlaces,
+  resolvePlace,
+  searchPlaces,
+  type Place,
+  type SavedPlace,
+} from "@nivasgo/api-client";
+import * as Location from "expo-location";
+import { useEffect, useState } from "react";
+import { Pressable, StyleSheet, TextInput, View } from "react-native";
+import { publicApi, useApi } from "@/data";
+import { Icon } from "@/Icon";
+import { placeName } from "@/listing-text";
+import { useLocale } from "@/locale";
+import { nearestLocality, type SearchQuery } from "@/search-core";
+import { useSession } from "@/session";
+import { Sheet } from "@/Sheet";
+import { color, font, tokens, TEXT_SCALING } from "@/theme";
+import { Txt } from "@/ui";
+
+/** The "Distance from" part of the query: a locality or landmark slug, or a point (3 decimals) with its name. */
+export type From = Pick<
+  SearchQuery,
+  "from_locality" | "from_landmark" | "from_lat" | "from_lng" | "from_name"
+>;
+const round = (n: number) => Math.round(n * 1000) / 1000;
+
+/**
+ * "Distance from: Add your office or college" (the web's DistanceFrom, as a bottom sheet). Choose a saved place
+ * (signed in), "Use my location", or type an office, college or area. Results then show "X km from <place>" and
+ * sort by distance.
+ *
+ * Privacy, as the web's "Near me": the phone's location is asked for only when "Use my location" is tapped, and
+ * it never leaves the phone. The nearest public locality centre is picked here (search-core.nearestLocality) and
+ * only that locality's slug goes into the search. Nothing is stored on the server.
+ */
+export function DistanceFrom({
+  city,
+  fromName,
+  onChange,
+}: {
+  city: string;
+  fromName: string | null;
+  onChange: (from: From | null) => void;
+}) {
+  const { locale, tr } = useLocale();
+  const { user, withAuth } = useSession();
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const [places, setPlaces] = useState<Place[] | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const saved = useApi(
+    async () =>
+      user
+        ? ((await withAuth((client) => mySavedPlaces({ client }))) ?? { data: [] })
+        : { data: [] },
+    `saved-places:${user?.id ?? ""}:${open}`,
+  );
+  const mine = (saved.data ?? []).filter((p) => p.city_slug === city);
+
+  useEffect(() => {
+    const text = q.trim();
+    if (text.length < 2) return;
+    let alive = true;
+    const timer = setTimeout(async () => {
+      const { data } = await searchPlaces({ client: publicApi, query: { city, q: text } });
+      if (alive) setPlaces((data ?? []).filter((p) => p.kind !== "listing").slice(0, 6));
+    }, 250);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [q, city]);
+
+  const done = (from: From) => {
+    setOpen(false);
+    setQ("");
+    setPlaces(null);
+    setNote(null);
+    onChange(from);
+  };
+
+  const choose = async (p: Place) => {
+    if (p.kind === "locality" && p.slug) return done({ from_locality: p.slug });
+    if (p.kind === "landmark" && p.slug) return done({ from_landmark: p.slug });
+    let point = p.lat != null && p.lng != null ? { lat: p.lat, lng: p.lng } : null;
+    if (!point && p.ref) {
+      const { data } = await resolvePlace({ client: publicApi, query: { ref: p.ref } });
+      point = data ? { lat: data.lat, lng: data.lng } : null;
+    }
+    if (!point) return setNote(tr("distFrom.none"));
+    done({ from_lat: round(point.lat), from_lng: round(point.lng), from_name: p.name });
+  };
+
+  const chooseSaved = (p: SavedPlace) =>
+    p.kind === "locality" && p.locality_slug
+      ? done({ from_locality: p.locality_slug })
+      : p.kind === "landmark" && p.landmark_slug
+        ? done({ from_landmark: p.landmark_slug })
+        : p.lat != null && p.lng != null
+          ? done({ from_lat: p.lat, from_lng: p.lng, from_name: p.label })
+          : undefined;
+
+  // Permission is asked here, on the tap, never before. The position stays on the phone.
+  const locateMe = async () => {
+    setNote(tr("search.locating"));
+    try {
+      const perm = await Location.requestForegroundPermissionsAsync();
+      if (perm.status !== "granted") return setNote(tr("search.locationDenied"));
+      const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low });
+      const { data } = await listLocalities({ client: publicApi, path: { city } });
+      const nearest = nearestLocality(data ?? [], pos.coords.latitude, pos.coords.longitude);
+      if (!nearest) return setNote(tr("search.locationDenied"));
+      done({ from_locality: nearest.slug });
+    } catch {
+      setNote(tr("search.locationDenied"));
+    }
+  };
+
+  return (
+    <>
+      {fromName ? (
+        <View style={[s.pill, s.pillSet]}>
+          <Icon name="pin" size={16} />
+          <Txt size="small" style={{ flexShrink: 1 }} numberOfLines={1}>
+            <Txt size="small" tone="muted">
+              {`${tr("distFrom.label")}: `}
+            </Txt>
+            <Txt size="small" weight="semibold">
+              {fromName}
+            </Txt>
+          </Txt>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tr("distFrom.remove")}
+            onPress={() => onChange(null)}
+            style={s.x}
+          >
+            <Txt weight="semibold">✕</Txt>
+          </Pressable>
+        </View>
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setOpen(true)}
+          style={[s.pill, s.pillAdd]}
+          testID="distance-from"
+        >
+          <Icon name="pin" size={16} />
+          <Txt size="small" style={{ flexShrink: 1 }}>
+            <Txt size="small" tone="muted">
+              {`${tr("distFrom.label")}: `}
+            </Txt>
+            <Txt size="small" weight="semibold">
+              {tr("distFrom.add")}
+            </Txt>
+          </Txt>
+        </Pressable>
+      )}
+      <Sheet open={open} onClose={() => setOpen(false)} title={tr("distFrom.label")}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={locateMe}
+          style={s.row}
+          testID="use-my-location"
+        >
+          <Icon name="pin" size={18} />
+          <View style={{ flex: 1 }}>
+            <Txt weight="semibold">{tr("distFrom.useLocation")}</Txt>
+            <Txt size="small" tone="muted">
+              {tr("distFrom.locationNote")}
+            </Txt>
+          </View>
+        </Pressable>
+        {mine.length > 0 && (
+          <View style={{ gap: 2, marginTop: 8 }}>
+            <Txt size="label">{tr("distFrom.yourPlaces")}</Txt>
+            {mine.map((p) => (
+              <Pressable
+                key={p.id}
+                accessibilityRole="button"
+                onPress={() => chooseSaved(p)}
+                style={s.row}
+              >
+                <Icon name={p.kind === "landmark" ? "college" : "pin"} size={18} />
+                <Txt weight="semibold">{p.label}</Txt>
+              </Pressable>
+            ))}
+          </View>
+        )}
+        <Txt size="label" style={{ marginTop: 12 }}>
+          {tr("distFrom.label")}
+        </Txt>
+        <TextInput
+          {...TEXT_SCALING}
+          value={q}
+          onChangeText={(v) => {
+            setQ(v.slice(0, 80));
+            if (v.trim().length < 2) setPlaces(null);
+          }}
+          placeholder={tr("distFrom.placeholder")}
+          placeholderTextColor={color["ink-subtle"]}
+          accessibilityLabel={tr("distFrom.label")}
+          style={[font(locale, "regular", "body"), s.input]}
+        />
+        {places && places.length === 0 && (
+          <Txt size="small" tone="muted">
+            {tr("distFrom.none")}
+          </Txt>
+        )}
+        {places?.map((p) => (
+          <Pressable
+            key={`${p.kind}:${p.slug ?? p.ref}`}
+            accessibilityRole="button"
+            onPress={() => void choose(p)}
+            style={s.place}
+          >
+            <Txt weight="semibold">{placeName(locale, p)}</Txt>
+            {p.secondary && (
+              <Txt size="small" tone="muted">
+                {p.secondary}
+              </Txt>
+            )}
+          </Pressable>
+        ))}
+        {note && (
+          <Txt size="small" tone="muted" accessibilityRole="alert">
+            {note}
+          </Txt>
+        )}
+        <Txt size="small" tone="muted" style={{ marginTop: 8 }}>
+          {tr(user ? "distFrom.noteSignedIn" : "distFrom.note")}
+        </Txt>
+      </Sheet>
+    </>
+  );
+}
+
+const s = StyleSheet.create({
+  pill: {
+    minHeight: tokens.touchTarget,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingLeft: 14,
+    borderRadius: tokens.radius.chip,
+    borderWidth: 1,
+    backgroundColor: color.surface,
+    alignSelf: "flex-start",
+    maxWidth: "100%",
+  },
+  pillAdd: { borderStyle: "dashed", borderColor: color["line-input"], paddingRight: 14 },
+  pillSet: { borderColor: color.ink },
+  x: {
+    width: tokens.touchTarget,
+    height: tokens.touchTarget,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  row: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 12 },
+  input: {
+    minHeight: 48,
+    borderWidth: 1,
+    borderColor: color["line-input"],
+    borderRadius: tokens.radius.control,
+    paddingHorizontal: 14,
+    color: color.ink,
+  },
+  place: {
+    minHeight: 48,
+    justifyContent: "center",
+    paddingVertical: 6,
+    borderBottomWidth: 1,
+    borderBottomColor: color.line,
+  },
+});

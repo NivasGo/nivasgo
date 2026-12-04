@@ -1,10 +1,15 @@
-import { dashboard, ownerRequests, type Dashboard } from "@nivasgo/api-client";
+import {
+  dashboard,
+  ownerRequests,
+  propertyWaitlist,
+  type Dashboard,
+  type WaitlistCount,
+} from "@nivasgo/api-client";
 import {
   formatDate,
   formatDayMonth,
   formatPaise,
   formatTime,
-  freshnessText,
   t,
   type Locale,
   type MessageKey,
@@ -16,6 +21,7 @@ import { redirect } from "next/navigation";
 import { OpButton } from "@/components/owner/OpButton";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { Alert, Card, Kpi, PageHeader, btn, EmptyState } from "@/components/owner/ui";
+import { roomTypeText } from "@/components/room-text";
 import { getLocale } from "@/lib/locale";
 import { ownerContext } from "@/lib/owner";
 
@@ -46,6 +52,24 @@ function weekText(locale: Locale, w: Dashboard["this_week"][number]): string {
   return t(locale, `oc.week.${w.kind}` as MessageKey, { room, name: w.first_name ?? "" }).trim();
 }
 
+/** Where availability stands and why: confirmed, please check, "may be out of date", or out of search. */
+function availabilityText(locale: Locale, d: Dashboard): string {
+  const date = d.last_verified_at ? formatDayMonth(d.last_verified_at) : "";
+  if (!d.last_verified_at) return t(locale, "oc.freshness.never");
+  if (!d.listed || d.freshness === "fresh") return t(locale, "oc.freshness.fresh", { date });
+  if (d.freshness === "remind")
+    return t(locale, "oc.freshness.remind", {
+      date,
+      outOfDate: d.out_of_date_on ? formatDayMonth(d.out_of_date_on) : "",
+    });
+  if (d.freshness === "out_of_date")
+    return t(locale, "oc.freshness.outOfDate", {
+      date,
+      hides: d.hides_on ? formatDayMonth(d.hides_on) : "",
+    });
+  return t(locale, "oc.freshness.hidden", { date });
+}
+
 // Owner dashboard (docs/design/screens/owner/Dashboard.dc.html).
 export default async function OwnerDashboard() {
   const locale = await getLocale();
@@ -55,12 +79,13 @@ export default async function OwnerDashboard() {
     redirect("/owner/beds");
   }
   const client = await sessionClient(WEB_SESSION);
-  const [{ data: d }, { data: reqs }] = p
+  const [{ data: d }, { data: reqs }, { data: waitlist }] = p
     ? await Promise.all([
         dashboard({ client, path: { property_id: p.id } }),
         ownerRequests({ client, query: { state: "open", property_id: p.id, limit: 5 } }),
+        propertyWaitlist({ client, path: { property_id: p.id } }),
       ])
-    : [{ data: undefined }, { data: undefined }];
+    : [{ data: undefined }, { data: undefined }, { data: undefined }];
   const name = (ctx.user.name ?? "").split(" ")[0] ?? "";
   const now = new Date();
   const waiting = (reqs?.items ?? []).filter(
@@ -78,26 +103,22 @@ export default async function OwnerDashboard() {
         <Alert tone="error">{t(locale, "search.error")}</Alert>
       ) : (
         <>
-          {d.hides_on && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-warn-bg p-4 text-warn-text">
-              <span>
-                {new Date(d.hides_on) < now
-                  ? t(locale, "oc.freshness.hidden")
-                  : t(locale, "oc.freshness.warn", {
-                      when: d.last_verified_at
-                        ? freshnessText(locale, d.last_verified_at).toLowerCase()
-                        : "",
-                      date: formatDayMonth(d.hides_on),
-                    })}
-              </span>
-              <OpButton
-                op={{ op: "confirm_vacancy", propertyId: p.id }}
-                label={t(locale, "oc.confirmBeds", { count: d.available_beds })}
-                done={t(locale, "oc.confirmed")}
-                locale={locale}
-              />
-            </div>
-          )}
+          <div
+            className={`flex flex-wrap items-center justify-between gap-3 rounded-card p-4 ${
+              d.listed && d.freshness !== "fresh"
+                ? "bg-warn-bg text-warn-text"
+                : "bg-surface-subtle text-ink"
+            }`}
+          >
+            <span role="status">{availabilityText(locale, d)}</span>
+            <OpButton
+              op={{ op: "confirm_vacancy", propertyId: p.id }}
+              label={t(locale, "oc.bedsUpToDate")}
+              kind={d.listed && d.freshness !== "fresh" ? "primary" : "secondary"}
+              done={t(locale, "oc.confirmed")}
+              locale={locale}
+            />
+          </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <Kpi
               label={t(locale, "oc.kpi.occupancy")}
@@ -204,6 +225,7 @@ export default async function OwnerDashboard() {
                   </ul>
                 )}
               </Card>
+              {waitlist && waitlist.length > 0 && <WaitlistCard locale={locale} rows={waitlist} />}
               <Card title={t(locale, "oc.thisWeek")}>
                 {d.this_week.length === 0 ? (
                   <p className="text-ink-muted">{t(locale, "oc.nothingThisWeek")}</p>
@@ -227,5 +249,25 @@ export default async function OwnerDashboard() {
         </>
       )}
     </OwnerShell>
+  );
+}
+
+/** How many people wait for each room type ("Notify me"): a count only, never who. */
+function WaitlistCard({ locale, rows }: { locale: Locale; rows: WaitlistCount[] }) {
+  return (
+    <Card title={t(locale, "oc.waitlist.title")}>
+      <p className="text-small text-ink-muted">{t(locale, "oc.waitlist.help")}</p>
+      <ul className="flex flex-col gap-2">
+        {rows.map((r) => (
+          <li
+            key={`${r.sharing}-${r.ac}-${r.attached_bath}`}
+            className="flex justify-between gap-2"
+          >
+            <span>{roomTypeText(locale, r)}</span>
+            <b>{t(locale, "oc.waitlist.count", { count: r.waiting })}</b>
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }

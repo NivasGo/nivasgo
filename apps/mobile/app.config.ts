@@ -72,6 +72,17 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           microphonePermission: false,
         },
       ],
+      // "Distance from: Use my location" (search): asked only when tapped, while the app is open, never in the
+      // background. The position stays on the phone (src/DistanceFrom.tsx).
+      [
+        "expo-location",
+        {
+          locationWhenInUsePermission:
+            "NivasGo uses your location only to find the area nearest you. It stays on your phone.",
+          isAndroidBackgroundLocationEnabled: false,
+          isIosBackgroundLocationEnabled: false,
+        },
+      ],
       "expo-dev-client",
     ],
     extra: {

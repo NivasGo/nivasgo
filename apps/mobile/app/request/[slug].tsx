@@ -17,6 +17,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { CodeInput, EmailInput, Field, MobileInput, TermsSwitch } from "@/auth-fields";
 import { publicApi, useApi } from "@/data";
 import { useLocale } from "@/locale";
+import { roomKey } from "@/search-core";
 import { useSession } from "@/session";
 import { color, font, tokens, TEXT_SCALING } from "@/theme";
 import { Button, Chip, StateView, Txt } from "@/ui";
@@ -27,7 +28,11 @@ const istDay = (iso: string) =>
 // Schedule visit / Request to book (docs/design/screens/tenant/Request.dc.html). Not logged in: "Log in"
 // or "Continue as guest" (name, mobile, email; the mobile's code on this screen; no session kept).
 export default function RequestScreen() {
-  const { slug, type } = useLocalSearchParams<{ slug: string; type?: string }>();
+  const {
+    slug,
+    type,
+    room: roomParam,
+  } = useLocalSearchParams<{ slug: string; type?: string; room?: string }>();
   const { locale, tr } = useLocale();
   const { user, withAuth, requestCode, guestRequest } = useSession();
   const listing = useApi(() => getListing({ client: publicApi, path: { slug } }), `l:${slug}`);
@@ -45,7 +50,7 @@ export default function RequestScreen() {
   const [slot, setSlot] = useState<string | null>(null);
   const [video, setVideo] = useState(false);
   const [note, setNote] = useState("");
-  const [room, setRoom] = useState(0);
+  const [room, setRoom] = useState<number | null>(null); // null: the room chosen on the listing
   const [stay, setStay] = useState<1 | 3 | 6 | 12>(6);
   const [moveInOffset, setMoveInOffset] = useState(7);
   const [name, setName] = useState("");
@@ -97,7 +102,14 @@ export default function RequestScreen() {
       />
     );
   const bookable = l.fresh ? l.rooms.filter((r) => (r.available_beds ?? 0) > 0) : [];
-  const chosen = bookable[room];
+  // The listing's cost sheet sends the chosen room type (search-core.roomKey); start on it when it has a bed.
+  const roomIndex =
+    room ??
+    Math.max(
+      0,
+      bookable.findIndex((r) => roomKey(r) === roomParam),
+    );
+  const chosen = bookable[roomIndex];
   const activeDay = day ?? days[0];
   const moveIn = new Date(now + moveInOffset * 86_400_000);
   const moveInIso = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(moveIn);
@@ -317,7 +329,7 @@ export default function RequestScreen() {
                 <Chip
                   key={i}
                   label={roomText(r)}
-                  selected={room === i}
+                  selected={roomIndex === i}
                   onPress={() => setRoom(i)}
                 />
               ))}

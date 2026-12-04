@@ -323,7 +323,7 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
                 beds.append((bed, rent * 100))
 
         # Fill roughly 60-80% of beds with fake residents. Availability is whatever is left.
-        stale = name == STALE  # no activity in 7+ days -> hidden from search
+        stale = name == STALE  # no activity in 15+ days -> out of search (VACANCY_HIDE_DAYS)
         occupied = rng.sample(beds, k=max(1, int(len(beds) * rng.uniform(0.6, 0.8))))
         for n_stay, (bed, rent) in enumerate(occupied):
             phone_seq += 1

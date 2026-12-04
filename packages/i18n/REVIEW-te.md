@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2032 to review
+## UI strings (packages/i18n/src/te.ts): 2069 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -64,7 +64,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `login.codeSent` | We've sent a code to {phone}. It expires in 10 minutes. | {phone} కి కోడ్ పంపాము. ఇది 10 నిమిషాల్లో గడువు ముగుస్తుంది. | |
 | `login.code` | 6-digit code | 6 అంకెల కోడ్ | |
 | `login.verify` | Verify | ధృవీకరించండి | |
-| `login.acceptTerms` | I agree to the Terms of use and Privacy policy | నేను వినియోగ నిబంధనలు మరియు గోప్యతా విధానాన్ని అంగీకరిస్తున్నాను | |
+| `login.acceptTerms` | I agree to the Terms and Privacy Policy | నేను నిబంధనలు మరియు గోప్యతా విధానం అంగీకరిస్తున్నాను | |
 | `login.changeNumber` | Change number | నంబర్ మార్చండి | |
 | `login.resend` | Send a new code | కొత్త కోడ్ పంపండి | |
 | `login.loggedInAs` | Logged in as {name} | {name} గా లాగిన్ అయ్యారు | |
@@ -401,7 +401,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `help.a.rooms-and-beds.title` | How do I add rooms and beds? | గదులు, బెడ్లు ఎలా జోడించాలి? | |
 | `help.a.rooms-and-beds.summary` | In Rooms & rent, add each room with its floor, number of beds, rent per bed and deposit. | గదులు & అద్దెలో ప్రతి గదిని దాని అంతస్తు, బెడ్ల సంఖ్య, ఒక బెడ్ అద్దె, డిపాజిట్‌తో జోడించండి. | |
 | `help.a.update-availability.title` | How do I keep my availability up to date? | నా ఖాళీ బెడ్ల సమాచారం ఎలా తాజాగా ఉంచాలి? | |
-| `help.a.update-availability.summary` | Availability comes from your move-ins and move-outs. Confirm your available beds at least every 7 days to stay in search. | ఖాళీలు మీ చేరికలు, వెళ్లిపోవడాల నుండి వస్తాయి. సెర్చ్‌లో కనిపించడానికి కనీసం 7 రోజులకు ఒకసారి ఖాళీ బెడ్లను నిర్ధారించండి. | |
+| `help.a.update-availability.summary` | Availability comes from your move-ins and move-outs. Confirm your available beds at least every 7 days. After 7 days tenants see a warning; after 14 days the listing leaves search. | ఖాళీలు మీ చేరికలు, వెళ్లిపోవడాల నుండి వస్తాయి. కనీసం 7 రోజులకు ఒకసారి ఖాళీ బెడ్లను నిర్ధారించండి. 7 రోజుల తర్వాత అద్దెదారులకు హెచ్చరిక కనిపిస్తుంది; 14 రోజుల తర్వాత జాబితా సెర్చ్‌లో కనిపించదు. | |
 | `help.a.bed-statuses.title` | What do the bed statuses mean? | బెడ్ స్థితులకు అర్థం ఏమిటి? | |
 | `help.a.bed-statuses.summary` | Each bed is Available, Held for booking, Occupied, On notice or Repair, based on your own records. | ప్రతి బెడ్ మీ రికార్డుల ఆధారంగా ఖాళీ, బుకింగ్ కోసం ఉంచబడింది, నిండింది, నోటీసులో ఉంది లేదా మరమ్మతులో ఉంది అని చూపుతుంది. | |
 | `help.a.move-in-a-resident.title` | How do I move in a resident? | నివాసిని ఎలా చేర్చాలి? | |
@@ -633,6 +633,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `distFrom.useLocation` | Use my location | నా ప్రాంతాన్ని ఉపయోగించండి | |
 | `distFrom.locationUnavailable` | Your location isn't available or isn't near this city. Search for a place instead. | మీ ప్రాంతం అందుబాటులో లేదు లేదా ఈ నగరానికి దగ్గరగా లేదు. బదులుగా ఒక ప్రదేశం కోసం వెతకండి. | |
 | `distFrom.locationNote` | Your location stays on this device: distances are measured from the nearest area. | మీ ప్రాంతం ఈ పరికరంలోనే ఉంటుంది: దూరాలు దగ్గరలోని ప్రాంతం నుండి లెక్కిస్తాం. | |
+| `sheet.close` | Close | మూసివేయండి | |
 | `result.photoCount` | 1 / {n} | 1 / {n} | |
 | `result.safety` | Safety {score} | భద్రత {score} | |
 | `result.safetyLabel` | Residents rate safety {score} out of 5 | నివాసితులు భద్రతకు 5కి {score} ఇచ్చారు | |
@@ -867,6 +868,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.locality_not_found` | We don't know this locality. | ఈ ప్రాంతం మాకు తెలియదు. | |
 | `error.landmark_not_found` | We don't know this landmark. | ఈ గుర్తు మాకు తెలియదు. | |
 | `error.listing_not_found` | This listing is not available. | ఈ లిస్టింగ్ అందుబాటులో లేదు. | |
+| `error.transit_point_not_found` | This point is no longer one of the nearest to your location. Reload the page. | ఈ పాయింట్ ఇప్పుడు మీ లొకేషన్‌కు దగ్గరలోని వాటిలో లేదు. పేజీని మళ్లీ లోడ్ చేయండి. | |
 | `error.beds_available` | A bed is available in this room now. Select it to request. | ఈ గదిలో ఇప్పుడు బెడ్ అందుబాటులో ఉంది. ఎంచుకుని అభ్యర్థించండి. | |
 | `error.saved_places_full` | You can save up to 5 places. Remove one first. | మీరు 5 ప్రదేశాల వరకు సేవ్ చేయవచ్చు. ముందుగా ఒకటి తీసివేయండి. | |
 | `error.sort_needs_location` | Choose a locality or landmark to sort by distance. | దూరం ప్రకారం క్రమపరచడానికి ఒక ప్రాంతం లేదా గుర్తు ఎంచుకోండి. | |
@@ -1000,8 +1002,15 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.greeting.morning` | Good morning, {name} | శుభోదయం, {name} గారు | |
 | `oc.greeting.afternoon` | Good afternoon, {name} | శుభ మధ్యాహ్నం, {name} గారు | |
 | `oc.greeting.evening` | Good evening, {name} | శుభ సాయంత్రం, {name} గారు | |
-| `oc.freshness.warn` | Availability last confirmed {when}. Your listing hides from search on {date}. | లభ్యత చివరగా {when} నిర్ధారించారు. {date}న మీ లిస్టింగ్ శోధనలో కనిపించదు. | |
-| `oc.freshness.hidden` | Your listing is hidden from search: availability is not confirmed recently. | మీ లిస్టింగ్ శోధనలో కనిపించడం లేదు: లభ్యత ఇటీవల నిర్ధారించలేదు. | |
+| `oc.bedsUpToDate` | Beds are up to date | బెడ్ల సమాచారం సరిగ్గా ఉంది | |
+| `oc.freshness.fresh` | Beds last confirmed on {date}. | బెడ్లను చివరిగా {date}న నిర్ధారించారు. | |
+| `oc.freshness.remind` | Beds last confirmed on {date}. Please check them: from {outOfDate}, people searching see “Availability may be out of date”. | బెడ్లను చివరిగా {date}న నిర్ధారించారు. దయచేసి వాటిని చూడండి: {outOfDate} నుండి వెతుకుతున్నవారికి “ఖాళీల సమాచారం పాతదై ఉండవచ్చు” అని కనిపిస్తుంది. | |
+| `oc.freshness.outOfDate` | Beds last confirmed on {date}, so people searching now see “Availability may be out of date”. Your listing leaves search results on {hides}. | బెడ్లను చివరిగా {date}న నిర్ధారించారు, అందుకే వెతుకుతున్నవారికి ఇప్పుడు “ఖాళీల సమాచారం పాతదై ఉండవచ్చు” అని కనిపిస్తోంది. {hides}న మీ లిస్టింగ్ సెర్చ్ ఫలితాల నుండి తొలగిపోతుంది. | |
+| `oc.freshness.hidden` | Your listing is not in search results because beds were last confirmed on {date}. Check your beds and tap “Beds are up to date” to bring it back. | బెడ్లను చివరిగా {date}న నిర్ధారించినందున మీ లిస్టింగ్ సెర్చ్ ఫలితాల్లో లేదు. బెడ్లను చూసి “బెడ్ల సమాచారం సరిగ్గా ఉంది” నొక్కితే మళ్లీ కనిపిస్తుంది. | |
+| `oc.freshness.never` | Your listing is not in search results because beds have not been confirmed yet. Check your beds and tap “Beds are up to date” to bring it back. | బెడ్లను ఇంకా నిర్ధారించనందున మీ లిస్టింగ్ సెర్చ్ ఫలితాల్లో లేదు. బెడ్లను చూసి “బెడ్ల సమాచారం సరిగ్గా ఉంది” నొక్కితే కనిపిస్తుంది. | |
+| `oc.waitlist.title` | Waiting for a bed | బెడ్ కోసం ఎదురుచూస్తున్నవారు | |
+| `oc.waitlist.help` | People who tapped “Notify me” on a full room type. You see a count only; you see who they are when they request to book. | నిండిన గది రకంపై “నాకు తెలియజేయండి” నొక్కినవారు. మీకు సంఖ్య మాత్రమే కనిపిస్తుంది; వారు బుక్ చేయమని అభ్యర్థించినప్పుడు వారెవరో తెలుస్తుంది. | |
+| `oc.waitlist.count` | {count} waiting | {count} మంది ఎదురుచూస్తున్నారు | |
 | `oc.confirmBeds` | Confirm {count} available beds | {count} ఖాళీ బెడ్లను నిర్ధారించండి | |
 | `oc.confirmed` | Thanks, availability confirmed. | ధన్యవాదాలు, లభ్యత నిర్ధారించబడింది. | |
 | `oc.kpi.occupancy` | Occupancy | నిండిన బెడ్లు | |
@@ -1181,6 +1190,15 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.le.findOnMap` | Find on map | మ్యాప్‌లో వెతకండి | |
 | `oc.le.usePin` | Use this pin | ఈ పిన్ ఉపయోగించండి | |
 | `oc.le.pinSet` | Map pin set | మ్యాప్ పిన్ పెట్టారు | |
+| `oc.le.transit` | Nearest metro, railway and bus | దగ్గరలోని మెట్రో, రైల్వే, బస్ | |
+| `oc.le.transitHelp` | Measured automatically from your location (up to 3 km). Confirm each one, or hide it if it is wrong: hidden points are never shown to people searching. | మీ లొకేషన్ నుండి ఆటోమేటిక్‌గా కొలిచాం (3 కి.మీ. వరకు). ప్రతిదాన్ని నిర్ధారించండి, తప్పైతే దాచండి: దాచినవి వెతుకుతున్నవారికి ఎప్పుడూ కనిపించవు. | |
+| `oc.le.transitNone` | No metro, railway or bus point within 3 km of your location. | మీ లొకేషన్‌కు 3 కి.మీ. లోపు మెట్రో, రైల్వే లేదా బస్ పాయింట్ లేదు. | |
+| `oc.le.transitConfirm` | Confirm | నిర్ధారించండి | |
+| `oc.le.transitHide` | Hide | దాచండి | |
+| `oc.le.transitShow` | Show again | మళ్లీ చూపించండి | |
+| `oc.le.transit.unreviewed` | Not checked yet | ఇంకా చూడలేదు | |
+| `oc.le.transit.confirmed` | Confirmed | నిర్ధారించారు | |
+| `oc.le.transit.hidden` | Hidden from your listing | మీ లిస్టింగ్ నుండి దాచారు | |
 | `oc.le.noPin` | No map pin yet. Search the address to set one. | ఇంకా మ్యాప్ పిన్ లేదు. చిరునామా వెతికి పెట్టండి. | |
 | `oc.le.noMatches` | No matching place found. Try the locality or a landmark. | సరిపోయే స్థలం కనిపించలేదు. ప్రాంతం లేదా గుర్తుతో ప్రయత్నించండి. | |
 | `oc.le.manager` | Name shown as manager | మేనేజర్‌గా చూపే పేరు | |
@@ -1690,6 +1708,24 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `signup.emailOptional` | Email (optional) | ఇమెయిల్ (ఐచ్ఛికం) | |
 | `signup.haveAccount` | Already have an account? | ఇప్పటికే ఖాతా ఉందా? | |
 | `signup.ownerEmailHelp` | We'll send a code and a link to this email. Your property shows in search once your mobile and email are both verified. | ఈ ఇమెయిల్‌కు కోడ్ మరియు లింక్ పంపుతాము. మీ మొబైల్ మరియు ఇమెయిల్ రెండూ ధృవీకరించిన తర్వాత మీ ప్రాపర్టీ శోధనలో కనిపిస్తుంది. | |
+| `auth.termsLink` | Terms | నిబంధనలు | |
+| `auth.privacyLink` | Privacy Policy | గోప్యతా విధానం | |
+| `auth.reason.verified` | Verified places | ధృవీకరించిన వసతులు | |
+| `auth.reason.availability` | Real availability | నిజమైన ఖాళీలు | |
+| `auth.reason.brokerage` | No brokerage | బ్రోకరేజ్ లేదు | |
+| `auth.choose.title` | How will you use NivasGo? | మీరు NivasGoను ఎలా ఉపయోగిస్తారు? | |
+| `auth.choose.tenant` | I'm looking for a place | నేను వసతి కోసం వెతుకుతున్నాను | |
+| `auth.choose.tenantText` | Find a bed, schedule visits and request to book. | బెడ్ వెతకండి, సందర్శనలు షెడ్యూల్ చేయండి, బుక్ చేయడానికి అభ్యర్థించండి. | |
+| `auth.choose.owner` | I own a property | నాకు ప్రాపర్టీ ఉంది | |
+| `auth.choose.ownerText` | List your property and run beds, residents and rent. | మీ ప్రాపర్టీని జత చేసి బెడ్లు, నివాసితులు, అద్దెను నిర్వహించండి. | |
+| `auth.choose.change` | Change | మార్చండి | |
+| `login.resendIn` | Send a new code in {seconds}s | {seconds} సె. తర్వాత కొత్త కోడ్ పంపవచ్చు | |
+| `auth.need.phone` | Enter your mobile number | మీ మొబైల్ నంబర్ నమోదు చేయండి | |
+| `auth.need.code` | Enter the 6-digit code | 6 అంకెల కోడ్ నమోదు చేయండి | |
+| `auth.need.name` | Enter your name | మీ పేరు నమోదు చేయండి | |
+| `auth.need.email` | Enter your email | మీ ఇమెయిల్ నమోదు చేయండి | |
+| `auth.need.password` | Enter your password | మీ పాస్‌వర్డ్ నమోదు చేయండి | |
+| `auth.need.terms` | Agree to the Terms to continue | కొనసాగడానికి నిబంధనలకు అంగీకరించండి | |
 | `auth.mobile` | Mobile | మొబైల్ | |
 | `auth.email` | Email | ఇమెయిల్ | |
 | `auth.emailLabel` | Email address | ఇమెయిల్ చిరునామా | |
@@ -1902,6 +1938,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `app.owner.more` | More | మరిన్ని | |
 | `app.owner.webConsole` | Open the web console | వెబ్ కన్సోల్ తెరవండి | |
 | `app.owner.webConsoleHelp` | Rooms, listing and photos, documents, team, reports and exports | గదులు, లిస్టింగ్ మరియు ఫోటోలు, పత్రాలు, బృందం, నివేదికలు మరియు ఎగుమతులు | |
+| `app.owner.listingHelp` | Property type, who can stay, electricity, food, visitor hours, transit points. Opens the web console. | ప్రాపర్టీ రకం, ఎవరు ఉండవచ్చు, కరెంట్, భోజనం, సందర్శకుల సమయం, రవాణా పాయింట్లు. వెబ్ కన్సోల్‌లో తెరుచుకుంటుంది. | |
 | `app.cctv.last` | Last check {date}: {working} of {total} cameras working | చివరి తనిఖీ {date}: {total} కెమెరాల్లో {working} పనిచేస్తున్నాయి | |
 | `app.cctv.total` | Cameras installed | అమర్చిన కెమెరాలు | |
 | `app.cctv.working` | Cameras working | పనిచేస్తున్న కెమెరాలు | |
@@ -1987,7 +2024,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `legal.terms.s2.h` | Your account | మీ ఖాతా | |
 | `legal.terms.s2.p` | One account belongs to one mobile number. You must be 18 or older, give true details and keep your login codes and password to yourself. Tell us at once if you think someone else used your account. You can download your data or ask us to delete your account at any time from Account. | ఒక ఖాతా ఒక మొబైల్ నంబర్‌కు చెందుతుంది. మీకు 18 ఏళ్లు నిండి ఉండాలి, నిజమైన వివరాలు ఇవ్వాలి, మీ లాగిన్ కోడ్‌లు మరియు పాస్‌వర్డ్‌ను ఎవరికీ చెప్పకూడదు. మీ ఖాతాను వేరొకరు వాడారని అనుమానిస్తే వెంటనే మాకు తెలియజేయండి. ఖాతా పేజీ నుంచి ఎప్పుడైనా మీ డేటాను డౌన్‌లోడ్ చేయవచ్చు లేదా ఖాతాను తొలగించమని అడగవచ్చు. | |
 | `legal.terms.s3.h` | Listings and availability | జాబితాలు మరియు లభ్యత | |
-| `legal.terms.s3.p` | Owners describe their properties and keep rooms, rent and photos up to date. Beds shown as Available come from the owner's own records of who lives where; owners must confirm them regularly, and a listing that is not confirmed for 7 days is hidden from search. A Verified badge means our team checked the documents listed with the badge and the reason; it is not a guarantee about the property. | యజమానులు తమ ఆస్తులను వివరిస్తారు, గదులు, అద్దె మరియు ఫోటోలను తాజాగా ఉంచుతారు. అందుబాటులో ఉన్నట్లు చూపే బెడ్‌లు ఎవరు ఎక్కడ ఉంటున్నారనే యజమాని స్వంత రికార్డుల నుంచి వస్తాయి; యజమానులు వాటిని తరచుగా నిర్ధారించాలి, 7 రోజులు నిర్ధారించని జాబితా శోధనలో దాచబడుతుంది. ధృవీకరించబడింది బ్యాడ్జ్ అంటే బ్యాడ్జ్‌తో చూపిన పత్రాలను మా బృందం కారణంతో సహా పరిశీలించింది; ఇది ఆస్తి గురించి హామీ కాదు. | |
+| `legal.terms.s3.p` | Owners describe their properties and keep rooms, rent and photos up to date. Beds shown as Available come from the owner's own records of who lives where; owners must confirm them regularly. When beds are not confirmed for 7 days, tenants see a warning that availability may be out of date; after 14 days the listing leaves search until the owner confirms again. A Verified badge means our team checked the documents listed with the badge and the reason; it is not a guarantee about the property. | యజమానులు తమ ఆస్తులను వివరిస్తారు, గదులు, అద్దె మరియు ఫోటోలను తాజాగా ఉంచుతారు. అందుబాటులో ఉన్నట్లు చూపే బెడ్‌లు ఎవరు ఎక్కడ ఉంటున్నారనే యజమాని స్వంత రికార్డుల నుంచి వస్తాయి; యజమానులు వాటిని తరచుగా నిర్ధారించాలి. 7 రోజులు బెడ్లను నిర్ధారించకపోతే, ఖాళీల సమాచారం పాతది కావచ్చని అద్దెదారులకు హెచ్చరిక కనిపిస్తుంది; 14 రోజుల తర్వాత యజమాని మళ్లీ నిర్ధారించే వరకు జాబితా శోధనలో కనిపించదు. ధృవీకరించబడింది బ్యాడ్జ్ అంటే బ్యాడ్జ్‌తో చూపిన పత్రాలను మా బృందం కారణంతో సహా పరిశీలించింది; ఇది ఆస్తి గురించి హామీ కాదు. | |
 | `legal.terms.s4.h` | Schedule visit and Request to book | సందర్శన షెడ్యూల్ మరియు బుకింగ్ అభ్యర్థన | |
 | `legal.terms.s4.p` | You can schedule a visit or send a request to book. The owner may accept, decline (with a reason) or propose a new time. When an owner accepts a request to book, the bed is held for you until the time shown, and a booking amount is due. The property's address and phone are shared with you only after the owner accepts; your mobile number is shared with the owner only then too. | మీరు సందర్శన షెడ్యూల్ చేయవచ్చు లేదా బుకింగ్ అభ్యర్థన పంపవచ్చు. యజమాని అంగీకరించవచ్చు, కారణంతో తిరస్కరించవచ్చు లేదా కొత్త సమయం సూచించవచ్చు. యజమాని బుకింగ్ అభ్యర్థనను అంగీకరించినప్పుడు, చూపిన సమయం వరకు బెడ్ మీ కోసం ఉంచబడుతుంది, బుకింగ్ మొత్తం చెల్లించాలి. యజమాని అంగీకరించిన తర్వాతే ఆస్తి చిరునామా మరియు ఫోన్ మీకు, మీ మొబైల్ నంబర్ యజమానికి పంచుకోబడతాయి. | |
 | `legal.terms.s5.h` | Payments | చెల్లింపులు | |
@@ -2061,7 +2098,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 | `booking_no_bed` | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. NivasGo యాప్‌లో వేరే బెడ్ ఎంచుకోండి లేదా తిరస్కరించండి. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 73 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 74 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -2077,6 +2114,8 @@ template approved by Meta. Settle the wording here before registering them.
 | `EMAIL_CHANGED_TE` | మీ NivasGo ఖాతాలోని ఇమెయిల్ మార్చబడింది. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి. | |
 | `PHONE_CHANGED_TE` | NivasGo: మీ ఖాతాలోని మొబైల్ నంబర్ {last4}తో ముగిసే నంబర్‌కు మార్చబడింది. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి. | |
 | `WA_OTP_TE` | {code} మీ ధృవీకరణ కోడ్. మీ భద్రత కోసం, ఈ కోడ్‌ను ఎవరితోనూ పంచుకోవద్దు. | |
+| `AVAILABILITY_OUT_OF_DATE_TE` | {property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే వెతుకుతున్నవారికి 'ఖాళీల సమాచారం పాతదై ఉండవచ్చు' అని కనిపిస్తోంది, త్వరలో లిస్టింగ్ సెర్చ్ నుండి తొలగిపోతుంది. {beds} బెడ్లు ఇంకా ఖాళీగా ఉంటే 'అవును' అని పంపండి, లేదా NivasGoలో మార్చండి. | |
+| `AVAILABILITY_HIDDEN_TE` | {property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే లిస్టింగ్ సెర్చ్ ఫలితాల్లో కనిపించడం లేదు. {beds} బెడ్లు ఇంకా ఖాళీగా ఉంటే, మళ్లీ కనిపించేలా 'అవును' అని పంపండి, లేదా NivasGoలో మార్చండి. | |
 | `CONSENT_TE` | NivasGo: {property}లో మీ నివాసం కోసం గోప్యతా నోటీసుకు అంగీకరించడానికి మీ కోడ్ {code}. పోలీసులు కోరే నివాసితుల రిజిస్టర్ కోసం PG మరియు NivasGo మీ పేరు, ఫోన్, మాస్క్ చేసిన ID, చిరునామా, అత్యవసర సంప్రదింపు వివరాలు ఉంచుతాయి. ఈ కోడ్‌ను మీ ముందున్న PG సిబ్బందికి మాత్రమే ఇవ్వండి. | |
 | `RENT_REMINDER_TE` | NivasGo: నమస్తే {name}, {property}లో మీ బాకీ అద్దె {amount}. దయచేసి యజమానికి చెల్లించండి. ఇప్పటికే చెల్లించి ఉంటే దీన్ని పట్టించుకోవద్దు. | |
 | `RENT_LINK_TE` | NivasGo: నమస్తే {name}, {property}లో మీ బాకీ అద్దె {amount}. UPI లేదా కార్డుతో సురక్షితంగా చెల్లించండి: {link} | |
@@ -2135,7 +2174,6 @@ template approved by Meta. Settle the wording here before registering them.
 | `PUSH_INTEGRATION_TEST_TE` | NivasGo పరీక్ష అలర్ట్. ఇది చదవగలిగితే, ఈ ఫోన్‌లో అలర్ట్‌లు పనిచేస్తున్నాయి. | |
 | `whatsapp.bot_reply` / whatsapp | {text} | |
 | `availability.weekly_check` / whatsapp | {property}: {beds} బెడ్లు ఖాళీగా చూపిస్తున్నాయి. సరైతే 'అవును' అని పంపండి. | |
-| `availability.out_of_date` / whatsapp | {property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే లిస్టింగ్ సెర్చ్‌లో కనిపించడం లేదు.  | |
 | `support.ack` / email_ses | మీ సందేశం మాకు అందింది. మీ టికెట్ నంబర్ {ref}. ఈ ఇమెయిల్‌కే సమాధానం ఇస్తాం; మళ్లీ రాస్తే ఈ నంబర్ చెప్పండి. | |
 | `support.ack` / sms_dlt | NivasGo: మీ సందేశం అందింది. మీ టికెట్ నంబర్ {ref}. ఈ నంబర్‌కే సమాధానం ఇస్తాం. | |
 | `system.test_email` / email_ses | ఇది NivasGo నుండి పరీక్ష ఇమెయిల్ ({env}). | |

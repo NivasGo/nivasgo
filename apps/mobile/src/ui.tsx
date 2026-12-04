@@ -24,6 +24,7 @@ export function Txt({
   style,
   numberOfLines,
   accessibilityRole,
+  testID,
 }: {
   children: ReactNode;
   weight?: Weight;
@@ -41,6 +42,8 @@ export function Txt({
   style?: StyleProp<TextStyle>;
   numberOfLines?: number;
   accessibilityRole?: "header" | "text" | "alert";
+  /** For device tests (Maestro). */
+  testID?: string;
 }) {
   const { locale } = useLocale();
   const tones = {
@@ -59,6 +62,7 @@ export function Txt({
       {...TEXT_SCALING}
       numberOfLines={numberOfLines}
       accessibilityRole={accessibilityRole}
+      testID={testID}
       style={[font(locale, weight, size), { color: tones[tone] }, style]}
     >
       {children}
