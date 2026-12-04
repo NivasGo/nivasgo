@@ -33,6 +33,8 @@ class WaitlistIn(BaseModel):
     sharing: int = Field(ge=1, le=12)
     ac: bool
     attached_bath: bool
+    rent_paise: int | None = Field(None, gt=0, description="The room type's rent as the listing shows it "
+                                   "(rooms with the same sharing/AC/bath can differ in rent). Omitted: any rent.")
 
 
 class WaitlistEntry(BaseModel):
@@ -43,13 +45,14 @@ class WaitlistEntry(BaseModel):
     sharing: int
     ac: bool
     attached_bath: bool
+    rent_paise: int | None
     notices_sent: int = Field(description="Notices sent so far (at most 3)")
     created_at: datetime
     expires_at: datetime = Field(description="60 days after it was made (or earlier, after the 3rd notice)")
 
 
 _ENTRY = """SELECT w.id, w.property_id, p.name AS property_name, p.slug AS property_slug, w.sharing, w.ac,
-                   w.attached_bath, w.notices_sent, w.created_at,
+                   w.attached_bath, w.rent_paise, w.notices_sent, w.created_at,
                    w.created_at + make_interval(days => 60) AS expires_at
             FROM room_waitlist w JOIN properties p ON p.id = w.property_id"""
 
@@ -62,23 +65,25 @@ def join_waitlist(body: WaitlistIn, user: CurrentUser = Depends(require(perm.WAI
     room = conn.execute(
         """SELECT count(*) FILTER (WHERE ba.status = 'available') AS available, count(*) AS beds
            FROM properties p JOIN bed_availability ba ON ba.property_id = p.id
-           WHERE p.id = %s AND p.listed AND ba.sharing = %s AND ba.ac = %s AND ba.attached_bath = %s""",
-        (body.property_id, body.sharing, body.ac, body.attached_bath)).fetchone()
+           WHERE p.id = %s AND p.listed AND ba.sharing = %s AND ba.ac = %s AND ba.attached_bath = %s
+             AND ba.status <> 'repair' AND (%s::bigint IS NULL OR ba.monthly_rent_paise = %s)""",
+        (body.property_id, body.sharing, body.ac, body.attached_bath, body.rent_paise, body.rent_paise)).fetchone()
     if not room or room["beds"] == 0:
         raise ApiError(404, "listing_not_found")
     if room["available"] > 0:
         raise ApiError(409, "beds_available")
     conn.execute(
-        """INSERT INTO room_waitlist (user_id, property_id, sharing, ac, attached_bath) VALUES (%s, %s, %s, %s, %s)
-           ON CONFLICT (user_id, property_id, sharing, ac, attached_bath) DO UPDATE
+        """INSERT INTO room_waitlist (user_id, property_id, sharing, ac, attached_bath, rent_paise)
+           VALUES (%s, %s, %s, %s, %s, %s)
+           ON CONFLICT ON CONSTRAINT room_waitlist_one_per_room_type DO UPDATE
                SET created_at = now(), notices_sent = 0, was_available = false, last_notified_at = NULL
                WHERE room_waitlist.created_at <= now() - make_interval(days => 60)
                   OR room_waitlist.notices_sent >= 3""",
-        (user.id, body.property_id, body.sharing, body.ac, body.attached_bath))
+        (user.id, body.property_id, body.sharing, body.ac, body.attached_bath, body.rent_paise))
     return conn.execute(
         _ENTRY + " WHERE w.user_id = %s AND w.property_id = %s AND w.sharing = %s AND w.ac = %s "
-                 "AND w.attached_bath = %s",
-        (user.id, body.property_id, body.sharing, body.ac, body.attached_bath)).fetchone()
+                 "AND w.attached_bath = %s AND w.rent_paise IS NOT DISTINCT FROM %s",
+        (user.id, body.property_id, body.sharing, body.ac, body.attached_bath, body.rent_paise)).fetchone()
 
 
 @router.get("/waitlist", response_model=list[WaitlistEntry])
@@ -105,7 +110,8 @@ def notify_when_beds_open(conn: psycopg.Connection) -> int:
                   coalesce(pv.last_verified_at > now() - make_interval(days => %(fresh)s), false) AS fresh,
                   (SELECT count(*) FROM bed_availability ba
                    WHERE ba.property_id = w.property_id AND ba.sharing = w.sharing AND ba.ac = w.ac
-                     AND ba.attached_bath = w.attached_bath AND ba.status = 'available') AS available
+                     AND ba.attached_bath = w.attached_bath AND ba.status = 'available'
+                     AND (w.rent_paise IS NULL OR ba.monthly_rent_paise = w.rent_paise)) AS available
            FROM room_waitlist w JOIN properties p ON p.id = w.property_id
            JOIN property_vacancy pv ON pv.property_id = p.id
            WHERE p.listed AND """ + ACTIVE,
