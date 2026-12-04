@@ -6,7 +6,9 @@
 //                                                    (add --no-build to reuse the last web/admin build)
 //
 // CI runs the full e2e suite; locally run only the specs you changed, one per command.
-// - A lock file (.test-run.lock) makes a second run refuse to start while one is running.
+// - A lock file makes a second run refuse to start while one is running. It is one lock per machine, kept
+//   in the git common directory, so runs from different worktrees (which share the Docker stack) never
+//   overlap. Add --wait-lock=<minutes> to wait for a running test to finish instead of refusing.
 // - Before a run: leftover servers on the test ports are stopped, Mailpit is emptied and the database is
 //   reset (API: conftest recreates nivasgo_test; e2e: seed --reset).
 // - Every step has a time limit, and a step that prints nothing for 10 minutes is stopped. On a failure or
@@ -21,11 +23,16 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const LOCK = join(ROOT, ".test-run.lock");
+// One lock for every worktree of this repository: they all share the "nivasgo" Docker Compose project.
+function commonDir() {
+  const r = spawnSync("git", ["rev-parse", "--git-common-dir"], { cwd: ROOT, encoding: "utf8" });
+  return r.status === 0 && r.stdout.trim() ? resolve(ROOT, r.stdout.trim()) : ROOT;
+}
+const LOCK = join(commonDir(), "nivasgo-test-run.lock");
 const RUNS = join(ROOT, ".test-runs");
 const MIN = 60_000;
 const SILENCE_LIMIT = 10 * MIN;
@@ -34,7 +41,10 @@ const MAILPIT = process.env.E2E_MAILPIT_URL ?? "http://localhost:8125";
 const COMPOSE = ["compose", "-f", "infra/docker-compose.yml"];
 const isWindows = process.platform === "win32";
 
-const [kind, ...rest] = process.argv.slice(2);
+const [kind, ...args] = process.argv.slice(2);
+const waitArg = args.find((a) => a.startsWith("--wait-lock="));
+const WAIT_LOCK_MIN = waitArg ? Number(waitArg.split("=")[1]) || 0 : 0;
+const rest = args.filter((a) => a !== waitArg);
 if (!["api", "e2e"].includes(kind) || (kind === "e2e" && !rest.some((a) => a.endsWith(".ts")))) {
   console.error(
     "usage: node scripts/local-test.mjs api [pytest args] | e2e <spec.ts> [--no-build]",
@@ -52,7 +62,13 @@ function alive(pid) {
   }
 }
 
+function sleepSync(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
 function takeLock() {
+  const giveUpAt = Date.now() + WAIT_LOCK_MIN * MIN;
+  let lastNote = 0;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const fd = openSync(LOCK, "wx");
@@ -69,6 +85,18 @@ function takeLock() {
         held = JSON.parse(readFileSync(LOCK, "utf8"));
       } catch {
         /* unreadable: treat as stale */
+      }
+      if (held.pid && alive(held.pid) && Date.now() < giveUpAt) {
+        if (Date.now() - lastNote > 2 * MIN) {
+          console.log(
+            `Waiting for another test run (pid ${held.pid}, ${held.kind}, started ${held.started}); ` +
+              `giving up at ${new Date(giveUpAt).toISOString()}.`,
+          );
+          lastNote = Date.now();
+        }
+        sleepSync(30_000);
+        attempt--; // keep waiting until the run ends or the time limit passes
+        continue;
       }
       if (held.pid && alive(held.pid)) {
         console.error(
