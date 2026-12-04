@@ -20,8 +20,9 @@ from uuid import UUID, uuid4
 
 import psycopg
 
+from app import permissions as perm
 from app import storage
-from app.auth import ANY_OPERATOR_USER, OPS, CurrentUser, audit, authorize, load_property
+from app.auth import CurrentUser, audit, authorize, load_property
 from app.config import settings
 from app.errors import ApiError
 from app.photos import InvalidImage, process_image, sniff
@@ -35,25 +36,27 @@ DOCS = frozenset({"application/pdf", "image/jpeg", "image/png"})
 class PurposeRule:
     content_types: frozenset[str]
     max_bytes: int
-    roles: tuple[str, ...]
+    permission: str      # who may upload it
     target: str          # 'property' | 'resident'
     photo: bool          # goes through the public-photo pipeline (moderation, CDN)
-    read_roles: tuple[str, ...] = ()  # who may read the private file (besides platform reviewers)
+    read_permission: str | None = None  # who may read the private file (besides platform reviewers)
+    any_listed_property: bool = False   # review photos: any listed PG, not one the uploader works for
 
 
 PURPOSES: dict[str, PurposeRule] = {
-    "listing_photo": PurposeRule(IMAGES, 15 * MB, ("owner", "warden"), "property", photo=True),
-    "review_photo": PurposeRule(IMAGES, 10 * MB, ("tenant",), "property", photo=True),
-    "compliance_doc": PurposeRule(DOCS, 10 * MB, ("owner",), "property", photo=False, read_roles=OPS),
-    "cctv_photo": PurposeRule(frozenset({"image/jpeg", "image/png"}), 10 * MB, OPS, "property", photo=False,
-                              read_roles=OPS),
-    "id_document": PurposeRule(DOCS, 5 * MB, OPS, "resident", photo=False, read_roles=OPS),
+    "listing_photo": PurposeRule(IMAGES, 15 * MB, perm.PROPERTIES_MANAGE, "property", photo=True),
+    "review_photo": PurposeRule(IMAGES, 10 * MB, perm.REVIEWS_WRITE, "property", photo=True,
+                                any_listed_property=True),
+    "compliance_doc": PurposeRule(DOCS, 10 * MB, perm.COMPLIANCE_MANAGE, "property", photo=False,
+                                  read_permission=perm.COMPLIANCE_RECORD),
+    "cctv_photo": PurposeRule(frozenset({"image/jpeg", "image/png"}), 10 * MB, perm.COMPLIANCE_RECORD, "property",
+                              photo=False, read_permission=perm.COMPLIANCE_RECORD),
+    "id_document": PurposeRule(DOCS, 5 * MB, perm.RESIDENTS_MANAGE, "resident", photo=False,
+                               read_permission=perm.RESIDENTS_READ),
     # Evidence for a deposit deduction at move-out (private; EXIF stripped like CCTV photos).
-    "deduction_photo": PurposeRule(frozenset({"image/jpeg", "image/png"}), 10 * MB, OPS, "property", photo=False,
-                                   read_roles=OPS),
+    "deduction_photo": PurposeRule(frozenset({"image/jpeg", "image/png"}), 10 * MB, perm.RESIDENTS_MANAGE,
+                                   "property", photo=False, read_permission=perm.RESIDENTS_READ),
 }
-# Platform staff who may read private files for verification (TOTP-verified sessions only).
-REVIEWER_ROLES = ("platform_admin", "moderator", "support")
 ID_DOC_KINDS = ("passport", "voter_id", "driving_licence", "pan", "aadhaar_masked")
 
 
@@ -61,7 +64,7 @@ def _target_operator(conn, user: CurrentUser, rule: PurposeRule, property_id, re
     if rule.target == "property":
         if property_id is None:
             raise ApiError(422, "validation_failed", "property_id is required for this purpose")
-        if "tenant" in rule.roles:  # reviews: any listed property
+        if rule.any_listed_property:  # reviews: any listed property
             row = conn.execute("SELECT operator_id FROM properties WHERE id = %s AND listed", (property_id,)).fetchone()
             if not row:
                 raise ApiError(404, "property_not_found")
@@ -80,7 +83,7 @@ def create_upload(conn: psycopg.Connection, user: CurrentUser, *, purpose: str, 
                   property_id: UUID | None = None, resident_id: UUID | None = None,
                   doc_kind: str | None = None, x_operator_id: UUID | None = None) -> dict:
     rule = PURPOSES[purpose]
-    user = authorize(user, rule.roles, x_operator_id)
+    user = authorize(user, rule.permission, x_operator_id)
     if content_type not in rule.content_types:
         raise ApiError(422, "upload_type_not_allowed")
     if size_bytes > rule.max_bytes:
@@ -235,14 +238,15 @@ def read_private_file(conn: psycopg.Connection, user: CurrentUser, upload_id: UU
         raise ApiError(404, "file_not_found")  # public photos are served by the CDN, not here
     rule = PURPOSES[purpose]
     allowed = False
-    for roles in (rule.read_roles, REVIEWER_ROLES if purpose != "id_document" else ()):
-        if not roles:
+    # The operator's people with the read permission; platform reviewers (TOTP) for everything but ID documents.
+    for permission in (rule.read_permission, perm.FILES_REVIEW if purpose != "id_document" else None):
+        if not permission:
             continue
         try:
-            as_role = authorize(user, roles)
+            acting = authorize(user, permission)
         except ApiError:
             continue
-        if as_role.role in REVIEWER_ROLES or upload["operator_id"] in as_role.operator_ids:
+        if acting.scope == perm.PLATFORM or upload["operator_id"] in acting.operator_ids:
             allowed = True
             break
     if not allowed:
@@ -278,5 +282,5 @@ def attach_check(conn: psycopg.Connection, upload_id: UUID, purpose: str, proper
         raise ApiError(409, "conflict", "Upload already attached")
 
 
-__all__ = ["ANY_OPERATOR_USER", "PURPOSES", "approve_photo", "attach_check", "complete_upload", "create_upload",
+__all__ = ["PURPOSES", "approve_photo", "attach_check", "complete_upload", "create_upload",
            "public_photo_url", "read_private_file", "reject_photo"]

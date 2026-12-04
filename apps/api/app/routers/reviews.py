@@ -15,7 +15,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from app import requests as rq
-from app.auth import OPS, CurrentUser, audit, load_property, require
+from app.auth import CurrentUser, audit, load_property, require
 from app.db import get_conn
 from app.errors import ApiError
 from app.flags import require_flag
@@ -78,7 +78,7 @@ def _eligible(conn, user: CurrentUser, stay_id: UUID | None = None) -> list[dict
 
 
 @router.get("/me/reviewable-stays", response_model=list[ReviewableStay])
-def reviewable_stays(user: CurrentUser = Depends(require("tenant")),
+def reviewable_stays(user: CurrentUser = Depends(require("reviews.write")),
                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Stays you can review now (you lived there 30+ days, or moved out in the last 12 months)."""
     return [{**r, "stayed_from": r["move_in_date"], "stayed_until": r["move_out_date"],
@@ -116,7 +116,7 @@ class MyReview(BaseModel):
 
 
 @router.post("/reviews", status_code=201, response_model=MyReview)
-def write_review(body: ReviewIn, user: CurrentUser = Depends(require("tenant")),
+def write_review(body: ReviewIn, user: CurrentUser = Depends(require("reviews.write")),
                  conn: psycopg.Connection = Depends(get_conn, scope="function")):
     require_flag(conn, "reviews.writing")
     rows = _eligible(conn, user, body.stay_id)
@@ -150,7 +150,7 @@ def write_review(body: ReviewIn, user: CurrentUser = Depends(require("tenant")),
 
 
 @router.get("/me/reviews", response_model=list[MyReview])
-def my_reviews(user: CurrentUser = Depends(require("tenant")),
+def my_reviews(user: CurrentUser = Depends(require("reviews.write")),
                conn: psycopg.Connection = Depends(get_conn, scope="function")):
     return conn.execute(
         """SELECT rv.*, rv.status::text AS status, p.name AS property, p.slug FROM reviews rv
@@ -159,7 +159,7 @@ def my_reviews(user: CurrentUser = Depends(require("tenant")),
 
 
 @router.delete("/reviews/{review_id}", status_code=204)
-def delete_my_review(review_id: UUID, user: CurrentUser = Depends(require("tenant")),
+def delete_my_review(review_id: UUID, user: CurrentUser = Depends(require("reviews.write")),
                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Withdraw your review (it disappears from the listing at once)."""
     cur = conn.execute(
@@ -243,7 +243,7 @@ class OwnerReviewPage(Page[OwnerReview]):
 
 @router.get("/properties/{property_id}/reviews", response_model=OwnerReviewPage)
 def property_reviews(property_id: UUID, page: PageParams = Depends(page_params),
-                     user: CurrentUser = Depends(require(*OPS)),
+                     user: CurrentUser = Depends(require("reviews.read")),
                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Published reviews of your PG (and ones you flagged), newest first."""
     load_property(conn, user, property_id)
@@ -279,7 +279,7 @@ class FlagIn(BaseModel):
 
 
 @router.put("/owner/reviews/{review_id}/reply", response_model=OwnerReview)
-def reply_to_review(review_id: UUID, body: ReplyIn, user: CurrentUser = Depends(require("owner")),
+def reply_to_review(review_id: UUID, body: ReplyIn, user: CurrentUser = Depends(require("reviews.reply")),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """One public reply per review (replacing it keeps the latest). No contact details."""
     row = _owner_review(conn, user, review_id)
@@ -295,7 +295,7 @@ def reply_to_review(review_id: UUID, body: ReplyIn, user: CurrentUser = Depends(
 
 
 @router.post("/owner/reviews/{review_id}/flag", response_model=OwnerReview)
-def flag_review(review_id: UUID, body: FlagIn, user: CurrentUser = Depends(require("owner")),
+def flag_review(review_id: UUID, body: FlagIn, user: CurrentUser = Depends(require("reviews.reply")),
                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Ask moderators to look again (false claims, personal data). The review stays up meanwhile."""
     _owner_review(conn, user, review_id)
@@ -318,7 +318,7 @@ class ModerationPage(Page[ModerationReview]):
 
 @router.get("/admin/reviews", response_model=ModerationPage, tags=["admin"])
 def review_queue(state: Literal["pending", "flagged"] = "pending", page: PageParams = Depends(page_params),
-                 user: CurrentUser = Depends(require("platform_admin", "moderator")),
+                 user: CurrentUser = Depends(require("reviews.moderate")),
                  conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Reviews waiting for a decision (oldest first), or published ones an owner flagged."""
     after = decode_cursor(page.cursor, scope=f"review_queue:{state}")
@@ -345,7 +345,7 @@ class DecisionIn(BaseModel):
 
 @router.post("/admin/reviews/{review_id}/decision", response_model=ModerationReview, tags=["admin"])
 def moderate_review(review_id: UUID, body: DecisionIn,
-                    user: CurrentUser = Depends(require("platform_admin", "moderator")),
+                    user: CurrentUser = Depends(require("reviews.moderate")),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     row = conn.execute("SELECT * FROM reviews WHERE id = %s FOR UPDATE", (review_id,)).fetchone()
     if not row:
