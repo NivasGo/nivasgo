@@ -1135,7 +1135,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `bookings.payOnline` | Pay {amount} booking amount | {amount} బుకింగ్ మొత్తం చెల్లించండి | |
 | `bookings.payOnlineNote` | UPI, cards or net banking. It goes straight to the owner's bank account and is adjusted against your first month's rent. | UPI, కార్డులు లేదా నెట్ బ్యాంకింగ్. డబ్బు నేరుగా యజమాని బ్యాంక్ ఖాతాకు వెళ్తుంది, మీ మొదటి నెల అద్దెలో సర్దుబాటు అవుతుంది. | |
 | `bookings.paidOnline` | Booking amount {amount} paid online. | బుకింగ్ మొత్తం {amount} ఆన్‌లైన్‌లో చెల్లించారు. | |
-| `bookings.refunding` | Refund of {amount} is on its way to the account you paid from (3–7 working days). | {amount} వాపసు మీరు చెల్లించిన ఖాతాకు వస్తోంది (3–7 పని దినాలు). | |
+| `bookings.refunding` | Refund of {amount} is on its way to the account you paid from ({refundDays}). | {amount} వాపసు మీరు చెల్లించిన ఖాతాకు వస్తోంది ({refundDays}). | |
 | `bookings.refunded` | {amount} refunded to the account you paid from. | {amount} మీరు చెల్లించిన ఖాతాకు వాపసు చేశాం. | |
 | `payment.title` | Payment | చెల్లింపు | |
 | `payment.confirming` | Confirming your payment with the bank… | బ్యాంక్‌తో మీ చెల్లింపును నిర్ధారిస్తున్నాం… | |
@@ -1858,7 +1858,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `legal.refunds.s2.h` | When you get it back in full | పూర్తిగా ఎప్పుడు తిరిగి వస్తుంది | |
 | `legal.refunds.s2.p` | If the owner declines or cancels after you paid; if your payment arrives after the hold ended; or if you cancel before moving in. Refunds are started automatically and you are told the reason. | మీరు చెల్లించిన తర్వాత యజమాని తిరస్కరిస్తే లేదా రద్దు చేస్తే; హోల్డ్ ముగిసిన తర్వాత మీ చెల్లింపు అందితే; లేదా చేరే ముందు మీరు రద్దు చేస్తే. వాపసులు స్వయంచాలకంగా ప్రారంభమవుతాయి, కారణం మీకు తెలియజేయబడుతుంది. | |
 | `legal.refunds.s3.h` | How long it takes | ఎంత సమయం పడుతుంది | |
-| `legal.refunds.s3.p` | Refunds go back to the same payment method. Banks and the payment gateway usually take 5 to 7 working days to show it in your account. | వాపసులు అదే చెల్లింపు పద్ధతికి తిరిగి వెళ్తాయి. మీ ఖాతాలో కనిపించడానికి బ్యాంకులు మరియు చెల్లింపు గేట్‌వే సాధారణంగా 5 నుంచి 7 పని దినాలు తీసుకుంటాయి. | |
+| `legal.refunds.s3.p` | Refunds go back to the same payment method. Banks and the payment gateway usually take {refundDays} to show it in your account. | వాపసులు అదే చెల్లింపు పద్ధతికి తిరిగి వెళ్తాయి. మీ ఖాతాలో కనిపించడానికి బ్యాంకులు మరియు చెల్లింపు గేట్‌వే సాధారణంగా {refundDays} తీసుకుంటాయి. | |
 | `legal.refunds.s4.h` | Rent and deposit | అద్దె మరియు డిపాజిట్ | |
 | `legal.refunds.s4.p` | Rent and the security deposit are agreed between you and the owner. NivasGo does not hold deposits. At move-out the owner records the refund and every deduction with its reason, and you can see them in NivasGo. | అద్దె మరియు సెక్యూరిటీ డిపాజిట్ మీకు మరియు యజమానికి మధ్య అంగీకరించబడతాయి. NivasGo డిపాజిట్లను ఉంచుకోదు. వెళ్లిపోయేటప్పుడు యజమాని వాపసును మరియు ప్రతి కోతను కారణంతో నమోదు చేస్తారు, మీరు వాటిని NivasGoలో చూడవచ్చు. | |
 | `legal.refunds.s5.h` | If something is wrong | ఏదైనా తప్పు జరిగితే | |

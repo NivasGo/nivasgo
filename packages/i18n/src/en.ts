@@ -1247,7 +1247,7 @@ export const en = {
     "UPI, cards or net banking. It goes straight to the owner's bank account and is adjusted against your first month's rent.",
   "bookings.paidOnline": "Booking amount {amount} paid online.",
   "bookings.refunding":
-    "Refund of {amount} is on its way to the account you paid from (3–7 working days).",
+    "Refund of {amount} is on its way to the account you paid from ({refundDays}).",
   "bookings.refunded": "{amount} refunded to the account you paid from.",
   "payment.title": "Payment",
   "payment.confirming": "Confirming your payment with the bank…",
@@ -2052,7 +2052,7 @@ export const en = {
     "If the owner declines or cancels after you paid; if your payment arrives after the hold ended; or if you cancel before moving in. Refunds are started automatically and you are told the reason.",
   "legal.refunds.s3.h": "How long it takes",
   "legal.refunds.s3.p":
-    "Refunds go back to the same payment method. Banks and the payment gateway usually take 5 to 7 working days to show it in your account.",
+    "Refunds go back to the same payment method. Banks and the payment gateway usually take {refundDays} to show it in your account.",
   "legal.refunds.s4.h": "Rent and deposit",
   "legal.refunds.s4.p":
     "Rent and the security deposit are agreed between you and the owner. NivasGo does not hold deposits. At move-out the owner records the refund and every deduction with its reason, and you can see them in NivasGo.",
