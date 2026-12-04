@@ -74,6 +74,24 @@ template stays on the list, for logged-in people only. `app_waitlist.code` is th
 opt-in (DLT content type: service-implicit, like OTPs). Email-only templates (`app_waitlist.confirm`,
 `admin.support_flood`) need no registration.
 
+### 3.1b Owner tools (#75): availability freshness, re-register and new
+
+The listing now leaves search at 14 days (VACANCY_HIDE_DAYS), not 7, so the 7-day message no longer says it is
+hidden. WhatsApp only (no SMS, so no DLT entry); Meta category Utility.
+
+| Event                      | Channels | Languages | Provider id(s) in catalog.py                                                             | Old text (part)                          | New text (part)                                                                                                                          | Status               |
+| -------------------------- | -------- | --------- | ---------------------------------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `availability.out_of_date` | whatsapp | en, te    | `PLACEHOLDER_availability_out_of_date_v2` (was `..._v1`; if v1 was submitted, retire it) | "…so the listing is hidden from search." | "…so people searching see 'Availability may be out of date' and the listing will soon leave search." (te: `AVAILABILITY_OUT_OF_DATE_TE`) | register v2 (not v1) |
+
+New, WhatsApp only:
+
+| Event                 | Channels                  | Languages | Provider id(s) in catalog.py         | Text                                                                                                                                                                                                                                            | Variables            | Status   |
+| --------------------- | ------------------------- | --------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- |
+| `availability.hidden` | whatsapp (no SMS, no DLT) | en, te    | `PLACEHOLDER_availability_hidden_v1` | "{property}: beds were last confirmed {days} days ago, so the listing is no longer in search results. Reply 'yes' if {beds} beds are still available to bring it back, or update them in NivasGo." (te: `AVAILABILITY_HIDDEN_TE` in catalog.py) | property, days, beds | register |
+
+`availability.hidden`: owners and wardens, once a week while a listing with available beds is out of search
+(14+ days without a confirmation). Meta category Utility.
+
 ### 3.2 New: register
 
 | Event               | Channels                                         | Languages | Provider id(s) in catalog.py                                                  | Variables                  | Status   |

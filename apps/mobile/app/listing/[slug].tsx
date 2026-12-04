@@ -1,5 +1,11 @@
-import { getListing } from "@nivasgo/api-client";
-import { typeWho } from "@/ListingCard";
+import {
+  getListing,
+  joinWaitlist,
+  problemCode,
+  type ListingDetail,
+  type ReviewSummary,
+  type RoomType,
+} from "@nivasgo/api-client";
 import {
   bedsAvailableText,
   errorMessage,
@@ -7,12 +13,12 @@ import {
   formatDayMonth,
   formatDistance,
   formatPaise,
-  freshnessText,
   listText,
+  type Locale,
   type MessageKey,
 } from "@nivasgo/i18n";
 import { router, useLocalSearchParams } from "expo-router";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   FlatList,
   Image,
@@ -24,15 +30,29 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { publicApi, useApi } from "@/data";
+import { Icon, type IconName } from "@/Icon";
+import { roomTypeText, transitText, typeWho } from "@/listing-text";
 import { useLocale } from "@/locale";
+import { daysSince, firstOpenRoom, istDayKey, menuDays, roomKey, type DayKey } from "@/search-core";
+import { useSession } from "@/session";
+import { Sheet } from "@/Sheet";
 import { useShortlisted } from "@/shortlist";
 import { color, tokens } from "@/theme";
-import { Button, StateView, Txt, styles as ui } from "@/ui";
+import { Button, StateView, Txt } from "@/ui";
+
+const MEALS = ["breakfast", "lunch", "dinner"] as const;
+const ASPECTS = [
+  ["safety", "review.safety"],
+  ["cleanliness", "review.cleanliness"],
+  ["food", "review.food"],
+  ["owner_warden", "review.ownerWarden"],
+  ["value", "review.value"],
+] as const;
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View style={s.section}>
-      <Txt weight="bold" size="h3" accessibilityRole="header">
+      <Txt size="h2" accessibilityRole="header">
         {title}
       </Txt>
       {children}
@@ -40,14 +60,21 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-// Listing (docs/design/screens/tenant/Listing.dc.html). Visit and booking actions arrive in phase 4.
+/**
+ * Listing, following the approved web listing (docs/design/screens/web/Listing.dc.html,
+ * apps/web/src/app/listing/[slug]/page.tsx) at phone width: photo carousel; title block; key facts grid;
+ * "Choose a room" cards (Select, Notify me on a full room); safety and verification; food with today
+ * highlighted; residents' scores; a sticky bottom bar with the selected room's price and Request to book, which
+ * opens the cost sheet (the web booking panel's breakdown: monthly rent, deposit, total before move-in, split).
+ */
 export default function ListingScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const { locale, tr } = useLocale();
-  const { width } = useWindowDimensions();
   const q = useApi(() => getListing({ client: publicApi, path: { slug } }), `listing:${slug}`);
   const l = q.data;
   const shortlist = useShortlisted(l?.id);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [costOpen, setCostOpen] = useState(false);
 
   if (q.loading && !l) return <StateView state="loading" />;
   if (!l)
@@ -67,21 +94,26 @@ export default function ListingScreen() {
       </SafeAreaView>
     );
 
-  const place = locale === "te" && l.locality_te ? l.locality_te : l.locality;
+  const selected = picked ?? firstOpenRoom(l.rooms);
+  const room = l.rooms[selected];
+  const canBook = !!room && l.fresh && (room.available_beds ?? 0) > 0;
+  const updatedDays = daysSince(l.availability_updated_at ?? l.last_verified_at, new Date());
+  const bedsUpdated =
+    updatedDays == null
+      ? null
+      : updatedDays === 0
+        ? tr("listing.bedsUpdated.today")
+        : updatedDays === 1
+          ? tr("listing.bedsUpdated.yesterday")
+          : tr("listing.bedsUpdated.days", { days: updatedDays });
+  const includesText = l.rent_includes.length
+    ? listText(
+        locale,
+        l.rent_includes.map((x) => tr(`include.${x}` as MessageKey)),
+      )
+    : null;
+  const locality = locale === "te" && l.locality_te ? l.locality_te : l.locality;
   const city = locale === "te" ? l.city_te : l.city;
-  const roomText = (r: { sharing: number; ac: boolean; attached_bath: boolean }) =>
-    [
-      r.sharing === 1 ? tr("sharing.single") : tr("sharing.n", { n: r.sharing }),
-      r.ac ? tr("room.ac") : tr("room.nonAc"),
-      r.attached_bath ? tr("room.attachedBath") : tr("room.commonBath"),
-    ].join(" · ");
-  const meals = l.meals.map((m) => tr(`meal.${m}`));
-  const rules = [
-    ...(l.gate_closes_at ? [tr("rule.gate", { time: formatClock(l.gate_closes_at) })] : []),
-    tr("rule.notice", { days: l.notice_days }),
-    ...(l.visitors_until ? [tr("rule.visitors", { time: formatClock(l.visitors_until) })] : []),
-    ...l.house_rules.map((r) => tr(`rule.${r}` as MessageKey)),
-  ];
 
   return (
     <SafeAreaView style={s.screen} edges={["top", "bottom"]}>
@@ -90,216 +122,797 @@ export default function ListingScreen() {
           accessibilityRole="button"
           accessibilityLabel={tr("nav.home")}
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-          style={s.back}
+          style={s.square}
         >
           <Txt size="h3">‹</Txt>
         </Pressable>
         <Txt weight="semibold" numberOfLines={1} style={{ flex: 1 }}>
           {l.name}
         </Txt>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={tr(shortlist.saved ? "shortlist.removeNamed" : "shortlist.addNamed", {
+            name: l.name,
+          })}
+          onPress={shortlist.toggle}
+          disabled={shortlist.busy}
+          style={s.square}
+        >
+          <Txt size="h3" tone={shortlist.saved ? "accent" : "ink"}>
+            {shortlist.saved ? "♥" : "♡"}
+          </Txt>
+        </Pressable>
       </View>
-      <ScrollView>
-        {l.photos.length > 0 ? (
-          <FlatList
-            horizontal
-            pagingEnabled
-            data={l.photos}
-            keyExtractor={(p) => p.url}
-            showsHorizontalScrollIndicator={false}
-            renderItem={({ item, index }) => (
-              <Image
-                source={{ uri: item.url }}
-                style={{ width, height: 240, backgroundColor: color["surface-subtle"] }}
-                accessibilityLabel={`${tr("listing.photoAlt", { label: tr(`photo.label.${item.label}` as MessageKey), name: l.name })} (${index + 1}/${l.photos.length})`}
-              />
-            )}
-          />
-        ) : (
-          <View style={[s.noPhoto, { width }]}>
-            <Txt tone="muted">{tr("card.noPhoto")}</Txt>
-          </View>
-        )}
+      <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
+        <Carousel listing={l} />
 
         <View style={s.body}>
-          <View style={{ gap: 4 }}>
+          <View style={{ gap: 6 }}>
             <Txt size="label" tone="accent">
               {typeWho(locale, l)}
             </Txt>
-            <Txt size="h1" accessibilityRole="header">
+            <Txt size="h1" accessibilityRole="header" testID="listing-title">
               {l.name}
             </Txt>
             {l.verified && (
-              <View style={ui.badge}>
-                <Txt size="label" weight="semibold" tone="primary">
-                  {tr("verified")}
+              <View style={s.badge}>
+                <Txt size="label">{tr("verified")}</Txt>
+              </View>
+            )}
+            <Txt tone="muted">
+              {locality}, {city}
+            </Txt>
+            {l.transit[0] && (
+              <View style={s.line}>
+                <Icon name={l.transit[0].mode} size={16} tint={color["ink-muted"]} />
+                <Txt tone="muted" style={{ flexShrink: 1 }}>
+                  {transitText(locale, l.transit[0])}
                 </Txt>
               </View>
             )}
-            <Txt tone="secondary">
-              {tr(`audience.${l.gender_policy}`)} · {place}, {city}
-            </Txt>
-            {l.rent_from_paise != null && (
-              <Txt size="h3" weight="bold">
-                {formatPaise(l.rent_from_paise)}
-                <Txt tone="muted"> {tr("listing.perBedMonth")}</Txt>
+            {l.reviews && (
+              <Txt>
+                <Txt tone="accent">★ </Txt>
+                {tr(l.reviews.count === 1 ? "review.ratingLineOne" : "review.ratingLine", {
+                  rating: l.reviews.rating.toFixed(1),
+                  count: l.reviews.count,
+                })}
               </Txt>
             )}
-            {l.fresh ? (
-              <Txt weight="medium" tone="available">
-                {bedsAvailableText(locale, l.available_beds)}
-                {l.last_verified_at ? ` · ${freshnessText(locale, l.last_verified_at)}` : ""}
+            {l.fresh && bedsUpdated ? (
+              <Txt weight="semibold" tone="available">
+                {bedsUpdated}
               </Txt>
             ) : (
-              <View style={s.warn}>
-                <Txt weight="semibold" tone="warn">
-                  {tr("listing.stale.title")}
-                </Txt>
-                <Txt size="small" tone="warn">
-                  {tr("listing.stale.body")}
-                </Txt>
-              </View>
-            )}
-          </View>
-
-          <Section title={tr("tab.rooms")}>
-            {l.rooms.map((r, i) => (
-              <View key={i} style={s.room}>
-                <View style={{ flex: 1 }}>
-                  <Txt>{roomText(r)}</Txt>
-                  <Txt size="small" tone="muted">
-                    {tr("rooms.deposit")}: {formatPaise(r.deposit_paise)}
-                  </Txt>
-                </View>
-                <View style={{ alignItems: "flex-end" }}>
-                  <Txt weight="semibold">{formatPaise(r.rent_paise)}</Txt>
-                  <Txt size="small" tone={r.available_beds ? "available" : "muted"}>
-                    {r.available_beds == null
-                      ? tr("rooms.notConfirmed")
-                      : r.available_beds > 0
-                        ? bedsAvailableText(locale, r.available_beds)
-                        : r.next_available_on
-                          ? tr("rooms.fullFrom", { date: formatDayMonth(r.next_available_on) })
-                          : tr("rooms.full")}
-                  </Txt>
-                </View>
-              </View>
-            ))}
-          </Section>
-
-          {l.amenities.length > 0 && (
-            <Section title={tr("tab.amenities")}>
-              <Txt>{l.amenities.map((a) => tr(`amenity.${a}` as MessageKey)).join(" · ")}</Txt>
-            </Section>
-          )}
-
-          <Section title={tr("tab.food")}>
-            <Txt>
-              {l.food_included && meals.length
-                ? tr("menu.meals", { meals: listText(locale, meals) })
-                : tr("food.notProvided")}
-              {l.veg_only ? ` ${tr("menu.vegOnly")}` : ""}
-            </Txt>
-          </Section>
-
-          <Section title={tr("tab.rules")}>
-            {rules.map((r) => (
-              <Txt key={r}>• {r}</Txt>
-            ))}
-          </Section>
-
-          <Section title={tr("tab.verification")}>
-            {l.verification.checks.length === 0 && !l.verification.cctv ? (
-              <Txt tone="secondary">{tr("verification.none")}</Txt>
-            ) : (
-              <>
-                {l.verification.checks.map((c) => (
-                  <Txt key={c.kind}>
-                    ✓ {tr(`check.${c.kind}`)} ·{" "}
-                    <Txt size="small" tone="muted">
-                      {c.valid_until
-                        ? tr("check.validTill", { date: formatDayMonth(c.valid_until) })
-                        : tr("check.noExpiry")}
-                    </Txt>
-                  </Txt>
-                ))}
-                {l.verification.cctv && (
-                  <Txt>
-                    {tr("check.cctv", {
-                      working: l.verification.cctv.cameras_working,
-                      total: l.verification.cctv.cameras_total,
-                    })}
-                  </Txt>
-                )}
-              </>
-            )}
-          </Section>
-
-          <Section title={tr("tab.location")}>
-            <Txt size="small" tone="secondary">
-              {tr("location.approx")}
-            </Txt>
-            {l.nearby.map((n) => (
-              <Txt key={n.name} size="small">
-                {(locale === "te" && n.name_te) || n.name} · {formatDistance(locale, n.distance_m)}
+              <Txt weight="semibold" tone="warn">
+                {tr("listing.outOfDate")}
               </Txt>
-            ))}
-          </Section>
-          <Txt size="label" weight="semibold">
-            {tr("listing.managedBy", { name: l.manager_name })}
-          </Txt>
-          <View style={{ gap: 8 }}>
-            {l.fresh && l.rooms.some((r) => r.available_beds) && (
-              <Button
-                kind="secondary"
-                label={tr("requestToBook")}
-                onPress={() => router.push(`/request/${l.slug}?type=book`)}
-              />
             )}
-            <Txt size="small" tone="muted">
-              {tr("listing.noPaymentNow", { amount: formatPaise(l.booking_amount_paise) })}
-            </Txt>
             {shortlist.error && (
               <Txt size="small" tone="danger" accessibilityRole="alert">
                 {shortlist.error}
               </Txt>
             )}
-            <Button
-              kind="secondary"
-              label={shortlist.saved ? `♥ ${tr("shortlist.saved")}` : `♡ ${tr("shortlist.add")}`}
-              accessibilityLabel={tr(
-                shortlist.saved ? "shortlist.removeNamed" : "shortlist.addNamed",
-                { name: l.name },
-              )}
-              onPress={shortlist.toggle}
-              disabled={shortlist.busy}
-            />
           </View>
+
+          {!l.fresh && (
+            <View style={s.warn} accessibilityRole="alert">
+              <Txt weight="semibold" tone="warn">
+                {tr("listing.stale.title")}
+              </Txt>
+              <Txt size="small" tone="warn">
+                {tr("listing.stale.body")}
+              </Txt>
+            </View>
+          )}
+
+          <KeyFacts listing={l} />
+          {l.description && <Txt>{l.description}</Txt>}
+
+          <Section title={tr("room.choose")}>
+            {l.rooms.map((r, i) => (
+              <RoomCard
+                key={roomKey(r)}
+                room={r}
+                listing={l}
+                on={i === selected}
+                onSelect={() => setPicked(i)}
+              />
+            ))}
+            {includesText && (
+              <Txt size="small" tone="muted">
+                {tr("rooms.includes", { items: includesText })}
+              </Txt>
+            )}
+            <View style={s.line}>
+              <Icon name="bolt" size={16} tint={color["ink-muted"]} />
+              <Txt size="small" tone="muted" style={{ flexShrink: 1 }}>
+                {electricityText(locale, tr, l)}
+              </Txt>
+            </View>
+          </Section>
+
+          <Safety listing={l} />
+          {l.food_included && <Food listing={l} />}
+
+          {l.amenities.length > 0 && (
+            <Section title={tr("tab.amenities")}>
+              <View style={s.twoCol}>
+                {l.amenities.map((a) => (
+                  <View key={a} style={[s.line, s.half]}>
+                    <Icon name="check" size={16} tint={color["ink-muted"]} />
+                    <Txt style={{ flexShrink: 1 }}>{tr(`amenity.${a}` as MessageKey)}</Txt>
+                  </View>
+                ))}
+              </View>
+            </Section>
+          )}
+
+          <Section title={tr("tab.rules")}>
+            {rulesOf(tr, l).map((r) => (
+              <Txt key={r}>• {r}</Txt>
+            ))}
+          </Section>
+
+          <Section title={tr("reviews.title")}>
+            {l.reviews ? (
+              <Scores locale={locale} summary={l.reviews} />
+            ) : (
+              <Txt tone="muted">{tr("review.none")}</Txt>
+            )}
+          </Section>
+
+          <Section title={tr("tab.location")}>
+            <Txt size="small" tone="muted">
+              {tr("location.approx")}
+            </Txt>
+            {l.nearby.map((n) => (
+              <Txt key={n.name} size="small">
+                {tr("location.distance", {
+                  place: locale === "te" && n.name_te ? n.name_te : n.name,
+                  distance: formatDistance(locale, n.distance_m),
+                })}
+              </Txt>
+            ))}
+          </Section>
+          <Txt size="small" tone="muted">
+            {tr("book.managed", { name: l.manager_name })}
+          </Txt>
         </View>
       </ScrollView>
-      <View style={s.bar}>
-        <View style={{ flex: 1 }}>
-          {l.rent_from_paise != null && (
-            <>
-              <Txt size="small" tone="muted">
-                {tr("search.startsFrom")}
-              </Txt>
-              <Txt size="lead" weight="semibold" style={{ fontVariant: ["tabular-nums"] }}>
-                {formatPaise(l.rent_from_paise)}
-                <Txt size="small" tone="muted">
-                  {" "}
-                  {tr("card.aMonth")}
-                </Txt>
-              </Txt>
-            </>
+
+      {room && (
+        <View style={s.bar} accessibilityLabel={tr("book.bar")} testID="listing-bar">
+          <View style={{ flex: 1 }}>
+            <Txt weight="semibold" style={s.num}>
+              {tr("book.perMonth", { price: formatPaise(room.rent_paise) })}
+            </Txt>
+            <Txt size="small" tone="muted" numberOfLines={1}>
+              {roomTypeText(locale, room)}
+            </Txt>
+          </View>
+          {canBook ? (
+            <Button
+              label={tr("requestToBook")}
+              onPress={() => setCostOpen(true)}
+              testID="bar-book"
+            />
+          ) : (
+            <Button
+              label={tr("scheduleVisit")}
+              onPress={() => router.push(`/request/${l.slug}?type=visit`)}
+              testID="bar-visit"
+            />
           )}
         </View>
-        <Button
-          label={tr("scheduleVisit")}
-          onPress={() => router.push(`/request/${l.slug}?type=visit`)}
+      )}
+      {room && (
+        <CostSheet
+          open={costOpen}
+          onClose={() => setCostOpen(false)}
+          listing={l}
+          room={room}
+          updatedText={bedsUpdated}
+          includes={includesText}
         />
-      </View>
+      )}
     </SafeAreaView>
   );
+}
+
+/** Photos one per screen width, swiped sideways, with "n / N" and Verified. */
+function Carousel({ listing: l }: { listing: ListingDetail }) {
+  const { tr } = useLocale();
+  const { width } = useWindowDimensions();
+  const [index, setIndex] = useState(0);
+  if (l.photos.length === 0)
+    return (
+      <View style={[s.noPhoto, { width }]}>
+        <Txt tone="muted">{tr("card.noPhoto")}</Txt>
+      </View>
+    );
+  return (
+    <View>
+      <FlatList
+        horizontal
+        pagingEnabled
+        data={l.photos}
+        keyExtractor={(p) => p.url}
+        showsHorizontalScrollIndicator={false}
+        onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
+        renderItem={({ item }) => (
+          <Image
+            source={{ uri: item.url }}
+            style={{ width, height: 260, backgroundColor: color["surface-subtle"] }}
+            accessibilityLabel={tr("listing.photoAlt", {
+              label: tr(`photo.label.${item.label}` as MessageKey),
+              name: l.name,
+            })}
+          />
+        )}
+      />
+      <View style={s.counter} accessibilityLiveRegion="polite">
+        <Txt size="label" tone="onPrimary" style={s.num}>
+          {`${index + 1} / ${l.photos.length}`}
+        </Txt>
+      </View>
+    </View>
+  );
+}
+
+/** The six key facts, two per row (web: a 1/2/3-column grid of icon + title + lines). */
+function KeyFacts({ listing: l }: { listing: ListingDetail }) {
+  const { tr } = useLocale();
+  const allChecks = l.verification.all_checks ?? [];
+  const passed = allChecks.filter((c) => c.status === "valid" || c.status === "expiring").length;
+  const cctv = l.verification.cctv;
+  const sameDeposit = new Set(l.rooms.map((r) => r.deposit_paise)).size === 1;
+  const facts: { icon: IconName; title: string; lines: string[] }[] = [
+    {
+      icon: "meals",
+      title: tr("kf.meals"),
+      lines:
+        l.food_included && l.meals.length
+          ? [
+              tr("kf.mealsValue", { n: l.meals.length }),
+              l.food_nonveg ? tr("kf.vegNonveg") : tr("kf.vegOnly"),
+            ]
+          : [tr("kf.noMeals")],
+    },
+    {
+      icon: "shield",
+      title: tr("kf.verified"),
+      lines: l.verification.checked_at
+        ? [
+            tr("kf.verifiedOn", { date: formatDayMonth(l.verification.checked_at) }),
+            tr("kf.checksPassed", {
+              passed: passed + (cctv ? 1 : 0),
+              total: allChecks.length + 1,
+            }),
+          ]
+        : [tr("kf.notVerified")],
+    },
+    {
+      icon: "camera",
+      title: tr("kf.cctv"),
+      lines: cctv
+        ? [
+            tr("kf.cctvWorking", { working: cctv.cameras_working, total: cctv.cameras_total }),
+            tr("kf.verifiedOn", { date: formatDayMonth(cctv.checked_at) }),
+          ]
+        : [tr("kf.noCctv")],
+    },
+    {
+      icon: "warden",
+      title: tr("kf.warden"),
+      lines: [l.warden_on_site ? tr("kf.wardenYes") : tr("kf.wardenNo")],
+    },
+    {
+      icon: "gate",
+      title: tr("kf.hours"),
+      lines: [
+        ...(l.gate_closes_at ? [tr("kf.gate", { time: formatClock(l.gate_closes_at) })] : []),
+        ...(l.visitors_until
+          ? [
+              l.visitors_from
+                ? tr("kf.visitors", {
+                    from: formatClock(l.visitors_from),
+                    until: formatClock(l.visitors_until),
+                  })
+                : tr("kf.visitorsUntil", { until: formatClock(l.visitors_until) }),
+            ]
+          : []),
+      ].concat(l.gate_closes_at || l.visitors_until ? [] : [tr("kf.noHours")]),
+    },
+    {
+      icon: "wallet",
+      title: tr("kf.deposit"),
+      lines: [
+        sameDeposit && l.rooms[0]
+          ? tr("kf.depositAmount", { amount: formatPaise(l.rooms[0].deposit_paise) })
+          : tr("kf.depositVaries"),
+        tr("kf.notice", { days: l.notice_days }),
+      ],
+    },
+  ];
+  return (
+    <View style={s.facts} accessibilityLabel={tr("kf.title")}>
+      {facts.map((f) => (
+        <View key={f.title} style={s.fact}>
+          <View style={s.factIcon}>
+            <Icon name={f.icon} size={20} tint={color.accent} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Txt size="label" tone="muted">
+              {f.title}
+            </Txt>
+            {f.lines.map((line) => (
+              <Txt key={line} size="small">
+                {line}
+              </Txt>
+            ))}
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** A room type: title, AC and bathroom, price per bed, beds available, Select / Selected, Notify me if full. */
+function RoomCard({
+  room: r,
+  listing: l,
+  on,
+  onSelect,
+}: {
+  room: RoomType;
+  listing: ListingDetail;
+  on: boolean;
+  onSelect: () => void;
+}) {
+  const { locale, tr } = useLocale();
+  const full = l.fresh && r.available_beds === 0;
+  return (
+    <View style={[s.room, on && s.roomOn, full && s.roomFull]}>
+      <View style={s.between}>
+        <Txt weight="semibold" style={{ flex: 1 }}>
+          {roomTypeText(locale, r)}
+        </Txt>
+        {full && (
+          <View style={s.fullTag}>
+            <Txt size="label" tone="muted">
+              {tr("room.fullTag")}
+            </Txt>
+          </View>
+        )}
+      </View>
+      <Txt size="small" tone={full ? "muted" : "ink"}>
+        {tr(r.ac ? "room.ac" : "room.nonAc")} ·{" "}
+        {tr(r.attached_bath ? "room.bathAttached" : "room.bathShared")}
+      </Txt>
+      <Txt size="small" tone="muted">
+        <Txt size="lead" weight="semibold" tone={full ? "muted" : "ink"} style={s.num}>
+          {formatPaise(r.rent_paise)}
+        </Txt>{" "}
+        {tr("room.perBed")}
+      </Txt>
+      <Txt size="small" weight="semibold" tone={full ? "muted" : "available"}>
+        {!l.fresh || r.available_beds == null
+          ? tr("rooms.notConfirmed")
+          : r.available_beds > 0
+            ? bedsAvailableText(locale, r.available_beds)
+            : r.next_available_on
+              ? tr("rooms.fullFrom", { date: formatDayMonth(r.next_available_on) })
+              : tr("rooms.full")}
+      </Txt>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ selected: on }}
+        accessibilityLabel={`${on ? tr("room.selected") : tr("room.select")}: ${roomTypeText(locale, r)}`}
+        onPress={onSelect}
+        style={[s.pill, on ? s.pillOn : s.pillOff]}
+        testID={`room-select-${roomKey(r)}`}
+      >
+        <Txt weight="semibold" tone={on ? "onPrimary" : "ink"}>
+          {on ? tr("room.selected") : tr("room.select")}
+        </Txt>
+      </Pressable>
+      {full && <NotifyMe propertyId={l.id} room={r} />}
+    </View>
+  );
+}
+
+/** "Notify me" on a full room type: signed in, joins the waitlist; signed out, log in first. */
+function NotifyMe({ propertyId, room }: { propertyId: string; room: RoomType }) {
+  const { locale, tr } = useLocale();
+  const { user, withAuth } = useSession();
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (done)
+    return (
+      <Txt size="small" weight="semibold" accessibilityRole="alert">
+        {tr("room.notifyOn")}
+      </Txt>
+    );
+  const notify = async () => {
+    if (!user) return router.push("/login");
+    setBusy(true);
+    setError(null);
+    const r = await withAuth((client) =>
+      joinWaitlist({
+        client,
+        body: {
+          property_id: propertyId,
+          sharing: room.sharing,
+          ac: room.ac,
+          attached_bath: room.attached_bath,
+        },
+      }),
+    );
+    setBusy(false);
+    if (r?.data) setDone(true);
+    else if (!r) router.push("/login");
+    else setError(errorMessage(locale, problemCode(r.error)));
+  };
+  return (
+    <>
+      <Pressable
+        accessibilityRole="button"
+        onPress={notify}
+        disabled={busy}
+        style={[s.pill, s.pillOff, busy && { opacity: 0.6 }]}
+        testID={`notify-${roomKey(room)}`}
+      >
+        <View style={s.line}>
+          <Icon name="bell" size={18} />
+          <Txt weight="semibold">{tr("room.notifyMe")}</Txt>
+        </View>
+      </Pressable>
+      {error && (
+        <Txt size="small" tone="danger" accessibilityRole="alert">
+          {error}
+        </Txt>
+      )}
+    </>
+  );
+}
+
+/** Safety and verification: each check with its state, CCTV, and when NivasGo checked. */
+function Safety({ listing: l }: { listing: ListingDetail }) {
+  const { tr } = useLocale();
+  const cctv = l.verification.cctv;
+  const rows: { key: string; title: string; text: string; state: "ok" | "expired" | "none" }[] = [
+    ...(l.verification.all_checks ?? []).map((c) => {
+      const ok = c.status === "valid" || c.status === "expiring";
+      const expired = c.status === "expired";
+      return {
+        key: c.kind,
+        title: tr(`check.${c.kind}`),
+        state: ok ? ("ok" as const) : expired ? ("expired" as const) : ("none" as const),
+        text: ok
+          ? c.valid_until
+            ? tr("check.validTill2", { date: formatDayMonth(c.valid_until) })
+            : tr("check.noExpiry")
+          : expired
+            ? tr("check.renewal")
+            : tr("check.notYet"),
+      };
+    }),
+    {
+      key: "cctv",
+      title: tr("check.cctvTitle"),
+      state: cctv ? "ok" : "none",
+      text: cctv
+        ? tr("check.cctvResult", {
+            working: cctv.cameras_working,
+            total: cctv.cameras_total,
+            date: formatDayMonth(cctv.checked_at),
+          })
+        : tr("check.notYet"),
+    },
+  ];
+  return (
+    <Section title={tr("safety.section")}>
+      <View style={s.panel}>
+        {rows.map((r) => (
+          <View key={r.key} style={s.check}>
+            <View
+              style={[
+                s.checkIcon,
+                r.state === "ok"
+                  ? { backgroundColor: color["available-bg"] }
+                  : r.state === "expired"
+                    ? { backgroundColor: color["warn-bg"] }
+                    : { backgroundColor: color["surface-subtle"] },
+              ]}
+            >
+              <Icon
+                name={r.state === "ok" ? "check" : r.state === "expired" ? "alert" : "clock"}
+                size={16}
+                tint={
+                  r.state === "ok"
+                    ? color.available
+                    : r.state === "expired"
+                      ? color["warn-text"]
+                      : color["ink-muted"]
+                }
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Txt size="small" weight="semibold">
+                {r.title}
+              </Txt>
+              <Txt
+                size="small"
+                tone={r.state === "expired" ? "warn" : "muted"}
+                weight={r.state === "expired" ? "semibold" : "regular"}
+              >
+                {r.text}
+              </Txt>
+            </View>
+          </View>
+        ))}
+        {l.verification.checked_at && (
+          <View style={s.line}>
+            <Icon name="shield" size={16} tint={color["ink-muted"]} />
+            <Txt size="small" tone="muted" style={{ flexShrink: 1 }}>
+              {tr("safety.checkedBy", { date: formatDayMonth(l.verification.checked_at) })}
+            </Txt>
+          </View>
+        )}
+      </View>
+    </Section>
+  );
+}
+
+/** Food: veg / non-veg, the meals, this week's menu from today (today highlighted), the full week behind a tap. */
+function Food({ listing: l }: { listing: ListingDetail }) {
+  const { locale, tr } = useLocale();
+  const [all, setAll] = useState(false);
+  const today = istDayKey(new Date());
+  const menu = l.food_menu as Partial<Record<DayKey, Record<string, string | null>>> | null;
+  const days = menuDays(menu, today);
+  const meals = l.meals.map((m) => tr(`meal.${m}`));
+  const dayCard = (d: DayKey, highlight: boolean) => (
+    <View key={d} style={[s.day, highlight && s.dayToday]}>
+      <View style={s.between}>
+        <Txt size="small" weight="semibold">
+          {tr(`day.${d}`)}
+        </Txt>
+        {highlight && (
+          <View style={s.todayTag}>
+            <Txt size="label" tone="onPrimary">
+              {tr("menu.today")}
+            </Txt>
+          </View>
+        )}
+      </View>
+      {MEALS.filter((m) => l.meals.includes(m)).map((m) => (
+        <Txt key={m} size="small" tone="muted">
+          <Txt size="small">{tr(`meal.${m}`)}:</Txt> {menu?.[d]?.[m] ?? "—"}
+        </Txt>
+      ))}
+    </View>
+  );
+  return (
+    <Section title={tr("tab.food")}>
+      <View style={[s.line, { flexWrap: "wrap" }]}>
+        <View style={[s.tag, { backgroundColor: color["available-bg"] }]}>
+          <Icon name="leaf" size={14} tint={color.available} />
+          <Txt size="small" weight="semibold" tone="available">
+            {tr("food.veg")}
+          </Txt>
+        </View>
+        {l.food_nonveg && (
+          <View style={[s.tag, { backgroundColor: color["danger-bg"] }]}>
+            <Icon name="drumstick" size={14} tint={color.danger} />
+            <Txt size="small" weight="semibold" tone="danger">
+              {tr("food.nonveg")}
+            </Txt>
+          </View>
+        )}
+      </View>
+      {meals.length > 0 && (
+        <Txt size="small" tone="muted">
+          {tr("menu.meals", { meals: listText(locale, meals) })}
+        </Txt>
+      )}
+      {days.shown.length > 0 && (
+        <View style={{ gap: 8 }}>
+          <Txt size="small" weight="semibold" testID="menu">
+            {tr("menu.thisWeek")}
+          </Txt>
+          {(all ? days.all : days.shown).map((d) => dayCard(d, d === today))}
+          {days.all.length > days.shown.length && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: all }}
+              onPress={() => setAll(!all)}
+              style={s.link}
+            >
+              <Txt weight="semibold">{tr("menu.fullWeek")}</Txt>
+            </Pressable>
+          )}
+        </View>
+      )}
+    </Section>
+  );
+}
+
+/** Residents' scores: the rating, a bar per aspect, and how often deposits came back on time. */
+function Scores({ locale, summary }: { locale: Locale; summary: ReviewSummary }) {
+  const { tr } = useLocale();
+  const rows = ASPECTS.flatMap(([k, label]) =>
+    summary[k] == null ? [] : [{ label, value: summary[k] as number }],
+  );
+  return (
+    <View style={{ gap: 10 }}>
+      <Txt size="small" tone="muted">
+        {summary.count === 1 ? tr("reviews.basisOne") : tr("reviews.basis", { n: summary.count })}
+      </Txt>
+      <Txt weight="semibold">
+        <Txt tone="accent">★ </Txt>
+        {tr(summary.count === 1 ? "review.ratingLineOne" : "review.ratingLine", {
+          rating: summary.rating.toFixed(1),
+          count: summary.count,
+        })}
+      </Txt>
+      {rows.map((r) => (
+        <View key={r.label} style={s.score}>
+          <Txt tone="muted" style={{ width: locale === "te" ? 140 : 130 }}>
+            {tr(r.label)}
+          </Txt>
+          <View style={s.track}>
+            <View style={[s.fill, { width: `${(r.value / 5) * 100}%` }]} />
+          </View>
+          <Txt style={[s.num, { width: 32, textAlign: "right" }]}>{r.value.toFixed(1)}</Txt>
+        </View>
+      ))}
+      {summary.deposit_refund_percent != null && (
+        <View style={s.score}>
+          <Txt tone="muted" style={{ flex: 1 }}>
+            {tr("review.depositOnTime")}
+          </Txt>
+          <Txt weight="semibold">{summary.deposit_refund_percent}%</Txt>
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** The cost sheet: the web booking panel's breakdown for the selected room, then Request to book. */
+function CostSheet({
+  open,
+  onClose,
+  listing: l,
+  room: r,
+  updatedText,
+  includes,
+}: {
+  open: boolean;
+  onClose: () => void;
+  listing: ListingDetail;
+  room: RoomType;
+  updatedText: string | null;
+  includes: string | null;
+}) {
+  const { locale, tr } = useLocale();
+  const full = l.fresh && r.available_beds === 0;
+  const canBook = l.fresh && (r.available_beds ?? 0) > 0;
+  const go = (href: `/request/${string}`) => {
+    onClose();
+    router.push(href);
+  };
+  return (
+    <Sheet open={open} onClose={onClose} title={tr("book.selectedRoom")} testID="cost-sheet">
+      <View style={{ gap: 2 }}>
+        <Txt size="lead" weight="semibold">
+          {roomTypeText(locale, r)}
+        </Txt>
+        <Txt tone="muted">
+          <Txt size="lead" weight="semibold" style={s.num}>
+            {formatPaise(r.rent_paise)}
+          </Txt>{" "}
+          {tr("room.perBed")}
+        </Txt>
+        {l.fresh && r.available_beds != null && (
+          <Txt size="small" weight="semibold" tone={full ? "muted" : "available"}>
+            {full ? tr("rooms.full") : bedsAvailableText(locale, r.available_beds)}
+            {updatedText ? (
+              <Txt size="small" tone="muted">
+                {` · ${updatedText}`}
+              </Txt>
+            ) : null}
+          </Txt>
+        )}
+      </View>
+      <View style={s.cost} testID="cost-box">
+        <View style={s.costRow}>
+          <Txt>{tr("book.monthlyRent")}</Txt>
+          <Txt style={s.num} testID="cost-rent">
+            {formatPaise(r.rent_paise)}
+          </Txt>
+        </View>
+        {includes && (
+          <Txt size="small" tone="muted">
+            {tr("book.includes", { items: includes })}
+          </Txt>
+        )}
+        <View style={s.costRow}>
+          <View style={{ flex: 1 }}>
+            <Txt>{tr("book.deposit")}</Txt>
+            <Txt size="small" tone="muted">
+              {tr("book.depositNote")}
+            </Txt>
+          </View>
+          <Txt style={s.num} testID="cost-deposit">
+            {formatPaise(r.deposit_paise)}
+          </Txt>
+        </View>
+        <View style={[s.costRow, s.costTotal]}>
+          <Txt weight="semibold">{tr("book.total")}</Txt>
+          <Txt weight="semibold" style={s.num} testID="cost-total">
+            {formatPaise(r.rent_paise + r.deposit_paise)}
+          </Txt>
+        </View>
+        <Txt size="small" tone="muted">
+          {tr("book.split", { amount: formatPaise(l.booking_amount_paise) })}
+        </Txt>
+      </View>
+      {full && (
+        <Txt size="small" tone="muted">
+          {tr("book.full")}
+        </Txt>
+      )}
+      <View style={{ gap: 8, marginTop: 8 }}>
+        {canBook && (
+          <Button
+            label={tr("requestToBook")}
+            onPress={() => go(`/request/${l.slug}?type=book&room=${roomKey(r)}`)}
+            testID="sheet-book"
+          />
+        )}
+        <Button
+          kind={canBook ? "secondary" : "primary"}
+          label={tr("scheduleVisit")}
+          onPress={() => go(`/request/${l.slug}?type=visit`)}
+          testID="sheet-visit"
+        />
+        <Txt size="small" tone="muted">
+          {tr("book.payNothing")}
+        </Txt>
+        <Txt size="small">{tr("book.managed", { name: l.manager_name })}</Txt>
+      </View>
+    </Sheet>
+  );
+}
+
+function electricityText(
+  locale: Locale,
+  tr: (k: MessageKey, p?: Record<string, string | number>) => string,
+  l: ListingDetail,
+): string {
+  void locale;
+  return l.electricity.terms === "included"
+    ? tr("elec.included")
+    : l.electricity.terms === "fixed" && l.electricity.fixed_paise != null
+      ? tr("elec.fixed", { amount: formatPaise(l.electricity.fixed_paise) })
+      : l.electricity.unit_paise != null
+        ? tr("elec.meteredRate", { rate: formatPaise(l.electricity.unit_paise) })
+        : tr("elec.metered");
+}
+
+function rulesOf(
+  tr: (k: MessageKey, p?: Record<string, string | number>) => string,
+  l: ListingDetail,
+): string[] {
+  return [
+    ...(l.gate_closes_at ? [tr("rule.gate", { time: formatClock(l.gate_closes_at) })] : []),
+    tr("rule.notice", { days: l.notice_days }),
+    ...(l.visitors_until ? [tr("rule.visitors", { time: formatClock(l.visitors_until) })] : []),
+    ...l.house_rules.map((r) => tr(`rule.${r}` as MessageKey)),
+  ];
 }
 
 const s = StyleSheet.create({
@@ -308,31 +921,154 @@ const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    paddingHorizontal: 8,
+    paddingHorizontal: 4,
     minHeight: 48,
   },
-  back: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  square: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   noPhoto: {
-    height: 160,
+    height: 180,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: color["surface-subtle"],
   },
-  body: { padding: 16, gap: 20 },
-  section: { gap: 8 },
-  room: {
-    flexDirection: "row",
-    gap: 12,
-    paddingVertical: 8,
-    borderTopWidth: 1,
-    borderTopColor: color.line,
+  counter: {
+    position: "absolute",
+    right: 12,
+    bottom: 12,
+    backgroundColor: color["overlay-strong"],
+    borderRadius: tokens.radius.chip,
+    paddingHorizontal: 10,
+    paddingVertical: 2,
   },
+  body: { padding: tokens.layout.gutterMobile, gap: 28 },
+  badge: {
+    alignSelf: "flex-start",
+    backgroundColor: color["surface-subtle"],
+    borderRadius: tokens.radius.chip,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  line: { flexDirection: "row", alignItems: "center", gap: 6 },
+  between: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   warn: {
     backgroundColor: color["warn-bg"],
-    borderRadius: tokens.radius.control,
-    padding: 12,
+    borderRadius: tokens.radius.card,
+    padding: 16,
     gap: 4,
   },
+  facts: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    borderWidth: 1,
+    borderColor: color.line,
+    borderRadius: tokens.radius.card,
+    overflow: "hidden",
+  },
+  fact: {
+    width: "50%",
+    flexDirection: "row",
+    gap: 10,
+    padding: 12,
+    borderColor: color.line,
+    borderBottomWidth: 1,
+    borderRightWidth: 1,
+  },
+  factIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: tokens.radius.control,
+    backgroundColor: color["accent-tint"],
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  section: { gap: 12 },
+  room: {
+    gap: 6,
+    padding: 16,
+    borderRadius: tokens.radius.card,
+    borderWidth: 1,
+    borderColor: color.line,
+    backgroundColor: color.surface,
+  },
+  roomOn: { borderColor: color.ink, borderWidth: 2, padding: 15 },
+  roomFull: { backgroundColor: color["surface-subtle"] },
+  fullTag: {
+    backgroundColor: color.line,
+    borderRadius: tokens.radius.chip,
+    paddingHorizontal: 10,
+    paddingVertical: 2,
+  },
+  pill: {
+    minHeight: tokens.touchTarget,
+    borderRadius: tokens.radius.chip,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 4,
+  },
+  pillOn: { backgroundColor: color.ink },
+  pillOff: { borderWidth: 1, borderColor: color["line-input"], backgroundColor: color.surface },
+  panel: {
+    gap: 10,
+    padding: 16,
+    borderRadius: tokens.radius.panel,
+    backgroundColor: color["surface-subtle"],
+  },
+  check: {
+    flexDirection: "row",
+    gap: 12,
+    padding: 14,
+    borderRadius: tokens.radius.card,
+    backgroundColor: color.surface,
+  },
+  checkIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: tokens.radius.chip,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  tag: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    borderRadius: tokens.radius.chip,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+  },
+  day: {
+    gap: 4,
+    padding: 12,
+    borderRadius: tokens.radius.card,
+    borderWidth: 1,
+    borderColor: color.line,
+  },
+  dayToday: { borderColor: color.ink, borderWidth: 2, padding: 11 },
+  todayTag: {
+    backgroundColor: color.ink,
+    borderRadius: tokens.radius.chip,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  link: { minHeight: tokens.touchTarget, justifyContent: "center" },
+  twoCol: { flexDirection: "row", flexWrap: "wrap", rowGap: 10 },
+  half: { width: "50%", paddingRight: 8 },
+  score: { flexDirection: "row", alignItems: "center", gap: 10 },
+  track: { flex: 1, height: 6, borderRadius: tokens.radius.chip, backgroundColor: color.line },
+  fill: { height: 6, borderRadius: tokens.radius.chip, backgroundColor: color.accent },
+  cost: {
+    gap: 10,
+    padding: 16,
+    marginTop: 12,
+    borderRadius: tokens.radius.card,
+    backgroundColor: color["surface-subtle"],
+  },
+  costRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "baseline",
+    gap: 12,
+  },
+  costTotal: { borderTopWidth: 1, borderTopColor: color.line, paddingTop: 10 },
   bar: {
     flexDirection: "row",
     alignItems: "center",
@@ -343,4 +1079,5 @@ const s = StyleSheet.create({
     borderTopColor: color.line,
     backgroundColor: color.surface,
   },
+  num: { fontVariant: ["tabular-nums"] },
 });

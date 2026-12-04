@@ -23,7 +23,6 @@ from app.pagination import Page, PageParams, decode_cursor, make_page, page_para
 from app.uploads import public_photo_url
 
 router = APIRouter(tags=["bookings"])
-OWNER_SIDE = ("owner", "warden")
 
 VisitStatus = Literal["requested", "confirmed", "new_time_proposed", "completed", "declined", "expired", "cancelled"]
 BookingStatus = Literal["requested", "accepted", "confirmed", "moved_in", "moved_out", "declined", "expired",
@@ -137,7 +136,7 @@ def _tenant_visit(conn, v: dict) -> dict:
 
 
 @router.post("/visits", status_code=201, response_model=TenantVisit)
-def request_visit(body: VisitIn, user: CurrentUser = Depends(require("tenant")),
+def request_visit(body: VisitIn, user: CurrentUser = Depends(require("visits.request")),
                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Schedule visit. At most 5 open requests per person; one open visit per PG."""
     require_flag(conn, "bookings.requests")
@@ -146,14 +145,14 @@ def request_visit(body: VisitIn, user: CurrentUser = Depends(require("tenant")),
 
 
 @router.post("/visits/{visit_id}/cancel", response_model=TenantVisit)
-def cancel_visit(visit_id: UUID, body: Reason, user: CurrentUser = Depends(require("tenant")),
+def cancel_visit(visit_id: UUID, body: Reason, user: CurrentUser = Depends(require("visits.request")),
                  conn: psycopg.Connection = Depends(get_conn, scope="function")):
     v = rq.cancel_visit(conn, user, rq.visit_for_tenant(conn, user.id, visit_id, lock=True), body.reason)
     return _tenant_visit(conn, v)
 
 
 @router.post("/visits/{visit_id}/accept-time", response_model=TenantVisit)
-def accept_visit_time(visit_id: UUID, user: CurrentUser = Depends(require("tenant")),
+def accept_visit_time(visit_id: UUID, user: CurrentUser = Depends(require("visits.request")),
                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Accept the time the owner proposed."""
     v = rq.accept_proposed_time(conn, user, rq.visit_for_tenant(conn, user.id, visit_id, lock=True))
@@ -161,7 +160,7 @@ def accept_visit_time(visit_id: UUID, user: CurrentUser = Depends(require("tenan
 
 
 @router.post("/visits/{visit_id}/reschedule", response_model=TenantVisit)
-def reschedule_visit(visit_id: UUID, body: SlotBody, user: CurrentUser = Depends(require("tenant")),
+def reschedule_visit(visit_id: UUID, body: SlotBody, user: CurrentUser = Depends(require("visits.request")),
                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Pick another time after the owner proposed one (back to Requested)."""
     v = rq.reschedule_visit(conn, user, rq.visit_for_tenant(conn, user.id, visit_id, lock=True), body.slot_at)
@@ -173,7 +172,7 @@ class TenantVisitPage(Page[TenantVisit]):
 
 
 @router.get("/me/visits", response_model=TenantVisitPage)
-def my_visits(page: PageParams = Depends(page_params), user: CurrentUser = Depends(require("tenant")),
+def my_visits(page: PageParams = Depends(page_params), user: CurrentUser = Depends(require("visits.request")),
               conn: psycopg.Connection = Depends(get_conn, scope="function")):
     after = decode_cursor(page.cursor, scope="my_visits")
     rows = conn.execute(
@@ -269,7 +268,7 @@ def _tenant_booking(conn, b: dict) -> dict:
 
 
 @router.post("/bookings", status_code=201, response_model=TenantBooking)
-def request_booking(body: BookingIn, user: CurrentUser = Depends(require("tenant")),
+def request_booking(body: BookingIn, user: CurrentUser = Depends(require("bookings.request")),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Request to book. No payment now; the owner has a set time to accept or decline."""
     require_flag(conn, "bookings.requests")
@@ -285,7 +284,7 @@ def request_booking(body: BookingIn, user: CurrentUser = Depends(require("tenant
 
 
 @router.post("/bookings/{booking_id}/cancel", response_model=TenantBooking)
-def cancel_booking(booking_id: UUID, body: Reason, user: CurrentUser = Depends(require("tenant")),
+def cancel_booking(booking_id: UUID, body: Reason, user: CurrentUser = Depends(require("bookings.request")),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     b = rq.cancel_booking(conn, user.id, rq.booking_for_tenant(conn, user.id, booking_id, lock=True), body.reason,
                           "tenant")
@@ -298,7 +297,7 @@ class TenantBookingPage(Page[TenantBooking]):
 
 
 @router.get("/me/bookings", response_model=TenantBookingPage)
-def my_bookings(page: PageParams = Depends(page_params), user: CurrentUser = Depends(require("tenant")),
+def my_bookings(page: PageParams = Depends(page_params), user: CurrentUser = Depends(require("bookings.request")),
                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
     after = decode_cursor(page.cursor, scope="my_bookings")
     rows = conn.execute(
@@ -319,7 +318,7 @@ class OpenRequests(BaseModel):
 
 
 @router.get("/me/open-requests", response_model=OpenRequests)
-def my_open_requests(user: CurrentUser = Depends(require("tenant")),
+def my_open_requests(user: CurrentUser = Depends(require("bookings.request")),
                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
     from app.config import settings
     return {"open": rq._open_count(conn, user.id), "limit": settings.max_open_requests}
@@ -399,7 +398,7 @@ def owner_requests(
     state: Literal["open", "all"] = Query(default="open", description="open = waiting for you or the tenant"),
     property_id: UUID | None = None,
     page: PageParams = Depends(page_params),
-    user: CurrentUser = Depends(require(*OWNER_SIDE)),
+    user: CurrentUser = Depends(require("bookings.manage")),
     conn: psycopg.Connection = Depends(get_conn, scope="function"),
 ):
     """Visits and booking requests for the operator(s) you work for, newest first."""
@@ -436,7 +435,7 @@ class CandidateBed(BaseModel):
 
 
 @router.get("/owner/bookings/{booking_id}/beds", response_model=list[CandidateBed])
-def booking_candidate_beds(booking_id: UUID, user: CurrentUser = Depends(require(*OWNER_SIDE)),
+def booking_candidate_beds(booking_id: UUID, user: CurrentUser = Depends(require("bookings.manage")),
                            conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Available beds of the requested room type, to choose which one to hold."""
     return rq.candidate_beds(conn, rq.booking_for_operator(conn, user.operator_ids, booking_id))
@@ -456,14 +455,14 @@ def _owner_action(conn, user: CurrentUser, action: str, kind: str, rid: UUID) ->
 
 
 @router.post("/owner/visits/{visit_id}/confirm", response_model=OwnerRequest)
-def owner_confirm_visit(visit_id: UUID, user: CurrentUser = Depends(require(*OWNER_SIDE)),
+def owner_confirm_visit(visit_id: UUID, user: CurrentUser = Depends(require("bookings.manage")),
                         conn: psycopg.Connection = Depends(get_conn, scope="function")):
     rq.confirm_visit(conn, user.id, rq.visit_for_operator(conn, user.operator_ids, visit_id, lock=True))
     return _owner_action(conn, user, "confirm", "visit", visit_id)
 
 
 @router.post("/owner/visits/{visit_id}/propose", response_model=OwnerRequest)
-def owner_propose_visit_time(visit_id: UUID, body: SlotBody, user: CurrentUser = Depends(require(*OWNER_SIDE)),
+def owner_propose_visit_time(visit_id: UUID, body: SlotBody, user: CurrentUser = Depends(require("bookings.manage")),
                              conn: psycopg.Connection = Depends(get_conn, scope="function")):
     rq.propose_visit_time(conn, user.id, rq.visit_for_operator(conn, user.operator_ids, visit_id, lock=True),
                           body.slot_at)
@@ -471,21 +470,21 @@ def owner_propose_visit_time(visit_id: UUID, body: SlotBody, user: CurrentUser =
 
 
 @router.post("/owner/visits/{visit_id}/decline", response_model=OwnerRequest)
-def owner_decline_visit(visit_id: UUID, body: Reason, user: CurrentUser = Depends(require(*OWNER_SIDE)),
+def owner_decline_visit(visit_id: UUID, body: Reason, user: CurrentUser = Depends(require("bookings.manage")),
                         conn: psycopg.Connection = Depends(get_conn, scope="function")):
     rq.decline_visit(conn, user.id, rq.visit_for_operator(conn, user.operator_ids, visit_id, lock=True), body.reason)
     return _owner_action(conn, user, "decline", "visit", visit_id)
 
 
 @router.post("/owner/visits/{visit_id}/complete", response_model=OwnerRequest)
-def owner_complete_visit(visit_id: UUID, user: CurrentUser = Depends(require(*OWNER_SIDE)),
+def owner_complete_visit(visit_id: UUID, user: CurrentUser = Depends(require("bookings.manage")),
                          conn: psycopg.Connection = Depends(get_conn, scope="function")):
     rq.complete_visit(conn, user.id, rq.visit_for_operator(conn, user.operator_ids, visit_id, lock=True))
     return _owner_action(conn, user, "complete", "visit", visit_id)
 
 
 @router.post("/owner/bookings/{booking_id}/accept", response_model=OwnerRequest)
-def owner_accept_booking(booking_id: UUID, body: AcceptBody, user: CurrentUser = Depends(require(*OWNER_SIDE)),
+def owner_accept_booking(booking_id: UUID, body: AcceptBody, user: CurrentUser = Depends(require("bookings.manage")),
                          conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Accept and hold a bed for the tenant (bed held for 24 hours while they pay the booking amount)."""
     rq.accept_booking(conn, user.id, rq.booking_for_operator(conn, user.operator_ids, booking_id, lock=True),
@@ -494,7 +493,7 @@ def owner_accept_booking(booking_id: UUID, body: AcceptBody, user: CurrentUser =
 
 
 @router.post("/owner/bookings/{booking_id}/decline", response_model=OwnerRequest)
-def owner_decline_booking(booking_id: UUID, body: Reason, user: CurrentUser = Depends(require(*OWNER_SIDE)),
+def owner_decline_booking(booking_id: UUID, body: Reason, user: CurrentUser = Depends(require("bookings.manage")),
                           conn: psycopg.Connection = Depends(get_conn, scope="function")):
     rq.decline_booking(conn, user.id, rq.booking_for_operator(conn, user.operator_ids, booking_id, lock=True),
                        body.reason)
@@ -503,7 +502,7 @@ def owner_decline_booking(booking_id: UUID, body: Reason, user: CurrentUser = De
 
 @router.post("/owner/bookings/{booking_id}/mark-paid", response_model=OwnerRequest)
 def owner_mark_booking_paid(booking_id: UUID, body: PaidBody, idempotency_key: IdempotencyKey = None,
-                            user: CurrentUser = Depends(require("owner")),
+                            user: CurrentUser = Depends(require("bookings.mark_paid")),
                             conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Booking amount received directly (UPI to the owner or cash). Owners only. A repeat with the same
     Idempotency-Key returns the first answer."""
@@ -517,7 +516,7 @@ def owner_mark_booking_paid(booking_id: UUID, body: PaidBody, idempotency_key: I
 
 
 @router.post("/owner/bookings/{booking_id}/cancel", response_model=OwnerRequest)
-def owner_cancel_booking(booking_id: UUID, body: Reason, user: CurrentUser = Depends(require(*OWNER_SIDE)),
+def owner_cancel_booking(booking_id: UUID, body: Reason, user: CurrentUser = Depends(require("bookings.manage")),
                          conn: psycopg.Connection = Depends(get_conn, scope="function")):
     rq.cancel_booking(conn, user.id, rq.booking_for_operator(conn, user.operator_ids, booking_id, lock=True),
                       body.reason, "owner")

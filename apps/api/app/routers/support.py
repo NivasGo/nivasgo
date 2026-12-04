@@ -25,6 +25,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field, model_validator
 
+from app import permissions as perm
 from app.auth import CurrentUser, audit, bearer, client_ip, current_user, require
 from app.config import settings
 from app.db import get_conn
@@ -38,7 +39,6 @@ from app.security import ratelimit
 public_router = APIRouter(prefix="/public", tags=["public"])
 admin_router = APIRouter(prefix="/admin", tags=["admin"])
 
-SUPPORT_ROLES = ("platform_admin", "support")
 Topic = Literal["booking", "payment", "safety", "listing", "account", "other", "grievance"]
 Language = Literal["en", "te", "hi"]
 PHONE = r"^\+91[6-9]\d{9}$"
@@ -260,7 +260,7 @@ _COLS = """id, ref, topic, name, phone, email, booking_ref, message, language, s
 
 @admin_router.get("/support-tickets", response_model=SupportTicketPage)
 def admin_support_tickets(status: Literal["open", "closed"] = "open", page: PageParams = Depends(page_params),
-                          user: CurrentUser = Depends(require(*SUPPORT_ROLES)),
+                          user: CurrentUser = Depends(require(perm.SUPPORT_TICKETS)),
                           conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Tickets for the support team, oldest open first. Reading them is audit-logged (personal data)."""
     scope = f"support:{status}"
@@ -280,7 +280,7 @@ class CloseIn(BaseModel):
 
 
 @admin_router.post("/support-tickets/{ticket_id}/close", response_model=SupportTicket)
-def close_support_ticket(ticket_id: UUID, body: CloseIn, user: CurrentUser = Depends(require(*SUPPORT_ROLES)),
+def close_support_ticket(ticket_id: UUID, body: CloseIn, user: CurrentUser = Depends(require(perm.SUPPORT_TICKETS)),
                          conn: psycopg.Connection = Depends(get_conn, scope="function")):
     row = conn.execute(
         f"""UPDATE support_tickets SET status = 'closed', closed_by = %s, closed_at = now(), close_note = %s

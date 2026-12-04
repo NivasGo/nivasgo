@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from app import consent, payments, requests
-from app.auth import OPS, CurrentUser, audit, load_stay, require
+from app.auth import CurrentUser, audit, load_stay, require
 from app.db import get_conn
 from app.errors import ApiError
 from app.uploads import attach_check
@@ -121,7 +121,7 @@ class Statement(BaseModel):
 
 
 @router.post("/stays/move-in", status_code=201, response_model=Stay)
-def move_in(body: MoveInIn, user: CurrentUser = Depends(require(*OPS)),
+def move_in(body: MoveInIn, user: CurrentUser = Depends(require("residents.manage")),
              conn: psycopg.Connection = Depends(get_conn, scope="function")):
     if not body.resident.consent_given:
         raise ApiError(422, "consent_required")
@@ -205,7 +205,7 @@ def move_in(body: MoveInIn, user: CurrentUser = Depends(require(*OPS)),
 
 
 @router.post("/stays/{stay_id}/move-out", response_model=Statement)
-def move_out(stay_id: UUID, body: MoveOutIn, user: CurrentUser = Depends(require(*OPS)),
+def move_out(stay_id: UUID, body: MoveOutIn, user: CurrentUser = Depends(require("residents.manage")),
               conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Closes the stay and settles the deposit in the same transaction.
     Rule: deductions + refund must equal the deposit held — nothing is silently kept."""
@@ -248,7 +248,7 @@ def move_out(stay_id: UUID, body: MoveOutIn, user: CurrentUser = Depends(require
 
 
 @router.get("/stays/{stay_id}/statement", response_model=Statement)
-def statement(stay_id: UUID, user: CurrentUser = Depends(require(*OPS)),
+def statement(stay_id: UUID, user: CurrentUser = Depends(require("ledger.read")),
               conn: psycopg.Connection = Depends(get_conn, scope="function")):
     stay = load_stay(conn, user, stay_id)
     entries = conn.execute(

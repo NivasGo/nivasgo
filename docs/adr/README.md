@@ -29,6 +29,7 @@
 | 0025 | [Least-privilege database roles, production secrets and log scrubbing](0025-database-roles-and-secrets.md)                              | Proposed (needs review)              |
 | 0026 | [Malware scanning, security events, owner authenticator and new-device notices](0026-malware-scanning-security-events-and-owner-mfa.md) | Proposed (needs review)              |
 | 0027 | [Readable references](0027-readable-references.md)                                                                                      | Accepted                             |
+| 0029 | [Authorise by permission and scope, not role name](0029-permissions-and-scope.md)                                                       | Proposed (needs review)              |
 
 ADRs 0001–0008 came with the v0.1 API and are kept inline below. New ADRs are one file each
 (`NNNN-short-title.md`): Context, Decision, Consequences.
@@ -46,6 +47,8 @@ Aadhaar numbers, and partial unique indexes for idempotency. Use plain SQL throu
 
 **Decision:** `bed_status` and `property_vacancy` are views over open stays. Freshness is the
 latest stay event or explicit confirmation; public search hides anything older than 7 days.
+(Since 2026-12-04 the steps are settings: owner reminder at 5 days, "Availability may be out of date" at 7,
+out of search at 14; see docs/runbooks/go-live-config.md.)
 **Why:** Typed-in vacancy fields go stale within days, and stale vacancy kills a marketplace.
 
 ## 0003 — Append-only ledger
