@@ -1,9 +1,13 @@
-# Tenant: log in with a code, search, open a listing, schedule a visit, request to book.
+# Tenant: log in with a code, search, open a listing, schedule a visit, request to book; then the screens that
+# follow the web designs (docs/design/APPROVED.md): filter by type, open a listing, select a room, Notify me on a
+# full room, the cost sheet.
 # Every POST here (code, visit, booking) must arrive with its body, or the next wait fails (#53).
-# Demo data from apps/api/scripts/seed.py: Demo Tenant +919000019997; Orchid House (Green Nest Living).
+# Demo data from apps/api/scripts/seed.py: Demo Tenant +919000019997; Orchid House (Green Nest Living); Garden View
+# PG (a PG with this week's menu and a full room type: 3 sharing, non-AC, common bathroom).
 appId: in.nivasgo.app.preview
 env:
   LISTING: Orchid House
+  PG: Garden View PG
 ---
 - runScript: scripts/init.js
 - launchApp:
@@ -20,6 +24,11 @@ env:
     visible:
       id: tab-account
     timeout: 60000
+- extendedWaitUntil:
+    visible:
+      id: home-search
+    timeout: 30000
+- takeScreenshot: ${output.shot}-tenant-0-home
 - runFlow:
     file: subflows/login.yaml
     env:
@@ -34,8 +43,15 @@ env:
       LISTING: ${LISTING}
 - takeScreenshot: ${output.shot}-tenant-2-listing
 
-# Schedule visit: the first time offered.
-- tapOn: Schedule visit
+# Schedule visit, from the cost sheet (the bottom bar's Request to book opens it): the first time offered.
+- tapOn:
+    id: bar-book
+- extendedWaitUntil:
+    visible:
+      id: cost-box
+    timeout: 15000
+- tapOn:
+    id: sheet-visit
 - extendedWaitUntil:
     visible: Owner's visiting hours
     timeout: 30000
@@ -57,11 +73,14 @@ env:
     file: subflows/open-listing.yaml
     env:
       LISTING: ${LISTING}
-- scrollUntilVisible:
-    element: Request to book
-    direction: DOWN
-    timeout: 30000
-- tapOn: Request to book
+- tapOn:
+    id: bar-book
+- extendedWaitUntil:
+    visible:
+      id: cost-box
+    timeout: 15000
+- tapOn:
+    id: sheet-book
 # The form is taller than the screen: its submit button is found by scrolling (below), not asserted here.
 - scrollUntilVisible:
     element:
@@ -88,3 +107,84 @@ env:
       index: 1
     timeout: 30000
 - takeScreenshot: ${output.shot}-tenant-6-booking-requested
+
+# Search results: filter by type (the Type chip's sheet), then open a PG from the result cards.
+- tapOn:
+    id: tab-search
+- tapOn: Locality, landmark or office
+- eraseText: 40
+- pressKey: Enter
+- hideKeyboard
+- tapOn:
+    id: chip-type
+- tapOn:
+    id: kind-pg
+- extendedWaitUntil:
+    visible: PG ▾
+    timeout: 30000
+- extendedWaitUntil:
+    visible: ${PG}, .*
+    timeout: 30000
+- takeScreenshot: ${output.shot}-tenant-7-results-pg
+- tapOn:
+    id: chip-more
+- extendedWaitUntil:
+    visible:
+      id: filters-apply
+    timeout: 15000
+- takeScreenshot: ${output.shot}-tenant-8-more-filters
+- tapOn:
+    id: sheet-close
+
+# Listing: the carousel, title block and key facts; choose another room; Notify me on the full room.
+- scrollUntilVisible:
+    element: ${PG}, .*
+    direction: DOWN
+    timeout: 30000
+- tapOn: ${PG}, .*
+- extendedWaitUntil:
+    visible:
+      id: listing-title
+    timeout: 30000
+- takeScreenshot: ${output.shot}-tenant-9-listing
+- scrollUntilVisible:
+    element: Choose a room
+    direction: DOWN
+    timeout: 30000
+- scrollUntilVisible:
+    element: "Select: .*"
+    direction: DOWN
+    timeout: 30000
+- tapOn: "Select: .*"
+- extendedWaitUntil:
+    visible: "Selected: .*"
+    timeout: 15000
+- takeScreenshot: ${output.shot}-tenant-10-room-selected
+- scrollUntilVisible:
+    element:
+      id: notify-.*
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: notify-.*
+- extendedWaitUntil:
+    visible: We'll tell you when a bed is available.*
+    timeout: 30000
+- takeScreenshot: ${output.shot}-tenant-11-notify-me
+- scrollUntilVisible:
+    element:
+      id: menu
+    direction: DOWN
+    timeout: 30000
+- takeScreenshot: ${output.shot}-tenant-12-food-safety
+
+# The bottom bar's Request to book opens the cost sheet (the web booking panel's breakdown).
+- tapOn:
+    id: bar-book
+- extendedWaitUntil:
+    visible:
+      id: cost-total
+    timeout: 15000
+- takeScreenshot: ${output.shot}-tenant-13-cost-sheet
+- tapOn:
+    id: sheet-close
