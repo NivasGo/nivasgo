@@ -62,10 +62,7 @@ env:
     direction: DOWN
     timeout: 30000
 - tapOn: Request to book
-- extendedWaitUntil:
-    visible:
-      id: request-submit
-    timeout: 30000
+# The form is taller than the screen: its submit button is found by scrolling (below), not asserted here.
 - scrollUntilVisible:
     element:
       id: book-consent
