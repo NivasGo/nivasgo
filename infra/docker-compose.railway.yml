@@ -20,6 +20,8 @@ name: nivasgo-local
 
 x-api-env: &api-env
   APP_ENV: development
+  # Local web/admin reach the API through Docker's gateway; X-Forwarded-For is believed only from there.
+  TRUSTED_PROXY_CIDRS: "127.0.0.0/8,::1/128,172.16.0.0/12,192.168.0.0/16"
   DATABASE_URL: postgresql://postgres:postgres@postgres:5432/nivasgo
   # Links in emails and messages, and the email header logo: the web app on this laptop (the phone uses
   # the Wi-Fi address, see LOCAL_PUBLIC_HOST below).

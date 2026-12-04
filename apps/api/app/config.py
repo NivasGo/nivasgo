@@ -1,6 +1,7 @@
 """Settings from environment variables. Defaults are for local development only. Every process (API,
 worker, jobs, scripts) calls `require_startup_settings` first: APP_ENV must be set explicitly, and
 production/staging refuse dev secrets and dev adapters (see `check_startup_settings`)."""
+import ipaddress
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -18,6 +19,10 @@ def _env(name: str, default: str = "") -> str:
 
 def _int(name: str, default: int) -> int:
     return int(os.getenv(name, str(default)))
+
+
+def _cidrs(value: str) -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]:
+    return tuple(ipaddress.ip_network(c.strip(), strict=False) for c in value.split(",") if c.strip())
 
 
 def _bool(name: str, default: bool) -> bool:
@@ -46,7 +51,11 @@ class Settings:
     # HMAC key for cursors and OTP hashing (pepper). Long random string in production.
     app_secret: str = field(default_factory=lambda: _env("APP_SECRET", DEV_SECRET))
     # Behind Cloudflare/a load balancer: trust CF-Connecting-IP / X-Forwarded-For for client IPs.
-    trust_proxy_headers: bool = field(default_factory=lambda: _bool("TRUST_PROXY_HEADERS", False))
+    # Client IP for rate limits (app/auth.py: client_ip). X-Forwarded-For is believed only when the request
+    # comes from one of these networks (our web/admin servers, the load balancer, Cloudflare), comma-separated
+    # CIDRs. Empty: every request is keyed by its socket address.
+    trusted_proxy_cidrs: tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...] = field(
+        default_factory=lambda: _cidrs(_env("TRUSTED_PROXY_CIDRS")))
 
     # --- product ----------------------------------------------------------------------------
     vacancy_fresh_days: int = field(default_factory=lambda: _int("VACANCY_FRESH_DAYS", 7))
@@ -277,6 +286,10 @@ def check_production_settings(s: Settings = settings) -> list[str]:
         problems.append("TOTP_ENCRYPTION_KEY must be set")
     if s.s3_auto_create_bucket:
         problems.append("S3_AUTO_CREATE_BUCKET must be false")
+    if not s.trusted_proxy_cidrs:
+        problems.append("TRUSTED_PROXY_CIDRS must list the web/admin servers, load balancer and Cloudflare ranges")
+    if any(net.prefixlen == 0 for net in s.trusted_proxy_cidrs):
+        problems.append("TRUSTED_PROXY_CIDRS must not trust every address")
     if "log" in (s.sms_adapter, s.whatsapp_adapter, s.push_adapter):
         problems.append("Notification adapters must not be 'log' in production")
     if s.email_adapter == "smtp" and "localhost" in s.smtp_host:
