@@ -25,6 +25,7 @@ import {
   recordPayment,
   remindPendingRent,
   reverseEntry,
+  reviewTransitPoint,
   runBilling,
   revokeRoleGrant,
   setPoliceVerification,
@@ -125,6 +126,12 @@ export type OwnerOp =
   | { op: "edit_property"; propertyId: string; body: EditPropertyData["body"] }
   | { op: "publish"; propertyId: string; listed: boolean }
   | {
+      op: "review_transit";
+      propertyId: string;
+      landmarkId: string;
+      status: "confirmed" | "hidden";
+    }
+  | {
       op: "visit_hours";
       propertyId: string;
       hours: { weekday: number; starts: string; ends: string }[];
@@ -188,6 +195,13 @@ export async function ownerOp(a: OwnerOp): Promise<OpResult> {
       break;
     case "edit_property":
       r = await editProperty({ client: c, path: { property_id: a.propertyId }, body: a.body });
+      break;
+    case "review_transit":
+      r = await reviewTransitPoint({
+        client: c,
+        path: { property_id: a.propertyId, landmark_id: a.landmarkId },
+        body: { status: a.status },
+      });
       break;
     case "publish":
       r = await publishListing({

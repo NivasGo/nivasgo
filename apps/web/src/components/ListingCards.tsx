@@ -136,10 +136,14 @@ export function PlaceCard({
             <span className="font-semibold text-available">
               {bedsAvailableText(locale, card.available_beds)}
             </span>
-            {card.availability_updated_at && (
-              <span className="text-ink-muted">
-                {freshnessText(locale, card.availability_updated_at)}
-              </span>
+            {!card.fresh ? (
+              <span className="font-semibold text-warn-text">{t(locale, "result.outOfDate")}</span>
+            ) : (
+              card.availability_updated_at && (
+                <span className="text-ink-muted">
+                  {freshnessText(locale, card.availability_updated_at)}
+                </span>
+              )
             )}
           </span>
         </div>
@@ -285,10 +289,14 @@ export function ResultRow({
             <span className="font-semibold text-available">
               {bedsAvailableText(locale, card.available_beds)}
             </span>
-            {card.availability_updated_at && (
-              <span className="text-ink-muted">
-                {freshnessText(locale, card.availability_updated_at)}
-              </span>
+            {!card.fresh ? (
+              <span className="font-semibold text-warn-text">{t(locale, "result.outOfDate")}</span>
+            ) : (
+              card.availability_updated_at && (
+                <span className="text-ink-muted">
+                  {freshnessText(locale, card.availability_updated_at)}
+                </span>
+              )
             )}
           </p>
         </div>
