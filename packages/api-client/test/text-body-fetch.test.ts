@@ -43,4 +43,35 @@ describe("textBodyFetch", () => {
     });
     expect(problemCode(error)).toBe("login_failed");
   });
+
+  it("keeps the body of a React Native Request (which has no `body` property, only text())", async () => {
+    let body: unknown = "unset";
+    const inner: typeof fetch = async (_input, init) => {
+      body = init?.body;
+      return new Response("{}", { status: 200 });
+    };
+    // React Native's whatwg-fetch Request: the body is only reachable through text().
+    class RNRequest extends Request {
+      override get body(): null {
+        return null;
+      }
+    }
+    const req = new RNRequest("http://api.test/v1/auth/otp/request", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone: "+919000010001", language: "en" }),
+    });
+    await textBodyFetch(inner)(req);
+    expect(body).toBe('{"phone":"+919000010001","language":"en"}');
+  });
+
+  it("sends no body for GET", async () => {
+    let body: unknown = "unset";
+    const inner: typeof fetch = async (_input, init) => {
+      body = init?.body;
+      return new Response("{}", { status: 200 });
+    };
+    await textBodyFetch(inner)(new Request("http://api.test/v1/public/cities"));
+    expect(body).toBeUndefined();
+  });
 });
