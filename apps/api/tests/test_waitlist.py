@@ -42,7 +42,9 @@ def free_one_bed(db, listing_id, on=True):
 
 def run_job():
     with psycopg.connect(TEST_DSN, row_factory=dict_row, autocommit=True) as conn:
-        return waitlist.notify_when_beds_open(conn)
+        sent = waitlist.notify_when_beds_open(conn)
+        waitlist.expire_waitlist(conn)  # as the worker does
+        return sent
 
 
 def test_notify_me_only_on_a_full_room_and_only_for_yourself(client, db, full):
@@ -73,7 +75,27 @@ def test_one_notice_per_opening_and_at_most_three(client, db, full):
         run_job()
     free_one_bed(db, pid)
     assert run_job() == 0 and outbox(db) == 3           # stops after 3
-    assert client.get("/v1/waitlist", headers=h).json()[0]["notices_sent"] == 3
+    assert client.get("/v1/waitlist", headers=h).json() == []  # done: no longer listed
+
+
+def test_requests_expire_after_60_days_and_are_deleted(client, db, full):
+    h, pid = full["tenant"]["h"], full["listing"]["id"]
+    first = client.post("/v1/waitlist", headers=h, json=BODY | {"property_id": pid}).json()
+    assert first["expires_at"] > first["created_at"]
+    db.execute("UPDATE room_waitlist SET created_at = now() - interval '61 days'")
+    assert client.get("/v1/waitlist", headers=h).json() == []
+    free_one_bed(db, pid)
+    assert run_job() == 0 and outbox(db) == 0           # expired: no notice
+    assert db.execute("SELECT count(*) FROM room_waitlist").fetchone()[0] == 0  # and deleted
+
+
+def test_asking_again_after_expiry_starts_a_new_request(client, db, full):
+    h, pid = full["tenant"]["h"], full["listing"]["id"]
+    client.post("/v1/waitlist", headers=h, json=BODY | {"property_id": pid})
+    db.execute("UPDATE room_waitlist SET notices_sent = 3, was_available = true")
+    again = client.post("/v1/waitlist", headers=h, json=BODY | {"property_id": pid})
+    assert again.status_code == 201 and again.json()["notices_sent"] == 0
+    assert len(client.get("/v1/waitlist", headers=h).json()) == 1
 
 
 def test_saved_places_rounded_mine_only_five_at_most(client, db, full):

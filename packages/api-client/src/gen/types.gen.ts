@@ -7801,6 +7801,12 @@ export type WaitlistEntry = {
      * Created At
      */
     created_at: string;
+    /**
+     * Expires At
+     *
+     * 60 days after it was made (or earlier, after the 3rd notice)
+     */
+    expires_at: string;
 };
 
 /**

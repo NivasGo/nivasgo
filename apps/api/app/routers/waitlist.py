@@ -2,7 +2,8 @@
 
 Personal data (who wants which room, a place someone chose): only the person sees their own rows; both are in
 their data export and deleted with the account (app/privacy.py). The worker sends the notices
-(notify_when_beds_open, from jobs/send_outbox.py): one when a bed opens, at most 3 per request.
+(notify_when_beds_open, from jobs/send_outbox.py): one when a bed opens, at most 3 per request. A request
+expires 60 days after it was made, or after its 3rd notice; the worker then deletes it (expire_waitlist).
 """
 from datetime import datetime
 from decimal import Decimal
@@ -21,6 +22,9 @@ from app.requests import send_to_user
 
 router = APIRouter(tags=["waitlist"])
 MAX_NOTICES = 3
+EXPIRY_DAYS = 60
+# An entry that still counts: under 60 days old and fewer than 3 notices.
+_ACTIVE = f"w.created_at > now() - make_interval(days => {EXPIRY_DAYS}) AND w.notices_sent < {MAX_NOTICES}"
 
 
 class WaitlistIn(BaseModel):
@@ -40,17 +44,20 @@ class WaitlistEntry(BaseModel):
     attached_bath: bool
     notices_sent: int = Field(description="Notices sent so far (at most 3)")
     created_at: datetime
+    expires_at: datetime = Field(description="60 days after it was made (or earlier, after the 3rd notice)")
 
 
 _ENTRY = """SELECT w.id, w.property_id, p.name AS property_name, p.slug AS property_slug, w.sharing, w.ac,
-                   w.attached_bath, w.notices_sent, w.created_at
+                   w.attached_bath, w.notices_sent, w.created_at,
+                   w.created_at + make_interval(days => 60) AS expires_at
             FROM room_waitlist w JOIN properties p ON p.id = w.property_id"""
 
 
 @router.post("/waitlist", response_model=WaitlistEntry, status_code=201)
 def join_waitlist(body: WaitlistIn, user: CurrentUser = Depends(require("tenant")),
                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """'Notify me' on a room type that is full. Asking again for the same room type is the same request."""
+    """'Notify me' on a room type that is full. Asking again for the same room type is the same request; after it
+    expired (60 days, or 3 notices) asking again starts a new one."""
     room = conn.execute(
         """SELECT count(*) FILTER (WHERE ba.status = 'available') AS available, count(*) AS beds
            FROM properties p JOIN bed_availability ba ON ba.property_id = p.id
@@ -62,7 +69,10 @@ def join_waitlist(body: WaitlistIn, user: CurrentUser = Depends(require("tenant"
         raise ApiError(409, "beds_available")
     conn.execute(
         """INSERT INTO room_waitlist (user_id, property_id, sharing, ac, attached_bath) VALUES (%s, %s, %s, %s, %s)
-           ON CONFLICT (user_id, property_id, sharing, ac, attached_bath) DO NOTHING""",
+           ON CONFLICT (user_id, property_id, sharing, ac, attached_bath) DO UPDATE
+               SET created_at = now(), notices_sent = 0, was_available = false, last_notified_at = NULL
+               WHERE room_waitlist.created_at <= now() - make_interval(days => 60)
+                  OR room_waitlist.notices_sent >= 3""",
         (user.id, body.property_id, body.sharing, body.ac, body.attached_bath))
     return conn.execute(
         _ENTRY + " WHERE w.user_id = %s AND w.property_id = %s AND w.sharing = %s AND w.ac = %s "
@@ -73,7 +83,8 @@ def join_waitlist(body: WaitlistIn, user: CurrentUser = Depends(require("tenant"
 @router.get("/waitlist", response_model=list[WaitlistEntry])
 def my_waitlist(user: CurrentUser = Depends(require("tenant")),
                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    return conn.execute(_ENTRY + " WHERE w.user_id = %s ORDER BY w.created_at DESC", (user.id,)).fetchall()
+    return conn.execute(_ENTRY + f" WHERE w.user_id = %s AND {_ACTIVE} ORDER BY w.created_at DESC",
+                        (user.id,)).fetchall()
 
 
 @router.delete("/waitlist/{entry_id}", status_code=204, response_class=Response)
@@ -96,8 +107,8 @@ def notify_when_beds_open(conn: psycopg.Connection) -> int:
                      AND ba.attached_bath = w.attached_bath AND ba.status = 'available') AS available
            FROM room_waitlist w JOIN properties p ON p.id = w.property_id
            JOIN property_vacancy pv ON pv.property_id = p.id
-           WHERE w.notices_sent < %(max)s AND p.listed""",
-        {"fresh": settings.vacancy_fresh_days, "max": MAX_NOTICES}).fetchall()
+           WHERE p.listed AND """ + _ACTIVE,
+        {"fresh": settings.vacancy_fresh_days}).fetchall()
     sent = 0
     for r in rows:
         open_now = r["fresh"] and r["available"] > 0
@@ -114,6 +125,11 @@ def notify_when_beds_open(conn: psycopg.Connection) -> int:
         elif not open_now and r["was_available"]:
             conn.execute("UPDATE room_waitlist SET was_available = false WHERE id = %s", (r["id"],))
     return sent
+
+
+def expire_waitlist(conn: psycopg.Connection) -> int:
+    """Delete requests that have expired (60 days old, or 3 notices sent): nothing is kept longer than needed."""
+    return conn.execute(f"DELETE FROM room_waitlist w WHERE NOT ({_ACTIVE})").rowcount
 
 
 # --- saved "Distance from" places ----------------------------------------------------------------------

@@ -68,6 +68,7 @@ def main(loop: bool = False) -> None:
                     last_waitlist = time.monotonic()
                     try:  # "Notify me": one notice when a full room type gets a bed (at most 3 per request)
                         waitlist.notify_when_beds_open(conn)
+                        waitlist.expire_waitlist(conn)
                         conn.commit()
                     except Exception as e:  # noqa: BLE001  never let a notice job stop OTPs going out
                         conn.rollback()

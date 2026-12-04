@@ -2292,7 +2292,8 @@ export const myWaitlist = <ThrowOnError extends boolean = false>(options?: Optio
 /**
  * Join Waitlist
  *
- * 'Notify me' on a room type that is full. Asking again for the same room type is the same request.
+ * 'Notify me' on a room type that is full. Asking again for the same room type is the same request; after it
+ * expired (60 days, or 3 notices) asking again starts a new one.
  */
 export const joinWaitlist = <ThrowOnError extends boolean = false>(options: Options<JoinWaitlistData, ThrowOnError>): RequestResult<JoinWaitlistResponses, JoinWaitlistErrors, ThrowOnError> => (options.client ?? client).post<JoinWaitlistResponses, JoinWaitlistErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

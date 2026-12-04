@@ -24640,7 +24640,7 @@
           "waitlist"
         ],
         "summary": "Join Waitlist",
-        "description": "'Notify me' on a room type that is full. Asking again for the same room type is the same request.",
+        "description": "'Notify me' on a room type that is full. Asking again for the same room type is the same request; after it\nexpired (60 days, or 3 notices) asking again starts a new one.",
         "operationId": "join_waitlist",
         "security": [
           {
@@ -40084,6 +40084,12 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At",
+            "description": "60 days after it was made (or earlier, after the 3rd notice)"
           }
         },
         "type": "object",
@@ -40096,7 +40102,8 @@
           "ac",
           "attached_bath",
           "notices_sent",
-          "created_at"
+          "created_at",
+          "expires_at"
         ],
         "title": "WaitlistEntry"
       },
