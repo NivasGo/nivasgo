@@ -63,5 +63,6 @@ export function Turnstile({
     };
   }, [siteKey]);
 
-  return <div ref={box} className="min-h-[65px]" data-testid="turnstile" />;
+  // 4.0625rem = the widget's 65px at the default text size; it keeps the space so the form does not jump.
+  return <div ref={box} className="min-h-[4.0625rem]" data-testid="turnstile" />;
 }
