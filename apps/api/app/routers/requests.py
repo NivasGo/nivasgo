@@ -93,6 +93,8 @@ class VisitIn(BaseModel):
 
 class TenantVisit(BaseModel):
     id: UUID
+    ref: str = Field(description="Readable reference shown to people (VS-), never used to open anything",
+                     examples=["VS-7KQ4XM"])
     status: VisitStatus
     mode: Literal["in_person", "video"]
     slot_at: datetime
@@ -207,6 +209,8 @@ class BookingIn(BaseModel):
 
 class TenantBooking(BaseModel):
     id: UUID
+    ref: str = Field(description="Readable reference shown to people (BK-), never used to open anything",
+                     examples=["BK-7KQ4XM"])
     status: BookingStatus
     sharing: int
     ac: bool
@@ -229,6 +233,8 @@ class TenantBooking(BaseModel):
     pay_online: bool = Field(default=False, description="The booking amount can be paid online now")
     payment_status: Literal["paid", "refund_processing", "refunded"] | None = Field(
         default=None, description="Online payment of the booking amount, if any")
+    payment_ref: str | None = Field(default=None, description="The online payment's readable reference (PY-)")
+    refund_ref: str | None = Field(default=None, description="The latest refund's readable reference (RF-)")
 
 
 def _bed_ref(conn, bed_id: UUID | None) -> dict | None:
@@ -242,9 +248,10 @@ def _tenant_booking(conn, b: dict) -> dict:
     ref = _listing_ref(conn, b["property_id"])
     reveal = b["status"] in rq.BOOKING_REVEALS
     paid = conn.execute(
-        """SELECT o.status::text AS status, (SELECT r.status FROM refunds r WHERE r.payment_order_id = o.id
-                   ORDER BY r.created_at DESC LIMIT 1) AS refund
-           FROM payment_orders o WHERE o.booking_id = %s AND o.status IN ('paid', 'refunded')
+        """SELECT o.status::text AS status, o.ref, r.status AS refund, r.ref AS refund_ref
+           FROM payment_orders o LEFT JOIN LATERAL (
+               SELECT status, ref FROM refunds WHERE payment_order_id = o.id ORDER BY created_at DESC LIMIT 1) r ON true
+           WHERE o.booking_id = %s AND o.status IN ('paid', 'refunded')
            ORDER BY o.paid_at DESC LIMIT 1""", (b["id"],)).fetchone()
     payment_status = None
     if paid:
@@ -257,7 +264,8 @@ def _tenant_booking(conn, b: dict) -> dict:
     return b | {"listing": ref, "bed": _bed_ref(conn, b["bed_id"]),
                 "contact": {"address": ref["address"], "phone": ref["phone"]} if reveal else None,
                 "events": _events(conn, "booking_id", b["id"]), "pay_online": pay_online,
-                "payment_status": payment_status}
+                "payment_status": payment_status, "payment_ref": paid["ref"] if paid else None,
+                "refund_ref": paid["refund_ref"] if paid else None}
 
 
 @router.post("/bookings", status_code=201, response_model=TenantBooking)
@@ -322,6 +330,7 @@ def my_open_requests(user: CurrentUser = Depends(require("tenant")),
 class OwnerRequest(BaseModel):
     kind: Literal["visit", "booking"]
     id: UUID
+    ref: str = Field(description="Readable reference (VS- or BK-), shown to people", examples=["BK-7KQ4XM"])
     status: str
     property_id: UUID
     property_name: str
@@ -356,7 +365,7 @@ class OwnerRequestPage(Page[OwnerRequest]):
 
 _OWNER_ROWS = """
     SELECT * FROM (
-      SELECT 'visit' AS kind, v.id, v.status::text AS status, v.property_id, p.name AS property_name,
+      SELECT 'visit' AS kind, v.id, v.ref, v.status::text AS status, v.property_id, p.name AS property_name,
              p.slug AS property_slug,
              u.name AS tenant_name, u.phone AS tenant_phone_raw, NULL::text AS occupation,
              NULL::text AS employer_or_institute, v.note, v.slot_at, v.proposed_slot_at, v.mode::text AS mode,
@@ -367,8 +376,9 @@ _OWNER_ROWS = """
       FROM visits v JOIN properties p ON p.id = v.property_id JOIN users u ON u.id = v.tenant_user_id
       WHERE p.operator_id = ANY(%(ops)s)
       UNION ALL
-      SELECT 'booking', b.id, b.status::text, b.property_id, p.name, p.slug, b.tenant_name, u.phone, b.occupation,
-             b.employer_or_institute, b.note, NULL, NULL, NULL, b.sharing, b.ac, b.attached_bath, b.rent_paise,
+      SELECT 'booking', b.id, b.ref, b.status::text, b.property_id, p.name, p.slug, b.tenant_name, u.phone,
+             b.occupation, b.employer_or_institute, b.note, NULL, NULL, NULL, b.sharing, b.ac, b.attached_bath,
+             b.rent_paise,
              b.booking_amount_paise, b.move_in_date, b.stay_months, b.bed_id, b.respond_by, b.hold_expires_at,
              b.decline_reason, b.cancel_reason, b.created_at,
              b.status::text IN ('accepted', 'confirmed', 'moved_in')

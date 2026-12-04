@@ -299,10 +299,12 @@ def test_exports_are_watermarked_recorded_and_audited(client, db, zone):
 
     # The watermark: organisation, REQ-number, officer, time, export id, "do not share", on every page.
     import uuid
+
+    from app import refs
     eid = uuid.uuid4()
     mark = au._watermark("en", org="Cyberabad Police Gachibowli", officer="Inspector A. Rao", ref=number,
                          export_id=eid)
-    for part in ("Cyberabad Police Gachibowli", number, "Inspector A. Rao", str(eid)[:8].upper(),
+    for part in ("Cyberabad Police Gachibowli", number, "Inspector A. Rao", refs.from_uuid("EX", eid),
                  "do not share"):
         assert part in mark
     html = pdf.table_html(title="t", subtitle="s", columns=[("A", False)], rows=[["x"]], footer="f",
