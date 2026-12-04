@@ -110,7 +110,10 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
-          target: google_apis
+          # ATD: Google's image for automated tests (no launcher or Play apps, which hang on CI runners; run
+          # 47277371420 stopped on "Pixel Launcher isn't responding").
+          target: aosp_atd
+          channel: canary
           profile: pixel_6
           ram-size: 4096M
           disable-animations: true

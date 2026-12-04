@@ -24,6 +24,12 @@ env:
     clearState: true
     permissions:
       all: allow
+# An emulator app that hangs after boot can cover the screen with "<app> isn't responding": let it wait.
+- runFlow:
+    when:
+      visible: .*isn't responding
+    commands:
+      - tapOn: Wait
 - extendedWaitUntil:
     visible:
       id: tab-account
