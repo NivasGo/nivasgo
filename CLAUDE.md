@@ -39,7 +39,9 @@ verified email); sign-up and guest requests verify the mobile with a code and cr
 | authority_user              | authority org | Police/officials: read-only, jurisdiction-scoped, via approved requests. TOTP. |
 
 - Platform roles and authority_user count only after TOTP in the session; 30-min idle timeout.
-- Endpoints declare roles with `require(...)`; operator data via `load_property`/`load_stay` (404 for
+- Endpoints declare a permission, never a role: `require("residents.read")`. Roles map to permissions and
+  scopes only in `app/permissions.py` (docs/adr/0027); the access sweep fails CI on a route without its checks.
+  Operator data via `load_property`/`load_stay` (404 for
   other operators); operator-wide endpoints use `active_operator(user)` (`X-Operator-Id`).
 - Web/admin keep tokens in httpOnly cookies via `packages/web-session` (never in browser JS);
   mobile keeps the refresh token in expo-secure-store.

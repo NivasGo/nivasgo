@@ -110,6 +110,13 @@ const publicScreens: Screen[] = [
     },
   },
   {
+    name: "signup-form",
+    open: async (p) => {
+      await p.goto(`${WEB_URL}/signup`);
+      await p.getByRole("button", { name: en("auth.choose.owner") }).click();
+    },
+  },
+  {
     name: "search-filtered",
     open: (p) =>
       p

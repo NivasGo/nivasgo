@@ -1,4 +1,5 @@
 import type { MessageKey } from "@nivasgo/i18n";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Switch, TextInput, View, type TextInputProps } from "react-native";
 import { useLocale } from "@/locale";
 import { color, font, tokens, TEXT_SCALING } from "@/theme";
@@ -72,19 +73,80 @@ export function EmailInput(p: {
   );
 }
 
+/**
+ * The 6-digit code as six boxes. One real (nearly transparent) input covers the boxes, so SMS autofill,
+ * paste and screen readers work as for any input.
+ */
 export function CodeInput(p: { value: string; onChange: (v: string) => void }) {
+  const { tr } = useLocale();
+  const [focused, setFocused] = useState(false);
   return (
-    <Field
-      label="login.code"
-      testID="code-input"
-      keyboardType="number-pad"
-      autoComplete="sms-otp"
-      textContentType="oneTimeCode"
-      maxLength={6}
-      value={p.value}
-      onChangeText={(v) => p.onChange(v.replace(/\D/g, ""))}
-      style={{ letterSpacing: 6 }}
-    />
+    <View style={{ gap: 6 }}>
+      <Txt size="label">{tr("login.code")}</Txt>
+      <View>
+        <View style={s.boxes} importantForAccessibility="no-hide-descendants">
+          {Array.from({ length: 6 }, (_, i) => (
+            <View
+              key={i}
+              style={[
+                s.box,
+                focused &&
+                  i === Math.min(p.value.length, 5) && { borderColor: color.ink, borderWidth: 2 },
+              ]}
+            >
+              <Txt size="h3">{p.value[i] ?? ""}</Txt>
+            </View>
+          ))}
+        </View>
+        <TextInput
+          {...TEXT_SCALING}
+          accessibilityLabel={tr("login.code")}
+          testID="code-input"
+          keyboardType="number-pad"
+          autoComplete="sms-otp"
+          textContentType="oneTimeCode"
+          maxLength={6}
+          value={p.value}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onChangeText={(v) => p.onChange(v.replace(/\D/g, "").slice(0, 6))}
+          caretHidden
+          style={s.codeOverlay}
+        />
+      </View>
+    </View>
+  );
+}
+
+/** "Send a new code in 27s", then a button (30 seconds after each send). */
+export function ResendCode(p: { sentAt: number; onResend: () => void; disabled?: boolean }) {
+  const { tr } = useLocale();
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [p.sentAt]);
+  const left = Math.max(0, 30 - Math.floor((now - p.sentAt) / 1000));
+  if (left > 0) {
+    return (
+      <View style={{ minHeight: 44, justifyContent: "center" }}>
+        <Txt size="small" tone="muted">
+          {tr("login.resendIn", { seconds: left })}
+        </Txt>
+      </View>
+    );
+  }
+  return (
+    <Pressable
+      style={{ minHeight: 44, justifyContent: "center" }}
+      onPress={p.onResend}
+      disabled={p.disabled}
+      accessibilityRole="button"
+    >
+      <Txt size="small" weight="semibold">
+        {tr("login.resend")}
+      </Txt>
+    </Pressable>
   );
 }
 
@@ -136,6 +198,26 @@ export function ChannelChoice(p: {
 }
 
 export const s = StyleSheet.create({
+  boxes: { flexDirection: "row", gap: 8 },
+  box: {
+    flex: 1,
+    height: 56,
+    borderRadius: tokens.radius.control,
+    borderWidth: 1,
+    borderColor: color["line-input"],
+    backgroundColor: color.surface,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  codeOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    opacity: 0.02,
+    color: color.surface,
+  },
   inputRow: {
     flexDirection: "row",
     alignItems: "center",

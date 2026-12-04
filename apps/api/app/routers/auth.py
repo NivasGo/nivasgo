@@ -18,9 +18,8 @@ from fastapi import APIRouter, Depends, Header, Request
 from pydantic import BaseModel, Field, model_validator
 
 from app import accounts, devices
+from app import permissions as perm
 from app.auth import (
-    OPERATOR_ROLES,
-    PRIVILEGED_ROLES,
     CurrentUser,
     audit,
     client_ip,
@@ -240,9 +239,9 @@ def build_me(conn: psycopg.Connection, user_id, session_id) -> Me:
 
 
 def _mfa_state(grants, enrolled: bool, satisfied: bool) -> MfaState:
-    privileged = any(g.role in PRIVILEGED_ROLES for g in grants)
+    privileged = any(perm.is_privileged(g.role) for g in grants)
     return MfaState(required=any(needs_totp(g.role, enrolled) for g in grants),
-                    optional=not privileged and any(g.role in OPERATOR_ROLES for g in grants),
+                    optional=not privileged and any(perm.ROLES[g.role].scope == perm.OPERATOR for g in grants),
                     enrolled=enrolled, satisfied=satisfied)
 
 

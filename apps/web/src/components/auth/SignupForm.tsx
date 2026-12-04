@@ -1,6 +1,6 @@
 "use client";
 
-import { errorMessage, t, type Locale } from "@nivasgo/i18n";
+import { errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { sendCodeAction, verifyCodeAction } from "@/app/login/actions";
@@ -8,30 +8,56 @@ import {
   CodeField,
   EmailField,
   ErrorNote,
+  FieldError,
   MobileField,
   NameField,
   PasswordField,
+  ResendCode,
   TermsField,
+  fieldFor,
   ui,
+  validMobile,
+  type FieldName,
 } from "@/components/auth/fields";
 
+type Audience = "tenant" | "owner";
+
+const CHOICES: { value: Audience; title: MessageKey; text: MessageKey; icon: string }[] = [
+  {
+    value: "tenant",
+    title: "auth.choose.tenant",
+    text: "auth.choose.tenantText",
+    icon: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4",
+  },
+  {
+    value: "owner",
+    title: "auth.choose.owner",
+    text: "auth.choose.ownerText",
+    icon: "M4 20V10l8-6 8 6v10h-5v-6H9v6z",
+  },
+];
+
 /**
- * Sign up: name and mobile (verified with a code on this screen); an email comes with a password (optional
- * for tenants; owners give both). A number that already has an account just logs in. When an email is
- * given the next screen says "Check your email" whatever happened (a verify link, or "you already have an
- * account" if the address belongs to another account), so nothing is revealed here.
+ * Sign up. First a choice of two cards ("I'm looking for a place" / "I own a property") unless the page
+ * fixes it (/owner/signup). Then name and mobile (verified with a code here: six boxes, paste works, a
+ * new code after 30 seconds); an email comes with a password (optional for tenants; owners give both);
+ * one consent line. A number that already has an account just logs in. When an email is given the next
+ * screen says "Check your email" whatever happened, so nothing is revealed here. Errors show under their
+ * field; a disabled button says what is missing.
  */
 export function SignupForm({
   locale,
   next,
-  audience = "tenant",
+  audience,
 }: {
   locale: Locale;
   next?: string;
-  audience?: "tenant" | "owner";
+  /** Fixed by the page (/owner/signup); otherwise the person chooses first. */
+  audience?: Audience;
 }) {
   const router = useRouter();
-  const owner = audience === "owner";
+  const [chosen, setChosen] = useState<Audience | null>(audience ?? null);
+  const owner = chosen === "owner";
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -39,18 +65,25 @@ export function SignupForm({
   const [terms, setTerms] = useState(false);
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
+  const [sentAt, setSentAt] = useState(0);
   const [checkEmail, setCheckEmail] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ field: FieldName; message: string } | null>(null);
   const [pending, start] = useTransition();
+  const tr = (k: MessageKey, p?: Record<string, string | number>) => t(locale, k, p);
+  const errorFor = (f: FieldName) => (error?.field === f ? error.message : null);
+  const fail = (code: string, retryAfter?: number) =>
+    setError({ field: fieldFor(code), message: errorMessage(locale, code, retryAfter) });
 
   const send = () =>
     start(async () => {
       setError(null);
-      if (!terms) return setError(errorMessage(locale, "terms_not_accepted"));
-      if (email && !password) return setError(errorMessage(locale, "password_required"));
+      if (!terms) return fail("terms_not_accepted");
+      if (email && !password) return fail("password_required");
       const r = await sendCodeAction(phone, locale);
-      if (r.ok) setSent(true);
-      else setError(errorMessage(locale, r.code, r.retryAfter));
+      if (r.ok) {
+        setSent(true);
+        setSentAt(Date.now());
+      } else fail(r.code, r.retryAfter);
     });
 
   const destination = (to?: string) =>
@@ -66,7 +99,7 @@ export function SignupForm({
         language: locale,
         profile: { name, email: email || undefined, password: email ? password : undefined },
       });
-      if (!r.ok) return setError(errorMessage(locale, r.code, r.retryAfter));
+      if (!r.ok) return fail(r.code, r.retryAfter);
       const to = destination("next" in r ? r.next : undefined);
       if (email) return setCheckEmail(to);
       router.push(to);
@@ -76,8 +109,8 @@ export function SignupForm({
   if (checkEmail) {
     return (
       <div role="status" className="flex flex-col gap-3">
-        <h2 className="type-h3">{t(locale, "signup.checkEmail")}</h2>
-        <p className="text-ink-muted">{t(locale, "signup.checkEmailText", { email })}</p>
+        <h2 className="font-body text-lead font-semibold">{tr("signup.checkEmail")}</h2>
+        <p className="text-ink-muted">{tr("signup.checkEmailText", { email })}</p>
         <button
           type="button"
           className={ui.primary}
@@ -86,23 +119,89 @@ export function SignupForm({
             router.refresh();
           }}
         >
-          {t(locale, "signup.continue")}
+          {tr("signup.continue")}
         </button>
       </div>
     );
   }
 
+  if (!chosen) {
+    return (
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-3 text-lead text-ink-muted">{tr("auth.choose.title")}</legend>
+        {CHOICES.map((c) => (
+          <button
+            key={c.value}
+            type="button"
+            onClick={() => setChosen(c.value)}
+            className="flex items-start gap-4 rounded-card border border-line-input bg-surface p-5 text-left hover:border-ink hover:bg-surface-subtle"
+          >
+            <span className="flex size-11 flex-none items-center justify-center rounded-chip bg-surface-subtle text-ink">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinejoin="round"
+              >
+                <path d={c.icon} />
+              </svg>
+            </span>
+            <span className="flex flex-col gap-1">
+              <span className="text-lead font-semibold">{tr(c.title)}</span>
+              <span className="text-ink-muted">{tr(c.text)}</span>
+            </span>
+          </button>
+        ))}
+      </fieldset>
+    );
+  }
+
+  // What is still missing, in order: shown on the disabled button.
+  const missing: MessageKey | null =
+    name.trim().length < 2
+      ? "auth.need.name"
+      : !validMobile(phone)
+        ? "auth.need.phone"
+        : owner && !email.includes("@")
+          ? "auth.need.email"
+          : !terms
+            ? "auth.need.terms"
+            : null;
+
   return (
     <form
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
         if (sent) verify();
         else send();
       }}
     >
+      {!audience && (
+        <p className="flex flex-wrap items-center gap-2 text-small text-ink-muted">
+          {tr(owner ? "auth.choose.owner" : "auth.choose.tenant")}
+          <button
+            type="button"
+            className={`${ui.link} text-small`}
+            disabled={sent}
+            onClick={() => setChosen(null)}
+          >
+            {tr("auth.choose.change")}
+          </button>
+        </p>
+      )}
       <NameField locale={locale} value={name} onChange={setName} />
-      <MobileField locale={locale} value={phone} onChange={setPhone} disabled={sent} />
+      <MobileField
+        locale={locale}
+        value={phone}
+        onChange={setPhone}
+        disabled={sent}
+        error={errorFor("phone")}
+      />
       <EmailField
         locale={locale}
         value={email}
@@ -110,22 +209,26 @@ export function SignupForm({
         required={owner}
         label={owner ? "auth.emailLabel" : "signup.emailOptional"}
         disabled={sent}
+        error={errorFor("email")}
       />
       {(owner || email) && (
-        <PasswordField locale={locale} value={password} onChange={setPassword} isNew />
+        <div className="flex flex-col gap-1">
+          <PasswordField locale={locale} value={password} onChange={setPassword} isNew />
+          <FieldError message={errorFor("password")} />
+        </div>
       )}
-      {owner && <p className="text-small text-ink-muted">{t(locale, "signup.ownerEmailHelp")}</p>}
-      <TermsField locale={locale} checked={terms} onChange={setTerms} />
+      {owner && <p className="text-small text-ink-muted">{tr("signup.ownerEmailHelp")}</p>}
+      <TermsField locale={locale} checked={terms} onChange={setTerms} error={errorFor("terms")} />
       {sent ? (
         <>
           <p role="status" className="text-small text-ink-muted">
-            {t(locale, "login.codeSent", { phone: `+91 ${phone}` })}
+            {tr("login.codeSent", { phone: `+91 ${phone}` })}
           </p>
-          <CodeField locale={locale} value={code} onChange={setCode} />
+          <CodeField locale={locale} value={code} onChange={setCode} error={errorFor("code")} />
           <button type="submit" className={ui.primary} disabled={pending || code.length !== 6}>
-            {t(locale, "login.verify")}
+            {code.length === 6 ? tr("login.verify") : tr("auth.need.code")}
           </button>
-          <div className="flex justify-between text-small">
+          <div className="flex items-center justify-between text-small">
             <button
               type="button"
               className={ui.link}
@@ -134,19 +237,17 @@ export function SignupForm({
                 setCode("");
               }}
             >
-              {t(locale, "login.changeNumber")}
+              {tr("login.changeNumber")}
             </button>
-            <button type="button" className={ui.link} onClick={send} disabled={pending}>
-              {t(locale, "login.resend")}
-            </button>
+            <ResendCode locale={locale} sentAt={sentAt} onResend={send} disabled={pending} />
           </div>
         </>
       ) : (
-        <button type="submit" className={ui.primary} disabled={pending || name.trim().length < 2}>
-          {t(locale, "login.sendOtp")}
+        <button type="submit" className={ui.primary} disabled={pending || missing !== null}>
+          {missing ? tr(missing) : tr("login.sendOtp")}
         </button>
       )}
-      <ErrorNote message={error} />
+      <ErrorNote message={errorFor("form")} />
     </form>
   );
 }
