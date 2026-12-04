@@ -16,7 +16,7 @@ import { apiUrl, cookieOptions, type SessionConfig } from "./config";
 import { forwardFor, visitorIpFrom } from "./visitor-ip";
 
 export { ADMIN_SESSION, WEB_SESSION, apiUrl, type SessionConfig } from "./config";
-export { forwardFor, visitorIpFrom } from "./visitor-ip";
+export { forwardFor, originAuthorized, originConfigProblems, visitorIpFrom } from "./visitor-ip";
 
 /** X-Forwarded-For for the current visitor (Server Components, Server Actions, Route Handlers). */
 export async function visitorHeaders(): Promise<Record<string, string>> {

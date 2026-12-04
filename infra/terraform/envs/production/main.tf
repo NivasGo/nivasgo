@@ -134,4 +134,5 @@ module "edge" {
   admin_allowed_countries = var.admin_allowed_countries
   rate_limits             = var.rate_limits
   enable_managed_waf      = var.enable_managed_waf
+  origin_shared_secret    = var.origin_shared_secret
 }

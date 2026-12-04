@@ -15,8 +15,8 @@ resource "aws_lb" "this" {
 locals {
   target_groups = {
     api   = { port = 8000, health_path = "/v1/health", matcher = "200" }
-    web   = { port = 3100, health_path = "/robots.txt", matcher = "200" }
-    admin = { port = 3101, health_path = "/", matcher = "200-399" } # "/" redirects to the login page
+    web   = { port = 3100, health_path = "/healthz", matcher = "200" } # the one path open without the origin header
+    admin = { port = 3101, health_path = "/healthz", matcher = "200" }
   }
 }
 

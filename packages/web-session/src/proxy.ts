@@ -8,13 +8,15 @@
  * - API unreachable -> request passes through unchanged (no logout on a network blip).
  * - Every page gets a strict Content-Security-Policy with a fresh nonce (src/csp.ts): set on the request
  *   (Next.js reads the nonce from it for its own scripts; pages can read `x-nonce`) and on the response.
+ * - Behind Cloudflare (ORIGIN_SHARED_SECRET set), a request without Cloudflare's X-Origin-Auth header gets
+ *   403 before anything else (src/visitor-ip.ts), so nobody reaches the app around Cloudflare.
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { createApiClient, problemCode, refresh, type AuthResult } from "@nivasgo/api-client";
 import { apiUrl, cookieOptions, type SessionConfig } from "./config";
 import { cspFromEnv, newNonce, type AppKind } from "./csp";
 import { needsRefresh } from "./jwt";
-import { forwardFor, visitorIpFrom } from "./visitor-ip";
+import { forwardFor, originAuthorized, visitorIpFrom } from "./visitor-ip";
 
 type Outcome = { kind: "ok"; result: AuthResult } | { kind: "keep" } | { kind: "clear" };
 
@@ -38,6 +40,12 @@ export function createSessionProxy(config: SessionConfig, app: AppKind) {
   }
 
   return async function proxy(request: NextRequest): Promise<NextResponse> {
+    if (!originAuthorized(request.headers, process.env, request.nextUrl.pathname)) {
+      return new NextResponse("Forbidden", {
+        status: 403,
+        headers: { "Cache-Control": "no-store", "Content-Type": "text/plain" },
+      });
+    }
     const nonce = newNonce();
     const csp = cspFromEnv(app, nonce);
     request.headers.set("x-nonce", nonce);
