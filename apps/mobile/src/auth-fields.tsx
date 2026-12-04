@@ -40,6 +40,7 @@ export function MobileInput(p: {
     <Field
       label={p.label ?? "login.phone"}
       prefix="+91"
+      testID="mobile-input"
       keyboardType="phone-pad"
       autoComplete="tel"
       maxLength={10}
@@ -75,6 +76,7 @@ export function CodeInput(p: { value: string; onChange: (v: string) => void }) {
   return (
     <Field
       label="login.code"
+      testID="code-input"
       keyboardType="number-pad"
       autoComplete="sms-otp"
       textContentType="oneTimeCode"

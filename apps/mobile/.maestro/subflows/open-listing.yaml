@@ -1,0 +1,16 @@
+# Search for LISTING by name on the Search tab and open it from the results.
+appId: in.nivasgo.app.preview
+---
+- tapOn:
+    id: tab-search
+- tapOn: Locality, landmark or office
+- eraseText: 40
+- inputText: ${LISTING}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: ${LISTING}, .*
+    timeout: 30000
+- tapOn: ${LISTING}, .*
+- extendedWaitUntil:
+    visible: Schedule visit
+    timeout: 30000
