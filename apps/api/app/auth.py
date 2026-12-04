@@ -1,12 +1,15 @@
-"""Authentication and authorization for every route (docs/adr/0013).
+"""Authentication and authorization for every route (docs/adr/0013, docs/adr/0029).
 
 - `current_user`: validates the JWT access token, its session (not revoked/expired, idle timeout for
   privileged users) and loads the user's active role grants. Revocations take effect immediately
   because grants and sessions are read from the database on every request.
-- `require(*roles)`: the user must hold one of `roles`. Platform roles and authority_user only count
-  once TOTP was verified in this session (else 403 totp_required). For operator roles it resolves
-  the active operator: the only one the user has, or the X-Operator-Id header.
-- `load_property` / `load_stay`: operator scoping. Another operator's data is a 404, never a 403.
+- `require(permission)`: the user must hold a grant whose role has `permission` (app/permissions.py).
+  Platform and authority roles only count once TOTP was verified in this session (else 403
+  totp_required); operator roles too once the person added an authenticator. For operator scope it
+  resolves the active operator: the only one the user has, or the X-Operator-Id header. A resource
+  named in the path (property_id, stay_id, booking_id, ...) that belongs to another scope is a 404,
+  checked here before the handler runs.
+- `load_property` / `load_stay`: operator scoping inside handlers. Another operator's data is a 404.
 """
 import ipaddress
 import secrets
@@ -21,18 +24,19 @@ from psycopg.types.json import Jsonb
 from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
+from app.permissions import ALL_PERMISSIONS, AUTHORITY, OPERATOR, PLATFORM, ROLES, SELF, is_privileged, roles_in_scope
 from app.security.events import security_event
 from app.security.tokens import decode_access_token
 
-TENANT = "tenant"
-OPERATOR_ROLES = ("owner", "warden", "staff")
-PLATFORM_ROLES = ("platform_admin", "support", "finance", "moderator")
-PRIVILEGED_ROLES = (*PLATFORM_ROLES, "authority_user")  # TOTP + idle timeout
-ALL_ROLES = (TENANT, *OPERATOR_ROLES, *PRIVILEGED_ROLES)
-
-# Who may do what. Staff (cooks, cleaners) never see resident personal data.
-OPS = ("owner", "warden")
-ANY_OPERATOR_USER = ("owner", "warden", "staff")
+# Role classes, derived from the role table (app/permissions.py). Used to validate grants and for TOTP,
+# never to decide what an endpoint allows: that is the permission's job.
+OPERATOR_ROLES = roles_in_scope(OPERATOR)
+PLATFORM_ROLES = roles_in_scope(PLATFORM)
+PRIVILEGED_ROLES = tuple(r for r in ROLES if is_privileged(r))  # TOTP + idle timeout
+ALL_ROLES = tuple(ROLES)
+# When one permission is held through several kinds of grant (team.manage: platform_admin and owner),
+# the broadest scope acts.
+_SCOPE_ORDER = (PLATFORM, AUTHORITY, OPERATOR, SELF)
 
 
 @dataclass(frozen=True)
@@ -56,22 +60,43 @@ class CurrentUser:
     # Owners, wardens and staff may add an authenticator app (optional); once they have, their operator
     # roles also count only after TOTP in the session, like platform roles.
     totp_enrolled: bool = False
-    # Set by require(): the role used for this request and the operator scope it grants.
+    # Set by require(): the permission checked, the scope it acts in (self / operator / authority /
+    # platform), the operators or authority organisations it covers, and the role used (for audit logs
+    # only: decisions use the permission and the scope, never the role name).
+    permission: str | None = None
+    scope: str | None = None
     role: str | None = None
     operator_id: UUID | None = None
     operator_ids: frozenset[UUID] = field(default_factory=frozenset)
+    org_ids: frozenset[UUID] = field(default_factory=frozenset)
 
     @property
     def is_privileged(self) -> bool:
-        return any(g.role in PRIVILEGED_ROLES for g in self.grants)
+        return any(is_privileged(g.role) for g in self.grants)
 
     def needs_totp(self, role: str) -> bool:
         return needs_totp(role, self.totp_enrolled)
 
+    def usable_grants(self, permission: str) -> list[Grant]:
+        """Grants whose role has `permission` and that count in this session (TOTP where needed)."""
+        return [g for g in self.grants if permission in ROLES[g.role].permissions
+                and (not self.needs_totp(g.role) or self.mfa_satisfied)]
+
+    def can(self, permission: str, *, operator_id: UUID | None = None) -> bool:
+        """Whether the user may use `permission` now; with `operator_id`, for that operator (or platform-wide)."""
+        grants = self.usable_grants(permission)
+        if operator_id is None:
+            return bool(grants)
+        return any(g.operator_id == operator_id or ROLES[g.role].scope == PLATFORM for g in grants)
+
+    def holds(self, permission: str) -> bool:
+        """Whether any grant has `permission`, TOTP aside (e.g. "already runs a PG")."""
+        return any(permission in ROLES[g.role].permissions for g in self.grants)
+
 
 def needs_totp(role: str, totp_enrolled: bool) -> bool:
     """Platform roles and authority_user always; operator roles once the person has an authenticator."""
-    return role in PRIVILEGED_ROLES or (totp_enrolled and role in OPERATOR_ROLES)
+    return ROLES[role].totp_always or (totp_enrolled and ROLES[role].scope == OPERATOR)
 
 
 def new_token() -> str:
@@ -155,35 +180,122 @@ def current_user(request: Request, credentials: HTTPAuthorizationCredentials | N
     return user
 
 
-def require(*roles: str):
-    unknown = set(roles) - set(ALL_ROLES)
-    if unknown:
-        raise ValueError(f"unknown roles {unknown}")
+def require(permission: str):
+    """Route dependency: the caller must hold `permission`; a resource named in the path must be in their scope."""
+    if permission not in ALL_PERMISSIONS:
+        raise ValueError(f"unknown permission {permission!r}")
 
-    def checker(user: CurrentUser = Depends(current_user),
+    def checker(request: Request, user: CurrentUser = Depends(current_user),
                 x_operator_id: UUID | None = Header(default=None, description="Active operator, when the user "
-                                                    "works for more than one")) -> CurrentUser:
-        return authorize(user, roles, x_operator_id)
+                                                    "works for more than one"),
+                conn: psycopg.Connection = Depends(get_conn, scope="function")) -> CurrentUser:
+        acting = authorize(user, permission, x_operator_id)
+        check_path_scope(conn, acting, request.path_params)
+        return acting
 
+    checker.permission = permission  # read by the access sweep (tests/test_access_sweep.py)
     return checker
 
 
-def authorize(user: CurrentUser, roles: tuple[str, ...], x_operator_id: UUID | None = None) -> CurrentUser:
-    """Resolve which of `roles` the user acts as, and the operators that grants them. Raises 403."""
-    matched = [g for g in user.grants if g.role in roles]
-    usable = [g for g in matched if not user.needs_totp(g.role) or user.mfa_satisfied]
+def authorize(user: CurrentUser, permission: str, x_operator_id: UUID | None = None) -> CurrentUser:
+    """Resolve the grants that give `permission`, the scope they act in and what it covers. Raises 403."""
+    held = [g for g in user.grants if permission in ROLES[g.role].permissions]
+    usable = user.usable_grants(permission)
     if not usable:
-        raise ApiError(403, "totp_required" if matched else "forbidden")
-    role = next(r for r in roles if any(g.role == r for g in usable))
-    operator_ids = frozenset(g.operator_id for g in usable if g.operator_id is not None)
+        raise ApiError(403, "totp_required" if held else "forbidden")
+    scope = next(s for s in _SCOPE_ORDER if any(ROLES[g.role].scope == s for g in usable))
+    in_scope = [g for g in usable if ROLES[g.role].scope == scope]
+    operator_ids = frozenset(g.operator_id for g in in_scope if g.operator_id is not None)
+    org_ids = frozenset(g.authority_org_id for g in in_scope if g.authority_org_id is not None)
     active = None
-    if x_operator_id is not None:
+    if x_operator_id is not None and scope == OPERATOR:
         if x_operator_id not in operator_ids:
             raise ApiError(403, "forbidden", "Not a member of that operator")
         active = x_operator_id
     elif len(operator_ids) == 1:
         active = next(iter(operator_ids))
-    return replace(user, role=role, operator_id=active, operator_ids=operator_ids)
+    return replace(user, permission=permission, scope=scope, role=in_scope[0].role, operator_id=active,
+                   operator_ids=operator_ids, org_ids=org_ids)
+
+
+@dataclass(frozen=True)
+class ScopedParam:
+    sql: str            # returns who owns the id (operator, user or authority org), one column
+    not_found: str      # the error code the handler itself answers with
+    entity: str
+    id_type: type = UUID
+
+
+_STAY_OPERATOR = """SELECT p.operator_id FROM stays s JOIN beds b ON b.id = s.bed_id JOIN rooms r ON r.id = b.room_id
+                    JOIN properties p ON p.id = r.property_id WHERE s.id = %s"""
+_ENTRY_OPERATOR = """SELECT p.operator_id FROM ledger_entries e JOIN stays s ON s.id = e.stay_id
+                     JOIN beds b ON b.id = s.bed_id JOIN rooms r ON r.id = b.room_id
+                     JOIN properties p ON p.id = r.property_id WHERE e.id = %s"""
+# A path parameter naming a resource, per scope kind: who owns it. Platform scope covers everything.
+SCOPED_PARAMS: dict[tuple[str, str], ScopedParam] = {
+    (OPERATOR, "property_id"): ScopedParam("SELECT operator_id FROM properties WHERE id = %s",
+                                           "property_not_found", "property"),
+    (OPERATOR, "stay_id"): ScopedParam(_STAY_OPERATOR, "stay_not_found", "stay"),
+    (OPERATOR, "room_id"): ScopedParam(
+        "SELECT p.operator_id FROM rooms r JOIN properties p ON p.id = r.property_id WHERE r.id = %s",
+        "room_not_found", "room"),
+    (OPERATOR, "bed_id"): ScopedParam(
+        """SELECT p.operator_id FROM beds b JOIN rooms r ON r.id = b.room_id JOIN properties p ON p.id = r.property_id
+           WHERE b.id = %s""", "bed_not_found", "bed"),
+    (OPERATOR, "booking_id"): ScopedParam(
+        "SELECT p.operator_id FROM bookings x JOIN properties p ON p.id = x.property_id WHERE x.id = %s",
+        "request_not_found", "booking"),
+    (OPERATOR, "visit_id"): ScopedParam(
+        "SELECT p.operator_id FROM visits x JOIN properties p ON p.id = x.property_id WHERE x.id = %s",
+        "request_not_found", "visit"),
+    (OPERATOR, "entry_id"): ScopedParam(_ENTRY_OPERATOR, "ledger_entry_not_found", "ledger_entry", int),
+    (OPERATOR, "photo_id"): ScopedParam(
+        "SELECT p.operator_id FROM photos x JOIN properties p ON p.id = x.property_id WHERE x.id = %s",
+        "photo_not_found", "photo"),
+    (OPERATOR, "review_id"): ScopedParam(
+        "SELECT p.operator_id FROM reviews x JOIN properties p ON p.id = x.property_id WHERE x.id = %s",
+        "review_not_found", "review"),
+    (OPERATOR, "challenge_id"): ScopedParam("SELECT operator_id FROM consent_challenges WHERE id = %s",
+                                            "consent_not_found", "consent_challenge"),
+    (OPERATOR, "grant_id"): ScopedParam("SELECT operator_id FROM role_grants WHERE id = %s", "not_found",
+                                        "role_grant"),
+    (SELF, "booking_id"): ScopedParam("SELECT tenant_user_id FROM bookings WHERE id = %s", "request_not_found",
+                                      "booking"),
+    (SELF, "visit_id"): ScopedParam("SELECT tenant_user_id FROM visits WHERE id = %s", "request_not_found",
+                                    "visit"),
+    (SELF, "review_id"): ScopedParam("SELECT author_user_id FROM reviews WHERE id = %s", "review_not_found",
+                                     "review"),
+    (SELF, "entry_id"): ScopedParam("SELECT user_id FROM room_waitlist WHERE id = %s", "not_found",
+                                    "waitlist_entry"),
+    (SELF, "place_id"): ScopedParam("SELECT user_id FROM saved_places WHERE id = %s", "not_found",
+                                    "saved_place"),
+    (AUTHORITY, "request_id"): ScopedParam("SELECT org_id FROM authority_requests WHERE id = %s",
+                                           "authority_request_not_found", "authority_request"),
+}
+
+
+def check_path_scope(conn: psycopg.Connection, user: CurrentUser, path_params: dict) -> None:
+    """404 when a resource named in the path exists but is outside the caller's scope. Missing or malformed ids
+    are left to the handler (its own 404) and to validation (422)."""
+    for name, raw in path_params.items():
+        if (user.scope, name) not in SCOPED_PARAMS:
+            continue
+        rule = SCOPED_PARAMS[(user.scope, name)]  # the SQL is ours: picked from the table by the key
+        try:
+            value = rule.id_type(raw)
+        except (TypeError, ValueError):
+            continue
+        row = conn.execute(rule.sql, (value,)).fetchone()
+        if row is None:
+            continue
+        owner = next(iter(row.values())) if isinstance(row, dict) else row[0]
+        allowed = {OPERATOR: user.operator_ids, AUTHORITY: user.org_ids, SELF: {user.id}}[user.scope]
+        if owner not in allowed:
+            if user.scope == AUTHORITY:
+                security_event("authority_access_denied", user_id=user.id, reason="other_organisation")
+            elif user.scope == OPERATOR:
+                security_event("operator_access_denied", user_id=user.id, role=user.role, entity=rule.entity)
+            raise ApiError(404, rule.not_found)
 
 
 def active_operator(user: CurrentUser) -> UUID:
@@ -199,7 +311,7 @@ def require_authenticated(user: CurrentUser = Depends(current_user)) -> CurrentU
 
 
 def _can_see_operator(user: CurrentUser, operator_id: UUID) -> bool:
-    return user.role == "platform_admin" or operator_id in user.operator_ids
+    return user.scope == PLATFORM or operator_id in user.operator_ids
 
 
 def load_property(conn: psycopg.Connection, user: CurrentUser, property_id: UUID) -> dict:

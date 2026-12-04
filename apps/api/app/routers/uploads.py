@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, Header
 from pydantic import BaseModel, Field
 
 from app import uploads
-from app.auth import ANY_OPERATOR_USER, CurrentUser, current_user, load_property, require
+from app.auth import CurrentUser, current_user, load_property, require
 from app.db import get_conn
 from app.errors import ApiError
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
@@ -133,7 +133,7 @@ def read_file(upload_id: UUID, user: CurrentUser = Depends(current_user),
 
 
 @router.get("/properties/{property_id}/photos", response_model=list[Photo])
-def property_photos(property_id: UUID, user: CurrentUser = Depends(require(*ANY_OPERATOR_USER)),
+def property_photos(property_id: UUID, user: CurrentUser = Depends(require("properties.read")),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """All listing photos of a property with their moderation status and reason."""
     load_property(conn, user, property_id)
@@ -145,7 +145,7 @@ def property_photos(property_id: UUID, user: CurrentUser = Depends(require(*ANY_
 
 @router.get("/admin/photos", response_model=PhotoPage, tags=["admin"])
 def photo_queue(status: Literal["pending", "approved", "rejected"] = "pending", page: PageParams = Depends(page_params),
-                user: CurrentUser = Depends(require("moderator", "platform_admin")),
+                user: CurrentUser = Depends(require("photos.moderate")),
                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Moderation queue, oldest first."""
     after = decode_cursor(page.cursor, scope="photo_queue")
@@ -161,7 +161,7 @@ def photo_queue(status: Literal["pending", "approved", "rejected"] = "pending", 
 
 
 @router.post("/admin/photos/{photo_id}/approve", response_model=Photo, tags=["admin"])
-def approve_photo(photo_id: UUID, user: CurrentUser = Depends(require("moderator", "platform_admin")),
+def approve_photo(photo_id: UUID, user: CurrentUser = Depends(require("photos.moderate")),
                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Publishes the processed WebP to the public media bucket (CDN)."""
     row = uploads.approve_photo(conn, user, photo_id)
@@ -169,7 +169,7 @@ def approve_photo(photo_id: UUID, user: CurrentUser = Depends(require("moderator
 
 
 @router.post("/admin/photos/{photo_id}/reject", response_model=Photo, tags=["admin"])
-def reject_photo(photo_id: UUID, body: RejectIn, user: CurrentUser = Depends(require("moderator", "platform_admin")),
+def reject_photo(photo_id: UUID, body: RejectIn, user: CurrentUser = Depends(require("photos.moderate")),
                  conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Rejects with a reason and deletes the photo files."""
     if not body.reason.strip():

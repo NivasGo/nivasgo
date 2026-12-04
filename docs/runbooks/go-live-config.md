@@ -25,7 +25,9 @@ Legend: **S** secret (secret store only) · **P** plain config · **B** exposed 
 | `TRUSTED_PROXY_CIDRS`                     | P    | VPC + Cloudflare ranges     | Client IP for rate limits: X-Forwarded-For is believed only from these networks (Terraform sets it). Production refuses an empty list or `0.0.0.0/0`.                                                   |
 | `TURNSTILE_SECRET_KEY`                    | S    | Cloudflare Turnstile secret | Checks the bot test on Contact us, the grievance form and the app waitlist. Dev/CI default: Cloudflare's always-pass test secret; production refuses test keys.                                         |
 | `APP_WAITLIST_UNCONFIRMED_DAYS`           | P    | `7`                         | Unconfirmed owner-app waitlist entries are deleted after this.                                                                                                                                          |
-| `VACANCY_FRESH_DAYS`                      | P    | `7`                         | Listings not confirmed within this are hidden from search.                                                                                                                                              |
+| `VACANCY_REMIND_DAYS`                     | P    | `5`                         | Days without a bed confirmation before owners and wardens get the WhatsApp reminder (`availability.weekly_check`). Must be below `VACANCY_FRESH_DAYS`.                                                  |
+| `VACANCY_FRESH_DAYS`                      | P    | `7`                         | From this many days, people searching see "Availability may be out of date" and the page does not state availability (`availability.out_of_date` reminder).                                             |
+| `VACANCY_HIDE_DAYS`                       | P    | `14`                        | From this many days, the listing leaves search results until someone confirms (`availability.hidden` reminder). Must be above `VACANCY_FRESH_DAYS`; startup refuses another order.                      |
 | `TERMS_VERSION`, `PRIVACY_NOTICE_VERSION` | P    | e.g. `2027-01`              | Recorded on every account; legal review first.                                                                                                                                                          |
 
 ### Auth (ADR 0013; rotation: `secrets-and-keys.md`)
@@ -311,8 +313,8 @@ lawyer's written OK; **(account)** means an account or paid plan someone must cr
 9. **Smoke test** after the production deploy passed (`.github/workflows/deploy-smoke.yml`,
    `docs/runbooks/deploy-and-smoke.md`).
 10. CI fully green on the release commit, including the dependency audit, secret scan and SBOM; the
-    cross-spawn audit exceptions (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh) in `pnpm-workspace.yaml` removed
-    and replaced by an override to 7.1.0+ (due 2026-12-12).
+    cross-spawn audit exceptions (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f) in
+    `pnpm-workspace.yaml` removed and replaced by an override to 7.1.1+ (due 2026-12-12).
 
 **Messages (register before launch: provider approval takes days)**
 

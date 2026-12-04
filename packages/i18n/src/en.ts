@@ -73,7 +73,7 @@ export const en = {
   "login.codeSent": "We've sent a code to {phone}. It expires in 10 minutes.",
   "login.code": "6-digit code",
   "login.verify": "Verify",
-  "login.acceptTerms": "I agree to the Terms of use and Privacy policy",
+  "login.acceptTerms": "I agree to the Terms and Privacy Policy",
   "login.changeNumber": "Change number",
   "login.resend": "Send a new code",
   "login.loggedInAs": "Logged in as {name}",
@@ -471,7 +471,7 @@ export const en = {
     "In Rooms & rent, add each room with its floor, number of beds, rent per bed and deposit.",
   "help.a.update-availability.title": "How do I keep my availability up to date?",
   "help.a.update-availability.summary":
-    "Availability comes from your move-ins and move-outs. Confirm your available beds at least every 7 days to stay in search.",
+    "Availability comes from your move-ins and move-outs. Confirm your available beds at least every 7 days. After 7 days tenants see a warning; after 14 days the listing leaves search.",
   "help.a.bed-statuses.title": "What do the bed statuses mean?",
   "help.a.bed-statuses.summary":
     "Each bed is Available, Held for booking, Occupied, On notice or Repair, based on your own records.",
@@ -716,6 +716,12 @@ export const en = {
   "distFrom.saved": "Saved",
   "distFrom.yourPlaces": "Your places",
   "distFrom.removeSaved": "Remove {place}",
+  "distFrom.useLocation": "Use my location",
+  "distFrom.locationUnavailable":
+    "Your location isn't available or isn't near this city. Search for a place instead.",
+  "distFrom.locationNote":
+    "Your location stays on this device: distances are measured from the nearest area.",
+  "sheet.close": "Close",
   "result.photoCount": "1 / {n}",
   "result.safety": "Safety {score}",
   "result.safetyLabel": "Residents rate safety {score} out of 5",
@@ -956,6 +962,8 @@ export const en = {
   "error.locality_not_found": "We don't know this locality.",
   "error.landmark_not_found": "We don't know this landmark.",
   "error.listing_not_found": "This listing is not available.",
+  "error.transit_point_not_found":
+    "This point is no longer one of the nearest to your location. Reload the page.",
   "error.beds_available": "A bed is available in this room now. Select it to request.",
   "error.saved_places_full": "You can save up to 5 places. Remove one first.",
   "error.sort_needs_location": "Choose a locality or landmark to sort by distance.",
@@ -1105,10 +1113,20 @@ export const en = {
   "oc.greeting.morning": "Good morning, {name}",
   "oc.greeting.afternoon": "Good afternoon, {name}",
   "oc.greeting.evening": "Good evening, {name}",
-  "oc.freshness.warn":
-    "Availability last confirmed {when}. Your listing hides from search on {date}.",
+  "oc.bedsUpToDate": "Beds are up to date",
+  "oc.freshness.fresh": "Beds last confirmed on {date}.",
+  "oc.freshness.remind":
+    "Beds last confirmed on {date}. Please check them: from {outOfDate}, people searching see “Availability may be out of date”.",
+  "oc.freshness.outOfDate":
+    "Beds last confirmed on {date}, so people searching now see “Availability may be out of date”. Your listing leaves search results on {hides}.",
   "oc.freshness.hidden":
-    "Your listing is hidden from search: availability is not confirmed recently.",
+    "Your listing is not in search results because beds were last confirmed on {date}. Check your beds and tap “Beds are up to date” to bring it back.",
+  "oc.freshness.never":
+    "Your listing is not in search results because beds have not been confirmed yet. Check your beds and tap “Beds are up to date” to bring it back.",
+  "oc.waitlist.title": "Waiting for a bed",
+  "oc.waitlist.help":
+    "People who tapped “Notify me” on a full room type. You see a count only; you see who they are when they request to book.",
+  "oc.waitlist.count": "{count} waiting",
   "oc.confirmBeds": "Confirm {count} available beds",
   "oc.confirmed": "Thanks, availability confirmed.",
   "oc.kpi.occupancy": "Occupancy",
@@ -1294,6 +1312,16 @@ export const en = {
   "oc.le.findOnMap": "Find on map",
   "oc.le.usePin": "Use this pin",
   "oc.le.pinSet": "Map pin set",
+  "oc.le.transit": "Nearest metro, railway and bus",
+  "oc.le.transitHelp":
+    "Measured automatically from your location (up to 3 km). Confirm each one, or hide it if it is wrong: hidden points are never shown to people searching.",
+  "oc.le.transitNone": "No metro, railway or bus point within 3 km of your location.",
+  "oc.le.transitConfirm": "Confirm",
+  "oc.le.transitHide": "Hide",
+  "oc.le.transitShow": "Show again",
+  "oc.le.transit.unreviewed": "Not checked yet",
+  "oc.le.transit.confirmed": "Confirmed",
+  "oc.le.transit.hidden": "Hidden from your listing",
   "oc.le.noPin": "No map pin yet. Search the address to set one.",
   "oc.le.noMatches": "No matching place found. Try the locality or a landmark.",
   "oc.le.manager": "Name shown as manager",
@@ -1840,6 +1868,24 @@ export const en = {
   "signup.haveAccount": "Already have an account?",
   "signup.ownerEmailHelp":
     "We'll send a code and a link to this email. Your property shows in search once your mobile and email are both verified.",
+  "auth.termsLink": "Terms",
+  "auth.privacyLink": "Privacy Policy",
+  "auth.reason.verified": "Verified places",
+  "auth.reason.availability": "Real availability",
+  "auth.reason.brokerage": "No brokerage",
+  "auth.choose.title": "How will you use NivasGo?",
+  "auth.choose.tenant": "I'm looking for a place",
+  "auth.choose.tenantText": "Find a bed, schedule visits and request to book.",
+  "auth.choose.owner": "I own a property",
+  "auth.choose.ownerText": "List your property and run beds, residents and rent.",
+  "auth.choose.change": "Change",
+  "login.resendIn": "Send a new code in {seconds}s",
+  "auth.need.phone": "Enter your mobile number",
+  "auth.need.code": "Enter the 6-digit code",
+  "auth.need.name": "Enter your name",
+  "auth.need.email": "Enter your email",
+  "auth.need.password": "Enter your password",
+  "auth.need.terms": "Agree to the Terms to continue",
   "auth.mobile": "Mobile",
   "auth.email": "Email",
   "auth.emailLabel": "Email address",
@@ -2070,6 +2116,8 @@ export const en = {
   "app.owner.more": "More",
   "app.owner.webConsole": "Open the web console",
   "app.owner.webConsoleHelp": "Rooms, listing and photos, documents, team, reports and exports",
+  "app.owner.listingHelp":
+    "Property type, who can stay, electricity, food, visitor hours, transit points. Opens the web console.",
   "app.cctv.last": "Last check {date}: {working} of {total} cameras working",
   "app.cctv.total": "Cameras installed",
   "app.cctv.working": "Cameras working",
@@ -2169,7 +2217,7 @@ export const en = {
     "One account belongs to one mobile number. You must be 18 or older, give true details and keep your login codes and password to yourself. Tell us at once if you think someone else used your account. You can download your data or ask us to delete your account at any time from Account.",
   "legal.terms.s3.h": "Listings and availability",
   "legal.terms.s3.p":
-    "Owners describe their properties and keep rooms, rent and photos up to date. Beds shown as Available come from the owner's own records of who lives where; owners must confirm them regularly, and a listing that is not confirmed for 7 days is hidden from search. A Verified badge means our team checked the documents listed with the badge and the reason; it is not a guarantee about the property.",
+    "Owners describe their properties and keep rooms, rent and photos up to date. Beds shown as Available come from the owner's own records of who lives where; owners must confirm them regularly. When beds are not confirmed for 7 days, tenants see a warning that availability may be out of date; after 14 days the listing leaves search until the owner confirms again. A Verified badge means our team checked the documents listed with the badge and the reason; it is not a guarantee about the property.",
   "legal.terms.s4.h": "Schedule visit and Request to book",
   "legal.terms.s4.p":
     "You can schedule a visit or send a request to book. The owner may accept, decline (with a reason) or propose a new time. When an owner accepts a request to book, the bed is held for you until the time shown, and a booking amount is due. The property's address and phone are shared with you only after the owner accepts; your mobile number is shared with the owner only then too.",

@@ -5,7 +5,9 @@ Privacy rules enforced here (tests in tests/test_search.py):
 - No real coordinates. Distances and the approximate map use `properties.public_location`, a point
   moved 150-400 m from the real one (migration 011); distances are rounded to 100 m.
 - Only listed properties; search shows only listings with availability confirmed within
-  VACANCY_FRESH_DAYS and at least one matching bed.
+  VACANCY_HIDE_DAYS (14) and at least one matching bed. Past VACANCY_FRESH_DAYS (7) a card carries
+  fresh = false ("Availability may be out of date") and the listing page does not state availability.
+- Transit points come from `property_transit_public`: points the owner hid never show (migration 035).
 
 Availability is derived from `bed_availability` (stays), never typed.
 """
@@ -176,6 +178,7 @@ WITH beds AS (
            p.food_included, p.veg_only, p.amenities,
            agg.available_beds, agg.rent_from_paise, agg.sharing_options, agg.has_ac, agg.has_non_ac,
            pv.last_verified_at, p.created_at AS listed_at, coalesce(b.eligible, false) AS verified,
+           pv.last_verified_at > now() - make_interval(days => %(fresh_days)s) AS fresh,
            tl.name AS transit_name, tl.name_te AS transit_name_te, tl.transit_mode,
            ptr.distance_m AS transit_distance_m,
            CASE WHEN rs.review_count >= 3 THEN rs.safety END AS safety_score,
@@ -194,13 +197,13 @@ WITH beds AS (
     JOIN property_vacancy pv ON pv.property_id = p.id
     LEFT JOIN safe_stay_badge b ON b.property_id = p.id
     LEFT JOIN property_review_stats rs ON rs.property_id = p.id
-    LEFT JOIN property_transit ptr ON ptr.property_id = p.id AND ptr.rank = 1
+    LEFT JOIN property_transit_public ptr ON ptr.property_id = p.id AND ptr.public_rank = 1
     LEFT JOIN landmarks tl ON tl.id = ptr.landmark_id
     LEFT JOIN LATERAL (SELECT checked_at, cameras_working FROM cctv_checks
                        WHERE property_id = p.id ORDER BY checked_at DESC LIMIT 1) cc ON true
     WHERE p.listed
       AND c.slug = %(city)s
-      AND pv.last_verified_at > now() - make_interval(days => %(fresh_days)s)
+      AND pv.last_verified_at > now() - make_interval(days => %(hide_days)s)
       AND (%(within_hours)s::int IS NULL OR pv.last_verified_at > now() - make_interval(hours => %(within_hours)s))
       AND (%(gender)s::text IS NULL OR p.gender_policy::text = %(gender)s)
       AND (%(kind)s::text IS NULL OR p.kind::text = %(kind)s)
@@ -249,7 +252,8 @@ def _params(f: SearchFilters) -> dict:
         "sharing": f.sharing, "ac": f.ac, "bath": f.attached_bath, "gender": f.gender, "kind": f.kind,
         "food": f.food, "veg_only": f.veg_only, "amenities": f.amenities, "verified_only": f.verified_only,
         "q": f.q.strip().lower() if f.q and f.q.strip() else None,
-        "fresh_days": settings.vacancy_fresh_days, "within_hours": f.confirmed_within_hours,
+        "fresh_days": settings.vacancy_fresh_days, "hide_days": settings.vacancy_hide_days,
+        "within_hours": f.confirmed_within_hours,
         "anchored": a is not None,
         "anchor": f"SRID=4326;POINT({a.lng} {a.lat})" if a else None,
         "radius": a.radius_m if a else None, "anchor_locality": a.locality_id if a else None,
@@ -345,7 +349,7 @@ def cards_by_id(conn: psycopg.Connection, ids: list[UUID]) -> dict[UUID, dict]:
            LEFT JOIN safe_stay_badge b ON b.property_id = p.id
            LEFT JOIN bed_availability ba ON ba.property_id = p.id
            LEFT JOIN property_review_stats rs ON rs.property_id = p.id
-           LEFT JOIN property_transit ptr ON ptr.property_id = p.id AND ptr.rank = 1
+           LEFT JOIN property_transit_public ptr ON ptr.property_id = p.id AND ptr.public_rank = 1
            LEFT JOIN landmarks tl ON tl.id = ptr.landmark_id
            LEFT JOIN LATERAL (SELECT checked_at, cameras_working FROM cctv_checks
                               WHERE property_id = p.id ORDER BY checked_at DESC LIMIT 1) cc ON true
@@ -428,8 +432,8 @@ def listing_detail(conn: psycopg.Connection, slug: str) -> dict:
 
     transit = conn.execute(
         """SELECT lm.name, lm.name_te, lm.transit_mode AS mode, t.distance_m
-           FROM property_transit t JOIN landmarks lm ON lm.id = t.landmark_id
-           WHERE t.property_id = %s ORDER BY t.rank""", (p["id"],)).fetchall()
+           FROM property_transit_public t JOIN landmarks lm ON lm.id = t.landmark_id
+           WHERE t.property_id = %s ORDER BY t.public_rank""", (p["id"],)).fetchall()
 
     stats = conn.execute("SELECT * FROM property_review_stats WHERE property_id = %s", (p["id"],)).fetchone()
     reply = conn.execute("SELECT median_reply_minutes FROM property_reply_times WHERE property_id = %s",

@@ -31,6 +31,7 @@ const randomEmail = () => `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}@
 /** /signup with name, mobile (code from Mailpit), email + password; returns once the code is verified. */
 async function signUp(page: Page, phone: string, email: string, name = "Sravya E2E") {
   await page.goto(`${WEB_URL}/signup`);
+  await page.getByRole("button", { name: en("auth.choose.tenant") }).click();
   await page.getByLabel(en("signup.name")).fill(name);
   await page.getByLabel(en("login.phone")).fill(phone.slice(3));
   await page.getByLabel(en("signup.emailOptional")).fill(email);
@@ -46,7 +47,7 @@ async function signUp(page: Page, phone: string, email: string, name = "Sravya E
 
 async function emailLogin(page: Page, email: string, password: string) {
   await page.goto(`${WEB_URL}/login`, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: en("auth.email"), exact: true }).click();
+  await page.getByRole("tab", { name: en("auth.email"), exact: true }).click();
   await page.getByLabel(en("auth.emailLabel")).fill(email);
   await page.getByLabel(en("password"), { exact: true }).fill(password);
   await page
@@ -154,7 +155,7 @@ test("forgot password: link by email, reset, old password stops working", async 
     .click();
 
   await page.goto(`${WEB_URL}/login`);
-  await page.getByRole("button", { name: en("auth.email"), exact: true }).click();
+  await page.getByRole("tab", { name: en("auth.email"), exact: true }).click();
   await page.getByRole("link", { name: en("password.forgot") }).click();
   await expect(page).toHaveURL(/\/forgot-password/);
   await page.waitForLoadState("networkidle"); // hydrated: the form submits through its action
@@ -306,3 +307,20 @@ test("owner sign-up from 'List your PG' needs email + password and continues to 
   await expect(page).toHaveURL(/\/list-your-pg/);
   await expect(page.getByText(en("ob.loginFirst"))).toHaveCount(0);
 });
+
+// PR evidence for the log in and sign up redesign (#41): each at 1366 × 768 and 390 × 844, first screen
+// only, as a visitor sees them. `ci-` in CI (PLAYBOOK H1), in the ci-screenshots artifact under accounts/.
+for (const [width, height] of [
+  [1366, 768],
+  [390, 844],
+] as const) {
+  test(`log in and sign up at ${width}px`, async ({ browser }) => {
+    const page = await newPage(browser, { width, height });
+    await page.goto(`${WEB_URL}/login`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await screenshot(page, "accounts", `login-${width}`);
+    await page.goto(`${WEB_URL}/signup`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await screenshot(page, "accounts", `signup-${width}`);
+  });
+}

@@ -4,26 +4,7 @@ import type { Place } from "@nivasgo/api-client";
 import { errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition, type KeyboardEvent } from "react";
-
-type NearbyLocality = { city: string; slug: string; lat: number; lng: number };
-
-/** Nearest locality centre within 25 km (haversine), else null. */
-function nearestLocality(all: NearbyLocality[], lat: number, lng: number): NearbyLocality | null {
-  const rad = (d: number) => (d * Math.PI) / 180;
-  let best: NearbyLocality | null = null;
-  let bestKm = 25;
-  for (const l of all) {
-    const a =
-      Math.sin(rad(l.lat - lat) / 2) ** 2 +
-      Math.cos(rad(lat)) * Math.cos(rad(l.lat)) * Math.sin(rad(l.lng - lng) / 2) ** 2;
-    const km = 12742 * Math.asin(Math.sqrt(a));
-    if (km < bestKm) {
-      bestKm = km;
-      best = l;
-    }
-  }
-  return best;
-}
+import { locateNearestLocality } from "@/lib/nearest-locality";
 
 /**
  * Search input with suggestions (WAI-ARIA combobox): localities and landmarks open a search around
@@ -125,31 +106,18 @@ export function SearchBox({
       }
     });
 
-  const nearMe = () => {
-    if (!navigator.geolocation) {
+  const nearMe = async () => {
+    setError(t(locale, "search.locating"));
+    // Privacy: the device location never leaves the browser; we search around the nearest public locality.
+    const nearest = await locateNearestLocality();
+    if (!nearest) {
       setError(t(locale, "search.locationDenied"));
       return;
     }
-    setError(t(locale, "search.locating"));
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        // Privacy: the device location never leaves the browser. We pick the nearest public
-        // locality centre here and search around that locality.
-        const r = await fetch("/api/localities").catch(() => null);
-        const all = r?.ok ? ((await r.json()) as NearbyLocality[]) : [];
-        const nearest = nearestLocality(all, pos.coords.latitude, pos.coords.longitude);
-        if (!nearest) {
-          setError(t(locale, "search.locationDenied"));
-          return;
-        }
-        setError(null);
-        document.cookie = `nivasgo-city=${nearest.city}; path=/; max-age=31536000; samesite=lax`;
-        router.push(
-          `/search?${new URLSearchParams({ city: nearest.city, locality: nearest.slug, sort: "distance" })}`,
-        );
-      },
-      () => setError(t(locale, "search.locationDenied")),
-      { timeout: 8000, maximumAge: 300_000 },
+    setError(null);
+    document.cookie = `nivasgo-city=${nearest.city}; path=/; max-age=31536000; samesite=lax`;
+    router.push(
+      `/search?${new URLSearchParams({ city: nearest.city, locality: nearest.slug, sort: "distance" })}`,
     );
   };
 
@@ -293,7 +261,7 @@ export function SearchBox({
         {!compact && (
           <button
             type="button"
-            onClick={nearMe}
+            onClick={() => void nearMe()}
             className="hidden h-11 shrink-0 items-center rounded-control px-3 text-ink sm:flex"
           >
             {t(locale, "search.nearMe")}

@@ -1,18 +1,53 @@
 "use client";
 
 import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
-/** Shared pieces of the log in, sign up, finish and guest forms (tokens only, 44px targets). */
+/** Shared pieces of the log in, sign up, finish and guest forms (tokens only, 44px+ targets). */
 export const ui = {
-  input: "h-11 rounded-control border border-line-input bg-surface px-3 text-body text-ink",
-  label: "flex flex-col gap-1 text-small font-medium text-ink-muted",
+  input:
+    "h-12 w-full rounded-control border border-line-input bg-surface px-3.5 text-body text-ink placeholder:text-ink-subtle disabled:bg-surface-subtle",
+  label: "flex flex-col gap-1.5 text-label text-ink",
   primary:
-    "h-11 rounded-chip bg-ink px-4 text-body font-semibold text-surface disabled:opacity-60 hover:bg-ink-hover",
+    "h-12 w-full rounded-chip bg-ink px-5 text-body font-semibold text-surface hover:bg-ink-hover disabled:bg-surface-subtle disabled:text-ink-muted",
   secondary:
-    "h-11 rounded-chip border border-line-input bg-surface px-4 text-body font-semibold text-ink disabled:opacity-60",
-  link: "min-h-11 text-ink",
+    "h-12 w-full rounded-chip border border-line-input bg-surface px-5 text-body font-semibold text-ink disabled:opacity-60",
+  link: "min-h-11 font-medium text-ink underline-offset-4 hover:underline",
 };
+
+/** Which field an API error belongs under (inline errors); "form" = under the button. */
+export type FieldName = "phone" | "code" | "email" | "password" | "terms" | "name" | "form";
+export function fieldFor(code: string): FieldName {
+  if (code.startsWith("otp_")) return "code";
+  if (code === "phone_in_use") return "phone";
+  if (code === "email_in_use") return "email";
+  if (code === "terms_not_accepted") return "terms";
+  if (code.startsWith("password_") || code === "login_failed") return "password";
+  return "form";
+}
+
+/** An error under its field: danger red with an icon, announced to screen readers. */
+export function FieldError({ id, message }: { id?: string; message?: string | null }) {
+  if (!message) return null;
+  return (
+    <p id={id} role="alert" className="flex items-start gap-1.5 text-small text-danger">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        className="mt-0.5 flex-none"
+      >
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7.5v5.5M12 16.5h.01" />
+      </svg>
+      <span>{message}</span>
+    </p>
+  );
+}
 
 export function MobileField({
   locale,
@@ -20,20 +55,32 @@ export function MobileField({
   onChange,
   label = "login.phone",
   disabled,
+  error,
 }: {
   locale: Locale;
   value: string;
   onChange: (v: string) => void;
   label?: MessageKey;
   disabled?: boolean;
+  error?: string | null;
 }) {
+  const id = useId();
   return (
-    <label className={ui.label}>
-      {t(locale, label)}
-      <span className="flex items-center gap-2">
-        <span className="text-body text-ink">+91</span>
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-label text-ink">
+        {t(locale, label)}
+      </label>
+      <span
+        className={`flex h-12 items-stretch overflow-hidden rounded-control border bg-surface focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus ${
+          error ? "border-danger" : "border-line-input"
+        } ${disabled ? "bg-surface-subtle" : ""}`}
+      >
+        <span className="flex items-center border-r border-line px-3.5 text-body font-medium text-ink">
+          +91
+        </span>
         <input
-          className={`${ui.input} min-w-0 flex-1`}
+          id={id}
+          className="min-w-0 flex-1 bg-transparent px-3.5 text-body text-ink outline-none placeholder:text-ink-subtle"
           inputMode="tel"
           autoComplete="tel-national"
           maxLength={14}
@@ -41,11 +88,19 @@ export function MobileField({
           onChange={(e) => onChange(e.target.value)}
           placeholder="98765 43210"
           disabled={disabled}
+          aria-invalid={!!error}
+          aria-describedby={error ? `${id}-e` : undefined}
           required
         />
       </span>
-    </label>
+      <FieldError id={`${id}-e`} message={error} />
+    </div>
   );
+}
+
+/** A 10-digit Indian mobile number (spaces and a leading +91 / 0 allowed). */
+export function validMobile(v: string): boolean {
+  return /^[6-9]\d{9}$/.test(v.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, ""));
 }
 
 export function EmailField({
@@ -55,6 +110,7 @@ export function EmailField({
   label = "auth.emailLabel",
   required = true,
   disabled,
+  error,
 }: {
   locale: Locale;
   value: string;
@@ -62,12 +118,17 @@ export function EmailField({
   label?: MessageKey;
   required?: boolean;
   disabled?: boolean;
+  error?: string | null;
 }) {
+  const id = useId();
   return (
-    <label className={ui.label}>
-      {t(locale, label)}
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-label text-ink">
+        {t(locale, label)}
+      </label>
       <input
-        className={ui.input}
+        id={id}
+        className={`${ui.input} ${error ? "border-danger" : ""}`}
         type="email"
         inputMode="email"
         autoComplete="email"
@@ -76,8 +137,11 @@ export function EmailField({
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
         required={required}
+        aria-invalid={!!error}
+        aria-describedby={error ? `${id}-e` : undefined}
       />
-    </label>
+      <FieldError id={`${id}-e`} message={error} />
+    </div>
   );
 }
 
@@ -106,77 +170,179 @@ export function NameField({
   );
 }
 
+/**
+ * The 6-digit code as six boxes. One real input sits over the boxes, so the label, paste (all six digits
+ * at once), SMS autofill (one-time-code) and screen readers work as for any input.
+ */
 export function CodeField({
   locale,
   value,
   onChange,
+  error,
 }: {
   locale: Locale;
   value: string;
   onChange: (v: string) => void;
+  error?: string | null;
 }) {
+  const id = useId();
+  const [focused, setFocused] = useState(false);
   return (
-    <label className={ui.label}>
-      {t(locale, "login.code")}
-      <input
-        className={`${ui.input} tracking-[0.3em]`}
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        pattern="\d{6}"
-        maxLength={6}
-        value={value}
-        onChange={(e) => onChange(e.target.value.replace(/\D/g, ""))}
-        required
-      />
-    </label>
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-label text-ink">
+        {t(locale, "login.code")}
+      </label>
+      <div className="relative">
+        <div aria-hidden className="grid grid-cols-6 gap-2">
+          {Array.from({ length: 6 }, (_, i) => {
+            const active = focused && i === Math.min(value.length, 5);
+            return (
+              <span
+                key={i}
+                className={`flex h-14 items-center justify-center rounded-control border bg-surface type-h3 tabular-nums ${
+                  error
+                    ? "border-danger"
+                    : active
+                      ? "border-ink outline-2 outline-offset-2 outline-focus"
+                      : "border-line-input"
+                }`}
+              >
+                {value[i] ?? ""}
+              </span>
+            );
+          })}
+        </div>
+        <input
+          id={id}
+          className="absolute inset-0 h-full w-full cursor-text bg-transparent text-transparent caret-transparent outline-none selection:bg-transparent"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="\d{6}"
+          maxLength={6}
+          value={value}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 6))}
+          onPaste={(e) => {
+            const digits = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+            if (digits) {
+              e.preventDefault();
+              onChange(digits);
+            }
+          }}
+          aria-invalid={!!error}
+          aria-describedby={error ? `${id}-e` : undefined}
+          required
+        />
+      </div>
+      <FieldError id={`${id}-e`} message={error} />
+    </div>
   );
 }
 
+/** "Send a new code in 27s", then a button. Starts again each time `sentAt` changes. */
+export function ResendCode({
+  locale,
+  sentAt,
+  onResend,
+  disabled,
+}: {
+  locale: Locale;
+  sentAt: number;
+  onResend: () => void;
+  disabled?: boolean;
+}) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [sentAt]);
+  const left = Math.max(0, 30 - Math.floor((now - sentAt) / 1000));
+  if (left > 0) {
+    return (
+      <span className="flex min-h-11 items-center text-small text-ink-muted" aria-live="off">
+        {t(locale, "login.resendIn", { seconds: left })}
+      </span>
+    );
+  }
+  return (
+    <button
+      type="button"
+      className={`${ui.link} text-small`}
+      onClick={onResend}
+      disabled={disabled}
+    >
+      {t(locale, "login.resend")}
+    </button>
+  );
+}
+
+/** One consent line: "I agree to the Terms and Privacy Policy", both words linked in the sentence. */
 export function TermsField({
   locale,
   checked,
   onChange,
+  error,
 }: {
   locale: Locale;
   checked: boolean;
   onChange: (v: boolean) => void;
+  error?: string | null;
 }) {
+  const text = t(locale, "login.acceptTerms");
+  const links: [string, string][] = [
+    [t(locale, "auth.termsLink"), "/legal/terms"],
+    [t(locale, "auth.privacyLink"), "/legal/privacy"],
+  ];
+  // Link the words where the sentence contains them; otherwise add the links after it.
+  const parts: (string | [string, string])[] = [text];
+  const missing: [string, string][] = [];
+  for (const [word, href] of links) {
+    const i = parts.findIndex((p) => typeof p === "string" && p.includes(word));
+    if (i < 0) {
+      missing.push([word, href]);
+      continue;
+    }
+    const [before, ...rest] = (parts[i] as string).split(word);
+    parts.splice(i, 1, before ?? "", [word, href], rest.join(word));
+  }
+  const link = (word: string, href: string) => (
+    <a
+      key={href}
+      href={href}
+      target="_blank"
+      rel="noopener"
+      className="font-semibold text-ink underline underline-offset-2"
+    >
+      {word}
+    </a>
+  );
   return (
-    <label className="flex min-h-11 items-start gap-2 text-small text-ink">
-      <input
-        type="checkbox"
-        className="mt-0.5 size-5 accent-ink"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-      />
-      <span>
-        {t(locale, "login.acceptTerms")}{" "}
-        <span className="whitespace-nowrap">
-          (
-          <a href="/legal/terms" target="_blank" rel="noopener" className="text-ink underline">
-            {t(locale, "legal.nav.terms")}
-          </a>
-          {" · "}
-          <a href="/legal/privacy" target="_blank" rel="noopener" className="text-ink underline">
-            {t(locale, "legal.nav.privacy")}
-          </a>
-          )
+    <div className="flex flex-col gap-1">
+      <label className="flex min-h-11 items-start gap-3 text-small text-ink">
+        <input
+          type="checkbox"
+          className="mt-0.5 size-5 flex-none accent-ink"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+          aria-invalid={!!error}
+        />
+        <span>
+          {parts.map((p) => (typeof p === "string" ? p : link(p[0], p[1])))}
+          {missing.length > 0 && <> ({missing.map(([w, h]) => link(w, h))})</>}
         </span>
-      </span>
-    </label>
+      </label>
+      <FieldError message={error} />
+    </div>
   );
 }
 
+/** An error that belongs to no single field, under the button. */
 export function ErrorNote({ message }: { message: string | null }) {
-  if (!message) return null;
-  return (
-    <p role="alert" className="rounded-control bg-warn-bg px-3 py-2 text-small text-warn-text">
-      {message}
-    </p>
-  );
+  return <FieldError message={message} />;
 }
 
-/** "Mobile | Email" choice. */
+/** "Mobile | Email" tabs. */
 export function ChannelChoice({
   locale,
   value,
@@ -188,17 +354,20 @@ export function ChannelChoice({
 }) {
   return (
     <div
-      role="group"
+      role="tablist"
       aria-label={t(locale, "auth.via")}
-      className="grid grid-cols-2 gap-1 rounded-card bg-surface-subtle p-1"
+      className="grid grid-cols-2 gap-1 rounded-chip bg-surface-subtle p-1"
     >
       {(["phone", "email"] as const).map((c) => (
         <button
           key={c}
           type="button"
-          aria-pressed={value === c}
+          role="tab"
+          aria-selected={value === c}
           onClick={() => onChange(c)}
-          className={`h-11 rounded-control ${value === c ? "border border-line bg-surface font-semibold" : "text-ink-muted"}`}
+          className={`h-11 rounded-chip font-medium ${
+            value === c ? "border border-line bg-surface font-semibold text-ink" : "text-ink-muted"
+          }`}
         >
           {t(locale, c === "phone" ? "auth.mobile" : "auth.email")}
         </button>
@@ -239,7 +408,7 @@ export function PasswordField({
   const hint = isNew ? strengthHint(value) : null;
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-small font-medium text-ink-muted">
+      <label htmlFor={id} className="text-label text-ink">
         {t(locale, label)}
       </label>
       <span className="flex items-center gap-2">
