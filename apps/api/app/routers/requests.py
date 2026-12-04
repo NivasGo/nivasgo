@@ -121,6 +121,8 @@ def _listing_ref(conn, property_id: UUID) -> dict:
 
 
 def _events(conn, column: str, rid: UUID) -> list[dict]:
+    # SQL text from fixed fragments: column is a fixed column name from this module's callers; the id is a parameter.
+    # nosemgrep: nivasgo-sql-built-with-string-formatting
     return conn.execute(f"SELECT status, at FROM request_events WHERE {column} = %s ORDER BY id",  # noqa: S608
                         (rid,)).fetchall()
 

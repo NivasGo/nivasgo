@@ -267,6 +267,8 @@ def edit_property(property_id: UUID, body: ListingEdit, user: CurrentUser = Depe
         params[k] = Jsonb({d: m for d, m in v.items()}) if k == "food_menu" and v is not None else v
     if sets:
         sets.append("updated_at = now()")
+        # SQL text from fixed fragments: column names are the request model's own field names; values are parameters.
+        # nosemgrep: nivasgo-sql-built-with-string-formatting
         conn.execute(f"UPDATE properties SET {', '.join(sets)} WHERE id = %(id)s", params)  # noqa: S608
         audit(conn, user.id, "property.edit", "property", str(property_id), {"fields": sorted(body.model_fields_set)})
     return _settings(conn, property_id)

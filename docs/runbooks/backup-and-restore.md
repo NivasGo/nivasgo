@@ -68,8 +68,21 @@ What the checks prove:
 - Every table and view can be read.
 - The money views compute.
 - The least-privilege grants re-apply (when the roles exist).
+- Every table has exactly the rows the source had (`EXPECTED_ROW_COUNTS`, made with `row_counts.sql` on the
+  source while nothing writes to it). The report lists each table's count.
 
 Any failure stops the drill with a non-zero exit code.
+
+**Scheduled (GitHub Actions, `.github/workflows/restore-drill.yml`; monthly, on demand, and on PRs that change
+the drill):** seeds the Docker stack, stops the API and worker, records row counts and dumps; deletes the
+database volume and starts an empty Postgres; restores into `nivasgo` with the checks and the row-count
+comparison; then starts the API and worker on the restored database and runs the whole Playwright suite. The
+report (timings and row counts, no personal data) is in the job summary and the `ci-restore-drill` artifact.
+Its first run found that a `pg_dump` alone can't be restored onto a new server: the `nivasgo_*` roles are
+server-wide, so the API's grants fail. A logical backup is the dump **plus** `pg_dumpall --roles-only`
+(`ROLES_FILE`); RDS snapshots and PITR keep roles, so the AWS path is not affected.
+This proves the backup format and the restore path, on demo data; the quarterly staging/production drill below
+proves it on real data and measures the real RTO.
 
 **Locally** (against the dev database; read-only on the source):
 
@@ -86,7 +99,9 @@ MSYS_NO_PATHCONV=1 docker compose -f infra/docker-compose.yml run --rm --no-deps
 1. Restore the latest PITR point to a new instance, as above (step 2), named `nivasgo-<env>-drill-<date>`.
 2. From the bastion or an ECS one-off task using the `postgis/postgis:16` image, run the script with
    `SOURCE_DSN` set to the drill instance (owner credentials from Secrets Manager),
-   `REPORT_FILE=/tmp/drill.json`, plus `MIGRATIONS_DIR` and `GRANTS_FILE` from the release.
+   `REPORT_FILE=/tmp/drill.json`, plus `MIGRATIONS_DIR` and `GRANTS_FILE` from the release. The drill
+   instance takes no writes, so first run `row_counts.sql` on it into a file and pass it as
+   `EXPECTED_ROW_COUNTS`.
 3. Record the restore time from AWS (step 1) plus the script's `total_rto`, and `data_age_seconds_at_restore`
    (the RPO measured against the restore point you chose).
 4. Delete the drill instance (no final snapshot).
