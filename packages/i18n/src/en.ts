@@ -646,6 +646,9 @@ export const en = {
   "filters.rent": "Rent per bed",
   "filters.rentMin": "Minimum rent (₹)",
   "filters.rentMax": "Maximum rent (₹)",
+  // Placeholders in the narrow filter column (the full words stay as the inputs' accessible names).
+  "filters.rentMinShort": "Min ₹",
+  "filters.rentMaxShort": "Max ₹",
   "filters.rentInvalid": "Minimum rent must be less than maximum rent.",
   "filters.sharing": "Sharing",
   "sharing.single": "Single room",

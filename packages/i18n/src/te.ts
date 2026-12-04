@@ -612,6 +612,8 @@ export const te: Record<MessageKey, string> = {
   "filters.rent": "ఒక బెడ్ అద్దె",
   "filters.rentMin": "కనిష్ట అద్దె (₹)",
   "filters.rentMax": "గరిష్ట అద్దె (₹)",
+  "filters.rentMinShort": "కనిష్ట ₹",
+  "filters.rentMaxShort": "గరిష్ట ₹",
   "filters.rentInvalid": "కనిష్ట అద్దె గరిష్ట అద్దె కంటే తక్కువగా ఉండాలి.",
   "filters.sharing": "షేరింగ్",
   "sharing.single": "సింగిల్ రూమ్",

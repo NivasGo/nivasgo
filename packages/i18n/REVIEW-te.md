@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2023 to review
+## UI strings (packages/i18n/src/te.ts): 2025 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -561,6 +561,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `filters.rent` | Rent per bed | ఒక బెడ్ అద్దె | |
 | `filters.rentMin` | Minimum rent (₹) | కనిష్ట అద్దె (₹) | |
 | `filters.rentMax` | Maximum rent (₹) | గరిష్ట అద్దె (₹) | |
+| `filters.rentMinShort` | Min ₹ | కనిష్ట ₹ | |
+| `filters.rentMaxShort` | Max ₹ | గరిష్ట ₹ | |
 | `filters.rentInvalid` | Minimum rent must be less than maximum rent. | కనిష్ట అద్దె గరిష్ట అద్దె కంటే తక్కువగా ఉండాలి. | |
 | `filters.sharing` | Sharing | షేరింగ్ | |
 | `sharing.single` | Single room | సింగిల్ రూమ్ | |
