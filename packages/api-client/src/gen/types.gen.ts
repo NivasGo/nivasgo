@@ -1436,7 +1436,7 @@ export type CitySummary = {
     /**
      * Listings
      *
-     * Listed properties with fresh availability and a bed available
+     * Listed properties in search (availability confirmed within VACANCY_HIDE_DAYS) with a bed available
      */
     listings: number;
     /**
@@ -1697,6 +1697,22 @@ export type Dashboard = {
      * Last Verified At
      */
     last_verified_at: string | null;
+    /**
+     * Listed
+     */
+    listed: boolean;
+    /**
+     * Freshness
+     *
+     * fresh; remind: please confirm (VACANCY_REMIND_DAYS); out_of_date: people searching see 'Availability may be out of date' (VACANCY_FRESH_DAYS); hidden: out of search results (VACANCY_HIDE_DAYS, or never confirmed) until beds are confirmed
+     */
+    freshness: 'fresh' | 'remind' | 'out_of_date' | 'hidden';
+    /**
+     * Out Of Date On
+     *
+     * When people searching start to see 'Availability may be out of date'
+     */
+    out_of_date_on: string | null;
     /**
      * Hides On
      *
@@ -2565,6 +2581,12 @@ export type ListingCard = {
      * When availability was last confirmed
      */
     last_verified_at: string | null;
+    /**
+     * Fresh
+     *
+     * Availability confirmed within VACANCY_FRESH_DAYS; false: show 'Availability may be out of date'
+     */
+    fresh: boolean;
     /**
      * Verified
      *
@@ -4252,6 +4274,40 @@ export type OwnerReviewPage = {
      * Pass as `cursor` to get the next page; null on the last page
      */
     next_cursor: string | null;
+};
+
+/**
+ * OwnerTransitPoint
+ */
+export type OwnerTransitPoint = {
+    /**
+     * Landmark Id
+     */
+    landmark_id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Name Te
+     */
+    name_te: string | null;
+    /**
+     * Mode
+     */
+    mode: 'metro' | 'railway' | 'bus';
+    /**
+     * Distance M
+     *
+     * From the public (fuzzed) location, rounded to 100 m
+     */
+    distance_m: number;
+    /**
+     * Status
+     *
+     * hidden: never shown to people searching
+     */
+    status: 'unreviewed' | 'confirmed' | 'hidden';
 };
 
 /**
@@ -7605,6 +7661,16 @@ export type TransitPoint = {
 };
 
 /**
+ * TransitReview
+ */
+export type TransitReview = {
+    /**
+     * Status
+     */
+    status: 'confirmed' | 'hidden';
+};
+
+/**
  * TransparencyData
  *
  * One month of authority access, as counts only.
@@ -8009,6 +8075,30 @@ export type WaitlistConfirmed = {
      * Confirmed
      */
     confirmed: boolean;
+};
+
+/**
+ * WaitlistCount
+ */
+export type WaitlistCount = {
+    /**
+     * Sharing
+     */
+    sharing: number;
+    /**
+     * Ac
+     */
+    ac: boolean;
+    /**
+     * Attached Bath
+     */
+    attached_bath: boolean;
+    /**
+     * Waiting
+     *
+     * People waiting for a bed of this room type (active requests only)
+     */
+    waiting: number;
 };
 
 /**
@@ -14713,6 +14803,200 @@ export type DashboardResponses = {
 };
 
 export type DashboardResponse = DashboardResponses[keyof DashboardResponses];
+
+export type ListTransitPointsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Property Id
+         */
+        property_id: string;
+    };
+    query?: never;
+    url: '/v1/properties/{property_id}/transit';
+};
+
+export type ListTransitPointsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListTransitPointsError = ListTransitPointsErrors[keyof ListTransitPointsErrors];
+
+export type ListTransitPointsResponses = {
+    /**
+     * Response List Transit Points
+     *
+     * Successful Response
+     */
+    200: Array<OwnerTransitPoint>;
+};
+
+export type ListTransitPointsResponse = ListTransitPointsResponses[keyof ListTransitPointsResponses];
+
+export type ReviewTransitPointData = {
+    body: TransitReview;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Property Id
+         */
+        property_id: string;
+        /**
+         * Landmark Id
+         */
+        landmark_id: string;
+    };
+    query?: never;
+    url: '/v1/properties/{property_id}/transit/{landmark_id}';
+};
+
+export type ReviewTransitPointErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ReviewTransitPointError = ReviewTransitPointErrors[keyof ReviewTransitPointErrors];
+
+export type ReviewTransitPointResponses = {
+    /**
+     * Successful Response
+     */
+    200: OwnerTransitPoint;
+};
+
+export type ReviewTransitPointResponse = ReviewTransitPointResponses[keyof ReviewTransitPointResponses];
+
+export type PropertyWaitlistData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Property Id
+         */
+        property_id: string;
+    };
+    query?: never;
+    url: '/v1/properties/{property_id}/waitlist';
+};
+
+export type PropertyWaitlistErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type PropertyWaitlistError = PropertyWaitlistErrors[keyof PropertyWaitlistErrors];
+
+export type PropertyWaitlistResponses = {
+    /**
+     * Response Property Waitlist
+     *
+     * Successful Response
+     */
+    200: Array<WaitlistCount>;
+};
+
+export type PropertyWaitlistResponse = PropertyWaitlistResponses[keyof PropertyWaitlistResponses];
 
 export type ReportsData = {
     body?: never;

@@ -24,7 +24,7 @@ router = APIRouter(tags=["waitlist"])
 MAX_NOTICES = 3
 EXPIRY_DAYS = 60
 # An entry that still counts: under 60 days old and fewer than 3 notices.
-_ACTIVE = f"w.created_at > now() - make_interval(days => {EXPIRY_DAYS}) AND w.notices_sent < {MAX_NOTICES}"
+ACTIVE = f"w.created_at > now() - make_interval(days => {EXPIRY_DAYS}) AND w.notices_sent < {MAX_NOTICES}"
 
 
 class WaitlistIn(BaseModel):
@@ -88,7 +88,7 @@ def join_waitlist(body: WaitlistIn, user: CurrentUser = Depends(require("tenant"
 @router.get("/waitlist", response_model=list[WaitlistEntry])
 def my_waitlist(user: CurrentUser = Depends(require("tenant")),
                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    return conn.execute(_ENTRY + f" WHERE w.user_id = %s AND {_ACTIVE} ORDER BY w.created_at DESC",
+    return conn.execute(_ENTRY + f" WHERE w.user_id = %s AND {ACTIVE} ORDER BY w.created_at DESC",
                         (user.id,)).fetchall()
 
 
@@ -113,7 +113,7 @@ def notify_when_beds_open(conn: psycopg.Connection) -> int:
                      AND (w.rent_paise IS NULL OR ba.monthly_rent_paise = w.rent_paise)) AS available
            FROM room_waitlist w JOIN properties p ON p.id = w.property_id
            JOIN property_vacancy pv ON pv.property_id = p.id
-           WHERE p.listed AND """ + _ACTIVE,
+           WHERE p.listed AND """ + ACTIVE,
         {"fresh": settings.vacancy_fresh_days}).fetchall()
     sent = 0
     for r in rows:
@@ -135,7 +135,7 @@ def notify_when_beds_open(conn: psycopg.Connection) -> int:
 
 def expire_waitlist(conn: psycopg.Connection) -> int:
     """Delete requests that have expired (60 days old, or 3 notices sent): nothing is kept longer than needed."""
-    return conn.execute(f"DELETE FROM room_waitlist w WHERE NOT ({_ACTIVE})").rowcount
+    return conn.execute(f"DELETE FROM room_waitlist w WHERE NOT ({ACTIVE})").rowcount
 
 
 # --- saved "Distance from" places ----------------------------------------------------------------------
