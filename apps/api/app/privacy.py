@@ -50,6 +50,12 @@ def build_export(conn: psycopg.Connection, user_id: UUID) -> dict:
         "shortlist": _rows(conn, """SELECT p.name AS property, p.locality, s.created_at FROM shortlists s
                                     JOIN properties p ON p.id = s.property_id WHERE s.user_id = %s
                                     ORDER BY s.created_at""", (user_id,)),
+        "room_waitlist": _rows(conn, """SELECT p.name AS property, w.sharing, w.ac, w.attached_bath, w.notices_sent,
+                                               w.created_at
+                                        FROM room_waitlist w JOIN properties p ON p.id = w.property_id
+                                        WHERE w.user_id = %s ORDER BY w.created_at""", (user_id,)),
+        "saved_places": _rows(conn, """SELECT label, city_slug, locality_slug, landmark_slug, lat, lng, created_at
+                                       FROM saved_places WHERE user_id = %s ORDER BY created_at""", (user_id,)),
         "visits": _rows(conn, """SELECT p.name AS property, v.status::text AS status, v.mode::text AS mode, v.slot_at,
                                         v.note, v.decline_reason, v.cancel_reason, v.created_at
                                  FROM visits v JOIN properties p ON p.id = v.property_id
@@ -128,6 +134,8 @@ def erase_user(conn: psycopg.Connection, user_id: UUID, actor_id: UUID, *, keep_
                   status = CASE WHEN status = 'pending' THEN 'cancelled' ELSE status END
            WHERE recipient_user_id = %s AND dedupe_key IS DISTINCT FROM %s""", (user_id, keep_message)).rowcount
     conn.execute("DELETE FROM shortlists WHERE user_id = %s", (user_id,))
+    conn.execute("DELETE FROM room_waitlist WHERE user_id = %s", (user_id,))
+    conn.execute("DELETE FROM saved_places WHERE user_id = %s", (user_id,))
     conn.execute("DELETE FROM notification_preferences WHERE user_id = %s", (user_id,))
     conn.execute("DELETE FROM push_tokens WHERE user_id = %s", (user_id,))
     conn.execute("DELETE FROM known_devices WHERE user_id = %s", (user_id,))

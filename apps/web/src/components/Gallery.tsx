@@ -27,14 +27,19 @@ export function Gallery({
     );
   }
   const [first, ...rest] = photos;
+  // 1 large + 4 tiles; with fewer photos, 2 tiles or 1 tall tile, so no cell is ever left empty.
+  const tiles = rest.length >= 4 ? 4 : rest.length >= 2 ? 2 : rest.length;
+  const cols = tiles === 4 ? "sm:grid-cols-4" : tiles > 0 ? "sm:grid-cols-3" : "sm:grid-cols-1";
   return (
     <div className="relative">
-      <div className="grid h-[16.25rem] grid-cols-1 gap-2 overflow-hidden rounded-photo sm:h-[27.5rem] sm:grid-cols-4 sm:grid-rows-2">
+      <div
+        className={`grid h-[16.25rem] grid-cols-1 gap-2 overflow-hidden rounded-photo sm:h-[27.5rem] sm:grid-rows-2 ${cols}`}
+      >
         {first && (
           <button
             type="button"
             onClick={() => dialog.current?.showModal()}
-            className="bg-surface-subtle sm:col-span-2 sm:row-span-2"
+            className={`bg-surface-subtle sm:row-span-2 ${tiles > 0 ? "sm:col-span-2" : ""}`}
             aria-label={viewAllLabel}
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- CDN WebP from the photo pipeline */}
@@ -47,8 +52,11 @@ export function Gallery({
             />
           </button>
         )}
-        {rest.slice(0, 4).map((p) => (
-          <div key={p.url} className="hidden bg-surface-subtle sm:block">
+        {rest.slice(0, tiles).map((p) => (
+          <div
+            key={p.url}
+            className={`hidden bg-surface-subtle sm:block ${tiles === 1 ? "sm:row-span-2" : ""}`}
+          >
             {/* eslint-disable-next-line @next/next/no-img-element -- CDN WebP from the photo pipeline */}
             <img
               src={p.url}
@@ -64,7 +72,7 @@ export function Gallery({
       <button
         type="button"
         onClick={() => dialog.current?.showModal()}
-        className="absolute bottom-3 right-3 h-11 rounded-control border border-ink bg-surface px-3 font-semibold sm:h-[2.125rem]"
+        className="absolute bottom-3 right-3 flex h-11 items-center gap-2 rounded-chip bg-surface px-4 font-semibold shadow-float"
       >
         {viewAllLabel}
       </button>
