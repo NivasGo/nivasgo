@@ -41,3 +41,12 @@ export function emergencyNumbers(): { police: string; women: string } {
 export function ownerPricingNote(): string | null {
   return process.env.OWNER_PRICING_NOTE?.trim() || null;
 }
+
+/** Support phone / WhatsApp and hours on /contact, from config. Until set, the page says "Coming soon". */
+export function supportLine(): { phone: string; whatsapp: string; hours: string } {
+  return {
+    phone: process.env.SUPPORT_PHONE?.trim() ?? "",
+    whatsapp: process.env.SUPPORT_WHATSAPP?.trim() ?? "",
+    hours: process.env.SUPPORT_HOURS?.trim() ?? "",
+  };
+}

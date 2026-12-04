@@ -22,9 +22,9 @@ const SIZES = (process.env.SHOT_SIZES ?? "")
   .filter(Boolean)
   .map((s) => s.split("x").map(Number) as [number, number]);
 
-const composeFile = fileURLToPath(
-  new URL("../../../infra/docker-compose.railway.yml", import.meta.url),
-);
+const composeFile =
+  process.env.SHOT_COMPOSE_FILE ??
+  fileURLToPath(new URL("../../../infra/docker-compose.railway.yml", import.meta.url));
 const project = process.env.SHOT_COMPOSE_PROJECT ?? "nivasgo-local";
 
 async function shoot(page: Page, name: string, viewportOnly = false): Promise<void> {
@@ -75,6 +75,7 @@ const publicScreens: Screen[] = [
   { name: "legal-terms", open: (p) => p.goto(`${WEB_URL}/legal/terms`).then(() => undefined) },
   { name: "grievance", open: (p) => p.goto(`${WEB_URL}/legal/grievance`).then(() => undefined) },
   { name: "transparency", open: (p) => p.goto(`${WEB_URL}/transparency`).then(() => undefined) },
+  { name: "contact", open: (p) => p.goto(`${WEB_URL}/contact`).then(() => undefined) },
   { name: "help-centre", open: (p) => p.goto(`${WEB_URL}/help`).then(() => undefined) },
   {
     name: "help-article",
@@ -185,6 +186,7 @@ const adminScreens: Screen[] = [
     open: (p) => p.goto(`${ADMIN_URL}/verification`).then(() => undefined),
   },
   { name: "admin-listings", open: (p) => p.goto(`${ADMIN_URL}/listings`).then(() => undefined) },
+  { name: "admin-support", open: (p) => p.goto(`${ADMIN_URL}/support`).then(() => undefined) },
 ];
 
 test("admin console", async ({ browser }) => {

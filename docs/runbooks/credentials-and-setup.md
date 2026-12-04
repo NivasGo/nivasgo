@@ -53,6 +53,12 @@ Register on a DLT portal (Jio, Vodafone Idea "Vilpower", Airtel, BSNL or Tata) a
 Set `S3_REGION=auto`, `S3_AUTO_CREATE_BUCKET=false`. The R2 public domain is new infrastructure:
 confirm before enabling it.
 
+## 4b. Cloudflare Turnstile: bot check on the public forms (no charge)
+
+In the Cloudflare dashboard, Turnstile → Add widget for the web domain (mode: Managed). The site key goes to
+the web app as `TURNSTILE_SITE_KEY`, the secret to the API as `TURNSTILE_SECRET_KEY` (Secrets Manager). Dev and
+CI use Cloudflare's documented test keys (always pass); the API refuses them in production.
+
 ## 5. Push (Expo): later, when push is used
 
 Expo account and project (EAS), `EXPO_ACCESS_TOKEN` if "enhanced push security" is enabled, FCM

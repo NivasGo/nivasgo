@@ -241,6 +241,10 @@ jobs:
         run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
       - name: Secret scan canary (planted fake AWS key and JWT must be caught; PLAYBOOK 34)
         run: scripts/ci/gitleaks-canary.sh ghcr.io/gitleaks/gitleaks:v8.30.1
+      - name: Semgrep canaries (every planted finding in apps/api/semgrep/nivasgo.py must be caught; PLAYBOOK 34)
+        run: docker run --rm -v "$PWD/apps/api:/src" -w /src semgrep/semgrep:1.187.0 semgrep --test --config semgrep/nivasgo.yml semgrep/nivasgo.py
+      - name: Semgrep (shell=True, pickle, SQL built with string formatting, routes without an access policy)
+        run: docker run --rm -v "$PWD/apps/api:/src" -w /src semgrep/semgrep:1.187.0 semgrep scan --config semgrep/nivasgo.yml --metrics=off --error app jobs scripts
       - name: Line endings (LF in the repository except Windows scripts; PLAYBOOK 9, .gitattributes)
         run: |
           crlf=$(git ls-files --eol | awk '$1 == "i/crlf" && $NF !~ /\.(ps1|cmd|bat)$/ {print $NF}')
