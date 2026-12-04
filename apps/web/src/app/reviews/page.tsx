@@ -33,7 +33,7 @@ export default async function MyReviewsPage({
   if (!user) {
     return (
       <PublicShell locale={locale} city={city}>
-        <div className="mx-auto flex max-w-[560px] flex-col items-start gap-3 px-4 py-16">
+        <div className="mx-auto flex max-w-[35rem] flex-col items-start gap-3 px-4 py-16">
           <h1 className="type-h1">{t(locale, "review.mine")}</h1>
           <Link
             href="/login?next=/reviews"
@@ -53,7 +53,7 @@ export default async function MyReviewsPage({
 
   return (
     <PublicShell locale={locale} city={city} muted>
-      <div className="mx-auto flex max-w-[720px] flex-col gap-5 px-4 py-6">
+      <div className="mx-auto flex max-w-[45rem] flex-col gap-5 px-4 py-6">
         <h1 className="type-h1">{t(locale, "review.mine")}</h1>
         {sent && (
           <p role="status" className="rounded-card bg-available-bg p-4 text-available">

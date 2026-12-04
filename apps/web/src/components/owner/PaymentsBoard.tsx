@@ -29,12 +29,15 @@ export function PaymentsBoard({
   residents,
   payments,
   isOwner,
+  total,
 }: {
   locale: Locale;
   online: OnlinePayments;
   residents: ResidentRow[];
   payments: PaymentRow[];
   isOwner: boolean;
+  /** Pending rent of the whole property, from the API (the dashboard), never summed here. */
+  total: number;
 }) {
   const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
   const router = useRouter();
@@ -51,7 +54,6 @@ export function PaymentsBoard({
   const owing = current
     .filter((r) => r.pending_rent_paise > 0)
     .sort((a, b) => b.pending_rent_paise - a.pending_rent_paise);
-  const total = owing.reduce((s, r) => s + r.pending_rent_paise, 0);
   const first = (name: string) => name.split(" ")[0] ?? name;
 
   return (
@@ -164,6 +166,7 @@ function PaymentItem({
             {p.online ? tr("oc.pay.viaOnline") : tr("oc.pay.byHand")}
             {p.method ? ` · ${tr(`method.${p.method}` as MessageKey)}` : ""}
             {p.reason ? ` · ${p.reason}` : ""}
+            {p.payment_ref ? ` · ${p.payment_ref}` : ""}
           </span>
         </span>
         <span className="flex flex-wrap items-center gap-2">

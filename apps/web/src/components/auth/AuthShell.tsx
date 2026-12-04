@@ -7,7 +7,7 @@ import { LanguageMenu } from "@/components/LanguageMenu";
 import { Logo } from "@/components/Logo";
 
 /**
- * Frame of the log in, sign up and verify-email pages. Desktop: the form on the left (max 440px) and a
+ * Frame of the log in, sign up and verify-email pages. Desktop: the form on the left (max 27.5rem) and a
  * photo on the right with three reasons over a soft overlay. Phones: the form only, the photo as a slim
  * banner on top. The link to the other page ("New to NivasGo? Sign up") sits under the form.
  */
@@ -30,7 +30,7 @@ export function AuthShell({
   return (
     <div className="grid min-h-dvh bg-surface lg:grid-cols-2">
       <div className="flex min-w-0 flex-col">
-        <header className="flex h-18 items-center justify-between px-5 md:px-10">
+        <header className="flex h-header items-center justify-between px-5 md:px-10">
           <Link href="/" className="flex min-h-11 items-center no-underline" aria-label="NivasGo">
             <Logo />
           </Link>
@@ -47,7 +47,7 @@ export function AuthShell({
             className="object-cover"
           />
         </div>
-        <main id="main" className="mx-auto w-full max-w-[440px] flex-1 px-5 py-10 md:py-14">
+        <main id="main" className="mx-auto w-full max-w-[27.5rem] flex-1 px-5 py-10 md:py-14">
           <h1 className="type-h1 mb-8">{t(locale, title)}</h1>
           {children}
           {other && (
@@ -65,7 +65,7 @@ export function AuthShell({
         <div className="absolute inset-0 bg-linear-to-t from-ink/80 via-ink/20 to-transparent" />
         <ul className="absolute inset-x-0 bottom-0 flex flex-col gap-3 p-10 text-surface">
           {reasons.map((r) => (
-            <li key={r} className="flex items-center gap-3 type-h3">
+            <li key={r} className="flex items-center gap-3 text-lead font-semibold">
               <span className="flex size-8 items-center justify-center rounded-chip bg-surface/15">
                 <svg
                   width="18"

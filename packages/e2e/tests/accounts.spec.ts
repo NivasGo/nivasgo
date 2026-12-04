@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { WEB_URL, compose, emailFromMailpit, otpFromMailpit, randomPhone } from "../stack";
-import { en, useEnglish } from "./helpers";
+import { en, useEnglish, screenshot } from "./helpers";
 
 // Accounts (docs/adr/0022): guest requests (mobile code), sign-up, email + password login, forgot/reset,
 // cool-down, sign-up with an email that has an account, password change ending other sessions, and
@@ -9,13 +9,7 @@ import { en, useEnglish } from "./helpers";
 const PG = "Sri Sai Ladies Hostel";
 const PASSWORD = "monsoon kite garden 42";
 
-const shot = (page: Page, name: string) =>
-  page.screenshot({
-    path: `screenshots/accounts/${name}.jpg`,
-    type: "jpeg",
-    quality: 70,
-    fullPage: true,
-  });
+const shot = (page: Page, name: string) => screenshot(page, "accounts", name, { fullPage: true });
 
 const opened: BrowserContext[] = [];
 test.afterEach(async () => {
@@ -313,3 +307,20 @@ test("owner sign-up from 'List your PG' needs email + password and continues to 
   await expect(page).toHaveURL(/\/list-your-pg/);
   await expect(page.getByText(en("ob.loginFirst"))).toHaveCount(0);
 });
+
+// PR evidence for the log in and sign up redesign (#41): each at 1366 × 768 and 390 × 844, first screen
+// only, as a visitor sees them. `ci-` in CI (PLAYBOOK H1), in the ci-screenshots artifact under accounts/.
+for (const [width, height] of [
+  [1366, 768],
+  [390, 844],
+] as const) {
+  test(`log in and sign up at ${width}px`, async ({ browser }) => {
+    const page = await newPage(browser, { width, height });
+    await page.goto(`${WEB_URL}/login`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await screenshot(page, "accounts", `login-${width}`);
+    await page.goto(`${WEB_URL}/signup`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await screenshot(page, "accounts", `signup-${width}`);
+  });
+}

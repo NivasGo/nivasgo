@@ -20,7 +20,12 @@ name: nivasgo-local
 
 x-api-env: &api-env
   APP_ENV: development
+  # Local web/admin reach the API through Docker's gateway; X-Forwarded-For is believed only from there.
+  TRUSTED_PROXY_CIDRS: "127.0.0.0/8,::1/128,172.16.0.0/12,192.168.0.0/16"
   DATABASE_URL: postgresql://postgres:postgres@postgres:5432/nivasgo
+  # Links in emails and messages, and the email header logo: the web app on this laptop (the phone uses
+  # the Wi-Fi address, see LOCAL_PUBLIC_HOST below).
+  WEB_BASE_URL: http://${LOCAL_PUBLIC_HOST:-localhost}:${NIVASGO_LOCAL_WEB_PORT:-3200}
   S3_ENDPOINT_URL: http://minio:9000
   # What browsers and the phone use for presigned uploads and media. scripts/local-stack.mjs sets
   # LOCAL_PUBLIC_HOST to this laptop's Wi-Fi address so Expo Go on the phone can reach it too.
@@ -153,6 +158,9 @@ services:
       # The CSP allows uploads and photos from the storage origin (packages/web-session/src/csp.ts).
       S3_PUBLIC_ENDPOINT_URL: http://${LOCAL_PUBLIC_HOST:-localhost}:${NIVASGO_LOCAL_S3_PORT:-9200}
       MEDIA_PUBLIC_BASE_URL: http://${LOCAL_PUBLIC_HOST:-localhost}:${NIVASGO_LOCAL_S3_PORT:-9200}/nivasgo-media
+      # Empty locally (no origin check). CI's ci-railway job sets it: then requests without X-Origin-Auth get 403,
+      # as on Railway behind Cloudflare (packages/web-session/src/visitor-ip.ts).
+      ORIGIN_SHARED_SECRET: ${ORIGIN_SHARED_SECRET:-}
     ports: ["${NIVASGO_LOCAL_WEB_PORT:-3200}:3100"]
     read_only: true # as on ECS/Railway: Next keeps its caches in memory; only /tmp is writable
     tmpfs: ["/tmp"]
@@ -171,6 +179,7 @@ services:
       # The CSP allows uploads and photos from the storage origin (packages/web-session/src/csp.ts).
       S3_PUBLIC_ENDPOINT_URL: http://${LOCAL_PUBLIC_HOST:-localhost}:${NIVASGO_LOCAL_S3_PORT:-9200}
       MEDIA_PUBLIC_BASE_URL: http://${LOCAL_PUBLIC_HOST:-localhost}:${NIVASGO_LOCAL_S3_PORT:-9200}/nivasgo-media
+      ORIGIN_SHARED_SECRET: ${ORIGIN_SHARED_SECRET:-}
     ports: ["${NIVASGO_LOCAL_ADMIN_PORT:-3201}:3101"]
     read_only: true
     tmpfs: ["/tmp"]

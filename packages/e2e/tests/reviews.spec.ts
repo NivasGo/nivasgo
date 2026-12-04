@@ -9,19 +9,13 @@ import {
   compose,
   randomPhone,
 } from "../stack";
-import { en, loginWithOtp, openOwnerPage, useEnglish } from "./helpers";
+import { en, loginWithOtp, openOwnerPage, useEnglish, screenshot } from "./helpers";
 
 // Phase 7: a resident who stayed 30+ days writes a review, a moderator publishes it, the owner
 // replies, and the listing shows it. Uses the seeded "Sri Sai Ladies Hostel".
 
 const PG = "Sri Sai Ladies Hostel";
-const shot = (page: Page, name: string) =>
-  page.screenshot({
-    path: `screenshots/phase-7/${name}.jpg`,
-    type: "jpeg",
-    quality: 70,
-    fullPage: true,
-  });
+const shot = (page: Page, name: string) => screenshot(page, "phase-7", name, { fullPage: true });
 
 const opened: BrowserContext[] = [];
 test.afterEach(async () => {
@@ -173,7 +167,7 @@ test("listing shows ratings, aspect bars and reviews; search can sort by rating"
   await first.locator("h2 a").click();
   await expect(page).toHaveURL(/\/listing\//);
   const section = page.locator("#reviews");
-  await expect(section.getByRole("heading", { name: en("tab.reviews") })).toBeVisible();
+  await expect(section.getByRole("heading", { name: en("reviews.title") })).toBeVisible();
   await expect(section.getByText(en("review.safety"))).toBeVisible();
   await expect(section.locator("article").first()).toBeVisible();
   await section.scrollIntoViewIfNeeded();

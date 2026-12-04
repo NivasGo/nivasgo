@@ -43,9 +43,10 @@ describe("wording table (docs/design/README.md)", () => {
   });
 
   it("uses PG only as a type name (umbrella words: place to live, property, room, bed)", () => {
-    // Type labels and type pages name the type on purpose. Legal texts change only with a new terms
-    // version (Srini's decision), so they are exempt until then.
-    const exempt = /^(kind|kinds|typepage|legal)\./;
+    // Type labels and type pages name the type on purpose. The legal texts use the umbrella words too
+    // (wording-only change, marked for counsel review in docs/legal/counsel-review.md).
+    // home.hero.lead (app) and home.band.lead (web) list the types on purpose ("PGs, hostels, co-living and student housing").
+    const exempt = /^(kind|kinds|typepage)\.|^home\.(hero|band)\.lead$/;
     for (const [lang, strings] of [
       ["en", en],
       ["te", te],
@@ -91,6 +92,11 @@ describe("formats", () => {
     expect(formatPaise(13850000)).toBe("₹1,38,500");
     expect(formatPaise(750000)).toBe("₹7,500");
     expect(() => formatPaise(10.5)).toThrow();
+    // Whole rupees on screen (MONEY-WORDS.md): never "₹7,500.50".
+    expect(formatPaise(750050)).toBe("₹7,501");
+    expect(formatPaise(750049)).toBe("₹7,500");
+    expect(formatPaise(-750050)).toBe("-₹7,501");
+    expect(formatPaise(0)).toBe("₹0");
   });
   it("formats dates and times in IST", () => {
     const d = new Date("2026-12-02T12:30:00Z"); // 6:00 PM IST

@@ -121,7 +121,7 @@ export async function SeoPage({ params }: { params: SeoParams }) {
         after={(items) => itemList(items)}
       />
       {nearby.length > 0 && (
-        <section className="mx-auto max-w-[1240px] px-4 pb-10 sm:px-6">
+        <section className="mx-auto max-w-[77.5rem] px-4 pb-10 sm:px-6">
           <h2 className="mb-3 type-h3">{t(locale, "home.popularLocalities")}</h2>
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
             {nearby.map((l) => (

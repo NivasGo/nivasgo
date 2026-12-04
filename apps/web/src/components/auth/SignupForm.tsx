@@ -109,7 +109,7 @@ export function SignupForm({
   if (checkEmail) {
     return (
       <div role="status" className="flex flex-col gap-3">
-        <h2 className="type-h3">{tr("signup.checkEmail")}</h2>
+        <h2 className="font-body text-lead font-semibold">{tr("signup.checkEmail")}</h2>
         <p className="text-ink-muted">{tr("signup.checkEmailText", { email })}</p>
         <button
           type="button"
@@ -151,7 +151,7 @@ export function SignupForm({
               </svg>
             </span>
             <span className="flex flex-col gap-1">
-              <span className="type-h3">{tr(c.title)}</span>
+              <span className="text-lead font-semibold">{tr(c.title)}</span>
               <span className="text-ink-muted">{tr(c.text)}</span>
             </span>
           </button>

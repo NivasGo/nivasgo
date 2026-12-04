@@ -24,7 +24,7 @@ from app.uploads import public_photo_url
 
 IST = ZoneInfo("Asia/Kolkata")
 
-Sort = Literal["relevance", "rent", "distance", "updated", "rating"]
+Sort = Literal["relevance", "rent", "distance", "updated", "rating", "newest"]
 Gender = Literal["boys", "girls", "coed"]
 # Keys of the property_types table (migration 025); tests/test_property_types.py keeps them in sync.
 PropertyKind = Literal["pg", "hostel", "coliving", "student_housing"]
@@ -69,6 +69,9 @@ class SearchFilters:
     amenities: list[str] = field(default_factory=list)
     verified_only: bool = False
     move_in: date | None = None
+    confirmed_within_hours: int | None = None
+    # "Distance from": a place the person chose (office, college). Only measures and sorts; never filters.
+    dist_from: Anchor | None = None
     sort: Sort = "relevance"
 
 
@@ -79,6 +82,47 @@ def city_row(conn: psycopg.Connection, city: str) -> dict:
     if not row:
         raise ApiError(404, "city_not_found")
     return row
+
+
+def resolve_text(conn: psycopg.Connection, city: str, text: str) -> tuple[str, str] | None:
+    """What a typed search means, when it names a place: ("locality" | "landmark", slug). Tried in order:
+    the exact name (English or Telugu) or slug, an alias ("Hitech City", "HITEC"), then the closest name
+    with a small typo ("Madhapr"), using pg_trgm. None when the text is not a place (then it searches
+    property names)."""
+    q = " ".join(text.lower().split())
+    if len(q) < 2:
+        return None
+    row = conn.execute(
+        """SELECT kind, slug FROM (
+               SELECT 'locality' AS kind, slug, 1 AS rank FROM localities
+                WHERE city_slug = %(c)s AND (lower(name) = %(q)s OR name_te = %(raw)s OR slug = %(slug)s)
+               UNION ALL
+               SELECT 'landmark', slug, 2 FROM landmarks
+                WHERE city_slug = %(c)s AND (lower(name) = %(q)s OR name_te = %(raw)s OR slug = %(slug)s)
+               UNION ALL
+               SELECT CASE WHEN locality_slug IS NULL THEN 'landmark' ELSE 'locality' END,
+                      coalesce(locality_slug, landmark_slug), 3
+                 FROM place_aliases WHERE city_slug = %(c)s AND alias = %(q)s
+           ) x ORDER BY rank LIMIT 1""",
+        {"c": city, "q": q, "raw": text.strip(), "slug": q.replace(" ", "-")}).fetchone()
+    if row:
+        return row["kind"], row["slug"]
+    if len(q) < 4:
+        return None
+    # Typos: the most similar locality, landmark or alias name, if it is close enough.
+    row = conn.execute(
+        """SELECT kind, slug, sim FROM (
+               SELECT 'locality' AS kind, slug, similarity(lower(name), %(q)s) AS sim
+                 FROM localities WHERE city_slug = %(c)s
+               UNION ALL
+               SELECT 'landmark', slug, similarity(lower(name), %(q)s) FROM landmarks WHERE city_slug = %(c)s
+               UNION ALL
+               SELECT CASE WHEN locality_slug IS NULL THEN 'landmark' ELSE 'locality' END,
+                      coalesce(locality_slug, landmark_slug), similarity(alias, %(q)s)
+                 FROM place_aliases WHERE city_slug = %(c)s
+           ) x WHERE sim >= 0.45 ORDER BY sim DESC, kind DESC LIMIT 1""",
+        {"c": city, "q": q}).fetchone()
+    return (row["kind"], row["slug"]) if row else None
 
 
 def resolve_anchor(conn: psycopg.Connection, city: str, *, locality: str | None, landmark: str | None,
@@ -131,9 +175,17 @@ WITH beds AS (
            c.slug AS city_slug, c.name AS city, c.name_te AS city_te,
            p.food_included, p.veg_only, p.amenities,
            agg.available_beds, agg.rent_from_paise, agg.sharing_options, agg.has_ac, agg.has_non_ac,
-           pv.last_verified_at, coalesce(b.eligible, false) AS verified,
+           pv.last_verified_at, p.created_at AS listed_at, coalesce(b.eligible, false) AS verified,
+           tl.name AS transit_name, tl.name_te AS transit_name_te, tl.transit_mode,
+           ptr.distance_m AS transit_distance_m,
+           CASE WHEN rs.review_count >= 3 THEN rs.safety END AS safety_score,
+           p.meals, p.gate_closes_at, p.warden_on_site,
+           cc.checked_at AS cctv_checked_at, cc.cameras_working AS cctv_cameras_working,
            rs.bayesian_rating AS rating, coalesce(rs.review_count, 0)::int AS review_count,
-           CASE WHEN %(anchored)s THEN round(ST_Distance(p.public_location, %(anchor)s::geography)::numeric, -2)::int
+           CASE WHEN %(from_point)s::text IS NOT NULL
+                THEN round(ST_Distance(p.public_location, %(from_point)s::geography)::numeric, -2)::int
+                WHEN %(anchored)s
+                THEN round(ST_Distance(p.public_location, %(anchor)s::geography)::numeric, -2)::int
            END AS distance_m
     FROM properties p
     JOIN localities l        ON l.id = p.locality_id
@@ -142,9 +194,14 @@ WITH beds AS (
     JOIN property_vacancy pv ON pv.property_id = p.id
     LEFT JOIN safe_stay_badge b ON b.property_id = p.id
     LEFT JOIN property_review_stats rs ON rs.property_id = p.id
+    LEFT JOIN property_transit ptr ON ptr.property_id = p.id AND ptr.rank = 1
+    LEFT JOIN landmarks tl ON tl.id = ptr.landmark_id
+    LEFT JOIN LATERAL (SELECT checked_at, cameras_working FROM cctv_checks
+                       WHERE property_id = p.id ORDER BY checked_at DESC LIMIT 1) cc ON true
     WHERE p.listed
       AND c.slug = %(city)s
       AND pv.last_verified_at > now() - make_interval(days => %(fresh_days)s)
+      AND (%(within_hours)s::int IS NULL OR pv.last_verified_at > now() - make_interval(hours => %(within_hours)s))
       AND (%(gender)s::text IS NULL OR p.gender_policy::text = %(gender)s)
       AND (%(kind)s::text IS NULL OR p.kind::text = %(kind)s)
       AND (%(food)s::text IS NULL OR p.food_included = (%(food)s = 'included'))
@@ -152,7 +209,8 @@ WITH beds AS (
       AND p.amenities @> %(amenities)s::text[]
       AND (NOT %(verified_only)s OR coalesce(b.eligible, false))
       AND (%(q)s::text IS NULL OR position(%(q)s IN lower(p.name)) > 0
-           OR position(%(q)s IN lower(l.name)) > 0)
+           OR position(%(q)s IN lower(l.name)) > 0
+           OR (length(%(q)s) >= 4 AND similarity(lower(p.name), %(q)s) >= 0.35))
       AND (NOT %(anchored)s
            OR ST_DWithin(p.public_location, %(anchor)s::geography, %(radius)s)
            OR p.locality_id = %(anchor_locality)s)
@@ -177,6 +235,9 @@ _SORTS: dict[str, tuple[str, str, Any]] = {
     "rating": ("coalesce(rating, 0) DESC, id DESC",
                "(coalesce(rating, 0), id) < (%(c0)s::numeric, %(c1)s::uuid)",
                lambda r: [str(r["rating"] or 0), str(r["id"])]),
+    # Newest on NivasGo first (when the property was added).
+    "newest": ("listed_at DESC, id DESC", "(listed_at, id) < (%(c0)s::timestamptz, %(c1)s::uuid)",
+               lambda r: [r["listed_at"].isoformat(), str(r["id"])]),
     "updated": ("last_verified_at DESC, id DESC", "(last_verified_at, id) < (%(c0)s::timestamptz, %(c1)s::uuid)",
                 lambda r: [r["last_verified_at"].isoformat(), str(r["id"])]),
 }
@@ -188,11 +249,24 @@ def _params(f: SearchFilters) -> dict:
         "sharing": f.sharing, "ac": f.ac, "bath": f.attached_bath, "gender": f.gender, "kind": f.kind,
         "food": f.food, "veg_only": f.veg_only, "amenities": f.amenities, "verified_only": f.verified_only,
         "q": f.q.strip().lower() if f.q and f.q.strip() else None,
-        "fresh_days": settings.vacancy_fresh_days,
+        "fresh_days": settings.vacancy_fresh_days, "within_hours": f.confirmed_within_hours,
         "anchored": a is not None,
         "anchor": f"SRID=4326;POINT({a.lng} {a.lat})" if a else None,
         "radius": a.radius_m if a else None, "anchor_locality": a.locality_id if a else None,
+        "from_point": (f"SRID=4326;POINT({f.dist_from.lng} {f.dist_from.lat})" if f.dist_from else None),
     }
+
+
+def _card_facts(r: dict) -> dict:
+    """Card fields built from the flat SQL row: nearest transit point, latest CCTV check, freshness."""
+    r["availability_updated_at"] = r["last_verified_at"]
+    r["transit"] = ({"name": r["transit_name"], "name_te": r["transit_name_te"], "mode": r["transit_mode"],
+                     "distance_m": r["transit_distance_m"]} if r.get("transit_name") else None)
+    r["cctv"] = ({"checked_at": r["cctv_checked_at"], "cameras_working": r["cctv_cameras_working"]}
+                 if r.get("cctv_checked_at") else None)
+    r["food_veg"] = r["food_included"]
+    r["food_nonveg"] = r["food_included"] and not r["veg_only"]
+    return r
 
 
 def _with_photos(conn: psycopg.Connection, rows: list[dict]) -> list[dict]:
@@ -210,6 +284,7 @@ def _with_photos(conn: psycopg.Connection, rows: list[dict]) -> list[dict]:
         {"ids": ids, "production": settings.is_production}).fetchall()
     by_id = {p["property_id"]: p for p in photos}
     for r in rows:
+        _card_facts(r)
         p = by_id.get(r["id"])
         r["photo_count"] = p["n"] if p else 0
         r["cover_photo"] = {"url": public_photo_url({"status": "approved", "media_key": p["media_key"],
@@ -219,7 +294,7 @@ def _with_photos(conn: psycopg.Connection, rows: list[dict]) -> list[dict]:
 
 
 def search(conn: psycopg.Connection, f: SearchFilters, *, cursor: str | None, limit: int) -> dict:
-    if f.sort == "distance" and f.anchor is None:
+    if f.sort == "distance" and f.anchor is None and f.dist_from is None:
         raise ApiError(422, "sort_needs_location")
     order, after_sql, key = _SORTS[f.sort]
     scope = f"listings:{f.sort}"
@@ -257,7 +332,12 @@ def cards_by_id(conn: psycopg.Connection, ids: list[UUID]) -> dict[UUID, dict]:
                   coalesce(bool_or(ba.ac), false) AS has_ac, coalesce(bool_or(NOT ba.ac), false) AS has_non_ac,
                   pv.last_verified_at, coalesce(b.eligible, false) AS verified, NULL::int AS distance_m,
                   coalesce(pv.last_verified_at > now() - make_interval(days => %(fresh)s), false) AS fresh,
-                  rs.bayesian_rating AS rating, coalesce(rs.review_count, 0)::int AS review_count
+                  rs.bayesian_rating AS rating, coalesce(rs.review_count, 0)::int AS review_count,
+                  tl.name AS transit_name, tl.name_te AS transit_name_te, tl.transit_mode,
+                  ptr.distance_m AS transit_distance_m,
+                  CASE WHEN rs.review_count >= 3 THEN rs.safety END AS safety_score,
+                  p.meals, p.gate_closes_at, p.warden_on_site,
+                  cc.checked_at AS cctv_checked_at, cc.cameras_working AS cctv_cameras_working
            FROM properties p
            JOIN localities l ON l.id = p.locality_id
            JOIN cities c ON c.slug = l.city_slug
@@ -265,8 +345,13 @@ def cards_by_id(conn: psycopg.Connection, ids: list[UUID]) -> dict[UUID, dict]:
            LEFT JOIN safe_stay_badge b ON b.property_id = p.id
            LEFT JOIN bed_availability ba ON ba.property_id = p.id
            LEFT JOIN property_review_stats rs ON rs.property_id = p.id
+           LEFT JOIN property_transit ptr ON ptr.property_id = p.id AND ptr.rank = 1
+           LEFT JOIN landmarks tl ON tl.id = ptr.landmark_id
+           LEFT JOIN LATERAL (SELECT checked_at, cameras_working FROM cctv_checks
+                              WHERE property_id = p.id ORDER BY checked_at DESC LIMIT 1) cc ON true
            WHERE p.id = ANY(%(ids)s)
-           GROUP BY p.id, l.id, c.slug, pv.last_verified_at, b.eligible, rs.bayesian_rating, rs.review_count""",
+           GROUP BY p.id, l.id, c.slug, pv.last_verified_at, b.eligible, rs.bayesian_rating, rs.review_count,
+                    rs.safety, tl.id, ptr.distance_m, cc.checked_at, cc.cameras_working""",
         {"ids": ids, "fresh": settings.vacancy_fresh_days}).fetchall()
     return {r["id"]: r for r in _with_photos(conn, rows)}
 
@@ -277,6 +362,8 @@ def listing_detail(conn: psycopg.Connection, slug: str) -> dict:
                   p.description, p.food_included, p.veg_only, p.meals, p.food_menu, p.amenities,
                   p.house_rules, p.gate_closes_at, p.visitors_until, p.notice_days, p.operating_since,
                   p.manager_display_name, p.rent_includes, p.updated_at, p.booking_amount_paise, p.video_visits,
+                  p.electricity, p.electricity_fixed_paise, p.electricity_unit_paise, p.warden_on_site,
+                  p.visitors_from,
                   l.slug AS locality_slug, l.name AS locality, l.name_te AS locality_te,
                   c.slug AS city_slug, c.name AS city, c.name_te AS city_te, c.state,
                   pv.last_verified_at,
@@ -318,6 +405,15 @@ def listing_detail(conn: psycopg.Connection, slug: str) -> dict:
     checks = conn.execute(
         """SELECT doc_type::text AS kind, expires_on AS valid_until FROM compliance_status
            WHERE property_id = %s AND status IN ('valid', 'expiring') ORDER BY doc_type""", (p["id"],)).fetchall()
+    # Every check the listing page shows (part C), with its state: an expired one says "Renewal pending".
+    all_checks = conn.execute(
+        """SELECT DISTINCT ON (doc_type) doc_type::text AS kind, status, expires_on AS valid_until
+           FROM compliance_status WHERE property_id = %s AND doc_type <> 'labour_licence'
+           ORDER BY doc_type, rules_version DESC""", (p["id"],)).fetchall()
+    checked_at = conn.execute(
+        """SELECT greatest((SELECT max(verified_at) FROM compliance_documents WHERE property_id = %(id)s),
+                           (SELECT max(checked_at) FROM cctv_checks WHERE property_id = %(id)s)) AS at""",
+        {"id": p["id"]}).fetchone()["at"]
     cctv = conn.execute(
         """SELECT checked_at, cameras_total, cameras_working FROM cctv_checks
            WHERE property_id = %s ORDER BY checked_at DESC LIMIT 1""", (p["id"],)).fetchone()
@@ -329,6 +425,11 @@ def listing_detail(conn: psycopg.Connection, slug: str) -> dict:
                       round(ST_Distance(p.public_location, lm.location)::numeric, -2)::int AS distance_m
                FROM properties p JOIN landmarks lm ON ST_DWithin(p.public_location, lm.location, 6000)
                WHERE p.id = %s ORDER BY distance_m LIMIT 4""", (p["id"],)).fetchall()
+
+    transit = conn.execute(
+        """SELECT lm.name, lm.name_te, lm.transit_mode AS mode, t.distance_m
+           FROM property_transit t JOIN landmarks lm ON lm.id = t.landmark_id
+           WHERE t.property_id = %s ORDER BY t.rank""", (p["id"],)).fetchall()
 
     stats = conn.execute("SELECT * FROM property_review_stats WHERE property_id = %s", (p["id"],)).fetchone()
     reply = conn.execute("SELECT median_reply_minutes FROM property_reply_times WHERE property_id = %s",
@@ -349,11 +450,20 @@ def listing_detail(conn: psycopg.Connection, slug: str) -> dict:
                     "label": ph["label"], "width": ph["width"], "height": ph["height"]} for ph in photos],
         "verification": {
             "checks": checks,
+            "all_checks": all_checks,
+            "checked_at": checked_at,
             "cctv": ({"checked_at": cctv["checked_at"], "cameras_total": cctv["cameras_total"],
                       "cameras_working": cctv["cameras_working"]} if cctv else None),
         },
         "approx_location": {"lat": p["approx_lat"], "lng": p["approx_lng"],
                             "radius_m": 600 if p["has_location"] else 1500},
         "nearby": nearby,
+        "transit": transit,
+        "safety_score": stats["safety"] if stats and stats["review_count"] >= 3 else None,
+        "availability_updated_at": p["last_verified_at"],
+        "food_veg": p["food_included"],
+        "food_nonveg": p["food_included"] and not p["veg_only"],
+        "electricity": {"terms": p["electricity"], "fixed_paise": p["electricity_fixed_paise"],
+                        "unit_paise": p["electricity_unit_paise"]},
         "manager_name": p["manager_display_name"] or p["operator_name"],
     }

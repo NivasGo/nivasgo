@@ -7,7 +7,7 @@ import { useLocale } from "@/locale";
 import { canSeeResidents, useOwner } from "@/owner";
 import { QueueBanner, Screen, s } from "@/screen";
 import { useSession } from "@/session";
-import { color } from "@/theme";
+import { color, tokens } from "@/theme";
 import { Button, StateView, Txt } from "@/ui";
 
 type Bed = BedMap["rooms"][number]["beds"][number];
@@ -80,7 +80,7 @@ export default function OwnerBeds() {
                     minWidth: 96,
                     minHeight: 64,
                     padding: 8,
-                    borderRadius: 8,
+                    borderRadius: tokens.radius.control,
                     backgroundColor: TONE[b.status],
                     borderWidth: selected ? 2 : 1,
                     borderColor: selected ? color.ink : color.line,

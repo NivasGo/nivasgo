@@ -193,7 +193,7 @@ def test_owner_marked_booking_amount_is_credited_too(client, db, world, pg):
                           "resident": resident(phone=pg["tenant"]["phone"])})
     row = db.execute("SELECT method, external_ref FROM ledger_entries WHERE stay_id = %s AND entry_type = 'payment'",
                      (r.json()["id"],)).fetchone()
-    assert row == ("other", f"booking:{b['id']}")
+    assert row == ("other", b["ref"])  # the readable BK- reference, printed on the receipt
 
 
 # --- rent pay links ------------------------------------------------------------------------------
@@ -205,7 +205,7 @@ def test_rent_pay_link_end_to_end(client, db, world, pg):
     assert client.post("/v1/billing/run", headers=h, json={"period": period}).json()["charges_created"] == 1
     invoice = db.execute("SELECT number FROM ledger_documents WHERE kind = 'invoice'").fetchone()[0]
     fy = db.execute("SELECT financial_year((now() AT TIME ZONE 'Asia/Kolkata')::date)").fetchone()[0]
-    assert invoice == f"INV/{fy}/000001"
+    assert invoice == f"INV/{fy[2:]}/000001"  # GST: 16 characters at most (INV/26-27/000001)
 
     r = client.post(f"/v1/stays/{stay}/payment-link", headers=world["warden"]["h"], json={"purpose": "rent"})
     assert r.status_code == 201, r.text

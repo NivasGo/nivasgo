@@ -166,7 +166,7 @@ def test_full_beds_and_move_in_date_with_notice(client, db, op):
     assert rooms[0]["next_available_on"] == (date.today() + timedelta(days=20)).isoformat()
 
 
-@pytest.mark.parametrize("sort", ["relevance", "rent", "updated", "distance"])
+@pytest.mark.parametrize("sort", ["relevance", "rent", "updated", "distance", "newest"])
 def test_cursor_pages_cover_everything_once(client, db, op, sort):
     for i in range(7):
         make_listing(db, op, f"L{i}", rooms=((3, False, False, 500000 + (i % 3) * 100000, 2),),
@@ -291,7 +291,7 @@ def test_listing_detail(client, db, op):
     assert d["rooms"][0]["deposit_paise"] == 900000          # default: one month's rent
     assert d["food_menu"] == {"mon": {"breakfast": "Idli", "lunch": None, "dinner": None}}
     assert d["manager_name"] == "Ramesh K." and d["gate_closes_at"] == "22:30:00"
-    assert d["verification"] == {"checks": [], "cctv": None} and d["verified"] is False
+    assert d["verification"]["checks"] == [] and d["verification"]["cctv"] is None and d["verified"] is False
     assert {n["name"] for n in d["nearby"]} >= {"Gachibowli bus stop"}
     assert d["city_te"] == "హైదరాబాద్"
 
@@ -397,7 +397,7 @@ def test_cities_localities_and_sitemap(client, db, op):
     assert client.get("/v1/public/cities/nowhere/localities").json()["code"] == "city_not_found"
 
     sm = client.get("/v1/public/sitemap").json()
-    assert sm["cities"] == ["hyderabad", "vijayawada"]
+    assert sm["cities"] == ["hyderabad", "vijayawada", "visakhapatnam"]
     assert {(loc["slug"], tuple(loc["genders"])) for loc in sm["localities"]} == \
         {("gachibowli", ("girls",)), ("kondapur", ("boys",))}
     assert len(sm["listings"]) == 2   # stale listing not in the sitemap
@@ -408,3 +408,39 @@ def test_unknown_locality_text_is_refused(db, op):
     with pytest.raises(psycopg.errors.ForeignKeyViolation):
         db.execute("INSERT INTO properties (operator_id, name, gender_policy, address, locality, city) "
                    "VALUES (%s, 'X', 'girls', 'a', 'Nowhere Nagar', 'Hyderabad')", (op,))
+
+
+def test_typed_place_finds_the_same_places_as_choosing_it(client, db, op):
+    """Section 8: typing "Madhapur" returns what choosing Madhapur returns (it used to be 2 vs 6)."""
+    make_listing(db, op, "Madhapur Main", locality="madhapur", point=(17.4483, 78.3915))
+    make_listing(db, op, "Madhapur Lane", locality="madhapur", point=(17.4500, 78.3900))
+    make_listing(db, op, "Kondapur Near", locality="kondapur", point=(17.4600, 78.3630))
+    make_listing(db, op, "Gachibowli Near", point=(17.4401, 78.3489))
+    make_listing(db, op, "Ameerpet Far", locality="ameerpet", point=(17.4375, 78.4482))
+
+    chosen = set(names(search(client, locality="madhapur")))
+    assert {"Madhapur Main", "Madhapur Lane"} <= chosen and "Ameerpet Far" not in chosen
+    for typed in ("Madhapur", "madhapur", "  MADHAPUR ", "Madhapr", "మాదాపూర్"):
+        page = search(client, q=typed)
+        assert set(names(page)) == chosen, typed
+        assert page["anchor"]["kind"] == "locality" and page["anchor"]["name"] == "Madhapur", typed
+
+    # An alias: "Hitech City" (and "HITEC") cover Madhapur, Kondapur and Gachibowli, not Ameerpet.
+    for typed in ("Hitech City", "hitec", "Cyber Towers"):
+        got = set(names(search(client, q=typed)))
+        assert {"Madhapur Main", "Kondapur Near", "Gachibowli Near"} <= got, typed
+        assert "Ameerpet Far" not in got, typed
+
+    # Not a place: property names, with small typos; nothing matches nonsense.
+    make_listing(db, op, "Lakshmi Residency", locality="kondapur", point=(17.4610, 78.3640))
+    assert names(search(client, q="Lane")) == ["Madhapur Lane"]
+    assert names(search(client, q="Lakshmi Residency")) == ["Lakshmi Residency"]
+    assert names(search(client, q="Laksmi Residensy")) == ["Lakshmi Residency"]
+    assert search(client, q="zzzz qqqq")["items"] == []
+
+
+def test_newest_sort_puts_recently_added_places_first(client, db, op):
+    old = make_listing(db, op, "Older place")
+    db.execute("UPDATE properties SET created_at = now() - interval '30 days' WHERE id = %s", (old["id"],))
+    make_listing(db, op, "Newer place")
+    assert names(search(client, sort="newest")) == ["Newer place", "Older place"]

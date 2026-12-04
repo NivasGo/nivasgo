@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-/** Sticky white header, 72px; the bottom line appears once the page scrolls. */
+/** Sticky white header (h-header: 3.5rem phones, 4rem laptops, 4.5rem on large screens); the bottom line appears once the page scrolls. */
 export function HeaderFrame({ children }: { children: ReactNode }) {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -13,7 +13,7 @@ export function HeaderFrame({ children }: { children: ReactNode }) {
   }, []);
   return (
     <header
-      className={`sticky top-0 z-30 border-b bg-surface transition-colors ${
+      className={`sticky top-0 z-30 border-b bg-surface transition-colors print:hidden ${
         scrolled ? "border-line" : "border-transparent"
       }`}
     >
@@ -65,7 +65,7 @@ export function MobileMenu({
           if (e.target === ref.current || (e.target as HTMLElement).closest("a"))
             ref.current?.close();
         }}
-        className="m-0 ml-auto h-dvh max-h-none w-[min(360px,100vw)] max-w-none bg-surface p-0 text-ink backdrop:bg-scrim"
+        className="m-0 ml-auto h-dvh max-h-none w-[min(22.5rem,100vw)] max-w-none bg-surface p-0 text-ink backdrop:bg-scrim"
       >
         <div className="flex h-full flex-col gap-2 overflow-y-auto px-5 py-4">
           <div className="flex justify-end">

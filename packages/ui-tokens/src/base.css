@@ -47,3 +47,38 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+/* Data tables in the owner console and admin: 14px body, 44px rows, sticky header, numbers right-aligned
+   and tabular (td.num / th.num). Use <table class="data-table"> inside an overflow-x-auto wrapper. */
+@layer components {
+  .data-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+  }
+  .data-table th,
+  .data-table td {
+    height: 44px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--color-line);
+    text-align: left;
+    vertical-align: middle;
+  }
+  .data-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--color-surface-subtle);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .data-table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .data-table tbody tr:hover td {
+    background: var(--color-surface-subtle);
+  }
+}

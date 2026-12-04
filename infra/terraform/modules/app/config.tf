@@ -8,7 +8,8 @@
 locals {
   # id => env var name, whether every API-image task needs it (core), and which tasks get it.
   #   consumers: "app" = api, worker, jobs and migrate (the startup check needs the same settings
-  #   everywhere); "api", "worker" (worker + jobs), "migrate" = only those; "none" = stored, not injected.
+  #   everywhere); "api", "worker" (worker + jobs), "migrate" = only those; "next" = web and admin;
+  #   "none" = stored, not injected.
   secret_catalog = {
     "database-url-api"          = { env = "DATABASE_URL", core = true, consumers = "api", note = "postgresql://nivasgo_api_login:...@<rds>/nivasgo?sslmode=require" }
     "database-url-worker"       = { env = "DATABASE_URL", core = true, consumers = "worker", note = "postgresql://nivasgo_worker_login:...@<rds>/nivasgo?sslmode=require" }
@@ -28,11 +29,13 @@ locals {
     "smtp-username"             = { env = "SMTP_USERNAME", core = false, consumers = "app", note = "only with EMAIL_ADAPTER=smtp" }
     "smtp-password"             = { env = "SMTP_PASSWORD", core = false, consumers = "app", note = "only with EMAIL_ADAPTER=smtp" }
     "expo-access-token"         = { env = "EXPO_ACCESS_TOKEN", core = false, consumers = "app", note = "only with Expo enhanced push security" }
+    "turnstile-secret-key"      = { env = "TURNSTILE_SECRET_KEY", core = true, consumers = "app", note = "Cloudflare Turnstile secret (contact, grievance, app waitlist forms); production refuses the test keys" }
     "maps-api-key"              = { env = "MAPS_API_KEY", core = false, consumers = "app", note = "server key of MAPS_PROVIDER" }
     "razorpay-key-secret"       = { env = "RAZORPAY_KEY_SECRET", core = false, consumers = "app", note = "PAYMENTS_PROVIDER=razorpay" }
     "razorpay-webhook-secret"   = { env = "RAZORPAY_WEBHOOK_SECRET", core = false, consumers = "app", note = "PAYMENTS_PROVIDER=razorpay" }
     "cashfree-secret-key"       = { env = "CASHFREE_SECRET_KEY", core = false, consumers = "app", note = "PAYMENTS_PROVIDER=cashfree" }
     "payments-simulated-secret" = { env = "PAYMENTS_SIMULATED_SECRET", core = false, consumers = "app", note = "staging with ALLOW_SIMULATED_PAYMENTS only; never production" }
+    "origin-shared-secret"      = { env = "ORIGIN_SHARED_SECRET", core = true, consumers = "next", note = "48+ random chars; the same value as the Cloudflare Transform Rule (edge module, origin_shared_secret)" }
   }
 
   injected_secret_ids = toset([
@@ -45,13 +48,17 @@ locals {
     for id in local.injected_secret_ids : local.secret_catalog[id].env => aws_secretsmanager_secret.this[id].arn
     if local.secret_catalog[id].consumers == "app"
   }
+  next_secret_env = {
+    for id in local.injected_secret_ids : local.secret_catalog[id].env => aws_secretsmanager_secret.this[id].arn
+    if local.secret_catalog[id].consumers == "next"
+  }
 
   # --- SSM settings ---------------------------------------------------------------------------------
 
   api_computed_settings = merge(
     {
       APP_ENV                = var.environment
-      TRUST_PROXY_HEADERS    = "true"
+      TRUSTED_PROXY_CIDRS    = join(",", var.trusted_proxy_cidrs)
       S3_ENDPOINT_URL        = var.storage.s3_endpoint_url
       S3_PUBLIC_ENDPOINT_URL = var.storage.s3_endpoint_url
       S3_REGION              = "auto"
@@ -126,7 +133,7 @@ locals {
     api     = merge(local.ssm_env.api, local.app_secret_env, { DATABASE_URL = aws_secretsmanager_secret.this["database-url-api"].arn })
     worker  = merge(local.ssm_env.api, local.app_secret_env, { DATABASE_URL = aws_secretsmanager_secret.this["database-url-worker"].arn })
     migrate = merge(local.ssm_env.api, local.app_secret_env, { MIGRATION_DATABASE_URL = aws_secretsmanager_secret.this["migration-database-url"].arn })
-    web     = local.ssm_env.web
-    admin   = local.ssm_env.admin
+    web     = merge(local.ssm_env.web, local.next_secret_env)
+    admin   = merge(local.ssm_env.admin, local.next_secret_env)
   }
 }

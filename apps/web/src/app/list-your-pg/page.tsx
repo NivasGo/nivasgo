@@ -81,7 +81,7 @@ export default async function ListYourPgPage() {
 
   return (
     <PublicShell locale={locale} city={cityCookie}>
-      <div className="mx-auto flex max-w-[720px] flex-col gap-4 px-4 py-8 sm:px-6">
+      <div className="mx-auto flex max-w-[45rem] flex-col gap-4 px-4 py-8 sm:px-6">
         <h1 className="type-h1">{t(locale, "ob.title")}</h1>
         <p className="text-ink-muted">{t(locale, "ob.intro")}</p>
         {body}

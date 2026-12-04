@@ -3,9 +3,9 @@
 import { t, type Locale } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { searchHref, type SearchQuery, type Sort } from "@/lib/search";
+import { hasDistanceFrom, searchHref, type SearchQuery, type Sort } from "@/lib/search";
 
-/** Sort select; "Distance" only when there is a point to measure from. */
+/** Sort: Recommended, Price low–high, Distance (only with a place to measure from), Newest. */
 export function SortSelect({
   query,
   locale,
@@ -19,14 +19,17 @@ export function SortSelect({
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
-  const anchored = !!(query.locality || query.landmark || query.lat != null);
+  const anchored =
+    !!(query.locality || query.landmark || query.lat != null) || hasDistanceFrom(query);
   const sorts: Sort[] = [
     "relevance",
     "rent",
     ...(anchored ? (["distance"] as Sort[]) : []),
-    "rating",
-    "updated",
+    "newest",
+    // "Top rated" is not offered, but a link that already sorts by rating keeps showing it.
+    ...(query.sort === "rating" ? (["rating"] as Sort[]) : []),
   ];
+  const label = (s: Sort) => t(locale, s === "rent" ? "sort.price" : `sort.${s}`);
   return (
     <label className="flex items-center gap-2 text-small text-ink-muted">
       {t(locale, "sort.label")}
@@ -40,11 +43,11 @@ export function SortSelect({
             ),
           )
         }
-        className="h-11 rounded-control border border-line-input bg-surface px-2 text-ink md:h-[34px]"
+        className="h-11 rounded-chip border border-line-input bg-surface px-3 text-ink"
       >
         {sorts.map((s) => (
           <option key={s} value={s}>
-            {t(locale, `sort.${s}`)}
+            {label(s)}
           </option>
         ))}
       </select>

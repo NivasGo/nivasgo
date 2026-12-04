@@ -166,7 +166,7 @@ export function MoveInForm({
 
   return (
     <form
-      className="flex max-w-[760px] flex-col gap-6"
+      className="flex max-w-[47.5rem] flex-col gap-6"
       onSubmit={(e) => {
         e.preventDefault();
         submit();
@@ -202,7 +202,7 @@ export function MoveInForm({
 
       <fieldset className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4">
         <legend className="px-1 type-h3">{tr("oc.mi.step1")}</legend>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_200px]">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_12.5rem]">
           <label className="flex flex-col gap-1">
             <span className="font-medium">{tr("login.phone")}</span>
             <span className="flex items-center gap-2">

@@ -2,6 +2,9 @@
 on `current_user`, which `require(...)` and `require_authenticated` both do) or is listed below as public, with
 the reason. A new route with neither fails CI. Role, operator and ownership checks are tested per feature
 (another operator -> 404); this sweep makes sure no route is left with no policy at all."""
+import re
+from pathlib import Path
+
 from fastapi import APIRouter, Depends, FastAPI
 from fastapi.routing import APIRoute
 
@@ -22,6 +25,11 @@ PUBLIC = {
     # Public listings: locality only, no personal data, fuzzed location (ADR 0016).
     "list_cities": "public catalogue",
     "list_property_types": "public catalogue (property types and their labels)",
+    "list_shortcuts": "public catalogue (offices and colleges people search by, with nearby areas)",
+    "record_help_feedback": "anonymous 'Was this helpful?' answer on a help article (no personal data, capped)",
+    "create_support_ticket": "Contact us / grievance form: anyone may write (rate-limited; returns the ticket number)",
+    "join_app_waitlist": "owner-app waitlist (Turnstile, rate-limited; same answer for new and known contacts)",
+    "confirm_app_waitlist": "waitlist double opt-in: the emailed token or the SMS code (5 tries, per-IP limit)",
     "list_localities": "public catalogue",
     "search_places": "public place search (locality names)",
     "resolve_place": "public place lookup",
@@ -111,3 +119,14 @@ def test_canary_the_sweep_catches_an_unpoliced_route():
     flagged = unpoliced(canary.routes, {})
     assert flagged == ["canary_open (GET /v1/canary/open)"], flagged
     assert unpoliced(canary.routes, {"canary_open": "planted"}) == []
+
+
+def test_the_semgrep_route_rule_allows_exactly_the_public_list():
+    """semgrep/nivasgo.yml (nivasgo-route-without-access-policy) is the static twin of this sweep; its list of
+    public operations must be this file's PUBLIC, no more and no fewer."""
+    rules = (Path(__file__).parent.parent / "semgrep" / "nivasgo.yml").read_text(encoding="utf-8")
+    m = re.search(r"regex: \^\(\?!\(([a-z_|]+)\)\$\)", rules)
+    assert m, "public list not found in semgrep/nivasgo.yml"
+    allowed = set(m.group(1).split("|"))
+    assert allowed == set(PUBLIC), {"only in semgrep": sorted(allowed - set(PUBLIC)),
+                                    "only in PUBLIC": sorted(set(PUBLIC) - allowed)}

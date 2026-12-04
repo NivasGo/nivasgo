@@ -7,6 +7,17 @@ export { en, te, hi, reviewedTe, type MessageKey };
 /** English and Telugu are complete; Hindi is partial and falls back to English key by key. */
 export const locales = ["en", "te", "hi"] as const;
 export type Locale = (typeof locales)[number];
+
+/**
+ * How long a refund takes to show in the account. The ONLY place this is written: legal pages, screens, help
+ * articles and message templates say {refundDays} and get it from here (test/refund-days.test.ts fails on any
+ * other wording). Change it here only.
+ */
+export const REFUND_DAYS_TEXT: Record<Locale, string> = {
+  en: "5–7 working days",
+  te: "5–7 పని దినాలు",
+  hi: "5–7 कार्य दिवस",
+};
 export const defaultLocale: Locale = "en";
 export const localeNames: Record<Locale, string> = { en: "English", te: "తెలుగు", hi: "हिन्दी" };
 
@@ -27,7 +38,10 @@ export function t(
   key: MessageKey,
   params?: Record<string, string | number>,
 ): string {
-  const template = dictionaries[locale][key] ?? en[key];
+  const template = (dictionaries[locale][key] ?? en[key]).replaceAll(
+    "{refundDays}",
+    REFUND_DAYS_TEXT[locale],
+  );
   if (!params) return template;
   return template.replace(/\{(\w+)\}/g, (match, name: string) =>
     name in params ? String(params[name]) : match,
@@ -35,14 +49,18 @@ export function t(
 }
 
 /** ₹1,38,500 — Indian digit grouping, no decimals for whole rupees. Money is always integer paise. */
+/**
+ * Whole rupees for display, Indian grouping: 13850000 -> "₹1,38,500" (docs/design/MONEY-WORDS.md). Paise stay
+ * exact in the ledger and the API; a screen rounds to the nearest rupee (50 paise and up round up). Legal documents
+ * (invoices, receipts) are rendered by the API with the exact paise.
+ */
 export function formatPaise(paise: number): string {
   if (!Number.isInteger(paise)) throw new Error("Money must be integer paise");
-  const rupees = paise / 100;
+  const rupees = Math.sign(paise) * Math.round(Math.abs(paise) / 100);
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
-    minimumFractionDigits: paise % 100 === 0 ? 0 : 2,
-    maximumFractionDigits: 2,
+    maximumFractionDigits: 0,
   }).format(rupees);
 }
 

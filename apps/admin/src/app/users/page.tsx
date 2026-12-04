@@ -7,7 +7,18 @@ import {
   setUserActiveAction,
 } from "@/app/actions";
 import { AdminShell } from "@/components/AdminShell";
-import { Card, Empty, Pager, ReasonForm, Tabs, btn, input, when, withQuery } from "@/components/ui";
+import {
+  Card,
+  Empty,
+  Pager,
+  ReasonForm,
+  Tabs,
+  btn,
+  input,
+  when,
+  withQuery,
+  StatusPill,
+} from "@/components/ui";
 import { adminPage, errorCode } from "@/lib/admin";
 
 function normalize(phone: string): string | null {
@@ -195,8 +206,10 @@ export default async function UsersPage({
           <p className="font-semibold">
             {u.name ?? t(locale, "admin.usr.noName")} · {u.phone ?? "—"}
             {!u.active && (
-              <span className="ml-2 rounded-chip bg-warn-bg px-2 text-small text-warn-text">
-                {t(locale, u.erased_at ? "admin.usr.erased" : "admin.usr.blocked")}
+              <span className="ml-2 align-middle">
+                <StatusPill tone={u.erased_at ? "neutral" : "issue"}>
+                  {t(locale, u.erased_at ? "admin.usr.erased" : "admin.usr.blocked")}
+                </StatusPill>
               </span>
             )}
           </p>

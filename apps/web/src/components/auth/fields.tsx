@@ -364,7 +364,6 @@ export function ChannelChoice({
           type="button"
           role="tab"
           aria-selected={value === c}
-          aria-pressed={value === c}
           onClick={() => onChange(c)}
           className={`h-11 rounded-chip font-medium ${
             value === c ? "border border-line bg-surface font-semibold text-ink" : "text-ink-muted"

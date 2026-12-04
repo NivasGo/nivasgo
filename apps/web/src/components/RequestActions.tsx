@@ -56,7 +56,7 @@ export function CancelRequestButton({
       <dialog
         ref={dialog}
         aria-labelledby={`${uid}-h`}
-        className="m-auto w-[min(440px,100vw-32px)] rounded-card bg-surface p-5 backdrop:bg-ink/40"
+        className="m-auto w-[min(27.5rem,100vw-2rem)] rounded-card bg-surface p-5 backdrop:bg-ink/40"
       >
         <form
           className="flex flex-col gap-3"

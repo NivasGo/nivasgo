@@ -25,8 +25,10 @@ from app.routers import (
     reviews,
     shortlist,
     stays,
+    support,
     uploads,
     users,
+    waitlist,
     webhooks_ses,
     whatsapp,
 )
@@ -100,7 +102,8 @@ v1 = APIRouter(prefix="/v1", responses=errors.PROBLEM_RESPONSES)
 for r in (auth.router, users.router, properties.router, stays.router, ledger.router, compliance.router,
           uploads.router, public.router, shortlist.router,
           requests.router, owner.router, payments.router, reviews.router, privacy.router, admin.router,
-          authority.router, authority.admin_router, authority.public_router):
+          authority.router, authority.admin_router, authority.public_router, support.public_router,
+          support.admin_router, waitlist.router):
     v1.include_router(r)
 
 

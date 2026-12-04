@@ -16,6 +16,7 @@ from app.db import get_conn
 from app.errors import ApiError
 from app.integrations import maps
 from app.pagination import Page, PageParams, page_params
+from app.security import ratelimit
 
 router = APIRouter(prefix="/public", tags=["public"])
 
@@ -44,13 +45,16 @@ class LocalitySummary(BaseModel):
     available_beds: int
     lat: float = Field(description="Public centre of the locality (not a property)")
     lng: float
+    rent_from_paise: int | None = Field(default=None, description="Lowest rent of an available bed (fresh listings)")
+    blurb: str | None = Field(default=None, description="One line about the area")
+    blurb_te: str | None = None
 
 
 _COUNTS = """
-    SELECT p.locality_id, count(*) AS listings, sum(v.n) AS available_beds
+    SELECT p.locality_id, count(*) AS listings, sum(v.n) AS available_beds, min(v.rent) AS rent_from_paise
     FROM properties p
     JOIN property_vacancy pv ON pv.property_id = p.id
-    JOIN LATERAL (SELECT count(*) AS n FROM bed_availability ba
+    JOIN LATERAL (SELECT count(*) AS n, min(ba.monthly_rent_paise) AS rent FROM bed_availability ba
                   WHERE ba.property_id = p.id AND ba.status = 'available') v ON v.n > 0
     WHERE p.listed AND pv.last_verified_at > now() - make_interval(days => %(fresh)s)
     GROUP BY p.locality_id
@@ -96,10 +100,50 @@ def list_localities(city: str, conn: psycopg.Connection = Depends(get_conn, scop
         f"""WITH counts AS ({_COUNTS})
             SELECT l.slug, l.name, l.name_te, l.popular,
                    coalesce(k.listings, 0)::int AS listings, coalesce(k.available_beds, 0)::int AS available_beds,
-                   ST_Y(l.centroid::geometry) AS lat, ST_X(l.centroid::geometry) AS lng
+                   ST_Y(l.centroid::geometry) AS lat, ST_X(l.centroid::geometry) AS lng,
+                   k.rent_from_paise, l.blurb, l.blurb_te
             FROM localities l LEFT JOIN counts k ON k.locality_id = l.id
             WHERE l.city_slug = %(city)s
             ORDER BY l.popular DESC, coalesce(k.listings, 0) DESC, l.name""",
+        {"city": city, "fresh": settings.vacancy_fresh_days}).fetchall()
+
+
+class NearbyArea(BaseModel):
+    slug: str
+    name: str
+    name_te: str | None
+
+
+class PlaceShortcut(BaseModel):
+    icon: Literal["office", "college"]
+    name: str
+    name_te: str
+    locality_slug: str | None = Field(description="Search this locality, or ...")
+    landmark_slug: str | None = Field(description="... around this landmark")
+    nearby: list[NearbyArea] = Field(description="Up to 3 nearby areas with places available, nearest first")
+
+
+@router.get("/cities/{city}/shortcuts", response_model=list[PlaceShortcut])
+def list_shortcuts(city: str, conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """'Near your college or office' on the home page: offices and colleges people search by, each with the
+    nearby areas that have places available (within 5 km)."""
+    city = listings.city_row(conn, city)["slug"]
+    return conn.execute(
+        f"""WITH counts AS ({_COUNTS}),
+            target AS (
+                SELECT s.*, coalesce(lm.location, l.centroid) AS point, l.id AS own_locality
+                FROM place_shortcuts s
+                LEFT JOIN landmarks lm ON lm.city_slug = s.city_slug AND lm.slug = s.landmark_slug
+                LEFT JOIN localities l ON l.city_slug = s.city_slug AND l.slug = s.locality_slug
+                WHERE s.city_slug = %(city)s)
+            SELECT t.icon, t.name, t.name_te, t.locality_slug, t.landmark_slug,
+                   coalesce((SELECT json_agg(json_build_object('slug', n.slug, 'name', n.name, 'name_te', n.name_te)
+                                             ORDER BY n.d)
+                             FROM (SELECT l2.slug, l2.name, l2.name_te, ST_Distance(l2.centroid, t.point) AS d
+                                   FROM localities l2 JOIN counts k ON k.locality_id = l2.id
+                                   WHERE l2.city_slug = t.city_slug AND ST_DWithin(l2.centroid, t.point, 5000)
+                                   ORDER BY d LIMIT 3) n), '[]') AS nearby
+            FROM target t ORDER BY t.rank""",
         {"city": city, "fresh": settings.vacancy_fresh_days}).fetchall()
 
 
@@ -183,6 +227,18 @@ class CoverPhoto(BaseModel):
     height: int
 
 
+class TransitPoint(BaseModel):
+    name: str
+    name_te: str | None
+    mode: Literal["metro", "railway", "bus"]
+    distance_m: int = Field(description="From the approximate (public) location, rounded to 100 m")
+
+
+class CardCctv(BaseModel):
+    checked_at: datetime
+    cameras_working: int
+
+
 class ListingCard(BaseModel):
     id: UUID
     slug: str
@@ -210,6 +266,16 @@ class ListingCard(BaseModel):
     review_count: int = 0
     photo_count: int
     cover_photo: CoverPhoto | None
+    availability_updated_at: datetime | None = Field(
+        description="When availability was last confirmed (derived from bed confirmations and stays)")
+    transit: TransitPoint | None = Field(description="Nearest metro, railway or bus point within 3 km")
+    safety_score: float | None = Field(description="Residents' average safety rating (1-5); null under 3 reviews")
+    meals: list[Literal["breakfast", "lunch", "dinner"]]
+    gate_closes_at: time | None
+    warden_on_site: bool
+    cctv: CardCctv | None = Field(description="Latest CCTV check: cameras working and when")
+    food_veg: bool = Field(description="Vegetarian food served")
+    food_nonveg: bool = Field(description="Non-vegetarian food served")
 
 
 class SearchAnchor(BaseModel):
@@ -219,10 +285,17 @@ class SearchAnchor(BaseModel):
     radius_m: int
 
 
+class DistanceFrom(BaseModel):
+    name: str | None
+    name_te: str | None
+
+
 class ListingSearchPage(Page[ListingCard]):
     total_listings: int
     total_available_beds: int
     anchor: SearchAnchor | None
+    distance_from: DistanceFrom | None = Field(
+        default=None, description="The place distances are measured from, when one was chosen")
 
 
 SharingChoice = Annotated[int, Field(ge=1, le=4, description="4 means 4 or more")]
@@ -236,7 +309,9 @@ def search_listings(
     lat: float | None = Query(default=None, ge=6, le=37, description="Near a point (device location)"),
     lng: float | None = Query(default=None, ge=68, le=98),
     radius_km: float | None = Query(default=None, gt=0, le=listings.RADIUS_MAX_M / 1000),
-    q: str | None = Query(default=None, max_length=80, description="Name or locality text"),
+    q: str | None = Query(default=None, max_length=80,
+                          description="Typed text: a place name (locality, landmark, alias; typos allowed) "
+                                      "searches around that place, anything else matches property names"),
     gender: GenderPolicy | None = None,
     kind: PropertyKind | None = None,
     rent_min_paise: int | None = Query(default=None, ge=0),
@@ -249,6 +324,14 @@ def search_listings(
     amenities: list[listings.Amenity] = Query(default=[]),
     verified_only: bool = False,
     move_in: date | None = Query(default=None, description="Also beds on notice that are available by then"),
+    from_locality: str | None = Query(default=None, description="Distance from this locality (measures, no filter)"),
+    from_landmark: str | None = Query(default=None, description="Distance from this landmark (office, college)"),
+    from_lat: float | None = Query(default=None, ge=6, le=37,
+                                   description="Distance from a point the person chose (rounded to ~100 m)"),
+    from_lng: float | None = Query(default=None, ge=68, le=98),
+    from_name: str | None = Query(default=None, max_length=80, description="Display name for from_lat/from_lng"),
+    confirmed_within_hours: int | None = Query(
+        default=None, ge=1, le=168, description="Only listings whose availability was confirmed this recently"),
     sort: listings.Sort = "relevance",
     page: PageParams = Depends(page_params),
     conn: psycopg.Connection = Depends(get_conn, scope="function"),
@@ -256,16 +339,34 @@ def search_listings(
     """Listings with at least one matching bed and availability confirmed recently. Cursor-paginated;
     totals count all matching listings and beds."""
     city = listings.city_row(conn, city)["slug"]
+    # Typed text that names a place (a locality, landmark or alias, typos allowed) searches exactly like
+    # choosing that place from the suggestions; other text searches property names.
+    if q and q.strip() and not (locality or landmark or lat is not None or lng is not None):
+        place = listings.resolve_text(conn, city, q)
+        if place:
+            locality, landmark = (place[1], None) if place[0] == "locality" else (None, place[1])
+            q = None
     anchor = listings.resolve_anchor(conn, city, locality=locality, landmark=landmark, lat=lat, lng=lng,
                                      radius_km=radius_km)
+    dist_from = None
+    if from_locality or from_landmark:
+        dist_from = listings.resolve_anchor(conn, city, locality=from_locality, landmark=from_landmark,
+                                            lat=None, lng=None, radius_km=None)
+    elif from_lat is not None or from_lng is not None:
+        if from_lat is None or from_lng is None:
+            raise ApiError(422, "location_incomplete")
+        # Rounded before use: the point is never more precise than ~100 m (it may be someone's office).
+        dist_from = listings.Anchor("near", round(from_lat, 3), round(from_lng, 3), 0,
+                                    name=(from_name or "").strip() or None)
     f = listings.SearchFilters(
         city=city, anchor=anchor, q=q, gender=gender, kind=kind, rent_min_paise=rent_min_paise,
         rent_max_paise=rent_max_paise, sharing=sorted(set(sharing)), ac=ac, attached_bath=attached_bath,
         food=food, veg_only=veg_only, amenities=sorted(set(amenities)), verified_only=verified_only,
-        move_in=move_in, sort=sort)
+        move_in=move_in, confirmed_within_hours=confirmed_within_hours, dist_from=dist_from, sort=sort)
     result = listings.search(conn, f, cursor=page.cursor, limit=page.limit)
     result["anchor"] = ({"kind": anchor.kind, "name": anchor.name, "name_te": anchor.name_te,
                          "radius_m": anchor.radius_m} if anchor else None)
+    result["distance_from"] = ({"name": dist_from.name, "name_te": dist_from.name_te} if dist_from else None)
     return result
 
 
@@ -310,8 +411,18 @@ class CctvCheck(BaseModel):
     cameras_working: int
 
 
+class VerificationState(BaseModel):
+    kind: Literal["police_registration", "trade_licence", "fssai", "fire_noc", "building_approval"]
+    status: Literal["valid", "expiring", "expired", "unverified", "missing"] = Field(
+        description="expired: shown as Renewal pending; unverified/missing: not checked yet")
+    valid_until: date | None
+
+
 class Verification(BaseModel):
     checks: list[VerificationCheck] = Field(description="Verified, unexpired documents only")
+    all_checks: list[VerificationState] = Field(
+        default_factory=list, description="Every required check with its state (food licence only with meals)")
+    checked_at: datetime | None = Field(default=None, description="When NivasGo last checked a document or CCTV")
     cctv: CctvCheck | None
 
 
@@ -344,6 +455,12 @@ class ReviewSummary(BaseModel):
     owner_warden: float
     value: float
     deposit_refund_percent: int | None = Field(description="Movers-out who got the deposit back in full (3+ answers)")
+
+
+class Electricity(BaseModel):
+    terms: Literal["included", "metered", "fixed"]
+    fixed_paise: int | None = Field(description="'fixed': the amount a month")
+    unit_paise: int | None = Field(description="'metered': the rate per unit (kWh), when the owner gave it")
 
 
 class ListingDetail(BaseModel):
@@ -388,12 +505,45 @@ class ListingDetail(BaseModel):
     updated_at: datetime
     booking_amount_paise: int = Field(description="Paid only after the owner accepts a request to book")
     video_visits: bool
+    transit: list[TransitPoint] = Field(description="The two nearest transit points within 3 km")
+    safety_score: float | None = Field(description="Residents' average safety rating (1-5); null under 3 reviews")
+    availability_updated_at: datetime | None
+    food_veg: bool
+    food_nonveg: bool
+    electricity: Electricity
+    warden_on_site: bool
+    visitors_from: time | None
 
 
 @router.get("/listings/{slug}", response_model=ListingDetail)
 def get_listing(slug: str, conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """One listing by slug. Stale listings are still returned (fresh = false, availability hidden)."""
     return listings.listing_detail(conn, slug)
+
+
+# --- help centre -------------------------------------------------------------------------------
+
+class HelpFeedbackIn(BaseModel):
+    slug: str = Field(pattern=r"^[a-z0-9-]{2,60}$", description="The help article")
+    helpful: bool
+    language: Literal["en", "te", "hi"] = "en"
+
+
+class HelpFeedbackOut(BaseModel):
+    recorded: bool
+
+
+@router.post("/help-feedback", response_model=HelpFeedbackOut, status_code=201)
+def record_help_feedback(body: HelpFeedbackIn,
+                         conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """'Was this helpful?' on a help article. Stores the article, the answer and the language only (no
+    personal data, not even an IP). At most 300 answers an hour per article, which bounds storage; the page
+    also remembers in the browser that it was answered. (Answers come through the web server, so a per-IP
+    limit would count every visitor as one.)"""
+    ratelimit.hit(conn, "help_feedback", body.slug, (300, 3600))
+    conn.execute("INSERT INTO help_feedback (slug, helpful, language) VALUES (%s, %s, %s)",
+                 (body.slug, body.helpful, body.language))
+    return {"recorded": True}
 
 
 # --- sitemap -----------------------------------------------------------------------------------

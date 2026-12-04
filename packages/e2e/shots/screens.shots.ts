@@ -1,27 +1,33 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 import { generate } from "otplib";
 import { ADMIN_URL, WEB_URL, randomPhone } from "../stack";
 import { en, loginWithOtp, useEnglish } from "../tests/helpers";
 
 // Evidence screenshots for PR descriptions (docs/PLAYBOOK.md H1): each screen at 1440 px and 390 px.
 // SHOT_PREFIX names the set (local-fresh-before / local-fresh-after); SHOT_SCREENS limits it to a
-// comma-separated list of screen names. See playwright.shots.config.ts.
+// comma-separated list of screen names. SHOT_SIZES (e.g. "1366x768,390x844") shoots the public screens at
+// those exact viewports instead, first screen only (what fits on the screen), named <screen>-<w>x<h>.
+// See playwright.shots.config.ts.
 
 const prefix = process.env.SHOT_PREFIX ?? "local-fresh";
 const only = (process.env.SHOT_SCREENS ?? "").split(",").filter(Boolean);
 const outDir = fileURLToPath(new URL("../../../.shots/", import.meta.url));
 mkdirSync(outDir, { recursive: true });
 const WIDTHS = [1440, 390] as const;
+const SIZES = (process.env.SHOT_SIZES ?? "")
+  .split(",")
+  .filter(Boolean)
+  .map((s) => s.split("x").map(Number) as [number, number]);
 
-const composeFile = fileURLToPath(
-  new URL("../../../infra/docker-compose.railway.yml", import.meta.url),
-);
+const composeFile =
+  process.env.SHOT_COMPOSE_FILE ??
+  fileURLToPath(new URL("../../../infra/docker-compose.railway.yml", import.meta.url));
 const project = process.env.SHOT_COMPOSE_PROJECT ?? "nivasgo-local";
 
-async function shoot(page: Page, name: string): Promise<void> {
+async function shoot(page: Page, name: string, viewportOnly = false): Promise<void> {
   await page.waitForLoadState("networkidle").catch(() => undefined);
   // Lazy images below the fold: scroll through once so the full-page shot has them.
   await page.evaluate(async () => {
@@ -32,18 +38,18 @@ async function shoot(page: Page, name: string): Promise<void> {
     window.scrollTo(0, 0);
   });
   await page.waitForTimeout(300);
-  const width = page.viewportSize()?.width ?? 0;
+  const { width = 0, height = 0 } = page.viewportSize() ?? {};
   await page.screenshot({
-    path: `${outDir}${prefix}-${name}-${width}.jpg`,
+    path: `${outDir}${prefix}-${name}-${viewportOnly ? `${width}x${height}` : width}.jpg`,
     type: "jpeg",
     quality: 72,
-    fullPage: true,
+    fullPage: !viewportOnly,
   });
 }
 
-async function newPage(browser: Browser, width: number): Promise<Page> {
+async function newPage(browser: Browser, width: number, height?: number): Promise<Page> {
   const context = await browser.newContext({
-    viewport: { width, height: width > 600 ? 900 : 844 },
+    viewport: { width, height: height ?? (width > 600 ? 900 : 844) },
     deviceScaleFactor: 1,
     isMobile: width < 600,
     hasTouch: width < 600,
@@ -59,6 +65,28 @@ type Screen = { name: string; open: (page: Page) => Promise<void> };
 const publicScreens: Screen[] = [
   { name: "home", open: (p) => p.goto(`${WEB_URL}/`).then(() => undefined) },
   { name: "search", open: (p) => p.goto(`${WEB_URL}/search?q=Madhapur`).then(() => undefined) },
+  { name: "safety", open: (p) => p.goto(`${WEB_URL}/safety`).then(() => undefined) },
+  { name: "owners", open: (p) => p.goto(`${WEB_URL}/owners`).then(() => undefined) },
+  {
+    name: "owners-pricing",
+    open: (p) => p.goto(`${WEB_URL}/owners/pricing`).then(() => undefined),
+  },
+  { name: "owner-app-page", open: (p) => p.goto(`${WEB_URL}/app`).then(() => undefined) },
+  { name: "legal-terms", open: (p) => p.goto(`${WEB_URL}/legal/terms`).then(() => undefined) },
+  { name: "grievance", open: (p) => p.goto(`${WEB_URL}/legal/grievance`).then(() => undefined) },
+  { name: "transparency", open: (p) => p.goto(`${WEB_URL}/transparency`).then(() => undefined) },
+  { name: "contact", open: (p) => p.goto(`${WEB_URL}/contact`).then(() => undefined) },
+  { name: "help-centre", open: (p) => p.goto(`${WEB_URL}/help`).then(() => undefined) },
+  {
+    name: "help-article",
+    open: (p) => p.goto(`${WEB_URL}/help/booking-amount`).then(() => undefined),
+  },
+  { name: "not-found", open: (p) => p.goto(`${WEB_URL}/no-such-page`).then(() => undefined) },
+  // With the local API stopped (docker stop nivasgo-local-api-1): a listing page shows the error boundary.
+  {
+    name: "error",
+    open: (p) => p.goto(`${WEB_URL}/listing/uncached-${Date.now()}`).then(() => undefined),
+  },
   {
     name: "listing",
     open: async (p) => {
@@ -88,6 +116,13 @@ const publicScreens: Screen[] = [
       await p.getByRole("button", { name: en("auth.choose.owner") }).click();
     },
   },
+  {
+    name: "search-filtered",
+    open: (p) =>
+      p
+        .goto(`${WEB_URL}/search?city=hyderabad&kind=hostel&gender=girls&rent_max=9000&ac=1`)
+        .then(() => undefined),
+  },
   { name: "help", open: (p) => p.goto(`${WEB_URL}/help`).then(() => undefined) },
   { name: "hostels", open: (p) => p.goto(`${WEB_URL}/hostels/hyderabad`).then(() => undefined) },
   { name: "places", open: (p) => p.goto(`${WEB_URL}/places/hyderabad`).then(() => undefined) },
@@ -100,6 +135,16 @@ const publicScreens: Screen[] = [
 for (const screen of publicScreens) {
   test(`public: ${screen.name}`, async ({ browser }) => {
     test.skip(!want(screen.name));
+    if (SIZES.length) {
+      for (const [width, height] of SIZES) {
+        const page = await newPage(browser, width, height);
+        await screen.open(page);
+        await shoot(page, screen.name, true);
+        if (process.env.SHOT_FULL) await shoot(page, `${screen.name}-full`, false);
+        await page.context().close();
+      }
+      return;
+    }
     for (const width of WIDTHS) {
       const page = await newPage(browser, width);
       await screen.open(page);
@@ -115,6 +160,10 @@ const ownerScreens: Screen[] = [
   {
     name: "owner-residents",
     open: (p) => p.goto(`${WEB_URL}/owner/residents`).then(() => undefined),
+  },
+  {
+    name: "owner-listing",
+    open: (p) => p.goto(`${WEB_URL}/owner/listing`).then(() => undefined),
   },
   {
     name: "owner-payments",
@@ -144,6 +193,7 @@ const adminScreens: Screen[] = [
     open: (p) => p.goto(`${ADMIN_URL}/verification`).then(() => undefined),
   },
   { name: "admin-listings", open: (p) => p.goto(`${ADMIN_URL}/listings`).then(() => undefined) },
+  { name: "admin-support", open: (p) => p.goto(`${ADMIN_URL}/support`).then(() => undefined) },
 ];
 
 test("admin console", async ({ browser }) => {
@@ -186,4 +236,42 @@ test("admin console", async ({ browser }) => {
     }
   }
   await page.context().close();
+});
+
+// Every email template as Mailpit shows it (sent by .shots/email_preview.py to preview@nivasgo.local).
+test("emails", async ({ browser }) => {
+  test.skip(!want("emails"));
+  const mailpit = process.env.E2E_MAILPIT_URL ?? "http://localhost:8225";
+  const list = (await (
+    await fetch(`${mailpit}/api/v1/search?query=to:preview@nivasgo.local&limit=200`)
+  ).json()) as {
+    messages: { ID: string; Subject: string }[];
+  };
+  const page = await (
+    await browser.newContext({ viewport: { width: 640, height: 900 } })
+  ).newPage();
+  const seen = new Set<string>();
+  for (const m of list.messages) {
+    const key = m.Subject.split(" · ")[0]!.replace(/[^a-z0-9_.-]/gi, "");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    await page.goto(`${mailpit}/view/${m.ID}.html`);
+    await page.waitForLoadState("networkidle").catch(() => undefined);
+    const images = await page.evaluate(async () => {
+      await Promise.all(
+        [...document.images].map((i) =>
+          i.complete ? null : new Promise((r) => (i.onload = i.onerror = r)),
+        ),
+      );
+      return [...document.images].map((i) => `${i.src} ${i.naturalWidth}`);
+    });
+    if (seen.size === 0) console.log("email images:", images.join(", "));
+    await page.screenshot({
+      path: `${outDir}${prefix}-email-${key}.jpg`,
+      type: "jpeg",
+      quality: 72,
+      fullPage: true,
+    });
+  }
+  expect(seen.size).toBeGreaterThan(60);
 });

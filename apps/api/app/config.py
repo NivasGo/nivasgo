@@ -1,9 +1,16 @@
 """Settings from environment variables. Defaults are for local development only. Every process (API,
 worker, jobs, scripts) calls `require_startup_settings` first: APP_ENV must be set explicitly, and
 production/staging refuse dev secrets and dev adapters (see `check_startup_settings`)."""
+import ipaddress
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
+
+# India's date everywhere (CLAUDE.md "Formats": IST). libpq sends PGTZ as the session TimeZone on every connection
+# this process opens (API pool, worker, jobs, scripts, tests), so SQL's current_date, now()::date, date_trunc and
+# to_char use India's calendar, not the server's UTC. Without it, 00:00-05:30 IST was still "yesterday" in SQL.
+DB_TIMEZONE = "Asia/Kolkata"
+os.environ["PGTZ"] = DB_TIMEZONE
 
 
 def _env(name: str, default: str = "") -> str:
@@ -12,6 +19,10 @@ def _env(name: str, default: str = "") -> str:
 
 def _int(name: str, default: int) -> int:
     return int(os.getenv(name, str(default)))
+
+
+def _cidrs(value: str) -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]:
+    return tuple(ipaddress.ip_network(c.strip(), strict=False) for c in value.split(",") if c.strip())
 
 
 def _bool(name: str, default: bool) -> bool:
@@ -28,13 +39,23 @@ class Settings:
     database_url: str = field(default_factory=lambda: _env("DATABASE_URL", "postgresql://postgres@localhost:5432/nivasgo"))
     # The schema owner, used only by app.migrate (docs/adr/0025). Empty: DATABASE_URL (local development).
     migration_database_url: str = field(default_factory=lambda: _env("MIGRATION_DATABASE_URL"))
+    # Connection limits per process (docs/runbooks/go-live-config.md, "Database connections"): the API's pool
+    # holds at most DB_POOL_MAX; a request waits DB_POOL_TIMEOUT_SECONDS for one, then gets 503. An ops_event
+    # is logged (and alarmed) when a pool, or the database as a whole, is at DB_ALERT_PERCENT or more.
+    db_pool_max: int = field(default_factory=lambda: _int("DB_POOL_MAX", 10))
+    db_pool_timeout_seconds: int = field(default_factory=lambda: _int("DB_POOL_TIMEOUT_SECONDS", 10))
+    db_alert_percent: int = field(default_factory=lambda: _int("DB_ALERT_PERCENT", 80))
     # "development" | "test" | "staging" | "production". No default: every process refuses to start
     # without it, so a forgotten variable can never make a server behave like a dev machine.
     app_env: str = field(default_factory=lambda: _env("APP_ENV"))
     # HMAC key for cursors and OTP hashing (pepper). Long random string in production.
     app_secret: str = field(default_factory=lambda: _env("APP_SECRET", DEV_SECRET))
     # Behind Cloudflare/a load balancer: trust CF-Connecting-IP / X-Forwarded-For for client IPs.
-    trust_proxy_headers: bool = field(default_factory=lambda: _bool("TRUST_PROXY_HEADERS", False))
+    # Client IP for rate limits (app/auth.py: client_ip). X-Forwarded-For is believed only when the request
+    # comes from one of these networks (our web/admin servers, the load balancer, Cloudflare), comma-separated
+    # CIDRs. Empty: every request is keyed by its socket address.
+    trusted_proxy_cidrs: tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...] = field(
+        default_factory=lambda: _cidrs(_env("TRUSTED_PROXY_CIDRS")))
 
     # --- product ----------------------------------------------------------------------------
     vacancy_fresh_days: int = field(default_factory=lambda: _int("VACANCY_FRESH_DAYS", 7))
@@ -100,6 +121,14 @@ class Settings:
     id_document_retention_days: int = field(default_factory=lambda: _int("ID_DOCUMENT_RETENTION_DAYS", 90))
     resident_register_retention_days: int = field(
         default_factory=lambda: _int("RESIDENT_REGISTER_RETENTION_DAYS", 3 * 365))
+    support_ticket_retention_days: int = field(
+        default_factory=lambda: _int("SUPPORT_TICKET_RETENTION_DAYS", 365))
+    # Cloudflare Turnstile on the forms anyone can send (app/integrations/turnstile.py). The default is Cloudflare's
+    # "always passes" test secret, for dev and CI; production refuses the test secrets.
+    turnstile_secret_key: str = field(
+        default_factory=lambda: _env("TURNSTILE_SECRET_KEY", "1x0000000000000000000000000000000AA"))
+    # "Tell me when it's ready" sends a launch notice only to confirmed entries; unconfirmed ones go after this.
+    app_waitlist_unconfirmed_days: int = field(default_factory=lambda: _int("APP_WAITLIST_UNCONFIRMED_DAYS", 7))
 
     # --- visits & bookings (app/requests.py) --------------------------------------------------
     max_open_requests: int = field(default_factory=lambda: _int("MAX_OPEN_REQUESTS", 5))
@@ -223,12 +252,15 @@ def check_database_role(component: str, dsn: str) -> list[str]:
     if role is None:
         return []
     with psycopg.connect(dsn, connect_timeout=10) as conn:
+        timezone = conn.execute("SELECT current_setting('TimeZone')").fetchone()[0]
         superuser, owns, member = conn.execute(
             """SELECT r.rolsuper,
                       EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tableowner = current_user),
                       EXISTS (SELECT 1 FROM pg_roles WHERE rolname = %s) AND pg_has_role(current_user, %s, 'MEMBER')
                FROM pg_roles r WHERE r.rolname = current_user""", (role, role)).fetchone()
     problems = []
+    if timezone != DB_TIMEZONE:
+        problems.append(f"database sessions must use TimeZone {DB_TIMEZONE} for {component} (got {timezone})")
     if superuser:
         problems.append(f"DATABASE_URL must not be a superuser for {component}")
     if owns:
@@ -262,6 +294,12 @@ def check_production_settings(s: Settings = settings) -> list[str]:
         problems.append("TOTP_ENCRYPTION_KEY must be set")
     if s.s3_auto_create_bucket:
         problems.append("S3_AUTO_CREATE_BUCKET must be false")
+    if s.turnstile_secret_key.startswith(("1x0000000000", "2x0000000000", "3x0000000000")):
+        problems.append("TURNSTILE_SECRET_KEY must be the real secret, not a Cloudflare test key")
+    if not s.trusted_proxy_cidrs:
+        problems.append("TRUSTED_PROXY_CIDRS must list the web/admin servers, load balancer and Cloudflare ranges")
+    if any(net.prefixlen == 0 for net in s.trusted_proxy_cidrs):
+        problems.append("TRUSTED_PROXY_CIDRS must not trust every address")
     if "log" in (s.sms_adapter, s.whatsapp_adapter, s.push_adapter):
         problems.append("Notification adapters must not be 'log' in production")
     if s.email_adapter == "smtp" and "localhost" in s.smtp_host:

@@ -22,7 +22,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocale } from "@/locale";
 import { payBooking } from "@/pay";
 import { useSession } from "@/session";
-import { color } from "@/theme";
+import { color, tokens } from "@/theme";
 import { Button, StateView, Txt, styles as ui } from "@/ui";
 
 type Item = ({ kind: "visit" } & TenantVisit) | ({ kind: "booking" } & TenantBooking);
@@ -119,6 +119,9 @@ export default function Bookings() {
         </Txt>
         <Txt size="small" tone="muted">
           {line}
+        </Txt>
+        <Txt size="small" tone="muted">
+          {tr("ref.label", { ref: item.ref })}
         </Txt>
         {item.status === "expired" && <Txt size="small">{tr("request.expired")}</Txt>}
         {reason && <Txt size="small">{reason}</Txt>}
@@ -245,5 +248,10 @@ const s = StyleSheet.create({
   pad: { padding: 16, gap: 12 },
   card: { padding: 14, gap: 6 },
   row: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
-  warn: { backgroundColor: color["warn-bg"], borderRadius: 8, padding: 10, gap: 4 },
+  warn: {
+    backgroundColor: color["warn-bg"],
+    borderRadius: tokens.radius.control,
+    padding: 10,
+    gap: 4,
+  },
 });

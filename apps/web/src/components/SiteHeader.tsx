@@ -13,9 +13,9 @@ import { publicClient } from "@/lib/api";
 import { ALL_PLACES_PATH } from "@/lib/kinds";
 
 /**
- * Site header (every public page), 72px, white; a line underneath once the page scrolls.
- * Desktop: lockup + city pill · Find a place · For property owners · Help · language · Log in · Sign up.
- * Phone: lockup + menu button; the sheet holds the same items.
+ * Site header (every public page), 3.5–4.5rem tall (token: h-header), white; a line underneath once the page scrolls.
+ * Wide screens (80rem+, the nav: variant; the full row needs that width): lockup + city pill · Find a place · For property owners · Help · language · Log in · Sign up.
+ * Narrower (phones, tablets, small laptops): lockup + menu button; the sheet holds the same items.
  */
 export async function SiteHeader({
   locale,
@@ -90,15 +90,15 @@ export async function SiteHeader({
       >
         {t(locale, "nav.skipToContent")}
       </a>
-      <div className="page flex h-18 items-center gap-4">
+      <div className="page flex h-header items-center gap-4">
         <Link href="/" className="flex min-h-11 items-center no-underline" aria-label="NivasGo">
           <Logo />
         </Link>
-        <span className="hidden lg:block">{cityPicker}</span>
+        <span className="hidden nav:block">{cityPicker}</span>
         {children}
         <nav
           aria-label={t(locale, "nav.main")}
-          className="ml-auto hidden items-center gap-6 whitespace-nowrap lg:flex"
+          className="ml-auto hidden items-center gap-6 whitespace-nowrap nav:flex"
         >
           {nav.map((n) => (
             <Link key={n.href} href={n.href} className={navLink}>
@@ -106,11 +106,11 @@ export async function SiteHeader({
             </Link>
           ))}
         </nav>
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden items-center gap-2 nav:flex">
           <LanguageMenu current={locale} label={t(locale, "language.switch")} />
           {auth(true)}
         </div>
-        <div className="ml-auto lg:hidden">
+        <div className="ml-auto nav:hidden">
           <MobileMenu label={t(locale, "header.menu")} closeLabel={t(locale, "header.closeMenu")}>
             <nav aria-label={t(locale, "nav.main")} className="flex flex-col">
               {nav.map((n) => (

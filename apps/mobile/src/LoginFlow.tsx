@@ -196,7 +196,7 @@ function FinishAccountView({
 
   return (
     <View style={{ gap: 12 }}>
-      <Txt weight="bold" size="h3" accessibilityRole="header">
+      <Txt weight="bold" size="lead" accessibilityRole="header">
         {tr("finish.title")}
       </Txt>
       <Txt size="small" tone="muted">

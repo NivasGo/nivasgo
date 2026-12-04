@@ -119,6 +119,28 @@ CATALOG: list[TemplateDef] = [
     TemplateDef("availability.weekly_check", "whatsapp", "te",
                 "{property}: {beds} బెడ్లు ఖాళీగా చూపిస్తున్నాయి. సరైతే 'అవును' అని పంపండి.",
                 "owner_ops", ("property", "beds"), f"{PLACEHOLDER}_availability_check_v1"),
+    # Availability not confirmed for 7+ days: the listing shows "may be out of date" and is out of search.
+    TemplateDef("availability.out_of_date", "whatsapp", "en",
+                "{property}: beds were last confirmed {days} days ago, so the listing is hidden from search. "
+                "Reply 'yes' if {beds} beds are still available, or update them in NivasGo.",
+                "owner_ops", ("property", "days", "beds"), f"{PLACEHOLDER}_availability_out_of_date_v1"),
+    TemplateDef("availability.out_of_date", "whatsapp", "te",
+                "{property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే లిస్టింగ్ సెర్చ్‌లో కనిపించడం లేదు. "
+                "{beds} బెడ్లు ఇంకా ఖాళీగా ఉంటే 'అవును' అని పంపండి, లేదా NivasGoలో మార్చండి.",
+                "owner_ops", ("property", "days", "beds"), f"{PLACEHOLDER}_availability_out_of_date_v1"),
+    # --- support (Contact us, grievance form): the ticket number to quote. Sent to the contact the person gave.
+    TemplateDef("support.ack", "email_ses", "en",
+                "We got your message. Your ticket number is {ref}. We will reply to this email; quote the number "
+                "if you write again.", "support", ("ref",), subject="We got your message (NivasGo)"),
+    TemplateDef("support.ack", "email_ses", "te",
+                "మీ సందేశం మాకు అందింది. మీ టికెట్ నంబర్ {ref}. ఈ ఇమెయిల్‌కే సమాధానం ఇస్తాం; మళ్లీ రాస్తే ఈ నంబర్ చెప్పండి.",
+                "support", ("ref",), subject="మీ సందేశం అందింది (NivasGo)"),
+    TemplateDef("support.ack", "sms_dlt", "en",
+                "NivasGo: we got your message. Your ticket number is {ref}. We will reply on this number.",
+                "support", ("ref",), f"{PLACEHOLDER}-DLT-SUPPORT-ACK-EN"),
+    TemplateDef("support.ack", "sms_dlt", "te",
+                "NivasGo: మీ సందేశం అందింది. మీ టికెట్ నంబర్ {ref}. ఈ నంబర్‌కే సమాధానం ఇస్తాం.",
+                "support", ("ref",), f"{PLACEHOLDER}-DLT-SUPPORT-ACK-TE"),
     # --- system: lets developers check the email path end to end (scripts/notify_test.py).
     TemplateDef("system.test_email", "email_ses", "en", "This is a test email from NivasGo ({env}).",
                 "system", ("env",), subject="NivasGo test email"),
@@ -226,7 +248,15 @@ AUTHORITY_ACCESS_NOTICE_TE = ("NivasGo: {reference} అభ్యర్థన క
                               "ఇద్దరు NivasGo అధికారులు ఆమోదించారు. ప్రశ్నలుంటే ఈ సందేశానికి జవాబు ఇవ్వండి.")
 
 # event -> (category, variables, en, te, email subject en, email subject te)
+# Part A2: "Notify me" on a full room type, when a bed opens (at most 3 notices per request).
+WAITLIST_OPEN_EN = "NivasGo: a bed is available at {property} ({room}). Request to book before it goes: {link}"
+WAITLIST_OPEN_TE = "NivasGo: {property} ({room})లో బెడ్ ఖాళీ అయింది. అది పోకముందే బుక్ చేయమని అభ్యర్థించండి: {link}"
+PUSH_WAITLIST_OPEN_EN = "A bed you asked about is available. Open NivasGo to request it."
+PUSH_WAITLIST_OPEN_TE = "మీరు అడిగిన బెడ్ ఖాళీ అయింది. అభ్యర్థించడానికి NivasGo తెరవండి."
+
 REQUEST_EVENTS = {
+    "waitlist.bed_open": ("bookings", ("property", "room", "link"), WAITLIST_OPEN_EN, WAITLIST_OPEN_TE,
+                          "A bed is available", "బెడ్ ఖాళీ అయింది"),
     "visit.requested": ("owner_ops", ("property", "name", "when"), VISIT_REQUESTED_EN, VISIT_REQUESTED_TE,
                         "New visit request", "కొత్త సందర్శన అభ్యర్థన"),
     "visit.time_accepted": ("owner_ops", ("property", "name", "when"), VISIT_TIME_ACCEPTED_EN, VISIT_TIME_ACCEPTED_TE,
@@ -327,6 +357,7 @@ PUSH_AUTHORITY_ACCESS_NOTICE_TE = "మీకు ఒక ముఖ్యమైన 
 PUSH_PAYMENT_REFUND_EN = "There is an update on a refund. Open NivasGo for the details."
 PUSH_PAYMENT_REFUND_TE = "ఒక వాపసుపై అప్‌డేట్ ఉంది. వివరాల కోసం NivasGo తెరవండి."
 PUSH_TEXT = {
+    "waitlist.bed_open": (PUSH_WAITLIST_OPEN_EN, PUSH_WAITLIST_OPEN_TE),
     "visit.requested": (PUSH_VISIT_REQUESTED_EN, PUSH_VISIT_REQUESTED_TE),
     "visit.time_accepted": (PUSH_VISIT_TIME_ACCEPTED_EN, PUSH_VISIT_TIME_ACCEPTED_TE),
     "visit.cancelled": (PUSH_VISIT_CANCELLED_EN, PUSH_VISIT_CANCELLED_TE),
@@ -429,6 +460,32 @@ for _lang, _upload, _device, _p_upload, _p_device, _admin in (
                                ("upload", "purpose", "signature"), priority="urgent",
                                subject="NivasGo: file quarantined" if _lang == "en"
                                else "NivasGo: ఫైల్ క్వారంటైన్ చేయబడింది"))
+
+# Owner-app waitlist double opt-in (/app): a confirm link by email or a code by SMS. Only confirmed entries get
+# the launch notice; unconfirmed ones are deleted after 7 days.
+CATALOG += [
+    TemplateDef("app_waitlist.confirm", "email_ses", "en",
+                "Confirm that you want to hear when the NivasGo owner app is in the app stores: {link} . If you did "
+                "not ask, ignore this email; we delete unconfirmed requests after 7 days.",
+                "support", ("link",), subject="Confirm: NivasGo owner app", sensitive=True),
+    TemplateDef("app_waitlist.confirm", "email_ses", "te",
+                "NivasGo యజమాని యాప్ యాప్ స్టోర్లలోకి వచ్చినప్పుడు తెలియాలంటే నిర్ధారించండి: {link} . మీరు అడగకపోతే ఈ "
+                "ఇమెయిల్‌ను పట్టించుకోకండి; నిర్ధారించని అభ్యర్థనలను 7 రోజుల తర్వాత తొలగిస్తాం.",
+                "support", ("link",), subject="నిర్ధారించండి: NivasGo యజమాని యాప్", sensitive=True),
+    TemplateDef("app_waitlist.code", "sms_dlt", "en",
+                "{code} is your NivasGo code to confirm the owner app waitlist. Do not share it.",
+                "support", ("code",), f"{PLACEHOLDER}-DLT-APP-WAITLIST-CODE-EN", priority="urgent", sensitive=True),
+    TemplateDef("app_waitlist.code", "sms_dlt", "te",
+                "యజమాని యాప్ వెయిట్‌లిస్ట్ నిర్ధారణకు మీ NivasGo కోడ్ {code}. ఎవరికీ చెప్పకండి.",
+                "support", ("code",), f"{PLACEHOLDER}-DLT-APP-WAITLIST-CODE-TE", priority="urgent", sensitive=True),
+]
+for _lang, _text, _subject in (
+        ("en", "More than {count} messages came in through Contact us in the last hour. They are all stored; check "
+               "the Support queue for spam.", "NivasGo: many Contact us messages"),
+        ("te", "గత గంటలో Contact us ద్వారా {count} కంటే ఎక్కువ సందేశాలు వచ్చాయి. అన్నీ నిల్వ అయ్యాయి; స్పామ్ కోసం "
+               "Support క్యూ చూడండి.", "NivasGo: చాలా Contact us సందేశాలు")):
+    CATALOG.append(TemplateDef("admin.support_flood", "email_ses", _lang, _text, "security", ("count",),
+                               priority="urgent", subject=_subject))
 
 # Admin Integrations page: a test message to the signed-in admin, on any channel (incl. push).
 INTEGRATION_TEST_EN = "NivasGo test message ({channel}). If you can read this, the channel works."

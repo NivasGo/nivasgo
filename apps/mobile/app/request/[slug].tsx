@@ -18,7 +18,7 @@ import { CodeInput, EmailInput, Field, MobileInput, TermsSwitch } from "@/auth-f
 import { publicApi, useApi } from "@/data";
 import { useLocale } from "@/locale";
 import { useSession } from "@/session";
-import { color, font } from "@/theme";
+import { color, font, tokens, TEXT_SCALING } from "@/theme";
 import { Button, Chip, StateView, Txt } from "@/ui";
 
 const istDay = (iso: string) =>
@@ -293,6 +293,7 @@ export default function RequestScreen() {
                 </View>
               )}
               <TextInput
+                {...TEXT_SCALING}
                 value={note}
                 onChangeText={setNote}
                 placeholder={tr("visit.note")}
@@ -344,6 +345,7 @@ export default function RequestScreen() {
               ))}
             </View>
             <TextInput
+              {...TEXT_SCALING}
               value={occupation}
               onChangeText={setOccupation}
               placeholder={tr("book.occupation")}
@@ -370,6 +372,7 @@ export default function RequestScreen() {
             <View style={s.switchRow}>
               <Txt style={{ flex: 1 }}>{tr("book.consent")}</Txt>
               <Switch
+                testID="book-consent"
                 value={consent}
                 onValueChange={setConsent}
                 accessibilityLabel={tr("book.consent")}
@@ -408,6 +411,7 @@ export default function RequestScreen() {
         )}
         {user && !user.name && (
           <TextInput
+            {...TEXT_SCALING}
             value={name}
             onChangeText={setName}
             placeholder={tr("request.yourName")}
@@ -435,6 +439,7 @@ export default function RequestScreen() {
                 : tr("requestToBook")
           }
           onPress={submit}
+          testID="request-submit"
           disabled={
             busy || (tab === "visit" ? !slot : !chosen) || (!user && g.sent && g.code.length !== 6)
           }
@@ -453,10 +458,21 @@ const s = StyleSheet.create({
     minHeight: 48,
     borderWidth: 1,
     borderColor: color["line-input"],
-    borderRadius: 8,
+    borderRadius: tokens.radius.control,
     paddingHorizontal: 12,
     color: color.ink,
   },
-  summary: { backgroundColor: color["surface-subtle"], borderRadius: 10, padding: 12, gap: 4 },
-  guest: { borderWidth: 1, borderColor: color.line, borderRadius: 10, padding: 12, gap: 10 },
+  summary: {
+    backgroundColor: color["surface-subtle"],
+    borderRadius: tokens.radius.control,
+    padding: 12,
+    gap: 4,
+  },
+  guest: {
+    borderWidth: 1,
+    borderColor: color.line,
+    borderRadius: tokens.radius.control,
+    padding: 12,
+    gap: 10,
+  },
 });

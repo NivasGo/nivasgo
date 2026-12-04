@@ -39,7 +39,9 @@ const RULES = [
 ] as const;
 const MEALS = ["breakfast", "lunch", "dinner"] as const;
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
-const INCLUDES = ["food", "wifi", "housekeeping", "electricity", "water", "laundry"] as const;
+// Electricity has its own terms (included / metered / fixed), so it is not in this list.
+const INCLUDES = ["food", "wifi", "housekeeping", "water", "laundry"] as const;
+const ELECTRICITY = ["included", "metered", "fixed"] as const;
 type Menu = Partial<
   Record<(typeof DAYS)[number], Partial<Record<(typeof MEALS)[number], string | null>>>
 >;
@@ -76,6 +78,11 @@ export function ListingEditor({
     house_rules: s.house_rules,
     gate_closes_at: s.gate_closes_at?.slice(0, 5) ?? "",
     visitors_until: s.visitors_until?.slice(0, 5) ?? "",
+    visitors_from: s.visitors_from?.slice(0, 5) ?? "",
+    warden_on_site: s.warden_on_site,
+    electricity: s.electricity,
+    electricity_fixed: s.electricity_fixed_paise ? String(s.electricity_fixed_paise / 100) : "",
+    electricity_unit: s.electricity_unit_paise ? String(s.electricity_unit_paise / 100) : "",
     notice_days: String(s.notice_days),
     operating_since: s.operating_since ? String(s.operating_since) : "",
     manager_display_name: s.manager_display_name ?? "",
@@ -114,10 +121,19 @@ export function ListingEditor({
         house_rules: f.house_rules as never,
         gate_closes_at: f.gate_closes_at || null,
         visitors_until: f.visitors_until || null,
+        visitors_from: f.visitors_from || null,
+        warden_on_site: f.warden_on_site,
+        electricity: f.electricity,
+        electricity_fixed_paise:
+          f.electricity === "fixed" ? Math.round(Number(f.electricity_fixed || 0) * 100) : null,
+        electricity_unit_paise:
+          f.electricity === "metered" && f.electricity_unit
+            ? Math.round(Number(f.electricity_unit) * 100)
+            : null,
         notice_days: Number(f.notice_days || 30),
         operating_since: f.operating_since ? Number(f.operating_since) : null,
         manager_display_name: f.manager_display_name.trim() || null,
-        rent_includes: f.rent_includes as never,
+        rent_includes: f.rent_includes.filter((x) => x !== "electricity") as never,
         booking_amount_paise: Math.round(Number(f.booking_amount || 0) * 100),
         contact_phone: phone ? `+91${phone}` : null,
         video_visits: f.video_visits,
@@ -423,6 +439,15 @@ export function ListingEditor({
                 />
               </label>
               <label className={lbl}>
+                <span className="font-medium">{tr("oc.le.visitorsFrom")}</span>
+                <input
+                  type="time"
+                  value={f.visitors_from}
+                  onChange={(e) => setF({ ...f, visitors_from: e.target.value })}
+                  className={input}
+                />
+              </label>
+              <label className={lbl}>
                 <span className="font-medium">{tr("oc.le.visitors")}</span>
                 <input
                   type="time"
@@ -515,6 +540,56 @@ export function ListingEditor({
                 </label>
               ))}
             </div>
+            <fieldset className="flex flex-col gap-1">
+              <legend className="font-semibold">{tr("oc.le.electricity")}</legend>
+              {ELECTRICITY.map((x) => (
+                <label key={x} className={check}>
+                  <input
+                    type="radio"
+                    name="electricity"
+                    className="size-5 accent-ink"
+                    checked={f.electricity === x}
+                    onChange={() => setF({ ...f, electricity: x })}
+                  />
+                  {tr(`electricity.${x}`)}
+                </label>
+              ))}
+              {f.electricity === "fixed" && (
+                <label className={lbl}>
+                  <span className="font-medium">{tr("oc.le.electricityFixed")}</span>
+                  <input
+                    inputMode="numeric"
+                    value={f.electricity_fixed}
+                    onChange={(e) =>
+                      setF({ ...f, electricity_fixed: e.target.value.replace(/\D/g, "") })
+                    }
+                    className={input}
+                  />
+                </label>
+              )}
+              {f.electricity === "metered" && (
+                <label className={lbl}>
+                  <span className="font-medium">{tr("oc.le.electricityUnit")}</span>
+                  <input
+                    inputMode="decimal"
+                    value={f.electricity_unit}
+                    onChange={(e) =>
+                      setF({ ...f, electricity_unit: e.target.value.replace(/[^\d.]/g, "") })
+                    }
+                    className={input}
+                  />
+                </label>
+              )}
+            </fieldset>
+            <label className={check}>
+              <input
+                type="checkbox"
+                className="size-5 accent-ink"
+                checked={f.warden_on_site}
+                onChange={(e) => setF({ ...f, warden_on_site: e.target.checked })}
+              />
+              {tr("oc.le.warden")}
+            </label>
           </Card>
 
           <Card title={tr("menu.title")}>
@@ -553,7 +628,7 @@ export function ListingEditor({
                   </label>
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[560px] border-collapse text-small">
+                  <table className="data-table min-w-[35rem]">
                     <thead>
                       <tr className="text-left">
                         <th className="p-1">{tr("menu.day")}</th>
@@ -683,7 +758,7 @@ export function ListingEditor({
         </form>
       </div>
 
-      <aside className="flex flex-col gap-4 xl:sticky xl:top-4 xl:w-[300px]">
+      <aside className="flex flex-col gap-4 xl:sticky xl:top-4 xl:w-[18.75rem]">
         <Card title={tr("oc.le.quality")}>
           <div
             className="h-2 rounded-chip bg-line"

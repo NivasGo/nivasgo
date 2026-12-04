@@ -3,7 +3,18 @@ import { formatDayMonth, formatPaise, t, type MessageKey } from "@nivasgo/i18n";
 import { hasRole } from "@nivasgo/web-session";
 import { cancelBookingAction, resolveDisputeAction } from "@/app/actions";
 import { AdminShell } from "@/components/AdminShell";
-import { Card, Empty, Pager, ReasonForm, Tabs, btn, input, when, withQuery } from "@/components/ui";
+import {
+  Card,
+  Empty,
+  Pager,
+  ReasonForm,
+  Tabs,
+  btn,
+  input,
+  when,
+  withQuery,
+  StatusPill,
+} from "@/components/ui";
 import { adminPage, errorCode } from "@/lib/admin";
 
 const STATUSES = [
@@ -136,10 +147,13 @@ export default async function BookingsPage({
   }
 
   const status = STATUSES.includes(sp.status as Status) ? (sp.status as Status) : undefined;
-  const id = sp.id && UUID.test(sp.id) ? sp.id : undefined;
+  // The box takes the reference people quote (BK-…); links from disputes carry the id.
+  const typed = sp.id?.trim().toUpperCase();
+  const ref = typed && /^BK-[2-9A-HJ-NP-Z]{6}$/.test(typed) ? typed : undefined;
+  const id = !ref && sp.id && UUID.test(sp.id) ? sp.id : undefined;
   const { data } = await adminBookings({
     client,
-    query: { status, booking_id: id, cursor: sp.cursor, limit: 20 },
+    query: { status, booking_id: id, ref, cursor: sp.cursor, limit: 20 },
   });
   const items = data?.items ?? [];
   const here = withQuery("/bookings", { status, id });
@@ -156,7 +170,7 @@ export default async function BookingsPage({
       <form className="flex flex-wrap gap-2" action="/bookings">
         <input
           name="id"
-          defaultValue={id}
+          defaultValue={ref ?? (id ? data?.items[0]?.ref : undefined)}
           placeholder={t(locale, "admin.bk.findId")}
           aria-label={t(locale, "admin.bk.findId")}
           className={`${input} flex-1`}
@@ -188,8 +202,8 @@ export default async function BookingsPage({
               <p className="font-semibold">
                 {b.property} · {t(locale, STATUS_KEY[b.status])}
                 {b.open_dispute && (
-                  <span className="ml-2 rounded-chip bg-warn-bg px-2 text-small text-warn-text">
-                    {t(locale, "admin.bk.hasDispute")}
+                  <span className="ml-2 align-middle">
+                    <StatusPill tone="issue">{t(locale, "admin.bk.hasDispute")}</StatusPill>
                   </span>
                 )}
               </p>
@@ -202,7 +216,7 @@ export default async function BookingsPage({
                   : ""}{" "}
                 · {when(b.created_at)}
               </p>
-              <p className="break-all text-small text-ink-muted">{b.id}</p>
+              <p className="text-small text-ink-muted tabular-nums">{b.ref}</p>
               {OPEN.includes(b.status) &&
                 (REFUNDABLE.includes(b.payment_status ?? "") ? canRefund : canSupport) && (
                   <ReasonForm
