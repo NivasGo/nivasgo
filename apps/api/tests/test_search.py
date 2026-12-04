@@ -2,7 +2,7 @@
 
 Listings are built with SQL for speed; availability still comes from beds/stays (derived)."""
 import json
-from datetime import date, timedelta
+from datetime import timedelta
 
 import pytest
 
@@ -156,14 +156,16 @@ def test_full_beds_and_move_in_date_with_notice(client, db, op):
     occupy(db, op, p["id"], n=1, notice_days_ago=10)      # notice 30 days -> available in ~20 days
     assert search(client)["items"] == []                    # no bed available now
 
-    soon = (date.today() + timedelta(days=25)).isoformat()
+    # The database's date (India time), not the test machine's: from 18:30 to 00:00 UTC they differ by a day.
+    today = db.execute("SELECT current_date").fetchone()[0]
+    soon = (today + timedelta(days=25)).isoformat()
     later = search(client, move_in=soon)
     assert names(later) == ["Full soon"] and later["items"][0]["available_beds"] == 1
-    assert search(client, move_in=(date.today() + timedelta(days=5)).isoformat())["items"] == []
+    assert search(client, move_in=(today + timedelta(days=5)).isoformat())["items"] == []
 
     rooms = client.get(f"/v1/public/listings/{p['slug']}").json()["rooms"]
     assert rooms[0]["available_beds"] == 0
-    assert rooms[0]["next_available_on"] == (date.today() + timedelta(days=20)).isoformat()
+    assert rooms[0]["next_available_on"] == (today + timedelta(days=20)).isoformat()
 
 
 @pytest.mark.parametrize("sort", ["relevance", "rent", "updated", "distance", "newest"])
