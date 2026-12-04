@@ -143,6 +143,8 @@ def reset(conn: psycopg.Connection) -> None:
             "request_transitions", "property_types", "place_aliases", "place_shortcuts"}
     tables = [r["tablename"] for r in conn.execute(
         "SELECT tablename FROM pg_tables WHERE schemaname = 'public'") if r["tablename"] not in keep]
+    # SQL text from fixed fragments: table names read from pg_catalog by the dev seed; never production.
+    # nosemgrep: nivasgo-sql-built-with-string-formatting
     conn.execute("TRUNCATE " + ", ".join(tables) + " RESTART IDENTITY CASCADE")
     conn.execute("INSERT INTO platform_fee_settings DEFAULT VALUES")  # the one settings row (fee off)
     ensure_flag_defaults(conn)

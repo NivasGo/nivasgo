@@ -2,6 +2,9 @@
 on `current_user`, which `require(...)` and `require_authenticated` both do) or is listed below as public, with
 the reason. A new route with neither fails CI. Role, operator and ownership checks are tested per feature
 (another operator -> 404); this sweep makes sure no route is left with no policy at all."""
+import re
+from pathlib import Path
+
 from fastapi import APIRouter, Depends, FastAPI
 from fastapi.routing import APIRoute
 
@@ -116,3 +119,14 @@ def test_canary_the_sweep_catches_an_unpoliced_route():
     flagged = unpoliced(canary.routes, {})
     assert flagged == ["canary_open (GET /v1/canary/open)"], flagged
     assert unpoliced(canary.routes, {"canary_open": "planted"}) == []
+
+
+def test_the_semgrep_route_rule_allows_exactly_the_public_list():
+    """semgrep/nivasgo.yml (nivasgo-route-without-access-policy) is the static twin of this sweep; its list of
+    public operations must be this file's PUBLIC, no more and no fewer."""
+    rules = (Path(__file__).parent.parent / "semgrep" / "nivasgo.yml").read_text(encoding="utf-8")
+    m = re.search(r"regex: \^\(\?!\(([a-z_|]+)\)\$\)", rules)
+    assert m, "public list not found in semgrep/nivasgo.yml"
+    allowed = set(m.group(1).split("|"))
+    assert allowed == set(PUBLIC), {"only in semgrep": sorted(allowed - set(PUBLIC)),
+                                    "only in PUBLIC": sorted(set(PUBLIC) - allowed)}
