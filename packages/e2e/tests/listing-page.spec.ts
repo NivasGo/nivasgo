@@ -41,7 +41,12 @@ test("choosing a room updates the panel; the cost box adds up", async ({ page })
     expect(total).toBe(rent + deposit);
   }
 
-  // The request carries the chosen room and move-in date.
+  // The request carries the chosen room and move-in date (a room with a bed available).
+  await cards
+    .filter({ hasText: /\d+ beds? available/ })
+    .first()
+    .getByRole("button", { name: /^(Select|Selected)$/ })
+    .click();
   await panel.getByLabel(en("book.moveIn")).fill("2027-01-20");
   const href = await panel.getByRole("link", { name: en("requestToBook") }).getAttribute("href");
   expect(href).toMatch(/type=book&room=\d-[01]-[01]-\d+&move_in=2027-01-20$/);
