@@ -1,7 +1,8 @@
 # Restore drill (docs/PLAYBOOK.md rule 33; docs/runbooks/backup-and-restore.md): a backup counts only after it
 # has been restored onto a wiped disk and the app passes its end-to-end test on it.
 #
-# Seeds the Docker stack, stops everything that writes, records every table's row count and dumps the database.
+# Seeds the Docker stack, stops everything that writes, records every table's row count and dumps the database and
+# its roles.
 # Then deletes the database volume, starts an empty Postgres, restores the dump into `nivasgo`, checks the drill
 # (migrations, rules, PostGIS, views, money views) and that every table has exactly the rows it had, and runs the
 # whole Playwright suite against the API on the restored database.
@@ -49,6 +50,8 @@ jobs:
           mkdir -p drill
           $COMPOSE exec -T db psql -U postgres -d nivasgo -v ON_ERROR_STOP=1 -At < scripts/restore_drill/row_counts.sql > drill/expected-row-counts.txt
           $COMPOSE exec -T db pg_dump --format=custom --no-owner --no-privileges -U postgres nivasgo > drill/nivasgo.dump
+          # Roles are server-wide and not in a pg_dump: back them up too (passwords left out; none in dev).
+          $COMPOSE exec -T db pg_dumpall --roles-only --no-role-passwords -U postgres > drill/roles.sql
           echo "$(wc -l < drill/expected-row-counts.txt) tables, dump $(wc -c < drill/nivasgo.dump) bytes"
 
       - name: Wipe the database disk and start an empty Postgres
@@ -64,7 +67,7 @@ jobs:
           $COMPOSE run --rm --no-deps -T \
             -v "$PWD/scripts/restore_drill:/drill:ro" -v "$PWD/apps/api/db:/apidb:ro" -v "$PWD/drill:/work" \
             -e DUMP_FILE=/work/nivasgo.dump -e TARGET_ADMIN_DSN=postgresql://postgres:postgres@db:5432/postgres \
-            -e SCRATCH_DB=nivasgo -e KEEP=1 -e EXPECTED_ROW_COUNTS=/work/expected-row-counts.txt \
+            -e ROLES_FILE=/work/roles.sql -e SCRATCH_DB=nivasgo -e KEEP=1 -e EXPECTED_ROW_COUNTS=/work/expected-row-counts.txt \
             -e MIGRATIONS_DIR=/apidb/migrations -e GRANTS_FILE=/apidb/grants.sql -e REPORT_FILE=/work/report.json \
             --entrypoint bash db /drill/restore_drill.sh
 

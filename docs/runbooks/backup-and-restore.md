@@ -78,6 +78,9 @@ the drill):** seeds the Docker stack, stops the API and worker, records row coun
 database volume and starts an empty Postgres; restores into `nivasgo` with the checks and the row-count
 comparison; then starts the API and worker on the restored database and runs the whole Playwright suite. The
 report (timings and row counts, no personal data) is in the job summary and the `ci-restore-drill` artifact.
+Its first run found that a `pg_dump` alone can't be restored onto a new server: the `nivasgo_*` roles are
+server-wide, so the API's grants fail. A logical backup is the dump **plus** `pg_dumpall --roles-only`
+(`ROLES_FILE`); RDS snapshots and PITR keep roles, so the AWS path is not affected.
 This proves the backup format and the restore path, on demo data; the quarterly staging/production drill below
 proves it on real data and measures the real RTO.
 
