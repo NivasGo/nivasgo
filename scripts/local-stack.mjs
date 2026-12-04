@@ -139,7 +139,14 @@ async function waitFor(label, url, okStatus = (s) => s < 500) {
   let seen = "no answer";
   while (left() > 0) {
     try {
-      const r = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(5_000) });
+      const r = await fetch(url, {
+        redirect: "manual",
+        signal: AbortSignal.timeout(5_000),
+        // CI's ci-railway job turns the Cloudflare origin check on; answer it the way Cloudflare would.
+        headers: process.env.ORIGIN_SHARED_SECRET
+          ? { "X-Origin-Auth": process.env.ORIGIN_SHARED_SECRET }
+          : {},
+      });
       if (okStatus(r.status)) return;
       seen = `HTTP ${r.status}`;
     } catch (e) {
