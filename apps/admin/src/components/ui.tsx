@@ -65,7 +65,8 @@ export function ReasonForm({
         maxLength={300}
         placeholder={t(locale, label)}
         aria-label={t(locale, label)}
-        className={`${input} flex-1`}
+        // 16rem fits the longest reason label; on a phone the button wraps below instead of squeezing it.
+        className={`${input} min-w-0 flex-1 basis-64`}
       />
       <button type="submit" className={danger ? btn.danger : btn.primary}>
         {t(locale, button)}

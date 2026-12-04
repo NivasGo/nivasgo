@@ -257,7 +257,7 @@ function FilterForm({
         <div className="flex gap-2">
           <input
             aria-label={t(locale, "filters.rentMin")}
-            placeholder={t(locale, "filters.rentMin")}
+            placeholder={t(locale, "filters.rentMinShort")}
             inputMode="numeric"
             value={rentMin}
             onChange={(e) => setRentMin(e.target.value.replace(/[^\d]/g, ""))}
@@ -268,7 +268,7 @@ function FilterForm({
           />
           <input
             aria-label={t(locale, "filters.rentMax")}
-            placeholder={t(locale, "filters.rentMax")}
+            placeholder={t(locale, "filters.rentMaxShort")}
             inputMode="numeric"
             value={rentMax}
             onChange={(e) => setRentMax(e.target.value.replace(/[^\d]/g, ""))}
