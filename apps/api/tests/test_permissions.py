@@ -11,7 +11,8 @@ APP_DIR = pathlib.Path(__file__).resolve().parent.parent / "app"
 
 # Changing who can do what is a reviewed change: update this table in the same PR, with the reason.
 EXPECTED = {
-    "tenant": {"visits.request", "bookings.request", "reviews.write", "disputes.report", "my_data.request"},
+    "tenant": {"visits.request", "bookings.request", "reviews.write", "disputes.report", "my_data.request",
+               "waitlist.join", "saved_places.manage"},
     "owner": {"properties.create", "properties.read", "properties.manage", "rooms.create", "listings.publish",
               "residents.read", "residents.manage", "ledger.read", "ledger.write", "ledger.reverse",
               "billing.run", "bookings.manage", "bookings.mark_paid", "compliance.read", "compliance.record",
@@ -22,7 +23,7 @@ EXPECTED = {
                "reviews.read"},
     "staff": {"properties.read", "compliance.read"},
     "platform_admin": {"platform.overview", "bookings.support", "bookings.cancel", "disputes.resolve",
-                       "templates.read", "users.read",
+                       "templates.read", "users.read", "support_tickets.manage",
                        "data_requests.manage", "files.review", "finance.read", "finance.reconcile",
                        "payments.refund", "payouts.configure", "photos.moderate", "reviews.moderate",
                        "listings.moderate", "compliance.verify", "platform_fee.set", "integrations.manage",
@@ -30,7 +31,7 @@ EXPECTED = {
                        "authority.admin", "authority.approve", "team.manage"},
     "support": {"platform.overview", "bookings.support", "bookings.cancel", "disputes.resolve", "templates.read",
                 "users.read",
-                "data_requests.manage", "files.review"},
+                "data_requests.manage", "files.review", "support_tickets.manage"},
     "finance": {"platform.overview", "bookings.support", "finance.read", "finance.reconcile", "payments.refund",
                 "payouts.configure"},
     "moderator": {"platform.overview", "photos.moderate", "reviews.moderate", "listings.moderate", "files.review"},

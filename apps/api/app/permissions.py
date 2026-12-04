@@ -41,6 +41,8 @@ BOOKINGS_REQUEST = "bookings.request"
 REVIEWS_WRITE = "reviews.write"
 DISPUTES_REPORT = "disputes.report"
 MY_DATA_REQUEST = "my_data.request"
+WAITLIST_JOIN = "waitlist.join"              # "Notify me" on a full room type; see and leave own requests
+SAVED_PLACES_MANAGE = "saved_places.manage"  # own "Distance from" places
 
 # Platform scope (TOTP).
 PLATFORM_OVERVIEW = "platform.overview"
@@ -68,6 +70,7 @@ DATA_REQUESTS_CLOSE = "data_requests.close"
 FILES_REVIEW = "files.review"                 # read private files for verification (not ID documents)
 AUTHORITY_ADMIN = "authority.admin"          # organisations, jurisdictions, request queue, reject, revoke
 AUTHORITY_APPROVE = "authority.approve"
+SUPPORT_TICKETS = "support_tickets.manage"   # read and close contact-form tickets (personal data)
 
 # Authority scope (TOTP): the officer's organisation.
 AUTHORITY_READ = "authority.read"            # jurisdiction compliance, no resident data
@@ -85,14 +88,14 @@ class Role:
 _OPS = {PROPERTIES_READ, PROPERTIES_MANAGE, RESIDENTS_READ, RESIDENTS_MANAGE, LEDGER_READ, LEDGER_WRITE,
         BOOKINGS_MANAGE, COMPLIANCE_READ, COMPLIANCE_RECORD, DASHBOARD_READ, REVIEWS_READ}
 _SUPPORT_AND_ADMIN = {PLATFORM_OVERVIEW, BOOKINGS_SUPPORT, BOOKINGS_CANCEL, DISPUTES_RESOLVE, TEMPLATES_READ,
-                      USERS_READ, DATA_REQUESTS_MANAGE, FILES_REVIEW}
+                      USERS_READ, DATA_REQUESTS_MANAGE, FILES_REVIEW, SUPPORT_TICKETS}
 _FINANCE_AND_ADMIN = {PLATFORM_OVERVIEW, BOOKINGS_SUPPORT, FINANCE_READ, FINANCE_RECONCILE, PAYMENTS_REFUND,
                       PAYOUTS_CONFIGURE}
 _MODERATION_AND_ADMIN = {PLATFORM_OVERVIEW, PHOTOS_MODERATE, REVIEWS_MODERATE, LISTINGS_MODERATE, FILES_REVIEW}
 
 ROLES: dict[str, Role] = {
     "tenant": Role(SELF, frozenset({VISITS_REQUEST, BOOKINGS_REQUEST, REVIEWS_WRITE, DISPUTES_REPORT,
-                                    MY_DATA_REQUEST})),
+                                    MY_DATA_REQUEST, WAITLIST_JOIN, SAVED_PLACES_MANAGE})),
     "owner": Role(OPERATOR, frozenset(_OPS | {PROPERTIES_CREATE, ROOMS_CREATE, LISTINGS_PUBLISH, LEDGER_REVERSE,
                                               BILLING_RUN, BOOKINGS_MARK_PAID, COMPLIANCE_MANAGE, REPORTS_READ,
                                               REVIEWS_REPLY, TEAM_MANAGE})),

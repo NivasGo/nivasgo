@@ -195,6 +195,12 @@ def access(client, db, world, girls_pg, zone):  # noqa: F811
     challenge = client.post("/v1/move-in/consent", headers=h, json={"property_id": pid, "phone": "+919876500055"})
     assert challenge.status_code in (200, 201), challenge.text
     grant = db.execute("SELECT id FROM role_grants WHERE user_id = %s", (world["warden"]["id"],)).fetchone()[0]
+    waitlist_entry = db.execute("""INSERT INTO room_waitlist (user_id, property_id, sharing, ac, attached_bath)
+                                   VALUES (%s, %s, 3, false, false) RETURNING id""",
+                                (tenant_a["id"], pid)).fetchone()[0]
+    place = db.execute("""INSERT INTO saved_places (user_id, city_slug, label, lat, lng)
+                          VALUES (%s, 'hyderabad', 'Office', 17.44, 78.38) RETURNING id""",
+                       (tenant_a["id"],)).fetchone()[0]
     request = ask(client, zone["officer_a"], property_id=pid)
     assert request.status_code == 201, request.text
     other_operator = db.execute("SELECT operator_id FROM role_grants WHERE user_id = %s",
@@ -207,7 +213,7 @@ def access(client, db, world, girls_pg, zone):  # noqa: F811
                    "review_id": review.json()["id"], "challenge_id": challenge.json()["challenge_id"],
                    "grant_id": grant},
         SELF: {"booking_id": booking.json()["id"], "visit_id": visit.json()["id"],
-               "review_id": review.json()["id"]},
+               "review_id": review.json()["id"], "entry_id": waitlist_entry, "place_id": place},
         AUTHORITY: {"request_id": request.json()["id"]},
         # Who asks: someone in the other scope, holding the permission.
         "outsider": {OPERATOR: world["other_owner"], SELF: tenant_b, AUTHORITY: zone["officer_b"]},
@@ -221,7 +227,7 @@ def access(client, db, world, girls_pg, zone):  # noqa: F811
 def _url(route: APIRoute, values: dict) -> str:
     url = url_of(route)
     for p in route.dependant.path_params:
-        url = url.replace("{" + p.name + "}", str(values.get(p.name, 1 if p.name == "entry_id" else uuid4())))
+        url = url.replace("{" + p.name + "}", str(values.get(p.name, 1 if p.field_info.annotation is int else uuid4())))
     return url
 
 

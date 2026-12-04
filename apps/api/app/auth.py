@@ -265,6 +265,10 @@ SCOPED_PARAMS: dict[tuple[str, str], ScopedParam] = {
                                     "visit"),
     (SELF, "review_id"): ScopedParam("SELECT author_user_id FROM reviews WHERE id = %s", "review_not_found",
                                      "review"),
+    (SELF, "entry_id"): ScopedParam("SELECT user_id FROM room_waitlist WHERE id = %s", "not_found",
+                                    "waitlist_entry"),
+    (SELF, "place_id"): ScopedParam("SELECT user_id FROM saved_places WHERE id = %s", "not_found",
+                                    "saved_place"),
     (AUTHORITY, "request_id"): ScopedParam("SELECT org_id FROM authority_requests WHERE id = %s",
                                            "authority_request_not_found", "authority_request"),
 }
