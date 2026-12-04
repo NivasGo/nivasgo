@@ -56,6 +56,9 @@ class Settings:
     # CIDRs. Empty: every request is keyed by its socket address.
     trusted_proxy_cidrs: tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...] = field(
         default_factory=lambda: _cidrs(_env("TRUSTED_PROXY_CIDRS")))
+    # Cloudflare adds X-Origin-Auth with this value; when set, the API answers 403 without it (app/origin.py).
+    # Empty = no check (local dev, tests). The API refuses to start without it in staging and production.
+    origin_shared_secret: str = field(default_factory=lambda: _env("ORIGIN_SHARED_SECRET", ""))
 
     # --- product ----------------------------------------------------------------------------
     # Availability freshness, in days since beds were last confirmed (or a move-in/move-out):
@@ -277,9 +280,25 @@ def check_database_role(component: str, dsn: str) -> list[str]:
     return problems
 
 
+ORIGIN_SECRET_MIN_LENGTH = 32
+
+
+def check_origin_settings(s: Settings = settings) -> list[str]:
+    """The API only: behind Cloudflare in staging and production, so the origin check must be on."""
+    if s.app_env not in ("staging", "production"):
+        return []
+    if not s.origin_shared_secret:
+        return ["ORIGIN_SHARED_SECRET must be set (Cloudflare adds it; requests without it get 403)"]
+    if len(s.origin_shared_secret) < ORIGIN_SECRET_MIN_LENGTH:
+        return [f"ORIGIN_SHARED_SECRET must be at least {ORIGIN_SECRET_MIN_LENGTH} characters"]
+    return []
+
+
 def require_startup_settings(component: str, s: Settings = settings) -> None:
     """Call first thing in every entry point (API, worker, jobs, scripts that touch data)."""
     problems = check_startup_settings(s)
+    if component == "api":
+        problems += check_origin_settings(s)
     if not problems and s.app_env in ("staging", "production"):
         problems = check_database_role(component, s.database_url)
     if problems:
