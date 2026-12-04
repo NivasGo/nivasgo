@@ -155,6 +155,15 @@ jobs:
         if: failure()
         run: docker compose -f infra/docker-compose.yml logs --no-color --tail 200 api worker
       - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          # Every screenshot the specs take (packages/e2e/tests/helpers.ts: screenshot), each named ci-*.jpg: the
+          # screenshots docs and PR descriptions link to (PLAYBOOK H1; docs/screenshots/README.md).
+          name: ci-screenshots
+          path: packages/e2e/screenshots
+          if-no-files-found: warn
+          retention-days: 90
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           # ci- prefix: screenshots and traces in it are CI captures (PLAYBOOK H1).

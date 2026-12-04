@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { generate } from "otplib";
 import { ADMIN_URL, WEB_URL, compose, randomPhone } from "../stack";
-import { en, loginWithOtp, useEnglish } from "./helpers";
+import { en, loginWithOtp, useEnglish, screenshot } from "./helpers";
 
 // Phase 9 (docs/adr/0023): a platform admin sets up a police organisation and an officer; the officer
 // sees compliance for their zone (no resident data), asks for one hostel's register with a legal
@@ -9,13 +9,7 @@ import { en, loginWithOtp, useEnglish } from "./helpers";
 
 const PG = "Sri Sai Ladies Hostel"; // seeded in Gachibowli, with residents
 
-const shot = (page: Page, name: string) =>
-  page.screenshot({
-    path: `screenshots/phase-9/${name}.jpg`,
-    type: "jpeg",
-    quality: 70,
-    fullPage: true,
-  });
+const shot = (page: Page, name: string) => screenshot(page, "phase-9", name, { fullPage: true });
 
 const opened: BrowserContext[] = [];
 test.afterEach(async () => {
