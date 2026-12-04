@@ -443,7 +443,7 @@ export default async function ListingPage({ params }: P) {
               </section>
 
               <Section id="rooms" title={tr("room.choose")}>
-                <RoomChooser locale={locale} fresh={l.fresh} />
+                <RoomChooser locale={locale} fresh={l.fresh} propertyId={l.id} />
                 <div className="flex flex-col gap-1 text-small text-ink-muted">
                   {includesText && <span>{tr("rooms.includes", { items: includesText })}</span>}
                   <span className="flex items-center gap-1.5">
