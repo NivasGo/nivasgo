@@ -75,10 +75,10 @@ test("listing page: rooms, verification, approximate location, no address", asyn
   const name = await page.getByRole("heading", { level: 1 }).innerText();
   expect(name.length).toBeGreaterThan(3);
 
-  await expect(page.getByRole("heading", { name: en("tab.rooms") })).toBeVisible();
-  await expect(page.getByRole("table").first()).toContainText(en("rooms.rent"));
+  await expect(page.getByRole("heading", { name: en("room.choose") })).toBeVisible();
+  await expect(page.locator("#rooms").getByText(en("room.perBed")).first()).toBeVisible();
   await expect(page.getByText(en("location.approx")).first()).toBeVisible();
-  await expect(page.getByRole("heading", { name: en("tab.verification") })).toBeVisible();
+  await expect(page.getByRole("heading", { name: en("safety.section") })).toBeVisible();
   const body = await page.locator("main").innerText();
   expect(body).not.toMatch(/Demo Street|Plot \d+/); // seed street addresses never appear
   const ld = await page.locator('script[type="application/ld+json"]').first().textContent();
