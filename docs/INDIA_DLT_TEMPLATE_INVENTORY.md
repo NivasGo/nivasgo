@@ -59,6 +59,21 @@ word. These templates changed text; register the new text (or re-register if the
 | `rent.reminder`      | sms_dlt, whatsapp                                | en, te    | `PLACEHOLDER-DLT-RENT-REMINDER-EN/TE`, `PLACEHOLDER_rent_reminder_v1`           | "Please pay the PG." / "దయచేసి PGకి చెల్లించండి."               | "Please pay the owner." / "దయచేసి యజమానికి చెల్లించండి."                   | re-register |
 | `upload.quarantined` | sms_dlt, whatsapp (email, push: no registration) | en, te    | `PLACEHOLDER-DLT-UPLOAD_QUARANTINED-EN/TE`, `PLACEHOLDER_upload_quarantined_v1` | "…or for your PG failed our virus check…" / "…మీ PG కోసం…" | "…or for your property failed our virus check…" / "…మీ ప్రాపర్టీ కోసం…" | re-register |
 
+### 3.1a New with the contact form (#55): register before launch
+
+Not yet in the counts in section 2 (two events, four SMS rows).
+
+| Event               | Channels                         | Languages | Provider ids to fill                      | Text                                                                                                                                                          |
+| ------------------- | -------------------------------- | --------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `support.ack`       | sms_dlt (email: no registration) | en, te    | `PLACEHOLDER-DLT-SUPPORT-ACK-EN/TE`       | "NivasGo: we got your message. Your ticket number is {ref}. We will reply on this number." / "NivasGo: మీ సందేశం అందింది. మీ టికెట్ నంబర్ {ref}. ఈ నంబర్‌కే సమాధానం ఇస్తాం." |
+| `app_waitlist.code` | sms_dlt                          | en, te    | `PLACEHOLDER-DLT-APP-WAITLIST-CODE-EN/TE` | "{code} is your NivasGo code to confirm the owner app waitlist. Do not share it." / "యజమాని యాప్ వెయిట్‌లిస్ట్ నిర్ధారణకు మీ NivasGo కోడ్ {code}. ఎవరికీ చెప్పకండి."               |
+
+`support.ack` by SMS goes only to a logged-in person's verified mobile; an anonymous ticket never gets an SMS
+(the number is not verified): it gets the email, if one was given, and the number on screen. So the SMS
+template stays on the list, for logged-in people only. `app_waitlist.code` is the owner-app waitlist's double
+opt-in (DLT content type: service-implicit, like OTPs). Email-only templates (`app_waitlist.confirm`,
+`admin.support_flood`) need no registration.
+
 ### 3.2 New: register
 
 | Event               | Channels                                         | Languages | Provider id(s) in catalog.py                                                  | Variables                  | Status   |

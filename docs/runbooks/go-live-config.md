@@ -13,18 +13,20 @@ Legend: **S** secret (secret store only) · **P** plain config · **B** exposed 
 
 ### Core
 
-| Variable                                  | Kind | Production value        | Notes                                                                                                                                                                                                   |
-| ----------------------------------------- | ---- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `APP_ENV`                                 | P    | `production`            | **Required, no default**: API, worker, jobs and scripts refuse to start unless it is development/test/staging/production. `development` mirrors SMS/WhatsApp into Mailpit; `test` for CI.               |
-| `DATABASE_URL`                            | S    | `postgresql://…`        | Postgres 16 + PostGIS 3. Also run `ALTER DATABASE … SET nivasgo.environment = 'production'`.                                                                                                            |
-| `MIGRATION_DATABASE_URL`                  | S    | `postgresql://…`        | The schema owner, used only by `python -m app.migrate` in the deploy. `DATABASE_URL` is then the least-privilege user (`nivasgo_api_login` or `nivasgo_worker_login`, docs/runbooks/database-roles.md). |
-| `DB_POOL_MAX`                             | P    | `10`                    | Most connections one API task holds (its pool). See "Database connections" below for the budget.                                                                                                        |
-| `DB_POOL_TIMEOUT_SECONDS`                 | P    | `10`                    | How long a request waits for a pooled connection before it gets 503 `service_busy` (Retry-After: 5).                                                                                                    |
-| `DB_ALERT_PERCENT`                        | P    | `80`                    | `ops_event` (and the CloudWatch alarm) when a pool, or the whole database, is this full.                                                                                                                |
-| `APP_SECRET`                              | S    | 64+ random chars        | HMAC for OTPs, rate limits, cursors, recovery codes. `python -c "import secrets;print(secrets.token_urlsafe(64))"`                                                                                      |
-| `TRUSTED_PROXY_CIDRS`                     | P    | VPC + Cloudflare ranges | Client IP for rate limits: X-Forwarded-For is believed only from these networks (Terraform sets it). Production refuses an empty list or `0.0.0.0/0`.                                                   |
-| `VACANCY_FRESH_DAYS`                      | P    | `7`                     | Listings not confirmed within this are hidden from search.                                                                                                                                              |
-| `TERMS_VERSION`, `PRIVACY_NOTICE_VERSION` | P    | e.g. `2027-01`          | Recorded on every account; legal review first.                                                                                                                                                          |
+| Variable                                  | Kind | Production value            | Notes                                                                                                                                                                                                   |
+| ----------------------------------------- | ---- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_ENV`                                 | P    | `production`                | **Required, no default**: API, worker, jobs and scripts refuse to start unless it is development/test/staging/production. `development` mirrors SMS/WhatsApp into Mailpit; `test` for CI.               |
+| `DATABASE_URL`                            | S    | `postgresql://…`            | Postgres 16 + PostGIS 3. Also run `ALTER DATABASE … SET nivasgo.environment = 'production'`.                                                                                                            |
+| `MIGRATION_DATABASE_URL`                  | S    | `postgresql://…`            | The schema owner, used only by `python -m app.migrate` in the deploy. `DATABASE_URL` is then the least-privilege user (`nivasgo_api_login` or `nivasgo_worker_login`, docs/runbooks/database-roles.md). |
+| `DB_POOL_MAX`                             | P    | `10`                        | Most connections one API task holds (its pool). See "Database connections" below for the budget.                                                                                                        |
+| `DB_POOL_TIMEOUT_SECONDS`                 | P    | `10`                        | How long a request waits for a pooled connection before it gets 503 `service_busy` (Retry-After: 5).                                                                                                    |
+| `DB_ALERT_PERCENT`                        | P    | `80`                        | `ops_event` (and the CloudWatch alarm) when a pool, or the whole database, is this full.                                                                                                                |
+| `APP_SECRET`                              | S    | 64+ random chars            | HMAC for OTPs, rate limits, cursors, recovery codes. `python -c "import secrets;print(secrets.token_urlsafe(64))"`                                                                                      |
+| `TRUSTED_PROXY_CIDRS`                     | P    | VPC + Cloudflare ranges     | Client IP for rate limits: X-Forwarded-For is believed only from these networks (Terraform sets it). Production refuses an empty list or `0.0.0.0/0`.                                                   |
+| `TURNSTILE_SECRET_KEY`                    | S    | Cloudflare Turnstile secret | Checks the bot test on Contact us, the grievance form and the app waitlist. Dev/CI default: Cloudflare's always-pass test secret; production refuses test keys.                                         |
+| `APP_WAITLIST_UNCONFIRMED_DAYS`           | P    | `7`                         | Unconfirmed owner-app waitlist entries are deleted after this.                                                                                                                                          |
+| `VACANCY_FRESH_DAYS`                      | P    | `7`                         | Listings not confirmed within this are hidden from search.                                                                                                                                              |
+| `TERMS_VERSION`, `PRIVACY_NOTICE_VERSION` | P    | e.g. `2027-01`              | Recorded on every account; legal review first.                                                                                                                                                          |
 
 ### Auth (ADR 0013; rotation: `secrets-and-keys.md`)
 
@@ -40,16 +42,17 @@ Legend: **S** secret (secret store only) · **P** plain config · **B** exposed 
 
 ### Files: Cloudflare R2 (ADR 0014)
 
-| Variable                                                         | Kind | Production value                                          |
-| ---------------------------------------------------------------- | ---- | --------------------------------------------------------- |
-| `S3_ENDPOINT_URL`                                                | P    | `https://<account-id>.r2.cloudflarestorage.com`           |
-| `S3_PUBLIC_ENDPOINT_URL`                                         | P    | same (browsers PUT to it)                                 |
-| `S3_REGION`                                                      | P    | `auto`                                                    |
-| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`                       | S    | R2 API token (Object Read & Write, both buckets)          |
-| `S3_PRIVATE_BUCKET` / `S3_MEDIA_BUCKET`                          | P    | `nivasgo-private` / `nivasgo-media`                       |
-| `MEDIA_PUBLIC_BASE_URL`                                          | P    | `https://media.<domain>` (CDN domain of the media bucket) |
-| `S3_AUTO_CREATE_BUCKET`                                          | P    | `false`                                                   |
-| `ID_DOCUMENT_RETENTION_DAYS`, `RESIDENT_REGISTER_RETENTION_DAYS` | P    | `90`, `1095` (pending legal review)                       |
+| Variable                                                         | Kind | Production value                                                            |
+| ---------------------------------------------------------------- | ---- | --------------------------------------------------------------------------- |
+| `S3_ENDPOINT_URL`                                                | P    | `https://<account-id>.r2.cloudflarestorage.com`                             |
+| `S3_PUBLIC_ENDPOINT_URL`                                         | P    | same (browsers PUT to it)                                                   |
+| `S3_REGION`                                                      | P    | `auto`                                                                      |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`                       | S    | R2 API token (Object Read & Write, both buckets)                            |
+| `S3_PRIVATE_BUCKET` / `S3_MEDIA_BUCKET`                          | P    | `nivasgo-private` / `nivasgo-media`                                         |
+| `MEDIA_PUBLIC_BASE_URL`                                          | P    | `https://media.<domain>` (CDN domain of the media bucket)                   |
+| `S3_AUTO_CREATE_BUCKET`                                          | P    | `false`                                                                     |
+| `ID_DOCUMENT_RETENTION_DAYS`, `RESIDENT_REGISTER_RETENTION_DAYS` | P    | `90`, `1095` (pending legal review)                                         |
+| `SUPPORT_TICKET_RETENTION_DAYS`                                  | O    | `365`: closed support tickets are deleted after this (pending legal review) |
 
 ### Messaging (ADR 0015)
 
@@ -246,8 +249,10 @@ Connections name their process (`application_name`: `nivasgo-api`, `nivasgo-work
 | `TERMS_VERSION`, `PRIVACY_NOTICE_VERSION`                          | web        | P    | Same values as the API: the version shown on the legal pages is the one sign-up records                                                                                                                                                                                        |
 | `LEGAL_REVIEWED`                                                   | web        | P    | `true` only after counsel signs off the legal pages (removes the draft notice)                                                                                                                                                                                                 |
 | `GRIEVANCE_OFFICER_NAME`, `_EMAIL`, `_PHONE`, `_ADDRESS`, `_HOURS` | web        | P    | The Grievance officer shown on `/legal/grievance` (IT Rules 2021, DPDP Act)                                                                                                                                                                                                    |
+| `SUPPORT_PHONE`, `SUPPORT_WHATSAPP`, `SUPPORT_HOURS`               | web        | P    | "Call or WhatsApp" on `/contact`; unset = "Coming soon" (never a placeholder number).                                                                                                                                                                                          |
 | `EMERGENCY_NUMBER`, `WOMEN_HELPLINE`                               | web        | P    | Emergency numbers on `/safety` (defaults 112 and 181). **Srini confirms before launch.**                                                                                                                                                                                       |
 | `OWNER_PRICING_NOTE`                                               | web        | O    | A pricing announcement on `/owners/pricing`; unset = "No charge while we launch". Never a price invented elsewhere.                                                                                                                                                            |
+| `TURNSTILE_SITE_KEY`                                               | web        | P    | Cloudflare Turnstile site key for our domains (same widget as `TURNSTILE_SECRET_KEY`); unset = the always-pass test key. Allowed in the CSP.                                                                                                                                   |
 
 ## Mobile (`apps/mobile`)
 
