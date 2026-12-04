@@ -25,9 +25,9 @@ export default async function WriteReviewPage({ params }: { params: Promise<{ st
 
   return (
     <PublicShell locale={locale} city={await getCity()}>
-      <div className="mx-auto flex max-w-[560px] flex-col gap-4 px-4 py-6">
-        <h1 className="text-title font-bold">{t(locale, "review.title")}</h1>
-        <p className="text-ink-700">
+      <div className="mx-auto flex max-w-[35rem] flex-col gap-4 px-4 py-6">
+        <h1 className="type-h1">{t(locale, "review.title")}</h1>
+        <p className="text-ink-muted">
           <b>{s.property}</b> ·{" "}
           {t(locale, "review.youStayed", {
             from: formatDayMonth(s.stayed_from),

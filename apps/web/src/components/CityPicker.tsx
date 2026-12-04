@@ -18,7 +18,7 @@ export function CityPicker({
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
-    <label className="relative flex h-11 items-center gap-1.5 rounded-control border border-line-input bg-ground px-2.5 md:h-9">
+    <label className="relative flex h-11 items-center gap-2 rounded-chip border border-line bg-surface pl-3.5 pr-3 hover:bg-surface-subtle">
       <svg
         width="14"
         height="14"
@@ -38,9 +38,9 @@ export function CityPicker({
         onChange={(e) => {
           const city = e.target.value;
           document.cookie = `nivasgo-city=${city}; path=/; max-age=31536000; samesite=lax`;
-          start(() => router.push(`/pg/${city}`));
+          start(() => router.push(`/places/${city}`));
         }}
-        className="appearance-none bg-transparent pr-4 text-body text-ink-900 outline-none"
+        className="appearance-none bg-transparent pr-5 text-body font-medium text-ink"
       >
         {cities.map((c) => (
           <option key={c.slug} value={c.slug}>
@@ -48,9 +48,18 @@ export function CityPicker({
           </option>
         ))}
       </select>
-      <span aria-hidden className="pointer-events-none absolute right-2 text-ink-600">
-        ▾
-      </span>
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        className="pointer-events-none absolute right-3"
+      >
+        <path d="M6 9l6 6 6-6" />
+      </svg>
     </label>
   );
 }

@@ -25,7 +25,7 @@ from fastapi.responses import Response
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
-from app import pdf
+from app import pdf, refs
 from app.auth import CurrentUser, audit
 from app.config import settings
 from app.errors import ApiError
@@ -410,6 +410,8 @@ def match_counts(conn: psycopg.Connection, req: dict) -> dict[str, int]:
     this before approving, and an officer gets it with 409 too_many_matches."""
     where, params = _match(req)
     return conn.execute(
+        # SQL text from fixed fragments: where comes from _match(): fixed SQL; the request's values are parameters.
+        # nosemgrep: nivasgo-sql-built-with-string-formatting
         f"""SELECT count(DISTINCT x.resident_id)::int AS matches, count(DISTINCT x.property_id)::int AS hostels
             FROM ({RESIDENT_SELECT} {where}) x""", params).fetchone()  # noqa: S608
 
@@ -417,6 +419,8 @@ def match_counts(conn: psycopg.Connection, req: dict) -> dict[str, int]:
 def _resident_rows(conn: psycopg.Connection, req: dict) -> list[dict]:
     where, params = _match(req)
     order = "ORDER BY r.label, b.label" if req["scope"] == "register" else "ORDER BY s.move_in_date DESC"
+    # SQL text from fixed fragments: where comes from _match(), order is one of two literals; values are parameters.
+    # nosemgrep: nivasgo-sql-built-with-string-formatting
     return conn.execute(f"{RESIDENT_SELECT} {where} {order}", params).fetchall()  # noqa: S608
 
 
@@ -490,7 +494,7 @@ def _officer(user: CurrentUser) -> str:
 
 def _watermark(language: str, *, org: str, officer: str, ref: str | None, export_id: UUID) -> str:
     when = pdf.generated_line(language, officer)
-    parts = [org, ref, when, label("AUTH_EXPORT_ID", language).format(id=str(export_id)[:8].upper()),
+    parts = [org, ref, when, label("AUTH_EXPORT_ID", language).format(id=refs.from_uuid("EX", export_id)),
              label("AUTH_DO_NOT_SHARE", language)]
     return " · ".join(p for p in parts if p)
 
@@ -502,7 +506,8 @@ def _record_export(conn: psycopg.Connection, user: CurrentUser, org: dict, *, ex
         """INSERT INTO authority_exports (id, org_id, user_id, request_id, kind, row_count, sha256)
            VALUES (%s, %s, %s, %s, %s, %s, %s)""", (export_id, org["id"], user.id, request_id, kind, rows, digest))
     audit(conn, user.id, f"authority.export_{kind}", "authority_export", str(export_id),
-          {"reference": ref, "rows": rows, "sha256": digest, "request_id": str(request_id or "")})
+          {"reference": ref, "export_ref": refs.from_uuid("EX", export_id), "rows": rows, "sha256": digest,
+           "request_id": str(request_id or "")})
     name = f"nivasgo-{(ref or 'compliance').lower()}-{date.today()}.pdf"
     return Response(data, media_type="application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store",
@@ -622,6 +627,8 @@ def transparency_data(conn: psycopg.Connection, month: date) -> dict[str, Any]:
 
     def counts(column: str, keys: tuple[str, ...], join: str = "") -> dict[str, int]:
         rows = conn.execute(
+            # SQL text from fixed fragments: column and join come from this function's own calls.
+            # nosemgrep: nivasgo-sql-built-with-string-formatting
             f"""SELECT {column} AS k, count(*)::int AS n FROM authority_requests r {join}
                 WHERE r.requested_at >= %(s)s AND r.requested_at < %(e)s GROUP BY 1""", q).fetchall()  # noqa: S608
         found = {r["k"]: r["n"] for r in rows}

@@ -13,3 +13,7 @@ auditConfig:
     # (@hey-api/openapi-ts, the API client generator). The fix (7.1.0) was released 2026-11-28; we take
     # releases once they are 2 weeks old. REMOVE this entry and add an override on or after 2026-12-12.
     - GHSA-ghv9-86vm-4v8m
+    # cross-spawn < 7.1.0 (high): argument injection on Windows via backslashes before a quote. Same build-time
+    # path and same fix (7.1.0) as above; Srini approved the same exception (2026-12-03). REMOVE with it on or
+    # after 2026-12-12.
+    - GHSA-m6qr-m48x-3xhh

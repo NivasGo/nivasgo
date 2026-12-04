@@ -13,7 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ListingCard } from "@/ListingCard";
 import { publicApi, useApi, useCity } from "@/data";
 import { useLocale } from "@/locale";
-import { color, font } from "@/theme";
+import { color, font, tokens, TEXT_SCALING } from "@/theme";
 import { Chip, StateView, Txt } from "@/ui";
 
 type Sort = "relevance" | "rent" | "distance" | "updated";
@@ -63,8 +63,9 @@ export default function Search() {
       gender: (["girls", "boys", "coed"].includes(params.gender ?? "")
         ? params.gender
         : undefined) as "girls" | "boys" | "coed" | undefined,
-      kind: (["pg", "hostel", "coliving"].includes(params.kind ?? "") ? params.kind : undefined) as
-        "pg" | "hostel" | "coliving" | undefined,
+      kind: (["pg", "hostel", "coliving", "student_housing"].includes(params.kind ?? "")
+        ? params.kind
+        : undefined) as Card["kind"] | undefined,
       rent_max_paise: params.rent_max ? Number(params.rent_max) * 100 : undefined,
       q: params.q || undefined,
       verified_only: verified || undefined,
@@ -167,6 +168,7 @@ export default function Search() {
     <SafeAreaView style={s.screen} edges={["top"]}>
       <View style={s.header}>
         <TextInput
+          {...TEXT_SCALING}
           value={text}
           onChangeText={(v) => {
             setText(v);
@@ -174,14 +176,14 @@ export default function Search() {
           }}
           autoFocus={params.focus === "1"}
           placeholder={tr("search.box")}
-          placeholderTextColor={color["ink-600"]}
+          placeholderTextColor={color["ink-muted"]}
           accessibilityLabel={tr("search.box")}
           returnKeyType="search"
           onSubmitEditing={() => {
             setPlaces([]);
             router.setParams({ q: text.trim(), locality: "", landmark: "" });
           }}
-          style={[font(locale, "regular", 15), s.input]}
+          style={[font(locale, "regular", "body"), s.input]}
           maxLength={80}
         />
         {places.length > 0 && (
@@ -194,7 +196,7 @@ export default function Search() {
                 accessibilityRole="button"
               >
                 <Txt>{locale === "te" && p.name_te ? p.name_te : p.name}</Txt>
-                <Txt size={12} tone="muted">
+                <Txt size="small" tone="muted">
                   {tr(`place.${p.kind}` as MessageKey)}
                   {p.secondary ? ` · ${p.secondary}` : ""}
                 </Txt>
@@ -253,11 +255,11 @@ export default function Search() {
           ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
           ListHeaderComponent={
             <View style={{ marginBottom: 8 }}>
-              <Txt weight="bold" size={18} accessibilityRole="header">
+              <Txt weight="bold" size="h3" accessibilityRole="header">
                 {title}
               </Txt>
               {totals && (
-                <Txt size={13} tone="muted">
+                <Txt size="small" tone="muted">
                   {totals.listings === 1
                     ? tr("search.summaryOne", { beds: totals.beds })
                     : tr("search.summary", { listings: totals.listings, beds: totals.beds })}
@@ -283,9 +285,9 @@ export default function Search() {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color["ground-muted"] },
+  screen: { flex: 1, backgroundColor: color["surface-subtle"] },
   header: {
-    backgroundColor: color.ground,
+    backgroundColor: color.surface,
     padding: 12,
     gap: 10,
     borderBottomWidth: 1,
@@ -295,22 +297,22 @@ const s = StyleSheet.create({
     minHeight: 48,
     borderWidth: 1,
     borderColor: color["line-input"],
-    borderRadius: 10,
+    borderRadius: tokens.radius.control,
     paddingHorizontal: 14,
-    color: color["ink-900"],
+    color: color.ink,
   },
   suggestions: {
     borderWidth: 1,
     borderColor: color.line,
-    borderRadius: 10,
-    backgroundColor: color.ground,
+    borderRadius: tokens.radius.control,
+    backgroundColor: color.surface,
   },
   suggestion: {
     minHeight: 48,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: color["line-subtle"],
+    borderBottomColor: color.line,
   },
   chips: { gap: 8 },
   list: { padding: 16 },

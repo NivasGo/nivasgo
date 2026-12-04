@@ -11,8 +11,8 @@ import { RequestStatus } from "@/components/AuthorityBits";
 import { Card, Empty, Pager, btn, input, when, withQuery } from "@/components/ui";
 import { adminPage, errorCode } from "@/lib/admin";
 
-const label = "flex flex-col gap-1 text-caption font-medium text-ink-600";
-const radio = "flex min-h-11 items-center gap-2 text-body text-ink-900";
+const label = "flex flex-col gap-1 text-small font-medium text-ink-muted";
+const radio = "flex min-h-11 items-center gap-2 text-body text-ink";
 
 /**
  * "Request resident details" (docs/design/screens/admin/Authority.dc.html): a legal reference, a purpose,
@@ -46,9 +46,9 @@ export default async function AuthorityRequestsPage({
       error={errorCode(sp.error)}
     >
       <Card>
-        <p className="text-caption text-ink-600">{t(locale, "authp.requestHelp")}</p>
+        <p className="text-small text-ink-muted">{t(locale, "authp.requestHelp")}</p>
         {prev && (
-          <p role="status" className="rounded-card-sm bg-warn-bg p-3 text-warn-text">
+          <p role="status" className="rounded-card bg-warn-bg p-3 text-warn-text">
             {t(locale, "authp.narrowing", { reference: prev.reference })}
           </p>
         )}
@@ -83,7 +83,7 @@ export default async function AuthorityRequestsPage({
             <span className="font-normal">{t(locale, "authp.purposeFields")}</span>
           </label>
           <fieldset className="flex flex-col gap-1">
-            <legend className="text-caption font-medium text-ink-600">
+            <legend className="text-small font-medium text-ink-muted">
               {t(locale, "authp.scope")}
             </legend>
             <label className={radio}>
@@ -135,7 +135,7 @@ export default async function AuthorityRequestsPage({
             </select>
           </label>
           <fieldset className="flex flex-col gap-1">
-            <legend className="text-caption font-medium text-ink-600">
+            <legend className="text-small font-medium text-ink-muted">
               {t(locale, "authp.accessFor")}
             </legend>
             <div className="flex flex-wrap gap-4">
@@ -167,7 +167,7 @@ export default async function AuthorityRequestsPage({
         </form>
       </Card>
 
-      <h2 className="text-[18px] font-bold">{t(locale, "authp.yourRequests")}</h2>
+      <h2 className="type-h3">{t(locale, "authp.yourRequests")}</h2>
       {!page && <p role="alert">{t(locale, "search.error")}</p>}
       {page && items.length === 0 && <Empty locale={locale} />}
       <ul className="flex flex-col gap-2">
@@ -175,12 +175,12 @@ export default async function AuthorityRequestsPage({
           <li key={r.id}>
             <Link
               href={`/authority/requests/${r.id}`}
-              className="flex min-h-11 flex-wrap items-center justify-between gap-2 rounded-card border border-line bg-ground p-3 text-ink-900 no-underline hover:border-teal-700"
+              className="flex min-h-11 flex-wrap items-center justify-between gap-2 rounded-card border border-line bg-surface p-3 text-ink no-underline hover:border-ink"
             >
               <span>
                 <b>{r.reference}</b> · {t(locale, `authp.scope.${r.scope}`)}
                 {r.locality ? ` · ${r.locality}` : ""} ·{" "}
-                <span className="text-ink-600">{when(r.requested_at)}</span>
+                <span className="text-ink-muted">{when(r.requested_at)}</span>
               </span>
               <RequestStatus locale={locale} r={r} />
             </Link>

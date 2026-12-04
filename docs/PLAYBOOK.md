@@ -132,15 +132,15 @@ H2. **Merge only after every check has finished green.** No merging while any ch
 
 33. **A backup counts only after it has been restored onto a wiped disk and the app passes its end-to-end test on it.**
     Why: a dump file proves nothing. The drill deletes the volume, restores, checks every table's row count and runs G1 on the result, in two minutes, so it can run every quarter.
-    NivasGo: `scripts/restore_drill/restore_drill.sh` restores into a scratch database and runs `checks.sql` (tables, row counts, migrations, roles). Running the e2e flow on the restored database is still open.
+    NivasGo: `scripts/restore_drill/restore_drill.sh` restores and runs `checks.sql` (migrations, rules, roles) and compares every table's row count with the source (`row_counts.sql`). The monthly `Restore drill` workflow wipes the database volume, restores a seeded stack's dump onto it and runs the whole Playwright suite on the result.
 
 34. **Prove every scanner works by planting a fake finding in a test; a scan with no findings proves nothing until it has caught one.**
     Why: gitleaks reported "0 leaks" for weeks because our config's empty `[extend]` turned its default rules off; with them on, history had 55 findings (all dead tokens). Canaries now run in `make ci` for gitleaks (a JWT and an AWS key, built at run time), semgrep (`pickle.loads`, `shell=True`) and the access-control sweep (an unpoliced route, an open route, a missing ownership check); turning the gitleaks defaults off again fails the build.
-    NivasGo: `scripts/ci/gitleaks-canary.sh` (CI security job), the planted personal data and secrets in `apps/api/tests/test_logs.py`, and the access-sweep canary in `apps/api/tests/test_access_sweep.py`. No semgrep yet.
+    NivasGo: `scripts/ci/gitleaks-canary.sh` (CI security job), the planted personal data and secrets in `apps/api/tests/test_logs.py`, and the access-sweep canary in `apps/api/tests/test_access_sweep.py`, and Semgrep with our rules (`apps/api/semgrep/nivasgo.yml`: `shell=True`, `pickle.loads`, SQL built with string formatting, a route without an access policy) whose canaries (`apps/api/semgrep/nivasgo.py`) must all be caught before the real scan runs.
 
 35. **Before a new host, run the app locally the way that host will run it, and make it part of CI.**
     Why: Railway has no SNS/SQS and no PostGIS. Reading its docs didn't show that our event flow depended on SNS; a compose overlay shaped like Railway (`make ci-railway`) did, and it now keeps the Redis Streams path tested. Also check the host's current config format: Railway stops reading `railway.toml` on 2026-12-01.
-    NivasGo: the hosts are AWS ECS and Cloudflare (`infra/terraform`). The CI `images` job builds the web/admin Dockerfiles, and e2e starts the same standalone servers.
+    NivasGo: the hosts are AWS ECS and Cloudflare (`infra/terraform`), with Railway prepared as the alternative (`.railway/railway.ts`, docs/runbooks/railway-deploy.md). The CI `images` job builds the web/admin Dockerfiles, e2e starts the same standalone servers, and `ci-railway` runs the Railway-shaped stack (`infra/docker-compose.railway.yml`) with the smoke test.
 
 36. **Before a pilot, run a long, mixed rehearsal with bots doing what people do, and measure fairness and alert noise, not only speed.**
     Why: the 5-minute k6 test passed with p95 under 100 ms, but two hours of a dinner rush showed orders waiting 52 minutes while newer ones got riders (dispatch wasn't oldest-first), connections dropped at uvicorn's 5 s keep-alive, and a payment alert that would page on every busy evening.
@@ -234,7 +234,7 @@ H2. **Merge only after every check has finished green.** No merging while any ch
 
 65. **On Windows, Maestro writes `takeScreenshot` files into `~/.maestro/tests/<run>/<flow>/takeScreenshot/`, and an emulator started with host GPU can capture blank screens.**
     Why: the screenshots seemed lost and the phone emulator captured black/white frames; start emulators with `-gpu swiftshader_indirect` for screenshot runs and collect from the run folder.
-    NivasGo: no Maestro flows yet; the mobile app is checked by typecheck, lint and unit tests in CI.
+    NivasGo: Maestro flows in `apps/mobile/.maestro` (tenant: log in, search, listing, schedule visit, request to book; owner: log in, accept, record rent) run on an Android emulator started with `-gpu swiftshader_indirect` in `.github/workflows/mobile-device.yml`, on PRs that touch `apps/mobile` or `packages/api-client` and nightly on main. Screenshots are named `ci-…` and collected into the `ci-maestro-*` artifact. How to run one locally: `docs/runbooks/mobile-device-tests.md`.
 
 66. **Every payment provider gets a real test-mode end-to-end run, webhook included, before a PR that touches payments merges; CI runs it whenever payments code changes.**
     Why: Stripe went live on QA with every mocked test green, and the real run found four bugs in a day: Stripe Tax rejected the delivery fee as a line item (every US quote fell back to $0 tax), a parameter Stripe refuses broke every payment, the webhook handler crashed on Stripe's real event object (no paid order was ever placed; one test payment was charged, cancelled and refunded), and Connect refused v1 account creation. A mock only answers what its author expected. `pr-checks.yml` job `stripe-e2e` runs `tools/stripe_e2e` on a throwaway Railway stack (keys stay on Railway); what a browser CAPTCHA blocks stays a manual release check in the integration guide.
@@ -274,6 +274,91 @@ N4. **A helper that writes on its own connection must not wait for locks (`SET L
     Why: `seed --reset` truncates every table in one transaction, then scans uploads. The scanner's health record
     used a second connection, which waited for the seed's own lock forever. Postgres can't see that as a
     deadlock, so nothing ever failed. `app/integrations/health.py` now gives up after 2 seconds, with a test.
+
+### From SaaradhiGo's audits (added 2026-12-03)
+
+N5. **Ask before starting anything estimated at over 2 hours; no load tests, synthetic big datasets or simulated-user agents unless asked.**
+    Why: Srini's rule from the SaaradhiGo lessons. Big runs cost hours and money: a QA load run made about 1,400 real Google Routes calls (N20).
+
+N6. **Worktrees live under one folder outside the repo, at most two, removed with their branch when the PR merges; check `git worktree list` at the end of every run.**
+    Why: two SaaradhiGo sessions wrote into one working tree and one had to be stopped mid-run; NivasGo had a stale screenshot worktree left in a temp folder.
+
+N7. **Design freeze: a new or reworked screen is built only after its design is approved (`docs/design/APPROVED.md`).**
+    Why: Srini's rule from the SaaradhiGo lessons: a screen built before its design is settled gets built twice.
+
+N8. **Money and security code gets an independent review by a fresh agent that did not write it; it proves each finding with a throwaway test and lists what it did not cover, and that list gets a second pass.**
+    Why: two such reviews found 7 High bugs every test had missed, including a rider charged twice and a free trip charged.
+
+N9. **Never test an amount or count for truthiness (`if x`, `x or y`, `||`); compare with `None`/`null`.**
+    Why: a fare of 0 read as "no fare", so the upfront fare was charged on a trip the platform had made free.
+
+N10. **A failed or slow load is never shown as empty or zero: every panel has loading (capped at 10 s), empty, error with Try again, and loaded.**
+    Why: `.catch(() => {})` left pages stuck on "…", and requests lost during a deploy showed "no vehicle".
+
+N11. **When the token refresh is refused, sign out cleanly ("Your session ended"), and test the expired-session path.**
+    Why: an expired access token plus a used refresh token gave 401 on every call and the pages hung.
+
+N12. **Test every GET for an account in each half-finished state (no profile row, no city, not approved, no data).**
+    Why: `hasattr(user, 'driver')` gave 403 on every endpoint to people who had signed up but not finished setup.
+
+N13. **Never link to or count what a role cannot open; data a role may not see is left out of the response, never sent as 0.**
+    Why: a zero is a number somebody will act on, and the dashboard linked roles to pages that refused them.
+
+N14. **Removing personal data from a response covers every channel (REST, socket/push payloads, cached fields); a display name never falls back to a phone number or email.**
+    Why: a driver's real number reached riders through an old field and the accept frame, and nameless users showed their phone as their name.
+
+N15. **Seeds only add records, never reset or reorder existing accounts, and never satisfy a production safety check on their own.**
+    Why: a reseed reset every test login's password, and a test Super Admin made the "two named Super Admins" check pass with one real one.
+
+N16. **A test that seeds fixed unique values first checks the database is clean, and fails naming the leftover row counts.**
+    Why: a broken teardown left rows behind, and later tests failed in ways that read as random.
+
+N17. **A test-only switch that turns off a database guard (trigger, constraint) refuses to run unless the database name starts with `test_`, and the guard's own test turns it back on.**
+    Why: the audit-log TRUNCATE trigger made every Postgres test error at teardown, and "passed, then errored" looked like flakiness.
+    NivasGo: the append-only ledger and `audit_log` triggers.
+
+N18. **Read the whole config before stating a fact about it, and correct a wrong claim in the record.**
+    Why: "QA doesn't migrate on deploy" was reported twice from `startCommand` alone; `preDeployCommand` did migrate.
+
+N19. **A scanner canary uses a value the scanner does not allowlist, and gates on the exit code.**
+    Why: the planted key was AWS's documented example, which gitleaks allowlists, and the script printed the exit code without acting on it.
+
+N20. **Tests, CI and load runs never call paid providers: those environments refuse a real key, and `/health` says fake or real per adapter. A missing provider says it can't do the job; it never fakes success.**
+    Why: a QA load run made about 1,400 real Google Routes calls, and QA marked emails confirmed while no mail could be sent.
+
+N21. **Bypass flags (self-approval, skip requirements) are refused in production, expire, and are switched off right after the run that needed them.**
+    Why: a requirements bypass used for a load run stayed on afterwards until it was found.
+
+N22. **After any host config change, confirm the running build is main's commit.**
+    Why: setting variables made Railway rebuild from the default branch instead of `main`.
+    NivasGo: the ECS task definition's image tag must equal main's commit.
+
+N23. **Every environment, QA included, reports errors (Sentry DSN) before testers use it.**
+    Why: "We couldn't load" errors on QA were reported nowhere.
+
+N24. **Signed-in and admin pages send `X-Robots-Tag: noindex`; robots.txt alone is not enough.**
+    Why: the console was excluded only by robots, and `/ops/` missed the `/ops` root.
+    NivasGo: done (2026-12-04): header, meta tag and robots.txt on admin and every private web page (docs/security/headers.md).
+
+N25. **A key committed once is rotated, not just deleted. When the code repo is public, defect write-ups, audits and test-account screenshots go in a private repo.**
+    Why: keys stayed valid in public history, and the audit's own comments mapped where the access checks were weak.
+    NivasGo: the repository was public until 2026-12-04 and is now private, so the security review
+    (`docs/security/asvs-l2.md`) and threat model (`docs/security/threat-model.md`) stay in `docs/`. Their
+    earlier versions were public: treat anything they named as weak as known to outsiders, and rotate any
+    key ever committed (gitleaks scans the full history in CI).
+
+N26. **CI fails a mobile release signed with an unexpected certificate and prints its fingerprint.**
+    Why: keystore lines glued onto a generated config file gave every tester build a random key.
+
+N27. **On a shared environment, dry-run before deleting, and the report lists every side effect left behind.**
+    Why: an accidental tap raised a real SOS on QA, and test drivers were left online.
+
+N28. **A cancelled CI job is a failure to explain, not a rerun: check the job timeout first.**
+    Why: "cancelled" PR runs were a 10-minute job timeout.
+
+N29. **When replacing an access model, test that a migrated account loses its old powers.**
+    Why: a role column defaulting to `'admin'` gave a new Support Agent every capability.
+    NivasGo: `role_grants` (ADR 0013).
 
 ## How to add a lesson
 

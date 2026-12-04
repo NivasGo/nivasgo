@@ -21,14 +21,14 @@ export default async function PaymentReturnPage({
 }) {
   const { reference } = await params;
   if (!/^ng_[0-9a-f]{24}$/.test(reference)) notFound();
-  const { data } = await paymentStatus({ client: liveClient(), path: { reference } });
+  const { data } = await paymentStatus({ client: await liveClient(), path: { reference } });
   if (!data) notFound();
   const locale = await getLocale();
   return (
     <PublicShell locale={locale} city={await getCity()}>
-      <div className="mx-auto flex max-w-[560px] flex-col gap-4 px-4 py-10">
-        <h1 className="text-title font-bold">{t(locale, "payment.title")}</h1>
-        <p className="text-ink-700">{data.property}</p>
+      <div className="mx-auto flex max-w-[35rem] flex-col gap-4 px-4 py-10">
+        <h1 className="type-h1">{t(locale, "payment.title")}</h1>
+        <p className="text-ink-muted">{data.property}</p>
         <PaymentWatcher locale={locale} initial={data} />
       </div>
     </PublicShell>

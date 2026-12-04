@@ -26,6 +26,7 @@ Register on a DLT portal (Jio, Vodafone Idea "Vilpower", Airtel, BSNL or Tata) a
 | Webhook verify token (you choose)                            | `WA_VERIFY_TOKEN`                                                      | Callback URL `https://api.<domain>/webhooks/whatsapp`.                        |
 | Template: authentication OTP (en, te)                        | `NOTIFICATION_PROVIDER_IDS` (`auth.otp/whatsapp/en`, `/te`)            | Category **Authentication**, copy-code button. Name e.g. `nivasgo_login_otp`. |
 | Template: `availability_check_v1` (en, te)                   | `NOTIFICATION_PROVIDER_IDS` (`availability.weekly_check/whatsapp/...`) | Category Utility; two body variables (property, beds).                        |
+| Template: `availability_out_of_date_v1` (en, te)             | `NOTIFICATION_PROVIDER_IDS` (`availability.out_of_date/whatsapp/...`)  | Category Utility; three body variables (property, days, beds).                |
 | Pricing                                                      |                                                                        | Conversation-based charges apply: **paid, confirm before go-live.**           |
 
 ## 3. Email: AWS SES in ap-south-1 (Mumbai)
@@ -52,6 +53,12 @@ Register on a DLT portal (Jio, Vodafone Idea "Vilpower", Airtel, BSNL or Tata) a
 Set `S3_REGION=auto`, `S3_AUTO_CREATE_BUCKET=false`. The R2 public domain is new infrastructure:
 confirm before enabling it.
 
+## 4b. Cloudflare Turnstile: bot check on the public forms (no charge)
+
+In the Cloudflare dashboard, Turnstile → Add widget for the web domain (mode: Managed). The site key goes to
+the web app as `TURNSTILE_SITE_KEY`, the secret to the API as `TURNSTILE_SECRET_KEY` (Secrets Manager). Dev and
+CI use Cloudflare's documented test keys (always pass); the API refuses them in production.
+
 ## 5. Push (Expo): later, when push is used
 
 Expo account and project (EAS), `EXPO_ACCESS_TOKEN` if "enhanced push security" is enabled, FCM
@@ -68,7 +75,7 @@ credentials (Android) and an APNs key (iOS) uploaded to EAS.
 ALTER DATABASE nivasgo SET nivasgo.environment = 'production';   -- blocks demo photos
 ```
 
-`APP_ENV=production`, `TRUST_PROXY_HEADERS=true` behind Cloudflare, `COOKIE_SECURE` unset (Secure).
+`APP_ENV=production`, `TRUSTED_PROXY_CIDRS` (VPC + Cloudflare) on the API and `ORIGIN_SHARED_SECRET` on web/admin (same value as the Cloudflare Transform Rule; go-live-config "Cloudflare origin header"), `COOKIE_SECURE` unset (Secure).
 Run `python -m scripts.sync_templates` on each deploy so the template registry matches the catalog.
 
 ## 8. Legal review before go-live

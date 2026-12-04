@@ -24,11 +24,11 @@ const STATUS_KEY: Record<Bed["status"], MessageKey> = {
   repair: "bed.repair",
 };
 const STYLE: Record<Bed["status"], string> = {
-  available: "bg-[#E9F4EC] border-available-dot text-[#1F6B3F]",
-  held: "bg-warn-bg border-dashed border-[#B26A0E] text-warn-text",
-  occupied: "bg-ground border-ink-600 text-ink-800",
-  on_notice: "bg-[#E6EEF9] border-[#2C5DA8] text-[#1F4680]",
-  repair: "bg-ground-muted border-line-input text-ink-600",
+  available: "bg-available-bg border-available text-available",
+  held: "bg-warn-bg border-dashed border-warn text-warn-text",
+  occupied: "bg-surface border-ink-muted text-ink",
+  on_notice: "bg-warn-bg border-warn text-warn-text",
+  repair: "bg-surface-subtle border-line-input text-ink-muted",
 };
 
 /** Bed map (docs/design/screens/owner/BedMap.dc.html): floors, rooms, beds, selected-bed panel. */
@@ -74,7 +74,7 @@ export function BedMapView({
           <div
             role="tablist"
             aria-label={tr("oc.floors")}
-            className="flex flex-wrap gap-1 rounded-control bg-ground p-1"
+            className="flex flex-wrap gap-1 rounded-control bg-surface p-1"
           >
             {floors.map((f) => (
               <button
@@ -83,14 +83,14 @@ export function BedMapView({
                 role="tab"
                 aria-selected={floor === f}
                 onClick={() => setFloor(f)}
-                className={`h-11 rounded-control px-4 md:h-9 ${floor === f ? "bg-teal-700 font-semibold text-ground" : ""}`}
+                className={`h-11 rounded-chip px-4 md:h-9 ${floor === f ? "bg-ink font-semibold text-surface" : ""} hover:bg-ink-hover`}
               >
                 {floorName(f)}
               </button>
             ))}
           </div>
         )}
-        <ul aria-label={tr("oc.legend")} className="flex flex-wrap gap-3 text-caption">
+        <ul aria-label={tr("oc.legend")} className="flex flex-wrap gap-3 text-small">
           {(Object.keys(STATUS_KEY) as Bed["status"][]).map((s) => (
             <li key={s} className="flex items-center gap-1.5">
               <span aria-hidden className={`size-3.5 rounded border-[1.5px] ${STYLE[s]}`} />
@@ -115,11 +115,11 @@ export function BedMapView({
             .map((room) => (
               <div
                 key={room.room_id}
-                className="flex flex-col gap-2 rounded-card-sm border border-line bg-ground p-3"
+                className="flex flex-col gap-2 rounded-card border border-line bg-surface p-3"
               >
                 <div className="flex justify-between gap-2">
                   <b>{tr("oc.room", { label: room.label })}</b>
-                  <span className="text-caption text-ink-600">
+                  <span className="text-small text-ink-muted">
                     {room.sharing === 1
                       ? tr("sharing.single")
                       : tr("sharing.n", { n: room.sharing })}
@@ -144,12 +144,12 @@ export function BedMapView({
                           setSelected({ bed: b, room });
                           setError(null);
                         }}
-                        className={`relative flex h-14 min-w-[64px] flex-col items-center justify-center rounded-card-sm border-[1.5px] px-2 ${STYLE[b.status]} ${
-                          bed?.bed_id === b.bed_id ? "ring-[3px] ring-teal-700" : ""
+                        className={`relative flex h-14 min-w-[4rem] flex-col items-center justify-center rounded-card border-[1.5px] px-2 ${STYLE[b.status]} ${
+                          bed?.bed_id === b.bed_id ? "ring-[3px] ring-ink" : ""
                         }`}
                       >
                         <b>{b.label}</b>
-                        <span className="max-w-[88px] truncate text-[11px]">{text}</span>
+                        <span className="max-w-[5.5rem] truncate text-small">{text}</span>
                         {(b.pending_rent_paise ?? 0) > 0 && (
                           <span
                             aria-hidden
@@ -165,17 +165,17 @@ export function BedMapView({
         </section>
         <aside
           aria-label={tr("oc.selectBed")}
-          className="flex flex-col gap-3 rounded-card border border-line bg-ground p-4 xl:sticky xl:top-4 xl:w-[340px]"
+          className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 xl:sticky xl:top-4 xl:w-[21.25rem]"
         >
           {!selected || !bed ? (
-            <p className="text-ink-600">{tr("oc.selectBed")}</p>
+            <p className="text-ink-muted">{tr("oc.selectBed")}</p>
           ) : (
             <>
               <div>
-                <b className="text-[16px]">
+                <b className="text-body">
                   {tr("oc.room", { label: selected.room.label })} · {tr("oc.mi.bed")} {bed.label}
                 </b>
-                <div className="text-caption text-ink-600">
+                <div className="text-small text-ink-muted">
                   {tr(STATUS_KEY[bed.status])}
                   {bed.available_from && bed.status !== "available"
                     ? ` · ${tr("oc.bed.availableFrom", { date: formatDayMonth(bed.available_from) })}`
@@ -209,7 +209,7 @@ export function BedMapView({
                               run({ op: "notice", stayId: bed.stay_id!, date: noticeDate });
                           }}
                         >
-                          <label className="flex flex-1 flex-col gap-1 text-caption">
+                          <label className="flex flex-1 flex-col gap-1 text-small">
                             {tr("oc.notice.date")}
                             <input
                               type="date"
@@ -256,7 +256,7 @@ export function BedMapView({
                   {error}
                 </p>
               )}
-              <p className="text-caption text-ink-600">{tr("oc.staffNote")}</p>
+              <p className="text-small text-ink-muted">{tr("oc.staffNote")}</p>
             </>
           )}
         </aside>

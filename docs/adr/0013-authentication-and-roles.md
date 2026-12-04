@@ -2,7 +2,7 @@
 
 **Status:** Accepted (2026-12-01). Login amended by [0022](0022-accounts-guests-and-passwords.md): mobile
 codes (10-minute expiry) plus email + password (argon2id), sign-up and guest requests, no auto-created
-account at login ("Finish creating your account"). Authorisation amended by [0027](0027-permissions-and-scope.md):
+account at login ("Finish creating your account"). Authorisation amended by [0029](0029-permissions-and-scope.md):
 endpoints require a permission; roles map to permissions and scopes in one table.
 
 ## Context

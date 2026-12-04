@@ -101,7 +101,7 @@ export default function ResidentScreen() {
       {!d && !error && <StateView state="loading" />}
       {d && res && (
         <>
-          <Txt size={12} tone="muted">
+          <Txt size="small" tone="muted">
             {tr("oc.res.logged")}
           </Txt>
           {msg && <Note>{msg}</Note>}
@@ -119,8 +119,8 @@ export default function ResidentScreen() {
                 {tr("oc.rentDue")}: {formatPaise(res.pending_rent_paise)}
               </Txt>
             )}
-            <Txt size={13} tone="secondary">
-              {tr("moveIn")} {formatDate(new Date(res.move_in_date))}
+            <Txt size="small" tone="secondary">
+              {tr("moveIn")} {formatDate(new Date(res.move_in_date))} · {res.stay_ref}
               {res.expected_move_out_date
                 ? ` · ${tr("oc.notice.date")}: ${formatDate(new Date(res.expected_move_out_date))}`
                 : ""}
@@ -177,10 +177,10 @@ export default function ResidentScreen() {
               {tr(`doc.${d.id_type === "aadhaar" ? "aadhaar_masked" : d.id_type}` as MessageKey)} ·{" "}
               {d.id_masked}
             </Txt>
-            <Txt size={13}>
+            <Txt size="small">
               {tr("oc.res.address")}: {d.permanent_address}
             </Txt>
-            <Txt size={13}>
+            <Txt size="small">
               {tr("oc.res.emergency")}: {d.emergency_contact_name} · {d.emergency_contact_phone}
             </Txt>
           </View>

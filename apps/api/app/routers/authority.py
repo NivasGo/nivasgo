@@ -29,6 +29,7 @@ from app import permissions as perm
 from app.auth import CurrentUser, audit, require
 from app.db import get_conn
 from app.errors import ApiError
+from app.listings import PropertyKind
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
 from app.security import ratelimit
 
@@ -89,7 +90,7 @@ class AuthorityProperty(BaseModel):
     locality: str
     address: str
     gender_policy: Literal["boys", "girls", "coed"]
-    kind: Literal["pg", "hostel", "coliving"]
+    kind: PropertyKind
     operator: str = Field(description="The business running the hostel")
     operator_phone: str = Field(description="The business contact number the operator registered")
     beds_total: int

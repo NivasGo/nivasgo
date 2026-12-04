@@ -19,19 +19,40 @@ function OwnerTabs() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: color["teal-700"],
-        tabBarInactiveTintColor: color["ink-600"],
-        tabBarLabelStyle: { ...font(locale, "medium", 12), lineHeight: undefined },
+        tabBarActiveTintColor: color.ink,
+        tabBarInactiveTintColor: color["ink-muted"],
+        tabBarLabelStyle: { ...font(locale, "medium", "small"), lineHeight: undefined },
         tabBarIconStyle: { display: "none" },
         tabBarStyle: { minHeight: 56, borderTopColor: color.line },
         tabBarItemStyle: { justifyContent: "center" },
       }}
     >
-      <Tabs.Screen name="index" options={ops ? { title: tr("oc.today") } : hidden} />
-      <Tabs.Screen name="requests" options={ops ? { title: tr("app.owner.requests") } : hidden} />
-      <Tabs.Screen name="beds" options={{ title: tr("oc.nav.beds") }} />
-      <Tabs.Screen name="rent" options={ops ? { title: tr("oc.kpi.pending") } : hidden} />
-      <Tabs.Screen name="more" options={{ title: tr("app.owner.more") }} />
+      <Tabs.Screen
+        name="index"
+        options={ops ? { title: tr("oc.today"), tabBarButtonTestID: "tab-owner-index" } : hidden}
+      />
+      <Tabs.Screen
+        name="requests"
+        options={
+          ops
+            ? { title: tr("app.owner.requests"), tabBarButtonTestID: "tab-owner-requests" }
+            : hidden
+        }
+      />
+      <Tabs.Screen
+        name="beds"
+        options={{ title: tr("oc.nav.beds"), tabBarButtonTestID: "tab-owner-beds" }}
+      />
+      <Tabs.Screen
+        name="rent"
+        options={
+          ops ? { title: tr("oc.kpi.pending"), tabBarButtonTestID: "tab-owner-rent" } : hidden
+        }
+      />
+      <Tabs.Screen
+        name="more"
+        options={{ title: tr("app.owner.more"), tabBarButtonTestID: "tab-owner-more" }}
+      />
       <Tabs.Screen name="resident/[stayId]" options={hidden} />
       <Tabs.Screen name="move-in" options={hidden} />
       <Tabs.Screen name="move-out/[stayId]" options={hidden} />

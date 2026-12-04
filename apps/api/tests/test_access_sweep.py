@@ -1,4 +1,4 @@
-"""Access sweep (docs/adr/0027; docs/PLAYBOOK.md rules 12, 13, 25, 34).
+"""Access sweep (docs/adr/0029; docs/PLAYBOOK.md rules 12, 13, 25, 34).
 
 Every route either declares a permission (`require("residents.read")`), serves the caller's own account
 (`require_authenticated`, listed in SELF_SERVICE with the reason), or is public (PUBLIC, with the reason).
@@ -15,7 +15,9 @@ For every route with a permission the sweep builds and runs three checks:
 A route for which a check can't be built (e.g. a path parameter whose owner the scope check doesn't know)
 fails CI. A canary plants such a route and an unpoliced one; the sweep must catch both.
 """
+import re
 from datetime import date, timedelta
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -41,6 +43,12 @@ PUBLIC = {
     "refresh": "rotates the refresh token it is given (reuse revokes the family)",
     # Public listings: locality only, no personal data, fuzzed location (ADR 0016).
     "list_cities": "public catalogue",
+    "list_property_types": "public catalogue (property types and their labels)",
+    "list_shortcuts": "public catalogue (offices and colleges people search by, with nearby areas)",
+    "record_help_feedback": "anonymous 'Was this helpful?' answer on a help article (no personal data, capped)",
+    "create_support_ticket": "Contact us / grievance form: anyone may write (rate-limited; returns the ticket number)",
+    "join_app_waitlist": "owner-app waitlist (Turnstile, rate-limited; same answer for new and known contacts)",
+    "confirm_app_waitlist": "waitlist double opt-in: the emailed token or the SMS code (5 tries, per-IP limit)",
     "list_localities": "public catalogue",
     "search_places": "public place search (locality names)",
     "resolve_place": "public place lookup",
@@ -303,3 +311,14 @@ def test_canary_the_sweep_catches_unpoliced_and_unscoped_routes():
                                        "other_scope": [("resource", OPERATOR, "property_id")]}, [])
     # Listed with a reason, the self-service route passes; the unscoped one still fails.
     assert plan(api_routes(canary.routes)[3], {}, {"canary_me": "own account"})[1] == []
+
+
+def test_the_semgrep_route_rule_allows_exactly_the_public_list():
+    """semgrep/nivasgo.yml (nivasgo-route-without-access-policy) is the static twin of this sweep; its list of
+    public operations must be this file's PUBLIC, no more and no fewer."""
+    rules = (Path(__file__).parent.parent / "semgrep" / "nivasgo.yml").read_text(encoding="utf-8")
+    m = re.search(r"regex: \^\(\?!\(([a-z_|]+)\)\$\)", rules)
+    assert m, "public list not found in semgrep/nivasgo.yml"
+    allowed = set(m.group(1).split("|"))
+    assert allowed == set(PUBLIC), {"only in semgrep": sorted(allowed - set(PUBLIC)),
+                                    "only in PUBLIC": sorted(set(PUBLIC) - allowed)}

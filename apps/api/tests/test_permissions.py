@@ -1,4 +1,4 @@
-"""The role table (docs/adr/0027): what each role may do, pinned, and no role-name checks outside it."""
+"""The role table (docs/adr/0029): what each role may do, pinned, and no role-name checks outside it."""
 import ast
 import pathlib
 

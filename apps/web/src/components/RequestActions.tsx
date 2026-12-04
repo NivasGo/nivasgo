@@ -49,14 +49,14 @@ export function CancelRequestButton({
       <button
         type="button"
         onClick={() => dialog.current?.showModal()}
-        className="flex h-11 items-center rounded-control border border-line-input bg-ground px-4"
+        className="flex h-11 items-center rounded-chip border border-line-input bg-surface px-4"
       >
         {t(locale, "request.cancel")}
       </button>
       <dialog
         ref={dialog}
         aria-labelledby={`${uid}-h`}
-        className="m-auto w-[min(440px,100vw-32px)] rounded-card bg-ground p-5 backdrop:bg-ink-900/40"
+        className="m-auto w-[min(27.5rem,100vw-2rem)] rounded-card bg-surface p-5 backdrop:bg-ink/40"
       >
         <form
           className="flex flex-col gap-3"
@@ -73,7 +73,7 @@ export function CancelRequestButton({
             });
           }}
         >
-          <h2 id={`${uid}-h`} className="text-section font-bold">
+          <h2 id={`${uid}-h`} className="type-h3">
             {t(locale, "request.cancelWhy")}
           </h2>
           {PRESETS.map((k) => (
@@ -81,7 +81,7 @@ export function CancelRequestButton({
               <input
                 type="radio"
                 name={`${uid}-r`}
-                className="size-5 accent-teal-700"
+                className="size-5 accent-ink"
                 checked={reason === t(locale, k)}
                 onChange={() => setReason(t(locale, k))}
               />
@@ -105,14 +105,14 @@ export function CancelRequestButton({
             <button
               type="button"
               onClick={() => dialog.current?.close()}
-              className="h-11 rounded-control border border-line-input px-4"
+              className="h-11 rounded-chip border border-line-input px-4"
             >
               {t(locale, "request.keep")}
             </button>
             <button
               type="submit"
               disabled={pending || reason.trim().length < 3}
-              className="h-11 rounded-control bg-danger px-4 font-semibold text-ground disabled:opacity-60"
+              className="h-11 rounded-chip bg-danger px-4 font-semibold text-surface disabled:opacity-60"
             >
               {t(locale, "request.cancel")}
             </button>
@@ -139,12 +139,12 @@ export function AcceptTimeButton({ id, locale }: { id: string; locale: Locale })
             else setError(errorMessage(locale, r.code));
           })
         }
-        className="h-11 rounded-control bg-teal-700 px-4 font-semibold text-ground disabled:opacity-60"
+        className="h-11 rounded-chip bg-ink px-4 font-semibold text-surface disabled:opacity-60 hover:bg-ink-hover"
       >
         {t(locale, "visit.acceptTime")}
       </button>
       {error && (
-        <span role="alert" className="text-caption text-danger">
+        <span role="alert" className="text-small text-danger">
           {error}
         </span>
       )}

@@ -65,9 +65,9 @@ export default async function AuditPage({
       </form>
       {!data && <p role="alert">{t(locale, "search.error")}</p>}
       {data && items.length === 0 && <Empty locale={locale} />}
-      <ol className="flex flex-col divide-y divide-line rounded-card border border-line bg-ground">
+      <ol className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface">
         {items.map((e) => (
-          <li key={e.id} className="flex flex-col gap-1 p-3 text-caption">
+          <li key={e.id} className="flex flex-col gap-1 p-3 text-small">
             <p>
               <b className="font-mono">{e.action}</b> · {e.entity}
               {e.entity_id && (
@@ -77,12 +77,12 @@ export default async function AuditPage({
                     href={withQuery("/audit", { entity: e.entity, entity_id: e.entity_id })}
                     className="break-all font-mono"
                   >
-                    {e.entity_id}
+                    {e.entity_ref ?? e.entity}
                   </a>
                 </>
               )}
             </p>
-            <p className="text-ink-600">
+            <p className="text-ink-muted">
               {when(e.at)} ·{" "}
               {e.actor_id ? (
                 <a href={withQuery("/audit", { actor: e.actor_id })}>{e.actor}</a>
@@ -91,7 +91,7 @@ export default async function AuditPage({
               )}
             </p>
             {Object.keys(e.detail).length > 0 && (
-              <p className="break-words font-mono text-ink-700">
+              <p className="break-words font-mono text-ink-muted">
                 {Object.entries(e.detail)
                   .map(([k, v]) => `${k}=${String(v)}`)
                   .join(" · ")}

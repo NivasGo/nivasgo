@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { OwnerRequestCard } from "@/components/OwnerRequestCard";
 import { OwnerShell } from "@/components/owner/OwnerShell";
-import { PageHeader } from "@/components/owner/ui";
+import { PageHeader, EmptyState, btn } from "@/components/owner/ui";
 import { getLocale } from "@/lib/locale";
 import { ownerContext } from "@/lib/owner";
 
@@ -42,8 +42,8 @@ export default async function OwnerRequestsPage({
             aria-current={state === x ? "page" : undefined}
             className={`flex h-11 items-center rounded-chip border px-4 no-underline ${
               state === x
-                ? "border-teal-700 bg-teal-50 font-semibold text-teal-800"
-                : "border-line-input bg-ground text-ink-900"
+                ? "border-ink bg-surface-subtle font-semibold text-ink-hover"
+                : "border-line-input bg-surface text-ink"
             }`}
           >
             {t(locale, x === "open" ? "owner.requestsOpen" : "owner.requestsAll")}
@@ -55,9 +55,16 @@ export default async function OwnerRequestsPage({
           {errorMessage(locale, (error as { code?: string } | undefined)?.code ?? "generic")}
         </p>
       ) : data.items.length === 0 ? (
-        <p className="text-ink-700">{t(locale, "owner.noRequests")}</p>
+        <EmptyState
+          text={t(locale, "owner.noRequests")}
+          action={
+            <Link href="/owner/listing" className={btn.secondary}>
+              {t(locale, "oc.nav.listing")}
+            </Link>
+          }
+        />
       ) : (
-        <div className="flex max-w-[960px] flex-col gap-3">
+        <div className="flex max-w-[60rem] flex-col gap-3">
           {data.items.map((item) => (
             <OwnerRequestCard
               key={`${item.kind}-${item.id}-${item.status}`}
@@ -72,7 +79,7 @@ export default async function OwnerRequestsPage({
       {data?.next_cursor && (
         <Link
           href={`/owner/requests?state=${state}&cursor=${encodeURIComponent(data.next_cursor)}`}
-          className="flex h-11 items-center self-start rounded-control bg-teal-700 px-4 font-semibold text-ground no-underline hover:text-ground"
+          className="flex h-11 items-center self-start rounded-chip bg-ink px-4 font-semibold text-surface no-underline hover:text-surface hover:bg-ink-hover"
         >
           {t(locale, "search.next")} ›
         </Link>

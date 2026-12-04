@@ -56,30 +56,39 @@ export function PaymentWatcher({ locale, initial }: { locale: Locale; initial: P
   const amount = formatPaise(p.amount_paise);
   const booking = p.purpose === "booking_amount";
   const box = "flex flex-col gap-2 rounded-card p-5";
+  // The readable reference to quote to the owner or support (never the ng_ one in the address bar).
+  const refLine = (
+    <span className="text-small text-ink-muted tabular-nums">
+      {t(locale, "ref.payment", { ref: p.ref })}
+      {p.refund_ref && ` · ${t(locale, "ref.refund", { ref: p.refund_ref })}`}
+    </span>
+  );
 
   if (p.status === "paid" || (p.status === "refunded" && p.refund_status !== "processed")) {
     return (
       <div className={`${box} bg-available-bg text-available`} role="status">
-        <b className="text-section">{t(locale, "payment.paid", { amount })}</b>
-        <span className="text-ink-700">
+        <b className="type-h3">{t(locale, "payment.paid", { amount })}</b>
+        <span className="text-ink-muted">
           {booking ? t(locale, "payment.paidBooking") : t(locale, "payment.paidRent")}
         </span>
         {p.refund_status && (
-          <span className="text-ink-700">{t(locale, "payment.refunding", { amount })}</span>
+          <span className="text-ink-muted">{t(locale, "payment.refunding", { amount })}</span>
         )}
         {booking && (
           <Link href="/bookings" className="flex min-h-11 items-center font-semibold">
             {t(locale, "nav.bookings")}
           </Link>
         )}
+        {refLine}
         <BackToApp locale={locale} reference={p.reference} />
       </div>
     );
   }
   if (p.status === "refunded") {
     return (
-      <div className={`${box} bg-ground-muted`} role="status">
+      <div className={`${box} bg-surface-subtle`} role="status">
         <b>{t(locale, "payment.refunded", { amount })}</b>
+        {refLine}
       </div>
     );
   }
@@ -87,20 +96,22 @@ export function PaymentWatcher({ locale, initial }: { locale: Locale; initial: P
     return (
       <div className={`${box} bg-danger-bg text-danger`} role="alert">
         <b>{t(locale, p.status === "failed" ? "payment.failed" : "payment.expired")}</b>
-        <span className="text-ink-700">{t(locale, "payment.noMoneyTaken")}</span>
+        <span className="text-ink-muted">{t(locale, "payment.noMoneyTaken")}</span>
         {booking && (
           <Link href="/bookings" className="flex min-h-11 items-center font-semibold">
             {t(locale, "payment.tryAgain")}
           </Link>
         )}
+        {refLine}
         <BackToApp locale={locale} reference={p.reference} />
       </div>
     );
   }
   return (
-    <div className={`${box} bg-ground-muted`} role="status" aria-live="polite">
+    <div className={`${box} bg-surface-subtle`} role="status" aria-live="polite">
       <b>{t(locale, gaveUp ? "payment.stillWaiting" : "payment.confirming")}</b>
-      <span className="text-ink-700">{t(locale, "payment.dontPayTwice", { amount })}</span>
+      <span className="text-ink-muted">{t(locale, "payment.dontPayTwice", { amount })}</span>
+      {refLine}
       <BackToApp locale={locale} reference={p.reference} />
     </div>
   );

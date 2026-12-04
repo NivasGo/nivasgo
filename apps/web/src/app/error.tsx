@@ -2,27 +2,40 @@
 
 import { t, type Locale } from "@nivasgo/i18n";
 import { useState } from "react";
+import { StatusPage, statusButton } from "@/components/StatusPage";
 
-/** Error boundary for every page: plain message + retry, in the visitor's language. */
-export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
+/**
+ * Error boundary for every page: a plain message, Try again, Go to home, Search places, and a reference
+ * code support can look up (the server error digest, which is in the server log; a client-side error gets
+ * a short local code instead). No error message or stack is shown: it could contain personal data.
+ */
+export default function ErrorPage({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
   const [locale] = useState<Locale>(() =>
     typeof document !== "undefined" && /(?:^|;\s*)nivasgo-locale=te/.test(document.cookie)
       ? "te"
       : "en",
   );
+  const [reference] = useState(
+    () => error.digest ?? `C-${Date.now().toString(36).slice(-6).toUpperCase()}`,
+  );
   return (
-    <main id="main" className="mx-auto flex max-w-[560px] flex-col items-start gap-3 px-4 py-16">
-      <h1 className="text-title font-bold">{t(locale, "error.pageTitle")}</h1>
-      <p role="alert" className="text-ink-700">
-        {t(locale, "search.error")}
-      </p>
-      <button
-        type="button"
-        onClick={reset}
-        className="h-11 rounded-control bg-teal-700 px-5 font-semibold text-ground"
-      >
-        {t(locale, "retry")}
-      </button>
-    </main>
+    <StatusPage
+      locale={locale}
+      icon="alert"
+      title={t(locale, "error.pageTitle")}
+      body={t(locale, "status.errorBody")}
+      reference={reference}
+      action={
+        <button type="button" onClick={reset} className={statusButton}>
+          {t(locale, "status.tryAgain")}
+        </button>
+      }
+    />
   );
 }

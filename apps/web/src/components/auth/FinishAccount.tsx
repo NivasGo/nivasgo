@@ -66,8 +66,8 @@ export function FinishAccount({
         submit();
       }}
     >
-      <h2 className="text-[18px] font-bold">{t(locale, "finish.title")}</h2>
-      <p className="text-caption text-ink-600">{t(locale, "finish.verified", { id: shown })}</p>
+      <h2 className="type-h3">{t(locale, "finish.title")}</h2>
+      <p className="text-small text-ink-muted">{t(locale, "finish.verified", { id: shown })}</p>
       <NameField locale={locale} value={name} onChange={setName} />
       <EmailField
         locale={locale}

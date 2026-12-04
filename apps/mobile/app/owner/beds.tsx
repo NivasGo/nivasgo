@@ -7,7 +7,7 @@ import { useLocale } from "@/locale";
 import { canSeeResidents, useOwner } from "@/owner";
 import { QueueBanner, Screen, s } from "@/screen";
 import { useSession } from "@/session";
-import { color } from "@/theme";
+import { color, tokens } from "@/theme";
 import { Button, StateView, Txt } from "@/ui";
 
 type Bed = BedMap["rooms"][number]["beds"][number];
@@ -20,11 +20,11 @@ const STATUS: Record<Bed["status"], MessageKey> = {
   repair: "bed.repair",
 };
 const TONE: Record<Bed["status"], string> = {
-  available: color["teal-50"],
+  available: color["surface-subtle"],
   held: color["warn-bg"],
-  occupied: color["ground-muted"],
+  occupied: color["surface-subtle"],
   on_notice: color["warn-bg"],
-  repair: color["ground-muted"],
+  repair: color["surface-subtle"],
 };
 
 /** Bed map by room. Staff see first names only; owners and wardens open the resident or move someone in. */
@@ -80,16 +80,16 @@ export default function OwnerBeds() {
                     minWidth: 96,
                     minHeight: 64,
                     padding: 8,
-                    borderRadius: 8,
+                    borderRadius: tokens.radius.control,
                     backgroundColor: TONE[b.status],
                     borderWidth: selected ? 2 : 1,
-                    borderColor: selected ? color["teal-700"] : color.line,
+                    borderColor: selected ? color.ink : color.line,
                   }}
                 >
                   <Txt weight="bold">{b.label}</Txt>
-                  <Txt size={12}>{b.resident_first_name ?? tr(STATUS[b.status])}</Txt>
+                  <Txt size="small">{b.resident_first_name ?? tr(STATUS[b.status])}</Txt>
                   {b.available_from && (
-                    <Txt size={11} tone="muted">
+                    <Txt size="small" tone="muted">
                       {tr("oc.bed.availableFrom", { date: formatDayMonth(b.available_from) })}
                     </Txt>
                   )}
@@ -102,7 +102,7 @@ export default function OwnerBeds() {
             .map((b) => (
               <View key={b.bed_id} style={{ gap: 8 }}>
                 {b.pending_rent_paise ? (
-                  <Txt size={13} tone="warn">
+                  <Txt size="small" tone="warn">
                     {tr("oc.rentDue")}: {formatPaise(b.pending_rent_paise)}
                   </Txt>
                 ) : null}

@@ -38,9 +38,9 @@ export function OtpLoginForm({ locale, next }: { locale: Locale; next?: string }
       } else fail(r);
     });
 
-  const input = "h-11 rounded-control border border-line-input px-3 text-[15px] text-ink-900";
+  const input = "h-11 rounded-control border border-line-input px-3 text-body text-ink";
   const primary =
-    "h-11 rounded-control bg-teal-700 px-4 text-[15px] font-semibold text-ground disabled:opacity-60";
+    "h-11 rounded-chip bg-ink px-4 text-body font-semibold text-surface disabled:opacity-60 hover:bg-ink-hover";
 
   return (
     <form
@@ -53,10 +53,10 @@ export function OtpLoginForm({ locale, next }: { locale: Locale; next?: string }
     >
       {step === "phone" ? (
         <>
-          <label className="flex flex-col gap-1 text-caption font-medium text-ink-600">
+          <label className="flex flex-col gap-1 text-small font-medium text-ink-muted">
             {tr("login.phone")}
             <span className="flex items-center gap-2">
-              <span className="text-body text-ink-900">+91</span>
+              <span className="text-body text-ink">+91</span>
               <input
                 className={`${input} flex-1`}
                 inputMode="tel"
@@ -75,10 +75,10 @@ export function OtpLoginForm({ locale, next }: { locale: Locale; next?: string }
         </>
       ) : (
         <>
-          <p className="text-caption text-ink-600">
+          <p className="text-small text-ink-muted">
             {tr("login.codeSent", { phone: `+91 ${phone}` })}
           </p>
-          <label className="flex flex-col gap-1 text-caption font-medium text-ink-600">
+          <label className="flex flex-col gap-1 text-small font-medium text-ink-muted">
             {tr("login.code")}
             <input
               className={`${input} tracking-[0.3em]`}
@@ -91,7 +91,7 @@ export function OtpLoginForm({ locale, next }: { locale: Locale; next?: string }
               required
             />
           </label>
-          <label className="flex min-h-11 items-start gap-2 text-caption text-ink-900">
+          <label className="flex min-h-11 items-start gap-2 text-small text-ink">
             <input
               type="checkbox"
               className="mt-0.5 size-5"
@@ -103,27 +103,18 @@ export function OtpLoginForm({ locale, next }: { locale: Locale; next?: string }
           <button type="submit" className={primary} disabled={pending || code.length !== 6}>
             {tr("login.verify")}
           </button>
-          <div className="flex justify-between text-caption">
-            <button
-              type="button"
-              className="min-h-11 text-teal-700"
-              onClick={() => setStep("phone")}
-            >
+          <div className="flex justify-between text-small">
+            <button type="button" className="min-h-11 text-ink" onClick={() => setStep("phone")}>
               {tr("login.changeNumber")}
             </button>
-            <button
-              type="button"
-              className="min-h-11 text-teal-700"
-              onClick={send}
-              disabled={pending}
-            >
+            <button type="button" className="min-h-11 text-ink" onClick={send} disabled={pending}>
               {tr("login.resend")}
             </button>
           </div>
         </>
       )}
       {error && (
-        <p role="alert" className="rounded-control bg-[#FDECEA] px-3 py-2 text-caption text-danger">
+        <p role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-small text-danger">
           {error}
         </p>
       )}

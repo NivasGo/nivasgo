@@ -6,19 +6,13 @@ import {
   messageFromMailpit,
   randomPhone,
 } from "../stack";
-import { en, loginWithOtp, openOwnerPage, useEnglish } from "./helpers";
+import { en, expectNoRawIds, loginWithOtp, openOwnerPage, useEnglish, screenshot } from "./helpers";
 
 // Phase 6: online payments through the simulated gateway (the same webhook path as Razorpay/Cashfree).
 // Uses the seeded "Sri Sai Ladies Hostel" (owner +91 90000 10001).
 
 const PG = "Sri Sai Ladies Hostel";
-const shot = (page: Page, name: string) =>
-  page.screenshot({
-    path: `screenshots/phase-6/${name}.jpg`,
-    type: "jpeg",
-    quality: 70,
-    fullPage: true,
-  });
+const shot = (page: Page, name: string) => screenshot(page, "phase-6", name, { fullPage: true });
 
 const opened: BrowserContext[] = [];
 test.afterEach(async () => {
@@ -189,13 +183,13 @@ test("rent: the owner sends a pay link, the resident pays without logging in, re
 
   await resident.goto(`${WEB_URL}${path}`);
   await expect(resident.getByRole("status")).toContainText(
-    /Paid\. Receipt RCT\/\d{4}-\d{2}\/\d{6}\./,
+    /Paid\. Receipt RCT\/\d{2}-\d{2}\/\d{6}\./,
   );
   const [download] = await Promise.all([
     resident.waitForEvent("download"),
     resident.getByRole("link", { name: en("pay.receipt") }).click(),
   ]);
-  expect(download.suggestedFilename()).toMatch(/^RCT-\d{4}-\d{2}-\d{6}\.pdf$/);
+  expect(download.suggestedFilename()).toMatch(/^RCT-\d{2}-\d{2}-\d{6}\.pdf$/);
   // A paid link cannot be paid again.
   await expect(resident.getByRole("button", { name: /^Pay ₹/ })).toHaveCount(0);
 
@@ -203,4 +197,7 @@ test("rent: the owner sends a pay link, the resident pays without logging in, re
   const recent = owner.locator("li", { hasText: en("oc.pay.viaOnline") }).first();
   await expect(recent).toBeVisible();
   await expect(recent.getByRole("link", { name: /^Receipt RCT\// })).toBeVisible();
+  await expect(recent).toContainText(/PY-[2-9A-HJ-NP-Z]{6}/); // the online payment's readable reference
+  await expectNoRawIds(owner, "owner payments");
+  await expectNoRawIds(resident, "paid pay link");
 });

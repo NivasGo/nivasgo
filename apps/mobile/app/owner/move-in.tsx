@@ -1,5 +1,5 @@
 import { moveIn, startMoveInConsent, verifyMoveInConsent } from "@nivasgo/api-client";
-import { errorMessage, type MessageKey } from "@nivasgo/i18n";
+import { apiLanguage, errorMessage, type MessageKey } from "@nivasgo/i18n";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
@@ -59,7 +59,7 @@ export default function MoveIn() {
     const r = await withAuth((client) =>
       startMoveInConsent({
         client,
-        body: { property_id: property.id, phone: e164(phone), language: locale },
+        body: { property_id: property.id, phone: e164(phone), language: apiLanguage(locale) },
       }),
     );
     setBusy(false);
@@ -137,7 +137,7 @@ export default function MoveIn() {
         )}
         {challenge && !verified && (
           <>
-            <Txt size={13} tone="muted">
+            <Txt size="small" tone="muted">
               {tr("oc.mi.codeSent")}
             </Txt>
             <Field
@@ -150,7 +150,7 @@ export default function MoveIn() {
             <Button label={tr("oc.mi.verify")} onPress={() => void verify()} disabled={busy} />
           </>
         )}
-        {verified && <Txt tone="teal">{tr("oc.mi.verified")}</Txt>}
+        {verified && <Txt tone="primary">{tr("oc.mi.verified")}</Txt>}
       </View>
 
       {verified && (
@@ -163,7 +163,7 @@ export default function MoveIn() {
               onChange={(v) => set("name", v)}
               maxLength={120}
             />
-            <Txt size={13} weight="medium" tone="secondary">
+            <Txt size="small" weight="medium" tone="secondary">
               {tr("oc.mi.gender")}
             </Txt>
             <View style={s.rowWrap}>
@@ -176,7 +176,7 @@ export default function MoveIn() {
                 />
               ))}
             </View>
-            <Txt size={13} weight="medium" tone="secondary">
+            <Txt size="small" weight="medium" tone="secondary">
               {tr("oc.mi.idType")}
             </Txt>
             <View style={s.rowWrap}>

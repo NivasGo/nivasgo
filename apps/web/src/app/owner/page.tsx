@@ -15,13 +15,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { OpButton } from "@/components/owner/OpButton";
 import { OwnerShell } from "@/components/owner/OwnerShell";
-import { Alert, Card, Kpi, PageHeader, btn } from "@/components/owner/ui";
+import { Alert, Card, Kpi, PageHeader, btn, EmptyState } from "@/components/owner/ui";
 import { getLocale } from "@/lib/locale";
 import { ownerContext } from "@/lib/owner";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  return { title: t(locale, "oc.nav.dashboard"), robots: { index: false } };
+  return { title: t(locale, "oc.nav.dashboard"), robots: { index: false, follow: false } };
 }
 
 function greeting(locale: Locale, name: string): string {
@@ -133,13 +133,20 @@ export default async function OwnerDashboard() {
               }
             />
           </div>
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_380px]">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_23.75rem]">
             <Card
               title={t(locale, "oc.requestsWaiting")}
               actions={<Link href="/owner/requests">{t(locale, "oc.viewAll")}</Link>}
             >
               {waiting.length === 0 ? (
-                <p className="text-ink-600">{t(locale, "owner.noRequests")}</p>
+                <EmptyState
+                  text={t(locale, "owner.noRequests")}
+                  action={
+                    <Link href="/owner/listing" className={btn.secondary}>
+                      {t(locale, "oc.nav.listing")}
+                    </Link>
+                  }
+                />
               ) : (
                 <ul className="flex flex-col divide-y divide-line">
                   {waiting.map((r) => (
@@ -149,7 +156,7 @@ export default async function OwnerDashboard() {
                     >
                       <span>
                         <b>{r.tenant_first_name}</b>
-                        <span className="block text-caption text-ink-600">
+                        <span className="block text-small text-ink-muted">
                           {t(locale, `request.kind.${r.kind}` as MessageKey)} ·{" "}
                           {r.kind === "visit" && r.slot_at
                             ? `${formatDate(new Date(r.slot_at))}, ${formatTime(new Date(r.slot_at))}`
@@ -182,7 +189,7 @@ export default async function OwnerDashboard() {
                 }
               >
                 {d.top_pending.length === 0 ? (
-                  <p className="text-ink-600">{t(locale, "oc.pay.empty")}</p>
+                  <EmptyState text={t(locale, "oc.pay.empty")} />
                 ) : (
                   <ul className="flex flex-col gap-2">
                     {d.top_pending.map((x) => (
@@ -199,13 +206,13 @@ export default async function OwnerDashboard() {
               </Card>
               <Card title={t(locale, "oc.thisWeek")}>
                 {d.this_week.length === 0 ? (
-                  <p className="text-ink-600">{t(locale, "oc.nothingThisWeek")}</p>
+                  <p className="text-ink-muted">{t(locale, "oc.nothingThisWeek")}</p>
                 ) : (
                   <ul className="flex flex-col gap-2">
                     {d.this_week.map((w, i) => (
                       <li key={i} className="flex justify-between gap-2">
                         <span>{weekText(locale, w)}</span>
-                        <span className="text-ink-600">
+                        <span className="text-ink-muted">
                           {w.date === new Date().toISOString().slice(0, 10)
                             ? t(locale, "oc.today")
                             : formatDayMonth(w.date)}

@@ -1,26 +1,21 @@
-/** NivasGo mark from docs/design/screens/web/Home.dc.html. */
-export function Logo() {
+import lockup from "@nivasgo/ui-tokens/brand/lockup.svg";
+import lockupWhite from "@nivasgo/ui-tokens/brand/lockup-white.svg";
+import Image from "next/image";
+
+/**
+ * The NivasGo lockup (interim mark + name). The files live in packages/ui-tokens/brand: replacing them
+ * there swaps the logo everywhere. `onDark` for ink backgrounds (white mark and name, coral step).
+ */
+export function Logo({ onDark = false, height = 30 }: { onDark?: boolean; height?: number }) {
+  const src = onDark ? lockupWhite : lockup;
   return (
-    <span className="flex items-center gap-2 text-ink-900">
-      <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true">
-        <rect width="28" height="28" rx="7" fill="#0F5C55" />
-        <path
-          d="M7 14.5 14 8l7 6.5V21H7z"
-          fill="none"
-          stroke="#FFFFFF"
-          strokeWidth="2"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M11.5 16.5l2 2 3.5-3.5"
-          fill="none"
-          stroke="#F2B35E"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-      <span className="text-[19px] font-bold tracking-[-0.02em]">NivasGo</span>
-    </span>
+    <Image
+      src={src}
+      alt="NivasGo"
+      height={height}
+      width={Math.round((src.width / src.height) * height)}
+      priority
+      unoptimized
+    />
   );
 }

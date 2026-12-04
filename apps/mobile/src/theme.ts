@@ -1,37 +1,21 @@
-import type { Locale } from "@nivasgo/i18n";
-import { tokens } from "@nivasgo/ui-tokens";
+import { tokens, type TextRole } from "@nivasgo/ui-tokens";
 
 export { tokens };
+export type { TextRole };
 export const color = tokens.color;
 
-type Weight = "regular" | "medium" | "semibold" | "bold";
+export { font, scaledSize, TELUGU_MIN, TEXT_SCALING, type Weight } from "./type-core";
 
-// React Native needs one font family per weight. Telugu text uses Noto Sans Telugu (design spec).
-const families: Record<Locale, Record<Weight, string>> = {
-  en: {
-    regular: "Inter_400Regular",
-    medium: "Inter_500Medium",
-    semibold: "Inter_600SemiBold",
-    bold: "Inter_700Bold",
-  },
-  te: {
-    regular: "NotoSansTelugu_400Regular",
-    medium: "NotoSansTelugu_400Regular",
-    semibold: "NotoSansTelugu_600SemiBold",
-    bold: "NotoSansTelugu_600SemiBold",
-  },
-};
-
-/** Text style for the given language: font family per weight, and the 1.6 line height for Telugu. */
-export function font(
-  locale: Locale,
-  weight: Weight = "regular",
-  size: number = tokens.fontSize.body.size,
-) {
-  const lineHeight = locale === "te" ? tokens.lineHeight.telugu : 1.4;
-  return {
-    fontFamily: families[locale][weight],
-    fontSize: size,
-    lineHeight: Math.round(size * lineHeight),
-  };
-}
+/** The font files app/_layout.tsx loads with expo-font, keyed by the names font() returns. */
+export const FONT_FILES = {
+  "InstrumentSans-Regular": require("../assets/fonts/InstrumentSans-Regular.ttf"),
+  "InstrumentSans-Medium": require("../assets/fonts/InstrumentSans-Medium.ttf"),
+  "InstrumentSans-SemiBold": require("../assets/fonts/InstrumentSans-SemiBold.ttf"),
+  "InstrumentSans-Bold": require("../assets/fonts/InstrumentSans-Bold.ttf"),
+  "AnekLatin-SemiBold106": require("../assets/fonts/AnekLatin-SemiBold106.ttf"),
+  "AnekLatin-SemiBold108": require("../assets/fonts/AnekLatin-SemiBold108.ttf"),
+  "AnekLatin-SemiBold112": require("../assets/fonts/AnekLatin-SemiBold112.ttf"),
+  "AnekTelugu-Regular": require("../assets/fonts/AnekTelugu-Regular.ttf"),
+  "AnekTelugu-Medium": require("../assets/fonts/AnekTelugu-Medium.ttf"),
+  "AnekTelugu-SemiBold": require("../assets/fonts/AnekTelugu-SemiBold.ttf"),
+} as const;

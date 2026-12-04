@@ -26,7 +26,7 @@ export default async function PhotosPage({
         {queue.map((photo) => (
           <article
             key={photo.id}
-            className="overflow-hidden rounded-card border border-line bg-ground"
+            className="overflow-hidden rounded-card border border-line bg-surface"
           >
             {photo.url && (
               // eslint-disable-next-line @next/next/no-img-element -- short-lived presigned preview
@@ -37,7 +37,7 @@ export default async function PhotosPage({
               />
             )}
             <div className="flex flex-col gap-2 p-3">
-              <span className="text-caption text-ink-600">
+              <span className="text-small text-ink-muted">
                 {t(locale, `photo.label.${photo.label}`)} · {photo.width}×{photo.height} WebP
               </span>
               <form action={approvePhotoAction.bind(null, photo.id)}>

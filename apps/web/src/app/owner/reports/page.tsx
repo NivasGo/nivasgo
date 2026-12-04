@@ -10,7 +10,7 @@ import { ownerContext } from "@/lib/owner";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  return { title: t(locale, "oc.nav.reports"), robots: { index: false } };
+  return { title: t(locale, "oc.nav.reports"), robots: { index: false, follow: false } };
 }
 
 /** Monthly occupancy and rent, the request funnel and rent-roll exports. Owner only. */
@@ -38,8 +38,9 @@ export default async function ReportsPage() {
     : [];
   const top = Math.max(1, ...funnel.map(([, n]) => n));
   const exportLink = (kind: string) => `/owner/exports/${kind}?property=${p?.id ?? ""}`;
-  const th = "p-2 text-left font-semibold";
-  const td = "p-2 tabular-nums";
+  // Every column after the month is a number: right-aligned, tabular (.data-table .num).
+  const th = "num";
+  const td = "num";
 
   return (
     <OwnerShell ctx={ctx} locale={locale} active="reports">
@@ -50,13 +51,11 @@ export default async function ReportsPage() {
         <div className="flex flex-col gap-4">
           <Card title={t(locale, "oc.rep.monthly")}>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[560px] border-collapse">
+              <table className="data-table min-w-[35rem]">
                 <caption className="sr-only">{t(locale, "oc.rep.monthly")}</caption>
-                <thead className="border-b border-line">
+                <thead>
                   <tr>
-                    <th scope="col" className={th}>
-                      {t(locale, "oc.rep.month")}
-                    </th>
+                    <th scope="col">{t(locale, "oc.rep.month")}</th>
                     <th scope="col" className={th}>
                       {t(locale, "oc.rep.occupancy")}
                     </th>
@@ -77,14 +76,14 @@ export default async function ReportsPage() {
                 <tbody className="divide-y divide-line">
                   {[...data.months].reverse().map((m) => (
                     <tr key={m.month}>
-                      <th scope="row" className="p-2 text-left font-normal">
+                      <th scope="row" className="font-normal">
                         {formatMonth(m.month)}
                       </th>
                       <td className={td}>
                         <span className="flex items-center gap-2">
                           <span className="h-2 w-16 rounded-chip bg-line" aria-hidden>
                             <span
-                              className="block h-2 rounded-chip bg-teal-700"
+                              className="block h-2 rounded-chip bg-ink"
                               style={{ width: `${Math.min(100, m.occupancy_percent)}%` }}
                             />
                           </span>
@@ -112,7 +111,7 @@ export default async function ReportsPage() {
                     </span>
                     <span className="h-2 rounded-chip bg-line" aria-hidden>
                       <span
-                        className="block h-2 rounded-chip bg-marigold"
+                        className="block h-2 rounded-chip bg-accent"
                         style={{ width: `${(100 * n) / top}%` }}
                       />
                     </span>
@@ -121,16 +120,16 @@ export default async function ReportsPage() {
               </ul>
             </Card>
             <Card title={t(locale, "oc.export.title")}>
-              <p className="text-caption text-ink-600">{t(locale, "oc.export.note")}</p>
+              <p className="text-small text-ink-muted">{t(locale, "oc.export.note")}</p>
               <a
                 href={exportLink("rent-roll.pdf")}
-                className="flex min-h-11 items-center text-teal-700 underline"
+                className="flex min-h-11 items-center text-ink underline"
               >
                 {t(locale, "oc.export.rentRoll")}
               </a>
               <a
                 href={exportLink("rent-roll.csv")}
-                className="flex min-h-11 items-center text-teal-700 underline"
+                className="flex min-h-11 items-center text-ink underline"
               >
                 {t(locale, "oc.export.rentRollCsv")}
               </a>

@@ -44,7 +44,7 @@ services = {
 api_autoscaling = null # fixed count so load-test runs are comparable
 
 # --- Non-secret settings (SSM). APP_ENV, S3_*, MEDIA_PUBLIC_BASE_URL, WEB_BASE_URL, EMAIL_ADAPTER=ses,
-# SES_REGION and TRUST_PROXY_HEADERS are set by Terraform. See docs/runbooks/go-live-config.md. ----------
+# SES_REGION and TRUSTED_PROXY_CIDRS are set by Terraform. See docs/runbooks/go-live-config.md. ----------
 api_settings = {
   SMS_ADAPTER               = "msg91"
   WHATSAPP_ADAPTER          = "cloud_api"

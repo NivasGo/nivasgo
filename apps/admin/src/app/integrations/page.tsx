@@ -2,7 +2,7 @@ import { integrations } from "@nivasgo/api-client";
 import { t, type MessageKey } from "@nivasgo/i18n";
 import { testSendAction } from "@/app/actions";
 import { AdminShell } from "@/components/AdminShell";
-import { Card, btn, when } from "@/components/ui";
+import { Card, btn, when, StatusPill } from "@/components/ui";
 import { adminPage, errorCode } from "@/lib/admin";
 
 const TESTABLE = ["sms", "whatsapp", "email", "push"] as const;
@@ -28,9 +28,9 @@ export default async function IntegrationsPage({
       title={t(locale, "admin.nav.integrations")}
       error={errorCode(sp.error)}
     >
-      <p className="text-caption text-ink-600">{t(locale, "admin.int.help")}</p>
+      <p className="text-small text-ink-muted">{t(locale, "admin.int.help")}</p>
       {sentTo && (
-        <p role="status" className="rounded-card-sm bg-teal-50 p-3">
+        <p role="status" className="rounded-card bg-surface-subtle p-3">
           {t(locale, "admin.int.queued", { to: sentTo })}
         </p>
       )}
@@ -42,16 +42,8 @@ export default async function IntegrationsPage({
             <Card key={s.service}>
               <p className="flex flex-wrap items-center gap-2 font-semibold">
                 {t(locale, `admin.int.service.${s.service}` as MessageKey)}
-                <span className="font-mono font-normal text-ink-600">{s.adapter}</span>
-                <span
-                  className={`rounded-chip px-2 text-caption ${
-                    !s.configured
-                      ? "bg-warn-bg text-warn-text"
-                      : healthy
-                        ? "bg-teal-50 text-teal-800"
-                        : "border border-danger text-danger"
-                  }`}
-                >
+                <span className="font-mono font-normal text-ink-muted">{s.adapter}</span>
+                <StatusPill tone={!s.configured ? "pending" : healthy ? "neutral" : "issue"}>
                   {t(
                     locale,
                     !s.configured
@@ -60,23 +52,23 @@ export default async function IntegrationsPage({
                         ? "admin.int.ok"
                         : "admin.int.failing",
                   )}
-                </span>
+                </StatusPill>
               </p>
-              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-caption">
-                <dt className="text-ink-600">{t(locale, "admin.int.lastSuccess")}</dt>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-small">
+                <dt className="text-ink-muted">{t(locale, "admin.int.lastSuccess")}</dt>
                 <dd>{when(s.last_success_at)}</dd>
-                <dt className="text-ink-600">{t(locale, "admin.int.lastFailure")}</dt>
+                <dt className="text-ink-muted">{t(locale, "admin.int.lastFailure")}</dt>
                 <dd>
                   {when(s.last_failure_at)}
                   {s.last_failure_code && (
                     <span className="font-mono"> · {s.last_failure_code}</span>
                   )}
                 </dd>
-                <dt className="text-ink-600">{t(locale, "admin.int.failures24h")}</dt>
+                <dt className="text-ink-muted">{t(locale, "admin.int.failures24h")}</dt>
                 <dd className="tabular-nums">{s.failures_24h}</dd>
                 {s.sent_24h != null && (
                   <>
-                    <dt className="text-ink-600">{t(locale, "admin.int.delivered24h")}</dt>
+                    <dt className="text-ink-muted">{t(locale, "admin.int.delivered24h")}</dt>
                     <dd className="tabular-nums">
                       {s.sent_24h} · {t(locale, "admin.tpl.failed", { n: s.failed_24h ?? 0 })}
                     </dd>

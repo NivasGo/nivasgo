@@ -1,6 +1,8 @@
 import type { ListingCard } from "@nivasgo/api-client";
 import {
   bedsAvailableText,
+  formatClock,
+  formatDayMonth,
   formatDistance,
   formatPaise,
   freshnessText,
@@ -11,19 +13,14 @@ import {
 import Link from "next/link";
 import { RatingLine } from "@/components/Reviews";
 import { ShortlistButton } from "@/components/ShortlistButton";
-import {
-  acText,
-  amenityLabel,
-  foodText,
-  localityName,
-  sharingText,
-} from "@/components/listing-text";
+import { Icon, type IconName } from "@/components/icons";
+import { acText, factsLine, transitText } from "@/components/listing-text";
 
 export function VerifiedBadge({ locale, solid = false }: { locale: Locale; solid?: boolean }) {
   return (
     <span
-      className={`inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-semibold text-teal-800 ${
-        solid ? "bg-ground" : "bg-teal-50"
+      className={`inline-flex items-center rounded-chip px-2.5 py-1 text-label text-ink ${
+        solid ? "bg-surface" : "bg-surface-subtle"
       }`}
     >
       {t(locale, "verified")}
@@ -55,147 +52,246 @@ function Cover({
       className={`size-full object-cover ${className}`}
     />
   ) : (
-    <span className="flex size-full items-center justify-center text-caption text-ink-600">
+    <span className="flex size-full items-center justify-center text-small text-ink-muted">
       {t(locale, "card.noPhoto")}
     </span>
   );
 }
 
-function place(locale: Locale, card: ListingCard): string {
-  const loc = localityName(locale, card);
-  return card.distance_m != null ? `${loc} · ${formatDistance(locale, card.distance_m)}` : loc;
+/** "Hostel · Men": the kind of place, then who can stay. */
+export function typeWho(locale: Locale, card: Pick<ListingCard, "kind" | "gender_policy">): string {
+  return `${t(locale, `kind.${card.kind}`)} · ${t(locale, `who.${card.gender_policy}`)}`;
 }
 
-/** Home grid card (4 per row on desktop, 1 on phones). */
-export function ListingTile({
+/**
+ * Listing card (home grids): photo with Verified and a shortlist heart; "Type · who" in coral, the name, the
+ * nearest metro/railway/bus point, a facts line ("3 meals · AC · gate 11:00 PM"); then the price a month,
+ * beds available in green and when availability was updated. Cards in a row are the same height.
+ */
+export function PlaceCard({
   card,
   locale,
   saved,
+  level = 3,
 }: {
   card: ListingCard;
   locale: Locale;
   saved: boolean;
+  /** The heading level of the name: 3 under a section heading (home), 2 right under the page title. */
+  level?: 2 | 3;
 }) {
+  const Heading = level === 2 ? "h2" : "h3";
   const href = `/listing/${card.slug}`;
   return (
-    <article className="relative flex flex-col gap-2">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-card-sm bg-photo-placeholder">
+    <article className="relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface">
+      <div className="relative aspect-[4/3] overflow-hidden bg-surface-subtle">
         <Link href={href} tabIndex={-1} aria-hidden="true">
           <Cover card={card} locale={locale} className="" />
         </Link>
         {card.verified && (
-          <span className="absolute left-2 top-2">
+          <span className="absolute left-3 top-3">
             <VerifiedBadge locale={locale} solid />
           </span>
         )}
-        <span className="absolute right-1 top-1">
+        <span className="absolute right-2 top-2 z-10">
           <ShortlistButton propertyId={card.id} name={card.name} initial={saved} locale={locale} />
         </span>
       </div>
-      <Link href={href} className="truncate text-[15px] font-semibold text-ink-900 no-underline">
-        {card.name}
-      </Link>
-      <span className="-mt-1 text-[13px] text-ink-600">{place(locale, card)}</span>
-      {card.rating != null && (card.review_count ?? 0) > 0 && (
-        <span className="text-[13px]">
-          <RatingLine locale={locale} rating={card.rating} count={card.review_count ?? 0} />
-        </span>
-      )}
-      <span className="text-[13px] font-medium text-available">
-        {bedsAvailableText(locale, card.available_beds)}
-      </span>
-      {card.rent_from_paise != null && (
-        <span>
-          <b className="text-[15px]">{formatPaise(card.rent_from_paise)}</b>
-          <span className="text-caption text-ink-600"> {t(locale, "card.onwards")}</span>
-        </span>
-      )}
+      <div className="flex flex-1 flex-col gap-1 p-4">
+        <p className="flex items-center justify-between gap-2 text-label">
+          <span className="text-accent-text">{typeWho(locale, card)}</span>
+          {card.rating != null && (card.review_count ?? 0) > 0 && (
+            <span className="font-medium text-ink-muted">
+              <RatingLine locale={locale} rating={card.rating} count={card.review_count ?? 0} />
+            </span>
+          )}
+        </p>
+        <Heading className="type-h3">
+          <Link
+            href={href}
+            className="text-ink no-underline after:absolute after:inset-0 hover:text-ink-hover"
+          >
+            {card.name}
+          </Link>
+        </Heading>
+        {card.transit && (
+          <p className="flex items-center gap-1.5 text-small text-ink-muted">
+            <Icon name={card.transit.mode} size={16} />
+            {transitText(locale, card.transit)}
+          </p>
+        )}
+        <p className="text-small text-ink-muted">{factsLine(locale, card)}</p>
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-x-3 gap-y-1 pt-3">
+          {card.rent_from_paise != null ? (
+            <span>
+              <b className="text-lead font-semibold tabular-nums">
+                {formatPaise(card.rent_from_paise)}
+              </b>{" "}
+              <span className="text-small text-ink-muted">{t(locale, "card.aMonth")}</span>
+            </span>
+          ) : (
+            <span />
+          )}
+          <span className="flex flex-col items-end text-small">
+            <span className="font-semibold text-available">
+              {bedsAvailableText(locale, card.available_beds)}
+            </span>
+            {card.availability_updated_at && (
+              <span className="text-ink-muted">
+                {freshnessText(locale, card.availability_updated_at)}
+              </span>
+            )}
+          </span>
+        </div>
+      </div>
     </article>
   );
 }
 
-/** Search result row (design: photo · details · price column); stacks on phones. */
+/**
+ * Search result (part B): horizontal on desktop (photo 300×210 left, details right), stacked on phones. Photo
+ * with the shortlist heart and "1 / N"; "Type · who", the name, the nearest transit point (and the distance
+ * from the person's office or college, when they chose one); a safety pill with 3+ reviews; up to five icon
+ * facts; then "From ₹X a month, meals included", beds available and when they were updated. Nothing is cut
+ * with "…": the facts carry the detail instead of a long room summary.
+ */
 export function ResultRow({
   card,
   locale,
   saved,
+  fromName,
 }: {
   card: ListingCard;
   locale: Locale;
   saved: boolean;
+  /** The "Distance from" place, when chosen: card.distance_m is measured from it. */
+  fromName?: string | null;
 }) {
   const href = `/listing/${card.slug}`;
-  const tags = [
-    sharingText(locale, card.sharing_options),
-    acText(locale, card),
-    foodText(locale, card),
-  ]
-    .filter(Boolean)
-    .join(" · ");
-  const amenities = card.amenities
-    .slice(0, 4)
-    .map((a) => amenityLabel(locale, a))
-    .join(" · ");
+  const facts: { icon: IconName; text: string }[] = [
+    ...(card.meals.length
+      ? [{ icon: "meals" as const, text: t(locale, "result.mealsDay", { n: card.meals.length }) }]
+      : []),
+    { icon: card.has_ac ? ("snow" as const) : ("fan" as const), text: acText(locale, card) },
+    ...(card.gate_closes_at
+      ? [
+          {
+            icon: "gate" as const,
+            text: t(locale, "result.gate", { time: formatClock(card.gate_closes_at) }),
+          },
+        ]
+      : []),
+    ...(card.cctv
+      ? [
+          {
+            icon: "camera" as const,
+            text: t(locale, "result.cctv", {
+              n: card.cctv.cameras_working,
+              date: formatDayMonth(card.cctv.checked_at),
+            }),
+          },
+        ]
+      : []),
+    ...(card.warden_on_site ? [{ icon: "warden" as const, text: t(locale, "result.warden") }] : []),
+  ].slice(0, 5);
   return (
-    <article className="flex flex-col gap-3 rounded-card-sm border border-line bg-ground p-3 sm:flex-row sm:gap-4">
-      <div className="relative aspect-[4/3] shrink-0 overflow-hidden rounded-control bg-photo-placeholder sm:aspect-auto sm:h-[186px] sm:w-[248px]">
+    <article className="relative flex flex-col overflow-hidden rounded-card border border-line bg-surface md:flex-row">
+      <div className="relative aspect-[10/7] shrink-0 bg-surface-subtle md:aspect-auto md:h-[13.125rem] md:w-[18.75rem]">
         <Link href={href} tabIndex={-1} aria-hidden="true">
           <Cover card={card} locale={locale} className="" />
         </Link>
-        {card.photo_count > 0 && (
-          <span className="absolute bottom-2 right-2 rounded bg-ink-900/70 px-1.5 py-0.5 text-[11px] text-ground">
-            {t(locale, "card.photos", { n: card.photo_count })}
+        {card.verified && (
+          <span className="absolute left-3 top-3">
+            <VerifiedBadge locale={locale} solid />
           </span>
         )}
-        <span className="absolute right-1 top-1">
+        <span className="absolute right-2 top-2 z-10">
           <ShortlistButton propertyId={card.id} name={card.name} initial={saved} locale={locale} />
         </span>
+        {card.photo_count > 1 && (
+          <span className="absolute bottom-2 left-2 rounded-chip bg-overlay-strong px-2.5 py-0.5 text-label tabular-nums text-surface">
+            {t(locale, "result.photoCount", { n: card.photo_count })}
+          </span>
+        )}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-[16px] font-semibold">
-            <Link href={href} className="text-ink-900 no-underline hover:text-teal-700">
-              {card.name}
-            </Link>
-          </h2>
-          {card.verified && <VerifiedBadge locale={locale} />}
-        </div>
-        <span className="text-[13px] text-ink-600">
-          {place(locale, card)}
-          {card.rating != null && (card.review_count ?? 0) > 0 && (
-            <>
-              {" · "}
-              <RatingLine locale={locale} rating={card.rating} count={card.review_count ?? 0} />
-            </>
+      <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <p className="flex flex-wrap items-center gap-x-3 text-label">
+              <span className="text-accent-text">{typeWho(locale, card)}</span>
+              {card.rating != null && (card.review_count ?? 0) > 0 && (
+                <span className="font-medium text-ink-muted">
+                  <RatingLine locale={locale} rating={card.rating} count={card.review_count ?? 0} />
+                </span>
+              )}
+            </p>
+            <h2 className="type-h3">
+              <Link
+                href={href}
+                className="text-ink no-underline after:absolute after:inset-0 hover:text-ink-hover"
+              >
+                {card.name}
+              </Link>
+            </h2>
+          </div>
+          {card.safety_score != null && (
+            <span
+              title={t(locale, "result.safetyLabel", { score: card.safety_score.toFixed(1) })}
+              className="flex shrink-0 items-center gap-1 rounded-chip bg-available-bg px-2.5 py-1 text-label text-available"
+            >
+              <Icon name="shield" size={14} />
+              {t(locale, "result.safety", { score: card.safety_score.toFixed(1) })}
+              <span className="sr-only">
+                {t(locale, "result.safetyLabel", { score: card.safety_score.toFixed(1) })}
+              </span>
+            </span>
           )}
-        </span>
-        <span className="text-[13px] text-ink-800">{tags}</span>
-        {amenities && <span className="text-[13px] text-ink-600">{amenities}</span>}
-        <span className="mt-auto text-[13px] font-medium text-available">
-          {bedsAvailableText(locale, card.available_beds)}
-          {card.last_verified_at && ` · ${freshnessText(locale, card.last_verified_at)}`}
-        </span>
-      </div>
-      <div className="flex shrink-0 flex-row items-end justify-between gap-1 border-line-subtle sm:w-[180px] sm:flex-col sm:border-l sm:pl-4">
-        <div className="flex flex-col sm:mt-auto sm:items-end">
-          <span className="text-caption text-ink-600">{t(locale, "search.startsFrom")}</span>
-          {card.rent_from_paise != null && (
-            <b className="text-[20px]">{formatPaise(card.rent_from_paise)}</b>
-          )}
-          <span className="text-caption text-ink-600">{t(locale, "perBedMonth")}</span>
         </div>
-        <Link
-          href={href}
-          className="flex h-11 items-center justify-center rounded-control bg-teal-700 px-4 font-semibold text-ground no-underline hover:text-ground sm:mt-2 sm:h-9 sm:w-full"
-        >
-          {t(locale, "search.viewDetails")}
-        </Link>
-        <Link
-          href={`/listing/${card.slug}/request?type=visit`}
-          className="hidden h-9 w-full items-center justify-center rounded-control border border-line-input font-medium text-ink-900 no-underline sm:flex"
-        >
-          {t(locale, "scheduleVisit")}
-        </Link>
+        {card.transit && (
+          <p className="flex items-center gap-1.5 text-small text-ink-muted">
+            <Icon name={card.transit.mode} size={16} className="shrink-0" />
+            {transitText(locale, card.transit)}
+          </p>
+        )}
+        {fromName && card.distance_m != null && (
+          <p className="flex items-center gap-1.5 text-small font-semibold text-ink">
+            <Icon name="pin" size={16} className="shrink-0" />
+            {t(locale, "card.transit", {
+              distance: formatDistance(locale, card.distance_m),
+              place: fromName,
+            })}
+          </p>
+        )}
+        <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-small text-ink">
+          {facts.map((f) => (
+            <li key={f.text} className="flex items-center gap-1.5">
+              <Icon name={f.icon} size={16} className="shrink-0 text-ink-muted" />
+              {f.text}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-t border-line pt-3">
+          {card.rent_from_paise != null ? (
+            <p className="text-small text-ink-muted">
+              <b className="text-lead font-semibold tabular-nums text-ink">
+                {t(locale, "result.fromRent", { price: formatPaise(card.rent_from_paise) })}
+              </b>
+              {card.food_included ? `, ${t(locale, "result.mealsIncluded")}` : ""}
+            </p>
+          ) : (
+            <span />
+          )}
+          <p className="flex flex-wrap items-baseline gap-x-2 text-small">
+            <span className="font-semibold text-available">
+              {bedsAvailableText(locale, card.available_beds)}
+            </span>
+            {card.availability_updated_at && (
+              <span className="text-ink-muted">
+                {freshnessText(locale, card.availability_updated_at)}
+              </span>
+            )}
+          </p>
+        </div>
       </div>
     </article>
   );

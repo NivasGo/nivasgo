@@ -14,7 +14,7 @@ export function WithdrawReviewButton({ id, locale }: { id: string; locale: Local
       <button
         type="button"
         disabled={pending}
-        className="min-h-11 text-caption text-danger underline"
+        className="min-h-11 text-small text-danger underline"
         onClick={() => {
           if (!window.confirm(t(locale, "review.withdrawConfirm"))) return;
           start(async () => {
@@ -27,7 +27,7 @@ export function WithdrawReviewButton({ id, locale }: { id: string; locale: Local
         {t(locale, "review.withdraw")}
       </button>
       {error && (
-        <span role="alert" className="text-caption text-danger">
+        <span role="alert" className="text-small text-danger">
           {error}
         </span>
       )}

@@ -2,7 +2,8 @@ import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { logoutAction } from "@/app/login/actions";
-import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { LanguageMenu } from "@/components/LanguageMenu";
+import { Logo } from "@/components/Logo";
 import { PropertySwitcher } from "@/components/owner/PropertySwitcher";
 import type { OwnerContext } from "@/lib/owner";
 
@@ -39,7 +40,7 @@ const NAV: {
   { id: "reports", href: "/owner/reports", label: "oc.nav.reports", owner: true },
 ];
 
-/** Owner console chrome (docs/design/screens/owner/Dashboard.dc.html): teal sidebar, PG switcher. */
+/** Owner console chrome: white sidebar (active item on surface-subtle with an ink bar), property switcher. */
 export function OwnerShell({
   ctx,
   locale,
@@ -55,28 +56,27 @@ export function OwnerShell({
 }) {
   const items = NAV.filter((n) => (n.owner ? ctx.isOwner : n.manage ? ctx.canManage : true));
   return (
-    <div className="flex min-h-dvh flex-col bg-[#F6F5F1] lg:flex-row">
+    <div className="flex min-h-dvh flex-col bg-surface lg:flex-row">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-ground focus:p-2"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-surface focus:p-2"
       >
         {t(locale, "nav.skipToContent")}
       </a>
       <nav
         aria-label={t(locale, "oc.menu")}
-        className="flex flex-col gap-4 bg-teal-900 p-4 text-[#DCE9E6] lg:min-h-dvh lg:w-60 lg:p-5"
+        className="flex flex-col gap-4 border-b border-line bg-surface p-4 text-ink lg:min-h-dvh lg:w-64 lg:border-b-0 lg:border-r lg:p-5"
       >
         <div className="flex items-center justify-between gap-2">
           <Link
             href="/"
-            className="flex items-center gap-2 text-ground no-underline hover:text-ground"
+            className="flex min-h-11 items-center gap-2 text-ink no-underline hover:text-ink"
           >
-            <span aria-hidden className="size-7 rounded-control bg-[#F2B35E]" />
-            <b className="text-[18px]">NivasGo</b>
-            <span className="text-[11px] text-[#9FC2BC]">{t(locale, "role.owner")}</span>
+            <Logo height={26} />
+            <span className="text-small text-ink-muted">{t(locale, "role.owner")}</span>
           </Link>
-          <span className="rounded-control bg-ground lg:hidden">
-            <LanguageSwitch current={locale} label={t(locale, "language.switch")} />
+          <span className="rounded-control lg:hidden">
+            <LanguageMenu current={locale} label={t(locale, "language.switch")} />
           </span>
         </div>
         {ctx.properties.length > 0 && (
@@ -96,15 +96,15 @@ export function OwnerShell({
               <Link
                 href={n.href}
                 aria-current={active === n.id ? "page" : undefined}
-                className={`flex min-h-11 items-center justify-between gap-2 rounded-control px-3 text-[14px] no-underline lg:min-h-10 ${
+                className={`flex min-h-11 items-center justify-between gap-2 rounded-control px-3 text-small no-underline ${
                   active === n.id
-                    ? "bg-[#1E524C] font-semibold text-ground"
-                    : "text-[#DCE9E6] hover:text-ground"
+                    ? "border-l-[3px] border-ink bg-surface-subtle font-semibold text-ink"
+                    : "border-l-[3px] border-transparent text-ink-muted hover:bg-surface-subtle hover:text-ink"
                 }`}
               >
                 {t(locale, n.label)}
                 {badge?.[n.id] ? (
-                  <span className="rounded-chip bg-[#F2B35E] px-2 text-caption font-bold text-ink-900">
+                  <span className="rounded-chip bg-accent px-2 text-label text-ink">
                     {badge[n.id]}
                   </span>
                 ) : null}
@@ -113,20 +113,23 @@ export function OwnerShell({
           ))}
         </ul>
         <div className="flex flex-col gap-2 lg:mt-auto">
-          <span className="hidden rounded-control bg-ground lg:block">
-            <LanguageSwitch current={locale} label={t(locale, "language.switch")} />
+          <span className="hidden rounded-control lg:block">
+            <LanguageMenu current={locale} label={t(locale, "language.switch")} />
           </span>
           <form action={logoutAction}>
             <button
               type="submit"
-              className="min-h-11 w-full rounded-control border border-[#4C7570] px-3 text-[#DCE9E6]"
+              className="min-h-11 w-full rounded-chip border border-line-input px-3 font-medium text-ink hover:bg-surface-subtle"
             >
               {t(locale, "logout")}
             </button>
           </form>
         </div>
       </nav>
-      <main id="main" className="flex min-w-0 flex-1 flex-col gap-5 p-4 sm:p-6 lg:p-8">
+      <main
+        id="main"
+        className="mx-auto flex w-full min-w-0 max-w-[75rem] flex-1 flex-col gap-5 p-5 md:p-8"
+      >
         {children}
       </main>
     </div>

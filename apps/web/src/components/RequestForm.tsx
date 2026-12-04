@@ -41,6 +41,9 @@ type Props = {
   rescheduleVisitId?: string;
   /** Not logged in: offer "Log in" or "Continue as guest". */
   guest?: { loginHref: string };
+  /** From the listing page's booking panel: the chosen room type (roomKey) and move-in date. */
+  initialRoomKey?: string;
+  initialMoveIn?: string;
 };
 
 const istDay = (iso: string) =>
@@ -69,7 +72,16 @@ export function RequestForm(p: Props) {
 
   // booking
   const bookable = p.rooms.filter((r) => (r.available_beds ?? 0) > 0);
-  const [room, setRoom] = useState(0);
+  const [room, setRoom] = useState(() =>
+    Math.max(
+      0,
+      bookable.findIndex(
+        (r) =>
+          `${r.sharing}-${r.ac ? 1 : 0}-${r.attached_bath ? 1 : 0}-${r.rent_paise}` ===
+          p.initialRoomKey,
+      ),
+    ),
+  );
   // Move-in window: today .. today + 90 days (IST calendar dates), fixed when the form opens.
   const [[today, max]] = useState(() => {
     const day = (d: Date) =>
@@ -77,7 +89,9 @@ export function RequestForm(p: Props) {
     const now = new Date();
     return [day(now), day(new Date(now.getTime() + 90 * 86_400_000))] as const;
   });
-  const [moveIn, setMoveIn] = useState(today);
+  const [moveIn, setMoveIn] = useState(
+    p.initialMoveIn && p.initialMoveIn >= today && p.initialMoveIn <= max ? p.initialMoveIn : today,
+  );
   const [stay, setStay] = useState<1 | 3 | 6 | 12>(6);
   const [occupation, setOccupation] = useState("");
   const [employer, setEmployer] = useState("");
@@ -201,8 +215,8 @@ export function RequestForm(p: Props) {
     });
 
   const chip = (on: boolean) =>
-    `min-h-11 rounded-control border px-3 ${on ? "border-teal-700 bg-teal-50 font-semibold text-teal-800" : "border-line-input bg-ground"}`;
-  const input = "h-11 rounded-control border border-line-input bg-ground px-3";
+    `min-h-11 rounded-control border px-3 ${on ? "border-ink bg-surface-subtle font-semibold text-ink-hover" : "border-line-input bg-surface"}`;
+  const input = "h-11 rounded-control border border-line-input bg-surface px-3";
 
   if (guestSent) return <GuestSent locale={locale} last4={guestSent} />;
   if (p.guest && !asGuest) {
@@ -227,7 +241,7 @@ export function RequestForm(p: Props) {
         <div
           role="tablist"
           aria-label={tr("request.type")}
-          className="grid grid-cols-2 gap-1 rounded-card-sm bg-ground-muted p-1"
+          className="grid grid-cols-2 gap-1 rounded-card bg-surface-subtle p-1"
         >
           {(["visit", "book"] as const).map((x) => (
             <button
@@ -239,7 +253,7 @@ export function RequestForm(p: Props) {
                 setTab(x);
                 setError(null);
               }}
-              className={`h-11 rounded-control ${tab === x ? "bg-ground font-bold shadow-sm" : "text-ink-700"}`}
+              className={`h-11 rounded-control ${tab === x ? "border border-line bg-surface font-semibold" : "text-ink-muted"}`}
             >
               {x === "visit" ? tr("scheduleVisit") : tr("requestToBook")}
             </button>
@@ -256,11 +270,11 @@ export function RequestForm(p: Props) {
           }}
         >
           {p.slots.length === 0 ? (
-            <p className="text-ink-700">{tr("visit.noSlots")}</p>
+            <p className="text-ink-muted">{tr("visit.noSlots")}</p>
           ) : (
             <>
               <fieldset>
-                <legend className="mb-2 font-bold">{tr("visit.pickDay")}</legend>
+                <legend className="mb-2 font-semibold">{tr("visit.pickDay")}</legend>
                 <div className="flex flex-wrap gap-2">
                   {days.map((d) => {
                     const date = new Date(`${d}T12:00:00+05:30`);
@@ -282,7 +296,7 @@ export function RequestForm(p: Props) {
                 </div>
               </fieldset>
               <fieldset>
-                <legend className="mb-2 font-bold">{tr("visit.hours")}</legend>
+                <legend className="mb-2 font-semibold">{tr("visit.hours")}</legend>
                 <div className="flex flex-wrap gap-2">
                   {p.slots
                     .filter((s) => istDay(s) === day)
@@ -302,12 +316,12 @@ export function RequestForm(p: Props) {
               {!p.rescheduleVisitId && (
                 <>
                   <fieldset className="flex flex-wrap gap-4">
-                    <legend className="mb-2 font-bold">{tr("visit.mode")}</legend>
+                    <legend className="mb-2 font-semibold">{tr("visit.mode")}</legend>
                     <label className="flex min-h-11 items-center gap-2">
                       <input
                         type="radio"
                         name={`${id}-mode`}
-                        className="size-5 accent-teal-700"
+                        className="size-5 accent-ink"
                         checked={mode === "in_person"}
                         onChange={() => setMode("in_person")}
                       />
@@ -318,7 +332,7 @@ export function RequestForm(p: Props) {
                         <input
                           type="radio"
                           name={`${id}-mode`}
-                          className="size-5 accent-teal-700"
+                          className="size-5 accent-ink"
                           checked={mode === "video"}
                           onChange={() => setMode("video")}
                         />
@@ -353,7 +367,7 @@ export function RequestForm(p: Props) {
                 </>
               )}
               {guestBlock}
-              <p className="text-caption text-ink-600">
+              <p className="text-small text-ink-muted">
                 {tr("visit.replyInfo", { hours: p.respondHours })}
               </p>
               <button
@@ -361,7 +375,7 @@ export function RequestForm(p: Props) {
                 disabled={
                   pending || !slot || (asGuest && guest.codeSent && guest.code.length !== 6)
                 }
-                className="h-11 rounded-control bg-teal-700 px-5 font-semibold text-ground disabled:opacity-60"
+                className="h-11 rounded-chip bg-ink px-5 font-semibold text-surface disabled:opacity-60 hover:bg-ink-hover"
               >
                 {guestNeedsCode && slot
                   ? tr("login.sendOtp")
@@ -375,7 +389,7 @@ export function RequestForm(p: Props) {
           )}
         </form>
       ) : bookable.length === 0 ? (
-        <p className="text-ink-700">{tr("book.noRooms")}</p>
+        <p className="text-ink-muted">{tr("book.noRooms")}</p>
       ) : (
         <form
           className="flex flex-col gap-4"
@@ -461,7 +475,7 @@ export function RequestForm(p: Props) {
             </label>
           </div>
           {chosen && (
-            <dl className="flex flex-col gap-2 rounded-card-sm bg-ground-muted p-4">
+            <dl className="flex flex-col gap-2 rounded-card bg-surface-subtle p-4">
               <div className="flex justify-between">
                 <dt>{tr("book.rent")}</dt>
                 <dd>{formatPaise(chosen.rent_paise)}</dd>
@@ -470,11 +484,11 @@ export function RequestForm(p: Props) {
                 <dt>{tr("book.deposit")}</dt>
                 <dd>{formatPaise(chosen.deposit_paise)}</dd>
               </div>
-              <div className="flex justify-between font-bold">
+              <div className="flex justify-between font-semibold">
                 <dt>{tr("bookingAmount")}</dt>
                 <dd>{formatPaise(p.bookingAmountPaise)}</dd>
               </div>
-              <p className="text-caption text-ink-600">
+              <p className="text-small text-ink-muted">
                 {tr("book.payInfo", { hours: p.holdHours })}
               </p>
             </dl>
@@ -482,7 +496,7 @@ export function RequestForm(p: Props) {
           <label className="flex min-h-11 items-start gap-2">
             <input
               type="checkbox"
-              className="mt-0.5 size-5 accent-teal-700"
+              className="mt-0.5 size-5 accent-ink"
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
             />
@@ -492,7 +506,7 @@ export function RequestForm(p: Props) {
           <button
             type="submit"
             disabled={pending || (asGuest && guest.codeSent && guest.code.length !== 6)}
-            className="h-11 rounded-control bg-teal-700 px-5 font-semibold text-ground disabled:opacity-60"
+            className="h-11 rounded-chip bg-ink px-5 font-semibold text-surface disabled:opacity-60 hover:bg-ink-hover"
           >
             {guestNeedsCode ? tr("login.sendOtp") : tr("requestToBook")}
           </button>

@@ -49,7 +49,7 @@ export default function Report() {
         </>
       ) : (
         <>
-          <Txt size={13} weight="medium" tone="secondary">
+          <Txt size="small" weight="medium" tone="secondary">
             {tr("dispute.kind")}
           </Txt>
           <View style={s.rowWrap}>

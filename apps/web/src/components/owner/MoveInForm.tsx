@@ -1,6 +1,13 @@
 "use client";
 
-import { errorMessage, formatPaise, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import {
+  apiLanguage,
+  errorMessage,
+  formatPaise,
+  t,
+  type Locale,
+  type MessageKey,
+} from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { moveInAction, startConsentAction, verifyConsentAction } from "@/app/owner/actions";
@@ -43,7 +50,7 @@ export function MoveInForm({
   );
   const bedOpt = beds.find((b) => b.bedId === (chosenBooking?.bedId ?? bed));
   const [phone, setPhone] = useState("");
-  const [lang, setLang] = useState<"en" | "te">(locale);
+  const [lang, setLang] = useState<"en" | "te">(apiLanguage(locale));
   const [challenge, setChallenge] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [verified, setVerified] = useState(false);
@@ -147,7 +154,7 @@ export function MoveInForm({
         aria-describedby={opts.help ? `${id}-${k}` : undefined}
       />
       {opts.help && (
-        <span id={`${id}-${k}`} className="text-caption text-ink-600">
+        <span id={`${id}-${k}`} className="text-small text-ink-muted">
           {opts.help}
         </span>
       )}
@@ -159,13 +166,13 @@ export function MoveInForm({
 
   return (
     <form
-      className="flex max-w-[760px] flex-col gap-6"
+      className="flex max-w-[47.5rem] flex-col gap-6"
       onSubmit={(e) => {
         e.preventDefault();
         submit();
       }}
     >
-      <fieldset className="flex flex-col gap-3 rounded-card border border-line bg-ground p-4">
+      <fieldset className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4">
         {bookings.length > 0 && (
           <label className="flex flex-col gap-1">
             <span className="font-medium">{tr("oc.mi.fromBooking")}</span>
@@ -193,9 +200,9 @@ export function MoveInForm({
         )}
       </fieldset>
 
-      <fieldset className="flex flex-col gap-3 rounded-card border border-line bg-ground p-4">
-        <legend className="px-1 text-section font-bold">{tr("oc.mi.step1")}</legend>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_200px]">
+      <fieldset className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4">
+        <legend className="px-1 type-h3">{tr("oc.mi.step1")}</legend>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_12.5rem]">
           <label className="flex flex-col gap-1">
             <span className="font-medium">{tr("login.phone")}</span>
             <span className="flex items-center gap-2">
@@ -263,9 +270,9 @@ export function MoveInForm({
 
       <fieldset
         disabled={!verified}
-        className="flex flex-col gap-3 rounded-card border border-line bg-ground p-4 disabled:opacity-60"
+        className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 disabled:opacity-60"
       >
-        <legend className="px-1 text-section font-bold">{tr("oc.mi.step2")}</legend>
+        <legend className="px-1 type-h3">{tr("oc.mi.step2")}</legend>
         {field("full_name", tr("oc.mi.name"))}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1">
@@ -302,9 +309,9 @@ export function MoveInForm({
 
       <fieldset
         disabled={!verified}
-        className="flex flex-col gap-3 rounded-card border border-line bg-ground p-4 disabled:opacity-60"
+        className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 disabled:opacity-60"
       >
-        <legend className="px-1 text-section font-bold">{tr("oc.mi.step3")}</legend>
+        <legend className="px-1 type-h3">{tr("oc.mi.step3")}</legend>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1">
             <span className="font-medium">{tr("oc.mi.rent")}</span>
@@ -330,7 +337,7 @@ export function MoveInForm({
         <label className="flex min-h-11 items-center gap-2">
           <input
             type="checkbox"
-            className="size-5 accent-teal-700"
+            className="size-5 accent-ink"
             checked={paid}
             onChange={(e) => setPaid(e.target.checked)}
           />

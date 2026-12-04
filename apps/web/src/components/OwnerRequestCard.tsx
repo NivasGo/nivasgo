@@ -97,13 +97,13 @@ export function OwnerRequestCard({
   return (
     <article
       aria-labelledby={`${id}-h`}
-      className="flex flex-col gap-4 rounded-card border border-line bg-ground p-4"
+      className="flex flex-col gap-4 rounded-card border border-line bg-surface p-4"
     >
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex items-center gap-3">
           <span
             aria-hidden
-            className="flex size-10 items-center justify-center rounded-full bg-teal-50 font-semibold text-teal-800"
+            className="flex size-10 items-center justify-center rounded-full bg-surface-subtle font-semibold text-ink-hover"
           >
             {item.tenant_first_name.charAt(0)}
           </span>
@@ -111,29 +111,32 @@ export function OwnerRequestCard({
             <b id={`${id}-h`}>
               {item.tenant_first_name} · {tr(`request.kind.${item.kind}` as MessageKey)}
             </b>
-            <div className="text-caption text-ink-600">
+            <div className="text-small text-ink-muted">
               {[item.occupation, item.employer_or_institute].filter(Boolean).join(" · ") ||
                 item.property_name}
             </div>
+            <div className="text-small text-ink-muted tabular-nums">
+              {tr("ref.label", { ref: item.ref })}
+            </div>
           </div>
         </div>
-        <span className="rounded-chip bg-ground-muted px-2 py-0.5 text-caption font-semibold">
+        <span className="rounded-chip bg-surface-subtle px-2 py-0.5 text-small font-semibold">
           {status}
         </span>
       </header>
 
       {waiting && (
-        <p className="text-caption text-warn-text">
+        <p className="text-small text-warn-text">
           <Countdown until={item.respond_by} locale={locale} labelKey="owner.replyWithin" />
         </p>
       )}
 
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-body">
-        <dt className="text-ink-600">{tr("tab.overview")}</dt>
+        <dt className="text-ink-muted">{tr("tab.overview")}</dt>
         <dd>{item.property_name}</dd>
         {isBooking ? (
           <>
-            <dt className="text-ink-600">{tr("owner.wants")}</dt>
+            <dt className="text-ink-muted">{tr("owner.wants")}</dt>
             <dd>
               {roomTypeText(locale, {
                 sharing: item.sharing ?? 1,
@@ -142,14 +145,14 @@ export function OwnerRequestCard({
               })}{" "}
               · {formatPaise(item.rent_paise ?? 0)}
             </dd>
-            <dt className="text-ink-600">{tr("moveIn")}</dt>
+            <dt className="text-ink-muted">{tr("moveIn")}</dt>
             <dd>{item.move_in_date ? formatDayMonth(item.move_in_date) : ""}</dd>
-            <dt className="text-ink-600">{tr("owner.stay")}</dt>
+            <dt className="text-ink-muted">{tr("owner.stay")}</dt>
             <dd>{item.stay_months ? tr(`stay.${item.stay_months}` as MessageKey) : ""}</dd>
           </>
         ) : (
           <>
-            <dt className="text-ink-600">{tr("owner.visitTime")}</dt>
+            <dt className="text-ink-muted">{tr("owner.visitTime")}</dt>
             <dd>
               {item.slot_at && when(item.slot_at)} ·{" "}
               {tr(item.mode === "video" ? "visit.video" : "visit.inPerson")}
@@ -159,41 +162,41 @@ export function OwnerRequestCard({
         )}
         {item.note && (
           <>
-            <dt className="text-ink-600">{tr("owner.note")}</dt>
+            <dt className="text-ink-muted">{tr("owner.note")}</dt>
             <dd>“{item.note}”</dd>
           </>
         )}
         {item.bed && (
           <>
-            <dt className="text-ink-600">{tr("bed.held")}</dt>
+            <dt className="text-ink-muted">{tr("bed.held")}</dt>
             <dd>{tr("owner.bedOption", { room: item.bed.room_label, bed: item.bed.bed_label })}</dd>
           </>
         )}
       </dl>
-      <p className="text-caption text-ink-600">
+      <p className="text-small text-ink-muted">
         {item.tenant_phone
           ? tr("owner.tenantPhone", { phone: item.tenant_phone })
           : tr("owner.phoneAfter")}
       </p>
       {(item.decline_reason || item.cancel_reason) && (
-        <p className="text-caption text-ink-700">{item.decline_reason ?? item.cancel_reason}</p>
+        <p className="text-small text-ink-muted">{item.decline_reason ?? item.cancel_reason}</p>
       )}
 
       {isBooking && item.status === "requested" && (
         <>
           <fieldset className="flex flex-col gap-1">
-            <legend className="mb-1 font-bold">{tr("owner.holdWhich")}</legend>
+            <legend className="mb-1 font-semibold">{tr("owner.holdWhich")}</legend>
             {beds === null ? (
-              <span className="text-ink-600">{tr("loading")}</span>
+              <span className="text-ink-muted">{tr("loading")}</span>
             ) : beds.length === 0 ? (
-              <span className="text-ink-700">{tr("owner.noBeds")}</span>
+              <span className="text-ink-muted">{tr("owner.noBeds")}</span>
             ) : (
               beds.map((b) => (
                 <label key={b.bed_id} className="flex min-h-11 items-center gap-2">
                   <input
                     type="radio"
                     name={`${id}-bed`}
-                    className="size-5 accent-teal-700"
+                    className="size-5 accent-ink"
                     checked={bed === b.bed_id}
                     onChange={() => setBed(b.bed_id)}
                   />
@@ -202,7 +205,7 @@ export function OwnerRequestCard({
               ))
             )}
           </fieldset>
-          <p className="rounded-card-sm bg-ground-muted p-3 text-caption">
+          <p className="rounded-card bg-surface-subtle p-3 text-small">
             {tr("owner.holdInfo", {
               hours: holdHours,
               name: item.tenant_first_name,
@@ -214,7 +217,7 @@ export function OwnerRequestCard({
 
       {waiting && (
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 font-bold">{tr("owner.declineWhy")}</legend>
+          <legend className="mb-1 font-semibold">{tr("owner.declineWhy")}</legend>
           <div className="flex flex-wrap gap-2">
             {DECLINE.map((k) => (
               <button
@@ -222,7 +225,7 @@ export function OwnerRequestCard({
                 type="button"
                 aria-pressed={reason === tr(k)}
                 onClick={() => setReason(tr(k))}
-                className={`min-h-11 rounded-chip border px-3 ${reason === tr(k) ? "border-teal-700 bg-teal-50" : "border-line-input"}`}
+                className={`min-h-11 rounded-chip border px-3 ${reason === tr(k) ? "border-ink bg-surface-subtle" : "border-line-input"}`}
               >
                 {tr(k)}
               </button>
@@ -267,7 +270,7 @@ export function OwnerRequestCard({
               <button
                 type="button"
                 disabled={!slot || pending}
-                className={`${btn} border border-teal-700 text-teal-700`}
+                className={`${btn} border border-ink text-ink`}
                 onClick={() => run({ do: "propose_visit", id: item.id, slotAt: slot })}
               >
                 {tr("owner.sendTime")}
@@ -278,7 +281,7 @@ export function OwnerRequestCard({
       )}
 
       {item.status === "accepted" && item.hold_expires_at && (
-        <p className="text-caption text-warn-text">
+        <p className="text-small text-warn-text">
           <Countdown
             until={item.hold_expires_at}
             locale={locale}
@@ -299,7 +302,7 @@ export function OwnerRequestCard({
           <button
             type="button"
             disabled={reference.trim().length < 3 || pending}
-            className={`${btn} bg-teal-700 text-ground`}
+            className={`${btn} bg-ink text-surface`}
             onClick={() => run({ do: "mark_paid", id: item.id, reference })}
           >
             {tr("owner.markPaid")}
@@ -328,7 +331,7 @@ export function OwnerRequestCard({
           <button
             type="button"
             disabled={!bed || pending}
-            className={`${btn} bg-teal-700 text-ground`}
+            className={`${btn} bg-ink text-surface`}
             onClick={() => run({ do: "accept_booking", id: item.id, bedId: bed })}
           >
             {tr("owner.acceptHold", {
@@ -340,7 +343,7 @@ export function OwnerRequestCard({
           <button
             type="button"
             disabled={pending}
-            className={`${btn} bg-teal-700 text-ground`}
+            className={`${btn} bg-ink text-surface`}
             onClick={() => run({ do: "confirm_visit", id: item.id })}
           >
             {tr("owner.confirmVisit")}

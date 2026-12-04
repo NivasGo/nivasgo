@@ -19,18 +19,18 @@ export default async function SimulatedPaymentPage({
 }) {
   const { reference } = await params;
   if (!/^ng_[0-9a-f]{24}$/.test(reference)) notFound();
-  const { data } = await simulatedOrder({ client: liveClient(), path: { reference } });
+  const { data } = await simulatedOrder({ client: await liveClient(), path: { reference } });
   if (!data) notFound();
   const locale = await getLocale();
   return (
-    <main id="main" className="mx-auto flex min-h-dvh max-w-[420px] flex-col gap-4 px-4 py-10">
-      <p className="rounded-card-sm bg-warn-bg p-3 text-caption text-warn-text">
+    <main id="main" className="mx-auto flex min-h-dvh max-w-[26.25rem] flex-col gap-4 px-4 py-10">
+      <p className="rounded-card bg-warn-bg p-3 text-small text-warn-text">
         {t(locale, "sim.note")}
       </p>
-      <h1 className="text-title font-bold">{t(locale, "sim.title")}</h1>
-      <div className="flex flex-col gap-1 rounded-card border border-line bg-ground p-5">
-        <span className="text-ink-600">{data.property}</span>
-        <b className="text-[28px]">{formatPaise(data.amount_paise)}</b>
+      <h1 className="type-h1">{t(locale, "sim.title")}</h1>
+      <div className="flex flex-col gap-1 rounded-card border border-line bg-surface p-5">
+        <span className="text-ink-muted">{data.property}</span>
+        <b className="type-h1">{formatPaise(data.amount_paise)}</b>
       </div>
       <SimulatedPay
         locale={locale}

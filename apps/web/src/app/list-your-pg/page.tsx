@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const cta =
-  "flex h-11 items-center self-start rounded-control bg-teal-700 px-5 font-semibold text-ground no-underline hover:text-ground";
+  "flex h-11 items-center self-start rounded-chip bg-ink px-5 font-semibold text-surface no-underline hover:text-surface hover:bg-ink-hover";
 
 /** Owner sign-up. Visitors log in first; existing owners and staff go to the console. */
 export default async function ListYourPgPage() {
@@ -38,7 +38,7 @@ export default async function ListYourPgPage() {
           </Link>
           <Link
             href="/owner/login?next=/list-your-pg"
-            className="flex h-11 items-center self-start rounded-control border border-line-input px-5 font-semibold text-ink-900 no-underline"
+            className="flex h-11 items-center self-start rounded-chip border border-line-input px-5 font-semibold text-ink no-underline"
           >
             {t(locale, "login")}
           </Link>
@@ -81,9 +81,9 @@ export default async function ListYourPgPage() {
 
   return (
     <PublicShell locale={locale} city={cityCookie}>
-      <div className="mx-auto flex max-w-[720px] flex-col gap-4 px-4 py-8 sm:px-6">
-        <h1 className="text-title font-bold">{t(locale, "ob.title")}</h1>
-        <p className="text-ink-700">{t(locale, "ob.intro")}</p>
+      <div className="mx-auto flex max-w-[45rem] flex-col gap-4 px-4 py-8 sm:px-6">
+        <h1 className="type-h1">{t(locale, "ob.title")}</h1>
+        <p className="text-ink-muted">{t(locale, "ob.intro")}</p>
         {body}
       </div>
     </PublicShell>

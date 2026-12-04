@@ -64,15 +64,15 @@ export function BottomNav({
   return (
     <nav
       aria-label={t(locale, "nav.main")}
-      className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-ground md:hidden"
+      className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-surface md:hidden print:hidden"
     >
       {tabs.map((tab) => (
         <Link
           key={tab.id}
           href={tab.href}
           aria-current={active === tab.id ? "page" : undefined}
-          className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] no-underline ${
-            active === tab.id ? "font-semibold text-teal-700" : "text-ink-600"
+          className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-label no-underline ${
+            active === tab.id ? "font-semibold text-ink" : "text-ink-muted"
           }`}
         >
           <svg

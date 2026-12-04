@@ -37,27 +37,73 @@ sizes and colours. Where a screen and this README disagree, this README wins.
 
 ## Tokens
 
+Source: `packages/ui-tokens/src/tokens.json` (generates the Tailwind theme for web/admin and the
+`tokens` object for mobile). CI (`scripts/ci/check-design-tokens.mjs`) fails on any hex/rgb colour,
+font size or font family written outside the tokens in apps/web, apps/admin and apps/mobile.
+
 | Token | Value | Use |
 |---|---|---|
-| `teal-700` (primary) | `#0F5C55` | Primary buttons, links, selected states |
-| `teal-50` | `#E8F1EF` | Selected chip, Verified badge background (text `#0B4540`) |
-| `teal-900` | `#0F2E2B` | Owner console sidebar |
-| `available` | `#1F7A45` text, `#1F8A4C` dot | "N beds available" |
-| `warn-bg` / `warn-text` | `#FDF3E4` / `#6B4206` | Bed held, payment due, expiring |
-| `marigold` | `#E8913A` | Progress, star ratings (fills only, never body text) |
-| `danger` | `#B42318` | Errors, expired, destructive |
-| `ink-900` / `ink-600` | `#1B1F24` / `#6B7078` | Body / secondary text |
-| `line` | `#ECEAE4` (borders) `#DEDBD3` (inputs) | Dividers, inputs |
-| `ground` | `#FFFFFF` pages, `#F7F6F2` list backgrounds | |
-| `authority-navy` | `#1F3A5F` | Authority portal chrome only |
-| `admin-ink` | `#16191E` | Admin sidebar only |
-| Radius | 8px controls, 10–12px cards, 999px chips | |
+| `ink` | `#0E2236` | Text, headings, primary buttons, footer background |
+| `ink-hover` | `#22405F` | Hover on ink buttons and links |
+| `ink-muted` | `#4C5666` | Secondary text (7.4:1 on white) |
+| `ink-subtle` | `#6A7280` | Captions, placeholders (large or non-essential text only) |
+| `accent` | `#E2583E` | Coral fills: logo step, small highlights. Never body text. |
+| `accent-text` | `#B63A22` | Coral text (type labels, step numbers) |
+| `available` / `available-bg` | `#1E7A46` / `#E8F3EC` | Only "beds available" / availability. Nothing else is green. |
+| `warn` / `warn-bg` / `warn-text` | `#B26A00` / `#FFF4E0` / `#8A5300` | Pending: amber border/dot on the pale background; text uses `warn-text` (amber `#B26A00` text is only 3.9:1 on `#FFF4E0`) |
+| `danger` / `danger-bg` | `#C62828` / `#FDECEA` | Errors only |
+| `surface` | `#FFFFFF` | Page background (no cream, no beige) |
+| `surface-subtle` | `#F5F6F8` | Bands and panels |
+| `line` | `#E6E7EA` | Borders, dividers |
+| `line-input` | `#8C939E` | Input borders (3:1 non-text contrast) |
+| `focus` | `#2D4BE0` | Focus ring, 2px, offset 2px |
+| `scrim`, `on-ink-muted`, `on-ink-line` | translucent | Photo overlays; text and dividers on ink |
+| Radius | 12 inputs and small cards (`control`, `card`) · 18 listing cards and photos (`photo`) · 24 panels (`panel`) · 28 hero (`hero`) · pill (`chip`) for buttons and chips only | |
+| Shadow | `shadow-float` = `0 14px 44px rgba(9,16,30,.16)` | Only the floating search bar and menus |
+
+The tests in `packages/ui-tokens/test` check every text pairing for 4.5:1 and input borders for 3:1.
 
 ## Type
 
-- **Inter** for everything; **Noto Sans Telugu** for Telugu (line-height 1.6).
-- Page title 22–30px/700 · section title 16–20px/700 · body **14px**/400 · caption 12px · never below 11px.
-- Prices bold, 15–22px. Weights: 400 / 500 / 600 / 700 only.
+- **Headings:** Anek Latin, weight 600, letter-spacing -0.01em, width 106–112% (`type-display`,
+  `type-h1`, `type-h2`, `type-h3`). Telugu headings: Anek Telugu.
+- **Body and UI:** Instrument Sans 400/500/600. Telugu body: Anek Telugu (line height 1.6).
+- All fonts are OFL (github.com/google/fonts), self-hosted: `packages/ui-tokens/fonts`
+  (licences in `fonts/src`), built by `scripts/build_fonts.py` (web WOFF2, mobile static TTFs).
+
+Sizes are **rem** (root 16px, never changed), so browser zoom and the OS text-size setting work. Headings
+and lead are **fluid**: they grow with the window between a phone floor and a cap, so a 1366×768 laptop
+(or 1920×1080 at Windows 125–150% scaling) gets a smaller hero than a 1920×1080 monitor. Line heights are
+unitless. The app uses the phone end of the scale (`app` in tokens.json) and follows the phone's font-size
+setting up to 1.3× (`TEXT_SCALING` on every Text and TextInput).
+
+| Role | Web size | ≈ phone · 1366×768 · 1920×1080 | Line height | App | Class |
+|---|---|---|---|---|---|
+| display (home hero only) | `min(clamp(2.125rem, 1.1rem + 2.6vw, 4rem), 6.4vh)` | 34 · 49 · 64 | 1.05, width 112% | 34/36 | `type-display` |
+| h1 (page titles) | `clamp(1.75rem, 1.2rem + 1.6vw, 2.75rem)` | 28 · 41 · 44 | 1.15 | 28/32 | `type-h1` |
+| h2 (sections) | `clamp(1.5rem, 1.1rem + 1.2vw, 2.125rem)` | 24 · 34 · 34 | 1.2, width 108% | 24/30 | `type-h2` |
+| h3 (card and panel titles) | `clamp(1.125rem, 1rem + 0.4vw, 1.375rem)` | 18 · 21.5 · 22 | 1.3, width 106% | 18/24 | `type-h3` |
+| lead | `clamp(1rem, 0.95rem + 0.3vw, 1.125rem)` | 16 · 18 · 18 | 1.55 | 16/25 | `text-lead` |
+| body | `1rem` | 16 | 1.5 | 16/24 | `text-body` |
+| small | `0.875rem` | 14 | 1.43 | 14/20 | `text-small` |
+| label | `0.8125rem`, weight 600 | 13 | 1.38 | 13/18 | `text-label` |
+
+- Never below 13px, never above 64px. No uppercase letter-spaced labels. Prices use tabular numbers (`tabular-nums`).
+- Owner console and admin page titles use `type-h2` (a 44px h1 next to a sidebar is too loud).
+- No px font sizes anywhere; Tailwind lengths are rem (CI: `scripts/ci/check-design-tokens.mjs`, rule
+  `px-length`; px only for border and focus-ring widths).
+
+## Brand (interim)
+
+The final logo comes from a brand designer later. Until then: an arched door with a keyhole standing on
+a coral step, plus "NivasGo" in Instrument Sans 700, 24px, -0.02em (outlined, so no font is needed).
+
+- Everything lives in `packages/ui-tokens/brand`: `mark.svg`, `mark-white.svg`, `lockup.svg`,
+  `lockup-white.svg`, and `build_brand.py`, which renders every derived file from them: the app icon
+  (1024, navy with the white mark at 62%), Android adaptive icon, splash (navy + white mark), web and
+  admin favicons (16/32 .ico, SVG, 180 apple-touch, 192/512 for the web manifest) and the app's lockup PNGs.
+- Lockup: mark 30px, 10px gap, name. On ink backgrounds mark and name are white; the step stays coral.
+- To swap the logo: replace the SVGs (or the mark path in `build_brand.py`) and rerun the script.
 
 ## Wording (mandatory — use exactly these)
 
@@ -72,6 +118,14 @@ sizes and colours. Where a screen and this README disagree, this README wins.
 | **Payments** (owner menu) | money |
 | **Bookings & visits** (tenant menu) | my requests |
 | **Resident** (owner side) | tenant (on owner screens) |
+| **Place to live**, **property**, **room**, **bed** (umbrella words) | PG / PGs as the umbrella word (only for the type itself: type labels, type pages) |
+| **Property owner** · **List your property** · **Your property** | PG owner · List your PG · Your PG |
+| **Move-in / Move-out** | tonight, stay the night, per night, check-in / check-out (not a hotel) |
+
+NivasGo lists **places to live**: PGs, hostels, co-living and student housing (more types later; the
+`property_types` table). Use a type name only where it is specific ("Hostel · Men" on a card, the
+/hostels/hyderabad page). "Who can stay" (women / men / anyone) is separate from the type. The i18n tests
+fail on "PG"/"PGs" outside type labels and type pages, and on hotel words.
 
 Status words:
 - Bed: Available · Held for booking · Occupied · On notice · Repair
@@ -94,7 +148,23 @@ Formats: ₹1,38,500 (Indian grouping) · "per bed / month" · "Wed, 2 Dec" · "
 
 ## Layout
 
+The UI fits the screen it is opened on. Everything below is a token in `tokens.json` (`layout`).
+
+- 8px grid. Page container (`page` utility): max 80rem, side padding `clamp(1rem, 4vw, 3.5rem)`.
+- Header (`h-header`): 3.5rem on phones, 4rem from 48rem wide, 4.5rem at ≥ 1440px wide **and** ≥ 900px tall.
+  The full nav shows from 80rem (the `nav:` variant); narrower screens get the menu button, so the nav
+  never wraps.
+- Gaps between page sections: `gap-section` = `clamp(2.5rem, 6vw, 4.5rem)`.
+- Home hero: `min-h-hero` = `clamp(26rem, 66vh, 37.5rem)` from 48rem wide, so the next section peeks above
+  the fold on a 1366×768 laptop. Below 48rem the hero is as tall as its content: the type chips scroll
+  sideways and the search stacks (Where full width; Who · Move in · Budget; a full-width Search button).
+- Card grids: `grid-cards` = `repeat(auto-fill, minmax(17rem, 1fr))` (1 column on phones, 2 on tablets,
+  3–4 on wide screens); `grid-cards-fit` stretches a short row (the home page's 3 cards).
 - Phone 360–767: one column, bottom navigation (Home · Search · Bookings · Account), sticky action bar.
-- Tablet 768–1279: two columns; owner sidebar collapses to icons.
-- Desktop ≥1280: 1200–1240px container; search = left filters + list (map behind a button);
-  listing = content + sticky booking card (340px).
+- Tablet 768–1279: two columns; owner sidebar collapses to the top bar.
+- Desktop ≥1280: search = left filters + list (map behind a button); listing = content + sticky
+  booking card. Owner console and admin: left sidebar, content max 75rem.
+- Tested sizes (`packages/e2e/tests/layout.spec.ts`, home, search, listing, log in, sign up, owner
+  dashboard, admin): 360×800, 390×844, 412×915, 768×1024, 1024×768, 1280×720, 1366×768, 1536×864,
+  1440×900, 1920×1080. It fails on horizontal scrolling, text below 13px or above 64px, tap targets under
+  44px on phones, a hero over 70% of a laptop screen, and a header nav that wraps.

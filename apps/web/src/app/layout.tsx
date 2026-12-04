@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { inter, notoTelugu } from "@/lib/fonts";
+import { tokens } from "@nivasgo/ui-tokens";
 import { getLocale } from "@/lib/locale";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -16,13 +16,17 @@ export function generateMetadata(): Metadata {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#0F5C55", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = {
+  themeColor: tokens.color.ink,
+  width: "device-width",
+  initialScale: 1,
+};
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await getLocale();
   return (
-    <html lang={locale} className={`${inter.variable} ${notoTelugu.variable}`}>
-      <body className="min-h-dvh bg-ground antialiased">{children}</body>
+    <html lang={locale}>
+      <body className="min-h-dvh bg-surface antialiased">{children}</body>
     </html>
   );
 }

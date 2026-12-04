@@ -3,7 +3,7 @@ import { t } from "@nivasgo/i18n";
 import { hasRole } from "@nivasgo/web-session";
 import { setFlagAction } from "@/app/actions";
 import { AdminShell } from "@/components/AdminShell";
-import { Card, ReasonForm, when } from "@/components/ui";
+import { Card, ReasonForm, when, StatusPill } from "@/components/ui";
 import { adminPage, errorCode } from "@/lib/admin";
 
 /** Platform-wide switches. Everyone on the team can see them; only platform admins change them. */
@@ -24,7 +24,7 @@ export default async function FlagsPage({
       title={t(locale, "admin.nav.flags")}
       error={errorCode((await searchParams).error)}
     >
-      <p className="text-caption text-ink-600">{t(locale, "admin.flags.help")}</p>
+      <p className="text-small text-ink-muted">{t(locale, "admin.flags.help")}</p>
       {!data && <p role="alert">{t(locale, "search.error")}</p>}
       <ul className="flex flex-col gap-3">
         {(data ?? []).map((f) => (
@@ -32,16 +32,12 @@ export default async function FlagsPage({
             <Card>
               <p className="flex flex-wrap items-center gap-2 font-semibold">
                 <span className="font-mono">{f.key}</span>
-                <span
-                  className={`rounded-chip px-2 text-caption ${
-                    f.enabled ? "bg-teal-50 text-teal-800" : "bg-warn-bg text-warn-text"
-                  }`}
-                >
+                <StatusPill tone={f.enabled ? "neutral" : "pending"}>
                   {t(locale, f.enabled ? "admin.flags.on" : "admin.flags.off")}
-                </span>
+                </StatusPill>
               </p>
               <p>{f.description}</p>
-              <p className="text-caption text-ink-600">
+              <p className="text-small text-ink-muted">
                 {t(locale, "admin.flags.changed", { when: when(f.updated_at) })}
               </p>
               {canChange && (

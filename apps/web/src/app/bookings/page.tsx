@@ -89,15 +89,15 @@ function Outcome({ locale, item }: { locale: Locale; item: Item }) {
     );
   if (item.status === "cancelled" && item.cancel_reason)
     return (
-      <p className="text-ink-700">
+      <p className="text-ink-muted">
         {t(locale, "request.cancelled", { reason: item.cancel_reason })}
       </p>
     );
   if (item.status === "expired")
-    return <p className="text-ink-700">{t(locale, "request.expired")}</p>;
+    return <p className="text-ink-muted">{t(locale, "request.expired")}</p>;
   if (item.status === "requested")
     return (
-      <p className="text-ink-700">
+      <p className="text-ink-muted">
         {t(locale, "request.replyBy", { when: when(item.respond_by) })}
       </p>
     );
@@ -110,7 +110,7 @@ function ContactBlock({ locale, item }: { locale: Locale; item: Item }) {
   return (
     <section
       aria-label={t(locale, "contact.title")}
-      className="flex flex-col gap-2 rounded-card-sm border border-line p-4"
+      className="flex flex-col gap-2 rounded-card border border-line p-4"
     >
       <b>{t(locale, "contact.title")}</b>
       <span>{item.contact.address}</span>
@@ -119,13 +119,13 @@ function ContactBlock({ locale, item }: { locale: Locale; item: Item }) {
           href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.contact.address)}`}
           target="_blank"
           rel="noreferrer"
-          className="flex h-11 items-center rounded-control border border-line-input px-4 text-ink-900 no-underline"
+          className="flex h-11 items-center rounded-chip border border-line-input px-4 text-ink no-underline"
         >
           {t(locale, "contact.directions")}
         </a>
         <a
           href={`tel:${item.contact.phone}`}
-          className="flex h-11 items-center rounded-control border border-line-input px-4 text-ink-900 no-underline"
+          className="flex h-11 items-center rounded-chip border border-line-input px-4 text-ink no-underline"
         >
           {t(locale, "contact.call")}
         </a>
@@ -133,7 +133,7 @@ function ContactBlock({ locale, item }: { locale: Locale; item: Item }) {
           href={`https://wa.me/${digits}`}
           target="_blank"
           rel="noreferrer"
-          className="flex h-11 items-center rounded-control border border-line-input px-4 text-ink-900 no-underline"
+          className="flex h-11 items-center rounded-chip border border-line-input px-4 text-ink no-underline"
         >
           {t(locale, "contact.whatsapp")}
         </a>
@@ -187,11 +187,11 @@ function BookingSteps({ locale, b }: { locale: Locale; b: TenantBooking }) {
         <li key={i} className="flex items-start gap-3">
           <span
             aria-hidden
-            className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-caption ${
+            className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-small ${
               s.done
-                ? "bg-teal-700 text-ground"
+                ? "bg-ink text-surface"
                 : s.current
-                  ? "border-2 border-marigold"
+                  ? "border-2 border-accent"
                   : "border-2 border-line-input"
             }`}
           >
@@ -199,7 +199,7 @@ function BookingSteps({ locale, b }: { locale: Locale; b: TenantBooking }) {
           </span>
           <span>
             <b className={s.current ? "font-semibold" : "font-medium"}>{s.text}</b>
-            {s.at && <span className="text-ink-600"> · {when(s.at)}</span>}
+            {s.at && <span className="text-ink-muted"> · {when(s.at)}</span>}
             {s.extra}
           </span>
         </li>
@@ -214,7 +214,7 @@ function Disputes({ locale, item, disputes }: { locale: Locale; item: Item; disp
   return (
     <div className="flex flex-col gap-2">
       {mine.map((d) => (
-        <div key={d.id} className="rounded-card-sm bg-ground-muted p-3 text-caption">
+        <div key={d.id} className="rounded-card bg-surface-subtle p-3 text-small">
           <b>
             {t(locale, "dispute.reported", {
               kind: t(locale, `dispute.kind.${d.kind}` as MessageKey),
@@ -240,28 +240,31 @@ function Detail({ locale, item, disputes }: { locale: Locale; item: Item; disput
   return (
     <section
       aria-label={item.listing.name}
-      className="flex flex-col gap-4 rounded-card border border-line bg-ground p-5"
+      className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5"
     >
       <div className="flex items-start gap-3">
-        <div className="size-16 shrink-0 overflow-hidden rounded-control bg-photo-placeholder">
+        <div className="size-16 shrink-0 overflow-hidden rounded-control bg-surface-subtle">
           {item.listing.cover_photo_url && (
             // eslint-disable-next-line @next/next/no-img-element -- CDN WebP
             <img src={item.listing.cover_photo_url} alt="" className="size-full object-cover" />
           )}
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
-          <b className="text-[16px]">{item.listing.name}</b>
-          <span className="text-caption text-ink-600">
+          <b className="text-body">{item.listing.name}</b>
+          <span className="text-small text-ink-muted">
             {item.kind === "booking" && item.bed
               ? `${t(locale, "owner.bedOption", { room: item.bed.room_label, bed: item.bed.bed_label })} · `
               : ""}
             {summary(locale, item)}
             {item.kind === "booking" && ` · ${formatPaise(item.rent_paise)}`}
           </span>
+          <span className="text-small text-ink-muted tabular-nums">
+            {t(locale, "ref.label", { ref: item.ref })}
+          </span>
         </div>
         <Link
           href={`/listing/${item.listing.slug}`}
-          className="flex min-h-11 items-center text-caption"
+          className="flex min-h-11 items-center text-small"
         >
           {t(locale, "bookings.viewListing")}
         </Link>
@@ -274,7 +277,7 @@ function Detail({ locale, item, disputes }: { locale: Locale; item: Item; disput
       <Outcome locale={locale} item={item} />
 
       {item.kind === "booking" && item.status === "accepted" && item.hold_expires_at && (
-        <div className="flex flex-col gap-1 rounded-card-sm bg-warn-bg p-4 text-warn-text">
+        <div className="flex flex-col gap-1 rounded-card bg-warn-bg p-4 text-warn-text">
           <b>
             <Countdown until={item.hold_expires_at} locale={locale} labelKey="bookings.heldLeft" />
           </b>
@@ -286,9 +289,9 @@ function Detail({ locale, item, disputes }: { locale: Locale; item: Item; disput
                 })}
                 start={payBookingAction.bind(null, item.id)}
                 locale={locale}
-                className="flex h-11 items-center justify-center self-start rounded-control bg-teal-700 px-5 font-semibold text-ground"
+                className="flex h-11 items-center justify-center self-start rounded-chip bg-ink px-5 font-semibold text-surface hover:bg-ink-hover"
               />
-              <span className="text-caption">{t(locale, "bookings.payOnlineNote")}</span>
+              <span className="text-small">{t(locale, "bookings.payOnlineNote")}</span>
             </>
           ) : (
             <span>
@@ -298,7 +301,7 @@ function Detail({ locale, item, disputes }: { locale: Locale; item: Item; disput
         </div>
       )}
       {item.kind === "booking" && item.payment_status && (
-        <p className={item.payment_status === "paid" ? "text-available" : "text-ink-700"}>
+        <p className={item.payment_status === "paid" ? "text-available" : "text-ink-muted"}>
           {t(
             locale,
             item.payment_status === "paid"
@@ -308,19 +311,25 @@ function Detail({ locale, item, disputes }: { locale: Locale; item: Item; disput
                 : "bookings.refunding",
             { amount: formatPaise(item.booking_amount_paise) },
           )}
+          {item.payment_ref && (
+            <span className="block text-small text-ink-muted tabular-nums">
+              {t(locale, "ref.payment", { ref: item.payment_ref })}
+              {item.refund_ref && ` · ${t(locale, "ref.refund", { ref: item.refund_ref })}`}
+            </span>
+          )}
         </p>
       )}
 
       {item.kind === "visit" && item.status === "new_time_proposed" && (
         <div className="flex flex-col gap-2">
-          <span className="text-ink-700">
+          <span className="text-ink-muted">
             {t(locale, "visit.youAsked", { when: when(item.slot_at) })}
           </span>
           <div className="flex flex-wrap gap-2">
             <AcceptTimeButton id={item.id} locale={locale} />
             <Link
               href={`/listing/${item.listing.slug}/request?reschedule=${item.id}`}
-              className="flex h-11 items-center rounded-control border border-line-input px-4 text-ink-900 no-underline"
+              className="flex h-11 items-center rounded-chip border border-line-input px-4 text-ink no-underline"
             >
               {t(locale, "visit.pickAnother")}
             </Link>
@@ -343,14 +352,20 @@ function Detail({ locale, item, disputes }: { locale: Locale; item: Item; disput
 export default async function BookingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ id?: string; sent?: string }>;
+  searchParams: Promise<{ ref?: string; id?: string; sent?: string }>;
 }) {
   const locale = await getLocale();
   const city = await getCity();
-  const { id, sent } = await searchParams;
+  const { ref: rawRef, id, sent } = await searchParams;
+  // Links in SMS/email point here with the readable reference (BK-/VS-); older ones with the id.
+  const ref = rawRef && /^(BK|VS)-[2-9A-HJ-NP-Z]{6}$/.test(rawRef) ? rawRef : undefined;
   if (!(await currentUser(WEB_SESSION))) {
-    // Links in SMS/email point here with the request id; it survives the login.
-    const back = id && /^[0-9a-f-]{36}$/i.test(id) ? `/bookings?id=${id}` : "/bookings";
+    // The reference survives the login.
+    const back = ref
+      ? `/bookings?ref=${ref}`
+      : id && /^[0-9a-f-]{36}$/i.test(id)
+        ? `/bookings?id=${id}`
+        : "/bookings";
     redirect(`/login?next=${encodeURIComponent(back)}`);
   }
   const client = await sessionClient(WEB_SESSION);
@@ -364,14 +379,14 @@ export default async function BookingsPage({
     ...(visits.data?.items ?? []).map((v) => ({ kind: "visit" as const, ...v })),
     ...(bookings.data?.items ?? []).map((b) => ({ kind: "booking" as const, ...b })),
   ].sort((a, b) => b.created_at.localeCompare(a.created_at));
-  const selected = items.find((i) => i.id === id) ?? items[0];
+  const selected = items.find((i) => (ref ? i.ref === ref : i.id === id)) ?? items[0];
 
   return (
     <PublicShell locale={locale} city={city} tab="bookings" muted>
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 py-6 sm:px-6">
-        <h1 className="text-title font-bold">{t(locale, "bookingsAndVisits")}</h1>
+      <div className="mx-auto flex max-w-[75rem] flex-col gap-4 px-4 py-6 sm:px-6">
+        <h1 className="type-h1">{t(locale, "bookingsAndVisits")}</h1>
         {sent && (
-          <p role="status" className="rounded-card-sm bg-teal-50 p-3 text-teal-800">
+          <p role="status" className="rounded-card bg-surface-subtle p-3 text-ink-hover">
             {t(locale, "request.sent")}
           </p>
         )}
@@ -380,7 +395,7 @@ export default async function BookingsPage({
             {errorMessage(locale, "network_error")}
           </p>
         ) : items.length === 0 ? (
-          <p className="text-ink-700">
+          <p className="text-ink-muted">
             {t(locale, "bookings.empty")}{" "}
             <Link href={`/search?city=${city}`}>{t(locale, "search")}</Link>
           </p>
@@ -388,27 +403,28 @@ export default async function BookingsPage({
           <div className="flex flex-col gap-4 md:flex-row md:items-start">
             <nav
               aria-label={t(locale, "bookingsAndVisits")}
-              className="flex flex-col gap-2 md:w-[360px]"
+              className="flex flex-col gap-2 md:w-[22.5rem]"
             >
               {items.map((item) => (
                 <Link
                   key={item.id}
-                  href={`/bookings?id=${item.id}`}
+                  href={`/bookings?ref=${item.ref}`}
                   aria-current={item.id === selected?.id ? "true" : undefined}
-                  className={`flex flex-col gap-1 rounded-card-sm border bg-ground p-3 text-ink-900 no-underline ${
-                    item.id === selected?.id ? "border-teal-700" : "border-line"
+                  className={`flex flex-col gap-1 rounded-card border bg-surface p-3 text-ink no-underline ${
+                    item.id === selected?.id ? "border-ink" : "border-line"
                   }`}
                 >
-                  <span className="flex gap-2 text-[11px] font-bold uppercase tracking-wide">
-                    <span className="text-ink-600">
+                  <span className="flex gap-2 text-label">
+                    <span className="text-ink-muted">
                       {t(locale, `request.kind.${item.kind}` as MessageKey)}
                     </span>
-                    <span className={OPEN.includes(item.status) ? "text-teal-700" : "text-ink-600"}>
+                    <span className={OPEN.includes(item.status) ? "text-ink" : "text-ink-muted"}>
                       {statusLabel(locale, item)}
                     </span>
                   </span>
                   <b>{item.listing.name}</b>
-                  <span className="text-caption text-ink-600">{summary(locale, item)}</span>
+                  <span className="text-small text-ink-muted">{summary(locale, item)}</span>
+                  <span className="text-small text-ink-muted tabular-nums">{item.ref}</span>
                 </Link>
               ))}
             </nav>

@@ -7,7 +7,18 @@ import {
   setUserActiveAction,
 } from "@/app/actions";
 import { AdminShell } from "@/components/AdminShell";
-import { Card, Empty, Pager, ReasonForm, Tabs, btn, input, when, withQuery } from "@/components/ui";
+import {
+  Card,
+  Empty,
+  Pager,
+  ReasonForm,
+  Tabs,
+  btn,
+  input,
+  when,
+  withQuery,
+  StatusPill,
+} from "@/components/ui";
 import { adminPage, errorCode } from "@/lib/admin";
 
 function normalize(phone: string): string | null {
@@ -71,7 +82,7 @@ export default async function UsersPage({
             text: `admin.usr.req.${s}`,
           }))}
         />
-        <p className="text-caption text-ink-600">{t(locale, "admin.usr.erasureHelp")}</p>
+        <p className="text-small text-ink-muted">{t(locale, "admin.usr.erasureHelp")}</p>
         {!data && <p role="alert">{t(locale, "search.error")}</p>}
         {data && items.length === 0 && <Empty locale={locale} />}
         <ul className="flex flex-col gap-3">
@@ -85,22 +96,22 @@ export default async function UsersPage({
                     <span className="ml-2 text-danger">{t(locale, "admin.usr.overdue")}</span>
                   )}
                 </p>
-                <p className="text-caption text-ink-600">
+                <p className="text-small text-ink-muted">
                   {when(r.requested_at)} ·{" "}
                   <a href={withQuery("/audit", { entity: "user", entity_id: r.user_id })}>
                     {t(locale, "admin.usr.history")}
                   </a>
                 </p>
                 {r.channel === "outside" && (
-                  <p className="text-caption">
+                  <p className="text-small">
                     {t(locale, "admin.usr.outside")} · {t(locale, "admin.usr.identityShown")}{" "}
                     {r.identity_check}
                   </p>
                 )}
                 {r.reason && <p>“{r.reason}”</p>}
-                {r.outcome && <p className="rounded-card-sm bg-ground-muted p-3">{r.outcome}</p>}
+                {r.outcome && <p className="rounded-card bg-surface-subtle p-3">{r.outcome}</p>}
                 {r.blockers.length > 0 && (
-                  <p className="rounded-card-sm bg-warn-bg p-3 text-warn-text">
+                  <p className="rounded-card bg-warn-bg p-3 text-warn-text">
                     {t(locale, "admin.usr.blockedBy")}{" "}
                     {r.blockers
                       .map((b) => t(locale, `admin.usr.blocker.${b}` as MessageKey))
@@ -188,19 +199,21 @@ export default async function UsersPage({
           {t(locale, "admin.find")}
         </button>
       </form>
-      <p className="text-caption text-ink-600">{t(locale, "admin.usr.lookupHelp")}</p>
+      <p className="text-small text-ink-muted">{t(locale, "admin.usr.lookupHelp")}</p>
       {found && found.length === 0 && <p>{t(locale, "admin.usr.none")}</p>}
       {found?.map((u) => (
         <Card key={u.id}>
           <p className="font-semibold">
             {u.name ?? t(locale, "admin.usr.noName")} · {u.phone ?? "—"}
             {!u.active && (
-              <span className="ml-2 rounded-chip bg-warn-bg px-2 text-caption text-warn-text">
-                {t(locale, u.erased_at ? "admin.usr.erased" : "admin.usr.blocked")}
+              <span className="ml-2 align-middle">
+                <StatusPill tone={u.erased_at ? "neutral" : "issue"}>
+                  {t(locale, u.erased_at ? "admin.usr.erased" : "admin.usr.blocked")}
+                </StatusPill>
               </span>
             )}
           </p>
-          <p className="text-caption text-ink-600">
+          <p className="text-small text-ink-muted">
             {u.roles.join(", ") || "—"} ·{" "}
             {t(locale, "admin.usr.counts", {
               bookings: u.bookings,
@@ -215,7 +228,7 @@ export default async function UsersPage({
               className="flex flex-col gap-2"
             >
               <p className="font-semibold">{t(locale, "admin.usr.recordTitle")}</p>
-              <p className="text-caption text-ink-600">{t(locale, "admin.usr.recordHelp")}</p>
+              <p className="text-small text-ink-muted">{t(locale, "admin.usr.recordHelp")}</p>
               <label className="flex flex-col gap-1">
                 {t(locale, "admin.usr.recordKind")}
                 <select name="kind" className={input} defaultValue="export">

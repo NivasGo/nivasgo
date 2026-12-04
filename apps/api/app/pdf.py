@@ -14,19 +14,19 @@ IST = ZoneInfo("Asia/Kolkata")
 CSS = """
 @page { size: A4 landscape; margin: 14mm 12mm 16mm;
         @bottom-left { content: element(footer); } @bottom-right { content: counter(page) " / " counter(pages);
-        font: 8pt 'Noto Sans', 'Noto Sans Telugu', sans-serif; color: #6B7078; } }
-body { font: 9pt/1.4 'Noto Sans', 'Noto Sans Telugu', sans-serif; color: #1B1F24; }
+        font: 8pt 'Noto Sans', 'Noto Sans Telugu', sans-serif; color: #4C5666; } }
+body { font: 9pt/1.4 'Noto Sans', 'Noto Sans Telugu', sans-serif; color: #0E2236; }
 h1 { font-size: 15pt; margin: 0 0 2mm; }
-.sub { color: #4A4F57; margin-bottom: 5mm; }
+.sub { color: #4C5666; margin-bottom: 5mm; }
 table { width: 100%; border-collapse: collapse; }
-th { background: #F7F6F2; text-align: left; font-weight: 600; }
-th, td { border: 0.5pt solid #DEDBD3; padding: 1.6mm 2mm; vertical-align: top; }
+th { background: #F5F6F8; text-align: left; font-weight: 600; }
+th, td { border: 0.5pt solid #E6E7EA; padding: 1.6mm 2mm; vertical-align: top; }
 td.num, th.num { text-align: right; white-space: nowrap; }
-tr.total td { font-weight: 700; background: #F7F6F2; }
-footer { position: running(footer); font-size: 8pt; color: #6B7078; }
+tr.total td { font-weight: 700; background: #F5F6F8; }
+footer { position: running(footer); font-size: 8pt; color: #4C5666; }
 .wm { position: fixed; top: 38%; left: -10mm; right: -10mm; text-align: center; transform: rotate(-24deg);
-      font-size: 22pt; font-weight: 700; color: rgba(180, 35, 24, 0.16); line-height: 1.3; }
-.wm-line { color: #B42318; font-weight: 600; margin-bottom: 3mm; }
+      font-size: 22pt; font-weight: 700; color: rgba(198, 40, 40, 0.16); line-height: 1.3; }
+.wm-line { color: #C62828; font-weight: 600; margin-bottom: 3mm; }
 """
 
 
@@ -71,14 +71,14 @@ def generated_line(language: str, who: str) -> str:
 
 DOC_CSS = """
 @page { size: A5; margin: 14mm 12mm; }
-body { font: 10pt/1.45 'Noto Sans', 'Noto Sans Telugu', sans-serif; color: #1B1F24; }
+body { font: 10pt/1.45 'Noto Sans', 'Noto Sans Telugu', sans-serif; color: #0E2236; }
 h1 { font-size: 16pt; margin: 0 0 4mm; }
 table { width: 100%; border-collapse: collapse; margin-bottom: 5mm; }
-th { text-align: left; font-weight: 600; color: #4A4F57; width: 38%; }
-th, td { padding: 1.4mm 0; vertical-align: top; border-bottom: 0.5pt solid #DEDBD3; }
+th { text-align: left; font-weight: 600; color: #4C5666; width: 38%; }
+th, td { padding: 1.4mm 0; vertical-align: top; border-bottom: 0.5pt solid #E6E7EA; }
 td.num { text-align: right; white-space: nowrap; }
-tr.total td, tr.total th { font-weight: 700; color: #1B1F24; border-bottom: none; }
-.note { color: #6B7078; font-size: 8pt; }
+tr.total td, tr.total th { font-weight: 700; color: #0E2236; border-bottom: none; }
+.note { color: #4C5666; font-size: 8pt; }
 """
 
 

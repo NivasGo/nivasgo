@@ -21,14 +21,14 @@ export function ReportProblem({ locale, bookingId }: { locale: Locale; bookingId
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex min-h-11 items-center self-start text-caption underline"
+        className="flex min-h-11 items-center self-start text-small underline"
       >
         {t(locale, "dispute.report")}
       </button>
     );
   return (
     <form
-      className="flex flex-col gap-3 rounded-card-sm border border-line p-4"
+      className="flex flex-col gap-3 rounded-card border border-line p-4"
       onSubmit={(e) => {
         e.preventDefault();
         if (!ready) return;
@@ -45,7 +45,7 @@ export function ReportProblem({ locale, bookingId }: { locale: Locale; bookingId
         <select
           value={kind}
           onChange={(e) => setKind(e.target.value as Kind)}
-          className="h-11 rounded-control border border-line-input bg-ground px-3"
+          className="h-11 rounded-control border border-line-input bg-surface px-3"
         >
           {KINDS.map((k) => (
             <option key={k} value={k}>
@@ -63,7 +63,7 @@ export function ReportProblem({ locale, bookingId }: { locale: Locale; bookingId
           onChange={(e) => setText(e.target.value)}
           className="rounded-control border border-line-input p-3"
         />
-        <span className="text-caption text-ink-600">{t(locale, "dispute.help")}</span>
+        <span className="text-small text-ink-muted">{t(locale, "dispute.help")}</span>
       </label>
       {error && (
         <p role="alert" className="text-danger">
@@ -74,14 +74,14 @@ export function ReportProblem({ locale, bookingId }: { locale: Locale; bookingId
         <button
           type="submit"
           disabled={!ready || pending}
-          className="flex h-11 items-center rounded-control bg-teal-700 px-4 font-semibold text-ground disabled:opacity-60"
+          className="flex h-11 items-center rounded-chip bg-ink px-4 font-semibold text-surface disabled:opacity-60 hover:bg-ink-hover"
         >
           {t(locale, "dispute.send")}
         </button>
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="flex h-11 items-center rounded-control border border-line-input px-4"
+          className="flex h-11 items-center rounded-chip border border-line-input px-4"
         >
           {t(locale, "dispute.close")}
         </button>

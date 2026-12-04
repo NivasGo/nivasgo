@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { en, formatDate, formatPaise, formatTime, t, te } from "../src";
+import { en, formatDate, formatPaise, formatTime, hi, locales, t, te } from "../src";
 import { renderReviewFile } from "../scripts/review-file";
 
 describe("wording table (docs/design/README.md)", () => {
@@ -32,10 +32,46 @@ describe("wording table (docs/design/README.md)", () => {
       /\bdues\b/i,
       /my requests/i,
       /\bmoney\b/i,
+      // Not a hotel (docs/design/README.md glossary): Move-in / Move-out, never nights.
+      /\btonight\b/i,
+      /stay the night/i,
+      /\bper night\b/i,
     ];
     for (const [key, value] of Object.entries(en)) {
       for (const re of banned) expect(value, `${key}: "${value}"`).not.toMatch(re);
     }
+  });
+
+  it("uses PG only as a type name (umbrella words: place to live, property, room, bed)", () => {
+    // Type labels and type pages name the type on purpose. The legal texts use the umbrella words too
+    // (wording-only change, marked for counsel review in docs/legal/counsel-review.md).
+    // home.hero.lead (app) and home.band.lead (web) list the types on purpose ("PGs, hostels, co-living and student housing").
+    const exempt = /^(kind|kinds|typepage)\.|^home\.(hero|band)\.lead$/;
+    for (const [lang, strings] of [
+      ["en", en],
+      ["te", te],
+    ] as const) {
+      for (const [key, value] of Object.entries(strings)) {
+        if (exempt.test(key)) continue;
+        expect(value, `${lang} ${key}: "${value}"`).not.toMatch(/\bPGs?\b|PGలు|పీజీ/);
+      }
+    }
+  });
+
+  it("the PG check catches a planted umbrella use (canary)", () => {
+    expect("List your PG").toMatch(/\bPGs?\b|PGలు|పీజీ/);
+    expect("మీ PGలు").toMatch(/\bPGs?\b|PGలు|పీజీ/);
+  });
+
+  it("Hindi is partial: only known keys, the same {placeholders}, English for the rest", () => {
+    const vars = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+    for (const [key, value] of Object.entries(hi)) {
+      expect(key in en, key).toBe(true);
+      expect(vars(value!), key).toEqual(vars(en[key as keyof typeof en]));
+    }
+    expect(t("hi", "header.findPlace")).toBe("जगह खोजें");
+    expect(t("hi", "scheduleVisit")).toBe(en.scheduleVisit); // not translated yet: English
+    expect(locales).toEqual(["en", "te", "hi"]);
   });
 
   it("has Telugu for every English key", () => {
@@ -56,6 +92,11 @@ describe("formats", () => {
     expect(formatPaise(13850000)).toBe("₹1,38,500");
     expect(formatPaise(750000)).toBe("₹7,500");
     expect(() => formatPaise(10.5)).toThrow();
+    // Whole rupees on screen (MONEY-WORDS.md): never "₹7,500.50".
+    expect(formatPaise(750050)).toBe("₹7,501");
+    expect(formatPaise(750049)).toBe("₹7,500");
+    expect(formatPaise(-750050)).toBe("-₹7,501");
+    expect(formatPaise(0)).toBe("₹0");
   });
   it("formats dates and times in IST", () => {
     const d = new Date("2026-12-02T12:30:00Z"); // 6:00 PM IST

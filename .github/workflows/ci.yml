@@ -91,6 +91,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
+      - name: Design tokens only (no colours, font sizes or fonts outside packages/ui-tokens; canary first)
+        run: node scripts/ci/check-design-tokens.mjs --self-test && node scripts/ci/check-design-tokens.mjs
       - name: Lint, typecheck, test
         run: >-
           pnpm turbo run lint typecheck test
@@ -142,9 +144,25 @@ jobs:
         run: pnpm turbo run build --filter=@nivasgo/web --filter=@nivasgo/admin
       - name: Playwright (starts both apps with their standalone servers, as in the Docker images)
         run: pnpm e2e
+      - name: Lighthouse accessibility of the public pages (report only, target 95; see the job summary)
+        continue-on-error: true
+        run: |
+          pnpm --filter @nivasgo/web start > /tmp/web.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3100/login > /dev/null && break; sleep 2; done
+          export CHROME_PATH=$(cd packages/e2e && node -e "console.log(require('playwright').chromium.executablePath())")
+          node scripts/ci/lighthouse-a11y.mjs http://localhost:3100
       - name: Stack logs (metadata only; OTP codes and tokens are never logged)
         if: failure()
         run: docker compose -f infra/docker-compose.yml logs --no-color --tail 200 api worker
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          # Every screenshot the specs take (packages/e2e/tests/helpers.ts: screenshot), each named ci-*.jpg: the
+          # screenshots docs and PR descriptions link to (PLAYBOOK H1; docs/screenshots/README.md).
+          name: ci-screenshots
+          path: packages/e2e/screenshots
+          if-no-files-found: warn
+          retention-days: 90
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
@@ -152,6 +170,52 @@ jobs:
           name: ci-playwright-report
           path: packages/e2e/playwright-report
           retention-days: 7
+
+  # The stack the way .railway/railway.ts runs it (docs/PLAYBOOK.md rule 35; docs/runbooks/railway-deploy.md):
+  # Railway's Postgres image + PostGIS with no init script, migrations as a pre-deploy step, API, worker and
+  # ClamAV as separate services, web and admin as standalone servers with read-only filesystems, and the
+  # Cloudflare origin secret switched on. Then the post-deploy smoke test against it.
+  railway:
+    name: Railway-shaped stack (ci-railway)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: A throwaway origin secret for this run (web and admin answer 403 without it, as behind Cloudflare)
+        run: |
+          secret=$(openssl rand -hex 24)
+          echo "::add-mask::$secret"
+          echo "ORIGIN_SHARED_SECRET=$secret" >> "$GITHUB_ENV"
+      - name: Build, migrate (pre-deploy), seed and wait for every service (scripts/local-stack.mjs limits)
+        run: node scripts/local-stack.mjs up
+      - name: Migrations ran as their own step and exited 0
+        run: |
+          test "$(docker compose -f infra/docker-compose.railway.yml ps -a --format '{{.State}} {{.ExitCode}}' migrate)" = "exited 0"
+      - name: Around Cloudflare (no origin secret) web and admin answer 403; their health checks still answer
+        run: |
+          for url in http://localhost:3200/login http://localhost:3201/login; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$url"); echo "$url $code"; test "$code" = 403
+          done
+          for url in http://localhost:3200/healthz http://localhost:3201/healthz; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$url"); echo "$url $code"; test "$code" = 200
+          done
+      - name: Post-deploy smoke test (scripts/smoke.mjs), as Cloudflare would send it
+        env:
+          API_URL: http://localhost:8200
+          WEB_URL: http://localhost:3200
+          ADMIN_URL: http://localhost:3201
+          SMOKE_ENV: staging
+          ORIGIN_AUTH: ${{ env.ORIGIN_SHARED_SECRET }}
+        run: node scripts/smoke.mjs
+      - name: Stack logs (metadata only; OTP codes and tokens are never logged)
+        if: failure()
+        run: docker compose -f infra/docker-compose.railway.yml logs --no-color --tail 100 migrate api worker web admin
+      - name: Tear down
+        if: always()
+        run: docker compose -f infra/docker-compose.railway.yml --profile tools down -v --remove-orphans
 
   mobile:
     name: Mobile (typecheck, lint)
@@ -177,6 +241,14 @@ jobs:
         run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
       - name: Secret scan canary (planted fake AWS key and JWT must be caught; PLAYBOOK 34)
         run: scripts/ci/gitleaks-canary.sh ghcr.io/gitleaks/gitleaks:v8.30.1
+      - name: Semgrep canaries (every planted finding in apps/api/semgrep/nivasgo.py must be caught; PLAYBOOK 34)
+        run: docker run --rm -v "$PWD/apps/api:/src" -w /src semgrep/semgrep:1.187.0 semgrep --test --config semgrep/nivasgo.yml semgrep/nivasgo.py
+      - name: Semgrep (shell=True, pickle, SQL built with string formatting, routes without an access policy)
+        run: docker run --rm -v "$PWD/apps/api:/src" -w /src semgrep/semgrep:1.187.0 semgrep scan --config semgrep/nivasgo.yml --metrics=off --error app jobs scripts
+      - name: Line endings (LF in the repository except Windows scripts; PLAYBOOK 9, .gitattributes)
+        run: |
+          crlf=$(git ls-files --eol | awk '$1 == "i/crlf" && $NF !~ /\.(ps1|cmd|bat)$/ {print $NF}')
+          if [ -n "$crlf" ]; then echo "CRLF line endings in: $crlf"; exit 1; fi
       - uses: astral-sh/setup-uv@v10.4.0
         with:
           version: ${{ env.UV_VERSION }}

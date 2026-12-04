@@ -11,15 +11,15 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useLocale } from "@/locale";
-import { color, font, tokens } from "@/theme";
+import { color, font, tokens, type TextRole, TEXT_SCALING } from "@/theme";
 
 type Weight = "regular" | "medium" | "semibold" | "bold";
 
-/** Text in the current language's font (Telugu uses Noto Sans Telugu, line height 1.6). */
+/** Text in a type role (tokens.type) and the current language's font (Telugu: Anek Telugu, line height 1.6). */
 export function Txt({
   children,
   weight = "regular",
-  size = tokens.fontSize.body.size,
+  size = "body",
   tone = "ink",
   style,
   numberOfLines,
@@ -27,28 +27,39 @@ export function Txt({
 }: {
   children: ReactNode;
   weight?: Weight;
-  size?: number;
-  tone?: "ink" | "muted" | "secondary" | "available" | "danger" | "teal" | "onTeal" | "warn";
+  size?: TextRole;
+  tone?:
+    | "ink"
+    | "muted"
+    | "secondary"
+    | "available"
+    | "danger"
+    | "primary"
+    | "onPrimary"
+    | "warn"
+    | "accent";
   style?: StyleProp<TextStyle>;
   numberOfLines?: number;
   accessibilityRole?: "header" | "text" | "alert";
 }) {
   const { locale } = useLocale();
   const tones = {
-    ink: color["ink-900"],
-    muted: color["ink-600"],
-    secondary: color["ink-700"],
+    ink: color.ink,
+    muted: color["ink-muted"],
+    secondary: color["ink-muted"],
     available: color.available,
     danger: color.danger,
-    teal: color["teal-700"],
-    onTeal: color.ground,
+    primary: color.ink,
+    onPrimary: color.surface,
+    accent: color["accent-text"],
     warn: color["warn-text"],
   } as const;
   return (
     <Text
+      {...TEXT_SCALING}
       numberOfLines={numberOfLines}
       accessibilityRole={accessibilityRole}
-      style={[font(locale, weight, Math.max(11, size)), { color: tones[tone] }, style]}
+      style={[font(locale, weight, size), { color: tones[tone] }, style]}
     >
       {children}
     </Text>
@@ -63,6 +74,7 @@ export function Button({
   disabled,
   accessibilityLabel,
   style,
+  testID,
 }: {
   label: string;
   onPress: () => void;
@@ -70,9 +82,12 @@ export function Button({
   disabled?: boolean;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  /** For device tests (Maestro) where the label alone is ambiguous. */
+  testID?: string;
 }) {
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: !!disabled }}
@@ -85,7 +100,7 @@ export function Button({
         style,
       ]}
     >
-      <Txt weight="semibold" tone={kind === "primary" ? "onTeal" : "ink"}>
+      <Txt weight="semibold" tone={kind === "primary" ? "onPrimary" : "ink"}>
         {label}
       </Txt>
     </Pressable>
@@ -108,7 +123,11 @@ export function Chip({
       onPress={onPress}
       style={[styles.chip, selected && styles.chipOn]}
     >
-      <Txt size={13} weight={selected ? "semibold" : "regular"} tone={selected ? "teal" : "ink"}>
+      <Txt
+        size="label"
+        weight={selected ? "semibold" : "regular"}
+        tone={selected ? "onPrimary" : "ink"}
+      >
         {label}
       </Txt>
     </Pressable>
@@ -129,7 +148,7 @@ export function StateView({
   return (
     <View style={styles.state} accessibilityLiveRegion="polite">
       {state === "loading" ? (
-        <ActivityIndicator color={color["teal-700"]} accessibilityLabel={t(locale, "loading")} />
+        <ActivityIndicator color={color.ink} accessibilityLabel={t(locale, "loading")} />
       ) : (
         <>
           <Txt
@@ -147,37 +166,37 @@ export function StateView({
 
 export const styles = StyleSheet.create({
   button: {
-    minHeight: 44,
-    borderRadius: 8,
-    paddingHorizontal: 16,
+    minHeight: tokens.touchTarget,
+    borderRadius: tokens.radius.chip,
+    paddingHorizontal: 20,
     alignItems: "center",
     justifyContent: "center",
   },
-  primary: { backgroundColor: color["teal-700"] },
-  secondary: { borderWidth: 1, borderColor: color["line-input"], backgroundColor: color.ground },
+  primary: { backgroundColor: color.ink },
+  secondary: { borderWidth: 1, borderColor: color["line-input"], backgroundColor: color.surface },
   chip: {
-    minHeight: 44,
-    paddingHorizontal: 14,
-    borderRadius: 999,
+    minHeight: tokens.touchTarget,
+    paddingHorizontal: 16,
+    borderRadius: tokens.radius.chip,
     borderWidth: 1,
     borderColor: color["line-input"],
-    backgroundColor: color.ground,
+    backgroundColor: color.surface,
     justifyContent: "center",
   },
-  chipOn: { backgroundColor: color["teal-50"], borderColor: color["teal-700"] },
+  chipOn: { backgroundColor: color.ink, borderColor: color.ink },
   state: { padding: 24, gap: 12, alignItems: "center" },
   card: {
-    backgroundColor: color.ground,
+    backgroundColor: color.surface,
     borderWidth: 1,
     borderColor: color.line,
-    borderRadius: 10,
+    borderRadius: tokens.radius.card,
     overflow: "hidden",
   },
   badge: {
     alignSelf: "flex-start",
-    backgroundColor: color["teal-50"],
-    borderRadius: 4,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    backgroundColor: color["surface-subtle"],
+    borderRadius: tokens.radius.chip,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
   },
 });

@@ -12,7 +12,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocale } from "@/locale";
 import { useOffline } from "@/offline";
-import { color, font, tokens } from "@/theme";
+import { color, font, tokens, TEXT_SCALING } from "@/theme";
 import { Txt } from "@/ui";
 
 /** A screen: safe area, a 56px top bar (back + title), scrolling content with pull-to-refresh. */
@@ -42,10 +42,10 @@ export function Screen({
             onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
             style={s.back}
           >
-            <Txt size={20}>‹</Txt>
+            <Txt size="h3">‹</Txt>
           </Pressable>
         )}
-        <Txt weight="bold" size={18} accessibilityRole="header" numberOfLines={1} style={s.title}>
+        <Txt weight="bold" size="h3" accessibilityRole="header" numberOfLines={1} style={s.title}>
           {title}
         </Txt>
         {right}
@@ -77,12 +77,12 @@ export function Row({
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [s.row, pressed && { backgroundColor: color["ground-muted"] }]}
+      style={({ pressed }) => [s.row, pressed && { backgroundColor: color["surface-subtle"] }]}
     >
       <View style={{ flex: 1 }}>
         <Txt weight="semibold">{label}</Txt>
         {detail ? (
-          <Txt size={13} tone="muted">
+          <Txt size="small" tone="muted">
             {detail}
           </Txt>
         ) : null}
@@ -115,10 +115,11 @@ export function Field({
   const { locale } = useLocale();
   return (
     <View style={{ gap: 4 }}>
-      <Txt size={13} weight="medium" tone="secondary">
+      <Txt size="small" weight="medium" tone="secondary">
         {label}
       </Txt>
       <TextInput
+        {...TEXT_SCALING}
         accessibilityLabel={label}
         value={value}
         onChangeText={onChange}
@@ -126,7 +127,7 @@ export function Field({
         maxLength={maxLength}
         multiline={multiline}
         placeholder={placeholder}
-        placeholderTextColor={color["ink-600"]}
+        placeholderTextColor={color["ink-muted"]}
         style={[
           s.input,
           font(locale, "regular"),
@@ -134,7 +135,7 @@ export function Field({
         ]}
       />
       {help ? (
-        <Txt size={12} tone="muted">
+        <Txt size="small" tone="muted">
           {help}
         </Txt>
       ) : null}
@@ -150,12 +151,14 @@ export function Note({
   tone?: "info" | "warn" | "danger";
   children: string;
 }) {
-  const bg = { info: color["teal-50"], warn: color["warn-bg"], danger: color["warn-bg"] }[tone];
+  const bg = { info: color["surface-subtle"], warn: color["warn-bg"], danger: color["warn-bg"] }[
+    tone
+  ];
   return (
     <View style={[s.note, { backgroundColor: bg }]} accessibilityLiveRegion="polite">
       <Txt
-        size={13}
-        tone={tone === "danger" ? "danger" : tone === "warn" ? "warn" : "teal"}
+        size="small"
+        tone={tone === "danger" ? "danger" : tone === "warn" ? "warn" : "primary"}
         accessibilityRole={tone === "danger" ? "alert" : "text"}
       >
         {children}
@@ -182,7 +185,7 @@ export function QueueBanner() {
       onPress={() => router.push("/owner/queue")}
       style={[s.note, { backgroundColor: color["warn-bg"] }]}
     >
-      <Txt size={13} tone="warn" weight="semibold">
+      <Txt size="label" tone="warn" weight="semibold">
         {text}
       </Txt>
     </Pressable>
@@ -190,7 +193,7 @@ export function QueueBanner() {
 }
 
 export const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.ground },
+  screen: { flex: 1, backgroundColor: color.surface },
   bar: {
     minHeight: 56,
     paddingHorizontal: 8,
@@ -224,14 +227,14 @@ export const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: color["line-input"],
     borderRadius: tokens.radius.control,
-    color: color["ink-900"],
+    color: color.ink,
   },
   note: { borderRadius: tokens.radius.control, padding: 12 },
   card: {
-    backgroundColor: color.ground,
+    backgroundColor: color.surface,
     borderWidth: 1,
     borderColor: color.line,
-    borderRadius: 10,
+    borderRadius: tokens.radius.control,
     padding: 12,
     gap: 8,
   },

@@ -102,18 +102,18 @@ function ConfirmItsYou({
     });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/50 px-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 px-4">
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex w-full max-w-[420px] flex-col gap-3 rounded-card bg-ground p-5 shadow"
+        className="flex w-full max-w-[26.25rem] flex-col gap-3 rounded-card bg-surface p-5 shadow-float"
       >
-        <h2 id={titleId} className="text-[18px] font-bold">
+        <h2 id={titleId} className="type-h3">
           {t(locale, "reauth.title")}
         </h2>
-        <p className="text-caption text-ink-600">
+        <p className="text-small text-ink-muted">
           {t(locale, hasPassword ? "reauth.help" : "reauth.helpCode")}
         </p>
         <form
@@ -127,7 +127,7 @@ function ConfirmItsYou({
           {useCode &&
             (codeSent ? (
               <>
-                <p role="status" className="text-caption text-ink-600">
+                <p role="status" className="text-small text-ink-muted">
                   {t(locale, "login.codeSent", { phone })}
                 </p>
                 <CodeField locale={locale} value={code} onChange={setCode} />

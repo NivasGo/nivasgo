@@ -60,13 +60,13 @@ export function PasswordSettings({
     });
 
   return (
-    <section className="flex flex-col gap-3 rounded-card border border-line bg-ground p-5">
-      <h2 className="text-[18px] font-bold">{t(locale, "password")}</h2>
-      <p className="text-caption text-ink-600">
+    <section className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5">
+      <h2 className="type-h3">{t(locale, "password")}</h2>
+      <p className="text-small text-ink-muted">
         {t(locale, hasPassword ? "password.changeHelp" : "password.setHelp")}
       </p>
       {done && (
-        <p role="status" className="rounded-card-sm bg-teal-50 p-3 text-teal-800">
+        <p role="status" className="rounded-card bg-surface-subtle p-3 text-ink-hover">
           {t(locale, "password.saved")}
         </p>
       )}
@@ -80,7 +80,7 @@ export function PasswordSettings({
         </button>
       ) : (
         <form
-          className="flex flex-col gap-3 rounded-card-sm bg-ground-muted p-4"
+          className="flex flex-col gap-3 rounded-card bg-surface-subtle p-4"
           onSubmit={(e) => {
             e.preventDefault();
             submit();
@@ -98,7 +98,7 @@ export function PasswordSettings({
             <>
               {codeSent ? (
                 <>
-                  <p role="status" className="text-caption text-ink-600">
+                  <p role="status" className="text-small text-ink-muted">
                     {t(locale, "login.codeSent", { phone })}
                   </p>
                   <CodeField locale={locale} value={code} onChange={setCode} />

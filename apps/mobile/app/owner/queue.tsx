@@ -29,12 +29,12 @@ export default function Queue() {
       {items.map((x) => (
         <View key={x.key} style={s.card}>
           <Txt weight="semibold">{x.label}</Txt>
-          <Txt size={13} tone="muted">
+          <Txt size="small" tone="muted">
             {tr("app.queue.savedAt", { when: when(x.queuedAt) })}
           </Txt>
           {x.state === "failed" ? (
             <>
-              <Txt size={13} tone="danger" accessibilityRole="alert">
+              <Txt size="small" tone="danger" accessibilityRole="alert">
                 {tr("app.queue.notSent", { reason: errorMessage(locale, x.code ?? "generic") })}
               </Txt>
               <Button
@@ -44,7 +44,7 @@ export default function Queue() {
               />
             </>
           ) : (
-            <Txt size={13} tone="warn">
+            <Txt size="small" tone="warn">
               {tr("app.queue.waiting")}
             </Txt>
           )}

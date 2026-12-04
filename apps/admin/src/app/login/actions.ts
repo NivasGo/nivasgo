@@ -1,7 +1,8 @@
 "use server";
 
+import { apiLanguage } from "@nivasgo/i18n";
+
 import {
-  createApiClient,
   problemCode,
   requestOtp,
   retryAfter,
@@ -14,11 +15,11 @@ import {
 import type { Locale } from "@nivasgo/i18n";
 import {
   ADMIN_SESSION,
-  apiUrl,
   deviceId,
   endSession,
   sessionClient,
   storeSession,
+  apiClient,
 } from "@nivasgo/web-session";
 import { redirect } from "next/navigation";
 import QRCode from "qrcode";
@@ -40,8 +41,8 @@ export async function requestOtpAction(phone: string, language: Locale): Promise
   const e164 = normalize(phone);
   if (!/^\+91[6-9]\d{9}$/.test(e164)) return { ok: false, code: "validation_failed" };
   const { error } = await requestOtp({
-    client: createApiClient(apiUrl()),
-    body: { phone: e164, language },
+    client: await apiClient(),
+    body: { phone: e164, language: apiLanguage(language) },
   });
   return error
     ? { ok: false, code: problemCode(error), retryAfter: retryAfter(error) }
@@ -56,9 +57,15 @@ export async function verifyOtpAction(
 ): Promise<ActionResult> {
   // client "admin": the API refuses accounts without a platform/authority role.
   const { data, error } = await verifyOtp({
-    client: createApiClient(apiUrl()),
+    client: await apiClient(),
     headers: { "x-device-id": await deviceId(ADMIN_SESSION) },
-    body: { phone: normalize(phone), code, client: "admin", accept_terms: acceptTerms, language },
+    body: {
+      phone: normalize(phone),
+      code,
+      client: "admin",
+      accept_terms: acceptTerms,
+      language: apiLanguage(language),
+    },
   });
   // The admin console never creates accounts: an unknown number is refused like any non-admin one.
   if (!data?.auth) {

@@ -13,8 +13,8 @@ export function PageHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="text-title font-bold">{title}</h1>
-        {sub && <p className="text-ink-600">{sub}</p>}
+        <h1 className="type-h2">{title}</h1>
+        {sub && <p className="text-ink-muted">{sub}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -36,12 +36,15 @@ export function Card({
     <section
       id={id}
       aria-label={title}
-      className="flex flex-col gap-3 rounded-card border border-line bg-ground p-4 sm:p-5"
+      className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 sm:p-5"
     >
       {(title || actions) && (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          {title && <h2 className="text-section font-bold">{title}</h2>}
-          {actions}
+          {title && <h2 className="type-h3">{title}</h2>}
+          {/* Links in the header row are 44px tap targets (phones). */}
+          <div className="flex items-center gap-2 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
+            {actions}
+          </div>
         </div>
       )}
       {children}
@@ -61,28 +64,28 @@ export function Kpi({
   tone?: "ok" | "warn";
 }) {
   return (
-    <div className="flex flex-col gap-1 rounded-card border border-line bg-ground p-4">
-      <span className="text-caption text-ink-600">{label}</span>
+    <div className="flex flex-col gap-1 rounded-card border border-line bg-surface p-4">
+      <span className="text-small text-ink-muted">{label}</span>
       <b
-        className={`text-[24px] leading-tight ${tone === "ok" ? "text-available" : tone === "warn" ? "text-warn-text" : ""}`}
+        className={`type-h3 ${tone === "ok" ? "text-available" : tone === "warn" ? "text-warn-text" : ""}`}
       >
         {value}
       </b>
-      {detail && <span className="text-caption text-ink-600">{detail}</span>}
+      {detail && <span className="text-small text-ink-muted">{detail}</span>}
     </div>
   );
 }
 
 export const btn = {
   primary:
-    "inline-flex h-11 items-center justify-center rounded-control bg-teal-700 px-4 font-semibold text-ground no-underline hover:text-ground disabled:opacity-60",
+    "inline-flex h-11 items-center justify-center rounded-chip bg-ink px-4 font-semibold text-surface no-underline hover:text-surface disabled:opacity-60 hover:bg-ink-hover",
   secondary:
-    "inline-flex h-11 items-center justify-center rounded-control border border-line-input bg-ground px-4 text-ink-900 no-underline disabled:opacity-60",
+    "inline-flex h-11 items-center justify-center rounded-chip border border-line-input bg-surface px-4 text-ink no-underline disabled:opacity-60",
   danger:
-    "inline-flex h-11 items-center justify-center rounded-control bg-danger px-4 font-semibold text-ground disabled:opacity-60",
+    "inline-flex h-11 items-center justify-center rounded-chip bg-danger px-4 font-semibold text-surface disabled:opacity-60",
 };
 
-export const input = "h-11 w-full rounded-control border border-line-input bg-ground px-3";
+export const input = "h-11 w-full rounded-control border border-line-input bg-surface px-3";
 
 export function Alert({
   tone = "info",
@@ -92,14 +95,57 @@ export function Alert({
   children: ReactNode;
 }) {
   const cls = {
-    info: "bg-teal-50 text-teal-800",
+    info: "bg-surface-subtle text-ink-hover",
     warn: "bg-warn-bg text-warn-text",
-    error: "bg-warn-bg text-danger",
-    ok: "bg-teal-50 text-available",
+    error: "bg-danger-bg text-danger",
+    ok: "bg-surface-subtle text-available",
   }[tone];
   return (
-    <p role={tone === "error" ? "alert" : "status"} className={`rounded-card-sm px-3 py-2 ${cls}`}>
+    <p role={tone === "error" ? "alert" : "status"} className={`rounded-card px-3 py-2 ${cls}`}>
       {children}
     </p>
+  );
+}
+
+/**
+ * A status as a pill: a dot and a text label, never colour alone. available = green; pending = amber
+ * (warn dot, text in warn-text for 4.5:1); issue = danger; neutral = grey (green only for availability).
+ */
+export function StatusPill({
+  tone,
+  children,
+}: {
+  tone: "available" | "pending" | "issue" | "neutral";
+  children: ReactNode;
+}) {
+  const cls = {
+    available: "bg-available-bg text-available",
+    pending: "bg-warn-bg text-warn-text",
+    issue: "bg-danger-bg text-danger",
+    neutral: "bg-surface-subtle text-ink-muted",
+  }[tone];
+  const dot = {
+    available: "bg-available",
+    pending: "bg-warn",
+    issue: "bg-danger",
+    neutral: "bg-ink-subtle",
+  }[tone];
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-chip px-2.5 py-0.5 text-label ${cls}`}
+    >
+      <span aria-hidden className={`size-1.5 rounded-full ${dot}`} />
+      {children}
+    </span>
+  );
+}
+
+/** An empty list: one line saying why, and the next thing to do. */
+export function EmptyState({ text, action }: { text: string; action?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-start gap-3 rounded-card border border-dashed border-line-input bg-surface p-5">
+      <p className="text-ink-muted">{text}</p>
+      {action}
+    </div>
   );
 }

@@ -1,7 +1,7 @@
 import type { MessageKey } from "@nivasgo/i18n";
 import { Pressable, StyleSheet, Switch, TextInput, View, type TextInputProps } from "react-native";
 import { useLocale } from "@/locale";
-import { color, font, tokens } from "@/theme";
+import { color, font, tokens, TEXT_SCALING } from "@/theme";
 import { Txt } from "@/ui";
 
 /** Labelled input (44px+), used by log in, sign up, finish and guest forms. */
@@ -13,16 +13,17 @@ export function Field({
   const { locale, tr } = useLocale();
   return (
     <View style={{ gap: 4 }}>
-      <Txt size={12} tone="muted">
+      <Txt size="small" tone="muted">
         {tr(label)}
       </Txt>
       <View style={[s.inputRow, input.editable === false && { opacity: 0.7 }]}>
         {prefix && <Txt weight="medium">{prefix}</Txt>}
         <TextInput
-          placeholderTextColor={color["ink-600"]}
+          {...TEXT_SCALING}
+          placeholderTextColor={color["ink-muted"]}
           accessibilityLabel={tr(label)}
           {...input}
-          style={[font(locale, "regular", 15), s.input, input.style]}
+          style={[font(locale, "regular", "body"), s.input, input.style]}
         />
       </View>
     </View>
@@ -39,6 +40,7 @@ export function MobileInput(p: {
     <Field
       label={p.label ?? "login.phone"}
       prefix="+91"
+      testID="mobile-input"
       keyboardType="phone-pad"
       autoComplete="tel"
       maxLength={10}
@@ -74,6 +76,7 @@ export function CodeInput(p: { value: string; onChange: (v: string) => void }) {
   return (
     <Field
       label="login.code"
+      testID="code-input"
       keyboardType="number-pad"
       autoComplete="sms-otp"
       textContentType="oneTimeCode"
@@ -92,10 +95,10 @@ export function TermsSwitch(p: { value: boolean; onChange: (v: boolean) => void 
       <Switch
         value={p.value}
         onValueChange={p.onChange}
-        trackColor={{ true: color["teal-700"] }}
+        trackColor={{ true: color.ink }}
         accessibilityLabel={tr("login.acceptTerms")}
       />
-      <Txt size={12} style={{ flex: 1 }}>
+      <Txt size="small" style={{ flex: 1 }}>
         {tr("login.acceptTerms")}
       </Txt>
     </View>
@@ -121,7 +124,7 @@ export function ChannelChoice(p: {
           <Txt
             style={[
               font(locale, p.value === c ? "semibold" : "regular"),
-              { color: p.value === c ? color["teal-800"] : color["ink-600"] },
+              { color: p.value === c ? color["ink-hover"] : color["ink-muted"] },
             ]}
           >
             {tr(c === "phone" ? "auth.mobile" : "auth.email")}
@@ -143,7 +146,7 @@ export const s = StyleSheet.create({
     borderColor: color["line-input"],
     borderRadius: tokens.radius.control,
   },
-  input: { flex: 1, color: color["ink-900"], minHeight: tokens.touchTarget },
+  input: { flex: 1, color: color.ink, minHeight: tokens.touchTarget },
   termsRow: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: tokens.touchTarget },
   tabs: { flexDirection: "row", gap: 8, marginVertical: 4 },
   tab: {
@@ -155,7 +158,7 @@ export const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: color["line-input"],
   },
-  tabSelected: { backgroundColor: color["teal-50"], borderColor: color["teal-700"] },
+  tabSelected: { backgroundColor: color["surface-subtle"], borderColor: color.ink },
 });
 
 /** Password (hidden). With `isNew`, a hint about length (never a blocking meter). */
@@ -186,7 +189,7 @@ export function PasswordInput(p: {
         onChangeText={p.onChange}
       />
       {p.isNew && (
-        <Txt size={12} tone="muted">
+        <Txt size="small" tone="muted">
           {tr(hint)}
         </Txt>
       )}

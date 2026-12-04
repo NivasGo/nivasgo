@@ -73,13 +73,13 @@ export function ContactDetails({
     });
 
   return (
-    <section className="flex flex-col gap-3 rounded-card border border-line bg-ground p-5">
-      <h2 className="text-[18px] font-bold">{t(locale, "account.contact")}</h2>
-      <p className="text-caption text-ink-600">{t(locale, "account.contactHelp")}</p>
+    <section className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5">
+      <h2 className="type-h3">{t(locale, "account.contact")}</h2>
+      <p className="text-small text-ink-muted">{t(locale, "account.contactHelp")}</p>
       <dl className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <dt className="text-caption text-ink-600">{t(locale, "auth.mobile")}</dt>
+            <dt className="text-small text-ink-muted">{t(locale, "auth.mobile")}</dt>
             <dd>{phone}</dd>
           </div>
           <button type="button" className={ui.secondary} onClick={() => open("phone")}>
@@ -88,12 +88,12 @@ export function ContactDetails({
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <dt className="text-caption text-ink-600">{t(locale, "auth.email")}</dt>
+            <dt className="text-small text-ink-muted">{t(locale, "auth.email")}</dt>
             <dd>
               {email ?? "—"}
               {email && (
                 <span
-                  className={`ml-2 rounded-chip px-2 text-caption ${emailVerified ? "bg-teal-50 text-teal-800" : "bg-warn-bg text-warn-text"}`}
+                  className={`ml-2 rounded-chip px-2 text-small ${emailVerified ? "bg-surface-subtle text-ink-hover" : "bg-warn-bg text-warn-text"}`}
                 >
                   {t(locale, emailVerified ? "account.emailVerified" : "account.emailUnverified")}
                 </span>
@@ -113,13 +113,13 @@ export function ContactDetails({
         </div>
       </dl>
       {done && (
-        <p role="status" className="rounded-card-sm bg-teal-50 p-3 text-teal-800">
+        <p role="status" className="rounded-card bg-surface-subtle p-3 text-ink-hover">
           {t(locale, "account.contactSaved")}
         </p>
       )}
       {editing && (
         <form
-          className="flex flex-col gap-3 rounded-card-sm bg-ground-muted p-4"
+          className="flex flex-col gap-3 rounded-card bg-surface-subtle p-4"
           onSubmit={(e) => {
             e.preventDefault();
             submit();
@@ -153,7 +153,7 @@ export function ContactDetails({
           )}
           {sent && (
             <>
-              <p role="status" className="text-caption text-ink-600">
+              <p role="status" className="text-small text-ink-muted">
                 {t(locale, "login.codeSent", {
                   phone: editing === "phone" ? `+91 ${value}` : value,
                 })}

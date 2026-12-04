@@ -83,3 +83,40 @@ test("web: the public search page loads under the CSP without violations", async
   await page.waitForLoadState("networkidle");
   expect(violations).toEqual([]);
 });
+
+// Private pages are never indexed: X-Robots-Tag on the response (redirects included), a robots meta tag on
+// the page, and a Disallow in robots.txt (PLAYBOOK N24). Public pages stay indexable.
+test("private pages send noindex, nofollow; public pages do not", async ({ request }) => {
+  const get = (url: string) => request.get(url, { maxRedirects: 0 });
+  const privatePages = [
+    `${WEB_URL}/owner`, // redirects to sign-in: the redirect carries the header too
+    `${WEB_URL}/owner/login`,
+    `${WEB_URL}/owner/payments`,
+    `${WEB_URL}/account`,
+    `${WEB_URL}/login`,
+    `${WEB_URL}/signup`,
+    `${WEB_URL}/bookings`,
+    `${WEB_URL}/pay/not-a-real-pay-link-token`,
+    `${WEB_URL}/payment/ng_000000000000000000000000`,
+    `${ADMIN_URL}/login`,
+    `${ADMIN_URL}/authority/requests`,
+    `${ADMIN_URL}/authority-requests`,
+  ];
+  for (const url of privatePages) {
+    const res = await get(url);
+    expect(res.headers()["x-robots-tag"], url).toBe("noindex, nofollow");
+    if (res.status() === 200) {
+      const meta = /<meta name="robots" content="([^"]+)"/.exec(await res.text())?.[1] ?? "";
+      expect(meta, url).toContain("noindex");
+      expect(meta, url).toContain("nofollow");
+    }
+  }
+  for (const url of [`${WEB_URL}/`, `${WEB_URL}/owners`, `${WEB_URL}/help`]) {
+    expect((await get(url)).headers()["x-robots-tag"], url).toBeUndefined();
+  }
+  // Admin is disallowed everywhere; the web app disallows everything outside production (e2e runs locally).
+  for (const base of [WEB_URL, ADMIN_URL]) {
+    const robots = await (await get(`${base}/robots.txt`)).text();
+    expect(robots, base).toMatch(/Disallow: \/\s*$/m);
+  }
+});

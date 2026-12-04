@@ -7,7 +7,7 @@ import {
 import { formatDate, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import Link from "next/link";
 import { AdminShell } from "@/components/AdminShell";
-import { Empty, Pager, Stat, Tabs, btn, withQuery } from "@/components/ui";
+import { Empty, Pager, Stat, Tabs, btn, withQuery, StatusPill } from "@/components/ui";
 import { adminPage, errorCode } from "@/lib/admin";
 
 /**
@@ -40,7 +40,7 @@ export default async function AuthorityHome({
       error={errorCode(sp.error)}
     >
       {ov && (
-        <p className="text-ink-700">
+        <p className="text-ink-muted">
           {ov.org.name} · {ov.org.jurisdiction} ·{" "}
           {ov.org.localities
             .map((l) => (locale === "te" && l.name_te ? l.name_te : l.name))
@@ -58,7 +58,7 @@ export default async function AuthorityHome({
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-[18px] font-bold">{t(locale, "authp.complianceTitle")}</h2>
+        <h2 className="type-h3">{t(locale, "authp.complianceTitle")}</h2>
         <div className="flex flex-wrap gap-2">
           <a
             href={withQuery("/authority/export", { gender, language: locale })}
@@ -68,7 +68,7 @@ export default async function AuthorityHome({
           </a>
           <Link
             href="/authority/requests"
-            className={`${btn.primary} flex items-center no-underline hover:text-ground`}
+            className={`${btn.primary} flex items-center no-underline hover:text-surface`}
           >
             {t(locale, "authp.requestDetails")}
           </Link>
@@ -87,9 +87,9 @@ export default async function AuthorityHome({
       />
       {page && items.length === 0 && <Empty locale={locale} />}
       {items.length > 0 && (
-        <div className="overflow-x-auto rounded-card border border-line bg-ground">
-          <table className="w-full min-w-[760px] border-collapse text-left">
-            <thead className="bg-ground-muted text-caption text-ink-600">
+        <div className="overflow-x-auto rounded-card border border-line bg-surface">
+          <table className="data-table min-w-[47.5rem]">
+            <thead className="bg-surface-subtle text-small text-ink-muted">
               <tr>
                 {(
                   [
@@ -115,7 +115,7 @@ export default async function AuthorityHome({
           </table>
         </div>
       )}
-      <p className="text-caption text-ink-600">{t(locale, "authp.noResidentData")}</p>
+      <p className="text-small text-ink-muted">{t(locale, "authp.noResidentData")}</p>
       <Pager
         locale={locale}
         href={
@@ -146,10 +146,10 @@ function Row({ p, locale }: { p: AuthorityProperty; locale: Locale }) {
     <tr className="border-t border-line align-top">
       <td className="p-3">
         <b>{p.name}</b>
-        <div className="text-caption text-ink-600">
+        <div className="text-small text-ink-muted">
           {p.locality} · {p.address}
         </div>
-        <div className="text-caption text-ink-600">
+        <div className="text-small text-ink-muted">
           {p.operator} · {p.operator_phone}
         </div>
       </td>
@@ -162,21 +162,13 @@ function Row({ p, locale }: { p: AuthorityProperty; locale: Locale }) {
       <td className={`p-3 ${tone(cctvOk)}`}>
         {cctv}
         {p.cctv.overdue && p.cctv.checked_at && (
-          <div className="text-caption">{t(locale, "authp.cctvOverdue")}</div>
+          <div className="text-small">{t(locale, "authp.cctvOverdue")}</div>
         )}
       </td>
       <td className="p-3">
-        <span
-          className={`rounded-chip px-2 py-0.5 text-caption ${
-            p.badge === "active"
-              ? "bg-teal-50 text-teal-800"
-              : p.badge === "pending"
-                ? "bg-warn-bg text-warn-text"
-                : "bg-ground-muted text-ink-700"
-          }`}
-        >
+        <StatusPill tone={p.badge === "pending" ? "pending" : "neutral"}>
           {t(locale, `authp.badge.${p.badge}` as MessageKey)}
-        </span>
+        </StatusPill>
       </td>
     </tr>
   );

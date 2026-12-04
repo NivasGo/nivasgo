@@ -67,6 +67,7 @@ class MoveOutIn(BaseModel):
 
 class Stay(BaseModel):
     id: UUID
+    ref: str = Field(description="Readable move-in reference (MI-), shown to the owner and the resident")
     bed_id: UUID
     resident_id: UUID
     move_in_date: date
@@ -80,6 +81,7 @@ class Stay(BaseModel):
 
 class StaySummary(BaseModel):
     id: UUID
+    ref: str = Field(description="Readable move-in reference (MI-), shown to the owner and the resident")
     bed_id: UUID
     resident_id: UUID
     move_in_date: date
@@ -257,6 +259,6 @@ def statement(stay_id: UUID, user: CurrentUser = Depends(require("ledger.read"))
         (stay_id,),
     ).fetchall()
     balances = conn.execute("SELECT * FROM stay_balances WHERE stay_id = %s", (stay_id,)).fetchone()
-    return {"stay": {k: stay[k] for k in ("id", "bed_id", "resident_id", "move_in_date", "move_out_date",
+    return {"stay": {k: stay[k] for k in ("id", "ref", "bed_id", "resident_id", "move_in_date", "move_out_date",
                                           "rent_paise", "deposit_paise")},
             "entries": entries, "balances": balances}

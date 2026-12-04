@@ -11,11 +11,11 @@ import {
 } from "@/app/account/actions";
 
 const input =
-  "h-11 w-full max-w-[220px] rounded-control border border-line-input px-3 text-[15px] tracking-[0.2em]";
+  "h-11 w-full max-w-[13.75rem] rounded-control border border-line-input px-3 text-body tracking-[0.2em]";
 const primary =
-  "flex h-11 items-center self-start rounded-control bg-teal-700 px-4 font-semibold text-ground disabled:opacity-60";
+  "flex h-11 items-center self-start rounded-chip bg-ink px-4 font-semibold text-surface disabled:opacity-60 hover:bg-ink-hover";
 const secondary =
-  "flex h-11 items-center self-start rounded-control border border-line-input px-4 disabled:opacity-60";
+  "flex h-11 items-center self-start rounded-chip border border-line-input px-4 disabled:opacity-60";
 
 function CodeInput(props: {
   locale: Locale;
@@ -55,17 +55,17 @@ export function Authenticator({ locale, enrolled }: { locale: Locale; enrolled: 
 
   return (
     <section
-      className="flex flex-col gap-3 rounded-card border border-line bg-ground p-5"
+      className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5"
       data-testid="authenticator"
     >
-      <h2 className="text-[18px] font-bold">{t(locale, "account.mfa.title")}</h2>
+      <h2 className="type-h3">{t(locale, "account.mfa.title")}</h2>
       {codes ? (
         <>
           <h3 className="font-semibold">{t(locale, "mfa.recoveryTitle")}</h3>
-          <p className="text-caption text-ink-600">{t(locale, "mfa.recoveryHelp")}</p>
+          <p className="text-small text-ink-muted">{t(locale, "mfa.recoveryHelp")}</p>
           <ul className="grid grid-cols-2 gap-2 font-mono text-body" data-testid="recovery-codes">
             {codes.map((c) => (
-              <li key={c} className="rounded-control bg-ground-muted px-2 py-1">
+              <li key={c} className="rounded-control bg-surface-subtle px-2 py-1">
                 {c}
               </li>
             ))}
@@ -83,7 +83,7 @@ export function Authenticator({ locale, enrolled }: { locale: Locale; enrolled: 
         </>
       ) : enrolled ? (
         <>
-          <p className="text-ink-700">{t(locale, "account.mfa.on")}</p>
+          <p className="text-ink-muted">{t(locale, "account.mfa.on")}</p>
           {!removing ? (
             <button type="button" className={secondary} onClick={() => setRemoving(true)}>
               {t(locale, "account.mfa.remove")}
@@ -103,7 +103,7 @@ export function Authenticator({ locale, enrolled }: { locale: Locale; enrolled: 
                 });
               }}
             >
-              <p className="text-caption text-ink-600">{t(locale, "account.mfa.removeHelp")}</p>
+              <p className="text-small text-ink-muted">{t(locale, "account.mfa.removeHelp")}</p>
               <CodeInput locale={locale} value={code} onChange={setCode} />
               <button type="submit" className={secondary} disabled={pending || code.length !== 6}>
                 {t(locale, "account.mfa.remove")}
@@ -113,7 +113,7 @@ export function Authenticator({ locale, enrolled }: { locale: Locale; enrolled: 
         </>
       ) : !qr ? (
         <>
-          <p className="text-ink-700">{t(locale, "account.mfa.help")}</p>
+          <p className="text-ink-muted">{t(locale, "account.mfa.help")}</p>
           <button
             type="button"
             className={secondary}
@@ -144,10 +144,10 @@ export function Authenticator({ locale, enrolled }: { locale: Locale; enrolled: 
             });
           }}
         >
-          <p className="text-caption text-ink-600">{t(locale, "account.mfa.enrolHelp")}</p>
+          <p className="text-small text-ink-muted">{t(locale, "account.mfa.enrolHelp")}</p>
           {/* eslint-disable-next-line @next/next/no-img-element -- data URL generated on the server */}
           <img src={qr.qr} alt={t(locale, "account.mfa.qrAlt")} width={220} height={220} />
-          <p className="text-caption text-ink-600">
+          <p className="text-small text-ink-muted">
             {t(locale, "mfa.secret")}: <code className="break-all">{qr.secret}</code>
           </p>
           <CodeInput locale={locale} value={code} onChange={setCode} />
@@ -157,7 +157,7 @@ export function Authenticator({ locale, enrolled }: { locale: Locale; enrolled: 
         </form>
       )}
       {error && (
-        <p role="alert" className="text-caption text-danger">
+        <p role="alert" className="text-small text-danger">
           {error}
         </p>
       )}
@@ -191,7 +191,7 @@ export function VerifyAuthenticator({ locale, next }: { locale: Locale; next: st
       </button>
       <button
         type="button"
-        className="min-h-11 self-start text-caption text-teal-700"
+        className="min-h-11 self-start text-small text-ink"
         onClick={() => {
           setRecovery(!recovery);
           setCode("");
@@ -200,7 +200,7 @@ export function VerifyAuthenticator({ locale, next }: { locale: Locale; next: st
         {t(locale, "mfa.useRecovery")}
       </button>
       {error && (
-        <p role="alert" className="text-caption text-danger">
+        <p role="alert" className="text-small text-danger">
           {error}
         </p>
       )}

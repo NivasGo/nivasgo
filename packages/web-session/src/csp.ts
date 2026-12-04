@@ -43,6 +43,10 @@ const MAPS: Record<string, { connect: string[]; img: string[] }> = {
   },
 };
 
+// Cloudflare Turnstile on the forms anyone can send (web only). Its script is added by our nonce'd code
+// ('strict-dynamic'); the widget is an iframe from this origin.
+const TURNSTILE = "https://challenges.cloudflare.com";
+
 // Razorpay's checkout and Cashfree's hosted page (web only).
 const GATEWAYS = {
   connect: [
@@ -86,11 +90,11 @@ export function contentSecurityPolicy(i: CspInput): string {
         "'self'",
         ...storage,
         ...maps.connect,
-        ...(web ? GATEWAYS.connect : []),
+        ...(web ? [...GATEWAYS.connect, TURNSTILE] : []),
         ...(i.dev ? ["ws:", "wss:"] : []),
       ],
     ],
-    ["frame-src", web ? GATEWAYS.frame : ["'none'"]],
+    ["frame-src", web ? [...GATEWAYS.frame, TURNSTILE] : ["'none'"]],
     ["worker-src", ["'self'", "blob:"]],
     ["form-action", ["'self'", ...(web ? GATEWAYS.form : [])]],
     ["frame-ancestors", ["'none'"]],
@@ -130,7 +134,52 @@ export function securityHeaders(app: AppKind): { key: string; value: string }[] 
     { key: "Cross-Origin-Opener-Policy", value: web ? "same-origin-allow-popups" : "same-origin" },
     { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
     { key: "X-DNS-Prefetch-Control", value: "off" },
-    ...(web ? [] : [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]),
+    ...(web ? [] : [{ key: "X-Robots-Tag", value: NOINDEX }]),
+  ];
+}
+
+/**
+ * Web pages that must never be indexed: signed-in areas, sign-in and sign-up, pay links and one-time
+ * links. They get `X-Robots-Tag: noindex, nofollow` (proxy), a robots meta tag (each page's metadata) and a
+ * Disallow line in robots.txt. Admin (including every authority page) is never indexed at all.
+ * Prefixes match whole path segments: "/owner" covers "/owner/payments" but not the public "/owners".
+ */
+export const WEB_NOINDEX_PREFIXES = [
+  "/owner",
+  "/account",
+  "/login",
+  "/signup",
+  "/forgot-password",
+  "/reset-password",
+  "/verify-email",
+  "/pay",
+  "/payment",
+  "/bookings",
+  "/shortlist",
+  "/reviews/new",
+] as const;
+
+/** Also private: the request form under a public listing. */
+const WEB_NOINDEX_PATTERNS = [/^\/listing\/[^/]+\/request(\/|$)/];
+
+export const NOINDEX = "noindex, nofollow";
+
+/** Whether a page of this app must carry `X-Robots-Tag: noindex, nofollow`. */
+export function isNoindexPath(app: AppKind, pathname: string): boolean {
+  if (app !== "web") return true;
+  return (
+    WEB_NOINDEX_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`)) ||
+    WEB_NOINDEX_PATTERNS.some((re) => re.test(pathname))
+  );
+}
+
+/** robots.txt Disallow lines for the web app (production); "$" ends a path for Google and Bing. */
+export function webRobotsDisallow(): string[] {
+  return [
+    ...WEB_NOINDEX_PREFIXES.flatMap((p) => [`${p}$`, `${p}/`]),
+    "/listing/*/request",
+    "/search",
+    "/api/",
   ];
 }
 

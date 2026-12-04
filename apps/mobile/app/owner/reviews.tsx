@@ -62,7 +62,7 @@ export default function OwnerReviews() {
           </Txt>
           <Txt>{r.body}</Txt>
           {r.owner_reply ? (
-            <Txt size={13} tone="secondary">
+            <Txt size="small" tone="secondary">
               {tr("app.reviews.yourReply")}: {r.owner_reply}
             </Txt>
           ) : (

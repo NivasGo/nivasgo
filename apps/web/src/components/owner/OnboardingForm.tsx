@@ -1,9 +1,10 @@
 "use client";
 
-import { errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { apiLanguage, errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useState, useTransition } from "react";
 import { onboardAction } from "@/app/owner/actions";
 import { btn, input } from "@/components/owner/ui";
+import { KINDS, type Kind } from "@/lib/kinds";
 
 export type CityOption = {
   slug: string;
@@ -28,7 +29,7 @@ export function OnboardingForm({
     email: "",
     name: "",
     gender_policy: "girls" as "boys" | "girls" | "coed",
-    kind: "pg" as "pg" | "hostel" | "coliving",
+    kind: "pg" as Kind,
     address: "",
     city_slug: cities[0]?.slug ?? "",
     locality_slug: cities[0]?.localities[0]?.slug ?? "",
@@ -53,7 +54,7 @@ export function OnboardingForm({
             business_name: f.business_name.trim(),
             your_name: f.your_name.trim(),
             email: f.email.trim() || null,
-            language: locale,
+            language: apiLanguage(locale),
             accept_owner_terms: f.terms,
             property: {
               name: f.name.trim(),
@@ -107,7 +108,7 @@ export function OnboardingForm({
           />
         </label>
       </div>
-      <h2 className="text-section font-bold">{tr("ob.yourPg")}</h2>
+      <h2 className="type-h3">{tr("ob.yourPg")}</h2>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className={`${lbl} sm:col-span-2`}>
           <span className="font-medium">{tr("oc.le.name")}</span>
@@ -143,7 +144,7 @@ export function OnboardingForm({
             onChange={(e) => setF({ ...f, kind: e.target.value as typeof f.kind })}
             className={input}
           >
-            {(["pg", "hostel", "coliving"] as const).map((k) => (
+            {KINDS.map((k) => (
               <option key={k} value={k}>
                 {tr(`kind.${k}`)}
               </option>
@@ -201,7 +202,7 @@ export function OnboardingForm({
       <label className="flex min-h-11 items-center gap-2">
         <input
           type="checkbox"
-          className="size-5 accent-teal-700"
+          className="size-5 accent-ink"
           checked={f.food_included}
           onChange={(e) => setF({ ...f, food_included: e.target.checked })}
         />
@@ -211,7 +212,7 @@ export function OnboardingForm({
         <input
           type="checkbox"
           required
-          className="mt-1 size-5 accent-teal-700"
+          className="mt-1 size-5 accent-ink"
           checked={f.terms}
           onChange={(e) => setF({ ...f, terms: e.target.checked })}
         />

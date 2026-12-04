@@ -27,13 +27,13 @@ export default async function AccountPage() {
   const { data: requests } = await myDataRequests({ client: await sessionClient(WEB_SESSION) });
   const openErasure = requests?.find((r) => r.kind === "erasure" && r.status === "requested");
   const link =
-    "flex min-h-11 items-center rounded-card-sm border border-line bg-ground px-4 text-ink-900 no-underline";
+    "flex min-h-11 items-center rounded-card border border-line bg-surface px-4 text-ink no-underline";
 
   return (
     <PublicShell locale={locale} city={city} tab="account" muted>
-      <div className="mx-auto flex max-w-[720px] flex-col gap-5 px-4 py-6 sm:px-6">
-        <h1 className="text-title font-bold">{t(locale, "account.title")}</h1>
-        <p className="text-ink-700">
+      <div className="mx-auto flex max-w-[45rem] flex-col gap-5 px-4 py-6 sm:px-6">
+        <h1 className="type-h1">{t(locale, "account.title")}</h1>
+        <p className="text-ink-muted">
           {t(locale, "login.loggedInAs", { name: user.name ?? user.phone })}
         </p>
         <nav aria-label={t(locale, "account.title")} className="flex flex-col gap-2">
@@ -58,18 +58,18 @@ export default async function AccountPage() {
         <PasswordSettings locale={locale} phone={user.phone} hasPassword={user.has_password} />
         {user.mfa.optional && <Authenticator locale={locale} enrolled={user.mfa.enrolled} />}
 
-        <section className="flex flex-col gap-3 rounded-card border border-line bg-ground p-5">
-          <h2 className="text-[18px] font-bold">{t(locale, "account.data")}</h2>
-          <p className="text-ink-700">{t(locale, "account.dataExplain")}</p>
+        <section className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5">
+          <h2 className="type-h3">{t(locale, "account.data")}</h2>
+          <p className="text-ink-muted">{t(locale, "account.dataExplain")}</p>
           <a
             href="/account/data-export"
             download
-            className="flex h-11 items-center self-start rounded-control border border-line-input px-4 text-ink-900 no-underline"
+            className="flex h-11 items-center self-start rounded-chip border border-line-input px-4 text-ink no-underline"
           >
             {t(locale, "account.download")}
           </a>
           {openErasure ? (
-            <p role="status" className="rounded-card-sm bg-warn-bg p-3 text-warn-text">
+            <p role="status" className="rounded-card bg-warn-bg p-3 text-warn-text">
               {t(locale, "account.erasePending", { date: formatDayMonth(openErasure.due_by) })}
             </p>
           ) : (
@@ -78,7 +78,7 @@ export default async function AccountPage() {
           {requests && requests.length > 0 && (
             <ul className="flex flex-col gap-2">
               {requests.map((r) => (
-                <li key={r.id} className="rounded-card-sm bg-ground-muted p-3 text-caption">
+                <li key={r.id} className="rounded-card bg-surface-subtle p-3 text-small">
                   <b>{t(locale, `account.req.${r.kind}` as MessageKey)}</b> ·{" "}
                   {formatDayMonth(r.requested_at)} ·{" "}
                   {t(locale, `account.status.${r.status}` as MessageKey)}
@@ -92,7 +92,7 @@ export default async function AccountPage() {
         <form action={logoutAction}>
           <button
             type="submit"
-            className="flex h-11 items-center rounded-control border border-line-input px-4"
+            className="flex h-11 items-center rounded-chip border border-line-input px-4"
           >
             {t(locale, "logout")}
           </button>

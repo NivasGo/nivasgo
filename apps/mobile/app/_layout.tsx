@@ -1,13 +1,3 @@
-import {
-  Inter_400Regular,
-  Inter_500Medium,
-  Inter_600SemiBold,
-  Inter_700Bold,
-} from "@expo-google-fonts/inter";
-import {
-  NotoSansTelugu_400Regular,
-  NotoSansTelugu_600SemiBold,
-} from "@expo-google-fonts/noto-sans-telugu";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -18,18 +8,13 @@ import { LocaleProvider } from "@/locale";
 import { OfflineProvider } from "@/offline";
 import { PushProvider } from "@/push";
 import { SessionProvider } from "@/session";
+import { FONT_FILES } from "@/theme";
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [loaded, error] = useFonts({
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
-    Inter_700Bold,
-    NotoSansTelugu_400Regular,
-    NotoSansTelugu_600SemiBold,
-  });
+  // Instrument Sans, Anek Latin and Anek Telugu (OFL), self-hosted in assets/fonts.
+  const [loaded, error] = useFonts(FONT_FILES);
 
   useEffect(() => {
     if (loaded || error) SplashScreen.hideAsync();

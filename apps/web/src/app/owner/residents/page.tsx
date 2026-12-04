@@ -6,13 +6,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { ResidentPanel } from "@/components/owner/ResidentPanel";
-import { Alert, Card, PageHeader, btn } from "@/components/owner/ui";
+import { Alert, Card, PageHeader, btn, StatusPill, EmptyState } from "@/components/owner/ui";
 import { getLocale } from "@/lib/locale";
 import { ownerContext } from "@/lib/owner";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  return { title: t(locale, "oc.nav.residents"), robots: { index: false } };
+  return { title: t(locale, "oc.nav.residents"), robots: { index: false, follow: false } };
 }
 
 export default async function ResidentsPage({
@@ -57,8 +57,8 @@ export default async function ResidentsPage({
             aria-current={state === x ? "page" : undefined}
             className={`flex h-11 items-center rounded-chip border px-4 no-underline ${
               state === x
-                ? "border-teal-700 bg-teal-50 font-semibold text-teal-800"
-                : "border-line-input bg-ground text-ink-900"
+                ? "border-ink bg-surface-subtle font-semibold text-ink-hover"
+                : "border-line-input bg-surface text-ink"
             }`}
           >
             {t(locale, x === "current" ? "oc.res.current" : "oc.res.past")}
@@ -70,12 +70,19 @@ export default async function ResidentsPage({
           {!data ? (
             <Alert tone="error">{t(locale, "search.error")}</Alert>
           ) : data.items.length === 0 ? (
-            <p className="text-ink-600">{t(locale, "oc.res.empty")}</p>
+            <EmptyState
+              text={t(locale, "oc.res.empty")}
+              action={
+                <Link href="/owner/move-in" className={btn.primary}>
+                  {t(locale, "moveIn")}
+                </Link>
+              }
+            />
           ) : (
-            <div className="overflow-x-auto rounded-card border border-line bg-ground">
-              <table className="w-full min-w-[720px] border-collapse text-body">
+            <div className="overflow-x-auto rounded-card border border-line bg-surface">
+              <table className="data-table min-w-[45rem]">
                 <thead>
-                  <tr className="bg-ground-muted text-left text-caption text-ink-700">
+                  <tr className="bg-surface-subtle text-left text-small text-ink-muted">
                     {(
                       [
                         "oc.col.roomBed",
@@ -87,7 +94,13 @@ export default async function ResidentsPage({
                         "oc.col.police",
                       ] as MessageKey[]
                     ).map((k) => (
-                      <th key={k} scope="col" className="p-3 font-semibold">
+                      <th
+                        key={k}
+                        scope="col"
+                        className={
+                          ["oc.col.rent", "pendingRent", "oc.col.deposit"].includes(k) ? "num" : ""
+                        }
+                      >
                         {t(locale, k)}
                       </th>
                     ))}
@@ -95,28 +108,35 @@ export default async function ResidentsPage({
                 </thead>
                 <tbody>
                   {data.items.map((r) => (
-                    <tr
-                      key={r.stay_id}
-                      className={`border-t border-line ${r.stay_id === stay ? "bg-teal-50" : ""}`}
-                    >
-                      <td className="p-3">
+                    <tr key={r.stay_id} className={r.stay_id === stay ? "bg-surface-subtle" : ""}>
+                      <td>
                         {r.room_label} {r.bed_label}
                       </td>
-                      <td className="p-3">
+                      <td>
                         <Link href={`/owner/residents?state=${state}&stay=${r.stay_id}`}>
                           {r.full_name}
                         </Link>
                       </td>
-                      <td className="p-3">{formatPaise(r.rent_paise)}</td>
+                      <td className="num">{formatPaise(r.rent_paise)}</td>
                       <td
-                        className={`p-3 ${r.pending_rent_paise > 0 ? "font-semibold text-danger" : ""}`}
+                        className={`num ${r.pending_rent_paise > 0 ? "font-semibold text-danger" : ""}`}
                       >
                         {formatPaise(r.pending_rent_paise)}
                       </td>
-                      <td className="p-3">{formatPaise(r.deposit_held_paise)}</td>
-                      <td className="p-3">{formatDayMonth(r.move_in_date)}</td>
-                      <td className="p-3">
-                        {t(locale, `police.${r.police_verification}` as MessageKey)}
+                      <td className="num">{formatPaise(r.deposit_held_paise)}</td>
+                      <td>{formatDayMonth(r.move_in_date)}</td>
+                      <td>
+                        <StatusPill
+                          tone={
+                            r.police_verification === "rejected"
+                              ? "issue"
+                              : r.police_verification === "submitted"
+                                ? "pending"
+                                : "neutral"
+                          }
+                        >
+                          {t(locale, `police.${r.police_verification}` as MessageKey)}
+                        </StatusPill>
                       </td>
                     </tr>
                   ))}
@@ -134,7 +154,7 @@ export default async function ResidentsPage({
           )}
           {p && (
             <Card title={t(locale, "oc.export.title")}>
-              <p className="text-caption text-ink-600">{t(locale, "oc.export.note")}</p>
+              <p className="text-small text-ink-muted">{t(locale, "oc.export.note")}</p>
               <div className="flex flex-wrap gap-2">
                 <a className={btn.secondary} href={exportHref("resident-register.pdf")}>
                   {t(locale, "oc.export.register")}
@@ -160,7 +180,7 @@ export default async function ResidentsPage({
           )}
         </div>
         {detail.data && (
-          <div className="xl:w-[420px]">
+          <div className="xl:w-[26.25rem]">
             <ResidentPanel d={detail.data} locale={locale} />
           </div>
         )}

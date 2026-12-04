@@ -1,0 +1,191 @@
+# NivasGo the way Railway would run it, on this laptop (docs/PLAYBOOK.md rule 35; docs/runbooks/local-verify.md).
+# Start and stop it with `pnpm local:up` / `pnpm local:down` (scripts/local-stack.mjs). Its own project, ports and
+# volumes, so it runs next to the `pnpm dev` stack without touching it.
+#
+# What makes it Railway-shaped (and different from infra/docker-compose.yml):
+#   - Postgres is Railway's own image plus PostGIS (infra/railway/postgis.Dockerfile), with no init script:
+#     the migrations create everything.
+#   - Migrations run once as their own step before the API starts (Railway's pre-deploy command).
+#   - The API, the worker and ClamAV are separate services; the API and worker use the production image
+#     (apps/api/Dockerfile, no dev tools, no source mounts, no --reload).
+#   - Web and admin run from their Dockerfiles (Next standalone servers), not `next dev`.
+#   - Only web, admin and the API are published, like the public services on Railway. Mailpit and the MinIO
+#     console are published too, for you to read OTP codes and look at files; Postgres and ClamAV are not.
+#   - MinIO stands in for Cloudflare R2 (S3 API), Mailpit for email; SMS, WhatsApp and push use the log
+#     adapters (mirrored into Mailpit in development); payments use the simulated gateway.
+#
+# LOCAL ONLY: every credential below is a dev placeholder. APP_ENV=development so the simulated adapters and
+# demo photos are allowed; Railway staging/production refuse them at startup.
+name: nivasgo-local
+
+x-api-env: &api-env
+  APP_ENV: development
+  # Local web/admin reach the API through Docker's gateway; X-Forwarded-For is believed only from there.
+  TRUSTED_PROXY_CIDRS: "127.0.0.0/8,::1/128,172.16.0.0/12,192.168.0.0/16"
+  DATABASE_URL: postgresql://postgres:postgres@postgres:5432/nivasgo
+  # Links in emails and messages, and the email header logo: the web app on this laptop (the phone uses
+  # the Wi-Fi address, see LOCAL_PUBLIC_HOST below).
+  WEB_BASE_URL: http://${LOCAL_PUBLIC_HOST:-localhost}:${NIVASGO_LOCAL_WEB_PORT:-3200}
+  S3_ENDPOINT_URL: http://minio:9000
+  # What browsers and the phone use for presigned uploads and media. scripts/local-stack.mjs sets
+  # LOCAL_PUBLIC_HOST to this laptop's Wi-Fi address so Expo Go on the phone can reach it too.
+  S3_PUBLIC_ENDPOINT_URL: http://${LOCAL_PUBLIC_HOST:-localhost}:${NIVASGO_LOCAL_S3_PORT:-9200}
+  S3_REGION: us-east-1
+  S3_PRIVATE_BUCKET: nivasgo-private
+  S3_MEDIA_BUCKET: nivasgo-media
+  MEDIA_PUBLIC_BASE_URL: http://${LOCAL_PUBLIC_HOST:-localhost}:${NIVASGO_LOCAL_S3_PORT:-9200}/nivasgo-media
+  S3_ACCESS_KEY_ID: nivasgo
+  S3_SECRET_ACCESS_KEY: nivasgo-dev-secret
+  S3_AUTO_CREATE_BUCKET: "true"
+  MALWARE_SCANNER: clamav
+  CLAMAV_HOST: clamav
+  SMTP_HOST: mailpit
+  SMTP_PORT: "1025"
+  SMS_ADAPTER: log
+  WHATSAPP_ADAPTER: log
+  PUSH_ADAPTER: log
+  EMAIL_ADAPTER: smtp
+  PAYMENTS_PROVIDER: simulated
+  MAPS_PROVIDER: simulated
+
+x-api-image: &api-image
+  build:
+    context: ../apps/api
+  image: nivasgo-api:local
+
+services:
+  postgres:
+    build:
+      context: ./railway
+      dockerfile: postgis.Dockerfile
+    image: nivasgo-railway-postgis:local
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: nivasgo
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes: ["postgres_data:/var/lib/postgresql/data"]
+    healthcheck:
+      # TCP, not the socket: during first start Postgres runs a socket-only server (PLAYBOOK 23).
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d nivasgo"]
+      interval: 2s
+      retries: 60
+
+  migrate: # Railway: the API's pre-deploy command
+    <<: *api-image
+    environment: *api-env
+    command: ["python", "-m", "app.migrate"]
+    restart: "no"
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *api-image
+    environment: *api-env
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
+    ports: ["${NIVASGO_LOCAL_API_PORT:-8200}:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/v1/health', timeout=2)",
+        ]
+      interval: 3s
+      retries: 40
+
+  worker:
+    <<: *api-image
+    environment:
+      <<: *api-env
+      LOOP: "1"
+    command: ["python", "-m", "jobs.send_outbox"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      clamav: { condition: service_started }
+
+  clamav:
+    image: clamav/clamav:1.5.5
+    environment:
+      FRESHCLAM_CHECKS: "1"
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 5s
+      retries: 60
+      start_period: 30s
+
+  minio:
+    # Stands in for Cloudflare R2 (S3 API). Same pinned build as infra/docker-compose.yml (ADR 0012).
+    image: cgr.dev/chainguard/minio@sha256:fdbc0d5b977a24ad86a8525f49c6bec64fe869742f92b9009957e67f80729ae4
+    user: "0:0"
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: nivasgo
+      MINIO_ROOT_PASSWORD: nivasgo-dev-secret
+    ports: ["${NIVASGO_LOCAL_S3_PORT:-9200}:9000", "${NIVASGO_LOCAL_S3_CONSOLE_PORT:-9201}:9001"]
+    volumes: ["minio_data:/data"]
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    ports: ["${NIVASGO_LOCAL_MAIL_UI_PORT:-8225}:8025"]
+
+  seed: # one-shot, run by `pnpm local:up`; a no-op once demo data exists
+    <<: *api-image
+    profiles: ["tools"]
+    environment:
+      <<: *api-env
+      S3_PUBLIC_ENDPOINT_URL: http://minio:9000 # the seed uploads from inside Docker
+      SEED_PHOTOS_DIR: /photos
+    command: ["python", "-m", "scripts.seed"]
+    volumes: ["../docs/design/photos:/photos:ro"]
+    depends_on:
+      api: { condition: service_healthy }
+      minio: { condition: service_started }
+      clamav: { condition: service_healthy }
+
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+    image: nivasgo-web:local
+    environment:
+      APP_ENV: development
+      API_URL: http://api:8000
+      SITE_URL: http://localhost:${NIVASGO_LOCAL_WEB_PORT:-3200}
+      MAPS_PROVIDER: ""
+      # The CSP allows uploads and photos from the storage origin (packages/web-session/src/csp.ts).
+      S3_PUBLIC_ENDPOINT_URL: http://${LOCAL_PUBLIC_HOST:-localhost}:${NIVASGO_LOCAL_S3_PORT:-9200}
+      MEDIA_PUBLIC_BASE_URL: http://${LOCAL_PUBLIC_HOST:-localhost}:${NIVASGO_LOCAL_S3_PORT:-9200}/nivasgo-media
+      # Empty locally (no origin check). CI's ci-railway job sets it: then requests without X-Origin-Auth get 403,
+      # as on Railway behind Cloudflare (packages/web-session/src/visitor-ip.ts).
+      ORIGIN_SHARED_SECRET: ${ORIGIN_SHARED_SECRET:-}
+    ports: ["${NIVASGO_LOCAL_WEB_PORT:-3200}:3100"]
+    read_only: true # as on ECS/Railway: Next keeps its caches in memory; only /tmp is writable
+    tmpfs: ["/tmp"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  admin:
+    build:
+      context: ..
+      dockerfile: apps/admin/Dockerfile
+    image: nivasgo-admin:local
+    environment:
+      APP_ENV: development
+      API_URL: http://api:8000
+      WEB_BASE_URL: http://localhost:${NIVASGO_LOCAL_WEB_PORT:-3200}
+      # The CSP allows uploads and photos from the storage origin (packages/web-session/src/csp.ts).
+      S3_PUBLIC_ENDPOINT_URL: http://${LOCAL_PUBLIC_HOST:-localhost}:${NIVASGO_LOCAL_S3_PORT:-9200}
+      MEDIA_PUBLIC_BASE_URL: http://${LOCAL_PUBLIC_HOST:-localhost}:${NIVASGO_LOCAL_S3_PORT:-9200}/nivasgo-media
+      ORIGIN_SHARED_SECRET: ${ORIGIN_SHARED_SECRET:-}
+    ports: ["${NIVASGO_LOCAL_ADMIN_PORT:-3201}:3101"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  postgres_data:
+  minio_data:

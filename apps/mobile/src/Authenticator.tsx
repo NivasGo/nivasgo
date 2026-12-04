@@ -67,12 +67,12 @@ export function AuthenticatorSettings() {
 
   return (
     <View style={{ gap: 8 }} testID="authenticator">
-      <Txt size={18} weight="bold" accessibilityRole="header">
+      <Txt size="h3" weight="bold" accessibilityRole="header">
         {tr("account.mfa.title")}
       </Txt>
       {codes ? (
         <>
-          <Txt size={12} tone="muted">
+          <Txt size="small" tone="muted">
             {tr("mfa.recoveryHelp")}
           </Txt>
           <Field
@@ -87,12 +87,12 @@ export function AuthenticatorSettings() {
         </>
       ) : mfa.enrolled ? (
         <>
-          <Txt size={12} tone="muted">
+          <Txt size="small" tone="muted">
             {tr("account.mfa.on")}
           </Txt>
           {removing ? (
             <>
-              <Txt size={12} tone="muted">
+              <Txt size="small" tone="muted">
                 {tr("account.mfa.removeHelp")}
               </Txt>
               <CodeInput value={code} onChange={setCode} />
@@ -113,7 +113,7 @@ export function AuthenticatorSettings() {
         </>
       ) : enrolment ? (
         <>
-          <Txt size={12} tone="muted">
+          <Txt size="small" tone="muted">
             {tr("mfa.mobileEnrolHelp")}
           </Txt>
           <Button
@@ -131,7 +131,7 @@ export function AuthenticatorSettings() {
         </>
       ) : (
         <>
-          <Txt size={12} tone="muted">
+          <Txt size="small" tone="muted">
             {tr("account.mfa.help")}
           </Txt>
           <Button
@@ -143,7 +143,7 @@ export function AuthenticatorSettings() {
         </>
       )}
       {error && (
-        <Txt size={12} tone="warn" accessibilityRole="alert">
+        <Txt size="small" tone="warn" accessibilityRole="alert">
           {error}
         </Txt>
       )}
@@ -173,7 +173,7 @@ export function VerifyAuthenticator() {
 
   return (
     <View style={{ gap: 12 }}>
-      <Txt size={22} weight="bold" accessibilityRole="header">
+      <Txt size="h3" weight="bold" accessibilityRole="header">
         {tr("mfa.verifyTitle")}
       </Txt>
       <Txt tone="secondary">{tr("owner.verify.help")}</Txt>
@@ -196,7 +196,7 @@ export function VerifyAuthenticator() {
         }}
       />
       {error && (
-        <Txt size={12} tone="warn" accessibilityRole="alert">
+        <Txt size="small" tone="warn" accessibilityRole="alert">
           {error}
         </Txt>
       )}

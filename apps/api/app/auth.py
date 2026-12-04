@@ -1,4 +1,4 @@
-"""Authentication and authorization for every route (docs/adr/0013, docs/adr/0027).
+"""Authentication and authorization for every route (docs/adr/0013, docs/adr/0029).
 
 - `current_user`: validates the JWT access token, its session (not revoked/expired, idle timeout for
   privileged users) and loads the user's active role grants. Revocations take effect immediately
@@ -11,6 +11,7 @@
   checked here before the handler runs.
 - `load_property` / `load_stay`: operator scoping inside handlers. Another operator's data is a 404.
 """
+import ipaddress
 import secrets
 from dataclasses import dataclass, field, replace
 from uuid import UUID
@@ -114,12 +115,36 @@ def user_is_privileged(conn: psycopg.Connection, user_id: UUID) -> bool:
         (user_id, list(PRIVILEGED_ROLES))).fetchone())
 
 
+def _ip(value: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None:
+    try:
+        return ipaddress.ip_address(value.strip())
+    except ValueError:
+        return None
+
+
+def _trusted(addr: ipaddress.IPv4Address | ipaddress.IPv6Address | None) -> bool:
+    return addr is not None and any(addr in net for net in settings.trusted_proxy_cidrs)
+
+
 def client_ip(request: Request) -> str:
-    if settings.trust_proxy_headers:
-        ip = request.headers.get("cf-connecting-ip") or request.headers.get("x-forwarded-for", "").split(",")[0]
-        if ip.strip():
-            return ip.strip()
-    return request.client.host if request.client else "unknown"
+    """The visitor's IP, for rate limits and security events.
+
+    X-Forwarded-For is believed only when the connection comes from TRUSTED_PROXY_CIDRS (our web/admin
+    servers, the load balancer, Cloudflare). Then the hops are read from the right, skipping trusted proxies,
+    and the first address that is not one of ours is the visitor. From anywhere else the header is ignored and
+    the socket address is used, so a visitor cannot pick their own rate-limit bucket.
+    """
+    peer = request.client.host if request.client else "unknown"
+    if not _trusted(_ip(peer)):
+        return peer
+    hops = [h.strip() for value in request.headers.getlist("x-forwarded-for") for h in value.split(",") if h.strip()]
+    for hop in reversed(hops):
+        addr = _ip(hop)
+        if addr is None:
+            return peer  # a malformed hop: don't guess
+        if not _trusted(addr):
+            return str(addr)
+    return str(_ip(hops[0])) if hops else peer
 
 
 bearer = HTTPBearer(auto_error=False, description="Access token from /v1/auth/otp/verify or /v1/auth/refresh")

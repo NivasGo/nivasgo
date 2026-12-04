@@ -1,4 +1,4 @@
-"""What each role may do: the one place that maps roles to permissions and scopes (docs/adr/0027).
+"""What each role may do: the one place that maps roles to permissions and scopes (docs/adr/0029).
 
 Endpoints ask for a permission (`require("residents.read")`), never a role name. A grant gives its role's
 permissions within the grant's scope: one operator (owner/warden/staff), the caller's own records (tenant),

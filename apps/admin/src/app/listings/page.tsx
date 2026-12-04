@@ -66,12 +66,12 @@ export default async function ListingsPage({
             <Card>
               <p className="font-semibold">
                 {p.name}
-                <span className="font-normal text-ink-600">
+                <span className="font-normal text-ink-muted">
                   {" "}
                   · {[p.locality, p.city].filter(Boolean).join(", ")} · {p.operator}
                 </span>
               </p>
-              <p className="text-caption text-ink-600">
+              <p className="text-small text-ink-muted">
                 {t(locale, "admin.lst.photos", {
                   approved: p.approved_photos,
                   pending: p.pending_photos,
@@ -79,7 +79,7 @@ export default async function ListingsPage({
                 {p.badge ? ` · ${t(locale, "admin.lst.badge")}` : ""}
               </p>
               {p.suspension_reason && (
-                <p className="rounded-card-sm bg-warn-bg p-3 text-warn-text">
+                <p className="rounded-card bg-warn-bg p-3 text-warn-text">
                   {t(locale, "admin.lst.suspendedBecause", { reason: p.suspension_reason })}
                 </p>
               )}

@@ -34,11 +34,11 @@ export default async function ListingReviewsPage({ params, searchParams }: P) {
 
   return (
     <PublicShell locale={locale} city={l.city_slug}>
-      <div className="mx-auto flex max-w-[820px] flex-col gap-5 px-4 py-6 sm:px-6">
+      <div className="mx-auto flex max-w-[51.25rem] flex-col gap-5 px-4 py-6 sm:px-6">
         <Link href={`/listing/${l.slug}`} className="flex min-h-11 items-center">
           ‹ {t(locale, "request.back")}
         </Link>
-        <h1 className="text-title font-bold">{t(locale, "review.allTitle", { name: l.name })}</h1>
+        <h1 className="type-h1">{t(locale, "review.allTitle", { name: l.name })}</h1>
         {l.reviews ? (
           <ReviewSummaryBlock locale={locale} s={l.reviews} />
         ) : (

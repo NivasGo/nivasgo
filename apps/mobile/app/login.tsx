@@ -13,13 +13,14 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useApiStatus } from "@/api";
 import { LoginFlow } from "@/LoginFlow";
+import { Logo } from "@/Logo";
 import { useLocale } from "@/locale";
 import { useOffline } from "@/offline";
 import { AuthenticatorSettings } from "@/Authenticator";
 import { PasswordSettings } from "@/PasswordSettings";
 import { Row } from "@/screen";
 import { useSession } from "@/session";
-import { color, font, tokens } from "@/theme";
+import { color, font, tokens, TEXT_SCALING } from "@/theme";
 
 type Mode = "tenant" | "owner";
 const OPERATOR_ROLES = ["owner", "warden", "staff"];
@@ -50,8 +51,7 @@ export default function LoginScreen() {
     <SafeAreaView style={styles.screen}>
       <View style={styles.topBar}>
         <View style={styles.brand}>
-          <View style={styles.mark} />
-          <Text style={[font("en", "bold", 19), styles.ink]}>NivasGo</Text>
+          <Logo />
         </View>
         <Pressable
           accessibilityRole="button"
@@ -59,23 +59,31 @@ export default function LoginScreen() {
           onPress={() => setLocale(other)}
           style={styles.langButton}
         >
-          <Text style={[font(other, "medium"), styles.ink]}>{localeNames[other]}</Text>
+          <Text {...TEXT_SCALING} style={[font(other, "medium"), styles.ink]}>
+            {localeNames[other]}
+          </Text>
         </Pressable>
       </View>
 
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         {!session.ready ? (
-          <ActivityIndicator color={color["teal-700"]} />
+          <ActivityIndicator color={color.ink} />
         ) : user ? (
           <>
-            <Text style={[font(locale, "bold", 22), styles.ink]} testID="logged-in-as">
+            <Text
+              {...TEXT_SCALING}
+              style={[font(locale, "bold", "h3"), styles.ink]}
+              testID="logged-in-as"
+            >
               {tr("login.loggedInAs", { name: user.name ?? user.phone })}
             </Text>
-            <Text style={[font(locale, "medium", 12), styles.muted]}>{tr("login.yourRoles")}</Text>
-            <Text style={[font("en"), styles.ink]}>
+            <Text {...TEXT_SCALING} style={[font(locale, "medium", "small"), styles.muted]}>
+              {tr("login.yourRoles")}
+            </Text>
+            <Text {...TEXT_SCALING} style={[font("en"), styles.ink]}>
               {user.grants.map((g) => g.role).join(", ")}
             </Text>
-            <Text style={[font(locale, "semibold"), styles.ink]}>
+            <Text {...TEXT_SCALING} style={[font(locale, "semibold"), styles.ink]}>
               {tr(isOperator ? "mode.owner" : "mode.tenant")}
             </Text>
             {isOperator && (
@@ -84,7 +92,10 @@ export default function LoginScreen() {
                 onPress={() => router.replace("/owner")}
                 accessibilityRole="button"
               >
-                <Text style={[font(locale, "semibold"), { color: color.ground }]}>
+                <Text
+                  {...TEXT_SCALING}
+                  style={[font(locale, "semibold"), { color: color.surface }]}
+                >
                   {tr("app.mode.owner")}
                 </Text>
               </Pressable>
@@ -101,12 +112,16 @@ export default function LoginScreen() {
             <PasswordSettings />
             <AuthenticatorSettings />
             <Pressable style={[styles.secondary]} onPress={logout} accessibilityRole="button">
-              <Text style={[font(locale, "semibold"), styles.ink]}>{tr("logout")}</Text>
+              <Text {...TEXT_SCALING} style={[font(locale, "semibold"), styles.ink]}>
+                {tr("logout")}
+              </Text>
             </Pressable>
           </>
         ) : (
           <>
-            <Text style={[font(locale, "bold", 24), styles.ink]}>{tr("login.title")}</Text>
+            <Text {...TEXT_SCALING} style={[font(locale, "bold", "h2"), styles.ink]}>
+              {tr("login.title")}
+            </Text>
             <View style={styles.tabs} accessibilityRole="tablist">
               {(["tenant", "owner"] as const).map((m) => (
                 <Pressable
@@ -117,9 +132,10 @@ export default function LoginScreen() {
                   style={[styles.tab, mode === m && styles.tabSelected]}
                 >
                   <Text
+                    {...TEXT_SCALING}
                     style={[
                       font(locale, mode === m ? "semibold" : "regular"),
-                      { color: mode === m ? color["teal-800"] : color["ink-600"] },
+                      { color: mode === m ? color["ink-hover"] : color["ink-muted"] },
                     ]}
                   >
                     {tr(m === "tenant" ? "mode.tenant" : "mode.owner")}
@@ -143,23 +159,24 @@ export default function LoginScreen() {
               {
                 backgroundColor:
                   api?.state === "connected"
-                    ? color["available-dot"]
+                    ? color.available
                     : api
                       ? color.danger
-                      : color["ink-600"],
+                      : color["ink-muted"],
               },
             ]}
           />
           <Text
+            {...TEXT_SCALING}
             style={[
-              font(locale, "medium", 12),
+              font(locale, "medium", "small"),
               {
                 color:
                   api?.state === "connected"
-                    ? color["teal-800"]
+                    ? color["ink-hover"]
                     : api
                       ? color.danger
-                      : color["ink-600"],
+                      : color["ink-muted"],
               },
             ]}
           >
@@ -176,7 +193,7 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.ground },
+  screen: { flex: 1, backgroundColor: color.surface },
   topBar: {
     height: 56,
     paddingHorizontal: 16,
@@ -187,15 +204,14 @@ const styles = StyleSheet.create({
     borderBottomColor: color.line,
   },
   brand: { flexDirection: "row", alignItems: "center", gap: 8 },
-  mark: { width: 26, height: 26, borderRadius: 7, backgroundColor: color["teal-700"] },
   langButton: {
     minHeight: tokens.touchTarget,
     minWidth: tokens.touchTarget,
     justifyContent: "center",
     paddingHorizontal: 8,
   },
-  ink: { color: color["ink-900"] },
-  muted: { color: color["ink-600"] },
+  ink: { color: color.ink },
+  muted: { color: color["ink-muted"] },
   body: { padding: 16, gap: 12 },
   tabs: { flexDirection: "row", gap: 8, marginVertical: 4 },
   tab: {
@@ -207,7 +223,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: color["line-input"],
   },
-  tabSelected: { backgroundColor: color["teal-50"], borderColor: color["teal-700"] },
+  tabSelected: { backgroundColor: color["surface-subtle"], borderColor: color.ink },
   inputRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -218,12 +234,12 @@ const styles = StyleSheet.create({
     borderColor: color["line-input"],
     borderRadius: tokens.radius.control,
   },
-  input: { flex: 1, color: color["ink-900"] },
+  input: { flex: 1, color: color.ink },
   termsRow: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: tokens.touchTarget },
   primary: {
     height: tokens.touchTarget,
     borderRadius: tokens.radius.control,
-    backgroundColor: color["teal-700"],
+    backgroundColor: color.ink,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -236,7 +252,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   link: { minHeight: tokens.touchTarget, justifyContent: "center" },
-  menu: { borderWidth: 1, borderColor: color.line, borderRadius: 10, overflow: "hidden" },
+  menu: {
+    borderWidth: 1,
+    borderColor: color.line,
+    borderRadius: tokens.radius.control,
+    overflow: "hidden",
+  },
   disabled: { opacity: 0.6 },
   status: {
     marginTop: 8,
@@ -249,7 +270,7 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radius.chip,
     borderWidth: 1,
   },
-  statusOk: { backgroundColor: color["teal-50"], borderColor: color["teal-50"] },
-  statusOff: { backgroundColor: color.ground, borderColor: color.line },
-  dot: { width: 8, height: 8, borderRadius: 4 },
+  statusOk: { backgroundColor: color["surface-subtle"], borderColor: color["surface-subtle"] },
+  statusOff: { backgroundColor: color.surface, borderColor: color.line },
+  dot: { width: 8, height: 8, borderRadius: tokens.radius.control },
 });

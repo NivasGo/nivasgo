@@ -1,6 +1,7 @@
-import { t, type Locale } from "@nivasgo/i18n";
+import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { PrintButtons } from "@/components/PrintButtons";
 import { PublicShell } from "@/components/PublicShell";
 import { LEGAL_UPDATED, legalReviewed } from "@/lib/legal";
 
@@ -19,13 +20,22 @@ const NAV = [
   { href: "/legal/grievance", key: "legal.nav.grievance" },
 ] as const;
 
-/** Frame of the legal pages: the list of documents, the draft notice until counsel signs off, the version. */
+export type LegalSection = { id: string; title: string };
+
+/**
+ * Frame of the legal pages (section 3f): the document switcher, a contents list that sticks while scrolling
+ * (a dropdown on phones), and a 46rem reading column with the draft notice, the version and date, the
+ * "Summary in plain words" box, Print and Download PDF. Printing leaves out the site header, footer and
+ * contents list.
+ */
 export function LegalShell({
   locale,
   city,
   active,
   title,
   version,
+  sections = [],
+  summary = [],
   children,
 }: {
   locale: Locale;
@@ -33,20 +43,39 @@ export function LegalShell({
   active: string;
   title: string;
   version?: string;
+  sections?: LegalSection[];
+  summary?: MessageKey[];
   children: ReactNode;
 }) {
+  const toc = sections.length > 0 && (
+    <ol className="flex flex-col">
+      {sections.map((s, i) => (
+        <li key={s.id}>
+          <a
+            href={`#${s.id}`}
+            className="flex min-h-11 items-center gap-2 py-1 text-small text-ink-muted no-underline hover:text-ink"
+          >
+            <span className="w-5 shrink-0 tabular-nums">{i + 1}.</span>
+            {s.title}
+          </a>
+        </li>
+      ))}
+    </ol>
+  );
   return (
     <PublicShell locale={locale} city={city}>
-      <div className="mx-auto flex max-w-[860px] flex-col gap-4 px-4 py-8 sm:px-6">
-        <nav aria-label={t(locale, "legal.nav.title")}>
-          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-caption">
+      <div className="page flex flex-col gap-6 py-8 md:py-12">
+        <nav aria-label={t(locale, "legal.nav.title")} className="print:hidden">
+          <ul className="flex flex-wrap gap-2">
             {NAV.map((n) => (
               <li key={n.href}>
                 <Link
                   href={n.href}
                   aria-current={n.href === active ? "page" : undefined}
-                  className={`flex min-h-11 items-center ${
-                    n.href === active ? "font-semibold text-ink-900" : "text-teal-700"
+                  className={`flex h-11 items-center rounded-chip border px-4 text-small no-underline ${
+                    n.href === active
+                      ? "border-ink bg-ink font-semibold text-surface hover:text-surface"
+                      : "border-line-input bg-surface text-ink hover:bg-surface-subtle"
                   }`}
                 >
                   {t(locale, n.key)}
@@ -55,21 +84,69 @@ export function LegalShell({
             ))}
           </ul>
         </nav>
-        <h1 className="text-title font-bold">{title}</h1>
-        {!legalReviewed() && (
-          <p role="note" className="rounded-md bg-warn-bg p-3 text-caption text-warn-text">
-            {t(locale, "legal.draft")}
-          </p>
-        )}
-        {version && (
-          <p className="text-caption text-ink-600">
-            {t(locale, "legal.version", { version, date: UPDATED })}
-          </p>
-        )}
-        {children}
-        <p className="border-t border-line pt-4 text-caption text-ink-600">
-          {t(locale, "legal.contact")}
-        </p>
+        <div className="grid gap-8 lg:grid-cols-[15rem_minmax(0,46rem)] lg:gap-12">
+          {toc ? (
+            <aside className="print:hidden">
+              <details className="rounded-card border border-line lg:hidden">
+                <summary className="flex min-h-12 cursor-pointer items-center px-4 font-semibold">
+                  {t(locale, "legal.toc")}
+                </summary>
+                <div className="px-4 pb-3">{toc}</div>
+              </details>
+              <nav
+                aria-label={t(locale, "legal.toc")}
+                className="sticky top-[calc(var(--spacing-header)+1.5rem)] hidden lg:block"
+              >
+                <p className="pb-2 text-label text-ink">{t(locale, "legal.toc")}</p>
+                {toc}
+              </nav>
+            </aside>
+          ) : (
+            <span className="hidden lg:block" />
+          )}
+          <article className="flex min-w-0 flex-col gap-5">
+            {!legalReviewed() && (
+              <p role="note" className="rounded-control bg-warn-bg p-3 text-small text-warn-text">
+                {t(locale, "legal.draft")}
+              </p>
+            )}
+            <header className="flex flex-col gap-2">
+              <h1 className="type-h1">{title}</h1>
+              {version && (
+                <p className="text-small text-ink-muted">
+                  {t(locale, "legal.version", { version, date: UPDATED })}
+                </p>
+              )}
+            </header>
+            {summary.length > 0 && (
+              <section
+                aria-labelledby="summary-h"
+                className="flex flex-col gap-3 rounded-card bg-surface-subtle p-5"
+              >
+                <h2 id="summary-h" className="type-h3">
+                  {t(locale, "legal.summaryTitle")}
+                </h2>
+                <ul className="flex list-disc flex-col gap-1.5 pl-5">
+                  {summary.map((k) => (
+                    <li key={k}>{t(locale, k)}</li>
+                  ))}
+                </ul>
+                <p className="text-small text-ink-muted">{t(locale, "legal.summaryNote")}</p>
+              </section>
+            )}
+            <PrintButtons
+              labels={{
+                print: t(locale, "legal.print"),
+                pdf: t(locale, "legal.downloadPdf"),
+                hint: t(locale, "legal.pdfHint"),
+              }}
+            />
+            <div className="flex flex-col gap-6 text-value leading-[1.65]">{children}</div>
+            <p className="border-t border-line pt-4 text-small text-ink-muted">
+              {t(locale, "legal.contact")}
+            </p>
+          </article>
+        </div>
       </div>
     </PublicShell>
   );

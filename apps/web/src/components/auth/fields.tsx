@@ -5,13 +5,13 @@ import { useId, useState } from "react";
 
 /** Shared pieces of the log in, sign up, finish and guest forms (tokens only, 44px targets). */
 export const ui = {
-  input: "h-11 rounded-control border border-line-input bg-ground px-3 text-[15px] text-ink-900",
-  label: "flex flex-col gap-1 text-caption font-medium text-ink-600",
+  input: "h-11 rounded-control border border-line-input bg-surface px-3 text-body text-ink",
+  label: "flex flex-col gap-1 text-small font-medium text-ink-muted",
   primary:
-    "h-11 rounded-control bg-teal-700 px-4 text-[15px] font-semibold text-ground disabled:opacity-60",
+    "h-11 rounded-chip bg-ink px-4 text-body font-semibold text-surface disabled:opacity-60 hover:bg-ink-hover",
   secondary:
-    "h-11 rounded-control border border-line-input bg-ground px-4 text-[15px] font-semibold text-ink-900 disabled:opacity-60",
-  link: "min-h-11 text-teal-700",
+    "h-11 rounded-chip border border-line-input bg-surface px-4 text-body font-semibold text-ink disabled:opacity-60",
+  link: "min-h-11 text-ink",
 };
 
 export function MobileField({
@@ -31,7 +31,7 @@ export function MobileField({
     <label className={ui.label}>
       {t(locale, label)}
       <span className="flex items-center gap-2">
-        <span className="text-body text-ink-900">+91</span>
+        <span className="text-body text-ink">+91</span>
         <input
           className={`${ui.input} min-w-0 flex-1`}
           inputMode="tel"
@@ -142,10 +142,10 @@ export function TermsField({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <label className="flex min-h-11 items-start gap-2 text-caption text-ink-900">
+    <label className="flex min-h-11 items-start gap-2 text-small text-ink">
       <input
         type="checkbox"
-        className="mt-0.5 size-5 accent-teal-700"
+        className="mt-0.5 size-5 accent-ink"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
       />
@@ -153,16 +153,11 @@ export function TermsField({
         {t(locale, "login.acceptTerms")}{" "}
         <span className="whitespace-nowrap">
           (
-          <a href="/legal/terms" target="_blank" rel="noopener" className="text-teal-700 underline">
+          <a href="/legal/terms" target="_blank" rel="noopener" className="text-ink underline">
             {t(locale, "legal.nav.terms")}
           </a>
           {" · "}
-          <a
-            href="/legal/privacy"
-            target="_blank"
-            rel="noopener"
-            className="text-teal-700 underline"
-          >
+          <a href="/legal/privacy" target="_blank" rel="noopener" className="text-ink underline">
             {t(locale, "legal.nav.privacy")}
           </a>
           )
@@ -175,7 +170,7 @@ export function TermsField({
 export function ErrorNote({ message }: { message: string | null }) {
   if (!message) return null;
   return (
-    <p role="alert" className="rounded-control bg-warn-bg px-3 py-2 text-caption text-warn-text">
+    <p role="alert" className="rounded-control bg-warn-bg px-3 py-2 text-small text-warn-text">
       {message}
     </p>
   );
@@ -195,7 +190,7 @@ export function ChannelChoice({
     <div
       role="group"
       aria-label={t(locale, "auth.via")}
-      className="grid grid-cols-2 gap-1 rounded-card-sm bg-ground-muted p-1"
+      className="grid grid-cols-2 gap-1 rounded-card bg-surface-subtle p-1"
     >
       {(["phone", "email"] as const).map((c) => (
         <button
@@ -203,7 +198,7 @@ export function ChannelChoice({
           type="button"
           aria-pressed={value === c}
           onClick={() => onChange(c)}
-          className={`h-11 rounded-control ${value === c ? "bg-ground font-bold shadow-sm" : "text-ink-700"}`}
+          className={`h-11 rounded-control ${value === c ? "border border-line bg-surface font-semibold" : "text-ink-muted"}`}
         >
           {t(locale, c === "phone" ? "auth.mobile" : "auth.email")}
         </button>
@@ -244,7 +239,7 @@ export function PasswordField({
   const hint = isNew ? strengthHint(value) : null;
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-caption font-medium text-ink-600">
+      <label htmlFor={id} className="text-small font-medium text-ink-muted">
         {t(locale, label)}
       </label>
       <span className="flex items-center gap-2">
@@ -260,7 +255,7 @@ export function PasswordField({
         />
         <button
           type="button"
-          className="min-h-11 px-2 text-caption text-teal-700"
+          className="min-h-11 px-2 text-small text-ink"
           aria-pressed={shown}
           onClick={() => setShown(!shown)}
         >
@@ -268,7 +263,7 @@ export function PasswordField({
         </button>
       </span>
       {isNew && (
-        <p className="text-caption text-ink-600" aria-live="polite">
+        <p className="text-small text-ink-muted" aria-live="polite">
           {t(locale, hint ?? "password.rules")}
         </p>
       )}
