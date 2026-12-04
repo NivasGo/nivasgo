@@ -93,3 +93,23 @@ export async function openOwnerPage(page: Page, path: string, pgName: string): P
     await page.waitForLoadState("networkidle");
   }
 }
+
+/**
+ * A screenshot of this run, named for where it was taken (docs/PLAYBOOK.md H1): `ci-` in CI, `local-fresh-` on a
+ * local fresh stack (`pnpm e2e:spec` resets it first). They land in packages/e2e/screenshots/<area>/ (git-ignored);
+ * CI uploads them as the `ci-screenshots` artifact, which is where docs and PRs link to.
+ */
+export function screenshot(
+  page: Page,
+  area: string,
+  name: string,
+  opts: { fullPage?: boolean } = {},
+): Promise<Buffer> {
+  const prefix = process.env.CI ? "ci" : "local-fresh";
+  return page.screenshot({
+    path: `screenshots/${area}/${prefix}-${name}.jpg`,
+    type: "jpeg",
+    quality: 70,
+    ...opts,
+  });
+}

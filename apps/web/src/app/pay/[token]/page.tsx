@@ -26,7 +26,7 @@ const primary =
 export default async function PayLinkPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) notFound();
-  const { data: link } = await getPayLink({ client: liveClient(), path: { token } });
+  const { data: link } = await getPayLink({ client: await liveClient(), path: { token } });
   if (!link) notFound();
   const locale = await getLocale();
   const amount = formatPaise(link.amount_paise);

@@ -8,7 +8,8 @@
     "./proxy": "./src/proxy.ts",
     "./jwt": "./src/jwt.ts",
     "./csp": "./src/csp.ts",
-    "./redirect": "./src/redirect.ts"
+    "./redirect": "./src/redirect.ts",
+    "./visitor-ip": "./src/visitor-ip.ts"
   },
   "scripts": {
     "lint": "eslint .",

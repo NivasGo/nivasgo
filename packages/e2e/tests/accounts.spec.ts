@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { WEB_URL, compose, emailFromMailpit, otpFromMailpit, randomPhone } from "../stack";
-import { en, useEnglish } from "./helpers";
+import { en, useEnglish, screenshot } from "./helpers";
 
 // Accounts (docs/adr/0022): guest requests (mobile code), sign-up, email + password login, forgot/reset,
 // cool-down, sign-up with an email that has an account, password change ending other sessions, and
@@ -9,13 +9,7 @@ import { en, useEnglish } from "./helpers";
 const PG = "Sri Sai Ladies Hostel";
 const PASSWORD = "monsoon kite garden 42";
 
-const shot = (page: Page, name: string) =>
-  page.screenshot({
-    path: `screenshots/accounts/${name}.jpg`,
-    type: "jpeg",
-    quality: 70,
-    fullPage: true,
-  });
+const shot = (page: Page, name: string) => screenshot(page, "accounts", name, { fullPage: true });
 
 const opened: BrowserContext[] = [];
 test.afterEach(async () => {

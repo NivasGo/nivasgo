@@ -5,6 +5,8 @@
 //   API_URL=https://api.staging.example WEB_URL=https://staging.example ADMIN_URL=https://admin.staging.example \
 //     SMOKE_ENV=staging EXPECT_VERSION=0.11.0 node scripts/smoke.mjs
 //
+// ORIGIN_AUTH=<ORIGIN_SHARED_SECRET> only when checking web/admin around Cloudflare (their origin addresses).
+//
 // Node 24 (built-in fetch), no dependencies.
 
 const API = need("API_URL");
@@ -13,6 +15,9 @@ const ADMIN = need("ADMIN_URL");
 const CITY = process.env.CITY ?? "hyderabad";
 const ENV = process.env.SMOKE_ENV ?? "staging"; // "staging" | "production"
 const HTTPS = [API, WEB, ADMIN].every((u) => u.startsWith("https://"));
+// Checking an origin directly (Railway's own *.up.railway.app address, or CI's ci-railway job) instead of
+// through Cloudflare: send the origin secret the way Cloudflare's Transform Rule does. Never printed.
+const ORIGIN_AUTH = process.env.ORIGIN_AUTH ?? "";
 
 function need(name) {
   const v = process.env[name];
@@ -37,7 +42,14 @@ function assert(cond, message) {
   if (!cond) throw new Error(message);
 }
 async function get(url, init) {
-  const r = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(10_000), ...init });
+  const toNext = ORIGIN_AUTH && (url.startsWith(WEB) || url.startsWith(ADMIN));
+  const headers = toNext ? { "X-Origin-Auth": ORIGIN_AUTH } : {};
+  const r = await fetch(url, {
+    redirect: "manual",
+    signal: AbortSignal.timeout(10_000),
+    headers,
+    ...init,
+  });
   return r;
 }
 // Personal data must never appear in public responses (CLAUDE.md privacy rules).
