@@ -1,0 +1,105 @@
+# NivasGo's own Semgrep rules (docs/PLAYBOOK.md rule 34). CI runs them twice (ci.yml, security job):
+#   1. `semgrep --test` against semgrep/nivasgo.py, the canaries: every `# ruleid:` line there must be caught and
+#      every `# ok:` line must not. A scanner that has never caught anything proves nothing.
+#   2. `semgrep scan` over app/ and jobs/: no findings allowed. A justified exception carries
+#      `# nosemgrep: <rule id>` and the reason on the same line.
+rules:
+  - id: nivasgo-subprocess-shell-true
+    languages: [python]
+    severity: ERROR
+    message: >-
+      shell=True runs the command through a shell, so any value in it can inject commands. Pass a list of
+      arguments instead.
+    pattern-either:
+      - pattern: subprocess.$FN(..., shell=True, ...)
+      - pattern: os.system(...)
+      - pattern: os.popen(...)
+
+  - id: nivasgo-pickle-loads
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Unpickling runs code chosen by whoever wrote the bytes. Use JSON (or another data-only format).
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+      - pattern: pickle.Unpickler(...)
+      - pattern: dill.loads(...)
+      - pattern: marshal.loads(...)
+
+  # Taint mode: what must never reach the SQL text is a value from outside the query: a function argument (request
+  # data, ids, user input, rows passed in). Fixed SQL fragments composed with f-strings
+  # (module constants, `where` chosen from literal alternatives) are fine: their values still go in as parameters.
+  - id: nivasgo-sql-built-with-string-formatting
+    languages: [python]
+    severity: ERROR
+    message: >-
+      SQL built with string formatting from a value (CLAUDE.md: parameterised queries only). Pass values as
+      %s / %(name)s parameters; compose identifiers with psycopg.sql.SQL and sql.Identifier.
+    mode: taint
+    pattern-sources:
+      - patterns:
+          - pattern-inside: |
+              def $FUNC(..., $ARG, ...):
+                ...
+          - focus-metavariable: $ARG
+    pattern-sanitizers:
+      # SQL fragments picked from a module constant (STATES[state], _SORTS[sort]): the key chooses, the text is ours.
+      - patterns:
+          - pattern: $D[...]
+          - metavariable-regex:
+              metavariable: $D
+              regex: ^_?[A-Z][A-Z0-9_]*$
+      - pattern: sql.Identifier(...)
+      - pattern: sql.Literal(...)
+      - pattern: len(...)
+      - pattern: int(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $DB.execute($Q, ...)
+              - pattern: $DB.executemany($Q, ...)
+              - pattern: $DB.cursor().execute($Q, ...)
+          - focus-metavariable: $Q
+
+  # The static twin of tests/test_access_sweep.py (which checks the running app): a route handler must depend
+  # on require(...), require_authenticated or current_user, or be one of the public operations listed below,
+  # each of which has its reason in test_access_sweep.PUBLIC. A test keeps the two lists equal.
+  - id: nivasgo-route-without-access-policy
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Route with no access policy: depend on require(...) (or require_authenticated / current_user), or, if it
+      really is public, add it to PUBLIC in tests/test_access_sweep.py with the reason and to this rule's list.
+    patterns:
+      - pattern: |
+          @$ROUTER.$METHOD(...)
+          def $FN(...):
+            ...
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: ^(get|post|put|patch|delete|api_route)$
+      - pattern-not: |
+          @$ROUTER.$METHOD(...)
+          def $FN(..., $P: $T = Depends(require(...)), ...):
+            ...
+      - pattern-not: |
+          @$ROUTER.$METHOD(...)
+          def $FN(..., $P = Depends(require(...)), ...):
+            ...
+      - pattern-not: |
+          @$ROUTER.$METHOD(...)
+          def $FN(..., $P: $T = Depends(require_authenticated), ...):
+            ...
+      - pattern-not: |
+          @$ROUTER.$METHOD(...)
+          def $FN(..., $P: $T = Depends(current_user), ...):
+            ...
+      - pattern-not: |
+          @$ROUTER.$METHOD(..., dependencies=[..., Depends(require(...)), ...], ...)
+          def $FN(...):
+            ...
+      # PUBLIC (tests/test_access_sweep.py), one alternative per operation:
+      - metavariable-regex:
+          metavariable: $FN
+          regex: ^(?!(request_otp|verify_otp|finish_signup|verify_email_link|password_login|forgot_password|reset_password|refresh|list_cities|list_property_types|list_shortcuts|record_help_feedback|list_localities|search_places|resolve_place|search_listings|listing_cards|get_listing|listing_reviews|visit_slots|sitemap_data|transparency_reports|health|get_pay_link|start_link_payment|pay_link_receipt|payment_status|simulated_order|simulated_complete|whatsapp_verify_webhook|whatsapp_receive_webhook|ses_events_webhook|razorpay_webhook|cashfree_webhook|simulated_webhook)$)
