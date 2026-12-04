@@ -1,0 +1,131 @@
+name: Mobile on a device
+
+# The app on an Android emulator: Maestro flows (apps/mobile/.maestro) against the seeded Docker stack.
+# Tenant: log in with a code, search, open a listing, schedule a visit, request to book. Owner: log in, accept
+# that request, record rent. Runbook: docs/runbooks/mobile-device-tests.md.
+on:
+  pull_request:
+    paths:
+      - apps/mobile/**
+      - packages/api-client/**
+      - scripts/ci/maestro-device.sh
+      - .github/workflows/mobile-device.yml
+  schedule:
+    - cron: "30 21 * * *" # nightly on main (03:00 IST)
+  workflow_dispatch:
+
+concurrency:
+  group: mobile-device-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  MAESTRO_VERSION: "2.13.0"
+  MAESTRO_CLI_NO_ANALYTICS: "1"
+  MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: "true"
+  MAESTRO_DRIVER_STARTUP_TIMEOUT: "180000"
+  # Built as the preview variant (app id in.nivasgo.app.preview; apps/mobile/app.config.ts), release mode: the
+  # JavaScript is bundled into the APK, so no Metro server is needed.
+  APP_VARIANT: preview
+  # The emulator reaches the host's API through 10.0.2.2.
+  EXPO_PUBLIC_API_URL: http://10.0.2.2:8000
+
+jobs:
+  device:
+    name: Maestro flows on an Android emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Free disk space (Docker stack, Android build and emulator image share the runner)
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Start the stack (Postgres/PostGIS, MinIO, Mailpit, ClamAV, API, worker) and seed, as ci.yml's e2e job
+        run: |
+          docker compose -f infra/docker-compose.yml up -d --build --wait db minio mailpit api worker
+          docker compose -f infra/docker-compose.yml run --rm seed
+
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v6.4.1
+        with:
+          # Pull requests save the Gradle cache too, so the next run of the same PR builds faster.
+          cache-read-only: false
+
+      - name: Generate the Android project (expo prebuild)
+        working-directory: apps/mobile
+        run: pnpm exec expo prebuild --platform android --no-install --clean
+
+      - name: Allow plain HTTP to the CI stack (this build only; store builds keep Android's default)
+        working-directory: apps/mobile/android/app/src/main
+        run: |
+          if grep -q 'android:usesCleartextTraffic=' AndroidManifest.xml; then
+            sed -i 's/android:usesCleartextTraffic="false"/android:usesCleartextTraffic="true"/' AndroidManifest.xml
+          else
+            sed -i 's/<application /<application android:usesCleartextTraffic="true" /' AndroidManifest.xml
+          fi
+          grep -q 'android:usesCleartextTraffic="true"' AndroidManifest.xml
+
+      - name: Build the release APK for the emulator (x86_64 only)
+        working-directory: apps/mobile/android
+        run: >-
+          ./gradlew assembleRelease --no-daemon
+          -PreactNativeArchitectures=x86_64
+          -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
+
+      - name: Enable KVM (hardware acceleration for the emulator)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install Maestro ${{ env.MAESTRO_VERSION }}
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Stack is still healthy and seeded
+        run: |
+          curl -sf http://localhost:8000/v1/health
+          curl -sf http://localhost:8125/api/v1/info > /dev/null
+
+      - name: Maestro flows on the emulator (software GPU so screenshots are not blank; PLAYBOOK 65)
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        env:
+          SHOT_PREFIX: ci
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save
+          script: bash scripts/ci/maestro-device.sh
+
+      - name: Stack logs (metadata only; OTP codes and tokens are never logged)
+        if: failure()
+        run: docker compose -f infra/docker-compose.yml logs --no-color --tail 200 api worker
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          # ci- prefix: the screenshots in it are CI captures (PLAYBOOK H1).
+          name: ci-maestro-${{ github.run_id }}-${{ github.run_attempt }}
+          path: maestro-output
+          if-no-files-found: warn
+          retention-days: 7

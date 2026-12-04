@@ -1,0 +1,87 @@
+# Tenant: log in with a code, search, open a listing, schedule a visit, request to book.
+# Every POST here (code, visit, booking) must arrive with its body, or the next wait fails (#53).
+# Demo data from apps/api/scripts/seed.py: Demo Tenant +919000019997; Orchid House (Green Nest Living).
+appId: in.nivasgo.app.preview
+env:
+  LISTING: Orchid House
+---
+- runScript: scripts/init.js
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- extendedWaitUntil:
+    visible:
+      id: tab-account
+    timeout: 60000
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      PHONE: "+919000019997"
+      MODE: Find a bed
+- assertVisible: Logged in as Demo Tenant
+- takeScreenshot: ${output.shot}-tenant-1-logged-in
+
+- runFlow:
+    file: subflows/open-listing.yaml
+    env:
+      LISTING: ${LISTING}
+- takeScreenshot: ${output.shot}-tenant-2-listing
+
+# Schedule visit: the first time offered.
+- tapOn: Schedule visit
+- extendedWaitUntil:
+    visible: Owner's visiting hours
+    timeout: 30000
+- tapOn:
+    text: \d{1,2}:\d{2}.*
+    index: 0
+- takeScreenshot: ${output.shot}-tenant-3-schedule-visit
+- tapOn: Schedule visit · .*
+- extendedWaitUntil:
+    visible: Bookings & visits
+    timeout: 30000
+- extendedWaitUntil:
+    visible: ${LISTING}
+    timeout: 30000
+- takeScreenshot: ${output.shot}-tenant-4-visit-requested
+
+# Request to book: the first room type with a bed available, move-in in a week, 6 months.
+- runFlow:
+    file: subflows/open-listing.yaml
+    env:
+      LISTING: ${LISTING}
+- scrollUntilVisible:
+    element: Request to book
+    direction: DOWN
+    timeout: 30000
+- tapOn: Request to book
+- extendedWaitUntil:
+    visible:
+      id: request-submit
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: book-consent
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: book-consent
+- scrollUntilVisible:
+    element:
+      id: request-submit
+    direction: DOWN
+    timeout: 30000
+- takeScreenshot: ${output.shot}-tenant-5-request-to-book
+- tapOn:
+    id: request-submit
+- extendedWaitUntil:
+    visible: Bookings & visits
+    timeout: 30000
+# Two requests for the listing now: the visit and the booking.
+- extendedWaitUntil:
+    visible:
+      text: ${LISTING}
+      index: 1
+    timeout: 30000
+- takeScreenshot: ${output.shot}-tenant-6-booking-requested
