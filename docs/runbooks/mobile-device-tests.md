@@ -73,10 +73,10 @@ counts against the organisation's minutes, and standard runners for private repo
 
 Measured on 2026-12-04, as GitHub bills them (each job rounded up to a whole minute):
 
-| Run | Minutes |
-| --- | ------- |
-| One CI run (9 jobs; E2E is 13) | about 28 |
-| One device run (this workflow) | about 15–17 |
+| Run                               | Minutes                              |
+| --------------------------------- | ------------------------------------ |
+| One CI run (9 jobs; E2E is 13)    | about 28                             |
+| One device run (this workflow)    | about 15–17                          |
 | CI runs in the week to 2026-12-04 | 218 (some cancelled by a newer push) |
 
 At that pace CI alone uses roughly 15,000–20,000 minutes a month, and the nightly device run adds about 500.
