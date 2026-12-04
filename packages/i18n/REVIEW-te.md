@@ -2098,7 +2098,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 | `booking_no_bed` | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. NivasGo యాప్‌లో వేరే బెడ్ ఎంచుకోండి లేదా తిరస్కరించండి. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 74 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 75 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -2119,6 +2119,7 @@ template approved by Meta. Settle the wording here before registering them.
 | `CONSENT_TE` | NivasGo: {property}లో మీ నివాసం కోసం గోప్యతా నోటీసుకు అంగీకరించడానికి మీ కోడ్ {code}. పోలీసులు కోరే నివాసితుల రిజిస్టర్ కోసం PG మరియు NivasGo మీ పేరు, ఫోన్, మాస్క్ చేసిన ID, చిరునామా, అత్యవసర సంప్రదింపు వివరాలు ఉంచుతాయి. ఈ కోడ్‌ను మీ ముందున్న PG సిబ్బందికి మాత్రమే ఇవ్వండి. | |
 | `RENT_REMINDER_TE` | NivasGo: నమస్తే {name}, {property}లో మీ బాకీ అద్దె {amount}. దయచేసి యజమానికి చెల్లించండి. ఇప్పటికే చెల్లించి ఉంటే దీన్ని పట్టించుకోవద్దు. | |
 | `RENT_LINK_TE` | NivasGo: నమస్తే {name}, {property}లో మీ బాకీ అద్దె {amount}. UPI లేదా కార్డుతో సురక్షితంగా చెల్లించండి: {link} | |
+| `DEPOSIT_LINK_TE` | NivasGo: నమస్తే {name}, {property}లో మీ డిపాజిట్ {amount}. UPI లేదా కార్డుతో సురక్షితంగా చెల్లించండి: {link} | |
 | `RECEIPT_TE` | NivasGo: {property} కోసం {amount} అందింది. రసీదు {number}. ధన్యవాదాలు. | |
 | `VISIT_REQUESTED_TE` | NivasGo: {name} {when}న {property}ను చూడాలనుకుంటున్నారు. NivasGo యాప్‌లో నిర్ధారించండి లేదా వేరే సమయం సూచించండి. | |
 | `VISIT_TIME_ACCEPTED_TE` | NivasGo: {property} సందర్శనకు కొత్త సమయం {when}ను {name} అంగీకరించారు. | |
@@ -2137,7 +2138,7 @@ template approved by Meta. Settle the wording here before registering them.
 | `REVIEW_PUBLISHED_TE` | NivasGo: {property} గురించి మీ సమీక్ష ఇప్పుడు ప్రచురించబడింది. ఇతరులు సురక్షితంగా ఎంచుకోవడానికి సహాయపడినందుకు ధన్యవాదాలు. | |
 | `REVIEW_REJECTED_TE` | NivasGo: {property} గురించి మీ సమీక్ష ప్రచురించబడలేదు. కారణం: {reason}. మీరు మళ్లీ రాయవచ్చు. | |
 | `REVIEW_NEW_TE` | NivasGo: {property}కు కొత్త సమీక్ష వచ్చింది. యజమాని కన్సోల్‌లో చదివి జవాబు ఇవ్వండి. | |
-| `PAYMENT_REFUND_TE` | NivasGo: {property} కోసం మీ {amount} బుకింగ్ మొత్తం మీరు చెల్లించిన ఖాతాకు తిరిగి వస్తోంది. {reason} | |
+| `PAYMENT_REFUND_TE` | NivasGo: {property} కోసం మీరు చెల్లించిన {amount} మీరు చెల్లించిన ఖాతాకు తిరిగి వస్తోంది. {reason} | |
 | `DISPUTE_RESOLVED_TE` | NivasGo: {property} గురించి మీరు చెప్పిన సమస్యపై: {resolution} | |
 | `DATA_REQUEST_CLOSED_TE` | NivasGo: మీ డేటా అభ్యర్థన ముగిసింది. {outcome} | |
 | `WAITLIST_OPEN_TE` | NivasGo: {property} ({room})లో బెడ్ ఖాళీ అయింది. అది పోకముందే బుక్ చేయమని అభ్యర్థించండి: {link} | |
@@ -2222,7 +2223,7 @@ template approved by Meta. Settle the wording here before registering them.
 | `DOC_TAXABLE_TE` | మొత్తం | |
 | `DOC_TAX_TE` | GST | |
 | `DOC_TOTAL_TE` | మొత్తం | |
-| `DOC_NOTE_TE` | కంప్యూటర్ రూపొందించిన పత్రం; సంతకం అవసరం లేదు. ఆన్‌లైన్ చెల్లింపులు నేరుగా PG బ్యాంక్ ఖాతాకు చేరుతాయి. | |
+| `DOC_NOTE_TE` | కంప్యూటర్ రూపొందించిన పత్రం; సంతకం అవసరం లేదు. ఆన్‌లైన్ చెల్లింపులు నేరుగా యజమాని బ్యాంక్ ఖాతాకు చేరుతాయి. | |
 | `METHOD_UPI_TE` | UPI | |
 | `METHOD_CASH_TE` | నగదు | |
 | `METHOD_BANK_TE` | బ్యాంక్ బదిలీ | |
