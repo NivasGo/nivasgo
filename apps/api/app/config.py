@@ -56,9 +56,17 @@ class Settings:
     # CIDRs. Empty: every request is keyed by its socket address.
     trusted_proxy_cidrs: tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...] = field(
         default_factory=lambda: _cidrs(_env("TRUSTED_PROXY_CIDRS")))
+    # Cloudflare adds X-Origin-Auth with this value; when set, the API answers 403 without it (app/origin.py).
+    # Empty = no check (local dev, tests). The API refuses to start without it in staging and production.
+    origin_shared_secret: str = field(default_factory=lambda: _env("ORIGIN_SHARED_SECRET", ""))
 
     # --- product ----------------------------------------------------------------------------
+    # Availability freshness, in days since beds were last confirmed (or a move-in/move-out):
+    # REMIND: the owner gets a WhatsApp reminder; FRESH: past it tenants see "Availability may be out of date";
+    # HIDE: the listing leaves search results until someone confirms. Must be REMIND < FRESH < HIDE.
+    vacancy_remind_days: int = field(default_factory=lambda: _int("VACANCY_REMIND_DAYS", 5))
     vacancy_fresh_days: int = field(default_factory=lambda: _int("VACANCY_FRESH_DAYS", 7))
+    vacancy_hide_days: int = field(default_factory=lambda: _int("VACANCY_HIDE_DAYS", 14))
     privacy_notice_version: str = field(default_factory=lambda: _env("PRIVACY_NOTICE_VERSION", "2026-11-v1"))
     terms_version: str = field(default_factory=lambda: _env("TERMS_VERSION", "2026-11-v1"))
 
@@ -235,6 +243,8 @@ def check_startup_settings(s: Settings = settings) -> list[str]:
         problems.append("PAYMENTS_PROVIDER must not be 'simulated' in staging unless ALLOW_SIMULATED_PAYMENTS=true")
     if s.is_production and s.allow_simulated_payments:
         problems.append("ALLOW_SIMULATED_PAYMENTS must not be set in production")
+    if not 1 <= s.vacancy_remind_days < s.vacancy_fresh_days < s.vacancy_hide_days:
+        problems.append("VACANCY_REMIND_DAYS < VACANCY_FRESH_DAYS < VACANCY_HIDE_DAYS is required (days, from 1)")
     return problems + check_production_settings(s)
 
 
@@ -270,9 +280,25 @@ def check_database_role(component: str, dsn: str) -> list[str]:
     return problems
 
 
+ORIGIN_SECRET_MIN_LENGTH = 32
+
+
+def check_origin_settings(s: Settings = settings) -> list[str]:
+    """The API only: behind Cloudflare in staging and production, so the origin check must be on."""
+    if s.app_env not in ("staging", "production"):
+        return []
+    if not s.origin_shared_secret:
+        return ["ORIGIN_SHARED_SECRET must be set (Cloudflare adds it; requests without it get 403)"]
+    if len(s.origin_shared_secret) < ORIGIN_SECRET_MIN_LENGTH:
+        return [f"ORIGIN_SHARED_SECRET must be at least {ORIGIN_SECRET_MIN_LENGTH} characters"]
+    return []
+
+
 def require_startup_settings(component: str, s: Settings = settings) -> None:
     """Call first thing in every entry point (API, worker, jobs, scripts that touch data)."""
     problems = check_startup_settings(s)
+    if component == "api":
+        problems += check_origin_settings(s)
     if not problems and s.app_env in ("staging", "production"):
         problems = check_database_role(component, s.database_url)
     if problems:

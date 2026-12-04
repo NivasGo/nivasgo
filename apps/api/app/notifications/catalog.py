@@ -54,6 +54,10 @@ PHONE_CHANGED_TE = "NivasGo: మీ ఖాతాలోని మొబైల్ 
 WA_OTP_EN = "{code} is your verification code. For your security, do not share this code."
 WA_OTP_TE = "{code} మీ ధృవీకరణ కోడ్. మీ భద్రత కోసం, ఈ కోడ్‌ను ఎవరితోనూ పంచుకోవద్దు."
 
+# Availability freshness reminders to owners (jobs/vacancy_ping.py). Telugu as one line each, so REVIEW-te.md lists all of it.
+AVAILABILITY_OUT_OF_DATE_TE = "{property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే వెతుకుతున్నవారికి 'ఖాళీల సమాచారం పాతదై ఉండవచ్చు' అని కనిపిస్తోంది, త్వరలో లిస్టింగ్ సెర్చ్ నుండి తొలగిపోతుంది. {beds} బెడ్లు ఇంకా ఖాళీగా ఉంటే 'అవును' అని పంపండి, లేదా NivasGoలో మార్చండి."
+AVAILABILITY_HIDDEN_TE = "{property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే లిస్టింగ్ సెర్చ్ ఫలితాల్లో కనిపించడం లేదు. {beds} బెడ్లు ఇంకా ఖాళీగా ఉంటే, మళ్లీ కనిపించేలా 'అవును' అని పంపండి, లేదా NivasGoలో మార్చండి."
+
 CATALOG: list[TemplateDef] = [
     # --- security: OTP login (SMS first, WhatsApp fallback). Urgent; never deferred by quiet hours.
     TemplateDef("auth.otp", "sms_dlt", "en", OTP_EN, "security", ("code",),
@@ -119,15 +123,23 @@ CATALOG: list[TemplateDef] = [
     TemplateDef("availability.weekly_check", "whatsapp", "te",
                 "{property}: {beds} బెడ్లు ఖాళీగా చూపిస్తున్నాయి. సరైతే 'అవును' అని పంపండి.",
                 "owner_ops", ("property", "beds"), f"{PLACEHOLDER}_availability_check_v1"),
-    # Availability not confirmed for 7+ days: the listing shows "may be out of date" and is out of search.
+    # Not confirmed for VACANCY_FRESH_DAYS (7)+: people searching see "Availability may be out of date"; the
+    # listing leaves search at VACANCY_HIDE_DAYS (14). v2: the v1 text said it was already hidden at 7 days.
     TemplateDef("availability.out_of_date", "whatsapp", "en",
-                "{property}: beds were last confirmed {days} days ago, so the listing is hidden from search. "
-                "Reply 'yes' if {beds} beds are still available, or update them in NivasGo.",
-                "owner_ops", ("property", "days", "beds"), f"{PLACEHOLDER}_availability_out_of_date_v1"),
-    TemplateDef("availability.out_of_date", "whatsapp", "te",
-                "{property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే లిస్టింగ్ సెర్చ్‌లో కనిపించడం లేదు. "
-                "{beds} బెడ్లు ఇంకా ఖాళీగా ఉంటే 'అవును' అని పంపండి, లేదా NivasGoలో మార్చండి.",
-                "owner_ops", ("property", "days", "beds"), f"{PLACEHOLDER}_availability_out_of_date_v1"),
+                "{property}: beds were last confirmed {days} days ago, so people searching see 'Availability may "
+                "be out of date' and the listing will soon leave search. Reply 'yes' if {beds} beds are still "
+                "available, or update them in NivasGo.",
+                "owner_ops", ("property", "days", "beds"), f"{PLACEHOLDER}_availability_out_of_date_v2"),
+    TemplateDef("availability.out_of_date", "whatsapp", "te", AVAILABILITY_OUT_OF_DATE_TE,
+                "owner_ops", ("property", "days", "beds"), f"{PLACEHOLDER}_availability_out_of_date_v2"),
+    # Not confirmed for VACANCY_HIDE_DAYS (14)+ (or never): the listing is out of search until someone confirms.
+    TemplateDef("availability.hidden", "whatsapp", "en",
+                "{property}: beds were last confirmed {days} days ago, so the listing is no longer in search "
+                "results. Reply 'yes' if {beds} beds are still available to bring it back, or update them in "
+                "NivasGo.",
+                "owner_ops", ("property", "days", "beds"), f"{PLACEHOLDER}_availability_hidden_v1"),
+    TemplateDef("availability.hidden", "whatsapp", "te", AVAILABILITY_HIDDEN_TE,
+                "owner_ops", ("property", "days", "beds"), f"{PLACEHOLDER}_availability_hidden_v1"),
     # --- support (Contact us, grievance form): the ticket number to quote. Sent to the contact the person gave.
     TemplateDef("support.ack", "email_ses", "en",
                 "We got your message. Your ticket number is {ref}. We will reply to this email; quote the number "

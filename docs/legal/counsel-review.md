@@ -27,6 +27,20 @@ not need a new version.
 Telugu: the same ten keys, PG → ఆస్తి / ఆస్తిని / ఆస్తులను, యజమాని where the owner is meant, నివాసాలలో
 for "in places to live". Also for the native Telugu review (`packages/i18n/REVIEW-te.md`).
 
+## December 2026: unconfirmed listings leave search at 14 days, not 7 (#75)
+
+Srini's decision: tenants see a warning that availability may be out of date after 7 days without the owner
+confirming beds; the listing leaves search after 14. This changes what the terms say, not only the words, but
+the texts are still drafts that nobody has accepted in production, so `TERMS_VERSION` was **not** bumped.
+Counsel to confirm; bump it before launch if counsel wants this treated as a new version.
+
+| Key                | Was                                                                   | Now                                                                                                                                                                           |
+| ------------------ | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `legal.terms.s3.p` | "… a listing that is not confirmed for 7 days is hidden from search." | "When beds are not confirmed for 7 days, tenants see a warning that availability may be out of date; after 14 days the listing leaves search until the owner confirms again." |
+
+Telugu: the same key, same meaning (in `packages/i18n/REVIEW-te.md`). The owner help answer
+`help.a.update-availability.summary` says the same in en + te.
+
 ## Also for counsel
 
 - The "Summary in plain words" boxes at the top of each document (`legal.<doc>.summary.*`) are new. They

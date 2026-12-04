@@ -1,4 +1,4 @@
-import { ADMIN_SESSION, apiUrl, currentUser } from "@nivasgo/web-session";
+import { ADMIN_SESSION, apiHeaders, apiUrl, currentUser } from "@nivasgo/web-session";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
@@ -11,7 +11,7 @@ export async function proxyAuthorityPdf(apiPath: string, filename: string): Prom
   if (!user?.mfa.satisfied) return new NextResponse(null, { status: 404 });
   const token = (await cookies()).get(ADMIN_SESSION.accessCookie)?.value;
   const r = await fetch(`${apiUrl()}${apiPath}`, {
-    headers: { Authorization: `Bearer ${token}` },
+    headers: apiHeaders({ Authorization: `Bearer ${token}` }),
     cache: "no-store",
   });
   if (!r.ok || !r.body) {

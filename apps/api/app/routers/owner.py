@@ -15,9 +15,8 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app import accounts, consent, listings, payments, pdf
+from app import permissions as perm
 from app.auth import (
-    ANY_OPERATOR_USER,
-    OPS,
     CurrentUser,
     audit,
     client_ip,
@@ -35,6 +34,7 @@ from app.notifications import notify
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
 from app.pdf_text import label
 from app.requests import fmt_paise, now_ist
+from app.routers import waitlist
 from app.security import ratelimit
 
 router = APIRouter(tags=["owner"])
@@ -68,7 +68,7 @@ class ConsentCode(BaseModel):
 
 
 @router.post("/move-in/consent", status_code=201, response_model=ConsentChallenge)
-def start_move_in_consent(body: ConsentStart, user: CurrentUser = Depends(require(*OPS)),
+def start_move_in_consent(body: ConsentStart, user: CurrentUser = Depends(require("residents.manage")),
                           conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Sends the privacy notice summary and a 6-digit code to the resident's phone."""
     p = load_property(conn, user, body.property_id)
@@ -79,7 +79,8 @@ def start_move_in_consent(body: ConsentStart, user: CurrentUser = Depends(requir
 
 
 @router.post("/move-in/consent/{challenge_id}/verify", response_model=ConsentChallenge)
-def verify_move_in_consent(challenge_id: UUID, body: ConsentCode, user: CurrentUser = Depends(require(*OPS)),
+def verify_move_in_consent(challenge_id: UUID, body: ConsentCode,
+                           user: CurrentUser = Depends(require("residents.manage")),
                            conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """The resident tells the warden the code they received; 5 wrong tries end the code."""
     row = consent.verify(conn, challenge_id, user.operator_ids, body.code)
@@ -100,7 +101,7 @@ class NoticeOut(BaseModel):
 
 @router.post("/stays/{stay_id}/notice", response_model=NoticeOut)
 def give_notice(stay_id: UUID, body: NoticeIn, idempotency_key: IdempotencyKey = None,
-                user: CurrentUser = Depends(require(*OPS)),
+                user: CurrentUser = Depends(require("residents.manage")),
                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Resident gave notice: the bed shows "On notice" and is available from the move-out date."""
     idem = Idempotent(conn, user, idempotency_key, "give_notice", {"stay_id": stay_id, **body.model_dump()})
@@ -228,14 +229,14 @@ def _settings(conn, property_id: UUID) -> dict:
 
 
 @router.get("/properties/{property_id}/settings", response_model=PropertySettings)
-def property_settings(property_id: UUID, user: CurrentUser = Depends(require(*OPS)),
+def property_settings(property_id: UUID, user: CurrentUser = Depends(require("properties.manage")),
                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
     load_property(conn, user, property_id)
     return _settings(conn, property_id)
 
 
 @router.patch("/properties/{property_id}", response_model=PropertySettings)
-def edit_property(property_id: UUID, body: ListingEdit, user: CurrentUser = Depends(require(*OPS)),
+def edit_property(property_id: UUID, body: ListingEdit, user: CurrentUser = Depends(require("properties.manage")),
                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Edit the listing. Only fields sent are changed. Moving the pin re-fuzzes the public location."""
     p = load_property(conn, user, property_id)
@@ -285,7 +286,7 @@ class GeocodeResult(BaseModel):
 
 
 @router.post("/properties/{property_id}/geocode", response_model=list[GeocodeResult])
-def geocode_address(property_id: UUID, body: GeocodeIn, user: CurrentUser = Depends(require(*OPS)),
+def geocode_address(property_id: UUID, body: GeocodeIn, user: CurrentUser = Depends(require("properties.manage")),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Candidate points for an address (the owner confirms one; nothing is stored here)."""
     p = load_property(conn, user, property_id)
@@ -303,7 +304,7 @@ class PublishResult(BaseModel):
 
 @router.post("/properties/{property_id}/publish", response_model=PublishResult)
 def publish_listing(property_id: UUID, listed: bool = Query(default=True),
-                    user: CurrentUser = Depends(require("owner")),
+                    user: CurrentUser = Depends(require("listings.publish")),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Show the PG in search (needs at least one room and one approved photo) or hide it."""
     p = load_property(conn, user, property_id)
@@ -349,7 +350,7 @@ class VisitHours(BaseModel):
 
 
 @router.get("/properties/{property_id}/visit-hours", response_model=VisitHours)
-def get_visit_hours(property_id: UUID, user: CurrentUser = Depends(require(*OPS)),
+def get_visit_hours(property_id: UUID, user: CurrentUser = Depends(require("properties.manage")),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     load_property(conn, user, property_id)
     rows = conn.execute("SELECT weekday, starts, ends FROM property_visit_hours WHERE property_id = %s "
@@ -358,7 +359,7 @@ def get_visit_hours(property_id: UUID, user: CurrentUser = Depends(require(*OPS)
 
 
 @router.put("/properties/{property_id}/visit-hours", response_model=VisitHours)
-def set_visit_hours(property_id: UUID, body: VisitHours, user: CurrentUser = Depends(require(*OPS)),
+def set_visit_hours(property_id: UUID, body: VisitHours, user: CurrentUser = Depends(require("properties.manage")),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     load_property(conn, user, property_id)
     conn.execute("DELETE FROM property_visit_hours WHERE property_id = %s", (property_id,))
@@ -401,7 +402,7 @@ def _room(conn, user: CurrentUser, room_id: UUID) -> dict:
 
 
 @router.patch("/rooms/{room_id}", response_model=RoomOut)
-def edit_room(room_id: UUID, body: RoomEdit, user: CurrentUser = Depends(require(*OPS)),
+def edit_room(room_id: UUID, body: RoomEdit, user: CurrentUser = Depends(require("properties.manage")),
               conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Rent changes apply to new move-ins; current residents keep the rent on their stay."""
     _room(conn, user, room_id)
@@ -428,7 +429,7 @@ class BedOut(BaseModel):
 
 
 @router.post("/rooms/{room_id}/beds", status_code=201, response_model=BedOut)
-def add_bed(room_id: UUID, body: BedIn, user: CurrentUser = Depends(require(*OPS)),
+def add_bed(room_id: UUID, body: BedIn, user: CurrentUser = Depends(require("properties.manage")),
             conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Adds a bed (sharing goes up by one)."""
     room = _room(conn, user, room_id)
@@ -449,7 +450,7 @@ class BedEdit(BaseModel):
 
 
 @router.patch("/beds/{bed_id}", response_model=BedOut)
-def edit_bed(bed_id: UUID, body: BedEdit, user: CurrentUser = Depends(require(*OPS)),
+def edit_bed(bed_id: UUID, body: BedEdit, user: CurrentUser = Depends(require("properties.manage")),
              conn: psycopg.Connection = Depends(get_conn, scope="function")):
     bed = conn.execute(
         """SELECT b.*, ba.status, p.operator_id FROM beds b JOIN bed_availability ba ON ba.bed_id = b.id
@@ -494,10 +495,10 @@ class BedMap(BaseModel):
 
 
 @router.get("/properties/{property_id}/bed-map", response_model=BedMap)
-def property_bed_map(property_id: UUID, user: CurrentUser = Depends(require(*ANY_OPERATOR_USER)),
+def property_bed_map(property_id: UUID, user: CurrentUser = Depends(require("properties.read")),
             conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    load_property(conn, user, property_id)
-    full = user.role in OPS
+    prop = load_property(conn, user, property_id)
+    full = user.can(perm.RESIDENTS_READ, operator_id=prop["operator_id"])
     rows = conn.execute(
         """SELECT ba.*, split_part(res.full_name, ' ', 1) AS first_name, sb.rent_outstanding_paise AS pending
            FROM bed_availability ba
@@ -559,7 +560,7 @@ _RESIDENT_ROWS = """
 
 @router.get("/properties/{property_id}/residents", response_model=ResidentPage)
 def list_residents(property_id: UUID, state: Literal["current", "past"] = "current",
-                   page: PageParams = Depends(page_params), user: CurrentUser = Depends(require(*OPS)),
+                   page: PageParams = Depends(page_params), user: CurrentUser = Depends(require("residents.read")),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Residents of a PG (current, or who moved out). Audited."""
     load_property(conn, user, property_id)
@@ -599,7 +600,7 @@ class ResidentDetail(BaseModel):
 
 
 @router.get("/stays/{stay_id}/resident", response_model=ResidentDetail)
-def resident_detail(stay_id: UUID, user: CurrentUser = Depends(require(*OPS)),
+def resident_detail(stay_id: UUID, user: CurrentUser = Depends(require("residents.read")),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Full resident record for a stay. Every read is audit-logged."""
     row = conn.execute(_RESIDENT_ROWS + " JOIN properties p ON p.id = r.property_id WHERE s.id = %s",
@@ -627,7 +628,7 @@ class PoliceVerification(BaseModel):
 
 @router.put("/stays/{stay_id}/police-verification", response_model=ResidentRow)
 def set_police_verification(stay_id: UUID, body: PoliceVerification, idempotency_key: IdempotencyKey = None,
-                            user: CurrentUser = Depends(require(*OPS)),
+                            user: CurrentUser = Depends(require("residents.manage")),
                             conn: psycopg.Connection = Depends(get_conn, scope="function")):
     detail = resident_detail(stay_id, user, conn)
     idem = Idempotent(conn, user, idempotency_key, "set_police_verification",
@@ -664,7 +665,7 @@ def _photo(conn, user: CurrentUser, photo_id: UUID) -> dict:
 
 
 @router.patch("/photos/{photo_id}", response_model=PhotoOut)
-def edit_photo(photo_id: UUID, body: PhotoEdit, user: CurrentUser = Depends(require(*OPS)),
+def edit_photo(photo_id: UUID, body: PhotoEdit, user: CurrentUser = Depends(require("properties.manage")),
                conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Label and order (0 = cover). Approval is not affected."""
     _photo(conn, user, photo_id)
@@ -683,7 +684,7 @@ class Deleted(BaseModel):
 
 
 @router.delete("/photos/{photo_id}", response_model=Deleted)
-def delete_photo(photo_id: UUID, user: CurrentUser = Depends(require(*OPS)),
+def delete_photo(photo_id: UUID, user: CurrentUser = Depends(require("properties.manage")),
                  conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Removes the photo and its files (public copy included)."""
     from app import storage
@@ -727,6 +728,13 @@ class Dashboard(BaseModel):
     rent_due_this_month_paise: int
     residents_with_pending: int
     last_verified_at: datetime | None
+    listed: bool
+    freshness: Literal["fresh", "remind", "out_of_date", "hidden"] = Field(
+        description="fresh; remind: please confirm (VACANCY_REMIND_DAYS); out_of_date: people searching see "
+                    "'Availability may be out of date' (VACANCY_FRESH_DAYS); hidden: out of search results "
+                    "(VACANCY_HIDE_DAYS, or never confirmed) until beds are confirmed")
+    out_of_date_on: datetime | None = Field(
+        description="When people searching start to see 'Availability may be out of date'")
     hides_on: datetime | None = Field(
         description="When the listing drops out of search unless availability is confirmed")
     verified: bool
@@ -735,8 +743,21 @@ class Dashboard(BaseModel):
     this_week: list[WeekItem]
 
 
+def _freshness(last: datetime | None, now: datetime | None = None) -> dict:
+    """Where a listing is on the freshness steps (settings VACANCY_REMIND/FRESH/HIDE_DAYS), the same boundaries
+    as search (listings.py) and the reminders (jobs/vacancy_ping.py): a step starts when its full days are up."""
+    if last is None:
+        return {"last_verified_at": None, "freshness": "hidden", "out_of_date_on": None, "hides_on": None}
+    now = now or datetime.now(last.tzinfo)
+    out_of_date_on = last + timedelta(days=settings.vacancy_fresh_days)
+    hides_on = last + timedelta(days=settings.vacancy_hide_days)
+    step = ("hidden" if now >= hides_on else "out_of_date" if now >= out_of_date_on
+            else "remind" if now >= last + timedelta(days=settings.vacancy_remind_days) else "fresh")
+    return {"last_verified_at": last, "freshness": step, "out_of_date_on": out_of_date_on, "hides_on": hides_on}
+
+
 @router.get("/properties/{property_id}/dashboard", response_model=Dashboard)
-def dashboard(property_id: UUID, user: CurrentUser = Depends(require(*OPS)),
+def dashboard(property_id: UUID, user: CurrentUser = Depends(require("dashboard.read")),
               conn: psycopg.Connection = Depends(get_conn, scope="function")):
     load_property(conn, user, property_id)
     c = conn.execute(
@@ -801,15 +822,90 @@ def dashboard(property_id: UUID, user: CurrentUser = Depends(require(*OPS)),
         week.append({"kind": "document_expiring", "date": d["expires_on"], "room_label": None, "bed_label": None,
                      "first_name": None, "detail": d["kind"]})
     last = pv["last_verified_at"] if pv else None
-    return {
+    return _freshness(last) | {
         "property_id": property_id, "total_beds": c["total"], "occupied_beds": c["occupied"],
         "available_beds": c["available"], "held_beds": c["held"], "on_notice": c["on_notice"],
         "repair_beds": c["repair"], "pending_rent_paise": int(money["pending"]),
         "rent_due_this_month_paise": int(money["due"]), "residents_with_pending": money["people"],
-        "last_verified_at": last, "hides_on": last + timedelta(days=settings.vacancy_fresh_days) if last else None,
+        "listed": conn.execute("SELECT listed FROM properties WHERE id = %s", (property_id,)).fetchone()["listed"],
         "verified": bool(badge and badge["eligible"]), "open_requests": open_requests,
         "top_pending": top, "this_week": sorted(week, key=lambda w: w["date"]),
     }
+
+
+# --- transit points: measured by the database, confirmed or hidden by the owner (migration 035) --------------
+
+class OwnerTransitPoint(BaseModel):
+    landmark_id: UUID
+    name: str
+    name_te: str | None
+    mode: Literal["metro", "railway", "bus"]
+    distance_m: int = Field(description="From the public (fuzzed) location, rounded to 100 m")
+    status: Literal["unreviewed", "confirmed", "hidden"] = Field(
+        description="hidden: never shown to people searching")
+
+
+class TransitReview(BaseModel):
+    status: Literal["confirmed", "hidden"]
+
+
+_TRANSIT = """SELECT t.landmark_id, lm.name, lm.name_te, lm.transit_mode AS mode, t.distance_m,
+                     coalesce(r.status, 'unreviewed') AS status
+              FROM property_transit t JOIN landmarks lm ON lm.id = t.landmark_id
+              LEFT JOIN property_transit_reviews r ON r.property_id = t.property_id AND r.landmark_id = t.landmark_id
+              WHERE t.property_id = %s"""
+
+
+@router.get("/properties/{property_id}/transit", response_model=list[OwnerTransitPoint])
+def list_transit_points(property_id: UUID, user: CurrentUser = Depends(require(perm.PROPERTIES_MANAGE)),
+                        conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """The nearest transit points the database measured from the location (up to 2, within 3 km), with the
+    owner's decision on each. They change only when the pin or a station moves."""
+    load_property(conn, user, property_id)
+    return conn.execute(_TRANSIT + " ORDER BY t.rank", (property_id,)).fetchall()
+
+
+@router.put("/properties/{property_id}/transit/{landmark_id}", response_model=OwnerTransitPoint)
+def review_transit_point(property_id: UUID, landmark_id: UUID, body: TransitReview,
+                         user: CurrentUser = Depends(require(perm.PROPERTIES_MANAGE)),
+                         conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Confirm a measured transit point, or hide it from the listing (and show it again by confirming it).
+    Points cannot be added or moved by hand."""
+    load_property(conn, user, property_id)
+    if not conn.execute("SELECT 1 FROM property_transit WHERE property_id = %s AND landmark_id = %s",
+                        (property_id, landmark_id)).fetchone():
+        raise ApiError(404, "transit_point_not_found")
+    conn.execute(
+        """INSERT INTO property_transit_reviews (property_id, landmark_id, status, decided_by)
+           VALUES (%s, %s, %s, %s)
+           ON CONFLICT (property_id, landmark_id) DO UPDATE
+               SET status = EXCLUDED.status, decided_by = EXCLUDED.decided_by, decided_at = now()""",
+        (property_id, landmark_id, body.status, user.id))
+    audit(conn, user.id, "property.transit_review", "property", str(property_id),
+          {"landmark_id": str(landmark_id), "status": body.status})
+    return conn.execute(_TRANSIT + " AND t.landmark_id = %s", (property_id, landmark_id)).fetchone()
+
+
+# --- waitlist counts: how many people wait for each room type (a count only, never who) -----------------------
+
+class WaitlistCount(BaseModel):
+    sharing: int
+    ac: bool
+    attached_bath: bool
+    waiting: int = Field(description="People waiting for a bed of this room type (active requests only)")
+
+
+@router.get("/properties/{property_id}/waitlist", response_model=list[WaitlistCount])
+def property_waitlist(property_id: UUID, user: CurrentUser = Depends(require(perm.PROPERTIES_MANAGE)),
+                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Counts per room type of the 'Notify me' requests that are still active. No names, phones or ids: who
+    is waiting stays with the person until they request to book."""
+    load_property(conn, user, property_id)
+    return conn.execute(
+        f"""SELECT w.sharing, w.ac, w.attached_bath, count(*)::int AS waiting
+            FROM room_waitlist w WHERE w.property_id = %s AND {waitlist.ACTIVE}
+            GROUP BY w.sharing, w.ac, w.attached_bath
+            ORDER BY w.sharing, w.ac, w.attached_bath""", (property_id,)).fetchall()  # noqa: S608
 
 
 # --- reports -----------------------------------------------------------------------------------------
@@ -840,7 +936,7 @@ class Reports(BaseModel):
 
 @router.get("/properties/{property_id}/reports", response_model=Reports)
 def reports(property_id: UUID, months: int = Query(default=6, ge=1, le=24),
-            user: CurrentUser = Depends(require("owner")),
+            user: CurrentUser = Depends(require("reports.read")),
             conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Occupancy (bed-nights), rent billed vs collected, move-ins/outs per month; request funnel."""
     load_property(conn, user, property_id)
@@ -920,7 +1016,7 @@ def _pdf_response(data: bytes, filename: str) -> Response:
             responses={200: {"description": "PDF (police register layout)",
                              "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}}})
 def resident_register_pdf(property_id: UUID, language: Literal["en", "te"] = "en",
-                          user: CurrentUser = Depends(require(*OPS)),
+                          user: CurrentUser = Depends(require("residents.read")),
                           conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Current residents, police-register layout, English or Telugu labels. Audited."""
     p = load_property(conn, user, property_id)
@@ -954,7 +1050,7 @@ def _rent_roll(conn, property_id: UUID) -> list[dict]:
 
 @router.get("/properties/{property_id}/exports/rent-roll.csv", response_class=Response,
             responses={200: {"description": "CSV", "content": {"text/csv": {"schema": {"type": "string"}}}}})
-def rent_roll_csv(property_id: UUID, user: CurrentUser = Depends(require("owner")),
+def rent_roll_csv(property_id: UUID, user: CurrentUser = Depends(require("reports.read")),
                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Current residents with rent, pending rent and deposit held (amounts in rupees). Audited."""
     load_property(conn, user, property_id)
@@ -975,7 +1071,7 @@ def rent_roll_csv(property_id: UUID, user: CurrentUser = Depends(require("owner"
             responses={200: {"description": "PDF",
                              "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}}})
 def rent_roll_pdf(property_id: UUID, language: Literal["en", "te"] = "en",
-                  user: CurrentUser = Depends(require("owner")),
+                  user: CurrentUser = Depends(require("reports.read")),
                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
     p = load_property(conn, user, property_id)
     rows = _rent_roll(conn, property_id)
@@ -1006,7 +1102,7 @@ class Reminded(BaseModel):
 
 
 @router.post("/pending-rent/remind", response_model=Reminded)
-def remind_pending_rent(body: RemindIn, user: CurrentUser = Depends(require(*OPS)),
+def remind_pending_rent(body: RemindIn, user: CurrentUser = Depends(require("ledger.write")),
                         conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """A polite reminder to every resident with pending rent (at most once a day per PG). With online
     payment set up, each reminder carries a pay link for exactly the pending amount."""
@@ -1069,7 +1165,7 @@ def onboard_owner(body: OnboardingIn, request: Request, user: CurrentUser = Depe
     before the "Verified" badge appears."""
     if not body.accept_owner_terms:
         raise ApiError(422, "terms_not_accepted")
-    if any(g.role == "owner" for g in user.grants):
+    if user.holds(perm.PROPERTIES_CREATE):
         raise ApiError(409, "conflict", "You already run a PG on NivasGo; add another from the console")
     ratelimit.hit(conn, "onboarding", str(user.id), (3, 24 * 3600))
     loc = conn.execute("SELECT id FROM localities WHERE city_slug = %s AND slug = %s",

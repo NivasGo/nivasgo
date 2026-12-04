@@ -1,4 +1,4 @@
-import { WEB_SESSION, apiUrl, currentUser } from "@nivasgo/web-session";
+import { WEB_SESSION, apiHeaders, apiUrl, currentUser } from "@nivasgo/web-session";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
@@ -7,7 +7,7 @@ export async function GET() {
   if (!(await currentUser(WEB_SESSION))) return new NextResponse(null, { status: 404 });
   const token = (await cookies()).get(WEB_SESSION.accessCookie)?.value;
   const r = await fetch(`${apiUrl()}/v1/me/data-export`, {
-    headers: { Authorization: `Bearer ${token}` },
+    headers: apiHeaders({ Authorization: `Bearer ${token}` }),
     cache: "no-store",
   });
   if (!r.ok || !r.body) return new NextResponse(null, { status: r.status === 403 ? 403 : 404 });

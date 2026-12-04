@@ -8,7 +8,7 @@ import psycopg
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
-from app.auth import OPS, CurrentUser, active_operator, audit, load_stay, require
+from app.auth import CurrentUser, active_operator, audit, load_stay, require
 from app.db import get_conn
 from app.errors import ApiError
 from app.idempotency import IdempotencyKey, Idempotent
@@ -91,7 +91,7 @@ def prorated_rent(rent_paise: int, move_in_date: date, period_start: date) -> in
 
 @router.post("/ledger/payments", status_code=201, response_model=PaymentResult)
 def record_payment(body: PaymentIn, idempotency_key: IdempotencyKey = None,
-                   user: CurrentUser = Depends(require(*OPS)),
+                   user: CurrentUser = Depends(require("ledger.write")),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Rent received directly (cash, UPI to the owner...). Send an Idempotency-Key when the call may be
     repeated (the phone's offline queue): a repeat returns the first entry and records nothing."""
@@ -115,7 +115,7 @@ def record_payment(body: PaymentIn, idempotency_key: IdempotencyKey = None,
 
 
 @router.post("/ledger/{entry_id}/reverse", status_code=201, response_model=LedgerEntry)
-def reverse_entry(entry_id: int, body: ReverseIn, user: CurrentUser = Depends(require("owner")),
+def reverse_entry(entry_id: int, body: ReverseIn, user: CurrentUser = Depends(require("ledger.reverse")),
                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
     original = conn.execute("SELECT * FROM ledger_entries WHERE id = %s", (entry_id,)).fetchone()
     if not original:
@@ -133,7 +133,7 @@ def reverse_entry(entry_id: int, body: ReverseIn, user: CurrentUser = Depends(re
 
 
 @router.post("/billing/run", response_model=BillingRunResult)
-def run_billing(body: BillingRunIn, user: CurrentUser = Depends(require("owner")),
+def run_billing(body: BillingRunIn, user: CurrentUser = Depends(require("billing.run")),
                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Raises one rent charge per open stay for the month. Safe to run repeatedly."""
     year, month = map(int, re.split("-", body.period))
@@ -160,7 +160,7 @@ def run_billing(body: BillingRunIn, user: CurrentUser = Depends(require("owner")
 
 @router.get("/pending-rent", response_model=PendingRentPage)
 def pending_rent(page: PageParams = Depends(page_params), property_id: UUID | None = None,
-                 user: CurrentUser = Depends(require(*OPS)),
+                 user: CurrentUser = Depends(require("ledger.read")),
                  conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Open stays with rent outstanding, highest first, for the operator or one of its properties.
     Cursor-paginated; `total_paise` covers every page."""

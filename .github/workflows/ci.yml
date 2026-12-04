@@ -194,12 +194,12 @@ jobs:
       - name: Migrations ran as their own step and exited 0
         run: |
           test "$(docker compose -f infra/docker-compose.railway.yml ps -a --format '{{.State}} {{.ExitCode}}' migrate)" = "exited 0"
-      - name: Around Cloudflare (no origin secret) web and admin answer 403; their health checks still answer
+      - name: Around Cloudflare (no origin secret) web, admin and the API answer 403; their health checks still answer
         run: |
-          for url in http://localhost:3200/login http://localhost:3201/login; do
+          for url in http://localhost:3200/login http://localhost:3201/login http://localhost:8200/v1/public/cities; do
             code=$(curl -s -o /dev/null -w '%{http_code}' "$url"); echo "$url $code"; test "$code" = 403
           done
-          for url in http://localhost:3200/healthz http://localhost:3201/healthz; do
+          for url in http://localhost:3200/healthz http://localhost:3201/healthz http://localhost:8200/v1/health; do
             code=$(curl -s -o /dev/null -w '%{http_code}' "$url"); echo "$url $code"; test "$code" = 200
           done
       - name: Post-deploy smoke test (scripts/smoke.mjs), as Cloudflare would send it
