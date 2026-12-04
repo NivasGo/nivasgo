@@ -120,7 +120,7 @@ export default function ResidentScreen() {
               </Txt>
             )}
             <Txt size="small" tone="secondary">
-              {tr("moveIn")} {formatDate(new Date(res.move_in_date))}
+              {tr("moveIn")} {formatDate(new Date(res.move_in_date))} · {res.stay_ref}
               {res.expected_move_out_date
                 ? ` · ${tr("oc.notice.date")}: ${formatDate(new Date(res.expected_move_out_date))}`
                 : ""}
