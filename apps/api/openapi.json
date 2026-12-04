@@ -13802,6 +13802,418 @@
         }
       }
     },
+    "/v1/properties/{property_id}/transit": {
+      "get": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "List Transit Points",
+        "description": "The nearest transit points the database measured from the location (up to 2, within 3 km), with the\nowner's decision on each. They change only when the pin or a station moves.",
+        "operationId": "list_transit_points",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Property Id"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OwnerTransitPoint"
+                  },
+                  "title": "Response List Transit Points"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/properties/{property_id}/transit/{landmark_id}": {
+      "put": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Review Transit Point",
+        "description": "Confirm a measured transit point, or hide it from the listing (and show it again by confirming it).\nPoints cannot be added or moved by hand.",
+        "operationId": "review_transit_point",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Property Id"
+            }
+          },
+          {
+            "name": "landmark_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Landmark Id"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransitReview"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnerTransitPoint"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/properties/{property_id}/waitlist": {
+      "get": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Property Waitlist",
+        "description": "Counts per room type of the 'Notify me' requests that are still active. No names, phones or ids: who\nis waiting stays with the person until they request to book.",
+        "operationId": "property_waitlist",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Property Id"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WaitlistCount"
+                  },
+                  "title": "Response Property Waitlist"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/properties/{property_id}/reports": {
       "get": {
         "tags": [
@@ -29227,7 +29639,7 @@
           "listings": {
             "type": "integer",
             "title": "Listings",
-            "description": "Listed properties with fresh availability and a bed available"
+            "description": "Listed properties in search (availability confirmed within VACANCY_HIDE_DAYS) with a bed available"
           },
           "available_beds": {
             "type": "integer",
@@ -29680,6 +30092,34 @@
             ],
             "title": "Last Verified At"
           },
+          "listed": {
+            "type": "boolean",
+            "title": "Listed"
+          },
+          "freshness": {
+            "type": "string",
+            "enum": [
+              "fresh",
+              "remind",
+              "out_of_date",
+              "hidden"
+            ],
+            "title": "Freshness",
+            "description": "fresh; remind: please confirm (VACANCY_REMIND_DAYS); out_of_date: people searching see 'Availability may be out of date' (VACANCY_FRESH_DAYS); hidden: out of search results (VACANCY_HIDE_DAYS, or never confirmed) until beds are confirmed"
+          },
+          "out_of_date_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Out Of Date On",
+            "description": "When people searching start to see 'Availability may be out of date'"
+          },
           "hides_on": {
             "anyOf": [
               {
@@ -29729,6 +30169,9 @@
           "rent_due_this_month_paise",
           "residents_with_pending",
           "last_verified_at",
+          "listed",
+          "freshness",
+          "out_of_date_on",
           "hides_on",
           "verified",
           "open_requests",
@@ -31209,6 +31652,11 @@
             "title": "Last Verified At",
             "description": "When availability was last confirmed"
           },
+          "fresh": {
+            "type": "boolean",
+            "title": "Fresh",
+            "description": "Availability confirmed within VACANCY_FRESH_DAYS; false: show 'Availability may be out of date'"
+          },
           "verified": {
             "type": "boolean",
             "title": "Verified",
@@ -31365,6 +31813,7 @@
           "has_ac",
           "has_non_ac",
           "last_verified_at",
+          "fresh",
           "verified",
           "distance_m",
           "photo_count",
@@ -34557,6 +35006,64 @@
           "next_cursor"
         ],
         "title": "OwnerReviewPage"
+      },
+      "OwnerTransitPoint": {
+        "properties": {
+          "landmark_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Landmark Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "name_te": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Te"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "metro",
+              "railway",
+              "bus"
+            ],
+            "title": "Mode"
+          },
+          "distance_m": {
+            "type": "integer",
+            "title": "Distance M",
+            "description": "From the public (fuzzed) location, rounded to 100 m"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "unreviewed",
+              "confirmed",
+              "hidden"
+            ],
+            "title": "Status",
+            "description": "hidden: never shown to people searching"
+          }
+        },
+        "type": "object",
+        "required": [
+          "landmark_id",
+          "name",
+          "name_te",
+          "mode",
+          "distance_m",
+          "status"
+        ],
+        "title": "OwnerTransitPoint"
       },
       "PaidBody": {
         "properties": {
@@ -40477,6 +40984,23 @@
         ],
         "title": "TransitPoint"
       },
+      "TransitReview": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "hidden"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "TransitReview"
+      },
       "TransparencyData": {
         "properties": {
           "requests_received": {
@@ -41157,6 +41681,35 @@
         ],
         "title": "WaitlistConfirmed"
       },
+      "WaitlistCount": {
+        "properties": {
+          "sharing": {
+            "type": "integer",
+            "title": "Sharing"
+          },
+          "ac": {
+            "type": "boolean",
+            "title": "Ac"
+          },
+          "attached_bath": {
+            "type": "boolean",
+            "title": "Attached Bath"
+          },
+          "waiting": {
+            "type": "integer",
+            "title": "Waiting",
+            "description": "People waiting for a bed of this room type (active requests only)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sharing",
+          "ac",
+          "attached_bath",
+          "waiting"
+        ],
+        "title": "WaitlistCount"
+      },
       "WaitlistEntry": {
         "properties": {
           "id": {
@@ -41189,6 +41742,17 @@
             "type": "boolean",
             "title": "Attached Bath"
           },
+          "rent_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rent Paise"
+          },
           "notices_sent": {
             "type": "integer",
             "title": "Notices Sent",
@@ -41215,6 +41779,7 @@
           "sharing",
           "ac",
           "attached_bath",
+          "rent_paise",
           "notices_sent",
           "created_at",
           "expires_at"
@@ -41634,6 +42199,19 @@
           "attached_bath": {
             "type": "boolean",
             "title": "Attached Bath"
+          },
+          "rent_paise": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rent Paise",
+            "description": "The room type's rent as the listing shows it (rooms with the same sharing/AC/bath can differ in rent). Omitted: any rent."
           }
         },
         "type": "object",

@@ -1,4 +1,9 @@
-import { dashboard, type Dashboard } from "@nivasgo/api-client";
+import {
+  dashboard,
+  propertyWaitlist,
+  type Dashboard,
+  type WaitlistCount,
+} from "@nivasgo/api-client";
 import { errorMessage, formatDayMonth, formatPaise, type MessageKey } from "@nivasgo/i18n";
 import { Redirect, router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
@@ -16,6 +21,38 @@ function greeting(): "morning" | "afternoon" | "evening" {
   return h < 12 ? "morning" : h < 17 ? "afternoon" : "evening";
 }
 
+/** Where availability stands and why (the same steps as the web dashboard). */
+function availabilityText(
+  tr: (k: MessageKey, v?: Record<string, string | number>) => string,
+  d: Dashboard,
+) {
+  if (!d.last_verified_at) return tr("oc.freshness.never");
+  const date = formatDayMonth(d.last_verified_at);
+  if (!d.listed || d.freshness === "fresh") return tr("oc.freshness.fresh", { date });
+  if (d.freshness === "remind")
+    return tr("oc.freshness.remind", {
+      date,
+      outOfDate: d.out_of_date_on ? formatDayMonth(d.out_of_date_on) : "",
+    });
+  if (d.freshness === "out_of_date")
+    return tr("oc.freshness.outOfDate", {
+      date,
+      hides: d.hides_on ? formatDayMonth(d.hides_on) : "",
+    });
+  return tr("oc.freshness.hidden", { date });
+}
+
+function roomText(
+  tr: (k: MessageKey, v?: Record<string, string | number>) => string,
+  r: WaitlistCount,
+) {
+  return [
+    r.sharing === 1 ? tr("sharing.single") : tr("sharing.n", { n: r.sharing }),
+    r.ac ? tr("room.ac") : tr("room.nonAc"),
+    r.attached_bath ? tr("room.attachedBath") : tr("room.commonBath"),
+  ].join(" · ");
+}
+
 /** Today (docs/design/screens/ownerapp/Today.dc.html): beds, pending rent, requests, this week. */
 export default function OwnerToday() {
   const { locale, tr } = useLocale();
@@ -24,6 +61,7 @@ export default function OwnerToday() {
   const { run } = useOffline();
   const push = usePush();
   const [d, setD] = useState<Dashboard | null>(null);
+  const [waitlist, setWaitlist] = useState<WaitlistCount[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -38,6 +76,9 @@ export default function OwnerToday() {
         setError(null);
       } else setError((r?.error as { code?: string } | undefined)?.code ?? "network_error");
     });
+    withAuth((client) => propertyWaitlist({ client, path: { property_id: property.id } })).then(
+      (r) => setWaitlist(r?.data ?? []),
+    );
   }, [property, withAuth]);
   useFocusEffect(load);
 
@@ -45,7 +86,7 @@ export default function OwnerToday() {
     if (!property || !d) return;
     const r = await run(
       { kind: "confirm_vacancy", propertyId: property.id },
-      tr("oc.confirmBeds", { count: d.available_beds }),
+      tr("oc.bedsUpToDate"),
     );
     setMsg(
       r.status === "sent"
@@ -105,22 +146,16 @@ export default function OwnerToday() {
       {!d && !error && property && <StateView state="loading" />}
       {d && (
         <>
-          {(d.hides_on || !d.verified) && (
-            <View style={s.card}>
-              <Txt size="small" tone="warn">
-                {d.hides_on
-                  ? tr("oc.freshness.warn", {
-                      date: formatDayMonth(d.hides_on),
-                      when: d.last_verified_at ? formatDayMonth(d.last_verified_at) : "—",
-                    })
-                  : tr("oc.freshness.hidden")}
-              </Txt>
-              <Button
-                label={tr("oc.confirmBeds", { count: d.available_beds })}
-                onPress={() => void confirm()}
-              />
-            </View>
-          )}
+          <View style={s.card}>
+            <Txt size="small" tone={d.listed && d.freshness !== "fresh" ? "warn" : "secondary"}>
+              {availabilityText(tr, d)}
+            </Txt>
+            <Button
+              label={tr("oc.bedsUpToDate")}
+              kind={d.listed && d.freshness !== "fresh" ? "primary" : "secondary"}
+              onPress={() => void confirm()}
+            />
+          </View>
           {msg && <Note>{msg}</Note>}
           <View style={s.rowWrap}>
             <Kpi
@@ -165,6 +200,20 @@ export default function OwnerToday() {
               </>
             )}
           </View>
+          {waitlist.length > 0 && (
+            <View style={s.card}>
+              <Txt weight="semibold">{tr("oc.waitlist.title")}</Txt>
+              <Txt size="small" tone="muted">
+                {tr("oc.waitlist.help")}
+              </Txt>
+              {waitlist.map((r) => (
+                <View key={`${r.sharing}-${r.ac}-${r.attached_bath}`} style={s.rowWrap}>
+                  <Txt style={{ flex: 1 }}>{roomText(tr, r)}</Txt>
+                  <Txt weight="semibold">{tr("oc.waitlist.count", { count: r.waiting })}</Txt>
+                </View>
+              ))}
+            </View>
+          )}
           <View style={s.card}>
             <Txt weight="semibold">{tr("oc.thisWeek")}</Txt>
             {d.this_week.length === 0 && <Txt tone="muted">{tr("oc.nothingThisWeek")}</Txt>}

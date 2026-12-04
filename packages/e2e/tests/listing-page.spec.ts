@@ -116,3 +116,45 @@ test("Notify me on a full room: log in, come back, and it is on", async ({ page 
   await again.getByRole("button", { name: en("room.notifyMe") }).click();
   await expect(again.getByRole("status")).toHaveText(en("room.notifyOn"));
 });
+
+test("Notify me works on a full room next to the same room at another rent (Orchid House)", async ({
+  page,
+}) => {
+  // The listing shows rooms by sharing, AC, bathroom and rent. Orchid House (deterministic seed) has a full
+  // room next to one with the same sharing/AC/bath at another rent; Notify me on the full one used to fail
+  // with "That room has a bed available now".
+  const rent = compose(
+    "db",
+    "psql",
+    "-U",
+    "postgres",
+    "-d",
+    "nivasgo",
+    "-qtAc",
+    `SELECT full_rt.rent FROM (
+       SELECT ba.sharing, ba.ac, ba.attached_bath, ba.monthly_rent_paise AS rent,
+              count(*) FILTER (WHERE ba.status = 'available') AS available
+       FROM properties p JOIN bed_availability ba ON ba.property_id = p.id
+       WHERE p.name = 'Orchid House' AND ba.status <> 'repair'
+       GROUP BY 1, 2, 3, 4) full_rt
+     WHERE full_rt.available = 0 AND EXISTS (
+       SELECT 1 FROM properties p JOIN bed_availability ba ON ba.property_id = p.id
+       WHERE p.name = 'Orchid House' AND ba.status = 'available' AND ba.sharing = full_rt.sharing
+         AND ba.ac = full_rt.ac AND ba.attached_bath = full_rt.attached_bath
+         AND ba.monthly_rent_paise <> full_rt.rent)
+     ORDER BY 1 LIMIT 1`,
+  ).trim();
+  expect(rent, "the seed has the Orchid House case").not.toBe("");
+  const rentText = new Intl.NumberFormat("en-IN").format(Number(rent) / 100);
+
+  await loginWithOtp(page, WEB_URL, randomPhone());
+  await openListing(page, "Orchid House");
+  const fullCard = page
+    .locator("#rooms li")
+    .filter({ hasText: en("room.fullTag") })
+    .filter({ hasText: rentText })
+    .first();
+  await fullCard.getByRole("button", { name: en("room.notifyMe") }).click();
+  await expect(fullCard.getByRole("status")).toHaveText(en("room.notifyOn"));
+  await expect(fullCard.getByRole("alert")).toHaveCount(0);
+});

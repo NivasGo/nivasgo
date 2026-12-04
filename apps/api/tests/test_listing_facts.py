@@ -167,7 +167,8 @@ def test_availability_reminders_weekly_then_out_of_date(db):
                                  "'availability.out_of_date'").fetchone()["variables"]
         assert variables == {"property": "Stale PG", "days": 9, "beds": 3}
 
-    # The page still opens and says why availability is not shown; search leaves it out.
+    # The page still opens and says why availability is not shown (search drops it at 14 days:
+    # tests/test_owner_listing_tools.py).
     detail_fresh = db.execute("SELECT is_fresh FROM property_vacancy WHERE property_id = %s",
                               (listing["id"],)).fetchone()[0]
     assert detail_fresh is False
