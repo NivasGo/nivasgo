@@ -136,7 +136,7 @@ H2. **Merge only after every check has finished green.** No merging while any ch
 
 34. **Prove every scanner works by planting a fake finding in a test; a scan with no findings proves nothing until it has caught one.**
     Why: gitleaks reported "0 leaks" for weeks because our config's empty `[extend]` turned its default rules off; with them on, history had 55 findings (all dead tokens). Canaries now run in `make ci` for gitleaks (a JWT and an AWS key, built at run time), semgrep (`pickle.loads`, `shell=True`) and the access-control sweep (an unpoliced route, an open route, a missing ownership check); turning the gitleaks defaults off again fails the build.
-    NivasGo: `scripts/ci/gitleaks-canary.sh` (CI security job), the planted personal data and secrets in `apps/api/tests/test_logs.py`, and the access-sweep canary in `apps/api/tests/test_access_sweep.py`. No semgrep yet.
+    NivasGo: `scripts/ci/gitleaks-canary.sh` (CI security job), the planted personal data and secrets in `apps/api/tests/test_logs.py`, and the access-sweep canary in `apps/api/tests/test_access_sweep.py`, and Semgrep with our rules (`apps/api/semgrep/nivasgo.yml`: `shell=True`, `pickle.loads`, SQL built with string formatting, a route without an access policy) whose canaries (`apps/api/semgrep/nivasgo.py`) must all be caught before the real scan runs.
 
 35. **Before a new host, run the app locally the way that host will run it, and make it part of CI.**
     Why: Railway has no SNS/SQS and no PostGIS. Reading its docs didn't show that our event flow depended on SNS; a compose overlay shaped like Railway (`make ci-railway`) did, and it now keeps the Redis Streams path tested. Also check the host's current config format: Railway stops reading `railway.toml` on 2026-12-01.
