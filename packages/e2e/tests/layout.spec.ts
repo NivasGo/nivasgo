@@ -49,7 +49,9 @@ async function newPage(browser: Browser, size: Size): Promise<Page> {
 
 /** Everything wrong with the layout of the current page at this size, as readable lines (empty = fine). */
 async function audit(page: Page, size: Size): Promise<string[]> {
-  await page.waitForLoadState("networkidle").catch(() => undefined);
+  // Capped: a page with the Turnstile check (contact, grievance, app waitlist) never goes network-idle, and
+  // waiting the full test timeout at each of the ten sizes ran out of time.
+  await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => undefined);
   await page.evaluate(() => document.fonts.ready);
   return page.evaluate(
     ({ phone, laptop }) => {
