@@ -5,6 +5,12 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
+# India's date everywhere (CLAUDE.md "Formats": IST). libpq sends PGTZ as the session TimeZone on every connection
+# this process opens (API pool, worker, jobs, scripts, tests), so SQL's current_date, now()::date, date_trunc and
+# to_char use India's calendar, not the server's UTC. Without it, 00:00-05:30 IST was still "yesterday" in SQL.
+DB_TIMEZONE = "Asia/Kolkata"
+os.environ["PGTZ"] = DB_TIMEZONE
+
 
 def _env(name: str, default: str = "") -> str:
     return os.getenv(name, default)
@@ -223,12 +229,15 @@ def check_database_role(component: str, dsn: str) -> list[str]:
     if role is None:
         return []
     with psycopg.connect(dsn, connect_timeout=10) as conn:
+        timezone = conn.execute("SELECT current_setting('TimeZone')").fetchone()[0]
         superuser, owns, member = conn.execute(
             """SELECT r.rolsuper,
                       EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tableowner = current_user),
                       EXISTS (SELECT 1 FROM pg_roles WHERE rolname = %s) AND pg_has_role(current_user, %s, 'MEMBER')
                FROM pg_roles r WHERE r.rolname = current_user""", (role, role)).fetchone()
     problems = []
+    if timezone != DB_TIMEZONE:
+        problems.append(f"database sessions must use TimeZone {DB_TIMEZONE} for {component} (got {timezone})")
     if superuser:
         problems.append(f"DATABASE_URL must not be a superuser for {component}")
     if owns:
