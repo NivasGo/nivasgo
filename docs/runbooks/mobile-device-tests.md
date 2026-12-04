@@ -5,10 +5,10 @@ The app is tested on a real Android emulator with [Maestro](https://maestro.mobi
 touches `apps/mobile` or `packages/api-client`, nightly on `main` (21:30 UTC), and on demand (Actions → "Mobile on
 a device" → Run workflow).
 
-| Flow          | What it does                                                                                            |
-| ------------- | ------------------------------------------------------------------------------------------------------- |
-| `tenant.yaml` | Demo Tenant logs in with a code, searches "Orchid House", opens it, schedules a visit, requests to book |
-| `owner.yaml`  | Anjali R. (owner of Orchid House) logs in, accepts that request (bed held), records rent                |
+| Flow          | What it does                                                                                                                                                                                                                                                                                              |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tenant.yaml` | Demo Tenant logs in with a code, searches "Orchid House", opens it, schedules a visit and requests to book (both from the listing's cost sheet); then filters results by type (PG), opens "More filters", opens Garden View PG, selects a room, taps Notify me on its full room, and opens the cost sheet |
+| `owner.yaml`  | Anjali R. (owner of Orchid House) logs in, accepts that request (bed held), records rent                                                                                                                                                                                                                  |
 
 `tenant.yaml` runs first (`config.yaml`); the owner answers the tenant's request. Login codes are read from
 Mailpit, where the dev SMS/WhatsApp adapters mirror every message (`scripts/otp.js`). The seed raises no rent

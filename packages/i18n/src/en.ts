@@ -721,6 +721,7 @@ export const en = {
     "Your location isn't available or isn't near this city. Search for a place instead.",
   "distFrom.locationNote":
     "Your location stays on this device: distances are measured from the nearest area.",
+  "sheet.close": "Close",
   "result.photoCount": "1 / {n}",
   "result.safety": "Safety {score}",
   "result.safetyLabel": "Residents rate safety {score} out of 5",
