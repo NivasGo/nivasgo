@@ -21,7 +21,7 @@ export default async function PaymentReturnPage({
 }) {
   const { reference } = await params;
   if (!/^ng_[0-9a-f]{24}$/.test(reference)) notFound();
-  const { data } = await paymentStatus({ client: liveClient(), path: { reference } });
+  const { data } = await paymentStatus({ client: await liveClient(), path: { reference } });
   if (!data) notFound();
   const locale = await getLocale();
   return (
