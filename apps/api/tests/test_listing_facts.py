@@ -187,10 +187,11 @@ def test_a_failing_reminder_never_stops_the_outbox(db, monkeypatch):
         def info(self, msg, *args):
             pass
 
-    monkeypatch.setattr(vacancy_ping, "remind", broken)
+    monkeypatch.setattr(send_outbox, "PERIODIC", [
+        (name, every, broken if job is vacancy_ping.remind else job) for name, every, job in send_outbox.PERIODIC])
     monkeypatch.setattr(send_outbox, "drain", lambda conn, adapters: sent.append(1) or 0)
     monkeypatch.setattr(send_outbox, "log", Log())
     monkeypatch.setattr(send_outbox.settings, "database_url", TEST_DSN)
     send_outbox.main(loop=False)
     assert sent == [1]
-    assert warnings == ["availability reminders failed: RuntimeError"]  # only the error type is logged
+    assert warnings == ["worker job availability_reminders failed: RuntimeError"]  # only the error type is logged

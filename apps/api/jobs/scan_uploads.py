@@ -36,7 +36,8 @@ def loop(stop=None) -> None:
             if time.monotonic() - last_check > SIGNATURE_CHECK_SECONDS:
                 check_signatures(scanner)  # stale signatures -> Integrations page + a warning in the logs
                 last_check = time.monotonic()
-            with psycopg.connect(settings.database_url, row_factory=dict_row) as conn:
+            with psycopg.connect(settings.database_url, row_factory=dict_row,
+                                 application_name="nivasgo-worker-scan") as conn:
                 counts = scan_pending(conn, scanner)
             found = counts["clean"] + counts["quarantined"]
             if counts["quarantined"]:

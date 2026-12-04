@@ -82,6 +82,7 @@ export const en = {
   "error.otp_invalid": "That code is wrong or has expired.",
   "error.otp_attempts_exceeded": "Too many wrong codes. Request a new code.",
   "error.rate_limited": "Too many attempts. Try again in {seconds} seconds.",
+  "error.service_busy": "We're busy right now. Try again in a few seconds.",
   "error.terms_not_accepted": "Please accept the Terms of use and Privacy policy to continue.",
   "error.forbidden": "This account does not have access here.",
   "error.totp_invalid": "That authenticator code is wrong.",
