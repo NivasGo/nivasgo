@@ -13,6 +13,13 @@ Platform for PGs and hostels in Telangana and Andhra Pradesh (Hyderabad, Vijayaw
 - Run only the tests for files you changed; CI runs the full suite.
 - One PR per feature.
 - Reports to Srini: 15 lines max. What shipped (PR + commit), what needs Srini, what's next.
+- Ask Srini before starting anything you estimate at over 2 hours: give the estimate and the plan in a few lines.
+- No load tests, synthetic big datasets or simulated-user agents unless Srini asks for them.
+- Worktrees go under one folder outside the repo, `C:\Users\srini\nivasgo-worktrees\`, at most two at a
+  time. When a PR merges, remove its worktree and local branch in the same session. At the end of every run,
+  `git worktree list` shows only the main checkout plus worktrees with an open PR.
+- Design freeze: no new or reworked screen is built until its design is approved, with a row (canvas link or
+  screenshot) in `docs/design/APPROVED.md`. Fixes to an approved screen don't need a new row.
 
 ## Roles and login
 
