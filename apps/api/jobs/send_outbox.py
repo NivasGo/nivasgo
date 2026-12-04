@@ -22,6 +22,7 @@ from app.notifications.adapters import build_adapters
 from app.notifications.service import drain
 from app.payments import reconcile
 from app.requests import expire_due
+from app.routers import waitlist
 from jobs import cleanup, scan_uploads, vacancy_ping
 
 log = logging.getLogger("jobs.send_outbox")
@@ -29,6 +30,7 @@ CLEANUP_EVERY_SECONDS = 600
 EXPIRY_EVERY_SECONDS = 60
 RECONCILE_EVERY_SECONDS = 300
 REMIND_EVERY_SECONDS = 3600
+WAITLIST_EVERY_SECONDS = 300
 
 
 def main(loop: bool = False) -> None:
@@ -39,7 +41,8 @@ def main(loop: bool = False) -> None:
     last_cleanup = 0.0
     last_expiry = 0.0
     last_reconcile = 0.0
-    last_remind = float("-inf")  # first pass runs it (monotonic() can be small on a fresh machine)
+    last_remind = float("-inf")
+    last_waitlist = float("-inf")  # first pass runs it (monotonic() can be small on a fresh machine)
     while True:
         try:
             with psycopg.connect(settings.database_url, row_factory=dict_row) as conn:
@@ -61,6 +64,14 @@ def main(loop: bool = False) -> None:
                     except Exception as e:  # noqa: BLE001  never let a reminder stop OTPs going out
                         conn.rollback()
                         log.warning("availability reminders failed: %s", type(e).__name__)
+                if time.monotonic() - last_waitlist > WAITLIST_EVERY_SECONDS:
+                    last_waitlist = time.monotonic()
+                    try:  # "Notify me": one notice when a full room type gets a bed (at most 3 per request)
+                        waitlist.notify_when_beds_open(conn)
+                        conn.commit()
+                    except Exception as e:  # noqa: BLE001  never let a notice job stop OTPs going out
+                        conn.rollback()
+                        log.warning("waitlist notices failed: %s", type(e).__name__)
                 sent = drain(conn, adapters)
                 if time.monotonic() - last_cleanup > CLEANUP_EVERY_SECONDS:
                     cleanup.run(conn)

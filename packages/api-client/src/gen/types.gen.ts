@@ -6558,6 +6558,80 @@ export type SafeStayBadge = {
 };
 
 /**
+ * SavedPlace
+ */
+export type SavedPlace = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * City Slug
+     */
+    city_slug: string;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Kind
+     */
+    kind: 'locality' | 'landmark' | 'point';
+    /**
+     * Locality Slug
+     */
+    locality_slug: string | null;
+    /**
+     * Landmark Slug
+     */
+    landmark_slug: string | null;
+    /**
+     * Lat
+     *
+     * Rounded to 3 decimals (~100 m)
+     */
+    lat: number | null;
+    /**
+     * Lng
+     */
+    lng: number | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * SavedPlaceIn
+ */
+export type SavedPlaceIn = {
+    /**
+     * City Slug
+     */
+    city_slug: string;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Locality Slug
+     */
+    locality_slug?: string | null;
+    /**
+     * Landmark Slug
+     */
+    landmark_slug?: string | null;
+    /**
+     * Lat
+     */
+    lat?: number | null;
+    /**
+     * Lng
+     */
+    lng?: number | null;
+};
+
+/**
  * SearchAnchor
  */
 export type SearchAnchor = {
@@ -7683,6 +7757,72 @@ export type VisitSlots = {
      * Hours a held bed waits for the booking amount
      */
     hold_hours: number;
+};
+
+/**
+ * WaitlistEntry
+ */
+export type WaitlistEntry = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Property Name
+     */
+    property_name: string;
+    /**
+     * Property Slug
+     */
+    property_slug: string;
+    /**
+     * Sharing
+     */
+    sharing: number;
+    /**
+     * Ac
+     */
+    ac: boolean;
+    /**
+     * Attached Bath
+     */
+    attached_bath: boolean;
+    /**
+     * Notices Sent
+     *
+     * Notices sent so far (at most 3)
+     */
+    notices_sent: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * WaitlistIn
+ */
+export type WaitlistIn = {
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Sharing
+     */
+    sharing: number;
+    /**
+     * Ac
+     */
+    ac: boolean;
+    /**
+     * Attached Bath
+     */
+    attached_bath: boolean;
 };
 
 /**
@@ -19253,6 +19393,362 @@ export type TransparencyReportsResponses = {
 };
 
 export type TransparencyReportsResponse = TransparencyReportsResponses[keyof TransparencyReportsResponses];
+
+export type MyWaitlistData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/waitlist';
+};
+
+export type MyWaitlistErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type MyWaitlistError = MyWaitlistErrors[keyof MyWaitlistErrors];
+
+export type MyWaitlistResponses = {
+    /**
+     * Response My Waitlist
+     *
+     * Successful Response
+     */
+    200: Array<WaitlistEntry>;
+};
+
+export type MyWaitlistResponse = MyWaitlistResponses[keyof MyWaitlistResponses];
+
+export type JoinWaitlistData = {
+    body: WaitlistIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/waitlist';
+};
+
+export type JoinWaitlistErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type JoinWaitlistError = JoinWaitlistErrors[keyof JoinWaitlistErrors];
+
+export type JoinWaitlistResponses = {
+    /**
+     * Successful Response
+     */
+    201: WaitlistEntry;
+};
+
+export type JoinWaitlistResponse = JoinWaitlistResponses[keyof JoinWaitlistResponses];
+
+export type LeaveWaitlistData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Entry Id
+         */
+        entry_id: string;
+    };
+    query?: never;
+    url: '/v1/waitlist/{entry_id}';
+};
+
+export type LeaveWaitlistErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type LeaveWaitlistError = LeaveWaitlistErrors[keyof LeaveWaitlistErrors];
+
+export type LeaveWaitlistResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type LeaveWaitlistResponse = LeaveWaitlistResponses[keyof LeaveWaitlistResponses];
+
+export type MySavedPlacesData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/saved-places';
+};
+
+export type MySavedPlacesErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type MySavedPlacesError = MySavedPlacesErrors[keyof MySavedPlacesErrors];
+
+export type MySavedPlacesResponses = {
+    /**
+     * Response My Saved Places
+     *
+     * Successful Response
+     */
+    200: Array<SavedPlace>;
+};
+
+export type MySavedPlacesResponse = MySavedPlacesResponses[keyof MySavedPlacesResponses];
+
+export type SavePlaceData = {
+    body: SavedPlaceIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/saved-places';
+};
+
+export type SavePlaceErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SavePlaceError = SavePlaceErrors[keyof SavePlaceErrors];
+
+export type SavePlaceResponses = {
+    /**
+     * Successful Response
+     */
+    201: SavedPlace;
+};
+
+export type SavePlaceResponse = SavePlaceResponses[keyof SavePlaceResponses];
+
+export type DeleteSavedPlaceData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Place Id
+         */
+        place_id: string;
+    };
+    query?: never;
+    url: '/v1/me/saved-places/{place_id}';
+};
+
+export type DeleteSavedPlaceErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type DeleteSavedPlaceError = DeleteSavedPlaceErrors[keyof DeleteSavedPlaceErrors];
+
+export type DeleteSavedPlaceResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteSavedPlaceResponse = DeleteSavedPlaceResponses[keyof DeleteSavedPlaceResponses];
 
 export type HealthData = {
     body?: never;
