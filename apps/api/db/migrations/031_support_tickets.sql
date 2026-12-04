@@ -24,21 +24,14 @@ CREATE TABLE support_tickets (
 CREATE INDEX support_tickets_queue ON support_tickets (status, created_at);
 
 -- People who asked to hear when the owner app is in the stores. One row per mobile number or email.
--- Double opt-in: an email gets a confirm link, a mobile number a 6-digit code (only a keyed hash is stored, with
--- an expiry and a try count). Only confirmed rows get the launch notice; unconfirmed ones are deleted after 7
--- days (app/routers/support.py: purge_expired).
 CREATE TABLE app_waitlist (
-    id                 bigserial PRIMARY KEY,
-    phone              text CHECK (phone ~ '^\+91[6-9][0-9]{9}$'),
-    email              text CHECK (length(email) <= 254 AND email ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'),
-    language           text NOT NULL CHECK (language IN ('en', 'te', 'hi')),
-    created_at         timestamptz NOT NULL DEFAULT now(),
-    confirm_hash       text,
-    confirm_expires_at timestamptz,
-    confirm_attempts   smallint NOT NULL DEFAULT 0,
-    confirmed_at       timestamptz,
-    notified_at        timestamptz,
-    CHECK ((phone IS NULL) <> (email IS NULL)),
-    CHECK (notified_at IS NULL OR confirmed_at IS NOT NULL)   -- the launch notice goes to confirmed entries only
+    id          bigserial PRIMARY KEY,
+    phone       text CHECK (phone ~ '^\+91[6-9][0-9]{9}$'),
+    email       text CHECK (length(email) <= 254 AND email ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'),
+    language    text NOT NULL CHECK (language IN ('en', 'te', 'hi')),
+    created_at  timestamptz NOT NULL DEFAULT now(),
+    notified_at timestamptz,
+    CHECK ((phone IS NULL) <> (email IS NULL))
 );
-CREATE UNIQUE INDEX app_waitlist_contact ON app_waitlist ((coalesce(phone, lower(email))));
+CREATE UNIQUE INDEX app_waitlist_phone ON app_waitlist (phone) WHERE phone IS NOT NULL;
+CREATE UNIQUE INDEX app_waitlist_email ON app_waitlist (lower(email)) WHERE email IS NOT NULL;
