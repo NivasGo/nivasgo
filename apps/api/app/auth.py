@@ -278,9 +278,9 @@ def check_path_scope(conn: psycopg.Connection, user: CurrentUser, path_params: d
     """404 when a resource named in the path exists but is outside the caller's scope. Missing or malformed ids
     are left to the handler (its own 404) and to validation (422)."""
     for name, raw in path_params.items():
-        rule = SCOPED_PARAMS.get((user.scope, name))
-        if rule is None:
+        if (user.scope, name) not in SCOPED_PARAMS:
             continue
+        rule = SCOPED_PARAMS[(user.scope, name)]  # the SQL is ours: picked from the table by the key
         try:
             value = rule.id_type(raw)
         except (TypeError, ValueError):
