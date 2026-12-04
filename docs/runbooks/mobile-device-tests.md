@@ -64,3 +64,26 @@ The scripts use `http://localhost:8000` (API) and `http://localhost:8125` (Mailp
   A testID never changes how a screen looks.
 - Wait with `extendedWaitUntil` (explicit timeouts), never fixed sleeps.
 - A changed string in `packages/i18n` can break a flow: search `apps/mobile/.maestro` for the old text.
+
+## Actions minutes (private repository)
+
+GitHub Actions is free for public repositories. Since the repository became private (2026-12-04), every job
+counts against the organisation's minutes, and standard runners for private repositories are smaller
+(2 vCPUs instead of 4), so jobs take longer.
+
+Measured on 2026-12-04, as GitHub bills them (each job rounded up to a whole minute):
+
+| Run | Minutes |
+| --- | ------- |
+| One CI run (9 jobs; E2E is 13) | about 28 |
+| One device run (this workflow) | about 15–17 |
+| CI runs in the week to 2026-12-04 | 218 (some cancelled by a newer push) |
+
+At that pace CI alone uses roughly 15,000–20,000 minutes a month, and the nightly device run adds about 500.
+The GitHub Free plan includes 2,000 minutes a month for private repositories, and GitHub Team 3,000; minutes
+beyond that are billed per minute. Ways to cut it, in order: fewer pushes per PR (push when a change is
+ready, not after each commit), the device job weekly instead of nightly, and path filters so docs-only
+changes skip the API and E2E jobs.
+
+Branch protection and rulesets on a private repository need a paid plan (GitHub Team or above). On GitHub
+Free, `main` loses its required checks when the repository becomes private.
