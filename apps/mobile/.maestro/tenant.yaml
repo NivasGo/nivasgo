@@ -40,7 +40,8 @@ env:
     visible: Owner's visiting hours
     timeout: 30000
 - tapOn:
-    text: \d{1,2}:\d{2}.*
+    # AM/PM: a bare time also matches the status-bar clock on the google_apis image.
+    text: \d{1,2}:\d{2} (AM|PM)
     index: 0
 - takeScreenshot: ${output.shot}-tenant-3-schedule-visit
 - tapOn: Schedule visit · .*
