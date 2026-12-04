@@ -60,8 +60,12 @@ def test_tracebacks_are_scrubbed_too():
     assert "insert failed" in out and "[REDACTED_PHONE]" in out
 
 
+# Phone and Aadhaar-like numbers must not sit inside a longer hex/UUID run: a random UUID such as
+# "...-24406088-9577-..." once matched the Aadhaar pattern and failed CI.
+NOT_HEX = r"(?<![0-9A-Fa-f-])", r"(?![0-9A-Fa-f-])"
 PATTERNS = [re.compile(p) for p in (
-    r"[6-9]\d{9}", r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", r"\b\d{4}[ -]?\d{4}[ -]?\d{4}\b",
+    NOT_HEX[0] + r"[6-9]\d{9}" + NOT_HEX[1], r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
+    NOT_HEX[0] + r"\d{4}[ -]?\d{4}[ -]?\d{4}" + NOT_HEX[1],
     r"eyJ[A-Za-z0-9_-]{5,}\.", r"ExponentPushToken\[",
 )]
 
@@ -86,3 +90,11 @@ def test_pay_link_tokens_are_scrubbed_from_access_logs():
     line = '172.18.0.1:5000 - "GET /v1/pay/Zx9_kQ2mW7vLp4Rt8sYb1Nc6/receipt.pdf HTTP/1.1" 200 OK'
     cleaned = redact(line)
     assert "Zx9_kQ2mW7vLp4Rt8sYb1Nc6" not in cleaned and "/v1/pay/[REDACTED]/receipt.pdf" in cleaned
+
+
+def test_the_patterns_ignore_uuids_but_still_catch_numbers():
+    """The flake guard must not blind the check: real numbers in a log line are still caught."""
+    aadhaar, phone = PATTERNS[2], PATTERNS[0]
+    assert not aadhaar.search("booking 7c1e9a2b-24406088-9577-4f1a-8c2d accepted")
+    assert aadhaar.search("id 2440 6088 9577 seen") and aadhaar.search("id=244060889577")
+    assert phone.search("sent to 9811177001") and not phone.search("ref a9811177001b")
