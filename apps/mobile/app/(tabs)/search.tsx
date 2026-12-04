@@ -5,93 +5,84 @@ import {
   type ListingCard as Card,
   type Place,
 } from "@nivasgo/api-client";
-import { errorMessage, type MessageKey } from "@nivasgo/i18n";
+import { errorMessage, formatDate, formatPaise, type MessageKey } from "@nivasgo/i18n";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { FlatList, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { ListingCard } from "@/ListingCard";
+import { DistanceFrom, type From } from "@/DistanceFrom";
+import { ResultCard } from "@/ListingCard";
+import { placeName } from "@/listing-text";
 import { publicApi, useApi, useCity } from "@/data";
 import { useLocale } from "@/locale";
+import {
+  AMENITY_FILTERS,
+  BUDGETS,
+  currentBudget,
+  hasDistanceFrom,
+  istDatePlus,
+  KINDS,
+  moreFilterCount,
+  replaceParams,
+  toApiQuery,
+  type Params,
+  type SearchQuery,
+} from "@/search-core";
+import { Option, Sheet } from "@/Sheet";
 import { color, font, tokens, TEXT_SCALING } from "@/theme";
-import { Chip, StateView, Txt } from "@/ui";
+import { Button, StateView, Txt } from "@/ui";
 
-type Sort = "relevance" | "rent" | "distance" | "updated";
-const SORTS: Sort[] = ["relevance", "rent", "updated", "distance"];
-type Params = {
-  city?: string;
-  locality?: string;
-  landmark?: string;
-  gender?: string;
-  kind?: string;
-  rent_max?: string;
-  q?: string;
-  focus?: string;
-};
+type Sort = NonNullable<SearchQuery["sort"]>;
+const SORTS: Sort[] = ["relevance", "rent", "updated", "rating", "distance"];
+const MOVE_IN_DAYS = [0, 7, 14, 30];
+type ChipSheet = "kind" | "who" | "budget" | "room" | "food" | "move" | "sort" | "more" | null;
 
-// Search results (docs/design/screens/tenant/Results.dc.html): chips for the common filters,
-// suggestions while typing, endless list with cursor pages, pull to refresh.
+/**
+ * Search results, following the approved web search (docs/design/screens/web/Search.dc.html,
+ * apps/web/src/components/SearchResults.tsx) at phone width: the search box with suggestions; a row of filter
+ * chips (Type, Who, Budget, Room, Food, Move in), each opening a sheet of choices, and "More filters" (a bottom
+ * sheet: verified only, amenities); the title and counts; "Distance from" and Sort; result cards as on the web;
+ * endless list with cursor pages, pull to refresh. The filters live in the route params (as the web's URL).
+ */
 export default function Search() {
   const { locale, tr } = useLocale();
   const params = useLocalSearchParams<Params>();
   const cityCtx = useCity();
-  const city = params.city ?? cityCtx.city;
-  const [text, setText] = useState(params.q ?? "");
+  const key = JSON.stringify(params);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- key captures the params
+  const query = useMemo(() => toApiQuery(params, cityCtx.city), [key, cityCtx.city]);
+  const qKey = JSON.stringify(query);
+  const [text, setText] = useState(query.q ?? "");
+  // A new search from home or a chip replaces the typed text (state adjusted while rendering, not in an effect).
+  const [seenQ, setSeenQ] = useState(query.q);
+  if (seenQ !== query.q) {
+    setSeenQ(query.q);
+    setText(query.q ?? "");
+  }
   const [places, setPlaces] = useState<Place[]>([]);
-  const [verified, setVerified] = useState(false);
-  const [ac, setAc] = useState(false);
-  const [food, setFood] = useState(false);
-  const [sharing, setSharing] = useState<number[]>([]);
-  const [sort, setSort] = useState<Sort>("relevance");
   const [items, setItems] = useState<Card[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
-  const [totals, setTotals] = useState<{ listings: number; beds: number } | null>(null);
-  const [anchorName, setAnchorName] = useState<string | null>(null);
-  const [state, setState] = useState<"loading" | "ready" | "error" | "more">("loading");
+  const [page, setPage] = useState<{
+    listings: number;
+    beds: number;
+    anchor: string | null;
+    from: string | null;
+  } | null>(null);
+  const [state, setState] = useState<"ready" | "error" | "more">("ready");
+  const [doneKey, setDoneKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
+  const fetchKey = `${qKey}|${tick}|${locale}`;
+  const loading = doneKey !== fetchKey;
+  const [sheet, setSheet] = useState<ChipSheet>(null);
 
   const cities = useApi(() => listCities({ client: publicApi }), "cities");
-  const cityRow = cities.data?.find((c) => c.slug === city);
+  const cityRow = cities.data?.find((c) => c.slug === query.city);
   const cityName = cityRow ? (locale === "te" ? cityRow.name_te : cityRow.name) : "";
-  const anchored = !!(params.locality || params.landmark);
-  const query = useMemo(
-    () => ({
-      city,
-      locality: params.locality || undefined,
-      landmark: params.landmark || undefined,
-      gender: (["girls", "boys", "coed"].includes(params.gender ?? "")
-        ? params.gender
-        : undefined) as "girls" | "boys" | "coed" | undefined,
-      kind: (["pg", "hostel", "coliving", "student_housing"].includes(params.kind ?? "")
-        ? params.kind
-        : undefined) as Card["kind"] | undefined,
-      rent_max_paise: params.rent_max ? Number(params.rent_max) * 100 : undefined,
-      q: params.q || undefined,
-      verified_only: verified || undefined,
-      ac: ac || undefined,
-      food: food ? ("included" as const) : undefined,
-      sharing,
-      sort: sort === "distance" && !anchored ? undefined : sort,
-      limit: 20,
-    }),
-    [
-      city,
-      params.locality,
-      params.landmark,
-      params.gender,
-      params.kind,
-      params.rent_max,
-      params.q,
-      verified,
-      ac,
-      food,
-      sharing,
-      sort,
-      anchored,
-    ],
-  );
-  const key = JSON.stringify(query);
+
+  /** Apply a change to the filters (a new first page), as the web's links do. */
+  const apply = (over: Partial<SearchQuery>) =>
+    router.setParams(replaceParams({ ...query, ...over, cursor: undefined }));
 
   // First page whenever the query changes (or on retry / pull to refresh).
   useEffect(() => {
@@ -102,37 +93,41 @@ export default function Search() {
         if (!data) {
           setError((e as { code?: string })?.code ?? "network_error");
           setState("error");
+          setDoneKey(fetchKey);
           return;
         }
         setItems(data.items);
         setCursor(data.next_cursor);
-        setTotals({ listings: data.total_listings, beds: data.total_available_beds });
-        setAnchorName(
-          data.anchor ? (locale === "te" && data.anchor.name_te) || data.anchor.name : null,
-        );
+        setPage({
+          listings: data.total_listings,
+          beds: data.total_available_beds,
+          anchor: data.anchor ? placeName(locale, data.anchor) : null,
+          from: data.distance_from ? placeName(locale, data.distance_from) : null,
+        });
         setState("ready");
+        setDoneKey(fetchKey);
       },
-      () => alive && (setError("network_error"), setState("error")),
+      () => alive && (setError("network_error"), setState("error"), setDoneKey(fetchKey)),
     );
     return () => {
       alive = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- key captures the query
-  }, [key, tick, locale]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fetchKey captures the query
+  }, [fetchKey]);
 
   // Suggestions while typing (localities, landmarks, listing names).
   useEffect(() => {
     const q = text.trim();
-    if (q.length < 2 || q === params.q) return;
+    if (q.length < 2 || q === query.q) return;
     const timer = setTimeout(async () => {
-      const { data } = await searchPlaces({ client: publicApi, query: { city, q } });
+      const { data } = await searchPlaces({ client: publicApi, query: { city: query.city, q } });
       setPlaces(data ?? []);
     }, 250);
     return () => clearTimeout(timer);
-  }, [text, city, params.q]);
+  }, [text, query.city, query.q]);
 
   const loadMore = async () => {
-    if (!cursor || state !== "ready") return;
+    if (!cursor || loading || state !== "ready") return;
     setState("more");
     const { data } = await searchListings({ client: publicApi, query: { ...query, cursor } });
     if (data) {
@@ -145,24 +140,49 @@ export default function Search() {
   const choose = (p: Place) => {
     setPlaces([]);
     if (p.kind === "listing" && p.slug) router.push(`/listing/${p.slug}`);
-    else if (p.kind === "locality")
-      router.setParams({ locality: p.slug ?? "", landmark: "", q: "" });
-    else if (p.kind === "landmark")
-      router.setParams({ landmark: p.slug ?? "", locality: "", q: "" });
-    else router.setParams({ q: p.name, locality: "", landmark: "" });
+    else if (p.kind === "locality") apply({ locality: p.slug, landmark: undefined, q: undefined });
+    else if (p.kind === "landmark") apply({ landmark: p.slug, locality: undefined, q: undefined });
+    else apply({ q: p.name, locality: undefined, landmark: undefined });
   };
 
-  const title = anchorName
-    ? tr(
-        `search.titleIn.${query.gender ?? (query.kind === "hostel" ? "hostel" : "any")}` as MessageKey,
-        {
-          place: anchorName,
-        },
-      )
-    : tr("search.titleCity", { city: cityName });
-  const sharingToggle = (n: number) =>
-    setSharing((s) => (s.includes(n) ? s.filter((x) => x !== n) : [...s, n]));
-  const availableSorts = SORTS.filter((x) => x !== "distance" || anchored);
+  const rupees = (r: number) => formatPaise(r * 100);
+  const budgetLabel = (x: { min?: number; max?: number }) =>
+    x.min && x.max
+      ? tr("budget.range", { min: rupees(x.min), max: rupees(x.max) })
+      : x.max
+        ? tr("budget.under", { max: rupees(x.max) })
+        : tr("budget.over", { min: rupees(x.min ?? 0) });
+  const budget = currentBudget(query);
+  const sharing = query.sharing ?? [];
+  const roomCount = sharing.length + (query.ac ? 1 : 0) + (query.attached_bath ? 1 : 0);
+  const dayLabel = (d: string) => formatDate(new Date(`${d}T12:00:00+05:30`));
+  const anchored = !!(query.locality || query.landmark) || hasDistanceFrom(query);
+  const sorts = SORTS.filter((x) => x !== "distance" || anchored);
+  const more = moreFilterCount(query);
+  const [now] = useState(() => new Date());
+
+  const typeLabel = query.kind ? tr(`kinds.${query.kind}`) : tr("kinds.any");
+  const title = page?.anchor
+    ? tr(`search.heading.${query.gender ?? "any"}` as MessageKey, {
+        type: typeLabel,
+        place: page.anchor,
+      })
+    : query.q
+      ? `“${query.q}”`
+      : tr(`search.heading.${query.gender ?? "any"}` as MessageKey, {
+          type: typeLabel,
+          place: cityName,
+        });
+
+  const setFrom = (from: From | null) =>
+    apply({
+      from_locality: from?.from_locality ?? undefined,
+      from_landmark: from?.from_landmark ?? undefined,
+      from_lat: from?.from_lat ?? undefined,
+      from_lng: from?.from_lng ?? undefined,
+      from_name: from?.from_name ?? undefined,
+      sort: from ? "distance" : query.sort === "distance" ? undefined : query.sort,
+    });
 
   return (
     <SafeAreaView style={s.screen} edges={["top"]}>
@@ -181,7 +201,7 @@ export default function Search() {
           returnKeyType="search"
           onSubmitEditing={() => {
             setPlaces([]);
-            router.setParams({ q: text.trim(), locality: "", landmark: "" });
+            apply({ q: text.trim() || undefined, locality: undefined, landmark: undefined });
           }}
           style={[font(locale, "regular", "body"), s.input]}
           maxLength={80}
@@ -195,7 +215,7 @@ export default function Search() {
                 style={s.suggestion}
                 accessibilityRole="button"
               >
-                <Txt>{locale === "te" && p.name_te ? p.name_te : p.name}</Txt>
+                <Txt>{placeName(locale, p)}</Txt>
                 <Txt size="small" tone="muted">
                   {tr(`place.${p.kind}` as MessageKey)}
                   {p.secondary ? ` · ${p.secondary}` : ""}
@@ -208,70 +228,105 @@ export default function Search() {
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={s.chips}
+          accessibilityLabel={tr("chip.label")}
         >
-          <Chip
-            label={`${tr("sort.label")}: ${tr(`sort.${sort}`)}`}
-            onPress={() =>
-              setSort(
-                availableSorts[(availableSorts.indexOf(sort) + 1) % availableSorts.length] ??
-                  "relevance",
-              )
+          <FilterChip
+            label={query.kind ? tr(`kind.${query.kind}`) : tr("filters.type")}
+            active={!!query.kind}
+            onPress={() => setSheet("kind")}
+            testID="chip-type"
+          />
+          <FilterChip
+            label={query.gender ? tr(`who.${query.gender}`) : tr("chip.who")}
+            active={!!query.gender}
+            onPress={() => setSheet("who")}
+          />
+          <FilterChip
+            label={
+              budget >= 0
+                ? budgetLabel(BUDGETS[budget]!)
+                : query.rent_min_paise || query.rent_max_paise
+                  ? tr("filters.rent")
+                  : tr("chip.budget")
             }
+            active={!!(query.rent_min_paise || query.rent_max_paise)}
+            onPress={() => setSheet("budget")}
           />
-          <Chip
-            label={tr("filters.verifiedOnly")}
-            selected={verified}
-            onPress={() => setVerified(!verified)}
+          <FilterChip
+            label={roomCount ? `${tr("filters.room")} · ${roomCount}` : tr("filters.room")}
+            active={roomCount > 0}
+            onPress={() => setSheet("room")}
           />
-          <Chip label={tr("room.ac")} selected={ac} onPress={() => setAc(!ac)} />
-          <Chip label={tr("card.foodIncluded")} selected={food} onPress={() => setFood(!food)} />
-          {[1, 2, 3].map((n) => (
-            <Chip
-              key={n}
-              label={n === 1 ? tr("sharing.single") : tr("sharing.n", { n })}
-              selected={sharing.includes(n)}
-              onPress={() => sharingToggle(n)}
-            />
-          ))}
+          <FilterChip
+            label={
+              query.veg_only
+                ? tr("food.vegOnly")
+                : query.food === "included"
+                  ? tr("food.included")
+                  : query.food === "not_included"
+                    ? tr("card.noFood")
+                    : tr("filters.food")
+            }
+            active={!!(query.food || query.veg_only)}
+            onPress={() => setSheet("food")}
+          />
+          <FilterChip
+            label={query.move_in ? dayLabel(query.move_in) : tr("chip.moveIn")}
+            active={!!query.move_in}
+            onPress={() => setSheet("move")}
+          />
+          <FilterChip
+            label={more ? tr("filters.count", { count: more }) : tr("chip.more")}
+            active={more > 0}
+            onPress={() => setSheet("more")}
+            caret={false}
+            testID="chip-more"
+          />
         </ScrollView>
       </View>
-      {state === "loading" ? (
+
+      {loading ? (
         <StateView state="loading" />
       ) : state === "error" ? (
         <StateView
           state="error"
           message={errorMessage(locale, error ?? "generic")}
-          onRetry={() => {
-            setState("loading");
-            setTick((x) => x + 1);
-          }}
+          onRetry={() => setTick((x) => x + 1)}
         />
       ) : (
         <FlatList
           data={items}
           keyExtractor={(c) => c.id}
-          renderItem={({ item }) => <ListingCard card={item} />}
+          renderItem={({ item }) => <ResultCard card={item} fromName={page?.from} />}
           contentContainerStyle={s.list}
-          ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+          ItemSeparatorComponent={() => <View style={{ height: 16 }} />}
           ListHeaderComponent={
-            <View style={{ marginBottom: 8 }}>
-              <Txt weight="bold" size="h3" accessibilityRole="header">
+            <View style={s.listHead}>
+              <Txt size="h1" accessibilityRole="header">
                 {title}
               </Txt>
-              {totals && (
-                <Txt size="small" tone="muted">
-                  {totals.listings === 1
-                    ? tr("search.summaryOne", { beds: totals.beds })
-                    : tr("search.summary", { listings: totals.listings, beds: totals.beds })}
+              {page && (
+                <Txt tone="muted">
+                  {page.listings === 1
+                    ? tr("search.summaryOne", { beds: page.beds })
+                    : tr("search.summary", { listings: page.listings, beds: page.beds })}
                 </Txt>
               )}
+              <View style={s.tools}>
+                <DistanceFrom city={query.city} fromName={page?.from ?? null} onChange={setFrom} />
+                <FilterChip
+                  label={`${tr("sort.label")}: ${tr(`sort.${query.sort ?? "relevance"}` as MessageKey)}`}
+                  active={false}
+                  onPress={() => setSheet("sort")}
+                />
+              </View>
             </View>
           }
           ListEmptyComponent={
-            <StateView
-              state="empty"
-              message={`${tr("search.empty.title")}. ${tr("search.empty.body")}`}
-            />
+            <View style={s.empty}>
+              <Txt weight="semibold">{tr("search.empty.title")}</Txt>
+              <Txt tone="muted">{tr("search.empty.body")}</Txt>
+            </View>
           }
           ListFooterComponent={state === "more" ? <StateView state="loading" /> : undefined}
           onEndReached={loadMore}
@@ -280,7 +335,269 @@ export default function Search() {
           onRefresh={() => setTick((x) => x + 1)}
         />
       )}
+
+      <Sheet open={sheet === "kind"} onClose={() => setSheet(null)} title={tr("filters.type")}>
+        <Option
+          label={tr("chip.anyType")}
+          on={!query.kind}
+          onPress={() => (setSheet(null), apply({ kind: undefined }))}
+        />
+        {KINDS.map((k) => (
+          <Option
+            key={k}
+            label={tr(`kind.${k}`)}
+            on={query.kind === k}
+            onPress={() => (setSheet(null), apply({ kind: k }))}
+            testID={`kind-${k}`}
+          />
+        ))}
+      </Sheet>
+      <Sheet open={sheet === "who"} onClose={() => setSheet(null)} title={tr("chip.who")}>
+        <Option
+          label={tr("who.any")}
+          on={!query.gender}
+          onPress={() => (setSheet(null), apply({ gender: undefined }))}
+        />
+        {(["girls", "boys", "coed"] as const).map((g) => (
+          <Option
+            key={g}
+            label={tr(`audience.${g}`)}
+            on={query.gender === g}
+            onPress={() => (setSheet(null), apply({ gender: g }))}
+          />
+        ))}
+      </Sheet>
+      <Sheet open={sheet === "budget"} onClose={() => setSheet(null)} title={tr("chip.budget")}>
+        <Option
+          label={tr("chip.anyBudget")}
+          on={!query.rent_min_paise && !query.rent_max_paise}
+          onPress={() => (
+            setSheet(null),
+            apply({ rent_min_paise: undefined, rent_max_paise: undefined })
+          )}
+        />
+        {BUDGETS.map((b, i) => (
+          <Option
+            key={i}
+            label={budgetLabel(b)}
+            on={i === budget}
+            onPress={() => (
+              setSheet(null),
+              apply({
+                rent_min_paise: b.min !== undefined ? b.min * 100 : undefined,
+                rent_max_paise: b.max !== undefined ? b.max * 100 : undefined,
+              })
+            )}
+          />
+        ))}
+      </Sheet>
+      <Sheet
+        open={sheet === "room"}
+        onClose={() => setSheet(null)}
+        title={tr("filters.room")}
+        footer={<Button label={tr("chip.apply")} onPress={() => setSheet(null)} style={s.grow} />}
+      >
+        {[1, 2, 3, 4].map((n) => (
+          <Option
+            key={n}
+            check
+            label={
+              n === 1
+                ? tr("sharing.single")
+                : n === 4
+                  ? tr("sharing.fourPlus")
+                  : tr("sharing.n", { n })
+            }
+            on={sharing.includes(n)}
+            onPress={() =>
+              apply({
+                sharing: sharing.includes(n) ? sharing.filter((x) => x !== n) : [...sharing, n],
+              })
+            }
+          />
+        ))}
+        <Option
+          check
+          label={tr("room.ac")}
+          on={!!query.ac}
+          onPress={() => apply({ ac: !query.ac || undefined })}
+        />
+        <Option
+          check
+          label={tr("room.attachedBath")}
+          on={!!query.attached_bath}
+          onPress={() => apply({ attached_bath: !query.attached_bath || undefined })}
+        />
+      </Sheet>
+      <Sheet open={sheet === "food"} onClose={() => setSheet(null)} title={tr("filters.food")}>
+        <Option
+          label={tr("chip.anyFood")}
+          on={!query.food && !query.veg_only}
+          onPress={() => (setSheet(null), apply({ food: undefined, veg_only: undefined }))}
+        />
+        <Option
+          label={tr("food.included")}
+          on={query.food === "included" && !query.veg_only}
+          onPress={() => (setSheet(null), apply({ food: "included", veg_only: undefined }))}
+        />
+        <Option
+          label={tr("food.vegOnly")}
+          on={!!query.veg_only}
+          onPress={() => (setSheet(null), apply({ food: "included", veg_only: true }))}
+        />
+        <Option
+          label={tr("card.noFood")}
+          on={query.food === "not_included"}
+          onPress={() => (setSheet(null), apply({ food: "not_included", veg_only: undefined }))}
+        />
+      </Sheet>
+      <Sheet open={sheet === "move"} onClose={() => setSheet(null)} title={tr("filters.moveIn")}>
+        <Txt size="small" tone="muted">
+          {tr("filters.moveInHelp")}
+        </Txt>
+        <Option
+          label={tr("chip.anyTime")}
+          on={!query.move_in}
+          onPress={() => (setSheet(null), apply({ move_in: undefined }))}
+        />
+        {MOVE_IN_DAYS.map((n) => {
+          const d = istDatePlus(now, n);
+          return (
+            <Option
+              key={d}
+              label={dayLabel(d)}
+              on={query.move_in === d}
+              onPress={() => (setSheet(null), apply({ move_in: d }))}
+            />
+          );
+        })}
+      </Sheet>
+      <Sheet open={sheet === "sort"} onClose={() => setSheet(null)} title={tr("sort.label")}>
+        {sorts.map((x) => (
+          <Option
+            key={x}
+            label={tr(`sort.${x}` as MessageKey)}
+            on={(query.sort ?? "relevance") === x}
+            onPress={() => (setSheet(null), apply({ sort: x === "relevance" ? undefined : x }))}
+          />
+        ))}
+      </Sheet>
+      <MoreFilters
+        key={sheet === "more" ? "open" : "closed"}
+        open={sheet === "more"}
+        onClose={() => setSheet(null)}
+        query={query}
+        onApply={(over) => {
+          setSheet(null);
+          apply(over);
+        }}
+      />
     </SafeAreaView>
+  );
+}
+
+/** A filter chip: shows its value and is filled ink when set; opens its sheet. */
+function FilterChip({
+  label,
+  active,
+  onPress,
+  caret = true,
+  testID,
+}: {
+  label: string;
+  active: boolean;
+  onPress: () => void;
+  caret?: boolean;
+  testID?: string;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      onPress={onPress}
+      style={[s.chip, active && s.chipOn]}
+      testID={testID}
+    >
+      <Txt weight="semibold" tone={active ? "onPrimary" : "ink"} numberOfLines={1}>
+        {caret ? `${label} ▾` : label}
+      </Txt>
+    </Pressable>
+  );
+}
+
+/** "More filters": verified only and amenities, chosen together and applied with "Show results". */
+function MoreFilters({
+  open,
+  onClose,
+  query,
+  onApply,
+}: {
+  open: boolean;
+  onClose: () => void;
+  query: SearchQuery;
+  onApply: (over: Partial<SearchQuery>) => void;
+}) {
+  const { tr } = useLocale();
+  const [verified, setVerified] = useState(!!query.verified_only);
+  const [amenities, setAmenities] = useState<string[]>(query.amenities ?? []);
+  return (
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={tr("filters.title")}
+      testID="more-filters"
+      footer={
+        <>
+          <Button
+            kind="secondary"
+            label={tr("filters.clear")}
+            onPress={() => (setVerified(false), setAmenities([]))}
+          />
+          <Button
+            label={tr("filters.apply")}
+            style={s.grow}
+            onPress={() =>
+              onApply({
+                verified_only: verified || undefined,
+                amenities: amenities as SearchQuery["amenities"],
+              })
+            }
+            testID="filters-apply"
+          />
+        </>
+      }
+    >
+      <Group title={tr("filters.verifiedOnly")}>
+        <Option
+          check
+          label={tr("filters.verifiedHelp")}
+          on={verified}
+          onPress={() => setVerified(!verified)}
+        />
+      </Group>
+      <Group title={tr("filters.amenities")}>
+        {AMENITY_FILTERS.map((a) => (
+          <Option
+            key={a}
+            check
+            label={tr(`amenity.${a}` as MessageKey)}
+            on={amenities.includes(a)}
+            onPress={() =>
+              setAmenities((x) => (x.includes(a) ? x.filter((y) => y !== a) : [...x, a]))
+            }
+          />
+        ))}
+      </Group>
+    </Sheet>
+  );
+}
+
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View style={{ paddingTop: 8 }}>
+      <Txt weight="semibold">{title}</Txt>
+      {children}
+    </View>
   );
 }
 
@@ -288,7 +605,9 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color["surface-subtle"] },
   header: {
     backgroundColor: color.surface,
-    padding: 12,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 8,
     gap: 10,
     borderBottomWidth: 1,
     borderBottomColor: color.line,
@@ -314,6 +633,27 @@ const s = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: color.line,
   },
-  chips: { gap: 8 },
-  list: { padding: 16 },
+  chips: { gap: 8, paddingBottom: 4 },
+  chip: {
+    minHeight: tokens.touchTarget,
+    paddingHorizontal: 16,
+    borderRadius: tokens.radius.chip,
+    borderWidth: 1,
+    borderColor: color["line-input"],
+    backgroundColor: color.surface,
+    justifyContent: "center",
+  },
+  chipOn: { backgroundColor: color.ink, borderColor: color.ink },
+  list: { padding: 16, paddingBottom: 32 },
+  listHead: { gap: 4, marginBottom: 16 },
+  tools: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
+  empty: {
+    gap: 4,
+    padding: 24,
+    borderRadius: tokens.radius.card,
+    borderWidth: 1,
+    borderColor: color.line,
+    backgroundColor: color.surface,
+  },
+  grow: { flex: 1 },
 });
