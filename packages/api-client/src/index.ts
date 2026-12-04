@@ -14,12 +14,16 @@ export type { Client } from "./gen/client";
  * Sends the generated client's Request as URL + init with a plain-text body. A Request whose body has
  * become a stream (as Next's server fetch makes it) turns every 401 answer into a network error ("fetch
  * failed", per the fetch standard), so "wrong code" or "Email or password is incorrect" would show as
- * "Something went wrong". Our API bodies are JSON text, so reading them first is safe.
+ * "Something went wrong". Our API bodies are JSON text, so reading them first is safe. It also works for React
+ * Native, whose Request keeps the body without exposing `body` (see the test).
  */
 export function textBodyFetch(fetchImpl: typeof fetch = fetch): typeof fetch {
   return async (input, init) => {
     if (!(input instanceof Request)) return fetchImpl(input, init);
-    const body = input.body ? await input.text() : undefined;
+    // Read the text for every method that can carry a body. React Native's Request has no `body` property
+    // (no streams there), so checking `input.body` first sent every POST from the app with an empty body.
+    const text = input.method === "GET" || input.method === "HEAD" ? "" : await input.text();
+    const body = text === "" ? undefined : text;
     return fetchImpl(input.url, {
       method: input.method,
       headers: input.headers,
