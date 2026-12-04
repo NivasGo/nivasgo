@@ -25,12 +25,18 @@ variable "public_subnet_ids" {
   type = list(string)
 }
 
-variable "private_subnet_ids" {
-  type = list(string)
+variable "task_subnet_ids" {
+  description = "Where ECS tasks run (network module: public subnets without NAT, private with NAT)."
+  type        = list(string)
+}
+
+variable "task_public_ip" {
+  description = "Whether tasks get a public IP (network module; true in the lean profile without NAT)."
+  type        = bool
 }
 
 variable "security_group_ids" {
-  description = "From the network module: alb, api, web, worker, clamav."
+  description = "From the network module: alb, api, web, worker, db."
   type        = map(string)
 }
 
@@ -66,8 +72,13 @@ variable "services" {
     worker = object({ cpu = number, memory = number, desired_count = number })
     web    = object({ cpu = number, memory = number, desired_count = number })
     admin  = object({ cpu = number, memory = number, desired_count = number })
-    clamav = object({ cpu = number, memory = number, desired_count = number })
   })
+}
+
+variable "clamav_memory_reservation" {
+  description = "MiB reserved for the ClamAV sidecar inside the worker task (clamd holds the signatures in memory, about twice while it reloads them). services.worker.memory must cover it plus the worker."
+  type        = number
+  default     = 2560
 }
 
 variable "api_autoscaling" {
@@ -101,7 +112,7 @@ variable "schedules" {
 # --- Settings (SSM Parameter Store, String) ------------------------------------------------------------
 
 variable "storage" {
-  description = "From the storage module: private_bucket, media_bucket, s3_endpoint_url, media_public_base_url."
+  description = "From the storage module: private_bucket, media_bucket, private_bucket_arn, media_bucket_arn, s3_endpoint_url, s3_region, media_public_base_url, lock_days."
   type        = map(string)
 }
 
@@ -156,8 +167,14 @@ variable "secret_recovery_window_days" {
 # --- Observability ------------------------------------------------------------------------------------
 
 variable "log_retention_days" {
-  type    = number
-  default = 30
+  description = "CloudWatch log retention. CERT-In (Directions of 28 April 2022) requires ICT system logs to be kept for 180 days, in India."
+  type        = number
+  default     = 180
+
+  validation {
+    condition     = var.log_retention_days >= 180
+    error_message = "CERT-In: keep logs at least 180 days."
+  }
 }
 
 variable "db_instance_id" {
@@ -193,7 +210,7 @@ variable "alb_deletion_protection" {
 }
 
 variable "clamav_image" {
-  description = "ClamAV image (clamd + freshclam). Pulled from Docker Hub through NAT; the tag is rebuilt daily with fresh signatures. Same tag as infra/docker-compose.yml."
+  description = "ClamAV image (clamd + freshclam), run as a sidecar in the worker task. Pulled from Docker Hub over HTTPS; the tag is rebuilt daily with fresh signatures. Same tag as infra/docker-compose.yml."
   type        = string
   default     = "clamav/clamav:1.5.5"
 }

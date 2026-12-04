@@ -4,7 +4,6 @@
 
 region = "ap-south-1" # or "ap-south-2" (Hyderabad), see README
 
-cloudflare_account_id = "<cloudflare account id>"
 cloudflare_zone_id    = "<zone id of the NivasGo domain>"
 
 # One level below the zone (free Universal SSL covers *.domain only).
@@ -18,30 +17,24 @@ hostnames = {
 # Production owns the zone-wide settings, WAF and rate limits (and lists staging-admin there).
 manage_cloudflare_zone = false
 
-certificate_arn = "arn:aws:acm:ap-south-1:<account>:certificate/<id>" # covers the three hostnames above
+certificate_arn       = "arn:aws:acm:ap-south-1:<account>:certificate/<id>" # covers the three hostnames above
+media_certificate_arn = "arn:aws:acm:us-east-1:<account>:certificate/<id>" # media hostname, for CloudFront
 image_tag       = "<git sha>"
 
-# --- Sizing (load-test target: 200 req/s search, p95 < 300 ms) -------------------------------------------
-db_instance_class        = "db.t4g.medium"
+# --- Sizing: the lean launch profile (docs/adr/0030, docs/ops/aws-cost-estimate.md) -----------------------
+db_instance_class        = "db.t4g.micro" # step up: db.t4g.small, db.t4g.medium
 db_multi_az              = false
-db_backup_retention_days = 7
-nat_gateway_count        = 1
-
-# Cloudflare: staging hostnames live in production's zone, so production's rules (Pro) cover them. If staging
-# ever gets its own zone on the Free plan, set manage_cloudflare_zone = true with the Free-plan variant:
-#   enable_managed_waf = false
-#   rate_limits = [
-#     { name = "auth", path_prefix = "/v1/auth/", requests_per_period = 20, period = 10, mitigation_timeout = 10 },
-#   ]
+db_backup_retention_days = 7   # point-in-time recovery window
+nat_gateway_count        = 0       # no NAT: tasks get public IPs, inbound closed
+s3_lock_days             = 7
 
 services = {
-  api    = { cpu = 1024, memory = 2048, desired_count = 2 } # 2 x (1 vCPU, 2 GB)
-  worker = { cpu = 512, memory = 1024, desired_count = 1 }
-  web    = { cpu = 512, memory = 1024, desired_count = 1 }
+  api    = { cpu = 256, memory = 1024, desired_count = 1 }
+  worker = { cpu = 512, memory = 4096, desired_count = 1 } # includes the ClamAV sidecar (about 2.5 GB)
+  web    = { cpu = 256, memory = 512, desired_count = 1 }
   admin  = { cpu = 256, memory = 512, desired_count = 1 }
-  clamav = { cpu = 512, memory = 3072, desired_count = 1 } # malware scanning (about 1.5 GB of signatures)
 }
-api_autoscaling = null # fixed count so load-test runs are comparable
+api_autoscaling = null
 
 # --- Non-secret settings (SSM). APP_ENV, S3_*, MEDIA_PUBLIC_BASE_URL, WEB_BASE_URL, EMAIL_ADAPTER=ses,
 # SES_REGION and TRUSTED_PROXY_CIDRS are set by Terraform. See docs/runbooks/go-live-config.md. ----------

@@ -50,13 +50,56 @@ resource "aws_iam_role_policy" "execution_config" {
 
 # --- Task roles: what the running code may call in AWS -----------------------------------------------
 
-# API, worker and scheduled jobs: send e-mail through SES (EMAIL_ADAPTER=ses). Nothing else.
+# API, worker and scheduled jobs: the two S3 buckets (app/storage.py; presigned URLs are signed with this role)
+# and e-mail through SES (EMAIL_ADAPTER=ses). Nothing else. The role can delete an object (a delete marker:
+# retention and erasure) but never an object VERSION, never shorten or bypass an Object Lock, and never change
+# bucket settings: that needs a separate break-glass role (docs/runbooks/backup-and-restore.md).
 resource "aws_iam_role" "app_task" {
   name               = "${var.name}-app-task"
   assume_role_policy = data.aws_iam_policy_document.ecs_tasks_assume.json
 }
 
 data "aws_iam_policy_document" "app_task" {
+  statement {
+    sid       = "ListForNotFound"
+    actions   = ["s3:ListBucket"] # so a missing key answers 404, not 403
+    resources = [var.storage.private_bucket_arn, var.storage.media_bucket_arn]
+  }
+
+  statement {
+    sid = "PrivateObjects"
+    actions = [
+      "s3:GetObject",
+      "s3:PutObject",
+      "s3:DeleteObject",
+      "s3:PutObjectRetention", # sets the lock on files/ when writing (never shortens it: GOVERNANCE)
+    ]
+    resources = ["${var.storage.private_bucket_arn}/*"]
+  }
+
+  statement {
+    sid       = "MediaObjects"
+    actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+    resources = ["${var.storage.media_bucket_arn}/*"]
+  }
+
+  statement {
+    sid    = "NeverVersionsOrLocks"
+    effect = "Deny"
+    actions = [
+      "s3:DeleteObjectVersion",
+      "s3:BypassGovernanceRetention",
+      "s3:PutBucket*",
+      "s3:DeleteBucket*",
+      "s3:PutLifecycleConfiguration",
+      "s3:PutBucketObjectLockConfiguration",
+    ]
+    resources = [
+      var.storage.private_bucket_arn, "${var.storage.private_bucket_arn}/*",
+      var.storage.media_bucket_arn, "${var.storage.media_bucket_arn}/*",
+    ]
+  }
+
   statement {
     sid       = "SendEmail"
     actions   = ["ses:SendEmail", "ses:SendRawEmail"]
@@ -65,7 +108,7 @@ data "aws_iam_policy_document" "app_task" {
 }
 
 resource "aws_iam_role_policy" "app_task" {
-  name   = "ses-send"
+  name   = "storage-and-email"
   role   = aws_iam_role.app_task.id
   policy = data.aws_iam_policy_document.app_task.json
 }

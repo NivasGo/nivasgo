@@ -136,3 +136,19 @@ variable "stop_timeout" {
   type        = number
   default     = 30
 }
+
+variable "assign_public_ip" {
+  description = "Give the task a public IP (lean network profile without NAT; its security groups still accept nothing from the internet)."
+  type        = bool
+  default     = false
+}
+
+variable "sidecars" {
+  description = <<-EOT
+    Extra containers in the same task (they share its network: localhost). Each one is a complete ECS
+    container definition object (name, image, essential, user, environment, logConfiguration, ...). The task
+    cpu/memory must cover the main container and every sidecar.
+  EOT
+  type        = list(any)
+  default     = []
+}

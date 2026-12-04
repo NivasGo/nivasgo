@@ -36,3 +36,8 @@ output "ssm_parameter_prefix" {
 output "alarm_topic_arn" {
   value = aws_sns_topic.alarms.arn
 }
+
+output "migrate_run_task_network" {
+  description = "--network-configuration value for aws ecs run-task (migrate, and any one-off task)."
+  value       = "awsvpcConfiguration={subnets=[${join(",", var.task_subnet_ids)}],securityGroups=[${var.security_group_ids.worker}],assignPublicIp=${var.task_public_ip ? "ENABLED" : "DISABLED"}}"
+}

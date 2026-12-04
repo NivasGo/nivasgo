@@ -18,8 +18,6 @@ locals {
     "app-secret"                = { env = "APP_SECRET", core = true, consumers = "app", note = "64+ random chars" }
     "jwt-keys"                  = { env = "JWT_KEYS", core = true, consumers = "app", note = "kid:secret[,kid:secret], secrets >= 32 chars" }
     "totp-encryption-key"       = { env = "TOTP_ENCRYPTION_KEY", core = true, consumers = "app", note = "32 random bytes, base64" }
-    "s3-access-key-id"          = { env = "S3_ACCESS_KEY_ID", core = true, consumers = "app", note = "R2 API token (Object Read & Write, both buckets)" }
-    "s3-secret-access-key"      = { env = "S3_SECRET_ACCESS_KEY", core = true, consumers = "app", note = "R2 API token secret" }
     "msg91-auth-key"            = { env = "MSG91_AUTH_KEY", core = false, consumers = "app", note = "SMS_ADAPTER=msg91" }
     "gupshup-user-id"           = { env = "GUPSHUP_USER_ID", core = false, consumers = "app", note = "SMS_ADAPTER=gupshup" }
     "gupshup-password"          = { env = "GUPSHUP_PASSWORD", core = false, consumers = "app", note = "SMS_ADAPTER=gupshup" }
@@ -61,7 +59,9 @@ locals {
       TRUSTED_PROXY_CIDRS    = join(",", var.trusted_proxy_cidrs)
       S3_ENDPOINT_URL        = var.storage.s3_endpoint_url
       S3_PUBLIC_ENDPOINT_URL = var.storage.s3_endpoint_url
-      S3_REGION              = "auto"
+      S3_REGION              = var.storage.s3_region
+      S3_LOCK_DAYS           = var.storage.lock_days
+      S3_LOCK_PREFIXES       = "files/"
       S3_PRIVATE_BUCKET      = var.storage.private_bucket
       S3_MEDIA_BUCKET        = var.storage.media_bucket
       MEDIA_PUBLIC_BASE_URL  = var.storage.media_public_base_url

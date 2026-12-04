@@ -16,13 +16,13 @@ variable "az_count" {
 }
 
 variable "nat_gateway_count" {
-  description = "NAT gateways: 1 (staging; cheaper, but egress depends on one AZ) or az_count (production; one per AZ). Each NAT gateway is billed per hour plus per GB processed."
+  description = "0 (lean default): no NAT; tasks get public IPs in the public subnets with inbound closed. 1 or az_count: tasks in private subnets behind NAT (billed per hour and per GB; see docs/ops/aws-cost-estimate.md)."
   type        = number
-  default     = 1
+  default     = 0
 
   validation {
-    condition     = var.nat_gateway_count >= 1
-    error_message = "At least one NAT gateway is needed: private tasks reach ECR, Secrets Manager and the SMS/WhatsApp/payment providers through it."
+    condition     = var.nat_gateway_count >= 0 && var.nat_gateway_count <= var.az_count
+    error_message = "Between 0 and az_count NAT gateways."
   }
 }
 
