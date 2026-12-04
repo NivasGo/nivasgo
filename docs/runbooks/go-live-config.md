@@ -259,7 +259,8 @@ lawyer's written OK; **(account)** means an account or paid plan someone must cr
 9. **Smoke test** after the production deploy passed (`.github/workflows/deploy-smoke.yml`,
    `docs/runbooks/deploy-and-smoke.md`).
 10. CI fully green on the release commit, including the dependency audit, secret scan and SBOM; the
-    cross-spawn audit exception in `pnpm-workspace.yaml` removed (due 2026-12-12).
+    cross-spawn audit exceptions (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh) in `pnpm-workspace.yaml` removed
+    and replaced by an override to 7.1.0+ (due 2026-12-12).
 
 **Messages (register before launch: provider approval takes days)**
 
