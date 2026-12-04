@@ -31,17 +31,22 @@ export function textBodyFetch(fetchImpl: typeof fetch = fetch): typeof fetch {
   };
 }
 
-/** A client bound to one API base URL (e.g. http://localhost:8000), optionally authenticated. */
+/**
+ * A client bound to one API base URL (e.g. http://localhost:8000), optionally authenticated. `headers` are
+ * sent with every call (the web servers add X-Forwarded-For with the visitor's IP).
+ */
 export function createApiClient(
   baseUrl: string,
   fetchImpl?: typeof fetch,
   accessToken?: string,
+  headers: Record<string, string> = {},
 ): Client {
+  const all = { ...headers, ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) };
   return createClient(
     createConfig({
       baseUrl,
       fetch: textBodyFetch(fetchImpl ?? ((input, init) => fetch(input, init))),
-      ...(accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : {}),
+      ...(Object.keys(all).length ? { headers: all } : {}),
     }),
   );
 }

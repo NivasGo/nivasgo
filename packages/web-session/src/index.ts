@@ -3,7 +3,7 @@
  * Tokens are stored only in httpOnly cookies and used only on the server; browser JavaScript
  * never sees them. Cookies can be written only from Server Actions, Route Handlers and the proxy.
  */
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import {
   createApiClient,
   logout,
@@ -13,8 +13,27 @@ import {
   type Me,
 } from "@nivasgo/api-client";
 import { apiUrl, cookieOptions, type SessionConfig } from "./config";
+import { forwardFor, visitorIpFrom } from "./visitor-ip";
 
 export { ADMIN_SESSION, WEB_SESSION, apiUrl, type SessionConfig } from "./config";
+export { forwardFor, visitorIpFrom } from "./visitor-ip";
+
+/** X-Forwarded-For for the current visitor (Server Components, Server Actions, Route Handlers). */
+export async function visitorHeaders(): Promise<Record<string, string>> {
+  try {
+    return forwardFor(visitorIpFrom(await headers()));
+  } catch {
+    return {}; // outside a request (build time): nothing to forward
+  }
+}
+
+/**
+ * An API client for calls made on behalf of this visitor: their IP goes along so per-IP limits apply to
+ * them alone. Not for cached public reads (the header would split Next's fetch cache per visitor).
+ */
+export async function apiClient(accessToken?: string): Promise<Client> {
+  return createApiClient(apiUrl(), undefined, accessToken, await visitorHeaders());
+}
 
 /** Server Actions only: store the tokens returned by verifyOtp / refresh. */
 export async function storeSession(config: SessionConfig, result: AuthResult): Promise<void> {
@@ -56,7 +75,7 @@ export async function deviceId(config: SessionConfig): Promise<string> {
 export async function endSession(config: SessionConfig): Promise<void> {
   const jar = await cookies();
   const token = jar.get(config.accessCookie)?.value;
-  if (token) await logout({ client: createApiClient(apiUrl(), undefined, token) });
+  if (token) await logout({ client: await apiClient(token) });
   jar.delete(config.accessCookie);
   jar.delete(config.refreshCookie);
 }
@@ -64,14 +83,14 @@ export async function endSession(config: SessionConfig): Promise<void> {
 /** An API client authenticated as the current visitor (or anonymous). */
 export async function sessionClient(config: SessionConfig): Promise<Client> {
   const token = (await cookies()).get(config.accessCookie)?.value;
-  return createApiClient(apiUrl(), undefined, token);
+  return apiClient(token);
 }
 
 /** The logged-in user, or null. The proxy refreshes tokens before pages render. */
 export async function currentUser(config: SessionConfig): Promise<Me | null> {
   const token = (await cookies()).get(config.accessCookie)?.value;
   if (!token) return null;
-  const { data } = await me({ client: createApiClient(apiUrl(), undefined, token) });
+  const { data } = await me({ client: await apiClient(token) });
   return data ?? null;
 }
 

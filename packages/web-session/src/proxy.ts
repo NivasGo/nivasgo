@@ -14,16 +14,17 @@ import { createApiClient, problemCode, refresh, type AuthResult } from "@nivasgo
 import { apiUrl, cookieOptions, type SessionConfig } from "./config";
 import { cspFromEnv, newNonce, type AppKind } from "./csp";
 import { needsRefresh } from "./jwt";
+import { forwardFor, visitorIpFrom } from "./visitor-ip";
 
 type Outcome = { kind: "ok"; result: AuthResult } | { kind: "keep" } | { kind: "clear" };
 
 export function createSessionProxy(config: SessionConfig, app: AppKind) {
   const inflight = new Map<string, Promise<Outcome>>();
 
-  async function doRefresh(token: string): Promise<Outcome> {
+  async function doRefresh(token: string, ip: string | null): Promise<Outcome> {
     try {
       const { data, error } = await refresh({
-        client: createApiClient(apiUrl()),
+        client: createApiClient(apiUrl(), undefined, undefined, forwardFor(ip)),
         body: { refresh_token: token },
       });
       if (data) return { kind: "ok", result: data };
@@ -55,7 +56,7 @@ export function createSessionProxy(config: SessionConfig, app: AppKind) {
 
     let pending = inflight.get(refreshToken);
     if (!pending) {
-      pending = doRefresh(refreshToken);
+      pending = doRefresh(refreshToken, visitorIpFrom(request.headers));
       inflight.set(refreshToken, pending);
       setTimeout(() => inflight.delete(refreshToken), 10_000);
     }

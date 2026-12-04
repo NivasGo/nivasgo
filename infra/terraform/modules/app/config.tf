@@ -51,7 +51,7 @@ locals {
   api_computed_settings = merge(
     {
       APP_ENV                = var.environment
-      TRUST_PROXY_HEADERS    = "true"
+      TRUSTED_PROXY_CIDRS    = join(",", var.trusted_proxy_cidrs)
       S3_ENDPOINT_URL        = var.storage.s3_endpoint_url
       S3_PUBLIC_ENDPOINT_URL = var.storage.s3_endpoint_url
       S3_REGION              = "auto"
@@ -78,6 +78,7 @@ locals {
       APP_ENV                = var.environment
       WEB_BASE_URL           = "https://${var.hostnames.web}"
       API_URL                = "http://api.${aws_service_discovery_private_dns_namespace.this.name}:8000"
+      CLIENT_IP_HEADER       = "cf-connecting-ip" # set by Cloudflare; the ALB accepts only Cloudflare
       S3_PUBLIC_ENDPOINT_URL = var.storage.s3_endpoint_url
       MEDIA_PUBLIC_BASE_URL  = var.storage.media_public_base_url
     },

@@ -69,7 +69,7 @@ credentials (Android) and an APNs key (iOS) uploaded to EAS.
 ALTER DATABASE nivasgo SET nivasgo.environment = 'production';   -- blocks demo photos
 ```
 
-`APP_ENV=production`, `TRUST_PROXY_HEADERS=true` behind Cloudflare, `COOKIE_SECURE` unset (Secure).
+`APP_ENV=production`, `TRUSTED_PROXY_CIDRS` (VPC + Cloudflare) on the API and `CLIENT_IP_HEADER=cf-connecting-ip` on web/admin, `COOKIE_SECURE` unset (Secure).
 Run `python -m scripts.sync_templates` on each deploy so the template registry matches the catalog.
 
 ## 8. Legal review before go-live
