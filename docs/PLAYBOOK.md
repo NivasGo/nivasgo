@@ -342,7 +342,10 @@ N24. **Signed-in and admin pages send `X-Robots-Tag: noindex`; robots.txt alone 
 
 N25. **A key committed once is rotated, not just deleted. When the code repo is public, defect write-ups, audits and test-account screenshots go in a private repo.**
     Why: keys stayed valid in public history, and the audit's own comments mapped where the access checks were weak.
-    NivasGo: this repository is public.
+    NivasGo: the repository was public until 2026-12-04 and is now private, so the security review
+    (`docs/security/asvs-l2.md`) and threat model (`docs/security/threat-model.md`) stay in `docs/`. Their
+    earlier versions were public: treat anything they named as weak as known to outsiders, and rotate any
+    key ever committed (gitleaks scans the full history in CI).
 
 N26. **CI fails a mobile release signed with an unexpected certificate and prints its fingerprint.**
     Why: keystore lines glued onto a generated config file gave every tester build a random key.
