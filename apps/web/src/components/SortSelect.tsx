@@ -26,6 +26,8 @@ export function SortSelect({
     "rent",
     ...(anchored ? (["distance"] as Sort[]) : []),
     "newest",
+    // "Top rated" is not offered, but a link that already sorts by rating keeps showing it.
+    ...(query.sort === "rating" ? (["rating"] as Sort[]) : []),
   ];
   const label = (s: Sort) => t(locale, s === "rent" ? "sort.price" : `sort.${s}`);
   return (
