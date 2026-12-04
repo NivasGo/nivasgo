@@ -7315,6 +7315,12 @@ export type TicketIn = {
      * Language
      */
     language?: 'en' | 'te' | 'hi';
+    /**
+     * Turnstile Token
+     *
+     * From the Turnstile widget; required unless logged in
+     */
+    turnstile_token?: string | null;
 };
 
 /**
@@ -7742,6 +7748,36 @@ export type VisitSlots = {
 };
 
 /**
+ * WaitlistConfirmIn
+ */
+export type WaitlistConfirmIn = {
+    /**
+     * Token
+     *
+     * From the email link
+     */
+    token?: string | null;
+    /**
+     * Phone
+     */
+    phone?: string | null;
+    /**
+     * Code
+     */
+    code?: string | null;
+};
+
+/**
+ * WaitlistConfirmed
+ */
+export type WaitlistConfirmed = {
+    /**
+     * Confirmed
+     */
+    confirmed: boolean;
+};
+
+/**
  * WaitlistIn
  */
 export type WaitlistIn = {
@@ -7757,6 +7793,10 @@ export type WaitlistIn = {
      * Language
      */
     language?: 'en' | 'te' | 'hi';
+    /**
+     * Turnstile Token
+     */
+    turnstile_token?: string | null;
 };
 
 /**
@@ -7767,6 +7807,12 @@ export type WaitlistOut = {
      * Recorded
      */
     recorded: boolean;
+    /**
+     * Confirm By
+     *
+     * How to confirm: the link in the email, or the code sent by SMS (POST .../confirm)
+     */
+    confirm_by: 'email_link' | 'sms_code';
 };
 
 /**
@@ -19435,6 +19481,55 @@ export type JoinAppWaitlistResponses = {
 };
 
 export type JoinAppWaitlistResponse = JoinAppWaitlistResponses[keyof JoinAppWaitlistResponses];
+
+export type ConfirmAppWaitlistData = {
+    body: WaitlistConfirmIn;
+    path?: never;
+    query?: never;
+    url: '/v1/public/app-waitlist/confirm';
+};
+
+export type ConfirmAppWaitlistErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ConfirmAppWaitlistError = ConfirmAppWaitlistErrors[keyof ConfirmAppWaitlistErrors];
+
+export type ConfirmAppWaitlistResponses = {
+    /**
+     * Successful Response
+     */
+    200: WaitlistConfirmed;
+};
+
+export type ConfirmAppWaitlistResponse = ConfirmAppWaitlistResponses[keyof ConfirmAppWaitlistResponses];
 
 export type AdminSupportTicketsData = {
     body?: never;

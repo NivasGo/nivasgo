@@ -26,8 +26,9 @@ only and is behind the same Cloudflare zone (WAF and rate limits in `infra/terra
   nonce-only, which is what blocks script injection.
 - `connect-src` / `img-src`: `'self'`, the storage origin (`S3_PUBLIC_ENDPOINT_URL`, presigned uploads and
   downloads), the media origin (`MEDIA_PUBLIC_BASE_URL`), and the chosen maps provider
-  (`MAPS_PROVIDER`). Web also lists the gateway (Razorpay, Cashfree) for checkout.
-- `frame-src`: gateways only (web); `'none'` (admin). `frame-ancestors 'none'`, `base-uri 'none'`,
+  (`MAPS_PROVIDER`). Web also lists the gateway (Razorpay, Cashfree) for checkout and Cloudflare Turnstile
+  (`https://challenges.cloudflare.com`, the bot check on the public forms).
+- `frame-src`: gateways and Turnstile (web); `'none'` (admin). `frame-ancestors 'none'`, `base-uri 'none'`,
   `object-src 'none'`, `form-action 'self'` (+ gateways on web).
 - `upgrade-insecure-requests` when the site URL is https.
 

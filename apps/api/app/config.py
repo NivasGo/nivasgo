@@ -111,6 +111,12 @@ class Settings:
         default_factory=lambda: _int("RESIDENT_REGISTER_RETENTION_DAYS", 3 * 365))
     support_ticket_retention_days: int = field(
         default_factory=lambda: _int("SUPPORT_TICKET_RETENTION_DAYS", 365))
+    # Cloudflare Turnstile on the forms anyone can send (app/integrations/turnstile.py). The default is Cloudflare's
+    # "always passes" test secret, for dev and CI; production refuses the test secrets.
+    turnstile_secret_key: str = field(
+        default_factory=lambda: _env("TURNSTILE_SECRET_KEY", "1x0000000000000000000000000000000AA"))
+    # "Tell me when it's ready" sends a launch notice only to confirmed entries; unconfirmed ones go after this.
+    app_waitlist_unconfirmed_days: int = field(default_factory=lambda: _int("APP_WAITLIST_UNCONFIRMED_DAYS", 7))
 
     # --- visits & bookings (app/requests.py) --------------------------------------------------
     max_open_requests: int = field(default_factory=lambda: _int("MAX_OPEN_REQUESTS", 5))
@@ -273,6 +279,8 @@ def check_production_settings(s: Settings = settings) -> list[str]:
         problems.append("TOTP_ENCRYPTION_KEY must be set")
     if s.s3_auto_create_bucket:
         problems.append("S3_AUTO_CREATE_BUCKET must be false")
+    if s.turnstile_secret_key.startswith(("1x0000000000", "2x0000000000", "3x0000000000")):
+        problems.append("TURNSTILE_SECRET_KEY must be the real secret, not a Cloudflare test key")
     if not s.trusted_proxy_cidrs:
         problems.append("TRUSTED_PROXY_CIDRS must list the web/admin servers, load balancer and Cloudflare ranges")
     if any(net.prefixlen == 0 for net in s.trusted_proxy_cidrs):

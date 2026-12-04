@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Icon, type IconName } from "@/components/icons";
 import { PublicShell } from "@/components/PublicShell";
 import { WaitlistForm } from "@/components/WaitlistForm";
+import { turnstileSiteKey } from "@/lib/turnstile";
 import { getLocale } from "@/lib/locale";
 import { getCity } from "@/lib/site";
 
@@ -70,7 +71,7 @@ export default async function AppPage() {
               <h2 id="notify-h" className="type-h3">
                 {t(locale, "app.notify.title")}
               </h2>
-              <WaitlistForm locale={locale} />
+              <WaitlistForm locale={locale} siteKey={turnstileSiteKey()} />
             </section>
             <Link
               href="/owner"

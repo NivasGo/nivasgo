@@ -3,19 +3,23 @@
 import { errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useId, useState, useTransition } from "react";
 import { sendTicket, type Sent } from "@/app/contact/actions";
+import { Turnstile } from "@/components/Turnstile";
 
 const TOPICS = ["booking", "payment", "safety", "listing", "account", "other"] as const;
 
 /**
  * "Write to us" (/contact) and the grievance complaint form (fixed topic "grievance"): name, mobile number
- * or email, topic, optional booking reference and message. Shows the ticket number when sent.
+ * or email, topic, optional booking reference and message. Shows the ticket number when sent. Visitors pass a
+ * Turnstile check (`siteKey`); logged-in people (`siteKey` null) don't.
  */
 export function ContactForm({
   locale,
   grievance = false,
+  siteKey,
 }: {
   locale: Locale;
   grievance?: boolean;
+  siteKey: string | null;
 }) {
   const id = useId();
   const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
@@ -27,6 +31,7 @@ export function ContactForm({
     message: "",
   });
   const [result, setResult] = useState<Sent | null>(null);
+  const [token, setToken] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const input =
     "min-h-12 w-full rounded-control border border-line-input bg-surface px-3.5 text-body text-ink focus:border-ink focus:outline-none";
@@ -35,7 +40,14 @@ export function ContactForm({
   if (result?.ok)
     return (
       <p role="status" className="rounded-card bg-available-bg p-4 font-semibold text-available">
-        {tr("contact.sent", { ref: result.ref })}
+        {tr(
+          result.ackBy === "email"
+            ? "contact.sentEmail"
+            : result.ackBy === "sms"
+              ? "contact.sentSms"
+              : "contact.sentScreen",
+          { ref: result.ref },
+        )}
       </p>
     );
 
@@ -50,6 +62,7 @@ export function ContactForm({
               ...f,
               topic: grievance ? "grievance" : (f.topic as (typeof TOPICS)[number]),
               language: locale,
+              turnstileToken: token,
             }),
           ),
         );
@@ -124,6 +137,7 @@ export function ContactForm({
           {tr("contact.messageHint")}
         </span>
       </label>
+      {siteKey && <Turnstile siteKey={siteKey} onToken={setToken} />}
       {result && !result.ok && (
         <p role="alert" className="rounded-control bg-danger-bg p-3 text-danger">
           {result.code === "contact_required"
@@ -133,7 +147,7 @@ export function ContactForm({
       )}
       <button
         type="submit"
-        disabled={pending}
+        disabled={pending || (!!siteKey && !token)}
         className="flex h-12 items-center justify-center self-start rounded-chip bg-ink px-8 font-semibold text-surface hover:bg-ink-hover disabled:opacity-60"
       >
         {tr("contact.send")}

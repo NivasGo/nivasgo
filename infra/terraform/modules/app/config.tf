@@ -28,6 +28,7 @@ locals {
     "smtp-username"             = { env = "SMTP_USERNAME", core = false, consumers = "app", note = "only with EMAIL_ADAPTER=smtp" }
     "smtp-password"             = { env = "SMTP_PASSWORD", core = false, consumers = "app", note = "only with EMAIL_ADAPTER=smtp" }
     "expo-access-token"         = { env = "EXPO_ACCESS_TOKEN", core = false, consumers = "app", note = "only with Expo enhanced push security" }
+    "turnstile-secret-key"      = { env = "TURNSTILE_SECRET_KEY", core = true, consumers = "app", note = "Cloudflare Turnstile secret (contact, grievance, app waitlist forms); production refuses the test keys" }
     "maps-api-key"              = { env = "MAPS_API_KEY", core = false, consumers = "app", note = "server key of MAPS_PROVIDER" }
     "razorpay-key-secret"       = { env = "RAZORPAY_KEY_SECRET", core = false, consumers = "app", note = "PAYMENTS_PROVIDER=razorpay" }
     "razorpay-webhook-secret"   = { env = "RAZORPAY_WEBHOOK_SECRET", core = false, consumers = "app", note = "PAYMENTS_PROVIDER=razorpay" }

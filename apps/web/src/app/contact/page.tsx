@@ -1,10 +1,12 @@
 import { t } from "@nivasgo/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { WEB_SESSION, currentUser } from "@nivasgo/web-session";
 import { ContactForm } from "@/components/ContactForm";
 import { Icon } from "@/components/icons";
 import { PublicShell } from "@/components/PublicShell";
 import { getLocale } from "@/lib/locale";
+import { turnstileSiteKey } from "@/lib/turnstile";
 import { getCity, supportLine } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -37,7 +39,10 @@ export default async function ContactPage() {
             <h2 id="write-h" className="type-h2">
               {t(locale, "contact.write.title")}
             </h2>
-            <ContactForm locale={locale} />
+            <ContactForm
+              locale={locale}
+              siteKey={(await currentUser(WEB_SESSION)) ? null : turnstileSiteKey()}
+            />
           </section>
           <div className="flex flex-col gap-6">
             <section aria-labelledby="call-h" className={card}>

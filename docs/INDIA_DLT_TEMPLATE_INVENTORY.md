@@ -20,9 +20,16 @@ word. These templates changed text; register the new text (or re-register if the
 
 ## New: register before launch (contact form, December 2026)
 
-| Event         | Channels                         | Languages | Provider ids to fill                | Text                                                                                                                                                          |
-| ------------- | -------------------------------- | --------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `support.ack` | sms_dlt (email: no registration) | en, te    | `PLACEHOLDER-DLT-SUPPORT-ACK-EN/TE` | "NivasGo: we got your message. Your ticket number is {ref}. We will reply on this number." / "NivasGo: మీ సందేశం అందింది. మీ టికెట్ నంబర్ {ref}. ఈ నంబర్‌కే సమాధానం ఇస్తాం." |
+| Event               | Channels                         | Languages | Provider ids to fill                      | Text                                                                                                                                                          |
+| ------------------- | -------------------------------- | --------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `support.ack`       | sms_dlt (email: no registration) | en, te    | `PLACEHOLDER-DLT-SUPPORT-ACK-EN/TE`       | "NivasGo: we got your message. Your ticket number is {ref}. We will reply on this number." / "NivasGo: మీ సందేశం అందింది. మీ టికెట్ నంబర్ {ref}. ఈ నంబర్‌కే సమాధానం ఇస్తాం." |
+| `app_waitlist.code` | sms_dlt                          | en, te    | `PLACEHOLDER-DLT-APP-WAITLIST-CODE-EN/TE` | "{code} is your NivasGo code to confirm the owner app waitlist. Do not share it." / "యజమాని యాప్ వెయిట్‌లిస్ట్ నిర్ధారణకు మీ NivasGo కోడ్ {code}. ఎవరికీ చెప్పకండి."               |
+
+`support.ack` by SMS goes only to a logged-in person's verified mobile; an anonymous ticket never gets an SMS
+(the number is not verified): it gets the email, if one was given, and the number on screen. So the SMS
+template stays on the list, for logged-in people only. `app_waitlist.code` is the owner-app waitlist's double
+opt-in (DLT content type: service-implicit, like OTPs). Email-only templates (`app_waitlist.confirm`,
+`admin.support_flood`) need no registration.
 
 ## Proposed, waiting for Srini (privacy notice)
 

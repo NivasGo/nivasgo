@@ -452,6 +452,32 @@ for _lang, _upload, _device, _p_upload, _p_device, _admin in (
                                subject="NivasGo: file quarantined" if _lang == "en"
                                else "NivasGo: ఫైల్ క్వారంటైన్ చేయబడింది"))
 
+# Owner-app waitlist double opt-in (/app): a confirm link by email or a code by SMS. Only confirmed entries get
+# the launch notice; unconfirmed ones are deleted after 7 days.
+CATALOG += [
+    TemplateDef("app_waitlist.confirm", "email_ses", "en",
+                "Confirm that you want to hear when the NivasGo owner app is in the app stores: {link} . If you did "
+                "not ask, ignore this email; we delete unconfirmed requests after 7 days.",
+                "support", ("link",), subject="Confirm: NivasGo owner app", sensitive=True),
+    TemplateDef("app_waitlist.confirm", "email_ses", "te",
+                "NivasGo యజమాని యాప్ యాప్ స్టోర్లలోకి వచ్చినప్పుడు తెలియాలంటే నిర్ధారించండి: {link} . మీరు అడగకపోతే ఈ "
+                "ఇమెయిల్‌ను పట్టించుకోకండి; నిర్ధారించని అభ్యర్థనలను 7 రోజుల తర్వాత తొలగిస్తాం.",
+                "support", ("link",), subject="నిర్ధారించండి: NivasGo యజమాని యాప్", sensitive=True),
+    TemplateDef("app_waitlist.code", "sms_dlt", "en",
+                "{code} is your NivasGo code to confirm the owner app waitlist. Do not share it.",
+                "support", ("code",), f"{PLACEHOLDER}-DLT-APP-WAITLIST-CODE-EN", priority="urgent", sensitive=True),
+    TemplateDef("app_waitlist.code", "sms_dlt", "te",
+                "యజమాని యాప్ వెయిట్‌లిస్ట్ నిర్ధారణకు మీ NivasGo కోడ్ {code}. ఎవరికీ చెప్పకండి.",
+                "support", ("code",), f"{PLACEHOLDER}-DLT-APP-WAITLIST-CODE-TE", priority="urgent", sensitive=True),
+]
+for _lang, _text, _subject in (
+        ("en", "More than {count} messages came in through Contact us in the last hour. They are all stored; check "
+               "the Support queue for spam.", "NivasGo: many Contact us messages"),
+        ("te", "గత గంటలో Contact us ద్వారా {count} కంటే ఎక్కువ సందేశాలు వచ్చాయి. అన్నీ నిల్వ అయ్యాయి; స్పామ్ కోసం "
+               "Support క్యూ చూడండి.", "NivasGo: చాలా Contact us సందేశాలు")):
+    CATALOG.append(TemplateDef("admin.support_flood", "email_ses", _lang, _text, "security", ("count",),
+                               priority="urgent", subject=_subject))
+
 # Admin Integrations page: a test message to the signed-in admin, on any channel (incl. push).
 INTEGRATION_TEST_EN = "NivasGo test message ({channel}). If you can read this, the channel works."
 INTEGRATION_TEST_TE = "NivasGo పరీక్ష సందేశం ({channel}). ఇది చదవగలిగితే, ఈ మార్గం పనిచేస్తోంది."

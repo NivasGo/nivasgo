@@ -24547,7 +24547,7 @@
           "public"
         ],
         "summary": "Create Support Ticket",
-        "description": "'Write to us' (and the grievance form, topic 'grievance'): stores the ticket for support and sends an\nacknowledgement with the ticket number to the email (or else the mobile number) given.",
+        "description": "'Write to us' (and the grievance form, topic 'grievance'): stores the ticket for support. The ticket number\nis returned (shown on screen) and sent by email if one was given; by SMS only to a logged-in person's verified\nmobile, never to a number typed into the form.",
         "operationId": "create_support_ticket",
         "requestBody": {
           "content": {
@@ -24640,7 +24640,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/v1/public/app-waitlist": {
@@ -24649,7 +24654,7 @@
           "public"
         ],
         "summary": "Join App Waitlist",
-        "description": "'Tell me when it's ready' on /app. Stored once per mobile number or email (the answer is the same\neither way, so it does not reveal who signed up).",
+        "description": "'Tell me when it's ready' on /app. Double opt-in: an email gets a confirm link, a mobile number a code by\nSMS. The answer is the same whether or not the contact was already on the list (it reveals nothing).",
         "operationId": "join_app_waitlist",
         "requestBody": {
           "content": {
@@ -24668,6 +24673,108 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/WaitlistOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/public/app-waitlist/confirm": {
+      "post": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Confirm App Waitlist",
+        "description": "Confirm a waitlist entry with the email link's token, or the mobile number and the SMS code (5 tries).",
+        "operationId": "confirm_app_waitlist",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WaitlistConfirmIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaitlistConfirmed"
                 }
               }
             }
@@ -38980,6 +39087,19 @@
             ],
             "title": "Language",
             "default": "en"
+          },
+          "turnstile_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turnstile Token",
+            "description": "From the Turnstile widget; required unless logged in"
           }
         },
         "type": "object",
@@ -39674,6 +39794,62 @@
         ],
         "title": "VisitSlots"
       },
+      "WaitlistConfirmIn": {
+        "properties": {
+          "token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token",
+            "description": "From the email link"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\+91[6-9]\\d{9}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "title": "WaitlistConfirmIn"
+      },
+      "WaitlistConfirmed": {
+        "properties": {
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "confirmed"
+        ],
+        "title": "WaitlistConfirmed"
+      },
       "WaitlistIn": {
         "properties": {
           "phone": {
@@ -39710,6 +39886,18 @@
             ],
             "title": "Language",
             "default": "en"
+          },
+          "turnstile_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turnstile Token"
           }
         },
         "type": "object",
@@ -39720,11 +39908,21 @@
           "recorded": {
             "type": "boolean",
             "title": "Recorded"
+          },
+          "confirm_by": {
+            "type": "string",
+            "enum": [
+              "email_link",
+              "sms_code"
+            ],
+            "title": "Confirm By",
+            "description": "How to confirm: the link in the email, or the code sent by SMS (POST .../confirm)"
           }
         },
         "type": "object",
         "required": [
-          "recorded"
+          "recorded",
+          "confirm_by"
         ],
         "title": "WaitlistOut"
       },

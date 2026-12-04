@@ -236,7 +236,12 @@ export const en = {
   "contact.message": "Message",
   "contact.messageHint": "At least 10 characters.",
   "contact.send": "Send",
-  "contact.sent": "Thanks. Your ticket number is {ref}. We have sent it to you too.",
+  "contact.sentEmail":
+    "Thanks. Your ticket number is {ref}. We have emailed it to you too; quote it if you write again.",
+  "contact.sentSms":
+    "Thanks. Your ticket number is {ref}. We have sent it to your mobile too; quote it if you write again.",
+  "contact.sentScreen":
+    "Thanks. Your ticket number is {ref}. Please note it down: quote it if you write again. We will reply on the number you gave.",
   "contact.privacy": "We use these details only to reply to you.",
   "contact.call.title": "Call or WhatsApp",
   "contact.call.soon": "Coming soon. Until then, write to us here.",
@@ -250,6 +255,14 @@ export const en = {
   "app.notify.title": "Tell me when it's ready",
   "app.notify.cta": "Notify me",
   "app.notify.done": "Thanks. We will tell you once, when the app is in the stores.",
+  "app.notify.checkEmail":
+    "Almost done: open the link we emailed you to confirm. It works for 24 hours.",
+  "app.notify.code": "Code",
+  "app.notify.codeSent": "Enter the 6-digit code we sent to your mobile by SMS.",
+  "app.notify.confirm": "Confirm",
+  "app.notify.optIn":
+    "We will ask you to confirm first. Unconfirmed requests are deleted after 7 days.",
+  "app.confirm.title": "Confirm: owner app in the stores",
   "admin.nav.support": "Support",
   "admin.support.title": "Support tickets",
   "admin.support.open": "Open",
@@ -259,6 +272,10 @@ export const en = {
   "admin.support.note": "What was done",
   "admin.support.logged": "Viewing tickets is recorded in the activity log.",
   "error.contact_required": "Give a mobile number or an email so we can reply.",
+  "error.captcha_failed": "The check that you are a person did not pass. Try again.",
+  "error.captcha_unavailable":
+    "We could not run the check that you are a person. Try again in a minute.",
+  "error.confirm_invalid": "That link or code is wrong or has expired. Ask again to get a new one.",
   "error.ticket_not_found": "That ticket is already closed.",
   "safety.title": "Your safety comes first",
   "safety.lead":

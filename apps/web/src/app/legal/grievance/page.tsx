@@ -1,11 +1,13 @@
 import { t } from "@nivasgo/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { WEB_SESSION, currentUser } from "@nivasgo/web-session";
 import { ContactForm } from "@/components/ContactForm";
 import { Icon } from "@/components/icons";
 import { LegalShell } from "@/components/LegalShell";
 import { grievanceOfficer } from "@/lib/legal";
 import { getLocale } from "@/lib/locale";
+import { turnstileSiteKey } from "@/lib/turnstile";
 import { getCity } from "@/lib/site";
 
 export async function generateMetadata() {
@@ -106,7 +108,11 @@ export default async function GrievancePage() {
         <h2 id="complaint-h" className="type-h3">
           {t(locale, "grievance.form.title")}
         </h2>
-        <ContactForm locale={locale} grievance />
+        <ContactForm
+          locale={locale}
+          grievance
+          siteKey={(await currentUser(WEB_SESSION)) ? null : turnstileSiteKey()}
+        />
       </section>
       <section id="times" aria-labelledby="times-h" className="flex flex-col gap-2">
         <h2 id="times-h" className="flex flex-wrap items-center gap-2 type-h3">

@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 1906 to review
+## UI strings (packages/i18n/src/te.ts): 1917 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -212,7 +212,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `contact.message` | Message | సందేశం | |
 | `contact.messageHint` | At least 10 characters. | కనీసం 10 అక్షరాలు. | |
 | `contact.send` | Send | పంపండి | |
-| `contact.sent` | Thanks. Your ticket number is {ref}. We have sent it to you too. | ధన్యవాదాలు. మీ టికెట్ నంబర్ {ref}. దాన్ని మీకు కూడా పంపాం. | |
+| `contact.sentEmail` | Thanks. Your ticket number is {ref}. We have emailed it to you too; quote it if you write again. | ధన్యవాదాలు. మీ టికెట్ నంబర్ {ref}. దాన్ని మీకు ఇమెయిల్ కూడా చేశాం; మళ్లీ రాస్తే ఈ నంబర్ చెప్పండి. | |
+| `contact.sentSms` | Thanks. Your ticket number is {ref}. We have sent it to your mobile too; quote it if you write again. | ధన్యవాదాలు. మీ టికెట్ నంబర్ {ref}. దాన్ని మీ మొబైల్‌కు కూడా పంపాం; మళ్లీ రాస్తే ఈ నంబర్ చెప్పండి. | |
+| `contact.sentScreen` | Thanks. Your ticket number is {ref}. Please note it down: quote it if you write again. We will reply on the number you gave. | ధన్యవాదాలు. మీ టికెట్ నంబర్ {ref}. దయచేసి దీన్ని రాసుకోండి: మళ్లీ రాస్తే ఈ నంబర్ చెప్పండి. మీరు ఇచ్చిన నంబర్‌కే సమాధానం ఇస్తాం. | |
 | `contact.privacy` | We use these details only to reply to you. | ఈ వివరాలను మీకు సమాధానం ఇవ్వడానికి మాత్రమే వాడతాం. | |
 | `contact.call.title` | Call or WhatsApp | కాల్ లేదా WhatsApp | |
 | `contact.call.soon` | Coming soon. Until then, write to us here. | త్వరలో. అప్పటి వరకు ఇక్కడ మాకు రాయండి. | |
@@ -225,6 +227,12 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `app.notify.title` | Tell me when it's ready | సిద్ధమైనప్పుడు చెప్పండి | |
 | `app.notify.cta` | Notify me | నాకు తెలియజేయండి | |
 | `app.notify.done` | Thanks. We will tell you once, when the app is in the stores. | ధన్యవాదాలు. యాప్ స్టోర్‌లలోకి వచ్చినప్పుడు ఒక్కసారి తెలియజేస్తాం. | |
+| `app.notify.checkEmail` | Almost done: open the link we emailed you to confirm. It works for 24 hours. | దాదాపు అయిపోయింది: నిర్ధారించడానికి మేము ఇమెయిల్ చేసిన లింక్ తెరవండి. అది 24 గంటలు పనిచేస్తుంది. | |
+| `app.notify.code` | Code | కోడ్ | |
+| `app.notify.codeSent` | Enter the 6-digit code we sent to your mobile by SMS. | మీ మొబైల్‌కు SMS ద్వారా పంపిన 6 అంకెల కోడ్ ఇవ్వండి. | |
+| `app.notify.confirm` | Confirm | నిర్ధారించండి | |
+| `app.notify.optIn` | We will ask you to confirm first. Unconfirmed requests are deleted after 7 days. | ముందు మిమ్మల్ని నిర్ధారించమని అడుగుతాం. నిర్ధారించని అభ్యర్థనలను 7 రోజుల తర్వాత తొలగిస్తాం. | |
+| `app.confirm.title` | Confirm: owner app in the stores | నిర్ధారించండి: స్టోర్లలో యజమాని యాప్ | |
 | `admin.nav.support` | Support | సపోర్ట్ | |
 | `admin.support.title` | Support tickets | సపోర్ట్ టికెట్లు | |
 | `admin.support.open` | Open | తెరిచినవి | |
@@ -234,6 +242,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.support.note` | What was done | ఏం చేశారు | |
 | `admin.support.logged` | Viewing tickets is recorded in the activity log. | టికెట్లు చూడటం యాక్టివిటీ లాగ్‌లో నమోదవుతుంది. | |
 | `error.contact_required` | Give a mobile number or an email so we can reply. | సమాధానం ఇవ్వడానికి మొబైల్ నంబర్ లేదా ఇమెయిల్ ఇవ్వండి. | |
+| `error.captcha_failed` | The check that you are a person did not pass. Try again. | మీరు మనిషే అని చూసే తనిఖీ పూర్తి కాలేదు. మళ్లీ ప్రయత్నించండి. | |
+| `error.captcha_unavailable` | We could not run the check that you are a person. Try again in a minute. | మీరు మనిషే అని చూసే తనిఖీ చేయలేకపోయాం. ఒక నిమిషం తర్వాత మళ్లీ ప్రయత్నించండి. | |
+| `error.confirm_invalid` | That link or code is wrong or has expired. Ask again to get a new one. | ఆ లింక్ లేదా కోడ్ తప్పు లేదా గడువు ముగిసింది. కొత్తది కోసం మళ్లీ అడగండి. | |
 | `error.ticket_not_found` | That ticket is already closed. | ఆ టికెట్ ఇప్పటికే మూసివేయబడింది. | |
 | `safety.title` | Your safety comes first | మీ భద్రతకే మొదటి ప్రాధాన్యం | |
 | `safety.lead` | How we check places before they show a Verified badge, what you see before you pay, and what to do if something is wrong. | Verified బ్యాడ్జ్ ఇచ్చే ముందు మేము నివాసాలను ఎలా తనిఖీ చేస్తాం, చెల్లించే ముందు మీకు ఏం కనిపిస్తుంది, ఏదైనా తప్పుగా ఉంటే ఏం చేయాలి. | |
@@ -1935,7 +1946,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 | `booking_no_bed` | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. NivasGo యాప్‌లో వేరే బెడ్ ఎంచుకోండి లేదా తిరస్కరించండి. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 69 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 71 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -2011,6 +2022,8 @@ template approved by Meta. Settle the wording here before registering them.
 | `support.ack` / email_ses | మీ సందేశం మాకు అందింది. మీ టికెట్ నంబర్ {ref}. ఈ ఇమెయిల్‌కే సమాధానం ఇస్తాం; మళ్లీ రాస్తే ఈ నంబర్ చెప్పండి. | |
 | `support.ack` / sms_dlt | NivasGo: మీ సందేశం అందింది. మీ టికెట్ నంబర్ {ref}. ఈ నంబర్‌కే సమాధానం ఇస్తాం. | |
 | `system.test_email` / email_ses | ఇది NivasGo నుండి పరీక్ష ఇమెయిల్ ({env}). | |
+| `app_waitlist.confirm` / email_ses | NivasGo యజమాని యాప్ యాప్ స్టోర్లలోకి వచ్చినప్పుడు తెలియాలంటే నిర్ధారించండి: {link} . మీరు అడగకపోతే ఈ  | |
+| `app_waitlist.code` / sms_dlt | యజమాని యాప్ వెయిట్‌లిస్ట్ నిర్ధారణకు మీ NivasGo కోడ్ {code}. ఎవరికీ చెప్పకండి. | |
 
 ## PDF labels (apps/api/app/pdf_text.py): 72 to review
 
