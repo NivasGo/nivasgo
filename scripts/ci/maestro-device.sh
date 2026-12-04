@@ -14,6 +14,10 @@ redact() { sed -E 's/\b[0-9]{6}\b/[code]/g'; }
 
 mkdir -p "$OUT"
 adb install -r "$APK"
+# The google_apis image's launcher hangs on CI and its "Pixel Launcher isn't responding" dialog covers the app
+# mid-flow: hide error dialogs and turn the launcher off (the app is started by Maestro, not from the launcher).
+adb shell settings put global hide_error_dialogs 1 || true
+adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher || true
 # Listing photos are served from MinIO at localhost:9100 (MEDIA_PUBLIC_BASE_URL); let the emulator reach it.
 adb reverse tcp:9100 tcp:9100
 
