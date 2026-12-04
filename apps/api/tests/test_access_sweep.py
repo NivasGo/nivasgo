@@ -96,7 +96,10 @@ SELF_SERVICE = {
 }
 
 # Path parameters that carry no ownership in a scope (none today). Adding one needs a reason.
-UNSCOPED_OK: dict[tuple[str, str], str] = {}
+UNSCOPED_OK: dict[tuple[str, str], str] = {
+    (OPERATOR, "landmark_id"): "a public station or landmark, not operator data; the transit row is looked up "
+                               "together with property_id, which is scoped",
+}
 
 NO_ID_REASON = {
     SELF: "no id in the path: acts only on the caller's own records",

@@ -857,7 +857,7 @@ _TRANSIT = """SELECT t.landmark_id, lm.name, lm.name_te, lm.transit_mode AS mode
 
 
 @router.get("/properties/{property_id}/transit", response_model=list[OwnerTransitPoint])
-def list_transit_points(property_id: UUID, user: CurrentUser = Depends(require(*OPS)),
+def list_transit_points(property_id: UUID, user: CurrentUser = Depends(require(perm.PROPERTIES_MANAGE)),
                         conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """The nearest transit points the database measured from the location (up to 2, within 3 km), with the
     owner's decision on each. They change only when the pin or a station moves."""
@@ -867,7 +867,7 @@ def list_transit_points(property_id: UUID, user: CurrentUser = Depends(require(*
 
 @router.put("/properties/{property_id}/transit/{landmark_id}", response_model=OwnerTransitPoint)
 def review_transit_point(property_id: UUID, landmark_id: UUID, body: TransitReview,
-                         user: CurrentUser = Depends(require(*OPS)),
+                         user: CurrentUser = Depends(require(perm.PROPERTIES_MANAGE)),
                          conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Confirm a measured transit point, or hide it from the listing (and show it again by confirming it).
     Points cannot be added or moved by hand."""
@@ -896,7 +896,7 @@ class WaitlistCount(BaseModel):
 
 
 @router.get("/properties/{property_id}/waitlist", response_model=list[WaitlistCount])
-def property_waitlist(property_id: UUID, user: CurrentUser = Depends(require(*OPS)),
+def property_waitlist(property_id: UUID, user: CurrentUser = Depends(require(perm.PROPERTIES_MANAGE)),
                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Counts per room type of the 'Notify me' requests that are still active. No names, phones or ids: who
     is waiting stays with the person until they request to book."""
