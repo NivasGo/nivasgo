@@ -13,6 +13,7 @@ from http import HTTPStatus
 from typing import Any
 
 import psycopg
+import psycopg_pool
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -74,6 +75,8 @@ ERROR_CODES: dict[str, str] = {
     "bed_conflict": "Conflicts with an existing stay for this bed.",
     "bed_not_available": "The bed is not available.",
     "location_incomplete": "Send both lat and lng, or neither.",
+    "beds_available": "That room has a bed available now: request it instead of waiting.",
+    "saved_places_full": "You can save up to 5 places. Remove one first.",
     "electricity_terms": "Send the electricity terms with their amount: a monthly amount for 'fixed'.",
     "consent_required": "Resident must accept the privacy notice before move-in.",
     "future_move_in": "Future move-ins are bookings (not supported yet).",
@@ -143,6 +146,7 @@ ERROR_CODES: dict[str, str] = {
     "review_wrong_state": "The review is not in a state that allows this.",
     # payments
     "online_payments_unavailable": "Online payment is not set up for this PG; pay the PG directly.",
+    "service_busy": "Every database connection is in use; try again in a few seconds (Retry-After).",
     "payments_unavailable": "The payment gateway is not reachable right now; try again shortly.",
     "booking_not_payable": "Only an accepted booking with its bed still held can be paid.",
     "payment_not_found": "Payment not found.",
@@ -286,6 +290,11 @@ def install(app: FastAPI) -> None:
         # The constraint name is safe and useful to clients; the message (may echo values) is not.
         constraint = getattr(exc.diag, "constraint_name", None)
         return problem_response(status, code, ERROR_CODES[code], constraint=constraint)
+
+    @app.exception_handler(psycopg_pool.PoolTimeout)
+    async def pool_timeout(_: Request, exc: psycopg_pool.PoolTimeout):
+        # The pool stayed full for DB_POOL_TIMEOUT_SECONDS (app/db.py logs the ops_event that alarms on it).
+        return problem_response(503, "service_busy", ERROR_CODES["service_busy"], retry_after=5)
 
     @app.exception_handler(Exception)
     async def unexpected(_: Request, exc: Exception):

@@ -18,6 +18,9 @@ Legend: **S** secret (secret store only) · **P** plain config · **B** exposed 
 | `APP_ENV`                                 | P    | `production`            | **Required, no default**: API, worker, jobs and scripts refuse to start unless it is development/test/staging/production. `development` mirrors SMS/WhatsApp into Mailpit; `test` for CI.               |
 | `DATABASE_URL`                            | S    | `postgresql://…`        | Postgres 16 + PostGIS 3. Also run `ALTER DATABASE … SET nivasgo.environment = 'production'`.                                                                                                            |
 | `MIGRATION_DATABASE_URL`                  | S    | `postgresql://…`        | The schema owner, used only by `python -m app.migrate` in the deploy. `DATABASE_URL` is then the least-privilege user (`nivasgo_api_login` or `nivasgo_worker_login`, docs/runbooks/database-roles.md). |
+| `DB_POOL_MAX`                             | P    | `10`                    | Most connections one API task holds (its pool). See "Database connections" below for the budget.                                                                                                        |
+| `DB_POOL_TIMEOUT_SECONDS`                 | P    | `10`                    | How long a request waits for a pooled connection before it gets 503 `service_busy` (Retry-After: 5).                                                                                                    |
+| `DB_ALERT_PERCENT`                        | P    | `80`                    | `ops_event` (and the CloudWatch alarm) when a pool, or the whole database, is this full.                                                                                                                |
 | `APP_SECRET`                              | S    | 64+ random chars        | HMAC for OTPs, rate limits, cursors, recovery codes. `python -c "import secrets;print(secrets.token_urlsafe(64))"`                                                                                      |
 | `TRUSTED_PROXY_CIDRS`                     | P    | VPC + Cloudflare ranges | Client IP for rate limits: X-Forwarded-For is believed only from these networks (Terraform sets it). Production refuses an empty list or `0.0.0.0/0`.                                                   |
 | `VACANCY_FRESH_DAYS`                      | P    | `7`                     | Listings not confirmed within this are hidden from search.                                                                                                                                              |
@@ -197,6 +200,31 @@ How to obtain and set up:
 
 The worker reconciles every 5 minutes: it asks the gateway about orders still open after 5 minutes
 (missed webhooks), expires stale orders and links, and retries refunds that did not reach the gateway.
+
+## Database connections
+
+Every process has a fixed connection limit, and the sum must stay under 80% of the database's
+`max_connections` (RDS sets it from the instance memory: about 400 on `db.t4g.medium`, about 800 on
+`db.m7g.large`; check with `SHOW max_connections`).
+
+| Process                  | Connections each                                                                              |
+| ------------------------ | --------------------------------------------------------------------------------------------- |
+| API task                 | `DB_POOL_MAX` (pool) + up to `DB_POOL_MAX` short side connections (payments' gateway records) |
+| Worker                   | 2 (the loop and the upload-scan thread)                                                       |
+| Scheduled job, migration | 1 each, while it runs                                                                         |
+
+Budget: `api_autoscaling.max_capacity × 2 × DB_POOL_MAX + worker tasks × 2 + 5 ≤ 0.8 × max_connections`.
+Production example (8 API tasks at most, pool 10, one worker): 160 + 2 + 5 = 167, inside 0.8 × 400.
+
+Alarms (`infra/terraform/modules/app/alarms.tf`, e-mail via SNS):
+
+- `ops-db_pool_high`: an API task's pool is 80% used, or requests waited for a connection (those got
+  503 `service_busy`). Raise `DB_POOL_MAX` if the budget allows, or add API tasks.
+- `ops-db_connections_high`: the database as a whole is at 80% of `max_connections` (the worker checks
+  every minute). Lower `DB_POOL_MAX` or the API's max tasks, or move to a larger instance class.
+
+Connections name their process (`application_name`: `nivasgo-api`, `nivasgo-worker`, `nivasgo-worker-scan`), so
+`SELECT application_name, count(*) FROM pg_stat_activity GROUP BY 1` shows who holds them.
 
 ## Web (`apps/web`) and admin (`apps/admin`)
 
