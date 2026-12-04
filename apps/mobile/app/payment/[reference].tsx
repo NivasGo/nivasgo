@@ -45,6 +45,10 @@ export default function PaymentScreen() {
         <>
           <Txt weight="semibold">{p.property}</Txt>
           <Txt>{formatPaise(p.amount_paise)}</Txt>
+          <Txt size="small" tone="muted">
+            {tr("ref.payment", { ref: p.ref })}
+            {p.refund_ref ? ` · ${tr("ref.refund", { ref: p.refund_ref })}` : ""}
+          </Txt>
           {p.status === "paid" ? (
             <Note>{tr("app.pay.paid")}</Note>
           ) : p.status === "failed" || p.status === "expired" ? (

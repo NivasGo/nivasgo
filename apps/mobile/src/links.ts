@@ -10,6 +10,8 @@
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SLUG = /^[a-z0-9-]{1,120}$/;
 const REFERENCE = /^ng_[0-9a-f]{24}$/;
+/** Readable booking and visit references (BK-, VS-) in links from messages. */
+const REQUEST_REF = /^(BK|VS)-[2-9A-HJ-NP-Z]{6}$/;
 
 /** Where a push without a link opens, by event (app/notifications/catalog.py REQUEST_EVENTS). */
 const EVENT_PATHS: Record<string, string> = {
@@ -84,7 +86,9 @@ export function appPathFor(input: LinkInput, webHost: string | null): string | n
     if (first === "search") return "/search";
     if (first === "shortlist") return "/shortlist";
     if (first === "bookings") {
-      const id = u.query.id;
+      const ref = u.query.ref;
+      if (ref && REQUEST_REF.test(ref)) return `/bookings?ref=${ref}`;
+      const id = u.query.id; // links sent before readable references
       return id && UUID.test(id) ? `/bookings?id=${id}` : "/bookings";
     }
     if (first === "payment" && second && REFERENCE.test(second)) return `/payment/${second}`;
