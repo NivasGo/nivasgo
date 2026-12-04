@@ -28,7 +28,6 @@ test("choosing a room updates the panel; the cost box adds up", async ({ page })
 
   for (let i = 0; i < count; i++) {
     const card = cards.nth(i);
-    if (await card.getByText(en("room.fullTag")).isVisible()) continue;
     await card.getByRole("button", { name: /^(Select|Selected)$/ }).click();
     await expect(card.getByRole("button", { name: en("room.selected") })).toBeVisible();
     const cardPrice = rupees(await card.locator("b").nth(1).innerText());
