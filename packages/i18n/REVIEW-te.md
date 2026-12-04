@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 1894 to review
+## UI strings (packages/i18n/src/te.ts): 1961 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -619,7 +619,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `shortlist.empty` | Nothing saved yet. Tap the heart on a listing to keep it here. | ఇంకా ఏమీ సేవ్ చేయలేదు. లిస్టింగ్‌పై గుండె గుర్తు నొక్కి ఇక్కడ ఉంచుకోండి. | |
 | `shortlist.notListed` | No longer listed | ఇప్పుడు లిస్ట్‌లో లేదు | |
 | `shortlist.loginTitle` | Log in to see your shortlist | మీ షార్ట్‌లిస్ట్ చూడటానికి లాగిన్ అవ్వండి | |
-| `listing.viewAllPhotos` | View all {count} photos | మొత్తం {count} ఫోటోలు చూడండి | |
+| `listing.viewAllPhotos` | All {count} photos | మొత్తం {count} ఫోటోలు | |
 | `listing.photoAlt` | {label} at {name} | {name}లో {label} | |
 | `listing.photos` | Photos | ఫోటోలు | |
 | `listing.closePhotos` | Close photos | ఫోటోలు మూసివేయండి | |
@@ -722,6 +722,73 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `listing.nextAvailable` | Next bed available from {date} | తర్వాతి బెడ్ {date} నుండి ఖాళీ | |
 | `listing.shortlistHint` | Shortlist places to compare them later. | తర్వాత పోల్చడానికి వసతులను షార్ట్‌లిస్ట్ చేయండి. | |
 | `listing.about` | About this place | ఈ వసతి గురించి | |
+| `listing.bedsUpdated.today` | Beds updated today | బెడ్లు ఈరోజు అప్‌డేట్ అయ్యాయి | |
+| `listing.bedsUpdated.yesterday` | Beds updated yesterday | బెడ్లు నిన్న అప్‌డేట్ అయ్యాయి | |
+| `listing.bedsUpdated.days` | Beds updated {days} days ago | బెడ్లు {days} రోజుల క్రితం అప్‌డేట్ అయ్యాయి | |
+| `listing.outOfDate` | Availability may be out of date | ఖాళీల సమాచారం పాతదై ఉండవచ్చు | |
+| `kf.title` | Key facts | ముఖ్య వివరాలు | |
+| `kf.meals` | Meals | భోజనం | |
+| `kf.mealsValue` | {n} a day | రోజుకు {n} | |
+| `kf.vegNonveg` | veg & non-veg | వెజ్ & నాన్-వెజ్ | |
+| `kf.vegOnly` | veg only | వెజ్ మాత్రమే | |
+| `kf.noMeals` | Not included | లేదు | |
+| `kf.verified` | Verified | ధృవీకరణ | |
+| `kf.verifiedOn` | Checked {date} | {date}న తనిఖీ | |
+| `kf.checksPassed` | {passed} of {total} checks passed | {total}లో {passed} తనిఖీలు సరైనవి | |
+| `kf.notVerified` | Not checked yet | ఇంకా తనిఖీ కాలేదు | |
+| `kf.cctv` | CCTV | CCTV | |
+| `kf.cctvWorking` | {working} of {total} working | {total}లో {working} పనిచేస్తున్నాయి | |
+| `kf.noCctv` | No check yet | ఇంకా తనిఖీ లేదు | |
+| `kf.warden` | Warden | వార్డెన్ | |
+| `kf.wardenYes` | Lives on site | ఇక్కడే ఉంటారు | |
+| `kf.wardenNo` | Not on site | ఇక్కడ ఉండరు | |
+| `kf.hours` | Gate & visitors | గేట్ & సందర్శకులు | |
+| `kf.gate` | Gate closes {time} | గేట్ {time}కి మూస్తారు | |
+| `kf.visitors` | Visitors {from}–{until} | సందర్శకులు {from}–{until} | |
+| `kf.visitorsUntil` | Visitors until {until} | సందర్శకులు {until} వరకు | |
+| `kf.noHours` | Ask the owner | యజమానిని అడగండి | |
+| `kf.deposit` | Deposit & notice | డిపాజిట్ & నోటీసు | |
+| `kf.depositAmount` | Deposit {amount} | డిపాజిట్ {amount} | |
+| `kf.depositVaries` | Deposit varies by room | డిపాజిట్ గదిని బట్టి | |
+| `kf.notice` | {days} days notice | {days} రోజుల నోటీసు | |
+| `room.choose` | Choose a room | గదిని ఎంచుకోండి | |
+| `room.select` | Select | ఎంచుకోండి | |
+| `room.selected` | Selected | ఎంచుకున్నారు | |
+| `room.fullTag` | Full | నిండింది | |
+| `room.perBed` | per bed / month | ఒక్క బెడ్ / నెలకు | |
+| `room.bathAttached` | Attached bathroom | అటాచ్డ్ బాత్రూమ్ | |
+| `room.bathShared` | Shared bathroom | షేర్డ్ బాత్రూమ్ | |
+| `elec.included` | Electricity is included in the rent. | విద్యుత్ అద్దెలోనే కలిపి ఉంది. | |
+| `elec.metered` | Electricity is metered: you pay for what you use. | విద్యుత్ మీటర్ ప్రకారం: వాడినంతకే చెల్లిస్తారు. | |
+| `elec.meteredRate` | Electricity is metered at {rate} a unit. | విద్యుత్ యూనిట్‌కు {rate} చొప్పున మీటర్ ప్రకారం. | |
+| `elec.fixed` | Electricity: {amount} a month, on top of rent. | విద్యుత్: అద్దెకు అదనంగా నెలకు {amount}. | |
+| `safety.section` | Safety and verification | భద్రత మరియు ధృవీకరణ | |
+| `check.validTill2` | Valid till {date} | {date} వరకు చెల్లుతుంది | |
+| `check.renewal` | Renewal pending | పునరుద్ధరణ పెండింగ్ | |
+| `check.notYet` | Not checked yet | ఇంకా తనిఖీ కాలేదు | |
+| `check.cctvTitle` | CCTV photo check | CCTV ఫోటో తనిఖీ | |
+| `check.cctvResult` | {working} of {total} cameras working · {date} | {total}లో {working} కెమెరాలు · {date} | |
+| `safety.checkedBy` | Checked by NivasGo, {date} | NivasGo తనిఖీ చేసింది, {date} | |
+| `food.veg` | Veg | వెజ్ | |
+| `food.nonveg` | Non-veg | నాన్-వెజ్ | |
+| `menu.thisWeek` | This week's menu | ఈ వారం మెనూ | |
+| `menu.fullWeek` | See the full week | పూర్తి వారం చూడండి | |
+| `menu.today` | Today | ఈరోజు | |
+| `reviews.title` | What residents say | నివాసితులు ఏమంటున్నారు | |
+| `reviews.basis` | {n} reviews from people who lived here 30+ days | ఇక్కడ 30+ రోజులు ఉన్నవారి నుండి {n} సమీక్షలు | |
+| `reviews.basisOne` | 1 review from someone who lived here 30+ days | ఇక్కడ 30+ రోజులు ఉన్నవారి నుండి 1 సమీక్ష | |
+| `book.selectedRoom` | Selected room | ఎంచుకున్న గది | |
+| `book.monthlyRent` | Monthly rent | నెల అద్దె | |
+| `book.includes` | Includes {items} | {items} కలిపి | |
+| `book.depositNote` | one time · refunded at move-out | ఒక్కసారి · వెళ్లిపోయేటప్పుడు తిరిగి ఇస్తారు | |
+| `book.total` | Total before move-in | చేరే ముందు మొత్తం | |
+| `book.split` | {amount} booking amount after the owner accepts, the rest at move-in | యజమాని అంగీకరించాక {amount} బుకింగ్ మొత్తం, మిగతాది చేరేటప్పుడు | |
+| `book.moveIn` | Move-in date | చేరిక తేదీ | |
+| `book.payNothing` | You pay nothing now. The owner accepts first, then you pay the booking amount. | ఇప్పుడు ఏమీ చెల్లించనక్కర్లేదు. ముందు యజమాని అంగీకరిస్తారు, తర్వాత బుకింగ్ మొత్తం చెల్లిస్తారు. | |
+| `book.managed` | Managed by {name} · Owner | నిర్వహణ: {name} · యజమాని | |
+| `book.full` | This room is full right now. Choose another room, or schedule a visit. | ఈ గది ఇప్పుడు నిండింది. వేరే గది ఎంచుకోండి, లేదా సందర్శన షెడ్యూల్ చేయండి. | |
+| `book.perMonth` | {price} a month | నెలకు {price} | |
+| `book.bar` | Booking | బుకింగ్ | |
 | `notFound.title` | We couldn't find that page | ఆ పేజీ కనిపించలేదు | |
 | `notFound.body` | The page may have moved, or the link has a typo. Start from the home page or search for a place. | పేజీ మారి ఉండవచ్చు, లేదా లింక్‌లో తప్పు ఉండవచ్చు. హోమ్ పేజీ నుండి మొదలుపెట్టండి లేదా నివాసం వెతకండి. | |
 | `notFound.home` | Go to home | హోమ్‌కు వెళ్లండి | |
@@ -773,7 +840,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `book.occupation` | Occupation (optional) | వృత్తి (ఐచ్ఛికం) | |
 | `book.employer` | Office or college (optional) | ఆఫీసు లేదా కళాశాల (ఐచ్ఛికం) | |
 | `book.rent` | Monthly rent | నెలవారీ అద్దె | |
-| `book.deposit` | Security deposit (refundable) | సెక్యూరిటీ డిపాజిట్ (తిరిగి ఇస్తారు) | |
+| `book.deposit` | Security deposit | సెక్యూరిటీ డిపాజిట్ | |
 | `book.payInfo` | Pay nothing now. If the owner accepts, you get {hours} hours to pay the booking amount; it is adjusted against your first month's rent. | ఇప్పుడు ఏమీ చెల్లించవద్దు. యజమాని అంగీకరిస్తే బుకింగ్ మొత్తం చెల్లించడానికి {hours} గంటలు ఉంటాయి; అది మొదటి నెల అద్దెలో సర్దుబాటు అవుతుంది. | |
 | `book.consent` | I agree to share my name, phone and occupation with this owner for this booking. | ఈ బుకింగ్ కోసం నా పేరు, ఫోన్, వృత్తిని ఈ యజమానితో పంచుకోవడానికి అంగీకరిస్తున్నాను. | |
 | `book.noRooms` | No room type has a bed available now. Schedule a visit to ask about upcoming beds. | ఇప్పుడు ఏ గది రకంలోనూ ఖాళీ బెడ్ లేదు. రాబోయే బెడ్ల గురించి అడగడానికి సందర్శన షెడ్యూల్ చేయండి. | |
