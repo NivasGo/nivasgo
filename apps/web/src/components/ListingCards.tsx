@@ -168,10 +168,13 @@ export function ResultRow({
   card: ListingCard;
   locale: Locale;
   saved: boolean;
-  /** The "Distance from" place, when chosen: card.distance_m is measured from it. */
+  /** The place every card's distance is measured from (the "Distance from" place, or the place searched). */
   fromName?: string | null;
 }) {
   const href = `/listing/${card.slug}`;
+  // One reference place for every card: with it, the card's own nearest metro/bus point (a different one on
+  // each card) is left out so distances can be compared.
+  const fromLine = fromName && card.distance_m != null;
   const facts: { icon: IconName; text: string }[] = [
     ...(card.meals.length
       ? [{ icon: "meals" as const, text: t(locale, "result.mealsDay", { n: card.meals.length }) }]
@@ -252,13 +255,13 @@ export function ResultRow({
             </span>
           )}
         </div>
-        {card.transit && (
+        {card.transit && !fromLine && (
           <p className="flex items-center gap-1.5 text-small text-ink-muted">
             <Icon name={card.transit.mode} size={16} className="shrink-0" />
             {transitText(locale, card.transit)}
           </p>
         )}
-        {fromName && card.distance_m != null && (
+        {fromLine && card.distance_m != null && (
           <p className="flex items-center gap-1.5 text-small font-semibold text-ink">
             <Icon name="pin" size={16} className="shrink-0" />
             {t(locale, "card.transit", {

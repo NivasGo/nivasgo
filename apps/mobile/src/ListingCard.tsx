@@ -225,7 +225,10 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
             </View>
           )}
         </View>
-        {card.transit && <Transit locale={locale} transit={card.transit} />}
+        {/* One reference place for every card: then the card's own nearest point is left out. */}
+        {card.transit && !(fromName && card.distance_m != null) && (
+          <Transit locale={locale} transit={card.transit} />
+        )}
         {fromName && card.distance_m != null && (
           <View style={s.line}>
             <Icon name="pin" size={16} />

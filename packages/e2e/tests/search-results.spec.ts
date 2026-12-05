@@ -41,6 +41,20 @@ test("distance from an office: each card says how far, and they are nearest firs
   await expect(page.getByRole("button", { name: new RegExp(en("distFrom.add")) })).toBeVisible();
 });
 
+test("searching a place: every card's distance is from that place, not its own nearest stop", async ({
+  page,
+}) => {
+  await page.goto(`${WEB_URL}/search?city=hyderabad&q=Hitech%20City`);
+  const cards = page.locator("main article");
+  await expect(cards.first()).toBeVisible();
+  const n = await cards.count();
+  expect(n).toBeGreaterThan(2);
+  // Each card has exactly one distance line, and it names the searched place.
+  for (let i = 0; i < n; i++) {
+    await expect(cards.nth(i).getByText(/^[\d.]+ k?m from /)).toHaveText(/ from Hitech City$/);
+  }
+});
+
 test("distance from my location: asked only on tap, and only the nearest area goes into the URL", async ({
   page,
   context,
