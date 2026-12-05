@@ -1,7 +1,10 @@
+import { errorMessage } from "@nivasgo/i18n";
 import {
   listLocalities,
   mySavedPlaces,
+  problemCode,
   resolvePlace,
+  savePlace,
   searchPlaces,
   type Place,
   type SavedPlace,
@@ -29,7 +32,7 @@ const round = (n: number) => Math.round(n * 1000) / 1000;
 /**
  * "Distance from: Add your office or college" (the web's DistanceFrom, as a bottom sheet). Choose a saved place
  * (signed in), "Use my location", or type an office, college or area. Results then show "X km from <place>" and
- * sort by distance.
+ * sort by distance. Signed in, the chosen place can be saved to the account ("Save", as on the web; up to 5).
  *
  * Privacy, as the web's "Near me": the phone's location is asked for only when "Use my location" is tapped, and
  * it never leaves the phone. The nearest public locality centre is picked here (search-core.nearestLocality) and
@@ -37,10 +40,12 @@ const round = (n: number) => Math.round(n * 1000) / 1000;
  */
 export function DistanceFrom({
   city,
+  current,
   fromName,
   onChange,
 }: {
   city: string;
+  current: From;
   fromName: string | null;
   onChange: (from: From | null) => void;
 }) {
@@ -58,6 +63,36 @@ export function DistanceFrom({
     `saved-places:${user?.id ?? ""}:${open}`,
   );
   const mine = (saved.data ?? []).filter((p) => p.city_slug === city);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const isCurrent = (p: SavedPlace) =>
+    p.kind === "locality"
+      ? p.locality_slug === current.from_locality
+      : p.kind === "landmark"
+        ? p.landmark_slug === current.from_landmark
+        : p.lat === current.from_lat && p.lng === current.from_lng;
+  const alreadySaved = mine.some(isCurrent);
+
+  const saveCurrent = async () => {
+    setSaving(true);
+    setSaveError(null);
+    const r = await withAuth((client) =>
+      savePlace({
+        client,
+        body: {
+          city_slug: city,
+          label: (fromName ?? "").trim().slice(0, 80),
+          locality_slug: current.from_locality ?? null,
+          landmark_slug: current.from_landmark ?? null,
+          lat: current.from_lat ?? null,
+          lng: current.from_lng ?? null,
+        },
+      }),
+    );
+    setSaving(false);
+    if (r?.data) saved.reload();
+    else if (r) setSaveError(errorMessage(locale, problemCode(r.error)));
+  };
 
   useEffect(() => {
     const text = q.trim();
@@ -131,6 +166,24 @@ export function DistanceFrom({
               {fromName}
             </Txt>
           </Txt>
+          {user && !saved.loading && !alreadySaved && (
+            <Pressable
+              accessibilityRole="button"
+              disabled={saving}
+              onPress={() => void saveCurrent()}
+              style={s.save}
+              testID="distance-from-save"
+            >
+              <Txt size="small" weight="semibold" style={{ textDecorationLine: "underline" }}>
+                {tr("distFrom.save")}
+              </Txt>
+            </Pressable>
+          )}
+          {user && alreadySaved && (
+            <Txt size="small" tone="muted" testID="distance-from-saved">
+              {tr("distFrom.saved")}
+            </Txt>
+          )}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={tr("distFrom.remove")}
@@ -157,6 +210,11 @@ export function DistanceFrom({
             </Txt>
           </Txt>
         </Pressable>
+      )}
+      {saveError && (
+        <Txt size="small" tone="danger" accessibilityRole="alert">
+          {saveError}
+        </Txt>
       )}
       <Sheet open={open} onClose={() => setOpen(false)} title={tr("distFrom.label")}>
         <Pressable
@@ -203,6 +261,7 @@ export function DistanceFrom({
           placeholderTextColor={color["ink-subtle"]}
           accessibilityLabel={tr("distFrom.label")}
           style={[font(locale, "regular", "body"), s.input]}
+          testID="distance-from-input"
         />
         {places && places.length === 0 && (
           <Txt size="small" tone="muted">
@@ -215,6 +274,7 @@ export function DistanceFrom({
             accessibilityRole="button"
             onPress={() => void choose(p)}
             style={s.place}
+            testID={`distance-place-${p.kind}-${p.slug ?? "point"}`}
           >
             <Txt weight="semibold">{placeName(locale, p)}</Txt>
             {p.secondary && (
@@ -252,6 +312,7 @@ const s = StyleSheet.create({
   },
   pillAdd: { borderStyle: "dashed", borderColor: color["line-input"], paddingRight: 14 },
   pillSet: { borderColor: color.ink },
+  save: { minHeight: tokens.touchTarget, justifyContent: "center", paddingHorizontal: 6 },
   x: {
     width: tokens.touchTarget,
     height: tokens.touchTarget,
