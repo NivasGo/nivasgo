@@ -152,9 +152,13 @@ export function HelpCentre({
                         <li key={art.slug}>
                           <Link
                             href={`/help/${art.slug}`}
-                            className="flex min-h-11 items-center gap-2 text-ink no-underline hover:underline"
+                            className="flex min-h-11 items-start gap-2 py-2.5 text-ink no-underline hover:underline"
                           >
-                            <Icon name="check" size={16} className="shrink-0 text-ink-subtle" />
+                            <Icon
+                              name="chevron-right"
+                              size={16}
+                              className="mt-1 shrink-0 text-ink-subtle"
+                            />
                             {art.title}
                           </Link>
                         </li>

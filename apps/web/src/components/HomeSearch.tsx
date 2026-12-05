@@ -104,7 +104,7 @@ export function HomeSearch({
           e.preventDefault();
           submit();
         }}
-        className="grid grid-cols-1 gap-3 p-4 md:grid-cols-[1.7fr_1fr_1fr_1fr_auto] md:p-5"
+        className="grid grid-cols-1 gap-3 p-4 md:grid-cols-2 md:p-5 lg:grid-cols-[1.7fr_1fr_1fr_1fr_auto]"
       >
         <Field label={tr("home.search.where")} htmlFor={`${id}-q`}>
           <SearchBox
@@ -161,29 +161,25 @@ export function HomeSearch({
         </Field>
         <button
           type="submit"
-          className="flex min-h-14 items-center justify-center gap-2 rounded-control bg-ink px-6 font-semibold text-surface hover:bg-ink-hover"
+          className="flex min-h-14 items-center justify-center gap-2 rounded-control bg-ink px-6 font-semibold text-surface hover:bg-ink-hover md:col-span-2 lg:col-span-1"
         >
           <Icon name="search" size={18} />
           {tr("search")}
         </button>
       </form>
       {popular.length > 0 && (
-        <p className="flex flex-wrap items-center gap-x-1 border-t border-line px-4 py-2 text-small md:px-5">
-          <span className="mr-1 font-semibold text-ink-muted">{tr("home.popular")}</span>
-          {popular.map((p, i) => (
-            <span key={p.href} className="flex items-center gap-x-1">
-              <Link
-                href={p.href}
-                className="inline-flex min-h-11 items-center text-ink underline-offset-4 hover:underline"
-              >
-                {p.label}
-              </Link>
-              {i < popular.length - 1 && (
-                <span aria-hidden="true" className="text-ink-subtle">
-                  ·
-                </span>
-              )}
-            </span>
+        // One line that scrolls sideways on phones and tablets (wrapped 44px rows left big gaps), wrapping from lg up. No "·"
+        // separators: a wrapped line left one dangling at the end.
+        <p className="flex items-center gap-x-4 overflow-x-auto whitespace-nowrap border-t border-line px-4 py-1 text-small [mask-image:linear-gradient(to_right,black_85%,transparent)] [scrollbar-width:none] md:px-5 lg:flex-wrap lg:overflow-visible lg:whitespace-normal lg:[mask-image:none]">
+          <span className="font-semibold text-ink-muted">{tr("home.popular")}</span>
+          {popular.map((p) => (
+            <Link
+              key={p.href}
+              href={p.href}
+              className="inline-flex min-h-11 shrink-0 items-center text-ink underline-offset-4 hover:underline"
+            >
+              {p.label}
+            </Link>
           ))}
         </p>
       )}
