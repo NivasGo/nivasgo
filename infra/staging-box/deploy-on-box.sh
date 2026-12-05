@@ -1,8 +1,8 @@
 #!/bin/bash
 # Runs ON the staging box, as root, from `pnpm staging:deploy` (scripts/staging-box-deploy.mjs, over SSM Run
 # Command; there is no SSH). Deploys one commit of main:
-#   checkout <sha> -> build images -> migrate + login roles -> start -> wait for health through Caddy ->
-#   seed demo data (no-op once present) -> install the daily backup timer -> prune old images.
+#   checkout <sha> -> build images -> database setup (once) -> migrate + login roles -> start ->
+#   wait for health through Caddy -> seed demo data (no-op once present) -> install the daily backup timer -> prune old images.
 # Prints progress lines only: no secrets, no environment dumps.
 set -euo pipefail
 sha=${1:?commit sha}
@@ -34,6 +34,16 @@ git checkout -q --detach "$sha"
 
 step "build"
 "${compose[@]}" build --pull -q
+
+# Once per database, as the postgres superuser: the migration login (nivasgo_migrator) becomes the owner.
+# Every later deploy migrates as nivasgo_migrator and never uses the superuser password (as on RDS).
+"${compose[@]}" up -d --wait postgres
+owner=$("${compose[@]}" exec -T postgres psql -U postgres -d nivasgo -Atc \
+  "SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname = 'nivasgo'")
+if [ "$owner" != nivasgo_migrator ]; then
+  step "database setup (once): nivasgo_migrator owns the database"
+  "${compose[@]}" run --rm db-setup
+fi
 
 step "migrate, login roles, start"
 "${compose[@]}" up -d --remove-orphans

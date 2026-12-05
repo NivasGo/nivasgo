@@ -91,6 +91,44 @@ class LogAdapter:
         return f"log-{uuid.uuid4()}"
 
 
+def mask_phone(phone: str) -> str:
+    """+919876541234 -> +91XXXXXX1234: enough to tell demo accounts apart, never the full number."""
+    digits = phone.lstrip("+")
+    if len(digits) < 6:
+        return "XXXX"
+    return f"+{digits[:2]}{'X' * (len(digits) - 6)}{digits[-4:]}"
+
+
+MAILPIT_INBOX_ALLOWED_ENVS = ("development", "staging")
+
+
+class MailpitInboxAdapter:
+    """SMS_ADAPTER / WHATSAPP_ADAPTER = "mailpit": every SMS or WhatsApp message becomes an e-mail in Mailpit
+    ("SMS to +91XXXXXX1234: <text>"), so testers on staging can read their codes. Development and staging
+    only: every other APP_ENV refuses to start with it (check_startup_settings), and the adapter refuses too.
+    On the staging box Mailpit is behind Cloudflare Access and basic auth (docs/runbooks/launch-plan.md).
+    Logs carry metadata only, as everywhere."""
+
+    LABELS = {"sms": "SMS", "whatsapp": "WhatsApp"}
+
+    def __init__(self, s: Settings = settings, channel: str = "sms", sink=None):
+        self.s = s
+        self.label = self.LABELS[channel]
+        self.sink = sink or _smtp_send
+
+    def send(self, msg: OutgoingMessage) -> str:
+        if self.s.app_env not in MAILPIT_INBOX_ALLOWED_ENVS:
+            raise RuntimeError("the mailpit adapter is allowed only in development or staging")
+        log.info("notify[mailpit] %s %s to %s template=%s", msg.channel, msg.event_key, mask_address(msg.to),
+                 msg.provider_template_id or msg.kind)
+        first_line = msg.text.strip().splitlines()[0] if msg.text.strip() else msg.event_key
+        return self.sink(self.s, "inbox@nivasgo.local", f"{self.label} to {mask_phone(msg.to)}: {first_line}",
+                         f"{msg.text}\n\n--\n{self.label} to {mask_phone(msg.to)} · {msg.event_key} · "
+                         f"template={msg.provider_template_id or msg.kind} · language={msg.language}\n"
+                         f"Staging inbox (SMS_ADAPTER/WHATSAPP_ADAPTER=mailpit); never production.",
+                         sender="NivasGo staging inbox <inbox@nivasgo.local>")
+
+
 class SmtpEmailAdapter:
     """Email over SMTP: Mailpit locally; SES's SMTP interface also works in production."""
 
@@ -302,8 +340,11 @@ def build_adapters(s: Settings = settings) -> dict[str, Adapter]:
         "gupshup": GupshupProvider(s.gupshup_user_id, s.gupshup_password),
     }
     sms = (log_adapter if s.sms_adapter == "log"
+           else MailpitInboxAdapter(s, "sms") if s.sms_adapter == "mailpit"
            else SmsDltAdapter(providers.get(s.sms_adapter, UnconfiguredSmsProvider()), s))
-    whatsapp = log_adapter if s.whatsapp_adapter == "log" else WhatsAppCloudAdapter(s)
+    whatsapp = (log_adapter if s.whatsapp_adapter == "log"
+                else MailpitInboxAdapter(s, "whatsapp") if s.whatsapp_adapter == "mailpit"
+                else WhatsAppCloudAdapter(s))
     email = {"log": log_adapter, "smtp": SmtpEmailAdapter(s)}.get(s.email_adapter) or SesEmailAdapter(s)
     push = log_adapter if s.push_adapter == "log" else ExpoPushAdapter(s)
     return {"sms_dlt": sms, "whatsapp": whatsapp, "email_ses": email, "push_expo": push}

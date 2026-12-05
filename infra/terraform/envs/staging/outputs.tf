@@ -24,6 +24,10 @@ output "migrate_task_definition" {
   value = module.app.migrate_task_definition
 }
 
+output "db_setup_task_definition" {
+  value = module.app.db_setup_task_definition
+}
+
 output "private_subnet_ids" {
   description = "For `aws ecs run-task` (migrate, sync_templates)."
   value       = module.network.private_subnet_ids

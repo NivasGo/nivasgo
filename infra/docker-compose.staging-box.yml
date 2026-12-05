@@ -37,8 +37,10 @@ x-api-env: &api-env
   CLAMAV_HOST: clamav
   SMTP_HOST: mailpit
   SMTP_PORT: "1025"
-  SMS_ADAPTER: log
-  WHATSAPP_ADAPTER: log
+  # Staging inbox: every SMS and WhatsApp message arrives in Mailpit as an email ("SMS to +91XXXXXX1234: ...").
+  # Refused outside development/staging (app/config.py). Mailpit is reachable only through Cloudflare Access.
+  SMS_ADAPTER: mailpit
+  WHATSAPP_ADAPTER: mailpit
   PUSH_ADAPTER: log
   EMAIL_ADAPTER: smtp
   PAYMENTS_PROVIDER: simulated
@@ -51,9 +53,9 @@ x-api-env: &api-env
   ORIGIN_SHARED_SECRET: ${ORIGIN_SHARED_SECRET:?}
 
 x-owner-db:
-  &owner-db # Migrations, login roles and the seed run as the schema owner (the postgres superuser on the box).
-  DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?}@postgres:5432/nivasgo
-  MIGRATION_DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?}@postgres:5432/nivasgo
+  &owner-db # Migrations, login roles and the seed run as the migration login, the schema owner (never a superuser).
+  DATABASE_URL: postgresql://nivasgo_migrator:${MIGRATOR_DB_PASSWORD:?}@postgres:5432/nivasgo
+  MIGRATION_DATABASE_URL: postgresql://nivasgo_migrator:${MIGRATOR_DB_PASSWORD:?}@postgres:5432/nivasgo
 
 x-api-image: &api-image
   build:
@@ -85,6 +87,17 @@ services:
       interval: 2s
       retries: 60
 
+  db-setup: # ONCE per new database, as the postgres superuser: the migration login owns it (deploy-on-box.sh)
+    <<: *api-image
+    restart: "no"
+    profiles: ["tools"]
+    environment:
+      <<: [*api-env, *owner-db]
+      SETUP_DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?}@postgres:5432/nivasgo
+    command: ["python", "-m", "scripts.db_login_roles", "--setup"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
   migrate:
     <<: *api-image
     restart: "no"
@@ -94,7 +107,7 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
 
-  db-roles: # login users + nivasgo.environment, after every migration (idempotent; scripts/db_login_roles.py)
+  db-roles: # the api and worker login users, after every migration (idempotent; scripts/db_login_roles.py)
     <<: *api-image
     restart: "no"
     environment:

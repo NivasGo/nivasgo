@@ -20,7 +20,7 @@ locals {
   app_tasks = ["api", "worker", "migrate"]
   secret_keys = {
     DATABASE_URL              = { in = ["api", "worker"], tasks = ["api", "worker"], core = true, note = "api: nivasgo_api_login, worker: nivasgo_worker_login (different values), ...@<rds>/nivasgo?sslmode=require" }
-    MIGRATION_DATABASE_URL    = { in = ["api"], tasks = ["migrate"], core = true, note = "schema owner (nivasgo_owner); password from the RDS-managed master secret" }
+    MIGRATION_DATABASE_URL    = { in = ["api"], tasks = ["migrate"], core = true, note = "the migration login nivasgo_migrator (schema owner, never the RDS master); its own random password. Created by the db-setup task" }
     REPORTING_DATABASE_URL    = { in = ["worker"], tasks = [], core = false, note = "nivasgo_report_login, for reporting tools only; never injected into a task" }
     APP_SECRET                = { in = ["api", "worker"], tasks = local.app_tasks, core = true, note = "64+ random chars" }
     JWT_KEYS                  = { in = ["api", "worker"], tasks = local.app_tasks, core = true, note = "kid:secret[,kid:secret], secrets >= 32 chars" }

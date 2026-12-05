@@ -48,6 +48,50 @@ resource "aws_iam_role_policy" "execution_config" {
   policy = data.aws_iam_policy_document.execution_config.json
 }
 
+# --- db-setup execution role: the only role that may read the RDS-managed master secret ----------------
+# Used once per new database (ecs.tf, module.db_setup). The services' execution role never sees it.
+
+resource "aws_iam_role" "db_setup_execution" {
+  name               = "${var.name}-ecs-db-setup-execution"
+  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_assume.json
+}
+
+resource "aws_iam_role_policy_attachment" "db_setup_execution_managed" {
+  role       = aws_iam_role.db_setup_execution.name
+  policy_arn = "arn:${data.aws_partition.current.partition}:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+}
+
+data "aws_iam_policy_document" "db_setup_execution" {
+  statement {
+    sid       = "MigrationUrlAndMasterSecret"
+    actions   = ["secretsmanager:GetSecretValue"]
+    resources = [aws_secretsmanager_secret.this["api"].arn, var.db_master_secret_arn]
+  }
+
+  statement {
+    sid       = "MasterSecretIsEncryptedWithTheDataKey"
+    actions   = ["kms:Decrypt"]
+    resources = [var.db_kms_key_arn]
+    condition {
+      test     = "StringEquals"
+      variable = "kms:ViaService"
+      values   = ["secretsmanager.${var.region}.amazonaws.com"]
+    }
+  }
+
+  statement {
+    sid       = "SettingsOfThisEnvironment"
+    actions   = ["ssm:GetParameters"]
+    resources = ["arn:${data.aws_partition.current.partition}:ssm:${var.region}:${data.aws_caller_identity.current.account_id}:parameter${local.ssm_prefix}/*"]
+  }
+}
+
+resource "aws_iam_role_policy" "db_setup_execution" {
+  name   = "db-setup"
+  role   = aws_iam_role.db_setup_execution.id
+  policy = data.aws_iam_policy_document.db_setup_execution.json
+}
+
 # --- Task roles: what the running code may call in AWS -----------------------------------------------
 
 # API, worker and scheduled jobs: the two S3 buckets (app/storage.py; presigned URLs are signed with this role)
