@@ -999,6 +999,7 @@ export const te: Record<MessageKey, string> = {
   "request.cancelled": "రద్దు చేశారు · {reason}",
   "request.expired": "గడువు ముగిసింది · యజమాని సమయానికి స్పందించలేదు",
   "request.cancel": "అభ్యర్థన రద్దు చేయండి",
+  "request.cancelBooking": "బుకింగ్ రద్దు చేయండి",
   "request.cancelWhy": "ఎందుకు రద్దు చేస్తున్నారు?",
   "request.keep": "అభ్యర్థన ఉంచండి",
   "cancel.found_other": "వేరే చోటు దొరికింది",

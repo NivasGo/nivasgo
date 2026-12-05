@@ -938,6 +938,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `request.cancelled` | Cancelled · {reason} | రద్దు చేశారు · {reason} | |
 | `request.expired` | Expired · the owner did not reply in time | గడువు ముగిసింది · యజమాని సమయానికి స్పందించలేదు | |
 | `request.cancel` | Cancel request | అభ్యర్థన రద్దు చేయండి | |
+| `request.cancelBooking` | Cancel booking | బుకింగ్ రద్దు చేయండి | |
 | `request.cancelWhy` | Why are you cancelling? | ఎందుకు రద్దు చేస్తున్నారు? | |
 | `request.keep` | Keep request | అభ్యర్థన ఉంచండి | |
 | `cancel.found_other` | Found another place | వేరే చోటు దొరికింది | |

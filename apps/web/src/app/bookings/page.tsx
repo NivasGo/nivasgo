@@ -341,7 +341,16 @@ function Detail({ locale, item, disputes }: { locale: Locale; item: Item; disput
       <Disputes locale={locale} item={item} disputes={disputes} />
       {open && (
         <div>
-          <CancelRequestButton kind={item.kind} id={item.id} locale={locale} />
+          <CancelRequestButton
+            kind={item.kind}
+            id={item.id}
+            locale={locale}
+            labelKey={
+              item.kind === "booking" && item.status !== "requested"
+                ? "request.cancelBooking"
+                : "request.cancel"
+            }
+          />
         </div>
       )}
     </section>
@@ -385,7 +394,8 @@ export default async function BookingsPage({
     <PublicShell locale={locale} city={city} tab="bookings" muted>
       <div className="mx-auto flex max-w-[75rem] flex-col gap-4 px-4 py-6 sm:px-6">
         <h1 className="type-h1">{t(locale, "bookingsAndVisits")}</h1>
-        {sent && (
+        {/* Only while the request just sent is still waiting: after the owner replies it is stale. */}
+        {sent && selected?.status === "requested" && (
           <p role="status" className="rounded-card bg-surface-subtle p-3 text-ink-hover">
             {t(locale, "request.sent")}
           </p>

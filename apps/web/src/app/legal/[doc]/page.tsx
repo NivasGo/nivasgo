@@ -54,7 +54,8 @@ export default async function LegalPage({ params }: Props) {
             <a
               href={`#${s.id}`}
               aria-label={t(locale, "legal.sectionLink")}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center text-ink-subtle no-underline opacity-60 hover:opacity-100 print:hidden"
+              // Section link: shown on hover or keyboard focus only (always-on, it read as a stray "#" after every heading).
+              className="hidden min-h-11 min-w-11 items-center justify-center text-ink-subtle no-underline opacity-0 group-hover:opacity-100 focus-visible:opacity-100 print:hidden [@media(hover:hover)]:inline-flex"
             >
               #
             </a>
