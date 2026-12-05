@@ -1,0 +1,59 @@
+# TLS in front of the staging box (infra/docker-compose.staging-box.yml). Cloudflare (SSL Full strict) connects
+# with the Cloudflare Origin CA certificate below. Every site answers 403 unless the request carries
+# X-Origin-Auth = ORIGIN_SHARED_SECRET, which only Cloudflare's Transform Rule adds, so nobody reaches the box
+# around the WAF (the security group already allows only Cloudflare's ranges). Web, admin and the API check the
+# header again themselves.
+{
+	admin off
+	auto_https off
+}
+
+(origin) {
+	tls /certs/origin.pem /certs/origin-key.pem
+	@no_origin not header X-Origin-Auth {$ORIGIN_SHARED_SECRET}
+	respond @no_origin 403
+}
+
+https://{$STAGING_WEB_HOST} {
+	import origin
+	reverse_proxy web:3100
+}
+
+https://{$STAGING_ADMIN_HOST} {
+	import origin
+	reverse_proxy admin:3101
+}
+
+https://{$STAGING_API_HOST} {
+	import origin
+	# The request came through Cloudflare (checked above), so CF-Connecting-IP is the visitor. The API trusts
+	# X-Forwarded-For only from this network (TRUSTED_PROXY_CIDRS) and reads it from the right.
+	reverse_proxy api:8000 {
+		header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
+	}
+}
+
+# Presigned uploads and media (MinIO stands in for S3 on the box; the signature covers the Host header,
+# which Caddy keeps).
+https://{$STAGING_FILES_HOST} {
+	import origin
+	reverse_proxy minio:9000 {
+		header_up -X-Origin-Auth
+	}
+}
+
+# Mailpit: e-mails of the demo accounts. Also behind Cloudflare Access (launch-plan.md).
+https://{$STAGING_MAIL_HOST} {
+	tls /certs/origin.pem /certs/origin-key.pem
+	@no_origin not header X-Origin-Auth {$ORIGIN_SHARED_SECRET}
+	# `route` keeps this order: the origin check before the password (basic_auth would otherwise run first).
+	route {
+		respond @no_origin 403
+		basic_auth {
+			{$MAIL_UI_USER} {$MAIL_UI_PASSWORD_HASH}
+		}
+		reverse_proxy mailpit:8025 {
+			header_up -X-Origin-Auth
+		}
+	}
+}

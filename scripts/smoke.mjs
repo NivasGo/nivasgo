@@ -162,7 +162,8 @@ await check(
   },
 );
 
-if (HTTPS) {
+// SMOKE_NO_HTTP=1 when nothing answers plain HTTP (CI's staging-box job: Cloudflare does the redirect on the box).
+if (HTTPS && process.env.SMOKE_NO_HTTP !== "1") {
   await check("HTTP redirects to HTTPS", async () => {
     for (const base of [WEB, ADMIN, API]) {
       const r = await get(base.replace("https://", "http://") + "/");

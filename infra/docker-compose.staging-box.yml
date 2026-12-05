@@ -1,0 +1,243 @@
+# NivasGo staging on ONE EC2 box (ADR 0030; infra/terraform/envs/staging-box; docs/runbooks/launch-plan.md).
+# Deployed by `pnpm staging:deploy` (scripts/staging-box-deploy.mjs over SSM; infra/staging-box/deploy-on-box.sh).
+# CI runs the same file on a runner with a self-signed certificate (job "Staging box stack").
+#
+#   docker compose -p nivasgo-staging -f infra/docker-compose.staging-box.yml --env-file /opt/nivasgo/staging.env up -d
+#
+# How it differs from infra/docker-compose.railway.yml (local):
+#   - APP_ENV=staging: the API, worker and jobs connect as the least-privilege login users (nivasgo_api_login,
+#     nivasgo_worker_login, created by the `db-roles` step after every migration), never the superuser.
+#   - Only Caddy is published (443), with the Cloudflare Origin CA certificate; every site needs the origin
+#     secret header that Cloudflare adds (infra/staging-box/Caddyfile). Nothing else has a host port.
+#   - Every secret comes from /opt/nivasgo/staging.env on the box (mode 600; `infra/staging-box/new-env.sh`
+#     writes it). Compose refuses to start if one is missing (${VAR:?}).
+#   - Demo data only. MinIO stands in for S3 and Mailpit for e-mail. SMS, WhatsApp and push use the log adapter,
+#     which never copies messages outside development: demo owners log in with e-mail + password (reset via Mailpit).
+#   - Logs: Docker's json-file driver (rotated by /etc/docker/daemon.json), shipped to CloudWatch (180 days) by
+#     the box's CloudWatch agent. Daily pg_dump to S3: infra/staging-box/backup-postgres.sh (systemd timer).
+name: nivasgo-staging
+
+x-api-env: &api-env
+  APP_ENV: staging
+  TOTP_REQUIRED: ${TOTP_REQUIRED:-true}
+  # Caddy, web and admin are on this network; the API reads X-Forwarded-For only from them.
+  TRUSTED_PROXY_CIDRS: 172.30.0.0/24
+  WEB_BASE_URL: https://${STAGING_WEB_HOST:?}
+  S3_ENDPOINT_URL: http://minio:9000
+  S3_PUBLIC_ENDPOINT_URL: https://${STAGING_FILES_HOST:?}
+  S3_REGION: us-east-1
+  S3_PRIVATE_BUCKET: nivasgo-private
+  S3_MEDIA_BUCKET: nivasgo-media
+  MEDIA_PUBLIC_BASE_URL: https://${STAGING_FILES_HOST:?}/nivasgo-media
+  S3_ACCESS_KEY_ID: nivasgo
+  S3_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:?}
+  # MinIO on the box, like local dev: the app creates both buckets and makes media public-read (app/storage.py).
+  S3_AUTO_CREATE_BUCKET: "true"
+  MALWARE_SCANNER: clamav
+  CLAMAV_HOST: clamav
+  SMTP_HOST: mailpit
+  SMTP_PORT: "1025"
+  SMS_ADAPTER: log
+  WHATSAPP_ADAPTER: log
+  PUSH_ADAPTER: log
+  EMAIL_ADAPTER: smtp
+  PAYMENTS_PROVIDER: simulated
+  ALLOW_SIMULATED_PAYMENTS: "true"
+  PAYMENTS_SIMULATED_SECRET: ${PAYMENTS_SIMULATED_SECRET:?}
+  MAPS_PROVIDER: simulated
+  APP_SECRET: ${APP_SECRET:?}
+  JWT_KEYS: ${JWT_KEYS:?}
+  TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:?}
+  ORIGIN_SHARED_SECRET: ${ORIGIN_SHARED_SECRET:?}
+
+x-owner-db:
+  &owner-db # Migrations, login roles and the seed run as the schema owner (the postgres superuser on the box).
+  DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?}@postgres:5432/nivasgo
+  MIGRATION_DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?}@postgres:5432/nivasgo
+
+x-api-image: &api-image
+  build:
+    context: ../apps/api
+  image: nivasgo-api:staging
+  restart: unless-stopped
+  networks: [box]
+
+networks:
+  box:
+    ipam:
+      config: [{ subnet: 172.30.0.0/24 }]
+
+services:
+  postgres:
+    build:
+      context: ./staging-box
+      dockerfile: postgis.Dockerfile
+    image: nivasgo-staging-postgis:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: nivasgo
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes: ["postgres_data:/var/lib/postgresql/data"]
+    networks: [box]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d nivasgo"]
+      interval: 2s
+      retries: 60
+
+  migrate:
+    <<: *api-image
+    restart: "no"
+    environment:
+      <<: [*api-env, *owner-db]
+    command: ["python", "-m", "app.migrate"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  db-roles: # login users + nivasgo.environment, after every migration (idempotent; scripts/db_login_roles.py)
+    <<: *api-image
+    restart: "no"
+    environment:
+      <<: [*api-env, *owner-db]
+      API_DATABASE_URL: postgresql://nivasgo_api_login:${API_DB_PASSWORD:?}@postgres:5432/nivasgo
+      WORKER_DATABASE_URL: postgresql://nivasgo_worker_login:${WORKER_DB_PASSWORD:?}@postgres:5432/nivasgo
+    command: ["python", "-m", "scripts.db_login_roles"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  api:
+    <<: *api-image
+    environment:
+      <<: *api-env
+      DATABASE_URL: postgresql://nivasgo_api_login:${API_DB_PASSWORD:?}@postgres:5432/nivasgo
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
+    depends_on:
+      db-roles: { condition: service_completed_successfully }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/v1/health', timeout=2)",
+        ]
+      interval: 5s
+      retries: 40
+
+  worker:
+    <<: *api-image
+    environment:
+      <<: *api-env
+      DATABASE_URL: postgresql://nivasgo_worker_login:${WORKER_DB_PASSWORD:?}@postgres:5432/nivasgo
+      LOOP: "1"
+    command: ["python", "-m", "jobs.send_outbox"]
+    depends_on:
+      db-roles: { condition: service_completed_successfully }
+      clamav: { condition: service_started }
+
+  clamav:
+    image: clamav/clamav-debian:1.5.5
+    restart: unless-stopped
+    networks: [box]
+    environment:
+      FRESHCLAM_CHECKS: "1"
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 10s
+      retries: 60
+      start_period: 60s
+
+  minio:
+    image: cgr.dev/chainguard/minio@sha256:fdbc0d5b977a24ad86a8525f49c6bec64fe869742f92b9009957e67f80729ae4
+    restart: unless-stopped
+    user: "0:0"
+    command: ["server", "/data"]
+    networks: [box]
+    environment:
+      MINIO_ROOT_USER: nivasgo
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?}
+    volumes: ["minio_data:/data"]
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    restart: unless-stopped
+    networks: [box]
+
+  seed: # demo data; a no-op once it exists. deploy-on-box.sh runs it after the stack is healthy.
+    <<: *api-image
+    restart: "no"
+    profiles: ["tools"]
+    environment:
+      <<: [*api-env, *owner-db]
+      S3_PUBLIC_ENDPOINT_URL: http://minio:9000 # the seed uploads from inside Docker
+      SEED_PHOTOS_DIR: /photos
+    command: ["python", "-m", "scripts.seed"]
+    volumes: ["../docs/design/photos:/photos:ro"]
+    depends_on:
+      api: { condition: service_healthy }
+      clamav: { condition: service_healthy }
+
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+    image: nivasgo-web:staging
+    restart: unless-stopped
+    networks: [box]
+    environment:
+      APP_ENV: staging
+      API_URL: http://api:8000
+      SITE_URL: https://${STAGING_WEB_HOST:?}
+      MAPS_PROVIDER: ""
+      S3_PUBLIC_ENDPOINT_URL: https://${STAGING_FILES_HOST:?}
+      MEDIA_PUBLIC_BASE_URL: https://${STAGING_FILES_HOST:?}/nivasgo-media
+      ORIGIN_SHARED_SECRET: ${ORIGIN_SHARED_SECRET:?}
+    read_only: true
+    tmpfs: ["/tmp"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  admin:
+    build:
+      context: ..
+      dockerfile: apps/admin/Dockerfile
+    image: nivasgo-admin:staging
+    restart: unless-stopped
+    networks: [box]
+    environment:
+      APP_ENV: staging
+      API_URL: http://api:8000
+      SITE_URL: https://${STAGING_ADMIN_HOST:?}
+      WEB_BASE_URL: https://${STAGING_WEB_HOST:?}
+      S3_PUBLIC_ENDPOINT_URL: https://${STAGING_FILES_HOST:?}
+      MEDIA_PUBLIC_BASE_URL: https://${STAGING_FILES_HOST:?}/nivasgo-media
+      ORIGIN_SHARED_SECRET: ${ORIGIN_SHARED_SECRET:?}
+    read_only: true
+    tmpfs: ["/tmp"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    networks: [box]
+    ports: ["${HTTPS_PORT:-443}:443"]
+    environment:
+      STAGING_WEB_HOST: ${STAGING_WEB_HOST:?}
+      STAGING_ADMIN_HOST: ${STAGING_ADMIN_HOST:?}
+      STAGING_API_HOST: ${STAGING_API_HOST:?}
+      STAGING_FILES_HOST: ${STAGING_FILES_HOST:?}
+      STAGING_MAIL_HOST: ${STAGING_MAIL_HOST:?}
+      ORIGIN_SHARED_SECRET: ${ORIGIN_SHARED_SECRET:?}
+      MAIL_UI_USER: ${MAIL_UI_USER:?}
+      MAIL_UI_PASSWORD_HASH: ${MAIL_UI_PASSWORD_HASH:?}
+    volumes:
+      - ./staging-box/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${TLS_DIR:-/opt/nivasgo/tls}:/certs:ro
+      - caddy_data:/data
+    depends_on: [web, admin, api, minio, mailpit]
+
+volumes:
+  postgres_data:
+  minio_data:
+  caddy_data:

@@ -28,15 +28,53 @@ document ever goes on it.
 - [ ] Check the box: `cloud-init status` says done; `docker compose version` works;
       `systemctl status unattended-upgrades amazon-cloudwatch-agent` shows both active; log streams appear in
       CloudWatch.
-- [ ] **Deploy the stack on the box.**
-  - Use `APP_ENV=staging`, login roles (not the postgres superuser, `database-roles.md`),
-    `ORIGIN_SHARED_SECRET` and TLS on 443 with a Cloudflare Origin CA certificate.
-  - Put the secrets in `/opt/nivasgo/staging.env` (mode 600, root only). They never go in git or in user data.
-  - The compose overlay for this (`infra/docker-compose.staging-box.yml`) comes in a **follow-up PR**.
-    Until it is merged the box is ready, but no stack runs on it.
-- [ ] Cloudflare: SSL Full (strict), the staging hostnames proxied, and Cloudflare Access in front of
-      admin-staging and the Mailpit UI.
-- [ ] Seed demo data (`seed:reset`). Demo photos carry `is_demo = true`; that is allowed on staging only.
+- [ ] **Cloudflare:** SSL Full (strict); the staging hostnames proxied (`staging`, `admin-staging`,
+      `api-staging`, `files-staging`, `mail-staging`, set by `envs/staging-box`); Cloudflare Access in front
+      of admin-staging and mail-staging. The zone's Transform Rule adds `X-Origin-Auth` (go-live-config.md,
+      "Origin secret").
+- [ ] **One-time setup on the box** (Session Manager: `tofu output shell`; never `send-command`, whose output
+      AWS keeps):
+  - **Origin certificate.** Cloudflare, SSL/TLS, Origin Server: create a certificate for the five staging
+    hostnames. Put it in `/opt/nivasgo/tls/origin.pem` and the key in `/opt/nivasgo/tls/origin-key.pem`
+    (`chmod 600` on the key, directory 700).
+  - **Secrets.** Write the zone's origin secret to a temporary root-only file. Then run
+    `sudo bash /opt/nivasgo/src/infra/staging-box/new-env.sh <domain> <that file> <tofu output backup_bucket>`
+    and delete the file (clone the repo to `/opt/nivasgo/src` first).
+    - It writes `/opt/nivasgo/staging.env` (mode 600) with random database, MinIO, JWT and TOTP secrets.
+    - It prints the Mailpit password once: keep it in the team password manager.
+- [ ] **Deploy:** `pnpm staging:deploy`, run from a workstation with `STAGING_DOMAIN=<domain>` and the AWS
+      CLI logged in to the staging account. It deploys the current `main` over SSM Run Command; there is no
+      SSH. On the box, `infra/staging-box/deploy-on-box.sh` does the work:
+  - check out the commit and build the images (arm64 on t4g);
+  - migrate, then set the login users (`scripts/db_login_roles.py`; the API and worker never use the
+    superuser);
+  - start the stack and wait until it is healthy through Caddy; check that requests without the origin
+    header get 403;
+  - seed demo data (a no-op once present) and install the daily backup timer.
+  - Then `scripts/smoke.mjs` runs read-only through Cloudflare. Deploy again after every merge to main you
+    want on staging.
+- [ ] **Backups:** after the first night, `aws s3 ls s3://<backup bucket>/postgres/` shows a dump.
+  - The daily pg_dump runs at 02:00 IST and is kept 14 days. The box can write and read dumps but not
+    delete them.
+  - The daily EBS snapshot (02:30 IST, 7 kept) covers the whole disk, MinIO included.
+  - Logs go to CloudWatch `/nivasgo/staging-box` (180 days).
+- [ ] **Logins:** mobile codes are not delivered on staging: the log adapter copies messages only in
+      development. Demo owners and the demo officer have verified e-mails (`owner…@example.com`,
+      `inspector@demo-police.example.gov.in`): use **Forgot password** once, and the reset e-mail arrives in
+      Mailpit. Phone-only demo accounts (the admins, tenants) cannot log in on staging until real SMS keys are
+      set; that is a known gap.
+
+**Staging box: restore the database** (from a Session Manager shell, as root):
+
+```bash
+cd /opt/nivasgo/src && set -a && . /opt/nivasgo/staging.env && set +a
+C="docker compose -p nivasgo-staging -f infra/docker-compose.staging-box.yml --env-file /opt/nivasgo/staging.env"
+docker run --rm --network host amazon/aws-cli:2.43.3 s3 ls "s3://$BACKUP_BUCKET/postgres/" | tail -3
+$C stop api worker web admin
+docker run --rm --network host amazon/aws-cli:2.43.3 s3 cp "s3://$BACKUP_BUCKET/postgres/<file>.dump" - \
+  | $C exec -T postgres pg_restore -U postgres -d nivasgo --clean --if-exists --no-owner
+$C up -d && $C run --rm db-roles
+```
 
 While on the box, staging does **not** exercise ALB, RDS, ECS task roles, Secrets Manager injection, S3
 Object Lock or CloudFront. Those are first tested by the production dress rehearsal below, which is why it
@@ -65,9 +103,9 @@ Create it:
 - [ ] Fill the four secrets (`nivasgo/production/{api,worker,web,admin}`, JSON keys) from files, as in
       `infra/terraform/README.md` "After the first apply". Use the payment gateway's **test-mode** keys for
       now.
-- [ ] Create the database login roles (`database-roles.md`) and set `ALTER DATABASE ... SET nivasgo.environment`.
-- [ ] Build and push the linux/arm64 images (`deploy-and-smoke.md`). Run the migrate task, then start the
-      services.
+- [ ] Build and push the linux/arm64 images (`deploy-and-smoke.md`). Run the migrate task, then the migrate task
+      again with the command `python -m scripts.db_login_roles` (login users and `nivasgo.environment`; the
+      same two calls as step 6 of the rebuild script below). Then start the services.
 - [ ] Confirm the SNS alarm email subscription.
 
 ## Phase 2 — dress rehearsal (before any real user)
@@ -102,15 +140,147 @@ organisation. Write the results in the drill log (`backup-and-restore.md`).
   - Check that the three database alarms (freeable memory, CPU credits, connections) are in OK.
 - [ ] **Logs.** Every log group is kept 180 days. Search the rehearsal's logs for the test phone numbers,
       OTP codes and tokens: there must be no hits.
-- [ ] **Reset before go-live.**
-  - **Database:** drop and recreate the `nivasgo` database, then run the migrations and recreate the login
-    roles (`database-roles.md`). The ledger is append-only, so this is the only way rehearsal payments leave
-    production. AWS Backup recovery points from the rehearsal expire after 35 days; they hold synthetic data
-    only.
-  - **Files:** delete the rehearsal objects in both buckets. Locked `files/` versions disappear when their
-    29-day lock ends.
-  - **Payments:** swap the gateway keys from test mode to live mode in the api and worker secrets, then
-    redeploy.
+
+## Phase 3 — production rebuild (after the rehearsal, at least 2 days before launch)
+
+The ledger is append-only, so rehearsal payments can only leave production with the database. This script
+replaces the database with a new one built from migrations alone. It deletes every snapshot, PITR backup and
+AWS Backup recovery point of the rehearsal database, and puts the **live** gateway keys in place in the same
+step.
+
+Run it from a workstation with:
+
+- the AWS CLI logged in with the production admin (break-glass) role, plus `jq`, OpenTofu and
+  `CLOUDFLARE_API_TOKEN`;
+- `production.tfvars` already holding the **live** `RAZORPAY_KEY_ID` (`rzp_live_…`, `api_settings`);
+- a directory `$KEYS` (mode 700) with two files: `razorpay-key-secret` and `razorpay-webhook-secret`.
+
+It stops on any error; run it again from the top only after reading what failed.
+
+```bash
+#!/bin/bash
+set -euo pipefail
+export AWS_REGION=ap-south-1 AWS_PAGER=""
+NAME=nivasgo-production DB=nivasgo-production-db VAULT=nivasgo-production-db CLUSTER=nivasgo-production
+TF=infra/terraform/envs/production
+KEYS=${KEYS:?directory with the live gateway keys}
+[ "$(stat -c %a "$KEYS")" = 700 ] || { echo "$KEYS must be mode 700"; exit 1; }
+for f in razorpay-key-secret razorpay-webhook-secret; do [ -s "$KEYS/$f" ] || { echo "missing $KEYS/$f"; exit 1; }; done
+grep -q 'RAZORPAY_KEY_ID *= *"rzp_live_' "$TF/production.tfvars" || { echo "set the live RAZORPAY_KEY_ID first"; exit 1; }
+read -r -p "Delete $DB and every rehearsal backup, then rebuild from migrations? Type REBUILD: " ok
+[ "$ok" = REBUILD ]
+umask 077; tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+
+echo "1. Stop everything that writes (scheduled jobs that start in this window fail harmlessly)."
+for s in api worker web admin; do aws ecs update-service --cluster $CLUSTER --service $s --desired-count 0 >/dev/null; done
+aws ecs wait services-stable --cluster $CLUSTER --services api worker web admin
+
+echo "2. Delete the rehearsal database with its automated (PITR) backups, and the restore-drill instances."
+for i in $(aws rds describe-db-instances --output text --query \
+    "DBInstances[?DBInstanceIdentifier=='$DB' || starts_with(DBInstanceIdentifier,'nivasgo-prod-restore')].DBInstanceIdentifier"); do
+  aws rds modify-db-instance --db-instance-identifier "$i" --no-deletion-protection --apply-immediately >/dev/null
+  aws rds wait db-instance-available --db-instance-identifier "$i"
+  aws rds delete-db-instance --db-instance-identifier "$i" --skip-final-snapshot --delete-automated-backups >/dev/null
+  aws rds wait db-instance-deleted --db-instance-identifier "$i"
+done
+for arn in $(aws rds describe-db-instance-automated-backups --output text --query \
+    'DBInstanceAutomatedBackups[].DBInstanceAutomatedBackupsArn'); do
+  aws rds delete-db-instance-automated-backup --db-instance-automated-backups-arn "$arn" >/dev/null
+done
+
+echo "3. Delete manual snapshots and every AWS Backup recovery point (governance lock removed; step 4 restores it)."
+for s in $(aws rds describe-db-snapshots --snapshot-type manual --output text --query 'DBSnapshots[].DBSnapshotIdentifier'); do
+  aws rds delete-db-snapshot --db-snapshot-identifier "$s" >/dev/null
+done
+aws backup delete-backup-vault-lock-configuration --backup-vault-name $VAULT
+for rp in $(aws backup list-recovery-points-by-backup-vault --backup-vault-name $VAULT --output text \
+    --query 'RecoveryPoints[].RecoveryPointArn'); do
+  aws backup delete-recovery-point --backup-vault-name $VAULT --recovery-point-arn "$rp"
+done
+until [ "$(aws backup list-recovery-points-by-backup-vault --backup-vault-name $VAULT --query 'length(RecoveryPoints)')" = 0 ]; do
+  sleep 20
+done
+
+echo "4. New empty database, vault lock back, live RAZORPAY_KEY_ID in SSM. Review the plan: only those may change."
+(cd "$TF" && tofu apply -var-file=production.tfvars)
+
+echo "5. Same step: new login passwords, the new owner URL and the LIVE gateway keys into the api and worker secrets."
+endpoint=$(aws rds describe-db-instances --db-instance-identifier $DB --query 'DBInstances[0].Endpoint.Address' --output text)
+master=$(aws rds describe-db-instances --db-instance-identifier $DB --query 'DBInstances[0].MasterUserSecret.SecretArn' --output text)
+aws secretsmanager get-secret-value --secret-id "$master" --query SecretString --output text > "$tmp/master.json"
+url() { printf 'postgresql://%s:%s@%s:5432/nivasgo?sslmode=require' "$1" "$(jq -rn --arg p "$2" '$p|@uri')" "$endpoint"; }
+export OWNER_URL API_URL_NEW WORKER_URL_NEW KEY_SECRET WEBHOOK_SECRET
+OWNER_URL=$(url nivasgo_owner "$(jq -r .password "$tmp/master.json")")
+API_URL_NEW=$(url nivasgo_api_login "$(openssl rand -hex 24)")
+WORKER_URL_NEW=$(url nivasgo_worker_login "$(openssl rand -hex 24)")
+KEY_SECRET=$(tr -d '\r\n' < "$KEYS/razorpay-key-secret"); WEBHOOK_SECRET=$(tr -d '\r\n' < "$KEYS/razorpay-webhook-secret")
+for c in api worker; do
+  aws secretsmanager get-secret-value --secret-id nivasgo/production/$c --query SecretString --output text > "$tmp/$c.json"
+done
+jq '.DATABASE_URL=env.API_URL_NEW | .MIGRATION_DATABASE_URL=env.OWNER_URL
+    | .RAZORPAY_KEY_SECRET=env.KEY_SECRET | .RAZORPAY_WEBHOOK_SECRET=env.WEBHOOK_SECRET' "$tmp/api.json" > "$tmp/api.new"
+jq '.DATABASE_URL=env.WORKER_URL_NEW
+    | .RAZORPAY_KEY_SECRET=env.KEY_SECRET | .RAZORPAY_WEBHOOK_SECRET=env.WEBHOOK_SECRET' "$tmp/worker.json" > "$tmp/worker.new"
+for c in api worker; do
+  aws secretsmanager put-secret-value --secret-id nivasgo/production/$c --secret-string "file://$tmp/$c.new" >/dev/null
+done
+unset OWNER_URL API_URL_NEW WORKER_URL_NEW KEY_SECRET WEBHOOK_SECRET
+
+echo "6. Migrations only (no seed, no rehearsal data), then the login users (SCRAM verifiers, never text)."
+net=$(aws ecs describe-services --cluster $CLUSTER --services worker --query 'services[0].networkConfiguration' --output json)
+run_migrate() {
+  local arn code
+  arn=$(aws ecs run-task --cluster $CLUSTER --task-definition $NAME-migrate --launch-type FARGATE \
+    --network-configuration "$net" ${1:+--overrides "$1"} --query 'tasks[0].taskArn' --output text)
+  aws ecs wait tasks-stopped --cluster $CLUSTER --tasks "$arn"
+  code=$(aws ecs describe-tasks --cluster $CLUSTER --tasks "$arn" --query 'tasks[0].containers[0].exitCode' --output text)
+  [ "$code" = 0 ] || { echo "migrate task exit $code: read /nivasgo/production/migrate"; exit 1; }
+}
+run_migrate
+run_migrate '{"containerOverrides":[{"name":"migrate","command":["python","-m","scripts.db_login_roles"]}]}'
+
+echo "7. Rehearsal files out of both buckets (locked files/ versions expire when their 29-day lock ends)."
+aws s3 rm s3://nivasgo-private --recursive --only-show-errors
+aws s3 rm s3://nivasgo-media --recursive --only-show-errors
+dist=$(cd "$TF" && tofu output -json s3_buckets | jq -r .media_distribution_id)
+aws cloudfront create-invalidation --distribution-id "$dist" --paths '/*' >/dev/null
+
+echo "8. Start the services (tasks read the new secrets at start)."
+for s in api worker web admin; do
+  aws ecs update-service --cluster $CLUSTER --service $s --desired-count 1 --force-new-deployment >/dev/null
+done
+aws ecs wait services-stable --cluster $CLUSTER --services api worker web admin
+
+echo "9. Nothing of the rehearsal is left."
+[ "$(aws rds describe-db-snapshots --db-instance-identifier $DB --snapshot-type manual --query 'length(DBSnapshots)')" = 0 ]
+[ "$(aws rds describe-db-instance-automated-backups --query "length(DBInstanceAutomatedBackups[?DBInstanceIdentifier=='$DB' && Status=='retained'])")" = 0 ]
+[ "$(aws backup describe-backup-vault --backup-vault-name $VAULT --query 'Locked')" = true ]
+echo "Rebuilt from migrations with live gateway keys. Next: the read-only smoke."
+```
+
+Then create the two platform_admin accounts (`scripts.bootstrap --admin`, go-live-config.md item 15). They
+are the first real users, and the smoke below needs one of them.
+
+## Phase 4 — read-only smoke (at least 2 days before launch)
+
+Nothing here writes or pays: no booking, no payment, no message to anyone but the person logging in.
+
+```bash
+API_URL=https://api.<domain> WEB_URL=https://<domain> ADMIN_URL=https://admin.<domain> \
+  SMOKE_ENV=production node scripts/smoke.mjs
+```
+
+- [ ] `scripts/smoke.mjs` passes. It checks:
+  - **Pages:** home and login, with CSP and security headers; robots.txt; HTTP→HTTPS.
+  - **Search:** public listings carry no personal data or coordinates (empty on a fresh database: that is
+    expected).
+  - **Refusals:** protected endpoints answer 401, and unknown paths answer 404 without a stack trace.
+- [ ] **Login:** a platform_admin signs in to the admin console with their mobile code (the real SMS
+      arrives) and TOTP, sees the dashboard, then signs out.
+- [ ] **Search in the browser:** on the web app, Hyderabad and Vijayawada searches render (empty or with
+      onboarded properties) and the map loads.
+- [ ] **No payments:** the gateway dashboard shows no live transactions since the rebuild.
+- [ ] Written in the drill log with the date. If it is less than 2 days before launch, move the launch.
 
 **Go/no-go (Srini):** every box above is ticked and the drill log is written. Only then is the first real
 owner onboarded.

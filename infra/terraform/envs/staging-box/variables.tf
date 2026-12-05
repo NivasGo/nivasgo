@@ -55,3 +55,9 @@ variable "hostnames" {
   description = "Staging hostnames (web, admin, api, files, mail) proxied by Cloudflare to the box."
   type        = list(string)
 }
+
+variable "backup_retention_days" {
+  description = "Days the daily pg_dump backups are kept in S3."
+  type        = number
+  default     = 14
+}
