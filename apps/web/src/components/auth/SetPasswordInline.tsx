@@ -26,7 +26,7 @@ export function SetPasswordInline({ locale, last4 }: { locale: Locale; last4: st
   }
   return (
     <form
-      className="flex flex-col gap-3 border-t border-line pt-4"
+      className="flex flex-col gap-3 border-t border-line pt-4 [&>*]:max-w-[30rem]"
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
