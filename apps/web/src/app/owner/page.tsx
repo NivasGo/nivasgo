@@ -6,6 +6,7 @@ import {
   type WaitlistCount,
 } from "@nivasgo/api-client";
 import {
+  badgeReasonText,
   formatDate,
   formatDayMonth,
   formatPaise,
@@ -138,10 +139,14 @@ export default async function OwnerDashboard() {
               label={t(locale, "oc.kpi.pending")}
               value={formatPaise(d.pending_rent_paise)}
               tone={d.pending_rent_paise ? "warn" : undefined}
-              detail={t(locale, "oc.kpi.pendingDetail", {
-                count: d.residents_with_pending,
-                due: formatPaise(d.rent_due_this_month_paise),
-              })}
+              detail={t(
+                locale,
+                d.residents_with_pending === 1 ? "oc.kpi.pendingDetailOne" : "oc.kpi.pendingDetail",
+                {
+                  count: d.residents_with_pending,
+                  due: formatPaise(d.rent_due_this_month_paise),
+                },
+              )}
             />
             <Kpi
               label={t(locale, "oc.kpi.badge")}
@@ -149,7 +154,15 @@ export default async function OwnerDashboard() {
               tone={d.verified ? "ok" : "warn"}
               detail={
                 d.verified ? undefined : (
-                  <Link href="/owner/compliance">{t(locale, "oc.badge.fix")}</Link>
+                  <>
+                    {/* Always give the reason: the first one, then the compliance page for the rest. */}
+                    {d.badge_reasons[0] && (
+                      <span className="block text-ink">
+                        {badgeReasonText(locale, d.badge_reasons[0])}
+                      </span>
+                    )}
+                    <Link href="/owner/compliance">{t(locale, "oc.badge.fix")}</Link>
+                  </>
                 )
               }
             />

@@ -1,5 +1,5 @@
 import { compliance, type DocumentStatus } from "@nivasgo/api-client";
-import { formatDayMonth, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { badgeReasonText, formatDayMonth, t } from "@nivasgo/i18n";
 import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -21,18 +21,6 @@ const TONE: Record<DocumentStatus["status"], string> = {
   expired: "text-danger",
   missing: "text-danger",
 };
-
-/** Turns a badge reason code ("fire_noc:expired", "cctv:2_not_working") into a sentence. */
-function reasonText(locale: Locale, reason: string): string {
-  const [what = "", why = ""] = reason.split(":");
-  if (what === "cctv") {
-    if (why === "never_checked") return t(locale, "oc.comp.why.neverChecked");
-    if (why === "check_overdue") return t(locale, "oc.comp.why.overdue");
-    const n = Number(why.split("_")[0]);
-    return t(locale, "oc.comp.why.notWorking", { count: Number.isFinite(n) ? n : 0 });
-  }
-  return `${t(locale, `check.${what}` as MessageKey)} · ${t(locale, `comp.${why}` as MessageKey)}`;
-}
 
 /** Documents, the weekly CCTV check and the police register (docs/design/screens/owner/Compliance.dc.html). */
 export default async function CompliancePage() {
@@ -61,7 +49,7 @@ export default async function CompliancePage() {
               {data.badge && data.badge.reasons.length > 0 && (
                 <ul className="mt-1 list-disc ps-5">
                   {data.badge.reasons.map((r) => (
-                    <li key={r}>{reasonText(locale, r)}</li>
+                    <li key={r}>{badgeReasonText(locale, r)}</li>
                   ))}
                 </ul>
               )}

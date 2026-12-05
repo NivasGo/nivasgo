@@ -65,6 +65,26 @@ async function client() {
   return sessionClient(WEB_SESSION);
 }
 
+/**
+ * "Add this month's rent": the API adds one rent charge per current resident who has none for the month
+ * (safe to repeat). The result says how many were added, so a repeat can say "December rent already added".
+ */
+export async function runBillingAction(
+  period: string,
+  operatorId: string,
+): Promise<OpResult<{ period: string; created: number }>> {
+  const c = await client();
+  if (!c) return { ok: false, code: "unauthenticated" };
+  const { data, error } = await runBilling({
+    client: c,
+    body: { period },
+    headers: { "x-operator-id": operatorId },
+  });
+  if (!data) return fail(error);
+  revalidatePath("/owner", "layout");
+  return { ok: true, data: { period: data.period, created: data.charges_created } };
+}
+
 /** Step 1 of an upload: a presigned PUT for the browser (file goes straight to storage). */
 export async function createUploadAction(input: {
   purpose: Purpose;

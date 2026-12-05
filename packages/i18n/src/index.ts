@@ -159,6 +159,14 @@ export function formatMonth(d: string): string {
   }).format(new Date(`${d.slice(0, 10)}T12:00:00+05:30`));
 }
 
+/** "December" / "డిసెంబర్" from a billing period "YYYY-MM" (or a "YYYY-MM-DD" month start). */
+export function formatMonthName(locale: Locale, period: string): string {
+  return new Intl.DateTimeFormat(locale === "te" ? "te-IN" : "en-IN", {
+    timeZone: IST,
+    month: "long",
+  }).format(new Date(`${period.slice(0, 7)}-15T12:00:00+05:30`));
+}
+
 /** "10:30 PM" from an "HH:MM[:SS]" wall-clock time (already local, no timezone shift). */
 export function formatClock(hhmm: string): string {
   const [h = 0, m = 0] = hhmm.split(":").map(Number);
@@ -178,6 +186,40 @@ export function formatPhone(phone: string): string {
 }
 
 /** Joins words with commas and "&" before the last ("a, b & c"). */
+/**
+ * A Safe Stay badge reason code (the API's `reasons`) as a sentence: "fire_noc:expired" → "Fire safety NOC ·
+ * Expired", "cctv:2_not_working", "police_verification:8_not_verified". One wording for web and the app.
+ */
+export function badgeReasonText(locale: Locale, reason: string): string {
+  const [what = "", why = ""] = reason.split(":");
+  const n = Number(why.split("_")[0]);
+  const count = Number.isFinite(n) ? n : 0;
+  if (what === "cctv") {
+    if (why === "never_checked") return t(locale, "oc.comp.why.neverChecked");
+    if (why === "check_overdue") return t(locale, "oc.comp.why.overdue");
+    return t(locale, "oc.comp.why.notWorking", { count });
+  }
+  if (what === "police_verification")
+    return count === 1
+      ? t(locale, "oc.comp.why.policeOne")
+      : t(locale, "oc.comp.why.police", { count });
+  return `${t(locale, `check.${what}` as MessageKey)} · ${t(locale, `comp.${why}` as MessageKey)}`;
+}
+
+/**
+ * Which floor(s) a room type is on: "Ground floor", "Floor 1", "Floors 1 and 2" (0 = ground). Shown when two
+ * room types read the same but differ in rent, so people can tell them apart.
+ */
+export function floorText(locale: Locale, floors: number[]): string {
+  const sorted = [...new Set(floors)].sort((a, b) => a - b);
+  if (sorted.length === 1) {
+    const n = sorted[0] ?? 0;
+    return n === 0 ? t(locale, "room.floorGround") : t(locale, "room.floorN", { n });
+  }
+  const names = sorted.map((n) => (n === 0 ? t(locale, "room.groundShort") : String(n)));
+  return t(locale, "room.floorsList", { list: listText(locale, names) });
+}
+
 export function listText(locale: Locale, items: string[]): string {
   if (items.length <= 1) return items.join("");
   return t(locale, "card.and", {

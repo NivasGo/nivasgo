@@ -144,4 +144,28 @@ describe("listing helpers", () => {
     expect(formatDayMonth("2026-12-15", now)).toBe("15 Dec");
     expect(formatDayMonth("2027-01-04", now)).toBe("4 Jan 2027");
   });
+  it("names the billing month in the reader's language", async () => {
+    const { formatMonthName } = await import("../src/index");
+    expect(formatMonthName("en", "2026-12")).toBe("December");
+    expect(formatMonthName("te", "2026-12")).toBe("డిసెంబర్");
+    expect(t("en", "oc.pay.alreadyBilled", { month: formatMonthName("en", "2026-12") })).toBe(
+      "December rent already added.",
+    );
+  });
+  it("says which floor a room type is on, and why a Safe Stay badge is not active", async () => {
+    const { floorText, badgeReasonText } = await import("../src/index");
+    expect(floorText("en", [1])).toBe("Floor 1");
+    expect(floorText("en", [0])).toBe("Ground floor");
+    expect(floorText("en", [2, 1, 2])).toBe("Floors 1 & 2");
+    expect(floorText("te", [1])).toBe("1వ అంతస్తు");
+    expect(badgeReasonText("en", "police_verification:8_not_verified")).toBe(
+      "Police verification not done for 8 current residents.",
+    );
+    expect(badgeReasonText("en", "police_verification:1_not_verified")).toBe(
+      "Police verification not done for 1 current resident.",
+    );
+    expect(badgeReasonText("en", "cctv:check_overdue")).toBe(
+      "The last CCTV check is more than 7 days old.",
+    );
+  });
 });

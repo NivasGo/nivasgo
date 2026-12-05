@@ -1,5 +1,5 @@
 import { compliance, type ComplianceStatus } from "@nivasgo/api-client";
-import { errorMessage, formatDate, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { badgeReasonText, errorMessage, formatDate, type MessageKey } from "@nivasgo/i18n";
 import * as ImagePicker from "expo-image-picker";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
@@ -10,18 +10,6 @@ import { useOwner } from "@/owner";
 import { Field, Note, QueueBanner, Screen, s } from "@/screen";
 import { useSession } from "@/session";
 import { Button, StateView, Txt } from "@/ui";
-
-/** "police_registration:missing" → "Police registration · Missing" (same wording as the web console). */
-function reasonText(locale: Locale, reason: string): string {
-  const [what = "", why = ""] = reason.split(":");
-  if (what === "cctv") {
-    if (why === "never_checked") return t(locale, "oc.comp.why.neverChecked");
-    if (why === "check_overdue") return t(locale, "oc.comp.why.overdue");
-    const n = Number(why.split("_")[0]);
-    return t(locale, "oc.comp.why.notWorking", { count: Number.isFinite(n) ? n : 0 });
-  }
-  return `${t(locale, `check.${what}` as MessageKey)} · ${t(locale, `comp.${why}` as MessageKey)}`;
-}
 
 /**
  * Compliance for the chosen PG (documents and the Safe Stay badge, with the reason when something is
@@ -118,7 +106,7 @@ export default function Compliance() {
           </Txt>
           {(c.badge?.reasons ?? []).map((r) => (
             <Txt key={r} size="small" tone="warn">
-              {reasonText(locale, r)}
+              {badgeReasonText(locale, r)}
             </Txt>
           ))}
           {c.documents.map((doc) => (
