@@ -150,6 +150,8 @@ env:
     visible:
       id: distance-place-locality-madhapur
     timeout: 30000
+# Close the keyboard first: a tap while it closes lands on a row that is still moving.
+- hideKeyboard
 - tapOn:
     id: distance-place-locality-madhapur
 - extendedWaitUntil:
