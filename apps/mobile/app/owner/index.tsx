@@ -174,10 +174,13 @@ export default function OwnerToday() {
             <Kpi
               label={tr("oc.kpi.pending")}
               value={formatPaise(d.pending_rent_paise)}
-              detail={tr("oc.kpi.pendingDetail", {
-                count: d.residents_with_pending,
-                due: formatPaise(d.rent_due_this_month_paise),
-              })}
+              detail={tr(
+                d.residents_with_pending === 1 ? "oc.kpi.pendingDetailOne" : "oc.kpi.pendingDetail",
+                {
+                  count: d.residents_with_pending,
+                  due: formatPaise(d.rent_due_this_month_paise),
+                },
+              )}
             />
           </View>
           <View style={s.card}>
