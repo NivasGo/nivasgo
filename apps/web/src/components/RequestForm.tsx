@@ -407,7 +407,8 @@ export function RequestForm(p: Props) {
             >
               {bookable.map((r, i) => (
                 <option key={i} value={i}>
-                  {roomTypeText(locale, r)} · {formatPaise(r.rent_paise)}
+                  {/* Price first: on a phone the select cuts the end of the line. */}
+                  {formatPaise(r.rent_paise)} · {roomTypeText(locale, r)}
                 </option>
               ))}
             </select>

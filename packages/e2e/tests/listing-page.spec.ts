@@ -21,7 +21,12 @@ test("choosing a room updates the panel; the cost box adds up", async ({ page })
   await openListing(page, "Sri Sai Ladies Hostel");
   await expect(page.getByText(en("listing.bedsUpdated.today")).first()).toBeVisible();
 
-  const cards = page.locator("#rooms li");
+  // A full room has no Select button (it shows "Full" and Notify me): only bookable rooms are choices.
+  const selectButton = page.getByRole("button", { name: /^(Select|Selected)$/ });
+  const full = page.locator("#rooms li").filter({ hasNot: selectButton });
+  for (const card of await full.all())
+    await expect(card.getByText(en("room.fullTag"))).toBeVisible();
+  const cards = page.locator("#rooms li").filter({ has: selectButton });
   const count = await cards.count();
   expect(count).toBeGreaterThan(1);
   const panel = page.getByRole("complementary", { name: en("listing.bookCard") });

@@ -84,7 +84,10 @@ export function ReviewItem({ locale, r }: { locale: Locale; r: PublicReview }) {
         {t(locale, r.still_living_there ? "review.livingFor" : "review.stayed", {
           months: r.stayed_months,
         })}{" "}
-        · {month} · <span className="text-accent">★</span> {oneDecimal(r.overall)}
+        · {month}{" "}
+        <span className="whitespace-nowrap">
+          · <span className="text-accent">★</span> {oneDecimal(r.overall)}
+        </span>
       </p>
       <p className="leading-relaxed">{r.body}</p>
       {r.photos.length > 0 && (

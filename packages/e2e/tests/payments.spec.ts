@@ -134,14 +134,14 @@ test("a failed payment takes nothing and can be tried again", async ({ browser }
     tenant.getByRole("button", { name: /^Pay ₹[\d,]+ booking amount$/ }).first(),
   ).toBeVisible();
 
-  // Clean up: the tenant cancels, which releases the held bed.
+  // Clean up: the tenant cancels (an accepted booking says "Cancel booking"), which releases the held bed.
   await tenant
-    .getByRole("button", { name: en("request.cancel") })
+    .getByRole("button", { name: en("request.cancelBooking") })
     .first()
     .click();
   await tenant
     .getByRole("dialog")
-    .getByRole("button", { name: en("request.cancel") })
+    .getByRole("button", { name: en("request.cancelBooking") })
     .click();
   await expect(tenant.getByRole("button", { name: /^Pay ₹[\d,]+ booking amount$/ })).toHaveCount(0);
 });

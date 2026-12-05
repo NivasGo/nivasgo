@@ -226,20 +226,26 @@ function SchematicMap({
   const W = 800;
   const H = Math.round((height / 320) * 400);
   const pts = [...pins, ...circles];
-  // Pad by the largest circle so it fits; at least ~1 km around pins.
-  const pad = Math.max(0.01, ...circles.map((c) => (c.radiusM / 111_320) * 2.2));
+  // Pad by the largest circle so it fits with a margin (a lone circle fills ~80% of the height); at least
+  // ~1 km around pins.
+  const pad = Math.max(pins.length ? 0.01 : 0, ...circles.map((c) => (c.radiusM / 111_320) * 1.25));
   const lats = pts.map((p) => p.lat);
   const lngs = pts.map((p) => p.lng);
   const minLat = Math.min(...lats, Infinity) - pad;
   const maxLat = Math.max(...lats, -Infinity) + pad;
   const minLng = Math.min(...lngs, Infinity) - pad;
   const maxLng = Math.max(...lngs, -Infinity) + pad;
+  // One scale for both axes (metres → px), centred: separate x/y scales stretched a circle taller than the box.
+  const midLat = pts.length ? (minLat + maxLat) / 2 : 0;
+  const cosLat = Math.cos(midLat * (Math.PI / 180));
+  const spanX = (maxLng - minLng) * 111_320 * cosLat;
+  const spanY = (maxLat - minLat) * 111_320;
+  const pxPerMetre = Math.min((W - 80) / (spanX || 1), (H - 80) / (spanY || 1));
   const sx = (lng: number) =>
-    pts.length ? ((lng - minLng) / (maxLng - minLng || 1)) * (W - 80) + 40 : W / 2;
+    pts.length ? W / 2 + (lng - (minLng + maxLng) / 2) * 111_320 * cosLat * pxPerMetre : W / 2;
   const sy = (lat: number) =>
-    pts.length ? H - (((lat - minLat) / (maxLat - minLat || 1)) * (H - 80) + 40) : H / 2;
-  const metresPerUnit =
-    ((maxLng - minLng) * 111_320 * Math.cos(((minLat + maxLat) / 2) * (Math.PI / 180))) / (W - 80);
+    pts.length ? H / 2 - (lat - (minLat + maxLat) / 2) * 111_320 * pxPerMetre : H / 2;
+  const metresPerUnit = 1 / pxPerMetre;
   return (
     <svg
       role="img"

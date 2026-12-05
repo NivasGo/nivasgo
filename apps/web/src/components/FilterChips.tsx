@@ -41,7 +41,7 @@ export function FilterChips({ query, locale, near, view }: Props) {
     <div
       role="group"
       aria-label={tr("chip.label")}
-      className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] md:flex-wrap md:overflow-visible"
+      className="flex gap-2 overflow-x-auto pb-1 pr-8 [scrollbar-width:none] md:flex-wrap md:overflow-visible md:pr-0 [mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)] md:[mask-image:none]"
     >
       <Chip
         label={query.kind ? tr(`kind.${query.kind}`) : tr("filters.type")}

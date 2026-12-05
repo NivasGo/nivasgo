@@ -378,7 +378,8 @@ export function ChannelChoice({
 
 /** "+91 XXXXX X1234": enough to recognise the number, without showing it in full. */
 export function maskedPhone(last4: string): string {
-  return `+91 XXXXX X${last4}`;
+  // Non-breaking spaces: the number never breaks across two lines.
+  return ["+91", "XXXXX", `X${last4}`].join(String.fromCharCode(0xa0));
 }
 
 /** A hint, never a blocking meter: the server applies the real rules (length, common, personal). */

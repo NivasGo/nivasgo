@@ -36,7 +36,10 @@ export type IconName =
   | "drumstick"
   | "calendar"
   | "wallet"
-  | "door";
+  | "door"
+  | "phone"
+  | "chevron-right"
+  | "chevron-down";
 
 const PATHS: Record<IconName, ReactNode> = {
   all: <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />,
@@ -129,6 +132,11 @@ const PATHS: Record<IconName, ReactNode> = {
     </>
   ),
   check: <path d="m5 12 4.5 4.5L19 7" />,
+  phone: (
+    <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" />
+  ),
+  "chevron-right": <path d="m9 6 6 6-6 6" />,
+  "chevron-down": <path d="m6 9 6 6 6-6" />,
   alert: <path d="M12 3 2 20h20L12 3Zm0 7v4m0 3.5v.01" />,
   leaf: <path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15H5Zm0 0 8-8" />,
   drumstick: (

@@ -88,14 +88,15 @@ export function ActiveFilters({
     <div
       role="group"
       aria-label={tr("filters.active")}
-      className="flex flex-wrap items-center gap-2"
+      // Phones: one sideways-scrolling line (a wrapped "Clear all" sat alone on its own line), wrapping from md up.
+      className="flex items-center gap-2 overflow-x-auto pr-8 [scrollbar-width:none] md:flex-wrap md:overflow-visible md:pr-0 [mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)] md:[mask-image:none]"
     >
       {chips.map((c) => (
         <Link
           key={c.href + c.label}
           href={c.href}
           aria-label={tr("filters.remove", { filter: c.label })}
-          className="flex h-11 items-center gap-1.5 rounded-chip border border-line-input md:h-9 bg-surface pl-3.5 pr-2.5 text-small font-medium text-ink no-underline hover:bg-surface-subtle"
+          className="flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-chip border border-line-input md:h-9 bg-surface pl-3.5 pr-2.5 text-small font-medium text-ink no-underline hover:bg-surface-subtle"
         >
           {c.label}
           <svg
@@ -113,7 +114,7 @@ export function ActiveFilters({
       ))}
       <Link
         href={searchHref({ city: query.city, sort: query.sort })}
-        className="flex min-h-11 items-center px-2 text-small font-semibold text-ink md:min-h-9"
+        className="flex min-h-11 shrink-0 items-center whitespace-nowrap px-2 text-small font-semibold text-ink md:min-h-9"
       >
         {tr("filters.clear")}
       </Link>
