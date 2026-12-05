@@ -144,4 +144,12 @@ describe("listing helpers", () => {
     expect(formatDayMonth("2026-12-15", now)).toBe("15 Dec");
     expect(formatDayMonth("2027-01-04", now)).toBe("4 Jan 2027");
   });
+  it("names the billing month in the reader's language", async () => {
+    const { formatMonthName } = await import("../src/index");
+    expect(formatMonthName("en", "2026-12")).toBe("December");
+    expect(formatMonthName("te", "2026-12")).toBe("డిసెంబర్");
+    expect(t("en", "oc.pay.alreadyBilled", { month: formatMonthName("en", "2026-12") })).toBe(
+      "December rent already added.",
+    );
+  });
 });

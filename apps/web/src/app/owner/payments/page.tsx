@@ -3,6 +3,7 @@ import { t } from "@nivasgo/i18n";
 import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { BillRunButton } from "@/components/owner/BillRunButton";
 import { OpButton } from "@/components/owner/OpButton";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { PaymentsBoard } from "@/components/owner/PaymentsBoard";
@@ -48,13 +49,7 @@ export default async function PaymentsPage() {
           p ? (
             <span className="flex flex-wrap gap-2">
               {ctx.isOwner && (
-                <OpButton
-                  op={{ op: "bill_run", period, operatorId: p.operator_id }}
-                  label={t(locale, "oc.pay.billRun")}
-                  kind="secondary"
-                  done={t(locale, "oc.pay.billed")}
-                  locale={locale}
-                />
+                <BillRunButton period={period} operatorId={p.operator_id} locale={locale} />
               )}
               {owing > 0 && (
                 <OpButton
