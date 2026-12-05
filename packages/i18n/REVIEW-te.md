@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2074 to review
+## UI strings (packages/i18n/src/te.ts): 2099 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1782,11 +1782,36 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `password.linkSent` | If there's an account, we've sent a link. It works once, for 30 minutes. | ఖాతా ఉంటే, లింక్ పంపాము. ఇది ఒక్కసారి, 30 నిమిషాలు పనిచేస్తుంది. | |
 | `password.resetDone` | Your password is reset. Other devices were logged out. | మీ పాస్‌వర్డ్ రీసెట్ అయింది. ఇతర పరికరాల నుండి లాగ్ అవుట్ చేయబడింది. | |
 | `password.orMobile` | Or log in with a code to your mobile: | లేదా మీ మొబైల్‌కు కోడ్‌తో లాగిన్ అవ్వండి: | |
-| `password.setHelp` | Set a password to log in with your email. You can always log in with a code to your mobile. | మీ ఇమెయిల్‌తో లాగిన్ అవ్వడానికి పాస్‌వర్డ్ సెట్ చేయండి. మీ మొబైల్‌కు కోడ్‌తో ఎప్పుడైనా లాగిన్ అవ్వవచ్చు. | |
+| `password.setHelp` | Set a password to log in with your mobile number (or email) without waiting for a code. You can always log in with a code to your mobile. | కోడ్ కోసం ఎదురుచూడకుండా మీ మొబైల్ నంబర్ (లేదా ఇమెయిల్)తో లాగిన్ అవ్వడానికి పాస్‌వర్డ్ సెట్ చేయండి. మీ మొబైల్‌కు కోడ్‌తో ఎప్పుడైనా లాగిన్ అవ్వవచ్చు. | |
 | `password.changeHelp` | Changing it logs out your other devices. We'll tell you by email and SMS. | దీన్ని మారిస్తే మీ ఇతర పరికరాల నుండి లాగ్ అవుట్ అవుతుంది. ఇమెయిల్ మరియు SMS ద్వారా తెలియజేస్తాము. | |
 | `password.saved` | Password saved. Other devices were logged out. | పాస్‌వర్డ్ సేవ్ అయింది. ఇతర పరికరాల నుండి లాగ్ అవుట్ చేయబడింది. | |
 | `password.useCode` | Use a code to my mobile instead | బదులుగా నా మొబైల్‌కు కోడ్ వాడండి | |
 | `password.useCurrent` | Use my current password instead | బదులుగా నా ప్రస్తుత పాస్‌వర్డ్ వాడండి | |
+| `login.mobilePasswordIncorrect` | Mobile number or password is incorrect | మొబైల్ నంబర్ లేదా పాస్‌వర్డ్ తప్పు | |
+| `login.useCode` | Use a code instead | బదులుగా కోడ్ వాడండి | |
+| `login.usePassword` | Use my password instead | బదులుగా నా పాస్‌వర్డ్ వాడండి | |
+| `login.noPasswordYet` | New here, or no password yet? Use a code instead. | ఇక్కడ కొత్తా, లేదా ఇంకా పాస్‌వర్డ్ లేదా? బదులుగా కోడ్ వాడండి. | |
+| `password.forgotMobileHelp` | Enter your mobile number. If there's an account, we'll send a code to reset your password. | మీ మొబైల్ నంబర్ నమోదు చేయండి. ఖాతా ఉంటే, మీ పాస్‌వర్డ్ రీసెట్ చేయడానికి కోడ్ పంపుతాం. | |
+| `password.resetCodeHelp` | Enter the code we sent to {phone} and choose a new password. Other devices will be logged out. | {phone}కి పంపిన కోడ్ నమోదు చేసి కొత్త పాస్‌వర్డ్ ఎంచుకోండి. ఇతర పరికరాల నుండి లాగ్ అవుట్ అవుతుంది. | |
+| `signup.passwordOptional` | Password (optional) | పాస్‌వర్డ్ (ఐచ్ఛికం) | |
+| `signup.passwordHelpTenant` | Set one to log in with your mobile and password next time, without waiting for a code. You can skip it. | తదుపరిసారి కోడ్ కోసం ఎదురుచూడకుండా మీ మొబైల్, పాస్‌వర్డ్‌తో లాగిన్ అవ్వడానికి ఒకటి పెట్టుకోండి. దీన్ని వదిలేయవచ్చు. | |
+| `signup.passwordHelpOwner` | You'll log in with your mobile (or email) and this password. | మీ మొబైల్ (లేదా ఇమెయిల్), ఈ పాస్‌వర్డ్‌తో లాగిన్ అవుతారు. | |
+| `prompt.password.title` | Set a password to log in faster | వేగంగా లాగిన్ అవ్వడానికి పాస్‌వర్డ్ పెట్టుకోండి | |
+| `prompt.password.text` | Next time, log in with your mobile number and password. No waiting for a code. | తదుపరిసారి మీ మొబైల్ నంబర్, పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి. కోడ్ కోసం ఎదురుచూడక్కర్లేదు. | |
+| `prompt.password.notNow` | Not now | ఇప్పుడు కాదు | |
+| `prompt.password.saved` | Password set. Next time, log in with your mobile number and password. | పాస్‌వర్డ్ పెట్టారు. తదుపరిసారి మీ మొబైల్ నంబర్, పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి. | |
+| `guest.setPasswordTitle` | Set a password to track this request | ఈ అభ్యర్థనను ట్రాక్ చేయడానికి పాస్‌వర్డ్ పెట్టుకోండి | |
+| `guest.setPasswordText` | Then log in with {phone} and your password any time to see replies. | తర్వాత జవాబులు చూడటానికి ఎప్పుడైనా {phone}, మీ పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి. | |
+| `guest.passwordSet` | Password set. Log in with your mobile number and password to track your request. | పాస్‌వర్డ్ పెట్టారు. మీ అభ్యర్థనను ట్రాక్ చేయడానికి మీ మొబైల్ నంబర్, పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి. | |
+| `admin.nav.smsUsage` | SMS sent | పంపిన SMSలు | |
+| `admin.sms.title` | SMS sent per day | రోజువారీ పంపిన SMSలు | |
+| `admin.sms.help` | Each SMS costs {price}. Logging in with a password sends none; codes are for sign-up, resets and as a fallback. | ఒక్కో SMSకి {price} ఖర్చు. పాస్‌వర్డ్‌తో లాగిన్ అయితే ఏదీ పంపదు; కోడ్‌లు సైన్ అప్, రీసెట్, ప్రత్యామ్నాయం కోసం మాత్రమే. | |
+| `admin.sms.total` | {count} SMS in the last {days} days · {cost} | గత {days} రోజుల్లో {count} SMSలు · {cost} | |
+| `admin.sms.message` | Message | సందేశం | |
+| `admin.sms.count` | SMS | SMSలు | |
+| `admin.sms.cost` | Cost | ఖర్చు | |
+| `admin.sms.day` | {day}: {count} SMS · {cost} | {day}: {count} SMSలు · {cost} | |
+| `admin.sms.none` | No SMS sent in the last {days} days. | గత {days} రోజుల్లో SMSలు పంపలేదు. | |
 | `signup.checkEmail` | Check your email | మీ ఇమెయిల్ చూడండి | |
 | `signup.checkEmailText` | We've sent a message to {email}. Open it to verify your email. | {email}కి సందేశం పంపాము. మీ ఇమెయిల్‌ను ధృవీకరించడానికి దాన్ని తెరవండి. | |
 | `signup.continue` | Continue | కొనసాగండి | |

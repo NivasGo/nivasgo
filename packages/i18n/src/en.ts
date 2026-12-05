@@ -1948,12 +1948,43 @@ export const en = {
   "password.resetDone": "Your password is reset. Other devices were logged out.",
   "password.orMobile": "Or log in with a code to your mobile:",
   "password.setHelp":
-    "Set a password to log in with your email. You can always log in with a code to your mobile.",
+    "Set a password to log in with your mobile number (or email) without waiting for a code. You can always log in with a code to your mobile.",
   "password.changeHelp":
     "Changing it logs out your other devices. We'll tell you by email and SMS.",
   "password.saved": "Password saved. Other devices were logged out.",
   "password.useCode": "Use a code to my mobile instead",
   "password.useCurrent": "Use my current password instead",
+  "login.mobilePasswordIncorrect": "Mobile number or password is incorrect",
+  "login.useCode": "Use a code instead",
+  "login.usePassword": "Use my password instead",
+  "login.noPasswordYet": "New here, or no password yet? Use a code instead.",
+  "password.forgotMobileHelp":
+    "Enter your mobile number. If there's an account, we'll send a code to reset your password.",
+  "password.resetCodeHelp":
+    "Enter the code we sent to {phone} and choose a new password. Other devices will be logged out.",
+  "signup.passwordOptional": "Password (optional)",
+  "signup.passwordHelpTenant":
+    "Set one to log in with your mobile and password next time, without waiting for a code. You can skip it.",
+  "signup.passwordHelpOwner": "You'll log in with your mobile (or email) and this password.",
+  "prompt.password.title": "Set a password to log in faster",
+  "prompt.password.text":
+    "Next time, log in with your mobile number and password. No waiting for a code.",
+  "prompt.password.notNow": "Not now",
+  "prompt.password.saved": "Password set. Next time, log in with your mobile number and password.",
+  "guest.setPasswordTitle": "Set a password to track this request",
+  "guest.setPasswordText": "Then log in with {phone} and your password any time to see replies.",
+  "guest.passwordSet":
+    "Password set. Log in with your mobile number and password to track your request.",
+  "admin.nav.smsUsage": "SMS sent",
+  "admin.sms.title": "SMS sent per day",
+  "admin.sms.help":
+    "Each SMS costs {price}. Logging in with a password sends none; codes are for sign-up, resets and as a fallback.",
+  "admin.sms.total": "{count} SMS in the last {days} days · {cost}",
+  "admin.sms.message": "Message",
+  "admin.sms.count": "SMS",
+  "admin.sms.cost": "Cost",
+  "admin.sms.day": "{day}: {count} SMS · {cost}",
+  "admin.sms.none": "No SMS sent in the last {days} days.",
   "signup.checkEmail": "Check your email",
   "signup.checkEmailText": "We've sent a message to {email}. Open it to verify your email.",
   "signup.continue": "Continue",

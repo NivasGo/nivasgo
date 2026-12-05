@@ -75,8 +75,11 @@ type Session = {
     language: Locale;
     profile?: { name: string; email?: string; password?: string };
   }) => Promise<Failure | { finish: Finish } | null>;
-  /** Email + password; anything wrong is "Email or password is incorrect". */
-  passwordLogin: (email: string, password: string) => Promise<Failure | null>;
+  /** Mobile or email + password (no SMS); anything wrong is the same "… or password is incorrect". */
+  passwordLogin: (
+    id: { phone: string } | { email: string },
+    password: string,
+  ) => Promise<Failure | null>;
   finishAccount: (input: {
     token: string;
     name: string;
@@ -277,7 +280,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
               ? {
                   name: profile.name,
                   email: profile.email || null,
-                  password: profile.email ? profile.password || null : null,
+                  password: profile.password || null,
                   purpose: "signup",
                 }
               : null,
@@ -291,11 +294,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         if (data.signup) return { finish: { token: data.signup.signup_token } };
         return { code: "generic" };
       },
-      async passwordLogin(email, password) {
+      async passwordLogin(id, password) {
+        const ident =
+          "phone" in id ? { phone: id.phone } : { email: id.email.trim().toLowerCase() };
         const { data, error } = await passwordLoginApi({
           client: anonymous(),
           headers: await deviceHeader(),
-          body: { email: email.trim().toLowerCase(), password, client: "mobile" },
+          body: { ...ident, password, client: "mobile" },
         });
         if (!data) return { code: problemCode(error), retryAfter: retryAfter(error) };
         await adopt(data);
@@ -312,7 +317,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             language: apiLanguage(input.language),
             accept_terms: input.acceptTerms,
             email: input.email || null,
-            password: input.email ? input.password || null : null,
+            password: input.password || null,
           },
         });
         if (!data) return { code: problemCode(error), retryAfter: retryAfter(error) };

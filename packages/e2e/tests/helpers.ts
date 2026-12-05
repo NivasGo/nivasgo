@@ -25,6 +25,10 @@ export async function loginWithOtp(
   options: { keepUrl?: boolean; name?: string } = {},
 ): Promise<void> {
   if (!options.keepUrl) await page.goto(`${baseUrl}/login`);
+  await page.getByLabel(en("login.phone")).waitFor();
+  // The web's Mobile tab opens on mobile + password; a code is "Use a code instead" (ADR 0022).
+  const useCode = page.getByRole("button", { name: en("login.useCode") });
+  if (baseUrl !== ADMIN_URL && (await useCode.isVisible())) await useCode.click();
   const since = new Date();
   await page.getByLabel(en("login.phone")).fill(phone.replace(/^\+91/, ""));
   await page.getByRole("button", { name: en("login.sendOtp") }).click();
@@ -130,4 +134,20 @@ export function screenshot(
         quality: 70,
         ...rest,
       });
+}
+
+/** Mobile + password on the web's Mobile tab (no code, no SMS). */
+export async function loginWithPassword(
+  page: Page,
+  baseUrl: string,
+  phone: string,
+  password: string,
+): Promise<void> {
+  await page.goto(`${baseUrl}/login`, { waitUntil: "networkidle" });
+  await page.getByLabel(en("login.phone")).fill(phone.replace(/^\+91/, ""));
+  await page.getByLabel(en("password"), { exact: true }).fill(password);
+  await page
+    .locator("main form")
+    .getByRole("button", { name: en("login"), exact: true })
+    .click();
 }

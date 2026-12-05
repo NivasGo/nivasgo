@@ -396,6 +396,8 @@ export function PasswordField({
   onChange,
   label = "password",
   isNew = false,
+  required = true,
+  help,
 }: {
   locale: Locale;
   value: string;
@@ -403,6 +405,10 @@ export function PasswordField({
   label?: MessageKey;
   /** A new password: show the strength hint, and let the browser suggest one. */
   isNew?: boolean;
+  /** Tenants may skip a password at sign-up. */
+  required?: boolean;
+  /** Shown under the label, before the rules. */
+  help?: MessageKey;
 }) {
   const [shown, setShown] = useState(false);
   const id = useId();
@@ -412,6 +418,7 @@ export function PasswordField({
       <label htmlFor={id} className="text-label text-ink">
         {t(locale, label)}
       </label>
+      {help && <p className="text-small text-ink-muted">{t(locale, help)}</p>}
       <span className="flex items-center gap-2">
         <input
           id={id}
@@ -421,7 +428,7 @@ export function PasswordField({
           maxLength={128}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          required
+          required={required}
         />
         <button
           type="button"

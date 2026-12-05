@@ -61,7 +61,9 @@ export function RequestForm(p: Props) {
   // Guest: details + code on this screen; the request is sent and no session is kept.
   const [asGuest, setAsGuest] = useState(false);
   const [guest, setGuest] = useState<Guest>(emptyGuest);
-  const [guestSent, setGuestSent] = useState<string | null>(null);
+  const [guestSent, setGuestSent] = useState<{ last4: string; canSetPassword: boolean } | null>(
+    null,
+  );
 
   // visit
   const days = useMemo(() => [...new Set(p.slots.map(istDay))], [p.slots]);
@@ -127,7 +129,7 @@ export function RequestForm(p: Props) {
       request,
     });
     if (r.ok) {
-      setGuestSent(r.last4);
+      setGuestSent({ last4: r.last4, canSetPassword: r.canSetPassword });
       window.scrollTo({ top: 0 }); // the confirmation replaces the form: show it from the top
     } else setError(errorMessage(locale, r.code));
   };
@@ -218,7 +220,7 @@ export function RequestForm(p: Props) {
     `min-h-11 rounded-control border px-3 ${on ? "border-ink bg-surface-subtle font-semibold text-ink-hover" : "border-line-input bg-surface"}`;
   const input = "h-11 rounded-control border border-line-input bg-surface px-3";
 
-  if (guestSent) return <GuestSent locale={locale} last4={guestSent} />;
+  if (guestSent) return <GuestSent locale={locale} {...guestSent} />;
   if (p.guest && !asGuest) {
     return (
       <GuestChoice locale={locale} loginHref={p.guest.loginHref} onGuest={() => setAsGuest(true)} />

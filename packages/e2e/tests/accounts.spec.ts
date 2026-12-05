@@ -1,5 +1,12 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { WEB_URL, compose, emailFromMailpit, otpFromMailpit, randomPhone } from "../stack";
+import {
+  MAILPIT_URL,
+  WEB_URL,
+  compose,
+  emailFromMailpit,
+  otpFromMailpit,
+  randomPhone,
+} from "../stack";
 import { en, useEnglish, screenshot } from "./helpers";
 
 // Accounts (docs/adr/0022): guest requests (mobile code), sign-up, email + password login, forgot/reset,
@@ -110,16 +117,99 @@ test("guest: schedule a visit without an account, then log in with that number t
   await expect(page.getByRole("status")).toContainText(saved);
   await shot(page, "guest-visit-sent");
 
-  // No session was kept; logging in with the number shows the request.
+  // "Set a password to track this request" (a one-time ticket: the guest's session already ended).
+  await expect(page.getByRole("heading", { name: en("guest.setPasswordTitle") })).toBeVisible();
+  await page.getByLabel(en("password"), { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: en("password.set") }).click();
+  await expect(page.getByText(en("guest.passwordSet"))).toBeVisible();
+  await shot(page, "guest-password-set");
+
+  // No session was kept; logging in with the number and that password (no code) shows the request.
   await page.goto(`${WEB_URL}/bookings`);
   await expect(page).toHaveURL(/\/login/);
-  const loginSince = new Date();
+  await page.waitForLoadState("networkidle");
   await page.getByLabel(en("login.phone")).fill(phone.slice(3));
-  await page.getByRole("button", { name: en("login.sendOtp") }).click();
-  await page.getByLabel(en("login.code")).fill(await otpFromMailpit(phone, loginSince));
-  await page.getByRole("button", { name: en("login.verify"), exact: true }).click();
+  await page.getByLabel(en("password"), { exact: true }).fill(PASSWORD);
+  await page
+    .locator("main form")
+    .getByRole("button", { name: en("login"), exact: true })
+    .click();
   await expect(page).toHaveURL(/\/bookings/);
   await expect(page.locator("main")).toContainText(PG);
+});
+
+/** SMS mirrored to the Mailpit dev-inbox for a number (development only). */
+async function smsTo(phone: string): Promise<number> {
+  const r = await fetch(
+    `${MAILPIT_URL}/api/v1/search?query=${encodeURIComponent(`subject:"to ${phone}"`)}`,
+  );
+  const body = (await r.json()) as { messages: { Subject: string }[] };
+  return body.messages.filter((m) => m.Subject.includes("[DEV sms_dlt]")).length;
+}
+
+test("mobile + password: one code at sign-up, then logging in sends no SMS; forgot password by code", async ({
+  browser,
+}) => {
+  const page = await newPage(browser, { width: 390, height: 844 });
+  const phone = randomPhone();
+  // Sign up as a tenant with a password and no email: ONE code proves the number.
+  await page.goto(`${WEB_URL}/signup`);
+  await page.getByRole("button", { name: en("auth.choose.tenant") }).click();
+  await page.getByLabel(en("signup.name")).fill("Mobile Password E2E");
+  await page.getByLabel(en("login.phone")).fill(phone.slice(3));
+  await page.getByLabel(en("signup.passwordOptional")).fill(PASSWORD);
+  await page.getByLabel(en("login.acceptTerms")).check();
+  const since = new Date();
+  await page.getByRole("button", { name: en("login.sendOtp") }).click();
+  await page.getByLabel(en("login.code")).fill(await otpFromMailpit(phone, since));
+  await page.getByRole("button", { name: en("login.verify"), exact: true }).click();
+  await page.waitForURL((u) => !u.pathname.endsWith("/signup"));
+  await expect(page.getByRole("heading", { name: en("prompt.password.title") })).toHaveCount(0);
+  const afterSignup = await smsTo(phone);
+  expect(afterSignup).toBe(1);
+  await page.context().clearCookies();
+
+  // Wrong password: the same message whatever was wrong.
+  await page.goto(`${WEB_URL}/login`, { waitUntil: "networkidle" });
+  await page.getByLabel(en("login.phone")).fill(phone.slice(3));
+  await page.getByLabel(en("password"), { exact: true }).fill("not my password at all");
+  await page
+    .locator("main form")
+    .getByRole("button", { name: en("login"), exact: true })
+    .click();
+  await expect(page.getByText(en("login.mobilePasswordIncorrect"))).toBeVisible();
+  await shot(page, "login-mobile-password-wrong");
+
+  // The right one logs in, with no SMS.
+  await page.getByLabel(en("password"), { exact: true }).fill(PASSWORD);
+  await page
+    .locator("main form")
+    .getByRole("button", { name: en("login"), exact: true })
+    .click();
+  await page.waitForURL((u) => !u.pathname.endsWith("/login"));
+  await page.waitForTimeout(1500); // anything queued would reach Mailpit within this
+  expect(await smsTo(phone)).toBe(afterSignup);
+  await page.context().clearCookies();
+
+  // Forgot password on the Mobile tab: a reset code, a new password, logged in.
+  await page.goto(`${WEB_URL}/login`, { waitUntil: "networkidle" });
+  await page.getByRole("link", { name: en("password.forgot") }).click();
+  await expect(page).toHaveURL(/\/forgot-password\?via=mobile/);
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel(en("login.phone")).fill(phone.slice(3));
+  const resetSince = new Date();
+  await page.getByRole("button", { name: en("login.sendOtp") }).click();
+  await page.getByLabel(en("login.code")).fill(await otpFromMailpit(phone, resetSince));
+  await page.getByLabel(en("password.new")).fill("a brand new phrase");
+  await shot(page, "forgot-password-mobile-code");
+  await page.getByRole("button", { name: en("password.reset") }).click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/forgot-password"));
+  await page.context().clearCookies();
+
+  // "Use a code instead" still works as a fallback.
+  await page.goto(`${WEB_URL}/login`, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: en("login.useCode") }).click();
+  await expect(page.getByRole("button", { name: en("auth.need.phone") })).toBeVisible();
 });
 
 test("sign up with mobile, email and password; verify the email; log in with email + password", async ({

@@ -39,8 +39,9 @@ const CHOICES: { value: Audience; title: MessageKey; text: MessageKey; icon: str
 
 /**
  * Sign up. First a choice of two cards ("I'm looking for a place" / "I own a property") unless the page
- * fixes it (/owner/signup). Then name and mobile (verified with a code here: six boxes, paste works, a
- * new code after 30 seconds); an email comes with a password (optional for tenants; owners give both);
+ * fixes it (/owner/signup). Then name and mobile (verified with ONE code here: six boxes, paste works, a
+ * new code after 30 seconds) and a password to log in with from then on (owners must; tenants may skip
+ * it and log in with codes); an email comes with a password (optional for tenants; owners give both);
  * one consent line. A number that already has an account just logs in. When an email is given the next
  * screen says "Check your email" whatever happened, so nothing is revealed here. Errors show under their
  * field; a disabled button says what is missing.
@@ -78,7 +79,7 @@ export function SignupForm({
     start(async () => {
       setError(null);
       if (!terms) return fail("terms_not_accepted");
-      if (email && !password) return fail("password_required");
+      if ((owner || email) && !password) return fail("password_required");
       const r = await sendCodeAction(phone, locale);
       if (r.ok) {
         setSent(true);
@@ -97,7 +98,7 @@ export function SignupForm({
         code,
         acceptTerms: terms,
         language: locale,
-        profile: { name, email: email || undefined, password: email ? password : undefined },
+        profile: { name, email: email || undefined, password: password || undefined },
       });
       if (!r.ok) return fail(r.code, r.retryAfter);
       const to = destination("next" in r ? r.next : undefined);
@@ -168,9 +169,11 @@ export function SignupForm({
         ? "auth.need.phone"
         : owner && !email.includes("@")
           ? "auth.need.email"
-          : !terms
-            ? "auth.need.terms"
-            : null;
+          : (owner || email) && !password
+            ? "auth.need.password"
+            : !terms
+              ? "auth.need.terms"
+              : null;
 
   return (
     <form
@@ -211,12 +214,19 @@ export function SignupForm({
         disabled={sent}
         error={errorFor("email")}
       />
-      {(owner || email) && (
-        <div className="flex flex-col gap-1">
-          <PasswordField locale={locale} value={password} onChange={setPassword} isNew />
-          <FieldError message={errorFor("password")} />
-        </div>
-      )}
+      {/* One code proves the mobile; the password is how they log in from then on (no more SMS). */}
+      <div className="flex flex-col gap-1">
+        <PasswordField
+          locale={locale}
+          value={password}
+          onChange={setPassword}
+          isNew
+          required={owner || !!email}
+          label={owner || email ? "password" : "signup.passwordOptional"}
+          help={owner ? "signup.passwordHelpOwner" : "signup.passwordHelpTenant"}
+        />
+        <FieldError message={errorFor("password")} />
+      </div>
       {owner && <p className="text-small text-ink-muted">{tr("signup.ownerEmailHelp")}</p>}
       <TermsField locale={locale} checked={terms} onChange={setTerms} error={errorFor("terms")} />
       {sent ? (

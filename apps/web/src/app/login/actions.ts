@@ -3,8 +3,10 @@
 import { apiLanguage } from "@nivasgo/i18n";
 
 import {
+  dismissPasswordPrompt,
   finishSignup,
   forgotPassword,
+  issuePasswordTicket,
   logout,
   passwordLogin,
   problemCode,
@@ -12,7 +14,9 @@ import {
   requestOtp,
   requestVisit,
   resetPassword,
+  resetPasswordWithCode,
   retryAfter,
+  setPasswordWithTicket,
   verifyEmailLink,
   verifyOtp,
   type AuthResult,
@@ -20,7 +24,15 @@ import {
   type VisitIn,
 } from "@nivasgo/api-client";
 import type { Locale } from "@nivasgo/i18n";
-import { WEB_SESSION, deviceId, endSession, storeSession, apiClient } from "@nivasgo/web-session";
+import {
+  WEB_SESSION,
+  apiClient,
+  deviceId,
+  endSession,
+  sessionClient,
+  storeSession,
+} from "@nivasgo/web-session";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 /**
@@ -87,7 +99,8 @@ export async function verifyCodeAction(input: {
     ? {
         name: input.profile.name.trim(),
         email: input.profile.email ? cleanEmail(input.profile.email) : null,
-        password: input.profile.email ? input.profile.password || null : null,
+        // A password logs in with the mobile from then on (owners always set one; tenants may skip).
+        password: input.profile.password || null,
         purpose: "signup" as const,
       }
     : null;
@@ -112,14 +125,23 @@ export async function verifyCodeAction(input: {
   return { ok: false, code: "generic" };
 }
 
-/** Email + password. Anything wrong is "Email or password is incorrect". */
-export async function passwordLoginAction(email: string, password: string): Promise<ActionResult> {
-  if (!emailPattern.test(cleanEmail(email)) || !password)
-    return { ok: false, code: "login_failed" };
+/**
+ * Mobile + password (the Mobile tab) or email + password (the Email tab). Anything wrong is the same
+ * "Mobile number or password is incorrect" / "Email or password is incorrect". Sends no SMS.
+ */
+export async function passwordLoginAction(
+  id: { phone: string } | { email: string },
+  password: string,
+): Promise<ActionResult> {
+  const phone = "phone" in id ? normalizePhone(id.phone) : null;
+  const email = "email" in id ? cleanEmail(id.email) : null;
+  const valid = phone ? phonePattern.test(phone) : !!email && emailPattern.test(email);
+  if (!valid || !password) return { ok: false, code: "login_failed" };
+  const ident = phone ? { phone } : { email };
   const { data, error } = await passwordLogin({
     client: await api(),
     headers: await device(),
-    body: { email: cleanEmail(email), password, client: "web" },
+    body: { ...ident, password, client: "web" },
   });
   if (!data) return fail(error);
   await storeSession(WEB_SESSION, data);
@@ -145,7 +167,7 @@ export async function finishAccountAction(input: {
       language: apiLanguage(input.language),
       accept_terms: input.acceptTerms,
       email: input.email ? cleanEmail(input.email) : null,
-      password: input.email ? input.password || null : null,
+      password: input.password || null,
     },
   });
   if (!data) return fail(error);
@@ -161,13 +183,53 @@ export async function forgotPasswordAction(email: string): Promise<ActionResult>
   return error ? fail(error) : { ok: true };
 }
 
+/** "Forgot password" on the Mobile tab: a reset code to that mobile (the same answer either way). */
+export async function forgotByMobileAction(phone: string, language: Locale): Promise<ActionResult> {
+  const e164 = normalizePhone(phone);
+  if (!phonePattern.test(e164)) return { ok: false, code: "validation_failed" };
+  const { error } = await forgotPassword({
+    client: await api(),
+    body: { phone: e164, language: apiLanguage(language) },
+  });
+  return error ? fail(error) : { ok: true };
+}
+
+/** The reset code + a new password: other devices are logged out, this one is logged in. */
+export async function resetByCodeAction(input: {
+  phone: string;
+  code: string;
+  password: string;
+}): Promise<ActionResult> {
+  const phone = normalizePhone(input.phone);
+  if (!phonePattern.test(phone) || !/^\d{6}$/.test(input.code)) {
+    return { ok: false, code: "validation_failed" };
+  }
+  const { data, error } = await resetPasswordWithCode({
+    client: await api(),
+    headers: await device(),
+    body: { phone, code: input.code, password: input.password, client: "web" },
+  });
+  if (!data) return fail(error);
+  await storeSession(WEB_SESSION, data);
+  return { ok: true, next: landing(data) };
+}
+
+/** "Not now" on "Set a password to log in faster": asked again after 7 days. */
+export async function dismissPasswordPromptAction(): Promise<void> {
+  await dismissPasswordPrompt({ client: await sessionClient(WEB_SESSION) });
+}
+
 export async function resetPasswordAction(token: string, password: string): Promise<ActionResult> {
   if (!/^[A-Za-z0-9_-]{20,100}$/.test(token)) return { ok: false, code: "link_invalid" };
   const { error } = await resetPassword({ client: await api(), body: { token, password } });
   return error ? fail(error) : { ok: true };
 }
 
-export type GuestResult = { ok: true; last4: string } | { ok: false; code: string };
+export type GuestResult =
+  { ok: true; last4: string; canSetPassword: boolean } | { ok: false; code: string };
+
+/** A guest's one-time ticket to set a first password (httpOnly; never seen by page scripts). */
+const GUEST_TICKET = "ng_guest_pw";
 
 /**
  * A guest's Schedule visit / Request to book: the mobile is verified with its code, the account is
@@ -209,10 +271,36 @@ export async function guestRequestAction(input: {
         ? await requestVisit({ client, body: input.request.visit })
         : await requestBooking({ client, body: input.request.booking });
     if (!sent.data) return { ok: false, code: problemCode(sent.error) };
-    return { ok: true, last4: phone.slice(-4) };
+    // "Set a password to track this request": a ticket, since this session ends now.
+    const ticket = (await issuePasswordTicket({ client })).data?.ticket ?? null;
+    const jar = await cookies();
+    if (ticket) {
+      jar.set(GUEST_TICKET, ticket, {
+        httpOnly: true,
+        sameSite: "strict",
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
+        maxAge: 15 * 60,
+      });
+    } else jar.delete(GUEST_TICKET);
+    return { ok: true, last4: phone.slice(-4), canSetPassword: ticket !== null };
   } finally {
     await logout({ client }); // a guest keeps no session
   }
+}
+
+/** The guest's first password, with the ticket from their request (used once, then forgotten). */
+export async function guestSetPasswordAction(password: string): Promise<ActionResult> {
+  const jar = await cookies();
+  const ticket = jar.get(GUEST_TICKET)?.value;
+  if (!ticket) return { ok: false, code: "link_invalid" };
+  const { error } = await setPasswordWithTicket({
+    client: await api(),
+    body: { ticket, password },
+  });
+  if (error && problemCode(error).startsWith("password_")) return fail(error); // fix it and retry
+  jar.delete(GUEST_TICKET);
+  return error ? fail(error) : { ok: true };
 }
 
 /** The link in a "verify your email" message. */

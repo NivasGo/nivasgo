@@ -1,4 +1,4 @@
-# Log in with a code to a mobile, from the Account tab. Params: PHONE (+91…), MODE ("Find a bed" or
+# Log in with a code to a mobile ("Use a code instead"), from the Account tab. Params: PHONE (+91…), MODE ("Find a bed" or
 # "I own a property"). The code is read from Mailpit (scripts/otp.js).
 appId: in.nivasgo.app.preview
 ---
@@ -11,6 +11,9 @@ appId: in.nivasgo.app.preview
     visible: API connected.*
     timeout: 30000
 - tapOn: ${MODE}
+# The Mobile tab opens on mobile + password; these flows log in with a code (docs/adr/0022).
+- tapOn:
+    id: use-code
 - tapOn:
     id: mobile-input
 - inputText: ${PHONE.slice(3)}

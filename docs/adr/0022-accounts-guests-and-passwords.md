@@ -1,8 +1,79 @@
 # 0022 — Accounts: mobile codes, email + password, sign-up and guest requests
 
-**Status:** Proposed (2026-12-01), PR #12 `feature/accounts-and-guest-requests`, labelled
+**Status:** Proposed (2026-12-01); amended 2026-12-05 (password login on mobile, below), PR #12 `feature/accounts-and-guest-requests`, labelled
 `needs-srini-review`. Amends [0013](0013-authentication-and-roles.md) (login) for everything except
 tokens, roles and TOTP.
+
+## Amendment 2026-12-05: password login on mobile (Srini)
+
+**Why.** Every mobile login cost an SMS (₹0.25 each on the DLT route), and people waited for codes. Srini
+asked for passwords on the Mobile tab too, with codes kept only where they prove something.
+
+**Log in** is still "Mobile | Email".
+
+- **Mobile** is mobile + password (`POST /auth/password/login {phone, password}`). It sends no SMS.
+  - "Use a code instead" is the old code login. It is the fallback, and the way in for a new number.
+  - "Forgot password?" goes to the reset page.
+- **Email** is unchanged: email + password.
+- **Failures.** Anything wrong is the same 401 `login_failed` after the same work: an unknown number or
+  email, a wrong password, no password set, or the cool-down. The screen says "Mobile number or password
+  is incorrect" (or "Email or…").
+- **Limits.** Per IP (`PASSWORD_LOGIN_PER_IP_HOURLY`) and per number or email
+  (`PASSWORD_LOGIN_PER_ID_HOURLY`). After 5 failures for a number or email there is a 15-minute
+  cool-down, with no permanent lockout. It is audited as `auth.password_cooldown`. An email cool-down
+  also emails the owner, as before.
+- **Hashing and rules** are unchanged: argon2id, NFKC, the offline common/breached list, and no personal
+  words.
+
+**Codes are only for:**
+
+- the first check of a number (sign-up, guest requests);
+- a password reset;
+- changing the mobile or email;
+- "Confirm it's you";
+- an optional fallback at login.
+
+**Sign-up** verifies the mobile with one code and sets a password in the same form. Owners must set one.
+Tenants may skip it and keep logging in with codes. A password no longer needs an email; with an email
+it is still required. "Finish creating your account" is the same.
+
+**Existing users** without a password see "Set a password to log in faster" after logging in
+(`Me.password_prompt`).
+
+- "Set password" opens Account → Password. A fresh code login counts as "Confirm it's you", so this
+  needs nothing more.
+- "Not now" (`POST /me/password-prompt/dismiss`) hides it for 7 days, on every device.
+
+**Forgot password, Mobile tab.**
+
+- `POST /auth/password/forgot {phone}` sends a 6-digit code of the new purpose `reset`.
+  - It goes only to an active account's own mobile, bound to that user.
+  - The answer is always the same.
+- `POST /auth/password/reset-code {phone, code, password}` sets the password.
+  - The password rules are checked before the code is spent.
+  - Every other session ends, the person is told, and this device is logged in.
+  - The failed-password count for that number is cleared.
+- A login code is not a reset code, and a reset code is not a login code.
+
+**Guests** still give no password on the form and use one code.
+
+- Before their one-off session ends, the web gets a one-time ticket (`POST /auth/password/ticket`).
+  - It is valid for 15 minutes and used once; only its SHA-256 is stored in `password_tickets`.
+  - The web keeps it in an httpOnly cookie, never in page scripts.
+- The confirmation page then offers "Set a password to track this request"
+  (`POST /auth/password/ticket/use`). A ticket only ever sets a *first* password; it never changes one.
+- Erasure deletes tickets.
+
+**"New device logged in"** now goes by email (a verified one) and by push (if the app is signed in). It
+goes by SMS → WhatsApp only when the account has neither, so a password login is never followed by an
+SMS for a person who has email or the app.
+
+**SMS counter.** `GET /admin/sms-usage` (admin console → "SMS sent", any platform role) shows SMS sent per
+IST day and per message, at `SMS_COST_PAISE` each (default 25 = ₹0.25). It shows counts only: no numbers
+and no text.
+
+**Unchanged.** Platform and authority roles still need TOTP after any password, mobile or email; a
+password alone never opens the admin console (tested). The admin console logs in with a code + TOTP.
 
 ## Context
 
