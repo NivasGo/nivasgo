@@ -89,7 +89,8 @@ export function Stat({ label, value, href }: { label: string; value: ReactNode; 
   const body = (
     <>
       <span className="text-small text-ink-muted">{label}</span>
-      <b className="type-h3 tabular-nums">{value}</b>
+      {/* mt-auto: values sit on one line across a row of tiles, however many lines the labels take. */}
+      <b className="mt-auto type-h3 tabular-nums">{value}</b>
     </>
   );
   const cls = "flex min-h-11 flex-col gap-1 rounded-card border border-line bg-surface p-4";
