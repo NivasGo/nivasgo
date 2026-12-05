@@ -53,7 +53,7 @@ Terraform sets all of these on AWS (`infra/terraform/modules/app/config.tf`); no
 | `S3_REGION`                                                      | P    | `ap-south-1` (`ap-south-2` only if ADR 0030's alternative is chosen)                     |
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`                       | P    | **empty** on AWS: the ECS task role is used. Keys only for local MinIO.                  |
 | `S3_PRIVATE_BUCKET` / `S3_MEDIA_BUCKET`                          | P    | `nivasgo-private` / `nivasgo-media` (Terraform outputs `s3_buckets`)                     |
-| `S3_LOCK_DAYS`                                                   | P    | `30` (staging `7`): Object Lock GOVERNANCE retention on `files/`; production refuses < 1 |
+| `S3_LOCK_DAYS`                                                   | P    | `29` (staging `7`): Object Lock GOVERNANCE retention on `files/`; production refuses < 1 |
 | `S3_LOCK_PREFIXES`                                               | P    | `files/` (production refuses a list without it; never add `raw/` or `photos/`)           |
 | `MEDIA_PUBLIC_BASE_URL`                                          | P    | `https://media.<domain>` (CloudFront distribution on the media bucket)                   |
 | `S3_AUTO_CREATE_BUCKET`                                          | P    | `false`                                                                                  |
@@ -286,7 +286,7 @@ header to their own calls to it. This matters wherever the host's own address is
 
 1. Make a value: `openssl rand -base64 48`.
 2. Put it in `ORIGIN_SHARED_SECRET` for web, admin and the API in every environment of the zone (Secrets Manager
-   `nivasgo/<env>/origin-shared-secret` on AWS; a sealed variable on Railway).
+   key `ORIGIN_SHARED_SECRET` of `nivasgo/<env>/{api,worker,web,admin}` on AWS; a sealed variable on Railway).
 3. Cloudflare Transform Rule (Rules → Transform Rules → Modify request header), zone-wide: set
    `X-Origin-Auth` to the value on every request. Terraform does this in production:
    `TF_VAR_origin_shared_secret=<value> tofu apply` (module `edge`, ruleset `origin_auth`).
@@ -302,14 +302,17 @@ lawyer's written OK; **(account)** means an account or paid plan someone must cr
 
 **Infrastructure and configuration**
 
+0. **Launch plan** (`docs/runbooks/launch-plan.md`): production was created 3–4 weeks before launch and its
+   dress rehearsal (deploy, restore drill, smoke, test-mode payment, authority flow, reset) is ticked in
+   that file, with the drill log written. Gateway keys switched from test to live mode.
 1. Terraform applied for production from `infra/terraform/envs/production` (README there); the plan was
    reviewed by a second person. Database login users created (`docs/runbooks/database-roles.md`).
    **Data residency (ADR 0030):** every resource that holds data is in `ap-south-1` (RDS, both S3 buckets,
    Secrets Manager, CloudWatch Logs, backups, SES); only the media CloudFront certificate is in `us-east-1`
    and it holds no data. Cloudflare is DNS, WAF, Turnstile and cache only (no R2, no Workers storage).
    1a. **Storage:** `nivasgo-private` has versioning **Enabled** and Object Lock **Enabled** with no default
-   retention (`aws s3api get-object-lock-configuration`); `S3_LOCK_DAYS` is 30 and an upload under
-   `files/` on staging shows GOVERNANCE retention (`get-object-retention`); the media bucket is not public
+   retention (`aws s3api get-object-lock-configuration`); `S3_LOCK_DAYS` is 29 and an upload under
+   `files/` in production (dress rehearsal) shows GOVERNANCE retention (`get-object-retention`); the media bucket is not public
    and photos load only through `https://media.<domain>` (CloudFront).
    1b. **Logs (CERT-In):** every CloudWatch log group of the environment has 180-day retention or more
    (`aws logs describe-log-groups` shows `retentionInDays` ≥ 180 for every group; Terraform validation refuses less).

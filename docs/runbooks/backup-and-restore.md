@@ -18,7 +18,7 @@ table at the end.
   - Storage encrypted (KMS). Deletion protection on; a final snapshot is taken if the instance is ever deleted.
 - **Files (AWS S3, ap-south-1, ADR 0030).**
   - `nivasgo-private`: versioning on, Object Lock enabled. The API puts every object under `files/`
-    (processed documents, CCTV-check photos) in GOVERNANCE retention for `S3_LOCK_DAYS` (production 30,
+    (processed documents, CCTV-check photos) in GOVERNANCE retention for `S3_LOCK_DAYS` (production 29,
     staging 7): it cannot be deleted or overwritten for good until then, even by the app.
   - Not locked: `raw/` (originals with EXIF/location are deleted straight after processing; ID-document
     PDFs are stored there too) and `photos/` (rejected photos are deleted at once). They are versioned,
@@ -43,7 +43,7 @@ Decide first: **point in time** (a bad change, a deletion: pick a time just befo
    - Same subnet group, security group, parameter group and KMS key; name it `nivasgo-prod-restore-<date>`.
 3. **Run the drill checks** on the restored instance (below, with `SOURCE_DSN` pointing at it). They must pass.
 4. **Point the services at it:**
-   - Update the `DATABASE_URL` and `MIGRATION_DATABASE_URL` secrets (new host).
+   - Update `DATABASE_URL` (api and worker secrets) and `MIGRATION_DATABASE_URL` (api secret) to the new host.
    - Force a new deployment of api, worker and the scheduled jobs.
    - Run the migrate task (no-op if up to date).
 5. **Check:** `/v1/health`, a search, an owner login, and today's payments against the gateway dashboard
@@ -69,6 +69,21 @@ CloudTrail records every call.
    request or a retention deletion (`audit_log`). Record what was restored and why in the incident log.
 4. Removing a locked version before its date (only for a court order or a wrongly uploaded full Aadhaar)
    needs `s3:BypassGovernanceRetention` on the break-glass role and Srini's written OK.
+
+## Resize the database
+
+When `db-freeable-memory` (< 150 MB), `db-cpu-credits` (< 20) or `db-connections` (> 80% of max_connections)
+alarms, move production from db.t4g.micro (1 GiB) to db.t4g.small (2 GiB, about USD 31 a month more,
+`docs/ops/aws-cost-estimate.md`). Multi-AZ resizes the standby first and then fails over, so expect about a
+minute of reconnects:
+
+```bash
+aws rds modify-db-instance --region ap-south-1 --db-instance-identifier nivasgo-production-db --db-instance-class db.t4g.small --apply-immediately
+```
+
+Then set `db_instance_class = "db.t4g.small"` in `production.tfvars` so the next `tofu plan` shows no change
+(Terraform's `apply_immediately = false` would otherwise wait for the maintenance window). The connections
+alarm follows the class automatically (`rds_max_connections` in `envs/production/main.tf`).
 
 ## Restore drill (quarterly, and after any restore)
 

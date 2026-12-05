@@ -29,7 +29,7 @@ What's in the repo:
 | `worker`           | no     | `python -m jobs.send_outbox` (outbox, upload scanning, periodic jobs).                                                  |
 | `job-cleanup`      | no     | Cron 21:30 UTC (03:00 IST): `python -m jobs.cleanup`, then exits.                                                       |
 | `job-vacancy-ping` | no     | Cron 04:30 UTC (10:00 IST): `python -m jobs.vacancy_ping`, then exits.                                                  |
-| `clamav`           | no     | `clamav/clamav:1.5.5`; the worker scans every upload before it is used.                                                 |
+| `clamav`           | no     | `clamav/clamav-debian:1.5.5`; the worker scans every upload before it is used.                                          |
 | `postgres`         | no     | `infra/railway/postgis.Dockerfile` on a volume (Singapore). No TCP proxy: use `railway connect postgres --tunnel-only`. |
 
 Files are in **Cloudflare R2**, not Railway buckets (ADR 0014): R2's media bucket gets a public CDN domain;
