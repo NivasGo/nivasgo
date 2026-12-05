@@ -1619,6 +1619,7 @@ export const en = {
   "admin.nav.bookings": "Bookings & disputes",
   "admin.nav.finance": "Finance & payouts",
   "admin.nav.templates": "Messages (SMS · WhatsApp · email)",
+  "admin.nav.messages": "Messages",
   "admin.nav.integrations": "Integrations",
   "admin.nav.users": "Users & data requests",
   "admin.nav.audit": "Audit log",

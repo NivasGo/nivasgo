@@ -5,12 +5,14 @@ import type { ReactNode } from "react";
 import { IdleLogout } from "./IdleLogout";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { Logo } from "./Logo";
+import { NavTabs } from "./NavTabs";
 import { SECTIONS, canOpen, isOfficerOnly } from "@/lib/admin";
 
 /**
  * Admin chrome: white sidebar (active item on surface-subtle with an ink bar) with the sections this person's roles open
  * (docs/design/screens/admin/Verification.dc.html), and "every action is logged" on every page. Police and
  * officials get the Authority portal chrome instead (authority-navy, docs/design/screens/admin/Authority.dc.html).
+ * Phones and tablets (below lg) get a top bar with a scrolling tab row instead of the sidebar, like the owner console.
  */
 export function AdminShell({
   locale,
@@ -30,8 +32,8 @@ export function AdminShell({
   const sections = user ? SECTIONS.filter((s) => canOpen(user, s.href)) : [];
   const officer = !!user && isOfficerOnly(user);
   return (
-    <div className="flex min-h-dvh flex-col md:flex-row">
-      <aside className="flex flex-col gap-3 border-b border-line bg-surface p-4 text-ink md:min-h-dvh md:w-64 md:border-b-0 md:border-r md:p-5">
+    <div className="flex min-h-dvh flex-col lg:flex-row">
+      <aside className="flex flex-col gap-3 border-b border-line bg-surface p-4 text-ink lg:min-h-dvh lg:w-64 lg:border-b-0 lg:border-r lg:p-5">
         <div className="flex items-center gap-2">
           <Logo height={26} />
           <span className="text-small text-ink-muted">
@@ -50,7 +52,7 @@ export function AdminShell({
         )}
         {sections.length > 0 && (
           <nav aria-label={t(locale, "admin.nav.label")}>
-            <ul className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible">
+            <NavTabs>
               {sections.map((s) => (
                 <li key={s.href} className="shrink-0">
                   <Link
@@ -66,7 +68,7 @@ export function AdminShell({
                   </Link>
                 </li>
               ))}
-            </ul>
+            </NavTabs>
           </nav>
         )}
       </aside>

@@ -1553,6 +1553,7 @@ export const te: Record<MessageKey, string> = {
   "admin.nav.bookings": "బుకింగ్‌లు & వివాదాలు",
   "admin.nav.finance": "ఆర్థికం & చెల్లింపులు",
   "admin.nav.templates": "సందేశాలు (SMS · WhatsApp · ఇమెయిల్)",
+  "admin.nav.messages": "సందేశాలు",
   "admin.nav.integrations": "అనుసంధానాలు",
   "admin.nav.users": "వినియోగదారులు & డేటా అభ్యర్థనలు",
   "admin.nav.audit": "ఆడిట్ లాగ్",
