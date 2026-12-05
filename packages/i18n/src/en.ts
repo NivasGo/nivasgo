@@ -1046,6 +1046,7 @@ export const en = {
   "request.cancelled": "Cancelled · {reason}",
   "request.expired": "Expired · the owner did not reply in time",
   "request.cancel": "Cancel request",
+  "request.cancelBooking": "Cancel booking",
   "request.cancelWhy": "Why are you cancelling?",
   "request.keep": "Keep request",
   "cancel.found_other": "Found another place",

@@ -83,27 +83,32 @@ export function RoomChooser({
                 </b>{" "}
                 <span className="text-small">{t(locale, "room.perBed")}</span>
               </span>
-              <span className={`text-small font-semibold ${full ? "" : "text-available"}`}>
-                {!fresh || r.available_beds == null
-                  ? t(locale, "rooms.notConfirmed")
-                  : r.available_beds > 0
-                    ? bedsAvailableText(locale, r.available_beds)
-                    : r.next_available_on
-                      ? t(locale, "rooms.fullFrom", { date: formatDayMonth(r.next_available_on) })
-                      : t(locale, "rooms.full")}
-              </span>
-              <button
-                type="button"
-                aria-pressed={on}
-                onClick={() => select(i)}
-                className={`mt-auto flex h-11 items-center justify-center rounded-chip font-semibold ${
-                  on
-                    ? "bg-ink text-surface"
-                    : "border border-line-input bg-surface text-ink hover:bg-surface-subtle"
-                }`}
-              >
-                {on ? t(locale, "room.selected") : t(locale, "room.select")}
-              </button>
+              {/* A full room says "Full" once (the tag), unless it has a date it frees up. */}
+              {!(full && !r.next_available_on) && (
+                <span className={`text-small font-semibold ${full ? "" : "text-available"}`}>
+                  {!fresh || r.available_beds == null
+                    ? t(locale, "rooms.notConfirmed")
+                    : r.available_beds > 0
+                      ? bedsAvailableText(locale, r.available_beds)
+                      : r.next_available_on
+                        ? t(locale, "rooms.fullFrom", { date: formatDayMonth(r.next_available_on) })
+                        : t(locale, "rooms.full")}
+                </span>
+              )}
+              {!full && (
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => select(i)}
+                  className={`mt-auto flex h-11 items-center justify-center rounded-chip font-semibold ${
+                    on
+                      ? "bg-ink text-surface"
+                      : "border border-line-input bg-surface text-ink hover:bg-surface-subtle"
+                  }`}
+                >
+                  {on ? t(locale, "room.selected") : t(locale, "room.select")}
+                </button>
+              )}
               {full && propertyId && <NotifyMe locale={locale} propertyId={propertyId} room={r} />}
             </div>
           </li>
@@ -310,11 +315,11 @@ export function PhoneBookingBar({
       role="region"
       className="fixed inset-x-0 bottom-[3.5rem] z-20 flex items-center justify-between gap-3 border-t border-line bg-surface px-4 py-2 md:bottom-0 lg:hidden print:hidden"
     >
-      <span className="flex flex-col">
+      <span className="flex min-w-0 flex-col">
         <b className="tabular-nums">
           {t(locale, "book.perMonth", { price: formatPaise(r.rent_paise) })}
         </b>
-        <span className="text-small text-ink-muted">{roomTypeText(locale, r)}</span>
+        <span className="truncate text-small text-ink-muted">{roomTypeText(locale, r)}</span>
       </span>
       <Link
         href={
@@ -322,7 +327,7 @@ export function PhoneBookingBar({
             ? `/listing/${slug}/request?type=book&room=${roomKey(r)}`
             : `/listing/${slug}/request?type=visit`
         }
-        className="flex h-11 items-center rounded-chip bg-ink px-5 font-semibold text-surface no-underline hover:text-surface"
+        className="flex h-11 shrink-0 items-center whitespace-nowrap rounded-chip bg-ink px-5 font-semibold text-surface no-underline hover:text-surface"
       >
         {canBook ? t(locale, "requestToBook") : t(locale, "scheduleVisit")}
       </Link>

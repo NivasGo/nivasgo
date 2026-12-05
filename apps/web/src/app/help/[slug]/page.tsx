@@ -39,7 +39,7 @@ export default async function HelpArticle({ params }: Props) {
     <PublicShell locale={locale} city={city}>
       <article className="page flex max-w-[46rem] flex-col gap-6 py-10 md:py-14">
         <nav aria-label={t(locale, "breadcrumb")} className="text-small text-ink-muted">
-          <ol className="flex flex-wrap items-center gap-x-1 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center">
+          <ol className="flex flex-wrap items-center gap-x-1 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center [&_a]:justify-center">
             <li>
               <Link href="/help" className="text-ink-muted">
                 {t(locale, "footer.helpCentre")}

@@ -75,8 +75,11 @@ export function PaymentWatcher({ locale, initial }: { locale: Locale; initial: P
           <span className="text-ink-muted">{t(locale, "payment.refunding", { amount })}</span>
         )}
         {booking && (
-          <Link href="/bookings" className="flex min-h-11 items-center font-semibold">
-            {t(locale, "nav.bookings")}
+          <Link
+            href="/bookings"
+            className="flex h-11 w-fit items-center rounded-chip bg-ink px-5 font-semibold text-surface no-underline hover:text-surface"
+          >
+            {t(locale, "bookingsAndVisits")}
           </Link>
         )}
         {refLine}
