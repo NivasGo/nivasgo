@@ -139,10 +139,14 @@ export default async function OwnerDashboard() {
               label={t(locale, "oc.kpi.pending")}
               value={formatPaise(d.pending_rent_paise)}
               tone={d.pending_rent_paise ? "warn" : undefined}
-              detail={t(locale, "oc.kpi.pendingDetail", {
-                count: d.residents_with_pending,
-                due: formatPaise(d.rent_due_this_month_paise),
-              })}
+              detail={t(
+                locale,
+                d.residents_with_pending === 1 ? "oc.kpi.pendingDetailOne" : "oc.kpi.pendingDetail",
+                {
+                  count: d.residents_with_pending,
+                  due: formatPaise(d.rent_due_this_month_paise),
+                },
+              )}
             />
             <Kpi
               label={t(locale, "oc.kpi.badge")}

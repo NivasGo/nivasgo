@@ -67,6 +67,7 @@ export default function Search() {
     beds: number;
     anchor: string | null;
     from: string | null;
+    cardFrom: string | null;
   } | null>(null);
   const [state, setState] = useState<"ready" | "error" | "more">("ready");
   const [doneKey, setDoneKey] = useState<string | null>(null);
@@ -103,6 +104,12 @@ export default function Search() {
           beds: data.total_available_beds,
           anchor: data.anchor ? placeName(locale, data.anchor) : null,
           from: data.distance_from ? placeName(locale, data.distance_from) : null,
+          // Every card's distance is from one place: the "Distance from" place, else the place searched.
+          cardFrom: data.distance_from
+            ? placeName(locale, data.distance_from)
+            : data.anchor && data.anchor.kind !== "near"
+              ? placeName(locale, data.anchor)
+              : null,
         });
         setState("ready");
         setDoneKey(fetchKey);
@@ -301,7 +308,7 @@ export default function Search() {
         <FlatList
           data={items}
           keyExtractor={(c) => c.id}
-          renderItem={({ item }) => <ResultCard card={item} fromName={page?.from} />}
+          renderItem={({ item }) => <ResultCard card={item} fromName={page?.cardFrom} />}
           contentContainerStyle={s.list}
           ItemSeparatorComponent={() => <View style={{ height: 16 }} />}
           ListHeaderComponent={

@@ -56,20 +56,39 @@ export function PaymentsBoard({
     .sort((a, b) => b.pending_rent_paise - a.pending_rent_paise);
   const first = (name: string) => name.split(" ")[0] ?? name;
 
+  // Phones: "Record a payment" comes first (it is what the page is opened for); wide screens keep online
+  // payments on top and pending rent next to the form. DOM order = phone order; `order` places them on xl.
   return (
-    <div className="flex flex-col gap-4">
-      {msg && <Alert tone={msg.ok ? "ok" : "error"}>{msg.text}</Alert>}
-      <Card title={tr("oc.pay.online")}>
-        {online.available ? (
-          <p className="text-available">✓ {tr("oc.pay.onlineOn")}</p>
-        ) : (
-          <p className="text-warn-text">
-            {tr(online.reason === "account_pending" ? "oc.pay.accountPending" : "oc.pay.onlineOff")}
-          </p>
-        )}
-      </Card>
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      {msg && (
+        <div className="xl:order-first xl:col-span-2">
+          <Alert tone={msg.ok ? "ok" : "error"}>{msg.text}</Alert>
+        </div>
+      )}
+      <div className="xl:order-3">
+        <RecordPayment
+          locale={locale}
+          owing={owing}
+          pending={pending}
+          run={run}
+          key={owing.map((r) => `${r.stay_id}:${r.pending_rent_paise}`).join(",")}
+        />
+      </div>
+      <div className="xl:order-1 xl:col-span-2">
+        <Card title={tr("oc.pay.online")}>
+          {online.available ? (
+            <p className="text-available">✓ {tr("oc.pay.onlineOn")}</p>
+          ) : (
+            <p className="text-warn-text">
+              {tr(
+                online.reason === "account_pending" ? "oc.pay.accountPending" : "oc.pay.onlineOff",
+              )}
+            </p>
+          )}
+        </Card>
+      </div>
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <div className="xl:order-2">
         <Card title={tr("pendingRent")}>
           {owing.length === 0 ? (
             <p className="text-ink-muted">{tr("oc.pay.empty")}</p>
@@ -109,27 +128,28 @@ export function PaymentsBoard({
             </>
           )}
         </Card>
-        <RecordPayment locale={locale} residents={current} pending={pending} run={run} />
       </div>
 
-      <Card title={tr("oc.pay.recent")}>
-        {payments.length === 0 ? (
-          <p className="text-ink-muted">{tr("oc.pay.noneYet")}</p>
-        ) : (
-          <ul className="flex flex-col divide-y divide-line">
-            {payments.map((p) => (
-              <PaymentItem
-                key={p.ledger_entry_id}
-                locale={locale}
-                p={p}
-                isOwner={isOwner}
-                pending={pending}
-                run={run}
-              />
-            ))}
-          </ul>
-        )}
-      </Card>
+      <div className="xl:order-4 xl:col-span-2">
+        <Card title={tr("oc.pay.recent")}>
+          {payments.length === 0 ? (
+            <p className="text-ink-muted">{tr("oc.pay.noneYet")}</p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-line">
+              {payments.map((p) => (
+                <PaymentItem
+                  key={p.ledger_entry_id}
+                  locale={locale}
+                  p={p}
+                  isOwner={isOwner}
+                  pending={pending}
+                  run={run}
+                />
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
     </div>
   );
 }
@@ -224,23 +244,36 @@ function PaymentItem({
   );
 }
 
+/** Whole rupees of what a resident owes, for the amount box (rupees only; a paise remainder is left out). */
+const owedRupees = (r: ResidentRow | undefined) =>
+  r ? String(Math.floor(r.pending_rent_paise / 100)) : "";
+
+/**
+ * Record a payment received by hand: only residents who still owe are listed (most owed first), and the
+ * amount starts at what the chosen resident owes. Nobody owing: says so instead of an empty form.
+ */
 function RecordPayment({
   locale,
-  residents,
+  owing,
   pending,
   run,
 }: {
   locale: Locale;
-  residents: ResidentRow[];
+  owing: ResidentRow[];
   pending: boolean;
   run: (op: OwnerOp, done: string) => void;
 }) {
-  const tr = (k: MessageKey) => t(locale, k);
-  const [stayId, setStayId] = useState(residents[0]?.stay_id ?? "");
-  const [rupees, setRupees] = useState("");
+  const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
+  const [stayId, setStayId] = useState(owing[0]?.stay_id ?? "");
+  const [rupees, setRupees] = useState(owedRupees(owing[0]));
   const [method, setMethod] = useState<"upi" | "cash" | "bank" | "card">("upi");
   const [ref, setRef] = useState("");
-  if (residents.length === 0) return null;
+  if (owing.length === 0)
+    return (
+      <Card title={tr("oc.pay.record")}>
+        <p className="text-ink-muted">{tr("oc.pay.nobodyOwes")}</p>
+      </Card>
+    );
   return (
     <Card title={tr("oc.pay.record")}>
       <form
@@ -257,16 +290,23 @@ function RecordPayment({
             },
             tr("oc.pay.recorded"),
           );
-          setRupees("");
           setRef("");
         }}
       >
         <label className="flex flex-col gap-1">
           <span className="font-medium">{tr("resident")}</span>
-          <select value={stayId} onChange={(e) => setStayId(e.target.value)} className={input}>
-            {residents.map((r) => (
+          <select
+            value={stayId}
+            onChange={(e) => {
+              setStayId(e.target.value);
+              setRupees(owedRupees(owing.find((r) => r.stay_id === e.target.value)));
+            }}
+            className={input}
+          >
+            {owing.map((r) => (
               <option key={r.stay_id} value={r.stay_id}>
-                {r.room_label} {r.bed_label} · {r.full_name}
+                {r.room_label} {r.bed_label} · {r.full_name} ·{" "}
+                {tr("oc.pay.owes", { amount: formatPaise(r.pending_rent_paise) })}
               </option>
             ))}
           </select>

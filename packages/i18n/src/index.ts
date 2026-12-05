@@ -159,6 +159,14 @@ export function formatMonth(d: string): string {
   }).format(new Date(`${d.slice(0, 10)}T12:00:00+05:30`));
 }
 
+/** "December" / "డిసెంబర్" from a billing period "YYYY-MM" (or a "YYYY-MM-DD" month start). */
+export function formatMonthName(locale: Locale, period: string): string {
+  return new Intl.DateTimeFormat(locale === "te" ? "te-IN" : "en-IN", {
+    timeZone: IST,
+    month: "long",
+  }).format(new Date(`${period.slice(0, 7)}-15T12:00:00+05:30`));
+}
+
 /** "10:30 PM" from an "HH:MM[:SS]" wall-clock time (already local, no timezone shift). */
 export function formatClock(hhmm: string): string {
   const [h = 0, m = 0] = hhmm.split(":").map(Number);

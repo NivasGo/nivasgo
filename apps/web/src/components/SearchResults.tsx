@@ -72,6 +72,9 @@ export async function SearchResults({
       ? data.distance_from.name_te
       : data.distance_from.name
     : null;
+  // Every card's distance is measured from one place: the "Distance from" place when chosen, else the place
+  // searched for ("Hitech City"). The API measures card.distance_m from it, using the fuzzed public location.
+  const cardFrom = fromName ?? (data?.anchor && data.anchor.kind !== "near" ? anchorName : null);
   const mapHref = searchHref({
     ...query,
     cursor: undefined,
@@ -176,7 +179,7 @@ export async function SearchResults({
                       card={card}
                       locale={locale}
                       saved={saved.has(card.id)}
-                      fromName={fromName}
+                      fromName={cardFrom}
                     />
                   </li>
                 ))}
