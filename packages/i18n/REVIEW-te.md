@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2109 to review
+## UI strings (packages/i18n/src/te.ts): 2114 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1025,7 +1025,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.kpi.available` | Available beds | ఖాళీ బెడ్లు | |
 | `oc.kpi.availableDetail` | {held} held for bookings | {held} బుకింగ్‌ల కోసం ఉంచబడ్డాయి | |
 | `oc.kpi.pending` | Pending rent | బాకీ అద్దె | |
-| `oc.kpi.pendingDetail` | {count} residents · this month billed {due} | {count} నివాసితులు · ఈ నెల బిల్లు {due} | |
+| `oc.kpi.pendingDetail` | {count} residents still to pay · this month billed {due} | {count} మంది నివాసితులు ఇంకా చెల్లించాలి · ఈ నెల బిల్లు {due} | |
+| `oc.kpi.pendingDetailOne` | 1 resident still to pay · this month billed {due} | 1 నివాసి ఇంకా చెల్లించాలి · ఈ నెల బిల్లు {due} | |
 | `oc.kpi.badge` | Safe Stay badge | సేఫ్ స్టే బ్యాడ్జ్ | |
 | `oc.badge.active` | ✓ Active | ✓ యాక్టివ్ | |
 | `oc.badge.inactive` | Not active | యాక్టివ్ కాదు | |
@@ -1383,7 +1384,11 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.pay.reverseReason` | Reason (kept with the entry) | కారణం (నమోదుతో ఉంటుంది) | |
 | `oc.pay.reversed` | Reversed. The original entry stays visible, struck through. | రద్దు చేశాం. అసలు నమోదు కొట్టివేసినట్లు కనిపిస్తుంది. | |
 | `oc.pay.billRun` | Add this month's rent | ఈ నెల అద్దె జోడించండి | |
-| `oc.pay.billed` | This month's rent was added for every current resident. Invoices created. | ప్రస్తుత నివాసితులందరికీ ఈ నెల అద్దె జోడించాం. ఇన్వాయిస్‌లు తయారయ్యాయి. | |
+| `oc.pay.billedMonth` | {month} rent added for {count} residents. Invoices created. | {month} అద్దె {count} మంది నివాసితులకు జోడించాం. ఇన్వాయిస్‌లు తయారయ్యాయి. | |
+| `oc.pay.billedMonthOne` | {month} rent added for 1 resident. Invoice created. | {month} అద్దె 1 నివాసికి జోడించాం. ఇన్వాయిస్ తయారైంది. | |
+| `oc.pay.alreadyBilled` | {month} rent already added. | {month} అద్దె ఇప్పటికే జోడించాం. | |
+| `oc.pay.nobodyOwes` | Nobody owes rent right now, so there is no payment to record. | ప్రస్తుతం ఎవరికీ అద్దె బాకీ లేదు, కాబట్టి నమోదు చేయడానికి చెల్లింపు లేదు. | |
+| `oc.pay.owes` | Owes {amount} | బాకీ {amount} | |
 | `entry.payment` | Payment | చెల్లింపు | |
 | `entry.deposit_received` | Deposit received | డిపాజిట్ అందింది | |
 | `entry.deposit_refund` | Deposit refunded | డిపాజిట్ వాపసు | |
