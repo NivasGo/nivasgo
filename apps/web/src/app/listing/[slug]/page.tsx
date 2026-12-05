@@ -141,6 +141,8 @@ export default async function ListingPage({ params }: P) {
           : tr("listing.bedsUpdated.days", { days: updatedDays });
   const passed = allChecks.filter((c) => c.status === "valid" || c.status === "expiring").length;
   const cctv = l.verification.cctv;
+  // The Safe Stay badge also needs every current resident police-verified (a yes/no, never a count).
+  const police = l.verification.residents_police_verified;
   const sameDeposit = new Set(l.rooms.map((r) => r.deposit_paise)).size === 1;
   const keyFacts: { icon: IconName; title: string; lines: string[] }[] = [
     {
@@ -161,8 +163,8 @@ export default async function ListingPage({ params }: P) {
         ? [
             tr("kf.verifiedOn", { date: formatDayMonth(l.verification.checked_at) }),
             tr("kf.checksPassed", {
-              passed: passed + (cctv ? 1 : 0),
-              total: allChecks.length + 1,
+              passed: passed + (cctv ? 1 : 0) + (police ? 1 : 0),
+              total: allChecks.length + 2,
             }),
           ]
         : [tr("kf.notVerified")],
@@ -509,6 +511,25 @@ export default async function ListingPage({ params }: P) {
                                 date: formatDayMonth(cctv.checked_at),
                               })
                             : tr("check.notYet")}
+                        </span>
+                      </span>
+                    </li>
+                    <li className="flex gap-3 rounded-card bg-surface p-3.5">
+                      <span
+                        className={`flex size-8 shrink-0 items-center justify-center rounded-chip ${
+                          police
+                            ? "bg-available-bg text-available"
+                            : "bg-surface-subtle text-ink-muted"
+                        }`}
+                      >
+                        <Icon name={police ? "check" : "clock"} size={16} />
+                      </span>
+                      <span className="flex flex-col">
+                        <b className="text-small font-semibold">{tr("check.residentsPolice")}</b>
+                        <span className="text-small text-ink-muted">
+                          {police
+                            ? tr("check.residentsPoliceDone")
+                            : tr("check.residentsPoliceNot")}
                         </span>
                       </span>
                     </li>

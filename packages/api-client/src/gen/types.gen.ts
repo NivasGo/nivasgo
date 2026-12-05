@@ -1730,6 +1730,12 @@ export type Dashboard = {
      */
     verified: boolean;
     /**
+     * Badge Reasons
+     *
+     * Why the Safe Stay badge is not active (the compliance page's reason codes, e.g. 'cctv:check_overdue', 'police_verification:8_not_verified'); empty when it is active
+     */
+    badge_reasons: Array<string>;
+    /**
      * Open Requests
      */
     open_requests: number;
@@ -6653,6 +6659,18 @@ export type RoomType = {
      * Total Beds
      */
     total_beds: number;
+    /**
+     * Floors
+     *
+     * Floors this room type's rooms are on (0 = ground)
+     */
+    floors: Array<number>;
+    /**
+     * Shares Description
+     *
+     * Another room type here has the same sharing, AC and bathroom at a different rent: show `floors` with this one so people can tell them apart
+     */
+    shares_description: boolean;
 };
 
 /**
@@ -7923,6 +7941,12 @@ export type Verification = {
      */
     checked_at?: string | null;
     cctv: AppRoutersPublicCctvCheck | null;
+    /**
+     * Residents Police Verified
+     *
+     * Every current resident's police verification is done (needed for the Safe Stay badge). True when nobody lives there yet. A yes/no only: no counts or names
+     */
+    residents_police_verified: boolean;
 };
 
 /**

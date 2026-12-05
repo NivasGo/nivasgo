@@ -106,7 +106,8 @@ ROOM_PLANS = {
                ("203", 2, 3, True, False, 1500)],
     "pg": [("101", 1, 2, True, True, 2000), ("102", 1, 3, False, False, 0), ("201", 2, 2, False, False, 800),
            ("202", 2, 3, False, True, 400)],
-    "coliving": [("101", 1, 1, True, True, 0), ("102", 1, 1, True, True, 1000), ("201", 2, 2, True, True, -3500),
+    # Two single AC rooms at different rents are on different floors (the listing says which floor each is on).
+    "coliving": [("101", 1, 1, True, True, 0), ("102", 1, 2, True, True, -3500), ("201", 2, 1, True, True, 1000),
                  ("202", 2, 1, False, True, -1500)],
     "student_housing": [("101", 1, 2, False, False, 0), ("102", 1, 3, False, False, -1000),
                         ("201", 2, 2, True, False, 1500), ("202", 2, 4, False, False, -1500)],
@@ -182,6 +183,12 @@ DISHES = {
     "dinner": ["Chapati, paneer curry", "Rice, egg curry / veg", "Chapati, dal", "Fried rice, manchurian",
                "Rice, tomato dal", "Chapati, mixed veg", "Dosa, chutney"],
 }
+# Veg-only kitchens (migration 037: a veg-only menu has no meat, fish or egg).
+VEG_DISHES = {
+    "breakfast": [d if d != "Bread, omelette" else "Bread, butter, banana" for d in DISHES["breakfast"]],
+    "lunch": [d if d != "Chicken / veg biryani" else "Veg biryani, raita" for d in DISHES["lunch"]],
+    "dinner": [d if d != "Rice, egg curry / veg" else "Rice, mixed veg curry" for d in DISHES["dinner"]],
+}
 DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 # A one-page PDF standing in for licences in demo data (the pipeline keeps PDFs as uploaded).
 DEMO_PDF = (b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>"
@@ -191,6 +198,8 @@ DEMO_PDF = (b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Typ
 def listing_content(i: int, name: str, kind: str, food: bool, owner_name: str) -> dict:
     """Demo listing text and facts (seed only; real owners fill these in the listing editor)."""
     meals = ["breakfast", "lunch", "dinner"] if food and i % 4 else (["breakfast", "dinner"] if food else [])
+    veg_only = food and i % 5 == 3
+    dishes = VEG_DISHES if veg_only else DISHES
     warden = kind != "coliving" and i % 6 != 5
     # Electricity: co-living is metered (₹9 a unit), some PGs charge a fixed ₹500 a month, the rest include it.
     electricity = "metered" if kind == "coliving" else ("fixed" if kind == "pg" and i % 3 == 0 else "included")
@@ -205,8 +214,8 @@ def listing_content(i: int, name: str, kind: str, food: bool, owner_name: str) -
         "visitors_from": "10:00",
         "amenities": ["wifi", *rng.sample(AMENITY_POOL, k=rng.randint(5, 10))],
         "meals": meals,
-        "veg_only": food and i % 5 == 3,
-        "food_menu": ({d: {m: DISHES[m][(j + i) % 7] for m in meals} for j, d in enumerate(DAYS)} if meals else None),
+        "veg_only": veg_only,
+        "food_menu": ({d: {m: dishes[m][(j + i) % 7] for m in meals} for j, d in enumerate(DAYS)} if meals else None),
         "house_rules": rng.sample(RULE_POOL, k=4),
         "gate_closes_at": "22:30" if i % 2 else "23:00",
         "visitors_until": "20:00",
@@ -233,8 +242,15 @@ def scan(conn, upload_id) -> None:
     scanning.scan_upload(conn, scanning.build_scanner(), row)
 
 
-def make_verified(conn, owner: CurrentUser, admin: CurrentUser, property_id, food: bool, n: int) -> None:
-    """Documents verified by the admin and a CCTV check from today: the listing shows "Verified"."""
+def make_verified(conn, owner: CurrentUser, admin: CurrentUser, property_id, food: bool, n: int,
+                  police: bool = True) -> None:
+    """Documents verified by the admin, a CCTV check from today and (with `police`) every resident's police
+    verification done: the listing shows "Verified" (the Safe Stay badge, migration 037)."""
+    if police:
+        conn.execute(
+            """UPDATE residents SET police_verification = 'verified'
+               WHERE id IN (SELECT s.resident_id FROM stays s JOIN beds b ON b.id = s.bed_id
+                            JOIN rooms r ON r.id = b.room_id WHERE r.property_id = %s)""", (property_id,))
     docs = ["police_registration", "trade_licence", "fire_noc", "building_approval"] + (["fssai"] if food else [])
     for doc in docs:
         upload_id = upload_private(conn, owner, "compliance_doc", "application/pdf", DEMO_PDF, property_id)
@@ -356,7 +372,10 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
                          (prop, owner["user_id"], timedelta(hours=rng.randint(1, 60))))
 
         if with_photos and i % 3 != 2:
-            make_verified(conn, acting_as(conn, owner["user_id"]), admin, prop, food, i)
+            # Sri Sai Ladies Hostel keeps its residents' police verification "Not started": documents and CCTV
+            # are in order, and the badge says why it is not active (owner dashboard, compliance page).
+            make_verified(conn, acting_as(conn, owner["user_id"]), admin, prop, food, i,
+                          police=name != "Sri Sai Ladies Hostel")
 
         if with_photos:
             rooms = ROOMS_BY_KIND[kind]
