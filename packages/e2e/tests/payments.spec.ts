@@ -156,7 +156,22 @@ test("rent: the owner sends a pay link, the resident pays without logging in, re
   // Make sure someone owes rent this month (safe to repeat), then send them a link.
   const billRun = owner.getByRole("button", { name: en("oc.pay.billRun") });
   await billRun.click();
-  await expect(owner.getByText(en("oc.pay.billed"))).toBeVisible();
+  // The month comes from the API: "December rent added for 5 residents" or, once done, "... already added".
+  await expect(owner.getByRole("status")).toHaveText(
+    / rent (added for \d+ residents?|already added)\./,
+  );
+  await billRun.click();
+  await expect(owner.getByRole("status")).toHaveText(/ rent already added\./);
+  await owner.reload({ waitUntil: "networkidle" });
+  // Record a payment: only residents who owe, and the amount starts at what the first one owes.
+  const form = owner.locator("form", {
+    has: owner.getByRole("button", { name: en("oc.pay.recordButton") }),
+  });
+  const options = await form.getByRole("combobox").first().locator("option").allInnerTexts();
+  expect(options.length).toBeGreaterThan(0);
+  for (const o of options) expect(o).toMatch(/Owes ₹[\d,]+$/);
+  const owed = /Owes ₹([\d,]+)$/.exec(options[0] ?? "")?.[1]?.replace(/,/g, "");
+  await expect(form.getByLabel(en("oc.mo.amount"))).toHaveValue(owed ?? "");
   await owner.reload({ waitUntil: "networkidle" });
   const since = new Date();
   await owner
