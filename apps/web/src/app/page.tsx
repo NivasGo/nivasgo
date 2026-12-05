@@ -117,8 +117,10 @@ export default async function HomePage() {
       <SiteHeader locale={locale} city={slug} />
       <main id="main" className="flex flex-col bg-surface-subtle pb-24 md:pb-0">
         {/* Photo band, full bleed */}
+        {/* Phones: the band grows with its text and keeps 3rem below it, so the search card (which overlaps
+            the band by 1rem) never crowds the text, in Telugu or at a larger text size either. */}
         <section
-          className="relative h-60 md:h-[clamp(18rem,30vw,25rem)]"
+          className="relative min-h-60 pb-12 md:h-[clamp(18rem,30vw,25rem)] md:min-h-0 md:pb-0"
           aria-labelledby="home-h"
           data-hero
         >

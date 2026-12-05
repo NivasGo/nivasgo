@@ -2,6 +2,7 @@
 // NivasGo on this laptop, shaped like Railway (infra/docker-compose.railway.yml; docs/runbooks/local-verify.md).
 //
 //   pnpm local:up            build, migrate, seed demo data, wait for every service (10 min limit), print a summary
+//   pnpm local:up --phone    the same, with photo URLs on this PC's LAN address so a phone on the Wi-Fi loads them
 //   pnpm local:down          stop it (data kept), prune Docker's build cache, show Docker's disk use
 //   pnpm local:down --wipe   also delete its database and files
 //
@@ -46,6 +47,26 @@ const t0 = Date.now();
 let started = Date.now(); // reset after the build: the 10-minute limit is for coming up
 const elapsed = () => `${Math.round((Date.now() - t0) / 1000)}s`;
 const left = () => LIMIT - (Date.now() - started);
+
+/**
+ * The host in photo and upload URLs (MEDIA_PUBLIC_BASE_URL, S3_PUBLIC_ENDPOINT_URL). localhost by default, so
+ * photos keep working when the PC's IP changes. A phone needs the LAN address: only with --phone (detected)
+ * or NIVASGO_LOCAL_PUBLIC_HOST=<ip> (explicit). The Android emulator works with localhost through
+ * `adb reverse tcp:8200 tcp:8200` and `adb reverse tcp:9200 tcp:9200`.
+ */
+function publicHost(phone) {
+  const explicit = process.env.NIVASGO_LOCAL_PUBLIC_HOST?.trim();
+  if (explicit) return { host: explicit, why: "NIVASGO_LOCAL_PUBLIC_HOST" };
+  if (!phone) return { host: "localhost", why: "default" };
+  const lan = lanAddress();
+  if (!lan) {
+    console.error(
+      "[local:up] --phone: no Wi-Fi/LAN IPv4 address found; set NIVASGO_LOCAL_PUBLIC_HOST=<ip>.",
+    );
+    process.exit(2);
+  }
+  return { host: lan, why: "--phone" };
+}
 
 function lanAddress() {
   const candidates = Object.entries(networkInterfaces())
@@ -178,9 +199,10 @@ function diskUse() {
     .join(", ");
 }
 
-async function up() {
-  const lan = lanAddress();
-  const env = { LOCAL_PUBLIC_HOST: lan ?? "localhost" };
+async function up(phoneMode) {
+  const { host, why } = publicHost(phoneMode);
+  const lan = host === "localhost" ? null : host;
+  const env = { LOCAL_PUBLIC_HOST: host };
   console.log(
     `[local:up] building images (limit 30 min), then starting the stack (limit 10 min)...`,
   );
@@ -257,6 +279,9 @@ async function up() {
     `  API       http://localhost:${PORTS.api}/docs${phone ? `   (Expo Go: EXPO_PUBLIC_API_URL=${phone}:${PORTS.api})` : ""}`,
     `  Mailpit   http://localhost:${PORTS.mail}     (all OTP codes: email, and SMS/WhatsApp mirrored)`,
     `  MinIO     http://localhost:${PORTS.s3console}     (nivasgo / nivasgo-dev-secret)`,
+    lan
+      ? `  Photos    http://${host}:${PORTS.s3}/nivasgo-media/… (${why}; if this PC's IP changes, run local:up again)`
+      : `  Photos    http://localhost:${PORTS.s3}/nivasgo-media/… (for a phone on the Wi-Fi: pnpm local:up --phone)`,
     `Logins: ${loginsPath} (outside git).`,
     `  Tenant +919000019997 · Owner +919000010001 · Warden +919000019998 · Police +919000019996`,
     `  Admins +919000019999, +919000019995 · Support +919000019994 · Finance +919000019993`,
@@ -294,9 +319,9 @@ async function down(wipe) {
 }
 
 const [cmd, ...flags] = process.argv.slice(2);
-if (cmd === "up") await up();
+if (cmd === "up") await up(flags.includes("--phone"));
 else if (cmd === "down") await down(flags.includes("--wipe"));
 else {
-  console.error("usage: node scripts/local-stack.mjs up | down [--wipe]");
+  console.error("usage: node scripts/local-stack.mjs up [--phone] | down [--wipe]");
   process.exit(2);
 }
