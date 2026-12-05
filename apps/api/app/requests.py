@@ -369,6 +369,9 @@ class BookingRequest:
     occupation: str | None
     employer_or_institute: str | None
     tenant_name: str
+    # The monthly rent the tenant was shown. Two rooms of the same type can differ in rent; the listing shows
+    # them as separate choices, so the booking takes that rent (and the owner holds a bed at that rent).
+    rent_paise: int | None = None
 
 
 def request_booking(conn, tenant, body: BookingRequest) -> dict:
@@ -380,8 +383,8 @@ def request_booking(conn, tenant, body: BookingRequest) -> dict:
         """SELECT min(monthly_rent_paise) AS rent, min(deposit_paise) AS deposit,
                   count(*) FILTER (WHERE status = 'available') AS available
            FROM bed_availability WHERE property_id = %s AND sharing = %s AND ac = %s AND attached_bath = %s
-             AND status <> 'repair'""",
-        (p["id"], body.sharing, body.ac, body.attached_bath)).fetchone()
+             AND status <> 'repair' AND (%s::bigint IS NULL OR monthly_rent_paise = %s::bigint)""",
+        (p["id"], body.sharing, body.ac, body.attached_bath, body.rent_paise, body.rent_paise)).fetchone()
     if room["rent"] is None:
         raise ApiError(422, "room_type_not_found")
     if room["available"] == 0:
@@ -414,12 +417,15 @@ def room_text(b: dict) -> str:
 
 
 def candidate_beds(conn, booking: dict) -> list[dict]:
-    """Available beds of the requested room type (for the owner to hold)."""
+    """Available beds of the requested room type at the booking's rent (for the owner to hold): a bed in a
+    dearer or cheaper room of the same type would not match what the tenant agreed to pay."""
     return conn.execute(
         """SELECT bed_id, bed_label, room_label, floor FROM bed_availability
            WHERE property_id = %s AND sharing = %s AND ac = %s AND attached_bath = %s AND status = 'available'
+             AND monthly_rent_paise = %s
            ORDER BY room_label, bed_label""",
-        (booking["property_id"], booking["sharing"], booking["ac"], booking["attached_bath"])).fetchall()
+        (booking["property_id"], booking["sharing"], booking["ac"], booking["attached_bath"],
+         booking["rent_paise"])).fetchall()
 
 
 def accept_booking(conn, actor_id: UUID, booking: dict, bed_id: UUID | None) -> dict:
