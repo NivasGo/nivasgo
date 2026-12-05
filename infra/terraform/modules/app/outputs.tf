@@ -24,6 +24,11 @@ output "migrate_task_definition" {
   value       = module.migrate.family
 }
 
+output "db_setup_task_definition" {
+  description = "Family of the one-off db-setup task: ONCE per new database, before the first migrate."
+  value       = module.db_setup.family
+}
+
 output "secrets" {
   description = "Secrets Manager secrets by consumer: name, ARN, the JSON keys it holds and those injected now (identifiers only; values are set out of band)."
   value = { for c, s in aws_secretsmanager_secret.this : c => {

@@ -116,6 +116,8 @@ module "app" {
   enabled_optional_secrets = var.enabled_optional_secrets
 
   db_instance_id          = module.database.instance_id
+  db_master_secret_arn    = module.database.master_user_secret_arn
+  db_kms_key_arn          = module.database.kms_key_arn
   db_max_connections      = coalesce(var.db_max_connections, lookup(local.rds_max_connections, var.db_instance_class, 80))
   alarm_email             = var.alarm_email
   alb_deletion_protection = var.alb_deletion_protection

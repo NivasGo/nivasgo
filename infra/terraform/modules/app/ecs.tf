@@ -13,7 +13,7 @@ resource "aws_ecs_cluster" "this" {
 }
 
 resource "aws_cloudwatch_log_group" "this" {
-  for_each          = toset(["api", "worker", "web", "admin", "clamav", "job-cleanup", "job-vacancy-ping", "migrate"])
+  for_each          = toset(["api", "worker", "web", "admin", "clamav", "job-cleanup", "job-vacancy-ping", "migrate", "db-setup"])
   name              = "/nivasgo/${var.environment}/${each.key}"
   retention_in_days = var.log_retention_days
 }
@@ -301,4 +301,34 @@ module "migrate" {
   log_group_name           = aws_cloudwatch_log_group.this["migrate"].name
   region                   = local.common.region
   cpu_architecture         = local.common.cpu_architecture
+}
+
+# --- One-off db-setup task: ONCE per new database, before the first migrate ----------------------------
+# Connects as the RDS master user and makes nivasgo_migrator (MIGRATION_DATABASE_URL) the database owner
+# (scripts/db_login_roles.py --setup; docs/runbooks/database-roles.md). The only thing of ours that ever reads
+# the RDS-managed master secret, through its own execution role; RDS rotates that password on its own.
+
+module "db_setup" {
+  source = "./service"
+
+  create_service           = false
+  name                     = "db-setup"
+  family                   = "${var.name}-db-setup"
+  image                    = local.api_image
+  cpu                      = var.job_size.cpu
+  memory                   = var.job_size.memory
+  user                     = local.api_user
+  command                  = ["python", "-m", "scripts.db_login_roles", "--setup"]
+  readonly_root_filesystem = true
+  environment              = local.python_env
+  secrets = merge(local.ssm_env.api, {
+    MIGRATION_DATABASE_URL = "${aws_secretsmanager_secret.this["api"].arn}:MIGRATION_DATABASE_URL::"
+    DB_MASTER_USER         = "${var.db_master_secret_arn}:username::"
+    DB_MASTER_PASSWORD     = "${var.db_master_secret_arn}:password::"
+  })
+  execution_role_arn = aws_iam_role.db_setup_execution.arn
+  task_role_arn      = aws_iam_role.no_aws_access.arn
+  log_group_name     = aws_cloudwatch_log_group.this["db-setup"].name
+  region             = local.common.region
+  cpu_architecture   = local.common.cpu_architecture
 }

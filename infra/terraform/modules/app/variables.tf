@@ -182,6 +182,16 @@ variable "db_instance_id" {
   type        = string
 }
 
+variable "db_master_secret_arn" {
+  description = "The RDS-managed master user secret (manage_master_user_password). Read only by the db-setup task."
+  type        = string
+}
+
+variable "db_kms_key_arn" {
+  description = "KMS key that encrypts the master user secret (the database module's data key)."
+  type        = string
+}
+
 variable "alarm_email" {
   description = "E-mail subscribed to the alarm SNS topic (confirmation mail must be accepted). Empty = no subscription."
   type        = string

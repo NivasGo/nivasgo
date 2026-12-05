@@ -46,8 +46,9 @@ document ever goes on it.
       CLI logged in to the staging account. It deploys the current `main` over SSM Run Command; there is no
       SSH. On the box, `infra/staging-box/deploy-on-box.sh` does the work:
   - check out the commit and build the images (arm64 on t4g);
-  - migrate, then set the login users (`scripts/db_login_roles.py`; the API and worker never use the
-    superuser);
+  - once per database, the setup (`scripts/db_login_roles.py --setup`, as the postgres superuser): the
+    migration login `nivasgo_migrator` owns the database. Every deploy then migrates as `nivasgo_migrator` and
+    sets the login users; the API and worker never use the superuser or the migrator;
   - start the stack and wait until it is healthy through Caddy; check that requests without the origin
     header get 403;
   - seed demo data (a no-op once present) and install the daily backup timer.
@@ -58,23 +59,34 @@ document ever goes on it.
     delete them.
   - The daily EBS snapshot (02:30 IST, 7 kept) covers the whole disk, MinIO included.
   - Logs go to CloudWatch `/nivasgo/staging-box` (180 days).
-- [ ] **Logins:** mobile codes are not delivered on staging: the log adapter copies messages only in
-      development. Demo owners and the demo officer have verified e-mails (`owner…@example.com`,
-      `inspector@demo-police.example.gov.in`): use **Forgot password** once, and the reset e-mail arrives in
-      Mailpit. Phone-only demo accounts (the admins, tenants) cannot log in on staging until real SMS keys are
-      set; that is a known gap.
+- [ ] **Staging message inbox.** On the box, `SMS_ADAPTER` and `WHATSAPP_ADAPTER` are `mailpit`: every SMS
+      and WhatsApp message (login codes included) arrives in Mailpit as an e-mail with the subject
+      `SMS to +91XXXXXX1234: <first line>` (or `WhatsApp to ...`). So every demo account can log in with its
+      phone number, and the code is read in Mailpit.
+  - The adapter is allowed only when `APP_ENV` is `development` or `staging`. Production (and any other
+    `APP_ENV`) refuses to start with it (`app/config.py`, tested in `tests/test_staging_inbox.py`).
+  - **Mailpit is never public.** `mail-staging.<domain>` is reachable only through Cloudflare Access (an
+    Access application allowing Srini's e-mail only), and Caddy also asks for the basic-auth password that
+    `new-env.sh` printed once (stored only as a hash in `staging.env`). Without the origin header, Caddy
+    answers 403 before anything else.
+  - Check after the first deploy: in a private window, `https://mail-staging.<domain>` shows the Cloudflare
+    Access login, not Mailpit.
+- [ ] **Logins:** request a code for a demo number on staging and read it in Mailpit. Demo owners and the demo
+      officer can also use **Forgot password** with their example.com e-mail; the reset e-mail arrives in
+      Mailpit too.
 
 **Staging box: restore the database** (from a Session Manager shell, as root):
 
 ```bash
 cd /opt/nivasgo/src && set -a && . /opt/nivasgo/staging.env && set +a
-C="docker compose -p nivasgo-staging -f infra/docker-compose.staging-box.yml --env-file /opt/nivasgo/staging.env"
 docker run --rm --network host amazon/aws-cli:2.43.3 s3 ls "s3://$BACKUP_BUCKET/postgres/" | tail -3
-$C stop api worker web admin
 docker run --rm --network host amazon/aws-cli:2.43.3 s3 cp "s3://$BACKUP_BUCKET/postgres/<file>.dump" - \
-  | $C exec -T postgres pg_restore -U postgres -d nivasgo --clean --if-exists --no-owner
-$C up -d && $C run --rm db-roles
+  | bash infra/staging-box/restore-postgres.sh
 ```
+
+`restore-postgres.sh` recreates the database, runs the setup again and restores every object as
+`nivasgo_migrator`, so the next deploy can migrate it. The CI job "Staging box stack" runs this drill on every
+change to the box files.
 
 While on the box, staging does **not** exercise ALB, RDS, ECS task roles, Secrets Manager injection, S3
 Object Lock or CloudFront. Those are first tested by the production dress rehearsal below, which is why it
@@ -103,9 +115,22 @@ Create it:
 - [ ] Fill the four secrets (`nivasgo/production/{api,worker,web,admin}`, JSON keys) from files, as in
       `infra/terraform/README.md` "After the first apply". Use the payment gateway's **test-mode** keys for
       now.
-- [ ] Build and push the linux/arm64 images (`deploy-and-smoke.md`). Run the migrate task, then the migrate task
-      again with the command `python -m scripts.db_login_roles` (login users and `nivasgo.environment`; the
-      same two calls as step 6 of the rebuild script below). Then start the services.
+- [ ] Build and push the linux/arm64 images (`deploy-and-smoke.md`). Then the same three calls as step 6 of
+      the rebuild script below:
+  - the **db-setup** task once (`tofu output db_setup_task_definition`). It is the only task that reads the
+    RDS-managed master secret: it creates the migration login `nivasgo_migrator` (password from
+    `MIGRATION_DATABASE_URL`, which you generate; never the master's), makes it the database owner, creates
+    the extensions and sets `nivasgo.environment`;
+  - the migrate task, as `nivasgo_migrator`;
+  - the migrate task again with the command `python -m scripts.db_login_roles` (the api and worker login
+    users).
+  - Then start the services. RDS rotates the master password on its own (every 7 days); nothing of ours
+    reads it after the setup, so deploys are not affected (tested in `tests/test_db_login_roles.py` and the
+    "Staging box stack" CI job).
+  - **To verify here:** that the RDS master may run `ALTER DATABASE ... SET nivasgo.environment` (Postgres 16
+    lets only a superuser or a role with `GRANT SET ON PARAMETER` store a custom setting). If db-setup stops
+    with "may not set nivasgo.environment", stop and tell Srini: the demo-photo guard then needs another home
+    (a settings table), in a new PR.
 - [ ] Confirm the SNS alarm email subscription.
 
 ## Phase 2 — dress rehearsal (before any real user)
@@ -204,13 +229,12 @@ done
 echo "4. New empty database, vault lock back, live RAZORPAY_KEY_ID in SSM. Review the plan: only those may change."
 (cd "$TF" && tofu apply -var-file=production.tfvars)
 
-echo "5. Same step: new login passwords, the new owner URL and the LIVE gateway keys into the api and worker secrets."
+echo "5. Same step: new migrator and login passwords and the LIVE gateway keys into the api and worker secrets."
+echo "   (The RDS master password is never read here: only the db-setup task reads it, in step 6.)"
 endpoint=$(aws rds describe-db-instances --db-instance-identifier $DB --query 'DBInstances[0].Endpoint.Address' --output text)
-master=$(aws rds describe-db-instances --db-instance-identifier $DB --query 'DBInstances[0].MasterUserSecret.SecretArn' --output text)
-aws secretsmanager get-secret-value --secret-id "$master" --query SecretString --output text > "$tmp/master.json"
 url() { printf 'postgresql://%s:%s@%s:5432/nivasgo?sslmode=require' "$1" "$(jq -rn --arg p "$2" '$p|@uri')" "$endpoint"; }
 export OWNER_URL API_URL_NEW WORKER_URL_NEW KEY_SECRET WEBHOOK_SECRET
-OWNER_URL=$(url nivasgo_owner "$(jq -r .password "$tmp/master.json")")
+OWNER_URL=$(url nivasgo_migrator "$(openssl rand -hex 24)")
 API_URL_NEW=$(url nivasgo_api_login "$(openssl rand -hex 24)")
 WORKER_URL_NEW=$(url nivasgo_worker_login "$(openssl rand -hex 24)")
 KEY_SECRET=$(tr -d '\r\n' < "$KEYS/razorpay-key-secret"); WEBHOOK_SECRET=$(tr -d '\r\n' < "$KEYS/razorpay-webhook-secret")
@@ -226,16 +250,17 @@ for c in api worker; do
 done
 unset OWNER_URL API_URL_NEW WORKER_URL_NEW KEY_SECRET WEBHOOK_SECRET
 
-echo "6. Migrations only (no seed, no rehearsal data), then the login users (SCRAM verifiers, never text)."
+echo "6. Setup (the migrator owns the new database), migrations only (no seed), then the login users (SCRAM)."
 net=$(aws ecs describe-services --cluster $CLUSTER --services worker --query 'services[0].networkConfiguration' --output json)
-run_migrate() {
+run_migrate() { # [overrides] [task family suffix, default migrate]
   local arn code
-  arn=$(aws ecs run-task --cluster $CLUSTER --task-definition $NAME-migrate --launch-type FARGATE \
+  arn=$(aws ecs run-task --cluster $CLUSTER --task-definition "$NAME-${2:-migrate}" --launch-type FARGATE \
     --network-configuration "$net" ${1:+--overrides "$1"} --query 'tasks[0].taskArn' --output text)
   aws ecs wait tasks-stopped --cluster $CLUSTER --tasks "$arn"
   code=$(aws ecs describe-tasks --cluster $CLUSTER --tasks "$arn" --query 'tasks[0].containers[0].exitCode' --output text)
-  [ "$code" = 0 ] || { echo "migrate task exit $code: read /nivasgo/production/migrate"; exit 1; }
+  [ "$code" = 0 ] || { echo "${2:-migrate} task exit $code: read /nivasgo/production/${2:-migrate}"; exit 1; }
 }
+run_migrate "" db-setup
 run_migrate
 run_migrate '{"containerOverrides":[{"name":"migrate","command":["python","-m","scripts.db_login_roles"]}]}'
 

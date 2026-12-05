@@ -254,6 +254,9 @@ def check_startup_settings(s: Settings = settings) -> list[str]:
         problems.append("PAYMENTS_PROVIDER must not be 'simulated' in staging unless ALLOW_SIMULATED_PAYMENTS=true")
     if s.is_production and s.allow_simulated_payments:
         problems.append("ALLOW_SIMULATED_PAYMENTS must not be set in production")
+    if "mailpit" in (s.sms_adapter, s.whatsapp_adapter) and s.app_env not in ("development", "staging"):
+        problems.append("SMS_ADAPTER/WHATSAPP_ADAPTER 'mailpit' (staging inbox) is allowed only in development "
+                        "or staging")
     if s.is_production and not s.totp_required:
         problems.append("TOTP_REQUIRED must be true in production")
     if not 1 <= s.vacancy_remind_days < s.vacancy_fresh_days < s.vacancy_hide_days:
