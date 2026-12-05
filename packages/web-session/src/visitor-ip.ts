@@ -15,6 +15,7 @@
  *     X-Forwarded-For as it is, so no address in it can be trusted. No visitor IP is forwarded; the API keys
  *     the request by this server's address, which a visitor cannot change.
  * The API believes X-Forwarded-For only from its own TRUSTED_PROXY_CIDRS (apps/api/app/auth.py: client_ip).
+ * Local dev therefore differs from production on purpose: docs/runbooks/local-dev-windows.md section 9.
  * This file has no Next imports, so the proxy (middleware), instrumentation and tests can use it.
  */
 type Env = Record<string, string | undefined>;

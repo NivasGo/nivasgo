@@ -3350,9 +3350,15 @@ export type MfaState = {
     /**
      * Satisfied
      *
-     * TOTP verified in this session
+     * TOTP verified in this session (always true when qa_off)
      */
     satisfied: boolean;
+    /**
+     * Qa Off
+     *
+     * TOTP_REQUIRED=false on this server (local and QA only, never production): no authenticator step; the admin console shows 'Authenticator off (QA)'
+     */
+    qa_off: boolean;
 };
 
 /**

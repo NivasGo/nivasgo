@@ -29,6 +29,7 @@
 | 0025 | [Least-privilege database roles, production secrets and log scrubbing](0025-database-roles-and-secrets.md)                              | Proposed (needs review)              |
 | 0026 | [Malware scanning, security events, owner authenticator and new-device notices](0026-malware-scanning-security-events-and-owner-mfa.md) | Proposed (needs review)              |
 | 0027 | [Readable references](0027-readable-references.md)                                                                                      | Accepted                             |
+| 0028 | [Authenticator off for local and QA (`TOTP_REQUIRED`; production refuses it)](0028-totp-off-for-local-and-qa.md)                        | Accepted                             |
 | 0029 | [Authorise by permission and scope, not role name](0029-permissions-and-scope.md)                                                       | Proposed (needs review)              |
 | 0030 | [Data residency: all personal data in AWS ap-south-1 (Mumbai); Cloudflare only at the edge](0030-data-residency.md)                     | Proposed (needs review)              |
 

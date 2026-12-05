@@ -10,8 +10,10 @@ show what it says, stop and note the step number.
   URLs and logins. If something does not come up it stops and shows that service's last 50 log lines.
 - Demo logins are in `.local/nivasgo-logins.txt` (outside git). Every code (email, SMS, WhatsApp) shows up in
   **Mailpit** (http://localhost:8225): email codes in their own message, SMS/WhatsApp copies in `dev-inbox`.
-- Admin-console people (admins, support, finance, police) add an authenticator app (TOTP) on first login: any
-  app works (Google Authenticator, Microsoft Authenticator, 1Password).
+- The authenticator (TOTP) is **off** on this stack: admins, support, finance and police log in with the
+  mobile code alone, and the admin console shows **Authenticator off (QA)**. To walk the authenticator path,
+  start with `$env:NIVASGO_LOCAL_TOTP_REQUIRED = "true"; pnpm local:up` (any app works: Google
+  Authenticator, Microsoft Authenticator, 1Password). Production refuses to start with it off.
 - New people you create below: use made-up mobile numbers such as 9000020001, 9000020002.
 - Payments use the simulated gateway: its page has **Pay** and **Fail** buttons. No real money moves.
 - When done: `pnpm local:down` (keeps the data; `--wipe` deletes it). It also prunes Docker's build cache and
@@ -46,7 +48,7 @@ show what it says, stop and note the step number.
 
 | #   | Do                                                                                          | You should see                                                                                        |
 | --- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| A1  | Log in as Demo Admin (+919000019999), add the authenticator, enter its code.                | The dashboard; the session ends after 30 minutes idle.                                                |
+| A1  | Log in as Demo Admin (+919000019999) with the mobile code.                                  | The dashboard with **Authenticator off (QA)**; the session ends after 30 minutes idle.                |
 | A2  | **Verification**: approve one compliance document, reject another with a reason.            | Approved shows **Verified** on the listing; the rejection reason reaches the owner (Mailpit).         |
 | A3  | **Photos**: approve O2's photo (upload one in **Listing** first).                           | The PG appears in search once it has rooms and an approved photo.                                     |
 | A4  | **Reviews**: publish T7's review.                                                           | It shows on the listing.                                                                              |
@@ -58,7 +60,7 @@ show what it says, stop and note the step number.
 
 | #   | Do                                                                                                 | You should see                                                                                                  |
 | --- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| P1  | Log in as the officer (+919000019996) with an authenticator; open **Authority**.                   | Compliance of hostels in Gachibowli, Madhapur and Kondapur only; no resident names anywhere.                    |
+| P1  | Log in as the officer (+919000019996) with the mobile code; open **Authority**.                    | Compliance of hostels in Gachibowli, Madhapur and Kondapur only; no resident names anywhere.                    |
 | P2  | **Requests**: request the resident register of one hostel, with a legal reference (an FIR number). | Status waiting; no resident data yet.                                                                           |
 | P3  | As Demo Admin approve it; as Demo Admin 2 (+919000019995) approve it too.                          | After the first approval: still waiting (two different admins needed). After the second: open, with its window. |
 | P4  | As the officer, open the request: view residents, export the PDF.                                  | The register; the PDF carries a watermark (organisation, request, officer, time, export id).                    |

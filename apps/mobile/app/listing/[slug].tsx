@@ -547,6 +547,8 @@ function NotifyMe({ propertyId, room }: { propertyId: string; room: RoomType }) 
           sharing: room.sharing,
           ac: room.ac,
           attached_bath: room.attached_bath,
+          // The room type at this rent: a full room next to the same room type at another rent (#87).
+          rent_paise: room.rent_paise,
         },
       }),
     );

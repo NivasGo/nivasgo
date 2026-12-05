@@ -360,6 +360,17 @@ N29. **When replacing an access model, test that a migrated account loses its ol
     Why: a role column defaulting to `'admin'` gave a new Support Agent every capability.
     NivasGo: `role_grants` (ADR 0013).
 
+N30. **Dependency advisories, high or critical: a runtime (production) one fails CI at once; a dev/build-only one opens
+    an issue with a 14-day deadline and fails CI only after the deadline.**
+    Why: a build-time `cross-spawn` advisory blocked every PR for days while the only fix was a release a few days
+    old, and we take releases only once they are two weeks old, so each one needed a hand-made exception. Runtime code
+    reaches residents' data and must not ship with a known hole; build tools never run in production, so they
+    get two weeks, tracked in the open, and then the gate closes.
+    NivasGo: `pnpm audit --prod --audit-level high` and `scripts/ci/audit-dev-deadline.mjs` (CI job "Dependency
+    audit"); issues are labelled `dependency-advisory`, the deadline is the first line of the issue, and main
+    closes them once the advisory is gone. Exceptions (`auditConfig.ignoreGhsas`) still need Srini's OK and an
+    end date.
+
 ## How to add a lesson
 
 Whenever a bug, stall or surprise costs more than an hour, add a rule here in the same PR as the fix.
