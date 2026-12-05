@@ -35,11 +35,11 @@ const LOGINS = [
   ["Owner", "+919000010001", "web /owner and the app: Sri Sai Hostels (Ramesh K.)"],
   ["Owner 2", "+919000010002", "web /owner: Green Nest Living"],
   ["Warden", "+919000019998", "web /owner as warden of Sri Sai Hostels"],
-  ["Platform admin", "+919000019999", "admin console (code + authenticator app)"],
+  ["Platform admin", "+919000019999", "admin console"],
   ["Platform admin 2", "+919000019995", "admin console: the second approval for police requests"],
-  ["Support", "+919000019994", "admin console as support (code + authenticator app)"],
-  ["Finance", "+919000019993", "admin console as finance (code + authenticator app)"],
-  ["Police officer", "+919000019996", "admin console, authority portal (code + authenticator app)"],
+  ["Support", "+919000019994", "admin console as support"],
+  ["Finance", "+919000019993", "admin console as finance"],
+  ["Police officer", "+919000019996", "admin console, authority portal"],
 ];
 
 const t0 = Date.now();
@@ -239,7 +239,9 @@ async function up() {
     [
       "NivasGo local stack: demo logins (fictional numbers; local only, never commit this file).",
       `Codes: open Mailpit http://localhost:${PORTS.mail} — email codes, and SMS/WhatsApp codes (mirrored to dev-inbox).`,
-      "Admin console roles also need an authenticator app (TOTP): it asks you to add one on first login.",
+      process.env.NIVASGO_LOCAL_TOTP_REQUIRED === "true"
+        ? "Admin console roles also need an authenticator app (TOTP): it asks you to add one on first login."
+        : "Authenticator is OFF (QA): admin console roles log in with the mobile code alone.",
       "",
       ...LOGINS.map(([who, phone, where]) => `${who.padEnd(17)} ${phone}   ${where}`),
       "",
@@ -258,7 +260,9 @@ async function up() {
     `Logins: ${loginsPath} (outside git).`,
     `  Tenant +919000019997 · Owner +919000010001 · Warden +919000019998 · Police +919000019996`,
     `  Admins +919000019999, +919000019995 · Support +919000019994 · Finance +919000019993`,
-    `Admin-console roles add an authenticator app on first login. Payments use the simulated gateway.`,
+    process.env.NIVASGO_LOCAL_TOTP_REQUIRED === "true"
+      ? `Admin-console roles add an authenticator app on first login. Payments use the simulated gateway.`
+      : `Authenticator off (QA): admin roles need only the code. Payments use the simulated gateway.`,
     `Checklist: docs/runbooks/local-verify.md`,
     `Docker disk: ${diskUse()}`,
     `Stop: pnpm local:down (keeps data; --wipe deletes it).`,

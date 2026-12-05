@@ -25,11 +25,12 @@ const FEATURES: { key: string; icon: IconName }[] = [
   { key: "rent", icon: "wallet" },
   { key: "offline", icon: "refresh" },
 ];
-// Real screenshots from the Android emulator (owner mode, seeded demo data): apps/web/public/site/app-*.webp.
+// Real screenshots from the Android emulator in CI (owner mode, seeded demo data): apps/web/public/site/ci-app-*.webp
+// (apps/mobile/.maestro/owner.yaml; convert with scripts/site-artwork.py).
 const SHOTS: { file: string; name: MessageKey }[] = [
-  { file: "app-owner-home", name: "oc.nav.dashboard" },
-  { file: "app-owner-beds", name: "oc.nav.beds" },
-  { file: "app-owner-requests", name: "owner.requestsTitle" },
+  { file: "ci-app-owner-home", name: "oc.nav.dashboard" },
+  { file: "ci-app-owner-beds", name: "oc.nav.beds" },
+  { file: "ci-app-owner-requests", name: "owner.requestsTitle" },
 ];
 
 /**

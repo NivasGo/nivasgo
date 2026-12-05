@@ -120,7 +120,9 @@ class MfaState(BaseModel):
     optional: bool = Field(description="The user may add (or remove) an authenticator app: owners, wardens and staff "
                            "without a platform/authority role")
     enrolled: bool
-    satisfied: bool = Field(description="TOTP verified in this session")
+    satisfied: bool = Field(description="TOTP verified in this session (always true when qa_off)")
+    qa_off: bool = Field(description="TOTP_REQUIRED=false on this server (local and QA only, never production): "
+                                     "no authenticator step; the admin console shows 'Authenticator off (QA)'")
 
 
 class Me(BaseModel):
@@ -242,7 +244,8 @@ def _mfa_state(grants, enrolled: bool, satisfied: bool) -> MfaState:
     privileged = any(perm.is_privileged(g.role) for g in grants)
     return MfaState(required=any(needs_totp(g.role, enrolled) for g in grants),
                     optional=not privileged and any(perm.ROLES[g.role].scope == perm.OPERATOR for g in grants),
-                    enrolled=enrolled, satisfied=satisfied)
+                    enrolled=enrolled, satisfied=satisfied or not settings.totp_required,
+                    qa_off=not settings.totp_required)
 
 
 def _result(conn, tokens: Tokens, user_id) -> AuthResult:

@@ -42,6 +42,15 @@ env:
 - assertVisible: Logged in as Anjali R\.
 - takeScreenshot: ${output.shot}-owner-1-logged-in
 - tapOn: Owner mode
+# Site artwork for /app (apps/web/public/site/ci-app-owner-*.webp, scripts/site-artwork.py): owner Today.
+- extendedWaitUntil:
+    visible:
+      id: tab-owner-index
+    timeout: 30000
+- tapOn:
+    id: tab-owner-index
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-site-app-owner-home
 
 # Accept the request to book: holds a bed for the tenant.
 - extendedWaitUntil:
@@ -53,6 +62,8 @@ env:
 - extendedWaitUntil:
     visible: Requests
     timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-site-app-owner-requests
 - scrollUntilVisible:
     element: Accept & hold
     direction: DOWN
@@ -67,6 +78,15 @@ env:
     direction: DOWN
     timeout: 30000
 - takeScreenshot: ${output.shot}-owner-3-accepted
+
+# Site artwork: the bed map.
+- tapOn:
+    id: tab-owner-beds
+- extendedWaitUntil:
+    visible: Bed map
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-site-app-owner-beds
 
 # Record rent received from the first resident with pending rent.
 - tapOn:

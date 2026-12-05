@@ -150,6 +150,7 @@ export const en = {
   "admin.email": "Work email",
   "admin.password": "Password",
   "admin.loggedNotice": "Every action in this console is logged.",
+  "admin.totpOff": "Authenticator off (QA)",
   "owner.title": "Owner console",
   "api.connected": "API connected",
   "api.unreachable": "API not reachable",
