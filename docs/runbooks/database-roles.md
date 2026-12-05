@@ -5,17 +5,22 @@ holds the grants and is re-applied after every `python -m app.migrate`.
 
 ## Login users per environment
 
-Run once per environment as the schema owner, after the first `tofu apply` (a manual step: Terraform does
-not create them, since that would need network access to the private database and would put the passwords
-in its state). Generate each password, store it in AWS Secrets Manager as a full `postgresql://` URL (JSON key `DATABASE_URL`
-of `nivasgo/<env>/api` and `nivasgo/<env>/worker`; `REPORTING_DATABASE_URL` in `nivasgo/<env>/worker`), and
-never in the repo.
+`scripts/db_login_roles.py` creates (or updates) `nivasgo_api_login` and `nivasgo_worker_login` as the schema
+owner, makes them members of `nivasgo_api` / `nivasgo_worker`, and sets `nivasgo.environment`. It reads the
+passwords from the login URLs (`API_DATABASE_URL`, `WORKER_DATABASE_URL`) and sends Postgres only a
+**SCRAM-SHA-256 verifier**, never the text.
 
-```sql
-CREATE ROLE nivasgo_api_login    LOGIN PASSWORD '<from Secrets Manager>' IN ROLE nivasgo_api;
-CREATE ROLE nivasgo_worker_login LOGIN PASSWORD '<from Secrets Manager>' IN ROLE nivasgo_worker;
-CREATE ROLE nivasgo_report_login LOGIN PASSWORD '<from Secrets Manager>' IN ROLE nivasgo_reporting;
-```
+- **Why:** RDS logs every DDL statement (`log_statement = ddl`), so a typed
+  `CREATE ROLE ... PASSWORD '<text>'` would put the password in CloudWatch. Never type one by hand.
+- **AWS:** after the migrations, run the migrate task again with the command
+  `python -m scripts.db_login_roles` (`launch-plan.md`, rebuild script step 6). That task gets
+  `API_DATABASE_URL` / `WORKER_DATABASE_URL` from the `DATABASE_URL` keys of the api and worker secrets
+  (`nivasgo/<env>/api`, `nivasgo/<env>/worker`).
+- **Staging box:** the `db-roles` step of `infra/docker-compose.staging-box.yml` runs it after every migration.
+
+Generate each password as random hex (`openssl rand -hex 24`) and store only the full `postgresql://` URL in
+Secrets Manager, never in the repo. `nivasgo_report_login` (`REPORTING_DATABASE_URL` in the worker secret) is
+created the same way when reporting is set up; it is not automated yet.
 
 | Process                          | Variable                 | User                   |
 | -------------------------------- | ------------------------ | ---------------------- |
@@ -48,6 +53,7 @@ run.
 
 ## Rotating a database password
 
-1. Put a new password in Secrets Manager as a new version.
-2. As the owner: `ALTER ROLE nivasgo_api_login PASSWORD '<new>'`.
-3. Make the new version current and force a new ECS deployment (tasks read secrets when they start).
+1. Put a new random password in the login URL (`DATABASE_URL` of the api or worker secret) as a new version.
+2. Run the migrate task with `python -m scripts.db_login_roles` (it sets both login users from the secrets).
+3. Force a new ECS deployment of the service (tasks read secrets when they start). Between steps 2 and 3,
+   running tasks keep their open connections; new connections fail until the deployment finishes.

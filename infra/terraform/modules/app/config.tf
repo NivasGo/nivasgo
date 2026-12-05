@@ -144,7 +144,12 @@ locals {
   task_secrets = {
     api     = merge(local.ssm_env.api, local.task_secret_env.api)
     worker  = merge(local.ssm_env.api, local.task_secret_env.worker)
-    migrate = merge(local.ssm_env.api, local.task_secret_env.migrate)
+    # The migrate task also runs `python -m scripts.db_login_roles` (command override), which sets the login
+    # users' passwords from the api and worker DATABASE_URL keys (docs/runbooks/database-roles.md).
+    migrate = merge(local.ssm_env.api, local.task_secret_env.migrate, {
+      API_DATABASE_URL    = "${aws_secretsmanager_secret.this["api"].arn}:DATABASE_URL::"
+      WORKER_DATABASE_URL = "${aws_secretsmanager_secret.this["worker"].arn}:DATABASE_URL::"
+    })
     web     = merge(local.ssm_env.web, local.task_secret_env.web)
     admin   = merge(local.ssm_env.admin, local.task_secret_env.admin)
   }
