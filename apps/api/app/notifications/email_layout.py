@@ -16,7 +16,8 @@ INK = "#0E2236"
 INK_MUTED = "#4C5666"
 LINE = "#E6E7EA"
 SURFACE_SUBTLE = "#F5F6F8"
-FONT = "'Instrument Sans', 'Anek Telugu', Arial, sans-serif"
+# Email clients do not load our web fonts: Hind / Hind Guntur where installed, else Arial.
+FONT = "Hind, 'Hind Guntur', Arial, sans-serif"
 
 _URL = re.compile(r"^https?://\S+$")
 _LABELS = {

@@ -1,7 +1,9 @@
 """Builds every NivasGo brand file from the interim mark (one place to swap the final logo later).
 
 Sources: MARK below (arched door with a keyhole on a coral step, viewBox 0 0 48 50) and Instrument Sans
-Bold (apps/mobile/assets/fonts) for the name, which is outlined so the lockup needs no font.
+Bold (brand/font, instanced from the variable OFL source) for the name, which is outlined so the lockup
+needs no font. The apps no longer load Instrument Sans (body: Hind, headings: Baloo 2); the wordmark keeps
+it until the final logo replaces it.
 Outputs:
   packages/ui-tokens/brand/   mark.svg, mark-white.svg, lockup.svg, lockup-white.svg
   apps/web/src/app, apps/admin/src/app   favicon.ico (16+32), icon.svg, apple-icon.png (180)
@@ -31,7 +33,18 @@ ROOT = Path(__file__).resolve().parents[3]
 BRAND = ROOT / "packages/ui-tokens/brand"
 TOKENS = json.loads((ROOT / "packages/ui-tokens/src/tokens.json").read_text())["color"]
 INK, ACCENT, WHITE = TOKENS["ink"], TOKENS["accent"], "#FFFFFF"
-FONT = ROOT / "apps/mobile/assets/fonts/InstrumentSans-Bold.ttf"
+FONT_SRC = BRAND / "font/InstrumentSans[wdth,wght].ttf"
+
+
+def bold_font() -> bytes:
+    from fontTools.varLib import instancer
+
+    buf = io.BytesIO()
+    instancer.instantiateVariableFont(TTFont(FONT_SRC), {"wght": 700, "wdth": 100}).save(buf)
+    return buf.getvalue()
+
+
+FONT = bold_font()
 
 DOOR = ("M9 42V21a15 15 0 0 1 30 0v21zM24 18a5.6 5.6 0 0 1 2.6 10.56L28 37h-8l1.4-8.44A5.6 5.6 0 0 1 24 18z")
 
@@ -48,7 +61,7 @@ def mark_svg(door: str) -> str:
 
 def name_path(text: str = "NivasGo", size: float = 24, tracking_em: float = -0.02) -> tuple[str, float]:
     """The name as one SVG path (shaped with HarfBuzz for kerning), baseline at y=0. Returns (d, width)."""
-    blob = hb.Blob.from_file_path(str(FONT))
+    blob = hb.Blob(FONT)
     face = hb.Face(blob)
     font = hb.Font(face)
     upem = face.upem
@@ -56,7 +69,7 @@ def name_path(text: str = "NivasGo", size: float = 24, tracking_em: float = -0.0
     buf.add_str(text)
     buf.guess_segment_properties()
     hb.shape(font, buf, {"kern": True, "liga": True})
-    tt = TTFont(FONT)
+    tt = TTFont(io.BytesIO(FONT))
     glyphs = tt.getGlyphSet()
     order = tt.getGlyphOrder()
     scale = size / upem

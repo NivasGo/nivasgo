@@ -2,7 +2,7 @@
      @import "tailwindcss";
      @import "@nivasgo/ui-tokens/theme.css";
      @import "@nivasgo/ui-tokens/base.css";
-   Body: Instrument Sans 16/24; headings: Anek Latin 600 (type-* utilities); Telugu: Anek Telugu. */
+   Body: Hind 17/25.5; headings: Baloo 2 600/700 (type-* utilities); Telugu: Hind Guntur and Baloo Tammudu 2. */
 @layer base {
   html {
     font-family: var(--font-body);

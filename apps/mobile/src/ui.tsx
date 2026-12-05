@@ -15,7 +15,7 @@ import { color, font, tokens, type TextRole, TEXT_SCALING } from "@/theme";
 
 type Weight = "regular" | "medium" | "semibold" | "bold";
 
-/** Text in a type role (tokens.type) and the current language's font (Telugu: Anek Telugu, line height 1.6). */
+/** Text in a type role (tokens.type) and the current language's font (Telugu: Hind Guntur / Baloo Tammudu 2, line height 1.6). */
 export function Txt({
   children,
   weight = "regular",
