@@ -50,12 +50,35 @@ down the image. That is the capture, not the page.
 | listing (Telugu)      | 390×844   | [png](before-listing-te-390x844.png)        | [png](after-listing-te-390x844.png)        | OK. Vowel signs not clipped; sticky bar fits                                                                                                                                |
 | request form (Telugu) | 390×844   | [png](before-request-form-te-390x844.png)   | [png](after-request-form-te-390x844.png)   | OK, T4: the "సందర్శన షెడ్యూల్ చేయండి" tab now wraps to two lines, like the "Request to book" tab beside it already did                                                            |
 
-## Open (minor, not fixed in this PR)
+## Mobile app (Android emulator)
 
-- T1 Home hero at 390: less room between the subtitle and the search card.
+The app's release APK on the Android emulator in CI (API 34, 1080×2400, the `mobile-device.yml` Maestro
+run; JavaScript bundled into the APK, photos from the seeded stack). Before: run 47470685103 on main
+`51ff253` (Anek / Instrument Sans). After: run 47559617182 on `02daf88` (this change, Baloo 2 / Hind). The
+listings differ between the two runs because the seed's distances and order were not the same; the screens are.
+
+| Screen              | Before                                  | After                                  | What I saw (after)                                                                                                                                   |
+| ------------------- | --------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| home                | [png](app-before-home-1080x2400.png)    | [png](app-after-home-1080x2400.png)    | OK. "Your place in a new city." now fits on one line; the subtitle ends well above the search card; fields, labels and the Search button are centred |
+| search results (PG) | [png](app-before-search-1080x2400.png)  | [png](app-after-search-1080x2400.png)  | OK. Chips, "Sort by", card facts and "From ₹9,500 a month" on the same lines as before                                                               |
+| listing             | [png](app-before-listing-1080x2400.png) | [png](app-after-listing-1080x2400.png) | OK. Sticky bar "₹8,400 a month" + "Request to book" on one line; the room line truncates a few letters earlier ("attached …")                        |
+| request to book     | [png](app-before-request-1080x2400.png) | [png](app-after-request-1080x2400.png) | OK. Room, date and stay chips fit; ₹ amounts line up; the consent line now wraps to three lines beside its switch                                    |
+
+## Open (minor)
+
+- T1 Home hero at 390: less room between the subtitle and the search card. Fixed in the follow-up PR: see
+  "Follow-up" below.
 - T2 Request form at 390: the longest room option reaches the native select's arrow.
 - T3, T4 Telugu at 390: one extra wrapped line in the home trust tiles and the visit tab.
-- Not seen: the mobile app (Expo) on a device. Its fonts and sizes come from the same tokens
-  (`apps/mobile/test/type.test.ts` checks the families and that headings fit 360dp at 1.3× text size), but
-  nobody has looked at it on a phone yet. Owner console and admin in Telugu were not captured (the login
-  helper matches English labels).
+- Owner console and admin in Telugu were not captured (the login helper matches English labels).
+
+## Follow-up (fix/home-hero-media-localhost)
+
+Local stack rebuilt from the branch (`local:down` then `local:up`, data kept), opened in Chromium at
+http://localhost:3200.
+
+| What                        | Screenshot                                                               | What I saw                                                                                                                                                                       |
+| --------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home hero at 390×844 (T1)   | [png](followup-home-390x844.png) (before: [png](after-home-390x844.png)) | Fixed. The phone hero grows with its text and keeps 3rem below it: 32 px between the subtitle and the search card (measured; was ~12 px after the font change, ~27 px before it) |
+| Photos at 1366×768, home    | [png](followup-home-photos-1366x768.png)                                 | Hero and listing photos load from `http://localhost:9200/nivasgo-media/…` (was `http://192.168.0.118:9200`). No console errors, no HTTP ≥ 400                                    |
+| Photos at 1366×768, listing | [png](followup-listing-photos-1366x768.png)                              | All three gallery photos load. The only images not loaded on either page are `loading="lazy"` carousel slides that are hidden (0×0); their URLs return 200 directly              |

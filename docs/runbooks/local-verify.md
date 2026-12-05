@@ -8,6 +8,11 @@ show what it says, stop and note the step number.
 
 - `pnpm local:up` builds, migrates, loads demo data, waits for every service (10-minute limit) and prints the
   URLs and logins. If something does not come up it stops and shows that service's last 50 log lines.
+- Photos are served from `http://localhost:9200` so they keep working when the PC's IP changes. To try the
+  site or the app on a phone on the same Wi-Fi, start with `pnpm local:up --phone` (uses this PC's LAN
+  address for photo URLs) or `$env:NIVASGO_LOCAL_PUBLIC_HOST = "192.168.x.x"; pnpm local:up`. The Android
+  emulator needs neither: `adb reverse tcp:8200 tcp:8200; adb reverse tcp:9200 tcp:9200` and
+  `EXPO_PUBLIC_API_URL=http://localhost:8200`.
 - Demo logins are in `.local/nivasgo-logins.txt` (outside git). Every code (email, SMS, WhatsApp) shows up in
   **Mailpit** (http://localhost:8225): email codes in their own message, SMS/WhatsApp copies in `dev-inbox`.
 - The authenticator (TOTP) is **off** on this stack: admins, support, finance and police log in with the
@@ -68,13 +73,13 @@ show what it says, stop and note the step number.
 
 ## Phone (Expo Go, same Wi-Fi) — about 8 minutes
 
-| #   | Do                                                                                                                       | You should see                                                                                        |
-| --- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| M1  | On the laptop: `$env:EXPO_PUBLIC_API_URL = "<API address from local:up>"; pnpm dev:mobile`; scan the QR code in Expo Go. | The app opens. (Windows Firewall may ask to allow Node and Docker on private networks: allow.)        |
-| M2  | Tenant mode: log in as 9000020002 (T3), open **Bookings & visits**.                                                      | The same booking as on the web.                                                                       |
-| M3  | Owner mode: log in as +919000010001, open the bed map.                                                                   | The same beds as the web console.                                                                     |
-| M4  | Turn on airplane mode; record a cash rent payment for a resident.                                                        | "No network: saved on this phone. It will be sent when you're back online."                           |
-| M5  | Turn airplane mode off.                                                                                                  | The payment is sent once; **Pending rent** on the web console drops by that amount (no double entry). |
+| #   | Do                                                                                                                                                                     | You should see                                                                                        |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| M1  | Start the stack with `pnpm local:up --phone`. On the laptop: `$env:EXPO_PUBLIC_API_URL = "<API address from local:up>"; pnpm dev:mobile`; scan the QR code in Expo Go. | The app opens. (Windows Firewall may ask to allow Node and Docker on private networks: allow.)        |
+| M2  | Tenant mode: log in as 9000020002 (T3), open **Bookings & visits**.                                                                                                    | The same booking as on the web.                                                                       |
+| M3  | Owner mode: log in as +919000010001, open the bed map.                                                                                                                 | The same beds as the web console.                                                                     |
+| M4  | Turn on airplane mode; record a cash rent payment for a resident.                                                                                                      | "No network: saved on this phone. It will be sent when you're back online."                           |
+| M5  | Turn airplane mode off.                                                                                                                                                | The payment is sent once; **Pending rent** on the web console drops by that amount (no double entry). |
 
 ## When you are done
 
