@@ -140,7 +140,7 @@ H2. **Merge only after every check has finished green.** No merging while any ch
 
 35. **Before a new host, run the app locally the way that host will run it, and make it part of CI.**
     Why: Railway has no SNS/SQS and no PostGIS. Reading its docs didn't show that our event flow depended on SNS; a compose overlay shaped like Railway (`make ci-railway`) did, and it now keeps the Redis Streams path tested. Also check the host's current config format: Railway stops reading `railway.toml` on 2026-12-01.
-    NivasGo: the hosts are AWS ECS and Cloudflare (`infra/terraform`), with Railway prepared as the alternative (`.railway/railway.ts`, docs/runbooks/railway-deploy.md). The CI `images` job builds the web/admin Dockerfiles, e2e starts the same standalone servers, and `ci-railway` runs the Railway-shaped stack (`infra/docker-compose.railway.yml`) with the smoke test.
+    NivasGo: the hosts are AWS ECS and Cloudflare (`infra/terraform`), all in ap-south-1 (ADR 0030); the Railway plan is superseded and its compose overlay is kept for local and CI testing only. The CI `images` job builds the web/admin Dockerfiles, e2e starts the same standalone servers, and `ci-railway` runs the Railway-shaped stack (`infra/docker-compose.railway.yml`) with the smoke test.
 
 36. **Before a pilot, run a long, mixed rehearsal with bots doing what people do, and measure fairness and alert noise, not only speed.**
     Why: the 5-minute k6 test passed with p95 under 100 ms, but two hours of a dinner rush showed orders waiting 52 minutes while newer ones got riders (dispatch wasn't oldest-first), connections dropped at uvicorn's 5 s keep-alive, and a payment alert that would page on every busy evening.

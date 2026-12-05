@@ -2,8 +2,10 @@
 #   Cloudflare --443--> ALB --8000--> api ; ALB --3100/3101--> web/admin
 #   web/admin --8000--> api (server-side BFF calls through private service discovery, never the internet)
 #   api, worker/jobs/migrate --5432--> RDS
-#   worker --3310--> clamav (malware scanning; clamav reaches the signature mirrors through NAT)
-# App tasks may reach the internet (SMS, WhatsApp, payments, SES, R2) only through NAT.
+#   worker --localhost:3310--> its ClamAV sidecar (same task; no network rule needed)
+# App tasks may reach the internet only on HTTPS (SMS, WhatsApp, payments, SES, S3, ECR, Secrets Manager,
+# ClamAV signature mirrors): directly with their public IP (lean, no NAT) or through NAT. Nothing on the
+# internet can open a connection to a task: every ingress rule below references another security group.
 
 resource "aws_security_group" "alb" {
   name        = "${var.name}-alb"
@@ -31,22 +33,6 @@ resource "aws_security_group" "worker" {
   description = "Worker, scheduled jobs and migrations: no inbound"
   vpc_id      = aws_vpc.this.id
   tags        = { Name = "${var.name}-worker" }
-}
-
-resource "aws_security_group" "clamav" {
-  name        = "${var.name}-clamav"
-  description = "ClamAV (clamd): 3310 from the worker only"
-  vpc_id      = aws_vpc.this.id
-  tags        = { Name = "${var.name}-clamav" }
-}
-
-resource "aws_vpc_security_group_ingress_rule" "clamav_from_worker" {
-  security_group_id            = aws_security_group.clamav.id
-  description                  = "clamd INSTREAM from the worker"
-  ip_protocol                  = "tcp"
-  from_port                    = 3310
-  to_port                      = 3310
-  referenced_security_group_id = aws_security_group.worker.id
 }
 
 resource "aws_security_group" "db" {
@@ -117,19 +103,43 @@ resource "aws_vpc_security_group_ingress_rule" "web_from_alb" {
   referenced_security_group_id = aws_security_group.alb.id
 }
 
-# --- Outbound for app tasks (HTTPS to providers, DNS, Postgres, API) --------------------------------
+# --- Outbound for app tasks ------------------------------------------------------------------------------
+# DNS goes to the VPC resolver, which security groups do not filter.
 
-resource "aws_vpc_security_group_egress_rule" "app_all" {
+resource "aws_vpc_security_group_egress_rule" "https_out" {
   for_each = {
     api    = aws_security_group.api.id
     web    = aws_security_group.web.id
     worker = aws_security_group.worker.id
-    clamav = aws_security_group.clamav.id # signature updates (database.clamav.net)
   }
   security_group_id = each.value
-  description       = "Outbound (providers through NAT, RDS, the API)"
-  ip_protocol       = "-1"
+  description       = "HTTPS to providers and AWS APIs"
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
   cidr_ipv4         = "0.0.0.0/0"
+}
+
+resource "aws_vpc_security_group_egress_rule" "to_db" {
+  for_each = {
+    api    = aws_security_group.api.id
+    worker = aws_security_group.worker.id
+  }
+  security_group_id            = each.value
+  description                  = "Postgres"
+  ip_protocol                  = "tcp"
+  from_port                    = 5432
+  to_port                      = 5432
+  referenced_security_group_id = aws_security_group.db.id
+}
+
+resource "aws_vpc_security_group_egress_rule" "web_to_api" {
+  security_group_id            = aws_security_group.web.id
+  description                  = "Server-side calls to the API (API_URL)"
+  ip_protocol                  = "tcp"
+  from_port                    = 8000
+  to_port                      = 8000
+  referenced_security_group_id = aws_security_group.api.id
 }
 
 # --- Database (no egress rules at all) ---------------------------------------------------------------

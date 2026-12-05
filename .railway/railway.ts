@@ -1,3 +1,5 @@
+// SUPERSEDED (2026-12-04): production hosting is AWS ap-south-1 (docs/adr/0030-data-residency.md). Not maintained;
+// the Railway-shaped compose stack stays for local and CI testing only.
 // NivasGo on Railway, as code (Railway IaC; `railway.toml` is no longer read since 2026-12-01).
 // Nothing is created by this file on its own: Srini applies it with the steps in docs/runbooks/railway-deploy.md
 //   railway config plan → (review) → railway config apply
@@ -187,7 +189,7 @@ export default defineRailway((ctx, project) => {
 
   // ── ClamAV (private): the worker scans every upload before it is used (app/scanning.py) ──────────────
   const clamav = service("clamav", {
-    source: image("clamav/clamav:1.5.5"),
+    source: image("clamav/clamav-debian:1.5.5"),
     deploy: { ...cap(1, 3) }, // clamd holds its signatures in memory (~1.5 GB)
     env: { FRESHCLAM_CHECKS: "12" },
   });

@@ -21,11 +21,15 @@ staging is the one promoted to production. Nothing environment-specific is baked
 | `web`   | `apps/web/Dockerfile`   | repo root     | `node` (uid/gid 1000) | 3100 |
 | `admin` | `apps/admin/Dockerfile` | repo root     | `node` (uid/gid 1000) | 3101 |
 
+AWS tasks run on ARM64 (Graviton, `cpu_architecture`, ADR 0030), so build `linux/arm64` images. Build on
+an arm64 machine or runner (GitHub's `ubuntu-24.04-arm`, as the CI job "Docker images arm64" does), or
+with buildx and QEMU (slow). For an `X86_64` environment use `--platform linux/amd64`.
+
 ```bash
 SHA=$(git rev-parse --short=12 HEAD)
-docker build -f apps/web/Dockerfile   -t <ecr>/nivasgo-web:$SHA .
-docker build -f apps/admin/Dockerfile -t <ecr>/nivasgo-admin:$SHA .
-docker build -t <ecr>/nivasgo-api:$SHA apps/api
+docker buildx build --platform linux/arm64 -f apps/web/Dockerfile   -t <ecr>/nivasgo-web:$SHA --push .
+docker buildx build --platform linux/arm64 -f apps/admin/Dockerfile -t <ecr>/nivasgo-admin:$SHA --push .
+docker buildx build --platform linux/arm64 -t <ecr>/nivasgo-api:$SHA --push apps/api
 ```
 
 The web and admin images are multi-stage: Node 24 (exact tag in the Dockerfile) with pnpm 12.25.1 installs

@@ -62,7 +62,7 @@ services:
   clamav:
     # Malware scanner (clamd). The image ships with signatures; freshclam updates them once a day.
     # Needs about 1.5 GB of memory. Takes 30-60 s to load signatures after it starts.
-    image: clamav/clamav:1.5.5
+    image: clamav/clamav-debian:1.5.5
     environment:
       FRESHCLAM_CHECKS: "1" # signature updates per day
     healthcheck:

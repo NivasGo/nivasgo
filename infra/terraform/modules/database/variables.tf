@@ -71,7 +71,12 @@ variable "backup_plan_retention_days" {
 }
 
 variable "log_retention_days" {
-  description = "CloudWatch retention for exported Postgres logs."
+  description = "CloudWatch retention for exported Postgres logs. CERT-In: at least 180 days, in India."
   type        = number
-  default     = 30
+  default     = 180
+
+  validation {
+    condition     = var.log_retention_days >= 180
+    error_message = "CERT-In: keep logs at least 180 days."
+  }
 }

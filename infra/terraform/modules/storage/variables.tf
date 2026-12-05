@@ -1,26 +1,20 @@
-variable "account_id" {
-  description = "Cloudflare account id (not secret; the API token comes from CLOUDFLARE_API_TOKEN)."
-  type        = string
-}
-
 variable "zone_id" {
-  description = "Cloudflare zone that serves the media CDN hostname."
+  description = "Cloudflare zone that holds the media hostname's DNS record."
   type        = string
 }
 
 variable "bucket_suffix" {
-  description = "Appended to the bucket names: \"\" in production (nivasgo-private, nivasgo-media), \"-staging\" in staging."
+  description = "Appended to the bucket names: \"\" in production (nivasgo-private, nivasgo-media), \"-staging\" in staging. S3 names are global: if taken, add a project-specific suffix."
   type        = string
-}
-
-variable "location_hint" {
-  description = "R2 location hint. \"apac\" keeps data close to India. R2 has no India-only jurisdiction; check data residency with counsel."
-  type        = string
-  default     = "apac"
 }
 
 variable "media_hostname" {
-  description = "Public CDN hostname for approved WebP photos (MEDIA_PUBLIC_BASE_URL = https://<this>)."
+  description = "Public hostname for approved WebP photos (MEDIA_PUBLIC_BASE_URL = https://<this>), served by CloudFront."
+  type        = string
+}
+
+variable "media_certificate_arn" {
+  description = "ACM certificate for media_hostname in us-east-1 (CloudFront only accepts certificates from there). Created by hand with DNS validation, like certificate_arn. It is a certificate, not data."
   type        = string
 }
 
@@ -29,20 +23,13 @@ variable "upload_cors_origins" {
   type        = list(string)
 }
 
-variable "private_lock_days" {
-  description = "R2 bucket lock: objects under the locked prefixes cannot be deleted or overwritten for this many days."
+variable "noncurrent_version_days" {
+  description = "Days an overwritten or deleted version is kept (undo window) before the lifecycle removes it. Locked files/ versions are kept at least until their lock ends (S3_LOCK_DAYS)."
   type        = number
-  default     = 7
-}
+  default     = 1
 
-variable "private_lock_prefixes" {
-  description = <<-EOT
-    Prefixes of the private bucket covered by the bucket lock. Default ["files/"] (processed documents and
-    CCTV photos). NOT "raw/" or "photos/": the API deletes raw originals (with their EXIF/location) right after
-    processing, and deletes rejected or removed photos at once; a lock there would make those requests fail
-    and keep EXIF-bearing originals for days. Use [""] (whole bucket) only after the app tolerates refused
-    deletes (see infra/terraform/README.md).
-  EOT
-  type        = list(string)
-  default     = ["files/"]
+  validation {
+    condition     = var.noncurrent_version_days >= 1 && var.noncurrent_version_days <= 7
+    error_message = "1 to 7 days: deleted raw originals (EXIF) and rejected photos must not linger."
+  }
 }

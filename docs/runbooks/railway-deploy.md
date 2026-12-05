@@ -1,5 +1,10 @@
 # Deploying to Railway (prepared, not applied)
 
+> **Superseded by the India hosting ADR ([0030](../adr/0030-data-residency.md)), 2026-12-04.** NivasGo runs on
+> AWS in ap-south-1 (`infra/terraform`); Railway and R2 are not used for staging or production. Kept for
+> history. `infra/docker-compose.railway.yml` and the CI job "Railway-shaped stack" stay, for **local and CI
+> testing only** (`docs/runbooks/local-verify.md`). `.railway/railway.ts` is not maintained.
+
 Status, 2026-12-04: everything in the repo is ready and **nothing exists on Railway yet**. The steps marked
 **[Srini]** need your accounts (Railway, Cloudflare, R2, AWS SES) or your card; Claude can do the rest once
 those exist. The AWS stack in `infra/terraform` stays the scale-up path.
@@ -24,7 +29,7 @@ What's in the repo:
 | `worker`           | no     | `python -m jobs.send_outbox` (outbox, upload scanning, periodic jobs).                                                  |
 | `job-cleanup`      | no     | Cron 21:30 UTC (03:00 IST): `python -m jobs.cleanup`, then exits.                                                       |
 | `job-vacancy-ping` | no     | Cron 04:30 UTC (10:00 IST): `python -m jobs.vacancy_ping`, then exits.                                                  |
-| `clamav`           | no     | `clamav/clamav:1.5.5`; the worker scans every upload before it is used.                                                 |
+| `clamav`           | no     | `clamav/clamav-debian:1.5.5`; the worker scans every upload before it is used.                                          |
 | `postgres`         | no     | `infra/railway/postgis.Dockerfile` on a volume (Singapore). No TCP proxy: use `railway connect postgres --tunnel-only`. |
 
 Files are in **Cloudflare R2**, not Railway buckets (ADR 0014): R2's media bucket gets a public CDN domain;

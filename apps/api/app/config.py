@@ -114,8 +114,15 @@ class Settings:
     s3_public_endpoint_url: str = field(
         default_factory=lambda: _env("S3_PUBLIC_ENDPOINT_URL") or _env("S3_ENDPOINT_URL"))
     s3_region: str = field(default_factory=lambda: _env("S3_REGION", "auto"))
+    # Static keys for MinIO locally. Empty on AWS: the ECS task role's credentials are used (docs/adr/0030).
     s3_access_key_id: str = field(default_factory=lambda: _env("S3_ACCESS_KEY_ID"))
     s3_secret_access_key: str = field(default_factory=lambda: _env("S3_SECRET_ACCESS_KEY"))
+    # S3 Object Lock (docs/adr/0030): objects written under these private-bucket prefixes are retained in
+    # GOVERNANCE mode for S3_LOCK_DAYS (a delete only hides them until then). 0 = off (local MinIO buckets
+    # have no Object Lock). Raw uploads and photos are never locked: their deletes must take effect.
+    s3_lock_days: int = field(default_factory=lambda: _int("S3_LOCK_DAYS", 0))
+    s3_lock_prefixes: tuple[str, ...] = field(default_factory=lambda: tuple(
+        p.strip() for p in _env("S3_LOCK_PREFIXES", "files/").split(",") if p.strip()))
     # Private: raw uploads, documents, IDs, CCTV. Media: approved WebP photos only, public via CDN.
     s3_private_bucket: str = field(default_factory=lambda: _env("S3_PRIVATE_BUCKET", "nivasgo-private"))
     s3_media_bucket: str = field(default_factory=lambda: _env("S3_MEDIA_BUCKET", "nivasgo-media"))
@@ -326,6 +333,8 @@ def check_production_settings(s: Settings = settings) -> list[str]:
         problems.append("TOTP_ENCRYPTION_KEY must be set")
     if s.s3_auto_create_bucket:
         problems.append("S3_AUTO_CREATE_BUCKET must be false")
+    if s.s3_lock_days < 1 or "files/" not in s.s3_lock_prefixes:
+        problems.append("S3_LOCK_DAYS must be at least 1 and S3_LOCK_PREFIXES must include files/ (Object Lock)")
     if s.turnstile_secret_key.startswith(("1x0000000000", "2x0000000000", "3x0000000000")):
         problems.append("TURNSTILE_SECRET_KEY must be the real secret, not a Cloudflare test key")
     if not s.trusted_proxy_cidrs:

@@ -1,5 +1,11 @@
-# VPC with public subnets (ALB, NAT) and private subnets (ECS tasks, RDS) in var.az_count zones.
-# Nothing in a private subnet has a public IP; outbound traffic leaves through NAT.
+# VPC with public and private subnets in var.az_count zones (docs/adr/0030).
+#
+# Lean profile (nat_gateway_count = 0, the default): no NAT gateway. ECS tasks run in the public subnets with a
+# public IP, but their security groups accept nothing from the internet (only the ALB, and the API from
+# web/admin) and allow outbound only HTTPS, Postgres to RDS and the API port. RDS stays in the private subnets,
+# which have no route to the internet at all. S3 traffic uses the free gateway endpoint.
+#
+# With NAT (nat_gateway_count >= 1): tasks run in the private subnets without public IPs and leave through NAT.
 
 data "aws_availability_zones" "available" {
   state = "available"
@@ -84,7 +90,7 @@ resource "aws_route_table" "private" {
 }
 
 resource "aws_route" "private_nat" {
-  count                  = var.az_count
+  count                  = var.nat_gateway_count > 0 ? var.az_count : 0
   route_table_id         = aws_route_table.private[count.index].id
   destination_cidr_block = "0.0.0.0/0"
   # One NAT per AZ when there are enough; otherwise every AZ shares the last one.
@@ -97,11 +103,11 @@ resource "aws_route_table_association" "private" {
   route_table_id = aws_route_table.private[count.index].id
 }
 
-# S3 gateway endpoint: free, and keeps ECR image-layer downloads off the (paid) NAT data path.
+# S3 gateway endpoint: free. App S3 traffic (and ECR image layers) stays on the AWS network, in either profile.
 resource "aws_vpc_endpoint" "s3" {
   vpc_id            = aws_vpc.this.id
   service_name      = "com.amazonaws.${data.aws_region.current.region}.s3"
   vpc_endpoint_type = "Gateway"
-  route_table_ids   = aws_route_table.private[*].id
+  route_table_ids   = concat([aws_route_table.public.id], aws_route_table.private[*].id)
   tags              = { Name = "${var.name}-s3" }
 }

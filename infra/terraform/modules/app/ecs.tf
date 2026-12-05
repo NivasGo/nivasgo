@@ -1,5 +1,6 @@
-# ECS Fargate: services api, worker, web, admin, clamav; scheduled jobs; a one-off migrate task.
-# All tasks run in private subnets without public IPs, as non-root users.
+# ECS Fargate: services api, worker (+ ClamAV sidecar), web, admin; scheduled jobs; a one-off migrate task.
+# Tasks run as non-root users (the ClamAV sidecar's init starts as root). Network (docs/adr/0030): in the
+# lean profile tasks sit in public subnets with a public IP and closed inbound; with NAT, in private subnets.
 
 resource "aws_ecs_cluster" "this" {
   name = var.name
@@ -52,6 +53,33 @@ locals {
     PYTHONDONTWRITEBYTECODE = "1"
   }
 
+  # ClamAV (clamd + freshclam) for the worker's malware scanning (docs/adr/0026), in the worker's own task:
+  # only the worker talks to clamd, so it needs no service, DNS name or security group. freshclam updates the
+  # signatures once a day; the worker reports signatures older than 48 hours on the Integrations page. The
+  # image's init starts as root to prepare its directories, then clamd and freshclam run as the clamav user.
+  clamav_sidecar = {
+    name                   = "clamav"
+    image                  = var.clamav_image
+    essential              = true
+    user                   = "0"
+    readonlyRootFilesystem = false # signatures under /var/lib/clamav
+    memoryReservation      = var.clamav_memory_reservation
+    portMappings           = []
+    environment = [
+      { name = "CLAMD_STARTUP_TIMEOUT", value = "600" },
+      { name = "FRESHCLAM_CHECKS", value = "1" },
+    ]
+    linuxParameters = { initProcessEnabled = true }
+    logConfiguration = {
+      logDriver = "awslogs"
+      options = {
+        awslogs-group         = aws_cloudwatch_log_group.this["clamav"].name
+        awslogs-region        = var.region
+        awslogs-stream-prefix = "clamav"
+      }
+    }
+  }
+
   common = {
     execution_role_arn = aws_iam_role.execution.arn
     region             = var.region
@@ -83,7 +111,8 @@ module "api" {
 
   cluster_arn          = aws_ecs_cluster.this.arn
   desired_count        = var.services.api.desired_count
-  subnet_ids           = var.private_subnet_ids
+  subnet_ids           = var.task_subnet_ids
+  assign_public_ip     = var.task_public_ip
   security_group_ids   = [var.security_group_ids.api]
   target_group_arn     = aws_lb_target_group.this["api"].arn
   service_registry_arn = aws_service_discovery_service.api.arn
@@ -106,8 +135,9 @@ module "worker" {
   environment = merge(local.python_env, {
     LOOP            = "1"
     MALWARE_SCANNER = "clamav"
-    CLAMAV_HOST     = "clamav.${aws_service_discovery_private_dns_namespace.this.name}"
+    CLAMAV_HOST     = "localhost" # the ClamAV sidecar in the same task
   })
+  sidecars           = [local.clamav_sidecar]
   secrets            = local.task_secrets.worker
   execution_role_arn = local.common.execution_role_arn
   task_role_arn      = aws_iam_role.app_task.arn
@@ -118,7 +148,8 @@ module "worker" {
 
   cluster_arn        = aws_ecs_cluster.this.arn
   desired_count      = var.services.worker.desired_count
-  subnet_ids         = var.private_subnet_ids
+  subnet_ids         = var.task_subnet_ids
+  assign_public_ip   = var.task_public_ip
   security_group_ids = [var.security_group_ids.worker]
 }
 
@@ -144,7 +175,8 @@ module "web" {
 
   cluster_arn        = aws_ecs_cluster.this.arn
   desired_count      = var.services.web.desired_count
-  subnet_ids         = var.private_subnet_ids
+  subnet_ids         = var.task_subnet_ids
+  assign_public_ip   = var.task_public_ip
   security_group_ids = [var.security_group_ids.web]
   target_group_arn   = aws_lb_target_group.this["web"].arn
 
@@ -172,7 +204,8 @@ module "admin" {
 
   cluster_arn        = aws_ecs_cluster.this.arn
   desired_count      = var.services.admin.desired_count
-  subnet_ids         = var.private_subnet_ids
+  subnet_ids         = var.task_subnet_ids
+  assign_public_ip   = var.task_public_ip
   security_group_ids = [var.security_group_ids.web]
   target_group_arn   = aws_lb_target_group.this["admin"].arn
 
@@ -231,9 +264,9 @@ resource "aws_scheduler_schedule" "job" {
       task_count          = 1
 
       network_configuration {
-        subnets          = var.private_subnet_ids
+        subnets          = var.task_subnet_ids
         security_groups  = [var.security_group_ids.worker]
-        assign_public_ip = false
+        assign_public_ip = var.task_public_ip
       }
     }
 
@@ -246,7 +279,8 @@ resource "aws_scheduler_schedule" "job" {
 
 # --- One-off migrate task (run once per deploy, before updating the services) -------------------------
 # aws ecs run-task --cluster <cluster> --task-definition <name>-migrate --launch-type FARGATE \
-#   --network-configuration "awsvpcConfiguration={subnets=[<private>],securityGroups=[<worker sg>]}"
+#   --network-configuration "awsvpcConfiguration={subnets=[<task subnets>],securityGroups=[<worker sg>],assignPublicIp=<ENABLED in the lean profile>}"
+# (the `migrate_run_task_network` output prints the exact value)
 
 module "migrate" {
   source = "./service"

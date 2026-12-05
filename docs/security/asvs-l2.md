@@ -513,7 +513,7 @@ without some other failure first. Several Medium items are cheap to fix and shou
 24. **audit_log has no append-only trigger (7.3.3).** The grant revoke protects it from the app roles.
     Add the same trigger as `ledger_entries` so the owner role is blocked too (new migration).
 25. **Infra-dependent partials (V9, 1.2.2, 1.7.2, 1.9.1, 6.1.1, 14.1.4, 14.5.4).** Re-check when
-    `infra/terraform` lands: ALB locked to Cloudflare IPs, TLS on every internal hop, log shipping, KMS
-    on RDS and R2, an explicit cipher policy.
+    `infra/terraform` lands: ALB locked to Cloudflare IPs, TLS on every internal hop, log shipping, encryption at rest on
+    RDS (KMS) and S3 (SSE-S3; ap-south-1, ADR 0030), an explicit cipher policy.
 26. **Documentation partials (1.1.1, 1.1.3, 1.1.4, 1.8.x, 8.3.4).** Add a data inventory and
     classification, and a trust-boundary diagram to `docs/security/`.

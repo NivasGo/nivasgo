@@ -97,7 +97,8 @@ docs/adr/           Decision records. docs/runbooks/ how-tos. docs/design/ the U
 
 **Files and messaging**
 
-- Files: Cloudflare R2 (S3 API) via `POST /v1/uploads` presigned PUTs; MinIO locally (ADR 0014).
+- Files: AWS S3 in ap-south-1 (ADR 0030: all personal data, files, backups and logs in India; Cloudflare only
+  at the edge) via `POST /v1/uploads` presigned PUTs; MinIO locally (ADR 0014).
   Two buckets: **private** (everything) and **media** (approved WebP photos only, public via CDN).
   Nothing else is ever public; pending/rejected photos never get a public URL. Object keys contain
   no personal data. Private files only via `GET /v1/files/{id}` (checked, audit-logged, ≤ 5 min).

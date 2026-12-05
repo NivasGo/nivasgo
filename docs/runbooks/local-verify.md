@@ -78,6 +78,6 @@ show what it says, stop and note the step number.
 
 ## When you are done
 
-- Tell Claude which steps passed or failed (step numbers). Only after the walkthrough works does the Railway
-  configuration get written (`.railway/railway.ts`, a `ci-railway` job, `docs/runbooks/railway-deploy.md`).
+- Tell Claude which steps passed or failed (step numbers). Production hosting is AWS ap-south-1 (ADR 0030); the
+  Railway-shaped stack stays a local and CI test bed only.
 - `pnpm local:down` stops the stack and prints Docker's disk use.

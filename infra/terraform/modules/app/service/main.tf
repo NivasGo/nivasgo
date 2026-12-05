@@ -1,4 +1,4 @@
-# One container on Fargate: a task definition and, unless create_service = false, an ECS service with
+# One container (plus optional sidecars) on Fargate: a task definition and, unless create_service = false, an ECS service with
 # optional ALB target group, private DNS registration and CPU autoscaling.
 # Secrets and settings arrive only through `secrets` (valueFrom Secrets Manager / SSM ARNs).
 
@@ -37,7 +37,7 @@ resource "aws_ecs_task_definition" "this" {
   memory                   = var.memory
   execution_role_arn       = var.execution_role_arn
   task_role_arn            = var.task_role_arn
-  container_definitions    = jsonencode([local.container])
+  container_definitions    = jsonencode(concat([local.container], var.sidecars))
 
   runtime_platform {
     operating_system_family = "LINUX"
@@ -67,7 +67,7 @@ resource "aws_ecs_service" "this" {
   network_configuration {
     subnets          = var.subnet_ids
     security_groups  = var.security_group_ids
-    assign_public_ip = false
+    assign_public_ip = var.assign_public_ip
   }
 
   deployment_circuit_breaker {

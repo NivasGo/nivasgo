@@ -68,13 +68,12 @@ module "database" {
 module "storage" {
   source = "../../modules/storage"
 
-  account_id            = var.cloudflare_account_id
-  zone_id               = var.cloudflare_zone_id
-  bucket_suffix         = var.bucket_suffix
-  media_hostname        = var.hostnames.media
-  upload_cors_origins   = ["https://${var.hostnames.web}", "https://${var.hostnames.admin}"]
-  private_lock_days     = var.r2_private_lock_days
-  private_lock_prefixes = var.r2_private_lock_prefixes
+  zone_id                 = var.cloudflare_zone_id
+  bucket_suffix           = var.bucket_suffix
+  media_hostname          = var.hostnames.media
+  media_certificate_arn   = var.media_certificate_arn
+  upload_cors_origins     = ["https://${var.hostnames.web}", "https://${var.hostnames.admin}"]
+  noncurrent_version_days = var.noncurrent_version_days
 }
 
 module "app" {
@@ -85,7 +84,8 @@ module "app" {
   region             = var.region
   vpc_id             = module.network.vpc_id
   public_subnet_ids  = module.network.public_subnet_ids
-  private_subnet_ids = module.network.private_subnet_ids
+  task_subnet_ids    = module.network.task_subnet_ids
+  task_public_ip     = module.network.task_public_ip
   security_group_ids = module.network.security_group_ids
   certificate_arn    = var.certificate_arn
   hostnames = {
@@ -102,8 +102,12 @@ module "app" {
   storage = {
     private_bucket        = module.storage.private_bucket
     media_bucket          = module.storage.media_bucket
+    private_bucket_arn    = module.storage.private_bucket_arn
+    media_bucket_arn      = module.storage.media_bucket_arn
     s3_endpoint_url       = module.storage.s3_endpoint_url
+    s3_region             = module.storage.s3_region
     media_public_base_url = module.storage.media_public_base_url
+    lock_days             = tostring(var.s3_lock_days)
   }
   api_settings             = var.api_settings
   web_settings             = var.web_settings
@@ -112,6 +116,7 @@ module "app" {
   enabled_optional_secrets = var.enabled_optional_secrets
 
   db_instance_id          = module.database.instance_id
+  db_max_connections      = coalesce(var.db_max_connections, lookup(local.rds_max_connections, var.db_instance_class, 80))
   alarm_email             = var.alarm_email
   alb_deletion_protection = var.alb_deletion_protection
 
@@ -135,4 +140,14 @@ module "edge" {
   rate_limits             = var.rate_limits
   enable_managed_waf      = var.enable_managed_waf
   origin_shared_secret    = var.origin_shared_secret
+}
+
+# RDS PostgreSQL default max_connections = LEAST(DBInstanceClassMemory / 9531392, 5000). DBInstanceClassMemory is
+# below the nominal memory (RDS reserves some), so these are rounded down. Confirm with SHOW max_connections.
+locals {
+  rds_max_connections = {
+    "db.t4g.micro"  = 80
+    "db.t4g.small"  = 180
+    "db.t4g.medium" = 400
+  }
 }

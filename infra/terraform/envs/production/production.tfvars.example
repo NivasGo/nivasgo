@@ -4,7 +4,6 @@
 
 region = "ap-south-1" # or "ap-south-2" (Hyderabad), see README
 
-cloudflare_account_id = "<cloudflare account id>"
 cloudflare_zone_id    = "<zone id of the NivasGo domain>"
 
 hostnames = {
@@ -23,23 +22,24 @@ admin_allowed_countries = ["IN"]
 enable_managed_waf = true
 # rate_limits: the defaults (auth 20 per 10 s, search 300 per 60 s, both 60 s mitigation).
 
-certificate_arn = "arn:aws:acm:ap-south-1:<account>:certificate/<id>"
+certificate_arn       = "arn:aws:acm:ap-south-1:<account>:certificate/<id>"
+media_certificate_arn = "arn:aws:acm:us-east-1:<account>:certificate/<id>" # media hostname, for CloudFront
 image_tag       = "<git sha>"
 
-# --- Sizing -----------------------------------------------------------------------------------------------
-db_instance_class        = "db.m7g.large"
+# --- Sizing: the lean launch profile (docs/adr/0030, docs/ops/aws-cost-estimate.md) -----------------------
+db_instance_class        = "db.t4g.micro" # step up: db.t4g.small, db.t4g.medium
 db_multi_az              = true
-db_backup_retention_days = 14
-nat_gateway_count        = 2 # one per AZ
+db_backup_retention_days = 14   # point-in-time recovery window
+nat_gateway_count        = 0       # no NAT: tasks get public IPs, inbound closed
+s3_lock_days             = 29 # 1-29: lock + 1 day stays within the 30-day erasure promise
 
 services = {
-  api    = { cpu = 1024, memory = 2048, desired_count = 3 } # 3 x (1 vCPU, 2 GB)
-  worker = { cpu = 512, memory = 1024, desired_count = 1 }
-  web    = { cpu = 512, memory = 1024, desired_count = 2 }
+  api    = { cpu = 256, memory = 1024, desired_count = 1 }
+  worker = { cpu = 512, memory = 4096, desired_count = 1 } # includes the ClamAV sidecar (about 2.5 GB)
+  web    = { cpu = 256, memory = 512, desired_count = 1 }
   admin  = { cpu = 256, memory = 512, desired_count = 1 }
-  clamav = { cpu = 512, memory = 3072, desired_count = 1 } # malware scanning (about 1.5 GB of signatures)
 }
-api_autoscaling = { min_capacity = 3, max_capacity = 8, cpu_target_percent = 60 }
+api_autoscaling = { min_capacity = 1, max_capacity = 3, cpu_target_percent = 70 }
 
 # --- Non-secret settings (SSM); see docs/runbooks/go-live-config.md ----------------------------------------
 api_settings = {
@@ -71,13 +71,13 @@ web_settings = {
 }
 
 enabled_optional_secrets = [
-  "msg91-auth-key",
-  "wa-access-token",
-  "wa-app-secret",
-  "wa-verify-token",
-  "maps-api-key",
-  "razorpay-key-secret",
-  "razorpay-webhook-secret",
+  "MSG91_AUTH_KEY",
+  "WA_ACCESS_TOKEN",
+  "WA_APP_SECRET",
+  "WA_VERIFY_TOKEN",
+  "MAPS_API_KEY",
+  "RAZORPAY_KEY_SECRET",
+  "RAZORPAY_WEBHOOK_SECRET",
 ]
 
 otel_exporter_endpoint = ""

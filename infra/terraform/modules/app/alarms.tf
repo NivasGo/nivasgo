@@ -119,6 +119,56 @@ resource "aws_cloudwatch_metric_alarm" "db_free_storage" {
   dimensions          = { DBInstanceIdentifier = var.db_instance_id }
 }
 
+# db.t4g.micro has 1 GiB of memory and burstable CPU: these three say when to move to a bigger class
+# (docs/runbooks/backup-and-restore.md, "Resize the database"). All three fire after 15 minutes.
+resource "aws_cloudwatch_metric_alarm" "db_freeable_memory" {
+  alarm_name          = "${var.name}-db-freeable-memory"
+  alarm_description   = "RDS freeable memory below ${var.alarm_thresholds.db_freeable_memory_mb} MB for 15 minutes: resize the instance class (runbook: backup-and-restore.md, Resize the database)."
+  namespace           = "AWS/RDS"
+  metric_name         = "FreeableMemory"
+  statistic           = "Minimum"
+  period              = 300
+  evaluation_periods  = 3
+  comparison_operator = "LessThanThreshold"
+  threshold           = var.alarm_thresholds.db_freeable_memory_mb * 1024 * 1024
+  treat_missing_data  = "missing"
+  alarm_actions       = local.alarm_actions
+  ok_actions          = local.alarm_actions
+  dimensions          = { DBInstanceIdentifier = var.db_instance_id }
+}
+
+resource "aws_cloudwatch_metric_alarm" "db_cpu_credits" {
+  alarm_name          = "${var.name}-db-cpu-credits"
+  alarm_description   = "RDS CPU credit balance below ${var.alarm_thresholds.db_cpu_credit_balance} for 15 minutes: the burstable instance is about to be throttled. Resize (runbook: backup-and-restore.md, Resize the database)."
+  namespace           = "AWS/RDS"
+  metric_name         = "CPUCreditBalance"
+  statistic           = "Minimum"
+  period              = 300
+  evaluation_periods  = 3
+  comparison_operator = "LessThanThreshold"
+  threshold           = var.alarm_thresholds.db_cpu_credit_balance
+  treat_missing_data  = "missing"
+  alarm_actions       = local.alarm_actions
+  ok_actions          = local.alarm_actions
+  dimensions          = { DBInstanceIdentifier = var.db_instance_id }
+}
+
+resource "aws_cloudwatch_metric_alarm" "db_connections_count" {
+  alarm_name          = "${var.name}-db-connections"
+  alarm_description   = "RDS connections above ${var.alarm_thresholds.db_connections_percent}% of max_connections (${var.db_max_connections}) for 15 minutes. Lower DB_POOL_MAX or API max tasks, or resize."
+  namespace           = "AWS/RDS"
+  metric_name         = "DatabaseConnections"
+  statistic           = "Maximum"
+  period              = 300
+  evaluation_periods  = 3
+  comparison_operator = "GreaterThanThreshold"
+  threshold           = floor(var.db_max_connections * var.alarm_thresholds.db_connections_percent / 100)
+  treat_missing_data  = "missing"
+  alarm_actions       = local.alarm_actions
+  ok_actions          = local.alarm_actions
+  dimensions          = { DBInstanceIdentifier = var.db_instance_id }
+}
+
 # --- Security events (apps/api/app/security/events.py) -------------------------------------------------
 # The API and worker write one "security_event {json}" log line per failed login, wrong code, wrong TOTP,
 # 403, access denial and quarantined upload (no personal data). Metric filters count them by name (free:

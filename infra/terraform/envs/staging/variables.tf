@@ -14,11 +14,6 @@ variable "region" {
 
 # --- Cloudflare -----------------------------------------------------------------------------------------
 
-variable "cloudflare_account_id" {
-  description = "Cloudflare account id (identifier, not secret)."
-  type        = string
-}
-
 variable "cloudflare_zone_id" {
   description = "Zone id of the NivasGo domain."
   type        = string
@@ -74,20 +69,26 @@ variable "enable_managed_waf" {
 }
 
 variable "bucket_suffix" {
-  description = "R2 bucket name suffix."
+  description = "S3 bucket name suffix (bucket names are global; add a project-specific suffix if taken)."
   type        = string
   default     = "-staging"
 }
 
-variable "r2_private_lock_days" {
-  type    = number
-  default = 7
+variable "media_certificate_arn" {
+  description = "ACM certificate in us-east-1 for hostnames.media (CloudFront requires us-east-1). Created by hand with DNS validation."
+  type        = string
 }
 
-variable "r2_private_lock_prefixes" {
-  description = "Private-bucket prefixes under the bucket lock (see modules/storage)."
-  type        = list(string)
-  default     = ["files/"]
+variable "s3_lock_days" {
+  description = "S3 Object Lock (GOVERNANCE) on private files/ objects: days a document or CCTV photo cannot be removed, even after a delete (docs/adr/0030)."
+  type        = number
+  default     = 7
+}
+
+variable "noncurrent_version_days" {
+  description = "Days an overwritten or deleted version of a private object is kept (undo window; see modules/storage)."
+  type        = number
+  default     = 1
 }
 
 # --- Network ------------------------------------------------------------------------------------------
@@ -98,17 +99,17 @@ variable "vpc_cidr" {
 }
 
 variable "nat_gateway_count" {
-  description = "1 in staging; one per AZ (2) in production."
+  description = "0 = lean profile, no NAT (docs/adr/0030): tasks in public subnets with a public IP and no inbound from the internet. 1 or 2 = tasks in private subnets behind NAT (about $40+ a month each, see docs/ops/aws-cost-estimate.md)."
   type        = number
-  default     = 1
+  default     = 0
 }
 
 # --- Database -----------------------------------------------------------------------------------------
 
 variable "db_instance_class" {
-  description = "Staging db.t4g.medium (sized for the load test: 200 req/s search, p95 < 300 ms)."
+  description = "Lean default: db.t4g.micro (Graviton, 2 vCPU burst, 1 GiB), single-AZ. Next step up: db.t4g.small, then db.t4g.medium (docs/ops/aws-cost-estimate.md)."
   type        = string
-  default     = "db.t4g.medium"
+  default     = "db.t4g.micro"
 }
 
 variable "db_multi_az" {
@@ -118,12 +119,12 @@ variable "db_multi_az" {
 
 variable "db_allocated_storage" {
   type    = number
-  default = 50
+  default = 20
 }
 
 variable "db_max_allocated_storage" {
   type    = number
-  default = 200
+  default = 100
 }
 
 variable "db_backup_retention_days" {
@@ -145,30 +146,33 @@ variable "image_tag" {
 }
 
 variable "cpu_architecture" {
-  type    = string
-  default = "X86_64"
+  description = "ARM64 (Graviton; Fargate ARM is about 44% cheaper in ap-south-1, docs/ops/aws-cost-estimate.md) or X86_64. Images must be built for it: CI builds linux/arm64 (job \"Docker images arm64\")."
+  type        = string
+  default     = "ARM64"
+  validation {
+    condition     = contains(["ARM64", "X86_64"], var.cpu_architecture)
+    error_message = "cpu_architecture must be ARM64 or X86_64."
+  }
 }
 
 variable "services" {
-  description = "Fargate sizes. Staging api: 2 x (1 vCPU, 2 GB) for the 200 req/s load test."
+  description = "Fargate sizes (cpu units, MiB) and counts. Lean default: the smallest sizes, one task each. The worker task also runs the ClamAV sidecar (about 2.5 GiB), hence its 4 GiB."
   type = object({
     api    = object({ cpu = number, memory = number, desired_count = number })
     worker = object({ cpu = number, memory = number, desired_count = number })
     web    = object({ cpu = number, memory = number, desired_count = number })
     admin  = object({ cpu = number, memory = number, desired_count = number })
-    clamav = object({ cpu = number, memory = number, desired_count = number })
   })
   default = {
-    api    = { cpu = 1024, memory = 2048, desired_count = 2 }
-    worker = { cpu = 512, memory = 1024, desired_count = 1 }
-    web    = { cpu = 512, memory = 1024, desired_count = 1 }
+    api    = { cpu = 256, memory = 1024, desired_count = 1 } # 1 GiB: PDF rendering (WeasyPrint)
+    worker = { cpu = 512, memory = 4096, desired_count = 1 } # worker + ClamAV sidecar
+    web    = { cpu = 256, memory = 512, desired_count = 1 }
     admin  = { cpu = 256, memory = 512, desired_count = 1 }
-    clamav = { cpu = 512, memory = 3072, desired_count = 1 } # clamd holds the signatures in memory (~1.5 GB)
   }
 }
 
 variable "api_autoscaling" {
-  description = "null = fixed count (staging, so load-test results are comparable)."
+  description = "null = fixed count (staging)."
   type = object({
     min_capacity       = number
     max_capacity       = number
@@ -214,4 +218,10 @@ variable "alarm_email" {
 variable "alb_deletion_protection" {
   type    = bool
   default = false
+}
+
+variable "db_max_connections" {
+  description = "Override of the RDS max_connections used by the connections alarm (null = the value for db_instance_class in main.tf)."
+  type        = number
+  default     = null
 }

@@ -190,7 +190,7 @@ def quarantine(conn: psycopg.Connection, upload: dict, key: str | None, result: 
         storage.copy_private(key, target)
         try:
             storage.delete(key)
-        except Exception as e:  # noqa: BLE001 - e.g. the 7-day lock on files/: the row below still blocks it
+        except Exception as e:  # noqa: BLE001 - storage down: the row below still blocks every read
             log.warning("quarantined file not deleted yet: %s", health.code_for(e))
     photo = conn.execute("SELECT id, media_key FROM photos WHERE upload_id = %s", (upload_id,)).fetchone()
     if photo:

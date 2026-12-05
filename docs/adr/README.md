@@ -13,7 +13,7 @@
 | 0009 | [Monorepo layout: pnpm + Turborepo for TypeScript, uv for Python](0009-monorepo-layout.md)                                              | Accepted                             |
 | 0010 | [Single backend; TypeScript client generated from OpenAPI](0010-single-backend-generated-client.md)                                     | Accepted                             |
 | 0011 | [Design tokens package shared by web, admin and mobile](0011-design-tokens-package.md)                                                  | Accepted                             |
-| 0012 | [Local object storage: MinIO (Chainguard build) for dev only; R2 everywhere else](0012-local-object-storage.md)                         | Accepted                             |
+| 0012 | [Local object storage: MinIO (Chainguard build) for dev only; R2 everywhere else](0012-local-object-storage.md)                         | Accepted (R2 superseded by 0030)     |
 | 0013 | [Phone OTP login, JWT + rotating refresh tokens, role grants, TOTP](0013-authentication-and-roles.md)                                   | Accepted                             |
 | 0014 | [Presigned uploads, two buckets, photo pipeline, private files, retention](0014-uploads-and-files.md)                                   | Accepted                             |
 | 0015 | [One notification outbox, template registry, channel adapters](0015-notifications.md)                                                   | Accepted                             |
@@ -31,6 +31,7 @@
 | 0027 | [Readable references](0027-readable-references.md)                                                                                      | Accepted                             |
 | 0028 | [Authenticator off for local and QA (`TOTP_REQUIRED`; production refuses it)](0028-totp-off-for-local-and-qa.md)                        | Accepted                             |
 | 0029 | [Authorise by permission and scope, not role name](0029-permissions-and-scope.md)                                                       | Proposed (needs review)              |
+| 0030 | [Data residency: all personal data in AWS ap-south-1 (Mumbai); Cloudflare only at the edge](0030-data-residency.md)                     | Proposed (needs review)              |
 
 ADRs 0001–0008 came with the v0.1 API and are kept inline below. New ADRs are one file each
 (`NNNN-short-title.md`): Context, Decision, Consequences.

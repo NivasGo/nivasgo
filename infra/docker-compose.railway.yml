@@ -114,7 +114,7 @@ services:
       clamav: { condition: service_started }
 
   clamav:
-    image: clamav/clamav:1.5.5
+    image: clamav/clamav-debian:1.5.5
     environment:
       FRESHCLAM_CHECKS: "1"
     healthcheck:

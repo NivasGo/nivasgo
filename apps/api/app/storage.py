@@ -1,5 +1,6 @@
-"""Object storage over the S3 API (docs/adr/0012, 0014). Cloudflare R2 in staging/production, MinIO
-locally; only endpoint and credentials (env) differ.
+"""Object storage over the S3 API (docs/adr/0012, 0014, 0030). AWS S3 in ap-south-1 (Mumbai) in
+staging/production, MinIO locally; only endpoint, region and credentials (env) differ. On AWS the ECS task
+role supplies the credentials (S3_ACCESS_KEY_ID / S3_SECRET_ACCESS_KEY empty).
 
 Two buckets:
 - PRIVATE (S3_PRIVATE_BUCKET): raw uploads, documents, ID images, CCTV photos, unapproved photos.
@@ -11,6 +12,7 @@ Two clients because presigned URLs embed the host in their signature: the API ta
 an internal address (http://minio:9000 in Docker); browsers and phones use the public one."""
 import json
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from functools import cache
 from uuid import uuid4
 
@@ -31,8 +33,9 @@ def _client(endpoint: str) -> BaseClient:
         "s3",
         endpoint_url=endpoint,
         region_name=settings.s3_region,
-        aws_access_key_id=settings.s3_access_key_id,
-        aws_secret_access_key=settings.s3_secret_access_key,
+        # None (not "") lets boto3 use the task role on AWS.
+        aws_access_key_id=settings.s3_access_key_id or None,
+        aws_secret_access_key=settings.s3_secret_access_key or None,
         config=Config(signature_version="s3v4", s3={"addressing_style": "path"},
                       request_checksum_calculation="when_required", response_checksum_validation="when_required"),
     )
@@ -105,8 +108,22 @@ def get_bytes(key: str, *, max_bytes: int | None = None) -> bytes:
     return internal().get_object(**kwargs)["Body"].read()
 
 
+def lock_until(key: str, now: datetime | None = None) -> datetime | None:
+    """Object Lock retain-until for a private key, or None when the key is not locked (S3_LOCK_DAYS=0 or a
+    prefix outside S3_LOCK_PREFIXES)."""
+    if settings.s3_lock_days < 1 or not key.startswith(settings.s3_lock_prefixes):
+        return None
+    return (now or datetime.now(UTC)) + timedelta(days=settings.s3_lock_days)
+
+
 def put_bytes(key: str, data: bytes, content_type: str) -> None:
-    internal().put_object(Bucket=private_bucket(), Key=key, Body=data, ContentType=content_type)
+    params = {"Bucket": private_bucket(), "Key": key, "Body": data, "ContentType": content_type}
+    until = lock_until(key)
+    if until:
+        # GOVERNANCE: the app's role cannot shorten or bypass it; a break-glass role with
+        # s3:BypassGovernanceRetention can (e.g. a court-ordered erasure). S3 needs a checksum with a lock.
+        params |= {"ObjectLockMode": "GOVERNANCE", "ObjectLockRetainUntilDate": until, "ChecksumAlgorithm": "SHA256"}
+    internal().put_object(**params)
 
 
 def publish_to_media(private_key: str, media_key: str, content_type: str = "image/webp") -> None:
@@ -138,7 +155,7 @@ def exists(key: str, *, bucket: str | None = None) -> bool:
 
 def ensure_bucket() -> None:
     """Local dev/CI only (S3_AUTO_CREATE_BUCKET=true): create both buckets and make MEDIA public-read,
-    like the R2 public bucket. Real buckets are provisioned outside the app."""
+    as the CDN serves the real media bucket. Real buckets come from Terraform (infra/terraform/modules/storage)."""
     if not settings.s3_auto_create_bucket:
         return
     client = internal()
