@@ -31,7 +31,10 @@ sent for a change that rolled back, and nothing real may be sent from developmen
 - **Sensitive variables** (OTP codes) are scrubbed from the outbox after delivery or final failure.
   Adapters log only metadata (masked recipient, template), never text or variables.
 - **Preferences:** per user, category and channel; `security` cannot be muted (DB CHECK). Quiet hours
-  (default 21:00–08:00 IST) defer non-urgent messages.
+  (default 21:00–08:00 IST) defer non-urgent messages, except deadline messages (`DEADLINE_EVENTS` in
+  the catalog: a new visit request or request to book for the owner, a proposed visit time or "accepted,
+  pay the booking amount" for the tenant). Those start a reply or payment clock, so they go at once
+  (2026-12-05: a 2:30 AM request had waited until 8 AM).
 - **SES feedback:** `/webhooks/ses` receives SNS notifications, verifies the SNS signature (certificate
   host must be `sns.<region>.amazonaws.com`) and topic allow-list, and adds permanent bounces and
   complaints to `email_suppressions` (SHA-256 of the address). Suppressed addresses are never emailed.
