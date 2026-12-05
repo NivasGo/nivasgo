@@ -12,7 +12,7 @@
   "devDependencies": {
     "@nivasgo/config": "workspace:*",
     "@nivasgo/i18n": "workspace:*",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@types/node": "24.19.4",
     "eslint": "9.39.5",
     "otplib": "13.6.0",
