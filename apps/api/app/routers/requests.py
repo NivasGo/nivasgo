@@ -193,6 +193,10 @@ class BookingIn(BaseModel):
     sharing: int = Field(ge=1, le=8)
     ac: bool
     attached_bath: bool
+    rent_paise: int | None = Field(
+        default=None, ge=1,
+        description="Monthly rent of the room type the tenant chose, as shown on the listing. Rooms of the same "
+                    "type can differ in rent; without it the lowest rent of the type is used")
     move_in_date: date
     stay_months: Literal[1, 3, 6, 12]
     note: str | None = Field(default=None, max_length=300)
@@ -279,7 +283,7 @@ def request_booking(body: BookingIn, user: CurrentUser = Depends(require("bookin
         raise ApiError(422, "validation_failed", "Add your name to your profile first")
     b = rq.request_booking(conn, user, rq.BookingRequest(
         body.property_id, body.sharing, body.ac, body.attached_bath, body.move_in_date, body.stay_months,
-        body.note, body.occupation, body.employer_or_institute, name))
+        body.note, body.occupation, body.employer_or_institute, name, body.rent_paise))
     return _tenant_booking(conn, b)
 
 
