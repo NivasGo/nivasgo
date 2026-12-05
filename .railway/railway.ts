@@ -144,6 +144,9 @@ export default defineRailway((ctx, project) => {
     env: {
       ...apiEnv,
       PORT: "8000",
+      // sealed; the same value as web/admin and the Cloudflare Transform Rule. Without X-Origin-Auth the API
+      // answers 403 (apps/api/app/origin.py), so calling Railway's edge with the API's host name gets nowhere.
+      ORIGIN_SHARED_SECRET: preserve(),
       MIGRATION_DATABASE_URL: `postgresql://postgres:\${{postgres.POSTGRES_PASSWORD}}@${PG_HOST}`,
     },
   });

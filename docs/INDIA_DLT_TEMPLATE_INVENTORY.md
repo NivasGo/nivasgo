@@ -29,16 +29,16 @@ payloads: never in the visible text, never DLT values.
 
 ## 2. Counts (this branch)
 
-**46 events.** Every template exists in **English and Telugu**.
+**47 events.** Every template exists in **English and Telugu**.
 
 | Channel                | Templates                                                        | Registration                                                                              |
 | ---------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `sms_dlt`              | **68** (34 events × en/te)                                       | each one on the DLT portal (a DLT template is one language)                               |
-| `whatsapp` (template)  | **72** (36 events × en/te) = 36 template names, 2 languages each | Meta approval; en and te share one template name (e.g. `PLACEHOLDER_booking_accepted_v1`) |
+| `sms_dlt`              | **70** (35 events × en/te)                                       | each one on the DLT portal (a DLT template is one language)                               |
+| `whatsapp` (template)  | **74** (37 events × en/te) = 37 template names, 2 languages each | Meta approval; en and te share one template name (e.g. `PLACEHOLDER_booking_accepted_v1`) |
 | `whatsapp` (session)   | 2 (`whatsapp.bot_reply`)                                         | none: free-form replies inside the 24-hour customer-service window                        |
 | `email_ses`            | 74                                                               | none (SES sender domain must be verified)                                                 |
 | `push_expo`            | 54                                                               | none                                                                                      |
-| **Total catalog rows** | **270**                                                          |                                                                                           |
+| **Total catalog rows** | **274**                                                          |                                                                                           |
 
 The previous version of this page said 66 SMS and 70 WhatsApp. The catalog has not changed since then
 (`git diff 06606ab HEAD -- apps/api/app/notifications/` is empty); those figures were the counts before
@@ -110,15 +110,15 @@ changed without Srini's OK. **It still says "The PG and NivasGo keep…"** on th
 | ----------------------- | ----------------- | --------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- |
 | `resident.consent_code` | sms_dlt, whatsapp | en, te    | `PLACEHOLDER-DLT-CONSENT-EN/TE`, `PLACEHOLDER_resident_consent_code` | "The property and NivasGo keep your name, phone, masked ID, address and emergency contact for the resident register required by police. Give this code only to the property's staff in front of you." / "…ప్రాపర్టీ మరియు NivasGo…ప్రాపర్టీ సిబ్బందికి మాత్రమే…" | **needs Srini**: OK, then re-register |
 
-### 3.4 Copy issues found while compiling this list (not yet changed; decide before registering)
+### 3.4 Copy issues found while compiling this list
 
 Registering a text and then changing it costs a re-registration, so these are worth settling first.
 
 | Event               | Issue                                                                                                                                                                                                                                                            |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `payment.refund`    | Always says "Your {amount} **booking amount** … is being refunded", but an admin refund of rent or a deposit (`refund_payment`) sends the same template.                                                                                                         |
-| `payment.refund`    | `on_booking_closed` (`app/payments.py`) fills `{reason}` with "The PG cancelled your booking." (umbrella "PG"; the wording table wants "property"/"owner"). The variable text is ours, not the template's.                                                       |
-| `rent.payment_link` | Says "your pending rent" even when the link is for a deposit (`create_payment_link` with `purpose = deposit`).                                                                                                                                                   |
+| `payment.refund`    | **Fixed (#wording-slips):** now "The {amount} you paid for {property} is being refunded …", right for a booking amount, rent or a deposit. Email subject "Refund".                                                                                               |
+| `payment.refund`    | **Fixed:** `{reason}` on an owner cancellation is now "The owner cancelled your booking." (The reason is still English inside a Telugu message.)                                                                                                                 |
+| `rent.payment_link` | **Fixed:** deposit links now send the new `deposit.payment_link` ("your deposit for {property} is {amount}"); rent links keep this text.                                                                                                                         |
 | Long free-text vars | `{reason}`, `{resolution}`, `{outcome}` (up to 300 chars), `{address}`, `{org}`, `{text}` can be long. DLT aggregators limit the length of each variable slot; **needs Srini** to confirm the limit with the SMS provider (MSG91 or Gupshup) before registering. |
 | URLs in SMS         | Every `{link}` is a `WEB_BASE_URL` URL. DLT needs the domain whitelisted for URLs in SMS (go-live-config.md).                                                                                                                                                    |
 
@@ -192,12 +192,13 @@ generic lock-screen text and only `{link}` as data; neither needs registration.
 
 ### 4.3 Payments and rent (to residents' phones; SMS → WhatsApp)
 
-| Event               | Sent by                                                           | Channels                                | Variables                    | DLT type         | WA category | Since previous version     | Registration |
-| ------------------- | ----------------------------------------------------------------- | --------------------------------------- | ---------------------------- | ---------------- | ----------- | -------------------------- | ------------ |
-| `rent.reminder`     | `app/routers/owner.py` (remind all, when online payment is off)   | sms_dlt, whatsapp                       | name, property, amount       | service-implicit | Utility     | listed: re-register (§3.1) | DLT, WA      |
-| `rent.payment_link` | `create_payment_link`; owner.py remind all (when online)          | sms_dlt, whatsapp                       | name, property, amount, link | service-implicit | Utility     | first listed               | DLT, WA      |
-| `payment.receipt`   | `app/payments.py` → `_send_receipt`                               | sms_dlt, whatsapp                       | amount, property, number     | service-implicit | Utility     | first listed               | DLT, WA      |
-| `payment.refund`    | `app/payments.py` → `_send_refund_notice` (tenant; `_send` chain) | sms_dlt, whatsapp, email_ses, push_expo | amount, property, reason     | service-implicit | Utility     | first listed               | DLT, WA      |
+| Event                  | Sent by                                                           | Channels                                | Variables                    | DLT type         | WA category | Since previous version     | Registration |
+| ---------------------- | ----------------------------------------------------------------- | --------------------------------------- | ---------------------------- | ---------------- | ----------- | -------------------------- | ------------ |
+| `rent.reminder`        | `app/routers/owner.py` (remind all, when online payment is off)   | sms_dlt, whatsapp                       | name, property, amount       | service-implicit | Utility     | listed: re-register (§3.1) | DLT, WA      |
+| `rent.payment_link`    | `create_payment_link`; owner.py remind all (when online)          | sms_dlt, whatsapp                       | name, property, amount, link | service-implicit | Utility     | first listed               | DLT, WA      |
+| `deposit.payment_link` | `create_payment_link` with `purpose = deposit`                    | sms_dlt, whatsapp                       | name, property, amount, link | service-implicit | Utility     | new                        | DLT, WA      |
+| `payment.receipt`      | `app/payments.py` → `_send_receipt`                               | sms_dlt, whatsapp                       | amount, property, number     | service-implicit | Utility     | first listed               | DLT, WA      |
+| `payment.refund`       | `app/payments.py` → `_send_refund_notice` (tenant; `_send` chain) | sms_dlt, whatsapp, email_ses, push_expo | amount, property, reason     | service-implicit | Utility     | first listed               | DLT, WA      |
 
 `{amount}` is already formatted (`rupees()` / `fmt_paise`, e.g. `₹6,500`); the stored amount stays integer
 paise.
