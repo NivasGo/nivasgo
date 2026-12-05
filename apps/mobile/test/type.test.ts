@@ -9,24 +9,27 @@ const roles = Object.keys(tokens.type) as (keyof typeof tokens.type)[];
 describe("app type scale", () => {
   it("uses the phone sizes of the type scale, with the self-hosted fonts", () => {
     expect(font("en", "regular", "body")).toMatchObject({
-      fontFamily: "InstrumentSans-Regular",
-      fontSize: 16,
+      fontFamily: "Hind-Regular",
+      fontSize: 17,
     });
     expect(font("en", "regular", "h2")).toMatchObject({
-      fontFamily: "AnekLatin-SemiBold108",
-      fontSize: 24,
+      fontFamily: "Baloo2-SemiBold",
+      fontSize: 25,
     });
-    expect(font("en", "regular", "label").fontFamily).toBe("InstrumentSans-SemiBold");
+    expect(font("en", "regular", "label").fontFamily).toBe("Hind-SemiBold");
+    expect(font("en", "regular", "display").fontFamily).toBe("Baloo2-Bold");
   });
 
-  it("Telugu: Anek Telugu, body 16px, never below 14px, room for vowel signs", () => {
+  it("Telugu: Hind Guntur (headings Baloo Tammudu 2), body 17px, never below 14px, room for vowel signs", () => {
     expect(font("te", "regular", "body")).toMatchObject({
-      fontFamily: "AnekTelugu-Regular",
-      fontSize: 16,
+      fontFamily: "HindGuntur-Regular",
+      fontSize: 17,
     });
     for (const role of roles) {
       const f = font("te", "regular", role);
-      expect(f.fontFamily, role).toMatch(/^AnekTelugu-/);
+      expect(f.fontFamily, role).toMatch(
+        tokens.type[role].heading ? /^BalooTammudu2-/ : /^HindGuntur-/,
+      );
       expect(f.fontSize, role).toBeGreaterThanOrEqual(TELUGU_MIN);
       // Line height leaves room above and below for vowel signs (no clipping).
       expect(f.lineHeight / f.fontSize, role).toBeGreaterThanOrEqual(1.35);
@@ -37,17 +40,19 @@ describe("app type scale", () => {
     expect(TEXT_SCALING).toEqual({ allowFontScaling: true, maxFontSizeMultiplier: 1.3 });
     // Smallest setting (0.85): body text still at least 13px; largest (2.0): capped at 1.3x.
     expect(scaledSize("body", 0.85)).toBeGreaterThanOrEqual(13);
-    expect(scaledSize("label", 1)).toBe(13);
-    expect(scaledSize("body", 2)).toBeCloseTo(20.8);
-    expect(scaledSize("display", 2)).toBeLessThanOrEqual(44.2);
+    expect(scaledSize("label", 1)).toBe(14);
+    expect(scaledSize("body", 2)).toBeCloseTo(22.1);
+    expect(scaledSize("display", 2)).toBeLessThanOrEqual(42.9);
   });
 
   it("at the largest setting, a heading still fits the smallest phone (360dp) and the largest (430dp)", () => {
-    // About 0.55em per Latin character in Anek Latin SemiBold; 16dp gutters each side.
+    // Measured on "accommodation": 0.55em per letter in Baloo 2 SemiBold, 0.559em in Bold (display,
+    // band); 20dp gutters each side.
     for (const width of [360, 430]) {
       const room = width - 2 * tokens.layout.gutterMobile;
       for (const role of ["display", "h1", "h2"] as const) {
-        const perLine = Math.floor(room / (scaledSize(role, 2) * 0.55));
+        const em = (tokens.type[role] as { weight?: number }).weight === 700 ? 0.559 : 0.55;
+        const perLine = Math.floor(room / (scaledSize(role, 2) * em));
         // The longest single word on the app's screens ("accommodation", 13 letters) never breaks.
         expect(perLine, `${role} at ${width}dp`).toBeGreaterThanOrEqual(13);
       }

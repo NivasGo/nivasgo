@@ -8,28 +8,26 @@ const t = JSON.parse(readFileSync(new URL("tokens.json", root), "utf8"));
 const header = "Generated from src/tokens.json by scripts/generate.mjs. Do not edit.";
 const px = (s) => Number(String(s).replace("px", ""));
 
-// Self-hosted variable fonts (fonts/web, built by scripts/build_fonts.py from the OFL sources).
-// Anek Telugu only downloads when Telugu text is on the page (unicode-range).
+// Self-hosted fonts (fonts/web, built by scripts/build_fonts.py from the OFL sources): Baloo 2 (headings)
+// and Hind (body) for Latin; Baloo Tammudu 2 and Hind Guntur for Telugu, which only download when Telugu
+// text is on the page (unicode-range). The CSP allows fonts from 'self' only: never link a font CDN.
+const TELUGU_RANGE = "U+0C00-0C7F, U+0951-0952, U+0964-0965, U+200C-200D, U+25CC";
 const faces = [
-  ["Instrument Sans", "InstrumentSans", "400 700", "100%", null],
-  ["Anek Latin", "AnekLatin", "500 700", "100% 112%", null],
-  [
-    "Anek Telugu",
-    "AnekTelugu",
-    "400 700",
-    "100%",
-    "U+0C00-0C7F, U+0951-0952, U+0964-0965, U+200C-200D, U+25CC",
-  ],
+  ["Baloo 2", "Baloo2", "600 700", null],
+  ["Baloo Tammudu 2", "BalooTammudu2", "600 700", TELUGU_RANGE],
+  ...[400, 500, 600, 700].flatMap((w) => [
+    ["Hind", `Hind-${w}`, String(w), null],
+    ["Hind Guntur", `HindGuntur-${w}`, String(w), TELUGU_RANGE],
+  ]),
 ];
 
 const css = [`/* ${header} */`, ""];
-for (const [family, file, weight, stretch, range] of faces) {
+for (const [family, file, weight, range] of faces) {
   css.push(
     "@font-face {",
     `  font-family: "${family}";`,
     `  src: url("../../fonts/web/${file}.woff2") format("woff2");`,
     `  font-weight: ${weight};`,
-    `  font-stretch: ${stretch};`,
     "  font-style: normal;",
     "  font-display: swap;",
     ...(range ? [`  unicode-range: ${range};`] : []),
@@ -83,15 +81,14 @@ css.push(
   "",
 );
 
-// Headings: one utility per level (family, weight, width, tracking, size, line height).
+// Headings: one utility per level (family, weight, tracking, size, line height).
 for (const [k, v] of Object.entries(t.type)) {
   if (!v.heading) continue;
   css.push(
     `@utility type-${k} {`,
     "  font-family: var(--font-heading);",
-    `  font-weight: ${t.headingWeight};`,
-    `  font-stretch: ${v.stretch}%;`,
-    `  letter-spacing: ${t.headingTracking};`,
+    `  font-weight: ${v.weight ?? t.headingWeight};`,
+    `  letter-spacing: ${v.tracking ?? t.headingTracking};`,
     `  font-size: var(--nv-${k}-size);`,
     `  line-height: ${v.lineHeight};`,
     "}",
@@ -119,7 +116,7 @@ css.push(
 );
 writeFileSync(new URL("generated/theme.css", root), css.join("\n"));
 
-// Mobile: React Native uses the phone sizes in px (scaled by the device font setting, up to maxFontScale) and one static font file per weight / heading width
+// Mobile: React Native uses the phone sizes in px (scaled by the device font setting, up to maxFontScale) and one static font file per weight
 // (apps/mobile/assets/fonts, loaded with expo-font under these names).
 const ts = {
   color: t.color,
@@ -134,7 +131,6 @@ const ts = {
         webLineHeight: v.lineHeight,
         maxSize: v.max,
         heading: !!v.heading,
-        ...(v.stretch ? { stretch: v.stretch } : {}),
         ...(v.weight ? { weight: v.weight } : {}),
       },
     ]),
@@ -142,24 +138,22 @@ const ts = {
   fontFamily: t.fontFamily,
   mobileFonts: {
     body: {
-      regular: "InstrumentSans-Regular",
-      medium: "InstrumentSans-Medium",
-      semibold: "InstrumentSans-SemiBold",
-      bold: "InstrumentSans-Bold",
+      regular: "Hind-Regular",
+      medium: "Hind-Medium",
+      semibold: "Hind-SemiBold",
+      bold: "Hind-Bold",
     },
     telugu: {
-      regular: "AnekTelugu-Regular",
-      medium: "AnekTelugu-Medium",
-      semibold: "AnekTelugu-SemiBold",
-      bold: "AnekTelugu-SemiBold",
+      regular: "HindGuntur-Regular",
+      medium: "HindGuntur-Medium",
+      semibold: "HindGuntur-SemiBold",
+      bold: "HindGuntur-Bold",
     },
-    heading: {
-      106: "AnekLatin-SemiBold106",
-      108: "AnekLatin-SemiBold108",
-      112: "AnekLatin-SemiBold112",
-    },
+    heading: { semibold: "Baloo2-SemiBold", bold: "Baloo2-Bold" },
+    teluguHeading: { semibold: "BalooTammudu2-SemiBold", bold: "BalooTammudu2-Bold" },
   },
-  headingTracking: -0.01,
+  headingWeight: t.headingWeight,
+  headingTracking: parseFloat(t.headingTracking),
   lineHeight: { telugu: Number(t.lineHeight.telugu) },
   layout: {
     gutterMobile: px(t.layout.gutterApp),

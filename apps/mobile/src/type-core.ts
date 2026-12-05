@@ -4,8 +4,10 @@ import { tokens, type TextRole } from "@nivasgo/ui-tokens";
 export type Weight = "regular" | "medium" | "semibold" | "bold";
 
 // React Native needs one font file per weight (assets/fonts, loaded in app/_layout.tsx). Body text is
-// Instrument Sans, headings Anek Latin 600 at the width of their level, Telugu Anek Telugu.
-const HEADING_FILES = tokens.mobileFonts.heading;
+// Hind, headings Baloo 2 (600, display 700); Telugu: Hind Guntur and Baloo Tammudu 2.
+const F = tokens.mobileFonts;
+const headingWeight = (t: (typeof tokens.type)[TextRole]) =>
+  ("weight" in t ? t.weight : tokens.headingWeight) >= 700 ? "bold" : "semibold";
 export const TELUGU_MIN = 14;
 
 /**
@@ -31,21 +33,21 @@ export function font(locale: Locale, weight: Weight = "regular", role: TextRole 
   if (locale === "te") {
     // Telugu vowel signs need room: never below 14px, body at 16px, line height 1.6 (headings 1.35).
     const teSize = Math.max(TELUGU_MIN, size);
-    const w = t.heading ? "semibold" : "weight" in t ? "semibold" : weight;
+    const w = "weight" in t ? "semibold" : weight;
     return {
-      fontFamily: tokens.mobileFonts.telugu[w],
+      fontFamily: t.heading ? F.teluguHeading[headingWeight(t)] : F.telugu[w],
       fontSize: teSize,
       lineHeight: Math.ceil(teSize * (t.heading ? 1.35 : tokens.lineHeight.telugu)),
     };
   }
-  if (t.heading && "stretch" in t) {
+  if (t.heading) {
     return {
-      fontFamily: HEADING_FILES[String(t.stretch) as keyof typeof HEADING_FILES],
+      fontFamily: F.heading[headingWeight(t)],
       fontSize: size,
       lineHeight: t.lineHeight,
       letterSpacing: size * tokens.headingTracking,
     };
   }
   const w = "weight" in t ? "semibold" : weight;
-  return { fontFamily: tokens.mobileFonts.body[w], fontSize: size, lineHeight: t.lineHeight };
+  return { fontFamily: F.body[w], fontSize: size, lineHeight: t.lineHeight };
 }

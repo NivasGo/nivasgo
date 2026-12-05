@@ -44,115 +44,116 @@ export const tokens = {
   },
   "type": {
     "display": {
-      "size": 34,
+      "size": 33,
       "lineHeight": 36,
-      "web": "min(clamp(2.125rem, 1.1rem + 2.6vw, 4rem), 6.4vh)",
+      "web": "min(clamp(2.25rem, 1.15rem + 2.75vw, 4rem), 6.8vh)",
       "webLineHeight": 1.05,
       "maxSize": 64,
       "heading": true,
-      "stretch": 112
+      "weight": 700
     },
     "band": {
-      "size": 34,
+      "size": 33,
       "lineHeight": 38,
-      "web": "clamp(2.25rem, 1.6rem + 1.6vw, 3rem)",
+      "web": "clamp(2.375rem, 1.7rem + 1.7vw, 3.125rem)",
       "webLineHeight": 1.08,
-      "maxSize": 48,
+      "maxSize": 50,
       "heading": true,
-      "stretch": 112
+      "weight": 700
     },
     "h1": {
-      "size": 28,
-      "lineHeight": 32,
-      "web": "clamp(1.75rem, 1.2rem + 1.6vw, 2.75rem)",
+      "size": 30,
+      "lineHeight": 34,
+      "web": "clamp(1.875rem, 1.275rem + 1.7vw, 2.875rem)",
       "webLineHeight": 1.15,
-      "maxSize": 44,
-      "heading": true,
-      "stretch": 108
+      "maxSize": 46,
+      "heading": true
     },
     "h2": {
-      "size": 24,
-      "lineHeight": 30,
-      "web": "clamp(1.5rem, 1.1rem + 1.2vw, 2.125rem)",
+      "size": 25,
+      "lineHeight": 31,
+      "web": "clamp(1.5625rem, 1.15rem + 1.3vw, 2.25rem)",
       "webLineHeight": 1.2,
-      "maxSize": 34,
-      "heading": true,
-      "stretch": 108
+      "maxSize": 36,
+      "heading": true
     },
     "h3": {
-      "size": 18,
-      "lineHeight": 24,
-      "web": "clamp(1.125rem, 1rem + 0.4vw, 1.375rem)",
+      "size": 19,
+      "lineHeight": 25,
+      "web": "clamp(1.1875rem, 1.05rem + 0.45vw, 1.4375rem)",
       "webLineHeight": 1.3,
-      "maxSize": 22,
-      "heading": true,
-      "stretch": 106
+      "maxSize": 23,
+      "heading": true
     },
     "lead": {
-      "size": 16,
-      "lineHeight": 25,
-      "web": "clamp(1rem, 0.95rem + 0.3vw, 1.125rem)",
+      "size": 17,
+      "lineHeight": 26,
+      "web": "clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem)",
       "webLineHeight": 1.55,
-      "maxSize": 18,
+      "maxSize": 19,
       "heading": false
     },
     "value": {
-      "size": 17,
-      "lineHeight": 24,
-      "web": "1.0625rem",
+      "size": 18,
+      "lineHeight": 25,
+      "web": "1.125rem",
       "webLineHeight": 1.4,
-      "maxSize": 17,
+      "maxSize": 18,
       "heading": false
     },
     "body": {
-      "size": 16,
-      "lineHeight": 24,
-      "web": "1rem",
+      "size": 17,
+      "lineHeight": 26,
+      "web": "1.0625rem",
       "webLineHeight": 1.5,
-      "maxSize": 16,
+      "maxSize": 17,
       "heading": false
     },
     "small": {
-      "size": 14,
-      "lineHeight": 20,
-      "web": "0.875rem",
-      "webLineHeight": 1.43,
-      "maxSize": 14,
+      "size": 15,
+      "lineHeight": 22,
+      "web": "0.9375rem",
+      "webLineHeight": 1.47,
+      "maxSize": 15,
       "heading": false
     },
     "label": {
-      "size": 13,
-      "lineHeight": 18,
-      "web": "0.8125rem",
-      "webLineHeight": 1.38,
-      "maxSize": 13,
+      "size": 14,
+      "lineHeight": 19,
+      "web": "0.875rem",
+      "webLineHeight": 1.36,
+      "maxSize": 14,
       "heading": false,
       "weight": 600
     }
   },
   "fontFamily": {
-    "heading": "'Anek Latin', 'Anek Telugu', sans-serif",
-    "body": "'Instrument Sans', 'Anek Telugu', system-ui, sans-serif"
+    "heading": "'Baloo 2', 'Baloo Tammudu 2', system-ui, sans-serif",
+    "body": "'Hind', 'Hind Guntur', system-ui, sans-serif"
   },
   "mobileFonts": {
     "body": {
-      "regular": "InstrumentSans-Regular",
-      "medium": "InstrumentSans-Medium",
-      "semibold": "InstrumentSans-SemiBold",
-      "bold": "InstrumentSans-Bold"
+      "regular": "Hind-Regular",
+      "medium": "Hind-Medium",
+      "semibold": "Hind-SemiBold",
+      "bold": "Hind-Bold"
     },
     "telugu": {
-      "regular": "AnekTelugu-Regular",
-      "medium": "AnekTelugu-Medium",
-      "semibold": "AnekTelugu-SemiBold",
-      "bold": "AnekTelugu-SemiBold"
+      "regular": "HindGuntur-Regular",
+      "medium": "HindGuntur-Medium",
+      "semibold": "HindGuntur-SemiBold",
+      "bold": "HindGuntur-Bold"
     },
     "heading": {
-      "106": "AnekLatin-SemiBold106",
-      "108": "AnekLatin-SemiBold108",
-      "112": "AnekLatin-SemiBold112"
+      "semibold": "Baloo2-SemiBold",
+      "bold": "Baloo2-Bold"
+    },
+    "teluguHeading": {
+      "semibold": "BalooTammudu2-SemiBold",
+      "bold": "BalooTammudu2-Bold"
     }
   },
+  "headingWeight": 600,
   "headingTracking": -0.01,
   "lineHeight": {
     "telugu": 1.6

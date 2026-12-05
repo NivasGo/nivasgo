@@ -32,7 +32,7 @@ describe("ui-tokens", () => {
     expect(c["surface-subtle"]).toBe("#F5F6F8");
     expect(c.line).toBe("#E6E7EA");
     expect(c.focus).toBe("#2D4BE0");
-    expect(tokens.type.body.web).toBe("1rem");
+    expect(tokens.type.body.web).toBe("1.0625rem");
     expect(tokens.type.display.maxSize).toBe(64);
     expect(tokens.radius.photo).toBe(18);
     expect(tokens.radius.chip).toBe(999);
@@ -106,16 +106,19 @@ describe("ui-tokens", () => {
   });
 
   it("ships the font files and their OFL licences", () => {
-    for (const f of ["InstrumentSans", "AnekLatin", "AnekTelugu"]) {
+    const web = ["Baloo2", "BalooTammudu2"];
+    for (const w of [400, 500, 600, 700]) web.push(`Hind-${w}`, `HindGuntur-${w}`);
+    for (const f of web) {
       expect(existsSync(new URL(`../fonts/web/${f}.woff2`, import.meta.url)), f).toBe(true);
     }
-    for (const f of ["aneklatin", "anektelugu", "instrumentsans"]) {
+    for (const f of ["baloo2", "balootammudu2", "hind", "hindguntur"]) {
       expect(read(`../fonts/src/OFL-${f}.txt`)).toContain("SIL OPEN FONT LICENSE");
     }
     for (const name of [
       ...Object.values(tokens.mobileFonts.body),
       ...Object.values(tokens.mobileFonts.telugu),
       ...Object.values(tokens.mobileFonts.heading),
+      ...Object.values(tokens.mobileFonts.teluguHeading),
     ]) {
       const file = new URL(`../../../apps/mobile/assets/fonts/${name}.ttf`, import.meta.url);
       expect(existsSync(file), name).toBe(true);

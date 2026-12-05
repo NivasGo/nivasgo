@@ -8,14 +8,16 @@ export { font, scaledSize, TELUGU_MIN, TEXT_SCALING, type Weight } from "./type-
 
 /** The font files app/_layout.tsx loads with expo-font, keyed by the names font() returns. */
 export const FONT_FILES = {
-  "InstrumentSans-Regular": require("../assets/fonts/InstrumentSans-Regular.ttf"),
-  "InstrumentSans-Medium": require("../assets/fonts/InstrumentSans-Medium.ttf"),
-  "InstrumentSans-SemiBold": require("../assets/fonts/InstrumentSans-SemiBold.ttf"),
-  "InstrumentSans-Bold": require("../assets/fonts/InstrumentSans-Bold.ttf"),
-  "AnekLatin-SemiBold106": require("../assets/fonts/AnekLatin-SemiBold106.ttf"),
-  "AnekLatin-SemiBold108": require("../assets/fonts/AnekLatin-SemiBold108.ttf"),
-  "AnekLatin-SemiBold112": require("../assets/fonts/AnekLatin-SemiBold112.ttf"),
-  "AnekTelugu-Regular": require("../assets/fonts/AnekTelugu-Regular.ttf"),
-  "AnekTelugu-Medium": require("../assets/fonts/AnekTelugu-Medium.ttf"),
-  "AnekTelugu-SemiBold": require("../assets/fonts/AnekTelugu-SemiBold.ttf"),
+  "Hind-Regular": require("../assets/fonts/Hind-Regular.ttf"),
+  "Hind-Medium": require("../assets/fonts/Hind-Medium.ttf"),
+  "Hind-SemiBold": require("../assets/fonts/Hind-SemiBold.ttf"),
+  "Hind-Bold": require("../assets/fonts/Hind-Bold.ttf"),
+  "HindGuntur-Regular": require("../assets/fonts/HindGuntur-Regular.ttf"),
+  "HindGuntur-Medium": require("../assets/fonts/HindGuntur-Medium.ttf"),
+  "HindGuntur-SemiBold": require("../assets/fonts/HindGuntur-SemiBold.ttf"),
+  "HindGuntur-Bold": require("../assets/fonts/HindGuntur-Bold.ttf"),
+  "Baloo2-SemiBold": require("../assets/fonts/Baloo2-SemiBold.ttf"),
+  "Baloo2-Bold": require("../assets/fonts/Baloo2-Bold.ttf"),
+  "BalooTammudu2-SemiBold": require("../assets/fonts/BalooTammudu2-SemiBold.ttf"),
+  "BalooTammudu2-Bold": require("../assets/fonts/BalooTammudu2-Bold.ttf"),
 } as const;

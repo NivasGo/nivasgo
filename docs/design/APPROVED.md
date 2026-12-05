@@ -12,6 +12,7 @@ before 2026-12-03, counts as approved as it stands. Reworking one of them needs 
 | Tenant home: type tabs, stacked search fields, trust strip 2×2, "Available now" with area tabs, "Near your college or office", type cards | app | Follows the approved web design: `docs/design/screens/web/Home.dc.html` (as built in `apps/web/src/app/page.tsx`) | Srini (overnight plan 2026-12-04) | 2026-12-04 |
 | Search results: filter chip row and sheets, "More filters" bottom sheet, result cards, "Distance from" (saved place or "Use my location") | app | Follows the approved web design: `docs/design/screens/web/Search.dc.html` (as built in `apps/web/src/components/SearchResults.tsx`) | Srini (overnight plan 2026-12-04) | 2026-12-04 |
 | Listing: photo carousel, title block, key facts, "Choose a room" with Notify me, safety, food with today, residents' scores, sticky bar and cost sheet | app | Follows the approved web design: `docs/design/screens/web/Listing.dc.html` (as built in `apps/web/src/app/listing/[slug]/page.tsx`) | Srini (overnight plan 2026-12-04) | 2026-12-04 |
+| Type system on every screen: headings Baloo 2 (600/700), body Hind; Telugu Baloo Tammudu 2 / Hind Guntur; type scale retuned (body 17px) | web, owner, admin, app | `docs/design/README.md` ("Type"); before/after screenshots in `docs/qa/2026-12-05-typography/` | Srini (request 2026-12-05) | 2026-12-05 |
 
 ## Needs design
 

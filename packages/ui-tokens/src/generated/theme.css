@@ -1,26 +1,76 @@
 /* Generated from src/tokens.json by scripts/generate.mjs. Do not edit. */
 
 @font-face {
-  font-family: "Instrument Sans";
-  src: url("../../fonts/web/InstrumentSans.woff2") format("woff2");
-  font-weight: 400 700;
-  font-stretch: 100%;
+  font-family: "Baloo 2";
+  src: url("../../fonts/web/Baloo2.woff2") format("woff2");
+  font-weight: 600 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "Anek Latin";
-  src: url("../../fonts/web/AnekLatin.woff2") format("woff2");
-  font-weight: 500 700;
-  font-stretch: 100% 112%;
+  font-family: "Baloo Tammudu 2";
+  src: url("../../fonts/web/BalooTammudu2.woff2") format("woff2");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0C00-0C7F, U+0951-0952, U+0964-0965, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: "Hind";
+  src: url("../../fonts/web/Hind-400.woff2") format("woff2");
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "Anek Telugu";
-  src: url("../../fonts/web/AnekTelugu.woff2") format("woff2");
-  font-weight: 400 700;
-  font-stretch: 100%;
+  font-family: "Hind Guntur";
+  src: url("../../fonts/web/HindGuntur-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0C00-0C7F, U+0951-0952, U+0964-0965, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: "Hind";
+  src: url("../../fonts/web/Hind-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Hind Guntur";
+  src: url("../../fonts/web/HindGuntur-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0C00-0C7F, U+0951-0952, U+0964-0965, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: "Hind";
+  src: url("../../fonts/web/Hind-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Hind Guntur";
+  src: url("../../fonts/web/HindGuntur-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0C00-0C7F, U+0951-0952, U+0964-0965, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: "Hind";
+  src: url("../../fonts/web/Hind-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Hind Guntur";
+  src: url("../../fonts/web/HindGuntur-700.woff2") format("woff2");
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
   unicode-range: U+0C00-0C7F, U+0951-0952, U+0964-0965, U+200C-200D, U+25CC;
@@ -72,9 +122,9 @@
   --shadow-*: initial;
   --shadow-float: 0 14px 44px rgba(9, 16, 30, 0.16);
   --shadow-card: 0 18px 50px rgba(9, 16, 30, 0.16);
-  --font-heading: 'Anek Latin', 'Anek Telugu', sans-serif;
-  --font-body: 'Instrument Sans', 'Anek Telugu', system-ui, sans-serif;
-  --font-sans: 'Instrument Sans', 'Anek Telugu', system-ui, sans-serif;
+  --font-heading: 'Baloo 2', 'Baloo Tammudu 2', system-ui, sans-serif;
+  --font-body: 'Hind', 'Hind Guntur', system-ui, sans-serif;
+  --font-sans: 'Hind', 'Hind Guntur', system-ui, sans-serif;
   --text-*: initial;
   --text-lead: var(--nv-lead-size);
   --text-lead--line-height: 1.55;
@@ -83,9 +133,9 @@
   --text-body: var(--nv-body-size);
   --text-body--line-height: 1.5;
   --text-small: var(--nv-small-size);
-  --text-small--line-height: 1.43;
+  --text-small--line-height: 1.47;
   --text-label: var(--nv-label-size);
-  --text-label--line-height: 1.38;
+  --text-label--line-height: 1.36;
   --text-label--font-weight: 600;
   --container-page: 80rem;
   --breakpoint-md: 48rem;
@@ -97,16 +147,16 @@
 
 @layer base {
   :root {
-    --nv-display-size: min(clamp(2.125rem, 1.1rem + 2.6vw, 4rem), 6.4vh);
-    --nv-band-size: clamp(2.25rem, 1.6rem + 1.6vw, 3rem);
-    --nv-h1-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.75rem);
-    --nv-h2-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.125rem);
-    --nv-h3-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
-    --nv-lead-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
-    --nv-value-size: 1.0625rem;
-    --nv-body-size: 1rem;
-    --nv-small-size: 0.875rem;
-    --nv-label-size: 0.8125rem;
+    --nv-display-size: min(clamp(2.25rem, 1.15rem + 2.75vw, 4rem), 6.8vh);
+    --nv-band-size: clamp(2.375rem, 1.7rem + 1.7vw, 3.125rem);
+    --nv-h1-size: clamp(1.875rem, 1.275rem + 1.7vw, 2.875rem);
+    --nv-h2-size: clamp(1.5625rem, 1.15rem + 1.3vw, 2.25rem);
+    --nv-h3-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.4375rem);
+    --nv-lead-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+    --nv-value-size: 1.125rem;
+    --nv-body-size: 1.0625rem;
+    --nv-small-size: 0.9375rem;
+    --nv-label-size: 0.875rem;
     --nv-header-h: 3.5rem;
   }
   @media (min-width: 48rem) {
@@ -119,16 +169,14 @@
 
 @utility type-display {
   font-family: var(--font-heading);
-  font-weight: 600;
-  font-stretch: 112%;
+  font-weight: 700;
   letter-spacing: -0.01em;
   font-size: var(--nv-display-size);
   line-height: 1.05;
 }
 @utility type-band {
   font-family: var(--font-heading);
-  font-weight: 600;
-  font-stretch: 112%;
+  font-weight: 700;
   letter-spacing: -0.01em;
   font-size: var(--nv-band-size);
   line-height: 1.08;
@@ -136,7 +184,6 @@
 @utility type-h1 {
   font-family: var(--font-heading);
   font-weight: 600;
-  font-stretch: 108%;
   letter-spacing: -0.01em;
   font-size: var(--nv-h1-size);
   line-height: 1.15;
@@ -144,7 +191,6 @@
 @utility type-h2 {
   font-family: var(--font-heading);
   font-weight: 600;
-  font-stretch: 108%;
   letter-spacing: -0.01em;
   font-size: var(--nv-h2-size);
   line-height: 1.2;
@@ -152,7 +198,6 @@
 @utility type-h3 {
   font-family: var(--font-heading);
   font-weight: 600;
-  font-stretch: 106%;
   letter-spacing: -0.01em;
   font-size: var(--nv-h3-size);
   line-height: 1.3;
