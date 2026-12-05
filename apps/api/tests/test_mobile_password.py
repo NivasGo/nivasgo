@@ -1,8 +1,8 @@
 """Password login on mobile (docs/adr/0022, amended 2026-12-05): mobile + password logs in with no SMS; codes
-only for the first check of a number, a reset and a fallback; the set-a-password prompt; guest tickets; the
-new-device notice by email/push; the admin SMS counter."""
+only for the first check of a number, a reset and a fallback; the set-a-password prompt; the new-device notice
+by email/push; the admin SMS counter."""
 from tests.conftest import make_user
-from tests.test_accounts import EMAIL, PASSWORD, audits, bearer, request, stale, verify
+from tests.test_accounts import PASSWORD, audits, bearer, request, stale, verify
 from tests.test_auth import latest_code
 
 PHONE = "+919812345678"
@@ -124,27 +124,6 @@ def test_the_set_a_password_prompt_after_a_code_login_and_not_now_for_7_days(cli
     r = client.post("/v1/me/password", headers=user["h"], json={"password": PASSWORD})
     assert r.status_code == 200 and r.json()["password_prompt"] is False
     assert phone_login(client).status_code == 200
-
-
-def test_a_guest_sets_a_first_password_with_a_one_time_ticket(client, db):
-    request(client, phone=PHONE)
-    r = verify(client, latest_code(db, PHONE), phone=PHONE, accept_terms=True,
-               profile={"name": "Divya", "email": EMAIL, "purpose": "guest"})
-    h = bearer(r.json()["auth"])
-    ticket = client.post("/v1/auth/password/ticket", headers=h).json()
-    assert ticket["ticket"] and ticket["expires_at"]
-    weak = client.post("/v1/auth/password/ticket/use", json={"ticket": ticket["ticket"], "password": "password1"})
-    assert weak.json()["code"] == "password_common"
-    ok = client.post("/v1/auth/password/ticket/use", json={"ticket": ticket["ticket"], "password": PASSWORD})
-    assert ok.json() == {"status": "set"}
-    assert audits(db, "account.password_set") == 1
-    again = client.post("/v1/auth/password/ticket/use", json={"ticket": ticket["ticket"], "password": "other pw 123"})
-    assert again.status_code == 401 and again.json()["code"] == "link_invalid"
-    assert phone_login(client).status_code == 200
-    # An account that has a password gets no ticket: a ticket never changes a password.
-    assert client.post("/v1/auth/password/ticket", headers=h).json()["ticket"] is None
-    assert db.execute("SELECT count(*) FROM password_tickets WHERE token_hash = %s",
-                      (ticket["ticket"],)).fetchone()[0] == 0  # only the hash is stored
 
 
 def new_device_channels(db, user_id) -> list[str]:

@@ -41,7 +41,6 @@ PUBLIC = {
     "forgot_password": "always answers the same; the link goes to the verified inbox",
     "reset_password": "single-use, expiring reset token",
     "reset_password_with_code": "reset code bound to the account's own mobile (5 tries, per-IP limit)",
-    "set_password_with_ticket": "single-use, expiring guest ticket; sets a first password only",
     "refresh": "rotates the refresh token it is given (reuse revokes the family)",
     # Public listings: locality only, no personal data, fuzzed location (ADR 0016).
     "list_cities": "public catalogue",
@@ -84,7 +83,7 @@ _OWN = "the caller's own account; nothing in the request names another person"
 SELF_SERVICE = {
     **{name: _OWN for name in (
         "logout", "totp_enroll", "totp_confirm", "totp_verify", "totp_disable", "me", "update_me",
-        "send_contact_code", "verify_contact", "set_my_password", "issue_password_ticket",
+        "send_contact_code", "verify_contact", "set_my_password",
         "dismiss_password_prompt", "send_reauth_code", "reauthenticate",
         "get_notification_settings", "update_notification_settings", "register_push_token",
         "unregister_push_token")},

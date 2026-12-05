@@ -60,7 +60,6 @@ async function tenantWithPassword(browser: Browser): Promise<string> {
   const since = new Date();
   await page.getByRole("button", { name: en("login.sendOtp") }).click();
   await page.getByLabel(en("login.code")).fill(await otpFromMailpit(phone, since));
-  await page.getByRole("button", { name: en("login.verify"), exact: true }).click();
   await page.waitForURL((u) => !u.pathname.endsWith("/signup"));
   await page.context().close();
   return phone;
@@ -178,17 +177,17 @@ test("guest: set a password to track this request", async ({ browser }) => {
     const phone = randomPhone();
     await guest.getByLabel(en("signup.name")).fill("Lakshmi QA");
     await guest.getByLabel(en("login.phone")).fill(phone.slice(3));
-    await guest.getByLabel(en("auth.emailLabel")).fill(`qa${Date.now()}@example.com`);
+    await guest.getByLabel(en("guest.emailRequired")).fill(`qa${Date.now()}@example.com`);
     await guest.getByLabel(en("login.acceptTerms")).check();
     const since = new Date();
     await guest.getByRole("button", { name: en("login.sendOtp") }).click();
     await guest.getByLabel(en("login.code")).fill(await otpFromMailpit(phone, since));
-    await guest.getByRole("button", { name: /^Schedule visit · / }).click();
+    await guest.waitForURL(/\/bookings\?sent=1/);
     await guest.getByRole("heading", { name: en("guest.setPasswordTitle") }).waitFor();
     await shot(guest, "guest-set-password");
     await guest.getByLabel(en("password"), { exact: true }).fill(PASSWORD);
     await guest.getByRole("button", { name: en("password.set") }).click();
-    await guest.getByText(en("guest.passwordSet")).waitFor();
+    await guest.getByText(en("sent.setPasswordSaved")).waitFor();
     await shot(guest, "guest-password-set");
     await guest.context().close();
   }

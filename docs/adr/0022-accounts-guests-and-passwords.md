@@ -55,14 +55,15 @@ it is still required. "Finish creating your account" is the same.
   - The failed-password count for that number is cleared.
 - A login code is not a reset code, and a reset code is not a login code.
 
-**Guests** still give no password on the form and use one code.
+**Guests** still give no password on the form and use one code. They now **stay signed in** on that
+browser after the request (Srini, 2026-12-05: the confirmation must not ask them to log in; migration
+038 removed the one-time guest tickets that 037 had added for this).
 
-- Before their one-off session ends, the web gets a one-time ticket (`POST /auth/password/ticket`).
-  - It is valid for 15 minutes and used once; only its SHA-256 is stored in `password_tickets`.
-  - The web keeps it in an httpOnly cookie, never in page scripts.
-- The confirmation page then offers "Set a password to track this request"
-  (`POST /auth/password/ticket/use`). A ticket only ever sets a _first_ password; it never changes one.
-- Erasure deletes tickets.
+- Both guests and signed-in tenants land on Bookings & visits (`/bookings?sent=1&ref=…`), which shows
+  what was sent (room, rent, move-in and booking amount, or the visit time), when the owner usually
+  replies, and what happens next.
+- An account with no password sees "Set a password to track this request" there. It uses the normal
+  `POST /me/password`: the session was just confirmed with a code, so no other proof is needed.
 
 **"New device logged in"** now goes by email (a verified one) and by push (if the app is signed in). It
 goes by SMS → WhatsApp only when the account has neither, so a password login is never followed by an
@@ -174,8 +175,8 @@ to stay out of referrers and the address bar.
 - **Form.** Name, mobile and email (all required), the mobile code on the same screen, and no
   password.
 - **Account.** The verified mobile gets a tenant account, or the existing one is used.
-- **Session.** The request is sent with a session that is ended at once. The page says: "Your
-  requests are saved to +91 XXXXX X1234. Log in with this number any time to track them."
+- **Session.** Since 2026-12-05 the guest stays signed in after the request (see the amendment above);
+  before that the session was ended at once and the page said to log in with the number.
 - **Updates.** SMS and email updates link to the request (`/bookings?id=…`), and viewing it needs a
   login.
 

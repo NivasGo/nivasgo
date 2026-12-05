@@ -33,13 +33,14 @@ export async function loginWithOtp(
   await page.getByLabel(en("login.phone")).fill(phone.replace(/^\+91/, ""));
   await page.getByRole("button", { name: en("login.sendOtp") }).click();
   const code = await otpFromMailpit(phone, since);
-  await page.getByLabel(en("login.code")).fill(code);
   if (baseUrl === ADMIN_URL) {
+    // The admin form sends itself on the sixth digit only once its terms box is ticked.
+    await page.getByLabel(en("login.code")).fill(code);
     await page.getByLabel(en("login.acceptTerms")).check();
     await page.getByRole("button", { name: en("login.verify"), exact: true }).click();
     return;
   }
-  await page.getByRole("button", { name: en("login.verify"), exact: true }).click();
+  await page.getByLabel(en("login.code")).fill(code); // the sixth digit sends the form
   const finish = page.getByRole("heading", { name: en("finish.title") });
   const terms = page.getByLabel(en("login.acceptTerms"));
   // The terms box of the *code* form (an existing account that has not accepted the current terms). The

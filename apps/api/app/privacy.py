@@ -149,7 +149,6 @@ def erase_user(conn: psycopg.Connection, user_id: UUID, actor_id: UUID, *, keep_
     if user and user["phone"]:
         conn.execute("DELETE FROM signup_tickets WHERE phone = %s", (user["phone"],))
     conn.execute("DELETE FROM password_resets WHERE user_id = %s", (user_id,))
-    conn.execute("DELETE FROM password_tickets WHERE user_id = %s", (user_id,))
     counts["sessions"] = revoke_user_sessions(conn, user_id, "erased")
     conn.execute("UPDATE role_grants SET revoked_at = now(), revoked_by = %s, revoke_reason = 'Data erasure' "
                  "WHERE user_id = %s AND revoked_at IS NULL", (actor_id, user_id))

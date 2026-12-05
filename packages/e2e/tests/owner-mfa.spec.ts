@@ -29,7 +29,6 @@ test("owner: add an authenticator, log in on a new device, verify, remove it", a
   await expect(box.getByAltText(en("account.mfa.qrAlt"))).toBeVisible();
   const secret = (await box.locator("code").innerText()).replace(/\s/g, "");
   await box.getByLabel(en("login.code")).fill(await generate({ secret }));
-  await box.getByRole("button", { name: en("mfa.confirm") }).click();
   await expect(box.getByTestId("recovery-codes").locator("li")).toHaveCount(10);
   await box.getByRole("button", { name: en("mfa.continue") }).click();
   await expect(box.getByText(en("account.mfa.on"))).toBeVisible();
@@ -54,12 +53,10 @@ test("owner: add an authenticator, log in on a new device, verify, remove it", a
   expect(notice).toBeTruthy();
 
   await other.getByLabel(en("login.code")).fill("000000");
-  await other.getByRole("button", { name: en("login.verify"), exact: true }).click();
   await expect(other.locator("form [role=alert]")).toHaveText(en("error.totp_invalid"));
   // A fresh 30-second step: the code used to confirm enrolment cannot be replayed.
   await other.waitForTimeout(31_000 - (Date.now() % 30_000));
   await other.getByLabel(en("login.code")).fill(await generate({ secret }));
-  await other.getByRole("button", { name: en("login.verify"), exact: true }).click();
   await expect(other).toHaveURL(`${WEB_URL}/owner`);
   await expect(other.getByRole("navigation", { name: en("oc.menu") })).toBeVisible();
 
@@ -69,7 +66,6 @@ test("owner: add an authenticator, log in on a new device, verify, remove it", a
   await box2.getByRole("button", { name: en("account.mfa.remove") }).click();
   await other.waitForTimeout(31_000 - (Date.now() % 30_000));
   await box2.getByLabel(en("login.code")).fill(await generate({ secret }));
-  await box2.getByRole("button", { name: en("account.mfa.remove") }).click();
   await expect(box2.getByRole("button", { name: en("account.mfa.add") })).toBeVisible();
 
   await first.close();

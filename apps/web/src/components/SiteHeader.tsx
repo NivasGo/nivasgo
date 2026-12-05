@@ -22,10 +22,12 @@ export async function SiteHeader({
   locale,
   city,
   children,
+  passwordPrompt = true,
 }: {
   locale: Locale;
   city: string;
   children?: ReactNode;
+  passwordPrompt?: boolean;
 }) {
   const [{ data: cities }, user] = await Promise.all([
     listCities({ client: publicClient(3600) }),
@@ -159,7 +161,7 @@ export async function SiteHeader({
           </div>
         </div>
       </HeaderFrame>
-      {user?.password_prompt && (
+      {passwordPrompt && user?.password_prompt && (
         <div className="page relative z-10 py-4">
           <PasswordPrompt locale={locale} />
         </div>

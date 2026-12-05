@@ -985,7 +985,6 @@ export const en = {
   "request.loginTitle": "Log in to schedule a visit or request to book",
   "request.openLimit": "You can have up to {limit} open requests ({open} open now).",
   "request.yourName": "Your name (shared with the owner only when you send a request)",
-  "request.sent": "Request sent. We'll let you know when the owner replies.",
   "listing.noPaymentNow":
     "No payment now. Pay the {amount} booking amount only after the owner accepts.",
   "visit.pickDay": "Pick a day",
@@ -1904,8 +1903,6 @@ export const en = {
   "guest.details": "Your details",
   "guest.detailsHelp": "We'll send a code to your mobile to confirm it's you. No password needed.",
   "guest.sentTitle": "Request sent",
-  "guest.saved":
-    "Your requests are saved to {phone}. Log in with this number any time to track them.",
   "email.verifyTitle": "Verify your email",
   "email.verifyExplain": "Press Verify to confirm this email for your NivasGo account.",
   "email.verified": "Your email is verified.",
@@ -1971,10 +1968,22 @@ export const en = {
     "Next time, log in with your mobile number and password. No waiting for a code.",
   "prompt.password.notNow": "Not now",
   "prompt.password.saved": "Password set. Next time, log in with your mobile number and password.",
+  "sent.replyWithin": "The owner usually replies within {hours} hours (by {when}).",
+  "sent.next": "What happens next",
+  "sent.book.step1": "The owner accepts or declines. We'll tell you by SMS.",
+  "sent.book.step2":
+    "If they accept, your bed is held: pay the {amount} booking amount within {hours} hours.",
+  "sent.book.step3": "Move in on {date}: ID check and consent at the property.",
+  "sent.visit.step1": "The owner confirms the time or suggests another. We'll tell you by SMS.",
+  "sent.visit.step2": "Once it's confirmed, the exact address and phone number appear here.",
+  "sent.visit.step3": "Visit on {when}.",
+  "sent.room": "Room",
+  "sent.visit": "Visit",
+  "sent.amountIfAccepted": "{amount}, only after the owner accepts",
+  "sent.setPasswordSaved": "Password set. Next time, log in with your mobile number and password.",
+  "guest.emailRequired": "Email address (required)",
   "guest.setPasswordTitle": "Set a password to track this request",
   "guest.setPasswordText": "Then log in with {phone} and your password any time to see replies.",
-  "guest.passwordSet":
-    "Password set. Log in with your mobile number and password to track your request.",
   "admin.nav.smsUsage": "SMS sent",
   "admin.sms.title": "SMS sent per day",
   "admin.sms.help":

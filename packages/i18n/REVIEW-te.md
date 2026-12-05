@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2099 to review
+## UI strings (packages/i18n/src/te.ts): 2109 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -885,7 +885,6 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `request.loginTitle` | Log in to schedule a visit or request to book | సందర్శన షెడ్యూల్ చేయడానికి లేదా బుక్ చేయడానికి లాగిన్ అవ్వండి | |
 | `request.openLimit` | You can have up to {limit} open requests ({open} open now). | మీకు గరిష్టంగా {limit} ఓపెన్ అభ్యర్థనలు ఉండవచ్చు (ఇప్పుడు {open}). | |
 | `request.yourName` | Your name (shared with the owner only when you send a request) | మీ పేరు (అభ్యర్థన పంపినప్పుడు మాత్రమే యజమానికి కనిపిస్తుంది) | |
-| `request.sent` | Request sent. We'll let you know when the owner replies. | అభ్యర్థన పంపబడింది. యజమాని స్పందించినప్పుడు తెలియజేస్తాం. | |
 | `listing.noPaymentNow` | No payment now. Pay the {amount} booking amount only after the owner accepts. | ఇప్పుడు చెల్లింపు లేదు. యజమాని అంగీకరించిన తర్వాతే {amount} బుకింగ్ మొత్తం చెల్లించండి. | |
 | `visit.pickDay` | Pick a day | రోజు ఎంచుకోండి | |
 | `visit.hours` | Owner's visiting hours | యజమాని సందర్శన సమయాలు | |
@@ -1743,7 +1742,6 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `guest.details` | Your details | మీ వివరాలు | |
 | `guest.detailsHelp` | We'll send a code to your mobile to confirm it's you. No password needed. | మీరేనని నిర్ధారించడానికి మీ మొబైల్‌కు కోడ్ పంపుతాము. పాస్‌వర్డ్ అవసరం లేదు. | |
 | `guest.sentTitle` | Request sent | అభ్యర్థన పంపబడింది | |
-| `guest.saved` | Your requests are saved to {phone}. Log in with this number any time to track them. | మీ అభ్యర్థనలు {phone}కి సేవ్ అయ్యాయి. వాటిని చూడటానికి ఎప్పుడైనా ఈ నంబర్‌తో లాగిన్ అవ్వండి. | |
 | `email.verifyTitle` | Verify your email | మీ ఇమెయిల్‌ను ధృవీకరించండి | |
 | `email.verifyExplain` | Press Verify to confirm this email for your NivasGo account. | మీ NivasGo ఖాతా కోసం ఈ ఇమెయిల్‌ను నిర్ధారించడానికి ధృవీకరించండి నొక్కండి. | |
 | `email.verified` | Your email is verified. | మీ ఇమెయిల్ ధృవీకరించబడింది. | |
@@ -1800,9 +1798,21 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `prompt.password.text` | Next time, log in with your mobile number and password. No waiting for a code. | తదుపరిసారి మీ మొబైల్ నంబర్, పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి. కోడ్ కోసం ఎదురుచూడక్కర్లేదు. | |
 | `prompt.password.notNow` | Not now | ఇప్పుడు కాదు | |
 | `prompt.password.saved` | Password set. Next time, log in with your mobile number and password. | పాస్‌వర్డ్ పెట్టారు. తదుపరిసారి మీ మొబైల్ నంబర్, పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి. | |
+| `sent.replyWithin` | The owner usually replies within {hours} hours (by {when}). | యజమాని సాధారణంగా {hours} గంటల్లో ({when} లోపు) జవాబిస్తారు. | |
+| `sent.next` | What happens next | తర్వాత ఏమి జరుగుతుంది | |
+| `sent.book.step1` | The owner accepts or declines. We'll tell you by SMS. | యజమాని అంగీకరిస్తారు లేదా తిరస్కరిస్తారు. SMS ద్వారా తెలియజేస్తాం. | |
+| `sent.book.step2` | If they accept, your bed is held: pay the {amount} booking amount within {hours} hours. | వారు అంగీకరిస్తే మీ బెడ్ ఉంచబడుతుంది: {hours} గంటల్లో {amount} బుకింగ్ మొత్తం చెల్లించండి. | |
+| `sent.book.step3` | Move in on {date}: ID check and consent at the property. | {date}న చేరిక: ప్రాపర్టీ వద్ద ID తనిఖీ, సమ్మతి. | |
+| `sent.visit.step1` | The owner confirms the time or suggests another. We'll tell you by SMS. | యజమాని సమయాన్ని నిర్ధారిస్తారు లేదా మరో సమయం సూచిస్తారు. SMS ద్వారా తెలియజేస్తాం. | |
+| `sent.visit.step2` | Once it's confirmed, the exact address and phone number appear here. | నిర్ధారించిన తర్వాత, ఖచ్చితమైన చిరునామా, ఫోన్ నంబర్ ఇక్కడ కనిపిస్తాయి. | |
+| `sent.visit.step3` | Visit on {when}. | {when}న సందర్శన. | |
+| `sent.room` | Room | గది | |
+| `sent.visit` | Visit | సందర్శన | |
+| `sent.amountIfAccepted` | {amount}, only after the owner accepts | {amount}, యజమాని అంగీకరించిన తర్వాతే | |
+| `sent.setPasswordSaved` | Password set. Next time, log in with your mobile number and password. | పాస్‌వర్డ్ పెట్టారు. తదుపరిసారి మీ మొబైల్ నంబర్, పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి. | |
+| `guest.emailRequired` | Email address (required) | ఇమెయిల్ చిరునామా (తప్పనిసరి) | |
 | `guest.setPasswordTitle` | Set a password to track this request | ఈ అభ్యర్థనను ట్రాక్ చేయడానికి పాస్‌వర్డ్ పెట్టుకోండి | |
 | `guest.setPasswordText` | Then log in with {phone} and your password any time to see replies. | తర్వాత జవాబులు చూడటానికి ఎప్పుడైనా {phone}, మీ పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి. | |
-| `guest.passwordSet` | Password set. Log in with your mobile number and password to track your request. | పాస్‌వర్డ్ పెట్టారు. మీ అభ్యర్థనను ట్రాక్ చేయడానికి మీ మొబైల్ నంబర్, పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి. | |
 | `admin.nav.smsUsage` | SMS sent | పంపిన SMSలు | |
 | `admin.sms.title` | SMS sent per day | రోజువారీ పంపిన SMSలు | |
 | `admin.sms.help` | Each SMS costs {price}. Logging in with a password sends none; codes are for sign-up, resets and as a fallback. | ఒక్కో SMSకి {price} ఖర్చు. పాస్‌వర్డ్‌తో లాగిన్ అయితే ఏదీ పంపదు; కోడ్‌లు సైన్ అప్, రీసెట్, ప్రత్యామ్నాయం కోసం మాత్రమే. | |

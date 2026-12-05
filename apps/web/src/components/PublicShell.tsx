@@ -10,17 +10,20 @@ export function PublicShell({
   city,
   tab,
   muted = false,
+  passwordPrompt = true,
   children,
 }: {
   locale: Locale;
   city: string;
   tab?: BottomTab;
   muted?: boolean;
+  /** Off where the page offers "Set a password" itself. */
+  passwordPrompt?: boolean;
   children: ReactNode;
 }) {
   return (
     <>
-      <SiteHeader locale={locale} city={city} />
+      <SiteHeader locale={locale} city={city} passwordPrompt={passwordPrompt} />
       <main id="main" className={`min-h-[60dvh] pb-16 md:pb-0 ${muted ? "bg-surface-subtle" : ""}`}>
         {children}
       </main>

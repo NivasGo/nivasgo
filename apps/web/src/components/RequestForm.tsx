@@ -11,20 +11,15 @@ import {
   type MessageKey,
 } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
-import { useId, useMemo, useState, useTransition } from "react";
+import { useEffect, useId, useMemo, useState, useTransition } from "react";
 import {
   sendBookingRequest,
   sendRescheduleRequest,
   sendVisitRequest,
 } from "@/app/listing/[slug]/request/actions";
 import { guestRequestAction, sendCodeAction } from "@/app/login/actions";
-import {
-  GuestChoice,
-  GuestDetails,
-  GuestSent,
-  emptyGuest,
-  type Guest,
-} from "@/components/auth/GuestDetails";
+import { GuestChoice, GuestDetails, emptyGuest, type Guest } from "@/components/auth/GuestDetails";
+import { FieldError, TermsField } from "@/components/auth/fields";
 import { roomTypeText } from "@/components/room-text";
 
 type Props = {
@@ -56,14 +51,18 @@ export function RequestForm(p: Props) {
   const router = useRouter();
   const id = useId();
   const [tab, setTab] = useState<"visit" | "book">(p.rescheduleVisitId ? "visit" : p.initialTab);
+  // The page title names the open tab (the browser tab, history and screen readers).
+  useEffect(() => {
+    document.title = `${t(locale, tab === "visit" ? "scheduleVisit" : "requestToBook")} · NivasGo`;
+  }, [locale, tab]);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  // Guest: details + code on this screen; the request is sent and no session is kept.
+  // Guest: details + code on this screen; the request is sent and the guest stays signed in.
   const [asGuest, setAsGuest] = useState(false);
   const [guest, setGuest] = useState<Guest>(emptyGuest);
-  const [guestSent, setGuestSent] = useState<{ last4: string; canSetPassword: boolean } | null>(
-    null,
-  );
+  // Consent errors show beside their box (next to the button), not in the note at the bottom.
+  const [consentError, setConsentError] = useState<string | null>(null);
+  const [termsError, setTermsError] = useState<string | null>(null);
 
   // visit
   const days = useMemo(() => [...new Set(p.slots.map(istDay))], [p.slots]);
@@ -101,7 +100,8 @@ export function RequestForm(p: Props) {
   const [consent, setConsent] = useState(false);
   const chosen = bookable[room];
 
-  const done = () => router.push("/bookings?sent=1");
+  /** Bookings & visits, with this request's summary at the top. */
+  const done = (ref: string) => router.push(`/bookings?sent=1&ref=${encodeURIComponent(ref)}`);
 
   /** A guest's request: first the code to their mobile, then verify + send in one step. */
   const sendAsGuest = async (request: { visit: VisitIn } | { booking: BookingIn }) => {
@@ -110,7 +110,7 @@ export function RequestForm(p: Props) {
       return;
     }
     if (!guest.terms) {
-      setError(errorMessage(locale, "terms_not_accepted"));
+      setTermsError(errorMessage(locale, "terms_not_accepted"));
       return;
     }
     if (!guest.codeSent) {
@@ -129,8 +129,8 @@ export function RequestForm(p: Props) {
       request,
     });
     if (r.ok) {
-      setGuestSent({ last4: r.last4, canSetPassword: r.canSetPassword });
-      window.scrollTo({ top: 0 }); // the confirmation replaces the form: show it from the top
+      done(r.ref);
+      router.refresh(); // the header now shows the signed-in guest
     } else setError(errorMessage(locale, r.code));
   };
   const fail = (code: string) =>
@@ -143,6 +143,7 @@ export function RequestForm(p: Props) {
   const submitVisit = () =>
     start(async () => {
       setError(null);
+      setTermsError(null);
       if (!slot) {
         setError(tr("visit.pickTime"));
         return;
@@ -166,16 +167,19 @@ export function RequestForm(p: Props) {
             note,
             name: p.needsName ? name.trim() : undefined,
           });
-      if (r.ok) done();
+      if (r.ok) done(r.ref);
       else fail(r.code);
     });
 
   const submitBooking = () =>
     start(async () => {
       setError(null);
+      setConsentError(null);
+      setTermsError(null);
       if (!chosen) return;
       if (!consent) {
-        setError(tr("book.consentNeeded"));
+        setConsentError(tr("book.consentNeeded"));
+        if (asGuest && !guest.terms) setTermsError(errorMessage(locale, "terms_not_accepted"));
         return;
       }
       if (asGuest) {
@@ -212,7 +216,7 @@ export function RequestForm(p: Props) {
         consent,
         name: p.needsName ? name.trim() : undefined,
       });
-      if (r.ok) done();
+      if (r.ok) done(r.ref);
       else fail(r.code);
     });
 
@@ -220,7 +224,6 @@ export function RequestForm(p: Props) {
     `min-h-11 rounded-control border px-3 ${on ? "border-ink bg-surface-subtle font-semibold text-ink-hover" : "border-line-input bg-surface"}`;
   const input = "h-11 rounded-control border border-line-input bg-surface px-3";
 
-  if (guestSent) return <GuestSent locale={locale} {...guestSent} />;
   if (p.guest && !asGuest) {
     return (
       <GuestChoice locale={locale} loginHref={p.guest.loginHref} onGuest={() => setAsGuest(true)} />
@@ -236,6 +239,18 @@ export function RequestForm(p: Props) {
   );
   // While a guest waits for the code, the button sends it; then it verifies and sends the request.
   const guestNeedsCode = asGuest && !guest.codeSent;
+  // A guest's Terms box sits right above the button, with its error beside it.
+  const termsBlock = asGuest && (
+    <TermsField
+      locale={locale}
+      checked={guest.terms}
+      onChange={(terms) => {
+        setGuest({ ...guest, terms });
+        if (terms) setTermsError(null);
+      }}
+      error={termsError}
+    />
+  );
 
   return (
     <div className="flex flex-col gap-5">
@@ -372,6 +387,7 @@ export function RequestForm(p: Props) {
               <p className="text-small text-ink-muted">
                 {tr("visit.replyInfo", { hours: p.respondHours })}
               </p>
+              {termsBlock}
               <button
                 type="submit"
                 disabled={
@@ -496,16 +512,25 @@ export function RequestForm(p: Props) {
               </p>
             </dl>
           )}
-          <label className="flex min-h-11 items-start gap-2">
-            <input
-              type="checkbox"
-              className="mt-0.5 size-5 accent-ink"
-              checked={consent}
-              onChange={(e) => setConsent(e.target.checked)}
-            />
-            {tr("book.consent")}
-          </label>
           {guestBlock}
+          {/* Consent next to the button that sends the request, with its error beside it. */}
+          <div className="flex flex-col gap-1">
+            <label className="flex min-h-11 items-start gap-3">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-6 flex-none accent-ink"
+                checked={consent}
+                onChange={(e) => {
+                  setConsent(e.target.checked);
+                  if (e.target.checked) setConsentError(null);
+                }}
+                aria-invalid={!!consentError}
+              />
+              <span>{tr("book.consent")}</span>
+            </label>
+            <FieldError message={consentError} />
+          </div>
+          {termsBlock}
           <button
             type="submit"
             disabled={pending || (asGuest && guest.codeSent && guest.code.length !== 6)}

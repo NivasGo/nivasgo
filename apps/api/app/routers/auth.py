@@ -202,24 +202,13 @@ class ResetCodeIn(BaseModel):
     client: Literal["web", "mobile"]
 
 
-class PasswordTicket(BaseModel):
-    ticket: str | None = Field(description="Valid 15 minutes, once; None if the account already has a password. "
-                               "Never log it; the web keeps it in an httpOnly cookie")
-    expires_at: datetime | None
-
-
-class TicketPasswordIn(BaseModel):
-    ticket: str = Field(min_length=20, max_length=100)
-    password: str = Password
-
-
 class ResetIn(BaseModel):
     token: str = Field(min_length=20, max_length=100)
     password: str = Password
 
 
 class Done(BaseModel):
-    status: Literal["sent", "reset", "set", "dismissed"]
+    status: Literal["sent", "reset", "dismissed"]
 
 
 class RefreshIn(BaseModel):
@@ -432,24 +421,6 @@ def reset_password_with_code(body: ResetCodeIn, request: Request, x_device_id: s
     person is told; this device is logged in."""
     user = accounts.use_phone_reset(conn, body.phone, body.code, body.password, client_ip(request))
     return _start(conn, user, body.client, x_device_id)
-
-
-@router.post("/password/ticket", response_model=PasswordTicket)
-def issue_password_ticket(user: CurrentUser = Depends(require_authenticated),
-                          conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """For a guest request: before its one-off session ends, a ticket to set a first password from the
-    confirmation page ("Set a password to track this request")."""
-    issued = accounts.issue_password_ticket(conn, user.id)
-    return PasswordTicket(ticket=issued[0] if issued else None, expires_at=issued[1] if issued else None)
-
-
-@router.post("/password/ticket/use", response_model=Done)
-def set_password_with_ticket(body: TicketPasswordIn, request: Request,
-                             conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Sets a first password with a guest ticket (never changes an existing one). Then log in with the mobile
-    and this password."""
-    accounts.use_password_ticket(conn, body.ticket, body.password, client_ip(request))
-    return Done(status="set")
 
 
 @router.post("/refresh", response_model=AuthResult)

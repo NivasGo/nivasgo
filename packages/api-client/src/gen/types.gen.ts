@@ -1982,7 +1982,7 @@ export type Done = {
     /**
      * Status
      */
-    status: 'sent' | 'reset' | 'set' | 'dismissed';
+    status: 'sent' | 'reset' | 'dismissed';
 };
 
 /**
@@ -4400,22 +4400,6 @@ export type PasswordLoginIn = {
      * Client
      */
     client: 'web' | 'admin' | 'mobile';
-};
-
-/**
- * PasswordTicket
- */
-export type PasswordTicket = {
-    /**
-     * Ticket
-     *
-     * Valid 15 minutes, once; None if the account already has a password. Never log it; the web keeps it in an httpOnly cookie
-     */
-    ticket: string | null;
-    /**
-     * Expires At
-     */
-    expires_at: string | null;
 };
 
 /**
@@ -7730,22 +7714,6 @@ export type TicketIn = {
 };
 
 /**
- * TicketPasswordIn
- */
-export type TicketPasswordIn = {
-    /**
-     * Ticket
-     */
-    ticket: string;
-    /**
-     * Password
-     *
-     * Never logged, returned or audited
-     */
-    password: string;
-};
-
-/**
  * TotpCodeIn
  */
 export type TotpCodeIn = {
@@ -9012,104 +8980,6 @@ export type ResetPasswordWithCodeResponses = {
 };
 
 export type ResetPasswordWithCodeResponse = ResetPasswordWithCodeResponses[keyof ResetPasswordWithCodeResponses];
-
-export type IssuePasswordTicketData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/v1/auth/password/ticket';
-};
-
-export type IssuePasswordTicketErrors = {
-    /**
-     * Bad Request
-     */
-    400: Problem;
-    /**
-     * Unauthorized
-     */
-    401: Problem;
-    /**
-     * Forbidden
-     */
-    403: Problem;
-    /**
-     * Not Found
-     */
-    404: Problem;
-    /**
-     * Conflict
-     */
-    409: Problem;
-    /**
-     * Unprocessable Entity
-     */
-    422: Problem;
-    /**
-     * Too Many Requests
-     */
-    429: Problem;
-};
-
-export type IssuePasswordTicketError = IssuePasswordTicketErrors[keyof IssuePasswordTicketErrors];
-
-export type IssuePasswordTicketResponses = {
-    /**
-     * Successful Response
-     */
-    200: PasswordTicket;
-};
-
-export type IssuePasswordTicketResponse = IssuePasswordTicketResponses[keyof IssuePasswordTicketResponses];
-
-export type SetPasswordWithTicketData = {
-    body: TicketPasswordIn;
-    path?: never;
-    query?: never;
-    url: '/v1/auth/password/ticket/use';
-};
-
-export type SetPasswordWithTicketErrors = {
-    /**
-     * Bad Request
-     */
-    400: Problem;
-    /**
-     * Unauthorized
-     */
-    401: Problem;
-    /**
-     * Forbidden
-     */
-    403: Problem;
-    /**
-     * Not Found
-     */
-    404: Problem;
-    /**
-     * Conflict
-     */
-    409: Problem;
-    /**
-     * Unprocessable Entity
-     */
-    422: Problem;
-    /**
-     * Too Many Requests
-     */
-    429: Problem;
-};
-
-export type SetPasswordWithTicketError = SetPasswordWithTicketErrors[keyof SetPasswordWithTicketErrors];
-
-export type SetPasswordWithTicketResponses = {
-    /**
-     * Successful Response
-     */
-    200: Done;
-};
-
-export type SetPasswordWithTicketResponse = SetPasswordWithTicketResponses[keyof SetPasswordWithTicketResponses];
 
 export type RefreshData = {
     body: RefreshIn;

@@ -100,10 +100,10 @@ export function MoveInForm({
         setVerified(false);
       } else setMsg({ ok: false, text: errorMessage(locale, r.code) });
     });
-  const verify = () =>
+  const verify = (digits = code) =>
     start(async () => {
       if (!challenge) return;
-      const r = await verifyConsentAction(challenge, code);
+      const r = await verifyConsentAction(challenge, digits);
       if (r.ok) setVerified(true);
       else setMsg({ ok: false, text: errorMessage(locale, r.code) });
     });
@@ -245,7 +245,11 @@ export function MoveInForm({
                 <span className="font-medium">{tr("oc.mi.code")}</span>
                 <input
                   value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/\D/g, "").slice(0, 6);
+                    setCode(digits);
+                    if (digits.length === 6 && digits !== code && !pending) verify(digits); // six digits send it
+                  }}
                   inputMode="numeric"
                   autoComplete="one-time-code"
                   className={`${input} w-40 tracking-[0.3em]`}
@@ -254,7 +258,7 @@ export function MoveInForm({
               <button
                 type="button"
                 disabled={code.length !== 6 || pending}
-                onClick={verify}
+                onClick={() => verify()}
                 className={btn.primary}
               >
                 {tr("oc.mi.verify")}

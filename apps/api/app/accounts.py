@@ -16,7 +16,6 @@ code path for creating a user, attaching contact details and starting a session:
 - `set_password`: set or change a password (policy checked); other sessions end, the person is told.
 - `start_password_reset` / `use_password_reset`: "Forgot password?" links by email (single use, 30 minutes).
 - `start_phone_reset` / `use_phone_reset`: "Forgot password" on the Mobile tab: a code to the mobile.
-- `issue_password_ticket` / `use_password_ticket`: a guest sets a first password on the confirmation page.
 - `issue_ticket` / `peek_ticket` / `use_ticket`: "Finish creating your account" after a verified mobile
   code for a number that has no account yet.
 """
@@ -295,33 +294,6 @@ def use_phone_reset(conn: psycopg.Connection, phone: str, code: str, password: s
     # A reset also clears the cool-down: the person just proved the phone.
     ratelimit.clear(conn, "password_fail_phone", phone)
     return user
-
-
-def issue_password_ticket(conn: psycopg.Connection, user_id: UUID) -> tuple[str, datetime] | None:
-    """For a guest who just sent a request (their session ends at once): a one-time ticket to set a first
-    password from the confirmation page. None when the account already has a password."""
-    if conn.execute("SELECT password_hash FROM users WHERE id = %s", (user_id,)).fetchone()["password_hash"]:
-        return None
-    token = secrets.token_urlsafe(32)
-    row = conn.execute(
-        """INSERT INTO password_tickets (user_id, token_hash, expires_at)
-           VALUES (%s, %s, now() + make_interval(secs => %s)) RETURNING expires_at""",
-        (user_id, _token_hash(token), TICKET_TTL_SECONDS)).fetchone()
-    return token, row["expires_at"]
-
-
-def use_password_ticket(conn: psycopg.Connection, token: str, password: str, ip: str) -> dict:
-    """Sets a FIRST password with a guest ticket (never changes one). Returns the user."""
-    ratelimit.hit(conn, "otp_verify_ip", ip, settings.otp_verify_per_ip)
-    row = conn.execute("""SELECT t.id, t.user_id FROM password_tickets t JOIN users u ON u.id = t.user_id
-                          WHERE t.token_hash = %s AND t.used_at IS NULL AND t.expires_at > now() AND u.active
-                            AND u.password_hash IS NULL FOR UPDATE OF t""", (_token_hash(token),)).fetchone()
-    if not row:
-        conn.commit()
-        raise ApiError(401, "link_invalid")
-    set_password(conn, row["user_id"], password, via="guest", session_id=None)
-    conn.execute("UPDATE password_tickets SET used_at = now() WHERE id = %s", (row["id"],))
-    return conn.execute("SELECT * FROM users WHERE id = %s", (row["user_id"],)).fetchone()
 
 
 PASSWORD_PROMPT_DAYS = 7

@@ -171,8 +171,21 @@ export function NameField({
 }
 
 /**
+ * Once the sixth digit is in, send the form the code belongs to (typed, pasted or autofilled), as long as
+ * the rest of the form is filled in. A form that isn't ready waits for its button.
+ */
+export function submitWhenComplete(input: HTMLInputElement, digits: string): void {
+  if (digits.length !== 6) return;
+  // After React has rendered the new value (and enabled the button).
+  window.setTimeout(() => {
+    const form = input.form;
+    if (form && form.checkValidity()) form.requestSubmit();
+  }, 0);
+}
+
+/**
  * The 6-digit code as six boxes. One real input sits over the boxes, so the label, paste (all six digits
- * at once), SMS autofill (one-time-code) and screen readers work as for any input.
+ * at once), SMS autofill (one-time-code) and screen readers work as for any input. Six digits send the form.
  */
 export function CodeField({
   locale,
@@ -222,12 +235,17 @@ export function CodeField({
           value={value}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 6))}
+          onChange={(e) => {
+            const digits = e.target.value.replace(/\D/g, "").slice(0, 6);
+            onChange(digits);
+            if (digits !== value) submitWhenComplete(e.currentTarget, digits);
+          }}
           onPaste={(e) => {
             const digits = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
             if (digits) {
               e.preventDefault();
               onChange(digits);
+              submitWhenComplete(e.currentTarget, digits);
             }
           }}
           aria-invalid={!!error}
@@ -319,10 +337,10 @@ export function TermsField({
   );
   return (
     <div className="flex flex-col gap-1">
-      <label className="flex min-h-11 items-start gap-3 text-small text-ink">
+      <label className="flex min-h-11 items-start gap-3 text-ink">
         <input
           type="checkbox"
-          className="mt-0.5 size-5 flex-none accent-ink"
+          className="mt-0.5 size-6 flex-none accent-ink"
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
           aria-invalid={!!error}

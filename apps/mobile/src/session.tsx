@@ -89,8 +89,8 @@ type Session = {
     language: Locale;
   }) => Promise<Failure | null>;
   /**
-   * A guest's request: verify the mobile (creating or reusing its account), send the request with that
-   * session, then end the session at once. Nothing is kept on the device.
+   * A guest's request: verify the mobile (creating or reusing its account) and send the request with that
+   * session, which is kept: the guest stays signed in (docs/adr/0022, amended 2026-12-05).
    */
   guestRequest: (
     input: {
@@ -339,12 +339,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         });
         if (!data?.auth) return { code: data ? "generic" : problemCode(error) };
         const client = createApiClient(API_URL, undefined, data.auth.access_token);
-        try {
-          const sent = await send(client);
-          return sent.error ? { code: problemCode(sent.error) } : null;
-        } finally {
-          await apiLogout({ client });
-        }
+        const sent = await send(client);
+        await adopt(data.auth); // signed in either way: the mobile was just proved
+        return sent.error ? { code: problemCode(sent.error) } : null;
       },
       withAuth,
       operatorId,

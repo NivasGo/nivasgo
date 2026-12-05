@@ -6,8 +6,6 @@ import {
   dismissPasswordPrompt,
   finishSignup,
   forgotPassword,
-  issuePasswordTicket,
-  logout,
   passwordLogin,
   problemCode,
   requestBooking,
@@ -16,7 +14,6 @@ import {
   resetPassword,
   resetPasswordWithCode,
   retryAfter,
-  setPasswordWithTicket,
   verifyEmailLink,
   verifyOtp,
   type AuthResult,
@@ -32,13 +29,12 @@ import {
   sessionClient,
   storeSession,
 } from "@nivasgo/web-session";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 /**
  * Log in (mobile code, or email + password), sign up, finish creating an account, forgot/reset password
  * and guest requests (docs/adr/0022). Tokens never reach browser JavaScript: they are stored as httpOnly
- * cookies here, or (guest requests) used once on the server and the session ended. Passwords are passed
+ * cookies here (guest requests too: the guest stays signed in after sending). Passwords are passed
  * straight to the API and never logged or kept.
  */
 
@@ -225,16 +221,13 @@ export async function resetPasswordAction(token: string, password: string): Prom
   return error ? fail(error) : { ok: true };
 }
 
-export type GuestResult =
-  { ok: true; last4: string; canSetPassword: boolean } | { ok: false; code: string };
-
-/** A guest's one-time ticket to set a first password (httpOnly; never seen by page scripts). */
-const GUEST_TICKET = "ng_guest_pw";
+export type GuestResult = { ok: true; ref: string } | { ok: false; code: string };
 
 /**
  * A guest's Schedule visit / Request to book: the mobile is verified with its code, the account is
- * created (or the existing one for that number is used), the request is sent, and the session ends at
- * once. No password. The requests stay with the number; logging in with it later shows them.
+ * created (or the existing one for that number is used), the request is sent, and the guest stays
+ * signed in on this browser (Srini, 2026-12-05: the confirmation must not ask them to log in). No
+ * password on the form; the confirmation offers to set one.
  */
 export async function guestRequestAction(input: {
   phone: string;
@@ -264,43 +257,14 @@ export async function guestRequestAction(input: {
   });
   const auth = verified.data?.auth;
   if (!auth) return { ok: false, code: verified.data ? "generic" : problemCode(verified.error) };
+  await storeSession(WEB_SESSION, auth);
   const client = await apiClient(auth.access_token);
-  try {
-    const sent =
-      "visit" in input.request
-        ? await requestVisit({ client, body: input.request.visit })
-        : await requestBooking({ client, body: input.request.booking });
-    if (!sent.data) return { ok: false, code: problemCode(sent.error) };
-    // "Set a password to track this request": a ticket, since this session ends now.
-    const ticket = (await issuePasswordTicket({ client })).data?.ticket ?? null;
-    const jar = await cookies();
-    if (ticket) {
-      jar.set(GUEST_TICKET, ticket, {
-        httpOnly: true,
-        sameSite: "strict",
-        secure: process.env.NODE_ENV === "production",
-        path: "/",
-        maxAge: 15 * 60,
-      });
-    } else jar.delete(GUEST_TICKET);
-    return { ok: true, last4: phone.slice(-4), canSetPassword: ticket !== null };
-  } finally {
-    await logout({ client }); // a guest keeps no session
-  }
-}
-
-/** The guest's first password, with the ticket from their request (used once, then forgotten). */
-export async function guestSetPasswordAction(password: string): Promise<ActionResult> {
-  const jar = await cookies();
-  const ticket = jar.get(GUEST_TICKET)?.value;
-  if (!ticket) return { ok: false, code: "link_invalid" };
-  const { error } = await setPasswordWithTicket({
-    client: await api(),
-    body: { ticket, password },
-  });
-  if (error && problemCode(error).startsWith("password_")) return fail(error); // fix it and retry
-  jar.delete(GUEST_TICKET);
-  return error ? fail(error) : { ok: true };
+  const sent =
+    "visit" in input.request
+      ? await requestVisit({ client, body: input.request.visit })
+      : await requestBooking({ client, body: input.request.booking });
+  if (!sent.data) return { ok: false, code: problemCode(sent.error) };
+  return { ok: true, ref: sent.data.ref };
 }
 
 /** The link in a "verify your email" message. */
