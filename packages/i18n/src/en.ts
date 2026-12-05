@@ -661,6 +661,10 @@ export const en = {
   "room.acAndNonAc": "AC & non-AC",
   "room.attachedBath": "Attached bathroom",
   "room.commonBath": "Common bathroom",
+  "room.floorGround": "Ground floor",
+  "room.floorN": "Floor {n}",
+  "room.floorsList": "Floors {list}",
+  "room.groundShort": "ground",
   "filters.food": "Food",
   "food.included": "Included",
   "food.notNeeded": "Not needed",
@@ -926,6 +930,9 @@ export const en = {
   "check.renewal": "Renewal pending",
   "check.notYet": "Not checked yet",
   "check.cctvTitle": "CCTV photo check",
+  "check.residentsPolice": "Resident police verification",
+  "check.residentsPoliceDone": "Done for every resident",
+  "check.residentsPoliceNot": "Not done for every resident yet",
   "check.cctvResult": "{working} of {total} cameras working · {date}",
   "safety.checkedBy": "Checked by NivasGo, {date}",
   "food.veg": "Veg",
@@ -1346,6 +1353,8 @@ export const en = {
   "oc.le.warden": "A warden lives on site",
   "error.electricity_terms":
     "Choose how electricity is charged, and give the monthly amount for a fixed charge.",
+  "error.veg_only_menu_has_non_veg":
+    "A veg-only listing can't have meat, fish or egg dishes on its menu. Change those dishes or turn off Veg only.",
   "oc.hours.help":
     "Tenants pick 30-minute slots within these hours. Leave empty for 10 AM–1 PM and 5–8 PM every day.",
   "oc.hours.add": "+ Add hours",
@@ -1383,7 +1392,7 @@ export const en = {
   "oc.comp.noCheck": "No CCTV check yet.",
   "oc.comp.badgeOn": "Safe Stay badge is active.",
   "oc.comp.badgeOff":
-    "Safe Stay badge is not active until every document is verified and a CCTV check from the last 7 days shows all cameras working.",
+    "Safe Stay badge is not active until every document is verified, a CCTV check from the last 7 days shows all cameras working, and police verification is done for every current resident.",
   "oc.comp.submit": "Submit",
   "oc.comp.sent": "Sent for verification.",
   "oc.comp.documents": "Licences and registrations",
@@ -1394,6 +1403,8 @@ export const en = {
   "oc.comp.why.neverChecked": "No CCTV check yet.",
   "oc.comp.why.overdue": "The last CCTV check is more than 7 days old.",
   "oc.comp.why.notWorking": "{count} cameras not working.",
+  "oc.comp.why.police": "Police verification not done for {count} current residents.",
+  "oc.comp.why.policeOne": "Police verification not done for 1 current resident.",
   "oc.team.add": "Add a person",
   "oc.team.role": "Role",
   "role.owner": "Owner",

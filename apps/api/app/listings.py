@@ -391,10 +391,16 @@ def listing_detail(conn: psycopg.Connection, slug: str) -> dict:
         """SELECT sharing, ac, attached_bath, monthly_rent_paise AS rent_paise, deposit_paise,
                   count(*) FILTER (WHERE status = 'available') AS available_beds,
                   min(available_from) FILTER (WHERE status = 'on_notice') AS next_available_on,
-                  count(*) AS total_beds
+                  count(*) AS total_beds, array_agg(DISTINCT floor ORDER BY floor) AS floors
            FROM bed_availability WHERE property_id = %s AND status <> 'repair'
            GROUP BY sharing, ac, attached_bath, monthly_rent_paise, deposit_paise
            ORDER BY monthly_rent_paise DESC, sharing""", (p["id"],)).fetchall()
+    # Two room types that read the same ("3 sharing · non-AC · common bathroom") at different rents: say which
+    # floor each is on, so the choice and its price make sense.
+    for r in rooms:
+        r["shares_description"] = sum(
+            (o["sharing"], o["ac"], o["attached_bath"]) == (r["sharing"], r["ac"], r["attached_bath"])
+            for o in rooms) > 1
     if not p["fresh"]:  # unconfirmed availability is not shown as fact
         for r in rooms:
             r["available_beds"] = None
@@ -421,6 +427,10 @@ def listing_detail(conn: psycopg.Connection, slug: str) -> dict:
     cctv = conn.execute(
         """SELECT checked_at, cameras_total, cameras_working FROM cctv_checks
            WHERE property_id = %s ORDER BY checked_at DESC LIMIT 1""", (p["id"],)).fetchone()
+    # The Safe Stay badge's police condition (migration 037), as a yes/no: never a count or a name.
+    police_done = conn.execute(
+        """SELECT NOT EXISTS (SELECT 1 FROM unnest(reasons) r WHERE r LIKE 'police_verification:%%') AS done
+           FROM safe_stay_badge WHERE property_id = %s""", (p["id"],)).fetchone()
 
     nearby = []
     if p["has_location"]:
@@ -458,6 +468,7 @@ def listing_detail(conn: psycopg.Connection, slug: str) -> dict:
             "checked_at": checked_at,
             "cctv": ({"checked_at": cctv["checked_at"], "cameras_total": cctv["cameras_total"],
                       "cameras_working": cctv["cameras_working"]} if cctv else None),
+            "residents_police_verified": bool(police_done and police_done["done"]),
         },
         "approx_location": {"lat": p["approx_lat"], "lng": p["approx_lng"],
                             "radius_m": 600 if p["has_location"] else 1500},

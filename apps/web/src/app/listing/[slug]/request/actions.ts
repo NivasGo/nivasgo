@@ -56,6 +56,8 @@ export async function sendBookingRequest(input: {
   sharing: number;
   ac: boolean;
   attachedBath: boolean;
+  /** The rent shown for the chosen room type (rooms of one type can differ in rent). */
+  rentPaise: number;
   moveInDate: string;
   stayMonths: 1 | 3 | 6 | 12;
   note?: string;
@@ -76,6 +78,7 @@ export async function sendBookingRequest(input: {
         sharing: input.sharing,
         ac: input.ac,
         attached_bath: input.attachedBath,
+        rent_paise: input.rentPaise,
         move_in_date: input.moveInDate,
         stay_months: input.stayMonths,
         note: input.note?.trim() || null,

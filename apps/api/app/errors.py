@@ -82,6 +82,8 @@ ERROR_CODES: dict[str, str] = {
     "ticket_not_found": "No open ticket with that id.",
     "beds_available": "That room has a bed available now: request it instead of waiting.",
     "saved_places_full": "You can save up to 5 places. Remove one first.",
+    "veg_only_menu_has_non_veg": "A veg-only listing cannot have non-veg dishes (meat, fish or egg) on its menu: "
+                                 "change those dishes or turn veg-only off.",
     "electricity_terms": "Send the electricity terms with their amount: a monthly amount for 'fixed'.",
     "consent_required": "Resident must accept the privacy notice before move-in.",
     "future_move_in": "Future move-ins are bookings (not supported yet).",

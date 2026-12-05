@@ -9,7 +9,14 @@ import {
   type Client,
   type VisitIn,
 } from "@nivasgo/api-client";
-import { errorMessage, formatDate, formatPaise, formatTime, type MessageKey } from "@nivasgo/i18n";
+import {
+  errorMessage,
+  floorText,
+  formatDate,
+  formatPaise,
+  formatTime,
+  type MessageKey,
+} from "@nivasgo/i18n";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Switch, TextInput, View } from "react-native";
@@ -158,6 +165,7 @@ export default function RequestScreen() {
           sharing: chosen.sharing,
           ac: chosen.ac,
           attached_bath: chosen.attached_bath,
+          rent_paise: chosen.rent_paise,
           move_in_date: moveInIso,
           stay_months: stay,
           occupation: occupation || null,
@@ -204,6 +212,7 @@ export default function RequestScreen() {
               sharing: chosen.sharing,
               ac: chosen.ac,
               attached_bath: chosen.attached_bath,
+              rent_paise: chosen.rent_paise,
               move_in_date: moveInIso,
               stay_months: stay,
               occupation: occupation || null,
@@ -220,7 +229,7 @@ export default function RequestScreen() {
   };
 
   const roomText = (r: (typeof bookable)[number]) =>
-    `${r.sharing === 1 ? tr("sharing.single") : tr("sharing.n", { n: r.sharing })} · ${r.ac ? tr("room.ac") : tr("room.nonAc")} · ${formatPaise(r.rent_paise)}`;
+    `${r.sharing === 1 ? tr("sharing.single") : tr("sharing.n", { n: r.sharing })} · ${r.ac ? tr("room.ac") : tr("room.nonAc")}${r.shares_description && r.floors?.length ? ` · ${floorText(locale, r.floors)}` : ""} · ${formatPaise(r.rent_paise)}`;
   const input = [font(locale, "regular", "body"), s.input];
 
   return (
