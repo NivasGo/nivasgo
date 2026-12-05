@@ -269,6 +269,17 @@ WAITLIST_OPEN_TE = "NivasGo: {property} ({room})లో బెడ్ ఖాళీ
 PUSH_WAITLIST_OPEN_EN = "A bed you asked about is available. Open NivasGo to request it."
 PUSH_WAITLIST_OPEN_TE = "మీరు అడిగిన బెడ్ ఖాళీ అయింది. అభ్యర్థించడానికి NivasGo తెరవండి."
 
+# Messages that start a clock for the person who gets them: the owner has until the request expires to
+# reply, and the tenant has until the hold ends to pay the booking amount. Quiet hours (default 9 PM-8 AM)
+# must not eat into that time, so these go out at once, day or night. Their priority (and so the retry
+# policy) stays "normal"; only the quiet-hours deferral is skipped. Preferences still apply.
+DEADLINE_EVENTS = frozenset({
+    "visit.requested",          # owner: confirm or propose a time before the visit request expires
+    "visit.new_time_proposed",  # tenant: accept the new time before the visit expires
+    "booking.requested",        # owner: accept or decline before the request to book expires
+    "booking.accepted",         # tenant: pay the booking amount before the bed hold ends
+})
+
 REQUEST_EVENTS = {
     "waitlist.bed_open": ("bookings", ("property", "room", "link"), WAITLIST_OPEN_EN, WAITLIST_OPEN_TE,
                           "A bed is available", "బెడ్ ఖాళీ అయింది"),
