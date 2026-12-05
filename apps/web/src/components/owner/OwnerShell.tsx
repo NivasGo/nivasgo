@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { logoutAction } from "@/app/login/actions";
 import { LanguageMenu } from "@/components/LanguageMenu";
 import { Logo } from "@/components/Logo";
+import { OwnerTabs } from "@/components/owner/OwnerTabs";
 import { PropertySwitcher } from "@/components/owner/PropertySwitcher";
 import type { OwnerContext } from "@/lib/owner";
 
@@ -56,7 +57,7 @@ export function OwnerShell({
 }) {
   const items = NAV.filter((n) => (n.owner ? ctx.isOwner : n.manage ? ctx.canManage : true));
   return (
-    <div className="flex min-h-dvh flex-col bg-surface lg:flex-row">
+    <div className="flex min-h-dvh flex-col bg-surface xl:flex-row">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-surface focus:p-2"
@@ -65,7 +66,7 @@ export function OwnerShell({
       </a>
       <nav
         aria-label={t(locale, "oc.menu")}
-        className="flex flex-col gap-4 border-b border-line bg-surface p-4 text-ink lg:min-h-dvh lg:w-64 lg:border-b-0 lg:border-r lg:p-5"
+        className="flex flex-col gap-4 border-b border-line bg-surface p-4 text-ink xl:min-h-dvh xl:w-64 xl:border-b-0 xl:border-r xl:p-5"
       >
         <div className="flex items-center justify-between gap-2">
           <Link
@@ -73,10 +74,22 @@ export function OwnerShell({
             className="flex min-h-11 items-center gap-2 text-ink no-underline hover:text-ink"
           >
             <Logo height={26} />
-            <span className="text-small text-ink-muted">{t(locale, "role.owner")}</span>
+            {/* Phones: the header row holds the logo, language and Log out; the role label returns from sm. */}
+            <span className="hidden text-small text-ink-muted sm:inline">
+              {t(locale, "role.owner")}
+            </span>
           </Link>
-          <span className="rounded-control lg:hidden">
+          {/* Phones and tablets: language and Log out sit in the header row, out of the way. */}
+          <span className="flex shrink-0 items-center xl:hidden">
             <LanguageMenu current={locale} label={t(locale, "language.switch")} />
+            <form action={logoutAction}>
+              <button
+                type="submit"
+                className="min-h-11 whitespace-nowrap rounded-chip px-2 text-small font-medium text-ink underline-offset-4 hover:bg-surface-subtle hover:underline"
+              >
+                {t(locale, "logout")}
+              </button>
+            </form>
           </span>
         </div>
         {ctx.properties.length > 0 && (
@@ -90,7 +103,7 @@ export function OwnerShell({
             label={t(locale, "oc.switchProperty")}
           />
         )}
-        <ul className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
+        <OwnerTabs>
           {items.map((n) => (
             <li key={n.id} className="shrink-0">
               <Link
@@ -111,9 +124,9 @@ export function OwnerShell({
               </Link>
             </li>
           ))}
-        </ul>
-        <div className="flex flex-col gap-2 lg:mt-auto">
-          <span className="hidden rounded-control lg:block">
+        </OwnerTabs>
+        <div className="hidden flex-col gap-2 xl:mt-auto xl:flex">
+          <span className="rounded-control">
             <LanguageMenu current={locale} label={t(locale, "language.switch")} />
           </span>
           <form action={logoutAction}>

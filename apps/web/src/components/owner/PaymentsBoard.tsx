@@ -262,7 +262,7 @@ function RecordPayment({
         }}
       >
         <label className="flex flex-col gap-1">
-          <span className="font-medium">{tr("oc.nav.residents")}</span>
+          <span className="font-medium">{tr("resident")}</span>
           <select value={stayId} onChange={(e) => setStayId(e.target.value)} className={input}>
             {residents.map((r) => (
               <option key={r.stay_id} value={r.stay_id}>
