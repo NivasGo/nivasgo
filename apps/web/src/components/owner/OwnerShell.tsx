@@ -57,7 +57,7 @@ export function OwnerShell({
 }) {
   const items = NAV.filter((n) => (n.owner ? ctx.isOwner : n.manage ? ctx.canManage : true));
   return (
-    <div className="flex min-h-dvh flex-col bg-surface lg:flex-row">
+    <div className="flex min-h-dvh flex-col bg-surface xl:flex-row">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-surface focus:p-2"
@@ -66,7 +66,7 @@ export function OwnerShell({
       </a>
       <nav
         aria-label={t(locale, "oc.menu")}
-        className="flex flex-col gap-4 border-b border-line bg-surface p-4 text-ink lg:min-h-dvh lg:w-64 lg:border-b-0 lg:border-r lg:p-5"
+        className="flex flex-col gap-4 border-b border-line bg-surface p-4 text-ink xl:min-h-dvh xl:w-64 xl:border-b-0 xl:border-r xl:p-5"
       >
         <div className="flex items-center justify-between gap-2">
           <Link
@@ -80,7 +80,7 @@ export function OwnerShell({
             </span>
           </Link>
           {/* Phones and tablets: language and Log out sit in the header row, out of the way. */}
-          <span className="flex shrink-0 items-center lg:hidden">
+          <span className="flex shrink-0 items-center xl:hidden">
             <LanguageMenu current={locale} label={t(locale, "language.switch")} />
             <form action={logoutAction}>
               <button
@@ -125,7 +125,7 @@ export function OwnerShell({
             </li>
           ))}
         </OwnerTabs>
-        <div className="hidden flex-col gap-2 lg:mt-auto lg:flex">
+        <div className="hidden flex-col gap-2 xl:mt-auto xl:flex">
           <span className="rounded-control">
             <LanguageMenu current={locale} label={t(locale, "language.switch")} />
           </span>

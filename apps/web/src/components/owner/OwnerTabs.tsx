@@ -32,12 +32,12 @@ export function OwnerTabs({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const fade = "pointer-events-none absolute inset-y-0 w-10 from-surface to-transparent lg:hidden";
+  const fade = "pointer-events-none absolute inset-y-0 w-10 from-surface to-transparent xl:hidden";
   return (
     <div className="relative">
       <ul
         ref={ref}
-        className="relative flex gap-1 overflow-x-auto [scrollbar-width:none] lg:flex-col lg:overflow-visible"
+        className="relative flex gap-1 overflow-x-auto [scrollbar-width:none] xl:flex-col xl:overflow-visible"
       >
         {children}
       </ul>
