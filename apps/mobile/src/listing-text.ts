@@ -3,7 +3,7 @@
  * and room-text.ts). Pure: i18n only.
  */
 import type { ListingCard, RoomType } from "@nivasgo/api-client";
-import { formatDistance, t, type Locale } from "@nivasgo/i18n";
+import { floorText, formatDistance, t, type Locale } from "@nivasgo/i18n";
 
 /** "Hostel · Women": the kind of place, then who can stay. */
 export function typeWho(locale: Locale, card: Pick<ListingCard, "kind" | "gender_policy">): string {
@@ -26,7 +26,8 @@ export function transitText(locale: Locale, transit: Transit): string {
 /** "2 sharing · AC · attached bathroom" (design wording). */
 export function roomTypeText(
   locale: Locale,
-  r: Pick<RoomType, "sharing" | "ac" | "attached_bath">,
+  r: Pick<RoomType, "sharing" | "ac" | "attached_bath"> &
+    Partial<Pick<RoomType, "floors" | "shares_description">>,
 ): string {
   const sharing =
     r.sharing === 1 ? t(locale, "sharing.single") : t(locale, "sharing.n", { n: r.sharing });
@@ -34,7 +35,9 @@ export function roomTypeText(
   const bath = r.attached_bath ? t(locale, "room.attachedBath") : t(locale, "room.commonBath");
   const mid = (s: string) =>
     locale === "en" && s !== "AC" ? s.charAt(0).toLowerCase() + s.slice(1) : s;
-  return [sharing, mid(ac), mid(bath)].join(" · ");
+  // Two room types that read the same at different rents also say which floor each is on (the API says when).
+  const floor = r.shares_description && r.floors?.length ? [floorText(locale, r.floors)] : [];
+  return [sharing, mid(ac), mid(bath), ...floor].join(" · ");
 }
 
 export const placeName = (
