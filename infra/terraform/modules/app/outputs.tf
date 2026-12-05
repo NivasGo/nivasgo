@@ -25,8 +25,13 @@ output "migrate_task_definition" {
 }
 
 output "secrets" {
-  description = "Secrets Manager secret names and ARNs by id (identifiers only; values are set out of band)."
-  value       = { for id, s in aws_secretsmanager_secret.this : id => { name = s.name, arn = s.arn, env = local.secret_catalog[id].env, injected = contains(local.injected_secret_ids, id) } }
+  description = "Secrets Manager secrets by consumer: name, ARN, the JSON keys it holds and those injected now (identifiers only; values are set out of band)."
+  value = { for c, s in aws_secretsmanager_secret.this : c => {
+    name     = s.name
+    arn      = s.arn
+    keys     = sort([for k, v in local.secret_keys : k if contains(v.in, c)])
+    injected = sort([for k in local.injected_keys : k if contains(local.secret_keys[k].in, c)])
+  } }
 }
 
 output "ssm_parameter_prefix" {

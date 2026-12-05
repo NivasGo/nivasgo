@@ -1,54 +1,59 @@
 # Runtime configuration (ADR 0025):
-#   - every S variable of docs/runbooks/go-live-config.md is an aws_secretsmanager_secret. Terraform creates
-#     the empty secret only; VALUES are put in out of band (`aws secretsmanager put-secret-value`), so they
-#     never reach the repo, tfvars or Terraform state.
+#   - secrets: ONE aws_secretsmanager_secret per consumer (api, worker, web, admin), each a JSON object whose
+#     keys are the S variables of docs/runbooks/go-live-config.md that consumer needs. Terraform creates the
+#     empty secrets only; VALUES are put in out of band (`aws secretsmanager put-secret-value`, README), so they
+#     never reach the repo, tfvars or Terraform state. Four secrets instead of ~23 (USD 1.60 instead of 9.20 a
+#     month per environment) while each service still sees only its own keys.
 #   - non-secret settings are SSM String parameters.
-# Both are injected by ECS as environment variables through `secrets` (valueFrom ARN).
+# Both are injected by ECS as environment variables through `secrets` (valueFrom ARN; for a secret
+# "<arn>:<JSON key>::"). A task definition only references the keys its task needs.
 
 locals {
-  # id => env var name, whether every API-image task needs it (core), and which tasks get it.
-  #   consumers: "app" = api, worker, jobs and migrate (the startup check needs the same settings
-  #   everywhere); "api", "worker" (worker + jobs), "migrate" = only those; "next" = web and admin;
-  #   "all" = every task (api image and web/admin); "none" = stored, not injected.
-  secret_catalog = {
-    "database-url-api"          = { env = "DATABASE_URL", core = true, consumers = "api", note = "postgresql://nivasgo_api_login:...@<rds>/nivasgo?sslmode=require" }
-    "database-url-worker"       = { env = "DATABASE_URL", core = true, consumers = "worker", note = "postgresql://nivasgo_worker_login:...@<rds>/nivasgo?sslmode=require" }
-    "migration-database-url"    = { env = "MIGRATION_DATABASE_URL", core = true, consumers = "migrate", note = "schema owner (nivasgo_owner); password from the RDS-managed master secret" }
-    "database-url-reporting"    = { env = "REPORTING_DATABASE_URL", core = false, consumers = "none", note = "nivasgo_report_login, for reporting tools only; never injected into app tasks" }
-    "app-secret"                = { env = "APP_SECRET", core = true, consumers = "app", note = "64+ random chars" }
-    "jwt-keys"                  = { env = "JWT_KEYS", core = true, consumers = "app", note = "kid:secret[,kid:secret], secrets >= 32 chars" }
-    "totp-encryption-key"       = { env = "TOTP_ENCRYPTION_KEY", core = true, consumers = "app", note = "32 random bytes, base64" }
-    "msg91-auth-key"            = { env = "MSG91_AUTH_KEY", core = false, consumers = "app", note = "SMS_ADAPTER=msg91" }
-    "gupshup-user-id"           = { env = "GUPSHUP_USER_ID", core = false, consumers = "app", note = "SMS_ADAPTER=gupshup" }
-    "gupshup-password"          = { env = "GUPSHUP_PASSWORD", core = false, consumers = "app", note = "SMS_ADAPTER=gupshup" }
-    "wa-access-token"           = { env = "WA_ACCESS_TOKEN", core = false, consumers = "app", note = "WHATSAPP_ADAPTER=cloud_api" }
-    "wa-app-secret"             = { env = "WA_APP_SECRET", core = false, consumers = "app", note = "WhatsApp webhook signatures" }
-    "wa-verify-token"           = { env = "WA_VERIFY_TOKEN", core = false, consumers = "app", note = "WhatsApp webhook verification" }
-    "smtp-username"             = { env = "SMTP_USERNAME", core = false, consumers = "app", note = "only with EMAIL_ADAPTER=smtp" }
-    "smtp-password"             = { env = "SMTP_PASSWORD", core = false, consumers = "app", note = "only with EMAIL_ADAPTER=smtp" }
-    "expo-access-token"         = { env = "EXPO_ACCESS_TOKEN", core = false, consumers = "app", note = "only with Expo enhanced push security" }
-    "turnstile-secret-key"      = { env = "TURNSTILE_SECRET_KEY", core = true, consumers = "app", note = "Cloudflare Turnstile secret (contact, grievance, app waitlist forms); production refuses the test keys" }
-    "maps-api-key"              = { env = "MAPS_API_KEY", core = false, consumers = "app", note = "server key of MAPS_PROVIDER" }
-    "razorpay-key-secret"       = { env = "RAZORPAY_KEY_SECRET", core = false, consumers = "app", note = "PAYMENTS_PROVIDER=razorpay" }
-    "razorpay-webhook-secret"   = { env = "RAZORPAY_WEBHOOK_SECRET", core = false, consumers = "app", note = "PAYMENTS_PROVIDER=razorpay" }
-    "cashfree-secret-key"       = { env = "CASHFREE_SECRET_KEY", core = false, consumers = "app", note = "PAYMENTS_PROVIDER=cashfree" }
-    "payments-simulated-secret" = { env = "PAYMENTS_SIMULATED_SECRET", core = false, consumers = "app", note = "staging with ALLOW_SIMULATED_PAYMENTS only; never production" }
-    "origin-shared-secret"      = { env = "ORIGIN_SHARED_SECRET", core = true, consumers = "all", note = "48+ random chars; the same value as the Cloudflare Transform Rule (edge module, origin_shared_secret). The API checks it too (app/origin.py), and web/admin send it on their API calls" }
+  secret_consumers = ["api", "worker", "web", "admin"]
+
+  # Which consumer secret each task kind reads: jobs run the worker command; migrate is part of the API deploy.
+  task_secret_source = { api = "api", worker = "worker", migrate = "api", web = "web", admin = "admin" }
+
+  # JSON key (= env var) => the consumer secrets that hold it, the task kinds it is injected into, whether every
+  # such task needs it (core) and a note. Keys held by api and worker (APP_SECRET, JWT_KEYS, ...) must have the
+  # SAME value in both: the README's put-secret-value step writes both from one file.
+  app_tasks = ["api", "worker", "migrate"]
+  secret_keys = {
+    DATABASE_URL              = { in = ["api", "worker"], tasks = ["api", "worker"], core = true, note = "api: nivasgo_api_login, worker: nivasgo_worker_login (different values), ...@<rds>/nivasgo?sslmode=require" }
+    MIGRATION_DATABASE_URL    = { in = ["api"], tasks = ["migrate"], core = true, note = "schema owner (nivasgo_owner); password from the RDS-managed master secret" }
+    REPORTING_DATABASE_URL    = { in = ["worker"], tasks = [], core = false, note = "nivasgo_report_login, for reporting tools only; never injected into a task" }
+    APP_SECRET                = { in = ["api", "worker"], tasks = local.app_tasks, core = true, note = "64+ random chars" }
+    JWT_KEYS                  = { in = ["api", "worker"], tasks = local.app_tasks, core = true, note = "kid:secret[,kid:secret], secrets >= 32 chars" }
+    TOTP_ENCRYPTION_KEY       = { in = ["api", "worker"], tasks = local.app_tasks, core = true, note = "32 random bytes, base64" }
+    TURNSTILE_SECRET_KEY      = { in = ["api", "worker"], tasks = local.app_tasks, core = true, note = "Cloudflare Turnstile secret; production refuses the test keys" }
+    MSG91_AUTH_KEY            = { in = ["api", "worker"], tasks = local.app_tasks, core = false, note = "SMS_ADAPTER=msg91" }
+    GUPSHUP_USER_ID           = { in = ["api", "worker"], tasks = local.app_tasks, core = false, note = "SMS_ADAPTER=gupshup" }
+    GUPSHUP_PASSWORD          = { in = ["api", "worker"], tasks = local.app_tasks, core = false, note = "SMS_ADAPTER=gupshup" }
+    WA_ACCESS_TOKEN           = { in = ["api", "worker"], tasks = local.app_tasks, core = false, note = "WHATSAPP_ADAPTER=cloud_api" }
+    WA_APP_SECRET             = { in = ["api", "worker"], tasks = local.app_tasks, core = false, note = "WhatsApp webhook signatures" }
+    WA_VERIFY_TOKEN           = { in = ["api", "worker"], tasks = local.app_tasks, core = false, note = "WhatsApp webhook verification" }
+    SMTP_USERNAME             = { in = ["api", "worker"], tasks = local.app_tasks, core = false, note = "only with EMAIL_ADAPTER=smtp" }
+    SMTP_PASSWORD             = { in = ["api", "worker"], tasks = local.app_tasks, core = false, note = "only with EMAIL_ADAPTER=smtp" }
+    EXPO_ACCESS_TOKEN         = { in = ["api", "worker"], tasks = local.app_tasks, core = false, note = "only with Expo enhanced push security" }
+    MAPS_API_KEY              = { in = ["api", "worker"], tasks = local.app_tasks, core = false, note = "server key of MAPS_PROVIDER" }
+    RAZORPAY_KEY_SECRET       = { in = ["api", "worker"], tasks = local.app_tasks, core = false, note = "PAYMENTS_PROVIDER=razorpay" }
+    RAZORPAY_WEBHOOK_SECRET   = { in = ["api", "worker"], tasks = local.app_tasks, core = false, note = "PAYMENTS_PROVIDER=razorpay" }
+    CASHFREE_SECRET_KEY       = { in = ["api", "worker"], tasks = local.app_tasks, core = false, note = "PAYMENTS_PROVIDER=cashfree" }
+    PAYMENTS_SIMULATED_SECRET = { in = ["api", "worker"], tasks = local.app_tasks, core = false, note = "staging with ALLOW_SIMULATED_PAYMENTS only; never production" }
+    ORIGIN_SHARED_SECRET      = { in = local.secret_consumers, tasks = ["api", "worker", "migrate", "web", "admin"], core = true, note = "48+ random chars; the same value as the Cloudflare Transform Rule (edge module). The API checks it (app/origin.py); web/admin send it on their API calls" }
   }
 
-  injected_secret_ids = toset([
-    for id, s in local.secret_catalog : id
-    if s.consumers != "none" && (s.core || contains(var.enabled_optional_secrets, id))
+  injected_keys = toset([
+    for k, s in local.secret_keys : k
+    if length(s.tasks) > 0 && (s.core || contains(var.enabled_optional_secrets, k))
   ])
 
-  # Env var => secret ARN, per task kind.
-  app_secret_env = {
-    for id in local.injected_secret_ids : local.secret_catalog[id].env => aws_secretsmanager_secret.this[id].arn
-    if contains(["app", "all"], local.secret_catalog[id].consumers)
-  }
-  next_secret_env = {
-    for id in local.injected_secret_ids : local.secret_catalog[id].env => aws_secretsmanager_secret.this[id].arn
-    if contains(["next", "all"], local.secret_catalog[id].consumers)
+  # Env var => "<secret arn>:<key>::", per task kind.
+  task_secret_env = {
+    for task, source in local.task_secret_source : task => {
+      for k in local.injected_keys : k => "${aws_secretsmanager_secret.this[source].arn}:${k}::"
+      if contains(local.secret_keys[k].tasks, task) && contains(local.secret_keys[k].in, source)
+    }
   }
 
   # --- SSM settings ---------------------------------------------------------------------------------
@@ -106,10 +111,17 @@ locals {
 }
 
 resource "aws_secretsmanager_secret" "this" {
-  for_each                = local.secret_catalog
+  for_each                = toset(local.secret_consumers)
   name                    = "nivasgo/${var.environment}/${each.key}"
-  description             = "${each.value.env} for NivasGo ${var.environment}: ${each.value.note}. Value set out of band."
+  description             = "JSON keys for the NivasGo ${var.environment} ${each.key} service: ${join(", ", sort([for k, s in local.secret_keys : k if contains(s.in, each.key)]))}. Value set out of band."
   recovery_window_in_days = var.secret_recovery_window_days
+
+  lifecycle {
+    precondition {
+      condition     = length(setsubtract(var.enabled_optional_secrets, keys(local.secret_keys))) == 0
+      error_message = "enabled_optional_secrets lists unknown keys: ${join(", ", setsubtract(var.enabled_optional_secrets, keys(local.secret_keys)))} (use env var names from local.secret_keys)."
+    }
+  }
 }
 
 resource "aws_ssm_parameter" "this" {
@@ -130,10 +142,10 @@ locals {
 
   # Everything each task kind receives through `secrets`.
   task_secrets = {
-    api     = merge(local.ssm_env.api, local.app_secret_env, { DATABASE_URL = aws_secretsmanager_secret.this["database-url-api"].arn })
-    worker  = merge(local.ssm_env.api, local.app_secret_env, { DATABASE_URL = aws_secretsmanager_secret.this["database-url-worker"].arn })
-    migrate = merge(local.ssm_env.api, local.app_secret_env, { MIGRATION_DATABASE_URL = aws_secretsmanager_secret.this["migration-database-url"].arn })
-    web     = merge(local.ssm_env.web, local.next_secret_env)
-    admin   = merge(local.ssm_env.admin, local.next_secret_env)
+    api     = merge(local.ssm_env.api, local.task_secret_env.api)
+    worker  = merge(local.ssm_env.api, local.task_secret_env.worker)
+    migrate = merge(local.ssm_env.api, local.task_secret_env.migrate)
+    web     = merge(local.ssm_env.web, local.task_secret_env.web)
+    admin   = merge(local.ssm_env.admin, local.task_secret_env.admin)
   }
 }

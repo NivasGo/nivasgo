@@ -16,7 +16,7 @@ data "aws_iam_policy_document" "ecs_tasks_assume" {
   }
 }
 
-# --- Execution role: pulls images, writes logs, reads exactly the injected secrets ------------------
+# --- Execution role: pulls images, writes logs, reads this environment's four secrets ------------------
 
 resource "aws_iam_role" "execution" {
   name               = "${var.name}-ecs-execution"
@@ -30,9 +30,9 @@ resource "aws_iam_role_policy_attachment" "execution_managed" {
 
 data "aws_iam_policy_document" "execution_config" {
   statement {
-    sid       = "InjectedSecretsOnly"
+    sid       = "ThisEnvironmentsSecrets"
     actions   = ["secretsmanager:GetSecretValue"]
-    resources = [for id in sort(tolist(local.injected_secret_ids)) : aws_secretsmanager_secret.this[id].arn]
+    resources = [for c in local.secret_consumers : aws_secretsmanager_secret.this[c].arn]
   }
 
   statement {

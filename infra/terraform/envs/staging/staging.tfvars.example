@@ -66,11 +66,11 @@ web_settings = {
 
 # Secrets that already hold a value (the core ones are always injected).
 enabled_optional_secrets = [
-  "msg91-auth-key",
-  "wa-access-token",
-  "wa-app-secret",
-  "wa-verify-token",
-  "payments-simulated-secret",
+  "MSG91_AUTH_KEY",
+  "WA_ACCESS_TOKEN",
+  "WA_APP_SECRET",
+  "WA_VERIFY_TOKEN",
+  "PAYMENTS_SIMULATED_SECRET",
 ]
 
 otel_exporter_endpoint = "" # empty = telemetry off

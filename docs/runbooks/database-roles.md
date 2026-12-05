@@ -7,8 +7,9 @@ holds the grants and is re-applied after every `python -m app.migrate`.
 
 Run once per environment as the schema owner, after the first `tofu apply` (a manual step: Terraform does
 not create them, since that would need network access to the private database and would put the passwords
-in its state). Generate each password, store it in AWS Secrets Manager (`nivasgo/<env>/database-url-api`,
-`database-url-worker`, `database-url-reporting`, as full `postgresql://` URLs), and never in the repo.
+in its state). Generate each password, store it in AWS Secrets Manager as a full `postgresql://` URL (JSON key `DATABASE_URL`
+of `nivasgo/<env>/api` and `nivasgo/<env>/worker`; `REPORTING_DATABASE_URL` in `nivasgo/<env>/worker`), and
+never in the repo.
 
 ```sql
 CREATE ROLE nivasgo_api_login    LOGIN PASSWORD '<from Secrets Manager>' IN ROLE nivasgo_api;
