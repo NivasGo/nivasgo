@@ -57,7 +57,7 @@ it is still required. "Finish creating your account" is the same.
 
 **Guests** still give no password on the form and use one code. They now **stay signed in** on that
 browser after the request (Srini, 2026-12-05: the confirmation must not ask them to log in; migration
-038 removed the one-time guest tickets that 037 had added for this).
+039 removed the one-time guest tickets that 038 had added for this).
 
 - Both guests and signed-in tenants land on Bookings & visits (`/bookings?sent=1&ref=…`), which shows
   what was sent (room, rent, move-in and booking amount, or the visit time), when the owner usually
