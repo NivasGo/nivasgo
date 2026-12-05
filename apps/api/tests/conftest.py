@@ -60,7 +60,7 @@ KEEP = {"schema_migrations", "compliance_requirements", "spatial_ref_sys", "noti
 
 
 def ensure_pricing_defaults(c) -> None:
-    """The plans and size categories migration 040 seeds (owner pricing, docs/adr/0035)."""
+    """The plans and size categories migration 040 seeds (owner pricing, docs/adr/0031)."""
     c.execute("""INSERT INTO billing_plans (key, name_en, name_te, monthly_paise, annual_paise, sort) VALUES
                    ('free', 'Free', 'ఉచితం', 0, 0, 10), ('basic', 'Basic', 'బేసిక్', 19900, 199000, 20),
                    ('standard', 'Standard', 'స్టాండర్డ్', 39900, 399000, 30), ('pro', 'Pro', 'ప్రో', 79900, 799000, 40)""")

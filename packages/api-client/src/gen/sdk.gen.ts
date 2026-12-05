@@ -2471,7 +2471,7 @@ export const listBillingPlans = <ThrowOnError extends boolean = false>(options?:
  * Update Billing Plan
  *
  * A list price change. Owners on the plan keep their price until their bill at least 30 days after the
- * notice the daily job sends them (docs/adr/0035).
+ * notice the daily job sends them (docs/adr/0031).
  */
 export const updateBillingPlan = <ThrowOnError extends boolean = false>(options: Options<UpdateBillingPlanData, ThrowOnError>): RequestResult<UpdateBillingPlanResponses, UpdateBillingPlanErrors, ThrowOnError> => (options.client ?? client).put<UpdateBillingPlanResponses, UpdateBillingPlanErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2671,7 +2671,7 @@ export const setMyAutopay = <ThrowOnError extends boolean = false>(options: Opti
  * Pay My Invoice
  *
  * Pay a due bill. Local and QA: the simulated gateway, paid at once. A real gateway's subscription
- * checkout is not wired yet: payments_unavailable.
+ * payment page is not wired yet: payments_unavailable.
  */
 export const payMyInvoice = <ThrowOnError extends boolean = false>(options: Options<PayMyInvoiceData, ThrowOnError>): RequestResult<PayMyInvoiceResponses, PayMyInvoiceErrors, ThrowOnError> => (options.client ?? client).post<PayMyInvoiceResponses, PayMyInvoiceErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

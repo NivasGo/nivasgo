@@ -24,6 +24,8 @@ export const SECTIONS: { href: string; label: MessageKey; roles: ConsoleRole[] }
   { href: "/reviews", label: "admin.nav.reviews", roles: MODERATION },
   { href: "/bookings", label: "admin.nav.bookings", roles: [...SUPPORT, "finance"] },
   { href: "/finance", label: "admin.nav.finance", roles: FINANCE },
+  // Owner pricing (docs/adr/0031): finance views; only platform admins change anything (the API checks).
+  { href: "/pricing", label: "admin.nav.pricing", roles: FINANCE },
   { href: "/templates", label: "admin.nav.messages", roles: SUPPORT },
   { href: "/integrations", label: "admin.nav.integrations", roles: ADMIN },
   { href: "/support", label: "admin.nav.support", roles: SUPPORT },

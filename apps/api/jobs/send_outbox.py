@@ -57,7 +57,7 @@ PERIODIC: list[tuple[str, int, Callable[[psycopg.Connection], object]]] = [
     ("waitlist_expiry", 300, waitlist.expire_waitlist),
     ("cleanup", 600, cleanup.run),  # expired codes, tokens, rate-limit rows; retention deletes
     ("transparency_report", 600, _transparency),  # published once, on the 1st
-    ("owner_billing", 3600, _billing),  # owner plans (docs/adr/0035); idempotent per day
+    ("owner_billing", 3600, _billing),  # owner plans (docs/adr/0031); idempotent per day
 ]
 
 

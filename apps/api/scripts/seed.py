@@ -152,7 +152,7 @@ def reset(conn: psycopg.Connection) -> None:
     seed_pricing(conn)
 
 
-# Owner pricing (docs/adr/0035): the plans and categories migration 040 made, and Srini's three launch rules
+# Owner pricing (docs/adr/0031): the plans and categories migration 040 made, and Srini's three launch rules
 # (2026-12-05). Active locally so the owner page shows them; production starts with none (rules are made in
 # the admin console, as drafts, and activated after their "What changes" preview).
 PRICING_RULES = [

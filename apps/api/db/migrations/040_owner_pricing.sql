@@ -1,4 +1,4 @@
--- Owner pricing (docs/adr/0035, Srini's request 2026-12-05): plans, size categories by beds, pricing rules
+-- Owner pricing (docs/adr/0031, Srini's request 2026-12-05): plans, size categories by beds, pricing rules
 -- (who / which plans / effect / when / limits / priority), each owner's plan with a price lock, NivasGo's own
 -- GST invoices for the subscription, and the notices owners get (free period ending, price increase).
 --

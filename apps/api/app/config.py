@@ -230,7 +230,7 @@ class Settings:
     booking_refund_on_tenant_cancel: str = field(
         default_factory=lambda: _env("BOOKING_REFUND_ON_TENANT_CANCEL", "full"))
 
-    # --- owner plans and NivasGo's GST invoices (docs/adr/0035) ----------------------------------------
+    # --- owner plans and NivasGo's GST invoices (docs/adr/0031) ----------------------------------------
     # NivasGo's own GSTIN and state (place of supply decides CGST+SGST or IGST). Empty GSTIN: the invoice
     # says "GSTIN: applied for" (local and QA). SAC for the subscription service: confirm with the CA.
     nivasgo_gstin: str = field(default_factory=lambda: _env("NIVASGO_GSTIN"))

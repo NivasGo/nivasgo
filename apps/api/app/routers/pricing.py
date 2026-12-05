@@ -1,4 +1,4 @@
-"""Owner pricing (docs/adr/0035): the admin screens (plans, size categories, rules, Price check, "What changes")
+"""Owner pricing (docs/adr/0031): the admin screens (plans, size categories, rules, Price check, "What changes")
 and the owner's Plan & billing.
 
 Admin: `pricing.read` (platform_admin, finance) sees everything; only `pricing.manage` (platform_admin) changes
@@ -368,8 +368,9 @@ def _facts_out(conn: psycopg.Connection, facts: pricing.OwnerFacts) -> OwnerFact
 
 
 def _steps(q: pricing.Priced) -> list[CheckStep]:
-    return [CheckStep(code=s.code, rule_id=s.rule_id, rule_name=s.rule_name, price_paise=s.detail.get("price_paise"))
-            for s in q.steps]
+    """The base step carries the list price; winner, stack and final the price after them."""
+    return [CheckStep(code=s.code, rule_id=s.rule_id, rule_name=s.rule_name,
+                      price_paise=s.detail.get("price_paise", s.detail.get("list_paise"))) for s in q.steps]
 
 
 def _monthly(paise: int, cycle: str) -> int:
@@ -390,7 +391,7 @@ def list_billing_plans(user: CurrentUser = Depends(require("pricing.read")),
 def update_billing_plan(plan_key: str, body: PlanUpdateIn, user: CurrentUser = Depends(require("pricing.manage")),
                         conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """A list price change. Owners on the plan keep their price until their bill at least 30 days after the
-    notice the daily job sends them (docs/adr/0035)."""
+    notice the daily job sends them (docs/adr/0031)."""
     old = pricing.plan(conn, plan_key)
     if old is None:
         raise ApiError(404, "plan_not_found")
@@ -686,7 +687,7 @@ def _my_invoice(conn: psycopg.Connection, operator_id: UUID, invoice_id: UUID) -
 def pay_my_invoice(invoice_id: UUID, body: PayIn, user: CurrentUser = Depends(require("plan.manage")),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Pay a due bill. Local and QA: the simulated gateway, paid at once. A real gateway's subscription
-    checkout is not wired yet: payments_unavailable."""
+    payment page is not wired yet: payments_unavailable."""
     op = active_operator(user)
     inv = _my_invoice(conn, op, invoice_id)
     if inv["status"] != "due":

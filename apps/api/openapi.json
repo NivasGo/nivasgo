@@ -26568,7 +26568,7 @@
           "admin"
         ],
         "summary": "Update Billing Plan",
-        "description": "A list price change. Owners on the plan keep their price until their bill at least 30 days after the\nnotice the daily job sends them (docs/adr/0035).",
+        "description": "A list price change. Owners on the plan keep their price until their bill at least 30 days after the\nnotice the daily job sends them (docs/adr/0031).",
         "operationId": "update_billing_plan",
         "security": [
           {
@@ -28716,7 +28716,7 @@
           "owner"
         ],
         "summary": "Pay My Invoice",
-        "description": "Pay a due bill. Local and QA: the simulated gateway, paid at once. A real gateway's subscription\ncheckout is not wired yet: payments_unavailable.",
+        "description": "Pay a due bill. Local and QA: the simulated gateway, paid at once. A real gateway's subscription\npayment page is not wired yet: payments_unavailable.",
         "operationId": "pay_my_invoice",
         "security": [
           {

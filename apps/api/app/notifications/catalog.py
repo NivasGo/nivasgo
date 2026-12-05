@@ -531,7 +531,7 @@ for _lang, _body in (("en", INTEGRATION_TEST_EN), ("te", INTEGRATION_TEST_TE)):
     ]
 
 
-# --- owner plans (docs/adr/0035): to the owner by email (verified) and in the app. Telugu as one line each.
+# --- owner plans (docs/adr/0031): to the owner by email (verified) and in the app. Telugu as one line each.
 BILLING = {
     "billing.free_ending": (
         ("plan", "date", "amount", "link"),

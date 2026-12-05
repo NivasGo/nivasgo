@@ -1,4 +1,4 @@
-"""Owner pricing (docs/adr/0035): rule matching and priority, the admin API (drafts, activation, audit, who may
+"""Owner pricing (docs/adr/0031): rule matching and priority, the admin API (drafts, activation, audit, who may
 do what), the owner's Plan & billing (upgrade, downgrade, GST invoices, paying), the price lock with 30 days'
 notice, free-period reminders, and 7 days' grace then Free."""
 from datetime import date, datetime, timedelta

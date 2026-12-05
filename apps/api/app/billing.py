@@ -1,4 +1,4 @@
-"""Owner plans over time (docs/adr/0035): choosing a plan, bills, paying, and the daily billing job.
+"""Owner plans over time (docs/adr/0031): choosing a plan, bills, paying, and the daily billing job.
 
 - **Upgrade** (a higher plan, or monthly -> annual): starts today, with a credit for the unused part of the
   period already paid. **Downgrade** (a lower plan, Free, or annual -> monthly): from the next bill date.

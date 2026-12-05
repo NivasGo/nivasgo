@@ -1,4 +1,4 @@
-"""Owner pricing (docs/adr/0035): what an owner pays for a plan, and why.
+"""Owner pricing (docs/adr/0031): what an owner pays for a plan, and why.
 
 The price of a plan for an owner on a day is the plan's list price, changed by the pricing rules that match:
 

@@ -73,7 +73,7 @@ FILES_REVIEW = "files.review"                 # read private files for verificat
 AUTHORITY_ADMIN = "authority.admin"          # organisations, jurisdictions, request queue, reject, revoke
 AUTHORITY_APPROVE = "authority.approve"
 SUPPORT_TICKETS = "support_tickets.manage"   # read and close contact-form tickets (personal data)
-PRICING_READ = "pricing.read"                # owner plans, categories, rules, Price check, preview (docs/adr/0035)
+PRICING_READ = "pricing.read"                # owner plans, categories, rules, Price check, preview (docs/adr/0031)
 PRICING_MANAGE = "pricing.manage"            # change plans and categories; create, activate and end rules
 
 # Authority scope (TOTP): the officer's organisation.

@@ -156,7 +156,7 @@ ERROR_CODES: dict[str, str] = {
     "online_payments_unavailable": "Online payment is not set up for this PG; pay the PG directly.",
     "service_busy": "Every database connection is in use; try again in a few seconds (Retry-After).",
     "payments_unavailable": "The payment gateway is not reachable right now; try again shortly.",
-    # owner pricing (docs/adr/0035)
+    # owner pricing (docs/adr/0031)
     "plan_not_found": "No such plan.",
     "billing_invoice_due": "A bill is due: pay it before changing the plan.",
     "pricing_rule_not_found": "No such pricing rule.",
