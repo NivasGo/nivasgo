@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2068 to review
+## UI strings (packages/i18n/src/te.ts): 2069 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -133,6 +133,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.email` | Work email | ఆఫీస్ ఇమెయిల్ | |
 | `admin.password` | Password | పాస్‌వర్డ్ | |
 | `admin.loggedNotice` | Every action in this console is logged. | ఈ కన్సోల్‌లో ప్రతి చర్య లాగ్ చేయబడుతుంది. | |
+| `admin.totpOff` | Authenticator off (QA) | ఆథెంటికేటర్ ఆఫ్ (QA) | |
 | `owner.title` | Owner console | యజమాని కన్సోల్ | |
 | `api.connected` | API connected | API కనెక్ట్ అయింది | |
 | `api.unreachable` | API not reachable | API అందుబాటులో లేదు | |

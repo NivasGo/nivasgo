@@ -141,6 +141,7 @@ export const te: Record<MessageKey, string> = {
   "admin.email": "ఆఫీస్ ఇమెయిల్",
   "admin.password": "పాస్‌వర్డ్",
   "admin.loggedNotice": "ఈ కన్సోల్‌లో ప్రతి చర్య లాగ్ చేయబడుతుంది.",
+  "admin.totpOff": "ఆథెంటికేటర్ ఆఫ్ (QA)",
   "owner.title": "యజమాని కన్సోల్",
   "api.connected": "API కనెక్ట్ అయింది",
   "api.unreachable": "API అందుబాటులో లేదు",
