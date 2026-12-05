@@ -13,6 +13,7 @@ Platform for PGs and hostels in Telangana and Andhra Pradesh (Hyderabad, Vijayaw
 - Run only the tests for files you changed; CI runs the full suite.
 - One PR per feature.
 - Reports to Srini: 15 lines max. What shipped (PR + commit), what needs Srini, what's next.
+- A report says what you saw on screen at which sizes, with the screenshot paths. Test counts are supporting evidence only.
 - Ask Srini before starting anything you estimate at over 2 hours: give the estimate and the plan in a few lines.
 - No load tests, synthetic big datasets or simulated-user agents unless Srini asks for them.
 - Worktrees go under one folder outside the repo, `C:\Users\srini\nivasgo-worktrees\`, at most two at a
