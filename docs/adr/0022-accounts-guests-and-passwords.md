@@ -61,7 +61,7 @@ it is still required. "Finish creating your account" is the same.
   - It is valid for 15 minutes and used once; only its SHA-256 is stored in `password_tickets`.
   - The web keeps it in an httpOnly cookie, never in page scripts.
 - The confirmation page then offers "Set a password to track this request"
-  (`POST /auth/password/ticket/use`). A ticket only ever sets a *first* password; it never changes one.
+  (`POST /auth/password/ticket/use`). A ticket only ever sets a _first_ password; it never changes one.
 - Erasure deletes tickets.
 
 **"New device logged in"** now goes by email (a verified one) and by push (if the app is signed in). It

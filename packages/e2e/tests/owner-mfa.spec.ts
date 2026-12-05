@@ -45,7 +45,13 @@ test("owner: add an authenticator, log in on a new device, verify, remove it", a
   await other.goto(`${WEB_URL}/owner`);
   await expect(other).toHaveURL(/\/owner\/verify/);
   await expect(other.getByText(en("owner.verify.help"))).toBeVisible();
-  expect(await messageFromMailpit(`account.new_device to ${OWNER}`, since)).toBeTruthy();
+  // The owner has a verified email, so the notice is an email, not an SMS (ADR 0022, 2026-12-05).
+  // Its subject is in the owner's language (this seed owner's is Telugu).
+  const notice = await Promise.any([
+    messageFromMailpit("NivasGo: new device logged in", since),
+    messageFromMailpit("NivasGo: కొత్త పరికరం నుండి లాగిన్", since),
+  ]);
+  expect(notice).toBeTruthy();
 
   await other.getByLabel(en("login.code")).fill("000000");
   await other.getByRole("button", { name: en("login.verify"), exact: true }).click();

@@ -122,14 +122,14 @@ platform admins). Organisations and officers are created in the admin console (A
 | ------------------------- | ---- | --------------- | -------------------------------------------------------------------------------------------------------- |
 | `AUTHORITY_EMAIL_DOMAINS` | P    | `gov.in,nic.in` | Officers need a verified email on one of these domains (suffix match: `gov.in` covers `tspolice.gov.in`) |
 
-| Variable                       | Kind | Default | Meaning                                                                    |
-| ------------------------------ | ---- | ------- | -------------------------------------------------------------------------- |
-| `ARGON2_TIME_COST`             | P    | `3`     | argon2id passes. Tune with `python -m scripts.tune_argon2` to ~100–250 ms. |
-| `ARGON2_MEMORY_KIB`            | P    | `65536` | argon2id memory (KiB). Old hashes are upgraded at the next login.          |
-| `ARGON2_PARALLELISM`           | P    | `4`     | argon2id lanes                                                             |
+| Variable                       | Kind | Default | Meaning                                                                                          |
+| ------------------------------ | ---- | ------- | ------------------------------------------------------------------------------------------------ |
+| `ARGON2_TIME_COST`             | P    | `3`     | argon2id passes. Tune with `python -m scripts.tune_argon2` to ~100–250 ms.                       |
+| `ARGON2_MEMORY_KIB`            | P    | `65536` | argon2id memory (KiB). Old hashes are upgraded at the next login.                                |
+| `ARGON2_PARALLELISM`           | P    | `4`     | argon2id lanes                                                                                   |
 | `PASSWORD_LOGIN_PER_IP_HOURLY` | P    | `60`    | Mobile/email + password attempts per IP per hour (plus 5 failures per number/email, then 15 min) |
-| `PASSWORD_LOGIN_PER_ID_HOURLY` | P    | `20`    | Password attempts per mobile number or email per hour |
-| `SMS_COST_PAISE` | P    | `25`    | Cost of one SMS in paise, for the admin "SMS per day" counter (₹0.25) |
+| `PASSWORD_LOGIN_PER_ID_HOURLY` | P    | `20`    | Password attempts per mobile number or email per hour                                            |
+| `SMS_COST_PAISE`               | P    | `25`    | Cost of one SMS in paise, for the admin "SMS per day" counter (₹0.25)                            |
 
 ### Maps & geocoding (phase 3, `app/integrations/maps.py`)
 
