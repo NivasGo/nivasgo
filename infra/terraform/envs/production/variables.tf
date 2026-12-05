@@ -80,9 +80,13 @@ variable "media_certificate_arn" {
 }
 
 variable "s3_lock_days" {
-  description = "S3 Object Lock (GOVERNANCE) on private files/ objects: days a document or CCTV photo cannot be removed, even after a delete (docs/adr/0030)."
+  description = "S3 Object Lock (GOVERNANCE) on private files/ objects: days a document or CCTV photo cannot be removed, even after a delete (docs/adr/0030). 29, so a deleted file is gone within 30 days (lock + up to 1 day for the noncurrent-version expiry), matching the 30-day erasure promise."
   type        = number
-  default     = 30
+  default     = 29
+  validation {
+    condition     = var.s3_lock_days >= 1 && var.s3_lock_days <= 29
+    error_message = "s3_lock_days must be 1-29: lock + 1 day of version expiry must stay within the 30-day erasure promise (ADR 0030)."
+  }
 }
 
 variable "noncurrent_version_days" {
@@ -146,8 +150,13 @@ variable "image_tag" {
 }
 
 variable "cpu_architecture" {
-  type    = string
-  default = "X86_64"
+  description = "ARM64 (Graviton; Fargate ARM is about 44% cheaper in ap-south-1, docs/ops/aws-cost-estimate.md) or X86_64. Images must be built for it: CI builds linux/arm64 (job \"Docker images arm64\")."
+  type        = string
+  default     = "ARM64"
+  validation {
+    condition     = contains(["ARM64", "X86_64"], var.cpu_architecture)
+    error_message = "cpu_architecture must be ARM64 or X86_64."
+  }
 }
 
 variable "services" {
@@ -219,4 +228,10 @@ variable "origin_shared_secret" {
   description = "X-Origin-Auth value Cloudflare adds (edge module). Pass as TF_VAR_origin_shared_secret; never in a tfvars file in git. Same value as ORIGIN_SHARED_SECRET in Secrets Manager (production and staging)."
   type        = string
   sensitive   = true
+}
+
+variable "db_max_connections" {
+  description = "Override of the RDS max_connections used by the connections alarm (null = the value for db_instance_class in main.tf)."
+  type        = number
+  default     = null
 }

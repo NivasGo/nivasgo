@@ -189,7 +189,7 @@ export default defineRailway((ctx, project) => {
 
   // ── ClamAV (private): the worker scans every upload before it is used (app/scanning.py) ──────────────
   const clamav = service("clamav", {
-    source: image("clamav/clamav:1.5.5"),
+    source: image("clamav/clamav-debian:1.5.5"),
     deploy: { ...cap(1, 3) }, // clamd holds its signatures in memory (~1.5 GB)
     env: { FRESHCLAM_CHECKS: "12" },
   });

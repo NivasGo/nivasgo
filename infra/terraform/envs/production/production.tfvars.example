@@ -31,7 +31,7 @@ db_instance_class        = "db.t4g.micro" # step up: db.t4g.small, db.t4g.medium
 db_multi_az              = true
 db_backup_retention_days = 14   # point-in-time recovery window
 nat_gateway_count        = 0       # no NAT: tasks get public IPs, inbound closed
-s3_lock_days             = 30
+s3_lock_days             = 29 # 1-29: lock + 1 day stays within the 30-day erasure promise
 
 services = {
   api    = { cpu = 256, memory = 1024, desired_count = 1 }
@@ -71,13 +71,13 @@ web_settings = {
 }
 
 enabled_optional_secrets = [
-  "msg91-auth-key",
-  "wa-access-token",
-  "wa-app-secret",
-  "wa-verify-token",
-  "maps-api-key",
-  "razorpay-key-secret",
-  "razorpay-webhook-secret",
+  "MSG91_AUTH_KEY",
+  "WA_ACCESS_TOKEN",
+  "WA_APP_SECRET",
+  "WA_VERIFY_TOKEN",
+  "MAPS_API_KEY",
+  "RAZORPAY_KEY_SECRET",
+  "RAZORPAY_WEBHOOK_SECRET",
 ]
 
 otel_exporter_endpoint = ""

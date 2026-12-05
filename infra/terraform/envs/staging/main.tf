@@ -116,6 +116,7 @@ module "app" {
   enabled_optional_secrets = var.enabled_optional_secrets
 
   db_instance_id          = module.database.instance_id
+  db_max_connections      = coalesce(var.db_max_connections, lookup(local.rds_max_connections, var.db_instance_class, 80))
   alarm_email             = var.alarm_email
   alb_deletion_protection = var.alb_deletion_protection
 
@@ -138,4 +139,14 @@ module "edge" {
   admin_allowed_countries = var.admin_allowed_countries
   rate_limits             = var.rate_limits
   enable_managed_waf      = var.enable_managed_waf
+}
+
+# RDS PostgreSQL default max_connections = LEAST(DBInstanceClassMemory / 9531392, 5000). DBInstanceClassMemory is
+# below the nominal memory (RDS reserves some), so these are rounded down. Confirm with SHOW max_connections.
+locals {
+  rds_max_connections = {
+    "db.t4g.micro"  = 80
+    "db.t4g.small"  = 180
+    "db.t4g.medium" = 400
+  }
 }

@@ -17,7 +17,7 @@ env:
   # Same digest as infra/docker-compose.yml (see docs/adr/0012-local-object-storage.md).
   MINIO_IMAGE: cgr.dev/chainguard/minio@sha256:fdbc0d5b977a24ad86a8525f49c6bec64fe869742f92b9009957e67f80729ae4
   # Same tag as infra/docker-compose.yml. The image ships with signatures; CI does not update them.
-  CLAMAV_IMAGE: clamav/clamav:1.5.5
+  CLAMAV_IMAGE: clamav/clamav-debian:1.5.5
 
 jobs:
   api:
@@ -121,6 +121,42 @@ jobs:
           tags: nivasgo-${{ matrix.app }}:${{ github.sha }}
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+
+  images-arm64:
+    # AWS runs every task on ARM64 (Graviton, ADR 0030): prove the three images build natively for linux/arm64
+    # and that the API's native wheels import there. The ClamAV sidecar (clamav/clamav-debian) is multi-arch.
+    name: Docker images arm64 (${{ matrix.app }}; built, not pushed)
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { app: api, file: apps/api/Dockerfile, context: apps/api }
+          - { app: web, file: apps/web/Dockerfile, context: . }
+          - { app: admin, file: apps/admin/Dockerfile, context: . }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4.4.1
+      - name: Build ${{ matrix.file }} for linux/arm64
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          platforms: linux/arm64
+          push: false
+          load: true
+          tags: nivasgo-${{ matrix.app }}:arm64
+          cache-from: type=gha,scope=${{ matrix.app }}-arm64
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}-arm64
+      - name: Native modules load on arm64 (api)
+        if: matrix.app == 'api'
+        run: >-
+          docker run --rm --entrypoint python nivasgo-api:arm64 -c
+          "import platform, psycopg, PIL.Image, argon2; assert platform.machine() == 'aarch64', platform.machine(); print('ok', platform.machine())"
+      - name: ClamAV image has an arm64 build
+        if: matrix.app == 'api'
+        run: |
+          docker manifest inspect "$CLAMAV_IMAGE" | grep -q '"architecture": "arm64"'
 
   e2e:
     name: E2E smoke (Playwright on the Docker stack)
@@ -288,9 +324,9 @@ jobs:
       - uses: actions/checkout@v7
       - name: fmt -check
         run: docker run --rm -v "$PWD/infra/terraform:/tf" ghcr.io/opentofu/opentofu:1.13.9 fmt -check -recursive /tf
-      - name: init (no backend) + validate, staging and production
+      - name: init (no backend) + validate, staging, staging-box and production
         run: |
-          for env in staging production; do
+          for env in staging staging-box production; do
             docker run --rm -v "$PWD/infra/terraform:/tf" -w /tf/envs/$env ghcr.io/opentofu/opentofu:1.13.9 init -backend=false -lockfile=readonly -input=false
             docker run --rm -v "$PWD/infra/terraform:/tf" -w /tf/envs/$env ghcr.io/opentofu/opentofu:1.13.9 validate
           done

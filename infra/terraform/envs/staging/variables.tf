@@ -146,8 +146,13 @@ variable "image_tag" {
 }
 
 variable "cpu_architecture" {
-  type    = string
-  default = "X86_64"
+  description = "ARM64 (Graviton; Fargate ARM is about 44% cheaper in ap-south-1, docs/ops/aws-cost-estimate.md) or X86_64. Images must be built for it: CI builds linux/arm64 (job \"Docker images arm64\")."
+  type        = string
+  default     = "ARM64"
+  validation {
+    condition     = contains(["ARM64", "X86_64"], var.cpu_architecture)
+    error_message = "cpu_architecture must be ARM64 or X86_64."
+  }
 }
 
 variable "services" {
@@ -213,4 +218,10 @@ variable "alarm_email" {
 variable "alb_deletion_protection" {
   type    = bool
   default = false
+}
+
+variable "db_max_connections" {
+  description = "Override of the RDS max_connections used by the connections alarm (null = the value for db_instance_class in main.tf)."
+  type        = number
+  default     = null
 }

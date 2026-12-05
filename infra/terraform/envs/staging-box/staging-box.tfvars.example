@@ -1,0 +1,12 @@
+# Copy to staging-box.tfvars (git-ignored). No secrets here: the Cloudflare token comes from
+# CLOUDFLARE_API_TOKEN, and the stack's secrets live only on the box (docs/runbooks/launch-plan.md).
+
+instance_type      = "t4g.large" # t3a.large if the arm64 images are not ready
+root_volume_gb     = 40
+cloudflare_zone_id = "<zone id>"
+hostnames = [
+  "staging.<domain>",
+  "admin-staging.<domain>",
+  "api-staging.<domain>",
+  "files-staging.<domain>",
+]

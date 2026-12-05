@@ -62,7 +62,7 @@ variable "image_tag" {
 variable "cpu_architecture" {
   description = "X86_64 or ARM64 for every task."
   type        = string
-  default     = "X86_64"
+  default     = "ARM64"
 }
 
 variable "services" {
@@ -149,10 +149,10 @@ variable "otel_exporter_endpoint" {
 
 variable "enabled_optional_secrets" {
   description = <<-EOT
-    Optional secrets to inject into the API-image tasks, by id (see local.secret_catalog in config.tf),
-    e.g. ["msg91-auth-key", "wa-access-token", "wa-app-secret", "wa-verify-token", "razorpay-key-secret",
-    "razorpay-webhook-secret", "maps-api-key"]. Every secret is CREATED regardless; a secret is only
-    injected once listed here, because ECS cannot start a task whose secret has no value yet.
+    Optional secret keys to inject into the API-image tasks, by env var name (see local.secret_keys in
+    config.tf), e.g. ["MSG91_AUTH_KEY", "WA_ACCESS_TOKEN", "WA_APP_SECRET", "WA_VERIFY_TOKEN",
+    "RAZORPAY_KEY_SECRET", "RAZORPAY_WEBHOOK_SECRET", "MAPS_API_KEY"]. A key is only injected once listed
+    here, because ECS cannot start a task whose secret lacks a referenced JSON key.
   EOT
   type        = set(string)
   default     = []
@@ -189,12 +189,15 @@ variable "alarm_email" {
 }
 
 variable "alarm_thresholds" {
-  description = "Alarm thresholds: ALB 5xx as % of requests, API p95 latency in seconds, RDS CPU %, RDS free storage in GiB."
+  description = "Alarm thresholds: ALB 5xx as % of requests, API p95 latency in seconds, RDS CPU %, RDS free storage in GiB, RDS freeable memory in MB, RDS CPU credit balance (burstable classes), RDS connections as % of db_max_connections."
   type = object({
-    alb_5xx_percent    = number
-    api_p95_seconds    = number
-    db_cpu_percent     = number
-    db_free_storage_gb = number
+    alb_5xx_percent        = number
+    api_p95_seconds        = number
+    db_cpu_percent         = number
+    db_free_storage_gb     = number
+    db_freeable_memory_mb  = optional(number, 150)
+    db_cpu_credit_balance  = optional(number, 20)
+    db_connections_percent = optional(number, 80)
   })
   default = {
     alb_5xx_percent    = 2
@@ -209,10 +212,15 @@ variable "alb_deletion_protection" {
   default = true
 }
 
+variable "db_max_connections" {
+  description = "max_connections of the RDS instance (RDS default: DBInstanceClassMemory / 9531392). The connections alarm fires at alarm_thresholds.db_connections_percent of it. Confirm with SHOW max_connections after a create or resize."
+  type        = number
+}
+
 variable "clamav_image" {
-  description = "ClamAV image (clamd + freshclam), run as a sidecar in the worker task. Pulled from Docker Hub over HTTPS; the tag is rebuilt daily with fresh signatures. Same tag as infra/docker-compose.yml."
+  description = "ClamAV image (clamd + freshclam), run as a sidecar in the worker task. Pulled from Docker Hub over HTTPS; the tag is rebuilt daily with fresh signatures. The Debian-based image, because it is multi-arch (amd64 + arm64); clamav/clamav is amd64 only. Same tag as infra/docker-compose.yml."
   type        = string
-  default     = "clamav/clamav:1.5.5"
+  default     = "clamav/clamav-debian:1.5.5"
 }
 
 variable "security_alarm_thresholds" {
