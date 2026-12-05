@@ -13,7 +13,7 @@
     "@nivasgo/config": "workspace:*",
     "@nivasgo/i18n": "workspace:*",
     "@playwright/test": "1.65.2",
-    "@types/node": "24.19.4",
+    "@types/node": "26.6.11",
     "eslint": "9.39.5",
     "otplib": "13.6.0",
     "typescript": "6.0.3"
