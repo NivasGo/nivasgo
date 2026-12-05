@@ -1,5 +1,8 @@
 # NivasGo infrastructure (Terraform / OpenTofu)
 
+**Hosting is in India (ADR 0030): every data-holding resource in `ap-south-1`; Cloudflare is the edge only.
+Lean profile by default; monthly costs line by line in `docs/ops/aws-cost-estimate.md`.**
+
 **Status: written and validated, not applied.** No cloud resource has been created from this code and no
 credentials exist yet. `tofu init -backend=false`, `tofu validate` and `tofu fmt -check` pass for both
 environments (OpenTofu 1.13.9, providers pinned: `hashicorp/aws` 6.72.0, `cloudflare/cloudflare` 5.29.0).
@@ -8,12 +11,12 @@ cannot see (e.g. Cloudflare plan limits, instance-class availability in the chos
 
 ```
 infra/terraform/
-  modules/network    VPC, 2 AZs, public + private subnets, NAT, S3 gateway endpoint, security groups
+  modules/network    VPC, 2 AZs, public + private subnets, NAT off by default, S3 gateway endpoint, security groups
   modules/database   RDS PostgreSQL 16 (KMS, PITR, Multi-AZ option), parameter group, AWS Backup plan
-  modules/app        ECR, ECS Fargate (api, worker, web, admin, clamav), scheduled jobs, migrate task, ALB,
+  modules/app        ECR, ECS Fargate (api, worker + ClamAV sidecar, web, admin), scheduled jobs, migrate task, ALB,
                      Secrets Manager + SSM settings, IAM, CloudWatch logs and alarms, SNS
   modules/app/service  the one reusable "container on Fargate" module (task definition + service)
-  modules/storage    Cloudflare R2 buckets, lifecycle, bucket lock, CORS, media custom domain
+  modules/storage    AWS S3 private (versioning + Object Lock) and media buckets, lifecycle, CORS, CloudFront for media
   modules/edge       Cloudflare DNS, TLS/HSTS zone settings, WAF custom rules, rate limits
   envs/staging       root module (staging defaults)
   envs/production    root module (production defaults)
@@ -25,10 +28,12 @@ infra/terraform/
 2. AWS account, an IAM identity for Terraform, and an S3 bucket for state (versioned, encrypted,
    public access blocked). The state holds resource ids and the ARNs of secrets, never secret values.
 3. Cloudflare: the zone exists in the account; an API token with Zone (DNS, Zone Settings, WAF/Rulesets)
-   and Account (R2) edit permissions, exported as `CLOUDFLARE_API_TOKEN`.
+   edit permissions, exported as `CLOUDFLARE_API_TOKEN` (no Account/R2 permission any more).
 4. ACM certificate in the same region as the ALB for the web, admin and api hostnames (DNS validation
    through Cloudflare); its ARN goes in `certificate_arn`. Cloudflare connects to the ALB in SSL mode
    _Full (strict)_, so the certificate must be valid for those names.
+   A second ACM certificate for `media.<domain>` **in us-east-1** (CloudFront requires it; it holds no data);
+   its ARN goes in `media_certificate_arn`.
 5. Images pushed to ECR with an immutable tag (`image_tag`): `apps/api/Dockerfile`, `apps/web/Dockerfile`
    and `apps/admin/Dockerfile` (Next.js standalone, uid 1000, ports 3100/3101, read-only root filesystem).
    The web/admin images take no build args; all their settings are runtime (`docs/runbooks/deploy-and-smoke.md`).
@@ -89,38 +94,33 @@ MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W)/infra/terraform:/tf" -w /tf/env
 
 ## What each requirement became
 
-| Area          | Implementation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Region        | `region` default `ap-south-1` (Mumbai). `ap-south-2` (Hyderabad) is closer to users but has fewer services and instance types; check `db.m7g`/`db.t4g` and AWS Backup there before switching.                                                                                                                                                                                                                                                                                                   |
-| RDS           | PostgreSQL 16, gp3, KMS (customer key, rotation on), `deletion_protection`, PITR (14 days prod / 7 staging), `copy_tags_to_snapshot`, final snapshot, Multi-AZ in production only, `manage_master_user_password`, TLS forced, slow queries > 500 ms logged **without bound parameter values** (`log_parameter_max_length = 0`), `log_statement = ddl`, connections logged, `postgresql`/`upgrade` logs exported to CloudWatch (30 days).                                                        |
-| AWS Backup    | Vault (KMS, governance-mode lock: min 7 / max 365 days), daily plan at 21:00 UTC (02:30 IST), 35-day retention, selection = the DB.                                                                                                                                                                                                                                                                                                                                                             |
-| R2            | `nivasgo-private` / `nivasgo-media` (staging: `-staging` suffix), location hint `apac`. Lifecycle: abort incomplete multipart uploads after 1 day (both buckets). Bucket lock: 7 days on the private bucket (see below). CORS for presigned PUTs from web/admin. Media served on `media.<domain>` (R2 custom domain); the private bucket has no public domain.                                                                                                                                  |
-| Secrets       | One `aws_secretsmanager_secret` per S variable (+ separate API/worker/reporting DB URLs). No `aws_secretsmanager_secret_version`. Non-secret settings: SSM `String` parameters under `/nivasgo/<env>/{api,web,admin}/`. Task definitions use `secrets` (valueFrom) only; the execution role can read exactly the injected secrets and this environment's SSM path.                                                                                                                              |
-| ECS           | Fargate cluster; api, worker, web, admin from one module; private subnets, no public IPs; non-root users; read-only root filesystem for every API-image task (`/tmp` is a task-local volume); circuit-breaker rollback. API autoscaling 3–8 on CPU 60% (production). Jobs `cleanup` and `vacancy_ping`: own task definitions (API image, job command) started by EventBridge Scheduler (Asia/Kolkata). One-off `migrate` task with `MIGRATION_DATABASE_URL`. ECR: immutable tags, scan on push. |
-| ALB           | HTTPS only (TLS 1.2/1.3 policy), host-header routing, unknown hosts 404, health checks `/v1/health` (api), `/robots.txt` (web), `/` 200–399 (admin). Security group: 443 from Cloudflare IPv4 ranges only (`cloudflare_ip_ranges`).                                                                                                                                                                                                                                                             |
-| Network       | VPC, 2 AZs, public + private subnets, NAT ×1 (staging) / ×2 (production), free S3 gateway endpoint. RDS 5432 only from api and worker/job SGs.                                                                                                                                                                                                                                                                                                                                                  |
-| Edge          | Proxied CNAMEs for web, admin, api. Zone: min TLS 1.2, TLS 1.3, Always HTTPS, SSL Full (strict), HSTS via the `security_header` zone setting (1 year, subdomains, no preload). WAF custom rules: block unused methods, block scanner paths, managed challenge for the admin hostnames outside `admin_allowed_countries` (`["IN"]`). Rate limits: `/v1/auth/*` 20 / 10 s per IP → block 60 s; `/v1/search*` 300 / 60 s → block 60 s.                                                             |
-| Observability | CloudWatch logs 30 days; alarms on ALB 5xx rate, API p95 (`TargetResponseTime`), RDS CPU and free storage → SNS (+ optional e-mail). `otel_exporter_endpoint` → SSM `OTEL_EXPORTER_OTLP_ENDPOINT` only when non-empty (empty = off). The API does not read it yet.                                                                                                                                                                                                                              |
+| Area          | Implementation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Region        | `region` default `ap-south-1` (Mumbai), ADR 0030 data residency. `ap-south-2` (Hyderabad) is the documented alternative; check Fargate, RDS PostgreSQL 16 + PostGIS, AWS Backup and SES there before switching.                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| RDS           | PostgreSQL 16, gp3, KMS (customer key, rotation on), `deletion_protection`, PITR (14 days prod / 7 staging), `copy_tags_to_snapshot`, final snapshot, Multi-AZ in production only, `manage_master_user_password`, TLS forced, slow queries > 500 ms logged **without bound parameter values** (`log_parameter_max_length = 0`), `log_statement = ddl`, connections logged, `postgresql`/`upgrade` logs exported to CloudWatch (180 days, CERT-In).                                                                                                                                                                               |
+| AWS Backup    | Vault (KMS, governance-mode lock: min 7 / max 365 days), daily plan at 21:00 UTC (02:30 IST), 35-day retention, selection = the DB.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| S3            | `nivasgo-private` / `nivasgo-media` (staging: `-staging` suffix) in ap-south-1. Private: versioning, Object Lock (no default retention; the API sets GOVERNANCE retention per object on `files/` for `S3_LOCK_DAYS`), SSE, public access blocked, TLS-only policy, noncurrent versions expire after 1 day, `quarantine/` after 30 days, CORS for presigned PUTs. Media: private bucket read only by CloudFront (OAC) on `media.<domain>` (Cloudflare DNS-only CNAME). The task role has no keys, cannot delete versions, bypass retention or change bucket settings.                                                             |
+| Secrets       | One `aws_secretsmanager_secret` per S variable (+ separate API/worker/reporting DB URLs). No `aws_secretsmanager_secret_version`. Non-secret settings: SSM `String` parameters under `/nivasgo/<env>/{api,web,admin}/`. Task definitions use `secrets` (valueFrom) only; the execution role can read exactly the injected secrets and this environment's SSM path.                                                                                                                                                                                                                                                               |
+| ECS           | Fargate cluster; api, worker (+ ClamAV sidecar on localhost:3310), web, admin from one module; public subnets with a public IP when there is no NAT (ingress only from the ALB/other task SGs), private subnets otherwise; non-root users; read-only root filesystem for every API-image task (`/tmp` is a task-local volume); circuit-breaker rollback. API autoscaling 1–3 on CPU 70% (production). Jobs `cleanup` and `vacancy_ping`: own task definitions (API image, job command) started by EventBridge Scheduler (Asia/Kolkata). One-off `migrate` task with `MIGRATION_DATABASE_URL`. ECR: immutable tags, scan on push. |
+| ALB           | HTTPS only (TLS 1.2/1.3 policy), host-header routing, unknown hosts 404, health checks `/v1/health` (api), `/robots.txt` (web), `/` 200–399 (admin). Security group: 443 from Cloudflare IPv4 ranges only (`cloudflare_ip_ranges`).                                                                                                                                                                                                                                                                                                                                                                                              |
+| Network       | VPC, 2 AZs, public + private subnets, **no NAT by default** (`nat_gateway_count = 0`; 1 or 2 to move tasks to private subnets), free S3 gateway endpoint. Task egress: 443 anywhere, 5432 to the DB SG, 8000 web/admin to api. RDS 5432 only from api and worker/job SGs, private subnets with no route out.                                                                                                                                                                                                                                                                                                                     |
+| Edge          | Proxied CNAMEs for web, admin, api. Zone: min TLS 1.2, TLS 1.3, Always HTTPS, SSL Full (strict), HSTS via the `security_header` zone setting (1 year, subdomains, no preload). WAF custom rules: block unused methods, block scanner paths, managed challenge for the admin hostnames outside `admin_allowed_countries` (`["IN"]`). Rate limits: `/v1/auth/*` 20 / 10 s per IP → block 60 s; `/v1/search*` 300 / 60 s → block 60 s.                                                                                                                                                                                              |
+| Observability | CloudWatch logs **180 days** (CERT-In; validation refuses less); alarms on ALB 5xx rate, API p95 (`TargetResponseTime`), RDS CPU and free storage → SNS (+ optional e-mail). `otel_exporter_endpoint` → SSM `OTEL_EXPORTER_OTLP_ENDPOINT` only when non-empty (empty = off). The API does not read it yet.                                                                                                                                                                                                                                                                                                                       |
 
 ## Decisions and limits to know
 
-**R2 has no object versioning.** Instead the private bucket has a **bucket lock** (retention rule):
-objects under the locked prefixes cannot be deleted or overwritten until they are 7 days old. That
-protects against accidental or malicious deletion of recent files, but:
+**S3 Object Lock on `files/` only (ADR 0030).** The private bucket has versioning and Object Lock, with no
+default retention. The API locks each `files/` object (GOVERNANCE, `s3_lock_days`: staging 7, production 30)
+when it writes it:
 
-- **DPDP erasure:** a deletion request for a locked object cannot complete until the object is 7 days
-  old, so erasure completes **within 7 days of the request**. _To confirm with counsel._
-- **Scope is `files/` only by default** (`r2_private_lock_prefixes`). The API deletes `raw/` originals
-  (which still carry EXIF/location) immediately after processing, and deletes rejected or removed photos
-  under `photos/` at once (`app/uploads.py`, `app/routers/owner.py`). A bucket-wide lock would make those
-  requests fail and keep EXIF-bearing originals for a week. Note also that `app/retention.py`
-  (`expire_abandoned_uploads`) swallows a failed delete and marks the row expired anyway, so with a wider
-  lock those objects would be orphaned. Extending the lock to the whole bucket (`[""]`) needs app
-  changes first (retry refused deletes later; keep EXIF stripping before the object is locked).
-- PDFs (ID documents) are stored under `raw/` and are therefore **not** locked with the default.
-- No lock on the media bucket: a rejected or deleted photo must leave the public CDN immediately.
-- **Paid alternative:** a versioned AWS S3 copy of the private bucket (replication or a nightly sync,
-  with S3 Object Lock/versioning) gives point-in-time recovery of files. Not built; ask first.
+- **DPDP erasure:** a deleted locked object disappears for the app at once (delete marker); its locked
+  version expires within a day of its retain-until date, so up to `S3_LOCK_DAYS + 1` days. _To confirm with
+  counsel._
+- `raw/` (EXIF originals, ID PDFs) and `photos/` are never locked, so their deletes take effect; their
+  noncurrent versions expire after `noncurrent_version_days` (1).
+- No lock on the media bucket: a rejected or deleted photo leaves CloudFront at its TTL (invalidate with
+  the `s3_buckets.media_distribution_id` output when needed).
+- Restoring a deleted or overwritten file: `docs/runbooks/backup-and-restore.md` (break-glass administrator identity).
 
 **One Cloudflare zone, one owner of zone-wide rules.** A zone has a single entry-point ruleset per phase,
 so only production (`manage_cloudflare_zone = true`) manages TLS settings, HSTS, WAF and rate limits;
@@ -144,6 +144,9 @@ Advanced Certificate Manager (paid).
 
 - The API service runs `uvicorn` directly, not the image CMD (which also runs migrations and would need
   the schema owner's credentials). Migrations are the separate migrate task.
+- **No NAT gateway** (lean profile): tasks have public IPs in public subnets, but no security group admits
+  anything from the internet to a task; only the ALB SG and the web/admin SG (to api:8000) do. Interface
+  endpoints were priced and rejected (about $114 a month per environment, `docs/ops/aws-cost-estimate.md`).
 - web/admin reach the API through private DNS (`api.<env>.nivasgo.internal:8000`, Cloud Map), so the API
   security group also admits 8000 from the web/admin group. That is the only non-ALB path to the API.
 - Every task, web and admin included, runs with a read-only root filesystem and a task-local `/tmp`.
@@ -160,20 +163,15 @@ Advanced Certificate Manager (paid).
 
 ## What costs money (nothing has been created)
 
-Ask before applying (CLAUDE.md: "Ask before adding any paid service or new infrastructure").
+Ask before applying (CLAUDE.md: "Ask before adding any paid service or new infrastructure"). Line-by-line
+prices with sources and dates, and cheaper options: **`docs/ops/aws-cost-estimate.md`** (about USD 134 a
+month staging, USD 170 production, before 18% GST).
 
-| Item                                                            | Staging                                                                                                                             | Production                                            |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| RDS                                                             | db.t4g.medium, single-AZ, 50 GB gp3                                                                                                 | db.m7g.large **Multi-AZ** (2× instance), 50 GB gp3    |
-| RDS backups                                                     | PITR storage beyond DB size                                                                                                         | same, 14 days                                         |
-| AWS Backup                                                      | daily snapshots ×35 days (snapshot storage)                                                                                         | same                                                  |
-| Fargate                                                         | api 2×(1 vCPU, 2 GB), worker, web, admin, job runs                                                                                  | api 3–8×(1 vCPU, 2 GB), worker, web ×2, admin         |
-| NAT gateways                                                    | 1 (hourly + per GB)                                                                                                                 | 2                                                     |
-| ALB                                                             | 1 (hourly + LCU)                                                                                                                    | 1                                                     |
-| Secrets Manager                                                 | ~23 secrets × $0.40/month                                                                                                           | same                                                  |
-| KMS                                                             | 1 customer key ($1/month + requests)                                                                                                | same                                                  |
-| CloudWatch                                                      | logs ingestion/storage (30 days), 8 alarms and 9 security-event metrics (10 of each free per account), extended-statistic p95 alarm | same                                                  |
-| Elastic IPs                                                     | 1                                                                                                                                   | 2                                                     |
-| Cloud Map, ECR, SSM Standard, EventBridge Scheduler, SNS e-mail | small/free tiers                                                                                                                    | same                                                  |
-| Cloudflare                                                      | R2 storage/operations beyond free tier; covered by production's zone                                                                | **Pro plan** (decided): managed WAF, 60 s rate limits |
-| ClamAV (malware scanning, ADR 0026)                             | 1 Fargate task, 0.5 vCPU / 3 GB, always on                                                                                          | same (roughly USD 25-30/month)                        |
+| Item                                                                                                       | Staging                                                                        | Production                                            |
+| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| RDS                                                                                                        | db.t4g.micro, single-AZ, 20 GB gp3                                             | db.t4g.micro **Multi-AZ**, 20 GB gp3 (grows to 100)   |
+| Fargate                                                                                                    | api 0.25/1 GB, worker 0.5/4 GB (+ ClamAV), web and admin 0.25/0.5 GB, one each | same; api autoscales 1–3                              |
+| NAT gateways                                                                                               | none (lean profile)                                                            | none                                                  |
+| Public IPv4                                                                                                | 4 tasks + ALB                                                                  | same                                                  |
+| ALB, Secrets Manager (23), KMS (1), AWS Backup, CloudWatch (180 days), S3, CloudFront, SES, ECR, Cloud Map | small                                                                          | small                                                 |
+| Cloudflare                                                                                                 | covered by production's zone                                                   | **Pro plan** (decided): managed WAF, 60 s rate limits |

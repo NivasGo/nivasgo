@@ -41,18 +41,19 @@ Register on a DLT portal (Jio, Vodafone Idea "Vilpower", Airtel, BSNL or Tata) a
 | IAM credentials limited to `ses:SendEmail`                          | API runtime role (preferred) or SMTP credentials (`SMTP_*`) | Choose `EMAIL_ADAPTER=ses` (API) or `smtp` with SES SMTP credentials.                             |
 | From address                                                        | `EMAIL_FROM`                                                | e.g. `NivasGo <no-reply@nivasgo.in>`.                                                             |
 
-## 4. Cloudflare R2: files
+## 4. AWS S3 (ap-south-1): files (ADR 0030)
 
-| Item                                                                                                                 | Where it goes                               |
-| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| Account ID + S3 endpoint `https://<account-id>.r2.cloudflarestorage.com`                                             | `S3_ENDPOINT_URL`, `S3_PUBLIC_ENDPOINT_URL` |
-| API token with Object Read & Write on both buckets                                                                   | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`  |
-| Bucket `nivasgo-private` (no public access)                                                                          | `S3_PRIVATE_BUCKET`                         |
-| Bucket `nivasgo-media` + custom domain (e.g. `media.nivasgo.in`)                                                     | `S3_MEDIA_BUCKET`, `MEDIA_PUBLIC_BASE_URL`  |
-| CORS on `nivasgo-private`: allow `PUT` from `https://nivasgo.in` and `https://www.nivasgo.in`, header `Content-Type` | R2 dashboard                                |
+Terraform creates both buckets, CORS, lifecycle and CloudFront (`infra/terraform/modules/storage`); nothing
+is set up by hand and no access key exists: the ECS task role reads and writes.
 
-Set `S3_REGION=auto`, `S3_AUTO_CREATE_BUCKET=false`. The R2 public domain is new infrastructure:
-confirm before enabling it.
+| Item                                                                                 | Where it goes                                                        |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| S3 endpoint `https://s3.ap-south-1.amazonaws.com`, region `ap-south-1`               | `S3_ENDPOINT_URL`, `S3_PUBLIC_ENDPOINT_URL`, `S3_REGION` (Terraform) |
+| Bucket `nivasgo-private` (versioning + Object Lock, no public access)                | `S3_PRIVATE_BUCKET`, `S3_LOCK_DAYS`, `S3_LOCK_PREFIXES`              |
+| Bucket `nivasgo-media` + CloudFront on `media.<domain>`                              | `S3_MEDIA_BUCKET`, `MEDIA_PUBLIC_BASE_URL`                           |
+| ACM certificate for `media.<domain>` **in us-east-1** (DNS validation in Cloudflare) | Terraform `media_certificate_arn`                                    |
+
+Leave `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` empty on AWS; set `S3_AUTO_CREATE_BUCKET=false`.
 
 ## 4b. Cloudflare Turnstile: bot check on the public forms (no charge)
 

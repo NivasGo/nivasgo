@@ -42,19 +42,23 @@ Legend: **S** secret (secret store only) · **P** plain config · **B** exposed 
 | `PRIVILEGED_IDLE_TIMEOUT_SECONDS`                       | P    | `1800`                                        |
 | `OTP_REQUEST_PER_IP_HOURLY`, `OTP_VERIFY_PER_IP_HOURLY` | P    | `30`, `60`                                    |
 
-### Files: Cloudflare R2 (ADR 0014)
+### Files: AWS S3 ap-south-1 (ADR 0014, ADR 0030)
 
-| Variable                                                         | Kind | Production value                                                            |
-| ---------------------------------------------------------------- | ---- | --------------------------------------------------------------------------- |
-| `S3_ENDPOINT_URL`                                                | P    | `https://<account-id>.r2.cloudflarestorage.com`                             |
-| `S3_PUBLIC_ENDPOINT_URL`                                         | P    | same (browsers PUT to it)                                                   |
-| `S3_REGION`                                                      | P    | `auto`                                                                      |
-| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`                       | S    | R2 API token (Object Read & Write, both buckets)                            |
-| `S3_PRIVATE_BUCKET` / `S3_MEDIA_BUCKET`                          | P    | `nivasgo-private` / `nivasgo-media`                                         |
-| `MEDIA_PUBLIC_BASE_URL`                                          | P    | `https://media.<domain>` (CDN domain of the media bucket)                   |
-| `S3_AUTO_CREATE_BUCKET`                                          | P    | `false`                                                                     |
-| `ID_DOCUMENT_RETENTION_DAYS`, `RESIDENT_REGISTER_RETENTION_DAYS` | P    | `90`, `1095` (pending legal review)                                         |
-| `SUPPORT_TICKET_RETENTION_DAYS`                                  | O    | `365`: closed support tickets are deleted after this (pending legal review) |
+Terraform sets all of these on AWS (`infra/terraform/modules/app/config.tf`); nothing here is a secret.
+
+| Variable                                                         | Kind | Production value                                                                         |
+| ---------------------------------------------------------------- | ---- | ---------------------------------------------------------------------------------------- |
+| `S3_ENDPOINT_URL`                                                | P    | `https://s3.ap-south-1.amazonaws.com`                                                    |
+| `S3_PUBLIC_ENDPOINT_URL`                                         | P    | same (browsers PUT to it)                                                                |
+| `S3_REGION`                                                      | P    | `ap-south-1` (`ap-south-2` only if ADR 0030's alternative is chosen)                     |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`                       | P    | **empty** on AWS: the ECS task role is used. Keys only for local MinIO.                  |
+| `S3_PRIVATE_BUCKET` / `S3_MEDIA_BUCKET`                          | P    | `nivasgo-private` / `nivasgo-media` (Terraform outputs `s3_buckets`)                     |
+| `S3_LOCK_DAYS`                                                   | P    | `30` (staging `7`): Object Lock GOVERNANCE retention on `files/`; production refuses < 1 |
+| `S3_LOCK_PREFIXES`                                               | P    | `files/` (production refuses a list without it; never add `raw/` or `photos/`)           |
+| `MEDIA_PUBLIC_BASE_URL`                                          | P    | `https://media.<domain>` (CloudFront distribution on the media bucket)                   |
+| `S3_AUTO_CREATE_BUCKET`                                          | P    | `false`                                                                                  |
+| `ID_DOCUMENT_RETENTION_DAYS`, `RESIDENT_REGISTER_RETENTION_DAYS` | P    | `90`, `1095` (pending legal review)                                                      |
+| `SUPPORT_TICKET_RETENTION_DAYS`                                  | O    | `365`: closed support tickets are deleted after this (pending legal review)              |
 
 ### Messaging (ADR 0015)
 
@@ -157,7 +161,7 @@ shows locality-level pins on a plain plan.
 | Variable                             | Kind | Value / notes                                                                                                       |
 | ------------------------------------ | ---- | ------------------------------------------------------------------------------------------------------------------- |
 | `MALWARE_SCANNER`                    | P    | `clamav` (production refuses anything else) · `simulated` (dev only: flags just the EICAR test string)              |
-| `CLAMAV_HOST`, `CLAMAV_PORT`         | P    | worker only: `clamav.<environment>.nivasgo.internal`, `3310` (Terraform sets them)                                  |
+| `CLAMAV_HOST`, `CLAMAV_PORT`         | P    | worker only: `localhost`, `3310` (ClamAV is a sidecar in the worker task; Terraform sets them)                      |
 | `CLAMAV_TIMEOUT_SECONDS`             | P    | default `60`                                                                                                        |
 | `SCAN_SIGNATURES_MAX_AGE_HOURS`      | P    | default `48`: older signatures show as `signatures_stale` on the admin Integrations page                            |
 | `SECURITY_EVENTS_PER_KEY_PER_MINUTE` | P    | default `10` security-event log lines per person per minute; the rest are counted                                   |
@@ -299,6 +303,15 @@ lawyer's written OK; **(account)** means an account or paid plan someone must cr
 
 1. Terraform applied for production from `infra/terraform/envs/production` (README there); the plan was
    reviewed by a second person. Database login users created (`docs/runbooks/database-roles.md`).
+   **Data residency (ADR 0030):** every resource that holds data is in `ap-south-1` (RDS, both S3 buckets,
+   Secrets Manager, CloudWatch Logs, backups, SES); only the media CloudFront certificate is in `us-east-1`
+   and it holds no data. Cloudflare is DNS, WAF, Turnstile and cache only (no R2, no Workers storage).
+   1a. **Storage:** `nivasgo-private` has versioning **Enabled** and Object Lock **Enabled** with no default
+   retention (`aws s3api get-object-lock-configuration`); `S3_LOCK_DAYS` is 30 and an upload under
+   `files/` on staging shows GOVERNANCE retention (`get-object-retention`); the media bucket is not public
+   and photos load only through `https://media.<domain>` (CloudFront).
+   1b. **Logs (CERT-In):** every CloudWatch log group of the environment has 180-day retention or more
+   (`aws logs describe-log-groups` shows `retentionInDays` ≥ 180 for every group; Terraform validation refuses less).
 2. Every **S** variable set in AWS Secrets Manager (no `.env` file anywhere; the startup check passes in
    staging and production, including the database-role and WhatsApp-secret checks).
 3. `APP_ENV` is set on every service (API, worker, scheduled jobs); a missing value stops the process.
@@ -330,7 +343,8 @@ lawyer's written OK; **(account)** means an account or paid plan someone must cr
 
 **Accounts to create (account)**
 
-13. AWS account (organisation, billing alarm), Cloudflare (zone, R2), payment gateway (Razorpay or
+13. AWS account (organisation, billing alarm, budgets from `docs/ops/aws-cost-estimate.md`), an ACM
+    certificate for `media.<domain>` in us-east-1 (CloudFront), Cloudflare (zone; no R2), payment gateway (Razorpay or
     Cashfree, with split settlement / Route enabled), DLT registration, Meta WhatsApp Business, Expo EAS
     plan, Apple Developer Program, Google Play developer account, FCM and APNs keys in EAS.
 14. Payments: `PAYMENTS_PROVIDER` is `razorpay` or `cashfree`; webhook URL and secret set at the gateway;
@@ -349,7 +363,8 @@ lawyer's written OK; **(account)** means an account or paid plan someone must cr
     changes, bump `TERMS_VERSION` / `PRIVACY_NOTICE_VERSION` on the API and web together.
 18. Every item marked "to confirm with counsel": the breach notice timelines (Board, people affected,
     CERT-In 6 h), retention periods (ID images 90 days, register 3 years), erasure within 30 days and the
-    7-day R2 lock, residents not told of authority access, the governing-law clause.
+    S3 Object Lock on `files/` (a deleted file's locked copy stays up to `S3_LOCK_DAYS` + 1 days, ADR 0030),
+    CERT-In 180-day logs that store hashed rather than raw IP addresses, residents not told of authority access, the governing-law clause.
 19. Police register: the register columns and their order (owner console register PDF/CSV,
     `app/routers/owner.py` `resident_register_pdf`) checked against the police **Form A** used in
     Hyderabad and Vijayawada; any difference fixed with the police station.
@@ -366,9 +381,9 @@ lawyer's written OK; **(account)** means an account or paid plan someone must cr
     - Lock-screen pushes show generic text only.
     - The owner offline queue sends after the network returns, and is gone after logout.
     - Telugu and 360px-wide screens checked.
-23. **Malware scanning:** the `clamav` ECS service is running; the admin Integrations page shows
+23. **Malware scanning:** the ClamAV sidecar in the worker task is running; the admin Integrations page shows
     `malware_scan` healthy and no `signatures_stale`; uploading the EICAR test file (inside a PDF) on staging
-    is quarantined, the owner is told and the admins get the alert email. **(account)** the ClamAV task is
-    always on (about USD 25-30 a month).
+    is quarantined, the owner is told and the admins get the alert email. The sidecar adds the worker
+    task's extra memory (see `docs/ops/aws-cost-estimate.md`).
 24. **Security alarms:** the four `security-*` CloudWatch alarms exist and the alarms e-mail subscription is
     confirmed; a test burst of wrong codes on staging trips `security-auth-failures`.

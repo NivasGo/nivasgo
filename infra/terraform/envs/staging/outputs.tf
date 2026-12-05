@@ -52,10 +52,11 @@ output "ssm_parameter_prefix" {
   value = module.app.ssm_parameter_prefix
 }
 
-output "r2_buckets" {
+output "s3_buckets" {
   value = {
-    private = module.storage.private_bucket
-    media   = module.storage.media_bucket
+    private               = module.storage.private_bucket
+    media                 = module.storage.media_bucket
+    media_distribution_id = module.storage.media_distribution_id
   }
 }
 

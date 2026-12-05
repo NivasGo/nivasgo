@@ -1,5 +1,10 @@
 # Deploying to Railway (prepared, not applied)
 
+> **Superseded by the India hosting ADR ([0030](../adr/0030-data-residency.md)), 2026-12-04.** NivasGo runs on
+> AWS in ap-south-1 (`infra/terraform`); Railway and R2 are not used for staging or production. Kept for
+> history. `infra/docker-compose.railway.yml` and the CI job "Railway-shaped stack" stay, for **local and CI
+> testing only** (`docs/runbooks/local-verify.md`). `.railway/railway.ts` is not maintained.
+
 Status, 2026-12-04: everything in the repo is ready and **nothing exists on Railway yet**. The steps marked
 **[Srini]** need your accounts (Railway, Cloudflare, R2, AWS SES) or your card; Claude can do the rest once
 those exist. The AWS stack in `infra/terraform` stays the scale-up path.

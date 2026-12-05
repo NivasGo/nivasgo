@@ -1,6 +1,7 @@
 # 0012 — Local object storage: MinIO (Chainguard build) for dev only; R2 everywhere else
 
-**Status:** Accepted (2026-11-30)
+**Status:** Accepted (2026-11-30). The R2 part is superseded by [0030](0030-data-residency.md): staging and
+production use AWS S3 in ap-south-1. MinIO for dev and CI is unchanged.
 
 ## Context
 

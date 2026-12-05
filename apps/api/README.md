@@ -20,7 +20,7 @@ the owner's daily work: move-ins, rent and the police register.
 | Police register | CSV export of current residents. Owner/warden only; every export is audit-logged. |
 | Public search | No auth, **no personal data, no street address, no coordinates**. Only fresh listings with available beds. |
 | Login | Phone OTP, 15-min JWT + rotating refresh tokens, role grants, TOTP for platform/authority roles (ADR 0013). |
-| Files | Presigned uploads to R2/MinIO; photos EXIF/GPS-stripped to WebP, moderated, served from the media bucket; private files audited (ADR 0014). |
+| Files | Presigned uploads to S3 ap-south-1 (MinIO locally); photos EXIF/GPS-stripped to WebP, moderated, served from the media bucket; private files audited (ADR 0014). |
 | Notifications | One outbox, template registry, SMS (DLT) / WhatsApp / SES / push adapters, quiet hours (ADR 0015). |
 | WhatsApp | Signed, idempotent webhook. Commands in Telugu, English and Tenglish. Replies go through the notification outbox. |
 | Jobs | Weekly availability-confirmation ping (template message) and the outbox sender (`worker`). |

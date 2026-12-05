@@ -1,3 +1,5 @@
+// SUPERSEDED (2026-12-04): production hosting is AWS ap-south-1 (docs/adr/0030-data-residency.md). Not maintained;
+// the Railway-shaped compose stack stays for local and CI testing only.
 // NivasGo on Railway, as code (Railway IaC; `railway.toml` is no longer read since 2026-12-01).
 // Nothing is created by this file on its own: Srini applies it with the steps in docs/runbooks/railway-deploy.md
 //   railway config plan → (review) → railway config apply

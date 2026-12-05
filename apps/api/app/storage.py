@@ -155,7 +155,7 @@ def exists(key: str, *, bucket: str | None = None) -> bool:
 
 def ensure_bucket() -> None:
     """Local dev/CI only (S3_AUTO_CREATE_BUCKET=true): create both buckets and make MEDIA public-read,
-    like the R2 public bucket. Real buckets are provisioned outside the app."""
+    as the CDN serves the real media bucket. Real buckets come from Terraform (infra/terraform/modules/storage)."""
     if not settings.s3_auto_create_bucket:
         return
     client = internal()

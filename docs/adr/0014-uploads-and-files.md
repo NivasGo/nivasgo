@@ -54,7 +54,8 @@ deletion/anonymisation is audit-logged.
 
 - Files never pass through the API on upload; processing happens on `complete` (synchronous today;
   move to the worker if large photos make requests slow).
-- Production needs: two R2 buckets, a CORS rule on the private bucket for browser PUTs, a custom
-  domain on the media bucket (see docs/runbooks/credentials-and-setup.md).
+- Production needs: two S3 buckets in ap-south-1 (ADR 0030; previously R2), a CORS rule on the private
+  bucket for browser PUTs, and CloudFront on the media bucket. Terraform creates them
+  (`infra/terraform/modules/storage`).
 - Compliance documents/CCTV checks created before this change keep their legacy URL column
   (constraint is NOT VALID); new rows must reference an upload.
