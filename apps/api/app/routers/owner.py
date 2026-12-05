@@ -268,9 +268,17 @@ def edit_property(property_id: UUID, body: ListingEdit, user: CurrentUser = Depe
         params[k] = Jsonb({d: m for d, m in v.items()}) if k == "food_menu" and v is not None else v
     if sets:
         sets.append("updated_at = now()")
-        # SQL text from fixed fragments: column names are the request model's own field names; values are parameters.
-        # nosemgrep: nivasgo-sql-built-with-string-formatting
-        conn.execute(f"UPDATE properties SET {', '.join(sets)} WHERE id = %(id)s", params)  # noqa: S608
+        try:
+            with conn.transaction():
+                # SQL text from fixed fragments: column names are the request model's own field names; values are
+                # parameters.
+                # nosemgrep: nivasgo-sql-built-with-string-formatting
+                conn.execute(f"UPDATE properties SET {', '.join(sets)} WHERE id = %(id)s", params)  # noqa: S608
+        except psycopg.errors.CheckViolation as e:
+            # The database's rule (migration 037): a veg-only listing has no non-veg dishes on its menu.
+            if e.diag.constraint_name == "properties_veg_only_menu":
+                raise ApiError(422, "veg_only_menu_has_non_veg") from None
+            raise
         audit(conn, user.id, "property.edit", "property", str(property_id), {"fields": sorted(body.model_fields_set)})
     return _settings(conn, property_id)
 
@@ -738,6 +746,9 @@ class Dashboard(BaseModel):
     hides_on: datetime | None = Field(
         description="When the listing drops out of search unless availability is confirmed")
     verified: bool
+    badge_reasons: list[str] = Field(
+        description="Why the Safe Stay badge is not active (the compliance page's reason codes, e.g. "
+                    "'cctv:check_overdue', 'police_verification:8_not_verified'); empty when it is active")
     open_requests: int
     top_pending: list[PendingItem]
     this_week: list[WeekItem]
@@ -780,7 +791,8 @@ def dashboard(property_id: UUID, user: CurrentUser = Depends(require("dashboard.
            WHERE r.property_id = %(p)s AND s.move_out_date IS NULL""", {"p": property_id, "m": month}).fetchone()
     pv = conn.execute("SELECT last_verified_at FROM property_vacancy WHERE property_id = %s",
                       (property_id,)).fetchone()
-    badge = conn.execute("SELECT eligible FROM safe_stay_badge WHERE property_id = %s", (property_id,)).fetchone()
+    badge = conn.execute("SELECT eligible, reasons FROM safe_stay_badge WHERE property_id = %s",
+                         (property_id,)).fetchone()
     open_requests = conn.execute(
         """SELECT (SELECT count(*) FROM visits WHERE property_id = %(p)s
                    AND status IN ('requested', 'new_time_proposed'))
@@ -828,7 +840,9 @@ def dashboard(property_id: UUID, user: CurrentUser = Depends(require("dashboard.
         "repair_beds": c["repair"], "pending_rent_paise": int(money["pending"]),
         "rent_due_this_month_paise": int(money["due"]), "residents_with_pending": money["people"],
         "listed": conn.execute("SELECT listed FROM properties WHERE id = %s", (property_id,)).fetchone()["listed"],
-        "verified": bool(badge and badge["eligible"]), "open_requests": open_requests,
+        "verified": bool(badge and badge["eligible"]),
+        "badge_reasons": [] if badge and badge["eligible"] else (badge["reasons"] if badge else []),
+        "open_requests": open_requests,
         "top_pending": top, "this_week": sorted(week, key=lambda w: w["date"]),
     }
 

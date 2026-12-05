@@ -29972,6 +29972,19 @@
             "type": "boolean",
             "title": "Attached Bath"
           },
+          "rent_paise": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rent Paise",
+            "description": "Monthly rent of the room type the tenant chose, as shown on the listing. Rooms of the same type can differ in rent; without it the lowest rent of the type is used"
+          },
           "move_in_date": {
             "type": "string",
             "format": "date",
@@ -30686,6 +30699,14 @@
             "type": "boolean",
             "title": "Verified"
           },
+          "badge_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Badge Reasons",
+            "description": "Why the Safe Stay badge is not active (the compliance page's reason codes, e.g. 'cctv:check_overdue', 'police_verification:8_not_verified'); empty when it is active"
+          },
           "open_requests": {
             "type": "integer",
             "title": "Open Requests"
@@ -30723,6 +30744,7 @@
           "out_of_date_on",
           "hides_on",
           "verified",
+          "badge_reasons",
           "open_requests",
           "top_pending",
           "this_week"
@@ -39804,6 +39826,19 @@
           "total_beds": {
             "type": "integer",
             "title": "Total Beds"
+          },
+          "floors": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Floors",
+            "description": "Floors this room type's rooms are on (0 = ground)"
+          },
+          "shares_description": {
+            "type": "boolean",
+            "title": "Shares Description",
+            "description": "Another room type here has the same sharing, AC and bathroom at a different rent: show `floors` with this one so people can tell them apart"
           }
         },
         "type": "object",
@@ -39815,7 +39850,9 @@
           "deposit_paise",
           "available_beds",
           "next_available_on",
-          "total_beds"
+          "total_beds",
+          "floors",
+          "shares_description"
         ],
         "title": "RoomType"
       },
@@ -42172,12 +42209,18 @@
                 "type": "null"
               }
             ]
+          },
+          "residents_police_verified": {
+            "type": "boolean",
+            "title": "Residents Police Verified",
+            "description": "Every current resident's police verification is done (needed for the Safe Stay badge). True when nobody lives there yet. A yes/no only: no counts or names"
           }
         },
         "type": "object",
         "required": [
           "checks",
-          "cctv"
+          "cctv",
+          "residents_police_verified"
         ],
         "title": "Verification"
       },

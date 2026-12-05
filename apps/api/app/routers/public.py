@@ -393,6 +393,10 @@ class RoomType(BaseModel):
     available_beds: int | None = Field(description="Null when availability is not confirmed recently")
     next_available_on: date | None = Field(description="Earliest date a bed on notice becomes available")
     total_beds: int
+    floors: list[int] = Field(description="Floors this room type's rooms are on (0 = ground)")
+    shares_description: bool = Field(
+        description="Another room type here has the same sharing, AC and bathroom at a different rent: show "
+                    "`floors` with this one so people can tell them apart")
 
 
 class ListingPhoto(BaseModel):
@@ -427,6 +431,9 @@ class Verification(BaseModel):
         default_factory=list, description="Every required check with its state (food licence only with meals)")
     checked_at: datetime | None = Field(default=None, description="When NivasGo last checked a document or CCTV")
     cctv: CctvCheck | None
+    residents_police_verified: bool = Field(
+        description="Every current resident's police verification is done (needed for the Safe Stay badge). "
+                    "True when nobody lives there yet. A yes/no only: no counts or names")
 
 
 class ApproxLocation(BaseModel):

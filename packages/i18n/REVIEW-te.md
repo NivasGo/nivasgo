@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2099 to review
+## UI strings (packages/i18n/src/te.ts): 2109 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -575,6 +575,10 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `room.acAndNonAc` | AC & non-AC | AC & నాన్-AC | |
 | `room.attachedBath` | Attached bathroom | అటాచ్డ్ బాత్‌రూమ్ | |
 | `room.commonBath` | Common bathroom | కామన్ బాత్‌రూమ్ | |
+| `room.floorGround` | Ground floor | గ్రౌండ్ ఫ్లోర్ | |
+| `room.floorN` | Floor {n} | {n}వ అంతస్తు | |
+| `room.floorsList` | Floors {list} | {list} అంతస్తులు | |
+| `room.groundShort` | ground | గ్రౌండ్ | |
 | `filters.food` | Food | భోజనం | |
 | `food.included` | Included | అద్దెలో ఉంటుంది | |
 | `food.notNeeded` | Not needed | అవసరం లేదు | |
@@ -834,6 +838,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `check.renewal` | Renewal pending | పునరుద్ధరణ పెండింగ్ | |
 | `check.notYet` | Not checked yet | ఇంకా తనిఖీ కాలేదు | |
 | `check.cctvTitle` | CCTV photo check | CCTV ఫోటో తనిఖీ | |
+| `check.residentsPolice` | Resident police verification | నివాసితుల పోలీసు ధృవీకరణ | |
+| `check.residentsPoliceDone` | Done for every resident | ప్రతి నివాసికీ పూర్తయింది | |
+| `check.residentsPoliceNot` | Not done for every resident yet | ఇంకా అందరు నివాసితులకు పూర్తి కాలేదు | |
 | `check.cctvResult` | {working} of {total} cameras working · {date} | {total}లో {working} కెమెరాలు · {date} | |
 | `safety.checkedBy` | Checked by NivasGo, {date} | NivasGo తనిఖీ చేసింది, {date} | |
 | `food.veg` | Veg | వెజ్ | |
@@ -1222,6 +1229,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.le.visitorsFrom` | Visitors from | సందర్శకులు ఎప్పటి నుండి | |
 | `oc.le.warden` | A warden lives on site | వార్డెన్ ఇక్కడే ఉంటారు | |
 | `error.electricity_terms` | Choose how electricity is charged, and give the monthly amount for a fixed charge. | విద్యుత్ ఛార్జీ ఎలా అనేది ఎంచుకోండి; స్థిర మొత్తం అయితే నెలవారీ మొత్తం ఇవ్వండి. | |
+| `error.veg_only_menu_has_non_veg` | A veg-only listing can't have meat, fish or egg dishes on its menu. Change those dishes or turn off Veg only. | శాకాహారం మాత్రమే అని చెప్పిన లిస్టింగ్ మెనూలో మాంసం, చేప లేదా గుడ్డు వంటకాలు ఉండకూడదు. ఆ వంటకాలను మార్చండి లేదా శాకాహారం మాత్రమే ఆఫ్ చేయండి. | |
 | `oc.hours.help` | Tenants pick 30-minute slots within these hours. Leave empty for 10 AM–1 PM and 5–8 PM every day. | అద్దెదారులు ఈ సమయాల్లో 30 నిమిషాల స్లాట్లు ఎంచుకుంటారు. ఖాళీగా వదిలితే ప్రతి రోజు ఉదయం 10–1, సాయంత్రం 5–8. | |
 | `oc.hours.add` | + Add hours | + సమయం జోడించండి | |
 | `oc.hours.from` | From | నుండి | |
@@ -1257,7 +1265,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.comp.lastCheck` | Last check {date}: {working} of {total} working | చివరి తనిఖీ {date}: {total}లో {working} పనిచేస్తున్నాయి | |
 | `oc.comp.noCheck` | No CCTV check yet. | ఇంకా CCTV తనిఖీ లేదు. | |
 | `oc.comp.badgeOn` | Safe Stay badge is active. | సేఫ్ స్టే బ్యాడ్జ్ యాక్టివ్‌గా ఉంది. | |
-| `oc.comp.badgeOff` | Safe Stay badge is not active until every document is verified and a CCTV check from the last 7 days shows all cameras working. | అన్ని పత్రాలు ధృవీకరించి, గత 7 రోజుల CCTV తనిఖీలో అన్ని కెమెరాలు పనిచేస్తేనే సేఫ్ స్టే బ్యాడ్జ్ యాక్టివ్ అవుతుంది. | |
+| `oc.comp.badgeOff` | Safe Stay badge is not active until every document is verified, a CCTV check from the last 7 days shows all cameras working, and police verification is done for every current resident. | అన్ని పత్రాలు ధృవీకరించి, గత 7 రోజుల CCTV తనిఖీలో అన్ని కెమెరాలు పనిచేసి, ప్రస్తుత నివాసితులందరికీ పోలీసు ధృవీకరణ పూర్తయితేనే సేఫ్ స్టే బ్యాడ్జ్ యాక్టివ్ అవుతుంది. | |
 | `oc.comp.submit` | Submit | సమర్పించండి | |
 | `oc.comp.sent` | Sent for verification. | ధృవీకరణకు పంపబడింది. | |
 | `oc.comp.documents` | Licences and registrations | లైసెన్సులు మరియు రిజిస్ట్రేషన్లు | |
@@ -1268,6 +1276,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.comp.why.neverChecked` | No CCTV check yet. | ఇంకా CCTV తనిఖీ లేదు. | |
 | `oc.comp.why.overdue` | The last CCTV check is more than 7 days old. | చివరి CCTV తనిఖీ 7 రోజుల కంటే పాతది. | |
 | `oc.comp.why.notWorking` | {count} cameras not working. | {count} కెమెరాలు పనిచేయడం లేదు. | |
+| `oc.comp.why.police` | Police verification not done for {count} current residents. | {count} మంది ప్రస్తుత నివాసితులకు పోలీసు ధృవీకరణ పూర్తి కాలేదు. | |
+| `oc.comp.why.policeOne` | Police verification not done for 1 current resident. | 1 ప్రస్తుత నివాసికి పోలీసు ధృవీకరణ పూర్తి కాలేదు. | |
 | `oc.team.add` | Add a person | వ్యక్తిని జోడించండి | |
 | `oc.team.role` | Role | పాత్ర | |
 | `role.owner` | Owner | యజమాని | |
