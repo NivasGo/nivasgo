@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { en, formatDate, formatPaise, formatTime, hi, locales, t, te } from "../src";
+import { en, formatDate, formatPaise, formatPhone, formatTime, hi, locales, t, te } from "../src";
 import { renderReviewFile } from "../scripts/review-file";
 
 describe("wording table (docs/design/README.md)", () => {
@@ -102,6 +102,13 @@ describe("formats", () => {
     const d = new Date("2026-12-02T12:30:00Z"); // 6:00 PM IST
     expect(formatDate(d)).toBe("Wed, 2 Dec");
     expect(formatTime(d)).toBe("6:00 PM");
+  });
+  it("formats Indian mobile numbers as +91 XXXXX XXXXX", () => {
+    expect(formatPhone("+918361229660")).toBe("+91 83612 29660");
+    expect(formatPhone("8361229660")).toBe("+91 83612 29660");
+    expect(formatPhone("+91 83612 29660")).toBe("+91 83612 29660");
+    expect(formatPhone("08361229660")).toBe("+91 83612 29660");
+    expect(formatPhone("+4420123")).toBe("+4420123");
   });
 });
 

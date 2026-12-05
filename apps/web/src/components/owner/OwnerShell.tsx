@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { logoutAction } from "@/app/login/actions";
 import { LanguageMenu } from "@/components/LanguageMenu";
 import { Logo } from "@/components/Logo";
+import { OwnerTabs } from "@/components/owner/OwnerTabs";
 import { PropertySwitcher } from "@/components/owner/PropertySwitcher";
 import type { OwnerContext } from "@/lib/owner";
 
@@ -75,8 +76,17 @@ export function OwnerShell({
             <Logo height={26} />
             <span className="text-small text-ink-muted">{t(locale, "role.owner")}</span>
           </Link>
-          <span className="rounded-control lg:hidden">
+          {/* Phones and tablets: language and Log out sit in the header row, out of the way. */}
+          <span className="flex items-center lg:hidden">
             <LanguageMenu current={locale} label={t(locale, "language.switch")} />
+            <form action={logoutAction}>
+              <button
+                type="submit"
+                className="min-h-11 whitespace-nowrap rounded-chip px-2 text-small font-medium text-ink underline-offset-4 hover:bg-surface-subtle hover:underline"
+              >
+                {t(locale, "logout")}
+              </button>
+            </form>
           </span>
         </div>
         {ctx.properties.length > 0 && (
@@ -90,7 +100,7 @@ export function OwnerShell({
             label={t(locale, "oc.switchProperty")}
           />
         )}
-        <ul className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
+        <OwnerTabs>
           {items.map((n) => (
             <li key={n.id} className="shrink-0">
               <Link
@@ -111,9 +121,9 @@ export function OwnerShell({
               </Link>
             </li>
           ))}
-        </ul>
-        <div className="flex flex-col gap-2 lg:mt-auto">
-          <span className="hidden rounded-control lg:block">
+        </OwnerTabs>
+        <div className="hidden flex-col gap-2 lg:mt-auto lg:flex">
+          <span className="rounded-control">
             <LanguageMenu current={locale} label={t(locale, "language.switch")} />
           </span>
           <form action={logoutAction}>

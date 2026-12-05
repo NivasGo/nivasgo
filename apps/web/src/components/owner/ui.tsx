@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { InputHTMLAttributes, ReactNode } from "react";
 
 /** Small building blocks for owner console pages (tokens only). */
 export function PageHeader({
@@ -86,6 +86,28 @@ export const btn = {
 };
 
 export const input = "h-11 w-full rounded-control border border-line-input bg-surface px-3";
+
+/**
+ * An input with a fixed prefix ("+91") inside the field border, like the tenant login's mobile field
+ * (components/auth/fields.tsx). Put it inside a <label> for its name.
+ */
+export function PrefixedInput({
+  prefix,
+  ...props
+}: { prefix: string } & InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <span
+      className={`flex h-11 w-full items-stretch overflow-hidden rounded-control border border-line-input focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus ${
+        props.disabled ? "bg-surface-subtle" : "bg-surface"
+      }`}
+    >
+      <span className="flex items-center border-r border-line px-3 font-medium text-ink">
+        {prefix}
+      </span>
+      <input {...props} className="min-w-0 flex-1 bg-transparent px-3 text-ink outline-none" />
+    </span>
+  );
+}
 
 export function Alert({
   tone = "info",

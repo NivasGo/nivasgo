@@ -160,14 +160,7 @@ export default async function OwnerDashboard() {
               actions={<Link href="/owner/requests">{t(locale, "oc.viewAll")}</Link>}
             >
               {waiting.length === 0 ? (
-                <EmptyState
-                  text={t(locale, "owner.noRequests")}
-                  action={
-                    <Link href="/owner/listing" className={btn.secondary}>
-                      {t(locale, "oc.nav.listing")}
-                    </Link>
-                  }
-                />
+                <EmptyState text={t(locale, "owner.noRequests")} />
               ) : (
                 <ul className="flex flex-col divide-y divide-line">
                   {waiting.map((r) => (

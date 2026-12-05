@@ -167,6 +167,16 @@ export function formatClock(hhmm: string): string {
   return `${hour}:${String(m).padStart(2, "0")} ${suffix}`;
 }
 
+/**
+ * "+91 83612 29660" from an Indian mobile in E.164 ("+918361229660") or 10 digits. Anything else comes
+ * back unchanged (never throws on unexpected input).
+ */
+export function formatPhone(phone: string): string {
+  const digits = phone.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
+  if (!/^\d{10}$/.test(digits)) return phone;
+  return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+}
+
 /** Joins words with commas and "&" before the last ("a, b & c"). */
 export function listText(locale: Locale, items: string[]): string {
   if (items.length <= 1) return items.join("");
