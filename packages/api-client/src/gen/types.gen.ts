@@ -1152,6 +1152,50 @@ export type AuthorityResidentRow = {
 };
 
 /**
+ * AutopayIn
+ */
+export type AutopayIn = {
+    /**
+     * Method
+     */
+    method: 'off' | 'upi_autopay' | 'card';
+};
+
+/**
+ * BandOverrideIn
+ */
+export type BandOverrideIn = {
+    /**
+     * Band
+     *
+     * None clears the override (back to the bed count)
+     */
+    band: 'small' | 'medium' | 'large' | null;
+    /**
+     * Reason
+     */
+    reason?: string | null;
+};
+
+/**
+ * BandsIn
+ */
+export type BandsIn = {
+    /**
+     * Small Max
+     *
+     * Small: 0 to this many beds
+     */
+    small_max: number;
+    /**
+     * Medium Max
+     *
+     * Medium: up to this many; Large: above
+     */
+    medium_max: number;
+};
+
+/**
  * BedEdit
  */
 export type BedEdit = {
@@ -1253,6 +1297,74 @@ export type BedOut = {
      * Active
      */
     active: boolean;
+};
+
+/**
+ * BillingBand
+ */
+export type BillingBand = {
+    /**
+     * Key
+     */
+    key: 'small' | 'medium' | 'large';
+    /**
+     * Min Beds
+     */
+    min_beds: number;
+    /**
+     * Max Beds
+     */
+    max_beds: number | null;
+    /**
+     * Owners
+     *
+     * Owners in this category now (overrides included)
+     */
+    owners: number;
+};
+
+/**
+ * BillingPlan
+ */
+export type BillingPlan = {
+    /**
+     * Key
+     */
+    key: string;
+    /**
+     * Name En
+     */
+    name_en: string;
+    /**
+     * Name Te
+     */
+    name_te: string;
+    /**
+     * Monthly Paise
+     */
+    monthly_paise: number;
+    /**
+     * Annual Paise
+     */
+    annual_paise: number;
+    /**
+     * Active
+     */
+    active: boolean;
+    /**
+     * Sort
+     */
+    sort: number;
+    /**
+     * Owners
+     *
+     * Owners on this plan now
+     */
+    owners: number;
+    /**
+     * Updated At
+     */
+    updated_at: string;
 };
 
 /**
@@ -1417,6 +1529,30 @@ export type CctvState = {
      * Never checked, or last check more than 7 days ago
      */
     overdue: boolean;
+};
+
+/**
+ * CheckStep
+ */
+export type CheckStep = {
+    /**
+     * Code
+     *
+     * base | match | winner | stack | not_stackable | final | skip.<why>
+     */
+    code: string;
+    /**
+     * Rule Id
+     */
+    rule_id: string | null;
+    /**
+     * Rule Name
+     */
+    rule_name: string | null;
+    /**
+     * Price Paise
+     */
+    price_paise?: number | null;
 };
 
 /**
@@ -3583,6 +3719,84 @@ export type MoveOutIn = {
 };
 
 /**
+ * MyPlan
+ */
+export type MyPlan = {
+    /**
+     * Plan Key
+     */
+    plan_key: string;
+    /**
+     * Cycle
+     */
+    cycle: 'monthly' | 'annual';
+    /**
+     * Status
+     */
+    status: 'active' | 'grace';
+    /**
+     * Grace Until
+     */
+    grace_until: string | null;
+    /**
+     * Period Start
+     */
+    period_start: string | null;
+    /**
+     * Period End
+     */
+    period_end: string | null;
+    /**
+     * Price Paise
+     */
+    price_paise: number;
+    /**
+     * Total Paise
+     */
+    total_paise: number;
+    /**
+     * Free Until
+     */
+    free_until: string | null;
+    next_bill: NextBill | null;
+    /**
+     * Pending Plan Key
+     */
+    pending_plan_key: string | null;
+    /**
+     * Pending Cycle
+     */
+    pending_cycle: 'monthly' | 'annual' | null;
+    increase: PriceIncrease | null;
+    /**
+     * Autopay
+     */
+    autopay: 'off' | 'upi_autopay' | 'card';
+    /**
+     * Online Available
+     *
+     * False until a real subscription gateway is set up
+     */
+    online_available: boolean;
+    /**
+     * Beds
+     */
+    beds: number;
+    /**
+     * Band
+     */
+    band: 'small' | 'medium' | 'large';
+    /**
+     * Options
+     */
+    options: Array<PlanOption>;
+    /**
+     * Invoices
+     */
+    invoices: Array<SubscriptionInvoice>;
+};
+
+/**
  * MyReview
  */
 export type MyReview = {
@@ -3664,6 +3878,32 @@ export type NearbyPlace = {
      * Approximate, rounded to 100 m
      */
     distance_m: number;
+};
+
+/**
+ * NextBill
+ */
+export type NextBill = {
+    /**
+     * On
+     */
+    on: string;
+    /**
+     * Plan Key
+     */
+    plan_key: string;
+    /**
+     * Cycle
+     */
+    cycle: 'monthly' | 'annual';
+    /**
+     * Price Paise
+     */
+    price_paise: number;
+    /**
+     * Total Paise
+     */
+    total_paise: number;
 };
 
 /**
@@ -4052,6 +4292,52 @@ export type Overview = {
 };
 
 /**
+ * OwnerFactsOut
+ */
+export type OwnerFactsOut = {
+    /**
+     * Operator Id
+     */
+    operator_id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Joined On
+     */
+    joined_on: string;
+    /**
+     * Beds
+     */
+    beds: number;
+    /**
+     * Band
+     */
+    band: 'small' | 'medium' | 'large';
+    /**
+     * Band Overridden
+     */
+    band_overridden: boolean;
+    /**
+     * States
+     */
+    states: Array<string>;
+    /**
+     * City Slugs
+     */
+    city_slugs: Array<string>;
+    /**
+     * Localities
+     */
+    localities: Array<string>;
+    /**
+     * Property Types
+     */
+    property_types: Array<string>;
+};
+
+/**
  * OwnerRequest
  */
 export type OwnerRequest = {
@@ -4329,6 +4615,38 @@ export type OwnerTransitPoint = {
 };
 
 /**
+ * Page[PricingOwner]
+ */
+export type PagePricingOwner = {
+    /**
+     * Items
+     */
+    items: Array<PricingOwner>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
+};
+
+/**
+ * Page[PricingRule]
+ */
+export type PagePricingRule = {
+    /**
+     * Items
+     */
+    items: Array<PricingRule>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
+};
+
+/**
  * PaidBody
  */
 export type PaidBody = {
@@ -4382,6 +4700,16 @@ export type PasswordLoginIn = {
      * Client
      */
     client: 'web' | 'admin' | 'mobile';
+};
+
+/**
+ * PayIn
+ */
+export type PayIn = {
+    /**
+     * Method
+     */
+    method: 'upi' | 'card' | 'netbanking';
 };
 
 /**
@@ -5059,6 +5387,98 @@ export type PlaceShortcut = {
 };
 
 /**
+ * PlanChange
+ */
+export type PlanChange = {
+    /**
+     * Change
+     */
+    change: 'now' | 'next_bill' | 'cancelled_change' | 'same';
+    invoice: SubscriptionInvoice | null;
+    plan: MyPlan;
+};
+
+/**
+ * PlanChoiceIn
+ */
+export type PlanChoiceIn = {
+    /**
+     * Plan Key
+     */
+    plan_key: string;
+    /**
+     * Cycle
+     */
+    cycle?: 'monthly' | 'annual';
+    /**
+     * Promo Code
+     */
+    promo_code?: string | null;
+};
+
+/**
+ * PlanOption
+ */
+export type PlanOption = {
+    /**
+     * Plan Key
+     */
+    plan_key: string;
+    /**
+     * Name En
+     */
+    name_en: string;
+    /**
+     * Name Te
+     */
+    name_te: string;
+    /**
+     * Cycle
+     */
+    cycle: 'monthly' | 'annual';
+    /**
+     * List Paise
+     */
+    list_paise: number;
+    /**
+     * Price Paise
+     */
+    price_paise: number;
+    /**
+     * Total Paise
+     *
+     * With GST
+     */
+    total_paise: number;
+    /**
+     * Free Until
+     */
+    free_until: string | null;
+    /**
+     * Current
+     */
+    current: boolean;
+};
+
+/**
+ * PlanUpdateIn
+ */
+export type PlanUpdateIn = {
+    /**
+     * Monthly Paise
+     */
+    monthly_paise: number;
+    /**
+     * Annual Paise
+     */
+    annual_paise: number;
+    /**
+     * Active
+     */
+    active?: boolean;
+};
+
+/**
  * PlatformFee
  */
 export type PlatformFee = {
@@ -5108,6 +5528,293 @@ export type Preference = {
      * Enabled
      */
     enabled: boolean;
+};
+
+/**
+ * PreviewOwner
+ */
+export type PreviewOwner = {
+    /**
+     * Operator Id
+     */
+    operator_id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Plan Key
+     */
+    plan_key: string;
+    /**
+     * Cycle
+     */
+    cycle: 'monthly' | 'annual';
+    /**
+     * Before Paise
+     */
+    before_paise: number;
+    /**
+     * After Paise
+     */
+    after_paise: number;
+};
+
+/**
+ * PriceCheck
+ */
+export type PriceCheck = {
+    owner: OwnerFactsOut;
+    /**
+     * Plan Key
+     */
+    plan_key: string;
+    /**
+     * Cycle
+     */
+    cycle: 'monthly' | 'annual';
+    /**
+     * On
+     */
+    on: string;
+    /**
+     * List Paise
+     */
+    list_paise: number;
+    /**
+     * Price Paise
+     */
+    price_paise: number;
+    /**
+     * Gst Paise
+     */
+    gst_paise: number;
+    /**
+     * Total Paise
+     */
+    total_paise: number;
+    /**
+     * Free Until
+     */
+    free_until: string | null;
+    /**
+     * Steps
+     */
+    steps: Array<CheckStep>;
+};
+
+/**
+ * PriceCheckRequest
+ */
+export type PriceCheckRequest = {
+    /**
+     * Operator Id
+     */
+    operator_id: string;
+    /**
+     * Plan Key
+     */
+    plan_key: string;
+    /**
+     * Cycle
+     */
+    cycle?: 'monthly' | 'annual';
+    /**
+     * On
+     *
+     * Default: today (IST)
+     */
+    on?: string | null;
+    /**
+     * Promo Code
+     */
+    promo_code?: string | null;
+    /**
+     * With Draft Id
+     *
+     * Also consider this draft rule, as if active
+     */
+    with_draft_id?: string | null;
+};
+
+/**
+ * PriceIncrease
+ */
+export type PriceIncrease = {
+    /**
+     * From
+     */
+    from: string;
+    /**
+     * Price Paise
+     */
+    price_paise: number | null;
+};
+
+/**
+ * PricingOwner
+ */
+export type PricingOwner = {
+    /**
+     * Operator Id
+     */
+    operator_id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Beds
+     */
+    beds: number;
+    /**
+     * Band
+     */
+    band: 'small' | 'medium' | 'large';
+    /**
+     * Band Override
+     */
+    band_override: 'small' | 'medium' | 'large' | null;
+    /**
+     * Band Override Reason
+     */
+    band_override_reason: string | null;
+    /**
+     * Plan Key
+     */
+    plan_key: string;
+    /**
+     * Cycle
+     */
+    cycle: 'monthly' | 'annual';
+    /**
+     * Joined On
+     */
+    joined_on: string;
+    /**
+     * Cities
+     */
+    cities: Array<string>;
+};
+
+/**
+ * PricingRule
+ */
+export type PricingRule = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Status
+     */
+    status: 'draft' | 'active' | 'ended';
+    /**
+     * States
+     */
+    states: Array<string>;
+    /**
+     * City Slugs
+     */
+    city_slugs: Array<string>;
+    /**
+     * Locality Ids
+     */
+    locality_ids: Array<string>;
+    /**
+     * Bands
+     */
+    bands: Array<string>;
+    /**
+     * Property Types
+     */
+    property_types: Array<string>;
+    /**
+     * Operator Ids
+     */
+    operator_ids: Array<string>;
+    /**
+     * Plan Keys
+     */
+    plan_keys: Array<string>;
+    /**
+     * Effect
+     */
+    effect: 'set_price' | 'percent_off' | 'amount_off' | 'free';
+    /**
+     * Value
+     */
+    value: number | null;
+    /**
+     * Starts On
+     */
+    starts_on: string | null;
+    /**
+     * Ends On
+     */
+    ends_on: string | null;
+    /**
+     * First Days
+     */
+    first_days: number | null;
+    /**
+     * First Months
+     */
+    first_months: number | null;
+    /**
+     * Max Owners
+     */
+    max_owners: number | null;
+    /**
+     * Promo Code
+     */
+    promo_code: string | null;
+    /**
+     * Stackable
+     */
+    stackable: boolean;
+    /**
+     * Priority
+     */
+    priority: number;
+    /**
+     * Note
+     */
+    note: string | null;
+    /**
+     * Owners Counted
+     *
+     * Owners a bill has used this rule for (first-N limit)
+     */
+    owners_counted: number;
+    /**
+     * Created By Name
+     */
+    created_by_name: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Activated By Name
+     */
+    activated_by_name: string | null;
+    /**
+     * Activated At
+     */
+    activated_at: string | null;
+    /**
+     * Ended By Name
+     */
+    ended_by_name: string | null;
+    /**
+     * Ended At
+     */
+    ended_at: string | null;
 };
 
 /**
@@ -6674,6 +7381,136 @@ export type RoomType = {
 };
 
 /**
+ * RuleIn
+ */
+export type RuleIn = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * States
+     */
+    states?: Array<string>;
+    /**
+     * City Slugs
+     */
+    city_slugs?: Array<string>;
+    /**
+     * Locality Ids
+     */
+    locality_ids?: Array<string>;
+    /**
+     * Bands
+     */
+    bands?: Array<'small' | 'medium' | 'large'>;
+    /**
+     * Property Types
+     */
+    property_types?: Array<string>;
+    /**
+     * Operator Ids
+     */
+    operator_ids?: Array<string>;
+    /**
+     * Plan Keys
+     */
+    plan_keys: Array<string>;
+    /**
+     * Effect
+     */
+    effect: 'set_price' | 'percent_off' | 'amount_off' | 'free';
+    /**
+     * Value
+     *
+     * set_price / amount_off: paise per month; percent_off: 1-100; free: none
+     */
+    value?: number | null;
+    /**
+     * Starts On
+     */
+    starts_on?: string | null;
+    /**
+     * Ends On
+     */
+    ends_on?: string | null;
+    /**
+     * First Days
+     */
+    first_days?: number | null;
+    /**
+     * First Months
+     */
+    first_months?: number | null;
+    /**
+     * Max Owners
+     */
+    max_owners?: number | null;
+    /**
+     * Promo Code
+     */
+    promo_code?: string | null;
+    /**
+     * Stackable
+     */
+    stackable?: boolean;
+    /**
+     * Priority
+     */
+    priority?: number;
+    /**
+     * Note
+     */
+    note?: string | null;
+};
+
+/**
+ * RulePreview
+ */
+export type RulePreview = {
+    /**
+     * Rule Id
+     */
+    rule_id: string;
+    /**
+     * On
+     */
+    on: string;
+    /**
+     * Owners Matching
+     *
+     * Owners the rule's 'who' matches, on any plan
+     */
+    owners_matching: number;
+    /**
+     * Owners Affected
+     *
+     * Owners on a plan the rule changes whose price changes
+     */
+    owners_affected: number;
+    /**
+     * Monthly Before Paise
+     *
+     * Monthly revenue from those owners now (annual / 12), before GST
+     */
+    monthly_before_paise: number;
+    /**
+     * Monthly After Paise
+     */
+    monthly_after_paise: number;
+    /**
+     * Monthly Change Paise
+     */
+    monthly_change_paise: number;
+    /**
+     * Sample
+     *
+     * Up to 50 affected owners, biggest change first
+     */
+    sample: Array<PreviewOwner>;
+};
+
+/**
  * SafeStayBadge
  */
 export type SafeStayBadge = {
@@ -7188,6 +8025,84 @@ export type StaySummary = {
      * Deposit Paise
      */
     deposit_paise: number;
+};
+
+/**
+ * SubscriptionInvoice
+ */
+export type SubscriptionInvoice = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Number
+     */
+    number: string;
+    /**
+     * Plan Key
+     */
+    plan_key: string;
+    /**
+     * Cycle
+     */
+    cycle: 'monthly' | 'annual';
+    /**
+     * Period Start
+     */
+    period_start: string;
+    /**
+     * Period End
+     */
+    period_end: string;
+    /**
+     * List Paise
+     */
+    list_paise: number;
+    /**
+     * Discount Paise
+     */
+    discount_paise: number;
+    /**
+     * Taxable Paise
+     */
+    taxable_paise: number;
+    /**
+     * Cgst Paise
+     */
+    cgst_paise: number;
+    /**
+     * Sgst Paise
+     */
+    sgst_paise: number;
+    /**
+     * Igst Paise
+     */
+    igst_paise: number;
+    /**
+     * Total Paise
+     */
+    total_paise: number;
+    /**
+     * Issued At
+     */
+    issued_at: string;
+    /**
+     * Due On
+     */
+    due_on: string;
+    /**
+     * Status
+     */
+    status: 'due' | 'paid' | 'void';
+    /**
+     * Paid At
+     */
+    paid_at: string | null;
+    /**
+     * Void Reason
+     */
+    void_reason: string | null;
 };
 
 /**
@@ -20696,6 +21611,1180 @@ export type DeleteSavedPlaceResponses = {
 };
 
 export type DeleteSavedPlaceResponse = DeleteSavedPlaceResponses[keyof DeleteSavedPlaceResponses];
+
+export type ListBillingPlansData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/pricing/plans';
+};
+
+export type ListBillingPlansErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListBillingPlansError = ListBillingPlansErrors[keyof ListBillingPlansErrors];
+
+export type ListBillingPlansResponses = {
+    /**
+     * Response List Billing Plans
+     *
+     * Successful Response
+     */
+    200: Array<BillingPlan>;
+};
+
+export type ListBillingPlansResponse = ListBillingPlansResponses[keyof ListBillingPlansResponses];
+
+export type UpdateBillingPlanData = {
+    body: PlanUpdateIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Plan Key
+         */
+        plan_key: string;
+    };
+    query?: never;
+    url: '/v1/admin/pricing/plans/{plan_key}';
+};
+
+export type UpdateBillingPlanErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type UpdateBillingPlanError = UpdateBillingPlanErrors[keyof UpdateBillingPlanErrors];
+
+export type UpdateBillingPlanResponses = {
+    /**
+     * Successful Response
+     */
+    200: BillingPlan;
+};
+
+export type UpdateBillingPlanResponse = UpdateBillingPlanResponses[keyof UpdateBillingPlanResponses];
+
+export type ListBillingBandsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/pricing/bands';
+};
+
+export type ListBillingBandsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListBillingBandsError = ListBillingBandsErrors[keyof ListBillingBandsErrors];
+
+export type ListBillingBandsResponses = {
+    /**
+     * Response List Billing Bands
+     *
+     * Successful Response
+     */
+    200: Array<BillingBand>;
+};
+
+export type ListBillingBandsResponse = ListBillingBandsResponses[keyof ListBillingBandsResponses];
+
+export type UpdateBillingBandsData = {
+    body: BandsIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/pricing/bands';
+};
+
+export type UpdateBillingBandsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type UpdateBillingBandsError = UpdateBillingBandsErrors[keyof UpdateBillingBandsErrors];
+
+export type UpdateBillingBandsResponses = {
+    /**
+     * Response Update Billing Bands
+     *
+     * Successful Response
+     */
+    200: Array<BillingBand>;
+};
+
+export type UpdateBillingBandsResponse = UpdateBillingBandsResponses[keyof UpdateBillingBandsResponses];
+
+export type ListPricingOwnersData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Q
+         */
+        q?: string | null;
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/admin/pricing/owners';
+};
+
+export type ListPricingOwnersErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListPricingOwnersError = ListPricingOwnersErrors[keyof ListPricingOwnersErrors];
+
+export type ListPricingOwnersResponses = {
+    /**
+     * Successful Response
+     */
+    200: PagePricingOwner;
+};
+
+export type ListPricingOwnersResponse = ListPricingOwnersResponses[keyof ListPricingOwnersResponses];
+
+export type SetOwnerBandData = {
+    body: BandOverrideIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Operator Id
+         */
+        operator_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/pricing/owners/{operator_id}/band';
+};
+
+export type SetOwnerBandErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SetOwnerBandError = SetOwnerBandErrors[keyof SetOwnerBandErrors];
+
+export type SetOwnerBandResponses = {
+    /**
+     * Successful Response
+     */
+    200: PricingOwner;
+};
+
+export type SetOwnerBandResponse = SetOwnerBandResponses[keyof SetOwnerBandResponses];
+
+export type ListPricingRulesData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Status
+         */
+        status?: 'draft' | 'active' | 'ended' | null;
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/admin/pricing/rules';
+};
+
+export type ListPricingRulesErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListPricingRulesError = ListPricingRulesErrors[keyof ListPricingRulesErrors];
+
+export type ListPricingRulesResponses = {
+    /**
+     * Successful Response
+     */
+    200: PagePricingRule;
+};
+
+export type ListPricingRulesResponse = ListPricingRulesResponses[keyof ListPricingRulesResponses];
+
+export type CreatePricingRuleData = {
+    body: RuleIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/pricing/rules';
+};
+
+export type CreatePricingRuleErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type CreatePricingRuleError = CreatePricingRuleErrors[keyof CreatePricingRuleErrors];
+
+export type CreatePricingRuleResponses = {
+    /**
+     * Successful Response
+     */
+    201: PricingRule;
+};
+
+export type CreatePricingRuleResponse = CreatePricingRuleResponses[keyof CreatePricingRuleResponses];
+
+export type GetPricingRuleData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Rule Id
+         */
+        rule_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/pricing/rules/{rule_id}';
+};
+
+export type GetPricingRuleErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type GetPricingRuleError = GetPricingRuleErrors[keyof GetPricingRuleErrors];
+
+export type GetPricingRuleResponses = {
+    /**
+     * Successful Response
+     */
+    200: PricingRule;
+};
+
+export type GetPricingRuleResponse = GetPricingRuleResponses[keyof GetPricingRuleResponses];
+
+export type UpdatePricingRuleData = {
+    body: RuleIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Rule Id
+         */
+        rule_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/pricing/rules/{rule_id}';
+};
+
+export type UpdatePricingRuleErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type UpdatePricingRuleError = UpdatePricingRuleErrors[keyof UpdatePricingRuleErrors];
+
+export type UpdatePricingRuleResponses = {
+    /**
+     * Successful Response
+     */
+    200: PricingRule;
+};
+
+export type UpdatePricingRuleResponse = UpdatePricingRuleResponses[keyof UpdatePricingRuleResponses];
+
+export type ActivatePricingRuleData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Rule Id
+         */
+        rule_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/pricing/rules/{rule_id}/activate';
+};
+
+export type ActivatePricingRuleErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ActivatePricingRuleError = ActivatePricingRuleErrors[keyof ActivatePricingRuleErrors];
+
+export type ActivatePricingRuleResponses = {
+    /**
+     * Successful Response
+     */
+    200: PricingRule;
+};
+
+export type ActivatePricingRuleResponse = ActivatePricingRuleResponses[keyof ActivatePricingRuleResponses];
+
+export type EndPricingRuleData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Rule Id
+         */
+        rule_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/pricing/rules/{rule_id}/end';
+};
+
+export type EndPricingRuleErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type EndPricingRuleError = EndPricingRuleErrors[keyof EndPricingRuleErrors];
+
+export type EndPricingRuleResponses = {
+    /**
+     * Successful Response
+     */
+    200: PricingRule;
+};
+
+export type EndPricingRuleResponse = EndPricingRuleResponses[keyof EndPricingRuleResponses];
+
+export type PreviewPricingRuleData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Rule Id
+         */
+        rule_id: string;
+    };
+    query?: {
+        /**
+         * On
+         */
+        on?: string | null;
+    };
+    url: '/v1/admin/pricing/rules/{rule_id}/preview';
+};
+
+export type PreviewPricingRuleErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type PreviewPricingRuleError = PreviewPricingRuleErrors[keyof PreviewPricingRuleErrors];
+
+export type PreviewPricingRuleResponses = {
+    /**
+     * Successful Response
+     */
+    200: RulePreview;
+};
+
+export type PreviewPricingRuleResponse = PreviewPricingRuleResponses[keyof PreviewPricingRuleResponses];
+
+export type PriceCheckData = {
+    body: PriceCheckRequest;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/pricing/check';
+};
+
+export type PriceCheckErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type PriceCheckError = PriceCheckErrors[keyof PriceCheckErrors];
+
+export type PriceCheckResponses = {
+    /**
+     * Successful Response
+     */
+    200: PriceCheck;
+};
+
+export type PriceCheckResponse = PriceCheckResponses[keyof PriceCheckResponses];
+
+export type GetMyPlanData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/owner/plan';
+};
+
+export type GetMyPlanErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type GetMyPlanError = GetMyPlanErrors[keyof GetMyPlanErrors];
+
+export type GetMyPlanResponses = {
+    /**
+     * Successful Response
+     */
+    200: MyPlan;
+};
+
+export type GetMyPlanResponse = GetMyPlanResponses[keyof GetMyPlanResponses];
+
+export type ChooseMyPlanData = {
+    body: PlanChoiceIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/owner/plan';
+};
+
+export type ChooseMyPlanErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ChooseMyPlanError = ChooseMyPlanErrors[keyof ChooseMyPlanErrors];
+
+export type ChooseMyPlanResponses = {
+    /**
+     * Successful Response
+     */
+    200: PlanChange;
+};
+
+export type ChooseMyPlanResponse = ChooseMyPlanResponses[keyof ChooseMyPlanResponses];
+
+export type SetMyAutopayData = {
+    body: AutopayIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/owner/plan/autopay';
+};
+
+export type SetMyAutopayErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SetMyAutopayError = SetMyAutopayErrors[keyof SetMyAutopayErrors];
+
+export type SetMyAutopayResponses = {
+    /**
+     * Successful Response
+     */
+    200: MyPlan;
+};
+
+export type SetMyAutopayResponse = SetMyAutopayResponses[keyof SetMyAutopayResponses];
+
+export type PayMyInvoiceData = {
+    body: PayIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Invoice Id
+         */
+        invoice_id: string;
+    };
+    query?: never;
+    url: '/v1/owner/plan/invoices/{invoice_id}/pay';
+};
+
+export type PayMyInvoiceErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type PayMyInvoiceError = PayMyInvoiceErrors[keyof PayMyInvoiceErrors];
+
+export type PayMyInvoiceResponses = {
+    /**
+     * Successful Response
+     */
+    200: MyPlan;
+};
+
+export type PayMyInvoiceResponse = PayMyInvoiceResponses[keyof PayMyInvoiceResponses];
+
+export type MyInvoicePdfData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Invoice Id
+         */
+        invoice_id: string;
+    };
+    query?: {
+        /**
+         * Language
+         */
+        language?: 'en' | 'te';
+    };
+    url: '/v1/owner/plan/invoices/{invoice_id}/invoice.pdf';
+};
+
+export type MyInvoicePdfErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type MyInvoicePdfError = MyInvoicePdfErrors[keyof MyInvoicePdfErrors];
+
+export type MyInvoicePdfResponses = {
+    /**
+     * GST tax invoice, PDF
+     */
+    200: Blob | File;
+};
+
+export type MyInvoicePdfResponse = MyInvoicePdfResponses[keyof MyInvoicePdfResponses];
 
 export type HealthData = {
     body?: never;

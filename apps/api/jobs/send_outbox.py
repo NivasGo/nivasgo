@@ -14,7 +14,7 @@ from collections.abc import Callable
 import psycopg
 from psycopg.rows import dict_row
 
-from app import authority, ops
+from app import authority, billing, ops
 from app.config import require_startup_settings, settings
 from app.logging_setup import configure_logging
 from app.notifications.adapters import build_adapters
@@ -31,6 +31,12 @@ APPLICATION_NAME = "nivasgo-worker"  # shows in pg_stat_activity, so connection 
 def _transparency(conn: psycopg.Connection) -> None:
     if month := authority.publish_transparency(conn):  # on the 1st: last month's report
         log.info("transparency report published for %s", month)
+
+
+def _billing(conn: psycopg.Connection) -> None:
+    counts = billing.run_daily(conn)  # renewals, grace -> Free, free-period and price-increase notices
+    if counts:
+        log.info("owner billing: %s", counts)
 
 
 def _reconcile(conn: psycopg.Connection) -> None:
@@ -51,6 +57,7 @@ PERIODIC: list[tuple[str, int, Callable[[psycopg.Connection], object]]] = [
     ("waitlist_expiry", 300, waitlist.expire_waitlist),
     ("cleanup", 600, cleanup.run),  # expired codes, tokens, rate-limit rows; retention deletes
     ("transparency_report", 600, _transparency),  # published once, on the 1st
+    ("owner_billing", 3600, _billing),  # owner plans (docs/adr/0035); idempotent per day
 ]
 
 

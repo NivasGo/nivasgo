@@ -531,6 +531,56 @@ for _lang, _body in (("en", INTEGRATION_TEST_EN), ("te", INTEGRATION_TEST_TE)):
     ]
 
 
+# --- owner plans (docs/adr/0035): to the owner by email (verified) and in the app. Telugu as one line each.
+BILLING = {
+    "billing.free_ending": (
+        ("plan", "date", "amount", "link"),
+        "Your free {plan} period on NivasGo ends on {date}. After that the plan is {amount} (incl. GST). Change or keep it: {link}",
+        "NivasGoలో మీ ఉచిత {plan} కాలం {date}న ముగుస్తుంది. ఆ తర్వాత ప్లాన్ ధర {amount} (GSTతో కలిపి). మార్చుకోండి లేదా కొనసాగించండి: {link}",
+        "Your free period ends {date}", "మీ ఉచిత కాలం {date}న ముగుస్తుంది"),
+    "billing.price_increase": (
+        ("plan", "old", "new", "date", "link"),
+        "Notice: your NivasGo {plan} plan will cost {new} instead of {old} (before GST) from your bill on {date}. Until then nothing changes. See or change your plan: {link}",
+        "నోటీసు: {date}న మీ బిల్లు నుండి NivasGo {plan} ప్లాన్ ధర {old} బదులు {new} (GST కాకుండా) అవుతుంది. అప్పటివరకు ఏమీ మారదు. మీ ప్లాన్ చూడండి లేదా మార్చండి: {link}",
+        "Your plan price changes on {date}", "{date}న మీ ప్లాన్ ధర మారుతుంది"),
+    "billing.invoice_due": (
+        ("number", "amount", "date", "link"),
+        "NivasGo bill {number} for {amount} is due. Please pay by {date}; after that your account moves to the Free plan (your listings and residents stay). Pay: {link}",
+        "NivasGo బిల్లు {number} మొత్తం {amount} చెల్లించాలి. దయచేసి {date}లోపు చెల్లించండి; ఆ తర్వాత మీ ఖాతా ఉచిత ప్లాన్‌కు మారుతుంది (మీ లిస్టింగ్‌లు, నివాసితులు అలాగే ఉంటారు). చెల్లించండి: {link}",
+        "Bill {number} is due", "బిల్లు {number} చెల్లించాలి"),
+    "billing.moved_to_free": (
+        ("plan", "link"),
+        "Your NivasGo {plan} bill was not paid, so your account is now on the Free plan. Your listings, residents and records are all still there. Choose a plan again any time: {link}",
+        "మీ NivasGo {plan} బిల్లు చెల్లించనందున మీ ఖాతా ఇప్పుడు ఉచిత ప్లాన్‌లో ఉంది. మీ లిస్టింగ్‌లు, నివాసితులు, రికార్డులు అన్నీ అలాగే ఉన్నాయి. ఎప్పుడైనా మళ్లీ ప్లాన్ ఎంచుకోండి: {link}",
+        "Your account is on the Free plan", "మీ ఖాతా ఉచిత ప్లాన్‌లో ఉంది"),
+    "billing.paid": (
+        ("number", "amount", "link"),
+        "NivasGo: {amount} received for bill {number}. Thank you. Your GST invoice: {link}",
+        "NivasGo: బిల్లు {number} కోసం {amount} అందింది. ధన్యవాదాలు. మీ GST ఇన్వాయిస్: {link}",
+        "Payment received for {number}", "{number} కోసం చెల్లింపు అందింది"),
+}
+# In the app: generic text; the link opens Plan & billing.
+BILLING_PUSH = {
+    "billing.free_ending": ("Your free period is ending soon. Open Plan & billing to keep or change your plan.",
+                            "మీ ఉచిత కాలం త్వరలో ముగుస్తుంది. మీ ప్లాన్ కొనసాగించడానికి లేదా మార్చడానికి ప్లాన్ & బిల్లింగ్ తెరవండి."),
+    "billing.price_increase": ("Your plan price is changing. Open Plan & billing to see when and by how much.",
+                               "మీ ప్లాన్ ధర మారుతోంది. ఎప్పుడు, ఎంత అనేది చూడటానికి ప్లాన్ & బిల్లింగ్ తెరవండి."),
+    "billing.invoice_due": ("A NivasGo bill is due. Open Plan & billing to pay it.",
+                            "NivasGo బిల్లు చెల్లించాలి. చెల్లించడానికి ప్లాన్ & బిల్లింగ్ తెరవండి."),
+    "billing.moved_to_free": ("Your account is now on the Free plan. Your listings and residents are all still there.",
+                              "మీ ఖాతా ఇప్పుడు ఉచిత ప్లాన్‌లో ఉంది. మీ లిస్టింగ్‌లు, నివాసితులు అన్నీ అలాగే ఉన్నాయి."),
+    "billing.paid": ("Payment received. Your GST invoice is in Plan & billing.",
+                     "చెల్లింపు అందింది. మీ GST ఇన్వాయిస్ ప్లాన్ & బిల్లింగ్‌లో ఉంది."),
+}
+for _event, (_vars, _en, _te, _subj_en, _subj_te) in BILLING.items():
+    for _lang, _body, _subj, _push in (("en", _en, _subj_en, BILLING_PUSH[_event][0]),
+                                       ("te", _te, _subj_te, BILLING_PUSH[_event][1])):
+        CATALOG += [
+            TemplateDef(_event, "email_ses", _lang, _body, "payments", _vars, subject=f"NivasGo: {_subj}"),
+            TemplateDef(_event, "push_expo", _lang, _push, "payments", ("link",), subject=PUSH_TITLE),
+        ]
+
+
 def _overrides() -> dict[str, str]:
     raw = os.getenv("NOTIFICATION_PROVIDER_IDS", "")
     return json.loads(raw) if raw else {}

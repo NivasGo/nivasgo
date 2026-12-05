@@ -230,6 +230,16 @@ class Settings:
     booking_refund_on_tenant_cancel: str = field(
         default_factory=lambda: _env("BOOKING_REFUND_ON_TENANT_CANCEL", "full"))
 
+    # --- owner plans and NivasGo's GST invoices (docs/adr/0035) ----------------------------------------
+    # NivasGo's own GSTIN and state (place of supply decides CGST+SGST or IGST). Empty GSTIN: the invoice
+    # says "GSTIN: applied for" (local and QA). SAC for the subscription service: confirm with the CA.
+    nivasgo_gstin: str = field(default_factory=lambda: _env("NIVASGO_GSTIN"))
+    nivasgo_gst_state: str = field(default_factory=lambda: _env("NIVASGO_GST_STATE", "Telangana"))
+    nivasgo_legal_name: str = field(default_factory=lambda: _env("NIVASGO_LEGAL_NAME", "NivasGo"))
+    subscription_sac: str = field(default_factory=lambda: _env("SUBSCRIPTION_SAC", "998315"))
+    subscription_gst_bps: int = field(default_factory=lambda: _int("SUBSCRIPTION_GST_BPS", 1800))
+    subscription_grace_days: int = field(default_factory=lambda: _int("SUBSCRIPTION_GRACE_DAYS", 7))
+
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"

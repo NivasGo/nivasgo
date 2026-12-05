@@ -204,6 +204,7 @@ def access(client, db, world, girls_pg, zone):  # noqa: F811
     place = db.execute("""INSERT INTO saved_places (user_id, city_slug, label, lat, lng)
                           VALUES (%s, 'hyderabad', 'Office', 17.44, 78.38) RETURNING id""",
                        (tenant_a["id"],)).fetchone()[0]
+    invoice = client.post("/v1/owner/plan", headers=h, json={"plan_key": "basic"}).json()["invoice"]["id"]
     request = ask(client, zone["officer_a"], property_id=pid)
     assert request.status_code == 201, request.text
     other_operator = db.execute("SELECT operator_id FROM role_grants WHERE user_id = %s",
@@ -214,7 +215,7 @@ def access(client, db, world, girls_pg, zone):  # noqa: F811
                    "bed_id": girls_pg["r101"]["beds"][0]["id"], "booking_id": booking.json()["id"],
                    "visit_id": visit.json()["id"], "entry_id": entry, "photo_id": photo,
                    "review_id": review.json()["id"], "challenge_id": challenge.json()["challenge_id"],
-                   "grant_id": grant},
+                   "grant_id": grant, "invoice_id": invoice},
         SELF: {"booking_id": booking.json()["id"], "visit_id": visit.json()["id"],
                "review_id": review.json()["id"], "entry_id": waitlist_entry, "place_id": place},
         AUTHORITY: {"request_id": request.json()["id"]},

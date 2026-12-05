@@ -149,6 +149,43 @@ def reset(conn: psycopg.Connection) -> None:
     conn.execute("TRUNCATE " + ", ".join(tables) + " RESTART IDENTITY CASCADE")
     conn.execute("INSERT INTO platform_fee_settings DEFAULT VALUES")  # the one settings row (fee off)
     ensure_flag_defaults(conn)
+    seed_pricing(conn)
+
+
+# Owner pricing (docs/adr/0035): the plans and categories migration 040 made, and Srini's three launch rules
+# (2026-12-05). Active locally so the owner page shows them; production starts with none (rules are made in
+# the admin console, as drafts, and activated after their "What changes" preview).
+PRICING_RULES = [
+    {"name": "Hyderabad Small ₹149", "city_slugs": ["hyderabad"], "bands": ["small"], "plan_keys": ["basic"],
+     "effect": "set_price", "value": 14900, "note": "Launch offer for small places in Hyderabad (seed)"},
+    {"name": "Vijayawada: first 3 months free", "city_slugs": ["vijayawada"],
+     "plan_keys": ["basic", "standard", "pro"], "effect": "free", "first_months": 3,
+     "note": "Launch offer for Vijayawada owners, from the day they join (seed)"},
+    {"name": "Medium ₹149 for 2027 Q1", "bands": ["medium"], "plan_keys": ["basic"], "effect": "set_price",
+     "value": 14900, "starts_on": "2027-01-01", "ends_on": "2027-03-31", "note": "January to March 2027 (seed)"},
+]
+
+
+def seed_pricing(conn: psycopg.Connection) -> None:
+    """Idempotent: plans and categories if missing; each launch rule once (by name), active."""
+    conn.execute("""INSERT INTO billing_plans (key, name_en, name_te, monthly_paise, annual_paise, sort) VALUES
+                      ('free', 'Free', 'ఉచితం', 0, 0, 10), ('basic', 'Basic', 'బేసిక్', 19900, 199000, 20),
+                      ('standard', 'Standard', 'స్టాండర్డ్', 39900, 399000, 30), ('pro', 'Pro', 'ప్రో', 79900, 799000, 40)
+                    ON CONFLICT (key) DO NOTHING""")
+    if not conn.execute("SELECT 1 FROM billing_bands LIMIT 1").fetchone():
+        conn.execute("""INSERT INTO billing_bands (key, min_beds, max_beds, sort)
+                        VALUES ('small', 0, 20, 10), ('medium', 21, 60, 20), ('large', 61, NULL, 30)""")
+    conn.execute("INSERT INTO operator_billing (operator_id) SELECT id FROM operators ON CONFLICT DO NOTHING")
+    for rule in PRICING_RULES:
+        if conn.execute("SELECT 1 FROM pricing_rules WHERE name = %s", (rule["name"],)).fetchone():
+            continue
+        cols = {"states": [], "city_slugs": [], "bands": [], "starts_on": None, "ends_on": None,
+                "first_months": None, "value": None} | rule
+        conn.execute(
+            """INSERT INTO pricing_rules (name, status, states, city_slugs, bands, plan_keys, effect, value, starts_on,
+                   ends_on, first_months, note, activated_at)
+               VALUES (%(name)s, 'active', %(states)s, %(city_slugs)s, %(bands)s, %(plan_keys)s, %(effect)s, %(value)s,
+                   %(starts_on)s, %(ends_on)s, %(first_months)s, %(note)s, now())""", cols)
 
 
 def acting_as(conn, user_id) -> CurrentUser:
@@ -482,6 +519,8 @@ def main() -> None:
         if a.reset:
             reset(conn)
         sync_templates(conn)  # notification templates (placeholder provider IDs; see catalog.py)
+        seed_pricing(conn)  # plans, categories and the launch rules (idempotent)
+        conn.commit()
         if not a.reset and conn.execute("SELECT 1 FROM operators LIMIT 1").fetchone():
             print("seed: data already present, nothing to do (use --reset to start over)")
             return

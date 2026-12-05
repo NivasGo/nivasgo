@@ -17,7 +17,7 @@ EXPECTED = {
               "residents.read", "residents.manage", "ledger.read", "ledger.write", "ledger.reverse",
               "billing.run", "bookings.manage", "bookings.mark_paid", "compliance.read", "compliance.record",
               "compliance.manage", "dashboard.read", "reports.read", "reviews.read", "reviews.reply",
-              "team.manage"},
+              "team.manage", "plan.read", "plan.manage"},  # plan.*: the operator's own NivasGo plan (ADR 0035)
     "warden": {"properties.read", "properties.manage", "residents.read", "residents.manage", "ledger.read",
                "ledger.write", "bookings.manage", "compliance.read", "compliance.record", "dashboard.read",
                "reviews.read"},
@@ -28,12 +28,12 @@ EXPECTED = {
                        "payments.refund", "payouts.configure", "photos.moderate", "reviews.moderate",
                        "listings.moderate", "compliance.verify", "platform_fee.set", "integrations.manage",
                        "flags.set", "audit.read", "users.manage", "users.export", "data_requests.close",
-                       "authority.admin", "authority.approve", "team.manage"},
+                       "authority.admin", "authority.approve", "team.manage", "pricing.read", "pricing.manage"},
     "support": {"platform.overview", "bookings.support", "bookings.cancel", "disputes.resolve", "templates.read",
                 "users.read",
                 "data_requests.manage", "files.review", "support_tickets.manage"},
     "finance": {"platform.overview", "bookings.support", "finance.read", "finance.reconcile", "payments.refund",
-                "payouts.configure"},
+                "payouts.configure", "pricing.read"},  # finance sees pricing; only platform_admin changes it
     "moderator": {"platform.overview", "photos.moderate", "reviews.moderate", "listings.moderate", "files.review"},
     "authority_user": {"authority.read", "authority.request", "authority.residents"},
 }
