@@ -206,7 +206,8 @@ def create_payment_link(stay_id: UUID, body: PayLinkIn, user: CurrentUser = Depe
     link, url = pay.create_link(conn, stay_id=stay_id, purpose=body.purpose, amount_paise=amount, actor_id=user.id)
     if body.send:
         first = info["full_name"].split(" ")[0]
-        notify(conn, event_key="rent.payment_link", channels=["sms_dlt", "whatsapp"], language=info["language"],
+        event = "rent.payment_link" if body.purpose == "rent" else "deposit.payment_link"
+        notify(conn, event_key=event, channels=["sms_dlt", "whatsapp"], language=info["language"],
                variables={"name": first, "property": info["property"], "amount": rupees(amount), "link": url},
                to_phone=info["phone"], dedupe_key=f"pay-link:{link['id']}")
     audit(conn, user.id, "payment_link.create", "stay", str(stay_id),

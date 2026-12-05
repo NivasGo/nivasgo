@@ -1,4 +1,4 @@
-import { ADMIN_SESSION, apiUrl, currentUser } from "@nivasgo/web-session";
+import { ADMIN_SESSION, apiHeaders, apiUrl, currentUser } from "@nivasgo/web-session";
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 
@@ -13,7 +13,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   }
   const token = (await cookies()).get(ADMIN_SESSION.accessCookie)?.value;
   const r = await fetch(`${apiUrl()}/v1/admin/users/${id}/export?request_id=${request}`, {
-    headers: { Authorization: `Bearer ${token}` },
+    headers: apiHeaders({ Authorization: `Bearer ${token}` }),
     cache: "no-store",
   });
   if (!r.ok || !r.body) {

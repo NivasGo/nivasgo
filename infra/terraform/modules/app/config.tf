@@ -9,7 +9,7 @@ locals {
   # id => env var name, whether every API-image task needs it (core), and which tasks get it.
   #   consumers: "app" = api, worker, jobs and migrate (the startup check needs the same settings
   #   everywhere); "api", "worker" (worker + jobs), "migrate" = only those; "next" = web and admin;
-  #   "none" = stored, not injected.
+  #   "all" = every task (api image and web/admin); "none" = stored, not injected.
   secret_catalog = {
     "database-url-api"          = { env = "DATABASE_URL", core = true, consumers = "api", note = "postgresql://nivasgo_api_login:...@<rds>/nivasgo?sslmode=require" }
     "database-url-worker"       = { env = "DATABASE_URL", core = true, consumers = "worker", note = "postgresql://nivasgo_worker_login:...@<rds>/nivasgo?sslmode=require" }
@@ -35,7 +35,7 @@ locals {
     "razorpay-webhook-secret"   = { env = "RAZORPAY_WEBHOOK_SECRET", core = false, consumers = "app", note = "PAYMENTS_PROVIDER=razorpay" }
     "cashfree-secret-key"       = { env = "CASHFREE_SECRET_KEY", core = false, consumers = "app", note = "PAYMENTS_PROVIDER=cashfree" }
     "payments-simulated-secret" = { env = "PAYMENTS_SIMULATED_SECRET", core = false, consumers = "app", note = "staging with ALLOW_SIMULATED_PAYMENTS only; never production" }
-    "origin-shared-secret"      = { env = "ORIGIN_SHARED_SECRET", core = true, consumers = "next", note = "48+ random chars; the same value as the Cloudflare Transform Rule (edge module, origin_shared_secret)" }
+    "origin-shared-secret"      = { env = "ORIGIN_SHARED_SECRET", core = true, consumers = "all", note = "48+ random chars; the same value as the Cloudflare Transform Rule (edge module, origin_shared_secret). The API checks it too (app/origin.py), and web/admin send it on their API calls" }
   }
 
   injected_secret_ids = toset([
@@ -46,11 +46,11 @@ locals {
   # Env var => secret ARN, per task kind.
   app_secret_env = {
     for id in local.injected_secret_ids : local.secret_catalog[id].env => aws_secretsmanager_secret.this[id].arn
-    if local.secret_catalog[id].consumers == "app"
+    if contains(["app", "all"], local.secret_catalog[id].consumers)
   }
   next_secret_env = {
     for id in local.injected_secret_ids : local.secret_catalog[id].env => aws_secretsmanager_secret.this[id].arn
-    if local.secret_catalog[id].consumers == "next"
+    if contains(["next", "all"], local.secret_catalog[id].consumers)
   }
 
   # --- SSM settings ---------------------------------------------------------------------------------

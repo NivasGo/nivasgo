@@ -20,6 +20,9 @@ name: nivasgo-local
 
 x-api-env: &api-env
   APP_ENV: development
+  # Authenticator off for hand-verification (admin shows "Authenticator off (QA)"). To walk the TOTP path:
+  #   $env:NIVASGO_LOCAL_TOTP_REQUIRED = "true"; pnpm local:up
+  TOTP_REQUIRED: ${NIVASGO_LOCAL_TOTP_REQUIRED:-false}
   # Local web/admin reach the API through Docker's gateway; X-Forwarded-For is believed only from there.
   TRUSTED_PROXY_CIDRS: "127.0.0.0/8,::1/128,172.16.0.0/12,192.168.0.0/16"
   DATABASE_URL: postgresql://postgres:postgres@postgres:5432/nivasgo
@@ -80,7 +83,11 @@ services:
 
   api:
     <<: *api-image
-    environment: *api-env
+    environment:
+      <<: *api-env
+      # As on Railway behind Cloudflare: when CI's ci-railway job sets it, the API answers 403 without
+      # X-Origin-Auth (apps/api/app/origin.py); web/admin send it on their own calls. Empty locally (no check).
+      ORIGIN_SHARED_SECRET: ${ORIGIN_SHARED_SECRET:-}
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
     ports: ["${NIVASGO_LOCAL_API_PORT:-8200}:8000"]
     depends_on:

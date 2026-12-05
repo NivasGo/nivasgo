@@ -32,6 +32,19 @@ export function apiUrl(): string {
   return process.env.API_URL ?? "http://localhost:8000";
 }
 
+/**
+ * Headers for every call this server makes to the API. Behind Cloudflare the API answers 403 to a request
+ * without X-Origin-Auth (apps/api/app/origin.py), so our own server-side calls carry the same secret
+ * Cloudflare adds. Server-only: the secret never reaches a browser.
+ */
+export function apiHeaders(
+  extra: Record<string, string> = {},
+  env: Record<string, string | undefined> = process.env,
+): Record<string, string> {
+  const secret = env.ORIGIN_SHARED_SECRET;
+  return { ...(secret ? { "x-origin-auth": secret } : {}), ...extra };
+}
+
 /** Secure cookies by default; COOKIE_SECURE=false only for plain-http setups other than localhost. */
 export function cookieOptions(config: SessionConfig, expiresAt: string | Date) {
   const expires = new Date(expiresAt);
