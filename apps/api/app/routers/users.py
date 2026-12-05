@@ -155,6 +155,14 @@ def set_my_password(body: PasswordIn, request: Request, user: CurrentUser = Depe
     return build_me(conn, user.id, user.session_id)
 
 
+@router.post("/me/password-prompt/dismiss", response_model=Me)
+def dismiss_password_prompt(user: CurrentUser = Depends(require_authenticated),
+                            conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """"Not now" on "Set a password to log in faster": hidden for 7 days, then asked again."""
+    accounts.dismiss_password_prompt(conn, user.id)
+    return build_me(conn, user.id, user.session_id)
+
+
 # --- "Confirm it's you" (step-up re-authentication, app/security/reauth.py) -----------------------
 
 @router.post("/me/reauth/code", status_code=202, response_model=OtpRequested)

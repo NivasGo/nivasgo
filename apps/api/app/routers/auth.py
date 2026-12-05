@@ -91,7 +91,8 @@ class Profile(BaseModel):
     name: str = Field(min_length=2, max_length=80)
     email: str | None = _email_field("Saved unverified; a code and link are sent to it")
     password: str | None = Field(default=None, min_length=1, max_length=256,
-                                 description="Sign-up: required when an email is given (email login)")
+                                 description="Sign-up: logs in with the mobile (or the email) from then on. "
+                                 "Required when an email is given; owners always give one, tenants may skip")
     purpose: Literal["signup", "guest"] = Field(default="signup", description="Guests give no password")
 
 
@@ -131,7 +132,9 @@ class Me(BaseModel):
     name: str | None
     email: str | None = Field(description="Verified, or waiting for verification (see email_verified)")
     email_verified: bool
-    has_password: bool = Field(description="Email login is possible once the email is verified too")
+    has_password: bool = Field(description="Mobile + password login works (email + password too once verified)")
+    password_prompt: bool = Field(default=False, description="Show \"Set a password to log in faster\": no "
+                                  "password yet and not dismissed in the last 7 days")
     language: Language
     grants: list[GrantOut]
     mfa: MfaState
@@ -168,7 +171,7 @@ class FinishIn(BaseModel):
     accept_terms: bool = Field(description="Must be true: accepts the current terms of use and privacy notice")
     email: str | None = _email_field("Optional (owners give one); a code and link are sent to it")
     password: str | None = Field(default=None, min_length=1, max_length=256,
-                                 description="Required with an email (email login)")
+                                 description="Mobile (and email) login from then on. Required with an email")
 
 
 class LinkIn(BaseModel):
@@ -179,14 +182,35 @@ class LinkResult(BaseModel):
     status: Literal["verified"]
 
 
-class PasswordLoginIn(BaseModel):
-    email: str = Field(pattern=EMAIL_PATTERN, max_length=254)
+class PasswordLoginIn(_OneIdentifier):
+    """Mobile + password (the Mobile tab) or a verified email + password (the Email tab)."""
+
     password: str = Password
     client: Client
 
 
-class ForgotIn(BaseModel):
-    email: str = Field(pattern=EMAIL_PATTERN, max_length=254)
+class ForgotIn(_OneIdentifier):
+    """Email: a reset link. Mobile: a reset code to that mobile (then POST /auth/password/reset-code)."""
+
+    language: Language = "en"
+
+
+class ResetCodeIn(BaseModel):
+    phone: str = Phone
+    code: str = Field(pattern=r"^\d{6}$")
+    password: str = Password
+    client: Literal["web", "mobile"]
+
+
+class PasswordTicket(BaseModel):
+    ticket: str | None = Field(description="Valid 15 minutes, once; None if the account already has a password. "
+                               "Never log it; the web keeps it in an httpOnly cookie")
+    expires_at: datetime | None
+
+
+class TicketPasswordIn(BaseModel):
+    ticket: str = Field(min_length=20, max_length=100)
+    password: str = Password
 
 
 class ResetIn(BaseModel):
@@ -195,7 +219,7 @@ class ResetIn(BaseModel):
 
 
 class Done(BaseModel):
-    status: Literal["sent", "reset"]
+    status: Literal["sent", "reset", "set", "dismissed"]
 
 
 class RefreshIn(BaseModel):
@@ -227,12 +251,15 @@ class TotpConfirmed(BaseModel):
 
 def build_me(conn: psycopg.Connection, user_id, session_id) -> Me:
     u = conn.execute("""SELECT id, phone, name, email, email_verified_at, password_hash IS NOT NULL AS has_password,
-                                language FROM users WHERE id = %s""", (user_id,)).fetchone()
+                                language, password_hash IS NULL AND (password_prompt_dismissed_at IS NULL
+                                    OR password_prompt_dismissed_at < now() - make_interval(days => %s)) AS prompt
+                           FROM users WHERE id = %s""", (accounts.PASSWORD_PROMPT_DAYS, user_id)).fetchone()
     s = conn.execute("SELECT client, totp_verified_at FROM auth_sessions WHERE id = %s", (session_id,)).fetchone()
     grants = load_grants(conn, user_id)
     return Me(
         id=str(u["id"]), phone=u["phone"], name=u["name"], email=u["email"],
         email_verified=u["email_verified_at"] is not None, has_password=u["has_password"], language=u["language"],
+        password_prompt=u["prompt"],
         session_id=str(session_id),
         client=s["client"],
         grants=[GrantOut(id=str(g.id), role=g.role, operator_id=str(g.operator_id) if g.operator_id else None,
@@ -371,19 +398,23 @@ def verify_email_link(body: LinkIn, request: Request,
 @router.post("/password/login", response_model=AuthResult)
 def password_login(body: PasswordLoginIn, request: Request, x_device_id: str | None = DeviceId,
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Email + password (a verified email with a password set). Anything wrong is the same 401
-    `login_failed` ("Email or password is incorrect") with the same timing. After 5 failures for an email,
-    a 15-minute cool-down (no permanent lockout); the account's owner is told by email. Platform and
-    authority roles still need TOTP afterwards."""
-    user = accounts.login_with_password(conn, body.email, body.password, client_ip(request))
+    """Mobile + password, or a verified email + password. Anything wrong is the same 401 `login_failed`
+    ("Mobile number or password is incorrect" / "Email or password is incorrect") with the same timing.
+    Rate-limited per IP and per number/email; after 5 failures, a 15-minute cool-down (no permanent lockout).
+    No SMS is sent. Platform and authority roles still need TOTP afterwards."""
+    user = accounts.login_with_password(conn, body.ident, body.password, client_ip(request))
     return _start(conn, user, body.client, x_device_id)
 
 
 @router.post("/password/forgot", status_code=202, response_model=Done)
 def forgot_password(body: ForgotIn, request: Request, conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Always "If there's an account, we've sent a link". The link (single use, 30 minutes) goes only to a
-    verified email of an account."""
-    accounts.start_password_reset(conn, body.email, client_ip(request))
+    """Always the same answer. Email: a link (single use, 30 minutes) goes only to a verified email of an
+    account. Mobile: a 6-digit reset code goes only to the mobile of an account; then
+    POST /auth/password/reset-code."""
+    if body.email:
+        accounts.start_password_reset(conn, body.email, client_ip(request))
+    else:
+        accounts.start_phone_reset(conn, body.phone, client_ip(request), body.language)
     return Done(status="sent")
 
 
@@ -392,6 +423,33 @@ def reset_password(body: ResetIn, request: Request, conn: psycopg.Connection = D
     """Sets a new password from a reset link. Every session ends; the person is told by email and SMS."""
     accounts.use_password_reset(conn, body.token, body.password, client_ip(request))
     return Done(status="reset")
+
+
+@router.post("/password/reset-code", response_model=AuthResult)
+def reset_password_with_code(body: ResetCodeIn, request: Request, x_device_id: str | None = DeviceId,
+                             conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """"Forgot password" on the Mobile tab: the reset code + a new password. Every other session ends and the
+    person is told; this device is logged in."""
+    user = accounts.use_phone_reset(conn, body.phone, body.code, body.password, client_ip(request))
+    return _start(conn, user, body.client, x_device_id)
+
+
+@router.post("/password/ticket", response_model=PasswordTicket)
+def issue_password_ticket(user: CurrentUser = Depends(require_authenticated),
+                          conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """For a guest request: before its one-off session ends, a ticket to set a first password from the
+    confirmation page ("Set a password to track this request")."""
+    issued = accounts.issue_password_ticket(conn, user.id)
+    return PasswordTicket(ticket=issued[0] if issued else None, expires_at=issued[1] if issued else None)
+
+
+@router.post("/password/ticket/use", response_model=Done)
+def set_password_with_ticket(body: TicketPasswordIn, request: Request,
+                             conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Sets a first password with a guest ticket (never changes an existing one). Then log in with the mobile
+    and this password."""
+    accounts.use_password_ticket(conn, body.ticket, body.password, client_ip(request))
+    return Done(status="set")
 
 
 @router.post("/refresh", response_model=AuthResult)

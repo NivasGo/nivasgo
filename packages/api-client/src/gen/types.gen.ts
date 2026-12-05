@@ -1982,7 +1982,7 @@ export type Done = {
     /**
      * Status
      */
-    status: 'sent' | 'reset';
+    status: 'sent' | 'reset' | 'set' | 'dismissed';
 };
 
 /**
@@ -2174,19 +2174,33 @@ export type FinishIn = {
     /**
      * Password
      *
-     * Required with an email (email login)
+     * Mobile (and email) login from then on. Required with an email
      */
     password?: string | null;
 };
 
 /**
  * ForgotIn
+ *
+ * Email: a reset link. Mobile: a reset code to that mobile (then POST /auth/password/reset-code).
  */
 export type ForgotIn = {
     /**
-     * Email
+     * Phone
+     *
+     * Indian mobile number in E.164
      */
-    email: string;
+    phone?: string | null;
+    /**
+     * Email
+     *
+     * Email address
+     */
+    email?: string | null;
+    /**
+     * Language
+     */
+    language?: 'en' | 'te';
 };
 
 /**
@@ -3269,9 +3283,15 @@ export type Me = {
     /**
      * Has Password
      *
-     * Email login is possible once the email is verified too
+     * Mobile + password login works (email + password too once verified)
      */
     has_password: boolean;
+    /**
+     * Password Prompt
+     *
+     * Show "Set a password to log in faster": no password yet and not dismissed in the last 7 days
+     */
+    password_prompt?: boolean;
     /**
      * Language
      */
@@ -4354,12 +4374,22 @@ export type PasswordIn = {
 
 /**
  * PasswordLoginIn
+ *
+ * Mobile + password (the Mobile tab) or a verified email + password (the Email tab).
  */
 export type PasswordLoginIn = {
     /**
-     * Email
+     * Phone
+     *
+     * Indian mobile number in E.164
      */
-    email: string;
+    phone?: string | null;
+    /**
+     * Email
+     *
+     * Email address
+     */
+    email?: string | null;
     /**
      * Password
      *
@@ -4370,6 +4400,22 @@ export type PasswordLoginIn = {
      * Client
      */
     client: 'web' | 'admin' | 'mobile';
+};
+
+/**
+ * PasswordTicket
+ */
+export type PasswordTicket = {
+    /**
+     * Ticket
+     *
+     * Valid 15 minutes, once; None if the account already has a password. Never log it; the web keeps it in an httpOnly cookie
+     */
+    ticket: string | null;
+    /**
+     * Expires At
+     */
+    expires_at: string | null;
 };
 
 /**
@@ -5165,7 +5211,7 @@ export type Profile = {
     /**
      * Password
      *
-     * Sign-up: required when an email is given (email login)
+     * Sign-up: logs in with the mobile (or the email) from then on. Required when an email is given; owners always give one, tenants may skip
      */
     password?: string | null;
     /**
@@ -6034,6 +6080,32 @@ export type RequestResidents = {
      * Read-only, logged, for the stated purpose only
      */
     notice: string;
+};
+
+/**
+ * ResetCodeIn
+ */
+export type ResetCodeIn = {
+    /**
+     * Phone
+     *
+     * Indian mobile number in E.164, e.g. +919876543210
+     */
+    phone: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Password
+     *
+     * Never logged, returned or audited
+     */
+    password: string;
+    /**
+     * Client
+     */
+    client: 'web' | 'mobile';
 };
 
 /**
@@ -6995,6 +7067,76 @@ export type SlotBody = {
 };
 
 /**
+ * SmsDay
+ */
+export type SmsDay = {
+    /**
+     * Day
+     *
+     * IST date the SMS were sent
+     */
+    day: string;
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Cost Paise
+     */
+    cost_paise: number;
+    /**
+     * By Template
+     */
+    by_template: Array<SmsTemplateCount>;
+};
+
+/**
+ * SmsTemplateCount
+ */
+export type SmsTemplateCount = {
+    /**
+     * Event Key
+     *
+     * Which message, e.g. auth.otp
+     */
+    event_key: string;
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Cost Paise
+     */
+    cost_paise: number;
+};
+
+/**
+ * SmsUsage
+ */
+export type SmsUsage = {
+    /**
+     * Cost Per Sms Paise
+     *
+     * SMS_COST_PAISE (default 25 = ₹0.25)
+     */
+    cost_per_sms_paise: number;
+    /**
+     * Days
+     *
+     * Newest first; days with no SMS are left out
+     */
+    days: Array<SmsDay>;
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Cost Paise
+     */
+    cost_paise: number;
+};
+
+/**
  * Statement
  */
 export type Statement = {
@@ -7585,6 +7727,22 @@ export type TicketIn = {
      * From the Turnstile widget; required unless logged in
      */
     turnstile_token?: string | null;
+};
+
+/**
+ * TicketPasswordIn
+ */
+export type TicketPasswordIn = {
+    /**
+     * Ticket
+     */
+    ticket: string;
+    /**
+     * Password
+     *
+     * Never logged, returned or audited
+     */
+    password: string;
 };
 
 /**
@@ -8798,6 +8956,161 @@ export type ResetPasswordResponses = {
 
 export type ResetPasswordResponse = ResetPasswordResponses[keyof ResetPasswordResponses];
 
+export type ResetPasswordWithCodeData = {
+    body: ResetCodeIn;
+    headers?: {
+        /**
+         * X-Device-Id
+         *
+         * The client's random device id (web: httpOnly cookie kept by the BFF; mobile: secure store). Used only for "New device logged in" notices.
+         */
+        'x-device-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/auth/password/reset-code';
+};
+
+export type ResetPasswordWithCodeErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ResetPasswordWithCodeError = ResetPasswordWithCodeErrors[keyof ResetPasswordWithCodeErrors];
+
+export type ResetPasswordWithCodeResponses = {
+    /**
+     * Successful Response
+     */
+    200: AuthResult;
+};
+
+export type ResetPasswordWithCodeResponse = ResetPasswordWithCodeResponses[keyof ResetPasswordWithCodeResponses];
+
+export type IssuePasswordTicketData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/password/ticket';
+};
+
+export type IssuePasswordTicketErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type IssuePasswordTicketError = IssuePasswordTicketErrors[keyof IssuePasswordTicketErrors];
+
+export type IssuePasswordTicketResponses = {
+    /**
+     * Successful Response
+     */
+    200: PasswordTicket;
+};
+
+export type IssuePasswordTicketResponse = IssuePasswordTicketResponses[keyof IssuePasswordTicketResponses];
+
+export type SetPasswordWithTicketData = {
+    body: TicketPasswordIn;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/password/ticket/use';
+};
+
+export type SetPasswordWithTicketErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SetPasswordWithTicketError = SetPasswordWithTicketErrors[keyof SetPasswordWithTicketErrors];
+
+export type SetPasswordWithTicketResponses = {
+    /**
+     * Successful Response
+     */
+    200: Done;
+};
+
+export type SetPasswordWithTicketResponse = SetPasswordWithTicketResponses[keyof SetPasswordWithTicketResponses];
+
 export type RefreshData = {
     body: RefreshIn;
     path?: never;
@@ -9336,6 +9649,55 @@ export type SetMyPasswordResponses = {
 };
 
 export type SetMyPasswordResponse = SetMyPasswordResponses[keyof SetMyPasswordResponses];
+
+export type DismissPasswordPromptData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/password-prompt/dismiss';
+};
+
+export type DismissPasswordPromptErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type DismissPasswordPromptError = DismissPasswordPromptErrors[keyof DismissPasswordPromptErrors];
+
+export type DismissPasswordPromptResponses = {
+    /**
+     * Successful Response
+     */
+    200: Me;
+};
+
+export type DismissPasswordPromptResponse = DismissPasswordPromptResponses[keyof DismissPasswordPromptResponses];
 
 export type SendReauthCodeData = {
     body?: never;
@@ -18242,6 +18604,68 @@ export type IntegrationsResponses = {
 };
 
 export type IntegrationsResponse = IntegrationsResponses[keyof IntegrationsResponses];
+
+export type SmsUsageData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Days
+         */
+        days?: number;
+    };
+    url: '/v1/admin/sms-usage';
+};
+
+export type SmsUsageErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SmsUsageError = SmsUsageErrors[keyof SmsUsageErrors];
+
+export type SmsUsageResponses = {
+    /**
+     * Successful Response
+     */
+    200: SmsUsage;
+};
+
+export type SmsUsageResponse = SmsUsageResponses[keyof SmsUsageResponses];
 
 export type SendTestMessageData = {
     body: TestSendIn;

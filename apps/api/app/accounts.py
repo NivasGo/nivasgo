@@ -1,5 +1,6 @@
-"""Accounts (docs/adr/0022): one user per verified mobile, at most one verified email. Mobile login is a
-6-digit code; email login is email + password (app/security/passwords.py).
+"""Accounts (docs/adr/0022): one user per verified mobile, at most one verified email. Log in with the mobile
+or a verified email + password (app/security/passwords.py); a 6-digit code to the mobile is the fallback and
+proves the number at sign-up.
 
 Every way in (log in, sign up, guest request, finish creating an account) ends here, so there is one
 code path for creating a user, attaching contact details and starting a session:
@@ -13,7 +14,9 @@ code path for creating a user, attaching contact details and starting a session:
 - `offer_signup_email`: like offer_email, but an address another account already verified gets a
   "you already have an account" email instead (never shown on screen).
 - `set_password`: set or change a password (policy checked); other sessions end, the person is told.
-- `start_password_reset` / `use_password_reset`: "Forgot password?" links (single use, 30 minutes).
+- `start_password_reset` / `use_password_reset`: "Forgot password?" links by email (single use, 30 minutes).
+- `start_phone_reset` / `use_phone_reset`: "Forgot password" on the Mobile tab: a code to the mobile.
+- `issue_password_ticket` / `use_password_ticket`: a guest sets a first password on the confirmation page.
 - `issue_ticket` / `peek_ticket` / `use_ticket`: "Finish creating your account" after a verified mobile
   code for a number that has no account yet.
 """
@@ -194,15 +197,19 @@ def set_password(conn: psycopg.Connection, user_id: UUID, password: str, *, via:
           {"via": via, "sessions_ended": ended})
 
 
-def login_with_password(conn: psycopg.Connection, email: str, password: str, ip: str) -> dict:
-    """Email + password. Wrong email, wrong password, no password set and the cool-down all give the same
-    401 "login_failed" after the same work (a dummy hash is checked for unknown emails). 5 failures for an
-    email start a 15-minute cool-down (no permanent lockout); the account's owner is told by email."""
+def login_with_password(conn: psycopg.Connection, ident: Identifier, password: str, ip: str) -> dict:
+    """Mobile or email + password. A wrong number or email, a wrong password, no password set and the cool-down
+    all give the same 401 "login_failed" after the same work (a dummy hash is checked when there is no account).
+    Rate-limited per IP and per number/email; 5 failures for one start a 15-minute cool-down (no permanent
+    lockout). For an email the account's owner is told by email; every cool-down is audited."""
     ratelimit.hit(conn, "password_login_ip", ip, settings.password_login_per_ip)
-    email = email.strip().lower()
+    value = ident.value.strip().lower() if ident.kind == "email" else ident.value
+    ident = Identifier(ident.kind, value)
+    ratelimit.hit(conn, f"password_login_{ident.kind}", value, settings.password_login_per_identifier)
     window = settings.password_cooldown_seconds
-    failures = ratelimit.count(conn, "password_fail_email", email, window)
-    user = find_user(conn, Identifier("email", email))
+    bucket = f"password_fail_{ident.kind}"
+    failures = ratelimit.count(conn, bucket, value, window)
+    user = find_user(conn, ident)
     pw_hash = conn.execute("SELECT password_hash FROM users WHERE id = %s",
                            (user["id"],)).fetchone()["password_hash"] if user else None
     ok = passwords.verify(pw_hash, password)
@@ -212,15 +219,16 @@ def login_with_password(conn: psycopg.Connection, email: str, password: str, ip:
                          (passwords.hash_password(password), user["id"]))
         return user
     if not ok:
-        ratelimit.record(conn, "password_fail_email", email)
+        ratelimit.record(conn, bucket, value)
         if user and failures + 1 == settings.password_failures_before_cooldown:
-            notify(conn, event_key="account.login_cooldown", channels=["email_ses"], language=user["language"],
-                   variables={"link": f"{settings.web_base_url}/forgot-password"}, to_email=email,
-                   user_id=user["id"])
-            audit(conn, user["id"], "auth.password_cooldown", "user", str(user["id"]))
+            if ident.kind == "email":
+                notify(conn, event_key="account.login_cooldown", channels=["email_ses"], language=user["language"],
+                       variables={"link": f"{settings.web_base_url}/forgot-password"}, to_email=value,
+                       user_id=user["id"])
+            audit(conn, user["id"], "auth.password_cooldown", "user", str(user["id"]), {"via": ident.kind})
     conn.commit()  # keep the failure count and the notice
-    security_event("login_failed", user_id=user["id"] if user else None, identifier=email, ip=ip,
-                   reason="cooldown" if ok else "wrong_password" if user else "unknown_email",
+    security_event("login_failed", user_id=user["id"] if user else None, identifier=value, ip=ip,
+                   reason="cooldown" if ok else "wrong_password" if user else f"unknown_{ident.kind}",
                    failures=failures if ok else failures + 1)
     raise ApiError(401, "login_failed")
 
@@ -258,6 +266,69 @@ def use_password_reset(conn: psycopg.Connection, token: str, password: str, ip: 
     set_password(conn, row["user_id"], password, via="reset", session_id=None)  # ends every session
     revoke_user_sessions(conn, row["user_id"], "password_reset")
     conn.execute("UPDATE password_resets SET used_at = now() WHERE id = %s", (row["id"],))
+
+
+def start_phone_reset(conn: psycopg.Connection, phone: str, ip: str, language: str) -> None:
+    """"Forgot password" on the Mobile tab. Always the same answer; a reset code goes only to the mobile of an
+    active account (the person holding that phone is the only one who learns whether it has one)."""
+    ratelimit.hit(conn, "password_reset_ip", ip, settings.otp_request_per_ip)
+    user = find_user(conn, Identifier("phone", phone))
+    if not user or not user["active"]:
+        return
+    otp.request_code(conn, Identifier("phone", phone), ip, user["language"] or language, purpose="reset",
+                     user_id=user["id"])
+    audit(conn, user["id"], "account.password_reset_requested", "user", str(user["id"]), {"via": "mobile"})
+
+
+def use_phone_reset(conn: psycopg.Connection, phone: str, code: str, password: str, ip: str) -> dict:
+    """A reset code + a new password. Wrong code (or no account) is the code's own 401. Every session ends;
+    the person is told. Returns the user, so the caller can log them in."""
+    user = find_user(conn, Identifier("phone", phone))
+    if not user or not user["active"]:
+        ratelimit.hit(conn, "otp_verify_ip", ip, settings.otp_verify_per_ip)
+        conn.commit()
+        raise ApiError(401, "otp_invalid")
+    passwords.check_policy(password, email=user.get("email"), phone=phone, name=user.get("name"))
+    otp.verify_code(conn, Identifier("phone", phone), code, ip, purpose="reset", user_id=user["id"])
+    set_password(conn, user["id"], password, via="reset", session_id=None)
+    revoke_user_sessions(conn, user["id"], "password_reset")
+    # A reset also clears the cool-down: the person just proved the phone.
+    ratelimit.clear(conn, "password_fail_phone", phone)
+    return user
+
+
+def issue_password_ticket(conn: psycopg.Connection, user_id: UUID) -> tuple[str, datetime] | None:
+    """For a guest who just sent a request (their session ends at once): a one-time ticket to set a first
+    password from the confirmation page. None when the account already has a password."""
+    if conn.execute("SELECT password_hash FROM users WHERE id = %s", (user_id,)).fetchone()["password_hash"]:
+        return None
+    token = secrets.token_urlsafe(32)
+    row = conn.execute(
+        """INSERT INTO password_tickets (user_id, token_hash, expires_at)
+           VALUES (%s, %s, now() + make_interval(secs => %s)) RETURNING expires_at""",
+        (user_id, _token_hash(token), TICKET_TTL_SECONDS)).fetchone()
+    return token, row["expires_at"]
+
+
+def use_password_ticket(conn: psycopg.Connection, token: str, password: str, ip: str) -> dict:
+    """Sets a FIRST password with a guest ticket (never changes one). Returns the user."""
+    ratelimit.hit(conn, "otp_verify_ip", ip, settings.otp_verify_per_ip)
+    row = conn.execute("""SELECT t.id, t.user_id FROM password_tickets t JOIN users u ON u.id = t.user_id
+                          WHERE t.token_hash = %s AND t.used_at IS NULL AND t.expires_at > now() AND u.active
+                            AND u.password_hash IS NULL FOR UPDATE OF t""", (_token_hash(token),)).fetchone()
+    if not row:
+        conn.commit()
+        raise ApiError(401, "link_invalid")
+    set_password(conn, row["user_id"], password, via="guest", session_id=None)
+    conn.execute("UPDATE password_tickets SET used_at = now() WHERE id = %s", (row["id"],))
+    return conn.execute("SELECT * FROM users WHERE id = %s", (row["user_id"],)).fetchone()
+
+
+PASSWORD_PROMPT_DAYS = 7
+
+
+def dismiss_password_prompt(conn: psycopg.Connection, user_id: UUID) -> None:
+    conn.execute("UPDATE users SET password_prompt_dismissed_at = now() WHERE id = %s", (user_id,))
 
 
 # --- "Finish creating your account" ---------------------------------------------------------------

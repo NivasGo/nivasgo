@@ -43,7 +43,27 @@ def note_login(conn: psycopg.Connection, user_id: UUID, device_id: str | None, c
     security_event("new_device_login", user_id=user_id, client=client, device_id_sent=valid)
     if conn.execute("""SELECT 1 FROM role_grants WHERE user_id = %s AND revoked_at IS NULL
                        AND role::text = ANY(%s)""", (user_id, list(NOTICE_ROLES))).fetchone():
-        from app.requests import send_to_user  # app.requests imports the notification service
-
-        send_to_user(conn, user_id, "account.new_device", {}, dedupe=f"account.new_device:{session_id}")
+        _tell_new_device(conn, user_id, session_id)
     return True
+
+
+def _tell_new_device(conn: psycopg.Connection, user_id: UUID, session_id: UUID) -> None:
+    """"New device logged in" by email and push (2026-12-05: SMS costs money and a password login should
+    send none). SMS, then WhatsApp, only for an account with neither a verified email nor the app."""
+    from app.notifications import notify  # imported here: the notification service imports app modules
+
+    u = conn.execute("""SELECT phone, CASE WHEN email_verified_at IS NOT NULL THEN email END AS email, language
+                        FROM users WHERE id = %s AND active""", (user_id,)).fetchone()
+    if not u:
+        return
+    dedupe = f"account.new_device:{session_id}"
+    push = conn.execute("SELECT 1 FROM live_push_tokens WHERE user_id = %s", (user_id,)).fetchone()
+    if u["email"]:
+        notify(conn, event_key="account.new_device", channels=["email_ses"], language=u["language"], variables={},
+               to_email=u["email"], user_id=user_id, dedupe_key=dedupe)
+    if push:
+        notify(conn, event_key="account.new_device", channels=["push_expo"], language=u["language"], variables={},
+               user_id=user_id, dedupe_key=f"{dedupe}:push")
+    if not u["email"] and not push:
+        notify(conn, event_key="account.new_device", channels=["sms_dlt", "whatsapp"], language=u["language"],
+               variables={}, to_phone=u["phone"], user_id=user_id, dedupe_key=dedupe)

@@ -67,7 +67,7 @@ def test_email_and_password_log_in_for_a_verified_email(client, db, caplog):
     assert r.status_code == 200, r.text
     me = r.json()["me"]
     assert me["id"] == str(user["id"]) and me["email_verified"] and me["has_password"]
-    assert "password" not in r.text.replace("has_password", "")
+    assert "password" not in r.text.replace("has_password", "").replace("password_prompt", "")
     hash_ = db.execute("SELECT password_hash FROM users WHERE id = %s", (user["id"],)).fetchone()[0]
     assert hash_.startswith("$argon2id$")
     logged = "\n".join(rec.getMessage() for rec in caplog.records)
