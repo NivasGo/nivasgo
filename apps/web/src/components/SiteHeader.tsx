@@ -160,7 +160,7 @@ export async function SiteHeader({
         </div>
       </HeaderFrame>
       {user?.password_prompt && (
-        <div className="page pt-4">
+        <div className="page relative z-10 py-4">
           <PasswordPrompt locale={locale} />
         </div>
       )}
