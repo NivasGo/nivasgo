@@ -64,12 +64,12 @@ def credentials(url: str, name: str, suffix: str = "_login") -> tuple[str, str]:
     return user, unquote(parts.password)
 
 
-def set_login(conn: psycopg.Connection, user: str, password: str, extra: str = "") -> None:
-    """Create the role if needed, then set LOGIN (+ fixed extra attributes) and the password verifier."""
+def set_login(conn: psycopg.Connection, user: str, password: str, createrole: bool = False) -> None:
+    """Create the role if needed, then set LOGIN (+ CREATEROLE for the migrator) and the password verifier."""
     if not conn.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (user,)).fetchone():
         conn.execute(sql.SQL("CREATE ROLE {} LOGIN").format(sql.Identifier(user)))
-    conn.execute(sql.SQL("ALTER ROLE {} LOGIN " + extra + " PASSWORD {}").format(
-        sql.Identifier(user), sql.Literal(scram_verifier(password))))
+    statement = "ALTER ROLE {} LOGIN CREATEROLE PASSWORD {}" if createrole else "ALTER ROLE {} LOGIN PASSWORD {}"
+    conn.execute(sql.SQL(statement).format(sql.Identifier(user), sql.Literal(scram_verifier(password))))
 
 
 def has_admin(conn: psycopg.Connection, member: str, role: str) -> bool:
@@ -92,7 +92,7 @@ def setup(conn: psycopg.Connection, migrator: str, migrator_password: str, app_e
     for ext in EXTENSIONS:
         conn.execute(sql.SQL("CREATE EXTENSION IF NOT EXISTS {}").format(sql.Identifier(ext)))
     # Only CREATEROLE: on RDS the master may not even mention SUPERUSER/BYPASSRLS, and new roles have neither.
-    set_login(conn, migrator, migrator_password, "CREATEROLE")
+    set_login(conn, migrator, migrator_password, createrole=True)
     if conn.execute("SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = %s", (migrator,)).fetchone()[0]:
         sys.exit(f"{migrator} must not be a superuser or bypass row security")
     me, superuser = conn.execute("SELECT current_user, rolsuper FROM pg_roles WHERE rolname = current_user").fetchone()
