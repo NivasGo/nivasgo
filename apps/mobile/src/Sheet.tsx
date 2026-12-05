@@ -1,5 +1,13 @@
 import type { ReactNode } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocale } from "@/locale";
 import { color, tokens } from "@/theme";
@@ -8,7 +16,8 @@ import { Txt } from "@/ui";
 /**
  * A bottom sheet (filters, a filter chip's choices, the listing's cost breakdown): slides up over a scrim, a
  * title and a Close button on top, the body scrolls, an optional footer stays at the bottom. Tapping the
- * scrim or the back button closes it.
+ * scrim or the back button closes it. It rises above the keyboard, so a text field in it (Distance from) and
+ * what appears under it stay visible while typing.
  */
 export function Sheet({
   open,
@@ -34,7 +43,7 @@ export function Sheet({
       onRequestClose={onClose}
       statusBarTranslucent
     >
-      <View style={s.wrap}>
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={s.wrap}>
         <Pressable
           style={s.scrim}
           onPress={onClose}
@@ -61,7 +70,7 @@ export function Sheet({
           </ScrollView>
           {footer && <View style={s.footer}>{footer}</View>}
         </SafeAreaView>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
