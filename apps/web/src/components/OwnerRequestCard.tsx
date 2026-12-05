@@ -403,7 +403,7 @@ function TenantPhone({ locale, phone }: { locale: Locale; phone: string }) {
       {before}
       <a
         href={`tel:${phone.replace(/[^\d+]/g, "")}`}
-        className="inline-flex min-h-11 items-center tabular-nums"
+        className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-2 tabular-nums"
       >
         {formatPhone(phone)}
       </a>

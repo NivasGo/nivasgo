@@ -74,10 +74,13 @@ export function OwnerShell({
             className="flex min-h-11 items-center gap-2 text-ink no-underline hover:text-ink"
           >
             <Logo height={26} />
-            <span className="text-small text-ink-muted">{t(locale, "role.owner")}</span>
+            {/* Phones: the header row holds the logo, language and Log out; the role label returns from sm. */}
+            <span className="hidden text-small text-ink-muted sm:inline">
+              {t(locale, "role.owner")}
+            </span>
           </Link>
           {/* Phones and tablets: language and Log out sit in the header row, out of the way. */}
-          <span className="flex items-center lg:hidden">
+          <span className="flex shrink-0 items-center lg:hidden">
             <LanguageMenu current={locale} label={t(locale, "language.switch")} />
             <form action={logoutAction}>
               <button
