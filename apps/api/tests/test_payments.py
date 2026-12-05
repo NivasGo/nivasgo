@@ -157,6 +157,8 @@ def test_cancelling_a_paid_booking_refunds_by_policy(client, db, world, pg, monk
         == "refunded"
     mine = client.get("/v1/me/bookings", headers=pg["tenant"]["h"]).json()["items"][0]
     assert mine["payment_status"] == "refunded"
+    refund_msg = outbox(db, "payment.refund")[-1][1]
+    assert refund_msg["reason"] == "The owner cancelled your booking."  # the wording table: owner, not "PG"
 
     # Tenant cancels with BOOKING_REFUND_ON_TENANT_CANCEL=none: kept.
     monkeypatch.setattr(settings, "booking_refund_on_tenant_cancel", "none")
@@ -498,6 +500,22 @@ def test_api_worker_and_jobs_refuse_to_start_without_app_env(monkeypatch):
 
 def test_every_payment_template_has_both_languages():
     from app.notifications.catalog import CATALOG
-    for event in ("rent.payment_link", "payment.receipt", "payment.refund"):
+    for event in ("rent.payment_link", "deposit.payment_link", "payment.receipt", "payment.refund"):
         have = {(t.channel, t.language) for t in CATALOG if t.event_key == event}
         assert {("sms_dlt", "en"), ("sms_dlt", "te"), ("whatsapp", "en"), ("whatsapp", "te")} <= have
+
+
+def test_payment_texts_name_what_is_paid(client, db, world, pg):
+    """A deposit link says deposit (not pending rent); a refund says what was paid (not always the booking
+    amount); nothing uses "PG" as the umbrella word."""
+    from app.notifications.catalog import CATALOG
+    from app.pdf_text import DOC_NOTE_EN, DOC_NOTE_TE
+    stay = moved_in(client, world, pg)
+    r = client.post(f"/v1/stays/{stay}/payment-link", headers=world["owner"]["h"],
+                    json={"purpose": "deposit", "amount_paise": 10000})
+    assert r.status_code == 201, r.text
+    assert outbox(db, "deposit.payment_link") and not outbox(db, "rent.payment_link")
+    texts = {(t.event_key, t.language): t.body for t in CATALOG if t.channel == "sms_dlt"}
+    assert "deposit" in texts[("deposit.payment_link", "en")] and "rent" not in texts[("deposit.payment_link", "en")]
+    assert "booking amount" not in texts[("payment.refund", "en")]
+    assert "PG" not in DOC_NOTE_EN and "PG" not in DOC_NOTE_TE

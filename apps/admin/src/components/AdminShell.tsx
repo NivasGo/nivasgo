@@ -45,7 +45,7 @@ export function AdminShell({
               .map((g) => g.role)
               .filter((r) => r !== "tenant")
               .join(", ")}{" "}
-            · TOTP ✓
+            {user.mfa.qa_off ? "" : "· TOTP ✓"}
           </p>
         )}
         {sections.length > 0 && (
@@ -72,6 +72,15 @@ export function AdminShell({
       </aside>
       <main className="mx-auto flex w-full min-w-0 max-w-[75rem] flex-1 flex-col gap-4 p-5 md:p-8">
         {user && <IdleLogout />}
+        {user?.mfa.qa_off && (
+          <p
+            role="status"
+            data-testid="totp-off-banner"
+            className="self-start rounded-chip border border-warn bg-warn-bg px-3 py-1 text-small font-semibold text-warn-text"
+          >
+            {t(locale, "admin.totpOff")}
+          </p>
+        )}
         <div className="flex items-center justify-between gap-3">
           <p className="rounded-control bg-warn-bg px-3 py-2 text-small text-warn-text">
             {t(locale, officer ? "authp.loggedNotice" : "admin.loggedNotice")}

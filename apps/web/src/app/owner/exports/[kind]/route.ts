@@ -1,4 +1,4 @@
-import { WEB_SESSION, apiUrl, currentUser } from "@nivasgo/web-session";
+import { WEB_SESSION, apiHeaders, apiUrl, currentUser } from "@nivasgo/web-session";
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 
@@ -22,7 +22,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ kind
   }
   const token = (await cookies()).get(WEB_SESSION.accessCookie)?.value;
   const url = `${apiUrl()}/v1/properties/${property}/exports/${KINDS[kind]}${kind.endsWith(".pdf") ? `?language=${language}` : ""}`;
-  const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+  const r = await fetch(url, {
+    headers: apiHeaders({ Authorization: `Bearer ${token}` }),
+    cache: "no-store",
+  });
   if (!r.ok || !r.body) return new NextResponse(null, { status: r.status === 403 ? 403 : 404 });
   return new NextResponse(r.body, {
     headers: {

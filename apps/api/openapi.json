@@ -33295,7 +33295,12 @@
           "satisfied": {
             "type": "boolean",
             "title": "Satisfied",
-            "description": "TOTP verified in this session"
+            "description": "TOTP verified in this session (always true when qa_off)"
+          },
+          "qa_off": {
+            "type": "boolean",
+            "title": "Qa Off",
+            "description": "TOTP_REQUIRED=false on this server (local and QA only, never production): no authenticator step; the admin console shows 'Authenticator off (QA)'"
           }
         },
         "type": "object",
@@ -33303,7 +33308,8 @@
           "required",
           "optional",
           "enrolled",
-          "satisfied"
+          "satisfied",
+          "qa_off"
         ],
         "title": "MfaState"
       },

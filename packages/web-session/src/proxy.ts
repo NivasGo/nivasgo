@@ -15,7 +15,7 @@
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { createApiClient, problemCode, refresh, type AuthResult } from "@nivasgo/api-client";
-import { apiUrl, cookieOptions, type SessionConfig } from "./config";
+import { apiHeaders, apiUrl, cookieOptions, type SessionConfig } from "./config";
 import { cspFromEnv, isNoindexPath, newNonce, NOINDEX, type AppKind } from "./csp";
 import { needsRefresh } from "./jwt";
 import { forwardFor, originAuthorized, visitorIpFrom } from "./visitor-ip";
@@ -28,7 +28,7 @@ export function createSessionProxy(config: SessionConfig, app: AppKind) {
   async function doRefresh(token: string, ip: string | null): Promise<Outcome> {
     try {
       const { data, error } = await refresh({
-        client: createApiClient(apiUrl(), undefined, undefined, forwardFor(ip)),
+        client: createApiClient(apiUrl(), undefined, undefined, apiHeaders(forwardFor(ip))),
         body: { refresh_token: token },
       });
       if (data) return { kind: "ok", result: data };

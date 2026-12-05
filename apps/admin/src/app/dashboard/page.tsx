@@ -43,7 +43,8 @@ export default async function DashboardPage() {
         <div>
           <p className="text-small text-ink-muted" data-testid="logged-in-as">
             {t(locale, "login.loggedInAs", { name: user.name ?? user.phone })} ·{" "}
-            {user.grants.map((g) => g.role).join(", ")} · TOTP ✓
+            {user.grants.map((g) => g.role).join(", ")}
+            {user.mfa.qa_off ? "" : " · TOTP ✓"}
           </p>
           <p className="text-small text-ink-muted">{t(locale, "admin.idleNotice")}</p>
         </div>
