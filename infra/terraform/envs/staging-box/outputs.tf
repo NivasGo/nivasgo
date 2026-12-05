@@ -22,3 +22,8 @@ output "shell" {
 output "log_group" {
   value = aws_cloudwatch_log_group.box.name
 }
+
+output "backup_bucket" {
+  description = "S3 bucket for the daily pg_dump (BACKUP_BUCKET in /opt/nivasgo/staging.env)."
+  value       = aws_s3_bucket.backups.bucket
+}

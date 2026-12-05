@@ -1,0 +1,8 @@
+[Unit]
+Description=NivasGo staging: pg_dump to S3
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/nivasgo/src/infra/staging-box/backup-postgres.sh

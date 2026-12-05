@@ -5,7 +5,8 @@
 # What it creates: a small VPC with one public subnet, the instance (Ubuntu 24.04, arm64 for t4g / amd64 for
 # t3a), one Elastic IP, a security group with 443 from Cloudflare's IPv4 ranges only (no SSH: shell access is
 # SSM Session Manager), daily EBS snapshots (Data Lifecycle Manager, 7 kept), a CloudWatch log group kept
-# 180 days (CERT-In) fed by the CloudWatch agent, an auto-recover alarm, and proxied Cloudflare DNS records.
+# 180 days (CERT-In) fed by the CloudWatch agent, an auto-recover alarm, proxied Cloudflare DNS records, and an S3
+# bucket for the daily pg_dump (14 days). The stack: infra/docker-compose.staging-box.yml, `pnpm staging:deploy`.
 # OS security updates install automatically (unattended-upgrades); Docker logs rotate at 10 MB x 5.
 #
 # Claude never applies this. Init with a partial S3 backend config, like the other envs (README).
@@ -288,4 +289,104 @@ resource "cloudflare_dns_record" "box" {
   proxied  = true
   ttl      = 1
   comment  = "NivasGo staging box (envs/staging-box)"
+}
+
+# --- Daily pg_dump of the staging Postgres (infra/staging-box/backup-postgres.sh) ---------------------------
+# Demo data only. The box may put and read backups but never delete them; the lifecycle keeps 14 days.
+
+resource "aws_s3_bucket" "backups" {
+  bucket = "${local.name}-backups-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket_public_access_block" "backups" {
+  bucket                  = aws_s3_bucket.backups.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_ownership_controls" "backups" {
+  bucket = aws_s3_bucket.backups.id
+  rule {
+    object_ownership = "BucketOwnerEnforced"
+  }
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "backups" {
+  bucket = aws_s3_bucket.backups.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+
+resource "aws_s3_bucket_versioning" "backups" {
+  bucket = aws_s3_bucket.backups.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "backups" {
+  bucket = aws_s3_bucket.backups.id
+  rule {
+    id     = "keep-${var.backup_retention_days}-days"
+    status = "Enabled"
+    filter {}
+    expiration {
+      days = var.backup_retention_days
+    }
+    noncurrent_version_expiration {
+      noncurrent_days = 1
+    }
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 1
+    }
+  }
+  depends_on = [aws_s3_bucket_versioning.backups]
+}
+
+data "aws_iam_policy_document" "backups_bucket" {
+  statement {
+    sid       = "TlsOnly"
+    effect    = "Deny"
+    actions   = ["s3:*"]
+    resources = [aws_s3_bucket.backups.arn, "${aws_s3_bucket.backups.arn}/*"]
+    principals {
+      type        = "*"
+      identifiers = ["*"]
+    }
+    condition {
+      test     = "Bool"
+      variable = "aws:SecureTransport"
+      values   = ["false"]
+    }
+  }
+}
+
+resource "aws_s3_bucket_policy" "backups" {
+  bucket     = aws_s3_bucket.backups.id
+  policy     = data.aws_iam_policy_document.backups_bucket.json
+  depends_on = [aws_s3_bucket_public_access_block.backups]
+}
+
+data "aws_iam_policy_document" "box_backups" {
+  statement {
+    sid       = "PutAndReadBackups"
+    actions   = ["s3:PutObject", "s3:GetObject", "s3:AbortMultipartUpload"]
+    resources = ["${aws_s3_bucket.backups.arn}/postgres/*"]
+  }
+  statement {
+    sid       = "ListForRestore"
+    actions   = ["s3:ListBucket"]
+    resources = [aws_s3_bucket.backups.arn]
+  }
+}
+
+resource "aws_iam_role_policy" "box_backups" {
+  name   = "postgres-backups"
+  role   = aws_iam_role.box.id
+  policy = data.aws_iam_policy_document.box_backups.json
 }

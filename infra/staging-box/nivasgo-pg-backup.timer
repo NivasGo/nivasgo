@@ -1,0 +1,9 @@
+[Unit]
+Description=NivasGo staging: daily pg_dump to S3 (02:00 IST)
+
+[Timer]
+OnCalendar=*-*-* 20:30:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target
