@@ -32,8 +32,8 @@ export function AdminShell({
   const sections = user ? SECTIONS.filter((s) => canOpen(user, s.href)) : [];
   const officer = !!user && isOfficerOnly(user);
   return (
-    <div className="flex min-h-dvh flex-col lg:flex-row">
-      <aside className="flex flex-col gap-3 border-b border-line bg-surface p-4 text-ink lg:min-h-dvh lg:w-64 lg:border-b-0 lg:border-r lg:p-5">
+    <div className="flex min-h-dvh flex-col xl:flex-row">
+      <aside className="flex flex-col gap-3 border-b border-line bg-surface p-4 text-ink xl:min-h-dvh xl:w-64 xl:border-b-0 xl:border-r xl:p-5">
         <div className="flex items-center gap-2">
           <Logo height={26} />
           <span className="text-small text-ink-muted">
