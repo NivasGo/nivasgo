@@ -1306,6 +1306,12 @@ export type BookingIn = {
      */
     attached_bath: boolean;
     /**
+     * Rent Paise
+     *
+     * Monthly rent of the room type the tenant chose, as shown on the listing. Rooms of the same type can differ in rent; without it the lowest rent of the type is used
+     */
+    rent_paise?: number | null;
+    /**
      * Move In Date
      */
     move_in_date: string;

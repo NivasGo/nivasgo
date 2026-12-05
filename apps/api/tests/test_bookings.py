@@ -392,3 +392,38 @@ def test_profile_name_is_needed_before_a_booking(client, db, pg):
     me = client.patch("/v1/me", headers=nameless["h"], json={"name": "  Kavya   R ", "language": "te"}).json()
     assert me["name"] == "Kavya R" and me["language"] == "te"
     assert client.post("/v1/bookings", headers=nameless["h"], json=booking_body(pg)).status_code == 201
+
+
+def test_booking_takes_the_rent_shown_and_holds_a_bed_at_that_rent(client, db, world, pg):
+    """Two rooms of the same type at different rents are two choices on the listing: the booking keeps the
+    rent the tenant chose, and the owner can only hold a bed in a room at that rent (QA 2026-12-05: the
+    form said ₹7,500 and the booking stored ₹7,000)."""
+    t, h = pg["tenant"], world["owner"]["h"]
+    r103 = client.post(f"/v1/properties/{pg['id']}/rooms", headers=h, json={
+        "label": "103", "floor": 1, "sharing": 3, "monthly_rent_paise": 700000}).json()
+    client.post(f"/v1/properties/{pg['id']}/vacancy/confirm", headers=h)
+    listing = client.get(f"/v1/public/listings/{pg['slug']}").json()
+    assert sorted(rt["rent_paise"] for rt in listing["rooms"] if rt["sharing"] == 3) == [700000, 750000]
+
+    body = booking_body(pg, sharing=3, rent_paise=750000)
+    r = client.post("/v1/bookings", headers=t["h"], json=body)
+    assert r.status_code == 201, r.text
+    b = r.json()
+    assert b["rent_paise"] == 750000
+    beds = client.get(f"/v1/owner/bookings/{b['id']}/beds", headers=h).json()
+    assert {x["room_label"] for x in beds} == {"102"}
+    cheaper = db.execute("SELECT id FROM beds WHERE room_id = %s LIMIT 1", (r103["id"],)).fetchone()[0]
+    r = client.post(f"/v1/owner/bookings/{b['id']}/accept", headers=h, json={"bed_id": str(cheaper)})
+    assert r.status_code == 409 and r.json()["code"] == "bed_not_available"
+    r = client.post(f"/v1/owner/bookings/{b['id']}/accept", headers=h, json={"bed_id": beds[0]["bed_id"]})
+    assert r.status_code == 200 and r.json()["bed"]["room_label"] == "102"
+
+    # A rent no room of that type has is not a room type.
+    other = make_user(db, "+919811100002", "Lakshmi Rao", [("tenant", None)])
+    assert client.post("/v1/bookings", headers=other["h"], json=booking_body(pg, sharing=3, rent_paise=720000)) \
+        .json()["code"] == "room_type_not_found"
+    # Older clients that send no rent get the lowest rent of the type, and beds at that rent.
+    r = client.post("/v1/bookings", headers=other["h"], json=booking_body(pg, sharing=3))
+    assert r.status_code == 201 and r.json()["rent_paise"] == 700000
+    beds = client.get(f"/v1/owner/bookings/{r.json()['id']}/beds", headers=h).json()
+    assert beds and {x["room_label"] for x in beds} == {"103"}

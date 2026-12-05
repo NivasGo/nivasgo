@@ -126,6 +126,30 @@ def test_quiet_hours_defer_normal_messages_but_not_urgent(conn, db):
     assert quiet_hours_end(datetime(2026, 12, 2, 8, 0, tzinfo=IST), time(21), time(8)) is None
 
 
+def test_deadline_messages_skip_quiet_hours(conn, db):
+    """A request at 2:30 AM reaches the owner at once (their reply window is running), and an acceptance at
+    10 PM reaches the tenant at once (the hold is running): quiet hours must not eat into either."""
+    user = make_user(db, PHONE, "Owner")
+    night = datetime(2026, 12, 6, 2, 30, tzinfo=IST)
+    notify(conn, event_key="booking.requested", channels=["sms_dlt", "whatsapp"], language="en",
+           variables={"property": "P", "name": "Priya", "room": "2 sharing", "move_in": "Mon, 7 Dec",
+                      "_accept": "a", "_decline": "d"}, to_phone=PHONE, user_id=user["id"], now=night)
+    notify(conn, event_key="visit.requested", channels=["sms_dlt"], language="en",
+           variables={"property": "P", "name": "Priya", "when": "Mon, 7 Dec, 6:00 PM"},
+           to_phone=PHONE, user_id=user["id"], now=night)
+    notify(conn, event_key="booking.accepted", channels=["sms_dlt"], language="te",
+           variables={"property": "P", "amount": "₹2,000", "pay_by": "Sun, 6 Dec, 2:30 AM", "link": "l"},
+           to_phone=PHONE, user_id=user["id"], now=night)
+    notify(conn, event_key="booking.declined", channels=["sms_dlt"], language="en",
+           variables={"property": "P", "reason": "Full", "link": "l"}, to_phone=PHONE, user_id=user["id"], now=night)
+    rows = {r["event_key"]: r for r in conn.execute(
+        "SELECT event_key, not_before, priority, max_attempts FROM notifications_outbox")}
+    for key in ("booking.requested", "visit.requested", "booking.accepted"):
+        assert rows[key]["not_before"] == night, key
+        assert (rows[key]["priority"], rows[key]["max_attempts"]) == ("normal", 5), key  # retries unchanged
+    assert rows["booking.declined"]["not_before"] == datetime(2026, 12, 6, 8, 0, tzinfo=IST)  # no clock: waits
+
+
 def test_preferences_mute_categories_but_never_security(conn, db, client):
     user = make_user(db, PHONE, "Owner")
     r = client.put("/v1/me/notification-settings", headers=user["h"], json={
