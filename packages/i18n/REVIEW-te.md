@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2069 to review
+## UI strings (packages/i18n/src/te.ts): 2074 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -938,6 +938,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `request.cancelled` | Cancelled · {reason} | రద్దు చేశారు · {reason} | |
 | `request.expired` | Expired · the owner did not reply in time | గడువు ముగిసింది · యజమాని సమయానికి స్పందించలేదు | |
 | `request.cancel` | Cancel request | అభ్యర్థన రద్దు చేయండి | |
+| `request.cancelBooking` | Cancel booking | బుకింగ్ రద్దు చేయండి | |
 | `request.cancelWhy` | Why are you cancelling? | ఎందుకు రద్దు చేస్తున్నారు? | |
 | `request.keep` | Keep request | అభ్యర్థన ఉంచండి | |
 | `cancel.found_other` | Found another place | వేరే చోటు దొరికింది | |
@@ -1168,6 +1169,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.le.moveEarlier` | Move earlier | ముందుకు జరపండి | |
 | `oc.le.moveLater` | Move later | వెనక్కి జరపండి | |
 | `oc.le.delete` | Delete | తొలగించండి | |
+| `oc.le.choosePhoto` | Choose photo | ఫోటో ఎంచుకోండి | |
+| `oc.le.noPhotoChosen` | No photo chosen | ఫోటో ఎంచుకోలేదు | |
+| `oc.le.photoLabel` | What the photo shows | ఫోటోలో ఏముంది | |
 | `oc.le.deleteConfirm` | Delete this photo? | ఈ ఫోటోను తొలగించాలా? | |
 | `oc.le.publish` | Publish listing | లిస్టింగ్ ప్రచురించండి | |
 | `oc.le.unpublish` | Hide from search | శోధన నుండి దాచండి | |
@@ -1473,6 +1477,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.nav.bookings` | Bookings & disputes | బుకింగ్‌లు & వివాదాలు | |
 | `admin.nav.finance` | Finance & payouts | ఆర్థికం & చెల్లింపులు | |
 | `admin.nav.templates` | Messages (SMS · WhatsApp · email) | సందేశాలు (SMS · WhatsApp · ఇమెయిల్) | |
+| `admin.nav.messages` | Messages | సందేశాలు | |
 | `admin.nav.integrations` | Integrations | అనుసంధానాలు | |
 | `admin.nav.users` | Users & data requests | వినియోగదారులు & డేటా అభ్యర్థనలు | |
 | `admin.nav.audit` | Audit log | ఆడిట్ లాగ్ | |

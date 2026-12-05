@@ -1,6 +1,7 @@
 import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Icon } from "@/components/icons";
 import { PrintButtons } from "@/components/PrintButtons";
 import { PublicShell } from "@/components/PublicShell";
 import { LEGAL_UPDATED, legalReviewed } from "@/lib/legal";
@@ -87,9 +88,14 @@ export function LegalShell({
         <div className="grid gap-8 lg:grid-cols-[15rem_minmax(0,46rem)] lg:gap-12">
           {toc ? (
             <aside className="print:hidden">
-              <details className="rounded-card border border-line lg:hidden">
-                <summary className="flex min-h-12 cursor-pointer items-center px-4 font-semibold">
+              <details className="group rounded-card border border-line lg:hidden">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 font-semibold [&::-webkit-details-marker]:hidden">
                   {t(locale, "legal.toc")}
+                  <Icon
+                    name="chevron-down"
+                    size={18}
+                    className="shrink-0 text-ink-muted transition-transform group-open:rotate-180"
+                  />
                 </summary>
                 <div className="px-4 pb-3">{toc}</div>
               </details>

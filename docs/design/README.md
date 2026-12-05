@@ -65,11 +65,22 @@ The tests in `packages/ui-tokens/test` check every text pairing for 4.5:1 and in
 
 ## Type
 
-- **Headings:** Anek Latin, weight 600, letter-spacing -0.01em, width 106–112% (`type-display`,
-  `type-h1`, `type-h2`, `type-h3`). Telugu headings: Anek Telugu.
-- **Body and UI:** Instrument Sans 400/500/600. Telugu body: Anek Telugu (line height 1.6).
-- All fonts are OFL (github.com/google/fonts), self-hosted: `packages/ui-tokens/fonts`
-  (licences in `fonts/src`), built by `scripts/build_fonts.py` (web WOFF2, mobile static TTFs).
+- **Headings:** Baloo 2, weight 600 (`type-h1`, `type-h2`, `type-h3`) and 700 (`type-display`, `type-band`),
+  letter-spacing -0.01em. Telugu headings: Baloo Tammudu 2 (same weights).
+- **Body and UI:** Hind 400/500/600 (700 only for `<strong>`). Telugu body: Hind Guntur (line height 1.6).
+- Families are tokens (`fontFamily` in `packages/ui-tokens/src/tokens.json` → `font-heading`, `font-body`;
+  mobile: `font()` in `apps/mobile/src/type-core.ts`). Components never name a font (CI rule `font-family`).
+- All fonts are OFL (github.com/google/fonts), self-hosted: `packages/ui-tokens/fonts` (licences in
+  `fonts/src`), built by `scripts/build_fonts.py` (web WOFF2, mobile static TTFs). The CSP allows fonts from
+  `'self'` only: never link Google Fonts or another font CDN. Telugu files download only when a page has
+  Telugu text (`unicode-range`).
+- The build adjusts two things in the files, so web and mobile match: Hind and Baloo 2 get vertical metrics
+  that centre capitals in the line box (as shipped, text sat low in buttons and pills), and Hind / Hind
+  Guntur get tabular figures (`tnum`, which they lack), so `tabular-nums` lines up prices.
+- Why the sizes are what they are (retuned 2026-12-05 for these fonts): Hind and Baloo 2 are about 7%
+  narrower than Instrument Sans and Anek, and Baloo 2 has a smaller x-height. Body is therefore 17px (it
+  takes the space 16px Instrument Sans took, with a larger x-height) and headings are about 6% larger,
+  so line lengths and wrapping stay as approved.
 
 Sizes are **rem** (root 16px, never changed), so browser zoom and the OS text-size setting work. Headings
 and lead are **fluid**: they grow with the window between a phone floor and a cap, so a 1366×768 laptop
@@ -79,24 +90,27 @@ setting up to 1.3× (`TEXT_SCALING` on every Text and TextInput).
 
 | Role | Web size | ≈ phone · 1366×768 · 1920×1080 | Line height | App | Class |
 |---|---|---|---|---|---|
-| display (home hero only) | `min(clamp(2.125rem, 1.1rem + 2.6vw, 4rem), 6.4vh)` | 34 · 49 · 64 | 1.05, width 112% | 34/36 | `type-display` |
-| h1 (page titles) | `clamp(1.75rem, 1.2rem + 1.6vw, 2.75rem)` | 28 · 41 · 44 | 1.15 | 28/32 | `type-h1` |
-| h2 (sections) | `clamp(1.5rem, 1.1rem + 1.2vw, 2.125rem)` | 24 · 34 · 34 | 1.2, width 108% | 24/30 | `type-h2` |
-| h3 (card and panel titles) | `clamp(1.125rem, 1rem + 0.4vw, 1.375rem)` | 18 · 21.5 · 22 | 1.3, width 106% | 18/24 | `type-h3` |
-| lead | `clamp(1rem, 0.95rem + 0.3vw, 1.125rem)` | 16 · 18 · 18 | 1.55 | 16/25 | `text-lead` |
-| body | `1rem` | 16 | 1.5 | 16/24 | `text-body` |
-| small | `0.875rem` | 14 | 1.43 | 14/20 | `text-small` |
-| label | `0.8125rem`, weight 600 | 13 | 1.38 | 13/18 | `text-label` |
+| display (home hero only) | `min(clamp(2.25rem, 1.15rem + 2.75vw, 4rem), 6.8vh)`, weight 700 | 36 · 52 · 64 | 1.05 | 33/36 | `type-display` |
+| band (owners band) | `clamp(2.375rem, 1.7rem + 1.7vw, 3.125rem)`, weight 700 | 38 · 50 · 50 | 1.08 | 33/38 | `type-band` |
+| h1 (page titles) | `clamp(1.875rem, 1.275rem + 1.7vw, 2.875rem)` | 30 · 43.5 · 46 | 1.15 | 30/34 | `type-h1` |
+| h2 (sections) | `clamp(1.5625rem, 1.15rem + 1.3vw, 2.25rem)` | 25 · 36 · 36 | 1.2 | 25/31 | `type-h2` |
+| h3 (card and panel titles) | `clamp(1.1875rem, 1.05rem + 0.45vw, 1.4375rem)` | 19 · 23 · 23 | 1.3 | 19/25 | `type-h3` |
+| lead | `clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem)` | 17 · 19 · 19 | 1.55 | 17/26 | `text-lead` |
+| value (figures in tiles) | `1.125rem` | 18 | 1.4 | 18/25 | `text-value` |
+| body | `1.0625rem` | 17 | 1.5 | 17/26 | `text-body` |
+| small | `0.9375rem` | 15 | 1.47 | 15/22 | `text-small` |
+| label | `0.875rem`, weight 600 | 14 | 1.36 | 14/19 | `text-label` |
 
 - Never below 13px, never above 64px. No uppercase letter-spaced labels. Prices use tabular numbers (`tabular-nums`).
-- Owner console and admin page titles use `type-h2` (a 44px h1 next to a sidebar is too loud).
+- Owner console and admin page titles use `type-h2` (a 46px h1 next to a sidebar is too loud).
 - No px font sizes anywhere; Tailwind lengths are rem (CI: `scripts/ci/check-design-tokens.mjs`, rule
   `px-length`; px only for border and focus-ring widths).
 
 ## Brand (interim)
 
 The final logo comes from a brand designer later. Until then: an arched door with a keyhole standing on
-a coral step, plus "NivasGo" in Instrument Sans 700, 24px, -0.02em (outlined, so no font is needed).
+a coral step, plus "NivasGo" in Instrument Sans 700, 24px, -0.02em (outlined, so no font is needed; the source font
+stays in `packages/ui-tokens/brand/font` for the logo build only, the apps do not load it).
 
 - Everything lives in `packages/ui-tokens/brand`: `mark.svg`, `mark-white.svg`, `lockup.svg`,
   `lockup-white.svg`, and `build_brand.py`, which renders every derived file from them: the app icon

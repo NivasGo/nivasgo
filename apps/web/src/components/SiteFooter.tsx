@@ -122,19 +122,19 @@ export async function SiteFooter({ locale, city }: { locale: Locale; city: strin
       <div className="page flex flex-col gap-2 border-t border-on-ink-line py-6 text-small text-on-ink-muted md:flex-row md:items-center md:justify-between">
         <span>{t(locale, "footer.copyright", { year: new Date().getFullYear() })}</span>
         <nav aria-label={label("legal.nav.title")} className="flex flex-wrap items-center gap-x-1">
-          <Link href="/legal/terms" className={link}>
+          <Link href="/legal/terms" className={`${link} justify-center`}>
             {label("footer.terms")}
           </Link>
           <span aria-hidden>·</span>
-          <Link href="/legal/privacy" className={link}>
+          <Link href="/legal/privacy" className={`${link} justify-center`}>
             {label("footer.privacy")}
           </Link>
           <span aria-hidden>·</span>
-          <Link href="/legal/refunds" className={link}>
+          <Link href="/legal/refunds" className={`${link} justify-center`}>
             {label("footer.refunds")}
           </Link>
           <span aria-hidden>·</span>
-          <Link href="/transparency" className={link}>
+          <Link href="/transparency" className={`${link} justify-center`}>
             {label("footer.transparency")}
           </Link>
         </nav>

@@ -33,10 +33,13 @@ export function CancelRequestButton({
   kind,
   id,
   locale,
+  labelKey = "request.cancel",
 }: {
   kind: "visit" | "booking";
   id: string;
   locale: Locale;
+  /** "Cancel booking" once the owner accepted (a paid booking is no longer a request). */
+  labelKey?: MessageKey;
 }) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -51,7 +54,7 @@ export function CancelRequestButton({
         onClick={() => dialog.current?.showModal()}
         className="flex h-11 items-center rounded-chip border border-line-input bg-surface px-4"
       >
-        {t(locale, "request.cancel")}
+        {t(locale, labelKey)}
       </button>
       <dialog
         ref={dialog}
@@ -114,7 +117,7 @@ export function CancelRequestButton({
               disabled={pending || reason.trim().length < 3}
               className="h-11 rounded-chip bg-danger px-4 font-semibold text-surface disabled:opacity-60"
             >
-              {t(locale, "request.cancel")}
+              {t(locale, labelKey)}
             </button>
           </div>
         </form>

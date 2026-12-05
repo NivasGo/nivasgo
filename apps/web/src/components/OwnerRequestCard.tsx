@@ -6,6 +6,7 @@ import {
   formatDate,
   formatDayMonth,
   formatPaise,
+  formatPhone,
   formatTime,
   t,
   type Locale,
@@ -174,9 +175,11 @@ export function OwnerRequestCard({
         )}
       </dl>
       <p className="text-small text-ink-muted">
-        {item.tenant_phone
-          ? tr("owner.tenantPhone", { phone: item.tenant_phone })
-          : tr("owner.phoneAfter")}
+        {item.tenant_phone ? (
+          <TenantPhone locale={locale} phone={item.tenant_phone} />
+        ) : (
+          tr("owner.phoneAfter")
+        )}
       </p>
       {(item.decline_reason || item.cancel_reason) && (
         <p className="text-small text-ink-muted">{item.decline_reason ?? item.cancel_reason}</p>
@@ -310,6 +313,16 @@ export function OwnerRequestCard({
         </div>
       )}
 
+      {isBooking && (item.status === "accepted" || item.status === "confirmed") && (
+        <input
+          aria-label={tr("decline.reasonLabel")}
+          placeholder={tr("decline.reasonLabel")}
+          value={reason}
+          maxLength={200}
+          onChange={(e) => setReason(e.target.value)}
+          className="h-11 rounded-control border border-line-input px-3"
+        />
+      )}
       <div className="flex flex-wrap justify-end gap-2">
         {waiting && (
           <button
@@ -371,21 +384,30 @@ export function OwnerRequestCard({
           </button>
         )}
       </div>
-      {isBooking && (item.status === "accepted" || item.status === "confirmed") && (
-        <input
-          aria-label={tr("decline.reasonLabel")}
-          placeholder={tr("decline.reasonLabel")}
-          value={reason}
-          maxLength={200}
-          onChange={(e) => setReason(e.target.value)}
-          className="h-11 rounded-control border border-line-input px-3"
-        />
-      )}
       {error && (
         <p role="alert" className="text-danger">
           {error}
         </p>
       )}
     </article>
+  );
+}
+
+/** "Phone: +91 83612 29660" with the number as a tel: link. */
+function TenantPhone({ locale, phone }: { locale: Locale; phone: string }) {
+  const [before = "", after = ""] = t(locale, "owner.tenantPhone", { phone: "{phone}" }).split(
+    "{phone}",
+  );
+  return (
+    <>
+      {before}
+      <a
+        href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+        className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-2 tabular-nums"
+      >
+        {formatPhone(phone)}
+      </a>
+      {after}
+    </>
   );
 }

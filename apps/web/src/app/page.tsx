@@ -117,8 +117,10 @@ export default async function HomePage() {
       <SiteHeader locale={locale} city={slug} />
       <main id="main" className="flex flex-col bg-surface-subtle pb-24 md:pb-0">
         {/* Photo band, full bleed */}
+        {/* Phones: the band grows with its text and keeps 3rem below it, so the search card (which overlaps
+            the band by 1rem) never crowds the text, in Telugu or at a larger text size either. */}
         <section
-          className="relative h-60 md:h-[clamp(18rem,30vw,25rem)]"
+          className="relative min-h-60 pb-12 md:h-[clamp(18rem,30vw,25rem)] md:min-h-0 md:pb-0"
           aria-labelledby="home-h"
           data-hero
         >
@@ -132,6 +134,8 @@ export default async function HomePage() {
             className="object-cover object-[center_60%]"
           />
           <div className="absolute inset-0 bg-[linear-gradient(90deg,var(--color-band-strong)_0%,var(--color-band-mid)_45%,var(--color-band-soft)_75%)]" />
+          {/* Phones: the text runs the full width, over the bright part of the photo too. */}
+          <div className="absolute inset-0 bg-band-mid md:hidden" />
           <div className="page relative flex flex-col gap-2 pt-6 text-surface md:gap-3 md:pt-12">
             <p className="flex items-center gap-2 text-small font-semibold text-accent-on-photo">
               <Icon name="shield" size={16} />
@@ -145,7 +149,7 @@ export default async function HomePage() {
         </section>
 
         {/* Search card across the band's bottom edge */}
-        <div className="page relative z-10 -mt-4 md:-mt-[6.5rem]" data-home-search>
+        <div className="page relative z-10 -mt-4 md:-mt-12 lg:-mt-[6.5rem]" data-home-search>
           <HomeSearch city={slug} locale={locale} popular={popular} />
         </div>
 
@@ -197,13 +201,16 @@ export default async function HomePage() {
         )}
 
         {/* Near your college or office · Find the kind of place */}
-        <section className="page grid gap-section py-section lg:grid-cols-2 lg:gap-12">
+        <section className="page grid gap-section py-section lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-5">
           {(shortcuts?.length ?? 0) > 0 && (
-            <div className="flex flex-col gap-5" aria-labelledby="near-office-h">
+            <div
+              className="flex flex-col gap-5 lg:row-span-2 lg:grid lg:grid-rows-subgrid"
+              aria-labelledby="near-office-h"
+            >
               <h2 id="near-office-h" className="type-h2">
                 {t(locale, "home.shortcuts.title")}
               </h2>
-              <ul className="grid gap-3 sm:grid-cols-2">
+              <ul className="grid content-start gap-3 sm:grid-cols-2">
                 {shortcuts!.map((s) => (
                   <li key={s.name}>
                     <Link
@@ -217,7 +224,7 @@ export default async function HomePage() {
                         <span className="font-semibold">{areaName(locale, s)}</span>
                         <span className="text-small text-ink-muted">
                           {s.nearby.length
-                            ? s.nearby.map((a) => areaName(locale, a)).join(" · ")
+                            ? s.nearby.map((a) => areaName(locale, a)).join(", ")
                             : t(locale, `home.shortcuts.${s.icon}`)}
                         </span>
                       </span>
@@ -227,7 +234,10 @@ export default async function HomePage() {
               </ul>
             </div>
           )}
-          <div className="flex flex-col gap-5" aria-labelledby="kinds-h">
+          <div
+            className="flex flex-col gap-5 lg:row-span-2 lg:grid lg:grid-rows-subgrid"
+            aria-labelledby="kinds-h"
+          >
             <h2 id="kinds-h" className="type-h2">
               {t(locale, "home.kinds.title")}
             </h2>

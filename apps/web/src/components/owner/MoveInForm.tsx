@@ -11,7 +11,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { moveInAction, startConsentAction, verifyConsentAction } from "@/app/owner/actions";
-import { Alert, btn, input } from "@/components/owner/ui";
+import { Alert, PrefixedInput, btn, input } from "@/components/owner/ui";
 
 export type BedOption = { bedId: string; label: string; rentPaise: number; depositPaise: number };
 export type BookingOption = {
@@ -205,17 +205,14 @@ export function MoveInForm({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_12.5rem]">
           <label className="flex flex-col gap-1">
             <span className="font-medium">{tr("login.phone")}</span>
-            <span className="flex items-center gap-2">
-              +91
-              <input
-                value={phone}
-                onChange={(e) => setPhone(e.target.value.replace(/[^\d ]/g, ""))}
-                inputMode="tel"
-                required
-                className={input}
-                disabled={verified}
-              />
-            </span>
+            <PrefixedInput
+              prefix="+91"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value.replace(/[^\d ]/g, ""))}
+              inputMode="tel"
+              required
+              disabled={verified}
+            />
           </label>
           <label className="flex flex-col gap-1">
             <span className="font-medium">{tr("oc.mi.language")}</span>

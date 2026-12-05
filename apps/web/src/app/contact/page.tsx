@@ -48,7 +48,7 @@ export default async function ContactPage() {
             <section aria-labelledby="call-h" className={card}>
               <div className="flex items-center gap-3">
                 <span className="flex size-11 items-center justify-center rounded-control bg-accent-tint text-accent">
-                  <Icon name="clock" size={22} />
+                  <Icon name="phone" size={22} />
                 </span>
                 <h2 id="call-h" className="type-h3">
                   {t(locale, "contact.call.title")}

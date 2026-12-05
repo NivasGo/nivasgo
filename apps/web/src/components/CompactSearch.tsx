@@ -31,7 +31,16 @@ export function CompactSearch({
       (b.max ?? undefined) ===
         (query.rent_max_paise != null ? query.rent_max_paise / 100 : undefined),
   );
-  const [budget, setBudget] = useState(current);
+  // A budget from the "More filters" sheet or a link (e.g. rent_max=9000) that is not one of the presets: shown as
+  // its own option (value -2) so the field says what is applied, not "Any budget".
+  const custom =
+    current === -1 && (query.rent_min_paise != null || query.rent_max_paise != null)
+      ? {
+          min: query.rent_min_paise != null ? query.rent_min_paise / 100 : undefined,
+          max: query.rent_max_paise != null ? query.rent_max_paise / 100 : undefined,
+        }
+      : null;
+  const [budget, setBudget] = useState(custom ? -2 : current);
   const rupees = (r: number) => formatPaise(r * 100);
   const budgetLabel = (x: { min?: number; max?: number }) =>
     x.min && x.max
@@ -44,8 +53,12 @@ export function CompactSearch({
     ...query,
     cursor: undefined,
     gender: (who || undefined) as SearchQuery["gender"],
-    rent_min_paise: b?.min !== undefined ? b.min * 100 : undefined,
-    rent_max_paise: b?.max !== undefined ? b.max * 100 : undefined,
+    ...(budget === -2
+      ? {}
+      : {
+          rent_min_paise: b?.min !== undefined ? b.min * 100 : undefined,
+          rent_max_paise: b?.max !== undefined ? b.max * 100 : undefined,
+        }),
   });
   const field = "flex min-w-0 flex-col justify-center gap-0.5 px-4";
   const control =
@@ -122,6 +135,7 @@ export function CompactSearch({
           className={`${control} appearance-none`}
         >
           <option value={-1}>{t(locale, "budget.any")}</option>
+          {custom && <option value={-2}>{budgetLabel(custom)}</option>}
           {BUDGETS.map((x, i) => (
             <option key={i} value={i}>
               {budgetLabel(x)}

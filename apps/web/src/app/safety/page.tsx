@@ -81,7 +81,9 @@ export default async function SafetyPage() {
           <ul className="grid gap-4 md:grid-cols-3">
             {BEFORE.map((b) => (
               <li key={b.key} className="flex flex-col gap-2 rounded-card bg-surface p-5">
-                <Icon name={b.icon} size={24} className="text-ink" />
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-accent-tint text-accent">
+                  <Icon name={b.icon} size={22} />
+                </span>
                 <b className="font-semibold">{k(`safety.before.${b.key}.title`)}</b>
                 <span className="text-ink-muted">{k(`safety.before.${b.key}.text`)}</span>
               </li>

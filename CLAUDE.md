@@ -13,6 +13,7 @@ Platform for PGs and hostels in Telangana and Andhra Pradesh (Hyderabad, Vijayaw
 - Run only the tests for files you changed; CI runs the full suite.
 - One PR per feature.
 - Reports to Srini: 15 lines max. What shipped (PR + commit), what needs Srini, what's next.
+- A report says what you saw on screen at which sizes, with the screenshot paths. Test counts are supporting evidence only.
 - Ask Srini before starting anything you estimate at over 2 hours: give the estimate and the plan in a few lines.
 - No load tests, synthetic big datasets or simulated-user agents unless Srini asks for them.
 - Worktrees go under one folder outside the repo, `C:\Users\srini\nivasgo-worktrees\`, at most two at a
@@ -116,7 +117,7 @@ docs/adr/           Decision records. docs/runbooks/ how-tos. docs/design/ the U
 **UI**
 
 - Follow `docs/design/README.md`: tokens (via `@nivasgo/ui-tokens`; CI fails on colours, sizes or fonts
-  outside them), 16px body, never below 13px, 44px touch targets, contrast ≥ 4.5:1, the wording table below.
+  outside them), 17px body, never below 13px, 44px touch targets, contrast ≥ 4.5:1, the wording table below.
 - Telugu + English on every screen. All user-facing strings live in `@nivasgo/i18n`; no hard-coded copy.
 - Always give the reason: badges, rejections and deposit deductions carry a reason.
 - People see readable references (BK-, VS-, PY-, RF-, MI-; ADR 0027), never a UUID, `ng_` or hex id, on

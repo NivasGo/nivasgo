@@ -5,7 +5,7 @@ import { errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ownerOp } from "@/app/owner/actions";
-import { Alert, Card, btn, input } from "@/components/owner/ui";
+import { Alert, Card, PrefixedInput, btn, input } from "@/components/owner/ui";
 
 /** Wardens and staff for one operator (docs/design/screens/owner/Team.dc.html). Owner only. */
 export function TeamManager({
@@ -132,17 +132,14 @@ export function TeamManager({
         >
           <label className="flex flex-col gap-1">
             <span className="font-medium">{tr("login.phone")}</span>
-            <span className="flex items-center gap-2">
-              +91
-              <input
-                inputMode="tel"
-                autoComplete="off"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className={input}
-                aria-invalid={phone !== "" && !phoneOk}
-              />
-            </span>
+            <PrefixedInput
+              prefix="+91"
+              inputMode="tel"
+              autoComplete="off"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              aria-invalid={phone !== "" && !phoneOk}
+            />
           </label>
           <fieldset className="flex flex-col gap-1">
             <legend className="font-medium">{tr("oc.team.role")}</legend>

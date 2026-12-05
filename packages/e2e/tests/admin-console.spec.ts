@@ -105,7 +105,8 @@ test("platform admin: overview, listings, flags, finance, templates, integration
   await page.goto(`${ADMIN_URL}/finance?view=accounts`);
   await expect(page.getByText(en("admin.fin.accountsHelp"))).toBeVisible();
 
-  await nav.getByRole("link", { name: en("admin.nav.templates") }).click();
+  await nav.getByRole("link", { name: en("admin.nav.messages") }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(en("admin.nav.templates"));
   await page.getByLabel(en("admin.tpl.event")).fill("integration.");
   await page.getByRole("button", { name: en("admin.find") }).click();
   await expect(page.getByRole("cell", { name: "integration.test" }).first()).toBeVisible();

@@ -12,7 +12,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { geocodeAction, ownerOp } from "@/app/owner/actions";
 import { PhotoUploader } from "@/components/PhotoUploader";
-import { Alert, Card, btn, input } from "@/components/owner/ui";
+import { Alert, Card, PrefixedInput, btn, input } from "@/components/owner/ui";
 import { KINDS, type Kind } from "@/lib/kinds";
 
 const AMENITIES = [
@@ -202,6 +202,8 @@ export function ListingEditor({
   const score = Math.round((100 * quality.filter(([, ok]) => ok).length) / quality.length);
   const lbl = "flex flex-col gap-1";
   const check = "flex min-h-11 items-center gap-2";
+  const tileBtn =
+    "inline-flex min-h-11 items-center justify-center rounded-control border border-line-input bg-surface px-2 text-small leading-tight disabled:opacity-40";
 
   return (
     <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
@@ -241,7 +243,7 @@ export function ListingEditor({
                       )}
                 </span>
                 <select
-                  aria-label={tr("owner.photos")}
+                  aria-label={tr("oc.le.photoLabel")}
                   value={ph.label}
                   disabled={pending}
                   onChange={(e) =>
@@ -259,39 +261,36 @@ export function ListingEditor({
                     </option>
                   ))}
                 </select>
-                <div className="flex flex-wrap gap-1">
-                  {i > 0 && (
-                    <button
-                      type="button"
-                      disabled={pending}
-                      onClick={() => reorder(i, 0)}
-                      className="min-h-11 text-small text-ink"
-                    >
-                      {tr("oc.le.makeCover")}
-                    </button>
-                  )}
-                  {i > 0 && (
-                    <button
-                      type="button"
-                      aria-label={tr("oc.le.moveEarlier")}
-                      disabled={pending}
-                      onClick={() => reorder(i, i - 1)}
-                      className="min-h-11 min-w-11 text-ink"
-                    >
-                      ←
-                    </button>
-                  )}
-                  {i < photos.length - 1 && (
-                    <button
-                      type="button"
-                      aria-label={tr("oc.le.moveLater")}
-                      disabled={pending}
-                      onClick={() => reorder(i, i + 1)}
-                      className="min-h-11 min-w-11 text-ink"
-                    >
-                      →
-                    </button>
-                  )}
+                {/* The same four controls on every tile, in the same places; ones that do not apply are disabled. */}
+                <div className="mt-auto grid grid-cols-2 gap-1">
+                  <button
+                    type="button"
+                    aria-label={tr("oc.le.moveEarlier")}
+                    title={tr("oc.le.moveEarlier")}
+                    disabled={pending || i === 0}
+                    onClick={() => reorder(i, i - 1)}
+                    className={tileBtn}
+                  >
+                    <Chevron dir="left" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={tr("oc.le.moveLater")}
+                    title={tr("oc.le.moveLater")}
+                    disabled={pending || i === photos.length - 1}
+                    onClick={() => reorder(i, i + 1)}
+                    className={tileBtn}
+                  >
+                    <Chevron dir="right" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={pending || i === 0}
+                    onClick={() => reorder(i, 0)}
+                    className={`${tileBtn} col-span-2 text-ink`}
+                  >
+                    {i === 0 ? tr("oc.le.cover") : tr("oc.le.makeCover")}
+                  </button>
                   <button
                     type="button"
                     disabled={pending}
@@ -299,7 +298,7 @@ export function ListingEditor({
                       window.confirm(tr("oc.le.deleteConfirm")) &&
                       photoOp({ op: "delete_photo", photoId: ph.id })
                     }
-                    className="min-h-11 text-small text-danger"
+                    className={`${tileBtn} col-span-2 text-danger`}
                   >
                     {tr("oc.le.delete")}
                   </button>
@@ -487,15 +486,12 @@ export function ListingEditor({
               </label>
               <label className={lbl}>
                 <span className="font-medium">{tr("oc.le.contact")}</span>
-                <span className="flex items-center gap-2">
-                  +91
-                  <input
-                    inputMode="tel"
-                    value={f.contact_phone}
-                    onChange={(e) => setF({ ...f, contact_phone: e.target.value })}
-                    className={input}
-                  />
-                </span>
+                <PrefixedInput
+                  prefix="+91"
+                  inputMode="tel"
+                  value={f.contact_phone}
+                  onChange={(e) => setF({ ...f, contact_phone: e.target.value })}
+                />
               </label>
               <label className={lbl}>
                 <span className="font-medium">{tr("oc.le.bookingAmount")}</span>
@@ -635,8 +631,35 @@ export function ListingEditor({
                     {tr("food.vegOnly")}
                   </label>
                 </div>
-                <div className="overflow-x-auto">
-                  <table className="data-table min-w-[35rem]">
+                {/* Phones: one block per day (a wide table would scroll sideways); a table from md. */}
+                <div className="flex flex-col gap-3 md:hidden">
+                  {DAYS.map((d) => (
+                    <fieldset
+                      key={d}
+                      className="flex flex-col gap-2 rounded-control bg-surface-subtle p-3"
+                    >
+                      <legend className="float-left font-semibold">{tr(`day.${d}`)}</legend>
+                      {MEALS.filter((m) => f.meals.includes(m)).map((m) => (
+                        <label key={m} className="clear-left flex flex-col gap-1">
+                          <span className="text-small text-ink-muted">{tr(`meal.${m}`)}</span>
+                          <input
+                            maxLength={80}
+                            value={menu[d]?.[m] ?? ""}
+                            onChange={(e) =>
+                              setMenu({
+                                ...menu,
+                                [d]: { ...menu[d], [m]: e.target.value || null },
+                              })
+                            }
+                            className={input}
+                          />
+                        </label>
+                      ))}
+                    </fieldset>
+                  ))}
+                </div>
+                <div className="hidden md:block">
+                  <table className="data-table w-full">
                     <thead>
                       <tr className="text-left">
                         <th className="p-1">{tr("menu.day")}</th>
@@ -931,5 +954,21 @@ function TransitCard({
       )}
       {error && <Alert tone="error">{error}</Alert>}
     </Card>
+  );
+}
+
+function Chevron({ dir }: { dir: "left" | "right" }) {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
+      <path d={dir === "left" ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"} />
+    </svg>
   );
 }
