@@ -23,6 +23,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from app.notifications.adapters import Adapter, OutgoingMessage, PushTokenGone, mask_address
+from app.notifications.catalog import DEADLINE_EVENTS
 
 log = logging.getLogger(__name__)
 IST = ZoneInfo("Asia/Kolkata")
@@ -111,7 +112,8 @@ def notify(conn: psycopg.Connection, *, event_key: str, channels: Sequence[str],
     first = chain[0]
     now = now or datetime.now(IST)
     not_before = now
-    if first["priority"] == "normal" and user and user["quiet_hours_enabled"]:
+    # Deadline messages skip quiet hours: a reply or payment clock is already running (catalog.DEADLINE_EVENTS).
+    if first["priority"] == "normal" and event_key not in DEADLINE_EVENTS and user and user["quiet_hours_enabled"]:
         not_before = quiet_hours_end(now, user["quiet_hours_start"], user["quiet_hours_end"]) or now
 
     ids = []
