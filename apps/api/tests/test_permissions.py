@@ -18,10 +18,11 @@ EXPECTED = {
               "billing.run", "bookings.manage", "bookings.mark_paid", "compliance.read", "compliance.record",
               "compliance.manage", "dashboard.read", "reports.read", "reviews.read", "reviews.reply",
               "team.manage", "plan.read", "plan.manage",
-              "tasks.read", "tasks.manage"},  # plan.*: the operator's own NivasGo plan (ADR 0031)
+              "book.read", "book.write", "book.reverse", "book.manage", "tasks.read", "tasks.manage"},
+    # plan.*, book.*, tasks.*: ADR 0031, 0032
     "warden": {"properties.read", "properties.manage", "residents.read", "residents.manage", "ledger.read",
                "ledger.write", "bookings.manage", "compliance.read", "compliance.record", "dashboard.read",
-               "reviews.read", "tasks.read", "tasks.manage"},
+               "reviews.read", "book.read", "book.write", "tasks.read", "tasks.manage"},
     "staff": {"properties.read", "compliance.read", "tasks.read"},  # tasks: only those assigned to them (ADR 0032)
     "platform_admin": {"platform.overview", "bookings.support", "bookings.cancel", "disputes.resolve",
                        "templates.read", "users.read", "support_tickets.manage",

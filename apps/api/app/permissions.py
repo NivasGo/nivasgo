@@ -38,6 +38,10 @@ REVIEWS_REPLY = "reviews.reply"
 TASKS_READ = "tasks.read"                    # tasks; staff see only tasks assigned to them (ADR 0032 §3)
 TASKS_MANAGE = "tasks.manage"                # add, assign and change tasks; see everyone's
 TEAM_MANAGE = "team.manage"                  # owner: wardens/staff of their operator; platform_admin: any grant
+BOOK_READ = "book.read"                      # money book: entries, balances, deposits held, dues (docs/adr/0032)
+BOOK_WRITE = "book.write"                    # add income/expenses, cash counts, pay or skip a due
+BOOK_REVERSE = "book.reverse"                # reverse a money-book entry (with a reason)
+BOOK_MANAGE = "book.manage"                  # categories, recurring expenses, opening balances
 
 # Self scope: the tenant's own records.
 VISITS_REQUEST = "visits.request"
@@ -92,8 +96,8 @@ class Role:
 
 
 _OPS = {PROPERTIES_READ, PROPERTIES_MANAGE, RESIDENTS_READ, RESIDENTS_MANAGE, LEDGER_READ, LEDGER_WRITE,
-        BOOKINGS_MANAGE, COMPLIANCE_READ, COMPLIANCE_RECORD, DASHBOARD_READ, REVIEWS_READ, TASKS_READ,
-        TASKS_MANAGE}
+        BOOKINGS_MANAGE, COMPLIANCE_READ, COMPLIANCE_RECORD, DASHBOARD_READ, REVIEWS_READ, BOOK_READ, BOOK_WRITE,
+        TASKS_READ, TASKS_MANAGE}
 _SUPPORT_AND_ADMIN = {PLATFORM_OVERVIEW, BOOKINGS_SUPPORT, BOOKINGS_CANCEL, DISPUTES_RESOLVE, TEMPLATES_READ,
                       USERS_READ, DATA_REQUESTS_MANAGE, FILES_REVIEW, SUPPORT_TICKETS}
 _FINANCE_AND_ADMIN = {PLATFORM_OVERVIEW, BOOKINGS_SUPPORT, FINANCE_READ, FINANCE_RECONCILE, PAYMENTS_REFUND,
@@ -105,7 +109,8 @@ ROLES: dict[str, Role] = {
                                     MY_DATA_REQUEST, WAITLIST_JOIN, SAVED_PLACES_MANAGE})),
     "owner": Role(OPERATOR, frozenset(_OPS | {PROPERTIES_CREATE, ROOMS_CREATE, LISTINGS_PUBLISH, LEDGER_REVERSE,
                                               BILLING_RUN, BOOKINGS_MARK_PAID, COMPLIANCE_MANAGE, REPORTS_READ,
-                                              REVIEWS_REPLY, TEAM_MANAGE, PLAN_READ, PLAN_MANAGE})),
+                                              REVIEWS_REPLY, TEAM_MANAGE, PLAN_READ, PLAN_MANAGE,
+                                              BOOK_REVERSE, BOOK_MANAGE})),
     "warden": Role(OPERATOR, frozenset(_OPS)),
     # Cooks and cleaners: the bed map with first names only; never resident personal data.
     "staff": Role(OPERATOR, frozenset({PROPERTIES_READ, COMPLIANCE_READ, TASKS_READ})),

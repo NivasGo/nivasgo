@@ -8,7 +8,7 @@ import { Chip, Txt } from "@/ui";
 
 const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? "";
 
-/** More: compliance and CCTV, reviews, actions waiting to send, the listing editor and the web console (both on
+/** More: income & expenses, compliance and CCTV, reviews, actions waiting to send, the listing editor and the web console (both on
  * the web), switch property or mode. */
 export default function OwnerMore() {
   const { tr } = useLocale();
@@ -34,6 +34,7 @@ export default function OwnerMore() {
         </View>
       )}
       <View style={s.card}>
+        {ops && <Row label={tr("book.app.title")} onPress={() => router.push("/owner/book")} />}
         {ops && (
           <Row
             testID="more-tasks"

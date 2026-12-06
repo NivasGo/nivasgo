@@ -605,6 +605,30 @@ for _event, (_vars, _en, _te, _subj_en, _subj_te) in BILLING.items():
         ]
 
 
+# --- income & expenses (the money book, docs/adr/0032 §7): to the owner. A due expense by push and email; the
+# monthly summary by email only. Telugu as one line each (REVIEW-te.md lists the constants).
+BOOK_DUE_EN = "Due today at {property}: {item}, {amount}. Mark it paid or skip it with a reason: {link}"
+BOOK_DUE_TE = "{property}లో ఈరోజు చెల్లించాల్సింది: {item}, {amount}. చెల్లించినట్లు గుర్తించండి లేదా కారణంతో దాటవేయండి: {link}"
+BOOK_DUE_SUBJECT_EN = "An expense is due today"
+BOOK_DUE_SUBJECT_TE = "ఈరోజు ఒక ఖర్చు చెల్లించాలి"
+BOOK_DUE_PUSH_EN = "An expense is due today. Open Income & expenses to mark it paid."
+BOOK_DUE_PUSH_TE = "ఈరోజు ఒక ఖర్చు చెల్లించాలి. చెల్లించినట్లు గుర్తించడానికి ఆదాయం & ఖర్చులు తెరవండి."
+BOOK_SUMMARY_EN = "Your NivasGo summary for {month}: received {income}, spent {expenses}, profit {profit} (deposits not counted). Deposits held now: {deposits}. Reports and downloads: {link}"
+BOOK_SUMMARY_TE = "{month} కోసం మీ NivasGo సారాంశం: వచ్చింది {income}, ఖర్చు {expenses}, లాభం {profit} (డిపాజిట్లు లెక్కలో లేవు). ఇప్పుడు ఉన్న డిపాజిట్లు: {deposits}. నివేదికలు, డౌన్‌లోడ్‌లు: {link}"
+BOOK_SUMMARY_SUBJECT_EN = "Your monthly summary"
+BOOK_SUMMARY_SUBJECT_TE = "మీ నెలవారీ సారాంశం"
+for _lang, _due, _due_subj, _push, _sum, _sum_subj in (
+        ("en", BOOK_DUE_EN, BOOK_DUE_SUBJECT_EN, BOOK_DUE_PUSH_EN, BOOK_SUMMARY_EN, BOOK_SUMMARY_SUBJECT_EN),
+        ("te", BOOK_DUE_TE, BOOK_DUE_SUBJECT_TE, BOOK_DUE_PUSH_TE, BOOK_SUMMARY_TE, BOOK_SUMMARY_SUBJECT_TE)):
+    CATALOG += [
+        TemplateDef("book.due_today", "email_ses", _lang, _due, "payments", ("property", "item", "amount", "link"),
+                    subject=f"NivasGo: {_due_subj}"),
+        TemplateDef("book.due_today", "push_expo", _lang, _push, "payments", ("link",), subject=PUSH_TITLE),
+        TemplateDef("book.monthly_summary", "email_ses", _lang, _sum, "payments",
+                    ("month", "income", "expenses", "profit", "deposits", "link"), subject=f"NivasGo: {_sum_subj}"),
+    ]
+
+
 def _overrides() -> dict[str, str]:
     raw = os.getenv("NOTIFICATION_PROVIDER_IDS", "")
     return json.loads(raw) if raw else {}

@@ -14,7 +14,7 @@ from collections.abc import Callable
 import psycopg
 from psycopg.rows import dict_row
 
-from app import authority, billing, ops, tasks
+from app import authority, billing, book, ops, tasks
 from app.config import require_startup_settings, settings
 from app.logging_setup import configure_logging
 from app.notifications.adapters import build_adapters
@@ -45,6 +45,12 @@ def _system_tasks(conn: psycopg.Connection) -> None:
         log.info("system tasks: %s", counts)
 
 
+def _book(conn: psycopg.Connection) -> None:
+    counts = book.run_daily(conn)  # recurring expenses -> bills to pay; the monthly summary on the 1st (docs/adr/0032)
+    if counts:
+        log.info("money book: %s", counts)
+
+
 def _reconcile(conn: psycopg.Connection) -> None:
     counts = reconcile(conn)  # missed webhooks, stale orders/links, refund retries
     if any(counts.values()):
@@ -65,6 +71,7 @@ PERIODIC: list[tuple[str, int, Callable[[psycopg.Connection], object]]] = [
     ("transparency_report", 600, _transparency),  # published once, on the 1st
     ("owner_billing", 3600, _billing),  # owner plans (docs/adr/0031); idempotent per day
     ("system_tasks", 3600, _system_tasks),  # idempotent: one open task per cause
+    ("money_book", 3600, _book),  # bills to pay and the monthly summary (docs/adr/0032); idempotent per day
 ]
 
 

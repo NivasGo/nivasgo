@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2451 to review
+## UI strings (packages/i18n/src/te.ts): 2644 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2460,6 +2460,199 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.task_done` | This task is already done. | ఈ పని ఇప్పటికే పూర్తయింది. | |
 | `error.task_assignee_invalid` | Choose someone on this property's team. | ఈ ప్రాపర్టీ బృందంలో ఒకరిని ఎంచుకోండి. | |
 | `error.task_system_locked` | This task comes from NivasGo: you can change who does it and when, not its title. | ఈ పని NivasGo నుండి వచ్చింది: ఎవరు, ఎప్పుడు చేయాలో మార్చవచ్చు, పేరు కాదు. | |
+| `oc.nav.book` | Income & expenses | ఆదాయం & ఖర్చులు | |
+| `book.title` | Income & expenses | ఆదాయం & ఖర్చులు | |
+| `book.allProperties` | All properties | అన్ని ప్రాపర్టీలు | |
+| `book.tab.book` | Book | పుస్తకం | |
+| `book.tab.deposits` | Deposits | డిపాజిట్లు | |
+| `book.tab.cash` | Cash & bank | నగదు & బ్యాంక్ | |
+| `book.tab.bills` | Bills to pay | చెల్లించాల్సిన బిల్లులు | |
+| `book.tab.categories` | Categories | విభాగాలు | |
+| `book.tab.reports` | Reports | నివేదికలు | |
+| `book.addExpense` | Add expense | ఖర్చు జోడించండి | |
+| `book.addIncome` | Add income | ఆదాయం జోడించండి | |
+| `book.cash` | Cash in hand | చేతిలో నగదు | |
+| `book.bank` | Bank & UPI | బ్యాంక్ & UPI | |
+| `book.depositsHeld` | Deposits held | ఉన్న డిపాజిట్లు | |
+| `book.depositsHelp` | Held for residents: not income and not in profit. | నివాసితుల కోసం ఉంచినవి: ఇవి ఆదాయం కాదు, లాభంలో లెక్కించం. | |
+| `book.received` | Received | వచ్చింది | |
+| `book.spent` | Spent | ఖర్చు | |
+| `book.profit` | Profit | లాభం | |
+| `book.today` | Today | ఈరోజు | |
+| `book.thisMonth` | This month | ఈ నెల | |
+| `book.monthLine` | This month: received {in} · spent {out} · profit {profit} | ఈ నెల: వచ్చింది {in} · ఖర్చు {out} · లాభం {profit} | |
+| `book.todayLine` | Today: received {in} · spent {out} | ఈరోజు: వచ్చింది {in} · ఖర్చు {out} | |
+| `book.from` | From | నుండి | |
+| `book.to` | To | వరకు | |
+| `book.show` | Show | చూపించు | |
+| `book.period.today` | Today | ఈరోజు | |
+| `book.period.month` | This month | ఈ నెల | |
+| `book.period.last` | Last month | గత నెల | |
+| `book.openingFrom` | From {amount} on {date} | {date}న {amount} నుండి | |
+| `book.noOpening` | No opening balance set | ప్రారంభ నిల్వ ఇంకా పెట్టలేదు | |
+| `book.lastCount` | Last count {date}: {amount} | చివరి లెక్క {date}: {amount} | |
+| `book.noCount` | Cash not counted yet | నగదు ఇంకా లెక్కించలేదు | |
+| `book.diff.zero` | Matches the book | పుస్తకంతో సరిపోయింది | |
+| `book.diff.short` | {amount} short | {amount} తక్కువ | |
+| `book.diff.over` | {amount} extra | {amount} ఎక్కువ | |
+| `book.countCash` | Count cash | నగదు లెక్కించండి | |
+| `book.billsOpen` | {count} bills to pay · {amount} | {count} బిల్లులు చెల్లించాలి · {amount} | |
+| `book.billsSee` | See bills to pay | చెల్లించాల్సిన బిల్లులు చూడండి | |
+| `book.entries` | Entries | ఎంట్రీలు | |
+| `book.none` | Nothing in the book for these dates. | ఈ తేదీలకు పుస్తకంలో ఏమీ లేదు. | |
+| `book.more` | Show older entries | పాత ఎంట్రీలు చూపించు | |
+| `book.in` | In | వచ్చింది | |
+| `book.out` | Out | ఖర్చు | |
+| `book.balanceAfter` | {account} after: {amount} | తర్వాత {account}: {amount} | |
+| `book.fromLedger` | From the rent ledger | అద్దె లెడ్జర్ నుండి | |
+| `book.notInProfit` | Not in profit | లాభంలో లెక్కించం | |
+| `book.hasReceipt` | Receipt photo | రసీదు ఫోటో | |
+| `book.viewReceipt` | View receipt photo | రసీదు ఫోటో చూడండి | |
+| `book.openDocument` | Open receipt {number} | రసీదు {number} తెరవండి | |
+| `book.cat.groceries` | Groceries / mess | కిరాణా / మెస్ | |
+| `book.cat.electricity` | Electricity | కరెంటు బిల్లు | |
+| `book.cat.water` | Water / tanker | నీరు / ట్యాంకర్ | |
+| `book.cat.internet` | Internet | ఇంటర్నెట్ | |
+| `book.cat.gas` | Gas | గ్యాస్ | |
+| `book.cat.salaries` | Salaries | జీతాలు | |
+| `book.cat.repairs` | Repairs | మరమ్మతులు | |
+| `book.cat.cleaning` | Cleaning | శుభ్రత | |
+| `book.cat.lease` | Building rent / lease | భవనం అద్దె / లీజు | |
+| `book.cat.taxes` | Taxes / fees | పన్నులు / ఫీజులు | |
+| `book.cat.other_out` | Other expense | ఇతర ఖర్చు | |
+| `book.cat.laundry` | Laundry | లాండ్రీ | |
+| `book.cat.extra_electricity` | Extra electricity | అదనపు కరెంటు | |
+| `book.cat.parking` | Parking | పార్కింగ్ | |
+| `book.cat.guest_food` | Food for guests | అతిథుల భోజనం | |
+| `book.cat.other_in` | Other income | ఇతర ఆదాయం | |
+| `book.cat.rent` | Rent | అద్దె | |
+| `book.cat.booking_amount` | Booking amount | బుకింగ్ మొత్తం | |
+| `book.cat.deposit_received` | Deposit received | డిపాజిట్ అందింది | |
+| `book.cat.deposit_deduction` | Kept from deposit | డిపాజిట్ నుండి ఉంచుకున్నది | |
+| `book.cat.deposit_refund` | Deposit refunded | డిపాజిట్ తిరిగి ఇచ్చింది | |
+| `book.form.property` | Property | ప్రాపర్టీ | |
+| `book.form.amount` | Amount (₹) | మొత్తం (₹) | |
+| `book.form.category` | Category | విభాగం | |
+| `book.form.paidBy` | Paid by | ఎలా చెల్లించారు | |
+| `book.form.receivedBy` | Received by | ఎలా అందింది | |
+| `book.form.date` | Date | తేదీ | |
+| `book.form.paidTo` | Paid to (optional) | ఎవరికి చెల్లించారు (ఐచ్ఛికం) | |
+| `book.form.receivedFrom` | Received from (optional) | ఎవరి నుండి అందింది (ఐచ్ఛికం) | |
+| `book.form.note` | Note (optional) | గమనిక (ఐచ్ఛికం) | |
+| `book.form.receipt` | Receipt photo (optional) | రసీదు ఫోటో (ఐచ్ఛికం) | |
+| `book.form.saveExpense` | Save expense | ఖర్చు సేవ్ చేయండి | |
+| `book.form.saveIncome` | Save income | ఆదాయం సేవ్ చేయండి | |
+| `book.form.noProperty` | Add a property first. | ముందుగా ఒక ప్రాపర్టీ జోడించండి. | |
+| `book.saved` | Saved as {ref}. | {ref}గా సేవ్ అయింది. | |
+| `book.entry.title` | Entry {ref} | ఎంట్రీ {ref} | |
+| `book.entry.addedBy` | Added by {name}, {date} | {name} జోడించారు, {date} | |
+| `book.entry.forBill` | Paid from bills to pay | చెల్లించాల్సిన బిల్లుల నుండి చెల్లించారు | |
+| `book.entry.amount` | Amount | మొత్తం | |
+| `book.entry.paidTo` | Paid to | ఎవరికి చెల్లించారు | |
+| `book.entry.receivedFrom` | Received from | ఎవరి నుండి అందింది | |
+| `book.entry.note` | Note | గమనిక | |
+| `book.reverse.title` | Reverse this entry | ఈ ఎంట్రీని రద్దు చేయండి | |
+| `book.reverse.help` | The entry stays on record, marked reversed, and stops counting. Say why (at least 5 characters). | ఎంట్రీ రికార్డులో ఉంటుంది, రద్దు అని గుర్తించి, లెక్కలో ఉండదు. కారణం చెప్పండి (కనీసం 5 అక్షరాలు). | |
+| `book.reverse.reason` | Reason | కారణం | |
+| `book.reverse.button` | Reverse entry | ఎంట్రీ రద్దు చేయండి | |
+| `book.reverse.done` | Reversed. It no longer counts. | రద్దు అయింది. ఇక లెక్కలో ఉండదు. | |
+| `book.reversed` | Reversed | రద్దు అయింది | |
+| `book.reversedLine` | Reversed by {name} on {date} ({ref}): {reason} | {date}న {name} రద్దు చేశారు ({ref}): {reason} | |
+| `book.reversalOf` | Reversal of {ref} | {ref} రద్దు | |
+| `book.ownerOnlyReverse` | Only the owner can reverse an entry. | ఎంట్రీని యజమాని మాత్రమే రద్దు చేయగలరు. | |
+| `book.deposits.title` | Deposits held | ఉన్న డిపాజిట్లు | |
+| `book.deposits.movements` | Deposit movements | డిపాజిట్ మార్పులు | |
+| `book.deposits.help` | Deposits come from move-in and move-out (the rent ledger). Change them there, not here. | డిపాజిట్లు చేరిక, వెళ్లిపోవడం (అద్దె లెడ్జర్) నుండి వస్తాయి. అక్కడే మార్చండి, ఇక్కడ కాదు. | |
+| `book.deposits.none` | No deposit movements for these dates. | ఈ తేదీలకు డిపాజిట్ మార్పులు లేవు. | |
+| `book.cashPage.balances` | Balances now | ఇప్పటి నిల్వలు | |
+| `book.openings.title` | Opening balances | ప్రారంభ నిల్వలు | |
+| `book.openings.help` | What was in cash and in the bank on the morning of a day. A newer opening replaces older ones from its date; old ones stay on record. | ఒక రోజు ఉదయం నగదులో, బ్యాంకులో ఎంత ఉందో. కొత్త ప్రారంభ నిల్వ ఆ తేదీ నుండి పాత వాటి స్థానంలో వస్తుంది; పాతవి రికార్డులో ఉంటాయి. | |
+| `book.openings.account` | Account | ఖాతా | |
+| `book.openings.asOf` | On the morning of | ఏ రోజు ఉదయం | |
+| `book.openings.save` | Save opening balance | ప్రారంభ నిల్వ సేవ్ చేయండి | |
+| `book.openings.inUse` | In use | వాడుకలో ఉంది | |
+| `book.openings.line` | {account}: {amount} on {date} | {account}: {date}న {amount} | |
+| `book.openings.none` | No opening balances yet: balances start from zero. | ఇంకా ప్రారంభ నిల్వలు లేవు: నిల్వలు సున్నా నుండి మొదలవుతాయి. | |
+| `book.counts.title` | Cash counts | నగదు లెక్కలు | |
+| `book.counts.help` | Count the cash in the drawer. The book's figure is saved next to it; the difference is shown, never changed. | డ్రాయర్‌లోని నగదు లెక్కించండి. పుస్తకంలోని మొత్తం దాని పక్కన సేవ్ అవుతుంది; తేడా చూపిస్తాం, మార్చం. | |
+| `book.counts.counted` | Counted (₹) | లెక్కించినది (₹) | |
+| `book.counts.expected` | Book says {amount} | పుస్తకంలో {amount} | |
+| `book.counts.save` | Save count | లెక్క సేవ్ చేయండి | |
+| `book.counts.none` | No cash counts yet. | ఇంకా నగదు లెక్కలు లేవు. | |
+| `book.counts.line` | {date} · counted {counted} · book {expected} | {date} · లెక్కించినది {counted} · పుస్తకం {expected} | |
+| `book.counts.saved` | Count saved. | లెక్క సేవ్ అయింది. | |
+| `book.categories.title` | Categories | విభాగాలు | |
+| `book.categories.help` | Your own categories show as you type them. A category that was used can be hidden, never deleted. | మీ సొంత విభాగాలు మీరు టైప్ చేసినట్లే కనిపిస్తాయి. వాడిన విభాగాన్ని దాచవచ్చు, తొలగించలేరు. | |
+| `book.categories.builtIn` | Built in | ముందే ఉన్నవి | |
+| `book.categories.yours` | Your categories | మీ విభాగాలు | |
+| `book.categories.noneYours` | You have not added any yet. | మీరు ఇంకా ఏదీ జోడించలేదు. | |
+| `book.categories.add` | Add category | విభాగం జోడించండి | |
+| `book.categories.name` | Name | పేరు | |
+| `book.categories.kind` | For | దేనికి | |
+| `book.categories.income` | Income | ఆదాయం | |
+| `book.categories.expense` | Expense | ఖర్చు | |
+| `book.categories.hide` | Hide | దాచండి | |
+| `book.categories.show` | Show | చూపించండి | |
+| `book.categories.hidden` | Hidden | దాచబడింది | |
+| `book.recurring.title` | Recurring expenses | పునరావృత ఖర్చులు | |
+| `book.recurring.help` | Salary on the 1st, internet, lease: each is added to bills to pay on its day. Only paying one changes your balances. | 1వ తేదీన జీతం, ఇంటర్నెట్, లీజు: ప్రతిదీ దాని రోజున చెల్లించాల్సిన బిల్లుల్లో చేరుతుంది. చెల్లించినప్పుడే నిల్వలు మారతాయి. | |
+| `book.recurring.add` | Add recurring expense | పునరావృత ఖర్చు జోడించండి | |
+| `book.recurring.none` | No recurring expenses yet. | ఇంకా పునరావృత ఖర్చులు లేవు. | |
+| `book.recurring.frequency` | How often | ఎంత తరచుగా | |
+| `book.recurring.monthly` | Every month | ప్రతి నెల | |
+| `book.recurring.weekly` | Every week | ప్రతి వారం | |
+| `book.recurring.dayOfMonth` | Day of the month (29-31: the last day in shorter months) | నెలలో తేదీ (29-31: చిన్న నెలల్లో చివరి రోజు) | |
+| `book.recurring.weekday` | Day of the week | వారంలో రోజు | |
+| `book.recurring.monthlyOn` | Every month on day {day} | ప్రతి నెల {day}వ తేదీన | |
+| `book.recurring.weeklyOn` | Every {weekday} | ప్రతి {weekday} | |
+| `book.recurring.next` | Next on {date} | తదుపరి {date}న | |
+| `book.recurring.paused` | Paused | ఆపబడింది | |
+| `book.recurring.pause` | Pause | ఆపండి | |
+| `book.recurring.resume` | Resume | మళ్లీ మొదలుపెట్టండి | |
+| `book.recurring.save` | Save recurring expense | పునరావృత ఖర్చు సేవ్ చేయండి | |
+| `book.weekday.1` | Monday | సోమవారం | |
+| `book.weekday.2` | Tuesday | మంగళవారం | |
+| `book.weekday.3` | Wednesday | బుధవారం | |
+| `book.weekday.4` | Thursday | గురువారం | |
+| `book.weekday.5` | Friday | శుక్రవారం | |
+| `book.weekday.6` | Saturday | శనివారం | |
+| `book.weekday.7` | Sunday | ఆదివారం | |
+| `book.bills.title` | Bills to pay | చెల్లించాల్సిన బిల్లులు | |
+| `book.bills.none` | Nothing to pay right now. | ప్రస్తుతం చెల్లించాల్సింది ఏమీ లేదు. | |
+| `book.bills.dueOn` | Due {date} | {date}న చెల్లించాలి | |
+| `book.bills.overdue` | Overdue | ఆలస్యం | |
+| `book.bills.markPaid` | Mark paid | చెల్లించినట్లు గుర్తించండి | |
+| `book.bills.skip` | Skip | దాటవేయండి | |
+| `book.bills.skipReason` | Why skip it? (at least 5 characters) | ఎందుకు దాటవేస్తున్నారు? (కనీసం 5 అక్షరాలు) | |
+| `book.bills.paidAs` | Paid · {ref} | చెల్లించారు · {ref} | |
+| `book.bills.skippedWhy` | Skipped: {reason} | దాటవేశారు: {reason} | |
+| `book.bills.done` | Recent | ఇటీవలివి | |
+| `book.bills.paidDone` | Marked paid as {ref}. | {ref}గా చెల్లించినట్లు గుర్తించారు. | |
+| `book.bills.skippedDone` | Skipped. | దాటవేశారు. | |
+| `book.reports.title` | Reports | నివేదికలు | |
+| `book.reports.help` | Profit = received − spent. Deposits are not counted; amounts kept from a deposit at move-out are. | లాభం = వచ్చింది − ఖర్చు. డిపాజిట్లు లెక్కించం; వెళ్లిపోయేటప్పుడు డిపాజిట్ నుండి ఉంచుకున్నవి లెక్కిస్తాం. | |
+| `book.reports.byCategory` | By category | విభాగం వారీగా | |
+| `book.reports.byProperty` | By property | ప్రాపర్టీ వారీగా | |
+| `book.reports.csv` | Download CSV | CSV డౌన్‌లోడ్ చేయండి | |
+| `book.reports.pdf` | Download PDF | PDF డౌన్‌లోడ్ చేయండి | |
+| `book.reports.entries` | Entries: {count} | ఎంట్రీలు: {count} | |
+| `book.reports.ownerOnly` | Reports are for the owner. | నివేదికలు యజమానికి మాత్రమే. | |
+| `book.app.title` | Income & expenses | ఆదాయం & ఖర్చులు | |
+| `book.app.takeReceipt` | Take receipt photo | రసీదు ఫోటో తీయండి | |
+| `book.app.receiptAdded` | Receipt photo added | రసీదు ఫోటో జోడించారు | |
+| `book.app.removeReceipt` | Remove photo | ఫోటో తీసివేయండి | |
+| `book.app.retakeReceipt` | Take the receipt photo again | రసీదు ఫోటో మళ్లీ తీయండి | |
+| `book.app.yesterday` | Yesterday | నిన్న | |
+| `book.app.cameraDenied` | Allow the camera in the phone's settings to take the receipt photo. | రసీదు ఫోటో తీయడానికి ఫోన్ సెట్టింగ్స్‌లో కెమెరాకు అనుమతి ఇవ్వండి. | |
+| `error.book_entry_not_found` | That entry wasn't found. | ఆ ఎంట్రీ కనబడలేదు. | |
+| `error.book_entry_reversed` | This entry was already reversed. | ఈ ఎంట్రీ ఇప్పటికే రద్దు అయింది. | |
+| `error.book_category_not_found` | That category wasn't found. | ఆ విభాగం కనబడలేదు. | |
+| `error.book_category_mismatch` | That category is for the other kind (income or expense). | ఆ విభాగం మరో రకానికి (ఆదాయం లేదా ఖర్చు) చెందినది. | |
+| `error.book_category_exists` | You already have a category with that name. | ఆ పేరుతో మీకు ఇప్పటికే విభాగం ఉంది. | |
+| `error.book_date_in_future` | The date can't be in the future. | తేదీ భవిష్యత్తులో ఉండకూడదు. | |
+| `error.book_recurring_not_found` | That recurring expense wasn't found. | ఆ పునరావృత ఖర్చు కనబడలేదు. | |
+| `error.book_bill_not_found` | That bill wasn't found. | ఆ బిల్లు కనబడలేదు. | |
+| `error.book_bill_closed` | This bill was already paid or skipped. | ఈ బిల్లు ఇప్పటికే చెల్లించారు లేదా దాటవేశారు. | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 14 to review
 
@@ -2480,7 +2673,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 | `booking_no_bed` | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. NivasGo యాప్‌లో వేరే బెడ్ ఎంచుకోండి లేదా తిరస్కరించండి. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 78 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 83 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -2558,6 +2751,11 @@ template approved by Meta. Settle the wording here before registering them.
 | `PUSH_PASSWORD_SET_TE` | మీ ఖాతాకు పాస్‌వర్డ్ సెట్ చేయబడింది. అది మీరు కాకపోతే NivasGo తెరవండి. | |
 | `INTEGRATION_TEST_TE` | NivasGo పరీక్ష సందేశం ({channel}). ఇది చదవగలిగితే, ఈ మార్గం పనిచేస్తోంది. | |
 | `PUSH_INTEGRATION_TEST_TE` | NivasGo పరీక్ష అలర్ట్. ఇది చదవగలిగితే, ఈ ఫోన్‌లో అలర్ట్‌లు పనిచేస్తున్నాయి. | |
+| `BOOK_DUE_TE` | {property}లో ఈరోజు చెల్లించాల్సింది: {item}, {amount}. చెల్లించినట్లు గుర్తించండి లేదా కారణంతో దాటవేయండి: {link} | |
+| `BOOK_DUE_SUBJECT_TE` | ఈరోజు ఒక ఖర్చు చెల్లించాలి | |
+| `BOOK_DUE_PUSH_TE` | ఈరోజు ఒక ఖర్చు చెల్లించాలి. చెల్లించినట్లు గుర్తించడానికి ఆదాయం & ఖర్చులు తెరవండి. | |
+| `BOOK_SUMMARY_TE` | {month} కోసం మీ NivasGo సారాంశం: వచ్చింది {income}, ఖర్చు {expenses}, లాభం {profit} (డిపాజిట్లు లెక్కలో లేవు). ఇప్పుడు ఉన్న డిపాజిట్లు: {deposits}. నివేదికలు, డౌన్‌లోడ్‌లు: {link} | |
+| `BOOK_SUMMARY_SUBJECT_TE` | మీ నెలవారీ సారాంశం | |
 | `whatsapp.bot_reply` / whatsapp | {text} | |
 | `availability.weekly_check` / whatsapp | {property}: {beds} బెడ్లు ఖాళీగా చూపిస్తున్నాయి. సరైతే 'అవును' అని పంపండి. | |
 | `support.ack` / email_ses | మీ సందేశం మాకు అందింది. మీ టికెట్ నంబర్ {ref}. ఈ ఇమెయిల్‌కే సమాధానం ఇస్తాం; మళ్లీ రాస్తే ఈ నంబర్ చెప్పండి. | |
@@ -2566,7 +2764,7 @@ template approved by Meta. Settle the wording here before registering them.
 | `app_waitlist.confirm` / email_ses | NivasGo యజమాని యాప్ యాప్ స్టోర్లలోకి వచ్చినప్పుడు తెలియాలంటే నిర్ధారించండి: {link} . మీరు అడగకపోతే ఈ  | |
 | `app_waitlist.code` / sms_dlt | యజమాని యాప్ వెయిట్‌లిస్ట్ నిర్ధారణకు మీ NivasGo కోడ్ {code}. ఎవరికీ చెప్పకండి. | |
 
-## PDF labels (apps/api/app/pdf_text.py): 87 to review
+## PDF labels (apps/api/app/pdf_text.py): 125 to review
 
 | Label | Telugu draft | Corrected Telugu |
 |---|---|---|
@@ -2657,3 +2855,41 @@ template approved by Meta. Settle the wording here before registering them.
 | `AUTH_BADGE_ACTIVE_TE` | ఉంది | |
 | `AUTH_BADGE_PENDING_TE` | పెండింగ్ | |
 | `AUTH_BADGE_NONE_TE` | లేదు | |
+| `BOOK_TITLE_TE` | ఆదాయం & ఖర్చులు | |
+| `BOOK_ALL_PROPERTIES_TE` | అన్ని ప్రాపర్టీలు | |
+| `BOOK_COL_DATE_TE` | తేదీ | |
+| `BOOK_COL_REF_TE` | రిఫరెన్స్ | |
+| `BOOK_COL_PROPERTY_TE` | ప్రాపర్టీ | |
+| `BOOK_COL_CATEGORY_TE` | విభాగం | |
+| `BOOK_COL_DETAIL_TE` | ఎవరికి / ఎవరి నుండి, గమనిక | |
+| `BOOK_COL_METHOD_TE` | చెల్లింపు విధానం | |
+| `BOOK_COL_IN_TE` | వచ్చింది | |
+| `BOOK_COL_OUT_TE` | ఖర్చు | |
+| `BOOK_PROFIT_TE` | లాభం (డిపాజిట్లు లెక్కలో లేవు) | |
+| `BOOK_DEPOSIT_NOTE_TE` | అందిన, తిరిగి ఇచ్చిన డిపాజిట్లు చూపించాం కానీ అవి ఆదాయం కాదు. | |
+| `BOOK_GENERATED_TE` | {when}న {who} రూపొందించారు | |
+| `BOOK_CAT_GROCERIES_TE` | కిరాణా / మెస్ | |
+| `BOOK_CAT_ELECTRICITY_TE` | కరెంటు బిల్లు | |
+| `BOOK_CAT_WATER_TE` | నీరు / ట్యాంకర్ | |
+| `BOOK_CAT_INTERNET_TE` | ఇంటర్నెట్ | |
+| `BOOK_CAT_GAS_TE` | గ్యాస్ | |
+| `BOOK_CAT_SALARIES_TE` | జీతాలు | |
+| `BOOK_CAT_REPAIRS_TE` | మరమ్మతులు | |
+| `BOOK_CAT_CLEANING_TE` | శుభ్రత | |
+| `BOOK_CAT_LEASE_TE` | భవనం అద్దె / లీజు | |
+| `BOOK_CAT_TAXES_TE` | పన్నులు / ఫీజులు | |
+| `BOOK_CAT_OTHER_OUT_TE` | ఇతర ఖర్చు | |
+| `BOOK_CAT_LAUNDRY_TE` | లాండ్రీ | |
+| `BOOK_CAT_EXTRA_ELECTRICITY_TE` | అదనపు కరెంటు | |
+| `BOOK_CAT_PARKING_TE` | పార్కింగ్ | |
+| `BOOK_CAT_GUEST_FOOD_TE` | అతిథుల భోజనం | |
+| `BOOK_CAT_OTHER_IN_TE` | ఇతర ఆదాయం | |
+| `BOOK_CAT_RENT_TE` | అద్దె | |
+| `BOOK_CAT_BOOKING_AMOUNT_TE` | బుకింగ్ మొత్తం | |
+| `BOOK_CAT_DEPOSIT_RECEIVED_TE` | డిపాజిట్ అందింది | |
+| `BOOK_CAT_DEPOSIT_DEDUCTION_TE` | డిపాజిట్ నుండి ఉంచుకున్నది | |
+| `BOOK_CAT_DEPOSIT_REFUND_TE` | డిపాజిట్ తిరిగి ఇచ్చింది | |
+| `BOOK_METHOD_CASH_TE` | నగదు | |
+| `BOOK_METHOD_UPI_TE` | UPI | |
+| `BOOK_METHOD_BANK_TE` | బ్యాంక్ | |
+| `BOOK_METHOD_CARD_TE` | కార్డ్ | |

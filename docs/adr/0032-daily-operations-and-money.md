@@ -38,9 +38,10 @@ GST filing.
   `deposit_refund` to the rent ledger; the view shows it in the book automatically. Deposits never count in
   profit; deductions kept at move-out do count as money in.
 - **Recurring expenses** (`book_recurring`: category, amount, day of month or weekly, property, method,
-  vendor). The worker posts each one as a **due** (`book_dues`) on its day. The owner marks a due paid
-  (which writes a `book_entries` row pointing at the due) or skips it with a reason. Dues are a to-pay list,
-  not money; only paid entries move balances.
+  vendor). The worker posts each one as a **bill to pay** (`book_bills`; named "bills" because the wording
+  table reserves "dues" and the API contract test bans it) on its day. The owner marks a bill paid (which
+  writes a `book_entries` row pointing at the bill) or skips it with a reason. Bills are a to-pay list, not
+  money; only paid entries move balances.
 - **Cash and bank.** Two accounts per property: cash, and bank (UPI, bank and card). An opening balance per
   account (`book_openings`, append-only; a newer opening replaces the older one from its date). Running
   balance = opening + money in − money out since then. A daily **cash count** (`cash_counts`, append-only)

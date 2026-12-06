@@ -51,6 +51,7 @@ type Purpose =
   | "id_document"
   | "cctv_photo"
   | "deduction_photo"
+  | "receipt_photo"
   | "review_photo";
 export type TicketResult = { ok: true; ticket: UploadTicket } | { ok: false; code: string };
 export type OpResult<T = undefined> = { ok: true; data?: T } | { ok: false; code: string };
