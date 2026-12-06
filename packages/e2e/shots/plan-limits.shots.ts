@@ -59,6 +59,12 @@ async function addRoom(page: Page, label: string): Promise<void> {
   await form.getByRole("alert").scrollIntoViewIfNeeded();
 }
 
+/** Opens the one-line plan-limit warning (a <details>) to show the lines and Upgrade. */
+async function openWarning(page: Page): Promise<void> {
+  await page.locator("details summary").first().click();
+  await page.locator("details[open]").first().waitFor();
+}
+
 test.describe.configure({ mode: "serial" });
 test.setTimeout(300_000);
 test.use({ actionTimeout: 30_000, navigationTimeout: 90_000 });
@@ -68,10 +74,13 @@ test("owner with a notice running: banner on Today and Plan & billing, Telugu at
 }) => {
   const page = await person(browser);
   await loginWithOtp(page, WEB_URL, OWNER_NOTICE);
-  for (const w of WIDTHS) {
+  for (const w of [360, ...WIDTHS]) {
     await width(page, w);
     await page.goto(`${WEB_URL}/owner`);
     await shot(page, "today-banner");
+    if (w === 360) continue;
+    await openWarning(page);
+    await shot(page, "today-banner-open");
     await page.goto(`${WEB_URL}/owner/billing`);
     await shot(page, "billing-banner");
   }
@@ -79,6 +88,12 @@ test("owner with a notice running: banner on Today and Plan & billing, Telugu at
   await page.context().addCookies([{ name: "nivasgo-locale", value: "te", url: WEB_URL }]);
   await page.goto(`${WEB_URL}/owner`);
   await shot(page, "today-banner-te");
+  await openWarning(page);
+  await shot(page, "today-banner-open-te");
+  await width(page, 360);
+  await page.goto(`${WEB_URL}/owner`);
+  await shot(page, "today-banner-te");
+  await width(page, 390);
   await page.goto(`${WEB_URL}/owner/billing`);
   await shot(page, "billing-banner-te");
 });

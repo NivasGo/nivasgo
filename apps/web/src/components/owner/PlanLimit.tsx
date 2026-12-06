@@ -79,10 +79,12 @@ export function PlanLimitBanner({
   return (
     <details className="group rounded-card bg-warn-bg text-warn-text">
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 py-2 [&::-webkit-details-marker]:hidden">
-        <span className="min-w-0 flex-1 font-semibold">
-          {t(locale, "plan.banner.summary", { plan: planName })}
-          {" · "}
-          <span className="whitespace-nowrap underline">{t(locale, "plan.banner.details")}</span>
+        <span className="flex min-w-0 flex-1 items-baseline gap-1 font-semibold">
+          <span className="truncate">{t(locale, "plan.banner.summary", { plan: planName })}</span>
+          <span aria-hidden="true">·</span>
+          <span className="shrink-0 whitespace-nowrap underline">
+            {t(locale, "plan.banner.details")}
+          </span>
         </span>
         <Icon
           name="chevron-down"
