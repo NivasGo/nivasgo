@@ -275,3 +275,68 @@ export function planLimitLines(
 
 export const planFeatureText = (locale: Locale, key: PlanFeatureKey) =>
   t(locale, `billing.feature.${key}`);
+
+/** What a task (docs/adr/0032 §3) is called: the typed title, or its starter/system title in the locale. */
+export function taskTitle(
+  locale: Locale,
+  task: { title: string | null; title_key: string | null },
+): string {
+  if (task.title) return task.title;
+  const key = `tasks.title.${task.title_key ?? ""}`;
+  return key in en ? t(locale, key as MessageKey) : "";
+}
+
+/**
+ * The reason line of a task made by NivasGo, from its key and parameters (counts, dates, readable references,
+ * room and bed labels; never a name). Empty for typed and starter tasks.
+ */
+export function taskReason(
+  locale: Locale,
+  reasonKey: string | null,
+  params: Record<string, string | number | null>,
+  now: Date = new Date(),
+): string {
+  const n = Number(params.count ?? 0);
+  const str = (k: string) => String(params[k] ?? "");
+  switch (reasonKey) {
+    case "rent_overdue": {
+      const amount = formatPaise(Number(params.amount_paise ?? 0));
+      return n === 1
+        ? t(locale, "tasks.reason.rent_overdueOne", { amount })
+        : t(locale, "tasks.reason.rent_overdue", { count: n, amount });
+    }
+    case "police_pending":
+      return n === 1
+        ? t(locale, "tasks.reason.police_pendingOne")
+        : t(locale, "tasks.reason.police_pending", { count: n });
+    case "hold_expiring": {
+      const at = new Date(str("expires_at"));
+      return t(locale, "tasks.reason.hold_expiring", {
+        booking: str("booking_ref"),
+        room: str("room"),
+        bed: str("bed"),
+        time: `${formatDate(at)}, ${formatTime(at)}`,
+      });
+    }
+    case "licence_expiring": {
+      const on = str("expires_on");
+      const docKey = `check.${str("doc_type")}`;
+      const document = docKey in en ? t(locale, docKey as MessageKey) : str("doc_type");
+      const today = new Intl.DateTimeFormat("en-CA", { timeZone: IST }).format(now);
+      return t(
+        locale,
+        on < today ? "tasks.reason.licence_expired" : "tasks.reason.licence_expiring",
+        { document, date: formatDayMonth(on, now) },
+      );
+    }
+    case "on_notice":
+      return t(locale, "tasks.reason.on_notice", {
+        stay: str("stay_ref"),
+        room: str("room"),
+        bed: str("bed"),
+        date: formatDayMonth(str("move_out_on"), now),
+      });
+    default:
+      return "";
+  }
+}

@@ -231,6 +231,7 @@ def access(client, db, world, girls_pg, zone):  # noqa: F811
     assert claim.status_code == 201, claim.text
     request = ask(client, zone["officer_a"], property_id=pid)
     assert request.status_code == 201, request.text
+    task = db.execute("SELECT id FROM tasks WHERE property_id = %s LIMIT 1", (pid,)).fetchone()[0]  # a starter task
     other_operator = db.execute("SELECT operator_id FROM role_grants WHERE user_id = %s",
                                 (world["other_owner"]["id"],)).fetchone()[0]
     return {
@@ -241,7 +242,8 @@ def access(client, db, world, girls_pg, zone):  # noqa: F811
                    "review_id": review.json()["id"], "challenge_id": challenge.json()["challenge_id"],
                    "grant_id": grant, "invoice_id": invoice, "book_entry_id": book_entry.json()["id"],
                    "category_id": category.json()["id"], "recurring_id": recurring.json()["id"], "bill_id": due,
-                   "staff_member_id": staff_member.json()["id"], "claim_id": claim.json()["id"]},
+                   "staff_member_id": staff_member.json()["id"], "claim_id": claim.json()["id"],
+                   "task_id": task},
         SELF: {"booking_id": booking.json()["id"], "visit_id": visit.json()["id"],
                "review_id": review.json()["id"], "entry_id": waitlist_entry, "place_id": place},
         AUTHORITY: {"request_id": request.json()["id"]},
