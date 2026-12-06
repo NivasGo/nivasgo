@@ -546,7 +546,8 @@ def seed_tasks(conn: psycopg.Connection, owner_id) -> None:
 
 
 # Complaints at Ashoka Men's PG (docs/adr/0032 §4), in every state: (category, description, days ago raised,
-# final status, assignee role, timeline [(status, days ago, by role, note)]). One is raised by the demo resident.
+# final status, assignee role, timeline [(status, days ago, by role, note)]). The demo resident has the open
+# one (raised in the app) and the resolved one (written down by the warden), so Reopen shows.
 DEMO_COMPLAINTS = [
     ("plumbing", "The bathroom tap on the first floor keeps dripping all night.", 3, "open", None,
      []),
@@ -584,7 +585,7 @@ def seed_complaints(conn: psycopg.Connection) -> str | None:
     now = datetime.now(UTC)
     today = tasks.today_ist()
     for n, (category, text, days, status, assignee, timeline) in enumerate(DEMO_COMPLAINTS):
-        stay = stays[n % len(stays)]
+        stay = stays[0] if n in (0, 3) else stays[n % len(stays)]  # the demo resident's: open and resolved
         by_resident = n == 0
         raised_at = now - timedelta(days=days, hours=3)
         resolved = next((now - timedelta(days=d) for s, d, _, _ in timeline if s == "resolved"), None)
