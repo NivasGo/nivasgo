@@ -2669,7 +2669,8 @@ export const previewPricingRule = <ThrowOnError extends boolean = false>(options
  * Price Check
  *
  * Price check, step by step: the owner's facts, every active rule and why it does or doesn't apply, the
- * winner, stackable rules, the price and GST.
+ * winner, stackable rules, the price and GST. For a real owner (today's facts) or a hypothetical one (state,
+ * city, locality, size category, place type, join date).
  */
 export const priceCheck = <ThrowOnError extends boolean = false>(options: Options<PriceCheckData, ThrowOnError>): RequestResult<PriceCheckResponses, PriceCheckErrors, ThrowOnError> => (options.client ?? client).post<PriceCheckResponses, PriceCheckErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

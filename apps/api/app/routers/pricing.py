@@ -188,10 +188,11 @@ class CheckStep(BaseModel):
 
 
 class OwnerFactsOut(BaseModel):
-    operator_id: UUID
-    name: str
+    operator_id: UUID | None = Field(description="None for a hypothetical owner")
+    name: str | None
+    hypothetical: bool = False
     joined_on: date
-    beds: int
+    beds: int | None = Field(description="None for a hypothetical owner (its size category is given)")
     band: Band
     band_overridden: bool
     states: list[str]
@@ -200,13 +201,36 @@ class OwnerFactsOut(BaseModel):
     property_types: list[str]
 
 
+class HypotheticalOwner(BaseModel):
+    """An owner who doesn't exist, with one place: what would they pay?"""
+    state: str = Field(min_length=2, max_length=60)
+    city_slug: str | None = Field(default=None, max_length=60)
+    locality_id: UUID | None = None
+    band: Band
+    property_type: str | None = Field(default=None, max_length=40)
+    joined_on: date
+
+    @model_validator(mode="after")
+    def locality_needs_city(self) -> HypotheticalOwner:
+        if self.locality_id and not self.city_slug:
+            raise ValueError("A locality needs its city")
+        return self
+
+
 class PriceCheckRequest(BaseModel):
-    operator_id: UUID
+    operator_id: UUID | None = Field(default=None, description="A real owner, as of today's facts")
+    hypothetical: HypotheticalOwner | None = Field(default=None, description="Or an owner who doesn't exist")
     plan_key: str = PlanKey
     cycle: Cycle = "monthly"
     on: date | None = Field(default=None, description="Default: today (IST)")
     promo_code: str | None = Promo
     with_draft_id: UUID | None = Field(default=None, description="Also consider this draft rule, as if active")
+
+    @model_validator(mode="after")
+    def one_owner(self) -> PriceCheckRequest:
+        if (self.operator_id is None) == (self.hypothetical is None):
+            raise ValueError("Give a real owner or a hypothetical one, not both")
+        return self
 
 
 class PriceCheck(BaseModel):
@@ -372,11 +396,34 @@ def _check_refs(conn: psycopg.Connection, body: RuleIn) -> None:
         raise ApiError(409, "validation_failed", "That promo code is already in use")
 
 
+def _hypothetical_facts(conn: psycopg.Connection, h: HypotheticalOwner) -> pricing.OwnerFacts:
+    """A made-up owner with one place; the state, city, locality and type must exist and fit together."""
+    if not conn.execute("SELECT 1 FROM cities WHERE state = %s", (h.state,)).fetchone():
+        raise ApiError(422, "price_check_place_mismatch")
+    if h.city_slug and not conn.execute("SELECT 1 FROM cities WHERE slug = %s AND state = %s",
+                                        (h.city_slug, h.state)).fetchone():
+        raise ApiError(422, "price_check_place_mismatch")
+    if h.locality_id and not conn.execute("SELECT 1 FROM localities WHERE id = %s AND city_slug = %s",
+                                          (h.locality_id, h.city_slug)).fetchone():
+        raise ApiError(422, "price_check_place_mismatch")
+    if h.property_type and not conn.execute("SELECT 1 FROM property_types WHERE key = %s",
+                                            (h.property_type,)).fetchone():
+        raise ApiError(422, "validation_failed", "Unknown place type")
+    return pricing.OwnerFacts(
+        operator_id=None, joined_on=h.joined_on, beds=0, band=h.band, band_overridden=False,
+        states=frozenset({h.state}), city_slugs=frozenset({h.city_slug} - {None}),
+        locality_ids=frozenset({h.locality_id} - {None}),
+        property_types=frozenset({h.property_type} - {None}),
+        places=(pricing.Place(h.state, h.city_slug, h.locality_id),))
+
+
 def _facts_out(conn: psycopg.Connection, facts: pricing.OwnerFacts) -> OwnerFactsOut:
-    name = conn.execute("SELECT name FROM operators WHERE id = %s", (facts.operator_id,)).fetchone()["name"]
+    name = None if facts.operator_id is None else conn.execute(
+        "SELECT name FROM operators WHERE id = %s", (facts.operator_id,)).fetchone()["name"]
     locs = conn.execute("SELECT name FROM localities WHERE id = ANY(%s) ORDER BY name",
                         (list(facts.locality_ids),)).fetchall()
-    return OwnerFactsOut(operator_id=facts.operator_id, name=name, joined_on=facts.joined_on, beds=facts.beds,
+    return OwnerFactsOut(operator_id=facts.operator_id, name=name, hypothetical=facts.operator_id is None,
+                         joined_on=facts.joined_on, beds=None if facts.operator_id is None else facts.beds,
                          band=facts.band, band_overridden=facts.band_overridden, states=sorted(facts.states),
                          city_slugs=sorted(facts.city_slugs), localities=[r["name"] for r in locs],
                          property_types=sorted(facts.property_types))
@@ -657,8 +704,9 @@ def preview_pricing_rule(rule_id: UUID, on: date | None = None, user: CurrentUse
 def price_check(body: PriceCheckRequest, user: CurrentUser = Depends(require("pricing.read")),
                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Price check, step by step: the owner's facts, every active rule and why it does or doesn't apply, the
-    winner, stackable rules, the price and GST."""
-    if not conn.execute("SELECT 1 FROM operators WHERE id = %s", (body.operator_id,)).fetchone():
+    winner, stackable rules, the price and GST. For a real owner (today's facts) or a hypothetical one (state,
+    city, locality, size category, place type, join date)."""
+    if body.operator_id and not conn.execute("SELECT 1 FROM operators WHERE id = %s", (body.operator_id,)).fetchone():
         raise ApiError(404, "operator_not_found")
     p = pricing.plan(conn, body.plan_key)
     if p is None:
@@ -668,10 +716,14 @@ def price_check(body: PriceCheckRequest, user: CurrentUser = Depends(require("pr
         draft = _rule_row(conn, body.with_draft_id)
         rules = [r for r in rules if r["id"] != draft["id"]] + [draft | {"status": "active"}]
     on = body.on or pricing.today_ist()
-    facts = pricing.owner_facts(conn, body.operator_id)
+    if body.hypothetical:
+        facts = _hypothetical_facts(conn, body.hypothetical)
+        state = body.hypothetical.state
+    else:
+        facts = pricing.owner_facts(conn, body.operator_id)
+        state = billing.owner_state(conn, body.operator_id)
     q = pricing.price(facts, p, body.cycle, on, rules, promo=body.promo_code,
                       redemptions=pricing.redemption_counts(conn))
-    state = billing.owner_state(conn, body.operator_id)
     total = pricing.with_gst(q.price_paise, state)
     return PriceCheck(owner=_facts_out(conn, facts), plan_key=p["key"], cycle=body.cycle, on=on,
                       list_paise=q.list_paise, price_paise=q.price_paise, gst_paise=total - q.price_paise,

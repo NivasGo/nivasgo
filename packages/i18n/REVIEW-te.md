@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2344 to review
+## UI strings (packages/i18n/src/te.ts): 2361 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2193,7 +2193,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.pr.open` | Open | తెరవండి | |
 | `admin.pr.name` | Rule name | నియమం పేరు | |
 | `admin.pr.who` | Who | ఎవరికి | |
-| `admin.pr.whoHelp` | Leave a group empty to include everyone in it. | ఒక గుంపును ఖాళీగా వదిలితే అందరూ వస్తారు. | |
+| `admin.pr.whoHelp` | Leave a group empty to include everyone in it. A state, city or locality applies to an owner only when all their places are inside it. | ఒక గుంపును ఖాళీగా వదిలితే అందరూ వస్తారు. రాష్ట్రం, నగరం లేదా ప్రాంతం నియమం యజమాని ప్రాపర్టీలన్నీ దాని లోపల ఉంటేనే వర్తిస్తుంది. | |
 | `admin.pr.states` | States | రాష్ట్రాలు | |
 | `admin.pr.cities` | Cities | నగరాలు | |
 | `admin.pr.localitiesIn` | Localities in {city} | {city}లో ప్రాంతాలు | |
@@ -2328,6 +2328,23 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.operator_not_found` | That owner wasn't found. | ఆ యజమాని కనబడలేదు. | |
 | `billing.voidWhy` | Not paid within the grace period, so this bill was cancelled and you moved to the {plan} plan. | గడువులోగా చెల్లించనందున ఈ బిల్లు రద్దయింది, మీరు {plan} ప్లాన్‌కు మారారు. | |
 | `admin.pr.setup` | setup | సెటప్ | |
+| `admin.pr.skip.not_all_places_in_area` | Not all of the owner's places are in this area. An area rule applies only when every place is inside it. | యజమాని ప్రాపర్టీలన్నీ ఈ ప్రాంతంలో లేవు. ప్రతి ప్రాపర్టీ ప్రాంతం లోపల ఉంటేనే ప్రాంత నియమం వర్తిస్తుంది. | |
+| `admin.pr.checkMode` | Whose price | ఎవరి ధర | |
+| `admin.pr.modeReal` | Real owner (today) | నిజమైన యజమాని (ఈ రోజు) | |
+| `admin.pr.modeHypothetical` | Hypothetical owner | ఊహాజనిత యజమాని | |
+| `admin.pr.hypoHelp` | An owner who doesn't exist yet, with one place. Uses the active rules as on the check date. | ఇంకా లేని యజమాని, ఒక ప్రాపర్టీతో. చెక్ తేదీ నాటి అమలులో ఉన్న నియమాలను వాడుతుంది. | |
+| `admin.pr.hypoState` | State | రాష్ట్రం | |
+| `admin.pr.hypoCity` | City | నగరం | |
+| `admin.pr.hypoLocality` | Locality | ప్రాంతం | |
+| `admin.pr.hypoBand` | Size category | పరిమాణ వర్గం | |
+| `admin.pr.hypoType` | Place type | ప్రాపర్టీ రకం | |
+| `admin.pr.hypoJoined` | Joined on | చేరిన తేదీ | |
+| `admin.pr.choose` | Choose | ఎంచుకోండి | |
+| `admin.pr.anyCity` | Any city | ఏ నగరమైనా | |
+| `admin.pr.anyLocality` | Any locality | ఏ ప్రాంతమైనా | |
+| `admin.pr.anyType` | Any type | ఏ రకమైనా | |
+| `admin.pr.factsHypo` | Hypothetical owner: {band} · joined {date} | ఊహాజనిత యజమాని: {band} · చేరింది {date} | |
+| `error.price_check_place_mismatch` | The city must be in the state, and the locality in the city. | నగరం ఆ రాష్ట్రంలో, ప్రాంతం ఆ నగరంలో ఉండాలి. | |
 | `billing.includes` | Includes | ఇందులో ఉన్నవి | |
 | `billing.plus` | Everything in {plan}, plus: | {plan}లో ఉన్నవన్నీ, అదనంగా: | |
 | `billing.feature.listing` | Your listing, with photos and badges | ఫోటోలు, బ్యాడ్జ్‌లతో మీ లిస్టింగ్ | |
