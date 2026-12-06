@@ -5619,6 +5619,35 @@ export type OwnerReviewPage = {
 };
 
 /**
+ * OwnerToday
+ *
+ * Each part is present only when the caller's permissions allow it (null otherwise, never 0): money needs
+ * `book.read`, rent `ledger.read`, expense claims `expenses.approve`. No profit figures here.
+ */
+export type OwnerToday = {
+    /**
+     * Property Id
+     *
+     * The property, or null for every property of the operator
+     */
+    property_id: string | null;
+    /**
+     * Today
+     *
+     * The IST day
+     */
+    today: string;
+    beds: TodayBeds;
+    rent: TodayRent | null;
+    money: TodayMoney | null;
+    claims: TodayClaims | null;
+    /**
+     * Tasks of the team (`tasks.read`), the same as the Tasks page
+     */
+    tasks: TodayTasks | null;
+};
+
+/**
  * OwnerTransitPoint
  */
 export type OwnerTransitPoint = {
@@ -10351,6 +10380,172 @@ export type TicketIn = {
      * From the Turnstile widget; required unless logged in
      */
     turnstile_token?: string | null;
+};
+
+/**
+ * TodayBeds
+ */
+export type TodayBeds = {
+    /**
+     * Total
+     *
+     * Beds not under repair
+     */
+    total: number;
+    /**
+     * Occupied
+     */
+    occupied: number;
+    /**
+     * Available
+     */
+    available: number;
+    /**
+     * Held
+     *
+     * Held for a booking
+     */
+    held: number;
+    /**
+     * On Notice
+     */
+    on_notice: number;
+    /**
+     * Repair
+     */
+    repair: number;
+};
+
+/**
+ * TodayCashCount
+ */
+export type TodayCashCount = {
+    /**
+     * Counted On
+     */
+    counted_on: string;
+    /**
+     * Counted Paise
+     */
+    counted_paise: number;
+    /**
+     * Expected Paise
+     */
+    expected_paise: number;
+    /**
+     * Difference Paise
+     *
+     * Counted minus expected; shown, never corrected
+     */
+    difference_paise: number;
+};
+
+/**
+ * TodayClaims
+ */
+export type TodayClaims = {
+    /**
+     * Waiting
+     *
+     * Expense claims from staff and wardens waiting for the owner
+     */
+    waiting: number;
+    /**
+     * Waiting Paise
+     */
+    waiting_paise: number;
+};
+
+/**
+ * TodayMoney
+ *
+ * From the money book (`money_book` view, app/book.py): the same figures as Income & expenses.
+ */
+export type TodayMoney = {
+    /**
+     * In Paise
+     *
+     * Money in today (IST); deposits not counted
+     */
+    in_paise: number;
+    /**
+     * Out Paise
+     *
+     * Money out today (IST)
+     */
+    out_paise: number;
+    /**
+     * Cash Expected Paise
+     *
+     * Cash in hand the book expects at the end of today
+     */
+    cash_expected_paise: number;
+    /**
+     * The newest cash count (one property only)
+     */
+    last_count: TodayCashCount | null;
+    /**
+     * Bills To Pay
+     *
+     * Bills due today or earlier and not yet paid or skipped
+     */
+    bills_to_pay: number;
+    /**
+     * Bills To Pay Paise
+     */
+    bills_to_pay_paise: number;
+    /**
+     * Bills Overdue
+     *
+     * Of those, due before today
+     */
+    bills_overdue: number;
+};
+
+/**
+ * TodayRent
+ */
+export type TodayRent = {
+    /**
+     * Pending Rent Paise
+     *
+     * Still to pay, current residents (same figure as Payments)
+     */
+    pending_rent_paise: number;
+    /**
+     * Residents With Pending
+     */
+    residents_with_pending: number;
+    /**
+     * Rent Due This Month Paise
+     *
+     * Rent raised this month
+     */
+    rent_due_this_month_paise: number;
+};
+
+/**
+ * TodayTasks
+ */
+export type TodayTasks = {
+    /**
+     * Today
+     *
+     * Open, due today
+     */
+    today: number;
+    /**
+     * Overdue
+     *
+     * Open, due before today
+     */
+    overdue: number;
+    /**
+     * Items
+     *
+     * Up to 5 open tasks due today or earlier, oldest first
+     */
+    items: Array<TaskOut>;
 };
 
 /**
@@ -17802,6 +17997,68 @@ export type DashboardResponses = {
 };
 
 export type DashboardResponse = DashboardResponses[keyof DashboardResponses];
+
+export type OwnerTodayData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Property Id
+         */
+        property_id?: string | null;
+    };
+    url: '/v1/owner/today';
+};
+
+export type OwnerTodayErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type OwnerTodayError = OwnerTodayErrors[keyof OwnerTodayErrors];
+
+export type OwnerTodayResponses = {
+    /**
+     * Successful Response
+     */
+    200: OwnerToday;
+};
+
+export type OwnerTodayResponse = OwnerTodayResponses[keyof OwnerTodayResponses];
 
 export type ListTransitPointsData = {
     body?: never;

@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2714 to review
+## UI strings (packages/i18n/src/te.ts): 2726 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -995,7 +995,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.room_type_not_found` | This room type is not offered here. | ఈ గది రకం ఇక్కడ లేదు. | |
 | `error.bed_not_available` | That bed is no longer available. | ఆ బెడ్ ఇప్పుడు ఖాళీగా లేదు. | |
 | `error.consent_to_share_required` | Please agree to share your details with the owner. | దయచేసి మీ వివరాలు యజమానితో పంచుకోవడానికి అంగీకరించండి. | |
-| `oc.nav.dashboard` | Dashboard | డాష్‌బోర్డ్ | |
+| `oc.nav.dashboard` | Today | ఈరోజు | |
 | `oc.nav.beds` | Bed map | బెడ్ మ్యాప్ | |
 | `oc.nav.residents` | Residents | నివాసితులు | |
 | `oc.nav.listing` | Listing & photos | లిస్టింగ్ & ఫోటోలు | |
@@ -1043,6 +1043,18 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.week.document_expiring` | {doc} expires | {doc} గడువు ముగుస్తుంది | |
 | `oc.today` | Today | ఈరోజు | |
 | `oc.nothingThisWeek` | Nothing scheduled this week. | ఈ వారం ఏమీ షెడ్యూల్ లేదు. | |
+| `today.actions` | Daily actions | రోజువారీ పనులు | |
+| `today.recordRent` | Record rent | అద్దె నమోదు చేయండి | |
+| `today.money` | Received and spent today | ఈరోజు వచ్చింది, ఖర్చు | |
+| `today.in` | Received {amount} | వచ్చింది {amount} | |
+| `today.out` | Spent {amount} | ఖర్చు {amount} | |
+| `today.moneyHelp` | Rent, booking amounts and expenses recorded today. Deposits not counted. | ఈరోజు నమోదైన అద్దె, బుకింగ్ మొత్తాలు, ఖర్చులు. డిపాజిట్లు లెక్కలో లేవు. | |
+| `today.cashExpected` | What the book expects now | పుస్తకం ప్రకారం ఇప్పుడు ఉండాల్సింది | |
+| `today.bedsAvailable` | Beds available | ఖాళీ బెడ్లు | |
+| `today.bedsDetail` | {occupied} of {total} occupied · {held} held for booking · {notice} on notice | {total}లో {occupied} నిండాయి · {held} బుకింగ్ కోసం ఉంచబడ్డాయి · {notice} నోటీసులో | |
+| `today.billsOverdue` | {count} overdue | {count} గడువు దాటాయి | |
+| `today.claims` | Expense claims waiting: {count} · {amount} | వేచి ఉన్న ఖర్చు క్లెయిమ్‌లు: {count} · {amount} | |
+| `today.claimsSee` | See expense claims | ఖర్చు క్లెయిమ్‌లు చూడండి | |
 | `oc.noProperty` | Add your first property to start. | ప్రారంభించడానికి మీ మొదటి ప్రాపర్టీని జోడించండి. | |
 | `oc.floor.n` | Floor {n} | అంతస్తు {n} | |
 | `oc.floor.ground` | Ground | గ్రౌండ్ | |

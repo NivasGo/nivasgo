@@ -1,21 +1,30 @@
 import {
   dashboard,
+  ownerToday,
   propertyWaitlist,
-  tasksSummary,
   type Dashboard,
-  type TaskSummary,
+  type OwnerToday as Today,
   type WaitlistCount,
 } from "@nivasgo/api-client";
-import { errorMessage, formatDayMonth, formatPaise, type MessageKey } from "@nivasgo/i18n";
-import { Redirect, router, useFocusEffect } from "expo-router";
+import {
+  badgeReasonText,
+  errorMessage,
+  formatDayMonth,
+  formatPaise,
+  taskReason,
+  taskTitle,
+  type MessageKey,
+} from "@nivasgo/i18n";
+import { type Href, Redirect, router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useLocale } from "@/locale";
 import { useOffline } from "@/offline";
 import { useOwner } from "@/owner";
 import { usePush } from "@/push";
 import { Note, QueueBanner, Row, Screen, s } from "@/screen";
 import { useSession } from "@/session";
+import { color, tokens } from "@/theme";
 import { Button, Chip, StateView, Txt } from "@/ui";
 
 function greeting(): "morning" | "afternoon" | "evening" {
@@ -55,7 +64,10 @@ function roomText(
   ].join(" · ");
 }
 
-/** Today (docs/design/screens/ownerapp/Today.dc.html): beds, pending rent, requests, this week. */
+/**
+ * Today (docs/adr/0032 §5; docs/design/screens/ownerapp/Today.dc.html): the three daily actions first, then
+ * money in and out today, cash in hand, Pending rent, beds available, bills and claims, requests, this week.
+ */
 export default function OwnerToday() {
   const { locale, tr } = useLocale();
   const { user, withAuth } = useSession();
@@ -64,7 +76,7 @@ export default function OwnerToday() {
   const push = usePush();
   const [d, setD] = useState<Dashboard | null>(null);
   const [waitlist, setWaitlist] = useState<WaitlistCount[]>([]);
-  const [tasks, setTasks] = useState<TaskSummary | null>(null);
+  const [day, setDay] = useState<Today | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -82,8 +94,8 @@ export default function OwnerToday() {
     withAuth((client) => propertyWaitlist({ client, path: { property_id: property.id } })).then(
       (r) => setWaitlist(r?.data ?? []),
     );
-    withAuth((client) => tasksSummary({ client, query: { property_id: property.id } })).then((r) =>
-      setTasks(r?.data ?? null),
+    withAuth((client) => ownerToday({ client, query: { property_id: property.id } })).then((r) =>
+      setDay(r?.data ?? null),
     );
   }, [property, withAuth]);
   useFocusEffect(load);
@@ -117,6 +129,21 @@ export default function OwnerToday() {
       refreshing={loading}
     >
       <QueueBanner />
+      {property && (
+        <View style={{ flexDirection: "row", gap: 8 }} accessibilityLabel={tr("today.actions")}>
+          <BigAction
+            label={tr("today.recordRent")}
+            href="/owner/rent"
+            primary
+            testID="today-record-rent"
+          />
+          <BigAction
+            label={tr("book.addExpense")}
+            href="/owner/book-add"
+            testID="today-add-expense"
+          />
+        </View>
+      )}
       {properties && properties.length > 1 && (
         <View style={s.rowWrap} accessibilityLabel={tr("oc.switchProperty")}>
           {properties.map((p) => (
@@ -163,39 +190,38 @@ export default function OwnerToday() {
             />
           </View>
           {msg && <Note>{msg}</Note>}
-          <View style={s.rowWrap}>
-            <Kpi
-              label={tr("oc.kpi.occupancy")}
-              value={`${d.occupied_beds}/${d.total_beds}`}
-              detail={tr("oc.kpi.occupancyDetail", {
-                percent: d.total_beds ? Math.round((d.occupied_beds * 100) / d.total_beds) : 0,
-                notices: d.on_notice,
-              })}
-            />
-            <Kpi
-              label={tr("oc.kpi.available")}
-              value={String(d.available_beds)}
-              detail={tr("oc.kpi.availableDetail", { held: d.held_beds })}
-            />
-            <Kpi
-              label={tr("oc.kpi.pending")}
-              value={formatPaise(d.pending_rent_paise)}
-              detail={tr(
-                d.residents_with_pending === 1 ? "oc.kpi.pendingDetailOne" : "oc.kpi.pendingDetail",
-                {
-                  count: d.residents_with_pending,
-                  due: formatPaise(d.rent_due_this_month_paise),
-                },
-              )}
-            />
-          </View>
-          {tasks && (
+          {day && <TodayFigures day={day} tr={tr} />}
+          {day?.tasks && (
             <View style={s.card}>
               <Row
                 label={tr("oc.nav.tasks")}
-                detail={tr("tasks.summary", { today: tasks.today, overdue: tasks.overdue })}
-                onPress={() => router.navigate("/owner/tasks")}
+                detail={tr("tasks.summary", { today: day.tasks.today, overdue: day.tasks.overdue })}
+                onPress={() => router.push("/owner/tasks")}
               />
+              {day.tasks.items.map((task) => {
+                const reason = taskReason(locale, task.reason_key, task.reason_params);
+                return (
+                  <View key={task.id}>
+                    <Txt weight="semibold">{taskTitle(locale, task)}</Txt>
+                    <Txt size="small" tone={task.overdue ? "danger" : "muted"}>
+                      {[task.overdue ? tr("tasks.overdue") : tr("tasks.dueToday"), reason]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </Txt>
+                  </View>
+                );
+              })}
+            </View>
+          )}
+          {!d.verified && (
+            <View style={s.card}>
+              <Txt weight="semibold" tone="warn">
+                {tr("oc.kpi.badge")} · {tr("oc.badge.inactive")}
+              </Txt>
+              {d.badge_reasons[0] && (
+                <Txt size="small">{badgeReasonText(locale, d.badge_reasons[0])}</Txt>
+              )}
+              <Row label={tr("oc.badge.fix")} onPress={() => router.push("/owner/compliance")} />
             </View>
           )}
           <View style={s.card}>
@@ -255,9 +281,165 @@ export default function OwnerToday() {
   );
 }
 
-function Kpi({ label, value, detail }: { label: string; value: string; detail: string }) {
+type Tr = (k: MessageKey, v?: Record<string, string | number>) => string;
+
+/** A big daily action (≥ 64px high, half or a third of the row): Record rent, Add expense, Add task. */
+function BigAction({
+  label,
+  href,
+  primary,
+  testID,
+}: {
+  label: string;
+  href: Href;
+  primary?: boolean;
+  testID?: string;
+}) {
   return (
-    <View style={[s.card, { flexGrow: 1, flexBasis: 150 }]}>
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={() => router.push(href)}
+      style={({ pressed }) => [
+        {
+          flex: 1,
+          minHeight: tokens.touchTarget + 20,
+          borderRadius: tokens.radius.control,
+          paddingHorizontal: 8,
+          paddingVertical: 8,
+          alignItems: "center",
+          justifyContent: "center",
+        },
+        primary
+          ? { backgroundColor: color.ink }
+          : { borderWidth: 1, borderColor: color["line-input"], backgroundColor: color.surface },
+        pressed && { opacity: 0.7 },
+      ]}
+    >
+      <Txt weight="semibold" tone={primary ? "onPrimary" : "ink"} style={{ textAlign: "center" }}>
+        {label}
+      </Txt>
+    </Pressable>
+  );
+}
+
+/** GET /v1/owner/today: a part the caller may not see is not sent and not shown. */
+function TodayFigures({ day, tr }: { day: Today; tr: Tr }) {
+  const { money, rent, beds, claims } = day;
+  const diff = (p: number) =>
+    p === 0
+      ? tr("book.diff.zero")
+      : tr(p < 0 ? "book.diff.short" : "book.diff.over", { amount: formatPaise(Math.abs(p)) });
+  return (
+    <>
+      <View style={s.rowWrap}>
+        {money && (
+          <Kpi
+            label={tr("today.money")}
+            value={`${tr("today.in", { amount: formatPaise(money.in_paise) })}\n${tr("today.out", {
+              amount: formatPaise(money.out_paise),
+            })}`}
+            detail={tr("today.moneyHelp")}
+            onPress={() => router.push("/owner/book")}
+          />
+        )}
+        {money && (
+          <Kpi
+            label={tr("book.cash")}
+            value={formatPaise(money.cash_expected_paise)}
+            detail={`${tr("today.cashExpected")}\n${
+              money.last_count
+                ? `${tr("book.lastCount", {
+                    date: formatDayMonth(money.last_count.counted_on),
+                    amount: formatPaise(money.last_count.counted_paise),
+                  })} · ${diff(money.last_count.difference_paise)}`
+                : tr("book.noCount")
+            }`}
+            onPress={() => router.push("/owner/cash-count")}
+          />
+        )}
+        {rent && (
+          <Kpi
+            label={tr("oc.kpi.pending")}
+            value={formatPaise(rent.pending_rent_paise)}
+            detail={tr(
+              rent.residents_with_pending === 1
+                ? "oc.kpi.pendingDetailOne"
+                : "oc.kpi.pendingDetail",
+              {
+                count: rent.residents_with_pending,
+                due: formatPaise(rent.rent_due_this_month_paise),
+              },
+            )}
+            onPress={() => router.push("/owner/rent")}
+          />
+        )}
+        <Kpi
+          label={tr("today.bedsAvailable")}
+          value={String(beds.available)}
+          detail={tr("today.bedsDetail", {
+            occupied: beds.occupied,
+            total: beds.total,
+            held: beds.held,
+            notice: beds.on_notice,
+          })}
+          onPress={() => router.push("/owner/beds")}
+        />
+      </View>
+      {((money && money.bills_to_pay > 0) || (claims && claims.waiting > 0)) && (
+        <View style={s.card}>
+          {money && money.bills_to_pay > 0 && (
+            <Row
+              label={tr("book.billsSee")}
+              detail={[
+                tr("book.billsOpen", {
+                  count: money.bills_to_pay,
+                  amount: formatPaise(money.bills_to_pay_paise),
+                }),
+                money.bills_overdue > 0
+                  ? tr("today.billsOverdue", { count: money.bills_overdue })
+                  : "",
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+              onPress={() => router.push("/owner/bills")}
+            />
+          )}
+          {claims && claims.waiting > 0 && (
+            <Row
+              label={tr("today.claimsSee")}
+              detail={tr("today.claims", {
+                count: claims.waiting,
+                amount: formatPaise(claims.waiting_paise),
+              })}
+              onPress={() => router.push("/owner/claims")}
+            />
+          )}
+        </View>
+      )}
+    </>
+  );
+}
+
+function Kpi({
+  label,
+  value,
+  detail,
+  onPress,
+}: {
+  label: string;
+  value: string;
+  detail: string;
+  onPress?: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole={onPress ? "button" : undefined}
+      onPress={onPress}
+      disabled={!onPress}
+      style={[s.card, { flexGrow: 1, flexBasis: 150, minHeight: tokens.touchTarget }]}
+    >
       <Txt size="small" tone="muted">
         {label}
       </Txt>
@@ -267,6 +449,6 @@ function Kpi({ label, value, detail }: { label: string; value: string; detail: s
       <Txt size="small" tone="secondary">
         {detail}
       </Txt>
-    </View>
+    </Pressable>
   );
 }
