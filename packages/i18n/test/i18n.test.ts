@@ -1,6 +1,18 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { en, formatDate, formatPaise, formatPhone, formatTime, hi, locales, t, te } from "../src";
+import {
+  en,
+  formatDate,
+  formatPaise,
+  formatPhone,
+  formatTime,
+  hi,
+  locales,
+  t,
+  taskReason,
+  taskTitle,
+  te,
+} from "../src";
 import { renderReviewFile } from "../scripts/review-file";
 
 describe("wording table (docs/design/README.md)", () => {
@@ -167,5 +179,28 @@ describe("listing helpers", () => {
     expect(badgeReasonText("en", "cctv:check_overdue")).toBe(
       "The last CCTV check is more than 7 days old.",
     );
+  });
+});
+
+describe("tasks", () => {
+  it("names starter tasks in the reader's language and keeps typed titles", () => {
+    expect(taskTitle("en", { title: null, title_key: "confirm_beds" })).toBe("Confirm beds today");
+    expect(taskTitle("te", { title: null, title_key: "confirm_beds" })).toBe("ఈరోజు బెడ్లను నిర్ధారించండి");
+    expect(taskTitle("te", { title: "Fix the geyser", title_key: null })).toBe("Fix the geyser");
+    expect(taskTitle("en", { title: null, title_key: "unknown_key" })).toBe("");
+    expect(taskReason("en", "rent_overdue", { count: 3, amount_paise: 2250000 })).toBe(
+      "3 residents have rent pending for more than 5 days: ₹22,500 in all.",
+    );
+    expect(taskReason("en", "police_pending", { count: 1 })).toBe(
+      "1 resident is not police-verified yet.",
+    );
+    const now = new Date("2026-12-05T10:00:00+05:30");
+    expect(
+      taskReason("en", "licence_expiring", { doc_type: "fire_noc", expires_on: "2026-12-20" }, now),
+    ).toBe("Fire NOC expires on 20 Dec.");
+    expect(
+      taskReason("en", "licence_expiring", { doc_type: "fire_noc", expires_on: "2026-12-01" }, now),
+    ).toBe("Fire NOC expired on 1 Dec.");
+    expect(taskReason("en", null, {})).toBe("");
   });
 });

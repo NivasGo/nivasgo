@@ -11,6 +11,7 @@ import type { OwnerContext } from "@/lib/owner";
 
 export type OwnerSection =
   | "dashboard"
+  | "tasks"
   | "beds"
   | "requests"
   | "residents"
@@ -32,6 +33,8 @@ const NAV: {
   owner?: boolean;
 }[] = [
   { id: "dashboard", href: "/owner", label: "oc.nav.dashboard", manage: true },
+  // Every operator role: staff see the tasks assigned to them (docs/adr/0032 §3).
+  { id: "tasks", href: "/owner/tasks", label: "oc.nav.tasks" },
   { id: "beds", href: "/owner/beds", label: "oc.nav.beds" },
   { id: "requests", href: "/owner/requests", label: "owner.requestsTitle", manage: true },
   { id: "residents", href: "/owner/residents", label: "oc.nav.residents", manage: true },

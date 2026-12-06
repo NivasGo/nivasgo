@@ -68,7 +68,8 @@ def test_pagination_walks_every_task_once(client, world, girls_pg):
         _new_task(client, h, pid, title=f"Task number {i}")
     seen, cursor = [], None
     while True:
-        r = client.get("/v1/tasks", headers=h, params={"view": "today", "limit": 2} | ({"cursor": cursor} if cursor else {}))
+        params = {"view": "today", "limit": 2} | ({"cursor": cursor} if cursor else {})
+        r = client.get("/v1/tasks", headers=h, params=params)
         seen += [i["id"] for i in r.json()["items"]]
         cursor = r.json()["next_cursor"]
         if not cursor:
@@ -226,7 +227,8 @@ def test_a_held_bed_about_to_expire_gets_a_task(client, db, world, girls_pg):
         "employer_or_institute": "Infosys", "share_consent": True})
     assert b.status_code == 201, b.text
     bed = girls_pg["r102"]["beds"][0]["id"]
-    assert client.post(f"/v1/owner/bookings/{b.json()['id']}/accept", headers=h, json={"bed_id": bed}).status_code == 200
+    accepted = client.post(f"/v1/owner/bookings/{b.json()['id']}/accept", headers=h, json={"bed_id": bed})
+    assert accepted.status_code == 200, accepted.text
     db.execute("UPDATE bookings SET hold_expires_at = now() + interval '3 hours' WHERE id = %s", (b.json()["id"],))
     sync(now=datetime.now(tasks.IST))
     hold = _system(db, pid)["hold_expiring"]

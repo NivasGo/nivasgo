@@ -43,6 +43,13 @@ function OwnerTabs() {
         name="beds"
         options={{ title: tr("oc.nav.beds"), tabBarButtonTestID: "tab-owner-beds" }}
       />
+      {/* Tasks (docs/adr/0032 §3): a tab for staff (their own tasks); owners and wardens open it from More. */}
+      <Tabs.Screen
+        name="tasks"
+        options={
+          ops ? hidden : { title: tr("oc.nav.tasks"), tabBarButtonTestID: "tab-owner-tasks" }
+        }
+      />
       <Tabs.Screen
         name="rent"
         options={
@@ -60,6 +67,7 @@ function OwnerTabs() {
       <Tabs.Screen name="reviews" options={hidden} />
       <Tabs.Screen name="queue" options={hidden} />
       <Tabs.Screen name="account" options={hidden} />
+      <Tabs.Screen name="task-new" options={hidden} />
     </Tabs>
   );
 }

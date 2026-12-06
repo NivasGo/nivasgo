@@ -2636,7 +2636,8 @@ export const en = {
   "admin.pr.saveIncludes": "Save what's included",
   // Tasks (docs/adr/0032 §3)
   "oc.nav.tasks": "Tasks",
-  "tasks.sub": "What your team needs to do, by day. Tasks marked From NivasGo close by themselves when the reason goes away.",
+  "tasks.sub":
+    "What your team needs to do, by day. Tasks marked From NivasGo close by themselves when the reason goes away.",
   "tasks.tab.today": "Today",
   "tasks.tab.upcoming": "Upcoming",
   "tasks.tab.done": "Done",
@@ -2689,7 +2690,8 @@ export const en = {
   "tasks.title.licence_expiring": "Renew a licence",
   "tasks.title.on_notice": "Plan a Move-out",
   "tasks.title.police_pending": "Finish police verification",
-  "tasks.reason.rent_overdue": "{count} residents have rent pending for more than 5 days: {amount} in all.",
+  "tasks.reason.rent_overdue":
+    "{count} residents have rent pending for more than 5 days: {amount} in all.",
   "tasks.reason.rent_overdueOne": "1 resident has rent pending for more than 5 days: {amount}.",
   "tasks.reason.hold_expiring": "{booking}: room {room}, bed {bed}. The hold ends {time}.",
   "tasks.reason.licence_expiring": "{document} expires on {date}.",
@@ -2697,10 +2699,15 @@ export const en = {
   "tasks.reason.on_notice": "{stay}: room {room}, bed {bed}. Move-out on {date}.",
   "tasks.reason.police_pending": "{count} residents are not police-verified yet.",
   "tasks.reason.police_pendingOne": "1 resident is not police-verified yet.",
+  "tasks.due.today": "Today",
+  "tasks.due.tomorrow": "Tomorrow",
+  "tasks.due.week": "In a week",
+  "tasks.due.month": "In a month",
   "error.task_not_found": "That task wasn't found.",
   "error.task_done": "This task is already done.",
   "error.task_assignee_invalid": "Choose someone on this property's team.",
-  "error.task_system_locked": "This task comes from NivasGo: you can change who does it and when, not its title.",
+  "error.task_system_locked":
+    "This task comes from NivasGo: you can change who does it and when, not its title.",
 } as const;
 
 export type MessageKey = keyof typeof en;

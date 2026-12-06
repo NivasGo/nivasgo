@@ -1,7 +1,9 @@
 import {
   dashboard,
   propertyWaitlist,
+  tasksSummary,
   type Dashboard,
+  type TaskSummary,
   type WaitlistCount,
 } from "@nivasgo/api-client";
 import { errorMessage, formatDayMonth, formatPaise, type MessageKey } from "@nivasgo/i18n";
@@ -62,6 +64,7 @@ export default function OwnerToday() {
   const push = usePush();
   const [d, setD] = useState<Dashboard | null>(null);
   const [waitlist, setWaitlist] = useState<WaitlistCount[]>([]);
+  const [tasks, setTasks] = useState<TaskSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -78,6 +81,9 @@ export default function OwnerToday() {
     });
     withAuth((client) => propertyWaitlist({ client, path: { property_id: property.id } })).then(
       (r) => setWaitlist(r?.data ?? []),
+    );
+    withAuth((client) => tasksSummary({ client, query: { property_id: property.id } })).then((r) =>
+      setTasks(r?.data ?? null),
     );
   }, [property, withAuth]);
   useFocusEffect(load);
@@ -183,6 +189,15 @@ export default function OwnerToday() {
               )}
             />
           </View>
+          {tasks && (
+            <View style={s.card}>
+              <Row
+                label={tr("oc.nav.tasks")}
+                detail={tr("tasks.summary", { today: tasks.today, overdue: tasks.overdue })}
+                onPress={() => router.push("/owner/tasks")}
+              />
+            </View>
+          )}
           <View style={s.card}>
             <Row
               label={tr("oc.requestsWaiting")}

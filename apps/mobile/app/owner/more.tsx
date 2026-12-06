@@ -34,6 +34,7 @@ export default function OwnerMore() {
         </View>
       )}
       <View style={s.card}>
+        {ops && <Row label={tr("oc.nav.tasks")} onPress={() => router.push("/owner/tasks")} />}
         {ops && (
           <Row label={tr("oc.nav.compliance")} onPress={() => router.push("/owner/compliance")} />
         )}
