@@ -126,6 +126,12 @@ def test_the_set_a_password_prompt_after_a_code_login_and_not_now_for_7_days(cli
     assert phone_login(client).status_code == 200
 
 
+def test_sign_up_with_a_password_sends_no_password_notice(client, db):
+    sign_up(client, db)
+    assert db.execute("SELECT count(*) FROM notifications_outbox WHERE event_key IN "
+                      "('account.password_set', 'account.password_changed')").fetchone()[0] == 0
+
+
 def new_device_channels(db, user_id) -> list[str]:
     return [r[0] for r in db.execute(
         """SELECT channel::text FROM notifications_outbox WHERE event_key = 'account.new_device'

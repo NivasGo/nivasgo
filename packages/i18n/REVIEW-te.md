@@ -1796,7 +1796,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `password.resetDone` | Your password is reset. Other devices were logged out. | మీ పాస్‌వర్డ్ రీసెట్ అయింది. ఇతర పరికరాల నుండి లాగ్ అవుట్ చేయబడింది. | |
 | `password.orMobile` | Or log in with a code to your mobile: | లేదా మీ మొబైల్‌కు కోడ్‌తో లాగిన్ అవ్వండి: | |
 | `password.setHelp` | Set a password to log in with your mobile number (or email) without waiting for a code. You can always log in with a code to your mobile. | కోడ్ కోసం ఎదురుచూడకుండా మీ మొబైల్ నంబర్ (లేదా ఇమెయిల్)తో లాగిన్ అవ్వడానికి పాస్‌వర్డ్ సెట్ చేయండి. మీ మొబైల్‌కు కోడ్‌తో ఎప్పుడైనా లాగిన్ అవ్వవచ్చు. | |
-| `password.changeHelp` | Changing it logs out your other devices. We'll tell you by email and SMS. | దీన్ని మారిస్తే మీ ఇతర పరికరాల నుండి లాగ్ అవుట్ అవుతుంది. ఇమెయిల్ మరియు SMS ద్వారా తెలియజేస్తాము. | |
+| `password.changeHelp` | Changing it logs out your other devices. We'll tell you by email or in the app (by SMS only if you have neither). | దీన్ని మారిస్తే మీ ఇతర పరికరాల నుండి లాగ్ అవుట్ అవుతుంది. ఇమెయిల్ ద్వారా లేదా యాప్‌లో తెలియజేస్తాము (ఆ రెండూ లేకపోతేనే SMS ద్వారా). | |
 | `password.saved` | Password saved. Other devices were logged out. | పాస్‌వర్డ్ సేవ్ అయింది. ఇతర పరికరాల నుండి లాగ్ అవుట్ చేయబడింది. | |
 | `password.useCode` | Use a code to my mobile instead | బదులుగా నా మొబైల్‌కు కోడ్ వాడండి | |
 | `password.useCurrent` | Use my current password instead | బదులుగా నా ప్రస్తుత పాస్‌వర్డ్ వాడండి | |
@@ -2390,7 +2390,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 | `booking_no_bed` | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. NivasGo యాప్‌లో వేరే బెడ్ ఎంచుకోండి లేదా తిరస్కరించండి. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 75 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 78 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -2463,6 +2463,9 @@ template approved by Meta. Settle the wording here before registering them.
 | `PUSH_UPLOAD_QUARANTINED_TE` | ఒక ఫైల్ వైరస్ తనిఖీలో విఫలమై తొలగించబడింది. వివరాల కోసం NivasGo తెరవండి. | |
 | `PUSH_NEW_DEVICE_TE` | మీ ఖాతాలోకి కొత్త పరికరం నుండి లాగిన్ అయ్యారు. అది మీరు కాకపోతే NivasGo తెరవండి. | |
 | `MALWARE_ADMIN_TE` | NivasGo అడ్మిన్: వైరస్ తనిఖీ అప్‌లోడ్ {upload} ను ({purpose}, {signature}) క్వారంటైన్ చేసింది. అప్‌లోడ్ చేసినవారికి, యజమానికి తెలియజేశాము. వివరాలు: ఆడిట్ లాగ్, చర్య upload.quarantined. | |
+| `PASSWORD_SET_TE` | NivasGo: మీ ఖాతాకు పాస్‌వర్డ్ సెట్ చేయబడింది, ఇకపై దానితో లాగిన్ అవ్వచ్చు. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి. | |
+| `PUSH_PASSWORD_CHANGED_TE` | మీ పాస్‌వర్డ్ మార్చబడింది. అది మీరు కాకపోతే NivasGo తెరవండి. | |
+| `PUSH_PASSWORD_SET_TE` | మీ ఖాతాకు పాస్‌వర్డ్ సెట్ చేయబడింది. అది మీరు కాకపోతే NivasGo తెరవండి. | |
 | `INTEGRATION_TEST_TE` | NivasGo పరీక్ష సందేశం ({channel}). ఇది చదవగలిగితే, ఈ మార్గం పనిచేస్తోంది. | |
 | `PUSH_INTEGRATION_TEST_TE` | NivasGo పరీక్ష అలర్ట్. ఇది చదవగలిగితే, ఈ ఫోన్‌లో అలర్ట్‌లు పనిచేస్తున్నాయి. | |
 | `whatsapp.bot_reply` / whatsapp | {text} | |

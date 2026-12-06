@@ -487,6 +487,30 @@ for _lang, _upload, _device, _p_upload, _p_device, _admin in (
                                subject="NivasGo: file quarantined" if _lang == "en"
                                else "NivasGo: ఫైల్ క్వారంటైన్ చేయబడింది"))
 
+# Password notices by push (the app installed), and "a password was set" for an account that had none (sign-up
+# excluded). Sent by verified email and push; SMS/WhatsApp only when the account has neither (devices.tell_account).
+PASSWORD_SET_EN = "NivasGo: A password was set on your account, so you can now log in with it. If you did not do this, contact NivasGo support at once."
+PASSWORD_SET_TE = "NivasGo: మీ ఖాతాకు పాస్‌వర్డ్ సెట్ చేయబడింది, ఇకపై దానితో లాగిన్ అవ్వచ్చు. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి."
+PUSH_PASSWORD_CHANGED_EN = "Your password was changed. Open NivasGo if this was not you."
+PUSH_PASSWORD_CHANGED_TE = "మీ పాస్‌వర్డ్ మార్చబడింది. అది మీరు కాకపోతే NivasGo తెరవండి."
+PUSH_PASSWORD_SET_EN = "A password was set on your account. Open NivasGo if this was not you."
+PUSH_PASSWORD_SET_TE = "మీ ఖాతాకు పాస్‌వర్డ్ సెట్ చేయబడింది. అది మీరు కాకపోతే NivasGo తెరవండి."
+for _lang, _set, _p_changed, _p_set in (("en", PASSWORD_SET_EN, PUSH_PASSWORD_CHANGED_EN, PUSH_PASSWORD_SET_EN),
+                                        ("te", PASSWORD_SET_TE, PUSH_PASSWORD_CHANGED_TE, PUSH_PASSWORD_SET_TE)):
+    CATALOG += [
+        TemplateDef("account.password_changed", "push_expo", _lang, _p_changed, "security", (), subject=PUSH_TITLE,
+                    priority="urgent"),
+        TemplateDef("account.password_set", "email_ses", _lang, _set, "security", (), priority="urgent",
+                    subject="Your NivasGo password was set" if _lang == "en"
+                    else "మీ NivasGo పాస్‌వర్డ్ సెట్ చేయబడింది"),
+        TemplateDef("account.password_set", "push_expo", _lang, _p_set, "security", (), subject=PUSH_TITLE,
+                    priority="urgent"),
+        TemplateDef("account.password_set", "sms_dlt", _lang, _set, "security", (),
+                    f"{PLACEHOLDER}-DLT-ACCOUNT_PASSWORD_SET-{_lang.upper()}", priority="urgent"),
+        TemplateDef("account.password_set", "whatsapp", _lang, _set, "security", (),
+                    f"{PLACEHOLDER}_account_password_set_v1", priority="urgent"),
+    ]
+
 # Owner-app waitlist double opt-in (/app): a confirm link by email or a code by SMS. Only confirmed entries get
 # the launch notice; unconfirmed ones are deleted after 7 days.
 CATALOG += [

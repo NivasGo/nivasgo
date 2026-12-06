@@ -29,6 +29,7 @@ import psycopg
 
 from app.auth import audit
 from app.config import settings
+from app.devices import tell_account
 from app.errors import ApiError
 from app.notifications import notify
 from app.security import otp, passwords, ratelimit
@@ -178,7 +179,7 @@ def change_phone(conn: psycopg.Connection, user_id: UUID, phone: str, *, keep_se
 def set_password(conn: psycopg.Connection, user_id: UUID, password: str, *, via: str,
                  session_id: UUID | None, email_hint: str | None = None) -> None:
     """Set or change the password (policy checked). Every other session ends (session_id: the one to keep,
-    if any); the person is told by email and SMS; the audit log records it (never the password)."""
+    if any); the person is told (email/push, else SMS); the audit log records it (never the password)."""
     u = conn.execute("SELECT phone, name, email, email_verified_at, password_hash, language FROM users "
                      "WHERE id = %s FOR UPDATE", (user_id,)).fetchone()
     passwords.check_policy(password, email=email_hint or u["email"], phone=u["phone"], name=u["name"])
@@ -187,11 +188,12 @@ def set_password(conn: psycopg.Connection, user_id: UUID, password: str, *, via:
                  (passwords.hash_password(password), user_id))
     conn.execute("UPDATE password_resets SET used_at = now() WHERE user_id = %s AND used_at IS NULL", (user_id,))
     ended = revoke_user_sessions(conn, user_id, "password_changed", except_session=session_id) if had else 0
+    # Told every time but sign-up, a first password too (someone with an open session could set one): by
+    # verified email and push; SMS only for an account with neither (devices.tell_account).
     if had or via == "reset":
-        channels = ["sms_dlt", "whatsapp"] + (["email_ses"] if u["email_verified_at"] else [])
-        notify(conn, event_key="account.password_changed", channels=channels, language=u["language"],
-               variables={}, to_phone=u["phone"],
-               to_email=u["email"] if u["email_verified_at"] else None, user_id=user_id)
+        tell_account(conn, user_id, "account.password_changed")
+    elif via != "signup":
+        tell_account(conn, user_id, "account.password_set")
     audit(conn, user_id, "account.password_changed" if had else "account.password_set", "user", str(user_id),
           {"via": via, "sessions_ended": ended})
 

@@ -1963,7 +1963,7 @@ export const en = {
   "password.setHelp":
     "Set a password to log in with your mobile number (or email) without waiting for a code. You can always log in with a code to your mobile.",
   "password.changeHelp":
-    "Changing it logs out your other devices. We'll tell you by email and SMS.",
+    "Changing it logs out your other devices. We'll tell you by email or in the app (by SMS only if you have neither).",
   "password.saved": "Password saved. Other devices were logged out.",
   "password.useCode": "Use a code to my mobile instead",
   "password.useCurrent": "Use my current password instead",
