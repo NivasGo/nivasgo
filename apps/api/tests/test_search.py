@@ -47,7 +47,7 @@ def occupy(db, operator_id, property_id, *, notice_days_ago=None, n=1):
             """INSERT INTO residents (operator_id, full_name, phone, gender, id_type, id_masked, permanent_address,
                    emergency_contact_name, emergency_contact_phone, consent_version, consent_at)
                VALUES (%s, 'Priya Secretname', '+9198' || lpad((random()*1e8)::int::text, 8, '0'), 'female',
-                       'passport', 'XXXX1234', 'Guntur', 'Ravi', '+919876500099', 'v1', now()) RETURNING id""",
+                       'passport', 'XXXX1234', 'Guntur', 'Ravi', '+919000400099', 'v1', now()) RETURNING id""",
             (operator_id,)).fetchone()[0]
         db.execute("""INSERT INTO stays (bed_id, resident_id, move_in_date, rent_paise, notice_given_on)
                       VALUES (%s, %s, current_date - 30, 750000,
@@ -58,9 +58,9 @@ def occupy(db, operator_id, property_id, *, notice_days_ago=None, n=1):
 @pytest.fixture()
 def op(db):
     """An operator whose owner has a verified mobile and email (needed before a listing goes live)."""
-    op_id = db.execute("INSERT INTO operators (name, phone) VALUES ('Sri Sai Hostels', '+919800000001') "
+    op_id = db.execute("INSERT INTO operators (name, phone) VALUES ('Sri Sai Hostels', '+919000200001') "
                        "RETURNING id").fetchone()[0]
-    make_user(db, "+919800000071", "Search Owner", [("owner", op_id)])
+    make_user(db, "+919000200071", "Search Owner", [("owner", op_id)])
     return op_id
 
 
@@ -212,7 +212,7 @@ def test_public_responses_have_no_personal_data_or_real_coordinates(client, db, 
     ]
     for body in bodies:
         assert "Secret Street" not in body and "Secretname" not in body and "+9198" not in body
-        assert "+919800000001" not in body                     # operator phone
+        assert "+919000200001" not in body                     # operator phone
         assert "17.4412" not in body and "78.3512" not in body  # real point, any precision
 
     detail = json.loads(bodies[1])
@@ -360,8 +360,8 @@ def test_shortlist(client, db, op):
     a = make_listing(db, op, "A")
     b = make_listing(db, op, "B")
     hidden = make_listing(db, op, "Hidden", listed=False)
-    t1 = make_user(db, "+919811100001", "Tenant One", [("tenant", None)])
-    t2 = make_user(db, "+919811100002", "Tenant Two", [("tenant", None)])
+    t1 = make_user(db, "+919000300001", "Tenant One", [("tenant", None)])
+    t2 = make_user(db, "+919000300002", "Tenant Two", [("tenant", None)])
 
     assert client.get("/v1/me/shortlist").status_code == 401
     assert client.put(f"/v1/me/shortlist/{a['id']}", headers=t1["h"]).json() == \

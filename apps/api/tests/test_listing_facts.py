@@ -11,9 +11,9 @@ AMEERPET_METRO = (17.4374, 78.4481)
 
 
 def _owner(db):
-    op = db.execute("INSERT INTO operators (name, phone, language) VALUES ('Facts PG', '+919800000101', 'en') "
+    op = db.execute("INSERT INTO operators (name, phone, language) VALUES ('Facts PG', '+919000200101', 'en') "
                     "RETURNING id").fetchone()[0]
-    return op, make_user(db, "+919800000102", "Facts Owner", [("owner", op)])
+    return op, make_user(db, "+919000200102", "Facts Owner", [("owner", op)])
 
 
 def test_transit_is_measured_from_the_public_location_and_kept_current(client, db):
@@ -97,9 +97,9 @@ def test_electricity_terms_warden_and_visitor_hours(client, db):
     # Visitor hours must be in order (database rule).
     assert client.patch(url, headers=h, json={"visitors_from": "20:00"}).status_code in (409, 422)
     # Another operator's owner cannot edit it.
-    other_op = db.execute("INSERT INTO operators (name, phone) VALUES ('Other', '+919800000199') "
+    other_op = db.execute("INSERT INTO operators (name, phone) VALUES ('Other', '+919000200199') "
                           "RETURNING id").fetchone()[0]
-    other = make_user(db, "+919800000198", "Other Owner", [("owner", other_op)])
+    other = make_user(db, "+919000200198", "Other Owner", [("owner", other_op)])
     assert client.patch(url, headers=other["h"], json={"warden_on_site": False}).status_code == 404
 
 

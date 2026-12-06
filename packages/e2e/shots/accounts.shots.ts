@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { generate } from "otplib";
-import { ADMIN_URL, MAILPIT_URL, WEB_URL } from "../stack";
+import { ADMIN_URL, MAILPIT_URL, WEB_URL, randomPhone } from "../stack";
 import { en, loginWithOtp } from "../tests/helpers";
 
 // Evidence screenshots (docs/PLAYBOOK.md H1) for the 2026-12-05 accounts and login fixes, against the local
@@ -29,11 +29,6 @@ const composeFile = fileURLToPath(
 const project = process.env.SHOT_COMPOSE_PROJECT ?? "nivasgo-local";
 const PASSWORD = "monsoon kite garden 42";
 const NEW_PASSWORD = "river lamp orchard 77";
-
-/** A fictional test number in the e2e range (+91 90005 xxxxx; the seed uses +91 90000 1xxxx). */
-function testPhone(): string {
-  return `+9190005${String(Math.floor(Math.random() * 100_000)).padStart(5, "0")}`;
-}
 
 function compose(...args: string[]): string {
   return execFileSync(
@@ -118,7 +113,7 @@ test("owner console: Set password stays in the console; notices arrive by email"
 }) => {
   // A throwaway owner with no password and a verified email (fictional example.com address; Mailpit
   // catches every email locally).
-  const phone = testPhone();
+  const phone = randomPhone();
   const email = `owner${phone.slice(-4)}@example.com`;
   compose(
     "api",
@@ -203,7 +198,7 @@ test("owner console: Set password stays in the console; notices arrive by email"
 test("admin console in English although Telugu was picked on the public site", async ({
   browser,
 }) => {
-  const phone = testPhone();
+  const phone = randomPhone();
   compose(
     "api",
     "python",

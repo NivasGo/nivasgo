@@ -12,7 +12,7 @@ from tests.test_payments import accepted_booking, complete
 from tests.test_reviews import body as review_body
 from tests.test_reviews import stay as review_stay
 
-PHONE = "+919876500001"
+PHONE = "+919000400001"
 
 
 @pytest.fixture()
@@ -27,7 +27,7 @@ def pg(client, db, world, girls_pg):
 @pytest.fixture()
 def staff(db):
     """One user per platform role, TOTP done in the session."""
-    return {role: make_user(db, f"+9198000001{i}{i}", f"{role.title()} Person", [(role, None)], mfa=True)
+    return {role: make_user(db, f"+9190002001{i}{i}", f"{role.title()} Person", [(role, None)], mfa=True)
             for i, role in enumerate(("support", "finance", "moderator"))}
 
 
@@ -42,7 +42,7 @@ def audits(db, action):
 
 def test_admin_endpoints_need_the_right_platform_role(client, db, world, staff):
     tenant = make_user(db, PHONE, "Priya Reddy", [("tenant", None)])
-    no_totp = make_user(db, "+919800000088", "Admin no TOTP", [("platform_admin", None)])
+    no_totp = make_user(db, "+919000200088", "Admin no TOTP", [("platform_admin", None)])
     for path in ("/v1/admin/overview", "/v1/admin/audit", "/v1/admin/integrations", "/v1/admin/finance/summary"):
         for who in (tenant, world["owner"], no_totp):
             assert client.get(path, headers=who["h"]).status_code in (401, 403), (path, who["phone"])
@@ -116,7 +116,7 @@ def test_disputes_tenant_reports_support_resolves(client, db, world, pg, staff):
     b = client.post("/v1/bookings", headers=tenant["h"], json=booking_body(pg)).json()
     url = f"/v1/bookings/{b['id']}/disputes"
     text = {"kind": "listing_mismatch", "description": "The room had no attached bathroom as listed."}
-    other = make_user(db, "+919811100077", "Someone", [("tenant", None)])
+    other = make_user(db, "+919000300077", "Someone", [("tenant", None)])
     assert client.post(url, headers=other["h"], json=text).status_code == 404  # not their booking
     r = client.post(url, headers=tenant["h"], json=text)
     assert r.status_code == 201 and r.json()["status"] == "open"
@@ -167,7 +167,7 @@ def test_templates_integrations_and_test_send(client, db, world):
 
     r = client.post("/v1/admin/integrations/test", headers=admin, json={"channel": "sms"})
     assert r.status_code == 200 and r.json() == {"queued": 1, "to": "••••0004"}
-    assert outbox(db, "integration.test")[0][0] == "+919800000004"  # only ever the admin's own phone
+    assert outbox(db, "integration.test")[0][0] == "+919000200004"  # only ever the admin's own phone
     assert client.post("/v1/admin/integrations/test", headers=admin,
                        json={"channel": "email"}).json()["code"] == "test_send_unavailable"
 
@@ -331,7 +331,7 @@ def test_support_cancels_unpaid_bookings_only_paid_ones_need_finance(client, db,
     assert detail["by"] == "finance" and detail["refund"] is True
 
     # An unpaid booking: support may cancel it, and so may an admin; finance's grant is for refunds.
-    other = make_user(db, "+919811100077", "Divya", [("tenant", None)])
+    other = make_user(db, "+919000300077", "Divya", [("tenant", None)])
     b2 = client.post("/v1/bookings", headers=other["h"], json=booking_body(pg)).json()
     url2 = f"/v1/admin/bookings/{b2['id']}/cancel"
     assert client.post(url2, headers=staff["finance"]["h"], json=reason).status_code == 403
@@ -357,7 +357,7 @@ def test_admin_export_only_against_an_open_request(client, db, world, staff):
     url = f"/v1/admin/users/{tenant['id']}/export"
     assert client.get(url, headers=support, params={"request_id": req["id"]}).status_code == 403  # support
     assert client.get(url, headers=admin).status_code == 422  # no request id
-    other = make_user(db, "+919811100077", "Divya", [("tenant", None)])
+    other = make_user(db, "+919000300077", "Divya", [("tenant", None)])
     assert client.get(f"/v1/admin/users/{other['id']}/export", headers=admin,
                       params={"request_id": req["id"]}).status_code == 404  # someone else's request
     d = client.get(url, headers=admin, params={"request_id": req["id"]})

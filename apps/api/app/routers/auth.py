@@ -40,7 +40,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 PHONE_PATTERN = r"^\+91[6-9]\d{9}$"
 EMAIL_PATTERN = r"^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$"
-Phone = Field(pattern=PHONE_PATTERN, description="Indian mobile number in E.164, e.g. +919876543210")
+Phone = Field(pattern=PHONE_PATTERN, description="Indian mobile number in E.164, e.g. +919000443210")
 Language = Literal["en", "te"]
 Client = Literal["web", "admin", "mobile"]
 

@@ -11,12 +11,12 @@ from tests.test_search import make_listing, occupy
 
 @pytest.fixture()
 def full(db):
-    op = db.execute("INSERT INTO operators (name, phone) VALUES ('Wait PG', '+919800000801') "
+    op = db.execute("INSERT INTO operators (name, phone) VALUES ('Wait PG', '+919000200801') "
                     "RETURNING id").fetchone()[0]
-    make_user(db, "+919800000802", "Wait Owner", [("owner", op)])
+    make_user(db, "+919000200802", "Wait Owner", [("owner", op)])
     listing = make_listing(db, op, "Full PG", rooms=((2, True, True, 900000, 2), (3, False, False, 700000, 1)))
     occupy(db, op, listing["id"], n=2)  # room R0 (2 sharing, AC, attached) is now full
-    tenant = make_user(db, "+919800000803", "Waiting Tenant", [("tenant", None)])
+    tenant = make_user(db, "+919000200803", "Waiting Tenant", [("tenant", None)])
     return {"op": op, "listing": listing, "tenant": tenant}
 
 
@@ -57,7 +57,7 @@ def test_notify_me_only_on_a_full_room_and_only_for_yourself(client, db, full):
                             json={"property_id": pid, "sharing": 3, "ac": False, "attached_bath": False})
     assert open_room.status_code == 409 and open_room.json()["code"] == "beds_available"
     assert client.post("/v1/waitlist", json=BODY | {"property_id": pid}).status_code == 401
-    other = make_user(db, "+919800000804", "Someone Else", [("tenant", None)])
+    other = make_user(db, "+919000200804", "Someone Else", [("tenant", None)])
     assert client.get("/v1/waitlist", headers=other["h"]).json() == []
     assert client.delete(f"/v1/waitlist/{r.json()['id']}", headers=other["h"]).status_code == 404
     assert client.delete(f"/v1/waitlist/{r.json()['id']}", headers=h).status_code == 204
@@ -102,12 +102,12 @@ def test_notify_me_on_a_full_room_next_to_the_same_room_at_another_rent(client, 
     """The listing shows rooms by sharing, AC, bathroom and rent. A full room next to one with the same
     sharing/AC/bath at another rent (Orchid House in the demo data) must still take "Notify me", and a bed in the
     other room must not set off a notice."""
-    op = db.execute("INSERT INTO operators (name, phone) VALUES ('Twin Rooms', '+919800000811') "
+    op = db.execute("INSERT INTO operators (name, phone) VALUES ('Twin Rooms', '+919000200811') "
                     "RETURNING id").fetchone()[0]
-    make_user(db, "+919800000813", "Twin Owner", [("owner", op)])  # a listing needs a verified owner
+    make_user(db, "+919000200813", "Twin Owner", [("owner", op)])  # a listing needs a verified owner
     listing = make_listing(db, op, "Twin Rooms", rooms=((2, True, True, 900000, 2), (2, True, True, 800000, 2)))
     occupy(db, op, listing["id"], n=2)  # R0 (₹9,000) is full; R1 (₹8,000, same sharing/AC/bath) has 2 beds
-    h = make_user(db, "+919800000812", "Twin Waiter", [("tenant", None)])["h"]
+    h = make_user(db, "+919000200812", "Twin Waiter", [("tenant", None)])["h"]
     pid = listing["id"]
     rooms = {r["rent_paise"]: r["available_beds"]
              for r in client.get(f"/v1/public/listings/{listing['slug']}").json()["rooms"]}
@@ -146,7 +146,7 @@ def test_saved_places_rounded_mine_only_five_at_most(client, db, full):
     full_r = client.post("/v1/me/saved-places", headers=h,
                          json={"city_slug": "hyderabad", "label": "Sixth", "locality_slug": "ameerpet"})
     assert full_r.status_code == 409 and full_r.json()["code"] == "saved_places_full"
-    other = make_user(db, "+919800000805", "Other Tenant", [("tenant", None)])
+    other = make_user(db, "+919000200805", "Other Tenant", [("tenant", None)])
     assert client.get("/v1/me/saved-places", headers=other["h"]).json() == []
     assert client.delete(f"/v1/me/saved-places/{r.json()['id']}", headers=other["h"]).status_code == 404
 

@@ -1,7 +1,7 @@
 """Onboard an operator (its owner), or the first platform admin. They then log in with phone OTP;
 the person accepts the terms at first login. Every grant is audit-logged.
 
-    python -m scripts.bootstrap --operator "Sri Sai Hostels" --owner "Ramesh" --phone +919876543210
+    python -m scripts.bootstrap --operator "Sri Sai Hostels" --owner "Ramesh" --phone +919000443210
     python -m scripts.bootstrap --admin --owner "Srini" --phone +919000000000
 
 Later grants (wardens, staff, other platform roles) go through POST /v1/role-grants.

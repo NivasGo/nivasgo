@@ -38,7 +38,7 @@ runs migrations and seeds demo data. Python runs only inside Docker; you do not 
 pnpm dev                       # API on http://localhost:8000
 pnpm --filter @nivasgo/api seed:reset     # wipe and re-seed demo data
 docker compose -f infra/docker-compose.yml exec api python -m scripts.bootstrap `
-  --operator "Sri Sai Hostels" --owner "Ramesh" --phone +919876543210   # they then log in with phone OTP
+  --operator "Sri Sai Hostels" --owner "Ramesh" --phone +919000443210   # they then log in with phone OTP
 ```
 
 ## Test it

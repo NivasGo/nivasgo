@@ -18,13 +18,13 @@ AMEERPET_METRO = (17.4374, 78.4481)
 
 @pytest.fixture()
 def world(db):
-    op = db.execute("INSERT INTO operators (name, phone, language) VALUES ('Tools PG', '+919800000301', 'en') "
+    op = db.execute("INSERT INTO operators (name, phone, language) VALUES ('Tools PG', '+919000200301', 'en') "
                     "RETURNING id").fetchone()[0]
-    owner = make_user(db, "+919800000302", "Tools Owner", [("owner", op)])
-    other_op = db.execute("INSERT INTO operators (name, phone) VALUES ('Elsewhere', '+919800000303') "
+    owner = make_user(db, "+919000200302", "Tools Owner", [("owner", op)])
+    other_op = db.execute("INSERT INTO operators (name, phone) VALUES ('Elsewhere', '+919000200303') "
                           "RETURNING id").fetchone()[0]
-    other = make_user(db, "+919800000304", "Other Owner", [("owner", other_op)])
-    staff = make_user(db, "+919800000305", "Tools Staff", [("staff", op)])
+    other = make_user(db, "+919000200304", "Other Owner", [("owner", other_op)])
+    staff = make_user(db, "+919000200305", "Tools Staff", [("staff", op)])
     return {"op": op, "owner": owner, "other": other, "staff": staff}
 
 
@@ -234,10 +234,10 @@ def test_owner_sees_waitlist_counts_per_room_type_only(client, db, world):
                            rooms=((2, True, True, 900000, 2), (3, False, False, 700000, 1)))
     occupy(db, world["op"], listing["id"], n=3)  # everything is full
     for i in range(3):
-        t = make_user(db, f"+91980000031{i}", f"Waiting Person {i}", [("tenant", None)])
+        t = make_user(db, f"+91900020031{i}", f"Waiting Person {i}", [("tenant", None)])
         assert client.post("/v1/waitlist", headers=t["h"], json={
             "property_id": listing["id"], "sharing": 2, "ac": True, "attached_bath": True}).status_code == 201
-    t = make_user(db, "+919800000319", "Another Person", [("tenant", None)])
+    t = make_user(db, "+919000200319", "Another Person", [("tenant", None)])
     client.post("/v1/waitlist", headers=t["h"], json={
         "property_id": listing["id"], "sharing": 3, "ac": False, "attached_bath": False})
     # An expired request does not count.

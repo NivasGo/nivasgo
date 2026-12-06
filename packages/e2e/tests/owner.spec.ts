@@ -114,7 +114,7 @@ test("rooms, move-in with the resident's consent code, then move-out with a dedu
   await page.getByLabel(en("oc.mi.idMasked")).fill("XXXX-XXXX-4321");
   await page.getByLabel(en("oc.mi.address")).fill("4-12, Main Road, Guntur");
   await page.getByLabel(en("oc.mi.emergencyName")).fill("Lakshmi");
-  await page.getByLabel(en("oc.mi.emergencyPhone")).fill("9876543210");
+  await page.getByLabel(en("oc.mi.emergencyPhone")).fill("9000443210");
   await shot(page, "move-in");
   await page.getByRole("button", { name: en("oc.mi.submit") }).click();
   await expect(page).toHaveURL(/\/owner\/residents\?stay=/);

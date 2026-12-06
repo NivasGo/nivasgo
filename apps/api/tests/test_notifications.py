@@ -26,7 +26,7 @@ from app.notifications.service import (
 from app.routers import webhooks_ses
 from tests.conftest import TEST_DSN, make_user
 
-PHONE = "+919876512345"
+PHONE = "+919000412345"
 
 
 @pytest.fixture()

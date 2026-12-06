@@ -7,7 +7,7 @@ import pytest
 from app.config import check_startup_settings, settings
 from app.notifications.adapters import MailpitInboxAdapter, OutgoingMessage, build_adapters, mask_phone
 
-PHONE = "+919876541234"
+PHONE = "+919000441234"
 
 
 def message(channel="sms_dlt", text="Your NivasGo code is 482913. It expires in 10 minutes."):

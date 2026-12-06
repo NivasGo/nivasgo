@@ -26,11 +26,16 @@ export function clearRateLimits(): void {
   compose("db", "psql", "-U", "postgres", "-d", "nivasgo", "-qc", "DELETE FROM rate_limit_events");
 }
 
-/** A random, valid Indian mobile number that the seed never uses (+91 8xxxxxxxxx). */
+/**
+ * A random fictional test number, +91 90005 xxxxx: only 9000 numbers in tests (scripts/ci/check-test-numbers.mjs),
+ * so no run ever messages a real person. The seed uses +91 90000 1xxxx and the API tests +91 9000 2xxxxx-9xxxxx.
+ */
 export function randomPhone(): string {
-  const digits = Array.from({ length: 9 }, () => Math.floor(Math.random() * 10)).join("");
-  return `+918${digits}`;
+  // A random start, then consecutive numbers: one process (Playwright runs one worker) never repeats one.
+  phoneCounter = (phoneCounter + 1) % 100_000;
+  return `+9190005${String(phoneCounter).padStart(5, "0")}`;
 }
+let phoneCounter = Math.floor(Math.random() * 100_000);
 
 /** Mailpit messages whose code a test already used: a later login never picks up an old code. */
 const usedMessages = new Set<string>();

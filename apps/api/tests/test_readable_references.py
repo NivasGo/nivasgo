@@ -42,7 +42,7 @@ def test_the_scan_catches_what_it_should():
     """Canary: the pattern finds each kind of id and leaves readable text alone."""
     assert raw_ids(f"Open https://x.in/bookings?id={uuid4()}")
     assert raw_ids("Ref ng_0123456789abcdef01234567") and raw_ids("Export 3F2A9C1B") and raw_ids("rf_9a8b7c6d5e4f")
-    assert not raw_ids("Ref BK-7KQ4XM · RCT/26-27/000042 · ₹7,500 · +919876500001 · 2026-12-04 · REQ-12")
+    assert not raw_ids("Ref BK-7KQ4XM · RCT/26-27/000042 · ₹7,500 · +919000400001 · 2026-12-04 · REQ-12")
     assert not raw_ids("Pay at https://x.in/pay/Ab3_x-9fA0c1b2d3e4f5")
 
 
@@ -75,7 +75,7 @@ def test_every_record_gets_a_readable_reference_people_see_and_support_can_find(
     assert [p["ref"] for p in paid] == [status["ref"]]
 
     # Move-in (MI-), and a refund (RF-) of a rent payment.
-    stay = moved_in(client, world, pg, phone="+919876500002", bed_index=1)
+    stay = moved_in(client, world, pg, phone="+919000400002", bed_index=1)
     residents = client.get(f"/v1/properties/{pg['id']}/residents", headers=h).json()["items"]
     stay_ref = next(r["stay_ref"] for r in residents if r["stay_id"] == stay)
     assert REF["MI"].match(stay_ref)

@@ -65,7 +65,7 @@ export function OtpLoginForm({ locale, next }: { locale: Locale; next?: string }
                 maxLength={14}
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="98765 43210"
+                placeholder="90004 43210"
                 required
               />
             </span>

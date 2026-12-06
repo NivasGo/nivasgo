@@ -5,10 +5,10 @@ from tests.test_search import make_listing
 
 
 def test_every_check_with_its_state_and_the_last_check(client, db):
-    op = db.execute("INSERT INTO operators (name, phone) VALUES ('Checks PG', '+919800000701') "
+    op = db.execute("INSERT INTO operators (name, phone) VALUES ('Checks PG', '+919000200701') "
                     "RETURNING id").fetchone()[0]
-    owner = make_user(db, "+919800000702", "Checks Owner", [("owner", op)])
-    admin = make_user(db, "+919800000703", "Checker", [("platform_admin", None)], mfa=True)
+    owner = make_user(db, "+919000200702", "Checks Owner", [("owner", op)])
+    admin = make_user(db, "+919000200703", "Checker", [("platform_admin", None)], mfa=True)
     listing = make_listing(db, op, "Checked PG", food=True)
 
     def doc(kind, expires, verified=True):
@@ -34,9 +34,9 @@ def test_every_check_with_its_state_and_the_last_check(client, db):
 
 
 def test_no_food_licence_without_meals(client, db):
-    op = db.execute("INSERT INTO operators (name, phone) VALUES ('No Food', '+919800000711') "
+    op = db.execute("INSERT INTO operators (name, phone) VALUES ('No Food', '+919000200711') "
                     "RETURNING id").fetchone()[0]
-    make_user(db, "+919800000712", "No Food Owner", [("owner", op)])
+    make_user(db, "+919000200712", "No Food Owner", [("owner", op)])
     listing = make_listing(db, op, "No Food PG", food=False)
     v = client.get(f"/v1/public/listings/{listing['slug']}").json()["verification"]
     assert "fssai" not in {c["kind"] for c in v["all_checks"]}

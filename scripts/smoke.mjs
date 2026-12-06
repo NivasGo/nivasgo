@@ -100,7 +100,7 @@ await check("A listing page has no address or personal data", async () => {
 });
 
 await check("Protected endpoints refuse anonymous callers", async () => {
-  for (const path of ["/v1/me", "/v1/admin/users?phone=%2B919800000000", "/v1/owner/requests"]) {
+  for (const path of ["/v1/me", "/v1/admin/users?phone=%2B919000200000", "/v1/owner/requests"]) {
     const r = await get(`${API}${path}`);
     assert(r.status === 401, `${path}: status ${r.status}`);
     const ct = r.headers.get("content-type") ?? "";

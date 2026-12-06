@@ -48,7 +48,7 @@ export function MobileInput(p: {
       value={p.value}
       editable={p.editable}
       onChangeText={(v) => p.onChange(v.replace(/\D/g, ""))}
-      placeholder="98765 43210"
+      placeholder="90004 43210"
     />
   );
 }

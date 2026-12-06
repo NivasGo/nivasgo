@@ -100,7 +100,7 @@ test("a resident reviews the stay, a moderator publishes it, the owner replies",
       .click();
   }
   const text = tenant.getByLabel(en("review.tellOthers"));
-  await text.fill("Safe and clean. Call me on 98765 43210 for details");
+  await text.fill("Safe and clean. Call me on 90004 43210 for details");
   await expect(tenant.getByText(en("error.review_contains_contact"))).toBeVisible();
   await expect(tenant.getByRole("button", { name: en("review.submit") })).toBeDisabled();
   const body = `Safe and clean, the warden is strict about gate time. E2E ${Date.now() % 100000}`;

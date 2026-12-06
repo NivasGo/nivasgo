@@ -17,8 +17,8 @@ from app.pdf_text import label
 from tests.conftest import TEST_DSN, make_user
 from tests.test_stays_and_vacancy import move_in
 
-OFFICER_A = "+919700000001"
-OFFICER_B = "+919700000002"
+OFFICER_A = "+919000600001"
+OFFICER_B = "+919000600002"
 
 
 def locality(db, slug):
@@ -46,13 +46,13 @@ def zone(client, db, world, girls_pg):
     h = world["owner"]["h"]
     beds = girls_pg["r101"]["beds"]
     assert move_in(client, h, beds[0]["id"]).status_code == 201  # Priya Reddy
-    assert move_in(client, h, beds[1]["id"], full_name="Anjali Sharma", phone="+919876500002").status_code == 201
+    assert move_in(client, h, beds[1]["id"], full_name="Anjali Sharma", phone="+919000400002").status_code == 201
     return {
         "a": a, "b": b, "pid": girls_pg["property"]["id"],
         "officer_a": make_user(db, OFFICER_A, "Inspector A. Rao", [("authority_user", a["id"])], mfa=True),
         "officer_b": make_user(db, OFFICER_B, "SI B. Devi", [("authority_user", b["id"])], mfa=True),
         "admin1": world["admin"],
-        "admin2": make_user(db, "+919800000005", "Second Officer", [("platform_admin", None)], mfa=True),
+        "admin2": make_user(db, "+919000200005", "Second Officer", [("platform_admin", None)], mfa=True),
     }
 
 
@@ -87,7 +87,7 @@ def test_compliance_is_jurisdiction_scoped_and_never_shows_residents(client, db,
     assert (hostel["beds_total"], hostel["beds_occupied"]) == (5, 2)
     assert hostel["police_registration"]["status"] == "missing" and hostel["badge"] == "none"
     assert hostel["cctv"]["overdue"] is True
-    for secret in ("Priya", "Anjali", "+919876500001", "Guntur", "XXXX"):
+    for secret in ("Priya", "Anjali", "+919000400001", "Guntur", "XXXX"):
         assert secret not in r.text
     assert client.get("/v1/authority/properties", headers=b).json()["items"] == []
     ov = client.get("/v1/authority/overview", headers=a).json()
@@ -99,7 +99,7 @@ def test_compliance_is_jurisdiction_scoped_and_never_shows_residents(client, db,
 
 
 def test_officers_need_totp_and_reach_nothing_else(client, db, world, zone):
-    no_totp = make_user(db, "+919700000003", "New Officer", [("authority_user", zone["a"]["id"])])
+    no_totp = make_user(db, "+919000600003", "New Officer", [("authority_user", zone["a"]["id"])])
     assert client.get("/v1/authority/overview", headers=no_totp["h"]).json()["code"] == "totp_required"
     a = zone["officer_a"]["h"]
     assert client.get("/v1/admin/overview", headers=a).status_code == 403
@@ -161,7 +161,7 @@ def test_two_different_admins_must_approve_before_anything_is_shown(client, db, 
     client.get(residents, headers=a["h"])
     told = db.execute("""SELECT DISTINCT to_address FROM notifications_outbox
                          WHERE event_key = 'authority.access_notice'""").fetchall()
-    assert ("+919800000001",) in told
+    assert ("+919000200001",) in told
     n = db.execute("SELECT count(*) FROM notifications_outbox WHERE event_key = 'authority.access_notice'"
                    ).fetchone()[0]
     client.get(residents, headers=a["h"])
@@ -263,7 +263,7 @@ def test_one_named_person_matches_name_and_phone_and_confidential_skips_the_owne
     assert db.execute("SELECT count(*) FROM notifications_outbox WHERE event_key = 'authority.access_notice'"
                       ).fetchone()[0] == 0  # confidential: the owner is not told
     wrong_phone = approved(client, zone, scope="person", property_id=None, person_name="Priya Reddy",
-                           person_phone="+919999999999")
+                           person_phone="+919000999999")
     assert client.get(f"/v1/authority/requests/{wrong_phone}/residents", headers=a["h"]).json()["residents"] == []
     # Org B covers another area: the same name finds nobody there.
     b_req = client.post("/v1/authority/requests", headers=zone["officer_b"]["h"], json={
@@ -315,7 +315,7 @@ def test_exports_are_watermarked_recorded_and_audited(client, db, zone):
 # --- admin ------------------------------------------------------------------------------------------
 
 def test_only_platform_admins_manage_orgs_and_approve(client, db, world, zone):
-    support = make_user(db, "+919800000111", "Support", [("support", None)], mfa=True)
+    support = make_user(db, "+919000200111", "Support", [("support", None)], mfa=True)
     assert client.get("/v1/admin/authority-orgs", headers=support["h"]).status_code == 403
     assert client.get("/v1/admin/authority-requests", headers=support["h"]).status_code == 403
     wrong_city = client.post("/v1/admin/authority-orgs", headers=world["admin"]["h"], json={
@@ -371,7 +371,7 @@ def test_a_named_person_is_shown_only_when_exactly_one_resident_matches(client, 
     a, admin = zone["officer_a"], zone["admin1"]
     # A second "Priya Reddy" (another person) moves into the same hostel.
     third = girls_pg["r102"]["beds"][0]["id"]
-    assert move_in(client, world["owner"]["h"], third, full_name="Priya  Reddy", phone="+919876500003",
+    assert move_in(client, world["owner"]["h"], third, full_name="Priya  Reddy", phone="+919000400003",
                    permanent_address="Nellore, AP").status_code == 201
 
     first = ask(client, a, scope="person", property_id=None, person_name="Priya Reddy", purpose="missing_person")
@@ -386,7 +386,7 @@ def test_a_named_person_is_shown_only_when_exactly_one_resident_matches(client, 
     r = client.get(f"/v1/authority/requests/{rid}/residents", headers=a["h"])
     assert r.status_code == 409 and r.json()["code"] == "too_many_matches"
     assert r.json()["counts"] == {"matches": 2, "hostels": 1}
-    for secret in ("Priya", "+919876500001", "+919876500003", "Guntur", "Nellore", "XXXX", "Sri Sai"):
+    for secret in ("Priya", "+919000400001", "+919000400003", "Guntur", "Nellore", "XXXX", "Sri Sai"):
         assert secret not in r.text
     assert disclosures(db, rid) == 0  # nothing disclosed
     pdf_r = client.get(f"/v1/authority/requests/{rid}/residents.pdf", headers=a["h"])
@@ -399,7 +399,7 @@ def test_a_named_person_is_shown_only_when_exactly_one_resident_matches(client, 
 
     # The officer narrows it with a NEW request that references the first and adds the mobile.
     narrowed = ask(client, a, scope="person", property_id=None, person_name="Priya Reddy", purpose="missing_person",
-                   person_phone="+919876500001", follows_request_id=rid)
+                   person_phone="+919000400001", follows_request_id=rid)
     assert narrowed.status_code == 201 and narrowed.json()["follows_reference"] == first.json()["reference"]
     rid2 = narrowed.json()["id"]
     queue = client.get("/v1/admin/authority-requests?state=waiting", headers=admin["h"]).json()["items"]
@@ -408,7 +408,7 @@ def test_a_named_person_is_shown_only_when_exactly_one_resident_matches(client, 
     approve(client, zone["admin2"], rid2)
     body = client.get(f"/v1/authority/requests/{rid2}/residents", headers=a["h"]).json()
     assert body["matches"] == 1 and len(body["residents"]) == 1
-    assert body["residents"][0]["phone"] == "+919876500001"
+    assert body["residents"][0]["phone"] == "+919000400001"
     assert disclosures(db, rid2) == 1
     # A request can only follow one of your own organisation's requests.
     other = ask(client, zone["officer_b"], scope="person", property_id=None, person_name="Priya Reddy",
@@ -417,7 +417,7 @@ def test_a_named_person_is_shown_only_when_exactly_one_resident_matches(client, 
 
     # The database refuses a second person under a one-person request, whatever the API does.
     other_stay = db.execute("""SELECT s.id, s.resident_id FROM stays s JOIN residents r ON r.id = s.resident_id
-                               WHERE r.phone = '+919876500003'""").fetchone()
+                               WHERE r.phone = '+919000400003'""").fetchone()
     pid = zone["pid"]
     with pytest.raises(psycopg.errors.CheckViolation):
         db.execute("""INSERT INTO authority_disclosures (request_id, stay_id, property_id, resident_id, fields)
@@ -439,7 +439,7 @@ def test_no_match_says_so_and_still_records_the_read(client, db, zone):
 
 RESTRICTED = ("phone", "id_type", "id_masked", "permanent_address", "occupation", "employer_or_institute",
               "emergency_contact_name", "emergency_contact_phone")
-RESTRICTED_VALUES = ("+919876500001", "+919876500099", "XXXX", "Guntur", "IT employee", "Infosys", "Ravi Reddy",
+RESTRICTED_VALUES = ("+919000400001", "+919000400099", "XXXX", "Guntur", "IT employee", "Infosys", "Ravi Reddy",
                      "aadhaar")
 
 
@@ -498,9 +498,9 @@ def test_investigation_and_missing_person_keep_the_full_set(client, db, zone):
         body = client.get(f"/v1/authority/requests/{rid}/residents", headers=a["h"]).json()
         assert body["fields"] == list(au.FULL_FIELDS)
         priya = next(x for x in body["residents"] if x["full_name"] == "Priya Reddy")
-        assert priya["phone"] == "+919876500001" and priya["permanent_address"] == "Guntur, AP"
+        assert priya["phone"] == "+919000400001" and priya["permanent_address"] == "Guntur, AP"
         text = pdf_text(client.get(f"/v1/authority/requests/{rid}/residents.pdf", headers=a["h"]).content)
-        assert squash(label("COL_PHONE", "en")) in text and "+919876500001" in text and "XXXX-XXXX-4321" in text
+        assert squash(label("COL_PHONE", "en")) in text and "+919000400001" in text and "XXXX-XXXX-4321" in text
         stored = db.execute("SELECT DISTINCT fields FROM authority_disclosures WHERE request_id = %s",
                             (rid,)).fetchall()
         assert stored == [(list(au.FULL_FIELDS),)]
@@ -523,32 +523,32 @@ def person(db, phone, email, verified=True):
 def test_granting_authority_user_needs_a_verified_government_email_and_a_note(client, db, zone):
     admin, org = zone["admin1"], zone["a"]["id"]
     # No account at all: not created for an officer.
-    r = grant(client, admin, "+919700000010", org)
+    r = grant(client, admin, "+919000600010", org)
     assert r.status_code == 422 and r.json()["code"] == "authority_email_not_government"
-    assert db.execute("SELECT count(*) FROM users WHERE phone = '+919700000010'").fetchone()[0] == 0
+    assert db.execute("SELECT count(*) FROM users WHERE phone = '+919000600010'").fetchone()[0] == 0
     for i, (email, verified) in enumerate((("si.rao@gmail.com", True), ("si.rao@tspolice.gov.in", False),
                                            ("si.rao@notgov.in", True), ("si.rao@gov.in.example.com", True))):
-        phone = f"+91970000002{i}"
+        phone = f"+91900060002{i}"
         person(db, phone, email, verified)
         assert grant(client, admin, phone, org).json()["code"] == "authority_email_not_government", email
 
-    person(db, "+919700000030", "si.rao@tspolice.gov.in")
-    assert grant(client, admin, "+919700000030", org, note=None).json()["code"] == \
+    person(db, "+919000600030", "si.rao@tspolice.gov.in")
+    assert grant(client, admin, "+919000600030", org, note=None).json()["code"] == \
         "authority_verification_note_required"
-    assert grant(client, admin, "+919700000030", org, note="  ok ").json()["code"] == \
+    assert grant(client, admin, "+919000600030", org, note="  ok ").json()["code"] == \
         "authority_verification_note_required"
-    assert grant(client, admin, "+919700000030", org, note="x" * 301).status_code == 422
-    r = grant(client, admin, "+919700000030", org)
+    assert grant(client, admin, "+919000600030", org, note="x" * 301).status_code == 422
+    r = grant(client, admin, "+919000600030", org)
     assert r.status_code == 201, r.text
     assert r.json()["verification_note"] == "Letter from SHO Gachibowli, ref L/12/2026"
     assert db.execute("SELECT verification_note FROM role_grants WHERE id = %s", (r.json()["id"],)).fetchone()[0] \
         == "Letter from SHO Gachibowli, ref L/12/2026"
     assert audits(db, "authority.officer_grant") == 1
     # nic.in is on the default list too.
-    person(db, "+919700000031", "officer@hyd.nic.in")
-    assert grant(client, admin, "+919700000031", org).status_code == 201
+    person(db, "+919000600031", "officer@hyd.nic.in")
+    assert grant(client, admin, "+919000600031", org).status_code == 201
     # The database refuses a grant without the note, even in raw SQL.
-    uid = person(db, "+919700000032", "x@police.gov.in")
+    uid = person(db, "+919000600032", "x@police.gov.in")
     with pytest.raises(psycopg.errors.CheckViolation):
         db.execute("INSERT INTO role_grants (user_id, role, authority_org_id) VALUES (%s, 'authority_user', %s)",
                    (uid, org))
@@ -567,7 +567,7 @@ def test_the_email_domain_list_is_configurable_with_suffix_match(monkeypatch):
 
 def test_other_admins_are_emailed_when_an_org_is_created_or_an_officer_added(client, db, world, zone):
     admin = zone["admin1"]
-    third = make_user(db, "+919800000006", "Third Admin", [("platform_admin", None)], mfa=True,
+    third = make_user(db, "+919000200006", "Third Admin", [("platform_admin", None)], mfa=True,
                       email="third.admin@nivasgo.example")
     db.execute("UPDATE users SET email = 'srini@nivasgo.example', email_verified_at = now() WHERE id = %s",
                (admin["id"],))
@@ -583,8 +583,8 @@ def test_other_admins_are_emailed_when_an_org_is_created_or_an_officer_added(cli
     assert sent("admin.authority_org_created") == {"third.admin@nivasgo.example"}  # not the admin who did it
     assert audits(db, "authority.org_create") == 3  # two in the fixture, this one
 
-    person(db, "+919700000040", "si.devi@tspolice.gov.in")
-    assert grant(client, admin, "+919700000040", r.json()["id"]).status_code == 201
+    person(db, "+919000600040", "si.devi@tspolice.gov.in")
+    assert grant(client, admin, "+919000600040", r.json()["id"]).status_code == 201
     assert sent("admin.authority_officer_added") == {"third.admin@nivasgo.example"}
     assert third["id"] != admin["id"]
 
@@ -594,7 +594,7 @@ def test_an_officer_never_holds_a_platform_role(client, db, world, zone):
     # A platform admin cannot be made an officer...
     db.execute("UPDATE users SET email = 'second@tspolice.gov.in', email_verified_at = now() WHERE id = %s",
                (zone["admin2"]["id"],))
-    r = grant(client, admin, "+919800000005", org)
+    r = grant(client, admin, "+919000200005", org)
     assert r.status_code == 409 and r.json()["code"] == "authority_role_conflict"
     # ...nor an officer given a platform role.
     for role in ("platform_admin", "support", "finance", "moderator"):
@@ -623,7 +623,7 @@ def test_an_officer_cannot_move_to_a_non_government_email(client, db, zone):
     assert r.status_code == 409 and r.json()["code"] == "authority_email_required"
     assert db.execute("SELECT count(*) FROM notifications_outbox WHERE to_address = 'inspector.rao@gmail.com'"
                       ).fetchone()[0] == 0  # no code was sent to it
-    with_pw = make_user(db, "+919800000031", "SI C. Rao", [("authority_user", zone["a"]["id"])], mfa=True,
+    with_pw = make_user(db, "+919000200031", "SI C. Rao", [("authority_user", zone["a"]["id"])], mfa=True,
                         password="Long enough passphrase 1")
     r = client.post("/v1/me/contact/code", headers=with_pw["h"], json={"email": "inspector.rao@gmail.com"})
     assert r.status_code == 409 and r.json()["code"] == "authority_email_required"
@@ -632,7 +632,7 @@ def test_an_officer_cannot_move_to_a_non_government_email(client, db, zone):
     assert r.status_code == 202
 
     # The code step checks too: a code sent before the person became an officer cannot finish the change.
-    later = make_user(db, "+919800000032", "SI D. Rao", [("tenant", None)], email="d.rao@tspolice.gov.in",
+    later = make_user(db, "+919000200032", "SI D. Rao", [("tenant", None)], email="d.rao@tspolice.gov.in",
                       password="Long enough passphrase 1")
     assert client.post("/v1/me/contact/code", headers=later["h"], json={"email": "d.rao@gmail.com"}
                        ).status_code == 202

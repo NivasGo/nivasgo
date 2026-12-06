@@ -93,6 +93,8 @@ jobs:
       - run: pnpm format:check
       - name: Design tokens only (no colours, font sizes or fonts outside packages/ui-tokens; canary first)
         run: node scripts/ci/check-design-tokens.mjs --self-test && node scripts/ci/check-design-tokens.mjs
+      - name: Test numbers only +91 9000xxxxxx (seed, tests, e2e, Maestro, examples; canary first)
+        run: node scripts/ci/check-test-numbers.mjs --self-test && node scripts/ci/check-test-numbers.mjs
       - name: Lint, typecheck, test
         run: >-
           pnpm turbo run lint typecheck test
