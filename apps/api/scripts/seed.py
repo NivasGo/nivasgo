@@ -15,7 +15,7 @@ import os
 import random
 import sys
 import time
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from uuid import uuid4
 
@@ -452,6 +452,9 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
     seed_money_book(conn)
     seed_staff(conn)
     seed_tasks(conn, owners[0]["user_id"])
+    resident_phone = seed_complaints(conn)
+    if resident_phone:
+        logins.append(f"{resident_phone}  Demo Resident (tenant)  web /complaints or the app: lives at Ashoka Men's PG")
 
     # Authority access (docs/adr/0023): a fictional police organisation covering three localities, one officer
     # (authority portal in the admin console) and a second platform admin, since approval needs two.
@@ -540,6 +543,77 @@ def seed_tasks(conn: psycopg.Connection, owner_id) -> None:
     tasks.complete(conn, beds | {"assignee_id": warden}, warden, today)
     tasks.sync_system_tasks(conn)
 
+
+
+# Complaints at Ashoka Men's PG (docs/adr/0032 §4), in every state: (category, description, days ago raised,
+# final status, assignee role, timeline [(status, days ago, by role, note)]). One is raised by the demo resident.
+DEMO_COMPLAINTS = [
+    ("plumbing", "The bathroom tap on the first floor keeps dripping all night.", 3, "open", None,
+     []),
+    ("electricity", "The tube light in the room flickers and goes off in the evening.", 2, "assigned", "warden",
+     [("assigned", 2, "owner", "The warden will check it today.")]),
+    ("internet", "Wi-Fi drops every few minutes on the second floor.", 5, "in_progress", "warden",
+     [("assigned", 4, "owner", None), ("in_progress", 1, "warden", "Called the ACT technician; visit tomorrow.")]),
+    ("furniture", "The cupboard door hinge is broken and the door won't close.", 6, "resolved", "warden",
+     [("assigned", 6, "owner", None), ("resolved", 1, "warden", "New hinge fitted.")]),
+    ("water", "No hot water in the morning for two days.", 12, "closed", "warden",
+     [("assigned", 12, "owner", None), ("resolved", 10, "warden", "Geyser element replaced."),
+      ("closed", 9, "owner", None)]),
+]
+
+
+def seed_complaints(conn: psycopg.Connection) -> str | None:
+    """Ashoka Men's PG: complaints open, assigned, in progress, resolved and closed, with their timelines and one
+    repair cost in the money book. The first resident there gets a login (Demo Resident) to raise and follow
+    complaints; returns that phone."""
+    prop = conn.execute("SELECT id, operator_id FROM properties WHERE name = 'Ashoka Men''s PG'").fetchone()
+    if not prop:
+        return None
+    stays = conn.execute(
+        """SELECT s.id, res.phone FROM stays s JOIN residents res ON res.id = s.resident_id
+           JOIN beds b ON b.id = s.bed_id JOIN rooms r ON r.id = b.room_id
+           WHERE r.property_id = %s AND s.move_out_date IS NULL ORDER BY r.label, b.label""",
+        (prop["id"],)).fetchall()
+    owner = conn.execute("""SELECT user_id FROM role_grants WHERE operator_id = %s AND role = 'owner'
+                            AND revoked_at IS NULL ORDER BY granted_at LIMIT 1""",
+                         (prop["operator_id"],)).fetchone()["user_id"]
+    warden = conn.execute("SELECT id FROM users WHERE phone = '+919000019998'").fetchone()["id"]
+    resident_phone = stays[0]["phone"]
+    resident_user = make_user(conn, resident_phone, "Demo Resident", "en", [("tenant", None)])
+    who = {"owner": owner, "warden": warden, "resident": resident_user}
+    now = datetime.now(UTC)
+    today = tasks.today_ist()
+    for n, (category, text, days, status, assignee, timeline) in enumerate(DEMO_COMPLAINTS):
+        stay = stays[n % len(stays)]
+        by_resident = n == 0
+        raised_at = now - timedelta(days=days, hours=3)
+        resolved = next((now - timedelta(days=d) for s, d, _, _ in timeline if s == "resolved"), None)
+        closed = next((now - timedelta(days=d) for s, d, _, _ in timeline if s == "closed"), None)
+        cid = conn.execute(
+            """INSERT INTO complaints (property_id, stay_id, category, description, status, assignee_id, raised_by,
+                                       raised_via, resolved_at, closed_at, created_at, updated_at)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id, ref""",
+            (prop["id"], stay["id"], category, text, status, who.get(assignee), resident_user if by_resident
+             else warden, "resident" if by_resident else "owner", resolved, closed, raised_at,
+             now)).fetchone()
+        conn.execute("""INSERT INTO complaint_events (complaint_id, status, by_user, by_role, at)
+                        VALUES (%s, 'open', %s, %s, %s)""",
+                     (cid["id"], resident_user if by_resident else warden, "resident" if by_resident else "warden",
+                      raised_at))
+        for s, d, role, note in timeline:
+            conn.execute("""INSERT INTO complaint_events (complaint_id, status, note, by_user, by_role, at)
+                            VALUES (%s, %s, %s, %s, %s, %s)""",
+                         (cid["id"], s, note, who[role], role, now - timedelta(days=d)))
+        if status == "closed":  # what the geyser repair cost, in Income & expenses
+            repairs = conn.execute("SELECT id FROM book_categories WHERE operator_id IS NULL AND key = 'repairs'"
+                                   ).fetchone()
+            conn.execute(
+                """INSERT INTO book_entries (operator_id, property_id, direction, amount_paise, method, category_id,
+                                             entry_date, vendor, note, complaint_id, created_by, created_at)
+                   VALUES (%s, %s, 'out', 85000, 'cash', %s, %s, 'Venkat Electricals', %s, %s, %s, %s)""",
+                (prop["operator_id"], prop["id"], repairs["id"], today - timedelta(days=10),
+                 f"{cid['ref']}: Water", cid["id"], owner, now - timedelta(days=10)))
+    return resident_phone
 
 # Income & expenses (docs/adr/0032) for Ashoka Men's PG: the last ~5 weeks of rent and deposits in the rent ledger
 # (the book reads them, never copies), everyday expenses and a few incomes, recurring bills (salaries on the 1st,

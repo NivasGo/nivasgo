@@ -171,6 +171,12 @@ ERROR_CODES: dict[str, str] = {
     "task_done": "This task is already done.",
     "task_assignee_invalid": "The assignee must be an owner, warden or staff member of this property's operator.",
     "task_system_locked": "Tasks made by NivasGo close by themselves; only the assignee and due date can change.",
+    # complaints (docs/adr/0032 §4)
+    "complaint_not_found": "No such complaint, or it is not yours to see.",
+    "complaint_no_stay": "Raising a complaint needs a current stay with your verified mobile number.",
+    "complaint_closed": "This complaint is already resolved or closed.",
+    "complaint_not_reopenable": "A complaint can be reopened only within 7 days of being resolved.",
+    "complaint_assignee_invalid": "The assignee must be an owner, warden or staff member of this operator.",
     # income & expenses (the money book, docs/adr/0032)
     "book_entry_not_found": "No such entry in the book.",
     "book_entry_reversed": "This entry has already been reversed.",

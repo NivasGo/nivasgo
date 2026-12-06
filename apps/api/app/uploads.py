@@ -37,7 +37,7 @@ class PurposeRule:
     content_types: frozenset[str]
     max_bytes: int
     permission: str      # who may upload it
-    target: str          # 'property' | 'resident'
+    target: str          # 'property' | 'resident' | 'own_stay' (the uploader's current stay's property)
     photo: bool          # goes through the public-photo pipeline (moderation, CDN)
     read_permission: str | None = None  # who may read the private file (besides platform reviewers)
     any_listed_property: bool = False   # review photos: any listed PG, not one the uploader works for
@@ -63,8 +63,22 @@ PURPOSES: dict[str, PurposeRule] = {
     # owner and wardens; EXIF stripped and re-encoded like a money-book receipt.
     "claim_photo": PurposeRule(IMAGES, 10 * MB, perm.EXPENSES_SUBMIT, "property", photo=False,
                                read_permission=perm.BOOK_READ),
+    # A resident's photo of what is broken (docs/adr/0032 §4): private, EXIF stripped and re-encoded; read by the
+    # owner and wardens, the staff member it is assigned to, and the resident who took it.
+    "complaint_photo": PurposeRule(IMAGES, 10 * MB, perm.COMPLAINTS_RAISE, "own_stay", photo=False,
+                                   read_permission=perm.RESIDENTS_READ),
 }
 ID_DOC_KINDS = ("passport", "voter_id", "driving_licence", "pan", "aadhaar_masked")
+
+
+def current_stay_property(conn, user: CurrentUser) -> dict | None:
+    """The property of the caller's current stay: their verified mobile is the resident's phone on it."""
+    return conn.execute(
+        """SELECT r.property_id, p.operator_id FROM stays s JOIN residents res ON res.id = s.resident_id
+           JOIN beds b ON b.id = s.bed_id JOIN rooms r ON r.id = b.room_id JOIN properties p ON p.id = r.property_id
+           WHERE res.phone = %s AND res.anonymized_at IS NULL AND s.move_out_date IS NULL
+             AND s.move_in_date <= (now() AT TIME ZONE 'Asia/Kolkata')::date
+           ORDER BY s.move_in_date DESC LIMIT 1""", (user.phone,)).fetchone()
 
 
 def _target_operator(conn, user: CurrentUser, rule: PurposeRule, property_id, resident_id) -> UUID | None:
@@ -102,7 +116,13 @@ def create_upload(conn: psycopg.Connection, user: CurrentUser, *, purpose: str, 
             raise ApiError(422, "validation_failed", f"doc_kind must be one of {', '.join(ID_DOC_KINDS)}")
     elif doc_kind is not None:
         raise ApiError(422, "validation_failed", "doc_kind is only for id_document")
-    operator_id = _target_operator(conn, user, rule, property_id, resident_id)
+    if rule.target == "own_stay":  # complaint photos: where the resident lives now, never a chosen property
+        home = current_stay_property(conn, user)
+        if home is None:
+            raise ApiError(409, "complaint_no_stay")
+        property_id, resident_id, operator_id = home["property_id"], None, home["operator_id"]
+    else:
+        operator_id = _target_operator(conn, user, rule, property_id, resident_id)
 
     key = storage.raw_upload_key()
     row = conn.execute(
@@ -256,6 +276,11 @@ def read_private_file(conn: psycopg.Connection, user: CurrentUser, upload_id: UU
         if acting.scope == perm.PLATFORM or upload["operator_id"] in acting.operator_ids:
             allowed = True
             break
+    if not allowed and purpose == "complaint_photo":
+        # The resident who took it, or the staff member the complaint is assigned to (never other staff).
+        allowed = upload["uploaded_by"] == user.id or conn.execute(
+            "SELECT 1 FROM complaints WHERE photo_upload_id = %s AND assignee_id = %s",
+            (upload_id, user.id)).fetchone() is not None
     if not allowed:
         raise ApiError(404, "file_not_found")
     # Viewable only once the malware scan is clean (docs/adr/0026).

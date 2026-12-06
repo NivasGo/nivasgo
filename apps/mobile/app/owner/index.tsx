@@ -1,7 +1,9 @@
 import {
   dashboard,
   propertyWaitlist,
+  listComplaints,
   tasksSummary,
+  type Complaint,
   type Dashboard,
   type TaskSummary,
   type WaitlistCount,
@@ -65,6 +67,7 @@ export default function OwnerToday() {
   const [d, setD] = useState<Dashboard | null>(null);
   const [waitlist, setWaitlist] = useState<WaitlistCount[]>([]);
   const [tasks, setTasks] = useState<TaskSummary | null>(null);
+  const [complaints, setComplaints] = useState<{ items: Complaint[]; open: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -85,6 +88,9 @@ export default function OwnerToday() {
     withAuth((client) => tasksSummary({ client, query: { property_id: property.id } })).then((r) =>
       setTasks(r?.data ?? null),
     );
+    withAuth((client) =>
+      listComplaints({ client, query: { state: "open", property_id: property.id, limit: 3 } }),
+    ).then((r) => setComplaints(r?.data ? { items: r.data.items, open: r.data.open_count } : null));
   }, [property, withAuth]);
   useFocusEffect(load);
 
@@ -196,6 +202,25 @@ export default function OwnerToday() {
                 detail={tr("tasks.summary", { today: tasks.today, overdue: tasks.overdue })}
                 onPress={() => router.navigate("/owner/tasks")}
               />
+            </View>
+          )}
+          {complaints && (
+            <View style={s.card}>
+              <Row
+                label={tr("cp.dash.title")}
+                detail={String(complaints.open)}
+                onPress={() => router.navigate("/owner/complaints")}
+              />
+              {complaints.items.map((c) => (
+                <Txt key={c.id} size="small" tone="secondary">
+                  {tr(`cp.cat.${c.category}`)} · {tr("cp.where", { room: c.room, bed: c.bed })} ·{" "}
+                  {c.open_days <= 0
+                    ? tr("cp.openToday")
+                    : c.open_days === 1
+                      ? tr("cp.openForOne")
+                      : tr("cp.openFor", { days: c.open_days })}
+                </Txt>
+              ))}
             </View>
           )}
           <View style={s.card}>

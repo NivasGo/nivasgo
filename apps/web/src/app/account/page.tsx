@@ -40,6 +40,9 @@ export default async function AccountPage() {
           <Link href="/bookings" className={link}>
             {t(locale, "bookingsAndVisits")}
           </Link>
+          <Link href="/complaints" className={link}>
+            {t(locale, "cp.mine")}
+          </Link>
           <Link href="/reviews" className={link}>
             {t(locale, "review.mine")}
           </Link>

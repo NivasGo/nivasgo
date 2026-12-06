@@ -11,7 +11,8 @@ type Purpose =
   | "cctv_photo"
   | "deduction_photo"
   | "receipt_photo"
-  | "review_photo";
+  | "review_photo"
+  | "complaint_photo";
 
 /**
  * Picks a file and uploads it: presigned PUT straight to storage, then the API checks it.

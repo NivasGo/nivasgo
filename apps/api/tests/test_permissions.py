@@ -12,7 +12,7 @@ APP_DIR = pathlib.Path(__file__).resolve().parent.parent / "app"
 # Changing who can do what is a reviewed change: update this table in the same PR, with the reason.
 EXPECTED = {
     "tenant": {"visits.request", "bookings.request", "reviews.write", "disputes.report", "my_data.request",
-               "waitlist.join", "saved_places.manage"},
+               "waitlist.join", "saved_places.manage", "complaints.raise"},
     "owner": {"properties.create", "properties.read", "properties.manage", "rooms.create", "listings.publish",
               "residents.read", "residents.manage", "ledger.read", "ledger.write", "ledger.reverse",
               "billing.run", "bookings.manage", "bookings.mark_paid", "compliance.read", "compliance.record",
@@ -20,12 +20,13 @@ EXPECTED = {
               "team.manage", "plan.read", "plan.manage",
               "book.read", "book.write", "book.reverse", "book.manage",  # plan.*, book.*: ADR 0031, 0032
               "expenses.submit", "expenses.approve", "staff.manage",  # staff and expense claims: ADR 0032 §2
-              "tasks.read", "tasks.manage"},  # tasks: ADR 0032 §3
+              "tasks.read", "tasks.manage", "complaints.manage"},  # tasks: ADR 0032 §3
     "warden": {"properties.read", "properties.manage", "residents.read", "residents.manage", "ledger.read",
                "ledger.write", "bookings.manage", "compliance.read", "compliance.record", "dashboard.read",
-               "reviews.read", "book.read", "book.write", "expenses.submit", "tasks.read", "tasks.manage"},
+               "reviews.read", "book.read", "book.write", "expenses.submit", "tasks.read", "tasks.manage",
+               "complaints.manage"},
     # staff: their own expense claims and the tasks assigned to them (ADR 0032)
-    "staff": {"properties.read", "compliance.read", "expenses.submit", "tasks.read"},
+    "staff": {"properties.read", "compliance.read", "expenses.submit", "tasks.read", "complaints.manage"},
     "platform_admin": {"platform.overview", "bookings.support", "bookings.cancel", "disputes.resolve",
                        "templates.read", "users.read", "support_tickets.manage",
                        "data_requests.manage", "files.review", "finance.read", "finance.reconcile",

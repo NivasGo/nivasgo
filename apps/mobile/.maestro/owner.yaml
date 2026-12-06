@@ -149,3 +149,17 @@ env:
     element: Fix the geyser on floor 2
     timeout: 30000
 - takeScreenshot: ${output.shot}-owner-8-task-added
+
+# Complaints (docs/adr/0032 §4): open them from More; the open and resolved views are there.
+- tapOn:
+    id: tab-owner-more
+- extendedWaitUntil:
+    visible:
+      id: more-complaints
+    timeout: 30000
+- tapOn:
+    id: more-complaints
+- extendedWaitUntil:
+    visible: Resolved & closed
+    timeout: 30000
+- takeScreenshot: ${output.shot}-owner-9-complaints

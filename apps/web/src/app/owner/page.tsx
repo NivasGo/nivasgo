@@ -1,5 +1,6 @@
 import {
   dashboard,
+  listComplaints,
   ownerRequests,
   propertyWaitlist,
   type Dashboard,
@@ -19,6 +20,7 @@ import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { openFor } from "@/components/ComplaintTimeline";
 import { OpButton } from "@/components/owner/OpButton";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { Alert, Card, Kpi, PageHeader, btn, EmptyState } from "@/components/owner/ui";
@@ -80,13 +82,18 @@ export default async function OwnerDashboard() {
     redirect("/owner/beds");
   }
   const client = await sessionClient(WEB_SESSION);
-  const [{ data: d }, { data: reqs }, { data: waitlist }] = p
+  const [{ data: d }, { data: reqs }, { data: waitlist }, { data: complaints }] = p
     ? await Promise.all([
         dashboard({ client, path: { property_id: p.id } }),
         ownerRequests({ client, query: { state: "open", property_id: p.id, limit: 5 } }),
         propertyWaitlist({ client, path: { property_id: p.id } }),
+        listComplaints({
+          client,
+          headers: { "x-operator-id": p.operator_id },
+          query: { state: "open", property_id: p.id, limit: 5 },
+        }),
       ])
-    : [{ data: undefined }, { data: undefined }, { data: undefined }];
+    : [{ data: undefined }, { data: undefined }, { data: undefined }, { data: undefined }];
   const name = (ctx.user.name ?? "").split(" ")[0] ?? "";
   const now = new Date();
   const waiting = (reqs?.items ?? []).filter(
@@ -201,6 +208,35 @@ export default async function OwnerDashboard() {
               )}
             </Card>
             <div className="flex flex-col gap-4">
+              {complaints && (
+                <Card
+                  title={t(locale, "cp.dash.title")}
+                  actions={<Link href="/owner/complaints">{t(locale, "cp.dash.all")}</Link>}
+                >
+                  {complaints.items.length === 0 ? (
+                    <EmptyState text={t(locale, "cp.dash.none")} />
+                  ) : (
+                    <ul className="flex flex-col divide-y divide-line">
+                      {complaints.items.map((c) => (
+                        <li key={c.id}>
+                          <Link
+                            href={`/owner/complaints/${c.id}`}
+                            className="flex min-h-11 flex-wrap items-center justify-between gap-2 py-2 text-ink no-underline"
+                          >
+                            <span>
+                              {t(locale, `cp.cat.${c.category}`)} ·{" "}
+                              {t(locale, "cp.where", { room: c.room, bed: c.bed })}
+                            </span>
+                            <span className="text-small text-ink-muted tabular-nums">
+                              {openFor(locale, c.open_days)}
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </Card>
+              )}
               <Card
                 title={t(locale, "oc.topPending")}
                 actions={

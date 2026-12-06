@@ -45,6 +45,7 @@ BOOK_MANAGE = "book.manage"                  # categories, recurring expenses, o
 EXPENSES_SUBMIT = "expenses.submit"          # send an out-of-pocket expense with a receipt to the owner (0032 §2)
 EXPENSES_APPROVE = "expenses.approve"        # approve (into the book) or reject with a reason
 STAFF_MANAGE = "staff.manage"                # staff members, their salary and advances
+COMPLAINTS_MANAGE = "complaints.manage"      # complaints: owners/wardens all; staff only those assigned (0032 §4)
 
 # Self scope: the tenant's own records.
 VISITS_REQUEST = "visits.request"
@@ -53,6 +54,7 @@ REVIEWS_WRITE = "reviews.write"
 DISPUTES_REPORT = "disputes.report"
 MY_DATA_REQUEST = "my_data.request"
 WAITLIST_JOIN = "waitlist.join"              # "Notify me" on a full room type; see and leave own requests
+COMPLAINTS_RAISE = "complaints.raise"        # a resident raises and follows complaints about their stay
 SAVED_PLACES_MANAGE = "saved_places.manage"  # own "Distance from" places
 
 # Platform scope (TOTP).
@@ -100,7 +102,7 @@ class Role:
 
 _OPS = {PROPERTIES_READ, PROPERTIES_MANAGE, RESIDENTS_READ, RESIDENTS_MANAGE, LEDGER_READ, LEDGER_WRITE,
         BOOKINGS_MANAGE, COMPLIANCE_READ, COMPLIANCE_RECORD, DASHBOARD_READ, REVIEWS_READ, BOOK_READ, BOOK_WRITE,
-        EXPENSES_SUBMIT, TASKS_READ, TASKS_MANAGE}
+        EXPENSES_SUBMIT, TASKS_READ, TASKS_MANAGE, COMPLAINTS_MANAGE}
 _SUPPORT_AND_ADMIN = {PLATFORM_OVERVIEW, BOOKINGS_SUPPORT, BOOKINGS_CANCEL, DISPUTES_RESOLVE, TEMPLATES_READ,
                       USERS_READ, DATA_REQUESTS_MANAGE, FILES_REVIEW, SUPPORT_TICKETS}
 _FINANCE_AND_ADMIN = {PLATFORM_OVERVIEW, BOOKINGS_SUPPORT, FINANCE_READ, FINANCE_RECONCILE, PAYMENTS_REFUND,
@@ -109,7 +111,8 @@ _MODERATION_AND_ADMIN = {PLATFORM_OVERVIEW, PHOTOS_MODERATE, REVIEWS_MODERATE, L
 
 ROLES: dict[str, Role] = {
     "tenant": Role(SELF, frozenset({VISITS_REQUEST, BOOKINGS_REQUEST, REVIEWS_WRITE, DISPUTES_REPORT,
-                                    MY_DATA_REQUEST, WAITLIST_JOIN, SAVED_PLACES_MANAGE})),
+                                    MY_DATA_REQUEST, WAITLIST_JOIN, SAVED_PLACES_MANAGE,
+                                    COMPLAINTS_RAISE})),
     "owner": Role(OPERATOR, frozenset(_OPS | {PROPERTIES_CREATE, ROOMS_CREATE, LISTINGS_PUBLISH, LEDGER_REVERSE,
                                               BILLING_RUN, BOOKINGS_MARK_PAID, COMPLIANCE_MANAGE, REPORTS_READ,
                                               REVIEWS_REPLY, TEAM_MANAGE, PLAN_READ, PLAN_MANAGE,
@@ -117,7 +120,8 @@ ROLES: dict[str, Role] = {
     "warden": Role(OPERATOR, frozenset(_OPS)),
     # Cooks and cleaners: the bed map with first names only; never resident personal data. They may send an
     # out-of-pocket expense to the owner (their own claims only) and see the tasks assigned to them.
-    "staff": Role(OPERATOR, frozenset({PROPERTIES_READ, COMPLIANCE_READ, EXPENSES_SUBMIT, TASKS_READ})),
+    "staff": Role(OPERATOR, frozenset({PROPERTIES_READ, COMPLIANCE_READ, EXPENSES_SUBMIT, TASKS_READ,
+                                       COMPLAINTS_MANAGE})),
     "platform_admin": Role(PLATFORM, frozenset(
         _SUPPORT_AND_ADMIN | _FINANCE_AND_ADMIN | _MODERATION_AND_ADMIN
         | {COMPLIANCE_VERIFY, PLATFORM_FEE_SET, INTEGRATIONS_MANAGE, FLAGS_SET, AUDIT_READ, USERS_MANAGE,

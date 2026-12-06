@@ -26,6 +26,8 @@ const EVENT_PATHS: Record<string, string> = {
   "review.published": "/account/reviews",
   "review.rejected": "/account/reviews",
   "dispute.resolved": "/account",
+  "complaint.raised": "/owner/complaints",
+  "complaint.updated": "/account/complaints",
   "data_request.closed": "/account",
 };
 
@@ -93,11 +95,13 @@ export function appPathFor(input: LinkInput, webHost: string | null): string | n
     }
     if (first === "payment" && second && REFERENCE.test(second)) return `/payment/${second}`;
     if (first === "reviews") return "/account/reviews";
+    if (first === "complaints") return "/account/complaints";
     if (first === "account") return "/account";
     if (first === "owner") {
       if (second === "requests") return "/owner/requests";
       if (second === "payments") return "/owner/rent";
       if (second === "beds") return "/owner/beds";
+      if (second === "complaints") return "/owner/complaints";
       return "/owner";
     }
     return "/";

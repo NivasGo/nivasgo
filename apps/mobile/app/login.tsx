@@ -102,6 +102,7 @@ export default function LoginScreen() {
             )}
             <View style={styles.menu}>
               <Row label={tr("nav.bookings")} onPress={() => router.push("/bookings")} />
+              <Row label={tr("cp.mine")} onPress={() => router.push("/account/complaints")} />
               <Row label={tr("review.mine")} onPress={() => router.push("/account/reviews")} />
               <Row
                 label={tr("app.notifications.title")}
