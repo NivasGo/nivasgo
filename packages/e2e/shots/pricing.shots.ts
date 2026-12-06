@@ -71,7 +71,7 @@ for (const width of process.env.SKIP_BASIC ? [] : WIDTHS) {
     await shot(page, "pricing-rule-new");
     await page.goto(`${ADMIN_URL}/pricing/check?q=Sri+Sai`);
     await page.getByRole("link", { name: "Sri Sai Hostels" }).click();
-    await page.getByLabel(en("admin.pr.on")).fill("2027-01-15");
+    await page.getByLabel(en("admin.pr.on")).fill("15/01/2027");
     await page.getByRole("button", { name: en("admin.pr.run") }).click();
     await page.waitForURL(/on=2027-01-15/);
     await shot(page, "pricing-check");
@@ -176,9 +176,9 @@ for (const width of WIDTHS) {
     await page.locator("select[name=locality]").selectOption({ label: "Benz Circle" });
     await page.locator("select[name=band]").selectOption("small");
     await page.locator("select[name=type]").selectOption("pg");
-    await page.locator("input[name=joined]").fill("2027-01-10");
+    await page.getByLabel(en("admin.pr.hypoJoined")).fill("10/01/2027");
     await page.locator("select[name=plan]").selectOption("standard");
-    await page.locator("input[name=on]").fill("2027-02-01");
+    await page.getByLabel(en("admin.pr.on")).fill("01/02/2027");
     await page.getByRole("button", { name: en("admin.pr.run") }).click();
     await page.waitForURL(/joined=2027-01-10/);
     await page.getByText(/Hypothetical owner:/).waitFor();
