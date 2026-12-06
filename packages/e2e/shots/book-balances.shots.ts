@@ -46,7 +46,9 @@ async function overspend(page: Page): Promise<void> {
   await page.goto(`${WEB_URL}/owner/book/add`);
   const prop = page.locator("select[name=property_id]");
   if (await prop.count()) {
-    const value = await prop.locator("option", { hasText: "Ashoka Men's PG" }).getAttribute("value");
+    const value = await prop
+      .locator("option", { hasText: "Ashoka Men's PG" })
+      .getAttribute("value");
     await prop.selectOption(value ?? "");
   }
   await page.locator("input[name=amount]").fill("5,00,000");
