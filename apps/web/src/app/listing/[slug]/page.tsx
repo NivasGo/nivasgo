@@ -9,6 +9,7 @@ import {
   t,
   type Locale,
   type MessageKey,
+  istDayKey,
 } from "@nivasgo/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -227,7 +228,8 @@ export default async function ListingPage({ params }: P) {
           ? tr("elec.meteredRate", { rate: formatPaise(l.electricity.unit_paise) })
           : tr("elec.metered");
   // This week's menu: today and the next three days, today highlighted; the full week behind a link.
-  const todayKey = DAYS[(new Date().getDay() + 6) % 7]!;
+  // "Today" is India's day (Asia/Kolkata), not the server's or the browser's.
+  const todayKey = istDayKey(new Date());
   const menuDays = DAYS.filter((d) => l.food_menu?.[d]);
   const start = Math.max(0, menuDays.indexOf(todayKey));
   const shownDays = [...menuDays.slice(start), ...menuDays.slice(0, start)].slice(0, 4);

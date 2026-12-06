@@ -65,7 +65,7 @@ export function typeWho(locale: Locale, card: Pick<ListingCard, "kind" | "gender
 
 /**
  * Listing card (home grids): photo with Verified and a shortlist heart; "Type · who" in coral, the name, the
- * nearest metro/railway/bus point, a facts line ("3 meals · AC · gate 11:00 PM"); then the price a month,
+ * nearest metro/railway/bus point, a facts line ("3 meals · AC · gate 11:00 PM"); then the price per bed / month,
  * beds available in green and when availability was updated. Cards in a row are the same height.
  */
 export function PlaceCard({
@@ -156,7 +156,7 @@ export function PlaceCard({
  * Search result (part B): horizontal on desktop (photo 300×210 left, details right), stacked on phones. Photo
  * with the shortlist heart and "1 / N"; "Type · who", the name, the nearest transit point (and the distance
  * from the person's office or college, when they chose one); a safety pill with 3+ reviews; up to five icon
- * facts; then "From ₹X a month, meals included", beds available and when they were updated. Nothing is cut
+ * facts; then "From ₹X per bed / month, meals included", beds available and when they were updated. Nothing is cut
  * with "…": the facts carry the detail instead of a long room summary.
  */
 export function ResultRow({
@@ -283,7 +283,8 @@ export function ResultRow({
             <p className="text-small text-ink-muted">
               <b className="text-lead font-semibold tabular-nums text-ink">
                 {t(locale, "result.fromRent", { price: formatPaise(card.rent_from_paise) })}
-              </b>
+              </b>{" "}
+              {t(locale, "card.aMonth")}
               {card.food_included ? `, ${t(locale, "result.mealsIncluded")}` : ""}
             </p>
           ) : (

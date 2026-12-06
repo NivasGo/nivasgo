@@ -260,12 +260,20 @@ export default async function BillingPage({
                           />
                         </label>
                       )}
-                      <button
-                        type="submit"
-                        className={`${current ? btn.secondary : btn.primary} mt-auto`}
-                      >
-                        {t(locale, "billing.chooseThis", { plan: name(first) })}
-                      </button>
+                      {/* The plan you are on is never offered again; a paid plan can still change its billing. */}
+                      {!current ? (
+                        <button type="submit" className={`${btn.primary} mt-auto`}>
+                          {t(locale, "billing.chooseThis", { plan: name(first) })}
+                        </button>
+                      ) : opts.length > 1 ? (
+                        <button type="submit" className={`${btn.secondary} mt-auto`}>
+                          {t(locale, "billing.changeCycle")}
+                        </button>
+                      ) : (
+                        <p className="mt-auto text-small text-ink-muted">
+                          {t(locale, "billing.onThisPlan")}
+                        </p>
+                      )}
                     </form>
                   </li>
                 );
