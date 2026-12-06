@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2643 to review
+## UI strings (packages/i18n/src/te.ts): 2644 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2603,6 +2603,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `staff.save` | Save | సేవ్ చేయండి | |
 | `staff.left` | Left | పని మానేశారు | |
 | `staff.active` | Works here | ఇక్కడ పనిచేస్తున్నారు | |
+| `staff.status` | Status | స్థితి | |
 | `staff.markLeft` | Mark as left | పని మానేసినట్లు గుర్తించండి | |
 | `staff.markActive` | Mark as working here | ఇక్కడ పనిచేస్తున్నట్లు గుర్తించండి | |
 | `staff.advanceOut` | Advance to recover: {amount} | తిరిగి రావాల్సిన అడ్వాన్స్: {amount} | |
@@ -2627,7 +2628,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `claims.title` | Expense claims | ఖర్చు క్లెయిమ్‌లు | |
 | `claims.tab` | Claims | క్లెయిమ్‌లు | |
 | `claims.help` | Expenses your team paid out of pocket. Nothing reaches the book until you approve it. | మీ బృందం సొంత డబ్బుతో చేసిన ఖర్చులు. మీరు ఆమోదించే వరకు ఏదీ పుస్తకంలో చేరదు. | |
-| `claims.none` | No expense claims. | ఖర్చు క్లెయిమ్‌లు లేవు. | |
+| `claims.none` | No expense claims waiting for you. | మీ కోసం వేచి ఉన్న ఖర్చు క్లెయిమ్‌లు లేవు. | |
 | `claims.waiting` | {count} waiting for you | {count} మీ కోసం వేచి ఉన్నాయి | |
 | `claims.status.submitted` | Waiting for approval | ఆమోదం కోసం వేచి ఉంది | |
 | `claims.status.approved` | Approved | ఆమోదించారు | |

@@ -260,7 +260,7 @@ export default async function StaffMemberPage({
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="font-medium">{t(locale, "staff.active")}</span>
+            <span className="font-medium">{t(locale, "staff.status")}</span>
             <select name="active" className={input} defaultValue={m.active ? "true" : "false"}>
               <option value="true">{t(locale, "staff.active")}</option>
               <option value="false">{t(locale, "staff.left")}</option>

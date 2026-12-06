@@ -714,8 +714,7 @@ def seed_staff(conn: psycopg.Connection) -> None:
         pay(m, last_month, "salary", m["salary_paise"], method=method)
         if job == "cleaner":
             pay(m, advance_on, "advance", 200000, note="For his daughter's school fees")
-            pay(m, this_month, "salary", m["salary_paise"] - 100000, recovered=100000, method=method,
-                note="₹1,000 of the advance held back")
+            pay(m, this_month, "salary", m["salary_paise"] - 100000, recovered=100000, method=method)
         else:
             pay(m, this_month, "salary", m["salary_paise"], method=method)
 

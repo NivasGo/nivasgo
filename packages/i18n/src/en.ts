@@ -2857,6 +2857,7 @@ export const en = {
   "staff.save": "Save",
   "staff.left": "Left",
   "staff.active": "Works here",
+  "staff.status": "Status",
   "staff.markLeft": "Mark as left",
   "staff.markActive": "Mark as working here",
   "staff.advanceOut": "Advance to recover: {amount}",
@@ -2882,7 +2883,7 @@ export const en = {
   "claims.tab": "Claims",
   "claims.help":
     "Expenses your team paid out of pocket. Nothing reaches the book until you approve it.",
-  "claims.none": "No expense claims.",
+  "claims.none": "No expense claims waiting for you.",
   "claims.waiting": "{count} waiting for you",
   "claims.status.submitted": "Waiting for approval",
   "claims.status.approved": "Approved",
