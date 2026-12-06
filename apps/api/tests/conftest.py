@@ -60,10 +60,17 @@ KEEP = {"schema_migrations", "compliance_requirements", "spatial_ref_sys", "noti
 
 
 def ensure_pricing_defaults(c) -> None:
-    """The plans and size categories migration 040 seeds (owner pricing, docs/adr/0031)."""
-    c.execute("""INSERT INTO billing_plans (key, name_en, name_te, monthly_paise, annual_paise, sort) VALUES
-                   ('free', 'Free', 'ఉచితం', 0, 0, 10), ('basic', 'Basic', 'బేసిక్', 19900, 199000, 20),
-                   ('standard', 'Standard', 'స్టాండర్డ్', 39900, 399000, 30), ('pro', 'Pro', 'ప్రో', 79900, 799000, 40)""")
+    """The plans and size categories migrations 040 and 045 seed (owner pricing, docs/adr/0031)."""
+    c.execute("""INSERT INTO billing_plans (key, name_en, name_te, monthly_paise, annual_paise, sort, features,
+                     max_properties, max_beds, max_team) VALUES
+                   ('free', 'Free', 'ఉచితం', 0, 0, 10, '{listing,requests,bed_map}', 1, 20, 0),
+                   ('basic', 'Basic', 'బేసిక్', 19900, 199000, 20, '{listing,requests,bed_map,rent_reminders,compliance}',
+                    1, 60, 2),
+                   ('standard', 'Standard', 'స్టాండర్డ్', 39900, 399000, 30,
+                    '{listing,requests,bed_map,rent_reminders,compliance,online_rent,reports}', 3, 200, 10),
+                   ('pro', 'Pro', 'ప్రో', 79900, 799000, 40,
+                    '{listing,requests,bed_map,rent_reminders,compliance,online_rent,reports,priority_support}',
+                    NULL, NULL, NULL)""")
     c.execute("""INSERT INTO billing_bands (key, min_beds, max_beds, sort)
                  VALUES ('small', 0, 20, 10), ('medium', 21, 60, 20), ('large', 61, NULL, 30)""")
 

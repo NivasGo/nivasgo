@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2319 to review
+## UI strings (packages/i18n/src/te.ts): 2344 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2328,6 +2328,31 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.operator_not_found` | That owner wasn't found. | ఆ యజమాని కనబడలేదు. | |
 | `billing.voidWhy` | Not paid within the grace period, so this bill was cancelled and you moved to the {plan} plan. | గడువులోగా చెల్లించనందున ఈ బిల్లు రద్దయింది, మీరు {plan} ప్లాన్‌కు మారారు. | |
 | `admin.pr.setup` | setup | సెటప్ | |
+| `billing.includes` | Includes | ఇందులో ఉన్నవి | |
+| `billing.plus` | Everything in {plan}, plus: | {plan}లో ఉన్నవన్నీ, అదనంగా: | |
+| `billing.feature.listing` | Your listing, with photos and badges | ఫోటోలు, బ్యాడ్జ్‌లతో మీ లిస్టింగ్ | |
+| `billing.feature.requests` | Visits and booking requests | సందర్శనలు, బుకింగ్ అభ్యర్థనలు | |
+| `billing.feature.bed_map` | Bed map and residents | బెడ్ మ్యాప్, నివాసితులు | |
+| `billing.feature.rent_reminders` | Pending rent reminders by WhatsApp and SMS | WhatsApp, SMSలో బాకీ అద్దె గుర్తింపులు | |
+| `billing.feature.compliance` | Police register and compliance papers | పోలీస్ రిజిస్టర్, నిబంధనల పత్రాలు | |
+| `billing.feature.online_rent` | Rent paid online by UPI | UPIతో ఆన్‌లైన్‌లో అద్దె చెల్లింపు | |
+| `billing.feature.reports` | Reports and exports | నివేదికలు, ఎగుమతులు | |
+| `billing.feature.priority_support` | Priority support | ముందుగా సహాయం | |
+| `billing.limit.properties` | Properties: up to {n} | ప్రాపర్టీలు: {n} వరకు | |
+| `billing.limit.propertiesAny` | Properties: no limit | ప్రాపర్టీలు: పరిమితి లేదు | |
+| `billing.limit.beds` | Beds: up to {n} | బెడ్లు: {n} వరకు | |
+| `billing.limit.bedsAny` | Beds: no limit | బెడ్లు: పరిమితి లేదు | |
+| `billing.limit.team` | Warden and staff accounts: up to {n} | వార్డెన్, సిబ్బంది ఖాతాలు: {n} వరకు | |
+| `billing.limit.teamNone` | Warden and staff accounts: none | వార్డెన్, సిబ్బంది ఖాతాలు: లేవు | |
+| `billing.limit.teamAny` | Warden and staff accounts: no limit | వార్డెన్, సిబ్బంది ఖాతాలు: పరిమితి లేదు | |
+| `admin.pr.priceTitle` | Price | ధర | |
+| `admin.pr.includesTitle` | What the plan includes | ప్లాన్‌లో ఉన్నవి | |
+| `admin.pr.includesHelp` | Owners see these on Plan & billing. Leave a limit empty for no limit. Limits are shown to owners, not enforced yet. | యజమానులు వీటిని ప్లాన్ & బిల్లింగ్‌లో చూస్తారు. పరిమితి లేకపోతే ఖాళీగా వదలండి. పరిమితులు యజమానులకు చూపిస్తాం, ఇంకా అమలు చేయడం లేదు. | |
+| `admin.pr.maxProperties` | Properties (most) | ప్రాపర్టీలు (గరిష్ఠం) | |
+| `admin.pr.maxBeds` | Beds (most) | బెడ్లు (గరిష్ఠం) | |
+| `admin.pr.maxTeam` | Warden and staff (most) | వార్డెన్, సిబ్బంది (గరిష్ఠం) | |
+| `admin.pr.noLimit` | No limit | పరిమితి లేదు | |
+| `admin.pr.saveIncludes` | Save what's included | ప్లాన్‌లో ఉన్నవి సేవ్ చేయండి | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 14 to review
 

@@ -227,3 +227,39 @@ export function listText(locale: Locale, items: string[]): string {
     b: items[items.length - 1] ?? "",
   });
 }
+
+/** The plan features owners can be shown (docs/adr/0031, migration 045), in screen order. */
+export const PLAN_FEATURES = [
+  "listing",
+  "requests",
+  "bed_map",
+  "rent_reminders",
+  "compliance",
+  "online_rent",
+  "reports",
+  "priority_support",
+] as const;
+export type PlanFeatureKey = (typeof PLAN_FEATURES)[number];
+
+/** A plan's limits in words, one line each ("Properties: up to 3"; null = no limit). */
+export function planLimitLines(
+  locale: Locale,
+  p: { max_properties: number | null; max_beds: number | null; max_team: number | null },
+): string[] {
+  return [
+    p.max_properties == null
+      ? t(locale, "billing.limit.propertiesAny")
+      : t(locale, "billing.limit.properties", { n: p.max_properties }),
+    p.max_beds == null
+      ? t(locale, "billing.limit.bedsAny")
+      : t(locale, "billing.limit.beds", { n: p.max_beds }),
+    p.max_team == null
+      ? t(locale, "billing.limit.teamAny")
+      : p.max_team === 0
+        ? t(locale, "billing.limit.teamNone")
+        : t(locale, "billing.limit.team", { n: p.max_team }),
+  ];
+}
+
+export const planFeatureText = (locale: Locale, key: PlanFeatureKey) =>
+  t(locale, `billing.feature.${key}`);

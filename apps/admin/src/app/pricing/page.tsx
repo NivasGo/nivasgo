@@ -1,7 +1,12 @@
 import { listBillingBands, listBillingPlans, listPricingOwners } from "@nivasgo/api-client";
-import { t } from "@nivasgo/i18n";
+import { PLAN_FEATURES, planFeatureText, planLimitLines, t } from "@nivasgo/i18n";
 import { hasRole } from "@nivasgo/web-session";
-import { setOwnerBandAction, updateBandsAction, updatePlanAction } from "@/app/pricing/actions";
+import {
+  setOwnerBandAction,
+  updateBandsAction,
+  updatePlanAction,
+  updatePlanIncludesAction,
+} from "@/app/pricing/actions";
 import { AdminShell } from "@/components/AdminShell";
 import { BANDS, PricingTabs, bandText, day, money } from "@/components/pricing";
 import { Card, Empty, Pager, StatusPill, btn, input, withQuery } from "@/components/ui";
@@ -40,6 +45,7 @@ export default async function PricingPage({
     return shell(
       <>
         <p className="text-small text-ink-muted">{t(locale, "admin.pr.plansHelp")}</p>
+        <p className="text-small text-ink-muted">{t(locale, "admin.pr.includesHelp")}</p>
         <ul className="grid gap-3 md:grid-cols-2">
           {plans.map((p) => (
             <li key={p.key}>
@@ -60,6 +66,7 @@ export default async function PricingPage({
                 {canChange && p.key !== "free" && (
                   <form
                     action={updatePlanAction.bind(null, p.key)}
+                    aria-label={`${planName[p.key]}: ${t(locale, "admin.pr.priceTitle")}`}
                     className="flex flex-wrap items-end gap-2"
                   >
                     <label className="flex w-32 flex-col gap-1 text-small">
@@ -99,6 +106,65 @@ export default async function PricingPage({
                       {t(locale, "admin.save")}
                     </button>
                   </form>
+                )}
+                <h3 className="font-semibold">{t(locale, "admin.pr.includesTitle")}</h3>
+                {canChange ? (
+                  <form
+                    action={updatePlanIncludesAction.bind(null, p.key)}
+                    aria-label={`${planName[p.key]}: ${t(locale, "admin.pr.includesTitle")}`}
+                    className="flex flex-col gap-2"
+                  >
+                    <ul className="flex flex-col">
+                      {PLAN_FEATURES.map((f) => (
+                        <li key={f}>
+                          <label className="flex min-h-11 items-center gap-2">
+                            <input
+                              name="features"
+                              value={f}
+                              type="checkbox"
+                              defaultChecked={p.features.includes(f)}
+                              className="size-5 shrink-0"
+                            />
+                            {planFeatureText(locale, f)}
+                          </label>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="flex flex-wrap items-end gap-2">
+                      {(
+                        [
+                          ["max_properties", "admin.pr.maxProperties", 1],
+                          ["max_beds", "admin.pr.maxBeds", 1],
+                          ["max_team", "admin.pr.maxTeam", 0],
+                        ] as const
+                      ).map(([name, label, min]) => (
+                        <label key={name} className="flex w-40 flex-col gap-1 text-small">
+                          {t(locale, label)}
+                          <input
+                            name={name}
+                            type="number"
+                            min={min}
+                            step={1}
+                            defaultValue={p[name] ?? ""}
+                            placeholder={t(locale, "admin.pr.noLimit")}
+                            className={input}
+                          />
+                        </label>
+                      ))}
+                      <button type="submit" className={btn.secondary}>
+                        {t(locale, "admin.pr.saveIncludes")}
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <ul className="flex list-disc flex-col gap-1 pl-5">
+                    {p.features.map((f) => (
+                      <li key={f}>{planFeatureText(locale, f)}</li>
+                    ))}
+                    {planLimitLines(locale, p).map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
                 )}
               </Card>
             </li>
