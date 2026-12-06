@@ -61,7 +61,11 @@ export default function BookAdd() {
     if (!r.canceled && r.assets[0]) setPhoto(r.assets[0]);
   };
 
-  const submit = async () => {
+  // Cash would go below ₹0 (Srini's blocker 2026-12-06): ask, never save it silently.
+  const [cashWouldBe, setCashWouldBe] = useState<number | null>(null);
+
+  const submit = async (confirmNegativeCash = false) => {
+    setCashWouldBe(null);
     const paise = rupeesToPaise(amount);
     if (!property || !paise || !category) {
       return setMsg({ text: errorMessage(locale, "validation_failed"), tone: "danger" });
@@ -90,10 +94,19 @@ export default function BookAdd() {
         photo: kept
           ? { uri: kept.uri, contentType: photo?.mimeType ?? "image/jpeg", size: kept.size }
           : null,
+        confirmNegativeCash,
       },
       `${categoryText(locale, chosen?.key, chosen?.name)} · ${formatPaise(paise)}`,
     );
     setBusy(false);
+    if (
+      r.status === "failed" &&
+      r.code === "book_cash_negative" &&
+      r.counts?.cash_would_be_paise != null
+    ) {
+      setMsg(null);
+      return setCashWouldBe(r.counts.cash_would_be_paise);
+    }
     if (r.status === "failed") {
       return setMsg({ text: errorMessage(locale, r.code), tone: "danger" });
     }
@@ -149,7 +162,10 @@ export default function BookAdd() {
               key={m}
               label={tr(`method.${m}`)}
               selected={m === method}
-              onPress={() => setMethod(m)}
+              onPress={() => {
+                setMethod(m);
+                setCashWouldBe(null);
+              }}
             />
           ))}
         </View>
@@ -185,6 +201,27 @@ export default function BookAdd() {
               label={tr("book.app.removeReceipt")}
               kind="secondary"
               onPress={() => setPhoto(null)}
+            />
+          </View>
+        )}
+        {cashWouldBe !== null && (
+          <View style={s.card} testID="book-cash-negative">
+            <Note tone="danger">
+              {tr("book.cashNegative", { amount: `−${formatPaise(Math.abs(cashWouldBe))}` })}
+            </Note>
+            <Button
+              label={tr("book.cashNegative.useUpi")}
+              kind="secondary"
+              onPress={() => {
+                setMethod("upi");
+                setCashWouldBe(null);
+              }}
+            />
+            <Button
+              label={tr("book.cashNegative.saveAnyway")}
+              kind="secondary"
+              disabled={busy}
+              onPress={() => void submit(true)}
             />
           </View>
         )}

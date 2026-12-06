@@ -100,6 +100,9 @@ class EntryIn(BaseModel):
     vendor: str | None = Field(default=None, max_length=80)
     note: str | None = Field(default=None, max_length=500)
     receipt_upload_id: UUID | None = Field(default=None, description="A completed receipt_photo upload")
+    confirm_negative_cash: bool = Field(
+        default=False, description="A cash expense that would take cash in hand below ₹0 is refused with "
+                                   "book_cash_negative (counts.cash_would_be_paise) unless this is true")
 
 
 class Reversal(BaseModel):
@@ -448,31 +451,24 @@ def list_book_rows(property_id: UUID | None = None, start: date | None = Query(d
     deposits come from the rent ledger, never copies."""
     props = _properties(conn, user, property_id)
     after = decode_cursor(page.cursor, scope="book_rows")
+    # Each row's "after" is book_balance at the row's own place in the book (migration 055): the same function as
+    # Cash & bank and the cash counts, so the last row of a day always equals that day's balance.
     rows = conn.execute(
-        """WITH op AS (SELECT DISTINCT ON (property_id, account) property_id, account, amount_paise, as_of
-                       FROM book_openings WHERE property_id = ANY(%(props)s) AND as_of <= %(today)s
-                       ORDER BY property_id, account, as_of DESC, created_at DESC),
-                all_rows AS (
-                    SELECT m.*, p.name AS property,
-                           CASE WHEN %(single)s AND m.moves_balance AND (o.as_of IS NULL OR m.entry_date >= o.as_of)
-                                THEN coalesce(o.amount_paise, 0) + sum(CASE WHEN m.direction = 'in' THEN m.amount_paise
-                                                                            ELSE -m.amount_paise END)
-                                    FILTER (WHERE m.moves_balance AND (o.as_of IS NULL OR m.entry_date >= o.as_of))
-                                    OVER (PARTITION BY m.account ORDER BY m.entry_date, m.created_at, m.source_id
-                                          ROWS UNBOUNDED PRECEDING)
-                           END AS balance_after_paise
-                    FROM money_book m JOIN properties p ON p.id = m.property_id
-                    LEFT JOIN op o ON o.property_id = m.property_id AND o.account = m.account
-                    WHERE m.property_id = ANY(%(props)s))
-           SELECT * FROM all_rows
-           WHERE (%(start)s::date IS NULL OR entry_date >= %(start)s)
-             AND (%(end)s::date IS NULL OR entry_date <= %(end)s)
-             AND (%(dir)s::text IS NULL OR direction = %(dir)s)
-             AND (NOT %(dep)s OR source IN ('deposit_received', 'deposit_deduction', 'deposit_refund'))
-             AND (%(a_d)s::date IS NULL OR (entry_date, created_at, source_id)
-                                           < (%(a_d)s::date, %(a_c)s::timestamptz, %(a_i)s::text))
-           ORDER BY entry_date DESC, created_at DESC, source_id DESC LIMIT %(n)s""",
-        {"props": props, "today": book.today_ist(), "single": property_id is not None, "start": start, "end": end,
+        """WITH page AS (
+               SELECT m.*, p.name AS property FROM money_book m JOIN properties p ON p.id = m.property_id
+               WHERE m.property_id = ANY(%(props)s)
+                 AND (%(start)s::date IS NULL OR m.entry_date >= %(start)s)
+                 AND (%(end)s::date IS NULL OR m.entry_date <= %(end)s)
+                 AND (%(dir)s::text IS NULL OR m.direction = %(dir)s)
+                 AND (NOT %(dep)s OR m.source IN ('deposit_received', 'deposit_deduction', 'deposit_refund'))
+                 AND (%(a_d)s::date IS NULL OR (m.entry_date, m.created_at, m.source_id)
+                                               < (%(a_d)s::date, %(a_c)s::timestamptz, %(a_i)s::text))
+               ORDER BY m.entry_date DESC, m.created_at DESC, m.source_id DESC LIMIT %(n)s)
+           SELECT page.*, CASE WHEN %(single)s AND page.moves_balance
+                               THEN book_balance(ARRAY[page.property_id], page.account, page.entry_date,
+                                                 page.created_at, page.source_id) END AS balance_after_paise
+           FROM page ORDER BY entry_date DESC, created_at DESC, source_id DESC""",
+        {"props": props, "single": property_id is not None, "start": start, "end": end,
          "dir": direction, "dep": deposits, "a_d": after[0] if after else None, "a_c": after[1] if after else None,
          "a_i": after[2] if after else None, "n": page.limit + 1}).fetchall()
     return make_page(rows, page.limit, scope="book_rows",
@@ -490,8 +486,14 @@ def add_book_entry(body: EntryIn, idempotency_key: IdempotencyKey = None,
     if (done := idem.replay()) is not None:
         return done
     _category(conn, prop["operator_id"], body.category_id, body.direction)
+    entry_date = _check_date(body.entry_date)
+    if body.direction == "out" and body.method == "cash" and not body.confirm_negative_cash:
+        # Cash can't go below ₹0 without the person saying so: most often it was paid from the bank or UPI.
+        would_be = book.cash_would_be(conn, prop["id"], entry_date, body.amount_paise)
+        if would_be is not None and would_be < 0:
+            raise ApiError(409, "book_cash_negative", counts={"cash_would_be_paise": would_be})
     row = _insert_entry(conn, user, prop, direction=body.direction, amount_paise=body.amount_paise,
-                        method=body.method, category_id=body.category_id, entry_date=_check_date(body.entry_date),
+                        method=body.method, category_id=body.category_id, entry_date=entry_date,
                         vendor=body.vendor, note=body.note, receipt_upload_id=body.receipt_upload_id)
     return idem.save(BookEntry.model_validate(_entry(conn, row["id"])).model_dump(mode="json"))
 
@@ -534,7 +536,7 @@ def book_summary(property_id: UUID | None = None, user: CurrentUser = Depends(re
     last = None
     if property_id is not None:
         last = conn.execute(
-            """SELECT c.*, u.name AS by FROM cash_counts c LEFT JOIN users u ON u.id = c.created_by
+            f"""SELECT {book.COUNT_COLUMNS}, u.name AS by FROM cash_counts c LEFT JOIN users u ON u.id = c.created_by
                WHERE c.property_id = %s ORDER BY c.created_at DESC LIMIT 1""", (property_id,)).fetchone()
     bills = conn.execute("""SELECT count(*)::int AS n, coalesce(sum(amount_paise), 0)::bigint AS total FROM book_bills
                            WHERE property_id = ANY(%s) AND status = 'due' AND due_on <= %s""",
@@ -552,7 +554,7 @@ def list_cash_counts(property_id: UUID, user: CurrentUser = Depends(require("boo
                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
     load_property(conn, user, property_id)
     rows = conn.execute(
-        """SELECT c.*, u.name AS by FROM cash_counts c LEFT JOIN users u ON u.id = c.created_by
+        f"""SELECT {book.COUNT_COLUMNS}, u.name AS by FROM cash_counts c LEFT JOIN users u ON u.id = c.created_by
            WHERE c.property_id = %s ORDER BY c.created_at DESC LIMIT 60""", (property_id,)).fetchall()
     return [_count_row(r) for r in rows]
 
@@ -563,13 +565,15 @@ def add_cash_count(body: CashCountIn, user: CurrentUser = Depends(require("book.
     """What is in the drawer now, next to what the book expects. The difference is kept, never auto-corrected."""
     prop = load_property(conn, user, body.property_id)
     today = book.today_ist()
-    expected = book.cash_expected(conn, prop["id"], today)
-    row = conn.execute(
+    expected = book.cash_expected(conn, prop["id"], today, upto_at=conn.execute("SELECT now() AS t").fetchone()["t"])
+    count_id = conn.execute(
         """INSERT INTO cash_counts (operator_id, property_id, counted_on, counted_paise, expected_paise, note,
                                    created_by)
-           VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING *, NULL::text AS by""",
+           VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id""",
         (prop["operator_id"], prop["id"], today, body.counted_paise, expected, (body.note or "").strip() or None,
-         user.id)).fetchone()
+         user.id)).fetchone()["id"]
+    row = conn.execute(f"SELECT {book.COUNT_COLUMNS}, NULL::text AS by FROM cash_counts c WHERE c.id = %s",
+                       (count_id,)).fetchone()
     row["by"] = user.name
     audit(conn, user.id, "book.cash_count", "cash_count", str(row["id"]),
           {"counted_paise": body.counted_paise, "expected_paise": expected})

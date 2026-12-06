@@ -54,7 +54,14 @@ function invalid(path: string): never {
   redirect(`${path}${sep}error=validation_failed`);
 }
 
-export async function addEntryAction(operatorId: string, f: FormData): Promise<void> {
+/**
+ * Add income or an expense. A cash expense that would take cash in hand below ₹0 comes back as `cashWouldBe`
+ * (paise, negative) so the form can ask "was this paid from the bank?"; "Save anyway" posts confirm_negative_cash.
+ */
+export async function addEntryAction(
+  operatorId: string,
+  f: FormData,
+): Promise<{ cashWouldBe: number } | void> {
   const direction = str(f, "direction") === "in" ? "in" : "out";
   const path = `/owner/book/add?direction=${direction}`;
   const amount = rupeesToPaise(str(f, "amount"));
@@ -72,8 +79,17 @@ export async function addEntryAction(operatorId: string, f: FormData): Promise<v
       vendor: opt(f, "vendor"),
       note: opt(f, "note"),
       receipt_upload_id: opt(f, "receipt_upload_id"),
+      confirm_negative_cash: str(f, "confirm_negative_cash") === "1",
     },
   });
+  const counts = (r.error as { counts?: Record<string, number> } | undefined)?.counts;
+  if (
+    r.error &&
+    problemCode(r.error) === "book_cash_negative" &&
+    counts?.cash_would_be_paise != null
+  ) {
+    return { cashWouldBe: counts.cash_would_be_paise };
+  }
   if (r.error) back(path, r, "");
   revalidatePath("/owner/book", "layout");
   redirect(`/owner/book?done=saved&ref=${encodeURIComponent(r.data?.ref ?? "")}`);

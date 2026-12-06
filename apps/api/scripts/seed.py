@@ -453,6 +453,7 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
     seed_staff(conn)
     seed_tasks(conn, owners[0]["user_id"])
     resident_phone = seed_complaints(conn)
+    seed_cash_counts(conn)  # last: the book is complete, so each count's "book says" is right
     if resident_phone:
         logins.append(f"{resident_phone}  Demo Resident (tenant)  web /complaints or the app: lives at Ashoka Men's PG")
 
@@ -719,7 +720,7 @@ def seed_money_book(conn: psycopg.Connection) -> None:
             paid_on = min(today, period + timedelta(days=r.randint(0, 6)))
             conn.execute("""INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, method, created_by,
                                 created_at) VALUES (%s, 'payment', %s, %s, %s, %s)""",
-                         (s["id"], s["rent_paise"], "cash" if n % 5 == 0 else "upi", owner, at(paid_on, 10)))
+                         (s["id"], s["rent_paise"], "cash" if n % 2 == 0 else "upi", owner, at(paid_on, 10)))
 
     # Recurring bills: each occurrence in the window is a bill; older ones were paid, the last two days' are open.
     for key, rupees, method, vendor, day, weekday in BOOK_RECURRING:
@@ -754,14 +755,32 @@ def seed_money_book(conn: psycopg.Connection) -> None:
                            entry_date, id, 'Entered twice; the 4-day-old entry is the real one', %s
                     FROM book_entries WHERE id = %s""", (owner, twice["id"]))
 
-    # Cash counted most evenings this week: what the book expected that day, mostly matching.
+
+
+def seed_cash_counts(conn: psycopg.Connection) -> None:
+    """Ashoka Men's PG: cash counted most evenings this week, after every other entry is in (rent, expenses, salaries,
+    Ramu's advance, claims, repairs), so each count's "book says" is the book at that moment (book_balance,
+    migration 055) and the drawer mostly matches it."""
+    from datetime import datetime, time
+    from zoneinfo import ZoneInfo
+
+    from app import book
+
+    ist = ZoneInfo("Asia/Kolkata")
+    prop = conn.execute("SELECT id, operator_id FROM properties WHERE name = %s", (BOOK_PROPERTY,)).fetchone()
+    if not prop:
+        return
+    owner = conn.execute("""SELECT user_id FROM role_grants WHERE operator_id = %s AND role = 'owner'
+                            ORDER BY granted_at LIMIT 1""", (prop["operator_id"],)).fetchone()["user_id"]
+    today = book.today_ist()
     for back, diff in ((5, 0), (4, 0), (3, -200), (2, 0), (1, 50)):
         d = today - timedelta(days=back)
-        expected = book.cash_expected(conn, prop["id"], d)
+        when = datetime.combine(d, time(21, 30), ist)
+        expected = book.cash_expected(conn, prop["id"], d, upto_at=when)
         conn.execute("""INSERT INTO cash_counts (operator_id, property_id, counted_on, counted_paise, expected_paise,
                             note, created_by, created_at) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
                      (prop["operator_id"], prop["id"], d, max(0, expected + diff * 100), expected,
-                      "Short by ₹200: change given for the tanker" if diff < 0 else None, owner, at(d, 21)))
+                      "Short by ₹200: change given for the tanker" if diff < 0 else None, owner, when))
 
 
 # Staff (docs/adr/0032 §2) at Ashoka Men's PG: a cook, a cleaner, the demo warden and a security guard, with last
@@ -817,7 +836,7 @@ def seed_staff(conn: psycopg.Connection) -> None:
              at(today - timedelta(days=days), 9))).fetchone()
     advance_on = last_month + timedelta(days=19)
     for job, m in members.items():
-        method = "cash" if job in ("cleaner", "security") else "bank"
+        method = "cash" if job == "cleaner" else "bank"  # Ramu is paid in cash; the others to their bank
         pay(m, last_month, "salary", m["salary_paise"], method=method)
         if job == "cleaner":
             pay(m, advance_on, "advance", 200000, note="For his daughter's school fees")

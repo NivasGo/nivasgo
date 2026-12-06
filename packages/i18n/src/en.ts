@@ -2853,6 +2853,10 @@ export const en = {
   "book.counts.none": "No cash counts yet.",
   "book.counts.line": "{date} · counted {counted} · book {expected}",
   "book.counts.saved": "Count saved.",
+  "book.cashNegative": "Cash in hand would be {amount}: was this paid from the bank?",
+  "book.cashNegative.useUpi": "Paid by UPI or bank: change it",
+  "book.cashNegative.saveAnyway": "Save anyway, in cash",
+  "error.book_cash_negative": "Cash in hand would go below ₹0. Was this paid from the bank?",
   "book.categories.title": "Categories",
   "book.categories.help":
     "Your own categories show as you type them. A category that was used can be hidden, never deleted.",

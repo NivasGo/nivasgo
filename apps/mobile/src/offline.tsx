@@ -53,7 +53,9 @@ async function call(
   const r = await withAuth(fn).catch(() => ({ error: { code: "network_error" } }) as Result);
   if (!r) return { ok: false, code: "unauthenticated", retry: true }; // logged out meanwhile: keep it
   if (r.data !== undefined && !r.error) return { ok: true };
-  return classify(r.response?.status, problemCode(r.error));
+  const counts = (r.error as { counts?: Record<string, number> } | undefined)?.counts ?? undefined;
+  const outcome = classify(r.response?.status, problemCode(r.error));
+  return counts && !outcome.ok ? { ...outcome, counts } : outcome;
 }
 
 /** Performs one queued action against the API, with its Idempotency-Key. */
@@ -147,6 +149,7 @@ async function send(withAuth: Parameters<typeof call>[0], item: QueueItem): Prom
             vendor: op.vendor,
             note: op.note,
             receipt_upload_id: receipt,
+            confirm_negative_cash: op.confirmNegativeCash ?? false,
           },
         }),
       );
@@ -225,7 +228,9 @@ function forget(item: QueueItem) {
 }
 
 export type RunResult =
-  { status: "sent" } | { status: "queued" } | { status: "failed"; code: string };
+  | { status: "sent" }
+  | { status: "queued" }
+  | { status: "failed"; code: string; counts?: Record<string, number> };
 
 type OfflineValue = {
   items: QueueItem[];
@@ -336,7 +341,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
         }
         if (!outcome.retry) {
           forget(item);
-          return { status: "failed", code: outcome.code };
+          return { status: "failed", code: outcome.code, counts: outcome.counts };
         }
       }
       await save(enqueue(itemsRef.current, item));

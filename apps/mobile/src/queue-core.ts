@@ -47,6 +47,8 @@ export type QueuedOp =
       vendor: string | null;
       note: string | null;
       photo: { uri: string; contentType: string; size: number } | null;
+      /** "Save anyway" after the API said cash in hand would go below ₹0 (book_cash_negative). */
+      confirmNegativeCash?: boolean;
     }
   | {
       // Expense claims (docs/adr/0032 §2): staff or a warden sends what they paid, for the owner to approve.
@@ -70,7 +72,8 @@ export type QueueItem = {
   attempts: number;
 };
 
-export type Outcome = { ok: true } | { ok: false; code: string; retry: boolean };
+export type Outcome =
+  { ok: true } | { ok: false; code: string; retry: boolean; counts?: Record<string, number> };
 
 export const MAX_AGE_MS = 6 * 24 * 3600 * 1000;
 
