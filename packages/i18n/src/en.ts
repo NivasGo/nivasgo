@@ -1107,7 +1107,7 @@ export const en = {
   "error.consent_to_share_required": "Please agree to share your details with the owner.",
 
   // Phase 5: owner console
-  "oc.nav.dashboard": "Dashboard",
+  "oc.nav.dashboard": "Today",
   "oc.nav.beds": "Bed map",
   "oc.nav.residents": "Residents",
   "oc.nav.listing": "Listing & photos",
@@ -1160,6 +1160,20 @@ export const en = {
   "oc.week.document_expiring": "{doc} expires",
   "oc.today": "Today",
   "oc.nothingThisWeek": "Nothing scheduled this week.",
+  // Today, the owner's day (docs/adr/0032 §5)
+  "today.actions": "Daily actions",
+  "today.recordRent": "Record rent",
+  "today.money": "Received and spent today",
+  "today.in": "Received {amount}",
+  "today.out": "Spent {amount}",
+  "today.moneyHelp": "Rent, booking amounts and expenses recorded today. Deposits not counted.",
+  "today.cashExpected": "What the book expects now",
+  "today.bedsAvailable": "Beds available",
+  "today.bedsDetail":
+    "{occupied} of {total} occupied · {held} held for booking · {notice} on notice",
+  "today.billsOverdue": "{count} overdue",
+  "today.claims": "Expense claims waiting: {count} · {amount}",
+  "today.claimsSee": "See expense claims",
   "oc.noProperty": "Add your first property to start.",
   "oc.floor.n": "Floor {n}",
   "oc.floor.ground": "Ground",
@@ -3052,6 +3066,7 @@ export const en = {
   "cp.dash.title": "Open complaints",
   "cp.dash.none": "No open complaints.",
   "cp.dash.all": "All complaints",
+  "cp.dash.count": "{count} open, oldest first",
   "cp.update": "Update",
   "cp.incomplete": "Choose what it is about and write at least 5 characters.",
   "cp.cost.title": "Repair cost",

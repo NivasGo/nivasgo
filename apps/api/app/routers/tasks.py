@@ -117,6 +117,11 @@ def _out(row: dict, user: CurrentUser, today: date) -> dict:
             "reason_params": row["reason_params"] or {}, "can_change": _manages(user, row["operator_id"])}
 
 
+# Shared with Today (routers/owner.py: owner_today), so both show tasks the same way.
+TASKS_SELECT = _SELECT
+task_out = _out
+
+
 def _load(conn: psycopg.Connection, user: CurrentUser, task_id: UUID) -> dict:
     """The task, if the caller's operator owns it; staff only see their own (another's is a 404)."""
     row = conn.execute(_SELECT + " WHERE t.id = %s", (task_id,)).fetchone()

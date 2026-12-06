@@ -14,10 +14,11 @@ from fastapi.responses import Response
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from app import accounts, consent, listings, payments, pdf
+from app import accounts, book, consent, listings, payments, pdf
 from app import permissions as perm
 from app.auth import (
     CurrentUser,
+    active_operator,
     audit,
     client_ip,
     load_property,
@@ -34,8 +35,10 @@ from app.notifications import notify
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
 from app.pdf_text import label
 from app.requests import fmt_paise, now_ist
+from app.routers import tasks as task_routes
 from app.routers import waitlist
 from app.routers.stays import MoveOutSettlement, move_out_settlement
+from app.routers.tasks import TaskOut
 from app.security import ratelimit
 
 router = APIRouter(tags=["owner"])
@@ -772,28 +775,41 @@ def _freshness(last: datetime | None, now: datetime | None = None) -> dict:
     return {"last_verified_at": last, "freshness": step, "out_of_date_on": out_of_date_on, "hides_on": hides_on}
 
 
-@router.get("/properties/{property_id}/dashboard", response_model=Dashboard)
-def dashboard(property_id: UUID, user: CurrentUser = Depends(require("dashboard.read")),
-              conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    load_property(conn, user, property_id)
-    c = conn.execute(
+def bed_counts(conn: psycopg.Connection, property_ids: list[UUID]) -> dict[str, int]:
+    """Beds by status from `bed_availability` (derived from stays and holds, never typed in); total leaves out
+    beds under repair."""
+    return conn.execute(
         """SELECT count(*) FILTER (WHERE status <> 'repair') AS total,
                   count(*) FILTER (WHERE status IN ('occupied', 'on_notice')) AS occupied,
                   count(*) FILTER (WHERE status = 'available') AS available,
                   count(*) FILTER (WHERE status = 'held') AS held,
                   count(*) FILTER (WHERE status = 'on_notice') AS on_notice,
                   count(*) FILTER (WHERE status = 'repair') AS repair
-           FROM bed_availability WHERE property_id = %s""", (property_id,)).fetchone()
-    month = _today().replace(day=1)
-    money = conn.execute(
+           FROM bed_availability WHERE property_id = ANY(%s)""", (property_ids,)).fetchone()
+
+
+def rent_figures(conn: psycopg.Connection, property_ids: list[UUID]) -> dict[str, int]:
+    """Pending rent of current residents (stay_balances) and the rent raised this month (ledger_effective)."""
+    r = conn.execute(
         """SELECT coalesce(sum(sb.rent_outstanding_paise) FILTER (WHERE sb.rent_outstanding_paise > 0), 0) AS pending,
                   count(*) FILTER (WHERE sb.rent_outstanding_paise > 0) AS people,
                   (SELECT coalesce(sum(e.amount_paise), 0) FROM ledger_effective e JOIN stays s2 ON s2.id = e.stay_id
                    JOIN beds b2 ON b2.id = s2.bed_id JOIN rooms r2 ON r2.id = b2.room_id
-                   WHERE r2.property_id = %(p)s AND e.entry_type = 'rent_due' AND e.period = %(m)s) AS due
+                   WHERE r2.property_id = ANY(%(p)s) AND e.entry_type = 'rent_due' AND e.period = %(m)s) AS due
            FROM stays s JOIN beds b ON b.id = s.bed_id JOIN rooms r ON r.id = b.room_id
            JOIN stay_balances sb ON sb.stay_id = s.id
-           WHERE r.property_id = %(p)s AND s.move_out_date IS NULL""", {"p": property_id, "m": month}).fetchone()
+           WHERE r.property_id = ANY(%(p)s) AND s.move_out_date IS NULL""",
+        {"p": property_ids, "m": _today().replace(day=1)}).fetchone()
+    return {"pending_rent_paise": int(r["pending"]), "residents_with_pending": int(r["people"]),
+            "rent_due_this_month_paise": int(r["due"])}
+
+
+@router.get("/properties/{property_id}/dashboard", response_model=Dashboard)
+def dashboard(property_id: UUID, user: CurrentUser = Depends(require("dashboard.read")),
+              conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    load_property(conn, user, property_id)
+    c = bed_counts(conn, [property_id])
+    money = rent_figures(conn, [property_id])
     pv = conn.execute("SELECT last_verified_at FROM property_vacancy WHERE property_id = %s",
                       (property_id,)).fetchone()
     badge = conn.execute("SELECT eligible, reasons FROM safe_stay_badge WHERE property_id = %s",
@@ -842,14 +858,152 @@ def dashboard(property_id: UUID, user: CurrentUser = Depends(require("dashboard.
     return _freshness(last) | {
         "property_id": property_id, "total_beds": c["total"], "occupied_beds": c["occupied"],
         "available_beds": c["available"], "held_beds": c["held"], "on_notice": c["on_notice"],
-        "repair_beds": c["repair"], "pending_rent_paise": int(money["pending"]),
-        "rent_due_this_month_paise": int(money["due"]), "residents_with_pending": money["people"],
+        "repair_beds": c["repair"], "pending_rent_paise": money["pending_rent_paise"],
+        "rent_due_this_month_paise": money["rent_due_this_month_paise"],
+        "residents_with_pending": money["residents_with_pending"],
         "listed": conn.execute("SELECT listed FROM properties WHERE id = %s", (property_id,)).fetchone()["listed"],
         "verified": bool(badge and badge["eligible"]),
         "badge_reasons": [] if badge and badge["eligible"] else (badge["reasons"] if badge else []),
         "open_requests": open_requests,
         "top_pending": top, "this_week": sorted(week, key=lambda w: w["date"]),
     }
+
+
+# --- Today: the owner's day on one screen (docs/adr/0032 §5) ------------------------------------------------
+
+class TodayBeds(BaseModel):
+    total: int = Field(description="Beds not under repair")
+    occupied: int
+    available: int
+    held: int = Field(description="Held for a booking")
+    on_notice: int
+    repair: int
+
+
+class TodayRent(BaseModel):
+    pending_rent_paise: int = Field(description="Still to pay, current residents (same figure as Payments)")
+    residents_with_pending: int
+    rent_due_this_month_paise: int = Field(description="Rent raised this month")
+
+
+class TodayCashCount(BaseModel):
+    counted_on: date
+    counted_paise: int
+    expected_paise: int
+    difference_paise: int = Field(description="Counted minus expected; shown, never corrected")
+
+
+class TodayMoney(BaseModel):
+    """From the money book (`money_book` view, app/book.py): the same figures as Income & expenses."""
+    in_paise: int = Field(description="Money in today (IST); deposits not counted")
+    out_paise: int = Field(description="Money out today (IST)")
+    cash_expected_paise: int = Field(description="Cash in hand the book expects at the end of today")
+    last_count: TodayCashCount | None = Field(description="The newest cash count (one property only)")
+    bills_to_pay: int = Field(description="Bills due today or earlier and not yet paid or skipped")
+    bills_to_pay_paise: int
+    bills_overdue: int = Field(description="Of those, due before today")
+
+
+class TodayClaims(BaseModel):
+    waiting: int = Field(description="Expense claims from staff and wardens waiting for the owner")
+    waiting_paise: int
+
+
+class TodayTasks(BaseModel):
+    today: int = Field(description="Open, due today")
+    overdue: int = Field(description="Open, due before today")
+    items: list[TaskOut] = Field(description="Up to 5 open tasks due today or earlier, oldest first")
+
+
+class TodayComplaint(BaseModel):
+    id: UUID
+    ref: str
+    category: str
+    room: str = Field(description="Room number only: no resident personal data")
+    status: Literal["open", "assigned", "in_progress", "reopened"]
+    open_days: int = Field(description="Whole IST days since it was raised (0 = today)")
+
+
+class TodayComplaints(BaseModel):
+    open: int
+    items: list[TodayComplaint] = Field(description="Up to 3 open complaints, oldest first")
+
+
+class OwnerToday(BaseModel):
+    """Each part is present only when the caller's permissions allow it (null otherwise, never 0): money needs
+    `book.read`, rent `ledger.read`, expense claims `expenses.approve`. No profit figures here."""
+    property_id: UUID | None = Field(description="The property, or null for every property of the operator")
+    today: date = Field(description="The IST day")
+    beds: TodayBeds
+    rent: TodayRent | None
+    money: TodayMoney | None
+    claims: TodayClaims | None
+    tasks: TodayTasks | None = Field(description="Tasks of the team (`tasks.read`), the same as the Tasks page")
+    complaints: TodayComplaints | None = Field(
+        default=None, description="Open complaints (`complaints.manage`, owners and wardens), room only")
+
+
+@router.get("/owner/today", response_model=OwnerToday)
+def owner_today(property_id: UUID | None = None, user: CurrentUser = Depends(require("dashboard.read")),
+                conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """The day for an owner or warden: beds, pending rent, money in and out today, cash in hand, bills to pay
+    and expense claims waiting. One property (404 for another operator's) or all of the active operator's."""
+    if property_id is not None:
+        operator_id = load_property(conn, user, property_id)["operator_id"]
+        props = [property_id]
+    else:
+        operator_id = active_operator(user)
+        props = [r["id"] for r in conn.execute("SELECT id FROM properties WHERE operator_id = %s",
+                                               (operator_id,)).fetchall()]
+    today = book.today_ist()
+    c = bed_counts(conn, props)
+    out: dict = {"property_id": property_id, "today": today, "rent": None, "money": None, "claims": None,
+                 "tasks": None, "complaints": None,
+                 "beds": {k: int(c[k]) for k in ("total", "occupied", "available", "held", "on_notice", "repair")}}
+    if user.can(perm.LEDGER_READ, operator_id=operator_id):
+        out["rent"] = rent_figures(conn, props)
+    if user.can(perm.BOOK_READ, operator_id=operator_id):
+        totals = book.totals(conn, props, today, today)
+        last = None
+        if property_id is not None:
+            last = conn.execute(
+                """SELECT counted_on, counted_paise, expected_paise, counted_paise - expected_paise AS difference_paise
+                   FROM cash_counts WHERE property_id = %s ORDER BY created_at DESC LIMIT 1""",
+                (property_id,)).fetchone()
+        bills = conn.execute(
+            """SELECT count(*)::int AS n, coalesce(sum(amount_paise), 0)::bigint AS total,
+                      count(*) FILTER (WHERE due_on < %(d)s)::int AS overdue
+               FROM book_bills WHERE property_id = ANY(%(p)s) AND status = 'due' AND due_on <= %(d)s""",
+            {"p": props, "d": today}).fetchone()
+        out["money"] = {"in_paise": totals["in_paise"], "out_paise": totals["out_paise"],
+                        "cash_expected_paise": book.balances(conn, props, today)["cash"]["balance_paise"],
+                        "last_count": last, "bills_to_pay": bills["n"], "bills_to_pay_paise": int(bills["total"]),
+                        "bills_overdue": bills["overdue"]}
+    if user.can(perm.EXPENSES_APPROVE, operator_id=operator_id):
+        cl = conn.execute(
+            """SELECT count(*)::int AS n, coalesce(sum(amount_paise), 0)::bigint AS total FROM expense_claims
+               WHERE operator_id = %s AND property_id = ANY(%s) AND status = 'submitted'""",
+            (operator_id, props)).fetchone()
+        out["claims"] = {"waiting": cl["n"], "waiting_paise": int(cl["total"])}
+    if user.can(perm.TASKS_MANAGE, operator_id=operator_id):  # Today is for owners and wardens: every task
+        rows = conn.execute(
+            f"""{task_routes.TASKS_SELECT} WHERE t.property_id = ANY(%s) AND t.status = 'open' AND t.due_on <= %s
+                ORDER BY t.due_on, t.id""", (props, today)).fetchall()  # noqa: S608 (a fixed fragment)
+        out["tasks"] = {"today": sum(r["due_on"] == today for r in rows),
+                        "overdue": sum(r["due_on"] < today for r in rows),
+                        "items": [task_routes.task_out(r, user, today) for r in rows[:5]]}
+    if user.can(perm.COMPLAINTS_MANAGE, operator_id=operator_id) and user.can(perm.RESIDENTS_READ,
+                                                                             operator_id=operator_id):
+        rows = conn.execute(
+            """SELECT c.id, c.ref, c.category, c.status, r.label AS room,
+                      (now() AT TIME ZONE 'Asia/Kolkata')::date
+                        - (c.created_at AT TIME ZONE 'Asia/Kolkata')::date AS open_days
+               FROM complaints c JOIN stays s ON s.id = c.stay_id JOIN beds b ON b.id = s.bed_id
+               JOIN rooms r ON r.id = b.room_id
+               WHERE c.property_id = ANY(%s) AND c.status IN ('open', 'assigned', 'in_progress', 'reopened')
+               ORDER BY c.created_at, c.id""", (props,)).fetchall()
+        out["complaints"] = {"open": len(rows), "items": rows[:3]}
+    return out
 
 
 # --- transit points: measured by the database, confirmed or hidden by the owner (migration 035) --------------
