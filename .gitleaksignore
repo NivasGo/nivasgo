@@ -8,3 +8,5 @@ d8923c2308e80748683a69ac33f0bed49750b38c:apps/mobile/test/vault.test.ts:generic-
 58e32306b21054ebb8c65a42f4e92c65e31197c0:apps/api/app/config.py:generic-api-key:50
 # empty WA_ACCESS_TOKEN= in an example file (multi-line match)
 9ed06d4f3bd49fff155e60a75bb678856c9c3acc:_handoff/api-v0.1/.env.example:generic-api-key:6
+# a fixed Idempotency-Key (a UUID, not a secret) in the money book offline-queue test
+1f3839f6132a595e3b867ff57835822edbd16f35:apps/api/tests/test_money_book.py:generic-api-key:313
