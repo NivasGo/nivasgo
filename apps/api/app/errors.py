@@ -166,6 +166,11 @@ ERROR_CODES: dict[str, str] = {
     "pricing_rule_not_active": "Only an active rule can be ended.",
     "promo_invalid": "That promo code does not apply to this plan.",
     "invoice_not_found": "No such bill.",
+    # tasks (docs/adr/0032 §3)
+    "task_not_found": "No such task, or it belongs to another operator.",
+    "task_done": "This task is already done.",
+    "task_assignee_invalid": "The assignee must be an owner, warden or staff member of this property's operator.",
+    "task_system_locked": "Tasks made by NivasGo close by themselves; only the assignee and due date can change.",
     "invoice_not_due": "This bill is already paid or closed.",
     "bands_invalid": "Size categories must not overlap: Small up to N beds, Medium up to M beds, Large above.",
     "operator_not_found": "No such owner.",

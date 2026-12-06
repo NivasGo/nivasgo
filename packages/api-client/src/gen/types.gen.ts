@@ -4815,6 +4815,22 @@ export type PagePricingRule = {
 };
 
 /**
+ * Page[TaskOut]
+ */
+export type PageTaskOut = {
+    /**
+     * Items
+     */
+    items: Array<TaskOut>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
+};
+
+/**
  * PaidBody
  */
 export type PaidBody = {
@@ -8523,6 +8539,209 @@ export type SupportTicketPage = {
      * Pass as `cursor` to get the next page; null on the last page
      */
     next_cursor: string | null;
+};
+
+/**
+ * TaskAssignees
+ */
+export type TaskAssignees = {
+    /**
+     * Items
+     */
+    items: Array<TaskPerson>;
+};
+
+/**
+ * TaskDone
+ */
+export type TaskDone = {
+    task: TaskOut;
+    /**
+     * The next one, for a repeating task
+     */
+    next_task: TaskOut | null;
+};
+
+/**
+ * TaskIn
+ */
+export type TaskIn = {
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Due On
+     */
+    due_on: string;
+    /**
+     * Assignee Id
+     */
+    assignee_id?: string | null;
+    /**
+     * Repeat
+     */
+    repeat?: 'none' | 'daily' | 'weekly' | 'monthly';
+};
+
+/**
+ * TaskOut
+ */
+export type TaskOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Property Name
+     */
+    property_name: string;
+    /**
+     * Title
+     *
+     * Typed by a person; null when title_key is set
+     */
+    title: string | null;
+    /**
+     * Title Key
+     *
+     * Starter or system task: i18n tasks.title.<key>
+     */
+    title_key: string | null;
+    /**
+     * Due On
+     */
+    due_on: string;
+    /**
+     * Overdue
+     *
+     * Open and due before today (IST)
+     */
+    overdue: boolean;
+    /**
+     * Null: anyone on the team
+     */
+    assignee: TaskPerson | null;
+    /**
+     * Repeat
+     */
+    repeat: 'none' | 'daily' | 'weekly' | 'monthly';
+    /**
+     * Status
+     */
+    status: 'open' | 'done';
+    /**
+     * Source
+     */
+    source: 'manual' | 'starter' | 'system';
+    /**
+     * Reason Key
+     *
+     * System tasks: i18n tasks.reason.<key>
+     */
+    reason_key: string | null;
+    /**
+     * Reason Params
+     *
+     * Counts, dates, BK-/MI- references, room and bed labels; never a person's name
+     */
+    reason_params: {
+        [key: string]: string | number | null;
+    };
+    /**
+     * Done At
+     */
+    done_at: string | null;
+    /**
+     * Done By Name
+     *
+     * Null on a done task: closed by NivasGo when the cause went away
+     */
+    done_by_name: string | null;
+    /**
+     * Can Change
+     *
+     * The caller may edit or reassign it (owners and wardens)
+     */
+    can_change: boolean;
+};
+
+/**
+ * TaskPerson
+ */
+export type TaskPerson = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Role
+     */
+    role: 'owner' | 'warden' | 'staff';
+};
+
+/**
+ * TaskSummary
+ */
+export type TaskSummary = {
+    /**
+     * Today
+     *
+     * Open, due today
+     */
+    today: number;
+    /**
+     * Overdue
+     *
+     * Open, due before today
+     */
+    overdue: number;
+    /**
+     * Upcoming
+     *
+     * Open, due after today
+     */
+    upcoming: number;
+    /**
+     * Done Today
+     */
+    done_today: number;
+};
+
+/**
+ * TaskUpdateIn
+ *
+ * Only the fields sent change. `assignee_id: null` makes it anyone's.
+ */
+export type TaskUpdateIn = {
+    /**
+     * Title
+     */
+    title?: string | null;
+    /**
+     * Due On
+     */
+    due_on?: string | null;
+    /**
+     * Assignee Id
+     */
+    assignee_id?: string | null;
+    /**
+     * Repeat
+     */
+    repeat?: 'none' | 'daily' | 'weekly' | 'monthly' | null;
 };
 
 /**
@@ -23428,6 +23647,388 @@ export type MyInvoicePdfResponses = {
 };
 
 export type MyInvoicePdfResponse = MyInvoicePdfResponses[keyof MyInvoicePdfResponses];
+
+export type ListTasksData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * View
+         */
+        view?: 'today' | 'upcoming' | 'done';
+        /**
+         * Property Id
+         */
+        property_id?: string | null;
+        /**
+         * Mine
+         *
+         * Only tasks assigned to me
+         */
+        mine?: boolean;
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/tasks';
+};
+
+export type ListTasksErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListTasksError = ListTasksErrors[keyof ListTasksErrors];
+
+export type ListTasksResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageTaskOut;
+};
+
+export type ListTasksResponse = ListTasksResponses[keyof ListTasksResponses];
+
+export type CreateTaskData = {
+    body: TaskIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/tasks';
+};
+
+export type CreateTaskErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type CreateTaskError = CreateTaskErrors[keyof CreateTaskErrors];
+
+export type CreateTaskResponses = {
+    /**
+     * Successful Response
+     */
+    201: TaskOut;
+};
+
+export type CreateTaskResponse = CreateTaskResponses[keyof CreateTaskResponses];
+
+export type TasksSummaryData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Property Id
+         */
+        property_id?: string | null;
+    };
+    url: '/v1/tasks/summary';
+};
+
+export type TasksSummaryErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type TasksSummaryError = TasksSummaryErrors[keyof TasksSummaryErrors];
+
+export type TasksSummaryResponses = {
+    /**
+     * Successful Response
+     */
+    200: TaskSummary;
+};
+
+export type TasksSummaryResponse = TasksSummaryResponses[keyof TasksSummaryResponses];
+
+export type ListTaskAssigneesData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/tasks/assignees';
+};
+
+export type ListTaskAssigneesErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListTaskAssigneesError = ListTaskAssigneesErrors[keyof ListTaskAssigneesErrors];
+
+export type ListTaskAssigneesResponses = {
+    /**
+     * Successful Response
+     */
+    200: TaskAssignees;
+};
+
+export type ListTaskAssigneesResponse = ListTaskAssigneesResponses[keyof ListTaskAssigneesResponses];
+
+export type UpdateTaskData = {
+    body: TaskUpdateIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Task Id
+         */
+        task_id: string;
+    };
+    query?: never;
+    url: '/v1/tasks/{task_id}';
+};
+
+export type UpdateTaskErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type UpdateTaskError = UpdateTaskErrors[keyof UpdateTaskErrors];
+
+export type UpdateTaskResponses = {
+    /**
+     * Successful Response
+     */
+    200: TaskOut;
+};
+
+export type UpdateTaskResponse = UpdateTaskResponses[keyof UpdateTaskResponses];
+
+export type CompleteTaskData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Task Id
+         */
+        task_id: string;
+    };
+    query?: never;
+    url: '/v1/tasks/{task_id}/done';
+};
+
+export type CompleteTaskErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type CompleteTaskError = CompleteTaskErrors[keyof CompleteTaskErrors];
+
+export type CompleteTaskResponses = {
+    /**
+     * Successful Response
+     */
+    200: TaskDone;
+};
+
+export type CompleteTaskResponse = CompleteTaskResponses[keyof CompleteTaskResponses];
 
 export type HealthData = {
     body?: never;

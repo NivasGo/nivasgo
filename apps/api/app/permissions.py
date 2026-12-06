@@ -35,6 +35,8 @@ DASHBOARD_READ = "dashboard.read"
 REPORTS_READ = "reports.read"
 REVIEWS_READ = "reviews.read"
 REVIEWS_REPLY = "reviews.reply"
+TASKS_READ = "tasks.read"                    # tasks; staff see only tasks assigned to them (ADR 0032 §3)
+TASKS_MANAGE = "tasks.manage"                # add, assign and change tasks; see everyone's
 TEAM_MANAGE = "team.manage"                  # owner: wardens/staff of their operator; platform_admin: any grant
 
 # Self scope: the tenant's own records.
@@ -90,7 +92,8 @@ class Role:
 
 
 _OPS = {PROPERTIES_READ, PROPERTIES_MANAGE, RESIDENTS_READ, RESIDENTS_MANAGE, LEDGER_READ, LEDGER_WRITE,
-        BOOKINGS_MANAGE, COMPLIANCE_READ, COMPLIANCE_RECORD, DASHBOARD_READ, REVIEWS_READ}
+        BOOKINGS_MANAGE, COMPLIANCE_READ, COMPLIANCE_RECORD, DASHBOARD_READ, REVIEWS_READ, TASKS_READ,
+        TASKS_MANAGE}
 _SUPPORT_AND_ADMIN = {PLATFORM_OVERVIEW, BOOKINGS_SUPPORT, BOOKINGS_CANCEL, DISPUTES_RESOLVE, TEMPLATES_READ,
                       USERS_READ, DATA_REQUESTS_MANAGE, FILES_REVIEW, SUPPORT_TICKETS}
 _FINANCE_AND_ADMIN = {PLATFORM_OVERVIEW, BOOKINGS_SUPPORT, FINANCE_READ, FINANCE_RECONCILE, PAYMENTS_REFUND,
@@ -105,7 +108,7 @@ ROLES: dict[str, Role] = {
                                               REVIEWS_REPLY, TEAM_MANAGE, PLAN_READ, PLAN_MANAGE})),
     "warden": Role(OPERATOR, frozenset(_OPS)),
     # Cooks and cleaners: the bed map with first names only; never resident personal data.
-    "staff": Role(OPERATOR, frozenset({PROPERTIES_READ, COMPLIANCE_READ})),
+    "staff": Role(OPERATOR, frozenset({PROPERTIES_READ, COMPLIANCE_READ, TASKS_READ})),
     "platform_admin": Role(PLATFORM, frozenset(
         _SUPPORT_AND_ADMIN | _FINANCE_AND_ADMIN | _MODERATION_AND_ADMIN
         | {COMPLIANCE_VERIFY, PLATFORM_FEE_SET, INTEGRATIONS_MANAGE, FLAGS_SET, AUDIT_READ, USERS_MANAGE,
