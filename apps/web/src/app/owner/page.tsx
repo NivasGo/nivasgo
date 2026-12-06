@@ -106,7 +106,7 @@ export default async function OwnerDashboard() {
         title={greeting(locale, name)}
         sub={
           <>
-            {formatDate(now)}
+            <span className="whitespace-nowrap">{formatDate(now)}</span>
             {p && <span className="whitespace-nowrap"> · {p.name}</span>}
             {d?.verified && (
               <span className="whitespace-nowrap text-available">
