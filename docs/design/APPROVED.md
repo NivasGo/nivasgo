@@ -23,6 +23,7 @@ before 2026-12-03, counts as approved as it stands. Reworking one of them needs 
 | Guest confirmation: "Set a password to track this request" | web | Added to the existing "Request sent" card; `docs/qa/2026-12-05-batch/pw-guest-*.png` | Srini (request 2026-12-05) | 2026-12-05 |
 | Admin "SMS sent per day": total, per day per message, cost at ₹0.25 | admin | Existing admin card and table styles; `docs/qa/2026-12-05-batch/pw-admin-sms-*.png` | Srini (request 2026-12-05) | 2026-12-05 |
 | Owner console Account: contact details, password (set / change), authenticator, in the owner nav ("Account"); the app's owner mode gets its own Account screen (password, authenticator, Log out) | owner, app | The existing /account sections inside the owner console shell; `docs/qa/2026-12-05-fixes/local-fresh-owner-account-*.png` | Srini (request 2026-12-05: "Set password from the owner console stays inside the owner console") | 2026-12-05 |
+| Owner Today (the owner dashboard): Record rent / Add expense buttons at the top, received and spent today, cash in hand with the last count, Pending rent, beds available, bills to pay, expense claims waiting; then requests, highest pending rent, this week | owner, app | Owner console cards and tokens (docs/adr/0032 §5); `docs/qa/2026-12-05-daily-ops/local-fresh-today-*.png` | Srini (request 2026-12-05) | 2026-12-05 |
 
 ## Needs design
 
@@ -38,4 +39,3 @@ table above.
 | Staff: list, salary, advances, payments; expense claims to approve | owner web, app | Cook, cleaner, warden and security pay posts to the money book; staff submit expenses that the owner approves (docs/adr/0032). | Srini | 2026-12-05 |
 | Tasks: to-do list with due date, assignee, repeat; starter and system tasks | owner web, app | Owner/warden to-dos, including system tasks for overdue rent, expiring holds and licences, residents on notice, police verification (docs/adr/0032). | Srini | 2026-12-05 |
 | Complaints: resident raises and follows progress; owner/warden assigns, updates, closes, records repair cost | tenant web, app; owner web, app | Maintenance issues with a visible timeline for the resident (docs/adr/0032). | Srini | 2026-12-05 |
-| Owner "Today" dashboard: money in/out today, cash in hand, rent still due, tasks, open complaints, beds available; Record rent / Add expense / Add task | owner web, app | One phone-first screen for the day's work (docs/adr/0032). | Srini | 2026-12-05 |
