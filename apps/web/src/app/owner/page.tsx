@@ -1,8 +1,10 @@
 import {
   dashboard,
   ownerRequests,
+  ownerToday,
   propertyWaitlist,
   type Dashboard,
+  type OwnerToday,
   type WaitlistCount,
 } from "@nivasgo/api-client";
 import {
@@ -23,6 +25,7 @@ import { OpButton } from "@/components/owner/OpButton";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { Alert, Card, Kpi, PageHeader, btn, EmptyState } from "@/components/owner/ui";
 import { roomTypeText } from "@/components/room-text";
+import { dayText, differenceText } from "@/lib/book";
 import { getLocale } from "@/lib/locale";
 import { ownerContext } from "@/lib/owner";
 
@@ -71,7 +74,8 @@ function availabilityText(locale: Locale, d: Dashboard): string {
   return t(locale, "oc.freshness.hidden", { date });
 }
 
-// Owner dashboard (docs/design/screens/owner/Dashboard.dc.html).
+// Today, the owner dashboard (docs/adr/0032 §5; docs/design/screens/owner/Dashboard.dc.html): the daily actions
+// first, today's money, cash, Pending rent and beds, then requests, highest pending rent and this week.
 export default async function OwnerDashboard() {
   const locale = await getLocale();
   const ctx = await ownerContext("/owner");
@@ -80,13 +84,14 @@ export default async function OwnerDashboard() {
     redirect("/owner/beds");
   }
   const client = await sessionClient(WEB_SESSION);
-  const [{ data: d }, { data: reqs }, { data: waitlist }] = p
+  const [{ data: d }, { data: reqs }, { data: waitlist }, { data: day }] = p
     ? await Promise.all([
         dashboard({ client, path: { property_id: p.id } }),
         ownerRequests({ client, query: { state: "open", property_id: p.id, limit: 5 } }),
         propertyWaitlist({ client, path: { property_id: p.id } }),
+        ownerToday({ client, query: { property_id: p.id } }),
       ])
-    : [{ data: undefined }, { data: undefined }, { data: undefined }];
+    : [{ data: undefined }, { data: undefined }, { data: undefined }, { data: undefined }];
   const name = (ctx.user.name ?? "").split(" ")[0] ?? "";
   const now = new Date();
   const waiting = (reqs?.items ?? []).filter(
@@ -95,7 +100,19 @@ export default async function OwnerDashboard() {
 
   return (
     <OwnerShell ctx={ctx} locale={locale} active="dashboard" badge={{ requests: d?.open_requests }}>
-      <PageHeader title={greeting(locale, name)} sub={formatDate(now)} />
+      <PageHeader
+        title={greeting(locale, name)}
+        sub={
+          <>
+            {formatDate(now)}
+            {p && ` · ${p.name}`}
+            {d?.verified && (
+              <span className="text-available"> · {t(locale, "oc.kpi.badge")} ✓</span>
+            )}
+          </>
+        }
+      />
+      {p && <DailyActions locale={locale} />}
       {!p ? (
         <Card>
           <p>{t(locale, "oc.noProperty")}</p>
@@ -120,53 +137,26 @@ export default async function OwnerDashboard() {
               locale={locale}
             />
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <Kpi
-              label={t(locale, "oc.kpi.occupancy")}
-              value={`${d.occupied_beds} / ${d.total_beds}`}
-              detail={t(locale, "oc.kpi.occupancyDetail", {
-                percent: d.total_beds ? Math.round((100 * d.occupied_beds) / d.total_beds) : 0,
-                notices: d.on_notice,
-              })}
-            />
-            <Kpi
-              label={t(locale, "oc.kpi.available")}
-              value={d.available_beds}
-              tone="ok"
-              detail={t(locale, "oc.kpi.availableDetail", { held: d.held_beds })}
-            />
-            <Kpi
-              label={t(locale, "oc.kpi.pending")}
-              value={formatPaise(d.pending_rent_paise)}
-              tone={d.pending_rent_paise ? "warn" : undefined}
-              detail={t(
-                locale,
-                d.residents_with_pending === 1 ? "oc.kpi.pendingDetailOne" : "oc.kpi.pendingDetail",
-                {
-                  count: d.residents_with_pending,
-                  due: formatPaise(d.rent_due_this_month_paise),
-                },
-              )}
-            />
-            <Kpi
-              label={t(locale, "oc.kpi.badge")}
-              value={d.verified ? t(locale, "oc.badge.active") : t(locale, "oc.badge.inactive")}
-              tone={d.verified ? "ok" : "warn"}
-              detail={
-                d.verified ? undefined : (
-                  <>
-                    {/* Always give the reason: the first one, then the compliance page for the rest. */}
-                    {d.badge_reasons[0] && (
-                      <span className="block text-ink">
-                        {badgeReasonText(locale, d.badge_reasons[0])}
-                      </span>
-                    )}
-                    <Link href="/owner/compliance">{t(locale, "oc.badge.fix")}</Link>
-                  </>
-                )
-              }
-            />
-          </div>
+          {!day ? (
+            <Alert tone="error">{t(locale, "search.error")}</Alert>
+          ) : (
+            <TodayFigures locale={locale} day={day} />
+          )}
+          {!d.verified && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-card bg-warn-bg px-3 py-2 text-warn-text">
+              {/* Always give the reason: the first one, then the compliance page for the rest. */}
+              <span>
+                <b>{t(locale, "oc.kpi.badge")}</b> · {t(locale, "oc.badge.inactive")}
+                {d.badge_reasons[0] && <> · {badgeReasonText(locale, d.badge_reasons[0])}</>}
+              </span>
+              <Link
+                href="/owner/compliance"
+                className="inline-flex min-h-11 items-center font-semibold text-warn-text"
+              >
+                {t(locale, "oc.badge.fix")}
+              </Link>
+            </div>
+          )}
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_23.75rem]">
             <Card
               title={t(locale, "oc.requestsWaiting")}
@@ -255,6 +245,170 @@ export default async function OwnerDashboard() {
         </>
       )}
     </OwnerShell>
+  );
+}
+
+/**
+ * The three things an owner does every day, first on a phone (docs/adr/0032 §5): big buttons, three across on a
+ * phone, a row on wide screens. Record rent opens the Payments record form.
+ */
+function DailyActions({ locale }: { locale: Locale }) {
+  const actions: { href: string; label: MessageKey }[] = [
+    { href: "/owner/payments#record", label: "today.recordRent" },
+    { href: "/owner/book/add?direction=out", label: "book.addExpense" },
+  ];
+  return (
+    <nav aria-label={t(locale, "today.actions")}>
+      <ul
+        className={`grid ${actions.length === 3 ? "grid-cols-3" : "grid-cols-2"} gap-2 sm:flex sm:flex-wrap sm:gap-3`}
+      >
+        {actions.map((a, i) => (
+          <li key={a.href}>
+            <Link
+              href={a.href}
+              className={`flex min-h-16 w-full items-center justify-center rounded-card px-3 py-2 text-center font-semibold no-underline sm:min-w-48 ${
+                i === 0
+                  ? "bg-ink text-surface hover:bg-ink-hover hover:text-surface"
+                  : "border border-line-input bg-surface text-ink"
+              }`}
+            >
+              {t(locale, a.label)}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/**
+ * Today's figures (GET /v1/owner/today): money in and out today, cash in hand, Pending rent and beds available,
+ * then bills to pay and expense claims waiting. A part the caller may not see is not sent and not shown.
+ */
+function TodayFigures({ locale, day }: { locale: Locale; day: OwnerToday }) {
+  const { money, rent, beds, claims } = day;
+  return (
+    <>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {money && (
+          <Kpi
+            label={t(locale, "today.money")}
+            value={
+              <span className="flex flex-col tabular-nums">
+                <span>{t(locale, "today.in", { amount: formatPaise(money.in_paise) })}</span>
+                <span>{t(locale, "today.out", { amount: formatPaise(money.out_paise) })}</span>
+              </span>
+            }
+            detail={
+              <>
+                {t(locale, "today.moneyHelp")}{" "}
+                <Link href="/owner/book" className="inline-flex min-h-11 items-center">
+                  {t(locale, "oc.nav.book")}
+                </Link>
+              </>
+            }
+          />
+        )}
+        {money && (
+          <Kpi
+            label={t(locale, "book.cash")}
+            value={<span className="tabular-nums">{formatPaise(money.cash_expected_paise)}</span>}
+            detail={
+              <>
+                <span className="block">{t(locale, "today.cashExpected")}</span>
+                <span className="block tabular-nums">
+                  {money.last_count
+                    ? `${t(locale, "book.lastCount", {
+                        date: dayText(money.last_count.counted_on),
+                        amount: formatPaise(money.last_count.counted_paise),
+                      })} · ${differenceText(locale, money.last_count.difference_paise)}`
+                    : t(locale, "book.noCount")}
+                </span>
+                <Link href="/owner/book/cash" className="inline-flex min-h-11 items-center">
+                  {t(locale, "book.countCash")}
+                </Link>
+              </>
+            }
+          />
+        )}
+        {rent && (
+          <Kpi
+            label={t(locale, "oc.kpi.pending")}
+            value={<span className="tabular-nums">{formatPaise(rent.pending_rent_paise)}</span>}
+            tone={rent.pending_rent_paise > 0 ? "warn" : undefined}
+            detail={
+              <>
+                {t(
+                  locale,
+                  rent.residents_with_pending === 1
+                    ? "oc.kpi.pendingDetailOne"
+                    : "oc.kpi.pendingDetail",
+                  {
+                    count: rent.residents_with_pending,
+                    due: formatPaise(rent.rent_due_this_month_paise),
+                  },
+                )}{" "}
+                <Link href="/owner/payments" className="inline-flex min-h-11 items-center">
+                  {t(locale, "payments")}
+                </Link>
+              </>
+            }
+          />
+        )}
+        <Kpi
+          label={t(locale, "today.bedsAvailable")}
+          value={beds.available}
+          tone="ok"
+          detail={
+            <>
+              {t(locale, "today.bedsDetail", {
+                occupied: beds.occupied,
+                total: beds.total,
+                held: beds.held,
+                notice: beds.on_notice,
+              })}{" "}
+              <Link href="/owner/beds" className="inline-flex min-h-11 items-center">
+                {t(locale, "oc.nav.beds")}
+              </Link>
+            </>
+          }
+        />
+      </div>
+      {money && money.bills_to_pay > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-card bg-warn-bg px-3 py-2 text-warn-text">
+          <span className="tabular-nums">
+            {t(locale, "book.billsOpen", {
+              count: money.bills_to_pay,
+              amount: formatPaise(money.bills_to_pay_paise),
+            })}
+            {money.bills_overdue > 0 &&
+              ` · ${t(locale, "today.billsOverdue", { count: money.bills_overdue })}`}
+          </span>
+          <Link
+            href="/owner/book/bills"
+            className="inline-flex min-h-11 items-center font-semibold text-warn-text"
+          >
+            {t(locale, "book.billsSee")}
+          </Link>
+        </div>
+      )}
+      {claims && claims.waiting > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-card bg-surface-subtle px-3 py-2">
+          <span className="tabular-nums">
+            {t(locale, "today.claims", {
+              count: claims.waiting,
+              amount: formatPaise(claims.waiting_paise),
+            })}
+          </span>
+          <Link
+            href="/owner/book/claims"
+            className="inline-flex min-h-11 items-center font-semibold"
+          >
+            {t(locale, "today.claimsSee")}
+          </Link>
+        </div>
+      )}
+    </>
   );
 }
 

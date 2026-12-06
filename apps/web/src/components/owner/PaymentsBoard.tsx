@@ -270,12 +270,12 @@ function RecordPayment({
   const [ref, setRef] = useState("");
   if (owing.length === 0)
     return (
-      <Card title={tr("oc.pay.record")}>
+      <Card title={tr("oc.pay.record")} id="record">
         <p className="text-ink-muted">{tr("oc.pay.nobodyOwes")}</p>
       </Card>
     );
   return (
-    <Card title={tr("oc.pay.record")}>
+    <Card title={tr("oc.pay.record")} id="record">
       <form
         className="flex flex-col gap-3"
         onSubmit={(e) => {

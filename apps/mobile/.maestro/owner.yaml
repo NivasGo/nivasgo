@@ -49,6 +49,14 @@ env:
     timeout: 30000
 - tapOn:
     id: tab-owner-index
+# Today (docs/adr/0032 §5): the daily actions at the top, then today's money.
+- extendedWaitUntil:
+    visible:
+      id: today-record-rent
+    timeout: 30000
+- extendedWaitUntil:
+    visible: Received and spent today
+    timeout: 30000
 - waitForAnimationToEnd
 - takeScreenshot: ${output.shot}-site-app-owner-home
 
