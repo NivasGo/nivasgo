@@ -6,7 +6,7 @@ from datetime import timedelta
 import pytest
 
 from app import book
-from tests.conftest import make_user
+from tests.conftest import make_user, resident
 
 TODAY = book.today_ist()
 
@@ -125,3 +125,29 @@ def test_tasks_due_today_and_overdue_match_the_tasks_page(client, db, world, pla
     assert [x["id"] for x in t["items"]] == [x["id"] for x in page["items"]]
     assert t["items"][0]["title"] == "Fix the geyser in room 102" and t["items"][0]["overdue"]
     assert today(client, world["warden"]["h"], place)["tasks"]["overdue"] == 1
+
+
+def test_open_complaints_oldest_first_with_the_room_and_no_names(client, db, world, place, girls_pg):
+    h = world["owner"]["h"]
+    stay = client.post("/v1/stays/move-in", headers=h, json={
+        "bed_id": girls_pg["r101"]["beds"][0]["id"], "resident": resident(phone="+919000200071"),
+        "move_in_date": str(TODAY - timedelta(days=20))})
+    assert stay.status_code == 201, stay.text
+    made = []
+    for category in ("plumbing", "electricity", "water", "furniture"):
+        r = client.post("/v1/complaints", headers=h, json={
+            "stay_id": stay.json()["id"], "category": category, "description": f"Something wrong: {category}."})
+        assert r.status_code == 201, r.text
+        made.append(r.json())
+    db.execute("UPDATE complaints SET created_at = created_at - interval '3 days' WHERE id = %s", (made[1]["id"],))
+    closed = client.post(f"/v1/complaints/{made[3]['id']}/update", headers=h,
+                         json={"status": "closed", "note": "Fixed the cupboard door."})
+    assert closed.status_code == 200, closed.text
+    c = today(client, h, place)["complaints"]
+    assert c["open"] == 3 and [i["ref"] for i in c["items"]] == [made[1]["ref"], made[0]["ref"], made[2]["ref"]]
+    first = c["items"][0]
+    assert first["open_days"] == 3 and first["category"] == "electricity" and first["room"] == "101"
+    assert set(first) == {"id", "ref", "category", "room", "status", "open_days"}  # no names, no phone
+    assert "Priya" not in str(c) and "9000200071" not in str(c)
+    assert today(client, world["warden"]["h"], place)["complaints"]["open"] == 3
+    assert today(client, world["other_owner"]["h"])["complaints"] == {"open": 0, "items": []}

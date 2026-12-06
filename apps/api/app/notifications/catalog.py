@@ -666,6 +666,35 @@ for _lang, _in, _in_s, _in_p, _ok, _ok_s, _ok_p, _no, _no_s, _no_p in (
     ]
 
 
+# --- complaints (docs/adr/0032 §4, §7): push + email, never SMS. A new or reopened complaint goes to the owners
+# and wardens; each change goes to the resident. Telugu as one line each (REVIEW-te.md lists the constants).
+COMPLAINT_RAISED_EN = "New complaint {ref} at {property}, room {room}. See it and assign it: {link}"
+COMPLAINT_RAISED_TE = "{property}లో రూమ్ {room} నుండి కొత్త ఫిర్యాదు {ref}. చూసి ఎవరికైనా అప్పగించండి: {link}"
+COMPLAINT_RAISED_SUBJECT_EN = "A new complaint"
+COMPLAINT_RAISED_SUBJECT_TE = "ఒక కొత్త ఫిర్యాదు"
+COMPLAINT_RAISED_PUSH_EN = "A resident raised a complaint. Open Complaints to assign it."
+COMPLAINT_RAISED_PUSH_TE = "ఒక నివాసి ఫిర్యాదు చేశారు. అప్పగించడానికి ఫిర్యాదులు తెరవండి."
+COMPLAINT_UPDATED_EN = "Your complaint {ref} is now: {status}. See what happened: {link}"
+COMPLAINT_UPDATED_TE = "మీ ఫిర్యాదు {ref} ఇప్పుడు: {status}. ఏమి జరిగిందో చూడండి: {link}"
+COMPLAINT_UPDATED_SUBJECT_EN = "An update on your complaint"
+COMPLAINT_UPDATED_SUBJECT_TE = "మీ ఫిర్యాదుపై అప్‌డేట్"
+COMPLAINT_UPDATED_PUSH_EN = "There is an update on your complaint. Open NivasGo to see what happened."
+COMPLAINT_UPDATED_PUSH_TE = "మీ ఫిర్యాదుపై అప్‌డేట్ ఉంది. ఏమి జరిగిందో చూడటానికి NivasGo తెరవండి."
+for _lang, _r, _rs, _rp, _u, _us, _up in (
+        ("en", COMPLAINT_RAISED_EN, COMPLAINT_RAISED_SUBJECT_EN, COMPLAINT_RAISED_PUSH_EN, COMPLAINT_UPDATED_EN,
+         COMPLAINT_UPDATED_SUBJECT_EN, COMPLAINT_UPDATED_PUSH_EN),
+        ("te", COMPLAINT_RAISED_TE, COMPLAINT_RAISED_SUBJECT_TE, COMPLAINT_RAISED_PUSH_TE, COMPLAINT_UPDATED_TE,
+         COMPLAINT_UPDATED_SUBJECT_TE, COMPLAINT_UPDATED_PUSH_TE)):
+    CATALOG += [
+        TemplateDef("complaint.raised", "email_ses", _lang, _r, "owner_ops", ("ref", "property", "room", "link"),
+                    subject=f"NivasGo: {_rs}"),
+        TemplateDef("complaint.raised", "push_expo", _lang, _rp, "owner_ops", ("link",), subject=PUSH_TITLE),
+        TemplateDef("complaint.updated", "email_ses", _lang, _u, "system", ("ref", "status", "link"),
+                    subject=f"NivasGo: {_us}"),
+        TemplateDef("complaint.updated", "push_expo", _lang, _up, "system", ("link",), subject=PUSH_TITLE),
+    ]
+
+
 def _overrides() -> dict[str, str]:
     raw = os.getenv("NOTIFICATION_PROVIDER_IDS", "")
     return json.loads(raw) if raw else {}

@@ -23,6 +23,7 @@ import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { openFor, statusTone } from "@/components/ComplaintTimeline";
 import { OpButton } from "@/components/owner/OpButton";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { Alert, Card, Kpi, PageHeader, StatusPill, btn, EmptyState } from "@/components/owner/ui";
@@ -171,6 +172,7 @@ export default async function OwnerDashboard() {
             </div>
           )}
           {day?.tasks && <TasksCard locale={locale} tasks={day.tasks} />}
+          {day?.complaints && <ComplaintsCard locale={locale} complaints={day.complaints} />}
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_23.75rem]">
             <Card
               title={t(locale, "oc.requestsWaiting")}
@@ -458,6 +460,53 @@ function TasksCard({ locale, tasks }: { locale: Locale; tasks: NonNullable<Owner
             );
           })}
         </ul>
+      )}
+    </Card>
+  );
+}
+
+/** Open complaints: the count and the oldest three, with the room and how long each has been open (no names). */
+function ComplaintsCard({
+  locale,
+  complaints,
+}: {
+  locale: Locale;
+  complaints: NonNullable<OwnerToday["complaints"]>;
+}) {
+  return (
+    <Card
+      title={t(locale, "cp.dash.title")}
+      actions={<Link href="/owner/complaints">{t(locale, "cp.dash.all")}</Link>}
+    >
+      {complaints.items.length === 0 ? (
+        <EmptyState text={t(locale, "cp.dash.none")} />
+      ) : (
+        <>
+          <p className="text-small text-ink-muted">
+            {t(locale, "cp.dash.count", { count: complaints.open })}
+          </p>
+          <ul className="flex flex-col divide-y divide-line">
+            {complaints.items.map((c) => (
+              <li key={c.id}>
+                <Link
+                  href={`/owner/complaints/${c.id}`}
+                  className="flex min-h-11 flex-wrap items-start justify-between gap-2 py-2 text-ink"
+                >
+                  <span className="min-w-0">
+                    <b>{t(locale, `cp.cat.${c.category}` as MessageKey)}</b>
+                    <span className="block text-small text-ink-muted">
+                      {t(locale, "oc.room", { label: c.room })} · {c.ref} ·{" "}
+                      {openFor(locale, c.open_days)}
+                    </span>
+                  </span>
+                  <StatusPill tone={statusTone(c.status)}>
+                    {t(locale, `cp.status.${c.status}` as MessageKey)}
+                  </StatusPill>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </Card>
   );

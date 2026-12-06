@@ -213,6 +213,37 @@ export default function OwnerToday() {
               })}
             </View>
           )}
+          {day?.complaints && (
+            <View style={s.card} testID="today-complaints">
+              <Row
+                label={tr("cp.dash.title")}
+                detail={
+                  day.complaints.open === 0
+                    ? tr("cp.dash.none")
+                    : tr("cp.dash.count", { count: day.complaints.open })
+                }
+                onPress={() => router.navigate("/owner/complaints")}
+              />
+              {day.complaints.items.map((c) => (
+                <View key={c.id}>
+                  <Txt weight="semibold">
+                    {tr(`cp.cat.${c.category}` as MessageKey)} · {tr("oc.room", { label: c.room })}
+                  </Txt>
+                  <Txt size="small" tone={c.open_days >= 3 ? "danger" : "muted"}>
+                    {[
+                      c.ref,
+                      tr(`cp.status.${c.status}` as MessageKey),
+                      c.open_days <= 0
+                        ? tr("cp.openToday")
+                        : c.open_days === 1
+                          ? tr("cp.openForOne")
+                          : tr("cp.openFor", { days: c.open_days }),
+                    ].join(" · ")}
+                  </Txt>
+                </View>
+              ))}
+            </View>
+          )}
           {!d.verified && (
             <View style={s.card}>
               <Txt weight="semibold" tone="warn">

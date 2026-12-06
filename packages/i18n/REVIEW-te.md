@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2726 to review
+## UI strings (packages/i18n/src/te.ts): 2805 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2735,6 +2735,85 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.staff_recovery_too_large` | That is more than the advance still to recover. | తిరిగి రావాల్సిన అడ్వాన్స్ కంటే ఇది ఎక్కువ. | |
 | `error.expense_claim_not_found` | That expense claim wasn't found. | ఆ ఖర్చు క్లెయిమ్ కనిపించలేదు. | |
 | `error.expense_claim_decided` | That expense claim was already approved or rejected. | ఆ ఖర్చు క్లెయిమ్‌ను ఇప్పటికే ఆమోదించారు లేదా తిరస్కరించారు. | |
+| `oc.nav.complaints` | Complaints | ఫిర్యాదులు | |
+| `cp.title` | Complaints | ఫిర్యాదులు | |
+| `cp.mine` | Complaints | ఫిర్యాదులు | |
+| `cp.mineSub` | Something broken or not right at {property}? Tell the owner here and follow what happens. | {property}లో ఏదైనా పాడైందా లేదా సరిగ్గా లేదా? ఇక్కడ యజమానికి చెప్పండి, ఏమి జరుగుతుందో చూడండి. | |
+| `cp.noStay` | You can raise a complaint while you live at a place booked through NivasGo, with this mobile number. | NivasGo ద్వారా బుక్ చేసిన చోట ఈ మొబైల్ నంబర్‌తో ఉంటున్నప్పుడు ఫిర్యాదు చేయవచ్చు. | |
+| `cp.new` | Raise a complaint | ఫిర్యాదు చేయండి | |
+| `cp.category` | What is it about | దేని గురించి | |
+| `cp.cat.water` | Water | నీళ్లు | |
+| `cp.cat.electricity` | Electricity | కరెంటు | |
+| `cp.cat.plumbing` | Plumbing | ప్లంబింగ్ | |
+| `cp.cat.furniture` | Furniture | ఫర్నిచర్ | |
+| `cp.cat.cleaning` | Cleaning | శుభ్రత | |
+| `cp.cat.food` | Food | భోజనం | |
+| `cp.cat.internet` | Internet | ఇంటర్నెట్ | |
+| `cp.cat.safety` | Safety | భద్రత | |
+| `cp.cat.other` | Other | ఇతర | |
+| `cp.description` | What is wrong | ఏమి సమస్య | |
+| `cp.descriptionHint` | For example: the bathroom tap in room 102 leaks all night. | ఉదాహరణ: రూమ్ 102 బాత్రూమ్ ట్యాప్ రాత్రంతా కారుతోంది. | |
+| `cp.photo` | Add a photo (optional) | ఫోటో జోడించండి (ఐచ్ఛికం) | |
+| `cp.photoAdded` | Photo added | ఫోటో జోడించాం | |
+| `cp.photoPrivate` | Only the owner, warden and the person fixing it can see the photo. | ఫోటోను యజమాని, వార్డెన్, బాగు చేసే వ్యక్తి మాత్రమే చూడగలరు. | |
+| `cp.send` | Send complaint | ఫిర్యాదు పంపండి | |
+| `cp.sent` | Complaint {ref} sent. The owner has been told. | ఫిర్యాదు {ref} పంపాం. యజమానికి తెలియజేశాం. | |
+| `cp.status.open` | Open | తెరిచి ఉంది | |
+| `cp.status.assigned` | Assigned | అప్పగించారు | |
+| `cp.status.in_progress` | In progress | పని జరుగుతోంది | |
+| `cp.status.resolved` | Resolved | పరిష్కరించారు | |
+| `cp.status.closed` | Closed | ముగిసింది | |
+| `cp.status.reopened` | Reopened | మళ్లీ తెరిచారు | |
+| `cp.timeline` | What happened | ఏమి జరిగింది | |
+| `cp.by.resident` | You | మీరు | |
+| `cp.by.residentOwnerView` | Resident | నివాసి | |
+| `cp.by.owner` | Owner | యజమాని | |
+| `cp.by.warden` | Warden | వార్డెన్ | |
+| `cp.by.staff` | Staff | సిబ్బంది | |
+| `cp.by.system` | NivasGo | NivasGo | |
+| `cp.byName` | {name} · {role} | {name} · {role} | |
+| `cp.reopen` | Not fixed? Reopen | బాగు కాలేదా? మళ్లీ తెరవండి | |
+| `cp.reopenHint` | Say what is still wrong. You can reopen within 7 days of it being resolved. | ఇంకా ఏమి సరిగ్గా లేదో చెప్పండి. పరిష్కరించిన 7 రోజుల్లోపు మళ్లీ తెరవవచ్చు. | |
+| `cp.reopenSend` | Reopen complaint | ఫిర్యాదు మళ్లీ తెరవండి | |
+| `cp.reopened` | Complaint reopened. The owner has been told. | ఫిర్యాదు మళ్లీ తెరిచాం. యజమానికి తెలియజేశాం. | |
+| `cp.none` | No complaints yet. | ఇంకా ఫిర్యాదులు లేవు. | |
+| `cp.noneOpen` | No open complaints. | తెరిచి ఉన్న ఫిర్యాదులు లేవు. | |
+| `cp.noneDone` | No resolved complaints yet. | ఇంకా పరిష్కరించిన ఫిర్యాదులు లేవు. | |
+| `cp.tab.open` | Open | తెరిచి ఉన్నవి | |
+| `cp.tab.done` | Resolved & closed | పరిష్కరించినవి & ముగిసినవి | |
+| `cp.openFor` | Open {days} days | {days} రోజులుగా తెరిచి ఉంది | |
+| `cp.openForOne` | Open 1 day | 1 రోజుగా తెరిచి ఉంది | |
+| `cp.openToday` | Raised today | ఈరోజు వచ్చింది | |
+| `cp.where` | Room {room}, bed {bed} | రూమ్ {room}, బెడ్ {bed} | |
+| `cp.whereWho` | Room {room}, bed {bed} · {name} | రూమ్ {room}, బెడ్ {bed} · {name} | |
+| `cp.assignTo` | Assign to | ఎవరికి అప్పగించాలి | |
+| `cp.assign` | Assign | అప్పగించండి | |
+| `cp.notAssigned` | Not assigned yet | ఇంకా ఎవరికీ అప్పగించలేదు | |
+| `cp.assignedTo` | Assigned to {name} | {name}కు అప్పగించారు | |
+| `cp.note` | Note for the resident (optional) | నివాసికి గమనిక (ఐచ్ఛికం) | |
+| `cp.markInProgress` | Mark in progress | పని జరుగుతోంది అని గుర్తించండి | |
+| `cp.markResolved` | Mark resolved | పరిష్కరించాం అని గుర్తించండి | |
+| `cp.close` | Close | ముగించండి | |
+| `cp.updated` | Complaint updated. | ఫిర్యాదు అప్‌డేట్ అయింది. | |
+| `cp.viewPhoto` | View photo | ఫోటో చూడండి | |
+| `cp.staffNote` | You see the complaints assigned to you. | మీకు అప్పగించిన ఫిర్యాదులు మాత్రమే కనిపిస్తాయి. | |
+| `cp.raised` | Raised {date} | {date}న వచ్చింది | |
+| `cp.dash.title` | Open complaints | తెరిచి ఉన్న ఫిర్యాదులు | |
+| `cp.dash.none` | No open complaints. | తెరిచి ఉన్న ఫిర్యాదులు లేవు. | |
+| `cp.dash.all` | All complaints | అన్ని ఫిర్యాదులు | |
+| `cp.dash.count` | {count} open, oldest first | {count} తెరిచి ఉన్నాయి, పాతవి ముందు | |
+| `cp.update` | Update | అప్‌డేట్ | |
+| `cp.incomplete` | Choose what it is about and write at least 5 characters. | దేని గురించో ఎంచుకుని, కనీసం 5 అక్షరాలు రాయండి. | |
+| `cp.cost.title` | Repair cost | మరమ్మతు ఖర్చు | |
+| `cp.cost.help` | Goes to Income & expenses as a Repairs expense, with this complaint's reference. | ఈ ఫిర్యాదు రిఫరెన్స్‌తో మరమ్మతుల ఖర్చుగా ఆదాయం & ఖర్చులులో చేరుతుంది. | |
+| `cp.cost.vendor` | Paid to (optional) | ఎవరికి చెల్లించారు (ఐచ్ఛికం) | |
+| `cp.cost.save` | Record repair cost | మరమ్మతు ఖర్చు నమోదు చేయండి | |
+| `cp.costSaved` | Repair cost recorded in Income & expenses. | మరమ్మతు ఖర్చు ఆదాయం & ఖర్చులులో నమోదైంది. | |
+| `error.complaint_not_found` | That complaint wasn't found. | ఆ ఫిర్యాదు కనబడలేదు. | |
+| `error.complaint_no_stay` | You need a current stay to raise a complaint. | ఫిర్యాదు చేయడానికి మీరు ప్రస్తుతం ఎక్కడైనా ఉంటూ ఉండాలి. | |
+| `error.complaint_closed` | This complaint is already resolved or closed. | ఈ ఫిర్యాదు ఇప్పటికే పరిష్కరించారు లేదా ముగిసింది. | |
+| `error.complaint_not_reopenable` | This complaint can no longer be reopened (7 days have passed). | ఈ ఫిర్యాదును ఇక మళ్లీ తెరవలేరు (7 రోజులు దాటింది). | |
+| `error.complaint_assignee_invalid` | Choose someone on this property's team. | ఈ ప్రాపర్టీ బృందంలో ఒకరిని ఎంచుకోండి. | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 14 to review
 
@@ -2755,7 +2834,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 | `booking_no_bed` | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. NivasGo యాప్‌లో వేరే బెడ్ ఎంచుకోండి లేదా తిరస్కరించండి. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 92 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 98 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -2847,6 +2926,12 @@ template approved by Meta. Settle the wording here before registering them.
 | `CLAIM_NO_TE` | {ref}: మీ {amount} ఖర్చును ఆమోదించలేదు. కారణం: {reason}. {link} | |
 | `CLAIM_NO_SUBJECT_TE` | మీ ఖర్చును ఆమోదించలేదు | |
 | `CLAIM_NO_PUSH_TE` | మీ ఖర్చును ఆమోదించలేదు. కారణం చూడటానికి యాప్ తెరవండి. | |
+| `COMPLAINT_RAISED_TE` | {property}లో రూమ్ {room} నుండి కొత్త ఫిర్యాదు {ref}. చూసి ఎవరికైనా అప్పగించండి: {link} | |
+| `COMPLAINT_RAISED_SUBJECT_TE` | ఒక కొత్త ఫిర్యాదు | |
+| `COMPLAINT_RAISED_PUSH_TE` | ఒక నివాసి ఫిర్యాదు చేశారు. అప్పగించడానికి ఫిర్యాదులు తెరవండి. | |
+| `COMPLAINT_UPDATED_TE` | మీ ఫిర్యాదు {ref} ఇప్పుడు: {status}. ఏమి జరిగిందో చూడండి: {link} | |
+| `COMPLAINT_UPDATED_SUBJECT_TE` | మీ ఫిర్యాదుపై అప్‌డేట్ | |
+| `COMPLAINT_UPDATED_PUSH_TE` | మీ ఫిర్యాదుపై అప్‌డేట్ ఉంది. ఏమి జరిగిందో చూడటానికి NivasGo తెరవండి. | |
 | `whatsapp.bot_reply` / whatsapp | {text} | |
 | `availability.weekly_check` / whatsapp | {property}: {beds} బెడ్లు ఖాళీగా చూపిస్తున్నాయి. సరైతే 'అవును' అని పంపండి. | |
 | `support.ack` / email_ses | మీ సందేశం మాకు అందింది. మీ టికెట్ నంబర్ {ref}. ఈ ఇమెయిల్‌కే సమాధానం ఇస్తాం; మళ్లీ రాస్తే ఈ నంబర్ చెప్పండి. | |

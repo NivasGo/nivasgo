@@ -279,6 +279,9 @@ SCOPED_PARAMS: dict[tuple[str, str], ScopedParam] = {
     (OPERATOR, "task_id"): ScopedParam(
         "SELECT p.operator_id FROM tasks x JOIN properties p ON p.id = x.property_id WHERE x.id = %s",
         "task_not_found", "task"),
+    (OPERATOR, "complaint_id"): ScopedParam(
+        "SELECT p.operator_id FROM complaints x JOIN properties p ON p.id = x.property_id WHERE x.id = %s",
+        "complaint_not_found", "complaint"),
     (SELF, "booking_id"): ScopedParam("SELECT tenant_user_id FROM bookings WHERE id = %s", "request_not_found",
                                       "booking"),
     (SELF, "visit_id"): ScopedParam("SELECT tenant_user_id FROM visits WHERE id = %s", "request_not_found",
@@ -289,6 +292,10 @@ SCOPED_PARAMS: dict[tuple[str, str], ScopedParam] = {
                                     "waitlist_entry"),
     (SELF, "place_id"): ScopedParam("SELECT user_id FROM saved_places WHERE id = %s", "not_found",
                                     "saved_place"),
+    # A resident's complaint: the account whose verified mobile is the resident's phone on that stay.
+    (SELF, "complaint_id"): ScopedParam(
+        """SELECT u.id FROM complaints x JOIN stays s ON s.id = x.stay_id JOIN residents r ON r.id = s.resident_id
+           LEFT JOIN users u ON u.phone = r.phone WHERE x.id = %s""", "complaint_not_found", "complaint"),
     (AUTHORITY, "request_id"): ScopedParam("SELECT org_id FROM authority_requests WHERE id = %s",
                                            "authority_request_not_found", "authority_request"),
 }

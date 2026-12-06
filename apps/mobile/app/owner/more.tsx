@@ -39,6 +39,11 @@ export default function OwnerMore() {
           <Row label={tr("claims.title")} onPress={() => router.push("/owner/claims")} />
         )}
         <Row label={tr("claims.submit.title")} onPress={() => router.push("/owner/expense")} />
+        <Row
+          testID="more-complaints"
+          label={tr("oc.nav.complaints")}
+          onPress={() => router.navigate("/owner/complaints")}
+        />
         {ops && (
           <Row
             testID="more-tasks"

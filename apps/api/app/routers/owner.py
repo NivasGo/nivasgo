@@ -915,6 +915,20 @@ class TodayTasks(BaseModel):
     items: list[TaskOut] = Field(description="Up to 5 open tasks due today or earlier, oldest first")
 
 
+class TodayComplaint(BaseModel):
+    id: UUID
+    ref: str
+    category: str
+    room: str = Field(description="Room number only: no resident personal data")
+    status: Literal["open", "assigned", "in_progress", "reopened"]
+    open_days: int = Field(description="Whole IST days since it was raised (0 = today)")
+
+
+class TodayComplaints(BaseModel):
+    open: int
+    items: list[TodayComplaint] = Field(description="Up to 3 open complaints, oldest first")
+
+
 class OwnerToday(BaseModel):
     """Each part is present only when the caller's permissions allow it (null otherwise, never 0): money needs
     `book.read`, rent `ledger.read`, expense claims `expenses.approve`. No profit figures here."""
@@ -925,6 +939,8 @@ class OwnerToday(BaseModel):
     money: TodayMoney | None
     claims: TodayClaims | None
     tasks: TodayTasks | None = Field(description="Tasks of the team (`tasks.read`), the same as the Tasks page")
+    complaints: TodayComplaints | None = Field(
+        default=None, description="Open complaints (`complaints.manage`, owners and wardens), room only")
 
 
 @router.get("/owner/today", response_model=OwnerToday)
@@ -942,7 +958,7 @@ def owner_today(property_id: UUID | None = None, user: CurrentUser = Depends(req
     today = book.today_ist()
     c = bed_counts(conn, props)
     out: dict = {"property_id": property_id, "today": today, "rent": None, "money": None, "claims": None,
-                 "tasks": None,
+                 "tasks": None, "complaints": None,
                  "beds": {k: int(c[k]) for k in ("total", "occupied", "available", "held", "on_notice", "repair")}}
     if user.can(perm.LEDGER_READ, operator_id=operator_id):
         out["rent"] = rent_figures(conn, props)
@@ -976,6 +992,17 @@ def owner_today(property_id: UUID | None = None, user: CurrentUser = Depends(req
         out["tasks"] = {"today": sum(r["due_on"] == today for r in rows),
                         "overdue": sum(r["due_on"] < today for r in rows),
                         "items": [task_routes.task_out(r, user, today) for r in rows[:5]]}
+    if user.can(perm.COMPLAINTS_MANAGE, operator_id=operator_id) and user.can(perm.RESIDENTS_READ,
+                                                                             operator_id=operator_id):
+        rows = conn.execute(
+            """SELECT c.id, c.ref, c.category, c.status, r.label AS room,
+                      (now() AT TIME ZONE 'Asia/Kolkata')::date
+                        - (c.created_at AT TIME ZONE 'Asia/Kolkata')::date AS open_days
+               FROM complaints c JOIN stays s ON s.id = c.stay_id JOIN beds b ON b.id = s.bed_id
+               JOIN rooms r ON r.id = b.room_id
+               WHERE c.property_id = ANY(%s) AND c.status IN ('open', 'assigned', 'in_progress', 'reopened')
+               ORDER BY c.created_at, c.id""", (props,)).fetchall()
+        out["complaints"] = {"open": len(rows), "items": rows[:3]}
     return out
 
 

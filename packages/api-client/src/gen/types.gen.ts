@@ -729,6 +729,20 @@ export type ApproxLocation = {
 };
 
 /**
+ * AssignIn
+ */
+export type AssignIn = {
+    /**
+     * Assignee Id
+     */
+    assignee_id: string;
+    /**
+     * Note
+     */
+    note?: string | null;
+};
+
+/**
  * AuditEntry
  */
 export type AuditEntry = {
@@ -2319,6 +2333,205 @@ export type ClaimRejectIn = {
      * Reason
      */
     reason: string;
+};
+
+/**
+ * Complaint
+ */
+export type Complaint = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Ref
+     *
+     * CP- reference
+     */
+    ref: string;
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Property Name
+     */
+    property_name: string;
+    /**
+     * Room
+     */
+    room: string;
+    /**
+     * Bed
+     */
+    bed: string;
+    /**
+     * Resident First Name
+     *
+     * Owners and wardens only; never for staff
+     */
+    resident_first_name: string | null;
+    /**
+     * Category
+     */
+    category: 'water' | 'electricity' | 'plumbing' | 'furniture' | 'cleaning' | 'food' | 'internet' | 'safety' | 'other';
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Status
+     */
+    status: 'open' | 'assigned' | 'in_progress' | 'resolved' | 'closed' | 'reopened';
+    assignee: ComplaintPerson | null;
+    /**
+     * Has Photo
+     */
+    has_photo: boolean;
+    /**
+     * Photo Upload Id
+     *
+     * Open with GET /v1/files/{id} (private, checked, audited)
+     */
+    photo_upload_id: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Resolved At
+     */
+    resolved_at: string | null;
+    /**
+     * Open Days
+     *
+     * Whole days since it was raised (0 = today)
+     */
+    open_days: number;
+    /**
+     * Can Reopen
+     *
+     * Residents: resolved or closed less than 7 days ago
+     */
+    can_reopen: boolean;
+    /**
+     * Events
+     */
+    events?: Array<ComplaintEvent>;
+    /**
+     * Repair Costs
+     *
+     * Owners and wardens: money-book expenses
+     */
+    repair_costs?: Array<RepairCost>;
+};
+
+/**
+ * ComplaintEvent
+ */
+export type ComplaintEvent = {
+    /**
+     * Status
+     */
+    status: 'open' | 'assigned' | 'in_progress' | 'resolved' | 'closed' | 'reopened';
+    /**
+     * Note
+     */
+    note: string | null;
+    /**
+     * By Role
+     */
+    by_role: 'resident' | 'owner' | 'warden' | 'staff' | 'system';
+    /**
+     * By Name
+     *
+     * Owners and wardens see who; residents and staff see the role only
+     */
+    by_name: string | null;
+    /**
+     * At
+     */
+    at: string;
+};
+
+/**
+ * ComplaintForResidentIn
+ */
+export type ComplaintForResidentIn = {
+    /**
+     * Category
+     */
+    category: 'water' | 'electricity' | 'plumbing' | 'furniture' | 'cleaning' | 'food' | 'internet' | 'safety' | 'other';
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Photo Upload Id
+     */
+    photo_upload_id?: string | null;
+    /**
+     * Stay Id
+     */
+    stay_id: string;
+};
+
+/**
+ * ComplaintIn
+ */
+export type ComplaintIn = {
+    /**
+     * Category
+     */
+    category: 'water' | 'electricity' | 'plumbing' | 'furniture' | 'cleaning' | 'food' | 'internet' | 'safety' | 'other';
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Photo Upload Id
+     */
+    photo_upload_id?: string | null;
+};
+
+/**
+ * ComplaintPage
+ */
+export type ComplaintPage = {
+    /**
+     * Items
+     */
+    items: Array<Complaint>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
+    /**
+     * Open Count
+     *
+     * Open complaints in scope (any page)
+     */
+    open_count: number;
+};
+
+/**
+ * ComplaintPerson
+ */
+export type ComplaintPerson = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Role
+     */
+    role: 'owner' | 'warden' | 'staff';
 };
 
 /**
@@ -4713,6 +4926,28 @@ export type MoveOutSettlement = {
 };
 
 /**
+ * MyComplaints
+ */
+export type MyComplaints = {
+    /**
+     * Items
+     */
+    items: Array<Complaint>;
+    /**
+     * Can Raise
+     *
+     * You have a current stay
+     */
+    can_raise: boolean;
+    /**
+     * Property Name
+     *
+     * Where a new complaint goes
+     */
+    property_name: string | null;
+};
+
+/**
  * MyPlan
  */
 export type MyPlan = {
@@ -5645,6 +5880,10 @@ export type OwnerToday = {
      * Tasks of the team (`tasks.read`), the same as the Tasks page
      */
     tasks: TodayTasks | null;
+    /**
+     * Open complaints (`complaints.manage`, owners and wardens), room only
+     */
+    complaints?: TodayComplaints | null;
 };
 
 /**
@@ -7850,6 +8089,70 @@ export type Reminded = {
      * Each reminder carried a pay link (online payment is set up)
      */
     with_pay_link: boolean;
+};
+
+/**
+ * ReopenIn
+ */
+export type ReopenIn = {
+    /**
+     * Note
+     *
+     * What is still wrong
+     */
+    note: string;
+};
+
+/**
+ * RepairCost
+ */
+export type RepairCost = {
+    /**
+     * Ref
+     *
+     * The money-book entry (MB- reference)
+     */
+    ref: string;
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Entry Date
+     */
+    entry_date: string;
+    /**
+     * Vendor
+     */
+    vendor: string | null;
+    /**
+     * Reversed
+     */
+    reversed: boolean;
+};
+
+/**
+ * RepairCostIn
+ */
+export type RepairCostIn = {
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Method
+     */
+    method: 'cash' | 'upi' | 'bank' | 'card';
+    /**
+     * Vendor
+     */
+    vendor?: string | null;
+    /**
+     * Entry Date
+     *
+     * IST day; today when left out; never in the future
+     */
+    entry_date?: string | null;
 };
 
 /**
@@ -10457,6 +10760,56 @@ export type TodayClaims = {
 };
 
 /**
+ * TodayComplaint
+ */
+export type TodayComplaint = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Ref
+     */
+    ref: string;
+    /**
+     * Category
+     */
+    category: string;
+    /**
+     * Room
+     *
+     * Room number only: no resident personal data
+     */
+    room: string;
+    /**
+     * Status
+     */
+    status: 'open' | 'assigned' | 'in_progress' | 'reopened';
+    /**
+     * Open Days
+     *
+     * Whole IST days since it was raised (0 = today)
+     */
+    open_days: number;
+};
+
+/**
+ * TodayComplaints
+ */
+export type TodayComplaints = {
+    /**
+     * Open
+     */
+    open: number;
+    /**
+     * Items
+     *
+     * Up to 3 open complaints, oldest first
+     */
+    items: Array<TodayComplaint>;
+};
+
+/**
  * TodayMoney
  *
  * From the money book (`money_book` view, app/book.py): the same figures as Income & expenses.
@@ -10767,13 +11120,27 @@ export type TransparencyReport = {
 };
 
 /**
+ * UpdateIn
+ */
+export type UpdateIn = {
+    /**
+     * Status
+     */
+    status: 'in_progress' | 'resolved' | 'closed';
+    /**
+     * Note
+     */
+    note?: string | null;
+};
+
+/**
  * UploadIn
  */
 export type UploadIn = {
     /**
      * Purpose
      */
-    purpose: 'listing_photo' | 'compliance_doc' | 'id_document' | 'cctv_photo' | 'review_photo' | 'deduction_photo' | 'receipt_photo' | 'claim_photo';
+    purpose: 'listing_photo' | 'compliance_doc' | 'id_document' | 'cctv_photo' | 'review_photo' | 'deduction_photo' | 'receipt_photo' | 'claim_photo' | 'complaint_photo';
     /**
      * Content Type
      *
@@ -10817,7 +11184,7 @@ export type UploadResult = {
     /**
      * Purpose
      */
-    purpose: 'listing_photo' | 'compliance_doc' | 'id_document' | 'cctv_photo' | 'review_photo' | 'deduction_photo' | 'receipt_photo' | 'claim_photo';
+    purpose: 'listing_photo' | 'compliance_doc' | 'id_document' | 'cctv_photo' | 'review_photo' | 'deduction_photo' | 'receipt_photo' | 'claim_photo' | 'complaint_photo';
     /**
      * Status
      */
@@ -27573,6 +27940,625 @@ export type CompleteTaskResponses = {
 };
 
 export type CompleteTaskResponse = CompleteTaskResponses[keyof CompleteTaskResponses];
+
+export type ListComplaintsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * State
+         */
+        state?: 'open' | 'done';
+        /**
+         * Property Id
+         */
+        property_id?: string | null;
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/complaints';
+};
+
+export type ListComplaintsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListComplaintsError = ListComplaintsErrors[keyof ListComplaintsErrors];
+
+export type ListComplaintsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ComplaintPage;
+};
+
+export type ListComplaintsResponse = ListComplaintsResponses[keyof ListComplaintsResponses];
+
+export type RaiseComplaintForResidentData = {
+    body: ComplaintForResidentIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/complaints';
+};
+
+export type RaiseComplaintForResidentErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RaiseComplaintForResidentError = RaiseComplaintForResidentErrors[keyof RaiseComplaintForResidentErrors];
+
+export type RaiseComplaintForResidentResponses = {
+    /**
+     * Successful Response
+     */
+    201: Complaint;
+};
+
+export type RaiseComplaintForResidentResponse = RaiseComplaintForResidentResponses[keyof RaiseComplaintForResidentResponses];
+
+export type GetComplaintData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Complaint Id
+         */
+        complaint_id: string;
+    };
+    query?: never;
+    url: '/v1/complaints/{complaint_id}';
+};
+
+export type GetComplaintErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type GetComplaintError = GetComplaintErrors[keyof GetComplaintErrors];
+
+export type GetComplaintResponses = {
+    /**
+     * Successful Response
+     */
+    200: Complaint;
+};
+
+export type GetComplaintResponse = GetComplaintResponses[keyof GetComplaintResponses];
+
+export type AssignComplaintData = {
+    body: AssignIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Complaint Id
+         */
+        complaint_id: string;
+    };
+    query?: never;
+    url: '/v1/complaints/{complaint_id}/assign';
+};
+
+export type AssignComplaintErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AssignComplaintError = AssignComplaintErrors[keyof AssignComplaintErrors];
+
+export type AssignComplaintResponses = {
+    /**
+     * Successful Response
+     */
+    200: Complaint;
+};
+
+export type AssignComplaintResponse = AssignComplaintResponses[keyof AssignComplaintResponses];
+
+export type UpdateComplaintData = {
+    body: UpdateIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Complaint Id
+         */
+        complaint_id: string;
+    };
+    query?: never;
+    url: '/v1/complaints/{complaint_id}/update';
+};
+
+export type UpdateComplaintErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type UpdateComplaintError = UpdateComplaintErrors[keyof UpdateComplaintErrors];
+
+export type UpdateComplaintResponses = {
+    /**
+     * Successful Response
+     */
+    200: Complaint;
+};
+
+export type UpdateComplaintResponse = UpdateComplaintResponses[keyof UpdateComplaintResponses];
+
+export type RecordRepairCostData = {
+    body: RepairCostIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Complaint Id
+         */
+        complaint_id: string;
+    };
+    query?: never;
+    url: '/v1/complaints/{complaint_id}/repair-cost';
+};
+
+export type RecordRepairCostErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RecordRepairCostError = RecordRepairCostErrors[keyof RecordRepairCostErrors];
+
+export type RecordRepairCostResponses = {
+    /**
+     * Successful Response
+     */
+    201: Complaint;
+};
+
+export type RecordRepairCostResponse = RecordRepairCostResponses[keyof RecordRepairCostResponses];
+
+export type MyComplaintsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/complaints';
+};
+
+export type MyComplaintsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type MyComplaintsError = MyComplaintsErrors[keyof MyComplaintsErrors];
+
+export type MyComplaintsResponses = {
+    /**
+     * Successful Response
+     */
+    200: MyComplaints;
+};
+
+export type MyComplaintsResponse = MyComplaintsResponses[keyof MyComplaintsResponses];
+
+export type RaiseComplaintData = {
+    body: ComplaintIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/complaints';
+};
+
+export type RaiseComplaintErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RaiseComplaintError = RaiseComplaintErrors[keyof RaiseComplaintErrors];
+
+export type RaiseComplaintResponses = {
+    /**
+     * Successful Response
+     */
+    201: Complaint;
+};
+
+export type RaiseComplaintResponse = RaiseComplaintResponses[keyof RaiseComplaintResponses];
+
+export type MyComplaintData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Complaint Id
+         */
+        complaint_id: string;
+    };
+    query?: never;
+    url: '/v1/me/complaints/{complaint_id}';
+};
+
+export type MyComplaintErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type MyComplaintError = MyComplaintErrors[keyof MyComplaintErrors];
+
+export type MyComplaintResponses = {
+    /**
+     * Successful Response
+     */
+    200: Complaint;
+};
+
+export type MyComplaintResponse = MyComplaintResponses[keyof MyComplaintResponses];
+
+export type ReopenComplaintData = {
+    body: ReopenIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Complaint Id
+         */
+        complaint_id: string;
+    };
+    query?: never;
+    url: '/v1/me/complaints/{complaint_id}/reopen';
+};
+
+export type ReopenComplaintErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ReopenComplaintError = ReopenComplaintErrors[keyof ReopenComplaintErrors];
+
+export type ReopenComplaintResponses = {
+    /**
+     * Successful Response
+     */
+    200: Complaint;
+};
+
+export type ReopenComplaintResponse = ReopenComplaintResponses[keyof ReopenComplaintResponses];
 
 export type HealthData = {
     body?: never;
