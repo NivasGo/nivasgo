@@ -107,7 +107,10 @@ export default async function OwnerDashboard() {
             {formatDate(now)}
             {p && ` · ${p.name}`}
             {d?.verified && (
-              <span className="text-available"> · {t(locale, "oc.kpi.badge")} ✓</span>
+              <span className="whitespace-nowrap text-available">
+                {" "}
+                · {t(locale, "oc.kpi.badge")} ✓
+              </span>
             )}
           </>
         }
@@ -302,7 +305,7 @@ function TodayFigures({ locale, day }: { locale: Locale; day: OwnerToday }) {
             detail={
               <>
                 {t(locale, "today.moneyHelp")}{" "}
-                <Link href="/owner/book" className="inline-flex min-h-11 items-center">
+                <Link href="/owner/book" className="flex min-h-11 items-center self-start">
                   {t(locale, "oc.nav.book")}
                 </Link>
               </>
@@ -324,7 +327,7 @@ function TodayFigures({ locale, day }: { locale: Locale; day: OwnerToday }) {
                       })} · ${differenceText(locale, money.last_count.difference_paise)}`
                     : t(locale, "book.noCount")}
                 </span>
-                <Link href="/owner/book/cash" className="inline-flex min-h-11 items-center">
+                <Link href="/owner/book/cash" className="flex min-h-11 items-center self-start">
                   {t(locale, "book.countCash")}
                 </Link>
               </>
@@ -348,7 +351,7 @@ function TodayFigures({ locale, day }: { locale: Locale; day: OwnerToday }) {
                     due: formatPaise(rent.rent_due_this_month_paise),
                   },
                 )}{" "}
-                <Link href="/owner/payments" className="inline-flex min-h-11 items-center">
+                <Link href="/owner/payments" className="flex min-h-11 items-center self-start">
                   {t(locale, "payments")}
                 </Link>
               </>
@@ -367,7 +370,7 @@ function TodayFigures({ locale, day }: { locale: Locale; day: OwnerToday }) {
                 held: beds.held,
                 notice: beds.on_notice,
               })}{" "}
-              <Link href="/owner/beds" className="inline-flex min-h-11 items-center">
+              <Link href="/owner/beds" className="flex min-h-11 items-center self-start">
                 {t(locale, "oc.nav.beds")}
               </Link>
             </>
