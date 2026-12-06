@@ -33,7 +33,7 @@
 | 0029 | [Authorise by permission and scope, not role name](0029-permissions-and-scope.md)                                                       | Proposed (needs review)              |
 | 0030 | [Data residency: all personal data in AWS ap-south-1 (Mumbai); Cloudflare only at the edge](0030-data-residency.md)                     | Proposed (needs review)              |
 | 0031 | [Owner pricing: plans, size categories, pricing rules, price lock and GST invoices](0031-owner-pricing.md)                              | Accepted                             |
-| 0032 | [Daily operations and money: money book, staff, tasks, complaints, Today](0032-daily-operations-and-money.md)                         | Accepted                             |
+| 0032 | [Daily operations and money: money book, staff, tasks, complaints, Today](0032-daily-operations-and-money.md)                           | Accepted                             |
 
 ADRs 0001–0008 came with the v0.1 API and are kept inline below. New ADRs are one file each
 (`NNNN-short-title.md`): Context, Decision, Consequences.

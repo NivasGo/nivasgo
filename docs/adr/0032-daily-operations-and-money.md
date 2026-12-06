@@ -93,19 +93,19 @@ phones: **Record rent**, **Add expense**, **Add task**.
 
 ### 6. Access (`app/permissions.py`)
 
-| Permission        | owner | warden | staff                  | tenant |
-| ----------------- | ----- | ------ | ---------------------- | ------ |
-| `book.read`       | ✓     | ✓      |                        |        |
-| `book.write`      | ✓     | ✓      |                        |        |
-| `book.reverse`    | ✓     |        |                        |        |
-| `book.manage`     | ✓     |        |                        |        |
-| `expenses.submit` | ✓     | ✓      | ✓                      |        |
-| `expenses.approve`| ✓     |        |                        |        |
-| `staff.manage`    | ✓     |        |                        |        |
-| `tasks.read`      | ✓     | ✓      | ✓ (assigned to them)   |        |
-| `tasks.manage`    | ✓     | ✓      |                        |        |
-| `complaints.manage` | ✓   | ✓      | ✓ (assigned, no names) |        |
-| `complaints.raise`|       |        |                        | ✓      |
+| Permission          | owner | warden | staff                  | tenant |
+| ------------------- | ----- | ------ | ---------------------- | ------ |
+| `book.read`         | ✓     | ✓      |                        |        |
+| `book.write`        | ✓     | ✓      |                        |        |
+| `book.reverse`      | ✓     |        |                        |        |
+| `book.manage`       | ✓     |        |                        |        |
+| `expenses.submit`   | ✓     | ✓      | ✓                      |        |
+| `expenses.approve`  | ✓     |        |                        |        |
+| `staff.manage`      | ✓     |        |                        |        |
+| `tasks.read`        | ✓     | ✓      | ✓ (assigned to them)   |        |
+| `tasks.manage`      | ✓     | ✓      |                        |        |
+| `complaints.manage` | ✓     | ✓      | ✓ (assigned, no names) |        |
+| `complaints.raise`  |       |        |                        | ✓      |
 
 `book.manage` covers categories, recurring expenses and opening balances. Profit reports use the existing
 `reports.read` (owner). All operator data loads through `load_property` (404 for another operator); every
