@@ -314,13 +314,14 @@ def make_verified(conn, owner: CurrentUser, admin: CurrentUser, property_id, foo
 DEMO_USERS = [
     ("+919000019999", "Demo Admin", "en", [("platform_admin", None)], "admin console (OTP + TOTP)"),
     ("+919000019998", "Demo Warden", "te", [("warden", 0)], "web /owner as warden of Sri Sai Hostels"),
-    ("+919000019992", "Demo Warden 2", "en", [("warden", 5)],
+    ("+919000019991", "Demo Warden 2", "en", [("warden", 5)],
      "web /owner as warden of Scholar Residences (plan limit reached: adding beds is refused)"),
-    ("+919000019991", "Demo Staff", "te", [("staff", 0)],
-     "web /owner as staff of Sri Sai Hostels (bed map with first names only)"),
     ("+919000019997", "Demo Tenant", "en", [("tenant", None)], "web or mobile as a tenant"),
     ("+919000019994", "Demo Support", "en", [("support", None)], "admin console as support (OTP + TOTP)"),
     ("+919000019993", "Demo Finance", "en", [("finance", None)], "admin console as finance (OTP + TOTP)"),
+    ("+919000019992", "Ramu", "te", [("staff", 0)],
+     "web /owner and the app as staff of Sri Sai Hostels (cleaner at Ashoka Men's PG): tasks and complaints "
+     "assigned to him, Submit expense"),
 ]
 
 
@@ -408,12 +409,21 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
                  "Demo address (fictional)", occupation, employer, "Demo Contact",
                  f"+9190001{phone_seq:05d}", settings.privacy_notice_version)).fetchone()["id"]
             days_ago = rng.randint(15, 400)
-            conn.execute(
+            stay = conn.execute(
                 """INSERT INTO stays (bed_id, resident_id, move_in_date, rent_paise, deposit_paise,
                                       created_by, created_at)
                    VALUES (%s, %s, (now() AT TIME ZONE 'Asia/Kolkata')::date - %s, %s, %s, %s,
-                           now() - make_interval(days => %s))""",
-                (bed, res, days_ago, rent, rent, owner["user_id"], days_ago if stale else 0))
+                           now() - make_interval(days => %s)) RETURNING id, move_in_date""",
+                (bed, res, days_ago, rent, rent, owner["user_id"], days_ago if stale else 0)).fetchone()
+            # The deposit (the room's: one month's rent) received at move-in, in the rent ledger, so Residents and
+            # Deposits held show what is held (follow-up 8). Ashoka Men's PG gets its own in seed_money_book.
+            if name != BOOK_PROPERTY:
+                conn.execute(
+                    """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, method, created_by, created_at)
+                       VALUES (%s, 'deposit_received', %s, %s, %s,
+                               (%s::date + time '11:00') AT TIME ZONE 'Asia/Kolkata')""",
+                    (stay["id"], rent, "cash" if n_stay % 3 == 0 else "upi", owner["user_id"],
+                     stay["move_in_date"]))
             if n_stay == 0 and i % 2 == 0:  # one resident on notice: that bed shows "from <date>"
                 conn.execute("UPDATE stays SET notice_given_on = (now() AT TIME ZONE 'Asia/Kolkata')::date - 10 "
                              "WHERE resident_id = %s", (res,))
@@ -486,9 +496,9 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
 def seed_plan_limits(conn: psycopg.Connection, owners: list[dict]) -> None:
     """Plan limits (docs/adr/0031 §11). Every demo owner is on Free with more than it allows. Sri Sai Hostels gets
     a 30-day notice starting today (the banner on Today and Plan & billing; e2e flows still add rooms and staff
-    there: with the demo warden and demo staff it is over the team limit too).
+    there: with the demo warden and Ramu it is over the team limit too).
     Scholar Residences gets one that ended 10 days ago, so adding beds beyond the limit is refused (its demo warden
-    is +919000019992). The other owners get theirs from the worker's billing job (or their first addition)."""
+    is +919000019991). The other owners get theirs from the worker's billing job (or their first addition)."""
     today = now_ist().date()
     for oi, started in ((0, today), (5, today - timedelta(days=plan_limits.NOTICE_DAYS + 10))):
         plan_limits.sync(conn, owners[oi]["operator_id"], started)
@@ -537,6 +547,8 @@ DEMO_TASKS = [
     ("Repaint the common room", 6, "owner", "none", False),
     ("Get the gas cylinder refilled", -1, "warden", "none", True),
     ("Check the water purifier filter", 3, "warden", "weekly", False),
+    ("Sweep the terrace and the stairs", 0, "staff", "daily", False),
+    ("Clean the overhead water tank", 2, "staff", "none", False),
 ]
 
 
@@ -545,7 +557,8 @@ def seed_tasks(conn: psycopg.Connection, owner_id) -> None:
     starter "Confirm beds today" done by the warden, and the system tasks the worker would open."""
     prop = conn.execute("SELECT id FROM properties WHERE name = 'Ashoka Men''s PG'").fetchone()["id"]
     warden = conn.execute("SELECT id FROM users WHERE phone = '+919000019998'").fetchone()["id"]
-    who = {"owner": owner_id, "warden": warden}
+    staff = conn.execute("SELECT id FROM users WHERE phone = '+919000019992'").fetchone()["id"]
+    who = {"owner": owner_id, "warden": warden, "staff": staff}
     today = tasks.today_ist()
     for title, days, assignee, repeat, done in DEMO_TASKS:
         row = conn.execute(
@@ -574,6 +587,8 @@ DEMO_COMPLAINTS = [
      [("assigned", 4, "owner", None), ("in_progress", 1, "warden", "Called the ACT technician; visit tomorrow.")]),
     ("furniture", "The cupboard door hinge is broken and the door won't close.", 6, "resolved", "warden",
      [("assigned", 6, "owner", None), ("resolved", 1, "warden", "New hinge fitted.")]),
+    ("cleaning", "The second-floor corridor was not swept for two days.", 1, "assigned", "staff",
+     [("assigned", 1, "owner", "Ramu, please sweep it today.")]),
     ("water", "No hot water in the morning for two days.", 12, "closed", "warden",
      [("assigned", 12, "owner", None), ("resolved", 10, "warden", "Geyser element replaced."),
       ("closed", 9, "owner", None)]),
@@ -598,7 +613,8 @@ def seed_complaints(conn: psycopg.Connection) -> str | None:
     warden = conn.execute("SELECT id FROM users WHERE phone = '+919000019998'").fetchone()["id"]
     resident_phone = stays[0]["phone"]
     resident_user = make_user(conn, resident_phone, "Demo Resident", "en", [("tenant", None)])
-    who = {"owner": owner, "warden": warden, "resident": resident_user}
+    staff = conn.execute("SELECT id FROM users WHERE phone = '+919000019992'").fetchone()["id"]
+    who = {"owner": owner, "warden": warden, "resident": resident_user, "staff": staff}
     now = datetime.now(UTC)
     today = tasks.today_ist()
     for n, (category, text, days, status, assignee, timeline) in enumerate(DEMO_COMPLAINTS):
@@ -804,7 +820,7 @@ def seed_cash_counts(conn: psycopg.Connection) -> None:
 # salary, one approved expense claim (in the book) and one waiting for the owner. Fictional names and amounts.
 STAFF = [  # name, job, monthly salary (rupees), joined (days ago), linked demo phone or None
     ("Lakshmi Devi", "cook", 9000, 400, None),
-    ("Ramu", "cleaner", 6000, 210, None),
+    ("Ramu", "cleaner", 6000, 210, "+919000019992"),
     ("Demo Warden", "warden", 8000, 300, "+919000019998"),
     ("Venkatesh", "security", 7000, 120, None),
 ]

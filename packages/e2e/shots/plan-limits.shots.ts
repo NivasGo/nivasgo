@@ -13,7 +13,7 @@ const outDir = new URL(`../../../docs/qa/${process.env.QA_DIR ?? "plan-limits"}/
 const PREFIX = process.env.QA_PREFIX ?? "local-fresh-";
 const OWNER_NOTICE = "+919000010001"; // Sri Sai Hostels: Free, over, 30 days' notice started today (seed)
 const OWNER_BLOCKED = "+919000010006"; // Scholar Residences: Free, over, notice ended 10 days ago (seed)
-const WARDEN_BLOCKED = "+919000019992"; // Demo Warden 2, of Scholar Residences
+const WARDEN_BLOCKED = "+919000019991"; // Demo Warden 2, of Scholar Residences
 const ADMIN = "+919000019999";
 const WIDTHS = [390, 1366] as const;
 

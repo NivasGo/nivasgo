@@ -52,6 +52,8 @@ class TaskOut(BaseModel):
     done_at: datetime | None
     done_by_name: str | None = Field(description="Null on a done task: closed by NivasGo when the cause went away")
     can_change: bool = Field(description="The caller may edit or reassign it (owners and wardens)")
+    can_reopen: bool = Field(description="Done by a person within the last 24 hours, and the caller manages tasks "
+                                         "or marked it done: POST /v1/tasks/{id}/reopen undoes Mark done")
 
 
 class TaskDone(BaseModel):
@@ -113,8 +115,10 @@ def _out(row: dict, user: CurrentUser, today: date) -> dict:
     assignee = None
     if row["assignee_id"]:
         assignee = {"id": row["assignee_id"], "name": row["assignee_name"], "role": row["assignee_role"] or "staff"}
+    manages = _manages(user, row["operator_id"])
     return {**row, "assignee": assignee, "overdue": row["status"] == "open" and row["due_on"] < today,
-            "reason_params": row["reason_params"] or {}, "can_change": _manages(user, row["operator_id"])}
+            "reason_params": row["reason_params"] or {}, "can_change": manages,
+            "can_reopen": task_rules.reopenable(row) and (manages or row["done_by"] == user.id)}
 
 
 # Shared with Today (routers/owner.py: owner_today), so both show tasks the same way.
@@ -268,3 +272,23 @@ def complete_task(task_id: UUID, user: CurrentUser = Depends(require("tasks.read
     today = task_rules.today_ist()
     return {"task": _out(_load(conn, user, task_id), user, today),
             "next_task": _out(_load(conn, user, nxt["id"]), user, today) if nxt else None}
+
+
+@router.post("/{task_id}/reopen", response_model=TaskOut)
+def reopen_task(task_id: UUID, user: CurrentUser = Depends(require("tasks.read")),
+                conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Undo "Mark done" within 24 hours (owners and wardens, or the person who marked it done). Tasks NivasGo made
+    and closed stay closed. A repeating task keeps its next task; marking it done again makes no second one."""
+    conn.execute("SELECT 1 FROM tasks WHERE id = %s FOR UPDATE", (task_id,))
+    task = _load(conn, user, task_id)  # another operator's, or a staff member's not assigned to them: 404
+    if task["status"] != "done":
+        raise ApiError(409, "task_not_done")
+    if task["source"] == "system" or task["done_by"] is None:
+        raise ApiError(409, "task_not_reopenable")
+    if not _manages(user, task["operator_id"]) and task["done_by"] != user.id:
+        raise ApiError(403, "forbidden")
+    if not task_rules.reopenable(task):
+        raise ApiError(409, "task_reopen_too_late")
+    task_rules.reopen(conn, task_id)
+    audit(conn, user.id, "task.reopen", "task", str(task_id), {"property_id": str(task["property_id"])})
+    return _out(_load(conn, user, task_id), user, task_rules.today_ist())

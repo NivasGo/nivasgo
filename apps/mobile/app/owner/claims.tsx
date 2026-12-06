@@ -2,13 +2,14 @@ import {
   approveExpenseClaim,
   listExpenseClaims,
   problemCode,
+  readFile,
   rejectExpenseClaim,
   type ExpenseClaim,
 } from "@nivasgo/api-client";
 import { errorMessage, formatPaise } from "@nivasgo/i18n";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { View } from "react-native";
+import { Image, View } from "react-native";
 import { categoryText, dayText } from "@/book";
 import { useLocale } from "@/locale";
 import { useOwner } from "@/owner";
@@ -22,7 +23,8 @@ type Method = (typeof METHODS)[number];
 /**
  * Expense claims to approve (owner; docs/adr/0032 §2). Approving asks how the person was paid back and writes the
  * expense to the book (MB- reference); rejecting needs a reason they will see. Needs the network. The receipt
- * photo opens on the web console.
+ * photo (follow-up 1) loads only when asked, through GET /v1/files/{id}: a private, audit-logged link valid for at
+ * most 5 minutes, fetched again each time it is opened and never kept on the phone.
  */
 export default function Claims() {
   const { locale, tr } = useLocale();
@@ -35,6 +37,7 @@ export default function Claims() {
   const [reason, setReason] = useState("");
   const [msg, setMsg] = useState<{ text: string; tone: "info" | "danger" } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [receipt, setReceipt] = useState<{ id: string; url: string | null } | null>(null);
 
   const load = useCallback(() => {
     if (!property) return;
@@ -48,6 +51,20 @@ export default function Claims() {
     });
   }, [property, withAuth]);
   useFocusEffect(load);
+
+  const showReceipt = async (c: ExpenseClaim) => {
+    if (!c.receipt_upload_id) return;
+    if (receipt?.id === c.id) return setReceipt(null);
+    setReceipt({ id: c.id, url: null });
+    const r = await withAuth((client) =>
+      readFile({ client, path: { upload_id: c.receipt_upload_id ?? "" } }),
+    ).catch(() => null);
+    if (r?.data) setReceipt({ id: c.id, url: r.data.url });
+    else {
+      setReceipt(null);
+      fail(r?.error);
+    }
+  };
 
   const fail = (e: unknown) =>
     setMsg({ text: errorMessage(locale, e ? problemCode(e) : "network_error"), tone: "danger" });
@@ -107,6 +124,27 @@ export default function Claims() {
             </View>
             <Txt weight="semibold">{formatPaise(c.amount_paise)}</Txt>
           </View>
+          {c.receipt_upload_id && (
+            <>
+              <Button
+                label={tr(receipt?.id === c.id ? "claims.hideReceipt" : "claims.viewReceipt")}
+                kind="secondary"
+                onPress={() => void showReceipt(c)}
+                testID={`claim-receipt-${c.ref}`}
+              />
+              {receipt?.id === c.id &&
+                (receipt.url ? (
+                  <Image
+                    source={{ uri: receipt.url }}
+                    accessibilityLabel={tr("claims.receiptAlt", { ref: c.ref })}
+                    resizeMode="contain"
+                    style={{ width: "100%", aspectRatio: 3 / 4 }}
+                  />
+                ) : (
+                  <StateView state="loading" />
+                ))}
+            </>
+          )}
           {open?.id === c.id && open.mode === "approve" ? (
             <>
               <Txt size="small" weight="medium" tone="secondary">

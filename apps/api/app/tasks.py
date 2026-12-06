@@ -18,6 +18,7 @@ IST = ZoneInfo("Asia/Kolkata")
 RENT_GRACE_DAYS = 5         # rent raised this many days ago and still pending is overdue
 HOLD_WARNING_HOURS = 24     # a held bed whose hold ends within this many hours
 LICENCE_WARNING_DAYS = 30   # licences expiring within 30 days (or already expired)
+REOPEN_HOURS = 24           # "Undo" on a done task (follow-up 5; the database allows the same window, migration 056)
 
 
 def today_ist(now: datetime | None = None) -> date:
@@ -55,6 +56,19 @@ def complete(conn: psycopg.Connection, task: dict, user_id, today: date | None =
            ON CONFLICT (previous_task_id) DO NOTHING RETURNING *""",
         (task["property_id"], task["title"], task["title_key"], due, task["assignee_id"], task["repeat"],
          task["source"], task["id"], task["created_by"])).fetchone()
+
+
+def reopenable(task: dict, now: datetime | None = None) -> bool:
+    """A done task a person closed (not one NivasGo made: source 'system'), within REOPEN_HOURS."""
+    return (task["status"] == "done" and task["source"] != "system" and task["done_by"] is not None
+            and task["done_at"] is not None
+            and task["done_at"] > (now or datetime.now(IST)) - timedelta(hours=REOPEN_HOURS))
+
+
+def reopen(conn: psycopg.Connection, task_id) -> None:
+    """Back to open (status, done_by and done_at only). A repeating task keeps the next task it already made, and
+    marking it done again makes no second one (`complete`: previous_task_id is unique, ON CONFLICT DO NOTHING)."""
+    conn.execute("UPDATE tasks SET status = 'open', done_by = NULL, done_at = NULL WHERE id = %s", (task_id,))
 
 
 # --- system tasks -------------------------------------------------------------------------------------------

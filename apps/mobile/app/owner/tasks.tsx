@@ -1,6 +1,7 @@
 import {
   completeTask,
   listTasks,
+  reopenTask,
   tasksSummary,
   type TaskOut,
   type TaskSummary,
@@ -74,6 +75,17 @@ export default function OwnerTasks() {
       setMsg(
         next ? tr("tasks.saved.doneNext", { date: formatDayMonth(next) }) : tr("tasks.saved.done"),
       );
+      load();
+    } else setMsg(errorMessage(locale, codeOf(r?.error)));
+  };
+
+  // Undo "Mark done" within 24 hours (follow-up 5); the API decides who may.
+  const reopen = async (task: TaskOut) => {
+    setBusy(task.id);
+    const r = await withAuth((client) => reopenTask({ client, path: { task_id: task.id } }));
+    setBusy(null);
+    if (r?.data) {
+      setMsg(tr("tasks.saved.reopened"));
       load();
     } else setMsg(errorMessage(locale, codeOf(r?.error)));
   };
@@ -158,6 +170,14 @@ export default function OwnerTasks() {
                 kind="secondary"
                 disabled={busy === task.id}
                 onPress={() => void done(task)}
+              />
+            )}
+            {!open && task.can_reopen && (
+              <Button
+                label={tr("tasks.reopen")}
+                kind="secondary"
+                disabled={busy === task.id}
+                onPress={() => void reopen(task)}
               />
             )}
           </View>

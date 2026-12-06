@@ -82,7 +82,11 @@ export function ContactDetails({
             <dt className="text-small text-ink-muted">{t(locale, "auth.mobile")}</dt>
             <dd>{phone}</dd>
           </div>
-          <button type="button" className={ui.secondary} onClick={() => open("phone")}>
+          <button
+            type="button"
+            className={`${ui.secondary} sm:w-auto`}
+            onClick={() => open("phone")}
+          >
             {t(locale, "account.change")}
           </button>
         </div>
@@ -102,11 +106,19 @@ export function ContactDetails({
           </div>
           <div className="flex flex-wrap gap-2">
             {email && !emailVerified && (
-              <button type="button" className={ui.secondary} onClick={() => open("email", email)}>
+              <button
+                type="button"
+                className={`${ui.secondary} sm:w-auto`}
+                onClick={() => open("email", email)}
+              >
                 {t(locale, "login.verify")}
               </button>
             )}
-            <button type="button" className={ui.secondary} onClick={() => open("email")}>
+            <button
+              type="button"
+              className={`${ui.secondary} sm:w-auto`}
+              onClick={() => open("email")}
+            >
               {t(locale, email ? "account.change" : "account.addEmail")}
             </button>
           </div>
@@ -164,12 +176,16 @@ export function ContactDetails({
           <div className="flex flex-wrap gap-2">
             <button
               type="submit"
-              className={ui.primary}
+              className={`${ui.primary} sm:w-auto`}
               disabled={pending || !value || (sent && code.length !== 6)}
             >
               {t(locale, sent ? "login.verify" : "login.sendOtp")}
             </button>
-            <button type="button" className={ui.secondary} onClick={() => setEditing(null)}>
+            <button
+              type="button"
+              className={`${ui.secondary} sm:w-auto`}
+              onClick={() => setEditing(null)}
+            >
               {t(locale, "account.cancel")}
             </button>
           </div>
