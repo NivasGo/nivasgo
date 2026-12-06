@@ -35,8 +35,10 @@ from app.notifications import notify
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
 from app.pdf_text import label
 from app.requests import fmt_paise, now_ist
+from app.routers import tasks as task_routes
 from app.routers import waitlist
 from app.routers.stays import MoveOutSettlement, move_out_settlement
+from app.routers.tasks import TaskOut
 from app.security import ratelimit
 
 router = APIRouter(tags=["owner"])
@@ -907,6 +909,12 @@ class TodayClaims(BaseModel):
     waiting_paise: int
 
 
+class TodayTasks(BaseModel):
+    today: int = Field(description="Open, due today")
+    overdue: int = Field(description="Open, due before today")
+    items: list[TaskOut] = Field(description="Up to 5 open tasks due today or earlier, oldest first")
+
+
 class OwnerToday(BaseModel):
     """Each part is present only when the caller's permissions allow it (null otherwise, never 0): money needs
     `book.read`, rent `ledger.read`, expense claims `expenses.approve`. No profit figures here."""
@@ -916,6 +924,7 @@ class OwnerToday(BaseModel):
     rent: TodayRent | None
     money: TodayMoney | None
     claims: TodayClaims | None
+    tasks: TodayTasks | None = Field(description="Tasks of the team (`tasks.read`), the same as the Tasks page")
 
 
 @router.get("/owner/today", response_model=OwnerToday)
@@ -933,6 +942,7 @@ def owner_today(property_id: UUID | None = None, user: CurrentUser = Depends(req
     today = book.today_ist()
     c = bed_counts(conn, props)
     out: dict = {"property_id": property_id, "today": today, "rent": None, "money": None, "claims": None,
+                 "tasks": None,
                  "beds": {k: int(c[k]) for k in ("total", "occupied", "available", "held", "on_notice", "repair")}}
     if user.can(perm.LEDGER_READ, operator_id=operator_id):
         out["rent"] = rent_figures(conn, props)
@@ -959,6 +969,13 @@ def owner_today(property_id: UUID | None = None, user: CurrentUser = Depends(req
                WHERE operator_id = %s AND property_id = ANY(%s) AND status = 'submitted'""",
             (operator_id, props)).fetchone()
         out["claims"] = {"waiting": cl["n"], "waiting_paise": int(cl["total"])}
+    if user.can(perm.TASKS_MANAGE, operator_id=operator_id):  # Today is for owners and wardens: every task
+        rows = conn.execute(
+            f"""{task_routes.TASKS_SELECT} WHERE t.property_id = ANY(%s) AND t.status = 'open' AND t.due_on <= %s
+                ORDER BY t.due_on, t.id""", (props, today)).fetchall()  # noqa: S608 (a fixed fragment)
+        out["tasks"] = {"today": sum(r["due_on"] == today for r in rows),
+                        "overdue": sum(r["due_on"] < today for r in rows),
+                        "items": [task_routes.task_out(r, user, today) for r in rows[:5]]}
     return out
 
 

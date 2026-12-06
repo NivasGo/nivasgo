@@ -14,7 +14,7 @@ from collections.abc import Callable
 import psycopg
 from psycopg.rows import dict_row
 
-from app import authority, billing, book, ops
+from app import authority, billing, book, ops, tasks
 from app.config import require_startup_settings, settings
 from app.logging_setup import configure_logging
 from app.notifications.adapters import build_adapters
@@ -37,6 +37,12 @@ def _billing(conn: psycopg.Connection) -> None:
     counts = billing.run_daily(conn)  # renewals, grace -> Free, free-period and price-increase notices
     if counts:
         log.info("owner billing: %s", counts)
+
+
+def _system_tasks(conn: psycopg.Connection) -> None:
+    counts = tasks.sync_system_tasks(conn)  # rent overdue, holds, licences, notice, police (docs/adr/0032 §3)
+    if counts["opened"] or counts["closed"]:
+        log.info("system tasks: %s", counts)
 
 
 def _book(conn: psycopg.Connection) -> None:
@@ -64,6 +70,7 @@ PERIODIC: list[tuple[str, int, Callable[[psycopg.Connection], object]]] = [
     ("cleanup", 600, cleanup.run),  # expired codes, tokens, rate-limit rows; retention deletes
     ("transparency_report", 600, _transparency),  # published once, on the 1st
     ("owner_billing", 3600, _billing),  # owner plans (docs/adr/0031); idempotent per day
+    ("system_tasks", 3600, _system_tasks),  # idempotent: one open task per cause
     ("money_book", 3600, _book),  # bills to pay and the monthly summary (docs/adr/0032); idempotent per day
 ]
 

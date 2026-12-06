@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2656 to review
+## UI strings (packages/i18n/src/te.ts): 2726 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2402,6 +2402,76 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.pr.maxTeam` | Warden and staff (most) | వార్డెన్, సిబ్బంది (గరిష్ఠం) | |
 | `admin.pr.noLimit` | No limit | పరిమితి లేదు | |
 | `admin.pr.saveIncludes` | Save what's included | ప్లాన్‌లో ఉన్నవి సేవ్ చేయండి | |
+| `oc.nav.tasks` | Tasks | పనులు | |
+| `tasks.sub` | What your team needs to do, by day. Tasks marked From NivasGo close by themselves when the reason goes away. | మీ బృందం చేయవలసిన పనులు, రోజు వారీగా. NivasGo నుండి వచ్చిన పనులు కారణం తీరగానే వాటంతట అవే ముగుస్తాయి. | |
+| `tasks.tab.today` | Today | ఈరోజు | |
+| `tasks.tab.upcoming` | Upcoming | రాబోయేవి | |
+| `tasks.tab.done` | Done | పూర్తయినవి | |
+| `tasks.tabCount` | {label} ({count}) | {label} ({count}) | |
+| `tasks.add` | Add task | పని జోడించండి | |
+| `tasks.addTitle` | New task | కొత్త పని | |
+| `tasks.field.title` | What needs doing | ఏమి చేయాలి | |
+| `tasks.field.titleHint` | For example: Fix the geyser in room 102 | ఉదాహరణ: రూమ్ 102లో గీజర్ బాగు చేయించండి | |
+| `tasks.field.due` | Due on | చేయవలసిన తేదీ | |
+| `tasks.field.assignee` | Assign to | ఎవరికి అప్పగించాలి | |
+| `tasks.field.repeat` | Repeat | మళ్ళీ | |
+| `tasks.field.property` | Property | ప్రాపర్టీ | |
+| `tasks.anyone` | Anyone on the team | బృందంలో ఎవరైనా | |
+| `tasks.repeat.none` | Does not repeat | మళ్ళీ రాదు | |
+| `tasks.repeat.daily` | Every day | ప్రతి రోజు | |
+| `tasks.repeat.weekly` | Every week | ప్రతి వారం | |
+| `tasks.repeat.monthly` | Every month | ప్రతి నెల | |
+| `tasks.save` | Save task | పని సేవ్ చేయండి | |
+| `tasks.saveChanges` | Save changes | మార్పులు సేవ్ చేయండి | |
+| `tasks.change` | Change | మార్చండి | |
+| `tasks.markDone` | Mark done | పూర్తయింది | |
+| `tasks.overdue` | Overdue | గడువు దాటింది | |
+| `tasks.dueToday` | Due today | ఈరోజు చేయాలి | |
+| `tasks.dueOn` | Due {date} | {date} లోపు | |
+| `tasks.assignedTo` | {name} · {role} | {name} · {role} | |
+| `tasks.unassigned` | Anyone on the team | బృందంలో ఎవరైనా | |
+| `tasks.fromNivasGo` | From NivasGo | NivasGo నుండి | |
+| `tasks.doneBy` | Done by {name} on {date} | {date}న {name} పూర్తి చేశారు | |
+| `tasks.closedByNivasGo` | Closed by NivasGo on {date}: the reason went away | {date}న NivasGo ముగించింది: కారణం తీరింది | |
+| `tasks.mine` | Only my tasks | నా పనులు మాత్రమే | |
+| `tasks.all` | All tasks | అన్ని పనులు | |
+| `tasks.empty.today` | Nothing due today. | ఈరోజు చేయవలసిన పనులు లేవు. | |
+| `tasks.empty.upcoming` | No tasks coming up. | రాబోయే పనులు లేవు. | |
+| `tasks.empty.done` | No tasks done yet. | ఇంకా ఏ పనీ పూర్తి కాలేదు. | |
+| `tasks.staffNote` | You see the tasks assigned to you. | మీకు అప్పగించిన పనులు మాత్రమే కనిపిస్తాయి. | |
+| `tasks.more` | Show more | మరిన్ని చూపించండి | |
+| `tasks.saved.created` | Task added. | పని జోడించాం. | |
+| `tasks.saved.updated` | Task saved. | పని సేవ్ అయింది. | |
+| `tasks.saved.done` | Task marked done. | పని పూర్తయినట్లు గుర్తించాం. | |
+| `tasks.saved.doneNext` | Task marked done. The next one is due {date}. | పని పూర్తయినట్లు గుర్తించాం. తదుపరిది {date}న. | |
+| `tasks.summary` | {today} due today · {overdue} overdue | ఈరోజు {today} · గడువు దాటినవి {overdue} | |
+| `tasks.title.confirm_beds` | Confirm beds today | ఈరోజు బెడ్లను నిర్ధారించండి | |
+| `tasks.title.collect_rent` | Collect pending rent | బాకీ అద్దె వసూలు చేయండి | |
+| `tasks.title.electricity_bill` | Pay electricity bill | కరెంటు బిల్లు కట్టండి | |
+| `tasks.title.water_tank` | Water tank cleaning | నీళ్ల ట్యాంకు శుభ్రం చేయించండి | |
+| `tasks.title.fire_extinguisher` | Fire extinguisher check | అగ్నిమాపక పరికరాల తనిఖీ | |
+| `tasks.title.police_verification` | Police verification for new residents | కొత్త నివాసుల పోలీసు ధృవీకరణ | |
+| `tasks.title.rent_overdue` | Collect overdue rent | గడువు దాటిన అద్దె వసూలు చేయండి | |
+| `tasks.title.hold_expiring` | Held bed: hold ends soon | ఉంచిన బెడ్: గడువు త్వరలో ముగుస్తుంది | |
+| `tasks.title.licence_expiring` | Renew a licence | లైసెన్స్ పునరుద్ధరించండి | |
+| `tasks.title.on_notice` | Plan a Move-out | వెళ్లిపోవడానికి సిద్ధం చేయండి | |
+| `tasks.title.police_pending` | Finish police verification | పోలీసు ధృవీకరణ పూర్తి చేయండి | |
+| `tasks.reason.rent_overdue` | {count} residents have rent pending for more than 5 days: {amount} in all. | {count} మంది నివాసుల అద్దె 5 రోజులకు పైగా బాకీ ఉంది: మొత్తం {amount}. | |
+| `tasks.reason.rent_overdueOne` | 1 resident has rent pending for more than 5 days: {amount}. | 1 నివాసి అద్దె 5 రోజులకు పైగా బాకీ ఉంది: {amount}. | |
+| `tasks.reason.hold_expiring` | {booking}: room {room}, bed {bed}. The hold ends {time}. | {booking}: రూమ్ {room}, బెడ్ {bed}. గడువు {time}కి ముగుస్తుంది. | |
+| `tasks.reason.licence_expiring` | {document} expires on {date}. | {document} గడువు {date}న ముగుస్తుంది. | |
+| `tasks.reason.licence_expired` | {document} expired on {date}. | {document} గడువు {date}న ముగిసింది. | |
+| `tasks.reason.on_notice` | {stay}: room {room}, bed {bed}. Move-out on {date}. | {stay}: రూమ్ {room}, బెడ్ {bed}. {date}న వెళ్లిపోవడం. | |
+| `tasks.reason.police_pending` | {count} residents are not police-verified yet. | {count} మంది నివాసుల పోలీసు ధృవీకరణ ఇంకా కాలేదు. | |
+| `tasks.reason.police_pendingOne` | 1 resident is not police-verified yet. | 1 నివాసి పోలీసు ధృవీకరణ ఇంకా కాలేదు. | |
+| `tasks.due.today` | Today | ఈరోజు | |
+| `tasks.due.tomorrow` | Tomorrow | రేపు | |
+| `tasks.due.week` | In a week | వారంలో | |
+| `tasks.due.month` | In a month | నెలలో | |
+| `error.task_not_found` | That task wasn't found. | ఆ పని కనబడలేదు. | |
+| `error.task_done` | This task is already done. | ఈ పని ఇప్పటికే పూర్తయింది. | |
+| `error.task_assignee_invalid` | Choose someone on this property's team. | ఈ ప్రాపర్టీ బృందంలో ఒకరిని ఎంచుకోండి. | |
+| `error.task_system_locked` | This task comes from NivasGo: you can change who does it and when, not its title. | ఈ పని NivasGo నుండి వచ్చింది: ఎవరు, ఎప్పుడు చేయాలో మార్చవచ్చు, పేరు కాదు. | |
 | `oc.nav.book` | Income & expenses | ఆదాయం & ఖర్చులు | |
 | `book.title` | Income & expenses | ఆదాయం & ఖర్చులు | |
 | `book.allProperties` | All properties | అన్ని ప్రాపర్టీలు | |

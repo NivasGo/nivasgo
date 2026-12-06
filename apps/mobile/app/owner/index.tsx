@@ -11,6 +11,8 @@ import {
   errorMessage,
   formatDayMonth,
   formatPaise,
+  taskReason,
+  taskTitle,
   type MessageKey,
 } from "@nivasgo/i18n";
 import { type Href, Redirect, router, useFocusEffect } from "expo-router";
@@ -189,6 +191,28 @@ export default function OwnerToday() {
           </View>
           {msg && <Note>{msg}</Note>}
           {day && <TodayFigures day={day} tr={tr} />}
+          {day?.tasks && (
+            <View style={s.card}>
+              <Row
+                label={tr("oc.nav.tasks")}
+                detail={tr("tasks.summary", { today: day.tasks.today, overdue: day.tasks.overdue })}
+                onPress={() => router.push("/owner/tasks")}
+              />
+              {day.tasks.items.map((task) => {
+                const reason = taskReason(locale, task.reason_key, task.reason_params);
+                return (
+                  <View key={task.id}>
+                    <Txt weight="semibold">{taskTitle(locale, task)}</Txt>
+                    <Txt size="small" tone={task.overdue ? "danger" : "muted"}>
+                      {[task.overdue ? tr("tasks.overdue") : tr("tasks.dueToday"), reason]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </Txt>
+                  </View>
+                );
+              })}
+            </View>
+          )}
           {!d.verified && (
             <View style={s.card}>
               <Txt weight="semibold" tone="warn">

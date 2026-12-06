@@ -24,7 +24,7 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from app import requests, scanning, storage, uploads
+from app import requests, scanning, storage, tasks, uploads
 from app.auth import CurrentUser, load_grants
 from app.config import require_startup_settings, settings
 from app.flags import ensure_defaults as ensure_flag_defaults
@@ -451,6 +451,7 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
     seed_reviews(conn, rng)
     seed_money_book(conn)
     seed_staff(conn)
+    seed_tasks(conn, owners[0]["user_id"])
 
     # Authority access (docs/adr/0023): a fictional police organisation covering three localities, one officer
     # (authority portal in the admin console) and a second platform admin, since approval needs two.
@@ -507,6 +508,37 @@ def seed_reviews(conn: psycopg.Connection, rng: random.Random) -> None:
             conn.execute("""UPDATE reviews SET owner_reply = 'Thank you for staying with us. (demo reply)',
                                   owner_reply_at = now() WHERE id = (SELECT id FROM reviews WHERE property_id = %s
                                   ORDER BY created_at LIMIT 1)""", (prop["id"],))
+
+
+# Tasks at Ashoka Men's PG (docs/adr/0032 §3): (title, days from today, assignee, repeat, done).
+DEMO_TASKS = [
+    ("Fix the geyser on the first floor", 0, "warden", "none", False),
+    ("Buy cleaning supplies", -2, "owner", "none", False),
+    ("Repaint the common room", 6, "owner", "none", False),
+    ("Get the gas cylinder refilled", -1, "warden", "none", True),
+    ("Check the water purifier filter", 3, "warden", "weekly", False),
+]
+
+
+def seed_tasks(conn: psycopg.Connection, owner_id) -> None:
+    """Ashoka Men's PG: typed tasks for the owner and the demo warden (open, overdue, upcoming, done), the
+    starter "Confirm beds today" done by the warden, and the system tasks the worker would open."""
+    prop = conn.execute("SELECT id FROM properties WHERE name = 'Ashoka Men''s PG'").fetchone()["id"]
+    warden = conn.execute("SELECT id FROM users WHERE phone = '+919000019998'").fetchone()["id"]
+    who = {"owner": owner_id, "warden": warden}
+    today = tasks.today_ist()
+    for title, days, assignee, repeat, done in DEMO_TASKS:
+        row = conn.execute(
+            """INSERT INTO tasks (property_id, title, due_on, assignee_id, repeat, created_by)
+               VALUES (%s, %s, %s, %s, %s, %s) RETURNING *""",
+            (prop, title, today + timedelta(days=days), who[assignee], repeat, owner_id)).fetchone()
+        if done:
+            tasks.complete(conn, row, who[assignee], today)
+    beds = conn.execute("SELECT * FROM tasks WHERE property_id = %s AND title_key = 'confirm_beds'",
+                        (prop,)).fetchone()
+    conn.execute("UPDATE tasks SET assignee_id = %s WHERE id = %s", (warden, beds["id"]))
+    tasks.complete(conn, beds | {"assignee_id": warden}, warden, today)
+    tasks.sync_system_tasks(conn)
 
 
 # Income & expenses (docs/adr/0032) for Ashoka Men's PG: the last ~5 weeks of rent and deposits in the rent ledger

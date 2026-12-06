@@ -110,3 +110,18 @@ def test_another_operator_gets_404_and_sees_none_of_ours(client, db, world, plac
     assert r.status_code == 404 and r.json()["code"] == "property_not_found"
     mine = today(client, other)  # all of their own properties: none
     assert mine["beds"]["total"] == 0 and mine["money"]["in_paise"] == 0 and mine["rent"]["pending_rent_paise"] == 0
+
+
+def test_tasks_due_today_and_overdue_match_the_tasks_page(client, db, world, place):
+    h = world["owner"]["h"]
+    r = client.post("/v1/tasks", headers=h, json={"property_id": place, "title": "Fix the geyser in room 102",
+                                                   "due_on": str(TODAY)})
+    assert r.status_code == 201, r.text
+    db.execute("UPDATE tasks SET due_on = due_on - 3 WHERE id = %s", (r.json()["id"],))  # now overdue
+    t = today(client, h, place)["tasks"]
+    s = client.get("/v1/tasks/summary", headers=h, params={"property_id": place}).json()
+    assert (t["today"], t["overdue"]) == (s["today"], s["overdue"]) and t["overdue"] == 1
+    page = client.get("/v1/tasks", headers=h, params={"property_id": place, "view": "today", "limit": 5}).json()
+    assert [x["id"] for x in t["items"]] == [x["id"] for x in page["items"]]
+    assert t["items"][0]["title"] == "Fix the geyser in room 102" and t["items"][0]["overdue"]
+    assert today(client, world["warden"]["h"], place)["tasks"]["overdue"] == 1

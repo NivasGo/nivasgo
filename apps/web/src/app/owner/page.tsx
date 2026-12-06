@@ -14,6 +14,8 @@ import {
   formatPaise,
   formatTime,
   t,
+  taskReason,
+  taskTitle,
   type Locale,
   type MessageKey,
 } from "@nivasgo/i18n";
@@ -23,7 +25,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { OpButton } from "@/components/owner/OpButton";
 import { OwnerShell } from "@/components/owner/OwnerShell";
-import { Alert, Card, Kpi, PageHeader, btn, EmptyState } from "@/components/owner/ui";
+import { Alert, Card, Kpi, PageHeader, StatusPill, btn, EmptyState } from "@/components/owner/ui";
 import { roomTypeText } from "@/components/room-text";
 import { dayText, differenceText } from "@/lib/book";
 import { getLocale } from "@/lib/locale";
@@ -160,6 +162,7 @@ export default async function OwnerDashboard() {
               </Link>
             </div>
           )}
+          {day?.tasks && <TasksCard locale={locale} tasks={day.tasks} />}
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_23.75rem]">
             <Card
               title={t(locale, "oc.requestsWaiting")}
@@ -259,6 +262,7 @@ function DailyActions({ locale }: { locale: Locale }) {
   const actions: { href: string; label: MessageKey }[] = [
     { href: "/owner/payments#record", label: "today.recordRent" },
     { href: "/owner/book/add?direction=out", label: "book.addExpense" },
+    { href: "/owner/tasks#new-task", label: "tasks.add" },
   ];
   return (
     <nav aria-label={t(locale, "today.actions")}>
@@ -412,6 +416,42 @@ function TodayFigures({ locale, day }: { locale: Locale; day: OwnerToday }) {
         </div>
       )}
     </>
+  );
+}
+
+/** Tasks due today and overdue (the first five, overdue first), with the counts and a link to all of them. */
+function TasksCard({ locale, tasks }: { locale: Locale; tasks: NonNullable<OwnerToday["tasks"]> }) {
+  return (
+    <Card
+      title={t(locale, "oc.nav.tasks")}
+      actions={<Link href="/owner/tasks">{t(locale, "oc.viewAll")}</Link>}
+    >
+      <p className="text-small text-ink-muted">
+        {t(locale, "tasks.summary", { today: tasks.today, overdue: tasks.overdue })}
+      </p>
+      {tasks.items.length === 0 ? (
+        <EmptyState text={t(locale, "tasks.empty.today")} />
+      ) : (
+        <ul className="flex flex-col divide-y divide-line">
+          {tasks.items.map((task) => {
+            const reason = taskReason(locale, task.reason_key, task.reason_params);
+            return (
+              <li key={task.id} className="flex flex-wrap items-start justify-between gap-2 py-2">
+                <span className="min-w-0">
+                  <b>{taskTitle(locale, task)}</b>
+                  {reason && <span className="block text-small text-ink-muted">{reason}</span>}
+                </span>
+                {task.overdue ? (
+                  <StatusPill tone="issue">{t(locale, "tasks.overdue")}</StatusPill>
+                ) : (
+                  <StatusPill tone="neutral">{t(locale, "tasks.dueToday")}</StatusPill>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Card>
   );
 }
 
