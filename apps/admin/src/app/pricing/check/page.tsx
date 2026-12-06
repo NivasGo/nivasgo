@@ -15,6 +15,7 @@ import { AdminShell } from "@/components/AdminShell";
 import { BANDS, PricingTabs, bandText, cycleText, day, money } from "@/components/pricing";
 import { Card, Empty, Tabs, btn, input, withQuery } from "@/components/ui";
 import { adminPage, errorCode } from "@/lib/admin";
+import { DateField } from "@/components/DateField";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -151,7 +152,7 @@ export default async function PriceCheckPage({
       </label>
       <label className="flex flex-col gap-1 text-small">
         {t(locale, "admin.pr.on")}
-        <input name="on" type="date" defaultValue={on ?? ""} className={input} />
+        <DateField locale={locale} name="on" defaultValue={on ?? ""} className={input} />
       </label>
       <label className="flex flex-col gap-1 text-small">
         {t(locale, "admin.pr.promoCode")}
@@ -324,9 +325,9 @@ export default async function PriceCheckPage({
             </label>
             <label className="flex flex-col gap-1 text-small">
               {t(locale, "admin.pr.hypoJoined")}
-              <input
+              <DateField
+                locale={locale}
                 name="joined"
-                type="date"
                 required
                 defaultValue={joined ?? ""}
                 className={input}

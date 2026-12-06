@@ -340,3 +340,55 @@ export function taskReason(
       return "";
   }
 }
+
+/**
+ * Numeric dates are DD/MM/YYYY everywhere (en-IN), web and app (follow-up 9, 2026-12-06). The API keeps ISO
+ * "YYYY-MM-DD"; these helpers convert at the edge. Written dates keep formatDate / formatDayMonth.
+ */
+export const NUMERIC_DATE_PATTERN = "DD/MM/YYYY";
+
+/** "31/12/2026" for an ISO "2026-12-31" (or a longer ISO string); "" for anything else. */
+export function formatNumericDate(iso: string | null | undefined): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? "");
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : "";
+}
+
+/**
+ * ISO "2026-12-31" from what a person typed: "31/12/2026", "31-12-2026", "31.12.2026", "1/2/2027", or an ISO
+ * date pasted as is. Null when it isn't a real calendar date (31/02, month 13) or the year isn't 4 digits.
+ */
+export function parseNumericDate(text: string): string | null {
+  const s = text.trim();
+  let d: number, mo: number, y: number;
+  const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s);
+  const dmy = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(s);
+  if (iso) [y, mo, d] = [Number(iso[1]), Number(iso[2]), Number(iso[3])];
+  else if (dmy) [d, mo, y] = [Number(dmy[1]), Number(dmy[2]), Number(dmy[3])];
+  else return null;
+  if (y < 1900 || mo < 1 || mo > 12 || d < 1) return null;
+  const daysInMonth = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+  if (d > daysInMonth) return null;
+  return `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+}
+
+/**
+ * Keeps typing in DD/MM/YYYY shape: digits only, slashes added after the day and the month. A slash the person
+ * types after a single-digit day or month pads it ("3/" → "03/"). Pasted ISO dates are converted.
+ */
+export function maskNumericDate(text: string): string {
+  const pasted = /^\s*\d{4}-\d{1,2}-\d{1,2}\s*$/.test(text) ? parseNumericDate(text) : null;
+  if (pasted) return formatNumericDate(pasted);
+  const parts = text.replace(/[.-]/g, "/").split("/");
+  if (parts.length > 1) {
+    // Typed separators: pad a one-digit day or month that the person closed with a slash.
+    const [day = "", month = "", ...rest] = parts.map((p) => p.replace(/\D/g, ""));
+    const dd = day.length === 1 ? `0${day}` : day.slice(0, 2);
+    if (parts.length === 2) return month ? `${dd}/${month.slice(0, 2)}` : `${dd}/`;
+    const mm = month.length === 1 ? `0${month}` : month.slice(0, 2);
+    return `${dd}/${mm}/${rest.join("").slice(0, 4)}`;
+  }
+  const digits = text.replace(/\D/g, "").slice(0, 8);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+}
