@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
+import { DateField } from "@/components/DateField";
 import { SearchBox } from "@/components/SearchBox";
 import { KINDS, type Kind } from "@/lib/kinds";
 
@@ -37,7 +38,6 @@ export function HomeSearch({
   const [where, setWhere] = useState("");
   const [who, setWho] = useState<"" | "girls" | "boys">("");
   const [moveIn, setMoveIn] = useState("");
-  const [dateInput, setDateInput] = useState(false);
   const [budget, setBudget] = useState(-1);
   const tr = (k: MessageKey, p?: Record<string, string | number>) => t(locale, k, p);
   const rupees = (r: number) => formatPaise(r * 100);
@@ -133,13 +133,11 @@ export function HomeSearch({
           </select>
         </Field>
         <Field label={tr("home.search.moveIn")} htmlFor={`${id}-move`}>
-          <input
+          <DateField
+            locale={locale}
             id={`${id}-move`}
-            type={dateInput || moveIn ? "date" : "text"}
             value={moveIn}
-            onFocus={() => setDateInput(true)}
-            onBlur={() => setDateInput(!!moveIn)}
-            onChange={(e) => setMoveIn(e.target.value)}
+            onChange={setMoveIn}
             placeholder={tr("home.search.anyTime")}
             className={control}
           />

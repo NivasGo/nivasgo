@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2817 to review
+## UI strings (packages/i18n/src/te.ts): 2826 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2012,7 +2012,12 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `app.back` | Back | వెనక్కి | |
 | `app.saved` | Saved. | సేవ్ అయింది. | |
 | `app.offline` | No network. Actions are saved on this phone and sent when you're back online. | నెట్‌వర్క్ లేదు. చర్యలు ఈ ఫోన్‌లో సేవ్ అవుతాయి, నెట్‌వర్క్ వచ్చాక పంపబడతాయి. | |
-| `app.dateHelp` | As YYYY-MM-DD, e.g. 2026-12-31 | YYYY-MM-DD గా, ఉదా. 2026-12-31 | |
+| `app.dateHelp` | As DD/MM/YYYY, e.g. 31/12/2026 | DD/MM/YYYY గా, ఉదా. 31/12/2026 | |
+| `date.placeholder` | DD/MM/YYYY | DD/MM/YYYY | |
+| `date.invalid` | Enter the date as DD/MM/YYYY, e.g. 31/12/2026. | తేదీని DD/MM/YYYY గా రాయండి, ఉదా. 31/12/2026. | |
+| `date.required` | Enter a date. | తేదీ రాయండి. | |
+| `date.tooEarly` | Choose {date} or later. | {date} లేదా తర్వాతి తేదీ ఎంచుకోండి. | |
+| `date.tooLate` | Choose {date} or earlier. | {date} లేదా అంతకు ముందు తేదీ ఎంచుకోండి. | |
 | `app.depositHelp` | The room's deposit, filled in for you. Change it if you agreed another amount. | గది డిపాజిట్ ముందే నింపాము. వేరే మొత్తం ఒప్పుకుంటే మార్చండి. | |
 | `app.employer` | Employer or college (optional) | ఉద్యోగ సంస్థ లేదా కాలేజీ (ఐచ్ఛికం) | |
 | `app.cameraDenied` | Allow the camera in the phone's settings to take the CCTV photo. | CCTV ఫోటో తీయడానికి ఫోన్ సెట్టింగ్స్‌లో కెమెరాను అనుమతించండి. | |
@@ -2598,6 +2603,10 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `book.counts.none` | No cash counts yet. | ఇంకా నగదు లెక్కలు లేవు. | |
 | `book.counts.line` | {date} · counted {counted} · book {expected} | {date} · లెక్కించినది {counted} · పుస్తకం {expected} | |
 | `book.counts.saved` | Count saved. | లెక్క సేవ్ అయింది. | |
+| `book.cashNegative` | Cash in hand would be {amount}: was this paid from the bank? | చేతిలో నగదు {amount} అవుతుంది: ఇది బ్యాంక్ నుండి చెల్లించారా? | |
+| `book.cashNegative.useUpi` | Paid by UPI or bank: change it | UPI/బ్యాంక్‌తో చెల్లించాం: మార్చండి | |
+| `book.cashNegative.saveAnyway` | Save anyway, in cash | అయినా నగదుగా సేవ్ చేయండి | |
+| `error.book_cash_negative` | Cash in hand would go below ₹0. Was this paid from the bank? | చేతిలో నగదు ₹0 కంటే తగ్గుతుంది. ఇది బ్యాంక్ నుండి చెల్లించారా? | |
 | `book.categories.title` | Categories | విభాగాలు | |
 | `book.categories.help` | Your own categories show as you type them. A category that was used can be hidden, never deleted. | మీ సొంత విభాగాలు మీరు టైప్ చేసినట్లే కనిపిస్తాయి. వాడిన విభాగాన్ని దాచవచ్చు, తొలగించలేరు. | |
 | `book.categories.builtIn` | Built in | ముందే ఉన్నవి | |

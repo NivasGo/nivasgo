@@ -43121,6 +43121,12 @@
             ],
             "title": "Receipt Upload Id",
             "description": "A completed receipt_photo upload"
+          },
+          "confirm_negative_cash": {
+            "type": "boolean",
+            "title": "Confirm Negative Cash",
+            "description": "A cash expense that would take cash in hand below ₹0 is refused with book_cash_negative (counts.cash_would_be_paise) unless this is true",
+            "default": false
           }
         },
         "type": "object",

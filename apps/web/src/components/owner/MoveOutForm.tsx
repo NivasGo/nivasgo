@@ -6,6 +6,7 @@ import { useState, useTransition } from "react";
 import { moveOutAction } from "@/app/owner/actions";
 import { FileUpload } from "@/components/owner/FileUpload";
 import { Alert, btn, input } from "@/components/owner/ui";
+import { DateField } from "@/components/DateField";
 
 type Row = { key: number; reason: string; rupees: string; uploadId?: string };
 
@@ -190,11 +191,11 @@ export function MoveOutForm({
         )}
         <label className="flex flex-col gap-1">
           <span className="font-medium">{tr("oc.mo.date")}</span>
-          <input
-            type="date"
+          <DateField
+            locale={locale}
             value={date}
             max={today}
-            onChange={(e) => setDate(e.target.value)}
+            onChange={(v) => setDate(v)}
             className={input}
             required
           />

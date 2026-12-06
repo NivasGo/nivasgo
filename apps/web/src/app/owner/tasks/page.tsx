@@ -21,6 +21,7 @@ import { OwnerShell } from "@/components/owner/OwnerShell";
 import { Alert, Card, EmptyState, PageHeader, StatusPill, btn, input } from "@/components/owner/ui";
 import { getLocale } from "@/lib/locale";
 import { ownerContext } from "@/lib/owner";
+import { DateField } from "@/components/DateField";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -146,7 +147,12 @@ function TaskRow({
               <input type="hidden" name="view" value={view} />
               <label className={lbl}>
                 <span className="font-medium">{t(locale, "tasks.field.due")}</span>
-                <input type="date" name="due_on" defaultValue={task.due_on} className={input} />
+                <DateField
+                  locale={locale}
+                  name="due_on"
+                  defaultValue={task.due_on}
+                  className={input}
+                />
               </label>
               <label className={lbl}>
                 <span className="font-medium">{t(locale, "tasks.field.assignee")}</span>
@@ -316,8 +322,8 @@ export default async function TasksPage({
                 </label>
                 <label className={lbl}>
                   <span className="font-medium">{t(locale, "tasks.field.due")}</span>
-                  <input
-                    type="date"
+                  <DateField
+                    locale={locale}
                     name="due_on"
                     required
                     defaultValue={istToday()}

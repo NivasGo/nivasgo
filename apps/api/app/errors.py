@@ -187,6 +187,8 @@ ERROR_CODES: dict[str, str] = {
     "book_category_mismatch": "That category is for the other direction (income vs expense).",
     "book_category_exists": "A category with that name already exists.",
     "book_date_in_future": "The date cannot be in the future.",
+    "book_cash_negative": "This cash expense would take cash in hand below ₹0 (counts.cash_would_be_paise). "
+                          "Was it paid from the bank or UPI? Send confirm_negative_cash to save it anyway.",
     "book_recurring_not_found": "No such recurring expense.",
     "book_bill_not_found": "No such due expense.",
     "book_bill_closed": "This due expense was already paid or skipped.",

@@ -3146,6 +3146,12 @@ export type EntryIn = {
      * A completed receipt_photo upload
      */
     receipt_upload_id?: string | null;
+    /**
+     * Confirm Negative Cash
+     *
+     * A cash expense that would take cash in hand below ₹0 is refused with book_cash_negative (counts.cash_would_be_paise) unless this is true
+     */
+    confirm_negative_cash?: boolean;
 };
 
 /**
