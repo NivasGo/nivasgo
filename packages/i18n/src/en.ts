@@ -2201,7 +2201,12 @@ export const en = {
   "app.back": "Back",
   "app.saved": "Saved.",
   "app.offline": "No network. Actions are saved on this phone and sent when you're back online.",
-  "app.dateHelp": "As YYYY-MM-DD, e.g. 2026-12-31",
+  "app.dateHelp": "As DD/MM/YYYY, e.g. 31/12/2026",
+  "date.placeholder": "DD/MM/YYYY",
+  "date.invalid": "Enter the date as DD/MM/YYYY, e.g. 31/12/2026.",
+  "date.required": "Enter a date.",
+  "date.tooEarly": "Choose {date} or later.",
+  "date.tooLate": "Choose {date} or earlier.",
   "app.depositHelp":
     "The room's deposit, filled in for you. Change it if you agreed another amount.",
   "app.employer": "Employer or college (optional)",

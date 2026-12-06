@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { KINDS } from "@/lib/kinds";
 import { BUDGETS, searchHref, type SearchQuery } from "@/lib/search";
+import { DateField } from "@/components/DateField";
 
 type Props = { query: SearchQuery; locale: Locale; near?: string; view?: "map" };
 
@@ -289,10 +290,10 @@ function MoveIn({
     >
       <label className="flex flex-col gap-1">
         <span className="text-label">{t(locale, "filters.moveIn")}</span>
-        <input
-          type="date"
+        <DateField
+          locale={locale}
           value={date}
-          onChange={(e) => setDate(e.target.value)}
+          onChange={(v) => setDate(v)}
           className="min-h-11 rounded-control border border-line-input px-3"
         />
       </label>

@@ -21,6 +21,7 @@ import { guestRequestAction, sendCodeAction } from "@/app/login/actions";
 import { GuestChoice, GuestDetails, emptyGuest, type Guest } from "@/components/auth/GuestDetails";
 import { FieldError, TermsField } from "@/components/auth/fields";
 import { roomTypeText } from "@/components/room-text";
+import { DateField } from "@/components/DateField";
 
 type Props = {
   locale: Locale;
@@ -436,13 +437,13 @@ export function RequestForm(p: Props) {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="flex flex-col gap-1">
               <span className="font-medium">{tr("filters.moveIn")}</span>
-              <input
-                type="date"
+              <DateField
+                locale={locale}
                 required
                 min={today}
                 max={max}
                 value={moveIn}
-                onChange={(e) => setMoveIn(e.target.value)}
+                onChange={(v) => setMoveIn(v)}
                 className={input}
               />
             </label>

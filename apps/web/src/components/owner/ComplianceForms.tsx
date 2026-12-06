@@ -7,6 +7,7 @@ import { useState, useTransition } from "react";
 import { ownerOp } from "@/app/owner/actions";
 import { FileUpload } from "@/components/owner/FileUpload";
 import { Alert, btn, input } from "@/components/owner/ui";
+import { DateField } from "@/components/DateField";
 
 export const DOC_TYPES = [
   "police_registration",
@@ -100,22 +101,22 @@ export function DocumentForm({
         </label>
         <label className={lbl}>
           <span className="font-medium">{tr("oc.comp.issued")}</span>
-          <input
-            type="date"
+          <DateField
+            locale={locale}
             required
             max={today}
             value={f.issued_on}
-            onChange={(e) => setF({ ...f, issued_on: e.target.value })}
+            onChange={(v) => setF({ ...f, issued_on: v })}
             className={input}
           />
         </label>
         <label className={lbl}>
           <span className="font-medium">{tr("oc.comp.expires")}</span>
-          <input
-            type="date"
+          <DateField
+            locale={locale}
             min={f.issued_on || undefined}
             value={f.expires_on}
-            onChange={(e) => setF({ ...f, expires_on: e.target.value })}
+            onChange={(v) => setF({ ...f, expires_on: v })}
             className={input}
           />
         </label>

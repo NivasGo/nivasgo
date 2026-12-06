@@ -4,6 +4,7 @@ import { formatPaise, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useRef, useState } from "react";
 import { FileUpload } from "@/components/owner/FileUpload";
 import { btn, input } from "@/components/owner/ui";
+import { DateField } from "@/components/DateField";
 
 export type CategoryOption = { id: string; label: string };
 
@@ -117,8 +118,8 @@ export function BookEntryForm({
       </fieldset>
       <label className="flex flex-col gap-1">
         <span className="font-medium">{t(locale, "book.form.date")}</span>
-        <input
-          type="date"
+        <DateField
+          locale={locale}
           name="entry_date"
           defaultValue={today}
           max={today}

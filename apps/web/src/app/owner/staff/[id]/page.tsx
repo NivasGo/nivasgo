@@ -10,6 +10,7 @@ import { Alert, Card, EmptyState, PageHeader, StatusPill, btn, input } from "@/c
 import { dayText, methodText, todayIst } from "@/lib/book";
 import { getLocale } from "@/lib/locale";
 import { ownerContext } from "@/lib/owner";
+import { DateField } from "@/components/DateField";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -154,8 +155,8 @@ export default async function StaffMemberPage({
             </label>
             <label className="flex flex-col gap-1">
               <span className="font-medium">{t(locale, "book.form.date")}</span>
-              <input
-                type="date"
+              <DateField
+                locale={locale}
                 name="entry_date"
                 max={todayIst()}
                 defaultValue={todayIst()}
