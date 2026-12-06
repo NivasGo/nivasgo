@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2574 to review
+## UI strings (packages/i18n/src/te.ts): 2643 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2583,6 +2583,75 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.book_recurring_not_found` | That recurring expense wasn't found. | ఆ పునరావృత ఖర్చు కనబడలేదు. | |
 | `error.book_bill_not_found` | That bill wasn't found. | ఆ బిల్లు కనబడలేదు. | |
 | `error.book_bill_closed` | This bill was already paid or skipped. | ఈ బిల్లు ఇప్పటికే చెల్లించారు లేదా దాటవేశారు. | |
+| `oc.nav.staff` | Staff | సిబ్బంది | |
+| `staff.title` | Staff | సిబ్బంది | |
+| `staff.help` | The people who work at your properties. Salary and advances go into Income & expenses (Salaries). | మీ ప్రాపర్టీలలో పనిచేసే వారు. జీతం, అడ్వాన్సులు ఆదాయం & ఖర్చులులో (జీతాలు) చేరతాయి. | |
+| `staff.none` | No staff added yet. | ఇంకా సిబ్బందిని జోడించలేదు. | |
+| `staff.add` | Add staff member | సిబ్బందిని జోడించండి | |
+| `staff.name` | Name | పేరు | |
+| `staff.job` | Job | పని | |
+| `staff.job.cook` | Cook | వంటవారు | |
+| `staff.job.cleaner` | Cleaner | శుభ్రత సిబ్బంది | |
+| `staff.job.warden` | Warden | వార్డెన్ | |
+| `staff.job.security` | Security | సెక్యూరిటీ | |
+| `staff.job.other` | Other | ఇతర | |
+| `staff.salary` | Monthly salary (₹) | నెల జీతం (₹) | |
+| `staff.salaryLine` | {amount} per month | నెలకు {amount} | |
+| `staff.joinedOn` | Joined on | చేరిన తేదీ | |
+| `staff.phone` | Mobile number (optional) | మొబైల్ నంబర్ (ఐచ్ఛికం) | |
+| `staff.phoneHelp` | Only you see it. | మీకు మాత్రమే కనిపిస్తుంది. | |
+| `staff.save` | Save | సేవ్ చేయండి | |
+| `staff.left` | Left | పని మానేశారు | |
+| `staff.active` | Works here | ఇక్కడ పనిచేస్తున్నారు | |
+| `staff.markLeft` | Mark as left | పని మానేసినట్లు గుర్తించండి | |
+| `staff.markActive` | Mark as working here | ఇక్కడ పనిచేస్తున్నట్లు గుర్తించండి | |
+| `staff.advanceOut` | Advance to recover: {amount} | తిరిగి రావాల్సిన అడ్వాన్స్: {amount} | |
+| `staff.noAdvance` | No advance to recover | తిరిగి రావాల్సిన అడ్వాన్స్ లేదు | |
+| `staff.lastSalary` | Last salary {date} | చివరి జీతం {date} | |
+| `staff.noSalary` | No salary paid yet | ఇంకా జీతం ఇవ్వలేదు | |
+| `staff.pay.title` | Pay salary or an advance | జీతం లేదా అడ్వాన్స్ ఇవ్వండి | |
+| `staff.pay.kind` | What is it? | ఇది ఏమిటి? | |
+| `staff.kind.salary` | Salary | జీతం | |
+| `staff.kind.advance` | Advance | అడ్వాన్స్ | |
+| `staff.pay.amount` | Amount handed over (₹) | చేతికి ఇచ్చిన మొత్తం (₹) | |
+| `staff.pay.recovered` | Advance held back from this salary (₹) | ఈ జీతం నుండి పట్టుకున్న అడ్వాన్స్ (₹) | |
+| `staff.pay.recoveredHelp` | Up to {amount} is still to recover. | ఇంకా {amount} వరకు తిరిగి రావాలి. | |
+| `staff.pay.save` | Save payment | చెల్లింపు సేవ్ చేయండి | |
+| `staff.pay.done` | Saved as {ref}. | {ref}గా సేవ్ అయింది. | |
+| `staff.payments` | Salary and advances | జీతం మరియు అడ్వాన్సులు | |
+| `staff.payments.none` | Nothing paid yet. | ఇంకా ఏమీ ఇవ్వలేదు. | |
+| `staff.payLine` | {kind} · {date} · {ref} | {kind} · {date} · {ref} | |
+| `staff.recoveredLine` | {amount} of an advance held back | అడ్వాన్స్‌లో {amount} పట్టుకున్నారు | |
+| `staff.edit` | Change details | వివరాలు మార్చండి | |
+| `staff.allProperties` | All properties | అన్ని ప్రాపర్టీలు | |
+| `claims.title` | Expense claims | ఖర్చు క్లెయిమ్‌లు | |
+| `claims.tab` | Claims | క్లెయిమ్‌లు | |
+| `claims.help` | Expenses your team paid out of pocket. Nothing reaches the book until you approve it. | మీ బృందం సొంత డబ్బుతో చేసిన ఖర్చులు. మీరు ఆమోదించే వరకు ఏదీ పుస్తకంలో చేరదు. | |
+| `claims.none` | No expense claims. | ఖర్చు క్లెయిమ్‌లు లేవు. | |
+| `claims.waiting` | {count} waiting for you | {count} మీ కోసం వేచి ఉన్నాయి | |
+| `claims.status.submitted` | Waiting for approval | ఆమోదం కోసం వేచి ఉంది | |
+| `claims.status.approved` | Approved | ఆమోదించారు | |
+| `claims.status.rejected` | Rejected | తిరస్కరించారు | |
+| `claims.by` | By {name} · {date} | {name} · {date} | |
+| `claims.approve` | Approve | ఆమోదించండి | |
+| `claims.paidBack` | Paid back by | తిరిగి ఇచ్చిన విధానం | |
+| `claims.reject` | Reject | తిరస్కరించండి | |
+| `claims.rejectReason` | Why reject it? (at least 5 characters; they will see this) | ఎందుకు తిరస్కరిస్తున్నారు? (కనీసం 5 అక్షరాలు; వారికి కనిపిస్తుంది) | |
+| `claims.approvedAs` | In the book as {ref} | పుస్తకంలో {ref}గా ఉంది | |
+| `claims.rejectedWhy` | Rejected: {reason} | తిరస్కరించారు: {reason} | |
+| `claims.approved` | Approved. It is in the book as {ref}. | ఆమోదించారు. పుస్తకంలో {ref}గా ఉంది. | |
+| `claims.rejectedDone` | Rejected. They will see your reason. | తిరస్కరించారు. మీ కారణం వారికి కనిపిస్తుంది. | |
+| `claims.viewReceipt` | View receipt photo | రసీదు ఫోటో చూడండి | |
+| `claims.submit.title` | Submit expense | ఖర్చు పంపండి | |
+| `claims.submit.help` | Paid for something out of pocket? Send it to the owner with the receipt photo. | సొంత డబ్బుతో ఏదైనా కొన్నారా? రసీదు ఫోటోతో యజమానికి పంపండి. | |
+| `claims.submit.save` | Send to owner | యజమానికి పంపండి | |
+| `claims.submit.sent` | Sent to the owner as {ref}. | {ref}గా యజమానికి పంపాం. | |
+| `claims.mine` | My expenses | నా ఖర్చులు | |
+| `claims.mine.none` | You have not sent any expenses yet. | మీరు ఇంకా ఖర్చులు పంపలేదు. | |
+| `error.staff_member_not_found` | That staff member wasn't found. | ఆ సిబ్బంది కనిపించలేదు. | |
+| `error.staff_recovery_too_large` | That is more than the advance still to recover. | తిరిగి రావాల్సిన అడ్వాన్స్ కంటే ఇది ఎక్కువ. | |
+| `error.expense_claim_not_found` | That expense claim wasn't found. | ఆ ఖర్చు క్లెయిమ్ కనిపించలేదు. | |
+| `error.expense_claim_decided` | That expense claim was already approved or rejected. | ఆ ఖర్చు క్లెయిమ్‌ను ఇప్పటికే ఆమోదించారు లేదా తిరస్కరించారు. | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 14 to review
 
@@ -2603,7 +2672,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 | `booking_no_bed` | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. NivasGo యాప్‌లో వేరే బెడ్ ఎంచుకోండి లేదా తిరస్కరించండి. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 83 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 92 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -2686,6 +2755,15 @@ template approved by Meta. Settle the wording here before registering them.
 | `BOOK_DUE_PUSH_TE` | ఈరోజు ఒక ఖర్చు చెల్లించాలి. చెల్లించినట్లు గుర్తించడానికి ఆదాయం & ఖర్చులు తెరవండి. | |
 | `BOOK_SUMMARY_TE` | {month} కోసం మీ NivasGo సారాంశం: వచ్చింది {income}, ఖర్చు {expenses}, లాభం {profit} (డిపాజిట్లు లెక్కలో లేవు). ఇప్పుడు ఉన్న డిపాజిట్లు: {deposits}. నివేదికలు, డౌన్‌లోడ్‌లు: {link} | |
 | `BOOK_SUMMARY_SUBJECT_TE` | మీ నెలవారీ సారాంశం | |
+| `CLAIM_IN_TE` | {ref}: {property}లో {amount} ఖర్చు మీ ఆమోదం కోసం వేచి ఉంది. ఆమోదించండి లేదా తిరస్కరించండి: {link} | |
+| `CLAIM_IN_SUBJECT_TE` | ఒక ఖర్చు మీ ఆమోదం కోసం వేచి ఉంది | |
+| `CLAIM_IN_PUSH_TE` | ఒక ఖర్చు మీ ఆమోదం కోసం వేచి ఉంది. జవాబు ఇవ్వడానికి ఖర్చు క్లెయిమ్‌లు తెరవండి. | |
+| `CLAIM_OK_TE` | {ref}: మీ {amount} ఖర్చును ఆమోదించారు. {link} | |
+| `CLAIM_OK_SUBJECT_TE` | మీ ఖర్చును ఆమోదించారు | |
+| `CLAIM_OK_PUSH_TE` | మీ ఖర్చును ఆమోదించారు. | |
+| `CLAIM_NO_TE` | {ref}: మీ {amount} ఖర్చును ఆమోదించలేదు. కారణం: {reason}. {link} | |
+| `CLAIM_NO_SUBJECT_TE` | మీ ఖర్చును ఆమోదించలేదు | |
+| `CLAIM_NO_PUSH_TE` | మీ ఖర్చును ఆమోదించలేదు. కారణం చూడటానికి యాప్ తెరవండి. | |
 | `whatsapp.bot_reply` / whatsapp | {text} | |
 | `availability.weekly_check` / whatsapp | {property}: {beds} బెడ్లు ఖాళీగా చూపిస్తున్నాయి. సరైతే 'అవును' అని పంపండి. | |
 | `support.ack` / email_ses | మీ సందేశం మాకు అందింది. మీ టికెట్ నంబర్ {ref}. ఈ ఇమెయిల్‌కే సమాధానం ఇస్తాం; మళ్లీ రాస్తే ఈ నంబర్ చెప్పండి. | |

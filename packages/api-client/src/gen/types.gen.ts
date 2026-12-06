@@ -1636,6 +1636,28 @@ export type BookEntry = {
      */
     bill_id: string | null;
     /**
+     * Claim Ref
+     *
+     * EC- reference when the entry is an approved claim
+     */
+    claim_ref?: string | null;
+    /**
+     * Staff Member
+     *
+     * Salary or advance: who it was paid to
+     */
+    staff_member?: string | null;
+    /**
+     * Staff Kind
+     */
+    staff_kind?: 'salary' | 'advance' | null;
+    /**
+     * Recovered Paise
+     *
+     * Salary: the part of an advance held back
+     */
+    recovered_paise?: number;
+    /**
      * Reverses Ref
      */
     reverses_ref: string | null;
@@ -2223,6 +2245,80 @@ export type CitySummary = {
      * Available Beds
      */
     available_beds: number;
+};
+
+/**
+ * ClaimApproveIn
+ */
+export type ClaimApproveIn = {
+    /**
+     * Method
+     *
+     * How the owner paid the person back
+     */
+    method?: 'cash' | 'upi' | 'bank' | 'card';
+};
+
+/**
+ * ClaimCategory
+ */
+export type ClaimCategory = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Key
+     */
+    key: string | null;
+    /**
+     * Name
+     */
+    name: string | null;
+};
+
+/**
+ * ClaimIn
+ */
+export type ClaimIn = {
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Category Id
+     */
+    category_id: string;
+    /**
+     * Spent On
+     */
+    spent_on?: string | null;
+    /**
+     * Vendor
+     */
+    vendor?: string | null;
+    /**
+     * Note
+     */
+    note?: string | null;
+    /**
+     * Receipt Upload Id
+     */
+    receipt_upload_id?: string | null;
+};
+
+/**
+ * ClaimRejectIn
+ */
+export type ClaimRejectIn = {
+    /**
+     * Reason
+     */
+    reason: string;
 };
 
 /**
@@ -2853,6 +2949,92 @@ export type ErasureIn = {
      * Optional, in your own words
      */
     reason?: string | null;
+};
+
+/**
+ * ExpenseClaim
+ */
+export type ExpenseClaim = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Ref
+     */
+    ref: string;
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Property
+     */
+    property: string;
+    /**
+     * Submitted By
+     */
+    submitted_by: string | null;
+    /**
+     * Mine
+     */
+    mine: boolean;
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Category Id
+     */
+    category_id: string;
+    /**
+     * Category Key
+     */
+    category_key: string | null;
+    /**
+     * Category Name
+     */
+    category_name: string | null;
+    /**
+     * Spent On
+     */
+    spent_on: string;
+    /**
+     * Vendor
+     */
+    vendor: string | null;
+    /**
+     * Note
+     */
+    note: string | null;
+    /**
+     * Receipt Upload Id
+     */
+    receipt_upload_id: string | null;
+    /**
+     * Status
+     */
+    status: 'submitted' | 'approved' | 'rejected';
+    /**
+     * Reason
+     */
+    reason: string | null;
+    /**
+     * Decided By
+     */
+    decided_by: string | null;
+    /**
+     * Decided At
+     */
+    decided_at: string | null;
+    /**
+     * Entry Ref
+     */
+    entry_ref: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
 };
 
 /**
@@ -9038,6 +9220,250 @@ export type SmsUsage = {
 };
 
 /**
+ * StaffDetail
+ */
+export type StaffDetail = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Property
+     */
+    property: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Job
+     */
+    job: 'cook' | 'cleaner' | 'warden' | 'security' | 'other';
+    /**
+     * Salary Paise
+     */
+    salary_paise: number;
+    /**
+     * Joined On
+     */
+    joined_on: string;
+    /**
+     * Phone
+     *
+     * Shown only to the owner
+     */
+    phone: string | null;
+    /**
+     * Active
+     */
+    active: boolean;
+    /**
+     * Advances Outstanding Paise
+     *
+     * Advances given minus what salaries recovered
+     */
+    advances_outstanding_paise: number;
+    /**
+     * Last Salary On
+     */
+    last_salary_on: string | null;
+    /**
+     * Payments
+     */
+    payments: Array<StaffPayment>;
+};
+
+/**
+ * StaffIn
+ */
+export type StaffIn = {
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Job
+     */
+    job: 'cook' | 'cleaner' | 'warden' | 'security' | 'other';
+    /**
+     * Salary Paise
+     */
+    salary_paise: number;
+    /**
+     * Joined On
+     */
+    joined_on: string;
+    /**
+     * Phone
+     */
+    phone?: string | null;
+};
+
+/**
+ * StaffMember
+ */
+export type StaffMember = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Property
+     */
+    property: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Job
+     */
+    job: 'cook' | 'cleaner' | 'warden' | 'security' | 'other';
+    /**
+     * Salary Paise
+     */
+    salary_paise: number;
+    /**
+     * Joined On
+     */
+    joined_on: string;
+    /**
+     * Phone
+     *
+     * Shown only to the owner
+     */
+    phone: string | null;
+    /**
+     * Active
+     */
+    active: boolean;
+    /**
+     * Advances Outstanding Paise
+     *
+     * Advances given minus what salaries recovered
+     */
+    advances_outstanding_paise: number;
+    /**
+     * Last Salary On
+     */
+    last_salary_on: string | null;
+};
+
+/**
+ * StaffPayIn
+ */
+export type StaffPayIn = {
+    /**
+     * Kind
+     */
+    kind: 'salary' | 'advance';
+    /**
+     * Amount Paise
+     *
+     * What was handed over (salary: after any recovery)
+     */
+    amount_paise: number;
+    /**
+     * Recovered Paise
+     *
+     * Salary only: the part of an advance held back from this salary
+     */
+    recovered_paise?: number;
+    /**
+     * Method
+     */
+    method?: 'cash' | 'upi' | 'bank' | 'card';
+    /**
+     * Entry Date
+     */
+    entry_date?: string | null;
+    /**
+     * Note
+     */
+    note?: string | null;
+};
+
+/**
+ * StaffPayment
+ */
+export type StaffPayment = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Ref
+     */
+    ref: string;
+    /**
+     * Kind
+     */
+    kind: 'salary' | 'advance';
+    /**
+     * Entry Date
+     */
+    entry_date: string;
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Recovered Paise
+     */
+    recovered_paise: number;
+    /**
+     * Method
+     */
+    method: string;
+    /**
+     * Note
+     */
+    note: string | null;
+    /**
+     * Reversed
+     */
+    reversed: boolean;
+};
+
+/**
+ * StaffUpdateIn
+ */
+export type StaffUpdateIn = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Job
+     */
+    job: 'cook' | 'cleaner' | 'warden' | 'security' | 'other';
+    /**
+     * Salary Paise
+     */
+    salary_paise: number;
+    /**
+     * Phone
+     */
+    phone?: string | null;
+    /**
+     * Active
+     */
+    active: boolean;
+};
+
+/**
  * Statement
  */
 export type Statement = {
@@ -9933,7 +10359,7 @@ export type UploadIn = {
     /**
      * Purpose
      */
-    purpose: 'listing_photo' | 'compliance_doc' | 'id_document' | 'cctv_photo' | 'review_photo' | 'deduction_photo' | 'receipt_photo';
+    purpose: 'listing_photo' | 'compliance_doc' | 'id_document' | 'cctv_photo' | 'review_photo' | 'deduction_photo' | 'receipt_photo' | 'claim_photo';
     /**
      * Content Type
      *
@@ -9977,7 +10403,7 @@ export type UploadResult = {
     /**
      * Purpose
      */
-    purpose: 'listing_photo' | 'compliance_doc' | 'id_document' | 'cctv_photo' | 'review_photo' | 'deduction_photo' | 'receipt_photo';
+    purpose: 'listing_photo' | 'compliance_doc' | 'id_document' | 'cctv_photo' | 'review_photo' | 'deduction_photo' | 'receipt_photo' | 'claim_photo';
     /**
      * Status
      */
@@ -25664,6 +26090,631 @@ export type BookExportPdfResponses = {
 };
 
 export type BookExportPdfResponse = BookExportPdfResponses[keyof BookExportPdfResponses];
+
+export type ListStaffData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Property Id
+         */
+        property_id?: string | null;
+    };
+    url: '/v1/staff';
+};
+
+export type ListStaffErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListStaffError = ListStaffErrors[keyof ListStaffErrors];
+
+export type ListStaffResponses = {
+    /**
+     * Response List Staff
+     *
+     * Successful Response
+     */
+    200: Array<StaffMember>;
+};
+
+export type ListStaffResponse = ListStaffResponses[keyof ListStaffResponses];
+
+export type AddStaffMemberData = {
+    body: StaffIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/staff';
+};
+
+export type AddStaffMemberErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AddStaffMemberError = AddStaffMemberErrors[keyof AddStaffMemberErrors];
+
+export type AddStaffMemberResponses = {
+    /**
+     * Successful Response
+     */
+    201: StaffMember;
+};
+
+export type AddStaffMemberResponse = AddStaffMemberResponses[keyof AddStaffMemberResponses];
+
+export type GetStaffMemberData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Staff Member Id
+         */
+        staff_member_id: string;
+    };
+    query?: never;
+    url: '/v1/staff/{staff_member_id}';
+};
+
+export type GetStaffMemberErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type GetStaffMemberError = GetStaffMemberErrors[keyof GetStaffMemberErrors];
+
+export type GetStaffMemberResponses = {
+    /**
+     * Successful Response
+     */
+    200: StaffDetail;
+};
+
+export type GetStaffMemberResponse = GetStaffMemberResponses[keyof GetStaffMemberResponses];
+
+export type UpdateStaffMemberData = {
+    body: StaffUpdateIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Staff Member Id
+         */
+        staff_member_id: string;
+    };
+    query?: never;
+    url: '/v1/staff/{staff_member_id}';
+};
+
+export type UpdateStaffMemberErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type UpdateStaffMemberError = UpdateStaffMemberErrors[keyof UpdateStaffMemberErrors];
+
+export type UpdateStaffMemberResponses = {
+    /**
+     * Successful Response
+     */
+    200: StaffMember;
+};
+
+export type UpdateStaffMemberResponse = UpdateStaffMemberResponses[keyof UpdateStaffMemberResponses];
+
+export type PayStaffMemberData = {
+    body: StaffPayIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Staff Member Id
+         */
+        staff_member_id: string;
+    };
+    query?: never;
+    url: '/v1/staff/{staff_member_id}/payments';
+};
+
+export type PayStaffMemberErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type PayStaffMemberError = PayStaffMemberErrors[keyof PayStaffMemberErrors];
+
+export type PayStaffMemberResponses = {
+    /**
+     * Successful Response
+     */
+    201: StaffPayment;
+};
+
+export type PayStaffMemberResponse = PayStaffMemberResponses[keyof PayStaffMemberResponses];
+
+export type ListClaimCategoriesData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/expense-claims/categories';
+};
+
+export type ListClaimCategoriesErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListClaimCategoriesError = ListClaimCategoriesErrors[keyof ListClaimCategoriesErrors];
+
+export type ListClaimCategoriesResponses = {
+    /**
+     * Response List Claim Categories
+     *
+     * Successful Response
+     */
+    200: Array<ClaimCategory>;
+};
+
+export type ListClaimCategoriesResponse = ListClaimCategoriesResponses[keyof ListClaimCategoriesResponses];
+
+export type ListExpenseClaimsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Status
+         */
+        status?: 'submitted' | 'approved' | 'rejected' | 'all';
+        /**
+         * Property Id
+         */
+        property_id?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/expense-claims';
+};
+
+export type ListExpenseClaimsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListExpenseClaimsError = ListExpenseClaimsErrors[keyof ListExpenseClaimsErrors];
+
+export type ListExpenseClaimsResponses = {
+    /**
+     * Response List Expense Claims
+     *
+     * Successful Response
+     */
+    200: Array<ExpenseClaim>;
+};
+
+export type ListExpenseClaimsResponse = ListExpenseClaimsResponses[keyof ListExpenseClaimsResponses];
+
+export type SubmitExpenseClaimData = {
+    body: ClaimIn;
+    headers?: {
+        /**
+         * Idempotency-Key
+         *
+         * A UUID per action; a repeat with the same key returns the first response (7 days)
+         */
+        'Idempotency-Key'?: string | null;
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/expense-claims';
+};
+
+export type SubmitExpenseClaimErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SubmitExpenseClaimError = SubmitExpenseClaimErrors[keyof SubmitExpenseClaimErrors];
+
+export type SubmitExpenseClaimResponses = {
+    /**
+     * Successful Response
+     */
+    201: ExpenseClaim;
+};
+
+export type SubmitExpenseClaimResponse = SubmitExpenseClaimResponses[keyof SubmitExpenseClaimResponses];
+
+export type ApproveExpenseClaimData = {
+    body: ClaimApproveIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Claim Id
+         */
+        claim_id: string;
+    };
+    query?: never;
+    url: '/v1/expense-claims/{claim_id}/approve';
+};
+
+export type ApproveExpenseClaimErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ApproveExpenseClaimError = ApproveExpenseClaimErrors[keyof ApproveExpenseClaimErrors];
+
+export type ApproveExpenseClaimResponses = {
+    /**
+     * Successful Response
+     */
+    200: ExpenseClaim;
+};
+
+export type ApproveExpenseClaimResponse = ApproveExpenseClaimResponses[keyof ApproveExpenseClaimResponses];
+
+export type RejectExpenseClaimData = {
+    body: ClaimRejectIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Claim Id
+         */
+        claim_id: string;
+    };
+    query?: never;
+    url: '/v1/expense-claims/{claim_id}/reject';
+};
+
+export type RejectExpenseClaimErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RejectExpenseClaimError = RejectExpenseClaimErrors[keyof RejectExpenseClaimErrors];
+
+export type RejectExpenseClaimResponses = {
+    /**
+     * Successful Response
+     */
+    200: ExpenseClaim;
+};
+
+export type RejectExpenseClaimResponse = RejectExpenseClaimResponses[keyof RejectExpenseClaimResponses];
 
 export type HealthData = {
     body?: never;

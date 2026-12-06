@@ -628,6 +628,43 @@ for _lang, _due, _due_subj, _push, _sum, _sum_subj in (
                     ("month", "income", "expenses", "profit", "deposits", "link"), subject=f"NivasGo: {_sum_subj}"),
     ]
 
+# Expense claims (docs/adr/0032 §2, §7): to the owner when one arrives, to the submitter when it is answered.
+# Push and email (verified address) only; never SMS.
+CLAIM_IN_EN = "{ref}: an expense of {amount} at {property} is waiting for your approval. Approve or reject it: {link}"
+CLAIM_IN_TE = "{ref}: {property}లో {amount} ఖర్చు మీ ఆమోదం కోసం వేచి ఉంది. ఆమోదించండి లేదా తిరస్కరించండి: {link}"
+CLAIM_IN_SUBJECT_EN = "An expense is waiting for your approval"
+CLAIM_IN_SUBJECT_TE = "ఒక ఖర్చు మీ ఆమోదం కోసం వేచి ఉంది"
+CLAIM_IN_PUSH_EN = "An expense is waiting for your approval. Open Expense claims to answer it."
+CLAIM_IN_PUSH_TE = "ఒక ఖర్చు మీ ఆమోదం కోసం వేచి ఉంది. జవాబు ఇవ్వడానికి ఖర్చు క్లెయిమ్‌లు తెరవండి."
+CLAIM_OK_EN = "{ref}: your expense of {amount} was approved. {link}"
+CLAIM_OK_TE = "{ref}: మీ {amount} ఖర్చును ఆమోదించారు. {link}"
+CLAIM_OK_SUBJECT_EN = "Your expense was approved"
+CLAIM_OK_SUBJECT_TE = "మీ ఖర్చును ఆమోదించారు"
+CLAIM_OK_PUSH_EN = "Your expense was approved."
+CLAIM_OK_PUSH_TE = "మీ ఖర్చును ఆమోదించారు."
+CLAIM_NO_EN = "{ref}: your expense of {amount} was not approved. Reason: {reason}. {link}"
+CLAIM_NO_TE = "{ref}: మీ {amount} ఖర్చును ఆమోదించలేదు. కారణం: {reason}. {link}"
+CLAIM_NO_SUBJECT_EN = "Your expense was not approved"
+CLAIM_NO_SUBJECT_TE = "మీ ఖర్చును ఆమోదించలేదు"
+CLAIM_NO_PUSH_EN = "Your expense was not approved. Open the app to see why."
+CLAIM_NO_PUSH_TE = "మీ ఖర్చును ఆమోదించలేదు. కారణం చూడటానికి యాప్ తెరవండి."
+for _lang, _in, _in_s, _in_p, _ok, _ok_s, _ok_p, _no, _no_s, _no_p in (
+        ("en", CLAIM_IN_EN, CLAIM_IN_SUBJECT_EN, CLAIM_IN_PUSH_EN, CLAIM_OK_EN, CLAIM_OK_SUBJECT_EN, CLAIM_OK_PUSH_EN,
+         CLAIM_NO_EN, CLAIM_NO_SUBJECT_EN, CLAIM_NO_PUSH_EN),
+        ("te", CLAIM_IN_TE, CLAIM_IN_SUBJECT_TE, CLAIM_IN_PUSH_TE, CLAIM_OK_TE, CLAIM_OK_SUBJECT_TE, CLAIM_OK_PUSH_TE,
+         CLAIM_NO_TE, CLAIM_NO_SUBJECT_TE, CLAIM_NO_PUSH_TE)):
+    CATALOG += [
+        TemplateDef("expense.claim_submitted", "email_ses", _lang, _in, "payments",
+                    ("ref", "amount", "property", "link"), subject=f"NivasGo: {_in_s}"),
+        TemplateDef("expense.claim_submitted", "push_expo", _lang, _in_p, "payments", ("link",), subject=PUSH_TITLE),
+        TemplateDef("expense.claim_approved", "email_ses", _lang, _ok, "payments", ("ref", "amount", "link"),
+                    subject=f"NivasGo: {_ok_s}"),
+        TemplateDef("expense.claim_approved", "push_expo", _lang, _ok_p, "payments", ("link",), subject=PUSH_TITLE),
+        TemplateDef("expense.claim_rejected", "email_ses", _lang, _no, "payments", ("ref", "amount", "reason", "link"),
+                    subject=f"NivasGo: {_no_s}"),
+        TemplateDef("expense.claim_rejected", "push_expo", _lang, _no_p, "payments", ("link",), subject=PUSH_TITLE),
+    ]
+
 
 def _overrides() -> dict[str, str]:
     raw = os.getenv("NOTIFICATION_PROVIDER_IDS", "")
