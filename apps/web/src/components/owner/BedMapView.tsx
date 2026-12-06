@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { ownerOp } from "@/app/owner/actions";
 import { btn, input } from "@/components/owner/ui";
+import { DateField } from "@/components/DateField";
 
 type Bed = BedMap["rooms"][number]["beds"][number];
 const STATUS_KEY: Record<Bed["status"], MessageKey> = {
@@ -214,11 +215,11 @@ export function BedMapView({
                         >
                           <label className="flex flex-1 flex-col gap-1 text-small">
                             {tr("oc.notice.date")}
-                            <input
-                              type="date"
+                            <DateField
+                              locale={locale}
                               required
                               value={noticeDate}
-                              onChange={(e) => setNoticeDate(e.target.value)}
+                              onChange={(v) => setNoticeDate(v)}
                               className={input}
                             />
                           </label>

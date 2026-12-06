@@ -4,7 +4,14 @@ import {
   settlementStatementPdf,
   type ResidentDetail,
 } from "@nivasgo/api-client";
-import { errorMessage, formatDate, formatPaise, type MessageKey } from "@nivasgo/i18n";
+import {
+  errorMessage,
+  formatDate,
+  formatPaise,
+  maskNumericDate,
+  parseNumericDate,
+  type MessageKey,
+} from "@nivasgo/i18n";
 import { File, Paths } from "expo-file-system";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import * as Sharing from "expo-sharing";
@@ -20,7 +27,6 @@ import { Button, Chip, StateView, Txt } from "@/ui";
 
 const POLICE: PoliceStatus[] = ["not_started", "submitted", "verified", "rejected"];
 const UUID = /^[0-9a-f-]{36}$/i;
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
  * One resident (owner and warden only). Opening it is recorded in the activity log by the API. Police
@@ -98,11 +104,10 @@ export default function ResidentScreen() {
   };
 
   const saveNotice = async () => {
-    if (!ISO.test(notice)) return setMsg(errorMessage(locale, "validation_failed"));
-    const r = await run(
-      { kind: "notice", stayId, date: notice },
-      `${tr("oc.action.notice")} · ${label}`,
-    );
+    // Typed as DD/MM/YYYY (en-IN); the API gets ISO (follow-up 9).
+    const date = parseNumericDate(notice);
+    if (!date) return setMsg(tr("date.invalid"));
+    const r = await run({ kind: "notice", stayId, date }, `${tr("oc.action.notice")} · ${label}`);
     say(r, tr("app.saved"));
     if (r.status === "sent") load();
   };
@@ -300,8 +305,9 @@ export default function ResidentScreen() {
                   <Field
                     label={tr("oc.notice.date")}
                     value={notice}
-                    onChange={setNotice}
-                    placeholder="2026-12-31"
+                    onChange={(v) => setNotice(maskNumericDate(v))}
+                    keyboardType="number-pad"
+                    placeholder={tr("date.placeholder")}
                     help={tr("app.dateHelp")}
                     maxLength={10}
                   />
