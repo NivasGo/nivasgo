@@ -121,7 +121,7 @@ def test_owner_links_a_staff_member_to_a_warden_or_staff_login(client, db, world
         with db.transaction():
             db.execute("UPDATE staff_members SET user_id = %s WHERE id = %s", (world["owner"]["id"], m["id"]))
     details = [d[0] for d in db.execute("SELECT detail FROM audit_log WHERE action = 'staff.update' "
-                                        "ORDER BY created_at").fetchall()]
+                                        "ORDER BY at").fetchall()]
     assert [d.get("login_user_id") for d in details] == [None, str(world["warden"]["id"]), None]
     assert ["login_user_id" in d for d in details] == [False, True, True]
 
