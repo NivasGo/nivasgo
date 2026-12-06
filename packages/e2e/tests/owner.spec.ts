@@ -115,11 +115,14 @@ test("rooms, move-in with the resident's consent code, then move-out with a dedu
   await page.getByLabel(en("oc.mi.address")).fill("4-12, Main Road, Guntur");
   await page.getByLabel(en("oc.mi.emergencyName")).fill("Lakshmi");
   await page.getByLabel(en("oc.mi.emergencyPhone")).fill("9876543210");
+  // The deposit starts as the room's (one month's rent here), so "Deposit received now" never records ₹0.
+  await expect(page.getByLabel(en("oc.mi.deposit"))).toHaveValue("9000");
   await shot(page, "move-in");
   await page.getByRole("button", { name: en("oc.mi.submit") }).click();
   await expect(page).toHaveURL(/\/owner\/residents\?stay=/);
+  const residentUrl = page.url();
   await expect(page.getByText(en("oc.res.logged"))).toBeVisible();
-  await expect(page.getByText("XXXX-XXXX-4321")).toBeVisible();
+  await expect(page.getByText(`${en("id.aadhaar")} · XXXX-XXXX-4321`)).toBeVisible();
 
   // Move-out: a deduction with its reason, the rest refunded.
   await page.getByRole("link", { name: en("oc.action.moveOut") }).click();
@@ -131,6 +134,22 @@ test("rooms, move-in with the resident's consent code, then move-out with a dedu
   await shot(page, "move-out");
   await page.getByRole("button", { name: en("oc.mo.submit") }).click();
   await expect(page).toHaveURL(/\/owner\/beds\?moved_out=1/);
+
+  // The resident's panel now shows the final settlement and its statement.
+  await page.goto(residentUrl);
+  const settlement = page.getByRole("region", { name: en("oc.set.title") });
+  await expect(
+    settlement.getByText(en("oc.set.deduction", { reason: "Broken cupboard lock" })),
+  ).toBeVisible();
+  await expect(settlement.getByText("− ₹500")).toBeVisible();
+  await expect(settlement.getByText("₹8,500")).toBeVisible();
+  await expect(settlement.getByText(en("oc.mo.balanced"))).toBeVisible();
+  await shot(page, "settlement");
+  const [statement] = await Promise.all([
+    page.waitForEvent("download"),
+    settlement.getByRole("link", { name: en("oc.set.download") }).click(),
+  ]);
+  expect(statement.suggestedFilename()).toMatch(/^settlement-MI-.*\.pdf$/);
 });
 
 test("one tap says beds are up to date; the listing editor lists transit points to confirm or hide", async ({

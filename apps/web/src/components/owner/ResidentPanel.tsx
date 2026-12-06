@@ -18,6 +18,80 @@ import { btn } from "@/components/owner/ui";
 
 const KINDS = ["aadhaar_masked", "passport", "voter_id", "driving_licence", "pan"] as const;
 
+/** The label of a resident's ID type (en/te), never the raw value ("aadhaar"). */
+export function idTypeKey(idType: string): MessageKey {
+  return (idType === "aadhaar" ? "id.aadhaar" : `doc.${idType}`) as MessageKey;
+}
+
+/** After move-out: the final settlement from the API (one place adds it up) and its statement PDF. */
+function Settlement({
+  s,
+  stayId,
+  locale,
+}: {
+  s: NonNullable<ResidentDetail["settlement"]>;
+  stayId: string;
+  locale: Locale;
+}) {
+  const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
+  const line = (label: string, value: string, tone = "") => (
+    <div className="flex items-baseline justify-between gap-3">
+      <dt className="min-w-0 break-words">{label}</dt>
+      <dd className={`shrink-0 tabular-nums ${tone}`}>{value}</dd>
+    </div>
+  );
+  const refundLabel = s.refund_method
+    ? `${tr("oc.set.refund")} · ${tr(`method.${s.refund_method}` as MessageKey)}`
+    : tr("oc.set.refund");
+  return (
+    <section
+      aria-labelledby={`settlement-${stayId}`}
+      className="flex flex-col gap-3 rounded-card border border-line bg-surface-subtle p-4"
+    >
+      <h2 id={`settlement-${stayId}`} className="type-h3">
+        {tr("oc.set.title")}
+      </h2>
+      <dl className="flex flex-col gap-2">
+        {line(tr("oc.set.rentCharged"), formatPaise(s.rent_charged_paise))}
+        {line(tr("oc.set.rentPaid"), formatPaise(s.rent_paid_paise))}
+        {line(
+          tr("pendingRent"),
+          formatPaise(s.pending_rent_paise),
+          s.pending_rent_paise > 0 ? "font-semibold text-danger" : "font-semibold",
+        )}
+      </dl>
+      <p className="text-small text-ink-muted">
+        {s.pending_rent_paise > 0 ? tr("oc.set.pendingNote") : tr("oc.set.rentSettled")}
+      </p>
+      <dl className="flex flex-col gap-2 border-t border-line pt-3">
+        {line(tr("oc.mo.held"), formatPaise(s.deposit_held_paise))}
+        {s.deductions.length === 0
+          ? line(tr("oc.set.noDeductions"), formatPaise(0))
+          : s.deductions.map((d, i) => (
+              <div key={i}>
+                {line(
+                  tr("oc.set.deduction", { reason: d.reason }),
+                  `− ${formatPaise(d.amount_paise)}`,
+                )}
+              </div>
+            ))}
+        {line(refundLabel, formatPaise(s.refund_paise), "font-semibold")}
+      </dl>
+      <p className={`text-small ${s.balanced ? "text-available" : "text-danger"}`}>
+        {s.balanced ? tr("oc.mo.balanced") : tr("oc.set.unbalanced")}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <a className={btn.secondary} href={`/owner/documents/settlement/${stayId}?language=en`}>
+          {tr("oc.set.download")}
+        </a>
+        <a className={btn.secondary} href={`/owner/documents/settlement/${stayId}?language=te`}>
+          {tr("oc.set.downloadTe")}
+        </a>
+      </div>
+    </section>
+  );
+}
+
 /** Resident record (reads are audited by the API), police verification, masked ID upload. */
 export function ResidentPanel({ d, locale }: { d: ResidentDetail; locale: Locale }) {
   const router = useRouter();
@@ -43,15 +117,20 @@ export function ResidentPanel({ d, locale }: { d: ResidentDetail; locale: Locale
         <b className="text-lead">{r.full_name}</b>
         <div className="text-small text-ink-muted">
           {tr("oc.room", { label: `${r.room_label} ${r.bed_label}` })} · {tr("moveIn")}{" "}
-          {formatDayMonth(r.move_in_date)} · <span className="tabular-nums">{r.stay_ref}</span>
+          {formatDayMonth(r.move_in_date)}
+          {r.move_out_date &&
+            ` · ${tr("oc.set.movedOut", { date: formatDayMonth(r.move_out_date) })}`}{" "}
+          · <span className="tabular-nums">{r.stay_ref}</span>
         </div>
       </div>
+      {d.settlement && <Settlement s={d.settlement} stayId={r.stay_id} locale={locale} />}
       <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {row(tr("oc.col.phone"), r.phone)}
         {row(tr("oc.col.rent"), formatPaise(r.rent_paise))}
-        {row(tr("pendingRent"), formatPaise(r.pending_rent_paise))}
-        {row(tr("oc.col.deposit"), formatPaise(r.deposit_held_paise))}
-        {row(tr("oc.res.id"), `${d.id_type} · ${d.id_masked}`)}
+        {/* After move-out these live in the settlement above (a ₹0 "deposit held" would mislead). */}
+        {!d.settlement && row(tr("pendingRent"), formatPaise(r.pending_rent_paise))}
+        {!d.settlement && row(tr("oc.col.deposit"), formatPaise(r.deposit_held_paise))}
+        {row(tr("oc.res.id"), `${tr(idTypeKey(d.id_type))} · ${d.id_masked}`)}
         {row(tr("oc.res.address"), d.permanent_address)}
         {row(
           tr("oc.res.work"),

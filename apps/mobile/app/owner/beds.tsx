@@ -116,7 +116,10 @@ export default function OwnerBeds() {
                   <Button
                     label={tr("oc.action.moveIn")}
                     onPress={() =>
-                      router.push({ pathname: "/owner/move-in", params: { bedId: b.bed_id } })
+                      router.push({
+                        pathname: "/owner/move-in",
+                        params: { bedId: b.bed_id, deposit: String(room.deposit_paise / 100) },
+                      })
                     }
                   />
                 )}

@@ -1,6 +1,13 @@
-import { createPaymentLink, residentDetail, type ResidentDetail } from "@nivasgo/api-client";
+import {
+  createPaymentLink,
+  residentDetail,
+  settlementStatementPdf,
+  type ResidentDetail,
+} from "@nivasgo/api-client";
 import { errorMessage, formatDate, formatPaise, type MessageKey } from "@nivasgo/i18n";
+import { File, Paths } from "expo-file-system";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import * as Sharing from "expo-sharing";
 import { useCallback, useState } from "react";
 import { View } from "react-native";
 import { useLocale } from "@/locale";
@@ -62,6 +69,34 @@ export default function ResidentScreen() {
     if (r.status === "sent") load();
   };
 
+  // The settlement statement PDF goes through the phone's share sheet, then is deleted from the app's storage.
+  const statementPdf = async (language: "en" | "te") => {
+    setBusy(true);
+    const r = await withAuth((client) =>
+      settlementStatementPdf({
+        client,
+        path: { stay_id: stayId },
+        query: { language },
+        parseAs: "arrayBuffer",
+      }),
+    );
+    setBusy(false);
+    if (!r?.data)
+      return setMsg(
+        errorMessage(locale, (r?.error as { code?: string } | undefined)?.code ?? "network_error"),
+      );
+    const file = new File(Paths.cache, `settlement-${res?.stay_ref ?? "statement"}.pdf`);
+    try {
+      await file.write(new Uint8Array(r.data as unknown as ArrayBuffer));
+      await Sharing.shareAsync(file.uri, {
+        mimeType: "application/pdf",
+        dialogTitle: tr("oc.set.download"),
+      });
+    } finally {
+      if (file.exists) file.delete();
+    }
+  };
+
   const saveNotice = async () => {
     if (!ISO.test(notice)) return setMsg(errorMessage(locale, "validation_failed"));
     const r = await run(
@@ -111,21 +146,86 @@ export default function ResidentScreen() {
               {tr("oc.col.phone")}: {res.phone}
             </Txt>
             <Txt>
-              {tr("oc.col.rent")}: {formatPaise(res.rent_paise)} · {tr("oc.col.deposit")}:{" "}
-              {formatPaise(res.deposit_held_paise)}
+              {tr("oc.col.rent")}: {formatPaise(res.rent_paise)}
+              {/* After move-out the deposit is in the settlement below (a ₹0 "held" would mislead). */}
+              {!d.settlement &&
+                ` · ${tr("oc.col.deposit")}: ${formatPaise(res.deposit_held_paise)}`}
             </Txt>
-            {res.pending_rent_paise > 0 && (
+            {!d.settlement && res.pending_rent_paise > 0 && (
               <Txt tone="warn">
                 {tr("oc.rentDue")}: {formatPaise(res.pending_rent_paise)}
               </Txt>
             )}
             <Txt size="small" tone="secondary">
               {tr("moveIn")} {formatDate(new Date(res.move_in_date))} · {res.stay_ref}
-              {res.expected_move_out_date
+              {res.expected_move_out_date && !res.move_out_date
                 ? ` · ${tr("oc.notice.date")}: ${formatDate(new Date(res.expected_move_out_date))}`
+                : ""}
+              {res.move_out_date
+                ? ` · ${tr("oc.set.movedOut", { date: formatDate(new Date(res.move_out_date)) })}`
                 : ""}
             </Txt>
           </View>
+
+          {d.settlement && (
+            <View style={s.card}>
+              <Txt weight="semibold">{tr("oc.set.title")}</Txt>
+              <Line
+                label={tr("oc.set.rentCharged")}
+                value={formatPaise(d.settlement.rent_charged_paise)}
+              />
+              <Line
+                label={tr("oc.set.rentPaid")}
+                value={formatPaise(d.settlement.rent_paid_paise)}
+              />
+              <Line
+                label={tr("pendingRent")}
+                value={formatPaise(d.settlement.pending_rent_paise)}
+                tone={d.settlement.pending_rent_paise > 0 ? "warn" : undefined}
+              />
+              <Txt size="small" tone="secondary">
+                {d.settlement.pending_rent_paise > 0
+                  ? tr("oc.set.pendingNote")
+                  : tr("oc.set.rentSettled")}
+              </Txt>
+              <Line label={tr("oc.mo.held")} value={formatPaise(d.settlement.deposit_held_paise)} />
+              {d.settlement.deductions.length === 0 ? (
+                <Line label={tr("oc.set.noDeductions")} value={formatPaise(0)} />
+              ) : (
+                d.settlement.deductions.map((x, i) => (
+                  <Line
+                    key={i}
+                    label={tr("oc.set.deduction", { reason: x.reason })}
+                    value={`− ${formatPaise(x.amount_paise)}`}
+                  />
+                ))
+              )}
+              <Line
+                label={
+                  d.settlement.refund_method
+                    ? `${tr("oc.set.refund")} · ${tr(`method.${d.settlement.refund_method}` as MessageKey)}`
+                    : tr("oc.set.refund")
+                }
+                value={formatPaise(d.settlement.refund_paise)}
+                strong
+              />
+              <Txt size="small" tone={d.settlement.balanced ? "secondary" : "warn"}>
+                {d.settlement.balanced ? tr("oc.mo.balanced") : tr("oc.set.unbalanced")}
+              </Txt>
+              <Button
+                label={tr("oc.set.download")}
+                onPress={() => void statementPdf("en")}
+                kind="secondary"
+                disabled={busy}
+              />
+              <Button
+                label={tr("oc.set.downloadTe")}
+                onPress={() => void statementPdf("te")}
+                kind="secondary"
+                disabled={busy}
+              />
+            </View>
+          )}
 
           <View style={s.card}>
             <Txt weight="semibold">{tr("oc.col.police")}</Txt>
@@ -141,7 +241,7 @@ export default function ResidentScreen() {
             </View>
           </View>
 
-          {res.pending_rent_paise > 0 && (
+          {res.pending_rent_paise > 0 && !res.move_out_date && (
             <View style={s.card}>
               <Txt weight="semibold">{tr("oc.pay.record")}</Txt>
               {paying ? (
@@ -214,5 +314,31 @@ export default function ResidentScreen() {
         </>
       )}
     </Screen>
+  );
+}
+
+/** One settlement line: label on the left, amount on the right (wraps under it on narrow phones). */
+function Line({
+  label,
+  value,
+  tone,
+  strong,
+}: {
+  label: string;
+  value: string;
+  tone?: "warn";
+  strong?: boolean;
+}) {
+  return (
+    <View
+      style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 8 }}
+    >
+      <Txt tone={tone} weight={strong ? "semibold" : undefined} style={{ flexShrink: 1 }}>
+        {label}
+      </Txt>
+      <Txt tone={tone} weight={strong ? "semibold" : undefined}>
+        {value}
+      </Txt>
+    </View>
   );
 }

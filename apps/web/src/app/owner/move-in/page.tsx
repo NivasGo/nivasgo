@@ -39,7 +39,7 @@ export default async function MoveInPage({
           bedId: b.bed_id,
           label: t(locale, "oc.room", { label: `${room.label} ${b.label}` }),
           rentPaise: room.monthly_rent_paise,
-          depositPaise: room.monthly_rent_paise,
+          depositPaise: room.deposit_paise,
         });
       }
     }
@@ -52,10 +52,13 @@ export default async function MoveInPage({
       bedLabel: r.bed
         ? t(locale, "oc.room", { label: `${r.bed.room_label} ${r.bed.bed_label}` })
         : "",
-      name: r.tenant_first_name,
+      firstName: r.tenant_first_name,
+      // The full name the tenant shared with the owner (given once the booking is accepted).
+      fullName: r.tenant_full_name ?? r.tenant_first_name,
       occupation: r.occupation,
       employer: r.employer_or_institute,
       rentPaise: r.rent_paise ?? 0,
+      depositPaise: r.deposit_paise ?? null,
     }))
     .filter((b) => b.bedId);
 

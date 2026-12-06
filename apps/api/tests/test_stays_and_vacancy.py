@@ -1,5 +1,6 @@
 from datetime import date, timedelta
 
+from app.routers.stays import today_ist
 from tests.conftest import resident
 
 
@@ -66,6 +67,40 @@ def test_move_out_must_settle_deposit_exactly(client, world, girls_pg):
     b = ok.json()["balances"]
     assert (b["deposit_held_paise"], b["deposit_deducted_paise"]) == (0, 50000)
     assert ok.json()["stay"]["move_out_date"] is not None
+
+
+def test_settlement_after_move_out_and_its_statement(client, db, world, girls_pg):
+    h = world["owner"]["h"]
+    stay = move_in(client, h, girls_pg["r101"]["beds"][0]["id"]).json()
+    assert client.get(f"/v1/stays/{stay['id']}/resident", headers=h).json()["settlement"] is None
+    assert client.get(f"/v1/stays/{stay['id']}/settlement.pdf", headers=h).json()["code"] == "stay_open"
+    period = today_ist().strftime("%Y-%m")
+    assert client.post("/v1/billing/run", headers=h, json={"period": period}).status_code == 200
+    out = client.post(f"/v1/stays/{stay['id']}/move-out", headers=h, json={
+        "deductions": [{"amount_paise": 50000, "reason": "Broken cupboard lock"}],
+        "refund_paise": 950000, "refund_method": "upi", "refund_ref": "UPI-REFUND-1"})
+    assert out.status_code == 200, out.text
+
+    d = client.get(f"/v1/stays/{stay['id']}/resident", headers=world["warden"]["h"]).json()
+    s = d["settlement"]
+    charged = db.execute("SELECT sum(amount_paise) FROM ledger_entries WHERE stay_id = %s AND entry_type = 'rent_due'",
+                         (stay["id"],)).fetchone()[0]
+    assert s["deposit_held_paise"] == 1000000
+    assert s["deductions"] == [{"amount_paise": 50000, "reason": "Broken cupboard lock"}]
+    assert (s["deducted_paise"], s["refund_paise"], s["refund_method"], s["balanced"]) == (50000, 950000, "upi", True)
+    assert s["deducted_paise"] + s["refund_paise"] == s["deposit_held_paise"]
+    assert (s["rent_charged_paise"], s["rent_paid_paise"], s["pending_rent_paise"]) == (charged, 0, charged)
+    assert s["move_out_date"] == d["resident"]["move_out_date"]
+
+    for lang in ("en", "te"):
+        pdf = client.get(f"/v1/stays/{stay['id']}/settlement.pdf", headers=h, params={"language": lang})
+        assert pdf.status_code == 200 and pdf.headers["content-type"] == "application/pdf"
+        assert pdf.content.startswith(b"%PDF") and pdf.headers["cache-control"] == "no-store"
+    assert db.execute("SELECT count(*) FROM audit_log WHERE action = 'document.settlement_download' "
+                      "AND entity_id = %s", (stay["id"],)).fetchone()[0] == 2
+    assert client.get(f"/v1/stays/{stay['id']}/settlement.pdf",
+                      headers=world["other_owner"]["h"]).status_code == 404
+    assert client.get(f"/v1/stays/{stay['id']}/settlement.pdf", headers=world["staff"]["h"]).status_code == 403
 
 
 def test_tenant_isolation(client, world, girls_pg):
