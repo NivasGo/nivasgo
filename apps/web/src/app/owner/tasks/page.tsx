@@ -226,7 +226,7 @@ export default async function TasksPage({
         sub={ctx.canManage ? t(locale, "tasks.sub") : t(locale, "tasks.staffNote")}
         actions={
           ctx.canManage && property ? (
-            <a href="#add" className={btn.primary}>
+            <a href="#new-task" className={btn.primary}>
               {t(locale, "tasks.add")}
             </a>
           ) : undefined
@@ -284,7 +284,7 @@ export default async function TasksPage({
           </Card>
 
           {ctx.canManage && (
-            <Card title={t(locale, "tasks.addTitle")} id="add">
+            <Card title={t(locale, "tasks.addTitle")} id="new-task">
               <form
                 action={addTaskAction.bind(null, property.id)}
                 className="grid grid-cols-1 gap-3 md:grid-cols-2"

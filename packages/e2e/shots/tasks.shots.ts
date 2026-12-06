@@ -86,9 +86,9 @@ test("owner adds a task, changes it and marks one done", async ({ browser }) => 
   await ashoka(page);
   await page.getByLabel(en("tasks.field.title")).fill("Replace the tube light in room 104");
   await page
-    .locator("#add select[name=assignee_id]")
+    .locator("#new-task select[name=assignee_id]")
     .selectOption({ label: "Demo Warden · Warden" });
-  await page.locator("#add select[name=repeat]").selectOption("weekly");
+  await page.locator("#new-task select[name=repeat]").selectOption("weekly");
   await page.getByRole("button", { name: en("tasks.save") }).click();
   await page.waitForURL(/saved=created/);
   await shot(page, "tasks-added");

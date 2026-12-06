@@ -41,7 +41,7 @@ function back(view: string, result: { error?: unknown }, saved: string, extra = 
 export async function addTaskAction(propertyId: string, f: FormData): Promise<void> {
   const due = str(f, "due_on");
   if (!UUID.test(propertyId) || !DAY.test(due) || str(f, "title").length < 2) {
-    redirect("/owner/tasks?error=validation_failed#add");
+    redirect("/owner/tasks?error=validation_failed#new-task");
   }
   const r = await createTask({
     client: await client(),
