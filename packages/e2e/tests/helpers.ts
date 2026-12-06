@@ -8,9 +8,10 @@ export const en = (key: MessageKey, params?: Record<string, string | number>) =>
 
 /** Use English on both apps (the default locale may be Telugu). */
 export async function useEnglish(context: BrowserContext): Promise<void> {
-  await context.addCookies(
-    [WEB_URL, ADMIN_URL].map((url) => ({ name: "nivasgo-locale", value: "en", url })),
-  );
+  await context.addCookies([
+    { name: "nivasgo-locale", value: "en", url: WEB_URL },
+    { name: "nivasgo-admin-locale", value: "en", url: ADMIN_URL },
+  ]);
 }
 
 /**

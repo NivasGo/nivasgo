@@ -21,7 +21,8 @@ export type OwnerSection =
   | "compliance"
   | "team"
   | "reports"
-  | "billing";
+  | "billing"
+  | "account";
 
 const NAV: {
   id: OwnerSection;
@@ -42,6 +43,8 @@ const NAV: {
   { id: "team", href: "/owner/team", label: "oc.nav.team", owner: true },
   { id: "reports", href: "/owner/reports", label: "oc.nav.reports", owner: true },
   { id: "billing", href: "/owner/billing", label: "oc.nav.billing", owner: true },
+  // Every operator role: contact details, password and authenticator, inside the console (not /account).
+  { id: "account", href: "/owner/account", label: "account.title" },
 ];
 
 /** Owner console chrome: white sidebar (active item on surface-subtle with an ink bar), property switcher. */
@@ -50,12 +53,15 @@ export function OwnerShell({
   locale,
   active,
   badge,
+  hidePasswordPrompt = false,
   children,
 }: {
   ctx: OwnerContext;
   locale: Locale;
   active: OwnerSection;
   badge?: Partial<Record<OwnerSection, number>>;
+  /** The Account page holds the password form itself. */
+  hidePasswordPrompt?: boolean;
   children: ReactNode;
 }) {
   const items = NAV.filter((n) => (n.owner ? ctx.isOwner : n.manage ? ctx.canManage : true));
@@ -146,7 +152,9 @@ export function OwnerShell({
         id="main"
         className="mx-auto flex w-full min-w-0 max-w-[75rem] flex-1 flex-col gap-5 p-5 md:p-8"
       >
-        {ctx.user.password_prompt && <PasswordPrompt locale={locale} />}
+        {ctx.user.password_prompt && !hidePasswordPrompt && (
+          <PasswordPrompt locale={locale} href="/owner/account#password" />
+        )}
         {children}
       </main>
     </div>

@@ -6,7 +6,15 @@ import { useState, useTransition } from "react";
 import { verifyEmailLinkAction } from "@/app/login/actions";
 import { ErrorNote, ui } from "@/components/auth/fields";
 
-export function VerifyEmailLink({ locale, token }: { locale: Locale; token: string }) {
+export function VerifyEmailLink({
+  locale,
+  token,
+  accountHref = "/account",
+}: {
+  locale: Locale;
+  token: string;
+  accountHref?: string;
+}) {
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -14,7 +22,7 @@ export function VerifyEmailLink({ locale, token }: { locale: Locale; token: stri
     return (
       <div className="flex flex-col gap-3">
         <p role="status">{t(locale, "email.verified")}</p>
-        <Link href="/account" className="flex min-h-11 items-center font-semibold">
+        <Link href={accountHref} className="flex min-h-11 items-center font-semibold">
           {t(locale, "account.title")}
         </Link>
       </div>

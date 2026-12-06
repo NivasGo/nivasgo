@@ -103,11 +103,12 @@ NivasGo sends a signed payload per button and the webhook acts on the tap (owner
 Until a template id is set, that channel fails and the message falls back to the next channel
 (SMS → WhatsApp → email); if every channel fails it is recorded as undeliverable.
 
-**Accounts (ADR 0022).** Register: DLT + WhatsApp `account.phone_changed` and
-`account.password_changed` (en, te; sent to the account's number); the login OTP DLT template again (its
+**Accounts (ADR 0022).** Register: DLT + WhatsApp `account.phone_changed`,
+`account.password_changed` and `account.password_set` (en, te; SMS only reaches an account with no verified
+email and no app); the login OTP DLT template again (its
 text now says 10 minutes). Email only, through SES (no registration; check the sender domain is
 verified): `account.verify_email`, `account.exists`, `account.password_reset`, `account.login_cooldown`,
-`account.email_changed`, `account.password_changed`. The tenant updates `visit.confirmed`,
+`account.email_changed`, `account.password_changed`, `account.password_set`. The tenant updates `visit.confirmed`,
 `visit.new_time_proposed`, `visit.declined`, `visit.expired`, `booking.accepted`, `booking.declined`,
 `booking.confirmed`, `booking.cancelled` and `booking.expired` now end with "Details: {link}": register them
 again with the URL variable (DLT needs the domain whitelisted for URLs in SMS). `WEB_BASE_URL` must be the
@@ -352,8 +353,8 @@ lawyer's written OK; **(account)** means an account or paid plan someone must cr
 **Messages (register before launch: provider approval takes days)**
 
 11. `python -m scripts.sync_templates` runs on deploy; `NOTIFICATION_PROVIDER_IDS` has no PLACEHOLDER.
-    **66 SMS templates** to register on the DLT portal (33 events × en/te) and **70 WhatsApp templates**
-    with Meta (35 events × en/te), as listed in `apps/api/app/notifications/catalog.py` (including
+    **72 SMS templates** to register on the DLT portal (36 events × en/te) and **76 WhatsApp templates**
+    with Meta (38 events × en/te), as listed in `apps/api/app/notifications/catalog.py` (including
     `upload.quarantined` and `account.new_device`). Email (SES) and
     app pushes need no registration. **(account)** DLT entity and header (sender id), WhatsApp Business
     account, SES production access.

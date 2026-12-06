@@ -1,4 +1,5 @@
 import { t } from "@nivasgo/i18n";
+import { WEB_SESSION, currentUser, hasRole } from "@nivasgo/web-session";
 import type { Metadata } from "next";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { VerifyEmailLink } from "@/components/auth/VerifyEmailLink";
@@ -20,9 +21,13 @@ export default async function VerifyEmailPage({
 }) {
   const locale = await getLocale();
   const { token } = await searchParams;
+  // An owner, warden or staff member goes on to the owner console's Account page, not the tenant one.
+  const user = await currentUser(WEB_SESSION);
+  const accountHref =
+    user && hasRole(user, "owner", "warden", "staff") ? "/owner/account" : "/account";
   return (
     <AuthShell locale={locale} title="email.verifyTitle">
-      <VerifyEmailLink locale={locale} token={token ?? ""} />
+      <VerifyEmailLink locale={locale} token={token ?? ""} accountHref={accountHref} />
     </AuthShell>
   );
 }

@@ -230,7 +230,9 @@ account at login (`POST /me/shortlist/merge`).
 - **Templates to register.**
   - SES (no registration): `account.verify_email`, `account.exists`, `account.password_reset`,
     `account.login_cooldown`, `account.email_changed`.
-  - DLT + WhatsApp: `account.phone_changed` and `account.password_changed` (also sent by email).
+  - DLT + WhatsApp: `account.phone_changed`, `account.password_changed` and `account.password_set`.
+    Amended 2026-12-05: the password notices (a first password too, except at sign-up) go by verified
+    email and app push; SMS (WhatsApp fallback) only when the account has neither (`devices.tell_account`).
   - The OTP text now says 10 minutes. The 9 tenant request updates gained a `{link}` variable and
     must be registered again.
 - **Erasure** deletes the password hash, reset tokens, email codes, verify links and signup tickets,

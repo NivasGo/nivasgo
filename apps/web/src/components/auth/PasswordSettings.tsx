@@ -10,7 +10,7 @@ import { CodeField, ErrorNote, PasswordField, ui } from "@/components/auth/field
 /**
  * "Set password" or "Change password". A change takes the current password or a code to my own mobile in
  * the same form; setting the first one asks "Confirm it's you" if this login is more than 10 minutes old.
- * Every other session ends; the person is told by email and SMS.
+ * Every other session ends; the person is told by email or push (SMS only without either).
  */
 export function PasswordSettings({
   locale,
