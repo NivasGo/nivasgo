@@ -396,7 +396,7 @@ def test_plan_features_and_limits_edited_by_admin_audited_and_shown_to_owners(cl
     assert plans["pro"]["max_properties"] is None and "priority_support" in plans["pro"]["features"]
     body = {"features": ["reports", "listing", "requests", "bed_map"], "max_properties": 2, "max_beds": None,
             "max_team": 1}
-    finance = make_user(db, "+919800000078", "Finance", [("finance", None)], mfa=True)
+    finance = make_user(db, "+919000200078", "Finance", [("finance", None)], mfa=True)
     assert client.put("/v1/admin/pricing/plans/free/includes", headers=finance["h"], json=body).status_code == 403
     assert client.put("/v1/admin/pricing/plans/free/includes", headers=admin["h"],
                       json=body | {"features": ["teleport"]}).status_code == 422
