@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2379 to review
+## UI strings (packages/i18n/src/te.ts): 2381 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -481,7 +481,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `card.warden` | Warden on site | వార్డెన్ ఇక్కడే | |
 | `footer.helpCentre` | Help centre | సహాయ కేంద్రం | |
 | `footer.transparency` | Transparency | పారదర్శకత | |
-| `card.aMonth` | a month | నెలకు | |
+| `card.aMonth` | per bed / month | ఒక బెడ్‌కు / నెలకు | |
 | `card.mealsIncluded` | meals included | భోజనం సహా | |
 | `footer.forTenants` | For tenants | అద్దెదారుల కోసం | |
 | `footer.forOwners` | For owners | యజమానుల కోసం | |
@@ -641,7 +641,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `result.photoCount` | 1 / {n} | 1 / {n} | |
 | `result.safety` | Safety {score} | భద్రత {score} | |
 | `result.safetyLabel` | Residents rate safety {score} out of 5 | నివాసితులు భద్రతకు 5కి {score} ఇచ్చారు | |
-| `result.fromRent` | From {price} a month | నెలకు {price} నుండి | |
+| `result.fromRent` | From {price} | {price} నుండి | |
 | `result.mealsIncluded` | meals included | భోజనం సహా | |
 | `result.mealsDay` | {n} meals a day | రోజుకు {n} భోజనాలు | |
 | `result.gate` | Gate {time} | గేట్ {time} | |
@@ -2310,6 +2310,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `billing.withGst` | {amount} with GST | GSTతో {amount} | |
 | `billing.listWas` | List price {amount} | జాబితా ధర {amount} | |
 | `billing.current` | Current plan | ప్రస్తుత ప్లాన్ | |
+| `billing.changeCycle` | Change monthly / annual | నెలవారీ / సంవత్సరం మార్చండి | |
+| `billing.onThisPlan` | You are on this plan. | మీరు ఈ ప్లాన్‌లో ఉన్నారు. | |
 | `billing.chooseThis` | Choose {plan} | {plan} ఎంచుకోండి | |
 | `billing.promo` | Promo code (optional) | ప్రోమో కోడ్ (ఐచ్ఛికం) | |
 | `billing.payBy` | How you pay | ఎలా చెల్లిస్తారు | |

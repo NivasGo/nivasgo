@@ -353,11 +353,14 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
     for i, (oi, name, kind, policy, locality, city, lat, lng, food, base) in enumerate(PROPERTIES):
         owner = owners[oi]
         prop = conn.execute(
+            # A fixed slug (name + locality, not the random id): after a re-seed the web's cached search and
+            # listing pages still link to pages that exist (walk follow-up 9).
             """INSERT INTO properties (operator_id, name, gender_policy, address, locality, city,
-                                      location, food_included)
-               VALUES (%s,%s,%s,%s,%s,%s, ST_SetSRID(ST_MakePoint(%s,%s),4326)::geography, %s) RETURNING id""",
+                                      location, food_included, slug)
+               VALUES (%s,%s,%s,%s,%s,%s, ST_SetSRID(ST_MakePoint(%s,%s),4326)::geography, %s,
+                       slugify(%s || '-' || %s) || '-' || substr(md5(%s || '-' || %s), 1, 5)) RETURNING id""",
             (owner["operator_id"], name, policy, f"Plot {10 + i}, Demo Street (fictional)", locality, city,
-             lng, lat, food)).fetchone()["id"]
+             lng, lat, food, name, locality, name, locality)).fetchone()["id"]
         content = listing_content(i, name, kind, food, OPERATORS[oi]["owner"])
         conn.execute(
             """UPDATE properties SET kind = %(kind)s, description = %(description)s, amenities = %(amenities)s,

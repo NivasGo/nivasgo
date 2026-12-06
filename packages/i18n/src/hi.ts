@@ -146,6 +146,6 @@ export const hi: Partial<Record<MessageKey, string>> = {
   "home.owners.text":
     "कमरे और बेड, विज़िट, बुकिंग, किराया, रहने वाले और पुलिस सत्यापन — वेब पर और तेलुगु व अंग्रेज़ी ऐप में।",
   "home.owners.how": "देखें यह कैसे काम करता है",
-  "card.aMonth": "प्रति माह",
+  "card.aMonth": "प्रति बेड / माह",
   "card.mealsIncluded": "खाना शामिल",
 };

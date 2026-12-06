@@ -94,7 +94,7 @@ test("result cards: freshness, price line, beds and facts", async ({ page }) => 
   await page.goto(`${WEB_URL}/search?city=hyderabad&locality=gachibowli`);
   const card = page.locator("main article").first();
   await expect(card.getByText(en("updatedToday"))).toBeVisible();
-  await expect(card.getByText(/^From ₹[\d,]+ a month/)).toBeVisible();
+  await expect(card.getByText(/^From ₹[\d,]+ per bed \/ month/)).toBeVisible();
   await expect(card.getByText(/\d+ beds? available/)).toBeVisible();
   // No text is cut with an ellipsis: the facts carry the detail.
   expect(await card.innerText()).not.toContain("…");

@@ -77,6 +77,18 @@ export function formatDate(d: Date): string {
 }
 
 /** "6:00 PM" in IST. */
+/** Today's weekday in India (IST) as a menu key, whatever the server's or browser's time zone. */
+export function istDayKey(
+  now: Date = new Date(),
+): "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun" {
+  const name = new Intl.DateTimeFormat("en-US", { timeZone: IST, weekday: "short" })
+    .format(now)
+    .toLowerCase()
+    .slice(0, 3);
+  const days = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+  return days.find((d) => d === name) ?? "mon";
+}
+
 export function formatTime(d: Date): string {
   return new Intl.DateTimeFormat("en-IN", {
     timeZone: IST,
