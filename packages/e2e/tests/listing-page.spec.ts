@@ -52,7 +52,7 @@ test("choosing a room updates the panel; the cost box adds up", async ({ page })
     .first()
     .getByRole("button", { name: /^(Select|Selected)$/ })
     .click();
-  await panel.getByLabel(en("book.moveIn")).fill("2027-01-20");
+  await panel.getByLabel(en("book.moveIn")).fill("20/01/2027"); // DD/MM/YYYY (en-IN), sent as ISO
   const href = await panel.getByRole("link", { name: en("requestToBook") }).getAttribute("href");
   expect(href).toMatch(/type=book&room=\d-[01]-[01]-\d+&move_in=2027-01-20$/);
   await expect(

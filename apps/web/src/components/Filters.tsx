@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { KINDS } from "@/lib/kinds";
 import { AMENITY_FILTERS, searchHref, type SearchQuery } from "@/lib/search";
+import { DateField } from "@/components/DateField";
 
 type Props = {
   query: SearchQuery;
@@ -373,11 +374,11 @@ function FilterForm({
       </fieldset>
       <label className="flex flex-col gap-1.5">
         <b className="font-semibold">{t(locale, "filters.moveIn")}</b>
-        <input
-          type="date"
+        <DateField
+          locale={locale}
           value={q.move_in ?? ""}
           min={new Date().toISOString().slice(0, 10)}
-          onChange={(e) => change({ move_in: e.target.value || undefined })}
+          onChange={(v) => change({ move_in: v || undefined })}
           className="h-11 rounded-control border border-line-input px-2 lg:h-[2.125rem]"
         />
         <span className="text-small text-ink-muted">{t(locale, "filters.moveInHelp")}</span>

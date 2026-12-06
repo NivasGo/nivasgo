@@ -66,7 +66,7 @@ test("every filter applies, shows as a chip, and the chips remove it", async ({ 
   await row.getByRole("link", { name: /6,000 – ₹9,000/ }).click();
   await expect(page).toHaveURL(/rent_min=6000.*rent_max=9000|rent_max=9000.*rent_min=6000/);
   await row.getByRole("button", { name: en("chip.moveIn") }).click();
-  await row.getByLabel(en("filters.moveIn")).fill("2027-01-15");
+  await row.getByLabel(en("filters.moveIn")).fill("15/01/2027"); // DD/MM/YYYY (en-IN), sent as ISO
   await row.getByRole("button", { name: en("chip.apply") }).click();
   await expect(page).toHaveURL(/move_in=2027-01-15/);
 

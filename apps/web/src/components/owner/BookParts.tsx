@@ -3,6 +3,7 @@ import { formatPaise, t, type Locale } from "@nivasgo/i18n";
 import Link from "next/link";
 import { StatusPill, btn, input } from "@/components/owner/ui";
 import { categoryText, methodText, shortDay } from "@/lib/book";
+import { DateField } from "@/components/DateField";
 
 /** Pieces shared by the Income & expenses pages (docs/adr/0032). */
 
@@ -119,11 +120,11 @@ export function PeriodPicker({
         <input type="hidden" name="period" value="range" />
         <label className="flex flex-col gap-1 text-small">
           {t(locale, "book.from")}
-          <input type="date" name="from" defaultValue={start} className={`${input} w-40`} />
+          <DateField locale={locale} name="from" defaultValue={start} className={`${input} w-40`} />
         </label>
         <label className="flex flex-col gap-1 text-small">
           {t(locale, "book.to")}
-          <input type="date" name="to" defaultValue={end} className={`${input} w-40`} />
+          <DateField locale={locale} name="to" defaultValue={end} className={`${input} w-40`} />
         </label>
         <button type="submit" className={btn.secondary}>
           {t(locale, "book.show")}

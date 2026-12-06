@@ -15,6 +15,7 @@ import { createContext, useContext, useState, useTransition, type ReactNode } fr
 import { notifyMe } from "@/app/listing/[slug]/waitlist-actions";
 import { Icon } from "@/components/icons";
 import { roomTypeText } from "@/components/room-text";
+import { DateField } from "@/components/DateField";
 
 /** A room type's stable key in URLs (the request form preselects it): sharing-ac-bath-rent. */
 export const roomKey = (r: RoomType) =>
@@ -224,10 +225,10 @@ export function BookingPanel(p: PanelProps) {
       </div>
       <label className="flex flex-col gap-1">
         <span className="text-label">{t(locale, "book.moveIn")}</span>
-        <input
-          type="date"
+        <DateField
+          locale={locale}
           value={moveIn}
-          onChange={(e) => setMoveIn(e.target.value)}
+          onChange={(v) => setMoveIn(v)}
           className="min-h-11 rounded-control border border-line-input bg-surface px-3"
         />
       </label>

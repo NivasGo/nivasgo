@@ -13,6 +13,7 @@ import { saveRuleAction } from "@/app/pricing/actions";
 import { BANDS, bandText } from "@/components/pricing";
 import { btn, input } from "@/components/ui";
 import type { adminPage } from "@/lib/admin";
+import { DateField } from "@/components/DateField";
 
 type Client = Awaited<ReturnType<typeof adminPage>>["client"];
 
@@ -252,15 +253,20 @@ export async function RuleForm({
           <h2 className="type-h3">{t(locale, "admin.pr.when")}</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Field label={t(locale, "admin.pr.startsOn")}>
-              <input
+              <DateField
+                locale={locale}
                 name="starts_on"
-                type="date"
                 defaultValue={r?.starts_on ?? ""}
                 className={input}
               />
             </Field>
             <Field label={t(locale, "admin.pr.endsOn")}>
-              <input name="ends_on" type="date" defaultValue={r?.ends_on ?? ""} className={input} />
+              <DateField
+                locale={locale}
+                name="ends_on"
+                defaultValue={r?.ends_on ?? ""}
+                className={input}
+              />
             </Field>
             <Field label={t(locale, "admin.pr.firstDays")}>
               <input
