@@ -168,9 +168,16 @@ PRICING_RULES = [
 
 def seed_pricing(conn: psycopg.Connection) -> None:
     """Idempotent: plans and categories if missing; each launch rule once (by name), active."""
-    conn.execute("""INSERT INTO billing_plans (key, name_en, name_te, monthly_paise, annual_paise, sort) VALUES
-                      ('free', 'Free', 'ఉచితం', 0, 0, 10), ('basic', 'Basic', 'బేసిక్', 19900, 199000, 20),
-                      ('standard', 'Standard', 'స్టాండర్డ్', 39900, 399000, 30), ('pro', 'Pro', 'ప్రో', 79900, 799000, 40)
+    conn.execute("""INSERT INTO billing_plans (key, name_en, name_te, monthly_paise, annual_paise, sort, features,
+                     max_properties, max_beds, max_team) VALUES
+                   ('free', 'Free', 'ఉచితం', 0, 0, 10, '{listing,requests,bed_map}', 1, 20, 0),
+                   ('basic', 'Basic', 'బేసిక్', 19900, 199000, 20, '{listing,requests,bed_map,rent_reminders,compliance}',
+                    1, 60, 2),
+                   ('standard', 'Standard', 'స్టాండర్డ్', 39900, 399000, 30,
+                    '{listing,requests,bed_map,rent_reminders,compliance,online_rent,reports}', 3, 200, 10),
+                   ('pro', 'Pro', 'ప్రో', 79900, 799000, 40,
+                    '{listing,requests,bed_map,rent_reminders,compliance,online_rent,reports,priority_support}',
+                    NULL, NULL, NULL)
                     ON CONFLICT (key) DO NOTHING""")
     if not conn.execute("SELECT 1 FROM billing_bands LIMIT 1").fetchone():
         conn.execute("""INSERT INTO billing_bands (key, min_beds, max_beds, sort)

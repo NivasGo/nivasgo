@@ -16,6 +16,13 @@ always be able to see why they pay what they pay, and nobody may be surprised by
 
 1. **Plans** (`billing_plans`): Free ₹0, Basic ₹199, Standard ₹399, Pro ₹799 per month; annual is 10 ×
    monthly. Prices are integer paise, before GST. A CHECK keeps Free at ₹0; rules never apply to Free.
+   Each plan also lists what it **includes** (migration 045, Srini 2026-12-05): feature keys (listing, visits
+   and booking requests, bed map, pending rent reminders, police register, online rent, reports, priority
+   support; words in `@nivasgo/i18n` `billing.feature.<key>`) and limits (properties, beds, warden and staff
+   accounts; empty = no limit). Admins edit them on the Plans tab (`pricing.plan_includes_update` in
+   `audit_log`); owners see them on each Plan & billing card as "Everything in <previous plan>, plus:" and
+   the limits. The limits are **shown, not enforced yet**: enforcing them needs a decision on owners already
+   over a limit (seeded and real owners on Free with several properties), so it is a later change.
 2. **Size categories** (`billing_bands`): Small 0–20 beds, Medium 21–60, Large 61+, counted over the owner's
    active beds in all properties. The bands are contiguous (a deferred constraint trigger). An admin can set
    one owner's category by hand, with a reason (`operator_billing.band_override`).

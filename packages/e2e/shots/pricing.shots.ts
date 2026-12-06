@@ -5,9 +5,11 @@ import { en, loginWithOtp, useEnglish } from "../tests/helpers";
 // Owner pricing screens (docs/adr/0031) at 390 and 1366 for the QA report: admin Plans, Size categories,
 // Rules, a rule with What changes, a new rule, Price check, the finance view; owner Plan & billing before
 // and after choosing a plan and paying. Not a test: someone looks at every screenshot.
-//   $env:QA_DIR = "2026-12-05-batch"; pnpm exec playwright test -c playwright.shots.config.ts pricing.shots.ts
+//   $env:QA_DIR = "2026-12-05-fixes"; pnpm exec playwright test -c playwright.shots.config.ts pricing.shots.ts
+// Files are named local-fresh-<screen>-<width>.png (H1: a capture of a fresh local stack); QA_PREFIX overrides.
 
 const outDir = new URL(`../../../docs/qa/${process.env.QA_DIR ?? "pricing"}/`, import.meta.url);
+const PREFIX = process.env.QA_PREFIX ?? "local-fresh-";
 const ADMIN = "+919000019999";
 const ADMIN2 = "+919000019995";
 const FINANCE = "+919000019993";
@@ -19,7 +21,7 @@ async function shot(page: Page, name: string): Promise<void> {
   await page.waitForLoadState("networkidle").catch(() => undefined);
   await page.waitForTimeout(300);
   const w = page.viewportSize()?.width ?? 0;
-  const file = new URL(`${name}-${w}.png`, outDir);
+  const file = new URL(`${PREFIX}${name}-${w}.png`, outDir);
   await page.screenshot({ path: file.pathname.replace(/^\/([A-Z]:)/, "$1"), fullPage: true });
   console.log(`${name}-${w}: ${page.url()}`);
 }

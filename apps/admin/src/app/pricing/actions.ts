@@ -8,7 +8,9 @@ import {
   setOwnerBand,
   updateBillingBands,
   updateBillingPlan,
+  updatePlanIncludes,
   updatePricingRule,
+  type PlanIncludesIn,
   type RuleIn,
 } from "@nivasgo/api-client";
 import { ADMIN_SESSION, sessionClient } from "@nivasgo/web-session";
@@ -37,6 +39,21 @@ export async function updatePlanAction(key: string, f: FormData): Promise<void> 
       monthly_paise: rupeesToPaise(str(f, "monthly")),
       annual_paise: rupeesToPaise(str(f, "annual")),
       active: f.get("active") === "on",
+    },
+  });
+  if (error) back("/pricing", error);
+  revalidatePath("/pricing");
+}
+
+export async function updatePlanIncludesAction(key: string, f: FormData): Promise<void> {
+  const { error } = await updatePlanIncludes({
+    client: await client(),
+    path: { plan_key: key },
+    body: {
+      features: f.getAll("features").map(String) as PlanIncludesIn["features"],
+      max_properties: intOrNull(str(f, "max_properties")),
+      max_beds: intOrNull(str(f, "max_beds")),
+      max_team: intOrNull(str(f, "max_team")),
     },
   });
   if (error) back("/pricing", error);

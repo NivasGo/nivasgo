@@ -387,3 +387,33 @@ def test_size_categories_contiguous_and_per_owner_override(client, db, world):
     assert db.execute("SELECT count(*) FROM audit_log WHERE action = 'pricing.band_override'").fetchone()[0] == 1
     owners = client.get("/v1/admin/pricing/owners", headers=h).json()
     assert "+91" not in str(owners)  # business names only, never phone numbers
+
+
+def test_plan_features_and_limits_edited_by_admin_audited_and_shown_to_owners(client, db, world):
+    admin, owner = world["admin"], world["owner"]
+    plans = {p["key"]: p for p in client.get("/v1/admin/pricing/plans", headers=admin["h"]).json()}
+    assert plans["free"]["features"] == ["listing", "requests", "bed_map"] and plans["free"]["max_team"] == 0
+    assert plans["pro"]["max_properties"] is None and "priority_support" in plans["pro"]["features"]
+    body = {"features": ["reports", "listing", "requests", "bed_map"], "max_properties": 2, "max_beds": None,
+            "max_team": 1}
+    finance = make_user(db, "+919800000078", "Finance", [("finance", None)], mfa=True)
+    assert client.put("/v1/admin/pricing/plans/free/includes", headers=finance["h"], json=body).status_code == 403
+    assert client.put("/v1/admin/pricing/plans/free/includes", headers=admin["h"],
+                      json=body | {"features": ["teleport"]}).status_code == 422
+    assert client.put("/v1/admin/pricing/plans/nope/includes", headers=admin["h"], json=body).status_code == 404
+    r = client.put("/v1/admin/pricing/plans/free/includes", headers=admin["h"], json=body)
+    assert r.status_code == 200, r.text
+    # Stored and returned in screen order; Free's price is untouched.
+    assert r.json()["features"] == ["listing", "requests", "bed_map", "reports"]
+    assert r.json()["max_beds"] is None and r.json()["monthly_paise"] == 0
+    row = db.execute("SELECT detail FROM audit_log WHERE action = 'pricing.plan_includes_update'").fetchone()[0]
+    assert row["max_properties"] == [1, 2] and row["max_beds"] == [20, None]
+    # The owner's Plan & billing shows each plan's features and limits.
+    place(client, owner["h"])
+    plan = my_plan(client, owner)
+    free = option(plan, "free")
+    assert free["features"] == ["listing", "requests", "bed_map", "reports"] and free["max_properties"] == 2
+    assert option(plan, "pro", "annual")["max_team"] is None
+    # The database refuses an unknown feature key.
+    with pytest.raises(Exception, match="check"):
+        db.execute("UPDATE billing_plans SET features = '{teleport}' WHERE key = 'basic'")

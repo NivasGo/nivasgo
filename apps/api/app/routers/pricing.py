@@ -35,7 +35,15 @@ Promo = Field(default=None, pattern=r"^[A-Za-z0-9]{4,20}$")
 
 # --- models -------------------------------------------------------------------------------------------------
 
-class BillingPlan(BaseModel):
+class PlanIncludes(BaseModel):
+    """What a plan includes (migration 045). Limits: None = no limit. Shown to owners, not enforced yet."""
+    features: list[pricing.PlanFeature] = Field(description="Feature keys, in screen order (billing.feature.<key>)")
+    max_properties: int | None
+    max_beds: int | None
+    max_team: int | None = Field(description="Warden and staff accounts")
+
+
+class BillingPlan(PlanIncludes):
     key: str
     name_en: str
     name_te: str
@@ -51,6 +59,13 @@ class PlanUpdateIn(BaseModel):
     monthly_paise: int = Field(ge=0, le=10_000_000)
     annual_paise: int = Field(ge=0, le=100_000_000)
     active: bool = True
+
+
+class PlanIncludesIn(BaseModel):
+    features: list[pricing.PlanFeature] = Field(max_length=len(pricing.PLAN_FEATURES))
+    max_properties: int | None = Field(ge=1, le=10_000, description="None: no limit")
+    max_beds: int | None = Field(ge=1, le=1_000_000, description="None: no limit")
+    max_team: int | None = Field(ge=0, le=10_000, description="Warden and staff accounts; None: no limit")
 
 
 class BillingBand(BaseModel):
@@ -227,7 +242,7 @@ class RulePreview(BaseModel):
     sample: list[PreviewOwner] = Field(description="Up to 50 affected owners, biggest change first")
 
 
-class PlanOption(BaseModel):
+class PlanOption(PlanIncludes):
     plan_key: str
     name_en: str
     name_te: str
@@ -373,6 +388,10 @@ def _steps(q: pricing.Priced) -> list[CheckStep]:
                       price_paise=s.detail.get("price_paise", s.detail.get("list_paise"))) for s in q.steps]
 
 
+def _ordered_features(features: list[str]) -> list[str]:
+    return [f for f in pricing.PLAN_FEATURES if f in set(features)]
+
+
 def _monthly(paise: int, cycle: str) -> int:
     return paise // 12 if cycle == "annual" else paise
 
@@ -382,9 +401,10 @@ def _monthly(paise: int, cycle: str) -> int:
 @admin_router.get("/plans", response_model=list[BillingPlan])
 def list_billing_plans(user: CurrentUser = Depends(require("pricing.read")),
                        conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    return conn.execute(
+    rows = conn.execute(
         """SELECT p.*, (SELECT count(*) FROM operator_billing b WHERE b.plan_key = p.key) AS owners
            FROM billing_plans p ORDER BY sort""").fetchall()
+    return [r | {"features": _ordered_features(r["features"])} for r in rows]
 
 
 @admin_router.put("/plans/{plan_key}", response_model=BillingPlan)
@@ -403,6 +423,25 @@ def update_billing_plan(plan_key: str, body: PlanUpdateIn, user: CurrentUser = D
     audit(conn, user.id, "pricing.plan_update", "billing_plan", plan_key,
           {"monthly_paise": [old["monthly_paise"], body.monthly_paise],
            "annual_paise": [old["annual_paise"], body.annual_paise], "active": [old["active"], body.active]})
+    return next(p for p in list_billing_plans(user, conn) if p["key"] == plan_key)
+
+
+@admin_router.put("/plans/{plan_key}/includes", response_model=BillingPlan)
+def update_plan_includes(plan_key: str, body: PlanIncludesIn, user: CurrentUser = Depends(require("pricing.manage")),
+                         conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """The features and limits a plan includes, as owners see them on Plan & billing. Limits are shown, not
+    enforced yet. Free may change here too (its price may not)."""
+    old = pricing.plan(conn, plan_key)
+    if old is None:
+        raise ApiError(404, "plan_not_found")
+    features = _ordered_features(body.features)
+    conn.execute("""UPDATE billing_plans SET features = %s, max_properties = %s, max_beds = %s, max_team = %s,
+                        updated_at = now(), updated_by = %s WHERE key = %s""",
+                 (features, body.max_properties, body.max_beds, body.max_team, user.id, plan_key))
+    audit(conn, user.id, "pricing.plan_includes_update", "billing_plan", plan_key,
+          {"features": [_ordered_features(old["features"]), features],
+           "max_properties": [old["max_properties"], body.max_properties],
+           "max_beds": [old["max_beds"], body.max_beds], "max_team": [old["max_team"], body.max_team]})
     return next(p for p in list_billing_plans(user, conn) if p["key"] == plan_key)
 
 

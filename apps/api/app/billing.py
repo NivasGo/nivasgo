@@ -435,7 +435,10 @@ def summary(conn: psycopg.Connection, operator_id: UUID) -> dict:
             options.append({"plan_key": p["key"], "name_en": p["name_en"], "name_te": p["name_te"], "cycle": cycle,
                             "list_paise": q.list_paise, "price_paise": q.price_paise,
                             "total_paise": pricing.with_gst(q.price_paise, state), "free_until": q.free_until,
-                            "current": (p["key"], cycle) == (b["plan_key"], b["cycle"])})
+                            "current": (p["key"], cycle) == (b["plan_key"], b["cycle"]),
+                            "features": [f for f in pricing.PLAN_FEATURES if f in p["features"]],
+                            "max_properties": p["max_properties"], "max_beds": p["max_beds"],
+                            "max_team": p["max_team"]})
     current = next(o for o in options if o["current"]) if b["plan_key"] != "free" else next(
         o for o in options if o["plan_key"] == "free")
     free_until = None

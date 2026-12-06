@@ -27049,6 +27049,143 @@
         }
       }
     },
+    "/v1/admin/pricing/plans/{plan_key}/includes": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Update Plan Includes",
+        "description": "The features and limits a plan includes, as owners see them on Plan & billing. Limits are shown, not\nenforced yet. Free may change here too (its price may not).",
+        "operationId": "update_plan_includes",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Plan Key"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanIncludesIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingPlan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/admin/pricing/bands": {
       "get": {
         "tags": [
@@ -32387,6 +32524,58 @@
       },
       "BillingPlan": {
         "properties": {
+          "features": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "listing",
+                "requests",
+                "bed_map",
+                "rent_reminders",
+                "compliance",
+                "online_rent",
+                "reports",
+                "priority_support"
+              ]
+            },
+            "type": "array",
+            "title": "Features",
+            "description": "Feature keys, in screen order (billing.feature.<key>)"
+          },
+          "max_properties": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Properties"
+          },
+          "max_beds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Beds"
+          },
+          "max_team": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Team",
+            "description": "Warden and staff accounts"
+          },
           "key": {
             "type": "string",
             "title": "Key"
@@ -32428,6 +32617,10 @@
         },
         "type": "object",
         "required": [
+          "features",
+          "max_properties",
+          "max_beds",
+          "max_team",
           "key",
           "name_en",
           "name_te",
@@ -40040,8 +40233,132 @@
         ],
         "title": "PlanChoiceIn"
       },
+      "PlanIncludesIn": {
+        "properties": {
+          "features": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "listing",
+                "requests",
+                "bed_map",
+                "rent_reminders",
+                "compliance",
+                "online_rent",
+                "reports",
+                "priority_support"
+              ]
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Features"
+          },
+          "max_properties": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Properties",
+            "description": "None: no limit"
+          },
+          "max_beds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Beds",
+            "description": "None: no limit"
+          },
+          "max_team": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Team",
+            "description": "Warden and staff accounts; None: no limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "features",
+          "max_properties",
+          "max_beds",
+          "max_team"
+        ],
+        "title": "PlanIncludesIn"
+      },
       "PlanOption": {
         "properties": {
+          "features": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "listing",
+                "requests",
+                "bed_map",
+                "rent_reminders",
+                "compliance",
+                "online_rent",
+                "reports",
+                "priority_support"
+              ]
+            },
+            "type": "array",
+            "title": "Features",
+            "description": "Feature keys, in screen order (billing.feature.<key>)"
+          },
+          "max_properties": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Properties"
+          },
+          "max_beds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Beds"
+          },
+          "max_team": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Team",
+            "description": "Warden and staff accounts"
+          },
           "plan_key": {
             "type": "string",
             "title": "Plan Key"
@@ -40094,6 +40411,10 @@
         },
         "type": "object",
         "required": [
+          "features",
+          "max_properties",
+          "max_beds",
+          "max_team",
           "plan_key",
           "name_en",
           "name_te",
