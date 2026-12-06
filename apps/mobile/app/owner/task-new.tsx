@@ -62,8 +62,15 @@ export default function NewTask() {
       }),
     );
     setBusy(false);
-    if (r?.data) router.back();
-    else
+    if (r?.data) {
+      // Tab screens stay mounted: start the next one empty.
+      setTitle("");
+      setDue(0);
+      setAssignee(null);
+      setRepeat("none");
+      setMsg(null);
+      router.navigate("/owner/tasks");
+    } else
       setMsg(
         errorMessage(locale, (r?.error as { code?: string } | undefined)?.code ?? "network_error"),
       );

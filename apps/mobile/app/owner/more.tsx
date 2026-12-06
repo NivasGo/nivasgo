@@ -43,7 +43,7 @@ export default function OwnerMore() {
           <Row
             testID="more-tasks"
             label={tr("oc.nav.tasks")}
-            onPress={() => router.push("/owner/tasks")}
+            onPress={() => router.navigate("/owner/tasks")}
           />
         )}
         {ops && (

@@ -194,7 +194,7 @@ export default function OwnerToday() {
               <Row
                 label={tr("oc.nav.tasks")}
                 detail={tr("tasks.summary", { today: tasks.today, overdue: tasks.overdue })}
-                onPress={() => router.push("/owner/tasks")}
+                onPress={() => router.navigate("/owner/tasks")}
               />
             </View>
           )}

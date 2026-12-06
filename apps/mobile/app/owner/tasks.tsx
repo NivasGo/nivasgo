@@ -100,7 +100,7 @@ export default function OwnerTasks() {
       {manage && (
         <Button
           label={tr("tasks.add")}
-          onPress={() => router.push("/owner/task-new")}
+          onPress={() => router.navigate("/owner/task-new")}
           testID="tasks-add"
         />
       )}
