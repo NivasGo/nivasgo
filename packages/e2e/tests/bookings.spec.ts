@@ -24,7 +24,8 @@ async function personPage(
   opened.push(context);
   await useEnglish(context);
   const page = await context.newPage();
-  if (phone === SEED_OWNER_PHONE) clearRateLimits();
+  // Every login: the suite sends more codes than the per-IP hourly limit allows (local and CI only).
+  clearRateLimits();
   await loginWithOtp(page, WEB_URL, phone, { name });
   await expect(page).not.toHaveURL(/\/login/);
   return page;
