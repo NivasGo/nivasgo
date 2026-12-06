@@ -9,8 +9,8 @@ from tests.conftest import make_user
 from tests.test_accounts import EMAIL, PASSWORD, PHONE, audits, bearer, email_message, pw_login, stale, with_email
 from tests.test_auth import latest_code
 
-NEW_PHONE = "+919899900011"
-OTHER_PHONE = "+919811100077"
+NEW_PHONE = "+919000800011"
+OTHER_PHONE = "+919000300077"
 
 
 def reauth(client, user, **proof):

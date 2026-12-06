@@ -34,7 +34,7 @@ def test_totp_is_on_by_default():
 
 
 def test_with_totp_off_an_admin_works_without_an_authenticator(client, db, world, girls_pg, monkeypatch):
-    admin = make_user(db, "+919800000061", "QA Admin", [("platform_admin", None)])
+    admin = make_user(db, "+919000200061", "QA Admin", [("platform_admin", None)])
     doc = client.post(f"/v1/properties/{girls_pg['property']['id']}/compliance-documents",
                       headers=world["owner"]["h"], json={"doc_type": "fire_noc", "doc_number": "F9",
                                                          "issued_on": "2026-01-01",

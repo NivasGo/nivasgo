@@ -176,7 +176,7 @@ def test_a_draft_changes_nothing_until_activated_and_every_change_is_audited(cli
 
 
 def test_finance_can_look_but_only_platform_admin_can_change(client, db, world):
-    finance = make_user(db, "+919800000077", "Finance", [("finance", None)], mfa=True)
+    finance = make_user(db, "+919000200077", "Finance", [("finance", None)], mfa=True)
     assert client.get("/v1/admin/pricing/plans", headers=finance["h"]).status_code == 200
     assert client.get("/v1/admin/pricing/rules", headers=finance["h"]).status_code == 200
     assert client.post("/v1/admin/pricing/rules", headers=finance["h"], json=SEED["hyd_small"]).status_code == 403

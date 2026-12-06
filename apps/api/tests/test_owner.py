@@ -29,7 +29,7 @@ def pg(client, db, world, girls_pg):
 def test_move_in_needs_a_code_from_the_residents_phone(client, db, world, pg):
     h = world["warden"]["h"]
     bed = pg["r101"]["beds"][0]["id"]
-    phone = "+919876500001"
+    phone = "+919000400001"
     body = {"bed_id": bed, "resident": resident(phone=phone), "consent_challenge_id": None}
     assert client.post("/v1/stays/move-in", headers=h, json=body).json()["code"] == "consent_required"
 
@@ -51,7 +51,7 @@ def test_move_in_needs_a_code_from_the_residents_phone(client, db, world, pg):
     assert ok.json() == {"challenge_id": c["challenge_id"], "verified": True}
 
     # A verified code for a different phone does not work.
-    other = dict(body, resident=resident(phone="+919876500002"), consent_challenge_id=c["challenge_id"])
+    other = dict(body, resident=resident(phone="+919000400002"), consent_challenge_id=c["challenge_id"])
     assert client.post("/v1/stays/move-in", headers=h, json=other).json()["code"] == "consent_required"
     stay = client.post("/v1/stays/move-in", headers=h, json=body | {"consent_challenge_id": c["challenge_id"]})
     assert stay.status_code == 201, stay.text
@@ -64,7 +64,7 @@ def test_move_in_needs_a_code_from_the_residents_phone(client, db, world, pg):
 
 
 def test_move_in_from_a_confirmed_booking(client, db, world, pg):
-    tenant = make_user(db, "+919811100001", "Priya Reddy", [("tenant", None)])
+    tenant = make_user(db, "+919000300001", "Priya Reddy", [("tenant", None)])
     pg_ref = {"id": pg["id"]}
     b = client.post("/v1/bookings", headers=tenant["h"], json=booking_body(pg_ref)).json()
     bed = client.get(f"/v1/owner/bookings/{b['id']}/beds", headers=world["owner"]["h"]).json()[0]["bed_id"]
@@ -242,7 +242,7 @@ def test_pending_rent_reminder_is_rate_limited(client, db, world, pg, monkeypatc
 
 
 def test_onboarding_makes_you_an_owner(client, db):
-    me = make_user(db, "+919822200001", None, [("tenant", None)])
+    me = make_user(db, "+919000700001", None, [("tenant", None)])
     body = {"business_name": "Lakshmi Hostels", "your_name": "Lakshmi Devi", "language": "te",
             "accept_owner_terms": True,
             "property": {"name": "Lakshmi Ladies PG", "gender_policy": "girls", "address": "12-4, Road 3, Ameerpet",

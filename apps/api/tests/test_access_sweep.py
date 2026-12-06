@@ -172,10 +172,10 @@ def access(client, db, world, girls_pg, zone):  # noqa: F811
     owner, h = world["owner"], world["owner"]["h"]
     pid = girls_pg["property"]["id"]
     client.post(f"/v1/properties/{pid}/vacancy/confirm", headers=h)
-    db.execute("UPDATE properties SET contact_phone = '+919800000077', listed = true WHERE id = %s", (pid,))
+    db.execute("UPDATE properties SET contact_phone = '+919000200077', listed = true WHERE id = %s", (pid,))
     slug = db.execute("SELECT slug FROM properties WHERE id = %s", (pid,)).fetchone()[0]
-    tenant_a = make_user(db, "+919811100001", "Priya Tenant", [("tenant", None)])
-    tenant_b = make_user(db, "+919811100002", "Other Tenant", [("tenant", None)])
+    tenant_a = make_user(db, "+919000300001", "Priya Tenant", [("tenant", None)])
+    tenant_b = make_user(db, "+919000300002", "Other Tenant", [("tenant", None)])
 
     slot = client.get(f"/v1/public/listings/{slug}/visit-slots").json()["slots"][0]
     visit = client.post("/v1/visits", headers=tenant_a["h"], json={"property_id": pid, "slot_at": slot})
@@ -197,7 +197,7 @@ def access(client, db, world, girls_pg, zone):  # noqa: F811
     entry = db.execute("SELECT id FROM ledger_entries ORDER BY id LIMIT 1").fetchone()[0]
     photo = db.execute("""INSERT INTO photos (property_id, label, status, width, height, uploaded_by)
                           VALUES (%s, 'room', 'pending', 10, 10, %s) RETURNING id""", (pid, owner["id"])).fetchone()[0]
-    challenge = client.post("/v1/move-in/consent", headers=h, json={"property_id": pid, "phone": "+919876500055"})
+    challenge = client.post("/v1/move-in/consent", headers=h, json={"property_id": pid, "phone": "+919000400055"})
     assert challenge.status_code in (200, 201), challenge.text
     grant = db.execute("SELECT id FROM role_grants WHERE user_id = %s", (world["warden"]["id"],)).fetchone()[0]
     waitlist_entry = db.execute("""INSERT INTO room_waitlist (user_id, property_id, sharing, ac, attached_bath)
@@ -226,7 +226,7 @@ def access(client, db, world, girls_pg, zone):  # noqa: F811
         "owner_a": owner, "other_operator": other_operator,
         # Wrong-role candidates, in order: staff (operator), a tenant only, a moderator (TOTP-verified).
         "wrong": [("staff", world["staff"]), ("tenant", tenant_b),
-                  ("moderator", make_user(db, "+919800000031", "Mod", [("moderator", None)], mfa=True))],
+                  ("moderator", make_user(db, "+919000200031", "Mod", [("moderator", None)], mfa=True))],
     }
 
 

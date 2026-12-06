@@ -307,7 +307,7 @@ def test_retention_deletes_id_images_and_later_anonymises_register_data(client, 
 
 
 def test_new_user_for_review_photo_must_be_tenant(client, db, girls_pg):
-    tenant = make_user(db, "+919811122233", "T", [("tenant", None)])
+    tenant = make_user(db, "+919000912233", "T", [("tenant", None)])
     r = client.post("/v1/uploads", headers=tenant["h"], json={
         "purpose": "listing_photo", "content_type": "image/jpeg", "size_bytes": 10,
         "property_id": girls_pg["property"]["id"]})

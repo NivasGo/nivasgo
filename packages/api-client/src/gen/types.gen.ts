@@ -4166,7 +4166,7 @@ export type OtpRequestIn = {
     /**
      * Phone
      *
-     * Indian mobile number in E.164, e.g. +919876543210
+     * Indian mobile number in E.164, e.g. +919000443210
      */
     phone: string;
     /**
@@ -4198,7 +4198,7 @@ export type OtpVerifyIn = {
     /**
      * Phone
      *
-     * Indian mobile number in E.164, e.g. +919876543210
+     * Indian mobile number in E.164, e.g. +919000443210
      */
     phone: string;
     /**
@@ -6792,7 +6792,7 @@ export type ResetCodeIn = {
     /**
      * Phone
      *
-     * Indian mobile number in E.164, e.g. +919876543210
+     * Indian mobile number in E.164, e.g. +919000443210
      */
     phone: string;
     /**

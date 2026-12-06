@@ -59,7 +59,7 @@ def test_append_only_tables_take_inserts_only(db, role, table):
 def test_the_api_can_insert_into_the_audit_log_and_work_normal_tables(db):
     uid = db.execute("""INSERT INTO users (phone, name, terms_version, terms_accepted_at, privacy_version,
                                            privacy_accepted_at)
-                        VALUES ('+919800001234', 'Role Test', 't', now(), 't', now()) RETURNING id""").fetchone()[0]
+                        VALUES ('+919000201234', 'Role Test', 't', now(), 't', now()) RETURNING id""").fetchone()[0]
     with as_role("nivasgo_api") as c:
         c.execute("INSERT INTO audit_log (actor_id, action, entity, entity_id) VALUES (%s, 'x', 'y', 'z')", (uid,))
         c.execute("UPDATE users SET name = 'Role Test 2' WHERE id = %s", (uid,))

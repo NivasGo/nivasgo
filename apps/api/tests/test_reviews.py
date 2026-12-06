@@ -6,7 +6,7 @@ import pytest
 from app.routers.reviews import has_contact
 from tests.conftest import make_user, resident
 
-PHONE = "+919876500001"
+PHONE = "+919000400001"
 
 
 @pytest.fixture()
@@ -48,7 +48,7 @@ def test_only_residents_with_a_real_stay_can_review(client, db, world, pg):
     stays = client.get("/v1/me/reviewable-stays", headers=tenant["h"]).json()
     assert [s["stay_id"] for s in stays] == [recent] and stays[0]["food_included"] is True
 
-    stranger = make_user(db, "+919811100077", "Someone", [("tenant", None)])
+    stranger = make_user(db, "+919000300077", "Someone", [("tenant", None)])
     assert client.post("/v1/reviews", headers=stranger["h"], json=body(recent)).status_code == 403
 
     # Moved out more than 12 months ago: too late.
@@ -63,7 +63,7 @@ def test_write_moderate_publish_and_show(client, db, world, pg):
     h = tenant["h"]
     assert client.post("/v1/reviews", headers=h, json=body(s, food=None)).status_code == 422  # food PG: rate food
     assert client.post("/v1/reviews", headers=h, json=body(s, deposit_outcome="full")).status_code == 422
-    bad = client.post("/v1/reviews", headers=h, json=body(s, body="Great place, call the owner on 98765 43210 now"))
+    bad = client.post("/v1/reviews", headers=h, json=body(s, body="Great place, call the owner on 90004 43210 now"))
     assert bad.json()["code"] == "review_contains_contact"
 
     r = client.post("/v1/reviews", headers=h, json=body(s))
@@ -83,7 +83,7 @@ def test_write_moderate_publish_and_show(client, db, world, pg):
     item = r.json()["items"][0]
     assert item["author_display"] == "Priya · IT employee" and item["still_living_there"] is True
     assert item["stayed_months"] >= 1 and item["food"] == 4
-    for secret in ("9876500001", "Reddy", "Guntur", "XXXX"):
+    for secret in ("9000400001", "Reddy", "Guntur", "XXXX"):
         assert secret not in r.text
     assert db.execute("SELECT count(*) FROM notifications_outbox WHERE event_key = 'review.published'"
                       ).fetchone()[0] == 1
@@ -105,7 +105,7 @@ def test_write_moderate_publish_and_show(client, db, world, pg):
 def test_rejection_needs_a_reason_and_tells_the_author(client, db, world, pg):
     tenant = make_user(db, PHONE, "Priya Reddy", [("tenant", None)])
     review = client.post("/v1/reviews", headers=tenant["h"], json=body(stay(client, world, pg))).json()
-    mod = make_user(db, "+919800000055", "Mod", [("moderator", None)], mfa=True)
+    mod = make_user(db, "+919000200055", "Mod", [("moderator", None)], mfa=True)
     url = f"/v1/admin/reviews/{review['id']}/decision"
     assert client.post(url, headers=mod["h"], json={"decision": "reject"}).status_code == 422
     r = client.post(url, headers=mod["h"], json={"decision": "reject", "reason": "Names another resident"})
@@ -173,7 +173,7 @@ def test_bayesian_rating_deposit_reliability_and_reply_time(client, db, world, p
     """Stats come from published reviews only; deposit % needs 3 movers-out; reply time needs 3 replies."""
     owner_id = world["owner"]["id"]
     for i in range(3):  # room 102 has 3 beds
-        s = stay(client, world, pg, phone=f"+91987650010{i}", bed=i, name=f"Resident{i} X")
+        s = stay(client, world, pg, phone=f"+91900040010{i}", bed=i, name=f"Resident{i} X")
         db.execute("UPDATE stays SET move_out_date = current_date - 5 WHERE id = %s", (s,))
         db.execute(
             """INSERT INTO reviews (stay_id, property_id, author_user_id, safety, cleanliness, food, owner_warden,
@@ -190,7 +190,7 @@ def test_bayesian_rating_deposit_reliability_and_reply_time(client, db, world, p
 
 
 def test_contact_detection():
-    for text in ("call 9876543210", "+91 98765 43210", "mail me a.b@x.in", "see https://x.y", "www.pg.com"):
+    for text in ("call 9000443210", "+91 90004 43210", "mail me a.b@x.in", "see https://x.y", "www.pg.com"):
         assert has_contact(text), text
     for text in ("Rent is 7500 a month", "Room 102, 3 sharing", "Stayed 8 months in 2025"):
         assert not has_contact(text), text

@@ -22,7 +22,7 @@ def scratch_dsn():
 def test_migration_backfills_location_from_lat_lng(scratch_dsn):
     migrate(scratch_dsn, until="005")
     with psycopg.connect(scratch_dsn, autocommit=True) as c:
-        op = c.execute("INSERT INTO operators (name, phone) VALUES ('Op', '+919800000001') RETURNING id").fetchone()[0]
+        op = c.execute("INSERT INTO operators (name, phone) VALUES ('Op', '+919000200001') RETURNING id").fetchone()[0]
         c.execute("""INSERT INTO properties (operator_id, name, gender_policy, address, locality, city, lat, lng)
                      VALUES (%s, 'With point', 'girls', 'x', 'Gachibowli', 'Hyderabad', 17.440081, 78.348915),
                             (%s, 'No point', 'boys', 'x', 'Ameerpet', 'Hyderabad', NULL, NULL)""", (op, op))

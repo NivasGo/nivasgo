@@ -46,7 +46,7 @@ def test_wrong_login_code_is_a_security_event_without_the_phone(client, db, capl
 
 def test_failed_password_login_is_a_security_event_without_the_email(client, db, world, caplog):
     caplog.set_level(logging.WARNING, logger=LOGGER)
-    make_user(db, "+919800000077", "Asha", email="asha@example.com", password="correct horse battery")
+    make_user(db, "+919000200077", "Asha", email="asha@example.com", password="correct horse battery")
     r = client.post("/v1/auth/password/login", json={"email": "asha@example.com", "password": "wrong password!",
                                                      "client": "web"})
     assert r.status_code == 401
@@ -61,7 +61,7 @@ def test_wrong_totp_is_a_security_event(client, db, caplog):
     import psycopg
 
     caplog.set_level(logging.WARNING, logger=LOGGER)
-    admin = make_user(db, "+919800000066", "Admin", [("support", None)])
+    admin = make_user(db, "+919000200066", "Admin", [("support", None)])
     with psycopg.connect(TEST_DSN) as c:
         totp.start_enrolment(c, admin["id"], "x")
         totp.confirm(c, admin["id"])

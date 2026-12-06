@@ -86,7 +86,7 @@ export function MobileField({
           maxLength={14}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="98765 43210"
+          placeholder="90004 43210"
           disabled={disabled}
           aria-invalid={!!error}
           aria-describedby={error ? `${id}-e` : undefined}

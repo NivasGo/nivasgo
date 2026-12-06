@@ -21,7 +21,7 @@ from tests.test_bookings import booking_body
 def pg(client, db, world, girls_pg):
     pid = girls_pg["property"]["id"]
     client.post(f"/v1/properties/{pid}/vacancy/confirm", headers=world["owner"]["h"])
-    tenant = make_user(db, "+919811100001", "Priya Reddy", [("tenant", None)])
+    tenant = make_user(db, "+919000300001", "Priya Reddy", [("tenant", None)])
     return {"id": pid, "tenant": tenant, **girls_pg}
 
 
@@ -45,7 +45,7 @@ def outbox(db, event_key):
                       (event_key,)).fetchall()
 
 
-def moved_in(client, world, pg, phone="+919876500001", bed_index=0) -> str:
+def moved_in(client, world, pg, phone="+919000400001", bed_index=0) -> str:
     r = client.post("/v1/stays/move-in", headers=world["owner"]["h"],
                     json={"bed_id": pg["r102"]["beds"][bed_index]["id"], "resident": resident(phone=phone),
                           "move_in_date": str(date.today().replace(day=1))})
@@ -60,7 +60,7 @@ def test_booking_amount_paid_online_confirms_the_booking_once(client, db, world,
     b = client.post("/v1/bookings", headers=t["h"], json=booking_body(pg)).json()
     assert client.post(f"/v1/bookings/{b['id']}/pay", headers=t["h"]).json()["code"] == "booking_not_payable"
 
-    t2 = make_user(db, "+919811100002", "Kavya Rao", [("tenant", None)])
+    t2 = make_user(db, "+919000300002", "Kavya Rao", [("tenant", None)])
     b = accepted_booking(client, world, {**pg, "tenant": t2})
     h2 = t2["h"]
     mine = client.get("/v1/me/bookings", headers=h2).json()["items"][0]
@@ -162,7 +162,7 @@ def test_cancelling_a_paid_booking_refunds_by_policy(client, db, world, pg, monk
 
     # Tenant cancels with BOOKING_REFUND_ON_TENANT_CANCEL=none: kept.
     monkeypatch.setattr(settings, "booking_refund_on_tenant_cancel", "none")
-    t2 = make_user(db, "+919811100003", "Divya", [("tenant", None)])
+    t2 = make_user(db, "+919000300003", "Divya", [("tenant", None)])
     b2 = accepted_booking(client, world, {**pg, "tenant": t2})
     co2 = client.post(f"/v1/bookings/{b2['id']}/pay", headers=t2["h"]).json()
     complete(client, co2["reference"])
@@ -215,13 +215,13 @@ def test_rent_pay_link_end_to_end(client, db, world, pg):
     assert link["amount_paise"] == 750000 and link["sent"] is True
     token = link["url"].rsplit("/", 1)[1]
     sent = outbox(db, "rent.payment_link")
-    assert sent[-1][0] == "+919876500001" and sent[-1][1]["link"] == link["url"]
+    assert sent[-1][0] == "+919000400001" and sent[-1][1]["link"] == link["url"]
     assert token not in json.dumps(db.execute("SELECT * FROM payment_links").fetchone(), default=str)  # hash only
 
     public = client.get(f"/v1/pay/{token}")
     assert public.status_code == 200
     assert public.json()["status"] == "active" and public.json()["online_available"] is True
-    for secret in ("Priya", "9876500001", "Guntur", "XXXX"):
+    for secret in ("Priya", "9000400001", "Guntur", "XXXX"):
         assert secret not in public.text  # no personal data on a link page
     assert client.get("/v1/pay/" + "x" * 22).json()["code"] == "pay_link_not_found"
 
