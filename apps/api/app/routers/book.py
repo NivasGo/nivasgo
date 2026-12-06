@@ -451,7 +451,7 @@ def list_book_rows(property_id: UUID | None = None, start: date | None = Query(d
     deposits come from the rent ledger, never copies."""
     props = _properties(conn, user, property_id)
     after = decode_cursor(page.cursor, scope="book_rows")
-    # Each row's "after" is book_balance at the row's own place in the book (migration 054): the same function as
+    # Each row's "after" is book_balance at the row's own place in the book (migration 055): the same function as
     # Cash & bank and the cash counts, so the last row of a day always equals that day's balance.
     rows = conn.execute(
         """WITH page AS (

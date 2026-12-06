@@ -760,7 +760,7 @@ def seed_money_book(conn: psycopg.Connection) -> None:
 def seed_cash_counts(conn: psycopg.Connection) -> None:
     """Ashoka Men's PG: cash counted most evenings this week, after every other entry is in (rent, expenses, salaries,
     Ramu's advance, claims, repairs), so each count's "book says" is the book at that moment (book_balance,
-    migration 054) and the drawer mostly matches it."""
+    migration 055) and the drawer mostly matches it."""
     from datetime import datetime, time
     from zoneinfo import ZoneInfo
 

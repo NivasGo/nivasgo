@@ -48,7 +48,7 @@ def method_text(method: str, language: str) -> str:
 
 def balance_at(conn: psycopg.Connection, property_ids: list[UUID], account: str, on: date,
                upto_at: datetime | None = None, upto_id: str | None = None) -> int:
-    """THE balance of cash or bank (migration 054, book_balance): openings plus money in minus money out up to the
+    """THE balance of cash or bank (migration 055, book_balance): openings plus money in minus money out up to the
     end of `on` (IST), or up to a point within that day in the book's order (created_at, source_id). Every figure
     (rows' "after", Cash & bank, cash counts' "book says", Today) comes from here, so they always agree."""
     return int(conn.execute("SELECT book_balance(%s::uuid[], %s, %s, %s, %s) AS b",

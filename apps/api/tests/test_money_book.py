@@ -76,7 +76,7 @@ def test_entries_balances_and_a_cash_count(client, db, world, place):
     lines = rows(client, h, place)
     assert [r["ref"] for r in lines][0:1] and lines[-1]["category_key"] == "gas"
     # Before the opening's day: the book for that day has no opening yet, so the row shows that day's book (₹0 − ₹100),
-    # the same figure Cash & bank gives for that day (one source of truth, migration 054).
+    # the same figure Cash & bank gives for that day (one source of truth, migration 055).
     assert lines[-1]["balance_after_paise"] == -10000
     cash = [r for r in lines[:-1] if r["account"] == "cash" and r["balance_after_paise"] is not None]
     assert cash[0]["balance_after_paise"] == 285000 and cash[-1]["balance_after_paise"] == 255000

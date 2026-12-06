@@ -1,4 +1,4 @@
-"""Money book integrity (Srini's blocker, 2026-12-06; migration 054): one source of truth for cash and bank.
+"""Money book integrity (Srini's blocker, 2026-12-06; migration 055): one source of truth for cash and bank.
 
 Every figure comes from book_balance(): each row's "after", Cash & bank's "book says", a cash count's "book says"
 and Today. On the demo seed, for every day of Ashoka Men's PG's book, the last row of the day equals that day's
