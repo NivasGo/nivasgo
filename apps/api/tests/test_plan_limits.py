@@ -66,18 +66,18 @@ def test_property_refused_at_the_limit_allowed_below_and_after_an_upgrade(client
 def test_beds_refused_beyond_the_limit_for_owner_and_warden(client, db, world):
     h = world["owner"]["h"]
     prop = add_property(client, h).json()
-    for i in range(5):  # 20 beds: exactly what Free allows
-        assert add_room(client, h, prop["id"], f"10{i}", 4).status_code == 201
+    for i in range(6):  # 30 beds: exactly what Free allows
+        assert add_room(client, h, prop["id"], f"10{i}", 5).status_code == 201
     r = add_room(client, h, prop["id"], "201", 1)
     assert r.status_code == 409 and r.json() == r.json() | {"code": "plan_limit_beds",
-                                                            "counts": {"limit": 20, "current": 20}}
+                                                            "counts": {"limit": 30, "current": 30}}
     room = db.execute("SELECT id FROM rooms WHERE label = '101'").fetchone()[0]
-    db.execute("UPDATE rooms SET sharing = 3 WHERE id = %s", (room,))
-    db.execute("DELETE FROM beds WHERE room_id = %s AND label = 'D'", (room,))
-    # 19 beds: one more fits, a 2-bed room doesn't.
+    db.execute("UPDATE rooms SET sharing = 4 WHERE id = %s", (room,))
+    db.execute("DELETE FROM beds WHERE room_id = %s AND label = 'E'", (room,))
+    # 29 beds: one more fits, a 2-bed room doesn't.
     assert add_room(client, h, prop["id"], "201", 2).json()["code"] == "plan_limit_beds"
-    assert client.post(f"/v1/rooms/{room}/beds", headers=world["warden"]["h"], json={"label": "D"}).status_code == 201
-    r = client.post(f"/v1/rooms/{room}/beds", headers=world["warden"]["h"], json={"label": "E"})
+    assert client.post(f"/v1/rooms/{room}/beds", headers=world["warden"]["h"], json={"label": "E"}).status_code == 201
+    r = client.post(f"/v1/rooms/{room}/beds", headers=world["warden"]["h"], json={"label": "F"})
     assert r.status_code == 409 and r.json()["code"] == "plan_limit_beds"
 
 
@@ -154,21 +154,21 @@ def test_notice_clears_when_back_within_the_limit_or_on_a_bigger_plan(client, db
     db.execute("UPDATE operator_billing SET period_start = NULL, period_end = NULL, locked_price_paise = NULL "
                "WHERE operator_id = %s", (op,))
     assert not limits(client, h)["properties"]["blocked"]
-    # Within the limit again on the same plan clears it (Free allows no warden or staff: both leave); going over
-    # again on that plan gives no second notice, so freeing and refilling can't restart the 30 days.
+    # Within the limit again on the same plan clears it (Free allows 1 warden or staff login; both leave); going
+    # over again on that plan gives no second notice, so freeing and refilling can't restart the 30 days.
     assert limits(client, h)["team"]["over"]
     db.execute("UPDATE role_grants SET revoked_at = now() WHERE operator_id = %s AND role IN ('warden', 'staff')",
                (op,))
     assert not limits(client, h)["team"]["over"]
     assert [r[0] for r in db.execute("""SELECT cleared_why FROM plan_limit_notices WHERE operator_id = %s
                          AND limit_key = 'team' ORDER BY created_at""", (op,))] == ["plan_changed", "under_limit"]
-    db.execute("""INSERT INTO role_grants (user_id, role, operator_id) VALUES (%s, 'warden', %s)""",
-               (world["warden"]["id"], op))
+    db.execute("""INSERT INTO role_grants (user_id, role, operator_id) VALUES (%s, 'warden', %s), (%s, 'staff', %s)""",
+               (world["warden"]["id"], op, world["staff"]["id"], op))
     state = limits(client, h)["team"]
     assert state["over"] and state["blocked"] and state["blocked_from"] is None
     r = client.post("/v1/role-grants", headers=h, json={"phone": "+919000200044", "role": "staff",
                                                          "operator_id": str(op)})
-    assert r.json()["code"] == "plan_limit_team" and r.json()["counts"] == {"limit": 0, "current": 1}
+    assert r.json()["code"] == "plan_limit_team" and r.json()["counts"] == {"limit": 1, "current": 2}
 
 
 def test_messages_once_at_the_start_and_7_days_before_the_end(client, db, world):

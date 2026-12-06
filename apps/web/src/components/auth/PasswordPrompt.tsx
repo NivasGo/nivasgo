@@ -15,16 +15,47 @@ export function PasswordPrompt({
   locale,
   className = "",
   href = "/account#password",
+  variant = "card",
 }: {
   locale: Locale;
   className?: string;
   /** Where "Set password" goes: the owner console passes its own Account page. */
   href?: string;
+  /** "bar": one slim line (the owner console shows it on Today only). */
+  variant?: "card" | "bar";
 }) {
   const router = useRouter();
   const [hidden, setHidden] = useState(false);
   const [pending, start] = useTransition();
   if (hidden) return null;
+  const notNow = () =>
+    start(async () => {
+      setHidden(true);
+      await dismissPasswordPromptAction();
+      router.refresh();
+    });
+  if (variant === "bar")
+    return (
+      <aside
+        aria-label={t(locale, "prompt.password.title")}
+        className={`flex min-h-11 items-center gap-2 rounded-card border border-line bg-surface-subtle pl-3 ${className}`}
+      >
+        <Link
+          href={href}
+          className="min-w-0 flex-1 truncate py-2 font-semibold text-ink underline-offset-2"
+        >
+          {t(locale, "prompt.password.bar")}
+        </Link>
+        <button
+          type="button"
+          className="h-11 shrink-0 px-3 text-small text-ink-muted underline disabled:opacity-60"
+          disabled={pending}
+          onClick={notNow}
+        >
+          {t(locale, "prompt.password.notNow")}
+        </button>
+      </aside>
+    );
   return (
     <aside
       aria-labelledby="password-prompt-title"
@@ -47,13 +78,7 @@ export function PasswordPrompt({
           type="button"
           className="h-11 rounded-chip border border-line-input bg-surface px-5 font-semibold text-ink disabled:opacity-60"
           disabled={pending}
-          onClick={() =>
-            start(async () => {
-              setHidden(true);
-              await dismissPasswordPromptAction();
-              router.refresh();
-            })
-          }
+          onClick={notNow}
         >
           {t(locale, "prompt.password.notNow")}
         </button>

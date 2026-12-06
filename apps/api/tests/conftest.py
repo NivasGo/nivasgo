@@ -63,7 +63,7 @@ def ensure_pricing_defaults(c) -> None:
     """The plans and size categories migrations 040 and 045 seed (owner pricing, docs/adr/0031)."""
     c.execute("""INSERT INTO billing_plans (key, name_en, name_te, monthly_paise, annual_paise, sort, features,
                      max_properties, max_beds, max_team) VALUES
-                   ('free', 'Free', 'ఉచితం', 0, 0, 10, '{listing,requests,bed_map}', 1, 20, 0),
+                   ('free', 'Free', 'ఉచితం', 0, 0, 10, '{listing,requests,bed_map}', 1, 30, 1),
                    ('basic', 'Basic', 'బేసిక్', 19900, 199000, 20, '{listing,requests,bed_map,rent_reminders,compliance}',
                     1, 60, 2),
                    ('standard', 'Standard', 'స్టాండర్డ్', 39900, 399000, 30,

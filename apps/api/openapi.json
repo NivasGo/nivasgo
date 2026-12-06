@@ -49949,6 +49949,14 @@
             "type": "string",
             "title": "Plan Key"
           },
+          "plan_name_en": {
+            "type": "string",
+            "title": "Plan Name En"
+          },
+          "plan_name_te": {
+            "type": "string",
+            "title": "Plan Name Te"
+          },
           "limits": {
             "items": {
               "$ref": "#/components/schemas/PlanLimitState"
@@ -49960,6 +49968,8 @@
         "type": "object",
         "required": [
           "plan_key",
+          "plan_name_en",
+          "plan_name_te",
           "limits"
         ],
         "title": "PlanLimits"

@@ -1,6 +1,7 @@
 import type { PlanLimitState } from "@nivasgo/api-client";
 import { errorMessage, formatDayMonth, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import Link from "next/link";
+import { Icon } from "@/components/icons";
 import { btn } from "@/components/owner/ui";
 
 // Plan limits (docs/adr/0031 §11): only additions beyond a limit are refused; nothing existing is locked.
@@ -58,46 +59,63 @@ export function PlanLimitRefusal({
 }
 
 /**
- * Owners over a limit (from before enforcement, or after a plan change): what the plan allows, what they have,
- * and the day additions beyond it stop (or that they have stopped). Today and Plan & billing.
+ * Owners over a limit (from before enforcement, or after a plan change): one line, "Over your Free plan's limits ·
+ * Details", that opens to what the plan allows, what they have, the day additions beyond it stop (or that they
+ * have stopped) and Upgrade. Today and Plan & billing. Plain <details>: works without JavaScript.
  */
 export function PlanLimitBanner({
   locale,
+  planName,
   limits,
   upgrade = true,
 }: {
   locale: Locale;
+  planName: string;
   limits: PlanLimitState[];
   upgrade?: boolean;
 }) {
   const over = limits.filter((l) => l.over && l.allowed != null);
   if (over.length === 0) return null;
   return (
-    <div role="status" className={box}>
-      <p className="font-semibold">{t(locale, "plan.banner.title")}</p>
-      <ul className="flex flex-col gap-1">
-        {over.map((l) => (
-          <li key={l.limit}>
-            {l.blocked || !l.blocked_from
-              ? t(locale, "plan.banner.lineBlocked", {
-                  what: what(locale, l.limit),
-                  allowed: l.allowed ?? 0,
-                  have: l.have,
-                })
-              : t(locale, "plan.banner.line", {
-                  what: what(locale, l.limit),
-                  allowed: l.allowed ?? 0,
-                  have: l.have,
-                  date: formatDayMonth(l.blocked_from),
-                })}
-          </li>
-        ))}
-      </ul>
-      {upgrade && (
-        <Link href={PLANS} className={`${btn.primary} self-start`}>
-          {t(locale, "plan.banner.upgrade")}
-        </Link>
-      )}
-    </div>
+    <details className="group rounded-card bg-warn-bg text-warn-text">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 py-2 [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0 flex-1 font-semibold">
+          {t(locale, "plan.banner.summary", { plan: planName })}
+          {" · "}
+          <span className="whitespace-nowrap underline">{t(locale, "plan.banner.details")}</span>
+        </span>
+        <Icon
+          name="chevron-down"
+          size={20}
+          aria-hidden="true"
+          className="shrink-0 transition-transform group-open:rotate-180"
+        />
+      </summary>
+      <div className="flex flex-col gap-2 px-3 pb-3">
+        <ul className="flex flex-col gap-1">
+          {over.map((l) => (
+            <li key={l.limit}>
+              {l.blocked || !l.blocked_from
+                ? t(locale, "plan.banner.lineBlocked", {
+                    what: what(locale, l.limit),
+                    allowed: l.allowed ?? 0,
+                    have: l.have,
+                  })
+                : t(locale, "plan.banner.line", {
+                    what: what(locale, l.limit),
+                    allowed: l.allowed ?? 0,
+                    have: l.have,
+                    date: formatDayMonth(l.blocked_from),
+                  })}
+            </li>
+          ))}
+        </ul>
+        {upgrade && (
+          <Link href={PLANS} className={`${btn.primary} self-start`}>
+            {t(locale, "plan.banner.upgrade")}
+          </Link>
+        )}
+      </div>
+    </details>
   );
 }

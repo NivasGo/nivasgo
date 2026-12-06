@@ -23,6 +23,8 @@ export function Txt({
   tone = "ink",
   style,
   numberOfLines,
+  adjustsFontSizeToFit,
+  minimumFontScale,
   accessibilityRole,
   testID,
 }: {
@@ -41,6 +43,9 @@ export function Txt({
     | "accent";
   style?: StyleProp<TextStyle>;
   numberOfLines?: number;
+  /** With numberOfLines: shrink to fit (never below minimumFontScale; keep 13px or more). */
+  adjustsFontSizeToFit?: boolean;
+  minimumFontScale?: number;
   accessibilityRole?: "header" | "text" | "alert";
   /** For device tests (Maestro). */
   testID?: string;
@@ -61,6 +66,8 @@ export function Txt({
     <Text
       {...TEXT_SCALING}
       numberOfLines={numberOfLines}
+      adjustsFontSizeToFit={adjustsFontSizeToFit}
+      minimumFontScale={minimumFontScale}
       accessibilityRole={accessibilityRole}
       testID={testID}
       style={[font(locale, weight, size), { color: tones[tone] }, style]}

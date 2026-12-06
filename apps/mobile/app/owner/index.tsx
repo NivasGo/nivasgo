@@ -128,22 +128,28 @@ export default function OwnerToday() {
       }}
       refreshing={loading}
     >
-      <QueueBanner />
+      {/* The three daily actions first, one equal-width row that never wraps (Srini, 2026-12-06). */}
       {property && (
         <View style={{ flexDirection: "row", gap: 8 }} accessibilityLabel={tr("today.actions")}>
           <BigAction
-            label={tr("today.recordRent")}
+            label={tr("today.short.recordRent")}
             href="/owner/rent"
             primary
             testID="today-record-rent"
           />
           <BigAction
-            label={tr("book.addExpense")}
+            label={tr("today.short.addExpense")}
             href="/owner/book-add"
             testID="today-add-expense"
           />
+          <BigAction
+            label={tr("today.short.addTask")}
+            href="/owner/task-new"
+            testID="today-add-task"
+          />
         </View>
       )}
+      <QueueBanner />
       {properties && properties.length > 1 && (
         <View style={s.rowWrap} accessibilityLabel={tr("oc.switchProperty")}>
           {properties.map((p) => (
@@ -348,7 +354,15 @@ function BigAction({
         pressed && { opacity: 0.7 },
       ]}
     >
-      <Txt weight="semibold" tone={primary ? "onPrimary" : "ink"} style={{ textAlign: "center" }}>
+      {/* One line: a long label (Telugu, large fonts) shrinks, never below 13px, instead of wrapping. */}
+      <Txt
+        weight="semibold"
+        tone={primary ? "onPrimary" : "ink"}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={13 / 17}
+        style={{ textAlign: "center" }}
+      >
         {label}
       </Txt>
     </Pressable>

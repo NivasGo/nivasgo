@@ -80,6 +80,10 @@ always be able to see why they pay what they pay, and nobody may be surprised by
       personal data). Edits, a bed back from repair, move-in and move-out, payments, reads and exports are never
       refused for a plan. A platform admin may still grant a login (support). The first property of a new owner
       (onboarding) is always within every plan.
+    - _Free_ (Srini, 2026-12-06: "1 property, 30 beds, 1 warden login"; migration 054 changes 045's 1 / 20 / 0):
+      1 property, 30 beds and **one warden or staff login in total** (the team limit counts both roles, so a
+      staff login can take the warden's place; our reading of "1 warden login", the closest to the single
+      team limit the plans already have).
     - _Already over_ (when enforcement started, or after a downgrade, the move to Free after an unpaid bill, or an
       admin changing a plan's limits): a **30-day notice** starts (`plan_limit_notices`, migration 053: start,
       end, the plan, the limit and the count then). During it additions still work; from its end only additions

@@ -2645,12 +2645,17 @@ export const en = {
   "plan.limit.name.properties": "Properties",
   "plan.limit.name.beds": "Beds",
   "plan.limit.name.team": "Warden and staff accounts",
-  "plan.banner.title": "You have more than your plan allows",
   "plan.banner.line":
     "{what}: your plan allows {allowed}, you have {have}. From {date} you can't add more; nothing you have now is affected.",
   "plan.banner.lineBlocked":
     "{what}: your plan allows {allowed}, you have {have}. You can't add more on this plan; nothing you have now is affected.",
   "plan.banner.upgrade": "Upgrade",
+  "plan.banner.summary": "Over your {plan} plan's limits",
+  "plan.banner.details": "Details",
+  "today.short.recordRent": "Record rent",
+  "today.short.addExpense": "Add expense",
+  "today.short.addTask": "Add task",
+  "prompt.password.bar": "Log in faster: set a password",
   "plan.limit.reached": "{what}: your plan allows {limit}, you have {current}.",
   "plan.limit.chooseBigger": "To add more, choose a bigger plan.",
   "plan.limit.seePlans": "See plans",

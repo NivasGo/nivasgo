@@ -2545,12 +2545,17 @@ export const te: Record<MessageKey, string> = {
   "plan.limit.name.properties": "ప్రాపర్టీలు",
   "plan.limit.name.beds": "బెడ్లు",
   "plan.limit.name.team": "వార్డెన్, సిబ్బంది ఖాతాలు",
-  "plan.banner.title": "మీ ప్లాన్ అనుమతించిన దానికంటే మీకు ఎక్కువ ఉన్నాయి",
   "plan.banner.line":
     "{what}: మీ ప్లాన్‌లో {allowed} వరకు అనుమతి ఉంది, మీకు {have} ఉన్నాయి. {date} నుండి కొత్తవి జోడించలేరు; ఇప్పుడు ఉన్నవాటిపై ఎలాంటి ప్రభావం లేదు.",
   "plan.banner.lineBlocked":
     "{what}: మీ ప్లాన్‌లో {allowed} వరకు అనుమతి ఉంది, మీకు {have} ఉన్నాయి. ఈ ప్లాన్‌లో కొత్తవి జోడించలేరు; ఇప్పుడు ఉన్నవాటిపై ఎలాంటి ప్రభావం లేదు.",
   "plan.banner.upgrade": "అప్‌గ్రేడ్ చేయండి",
+  "plan.banner.summary": "మీ {plan} ప్లాన్ పరిమితులు దాటారు",
+  "plan.banner.details": "వివరాలు",
+  "today.short.recordRent": "అద్దె నమోదు",
+  "today.short.addExpense": "ఖర్చు జోడించు",
+  "today.short.addTask": "పని జోడించు",
+  "prompt.password.bar": "వేగంగా లాగిన్: పాస్‌వర్డ్ పెట్టుకోండి",
   "plan.limit.reached": "{what}: మీ ప్లాన్‌లో {limit} వరకు అనుమతి ఉంది, మీకు {current} ఉన్నాయి.",
   "plan.limit.chooseBigger": "ఇంకా జోడించాలంటే పెద్ద ప్లాన్ ఎంచుకోండి.",
   "plan.limit.seePlans": "ప్లాన్‌లు చూడండి",

@@ -329,6 +329,8 @@ class PlanLimitState(BaseModel):
 
 class PlanLimits(BaseModel):
     plan_key: str
+    plan_name_en: str
+    plan_name_te: str
     limits: list[PlanLimitState]
 
 
@@ -771,7 +773,9 @@ def get_my_plan_limits(user: CurrentUser = Depends(require("plan.read")),
     beyond a limit are ever refused (docs/adr/0031 §11)."""
     op = active_operator(user)
     limits = plan_limits.sync(conn, op)
-    return {"plan_key": plan_limits.plan_limits(conn, op)[0], "limits": limits}
+    plan = pricing.plan(conn, plan_limits.plan_limits(conn, op)[0])
+    return {"plan_key": plan["key"], "plan_name_en": plan["name_en"], "plan_name_te": plan["name_te"],
+            "limits": limits}
 
 
 @owner_router.post("", response_model=PlanChange)

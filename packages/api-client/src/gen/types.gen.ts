@@ -6835,6 +6835,14 @@ export type PlanLimits = {
      */
     plan_key: string;
     /**
+     * Plan Name En
+     */
+    plan_name_en: string;
+    /**
+     * Plan Name Te
+     */
+    plan_name_te: string;
+    /**
      * Limits
      */
     limits: Array<PlanLimitState>;

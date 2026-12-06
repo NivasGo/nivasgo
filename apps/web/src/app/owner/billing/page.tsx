@@ -101,7 +101,7 @@ export default async function BillingPage({
               })}
             </Alert>
           )}
-          <PlanLimitBanner locale={locale} limits={plan.limits} />
+          <PlanLimitBanner locale={locale} planName={nameOf(plan.plan_key)} limits={plan.limits} />
           {plan.increase && (
             <Alert tone="info">
               {t(locale, "billing.increase", {

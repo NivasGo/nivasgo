@@ -25,6 +25,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { openFor, statusTone } from "@/components/ComplaintTimeline";
+import { PasswordPrompt } from "@/components/auth/PasswordPrompt";
 import { OpButton } from "@/components/owner/OpButton";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { PlanLimitBanner } from "@/components/owner/PlanLimit";
@@ -110,6 +111,11 @@ export default async function OwnerDashboard() {
 
   return (
     <OwnerShell ctx={ctx} locale={locale} active="dashboard" badge={{ requests: d?.open_requests }}>
+      {/* Phone: the three daily actions come first, as one row that doesn't wrap (Srini, 2026-12-06). */}
+      {p && <DailyActions locale={locale} phone />}
+      {ctx.user.password_prompt && (
+        <PasswordPrompt locale={locale} href="/owner/account#password" variant="bar" />
+      )}
       <PageHeader
         title={greeting(locale, name)}
         sub={
@@ -133,8 +139,14 @@ export default async function OwnerDashboard() {
           </>
         }
       />
-      {planLimits && <PlanLimitBanner locale={locale} limits={planLimits.limits} />}
-      {p && <DailyActions locale={locale} />}
+      {planLimits && (
+        <PlanLimitBanner
+          locale={locale}
+          planName={locale === "te" ? planLimits.plan_name_te : planLimits.plan_name_en}
+          limits={planLimits.limits}
+        />
+      )}
+      {p && <DailyActions locale={locale} phone={false} />}
       {!p ? (
         <Card>
           <p>{t(locale, "oc.noProperty")}</p>
@@ -276,22 +288,49 @@ export default async function OwnerDashboard() {
  * The three things an owner does every day, first on a phone (docs/adr/0032 §5): big buttons, three across on a
  * phone, a row on wide screens. Record rent opens the Payments record form.
  */
-function DailyActions({ locale }: { locale: Locale }) {
-  const actions: { href: string; label: MessageKey }[] = [
-    { href: "/owner/payments#record", label: "today.recordRent" },
-    { href: "/owner/book/add?direction=out", label: "book.addExpense" },
-    { href: "/owner/tasks#new-task", label: "tasks.add" },
+/**
+ * Record rent, Add expense, Add task. Phone (below md): the first thing on the page, three equal columns whose
+ * short labels never wrap. Wider screens: under the greeting, as before.
+ */
+function DailyActions({ locale, phone }: { locale: Locale; phone: boolean }) {
+  const actions: { href: string; label: MessageKey; short: MessageKey }[] = [
+    { href: "/owner/payments#record", label: "today.recordRent", short: "today.short.recordRent" },
+    {
+      href: "/owner/book/add?direction=out",
+      label: "book.addExpense",
+      short: "today.short.addExpense",
+    },
+    { href: "/owner/tasks#new-task", label: "tasks.add", short: "today.short.addTask" },
   ];
+  if (phone)
+    return (
+      <nav aria-label={t(locale, "today.actions")} className="md:hidden">
+        <ul className="grid grid-cols-3 gap-2">
+          {actions.map((a, i) => (
+            <li key={a.href} className="min-w-0">
+              <Link
+                href={a.href}
+                className={`flex min-h-14 w-full min-w-0 items-center justify-center overflow-hidden rounded-card px-1 py-2 text-center text-label whitespace-nowrap no-underline ${
+                  i === 0
+                    ? "bg-ink text-surface hover:bg-ink-hover hover:text-surface"
+                    : "border border-line-input bg-surface text-ink"
+                }`}
+              >
+                {t(locale, a.short)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    );
   return (
-    <nav aria-label={t(locale, "today.actions")}>
-      <ul
-        className={`grid ${actions.length === 3 ? "grid-cols-3" : "grid-cols-2"} gap-2 sm:flex sm:flex-wrap sm:gap-3`}
-      >
+    <nav aria-label={t(locale, "today.actions")} className="hidden md:block">
+      <ul className="flex flex-wrap gap-3">
         {actions.map((a, i) => (
           <li key={a.href} className="min-w-0">
             <Link
               href={a.href}
-              className={`flex min-h-16 w-full min-w-0 items-center justify-center rounded-card px-2 py-2 text-center break-words font-semibold no-underline sm:min-w-48 ${
+              className={`flex min-h-16 w-full min-w-48 items-center justify-center rounded-card px-2 py-2 text-center break-words font-semibold no-underline ${
                 i === 0
                   ? "bg-ink text-surface hover:bg-ink-hover hover:text-surface"
                   : "border border-line-input bg-surface text-ink"

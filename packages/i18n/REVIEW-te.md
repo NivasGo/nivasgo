@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2821 to review
+## UI strings (packages/i18n/src/te.ts): 2826 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2398,10 +2398,15 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `plan.limit.name.properties` | Properties | ప్రాపర్టీలు | |
 | `plan.limit.name.beds` | Beds | బెడ్లు | |
 | `plan.limit.name.team` | Warden and staff accounts | వార్డెన్, సిబ్బంది ఖాతాలు | |
-| `plan.banner.title` | You have more than your plan allows | మీ ప్లాన్ అనుమతించిన దానికంటే మీకు ఎక్కువ ఉన్నాయి | |
 | `plan.banner.line` | {what}: your plan allows {allowed}, you have {have}. From {date} you can't add more; nothing you have now is affected. | {what}: మీ ప్లాన్‌లో {allowed} వరకు అనుమతి ఉంది, మీకు {have} ఉన్నాయి. {date} నుండి కొత్తవి జోడించలేరు; ఇప్పుడు ఉన్నవాటిపై ఎలాంటి ప్రభావం లేదు. | |
 | `plan.banner.lineBlocked` | {what}: your plan allows {allowed}, you have {have}. You can't add more on this plan; nothing you have now is affected. | {what}: మీ ప్లాన్‌లో {allowed} వరకు అనుమతి ఉంది, మీకు {have} ఉన్నాయి. ఈ ప్లాన్‌లో కొత్తవి జోడించలేరు; ఇప్పుడు ఉన్నవాటిపై ఎలాంటి ప్రభావం లేదు. | |
 | `plan.banner.upgrade` | Upgrade | అప్‌గ్రేడ్ చేయండి | |
+| `plan.banner.summary` | Over your {plan} plan's limits | మీ {plan} ప్లాన్ పరిమితులు దాటారు | |
+| `plan.banner.details` | Details | వివరాలు | |
+| `today.short.recordRent` | Record rent | అద్దె నమోదు | |
+| `today.short.addExpense` | Add expense | ఖర్చు జోడించు | |
+| `today.short.addTask` | Add task | పని జోడించు | |
+| `prompt.password.bar` | Log in faster: set a password | వేగంగా లాగిన్: పాస్‌వర్డ్ పెట్టుకోండి | |
 | `plan.limit.reached` | {what}: your plan allows {limit}, you have {current}. | {what}: మీ ప్లాన్‌లో {limit} వరకు అనుమతి ఉంది, మీకు {current} ఉన్నాయి. | |
 | `plan.limit.chooseBigger` | To add more, choose a bigger plan. | ఇంకా జోడించాలంటే పెద్ద ప్లాన్ ఎంచుకోండి. | |
 | `plan.limit.seePlans` | See plans | ప్లాన్‌లు చూడండి | |
