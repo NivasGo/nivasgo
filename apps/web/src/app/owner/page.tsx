@@ -107,12 +107,20 @@ export default async function OwnerDashboard() {
         sub={
           <>
             <span className="whitespace-nowrap">{formatDate(now)}</span>
-            {p && <span className="whitespace-nowrap"> · {p.name}</span>}
-            {d?.verified && (
-              <span className="whitespace-nowrap text-available">
+            {/* Each part stays whole; a line may break only between them (spaces outside the spans). */}
+            {p && (
+              <>
                 {" "}
-                · {t(locale, "oc.kpi.badge")} ✓
-              </span>
+                <span className="whitespace-nowrap">· {p.name}</span>
+              </>
+            )}
+            {d?.verified && (
+              <>
+                {" "}
+                <span className="whitespace-nowrap text-available">
+                  · {t(locale, "oc.kpi.badge")} ✓
+                </span>
+              </>
             )}
           </>
         }
