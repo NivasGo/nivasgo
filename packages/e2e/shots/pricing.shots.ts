@@ -156,7 +156,8 @@ for (const width of WIDTHS) {
     browser,
   }) => {
     const page = await person(browser, width);
-    await loginWithOtp(page, ADMIN_URL, ADMIN);
+    // The second admin: the first one's OTP sends are rate-limited after the screens above.
+    await loginWithOtp(page, ADMIN_URL, ADMIN2);
     await page.waitForURL(/\/dashboard/);
     // Krishna Residency Group has places in Vijayawada and Hyderabad.
     await page.goto(`${ADMIN_URL}/pricing/check?q=Krishna`);
