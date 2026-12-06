@@ -49,6 +49,15 @@ class StaffMember(BaseModel):
     active: bool
     advances_outstanding_paise: int = Field(description="Advances given minus what salaries recovered")
     last_salary_on: date | None
+    user_id: UUID | None = Field(description="The warden or staff login linked to this person (Team), if any")
+    login_name: str | None = Field(description="That login's name, shown only to the owner")
+
+
+class StaffLogin(BaseModel):
+    """A warden or staff login of the operator (Team) that a staff member can be linked to."""
+    user_id: UUID
+    name: str | None
+    role: Literal["warden", "staff"]
 
 
 class StaffIn(BaseModel):
@@ -58,6 +67,7 @@ class StaffIn(BaseModel):
     salary_paise: int = Field(ge=0, le=MAX_PAISE)
     joined_on: date
     phone: str | None = Field(default=None, pattern=r"^\+91[6-9][0-9]{9}$")
+    user_id: UUID | None = Field(default=None, description="A warden or staff login of this operator, or none")
 
 
 class StaffUpdateIn(BaseModel):
@@ -66,6 +76,8 @@ class StaffUpdateIn(BaseModel):
     salary_paise: int = Field(ge=0, le=MAX_PAISE)
     phone: str | None = Field(default=None, pattern=r"^\+91[6-9][0-9]{9}$")
     active: bool
+    user_id: UUID | None = Field(default=None, description="Sent: link this warden or staff login (null: none). "
+                                                           "Left out: the link stays as it is")
 
 
 class StaffPayment(BaseModel):
@@ -147,9 +159,11 @@ _STAFF = """SELECT m.id, m.property_id, p.name AS property, m.name, m.job, m.sal
                    m.active, a.outstanding_paise AS advances_outstanding_paise,
                    (SELECT max(e.entry_date) FROM book_entries e WHERE e.staff_member_id = m.id
                       AND e.staff_kind = 'salary' AND e.kind = 'entry'
-                      AND NOT EXISTS (SELECT 1 FROM book_entries r WHERE r.reverses_id = e.id)) AS last_salary_on
+                      AND NOT EXISTS (SELECT 1 FROM book_entries r WHERE r.reverses_id = e.id)) AS last_salary_on,
+                   m.user_id, lu.name AS login_name, m.operator_id
             FROM staff_members m JOIN properties p ON p.id = m.property_id
-            JOIN staff_advances a ON a.staff_member_id = m.id"""
+            JOIN staff_advances a ON a.staff_member_id = m.id
+            LEFT JOIN users lu ON lu.id = m.user_id"""
 
 
 def _staff(conn: psycopg.Connection, user: CurrentUser, staff_member_id: UUID) -> dict:
@@ -158,6 +172,28 @@ def _staff(conn: psycopg.Connection, user: CurrentUser, staff_member_id: UUID) -
         raise ApiError(404, "staff_member_not_found")
     load_property(conn, user, row["property_id"])  # another operator's: 404
     return row
+
+
+def _check_login(conn: psycopg.Connection, operator_id: UUID, user_id: UUID | None) -> None:
+    """Only a user with an active warden or staff grant for this operator (the database checks it too, 055)."""
+    if user_id is None:
+        return
+    ok = conn.execute("""SELECT 1 FROM role_grants WHERE user_id = %s AND operator_id = %s AND revoked_at IS NULL
+                         AND role IN ('warden', 'staff')""", (user_id, operator_id)).fetchone()
+    if not ok:
+        raise ApiError(422, "staff_login_invalid")
+
+
+@router.get("/staff/logins", response_model=list[StaffLogin])
+def list_staff_logins(user: CurrentUser = Depends(require("staff.manage")),
+                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """The operator's warden and staff logins (Team), to link a staff member to the person who logs in."""
+    return conn.execute(
+        """SELECT DISTINCT ON (u.id) u.id AS user_id, u.name, g.role::text AS role
+           FROM role_grants g JOIN users u ON u.id = g.user_id
+           WHERE g.operator_id = %s AND g.revoked_at IS NULL AND g.role IN ('warden', 'staff')
+           ORDER BY u.id, array_position(ARRAY['warden', 'staff'], g.role::text)""",
+        (active_operator(user),)).fetchall()
 
 
 @router.get("/staff", response_model=list[StaffMember])
@@ -176,12 +212,15 @@ def list_staff(property_id: UUID | None = None, user: CurrentUser = Depends(requ
 def add_staff_member(body: StaffIn, user: CurrentUser = Depends(require("staff.manage")),
                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
     prop = load_property(conn, user, body.property_id)
+    _check_login(conn, prop["operator_id"], body.user_id)
     row = conn.execute(
-        """INSERT INTO staff_members (operator_id, property_id, name, job, salary_paise, joined_on, phone, created_by)
-           VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING id""",
+        """INSERT INTO staff_members (operator_id, property_id, name, job, salary_paise, joined_on, phone, user_id,
+                                      created_by)
+           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id""",
         (prop["operator_id"], prop["id"], body.name.strip(), body.job, body.salary_paise, body.joined_on, body.phone,
-         user.id)).fetchone()
-    audit(conn, user.id, "staff.add", "staff_member", str(row["id"]), {"job": body.job})
+         body.user_id, user.id)).fetchone()
+    audit(conn, user.id, "staff.add", "staff_member", str(row["id"]),
+          {"job": body.job, "login_user_id": str(body.user_id) if body.user_id else None})
     return _staff(conn, user, row["id"])
 
 
@@ -189,14 +228,20 @@ def add_staff_member(body: StaffIn, user: CurrentUser = Depends(require("staff.m
 def update_staff_member(staff_member_id: UUID, body: StaffUpdateIn,
                         user: CurrentUser = Depends(require("staff.manage")),
                         conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Change the salary, job or phone, or mark the person as left (inactive). History stays."""
-    _staff(conn, user, staff_member_id)
+    """Change the salary, job, phone or linked login, or mark the person as left (inactive). History stays."""
+    member = _staff(conn, user, staff_member_id)
+    link = "user_id" in body.model_fields_set
+    login = body.user_id if link else member["user_id"]
+    if link and login != member["user_id"]:
+        _check_login(conn, member["operator_id"], login)
     conn.execute(
-        """UPDATE staff_members SET name = %s, job = %s, salary_paise = %s, phone = %s, active = %s
+        """UPDATE staff_members SET name = %s, job = %s, salary_paise = %s, phone = %s, active = %s, user_id = %s
            WHERE id = %s""",
-        (body.name.strip(), body.job, body.salary_paise, body.phone, body.active, staff_member_id))
-    audit(conn, user.id, "staff.update", "staff_member", str(staff_member_id),
-          {"job": body.job, "salary_paise": body.salary_paise, "active": body.active})
+        (body.name.strip(), body.job, body.salary_paise, body.phone, body.active, login, staff_member_id))
+    detail = {"job": body.job, "salary_paise": body.salary_paise, "active": body.active}
+    if login != member["user_id"]:
+        detail["login_user_id"] = str(login) if login else None
+    audit(conn, user.id, "staff.update", "staff_member", str(staff_member_id), detail)
     return _staff(conn, user, staff_member_id)
 
 

@@ -36,6 +36,7 @@ const LOGINS = [
   ["Owner", "+919000010001", "web /owner and the app: Sri Sai Hostels (Ramesh K.)"],
   ["Owner 2", "+919000010002", "web /owner: Green Nest Living"],
   ["Warden", "+919000019998", "web /owner as warden of Sri Sai Hostels"],
+  ["Staff", "+919000019992", "web /owner and the app as staff (Ramu, cleaner at Ashoka Men's PG)"],
   ["Platform admin", "+919000019999", "admin console"],
   ["Platform admin 2", "+919000019995", "admin console: the second approval for police requests"],
   ["Support", "+919000019994", "admin console as support"],

@@ -32801,6 +32801,128 @@
         }
       }
     },
+    "/v1/staff/logins": {
+      "get": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "List Staff Logins",
+        "description": "The operator's warden and staff logins (Team), to link a staff member to the person who logs in.",
+        "operationId": "list_staff_logins",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StaffLogin"
+                  },
+                  "title": "Response List Staff Logins"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/staff": {
       "get": {
         "tags": [
@@ -33071,7 +33193,7 @@
           "staff"
         ],
         "summary": "Update Staff Member",
-        "description": "Change the salary, job or phone, or mark the person as left (inactive). History stays.",
+        "description": "Change the salary, job, phone or linked login, or mark the person as left (inactive). History stays.",
         "operationId": "update_staff_member",
         "security": [
           {
@@ -34943,6 +35065,134 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TaskDone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tasks/{task_id}/reopen": {
+      "post": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Reopen Task",
+        "description": "Undo \"Mark done\" within 24 hours (owners and wardens, or the person who marked it done). Tasks NivasGo made\nand closed stay closed. A repeating task keeps its next task; marking it done again makes no second one.",
+        "operationId": "reopen_task",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Task Id"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskOut"
                 }
               }
             }
@@ -54756,6 +55006,31 @@
             ],
             "title": "Last Salary On"
           },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id",
+            "description": "The warden or staff login linked to this person (Team), if any"
+          },
+          "login_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Login Name",
+            "description": "That login's name, shown only to the owner"
+          },
           "payments": {
             "items": {
               "$ref": "#/components/schemas/StaffPayment"
@@ -54777,6 +55052,8 @@
           "active",
           "advances_outstanding_paise",
           "last_salary_on",
+          "user_id",
+          "login_name",
           "payments"
         ],
         "title": "StaffDetail"
@@ -54827,6 +55104,19 @@
               }
             ],
             "title": "Phone"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id",
+            "description": "A warden or staff login of this operator, or none"
           }
         },
         "type": "object",
@@ -54838,6 +55128,42 @@
           "joined_on"
         ],
         "title": "StaffIn"
+      },
+      "StaffLogin": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "warden",
+              "staff"
+            ],
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "name",
+          "role"
+        ],
+        "title": "StaffLogin",
+        "description": "A warden or staff login of the operator (Team) that a staff member can be linked to."
       },
       "StaffMember": {
         "properties": {
@@ -54911,6 +55237,31 @@
               }
             ],
             "title": "Last Salary On"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id",
+            "description": "The warden or staff login linked to this person (Team), if any"
+          },
+          "login_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Login Name",
+            "description": "That login's name, shown only to the owner"
           }
         },
         "type": "object",
@@ -54925,7 +55276,9 @@
           "phone",
           "active",
           "advances_outstanding_paise",
-          "last_salary_on"
+          "last_salary_on",
+          "user_id",
+          "login_name"
         ],
         "title": "StaffMember"
       },
@@ -55103,6 +55456,19 @@
           "active": {
             "type": "boolean",
             "title": "Active"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id",
+            "description": "Sent: link this warden or staff login (null: none). Left out: the link stays as it is"
           }
         },
         "type": "object",
@@ -55946,6 +56312,11 @@
             "type": "boolean",
             "title": "Can Change",
             "description": "The caller may edit or reassign it (owners and wardens)"
+          },
+          "can_reopen": {
+            "type": "boolean",
+            "title": "Can Reopen",
+            "description": "Done by a person within the last 24 hours, and the caller manages tasks or marked it done: POST /v1/tasks/{id}/reopen undoes Mark done"
           }
         },
         "type": "object",
@@ -55965,7 +56336,8 @@
           "reason_params",
           "done_at",
           "done_by_name",
-          "can_change"
+          "can_change",
+          "can_reopen"
         ],
         "title": "TaskOut"
       },

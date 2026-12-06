@@ -1,6 +1,6 @@
 "use server";
 
-import { completeTask, createTask, problemCode, updateTask } from "@nivasgo/api-client";
+import { completeTask, createTask, problemCode, reopenTask, updateTask } from "@nivasgo/api-client";
 import { WEB_SESSION, currentUser, sessionClient } from "@nivasgo/web-session";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -73,4 +73,11 @@ export async function doneTaskAction(taskId: string, f: FormData): Promise<void>
   const r = await completeTask({ client: await client(), path: { task_id: taskId } });
   const next = r.data?.next_task?.due_on;
   back(viewOf(f), r, next ? "doneNext" : "done", next ? `&next=${next}` : "");
+}
+
+/** Undo "Mark done" within 24 hours (follow-up 5); the API says who may and why not. */
+export async function reopenTaskAction(taskId: string, f: FormData): Promise<void> {
+  if (!UUID.test(taskId)) redirect("/owner/tasks?error=validation_failed");
+  const r = await reopenTask({ client: await client(), path: { task_id: taskId } });
+  back(viewOf(f), r, "reopened");
 }

@@ -2697,6 +2697,8 @@ export const en = {
   "tasks.saved.updated": "Task saved.",
   "tasks.saved.done": "Task marked done.",
   "tasks.saved.doneNext": "Task marked done. The next one is due {date}.",
+  "tasks.saved.reopened": "Task opened again. It is back in the list.",
+  "tasks.reopen": "Undo Mark done",
   "tasks.summary": "{today} due today · {overdue} overdue",
   "tasks.title.confirm_beds": "Confirm beds today",
   "tasks.title.collect_rent": "Collect pending rent",
@@ -2727,6 +2729,10 @@ export const en = {
   "error.task_assignee_invalid": "Choose someone on this property's team.",
   "error.task_system_locked":
     "This task comes from NivasGo: you can change who does it and when, not its title.",
+  "error.task_not_done": "This task isn't done, so there is nothing to undo.",
+  "error.task_not_reopenable":
+    "NivasGo closed this task because its cause went away. If the cause comes back, a new task opens.",
+  "error.task_reopen_too_late": "Mark done can be undone only within 24 hours.",
   // Income & expenses (money book, docs/adr/0032)
   "oc.nav.book": "Income & expenses",
   "book.title": "Income & expenses",
@@ -2950,6 +2956,10 @@ export const en = {
   "staff.salaryLine": "{amount} per month",
   "staff.joinedOn": "Joined on",
   "staff.phone": "Mobile number (optional)",
+  "staff.login": "App login",
+  "staff.login.none": "No login",
+  "staff.login.help": "The warden or staff login (from Team) this person uses in the app.",
+  "staff.login.option": "{name} · {role}",
   "staff.phoneHelp": "Only you see it.",
   "staff.save": "Save",
   "staff.left": "Left",
@@ -2995,6 +3005,8 @@ export const en = {
   "claims.approved": "Approved. It is in the book as {ref}.",
   "claims.rejectedDone": "Rejected. They will see your reason.",
   "claims.viewReceipt": "View receipt photo",
+  "claims.hideReceipt": "Hide receipt photo",
+  "claims.receiptAlt": "Receipt photo for {ref}",
   "claims.submit.title": "Submit expense",
   "claims.submit.help":
     "Paid for something out of pocket? Send it to the owner with the receipt photo.",
@@ -3003,6 +3015,7 @@ export const en = {
   "claims.mine": "My expenses",
   "claims.mine.none": "You have not sent any expenses yet.",
   "error.staff_member_not_found": "That staff member wasn't found.",
+  "error.staff_login_invalid": "Choose a warden or staff login from Team, or No login.",
   "error.staff_recovery_too_large": "That is more than the advance still to recover.",
   "error.expense_claim_not_found": "That expense claim wasn't found.",
   "error.expense_claim_decided": "That expense claim was already approved or rejected.",

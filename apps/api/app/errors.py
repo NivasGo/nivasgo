@@ -171,6 +171,9 @@ ERROR_CODES: dict[str, str] = {
     "task_done": "This task is already done.",
     "task_assignee_invalid": "The assignee must be an owner, warden or staff member of this property's operator.",
     "task_system_locked": "Tasks made by NivasGo close by themselves; only the assignee and due date can change.",
+    "task_not_done": "This task is not done, so there is nothing to undo.",
+    "task_not_reopenable": "Tasks NivasGo made and closed stay closed; it opens a new one if the cause comes back.",
+    "task_reopen_too_late": "Mark done can be undone only within 24 hours.",
     # complaints (docs/adr/0032 §4)
     "complaint_not_found": "No such complaint, or it is not yours to see.",
     "complaint_no_stay": "Raising a complaint needs a current stay with your verified mobile number.",
@@ -191,6 +194,7 @@ ERROR_CODES: dict[str, str] = {
     "book_bill_closed": "This due expense was already paid or skipped.",
     # staff and expense claims (docs/adr/0032 §2)
     "staff_member_not_found": "No such staff member.",
+    "staff_login_invalid": "Choose a warden or staff login of this business (Team), or none.",
     "staff_recovery_too_large": "That is more than the advance still to recover.",
     "expense_claim_not_found": "No such expense claim.",
     "expense_claim_decided": "This expense claim was already approved or rejected.",

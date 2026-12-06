@@ -9626,6 +9626,18 @@ export type StaffDetail = {
      */
     last_salary_on: string | null;
     /**
+     * User Id
+     *
+     * The warden or staff login linked to this person (Team), if any
+     */
+    user_id: string | null;
+    /**
+     * Login Name
+     *
+     * That login's name, shown only to the owner
+     */
+    login_name: string | null;
+    /**
      * Payments
      */
     payments: Array<StaffPayment>;
@@ -9659,6 +9671,32 @@ export type StaffIn = {
      * Phone
      */
     phone?: string | null;
+    /**
+     * User Id
+     *
+     * A warden or staff login of this operator, or none
+     */
+    user_id?: string | null;
+};
+
+/**
+ * StaffLogin
+ *
+ * A warden or staff login of the operator (Team) that a staff member can be linked to.
+ */
+export type StaffLogin = {
+    /**
+     * User Id
+     */
+    user_id: string;
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Role
+     */
+    role: 'warden' | 'staff';
 };
 
 /**
@@ -9713,6 +9751,18 @@ export type StaffMember = {
      * Last Salary On
      */
     last_salary_on: string | null;
+    /**
+     * User Id
+     *
+     * The warden or staff login linked to this person (Team), if any
+     */
+    user_id: string | null;
+    /**
+     * Login Name
+     *
+     * That login's name, shown only to the owner
+     */
+    login_name: string | null;
 };
 
 /**
@@ -9815,6 +9865,12 @@ export type StaffUpdateIn = {
      * Active
      */
     active: boolean;
+    /**
+     * User Id
+     *
+     * Sent: link this warden or staff login (null: none). Left out: the link stays as it is
+     */
+    user_id?: string | null;
 };
 
 /**
@@ -10272,6 +10328,12 @@ export type TaskOut = {
      * The caller may edit or reassign it (owners and wardens)
      */
     can_change: boolean;
+    /**
+     * Can Reopen
+     *
+     * Done by a person within the last 24 hours, and the caller manages tasks or marked it done: POST /v1/tasks/{id}/reopen undoes Mark done
+     */
+    can_reopen: boolean;
 };
 
 /**
@@ -26940,6 +27002,65 @@ export type BookExportPdfResponses = {
 
 export type BookExportPdfResponse = BookExportPdfResponses[keyof BookExportPdfResponses];
 
+export type ListStaffLoginsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/staff/logins';
+};
+
+export type ListStaffLoginsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListStaffLoginsError = ListStaffLoginsErrors[keyof ListStaffLoginsErrors];
+
+export type ListStaffLoginsResponses = {
+    /**
+     * Response List Staff Logins
+     *
+     * Successful Response
+     */
+    200: Array<StaffLogin>;
+};
+
+export type ListStaffLoginsResponse = ListStaffLoginsResponses[keyof ListStaffLoginsResponses];
+
 export type ListStaffData = {
     body?: never;
     headers?: {
@@ -27946,6 +28067,68 @@ export type CompleteTaskResponses = {
 };
 
 export type CompleteTaskResponse = CompleteTaskResponses[keyof CompleteTaskResponses];
+
+export type ReopenTaskData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Task Id
+         */
+        task_id: string;
+    };
+    query?: never;
+    url: '/v1/tasks/{task_id}/reopen';
+};
+
+export type ReopenTaskErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ReopenTaskError = ReopenTaskErrors[keyof ReopenTaskErrors];
+
+export type ReopenTaskResponses = {
+    /**
+     * Successful Response
+     */
+    200: TaskOut;
+};
+
+export type ReopenTaskResponse = ReopenTaskResponses[keyof ReopenTaskResponses];
 
 export type ListComplaintsData = {
     body?: never;

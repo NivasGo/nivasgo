@@ -59,6 +59,15 @@ env:
     timeout: 30000
 - waitForAnimationToEnd
 - takeScreenshot: ${output.shot}-site-app-owner-home
+# Open complaints on Today (docs/adr/0032 §4; follow-up 7): the card is there, with its count or "No open
+# complaints." (Green Nest Living has none in the seed).
+- scrollUntilVisible:
+    element:
+      id: today-complaints
+    direction: DOWN
+    timeout: 30000
+- assertVisible: Open complaints
+- takeScreenshot: ${output.shot}-owner-today-complaints
 
 # Accept the request to book: holds a bed for the tenant.
 - extendedWaitUntil:
