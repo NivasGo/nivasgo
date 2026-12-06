@@ -83,6 +83,7 @@ def db():
         c.execute("TRUNCATE " + ", ".join(tables) + " RESTART IDENTITY CASCADE")
         c.execute("INSERT INTO platform_fee_settings DEFAULT VALUES")  # the one settings row (fee off)
         ensure_pricing_defaults(c)
+        c.execute("SELECT book_builtin_categories()")  # the money book's built-in categories (migration 048)
         ensure_flag_defaults(c)
         yield c
 

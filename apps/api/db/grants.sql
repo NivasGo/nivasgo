@@ -11,7 +11,8 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO nivasgo_api, nivasgo_wo
 -- Append-only tables: insert and read only (the triggers refuse changes too; this is the second lock).
 REVOKE UPDATE, DELETE ON
   ledger_entries, ledger_documents, audit_log, request_events, payment_events,
-  authority_request_approvals, authority_disclosures, authority_exports, transparency_reports
+  authority_request_approvals, authority_disclosures, authority_exports, transparency_reports,
+  book_entries, book_openings, cash_counts
 FROM nivasgo_api, nivasgo_worker;
 
 -- The migration history is the owner's.

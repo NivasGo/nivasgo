@@ -15,7 +15,8 @@ from app.pagination import Page, PageParams, decode_cursor, make_page, page_para
 
 router = APIRouter(tags=["uploads"])
 
-Purpose = Literal["listing_photo", "compliance_doc", "id_document", "cctv_photo", "review_photo", "deduction_photo"]
+Purpose = Literal["listing_photo", "compliance_doc", "id_document", "cctv_photo", "review_photo", "deduction_photo",
+                  "receipt_photo"]
 PhotoLabel = Literal["room", "bathroom", "food", "building", "other"]
 
 

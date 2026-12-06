@@ -207,6 +207,20 @@ def access(client, db, world, girls_pg, zone):  # noqa: F811
                           VALUES (%s, 'hyderabad', 'Office', 17.44, 78.38) RETURNING id""",
                        (tenant_a["id"],)).fetchone()[0]
     invoice = client.post("/v1/owner/plan", headers=h, json={"plan_key": "basic"}).json()["invoice"]["id"]
+    # Income & expenses (docs/adr/0032): an owner category, an entry, a recurring expense and its due.
+    category = client.post("/v1/book/categories", headers=h, json={"direction": "out", "name": "Pest control"})
+    assert category.status_code == 201, category.text
+    book_entry = client.post("/v1/book/entries", headers=h, json={
+        "property_id": pid, "direction": "out", "amount_paise": 50000, "method": "cash",
+        "category_id": category.json()["id"]})
+    assert book_entry.status_code == 201, book_entry.text
+    recurring = client.post("/v1/book/recurring", headers=h, json={
+        "property_id": pid, "category_id": category.json()["id"], "amount_paise": 120000, "method": "upi",
+        "frequency": "monthly", "day_of_month": 1, "starts_on": str(date.today() - timedelta(days=40))})
+    assert recurring.status_code == 201, recurring.text
+    due = db.execute("""INSERT INTO book_bills (recurring_id, operator_id, property_id, due_on, amount_paise)
+                        SELECT id, operator_id, property_id, current_date, amount_paise FROM book_recurring
+                        WHERE id = %s RETURNING id""", (recurring.json()["id"],)).fetchone()[0]
     request = ask(client, zone["officer_a"], property_id=pid)
     assert request.status_code == 201, request.text
     other_operator = db.execute("SELECT operator_id FROM role_grants WHERE user_id = %s",
@@ -217,7 +231,8 @@ def access(client, db, world, girls_pg, zone):  # noqa: F811
                    "bed_id": girls_pg["r101"]["beds"][0]["id"], "booking_id": booking.json()["id"],
                    "visit_id": visit.json()["id"], "entry_id": entry, "photo_id": photo,
                    "review_id": review.json()["id"], "challenge_id": challenge.json()["challenge_id"],
-                   "grant_id": grant, "invoice_id": invoice},
+                   "grant_id": grant, "invoice_id": invoice, "book_entry_id": book_entry.json()["id"],
+                   "category_id": category.json()["id"], "recurring_id": recurring.json()["id"], "bill_id": due},
         SELF: {"booking_id": booking.json()["id"], "visit_id": visit.json()["id"],
                "review_id": review.json()["id"], "entry_id": waitlist_entry, "place_id": place},
         AUTHORITY: {"request_id": request.json()["id"]},
