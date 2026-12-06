@@ -3,7 +3,7 @@ import { WEB_URL } from "../stack";
 import { en, loginWithOtp, useEnglish } from "../tests/helpers";
 
 // Complaints screens (docs/adr/0032 §4) at 390 and 1366 for the QA report: the owner's open and resolved lists,
-// one complaint with its timeline, assign and repair cost, the dashboard card, Telugu at 390; the resident's
+// one complaint with its timeline, assign and repair cost, Telugu at 390 (the open-complaints card is on Today: today.shots.ts); the resident's
 // list, raising one and the resolved one with Reopen. Not a test: someone looks at every screenshot.
 //   $env:QA_DIR = "2026-12-05-daily-ops"; $env:RESIDENT_PHONE = "<Demo Resident from the seed output>"
 //   pnpm exec playwright test -c playwright.shots.config.ts complaints.shots.ts
@@ -83,8 +83,6 @@ for (const width of WIDTHS) {
       await page.waitForURL(/saved=updated/);
       await shot(page, "complaint-resolved");
     }
-    await page.goto(`${WEB_URL}/owner`);
-    await shot(page, "complaints-dashboard");
     if (width === 390) {
       await page.context().addCookies([{ name: "nivasgo-locale", value: "te", url: WEB_URL }]);
       await page.goto(`${WEB_URL}/owner/complaints`);
