@@ -36,9 +36,13 @@ function testPhone(): string {
 }
 
 function compose(...args: string[]): string {
-  return execFileSync("docker", ["compose", "-p", project, "-f", composeFile, "exec", "-T", ...args], {
-    encoding: "utf8",
-  });
+  return execFileSync(
+    "docker",
+    ["compose", "-p", project, "-f", composeFile, "exec", "-T", ...args],
+    {
+      encoding: "utf8",
+    },
+  );
 }
 
 async function shoot(page: Page, name: string): Promise<void> {
@@ -70,7 +74,9 @@ type Mail = { ID: string; Subject: string; To: { Address: string }[] | null; Cre
 async function mailTo(address: string, subject: string, since: Date): Promise<Mail> {
   const deadline = Date.now() + 30_000;
   while (Date.now() < deadline) {
-    const { messages } = (await (await fetch(`${MAILPIT_URL}/api/v1/messages?limit=50`)).json()) as {
+    const { messages } = (await (
+      await fetch(`${MAILPIT_URL}/api/v1/messages?limit=50`)
+    ).json()) as {
       messages: Mail[];
     };
     const hit = messages.find(
@@ -114,7 +120,18 @@ test("owner console: Set password stays in the console; notices arrive by email"
   // catches every email locally).
   const phone = testPhone();
   const email = `owner${phone.slice(-4)}@example.com`;
-  compose("api", "python", "-m", "scripts.bootstrap", "--owner", "QA Owner", "--phone", phone, "--language", "en");
+  compose(
+    "api",
+    "python",
+    "-m",
+    "scripts.bootstrap",
+    "--owner",
+    "QA Owner",
+    "--phone",
+    phone,
+    "--language",
+    "en",
+  );
   compose(
     "postgres",
     "psql",
@@ -155,7 +172,9 @@ test("owner console: Set password stays in the console; notices arrive by email"
   await expect(section.getByRole("status")).toHaveText(en("password.saved"));
   await shoot(page, "owner-account-password-set");
   const setMail = await mailTo(email, "password was set", since);
-  console.log(`password set: email "${setMail.Subject}"; SMS ${await smsTo(phone, "account.password_set")}`);
+  console.log(
+    `password set: email "${setMail.Subject}"; SMS ${await smsTo(phone, "account.password_set")}`,
+  );
 
   // Change it (current password in the same form): a "password changed" email, no SMS.
   since = new Date();
@@ -185,7 +204,19 @@ test("admin console in English although Telugu was picked on the public site", a
   browser,
 }) => {
   const phone = testPhone();
-  compose("api", "python", "-m", "scripts.bootstrap", "--admin", "--owner", "QA Admin", "--phone", phone, "--language", "en");
+  compose(
+    "api",
+    "python",
+    "-m",
+    "scripts.bootstrap",
+    "--admin",
+    "--owner",
+    "QA Admin",
+    "--phone",
+    phone,
+    "--language",
+    "en",
+  );
   for (const [w, h] of SIZES) {
     const context = await browser.newContext({ viewport: { width: w, height: h } });
     // Telugu on the public site; cookies ignore ports, so locally the console sees this cookie too.
