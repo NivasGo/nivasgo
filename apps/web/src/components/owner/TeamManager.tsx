@@ -5,6 +5,7 @@ import { errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ownerOp } from "@/app/owner/actions";
+import { PlanLimitRefusal, planLimitKey } from "@/components/owner/PlanLimit";
 import { Alert, Card, PrefixedInput, btn, input } from "@/components/owner/ui";
 
 /** Wardens and staff for one operator (docs/design/screens/owner/Team.dc.html). Owner only. */
@@ -26,6 +27,10 @@ export function TeamManager({
   const [removing, setRemoving] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  // Beyond the plan's warden and staff limit (docs/adr/0031 §11): the reason and "See plans", by the form.
+  const [refused, setRefused] = useState<{ code: string; counts?: Record<string, number> } | null>(
+    null,
+  );
   const [pending, start] = useTransition();
   const digits = phone.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
   const phoneOk = /^[6-9]\d{9}$/.test(digits);
@@ -121,12 +126,14 @@ export function TeamManager({
             if (!phoneOk) return;
             start(async () => {
               setMsg(null);
+              setRefused(null);
               const r = await ownerOp({ op: "grant", phone: `+91${digits}`, role, operatorId });
               if (r.ok) {
                 setPhone("");
                 setMsg({ ok: true, text: tr("oc.team.added") });
                 router.refresh();
-              } else setMsg({ ok: false, text: errorMessage(locale, r.code) });
+              } else if (planLimitKey(r.code)) setRefused({ code: r.code, counts: r.counts });
+              else setMsg({ ok: false, text: errorMessage(locale, r.code) });
             });
           }}
         >
@@ -166,6 +173,9 @@ export function TeamManager({
           >
             {tr("oc.team.add")}
           </button>
+          {refused && (
+            <PlanLimitRefusal locale={locale} code={refused.code} counts={refused.counts} isOwner />
+          )}
         </form>
       </Card>
     </div>

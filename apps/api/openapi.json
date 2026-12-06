@@ -3166,6 +3166,7 @@
           "inventory"
         ],
         "summary": "Create Property",
+        "description": "A new property, within the plan's limit (409 plan_limit_properties beyond it; docs/adr/0031 §11).",
         "operationId": "create_property",
         "security": [
           {
@@ -3413,7 +3414,7 @@
           "inventory"
         ],
         "summary": "Create Room",
-        "description": "Creates the room and one bed per sharing slot (A, B, C ...).",
+        "description": "Creates the room and one bed per sharing slot (A, B, C ...), within the plan's bed limit (409\nplan_limit_beds beyond it; docs/adr/0031 §11).",
         "operationId": "create_room",
         "security": [
           {
@@ -12922,7 +12923,7 @@
           "owner"
         ],
         "summary": "Add Bed",
-        "description": "Adds a bed (sharing goes up by one).",
+        "description": "Adds a bed (sharing goes up by one), within the plan's bed limit (409 plan_limit_beds beyond it).",
         "operationId": "add_bed",
         "security": [
           {
@@ -29270,6 +29271,124 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PlanChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/owner/plan/limits": {
+      "get": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Get My Plan Limits",
+        "description": "Each plan limit: what the plan allows, what you have, and (when over) the 30 days' notice. Only additions\nbeyond a limit are ever refused (docs/adr/0031 §11).",
+        "operationId": "get_my_plan_limits",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanLimits"
                 }
               }
             }
@@ -46473,6 +46592,14 @@
             },
             "type": "array",
             "title": "Invoices"
+          },
+          "limits": {
+            "items": {
+              "$ref": "#/components/schemas/PlanLimitState"
+            },
+            "type": "array",
+            "title": "Limits",
+            "description": "Each limit: allowed, what you have, and any notice"
           }
         },
         "type": "object",
@@ -46495,7 +46622,8 @@
           "beds",
           "band",
           "options",
-          "invoices"
+          "invoices",
+          "limits"
         ],
         "title": "MyPlan"
       },
@@ -49739,6 +49867,103 @@
         ],
         "title": "PlanIncludesIn"
       },
+      "PlanLimitState": {
+        "properties": {
+          "limit": {
+            "type": "string",
+            "enum": [
+              "properties",
+              "beds",
+              "team"
+            ],
+            "title": "Limit"
+          },
+          "allowed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowed",
+            "description": "The plan's limit; null = no limit"
+          },
+          "have": {
+            "type": "integer",
+            "title": "Have"
+          },
+          "over": {
+            "type": "boolean",
+            "title": "Over",
+            "description": "More than the plan allows (from before enforcement, or after a plan change)"
+          },
+          "notice_started_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice Started On"
+          },
+          "blocked_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocked From",
+            "description": "From this day additions beyond the limit are refused"
+          },
+          "blocked": {
+            "type": "boolean",
+            "title": "Blocked",
+            "description": "Over, and the 30 days' notice has ended: additions are refused"
+          }
+        },
+        "type": "object",
+        "required": [
+          "limit",
+          "allowed",
+          "have",
+          "over",
+          "notice_started_on",
+          "blocked_from",
+          "blocked"
+        ],
+        "title": "PlanLimitState",
+        "description": "One plan limit for the owner (docs/adr/0031 §11). Only additions beyond it are ever refused."
+      },
+      "PlanLimits": {
+        "properties": {
+          "plan_key": {
+            "type": "string",
+            "title": "Plan Key"
+          },
+          "limits": {
+            "items": {
+              "$ref": "#/components/schemas/PlanLimitState"
+            },
+            "type": "array",
+            "title": "Limits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan_key",
+          "limits"
+        ],
+        "title": "PlanLimits"
+      },
       "PlanOption": {
         "properties": {
           "features": {
@@ -50291,6 +50516,19 @@
             },
             "type": "array",
             "title": "Cities"
+          },
+          "over_limit_since": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Over Limit Since",
+            "description": "Over a plan limit since (notice start)"
           }
         },
         "type": "object",

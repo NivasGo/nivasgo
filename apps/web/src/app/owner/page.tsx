@@ -1,5 +1,6 @@
 import {
   dashboard,
+  getMyPlanLimits,
   ownerRequests,
   ownerToday,
   propertyWaitlist,
@@ -26,6 +27,7 @@ import { redirect } from "next/navigation";
 import { openFor, statusTone } from "@/components/ComplaintTimeline";
 import { OpButton } from "@/components/owner/OpButton";
 import { OwnerShell } from "@/components/owner/OwnerShell";
+import { PlanLimitBanner } from "@/components/owner/PlanLimit";
 import { Alert, Card, Kpi, PageHeader, StatusPill, btn, EmptyState } from "@/components/owner/ui";
 import { roomTypeText } from "@/components/room-text";
 import { dayText, differenceText } from "@/lib/book";
@@ -95,6 +97,11 @@ export default async function OwnerDashboard() {
         ownerToday({ client, query: { property_id: p.id } }),
       ])
     : [{ data: undefined }, { data: undefined }, { data: undefined }, { data: undefined }];
+  // Owners over a plan limit see what changes and when (docs/adr/0031 §11); wardens can't change the plan.
+  const { data: planLimits } =
+    ctx.isOwner && p
+      ? await getMyPlanLimits({ client, headers: { "x-operator-id": p.operator_id } })
+      : { data: undefined };
   const name = (ctx.user.name ?? "").split(" ")[0] ?? "";
   const now = new Date();
   const waiting = (reqs?.items ?? []).filter(
@@ -126,6 +133,7 @@ export default async function OwnerDashboard() {
           </>
         }
       />
+      {planLimits && <PlanLimitBanner locale={locale} limits={planLimits.limits} />}
       {p && <DailyActions locale={locale} />}
       {!p ? (
         <Card>

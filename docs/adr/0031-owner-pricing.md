@@ -1,7 +1,7 @@
 # 0031 — Owner pricing: plans, size categories, pricing rules, price lock and GST invoices
 
 - Status: Accepted (Srini, request 2026-12-05)
-- Date: 2026-12-05
+- Date: 2026-12-05; plan limits enforced 2026-12-06 (§11)
 - Related: [0019](0019-payments-split-settlement.md) (tenant payments; this ADR is about what owners pay NivasGo),
   [0029](0029-permissions-and-scope.md) (permissions), [0015](0015-notifications.md) (messages)
 
@@ -21,8 +21,7 @@ always be able to see why they pay what they pay, and nobody may be surprised by
    support; words in `@nivasgo/i18n` `billing.feature.<key>`) and limits (properties, beds, warden and staff
    accounts; empty = no limit). Admins edit them on the Plans tab (`pricing.plan_includes_update` in
    `audit_log`); owners see them on each Plan & billing card as "Everything in <previous plan>, plus:" and
-   the limits. The limits are **shown, not enforced yet**: enforcing them needs a decision on owners already
-   over a limit (seeded and real owners on Free with several properties), so it is a later change.
+   the limits. Since 2026-12-06 the limits are **enforced on additions only** (§11).
 2. **Size categories** (`billing_bands`): Small 0–20 beds, Medium 21–60, Large 61+, counted over the owner's
    active beds in all properties. The bands are contiguous (a deferred constraint trigger). An admin can set
    one owner's category by hand, with a reason (`operator_billing.band_override`).
@@ -68,8 +67,41 @@ always be able to see why they pay what they pay, and nobody may be surprised by
     with the check date, plan and promo code). Owners have
     **Plan & billing** in the owner console.
 
+11. **Plan limits** (Srini, 2026-12-06: "Plan limits: enforce only when adding (property, beds, staff login)
+    beyond the plan, with an upgrade prompt. Owners already over get a banner and 30 days' notice; after that
+    only new additions are blocked. Never lock existing data or operations."), in `app/plan_limits.py`:
+    - _Counted_ like size categories: properties = the owner's properties; beds = active beds in all of them (a
+      bed under repair doesn't count); team = active warden and staff grants (logins; a staff member without a
+      login doesn't count).
+    - _Refused_: only an addition that would take the owner beyond the plan's limit: a new property
+      (`POST /v1/properties`), a room's beds or one more bed (`POST /v1/properties/{id}/rooms`,
+      `POST /v1/rooms/{id}/beds`), a warden or staff login granted by the owner (`POST /v1/role-grants`). The API
+      answers `409 plan_limit_properties | plan_limit_beds | plan_limit_team` with `counts = {limit, current}` (no
+      personal data). Edits, a bed back from repair, move-in and move-out, payments, reads and exports are never
+      refused for a plan. A platform admin may still grant a login (support). The first property of a new owner
+      (onboarding) is always within every plan.
+    - _Already over_ (when enforcement started, or after a downgrade, the move to Free after an unpaid bill, or an
+      admin changing a plan's limits): a **30-day notice** starts (`plan_limit_notices`, migration 053: start,
+      end, the plan, the limit and the count then). During it additions still work; from its end only additions
+      beyond the limit are refused. Owners see a banner on Today and Plan & billing ("Your plan allows N, you have
+      M. From <date> you can't add more; nothing you have now is affected." with **Upgrade**) and get an email
+      (verified) and a push, en + te, when it starts and 7 days before it ends (`billing.plan_limit_started`,
+      `billing.plan_limit_ending`; never SMS). The worker's billing job starts and clears notices daily; an
+      addition or a look at the plan starts one at once if the job hasn't yet.
+    - _Clears_ when the owner is within the limit again, or on a plan that allows what they have. A second notice
+      for the same limit and plan is given only after a plan change, so moving beds to repair and back can't
+      restart the 30 days. A notice row keeps its dates; it can only be cleared, once (a trigger).
+    - _Upgrade prompt_: a refused addition says which limit, what the plan allows and what they have, with
+      **See plans** (Plan & billing) for the owner, or "Ask the owner to upgrade the plan" for a warden. The
+      admin console shows "Over a plan limit since <date>" on the owner rows of Size categories.
+    - The check runs in the API, not as a database constraint: the 30-day notice and "existing data is never
+      touched" don't fit a CHECK or trigger on `properties`, `beds` or `role_grants`. Additions for one owner
+      are serialised by locking its `operator_billing` row, so two at once can't both slip under a limit.
+
 ## Consequences
 
+- Plan limits never take anything away: an owner over a limit keeps every property, bed, resident and login,
+  and every operation on them; only growth beyond the plan needs a bigger plan, after 30 days' notice.
 - Launch offers are data, not deploys; the preview and price check make their effect visible before
   activation.
 - An admin ending a rule can raise prices only after 30 days' notice, so ending is safe to do at any time.

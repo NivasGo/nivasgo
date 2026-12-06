@@ -149,6 +149,12 @@ def make_user(db, phone, name=None, grants=(), *, client="web", mfa=False, email
             "h": {"Authorization": f"Bearer {tokens.access_token}"}}
 
 
+def unlimited_plan(db, operator_id) -> None:
+    """Pro (no limits) for a test that adds more than the Free plan allows (docs/adr/0031 §11)."""
+    db.execute("""UPDATE operator_billing SET plan_key = 'pro', period_start = current_date,
+                      period_end = current_date + 30, locked_price_paise = 0 WHERE operator_id = %s""", (operator_id,))
+
+
 def _user(db, operator_id, role, phone, name):
     return make_user(db, phone, name, [(role, operator_id)], mfa=role == "platform_admin")
 

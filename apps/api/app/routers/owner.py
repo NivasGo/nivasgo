@@ -14,7 +14,7 @@ from fastapi.responses import Response
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from app import accounts, book, consent, listings, payments, pdf
+from app import accounts, book, consent, listings, payments, pdf, plan_limits
 from app import permissions as perm
 from app.auth import (
     CurrentUser,
@@ -443,10 +443,11 @@ class BedOut(BaseModel):
 @router.post("/rooms/{room_id}/beds", status_code=201, response_model=BedOut)
 def add_bed(room_id: UUID, body: BedIn, user: CurrentUser = Depends(require("properties.manage")),
             conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Adds a bed (sharing goes up by one)."""
+    """Adds a bed (sharing goes up by one), within the plan's bed limit (409 plan_limit_beds beyond it)."""
     room = _room(conn, user, room_id)
     if room["sharing"] >= 8:
         raise ApiError(422, "validation_failed", "A room has at most 8 beds")
+    plan_limits.check_addition(conn, room["operator_id"], "beds")
     try:
         bed = conn.execute("INSERT INTO beds (room_id, label) VALUES (%s, %s) RETURNING *",
                            (room_id, body.label.upper())).fetchone()

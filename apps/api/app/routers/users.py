@@ -7,7 +7,7 @@ import psycopg
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 
-from app import accounts
+from app import accounts, plan_limits
 from app import authority as au
 from app import permissions as perm
 from app.auth import (
@@ -321,6 +321,9 @@ def create_role_grant(body: GrantIn, user: CurrentUser = Depends(require("team.m
             (perm.ROLES[body.role].scope == perm.AUTHORITY) != (body.authority_org_id is not None):
         raise ApiError(422, "grant_invalid")
     officer = perm.ROLES[body.role].scope == perm.AUTHORITY
+    if body.role in perm.OPERATOR_GRANTABLE and user.scope == perm.OPERATOR:
+        # A warden or staff login counts against the plan (docs/adr/0031 §11). Platform admins may still add one.
+        plan_limits.check_addition(conn, body.operator_id, "team")
     note = " ".join((body.verification_note or "").split()) or None
     if officer:
         # docs/adr/0023: an officer already has an account with a verified government email, and we record

@@ -315,7 +315,8 @@ def _run(db, on: date) -> dict:
 
 
 def _notices(db, op) -> list[str]:
-    return [r[0] for r in db.execute("SELECT kind FROM billing_notices WHERE operator_id = %s ORDER BY sent_at",
+    return [r[0] for r in db.execute("SELECT kind FROM billing_notices WHERE operator_id = %s"
+                                     " AND kind NOT LIKE 'plan_limit%%' ORDER BY sent_at",  # test_plan_limits
                                      (op,))]
 
 
@@ -448,6 +449,7 @@ def test_two_city_owner_price_check_preview_and_owner_page(client, db, world):
     check = client.post("/v1/admin/pricing/check", headers=admin["h"],
                         json={"operator_id": op, "plan_key": "basic"}).json()
     assert check["price_paise"] == 14900
+    db.execute("UPDATE billing_plans SET max_properties = NULL WHERE key = 'free'")  # a second place on Free
     place(client, owner["h"], city="Vijayawada", locality="Benz Circle")  # now in two cities
     check = client.post("/v1/admin/pricing/check", headers=admin["h"],
                         json={"operator_id": op, "plan_key": "basic"}).json()

@@ -3,8 +3,9 @@
 import type { MapRoom } from "@nivasgo/api-client";
 import { errorMessage, formatPaise, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { ownerOp, type OwnerOp } from "@/app/owner/actions";
+import { PlanLimitRefusal, planLimitKey } from "@/components/owner/PlanLimit";
 import { Alert, Card, btn, input } from "@/components/owner/ui";
 
 const BED_STATUS: Record<MapRoom["beds"][number]["status"], MessageKey> = {
@@ -21,24 +22,40 @@ const nextBedLabel = (labels: string[]) => {
   return String(labels.length + 1);
 };
 
-/** Rooms and beds (docs/design/screens/owner/RoomsBuilder.dc.html). */
+/**
+ * Rooms and beds (docs/design/screens/owner/RoomsBuilder.dc.html). An addition beyond the plan's bed limit is
+ * refused next to the button that asked for it, with "See plans" (owner) or "Ask the owner" (warden).
+ */
 export function RoomsBuilder({
   locale,
   propertyId,
   rooms,
+  isOwner,
 }: {
   locale: Locale;
   propertyId: string;
   rooms: MapRoom[];
+  isOwner: boolean;
 }) {
   const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
   const router = useRouter();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [refused, setRefused] = useState<{
+    at: string;
+    code: string;
+    counts?: Record<string, number>;
+  } | null>(null);
   const [pending, start] = useTransition();
   const run = (op: OwnerOp, done?: string) =>
     start(async () => {
       setMsg(null);
+      setRefused(null);
       const r = await ownerOp(op);
+      const at = op.op === "add_room" ? "add_room" : op.op === "add_bed" ? op.roomId : null;
+      if (!r.ok && at && planLimitKey(r.code)) {
+        setRefused({ at, code: r.code, counts: r.counts });
+        return;
+      }
       setMsg(
         r.ok
           ? done
@@ -48,6 +65,15 @@ export function RoomsBuilder({
       );
       if (r.ok) router.refresh();
     });
+  const refusalAt = (at: string): ReactNode =>
+    refused?.at === at ? (
+      <PlanLimitRefusal
+        locale={locale}
+        code={refused.code}
+        counts={refused.counts}
+        isOwner={isOwner}
+      />
+    ) : null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -55,9 +81,22 @@ export function RoomsBuilder({
       {msg && <Alert tone={msg.ok ? "ok" : "error"}>{msg.text}</Alert>}
       {rooms.length === 0 && <Alert>{tr("oc.rooms.empty")}</Alert>}
       {rooms.map((room) => (
-        <RoomCard key={room.room_id} locale={locale} room={room} pending={pending} run={run} />
+        <RoomCard
+          key={room.room_id}
+          locale={locale}
+          room={room}
+          pending={pending}
+          run={run}
+          refusal={refusalAt(room.room_id)}
+        />
       ))}
-      <AddRoom locale={locale} propertyId={propertyId} pending={pending} run={run} />
+      <AddRoom
+        locale={locale}
+        propertyId={propertyId}
+        pending={pending}
+        run={run}
+        refusal={refusalAt("add_room")}
+      />
     </div>
   );
 }
@@ -67,11 +106,13 @@ function RoomCard({
   room,
   pending,
   run,
+  refusal,
 }: {
   locale: Locale;
   room: MapRoom;
   pending: boolean;
   run: (op: OwnerOp, done?: string) => void;
+  refusal: ReactNode;
 }) {
   const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
   const [f, setF] = useState({
@@ -229,6 +270,7 @@ function RoomCard({
       >
         {tr("oc.rooms.addBed")}
       </button>
+      {refusal}
       <p className="text-small text-ink-muted">
         {tr("oc.rooms.summary", {
           rent: formatPaise(room.monthly_rent_paise),
@@ -244,11 +286,13 @@ function AddRoom({
   propertyId,
   pending,
   run,
+  refusal,
 }: {
   locale: Locale;
   propertyId: string;
   pending: boolean;
   run: (op: OwnerOp, done?: string) => void;
+  refusal: ReactNode;
 }) {
   const tr = (k: MessageKey) => t(locale, k);
   const empty = {
@@ -365,6 +409,7 @@ function AddRoom({
         >
           {tr("oc.rooms.add")}
         </button>
+        {refusal}
       </form>
     </Card>
   );

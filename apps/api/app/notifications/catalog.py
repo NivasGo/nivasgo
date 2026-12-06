@@ -605,6 +605,38 @@ for _event, (_vars, _en, _te, _subj_en, _subj_te) in BILLING.items():
         ]
 
 
+# Plan limits (docs/adr/0031 §11): when a 30-day notice starts, and 7 days before it ends. {what} is the limit in
+# the owner's language (app/plan_limits.py WHAT). Email (verified) and push; never SMS.
+PLAN_LIMIT_STARTED_EN = "Your NivasGo {plan} plan allows {allowed} {what}; you have {have}. Nothing you have now is affected. From {date} you can't add more {what} unless you choose a bigger plan. See plans: {link}"
+PLAN_LIMIT_STARTED_TE = "మీ NivasGo {plan} ప్లాన్‌లో {allowed} {what} వరకు అనుమతి ఉంది; మీకు {have} ఉన్నాయి. ఇప్పుడు ఉన్నవాటిపై ఎలాంటి ప్రభావం లేదు. {date} నుండి పెద్ద ప్లాన్ ఎంచుకోకపోతే కొత్త {what} జోడించలేరు. ప్లాన్‌లు చూడండి: {link}"
+PLAN_LIMIT_STARTED_SUBJECT_EN = "You have more than your plan allows"
+PLAN_LIMIT_STARTED_SUBJECT_TE = "మీ ప్లాన్ అనుమతించిన దానికంటే మీకు ఎక్కువ ఉన్నాయి"
+PLAN_LIMIT_STARTED_PUSH_EN = "You have more than your plan allows. Nothing you have now is affected. Open Plan & billing to see what changes and when."
+PLAN_LIMIT_STARTED_PUSH_TE = "మీ ప్లాన్ అనుమతించిన దానికంటే మీకు ఎక్కువ ఉన్నాయి. ఇప్పుడు ఉన్నవాటిపై ఎలాంటి ప్రభావం లేదు. ఏమి, ఎప్పుడు మారుతుందో చూడటానికి ప్లాన్ & బిల్లింగ్ తెరవండి."
+PLAN_LIMIT_ENDING_EN = "Reminder: from {date} you can't add more {what} on your NivasGo {plan} plan. It allows {allowed}; you have {have}. Nothing you have now is affected. To keep adding, choose a bigger plan: {link}"
+PLAN_LIMIT_ENDING_TE = "గుర్తుచేస్తున్నాం: {date} నుండి మీ NivasGo {plan} ప్లాన్‌లో కొత్త {what} జోడించలేరు. ప్లాన్‌లో {allowed} వరకు అనుమతి ఉంది; మీకు {have} ఉన్నాయి. ఇప్పుడు ఉన్నవాటిపై ఎలాంటి ప్రభావం లేదు. జోడిస్తూ ఉండాలంటే పెద్ద ప్లాన్ ఎంచుకోండి: {link}"
+PLAN_LIMIT_ENDING_SUBJECT_EN = "Soon you can't add more on your plan"
+PLAN_LIMIT_ENDING_SUBJECT_TE = "త్వరలో మీ ప్లాన్‌లో కొత్తవి జోడించలేరు"
+PLAN_LIMIT_ENDING_PUSH_EN = "In a few days you can't add more under your current plan. Open Plan & billing to choose a bigger plan."
+PLAN_LIMIT_ENDING_PUSH_TE = "కొన్ని రోజుల్లో మీ ప్రస్తుత ప్లాన్‌లో కొత్తవి జోడించలేరు. పెద్ద ప్లాన్ ఎంచుకోవడానికి ప్లాన్ & బిల్లింగ్ తెరవండి."
+for _lang, _start, _start_subj, _start_push, _end, _end_subj, _end_push in (
+        ("en", PLAN_LIMIT_STARTED_EN, PLAN_LIMIT_STARTED_SUBJECT_EN, PLAN_LIMIT_STARTED_PUSH_EN, PLAN_LIMIT_ENDING_EN,
+         PLAN_LIMIT_ENDING_SUBJECT_EN, PLAN_LIMIT_ENDING_PUSH_EN),
+        ("te", PLAN_LIMIT_STARTED_TE, PLAN_LIMIT_STARTED_SUBJECT_TE, PLAN_LIMIT_STARTED_PUSH_TE, PLAN_LIMIT_ENDING_TE,
+         PLAN_LIMIT_ENDING_SUBJECT_TE, PLAN_LIMIT_ENDING_PUSH_TE)):
+    _vars = ("plan", "allowed", "have", "what", "date", "link")
+    CATALOG += [
+        TemplateDef("billing.plan_limit_started", "email_ses", _lang, _start, "payments", _vars,
+                    subject=f"NivasGo: {_start_subj}"),
+        TemplateDef("billing.plan_limit_started", "push_expo", _lang, _start_push, "payments", ("link",),
+                    subject=PUSH_TITLE),
+        TemplateDef("billing.plan_limit_ending", "email_ses", _lang, _end, "payments", _vars,
+                    subject=f"NivasGo: {_end_subj}"),
+        TemplateDef("billing.plan_limit_ending", "push_expo", _lang, _end_push, "payments", ("link",),
+                    subject=PUSH_TITLE),
+    ]
+
+
 # --- income & expenses (the money book, docs/adr/0032 §7): to the owner. A due expense by push and email; the
 # monthly summary by email only. Telugu as one line each (REVIEW-te.md lists the constants).
 BOOK_DUE_EN = "Due today at {property}: {item}, {amount}. Mark it paid or skip it with a reason: {link}"

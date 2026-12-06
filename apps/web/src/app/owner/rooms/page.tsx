@@ -32,7 +32,7 @@ export default async function RoomsPage() {
       {!p || !data ? (
         <Alert tone="error">{t(locale, "search.error")}</Alert>
       ) : (
-        <RoomsBuilder locale={locale} propertyId={p.id} rooms={data.rooms} />
+        <RoomsBuilder locale={locale} propertyId={p.id} rooms={data.rooms} isOwner={ctx.isOwner} />
       )}
     </OwnerShell>
   );

@@ -16,7 +16,7 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.responses import Response
 from pydantic import BaseModel, Field, model_validator
 
-from app import billing, pricing
+from app import billing, plan_limits, pricing
 from app.auth import CurrentUser, active_operator, audit, require
 from app.db import get_conn
 from app.errors import ApiError
@@ -97,6 +97,7 @@ class PricingOwner(BaseModel):
     cycle: Cycle
     joined_on: date
     cities: list[str]
+    over_limit_since: date | None = Field(default=None, description="Over a plan limit since (notice start)")
 
 
 class BandOverrideIn(BaseModel):
@@ -314,6 +315,23 @@ class SubscriptionInvoice(BaseModel):
     void_reason: str | None
 
 
+class PlanLimitState(BaseModel):
+    """One plan limit for the owner (docs/adr/0031 §11). Only additions beyond it are ever refused."""
+
+    limit: Literal["properties", "beds", "team"]
+    allowed: int | None = Field(description="The plan's limit; null = no limit")
+    have: int
+    over: bool = Field(description="More than the plan allows (from before enforcement, or after a plan change)")
+    notice_started_on: date | None
+    blocked_from: date | None = Field(description="From this day additions beyond the limit are refused")
+    blocked: bool = Field(description="Over, and the 30 days' notice has ended: additions are refused")
+
+
+class PlanLimits(BaseModel):
+    plan_key: str
+    limits: list[PlanLimitState]
+
+
 class MyPlan(BaseModel):
     plan_key: str
     cycle: Cycle
@@ -334,6 +352,7 @@ class MyPlan(BaseModel):
     band: Band
     options: list[PlanOption]
     invoices: list[SubscriptionInvoice]
+    limits: list[PlanLimitState] = Field(description="Each limit: allowed, what you have, and any notice")
 
 
 class PlanChoiceIn(BaseModel):
@@ -503,7 +522,9 @@ def _owner_rows(conn: psycopg.Connection, q: str | None, after: list | None, lim
                    WHERE p.operator_id = o.id AND bd.active) AS beds,
                   coalesce((SELECT array_agg(DISTINCT c.name ORDER BY c.name) FROM properties p
                             JOIN localities l ON l.id = p.locality_id JOIN cities c ON c.slug = l.city_slug
-                            WHERE p.operator_id = o.id), '{}') AS cities
+                            WHERE p.operator_id = o.id), '{}') AS cities,
+                  (SELECT min(n.started_on) FROM plan_limit_notices n
+                   WHERE n.operator_id = o.id AND n.cleared_at IS NULL) AS over_limit_since
            FROM operators o JOIN operator_billing b ON b.operator_id = o.id
            WHERE (%(q)s::text IS NULL OR o.name ILIKE '%%' || %(q)s || '%%')
              AND (%(a_name)s::text IS NULL OR (o.name, o.id) > (%(a_name)s, %(a_id)s::uuid))
@@ -733,7 +754,7 @@ def price_check(body: PriceCheckRequest, user: CurrentUser = Depends(require("pr
 # --- owner: Plan & billing ----------------------------------------------------------------------------------
 
 def _my_plan(conn: psycopg.Connection, operator_id: UUID) -> dict:
-    return billing.summary(conn, operator_id)
+    return {**billing.summary(conn, operator_id), "limits": plan_limits.sync(conn, operator_id)}
 
 
 @owner_router.get("", response_model=MyPlan)
@@ -741,6 +762,16 @@ def get_my_plan(user: CurrentUser = Depends(require("plan.read")),
                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Plan, price (and with GST), free-period end, next bill, GST invoices, and every plan's price for you."""
     return _my_plan(conn, active_operator(user))
+
+
+@owner_router.get("/limits", response_model=PlanLimits)
+def get_my_plan_limits(user: CurrentUser = Depends(require("plan.read")),
+                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Each plan limit: what the plan allows, what you have, and (when over) the 30 days' notice. Only additions
+    beyond a limit are ever refused (docs/adr/0031 §11)."""
+    op = active_operator(user)
+    limits = plan_limits.sync(conn, op)
+    return {"plan_key": plan_limits.plan_limits(conn, op)[0], "limits": limits}
 
 
 @owner_router.post("", response_model=PlanChange)
