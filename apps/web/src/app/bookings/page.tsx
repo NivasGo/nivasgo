@@ -369,11 +369,13 @@ function SentSummary({
   item,
   holdHours,
   last4,
+  hasPassword,
 }: {
   locale: Locale;
   item: Item;
   holdHours: number;
   last4: string | null;
+  hasPassword: boolean;
 }) {
   const hours = Math.max(
     1,
@@ -461,7 +463,7 @@ function SentSummary({
           ))}
         </ol>
       </div>
-      {last4 && <SetPasswordInline locale={locale} last4={last4} />}
+      {last4 && <SetPasswordInline locale={locale} last4={last4} hasPassword={hasPassword} />}
     </section>
   );
 }
@@ -516,7 +518,8 @@ export default async function BookingsPage({
             locale={locale}
             item={justSent}
             holdHours={holdHours}
-            last4={offerPassword ? user.phone.slice(-4) : null}
+            last4={user.phone ? user.phone.slice(-4) : null}
+            hasPassword={!!user.has_password}
           />
         )}
         {failed ? (

@@ -11,12 +11,23 @@ import { FieldError, PasswordField, maskedPhone, ui } from "@/components/auth/fi
  * (a guest, or a tenant who logged in with a code). The session was just confirmed with a code, so no
  * other proof is needed; if it is older, the Account page asks for one.
  */
-export function SetPasswordInline({ locale, last4 }: { locale: Locale; last4: string }) {
+export function SetPasswordInline({
+  locale,
+  last4,
+  hasPassword,
+}: {
+  locale: Locale;
+  last4: string;
+  hasPassword: boolean;
+}) {
   const [password, setPassword] = useState("");
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [needsProof, setNeedsProof] = useState(false);
   const [pending, start] = useTransition();
+  // Setting the password re-renders the page (hasPassword turns true); this stays mounted, so the
+  // "Password set" line survives that render. An account that already had a password sees nothing.
+  if (hasPassword && !done) return null;
   if (done) {
     return (
       <p role="status" className="border-t border-line pt-4 font-semibold">
@@ -32,7 +43,6 @@ export function SetPasswordInline({ locale, last4 }: { locale: Locale; last4: st
         start(async () => {
           setError(null);
           const r = await setPasswordAction({ password });
-          // No refresh: the page would drop this form (and its "Password set") once a password exists.
           if (r.ok) setDone(true);
           else if (r.code === "reauth_required") setNeedsProof(true);
           else setError(errorMessage(locale, r.code));
