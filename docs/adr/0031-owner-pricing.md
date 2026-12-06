@@ -28,6 +28,11 @@ always be able to see why they pay what they pay, and nobody may be surprised by
    one owner's category by hand, with a reason (`operator_billing.band_override`).
 3. **Pricing rules** (`pricing_rules`):
    - _Who_: states, cities, localities, size categories, place types or named owners (empty = everyone).
+     An area (state, city or locality) applies to an owner only when **all** their properties are inside
+     it (Srini, 2026-12-05): a Hyderabad offer doesn't reach an owner who also has a place in Vijayawada.
+     None inside gives the usual reason ("Different city"); some but not all gives
+     `skip.not_all_places_in_area`, shown in Price check. The "What changes" preview counts owners the same
+     way. A place type still matches when one of the owner's properties is of that type.
    - _Plans_ it applies to; _effect_: set price, % off, ₹ off, or no charge (annual amounts are × 10).
    - _When_: a date window and/or the first N days or months after the owner joined.
    - _Limits_: the first N owners (`pricing_rule_redemptions`), an optional promo code.
@@ -58,7 +63,9 @@ always be able to see why they pay what they pay, and nobody may be surprised by
    change (plans, categories, overrides, rules, activation, ending) writes `audit_log`, activation with the
    "What changes" numbers (owners affected, monthly revenue change).
 10. **Tools**: the admin console has Plans, Size categories, Rules (with a "What changes" preview) and a
-    step-by-step **Price check** that shows each rule and why it does or doesn't apply. Owners have
+    step-by-step **Price check** that shows each rule and why it does or doesn't apply, for a real owner
+    (today's facts) or a **hypothetical owner** (state, city, locality, size category, place type, join date;
+    with the check date, plan and promo code). Owners have
     **Plan & billing** in the owner console.
 
 ## Consequences

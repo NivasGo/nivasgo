@@ -2530,6 +2530,38 @@ export type HelpFeedbackOut = {
 };
 
 /**
+ * HypotheticalOwner
+ *
+ * An owner who doesn't exist, with one place: what would they pay?
+ */
+export type HypotheticalOwner = {
+    /**
+     * State
+     */
+    state: string;
+    /**
+     * City Slug
+     */
+    city_slug?: string | null;
+    /**
+     * Locality Id
+     */
+    locality_id?: string | null;
+    /**
+     * Band
+     */
+    band: 'small' | 'medium' | 'large';
+    /**
+     * Property Type
+     */
+    property_type?: string | null;
+    /**
+     * Joined On
+     */
+    joined_on: string;
+};
+
+/**
  * IdDocument
  */
 export type IdDocument = {
@@ -4337,20 +4369,28 @@ export type Overview = {
 export type OwnerFactsOut = {
     /**
      * Operator Id
+     *
+     * None for a hypothetical owner
      */
-    operator_id: string;
+    operator_id: string | null;
     /**
      * Name
      */
-    name: string;
+    name: string | null;
+    /**
+     * Hypothetical
+     */
+    hypothetical?: boolean;
     /**
      * Joined On
      */
     joined_on: string;
     /**
      * Beds
+     *
+     * None for a hypothetical owner (its size category is given)
      */
-    beds: number;
+    beds: number | null;
     /**
      * Band
      */
@@ -5707,8 +5747,14 @@ export type PriceCheck = {
 export type PriceCheckRequest = {
     /**
      * Operator Id
+     *
+     * A real owner, as of today's facts
      */
-    operator_id: string;
+    operator_id?: string | null;
+    /**
+     * Or an owner who doesn't exist
+     */
+    hypothetical?: HypotheticalOwner | null;
     /**
      * Plan Key
      */

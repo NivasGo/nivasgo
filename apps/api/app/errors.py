@@ -158,6 +158,7 @@ ERROR_CODES: dict[str, str] = {
     "payments_unavailable": "The payment gateway is not reachable right now; try again shortly.",
     # owner pricing (docs/adr/0031)
     "plan_not_found": "No such plan.",
+    "price_check_place_mismatch": "The city must be in the state, and the locality in the city.",
     "billing_invoice_due": "A bill is due: pay it before changing the plan.",
     "pricing_rule_not_found": "No such pricing rule.",
     "pricing_rule_not_draft": "Only a draft rule can be changed or activated.",

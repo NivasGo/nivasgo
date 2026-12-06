@@ -148,3 +148,40 @@ test("owner Plan & billing in Telugu at 390", async ({ browser }) => {
   await page.goto(`${WEB_URL}/owner/billing`);
   await shot(page, "billing-te");
 });
+
+// Price check (Srini 2026-12-05, items 5 and 6): a real owner with places in two cities (an area rule needs
+// every place inside it) and a hypothetical owner filled in on the form.
+for (const width of WIDTHS) {
+  test(`admin Price check: two-area owner and hypothetical owner at ${width}`, async ({
+    browser,
+  }) => {
+    const page = await person(browser, width);
+    // The second admin: the first one's OTP sends are rate-limited after the screens above.
+    await loginWithOtp(page, ADMIN_URL, ADMIN2);
+    await page.waitForURL(/\/dashboard/);
+    // Krishna Residency Group has places in Vijayawada and Hyderabad.
+    await page.goto(`${ADMIN_URL}/pricing/check?q=Krishna`);
+    await page.getByRole("link", { name: "Krishna Residency Group" }).click();
+    await page.waitForURL(/operator=/);
+    await page.locator("select[name=plan]").selectOption("standard");
+    await page.getByRole("button", { name: en("admin.pr.run") }).click();
+    await page.waitForURL(/plan=standard/);
+    await page.getByText(en("admin.pr.skip.not_all_places_in_area")).first().waitFor();
+    await shot(page, "pricing-check-two-areas");
+    await page.goto(`${ADMIN_URL}/pricing/check`);
+    await page.getByRole("link", { name: en("admin.pr.modeHypothetical") }).click();
+    await page.waitForURL(/mode=hypothetical/);
+    await page.locator("select[name=state]").selectOption("Andhra Pradesh");
+    await page.locator("select[name=city]").selectOption("vijayawada");
+    await page.locator("select[name=locality]").selectOption({ label: "Benz Circle" });
+    await page.locator("select[name=band]").selectOption("small");
+    await page.locator("select[name=type]").selectOption("pg");
+    await page.locator("input[name=joined]").fill("2027-01-10");
+    await page.locator("select[name=plan]").selectOption("standard");
+    await page.locator("input[name=on]").fill("2027-02-01");
+    await page.getByRole("button", { name: en("admin.pr.run") }).click();
+    await page.waitForURL(/joined=2027-01-10/);
+    await page.getByText(/Hypothetical owner:/).waitFor();
+    await shot(page, "pricing-check-hypothetical");
+  });
+}

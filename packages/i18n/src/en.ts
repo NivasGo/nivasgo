@@ -2420,7 +2420,8 @@ export const en = {
   "admin.pr.open": "Open",
   "admin.pr.name": "Rule name",
   "admin.pr.who": "Who",
-  "admin.pr.whoHelp": "Leave a group empty to include everyone in it.",
+  "admin.pr.whoHelp":
+    "Leave a group empty to include everyone in it. A state, city or locality applies to an owner only when all their places are inside it.",
   "admin.pr.states": "States",
   "admin.pr.cities": "Cities",
   "admin.pr.localitiesIn": "Localities in {city}",
@@ -2564,6 +2565,26 @@ export const en = {
   "billing.voidWhy":
     "Not paid within the grace period, so this bill was cancelled and you moved to the {plan} plan.",
   "admin.pr.setup": "setup",
+  "admin.pr.skip.not_all_places_in_area":
+    "Not all of the owner's places are in this area. An area rule applies only when every place is inside it.",
+  "admin.pr.checkMode": "Whose price",
+  "admin.pr.modeReal": "Real owner (today)",
+  "admin.pr.modeHypothetical": "Hypothetical owner",
+  "admin.pr.hypoHelp":
+    "An owner who doesn't exist yet, with one place. Uses the active rules as on the check date.",
+  "admin.pr.hypoState": "State",
+  "admin.pr.hypoCity": "City",
+  "admin.pr.hypoLocality": "Locality",
+  "admin.pr.hypoBand": "Size category",
+  "admin.pr.hypoType": "Place type",
+  "admin.pr.hypoJoined": "Joined on",
+  "admin.pr.choose": "Choose",
+  "admin.pr.anyCity": "Any city",
+  "admin.pr.anyLocality": "Any locality",
+  "admin.pr.anyType": "Any type",
+  "admin.pr.factsHypo": "Hypothetical owner: {band} · joined {date}",
+  "error.price_check_place_mismatch":
+    "The city must be in the state, and the locality in the city.",
   "billing.includes": "Includes",
   "billing.plus": "Everything in {plan}, plus:",
   "billing.feature.listing": "Your listing, with photos and badges",
