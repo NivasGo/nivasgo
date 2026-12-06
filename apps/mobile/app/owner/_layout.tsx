@@ -14,7 +14,9 @@ function OwnerTabs() {
   const { locale, tr } = useLocale();
   const { role } = useOwner();
   const ops = canSeeResidents(role);
-  const hidden = { href: null } as const;
+  // Screens opened from other screens (no tab button). Not `href: null`: expo-router 58 turns that into a hidden
+  // route that redirects to the first tab, so router.navigate("/owner/tasks") would land on Today.
+  const hidden = { tabBarButton: () => null, tabBarItemStyle: { display: "none" } } as const;
   return (
     <Tabs
       screenOptions={{
