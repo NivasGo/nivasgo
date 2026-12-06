@@ -18,7 +18,7 @@ IST = ZoneInfo("Asia/Kolkata")
 RENT_GRACE_DAYS = 5         # rent raised this many days ago and still pending is overdue
 HOLD_WARNING_HOURS = 24     # a held bed whose hold ends within this many hours
 LICENCE_WARNING_DAYS = 30   # licences expiring within 30 days (or already expired)
-REOPEN_HOURS = 24           # "Undo" on a done task (follow-up 5; the database allows the same window, migration 054)
+REOPEN_HOURS = 24           # "Undo" on a done task (follow-up 5; the database allows the same window, migration 056)
 
 
 def today_ist(now: datetime | None = None) -> date:

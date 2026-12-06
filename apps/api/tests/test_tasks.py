@@ -119,7 +119,7 @@ def test_undo_mark_done_within_24_hours(client, db, world, girls_pg):
     assert [i["can_reopen"] for i in _items(client, staff["h"], "done") if i["id"] == mine["id"]] == [False]
     assert client.post(f"/v1/tasks/{mine['id']}/reopen", headers=staff["h"]).status_code == 403
 
-    # After 24 hours it stays done: the API says why, and the database refuses it too (migration 054).
+    # After 24 hours it stays done: the API says why, and the database refuses it too (migration 056).
     db.execute("ALTER TABLE tasks DISABLE TRIGGER tasks_guard")
     db.execute("UPDATE tasks SET done_at = now() - interval '25 hours' WHERE id = %s", (mine["id"],))
     db.execute("ALTER TABLE tasks ENABLE TRIGGER tasks_guard")
@@ -258,7 +258,7 @@ def test_system_tasks_open_once_per_cause_and_close_when_it_goes(client, db, wor
     assert set(_system(db, pid)) == {"on_notice", "licence_expiring"}
     closed = db.execute("""SELECT done_by, done_at, id FROM tasks WHERE system_key LIKE 'rent_overdue:%%'""").fetchone()
     assert closed[0] is None and closed[1] is not None  # closed by NivasGo
-    # Closed by NivasGo: no Undo (follow-up 5), in the API or the database (migration 054).
+    # Closed by NivasGo: no Undo (follow-up 5), in the API or the database (migration 056).
     h = world["owner"]["h"]
     assert client.post(f"/v1/tasks/{closed[2]}/reopen", headers=h).json()["code"] == "task_not_reopenable"
     assert not [i for i in _items(client, h, "done") if i["id"] == str(closed[2])][0]["can_reopen"]

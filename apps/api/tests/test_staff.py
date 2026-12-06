@@ -116,7 +116,7 @@ def test_owner_links_a_staff_member_to_a_warden_or_staff_login(client, db, world
     assert client.get("/v1/staff/logins", headers=other).json() == []
     for who in ("warden", "staff"):
         assert client.get("/v1/staff/logins", headers=world[who]["h"]).status_code == 403
-    # The database refuses a login that is not this operator's warden or staff (migration 055).
+    # The database refuses a login that is not this operator's warden or staff (migration 057).
     with pytest.raises(psycopg.errors.CheckViolation):
         with db.transaction():
             db.execute("UPDATE staff_members SET user_id = %s WHERE id = %s", (world["owner"]["id"], m["id"]))
