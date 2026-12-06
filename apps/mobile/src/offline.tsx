@@ -1,5 +1,6 @@
 import NetInfo from "@react-native-community/netinfo";
 import {
+  addBookEntry,
   addCctvCheck,
   completeUpload,
   confirmVacancy,
@@ -105,47 +106,93 @@ async function send(withAuth: Parameters<typeof call>[0], item: QueueItem): Prom
       );
     case "cctv_check": {
       // The photo first (a fresh presigned upload each try), then the check with the key.
-      let uploadId: string | null = null;
-      const upload = await call(withAuth, async (client) => {
-        const ticket = await createUpload({
-          client,
-          body: {
-            purpose: "cctv_photo",
-            content_type: op.contentType,
-            size_bytes: op.size,
-            property_id: op.propertyId,
-          },
-        });
-        if (!ticket.data) return ticket;
-        // The kept photo is encrypted: a plain copy exists only for this upload.
-        const temp = await openPhoto(op.photoUri);
-        const put = await fetch(temp.uri)
-          .then((r) => r.blob())
-          .then((blob) =>
-            fetch(ticket.data.url, { method: "PUT", body: blob, headers: ticket.data.headers }),
-          )
-          .catch(() => null)
-          .finally(() => deleteFile(temp.uri));
-        if (!put?.ok) return { error: { code: "network_error" } };
-        uploadId = ticket.data.upload_id;
-        return completeUpload({ client, path: { upload_id: ticket.data.upload_id }, body: {} });
+      const upload = await uploadPhoto(withAuth, "cctv_photo", op.propertyId, {
+        uri: op.photoUri,
+        contentType: op.contentType,
+        size: op.size,
       });
-      if (!upload.ok || !uploadId) return upload;
-      const id: string = uploadId;
+      if (!upload.ok) return upload;
       return call(withAuth, (client) =>
         addCctvCheck({
           client,
           headers,
           path: { property_id: op.propertyId },
-          body: { cameras_total: op.total, cameras_working: op.working, upload_id: id },
+          body: {
+            cameras_total: op.total,
+            cameras_working: op.working,
+            upload_id: upload.uploadId,
+          },
+        }),
+      );
+    }
+    case "add_book_entry": {
+      let receipt: string | null = null;
+      if (op.photo) {
+        const upload = await uploadPhoto(withAuth, "receipt_photo", op.propertyId, op.photo);
+        if (!upload.ok) return upload;
+        receipt = upload.uploadId;
+      }
+      return call(withAuth, (client) =>
+        addBookEntry({
+          client,
+          headers,
+          body: {
+            property_id: op.propertyId,
+            direction: op.direction,
+            amount_paise: op.amountPaise,
+            method: op.method,
+            category_id: op.categoryId,
+            entry_date: op.entryDate,
+            vendor: op.vendor,
+            note: op.note,
+            receipt_upload_id: receipt,
+          },
         }),
       );
     }
   }
 }
 
+/** Uploads a kept (encrypted) photo through a fresh presigned PUT; the upload id on success. */
+async function uploadPhoto(
+  withAuth: Parameters<typeof call>[0],
+  purpose: "cctv_photo" | "receipt_photo",
+  propertyId: string,
+  photo: { uri: string; contentType: string; size: number },
+): Promise<{ ok: true; uploadId: string } | Exclude<Outcome, { ok: true }>> {
+  let uploadId: string | null = null;
+  const r = await call(withAuth, async (client) => {
+    const ticket = await createUpload({
+      client,
+      body: {
+        purpose,
+        content_type: photo.contentType,
+        size_bytes: photo.size,
+        property_id: propertyId,
+      },
+    });
+    if (!ticket.data) return ticket;
+    // The kept photo is encrypted: a plain copy exists only for this upload.
+    const temp = await openPhoto(photo.uri);
+    const put = await fetch(temp.uri)
+      .then((res) => res.blob())
+      .then((blob) =>
+        fetch(ticket.data.url, { method: "PUT", body: blob, headers: ticket.data.headers }),
+      )
+      .catch(() => null)
+      .finally(() => deleteFile(temp.uri));
+    if (!put?.ok) return { error: { code: "network_error" } };
+    uploadId = ticket.data.upload_id;
+    return completeUpload({ client, path: { upload_id: ticket.data.upload_id }, body: {} });
+  });
+  if (!r.ok) return r;
+  if (!uploadId) return { ok: false, code: "network_error", retry: true };
+  return { ok: true, uploadId };
+}
+
 function forget(item: QueueItem) {
   if (item.op.kind === "cctv_check") deleteFile(item.op.photoUri);
+  if (item.op.kind === "add_book_entry" && item.op.photo) deleteFile(item.op.photo.uri);
 }
 
 export type RunResult =

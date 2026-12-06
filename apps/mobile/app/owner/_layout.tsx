@@ -60,6 +60,10 @@ function OwnerTabs() {
       <Tabs.Screen name="reviews" options={hidden} />
       <Tabs.Screen name="queue" options={hidden} />
       <Tabs.Screen name="account" options={hidden} />
+      <Tabs.Screen name="book" options={hidden} />
+      <Tabs.Screen name="book-add" options={hidden} />
+      <Tabs.Screen name="cash-count" options={hidden} />
+      <Tabs.Screen name="bills" options={hidden} />
     </Tabs>
   );
 }

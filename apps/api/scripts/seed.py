@@ -149,6 +149,7 @@ def reset(conn: psycopg.Connection) -> None:
     conn.execute("TRUNCATE " + ", ".join(tables) + " RESTART IDENTITY CASCADE")
     conn.execute("INSERT INTO platform_fee_settings DEFAULT VALUES")  # the one settings row (fee off)
     ensure_flag_defaults(conn)
+    conn.execute("SELECT book_builtin_categories()")  # the money book's built-in categories (048)
     seed_pricing(conn)
 
 
@@ -445,6 +446,7 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
         (now_ist() + timedelta(days=6)).date(), 6, None, "IT employee", "Infosys", "Demo Tenant"))
 
     seed_reviews(conn, rng)
+    seed_money_book(conn)
 
     # Authority access (docs/adr/0023): a fictional police organisation covering three localities, one officer
     # (authority portal in the admin console) and a second platform admin, since approval needs two.
@@ -501,6 +503,155 @@ def seed_reviews(conn: psycopg.Connection, rng: random.Random) -> None:
             conn.execute("""UPDATE reviews SET owner_reply = 'Thank you for staying with us. (demo reply)',
                                   owner_reply_at = now() WHERE id = (SELECT id FROM reviews WHERE property_id = %s
                                   ORDER BY created_at LIMIT 1)""", (prop["id"],))
+
+
+# Income & expenses (docs/adr/0032) for Ashoka Men's PG: the last ~5 weeks of rent and deposits in the rent ledger
+# (the book reads them, never copies), everyday expenses and a few incomes, recurring bills (salaries on the 1st,
+# lease on the 5th, internet on the 10th, a weekly water tanker) with their bills paid or still open, opening
+# balances, cash counts and one reversed entry. Fictional amounts; deterministic (seeded random).
+BOOK_PROPERTY = "Ashoka Men's PG"
+BOOK_RECURRING = [  # category, amount (rupees), method, vendor, monthly day or None, weekly ISO day or None
+    ("salaries", 18000, "bank", "Cook and cleaner salaries", 1, None),
+    ("lease", 15000, "bank", "Building owner (lease)", 5, None),
+    ("internet", 1999, "upi", "ACT Fibernet", 10, None),
+    ("water", 900, "cash", "Sai Ganesh water tanker", None, 6),
+]
+BOOK_EXPENSES = [  # days ago, category, rupees, method, vendor, note
+    (33, "groceries", 2590, "cash", "Rythu Bazaar", "Vegetables for the week"),
+    (31, "gas", 1105, "cash", "HP Gas", "Commercial cylinder"),
+    (30, "groceries", 1700, "upi", "Ratnadeep Supermarket", "Rice 50 kg, dal, oil"),
+    (27, "groceries", 1250, "cash", "Rythu Bazaar", "Vegetables"),
+    (26, "repairs", 2300, "cash", "Ravi Plumbing", "Leaking tap, room 204"),
+    (24, "groceries", 2350, "upi", "Ratnadeep Supermarket", "Monthly provisions"),
+    (22, "cleaning", 850, "cash", "Sri Lakshmi Stores", "Phenyl, brooms, bin bags"),
+    (20, "groceries", 1180, "cash", "Rythu Bazaar", "Vegetables and eggs"),
+    (18, "electricity", 6450, "upi", "TGSPDCL", "November bill"),
+    (17, "gas", 1105, "cash", "HP Gas", "Commercial cylinder"),
+    (15, "groceries", 1340, "cash", "Rythu Bazaar", "Vegetables"),
+    (13, "groceries", 1760, "upi", "Ratnadeep Supermarket", "Atta, sugar, tea powder"),
+    (11, "repairs", 1250, "cash", "Venkat Electricals", "Tube lights, 2nd floor"),
+    (9, "groceries", 1110, "cash", "Rythu Bazaar", "Vegetables and fruit"),
+    (7, "taxes", 2500, "bank", "GHMC", "Trade licence renewal fee"),
+    (6, "groceries", 2050, "upi", "Ratnadeep Supermarket", "Monthly provisions"),
+    (4, "groceries", 1220, "cash", "Rythu Bazaar", "Vegetables"),
+    (3, "gas", 1105, "cash", "HP Gas", "Commercial cylinder"),
+    (2, "cleaning", 620, "cash", "Sri Lakshmi Stores", "Detergent"),
+    (1, "groceries", 1160, "cash", "Rythu Bazaar", "Vegetables and eggs"),
+    (0, "groceries", 740, "cash", "Rythu Bazaar", "Milk and curd"),
+]
+BOOK_INCOMES = [  # days ago, category, rupees, method, from, note
+    (29, "laundry", 1200, "cash", "Residents", "Ironing, November week 1"),
+    (21, "parking", 500, "upi", "Room 103", "Bike parking, November"),
+    (16, "extra_electricity", 2400, "upi", "AC room 201", "AC units above the limit"),
+    (12, "guest_food", 600, "cash", "Guests of room 105", "Lunch for 4 guests"),
+    (8, "laundry", 1350, "cash", "Residents", "Ironing"),
+    (1, "laundry", 900, "cash", "Residents", "Ironing"),
+]
+
+
+def seed_money_book(conn: psycopg.Connection) -> None:
+    from datetime import date, datetime, time
+    from zoneinfo import ZoneInfo
+
+    from app import book
+
+    ist = ZoneInfo("Asia/Kolkata")
+    r = random.Random(20261205)
+    today = book.today_ist()
+    prop = conn.execute("SELECT id, operator_id FROM properties WHERE name = %s", (BOOK_PROPERTY,)).fetchone()
+    if not prop:
+        return
+    owner = conn.execute("""SELECT user_id FROM role_grants WHERE operator_id = %s AND role = 'owner'
+                            ORDER BY granted_at LIMIT 1""", (prop["operator_id"],)).fetchone()["user_id"]
+    cats = {c["key"]: c["id"] for c in conn.execute(
+        "SELECT key, id FROM book_categories WHERE operator_id IS NULL").fetchall()}
+
+    now = datetime.now(ist) - timedelta(minutes=5)
+
+    def at(d: date, hour: int) -> datetime:  # never in the future (today's rows are sorted by when they were added)
+        return min(datetime.combine(d, time(hour, r.randint(0, 59)), ist), now)
+
+    def add(d: date, direction: str, key: str, rupees: int, method: str, vendor: str | None, note: str | None,
+            bill_id=None) -> dict:
+        return conn.execute(
+            """INSERT INTO book_entries (operator_id, property_id, direction, amount_paise, method, category_id,
+                   entry_date, vendor, note, bill_id, created_by, created_at)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id, ref""",
+            (prop["operator_id"], prop["id"], direction, rupees * 100, method, cats[key], d, vendor, note, bill_id,
+             owner, at(d, r.randint(9, 20)))).fetchone()
+
+    start = today - timedelta(days=40)
+    for account, rupees in (("cash", 25000), ("bank", 60000)):
+        conn.execute("""INSERT INTO book_openings (operator_id, property_id, account, amount_paise, as_of, created_by,
+                            created_at) VALUES (%s, %s, %s, %s, %s, %s, %s)""",
+                     (prop["operator_id"], prop["id"], account, rupees * 100, start, owner, at(start, 8)))
+
+    # Rent ledger: deposits at move-in; last month's and this month's rent (most paid, a few still pending).
+    stays = conn.execute(
+        """SELECT s.id, s.rent_paise, s.deposit_paise, s.move_in_date FROM stays s JOIN beds b ON b.id = s.bed_id
+           JOIN rooms rm ON rm.id = b.room_id WHERE rm.property_id = %s AND s.move_out_date IS NULL
+           ORDER BY s.move_in_date""", (prop["id"],)).fetchall()
+    this_month = today.replace(day=1)
+    last_month = (this_month - timedelta(days=1)).replace(day=1)
+    for n, s in enumerate(stays):
+        conn.execute("""INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, method, created_by, created_at)
+                        VALUES (%s, 'deposit_received', %s, %s, %s, %s)""",
+                     (s["id"], s["deposit_paise"], "cash" if n % 3 == 0 else "upi", owner,
+                      at(s["move_in_date"], 11)))
+        for period in (last_month, this_month):
+            if s["move_in_date"] > period:
+                continue
+            conn.execute("""INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, period, created_by,
+                                created_at) VALUES (%s, 'rent_due', %s, %s, %s, %s)""",
+                         (s["id"], s["rent_paise"], period, owner, at(period, 6)))
+            if period == this_month and n % 4 == 3:
+                continue  # still pending this month
+            paid_on = min(today, period + timedelta(days=r.randint(0, 6)))
+            conn.execute("""INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, method, created_by,
+                                created_at) VALUES (%s, 'payment', %s, %s, %s, %s)""",
+                         (s["id"], s["rent_paise"], "cash" if n % 5 == 0 else "upi", owner, at(paid_on, 10)))
+
+    # Recurring bills: each occurrence in the window is a bill; older ones were paid, the last two days' are open.
+    for key, rupees, method, vendor, day, weekday in BOOK_RECURRING:
+        rec = conn.execute(
+            """INSERT INTO book_recurring (operator_id, property_id, category_id, amount_paise, method, vendor,
+                   frequency, day_of_month, weekday, starts_on, created_by)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING *""",
+            (prop["operator_id"], prop["id"], cats[key], rupees * 100, method, vendor,
+             "monthly" if day else "weekly", day, weekday, start, owner)).fetchone()
+        for back in range(40, -1, -1):
+            d = today - timedelta(days=back)
+            if not book.falls_on(rec, d):
+                continue
+            due = conn.execute("""INSERT INTO book_bills (recurring_id, operator_id, property_id, due_on, amount_paise)
+                                  VALUES (%s, %s, %s, %s, %s) RETURNING id""",
+                               (rec["id"], prop["operator_id"], prop["id"], d, rupees * 100)).fetchone()["id"]
+            if back >= 2:
+                add(d, "out", key, rupees, method, vendor, None, bill_id=due)
+                conn.execute("UPDATE book_bills SET status = 'paid', done_by = %s, done_at = %s WHERE id = %s",
+                             (owner, at(d, 21), due))
+
+    for days, key, rupees, method, vendor, note in BOOK_EXPENSES:
+        add(today - timedelta(days=days), "out", key, rupees, method, vendor, note)
+    for days, key, rupees, method, vendor, note in BOOK_INCOMES:
+        add(today - timedelta(days=days), "in", key, rupees, method, vendor, note)
+
+    # A groceries bill typed twice, then reversed with the reason.
+    twice = add(today - timedelta(days=5), "out", "groceries", 3060, "cash", "Rythu Bazaar", "Vegetables")
+    conn.execute("""INSERT INTO book_entries (operator_id, property_id, kind, direction, amount_paise, method,
+                        category_id, entry_date, reverses_id, reason, created_by)
+                    SELECT operator_id, property_id, 'reversal', direction, amount_paise, method, category_id,
+                           entry_date, id, 'Entered twice; the 4-day-old entry is the real one', %s
+                    FROM book_entries WHERE id = %s""", (owner, twice["id"]))
+
+    # Cash counted most evenings this week: what the book expected that day, mostly matching.
+    for back, diff in ((5, 0), (4, 0), (3, -200), (2, 0), (1, 50)):
+        d = today - timedelta(days=back)
+        expected = book.cash_expected(conn, prop["id"], d)
+        conn.execute("""INSERT INTO cash_counts (operator_id, property_id, counted_on, counted_paise, expected_paise,
+                            note, created_by, created_at) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
+                     (prop["operator_id"], prop["id"], d, max(0, expected + diff * 100), expected,
+                      "Short by ₹200: change given for the tanker" if diff < 0 else None, owner, at(d, 21)))
 
 
 def main() -> None:

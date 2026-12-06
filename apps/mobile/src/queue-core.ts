@@ -34,6 +34,19 @@ export type QueuedOp =
       photoUri: string;
       contentType: string;
       size: number;
+    }
+  | {
+      // Income & expenses (docs/adr/0032): an expense or income, with an optional receipt photo.
+      kind: "add_book_entry";
+      propertyId: string;
+      direction: "in" | "out";
+      amountPaise: number;
+      method: "cash" | "upi" | "bank" | "card";
+      categoryId: string;
+      entryDate: string;
+      vendor: string | null;
+      note: string | null;
+      photo: { uri: string; contentType: string; size: number } | null;
     };
 
 export type QueueItem = {

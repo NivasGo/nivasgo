@@ -14,7 +14,7 @@ from tests.conftest import TEST_DSN
 
 APPEND_ONLY = ["ledger_entries", "ledger_documents", "audit_log", "request_events", "payment_events",
                "authority_request_approvals", "authority_disclosures", "authority_exports",
-               "transparency_reports"]
+               "transparency_reports", "book_entries", "book_openings", "cash_counts"]
 
 
 def as_role(role: str):

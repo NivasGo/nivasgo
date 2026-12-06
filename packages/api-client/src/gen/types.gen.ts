@@ -17,6 +17,24 @@ export type AcceptBody = {
 };
 
 /**
+ * AccountBalance
+ */
+export type AccountBalance = {
+    /**
+     * Balance Paise
+     */
+    balance_paise: number;
+    /**
+     * Opening Paise
+     */
+    opening_paise: number;
+    /**
+     * Opening As Of
+     */
+    opening_as_of: string | null;
+};
+
+/**
  * ActiveIn
  */
 export type ActiveIn = {
@@ -1300,6 +1318,42 @@ export type BedOut = {
 };
 
 /**
+ * BillPayIn
+ */
+export type BillPayIn = {
+    /**
+     * Method
+     *
+     * Left out: the recurring item's method
+     */
+    method?: 'cash' | 'upi' | 'bank' | 'card' | null;
+    /**
+     * Amount Paise
+     *
+     * Left out: the due amount
+     */
+    amount_paise?: number | null;
+    /**
+     * Entry Date
+     */
+    entry_date?: string | null;
+    /**
+     * Receipt Upload Id
+     */
+    receipt_upload_id?: string | null;
+};
+
+/**
+ * BillSkipIn
+ */
+export type BillSkipIn = {
+    /**
+     * Reason
+     */
+    reason: string;
+};
+
+/**
  * BillingBand
  */
 export type BillingBand = {
@@ -1418,6 +1472,484 @@ export type BillingRunResult = {
 };
 
 /**
+ * BookBill
+ */
+export type BookBill = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Recurring Id
+     */
+    recurring_id: string;
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Property
+     */
+    property: string;
+    /**
+     * Due On
+     */
+    due_on: string;
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Status
+     */
+    status: 'due' | 'paid' | 'skipped';
+    /**
+     * Skip Reason
+     */
+    skip_reason: string | null;
+    /**
+     * Category Key
+     */
+    category_key: string | null;
+    /**
+     * Category Name
+     */
+    category_name: string | null;
+    /**
+     * Vendor
+     */
+    vendor: string | null;
+    /**
+     * Method
+     */
+    method: 'cash' | 'upi' | 'bank' | 'card';
+    /**
+     * Paid Ref
+     */
+    paid_ref: string | null;
+    /**
+     * Done At
+     */
+    done_at: string | null;
+};
+
+/**
+ * BookCategory
+ */
+export type BookCategory = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Key
+     *
+     * Built-in category: words in @nivasgo/i18n (book.cat.<key>)
+     */
+    key: string | null;
+    /**
+     * Name
+     *
+     * The owner's own category, shown as typed
+     */
+    name: string | null;
+    /**
+     * Direction
+     */
+    direction: 'in' | 'out';
+    /**
+     * Hidden
+     */
+    hidden: boolean;
+    /**
+     * Own
+     */
+    own: boolean;
+};
+
+/**
+ * BookEntry
+ */
+export type BookEntry = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Ref
+     */
+    ref: string;
+    /**
+     * Kind
+     */
+    kind: 'entry' | 'reversal';
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Property
+     */
+    property: string;
+    /**
+     * Direction
+     */
+    direction: 'in' | 'out';
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Method
+     */
+    method: 'cash' | 'upi' | 'bank' | 'card';
+    /**
+     * Category Id
+     */
+    category_id: string;
+    /**
+     * Category Key
+     */
+    category_key: string | null;
+    /**
+     * Category Name
+     */
+    category_name: string | null;
+    /**
+     * Entry Date
+     */
+    entry_date: string;
+    /**
+     * Vendor
+     */
+    vendor: string | null;
+    /**
+     * Note
+     */
+    note: string | null;
+    /**
+     * Receipt Upload Id
+     */
+    receipt_upload_id: string | null;
+    /**
+     * Bill Id
+     */
+    bill_id: string | null;
+    /**
+     * Reverses Ref
+     */
+    reverses_ref: string | null;
+    /**
+     * Reason
+     */
+    reason: string | null;
+    /**
+     * Created By
+     */
+    created_by: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    reversed: Reversal | null;
+};
+
+/**
+ * BookOpening
+ */
+export type BookOpening = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Account
+     */
+    account: 'cash' | 'bank';
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * As Of
+     */
+    as_of: string;
+    /**
+     * By
+     */
+    by: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Current
+     *
+     * The opening in use for this account now
+     */
+    current: boolean;
+};
+
+/**
+ * BookPage
+ */
+export type BookPage = {
+    /**
+     * Items
+     */
+    items: Array<BookRow>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
+};
+
+/**
+ * BookRecurring
+ */
+export type BookRecurring = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Property
+     */
+    property: string;
+    /**
+     * Category Id
+     */
+    category_id: string;
+    /**
+     * Category Key
+     */
+    category_key: string | null;
+    /**
+     * Category Name
+     */
+    category_name: string | null;
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Method
+     */
+    method: 'cash' | 'upi' | 'bank' | 'card';
+    /**
+     * Vendor
+     */
+    vendor: string | null;
+    /**
+     * Note
+     */
+    note: string | null;
+    /**
+     * Frequency
+     */
+    frequency: 'monthly' | 'weekly';
+    /**
+     * Day Of Month
+     */
+    day_of_month: number | null;
+    /**
+     * Weekday
+     */
+    weekday: number | null;
+    /**
+     * Starts On
+     */
+    starts_on: string;
+    /**
+     * Active
+     */
+    active: boolean;
+    /**
+     * Next Due
+     */
+    next_due: string | null;
+};
+
+/**
+ * BookReport
+ */
+export type BookReport = {
+    /**
+     * Start
+     */
+    start: string;
+    /**
+     * End
+     */
+    end: string;
+    /**
+     * Property Id
+     */
+    property_id: string | null;
+    totals: Totals;
+    /**
+     * Deposits Held Paise
+     */
+    deposits_held_paise: number;
+    /**
+     * Categories
+     */
+    categories: Array<ReportCategory>;
+    /**
+     * Properties
+     */
+    properties: Array<ReportProperty>;
+};
+
+/**
+ * BookRow
+ *
+ * One line of the book: an entry of the book itself, or rent-ledger money / a gateway booking amount linked
+ * to its source (receipt number, PY- or MI- reference). Only `source = book` rows open an entry.
+ */
+export type BookRow = {
+    /**
+     * Source
+     */
+    source: 'book' | 'rent' | 'booking_amount' | 'deposit_received' | 'deposit_deduction' | 'deposit_refund';
+    /**
+     * Source Id
+     */
+    source_id: string;
+    /**
+     * Ref
+     *
+     * What a person reads: MB- (book), receipt number, PY- or MI- reference
+     */
+    ref: string;
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Property
+     */
+    property: string;
+    /**
+     * Entry Date
+     */
+    entry_date: string;
+    /**
+     * Direction
+     */
+    direction: 'in' | 'out';
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Method
+     */
+    method: string;
+    /**
+     * Account
+     */
+    account: 'cash' | 'bank';
+    /**
+     * Category Id
+     */
+    category_id: string | null;
+    /**
+     * Category Key
+     */
+    category_key: string | null;
+    /**
+     * Category Name
+     */
+    category_name: string | null;
+    /**
+     * Vendor
+     */
+    vendor: string | null;
+    /**
+     * Note
+     */
+    note: string | null;
+    /**
+     * Receipt Upload Id
+     */
+    receipt_upload_id: string | null;
+    /**
+     * Document Number
+     */
+    document_number: string | null;
+    /**
+     * Payment Ref
+     */
+    payment_ref: string | null;
+    /**
+     * Moves Balance
+     *
+     * Changes cash or bank (a deposit deduction does not)
+     */
+    moves_balance: boolean;
+    /**
+     * In Profit
+     *
+     * Counts in profit (deposits received and refunded do not)
+     */
+    in_profit: boolean;
+    /**
+     * Balance After Paise
+     *
+     * This account's balance after the row (one property, rows from its opening on)
+     */
+    balance_after_paise?: number | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * BookSummary
+ */
+export type BookSummary = {
+    /**
+     * Property Id
+     */
+    property_id: string | null;
+    /**
+     * Today
+     */
+    today: string;
+    cash: AccountBalance;
+    bank: AccountBalance;
+    /**
+     * Deposits Held Paise
+     *
+     * Held for residents; not income
+     */
+    deposits_held_paise: number;
+    today_totals: Totals;
+    month_totals: Totals;
+    last_count: CashCount | null;
+    /**
+     * Bills Open
+     */
+    bills_open: number;
+    /**
+     * Bills Open Paise
+     */
+    bills_open_paise: number;
+};
+
+/**
  * BookingIn
  */
 export type BookingIn = {
@@ -1505,6 +2037,92 @@ export type CardCctv = {
      * Cameras Working
      */
     cameras_working: number;
+};
+
+/**
+ * CashCount
+ */
+export type CashCount = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Counted On
+     */
+    counted_on: string;
+    /**
+     * Counted Paise
+     */
+    counted_paise: number;
+    /**
+     * Expected Paise
+     */
+    expected_paise: number;
+    /**
+     * Difference Paise
+     *
+     * Counted minus expected; shown, never corrected
+     */
+    difference_paise: number;
+    /**
+     * Note
+     */
+    note: string | null;
+    /**
+     * By
+     */
+    by: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * CashCountIn
+ */
+export type CashCountIn = {
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Counted Paise
+     */
+    counted_paise: number;
+    /**
+     * Note
+     */
+    note?: string | null;
+};
+
+/**
+ * CategoryIn
+ */
+export type CategoryIn = {
+    /**
+     * Direction
+     */
+    direction: 'in' | 'out';
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * CategoryUpdateIn
+ */
+export type CategoryUpdateIn = {
+    /**
+     * Hidden
+     */
+    hidden: boolean;
 };
 
 /**
@@ -2176,6 +2794,52 @@ export type Electricity = {
 };
 
 /**
+ * EntryIn
+ */
+export type EntryIn = {
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Direction
+     */
+    direction: 'in' | 'out';
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Method
+     */
+    method: 'cash' | 'upi' | 'bank' | 'card';
+    /**
+     * Category Id
+     */
+    category_id: string;
+    /**
+     * Entry Date
+     *
+     * IST day; today when left out; never in the future
+     */
+    entry_date?: string | null;
+    /**
+     * Vendor
+     */
+    vendor?: string | null;
+    /**
+     * Note
+     */
+    note?: string | null;
+    /**
+     * Receipt Upload Id
+     *
+     * A completed receipt_photo upload
+     */
+    receipt_upload_id?: string | null;
+};
+
+/**
  * ErasureIn
  */
 export type ErasureIn = {
@@ -2670,7 +3334,7 @@ export type LedgerEntry = {
     /**
      * Method
      */
-    method: 'upi' | 'cash' | 'bank' | 'card' | null;
+    method: 'cash' | 'upi' | 'bank' | 'card' | null;
     /**
      * External Ref
      */
@@ -3757,7 +4421,7 @@ export type MoveInIn = {
     /**
      * Deposit Method
      */
-    deposit_method?: 'upi' | 'cash' | 'bank' | 'card' | null;
+    deposit_method?: 'cash' | 'upi' | 'bank' | 'card' | null;
     /**
      * Deposit Ref
      */
@@ -4143,6 +4807,30 @@ export type OpenRequests = {
      * Limit
      */
     limit: number;
+};
+
+/**
+ * OpeningIn
+ */
+export type OpeningIn = {
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Account
+     */
+    account: 'cash' | 'bank';
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * As Of
+     *
+     * The balance at the start of this IST day
+     */
+    as_of: string;
 };
 
 /**
@@ -5013,7 +5701,7 @@ export type PaymentResult = {
     /**
      * Method
      */
-    method: 'upi' | 'cash' | 'bank' | 'card' | null;
+    method: 'cash' | 'upi' | 'bank' | 'card' | null;
     /**
      * External Ref
      */
@@ -6682,6 +7370,82 @@ export type ReconcileResult = {
 };
 
 /**
+ * RecurringIn
+ */
+export type RecurringIn = {
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Category Id
+     */
+    category_id: string;
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Method
+     */
+    method: 'cash' | 'upi' | 'bank' | 'card';
+    /**
+     * Vendor
+     */
+    vendor?: string | null;
+    /**
+     * Note
+     */
+    note?: string | null;
+    /**
+     * Frequency
+     */
+    frequency: 'monthly' | 'weekly';
+    /**
+     * Day Of Month
+     *
+     * Monthly: 29-31 mean the last day
+     */
+    day_of_month?: number | null;
+    /**
+     * Weekday
+     *
+     * Weekly: 1 = Monday
+     */
+    weekday?: number | null;
+    /**
+     * Starts On
+     */
+    starts_on?: string | null;
+};
+
+/**
+ * RecurringUpdateIn
+ */
+export type RecurringUpdateIn = {
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Method
+     */
+    method: 'cash' | 'upi' | 'bank' | 'card';
+    /**
+     * Vendor
+     */
+    vendor?: string | null;
+    /**
+     * Note
+     */
+    note?: string | null;
+    /**
+     * Active
+     */
+    active: boolean;
+};
+
+/**
  * RefreshIn
  */
 export type RefreshIn = {
@@ -6781,6 +7545,66 @@ export type ReplyIn = {
      * Text
      */
     text: string;
+};
+
+/**
+ * ReportCategory
+ */
+export type ReportCategory = {
+    /**
+     * Direction
+     */
+    direction: 'in' | 'out';
+    /**
+     * Category Id
+     */
+    category_id: string | null;
+    /**
+     * Category Key
+     */
+    category_key: string | null;
+    /**
+     * Category Name
+     */
+    category_name: string | null;
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Entries
+     */
+    entries: number;
+    /**
+     * In Profit
+     */
+    in_profit: boolean;
+};
+
+/**
+ * ReportProperty
+ */
+export type ReportProperty = {
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * In Paise
+     */
+    in_paise: number;
+    /**
+     * Out Paise
+     */
+    out_paise: number;
+    /**
+     * Profit Paise
+     */
+    profit_paise: number;
 };
 
 /**
@@ -7147,13 +7971,25 @@ export type ResolutionIn = {
 };
 
 /**
- * ReverseIn
+ * Reversal
  */
-export type ReverseIn = {
+export type Reversal = {
+    /**
+     * Ref
+     */
+    ref: string;
     /**
      * Reason
      */
     reason: string;
+    /**
+     * At
+     */
+    at: string;
+    /**
+     * By
+     */
+    by: string | null;
 };
 
 /**
@@ -8767,6 +9603,34 @@ export type TicketIn = {
 };
 
 /**
+ * Totals
+ */
+export type Totals = {
+    /**
+     * In Paise
+     */
+    in_paise: number;
+    /**
+     * Out Paise
+     */
+    out_paise: number;
+    /**
+     * Profit Paise
+     *
+     * In minus out; deposits are not counted
+     */
+    profit_paise: number;
+    /**
+     * Deposits Received Paise
+     */
+    deposits_received_paise: number;
+    /**
+     * Deposits Refunded Paise
+     */
+    deposits_refunded_paise: number;
+};
+
+/**
  * TotpCodeIn
  */
 export type TotpCodeIn = {
@@ -8963,7 +9827,7 @@ export type UploadIn = {
     /**
      * Purpose
      */
-    purpose: 'listing_photo' | 'compliance_doc' | 'id_document' | 'cctv_photo' | 'review_photo' | 'deduction_photo';
+    purpose: 'listing_photo' | 'compliance_doc' | 'id_document' | 'cctv_photo' | 'review_photo' | 'deduction_photo' | 'receipt_photo';
     /**
      * Content Type
      *
@@ -9007,7 +9871,7 @@ export type UploadResult = {
     /**
      * Purpose
      */
-    purpose: 'listing_photo' | 'compliance_doc' | 'id_document' | 'cctv_photo' | 'review_photo' | 'deduction_photo';
+    purpose: 'listing_photo' | 'compliance_doc' | 'id_document' | 'cctv_photo' | 'review_photo' | 'deduction_photo' | 'receipt_photo';
     /**
      * Status
      */
@@ -9449,6 +10313,16 @@ export type AppRoutersAuthorityReasonIn = {
 };
 
 /**
+ * ReverseIn
+ */
+export type AppRoutersBookReverseIn = {
+    /**
+     * Reason
+     */
+    reason: string;
+};
+
+/**
  * CctvCheck
  */
 export type AppRoutersComplianceCctvCheck = {
@@ -9476,6 +10350,16 @@ export type AppRoutersComplianceCctvCheck = {
      * Upload Id
      */
     upload_id: string | null;
+};
+
+/**
+ * ReverseIn
+ */
+export type AppRoutersLedgerReverseIn = {
+    /**
+     * Reason
+     */
+    reason: string;
 };
 
 /**
@@ -11722,7 +12606,7 @@ export type RecordPaymentResponses = {
 export type RecordPaymentResponse = RecordPaymentResponses[keyof RecordPaymentResponses];
 
 export type ReverseEntryData = {
-    body: ReverseIn;
+    body: AppRoutersLedgerReverseIn;
     headers?: {
         /**
          * X-Operator-Id
@@ -23255,6 +24139,1358 @@ export type MyInvoicePdfResponses = {
 };
 
 export type MyInvoicePdfResponse = MyInvoicePdfResponses[keyof MyInvoicePdfResponses];
+
+export type ListBookCategoriesData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/book/categories';
+};
+
+export type ListBookCategoriesErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListBookCategoriesError = ListBookCategoriesErrors[keyof ListBookCategoriesErrors];
+
+export type ListBookCategoriesResponses = {
+    /**
+     * Response List Book Categories
+     *
+     * Successful Response
+     */
+    200: Array<BookCategory>;
+};
+
+export type ListBookCategoriesResponse = ListBookCategoriesResponses[keyof ListBookCategoriesResponses];
+
+export type AddBookCategoryData = {
+    body: CategoryIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/book/categories';
+};
+
+export type AddBookCategoryErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AddBookCategoryError = AddBookCategoryErrors[keyof AddBookCategoryErrors];
+
+export type AddBookCategoryResponses = {
+    /**
+     * Successful Response
+     */
+    201: BookCategory;
+};
+
+export type AddBookCategoryResponse = AddBookCategoryResponses[keyof AddBookCategoryResponses];
+
+export type UpdateBookCategoryData = {
+    body: CategoryUpdateIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Category Id
+         */
+        category_id: string;
+    };
+    query?: never;
+    url: '/v1/book/categories/{category_id}';
+};
+
+export type UpdateBookCategoryErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type UpdateBookCategoryError = UpdateBookCategoryErrors[keyof UpdateBookCategoryErrors];
+
+export type UpdateBookCategoryResponses = {
+    /**
+     * Successful Response
+     */
+    200: BookCategory;
+};
+
+export type UpdateBookCategoryResponse = UpdateBookCategoryResponses[keyof UpdateBookCategoryResponses];
+
+export type ListBookRowsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Property Id
+         */
+        property_id?: string | null;
+        /**
+         * Start
+         */
+        start?: string | null;
+        /**
+         * End
+         */
+        end?: string | null;
+        /**
+         * Direction
+         */
+        direction?: 'in' | 'out' | null;
+        /**
+         * Deposits
+         *
+         * Only deposit movements
+         */
+        deposits?: boolean;
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/book/rows';
+};
+
+export type ListBookRowsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListBookRowsError = ListBookRowsErrors[keyof ListBookRowsErrors];
+
+export type ListBookRowsResponses = {
+    /**
+     * Successful Response
+     */
+    200: BookPage;
+};
+
+export type ListBookRowsResponse = ListBookRowsResponses[keyof ListBookRowsResponses];
+
+export type AddBookEntryData = {
+    body: EntryIn;
+    headers?: {
+        /**
+         * Idempotency-Key
+         *
+         * A UUID per action; a repeat with the same key returns the first response (7 days)
+         */
+        'Idempotency-Key'?: string | null;
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/book/entries';
+};
+
+export type AddBookEntryErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AddBookEntryError = AddBookEntryErrors[keyof AddBookEntryErrors];
+
+export type AddBookEntryResponses = {
+    /**
+     * Successful Response
+     */
+    201: BookEntry;
+};
+
+export type AddBookEntryResponse = AddBookEntryResponses[keyof AddBookEntryResponses];
+
+export type GetBookEntryData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Book Entry Id
+         */
+        book_entry_id: string;
+    };
+    query?: never;
+    url: '/v1/book/entries/{book_entry_id}';
+};
+
+export type GetBookEntryErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type GetBookEntryError = GetBookEntryErrors[keyof GetBookEntryErrors];
+
+export type GetBookEntryResponses = {
+    /**
+     * Successful Response
+     */
+    200: BookEntry;
+};
+
+export type GetBookEntryResponse = GetBookEntryResponses[keyof GetBookEntryResponses];
+
+export type ReverseBookEntryData = {
+    body: AppRoutersBookReverseIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Book Entry Id
+         */
+        book_entry_id: string;
+    };
+    query?: never;
+    url: '/v1/book/entries/{book_entry_id}/reverse';
+};
+
+export type ReverseBookEntryErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ReverseBookEntryError = ReverseBookEntryErrors[keyof ReverseBookEntryErrors];
+
+export type ReverseBookEntryResponses = {
+    /**
+     * Successful Response
+     */
+    201: BookEntry;
+};
+
+export type ReverseBookEntryResponse = ReverseBookEntryResponses[keyof ReverseBookEntryResponses];
+
+export type BookSummaryData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Property Id
+         */
+        property_id?: string | null;
+    };
+    url: '/v1/book/summary';
+};
+
+export type BookSummaryErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type BookSummaryError = BookSummaryErrors[keyof BookSummaryErrors];
+
+export type BookSummaryResponses = {
+    /**
+     * Successful Response
+     */
+    200: BookSummary;
+};
+
+export type BookSummaryResponse = BookSummaryResponses[keyof BookSummaryResponses];
+
+export type ListCashCountsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query: {
+        /**
+         * Property Id
+         */
+        property_id: string;
+    };
+    url: '/v1/book/cash-counts';
+};
+
+export type ListCashCountsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListCashCountsError = ListCashCountsErrors[keyof ListCashCountsErrors];
+
+export type ListCashCountsResponses = {
+    /**
+     * Response List Cash Counts
+     *
+     * Successful Response
+     */
+    200: Array<CashCount>;
+};
+
+export type ListCashCountsResponse = ListCashCountsResponses[keyof ListCashCountsResponses];
+
+export type AddCashCountData = {
+    body: CashCountIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/book/cash-counts';
+};
+
+export type AddCashCountErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AddCashCountError = AddCashCountErrors[keyof AddCashCountErrors];
+
+export type AddCashCountResponses = {
+    /**
+     * Successful Response
+     */
+    201: CashCount;
+};
+
+export type AddCashCountResponse = AddCashCountResponses[keyof AddCashCountResponses];
+
+export type ListBookOpeningsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query: {
+        /**
+         * Property Id
+         */
+        property_id: string;
+    };
+    url: '/v1/book/openings';
+};
+
+export type ListBookOpeningsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListBookOpeningsError = ListBookOpeningsErrors[keyof ListBookOpeningsErrors];
+
+export type ListBookOpeningsResponses = {
+    /**
+     * Response List Book Openings
+     *
+     * Successful Response
+     */
+    200: Array<BookOpening>;
+};
+
+export type ListBookOpeningsResponse = ListBookOpeningsResponses[keyof ListBookOpeningsResponses];
+
+export type AddBookOpeningData = {
+    body: OpeningIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/book/openings';
+};
+
+export type AddBookOpeningErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AddBookOpeningError = AddBookOpeningErrors[keyof AddBookOpeningErrors];
+
+export type AddBookOpeningResponses = {
+    /**
+     * Successful Response
+     */
+    201: BookOpening;
+};
+
+export type AddBookOpeningResponse = AddBookOpeningResponses[keyof AddBookOpeningResponses];
+
+export type ListBookRecurringData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Property Id
+         */
+        property_id?: string | null;
+    };
+    url: '/v1/book/recurring';
+};
+
+export type ListBookRecurringErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListBookRecurringError = ListBookRecurringErrors[keyof ListBookRecurringErrors];
+
+export type ListBookRecurringResponses = {
+    /**
+     * Response List Book Recurring
+     *
+     * Successful Response
+     */
+    200: Array<BookRecurring>;
+};
+
+export type ListBookRecurringResponse = ListBookRecurringResponses[keyof ListBookRecurringResponses];
+
+export type AddBookRecurringData = {
+    body: RecurringIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/book/recurring';
+};
+
+export type AddBookRecurringErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AddBookRecurringError = AddBookRecurringErrors[keyof AddBookRecurringErrors];
+
+export type AddBookRecurringResponses = {
+    /**
+     * Successful Response
+     */
+    201: BookRecurring;
+};
+
+export type AddBookRecurringResponse = AddBookRecurringResponses[keyof AddBookRecurringResponses];
+
+export type UpdateBookRecurringData = {
+    body: RecurringUpdateIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Recurring Id
+         */
+        recurring_id: string;
+    };
+    query?: never;
+    url: '/v1/book/recurring/{recurring_id}';
+};
+
+export type UpdateBookRecurringErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type UpdateBookRecurringError = UpdateBookRecurringErrors[keyof UpdateBookRecurringErrors];
+
+export type UpdateBookRecurringResponses = {
+    /**
+     * Successful Response
+     */
+    200: BookRecurring;
+};
+
+export type UpdateBookRecurringResponse = UpdateBookRecurringResponses[keyof UpdateBookRecurringResponses];
+
+export type ListBookBillsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Property Id
+         */
+        property_id?: string | null;
+        /**
+         * Status
+         */
+        status?: 'due' | 'paid' | 'skipped' | 'all';
+    };
+    url: '/v1/book/bills';
+};
+
+export type ListBookBillsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListBookBillsError = ListBookBillsErrors[keyof ListBookBillsErrors];
+
+export type ListBookBillsResponses = {
+    /**
+     * Response List Book Bills
+     *
+     * Successful Response
+     */
+    200: Array<BookBill>;
+};
+
+export type ListBookBillsResponse = ListBookBillsResponses[keyof ListBookBillsResponses];
+
+export type PayBookBillData = {
+    body: BillPayIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Bill Id
+         */
+        bill_id: string;
+    };
+    query?: never;
+    url: '/v1/book/bills/{bill_id}/pay';
+};
+
+export type PayBookBillErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type PayBookBillError = PayBookBillErrors[keyof PayBookBillErrors];
+
+export type PayBookBillResponses = {
+    /**
+     * Successful Response
+     */
+    201: BookEntry;
+};
+
+export type PayBookBillResponse = PayBookBillResponses[keyof PayBookBillResponses];
+
+export type SkipBookBillData = {
+    body: BillSkipIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Bill Id
+         */
+        bill_id: string;
+    };
+    query?: never;
+    url: '/v1/book/bills/{bill_id}/skip';
+};
+
+export type SkipBookBillErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SkipBookBillError = SkipBookBillErrors[keyof SkipBookBillErrors];
+
+export type SkipBookBillResponses = {
+    /**
+     * Successful Response
+     */
+    200: BookBill;
+};
+
+export type SkipBookBillResponse = SkipBookBillResponses[keyof SkipBookBillResponses];
+
+export type BookReportData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Start
+         */
+        start?: string | null;
+        /**
+         * End
+         */
+        end?: string | null;
+        /**
+         * Property Id
+         */
+        property_id?: string | null;
+    };
+    url: '/v1/book/report';
+};
+
+export type BookReportErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type BookReportError = BookReportErrors[keyof BookReportErrors];
+
+export type BookReportResponses = {
+    /**
+     * Successful Response
+     */
+    200: BookReport;
+};
+
+export type BookReportResponse = BookReportResponses[keyof BookReportResponses];
+
+export type BookExportCsvData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Start
+         */
+        start?: string | null;
+        /**
+         * End
+         */
+        end?: string | null;
+        /**
+         * Property Id
+         */
+        property_id?: string | null;
+        /**
+         * Language
+         */
+        language?: 'en' | 'te';
+    };
+    url: '/v1/book/export.csv';
+};
+
+export type BookExportCsvErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type BookExportCsvError = BookExportCsvErrors[keyof BookExportCsvErrors];
+
+export type BookExportCsvResponses = {
+    /**
+     * CSV
+     */
+    200: string;
+};
+
+export type BookExportCsvResponse = BookExportCsvResponses[keyof BookExportCsvResponses];
+
+export type BookExportPdfData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Start
+         */
+        start?: string | null;
+        /**
+         * End
+         */
+        end?: string | null;
+        /**
+         * Property Id
+         */
+        property_id?: string | null;
+        /**
+         * Language
+         */
+        language?: 'en' | 'te';
+    };
+    url: '/v1/book/export.pdf';
+};
+
+export type BookExportPdfErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type BookExportPdfError = BookExportPdfErrors[keyof BookExportPdfErrors];
+
+export type BookExportPdfResponses = {
+    /**
+     * PDF
+     */
+    200: Blob | File;
+};
+
+export type BookExportPdfResponse = BookExportPdfResponses[keyof BookExportPdfResponses];
 
 export type HealthData = {
     body?: never;

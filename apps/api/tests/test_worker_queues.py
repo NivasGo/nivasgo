@@ -33,6 +33,7 @@ EXPECTED_JOBS = {
     "cleanup": cleanup.run,
     "transparency_report": send_outbox._transparency,
     "owner_billing": send_outbox._billing,
+    "money_book": send_outbox._book,
 }
 
 
