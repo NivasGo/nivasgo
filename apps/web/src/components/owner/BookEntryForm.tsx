@@ -1,7 +1,7 @@
 "use client";
 
-import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
-import { useState } from "react";
+import { formatPaise, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { useRef, useState } from "react";
 import { FileUpload } from "@/components/owner/FileUpload";
 import { btn, input } from "@/components/owner/ui";
 
@@ -22,7 +22,7 @@ export function BookEntryForm({
 }: {
   locale: Locale;
   direction: "in" | "out";
-  action: (f: FormData) => Promise<void>;
+  action: (f: FormData) => Promise<{ cashWouldBe: number } | void>;
   properties: { id: string; name: string }[];
   propertyId: string;
   categories: CategoryOption[];
@@ -30,10 +30,24 @@ export function BookEntryForm({
 }) {
   const [property, setProperty] = useState(propertyId);
   const [receipt, setReceipt] = useState("");
+  const [method, setMethod] = useState<"cash" | "upi" | "bank" | "card">("cash");
+  // Cash would go below ₹0 (Srini's blocker 2026-12-06): ask before saving, never silently.
+  const [cashWouldBe, setCashWouldBe] = useState<number | null>(null);
+  const [confirm, setConfirm] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
   const out = direction === "out";
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form
+      ref={form}
+      action={async (f) => {
+        const r = await action(f);
+        setConfirm(false);
+        setCashWouldBe(r ? r.cashWouldBe : null);
+      }}
+      className="flex flex-col gap-4"
+    >
       <input type="hidden" name="direction" value={direction} />
+      <input type="hidden" name="confirm_negative_cash" value={confirm ? "1" : ""} />
       <input type="hidden" name="receipt_upload_id" value={receipt} />
       {properties.length > 1 ? (
         <label className="flex flex-col gap-1">
@@ -89,7 +103,11 @@ export function BookEntryForm({
                 type="radio"
                 name="method"
                 value={m}
-                defaultChecked={m === "cash"}
+                checked={method === m}
+                onChange={() => {
+                  setMethod(m);
+                  setCashWouldBe(null);
+                }}
                 className="size-5"
               />
               {t(locale, `method.${m}` as MessageKey)}
@@ -132,6 +150,39 @@ export function BookEntryForm({
           locale={locale}
           onUploaded={(id) => setReceipt(id)}
         />
+      )}
+      {cashWouldBe !== null && (
+        <div
+          role="alert"
+          className="flex flex-col gap-3 rounded-card bg-warn-bg p-4 text-warn-text"
+        >
+          <p className="font-semibold">
+            {t(locale, "book.cashNegative", { amount: `−${formatPaise(Math.abs(cashWouldBe))}` })}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className={btn.secondary}
+              onClick={() => {
+                setMethod("upi");
+                setCashWouldBe(null);
+              }}
+            >
+              {t(locale, "book.cashNegative.useUpi")}
+            </button>
+            <button
+              type="button"
+              className={btn.secondary}
+              onClick={() => {
+                setConfirm(true);
+                // The hidden confirm field must render before the form is sent again.
+                setTimeout(() => form.current?.requestSubmit(), 0);
+              }}
+            >
+              {t(locale, "book.cashNegative.saveAnyway")}
+            </button>
+          </div>
+        </div>
       )}
       <button type="submit" className={`${btn.primary} self-start`}>
         {t(locale, out ? "book.form.saveExpense" : "book.form.saveIncome")}
