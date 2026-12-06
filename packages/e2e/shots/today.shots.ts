@@ -67,6 +67,10 @@ test("owner Today at 390 and 1366, Telugu at 390", async ({ browser }) => {
   await page.getByRole("link", { name: en("today.recordRent") }).click();
   await page.waitForURL(/\/owner\/payments#record/);
   await shot(page, "today-record-rent");
+  await page.goto(`${WEB_URL}/owner`);
+  await page.getByRole("link", { name: en("tasks.add") }).click();
+  await page.waitForURL(/\/owner\/tasks#new-task/);
+  await shot(page, "today-add-task");
   await page.context().addCookies([{ name: "nivasgo-locale", value: "te", url: WEB_URL }]);
   await page.goto(`${WEB_URL}/owner`);
   await shot(page, "today-owner-te");
