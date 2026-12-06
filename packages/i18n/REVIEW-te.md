@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2124 to review
+## UI strings (packages/i18n/src/te.ts): 2319 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2133,6 +2133,201 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `legal.grievance.how` | Write to the email above with your registered mobile number, what happened, and the listing or booking it is about. Do not send your full Aadhaar number or other ID numbers. | మీ నమోదిత మొబైల్ నంబర్, ఏమి జరిగింది, ఏ జాబితా లేదా బుకింగ్ గురించి అనే వివరాలతో పై ఇమెయిల్‌కు రాయండి. మీ పూర్తి ఆధార్ నంబర్ లేదా ఇతర ID నంబర్లు పంపవద్దు. | |
 | `legal.grievance.timesTitle` | When we answer | ఎప్పుడు జవాబిస్తాము | |
 | `legal.grievance.times` | We acknowledge every complaint within 24 hours and resolve it within 15 days. If you are not satisfied, you can escalate a personal data complaint to the Data Protection Board of India. | ప్రతి ఫిర్యాదును 24 గంటల్లో అందినట్లు తెలియజేసి, 15 రోజుల్లో పరిష్కరిస్తాము. సంతృప్తి చెందకపోతే, వ్యక్తిగత డేటా ఫిర్యాదును భారత డేటా రక్షణ బోర్డుకు తీసుకెళ్లవచ్చు. | |
+| `admin.nav.pricing` | Owner pricing | యజమాని ధరలు | |
+| `admin.pr.plans` | Plans | ప్లాన్‌లు | |
+| `admin.pr.categories` | Size categories | పరిమాణ వర్గాలు | |
+| `admin.pr.rules` | Pricing rules | ధర నియమాలు | |
+| `admin.pr.check` | Price check | ధర తనిఖీ | |
+| `admin.pr.viewOnly` | You can view pricing. Only a platform admin can change it. | మీరు ధరలను చూడగలరు. ప్లాట్‌ఫామ్ అడ్మిన్ మాత్రమే మార్చగలరు. | |
+| `admin.pr.plansHelp` | List prices before GST. Annual is usually 10 × monthly. Owners keep their price until renewal; a price rise is told 30 days ahead by email and in the app. | GSTకి ముందు జాబితా ధరలు. సంవత్సర ధర సాధారణంగా నెల ధరకు 10 రెట్లు. రెన్యువల్ వరకు యజమానుల ధర మారదు; ధర పెరిగితే 30 రోజుల ముందే ఈమెయిల్‌లో, యాప్‌లో చెబుతాము. | |
+| `admin.pr.monthly` | Per month (₹) | నెలకు (₹) | |
+| `admin.pr.annual` | Per year (₹) | సంవత్సరానికి (₹) | |
+| `admin.pr.ownersOn` | {n} owners on this plan | ఈ ప్లాన్‌లో {n} యజమానులు | |
+| `admin.pr.offered` | Offered to owners | యజమానులకు అందుబాటులో ఉంది | |
+| `admin.pr.notOffered` | Not offered | అందుబాటులో లేదు | |
+| `admin.pr.perMonth` | {amount} / month | {amount} / నెల | |
+| `admin.pr.perYear` | {amount} / year | {amount} / సంవత్సరం | |
+| `admin.pr.catHelp` | Owners fall into a category by the beds they rent out (all their properties). You can set one owner's category by hand, with a reason. | యజమానులు అద్దెకు ఇచ్చే పడకల సంఖ్య (అన్ని ప్రాపర్టీలు కలిపి) బట్టి వర్గంలోకి వస్తారు. కారణంతో ఒక యజమాని వర్గాన్ని చేతితో మార్చవచ్చు. | |
+| `admin.pr.band.small` | Small | చిన్నది | |
+| `admin.pr.band.medium` | Medium | మధ్యస్థం | |
+| `admin.pr.band.large` | Large | పెద్దది | |
+| `admin.pr.bandRange` | {min}–{max} beds | {min}–{max} పడకలు | |
+| `admin.pr.bandOpen` | {min} beds or more | {min} లేదా అంతకంటే ఎక్కువ పడకలు | |
+| `admin.pr.ownersIn` | {n} owners | {n} యజమానులు | |
+| `admin.pr.smallMax` | Small: up to (beds) | చిన్నది: గరిష్ఠ పడకలు | |
+| `admin.pr.mediumMax` | Medium: up to (beds) | మధ్యస్థం: గరిష్ఠ పడకలు | |
+| `admin.pr.largeAbove` | Large: everything above Medium. | పెద్దది: మధ్యస్థం కంటే ఎక్కువ అన్నీ. | |
+| `admin.pr.ownersTitle` | Owners and their category | యజమానులు, వారి వర్గం | |
+| `admin.pr.findOwner` | Owner's business name | యజమాని వ్యాపార పేరు | |
+| `admin.pr.ownerLine` | {beds} beds · {plan} · joined {date} | {beds} పడకలు · {plan} · చేరింది {date} | |
+| `admin.pr.byHand` | Set by hand: {reason} | చేతితో మార్చారు: {reason} | |
+| `admin.pr.byBeds` | By beds | పడకల బట్టి | |
+| `admin.pr.setCategory` | Set category | వర్గం మార్చండి | |
+| `admin.pr.reason` | Why (kept in the audit log) | ఎందుకు (ఆడిట్ లాగ్‌లో ఉంటుంది) | |
+| `admin.pr.rulesHelp` | The most specific matching rule wins: specific owners, then locality, city, state; then size category, place type, promo code and priority. Rules don't add up unless one is marked stackable. | అత్యంత నిర్దిష్టమైన నియమం గెలుస్తుంది: నిర్దిష్ట యజమానులు, తర్వాత ప్రాంతం, నగరం, రాష్ట్రం; తర్వాత పరిమాణ వర్గం, స్థల రకం, ప్రోమో కోడ్, ప్రాధాన్యత. 'కలిపి వర్తిస్తుంది' అని గుర్తించకపోతే నియమాలు కలవవు. | |
+| `admin.pr.newRule` | New rule | కొత్త నియమం | |
+| `admin.pr.all` | All | అన్నీ | |
+| `admin.pr.status.draft` | Draft | డ్రాఫ్ట్ | |
+| `admin.pr.status.active` | Active | అమలులో ఉంది | |
+| `admin.pr.status.ended` | Ended | ముగిసింది | |
+| `admin.pr.effect.set_price` | Price set to {amount} | ధర {amount} | |
+| `admin.pr.effect.percent_off` | {n}% off | {n}% తగ్గింపు | |
+| `admin.pr.effect.amount_off` | {amount} off | {amount} తగ్గింపు | |
+| `admin.pr.effect.free` | No charge (₹0) | ఛార్జీ లేదు (₹0) | |
+| `admin.pr.everyone` | All owners | అందరు యజమానులు | |
+| `admin.pr.nOwners` | {n} named owners | {n} పేర్కొన్న యజమానులు | |
+| `admin.pr.nLocalities` | {n} localities | {n} ప్రాంతాలు | |
+| `admin.pr.dates` | {from} to {to} | {from} నుండి {to} వరకు | |
+| `admin.pr.fromDate` | From {from} | {from} నుండి | |
+| `admin.pr.untilDate` | Until {to} | {to} వరకు | |
+| `admin.pr.firstDaysLine` | First {n} days after joining | చేరిన తర్వాత మొదటి {n} రోజులు | |
+| `admin.pr.firstMonthsLine` | First {n} months after joining | చేరిన తర్వాత మొదటి {n} నెలలు | |
+| `admin.pr.limitLine` | First {n} owners ({used} so far) | మొదటి {n} యజమానులు (ఇప్పటివరకు {used}) | |
+| `admin.pr.promoLine` | Promo code {code} | ప్రోమో కోడ్ {code} | |
+| `admin.pr.stackableTag` | Stackable | కలిపి వర్తిస్తుంది | |
+| `admin.pr.priorityLine` | Priority {n} | ప్రాధాన్యత {n} | |
+| `admin.pr.plansLine` | Plans: {plans} | ప్లాన్‌లు: {plans} | |
+| `admin.pr.madeBy` | Made by {name}, {when} | {name} చేశారు, {when} | |
+| `admin.pr.activatedBy` | Activated by {name}, {when} | {name} అమలు చేశారు, {when} | |
+| `admin.pr.endedBy` | Ended by {name}, {when} | {name} ముగించారు, {when} | |
+| `admin.pr.open` | Open | తెరవండి | |
+| `admin.pr.name` | Rule name | నియమం పేరు | |
+| `admin.pr.who` | Who | ఎవరికి | |
+| `admin.pr.whoHelp` | Leave a group empty to include everyone in it. | ఒక గుంపును ఖాళీగా వదిలితే అందరూ వస్తారు. | |
+| `admin.pr.states` | States | రాష్ట్రాలు | |
+| `admin.pr.cities` | Cities | నగరాలు | |
+| `admin.pr.localitiesIn` | Localities in {city} | {city}లో ప్రాంతాలు | |
+| `admin.pr.bands` | Size categories | పరిమాణ వర్గాలు | |
+| `admin.pr.types` | Place types | స్థల రకాలు | |
+| `admin.pr.specificOwners` | Specific owners | నిర్దిష్ట యజమానులు | |
+| `admin.pr.plansFor` | Plans the rule applies to | నియమం వర్తించే ప్లాన్‌లు | |
+| `admin.pr.effect` | Effect | ప్రభావం | |
+| `admin.pr.effectSet` | Set the price (₹) | ధర నిర్ణయించండి (₹) | |
+| `admin.pr.effectPercent` | % off | % తగ్గింపు | |
+| `admin.pr.effectAmount` | ₹ off | ₹ తగ్గింపు | |
+| `admin.pr.effectNoCharge` | No charge | ఛార్జీ లేదు | |
+| `admin.pr.value` | Amount (₹ for a price or ₹ off; a number for % off) | మొత్తం (ధర లేదా ₹ తగ్గింపుకు ₹; % తగ్గింపుకు సంఖ్య) | |
+| `admin.pr.valueHelp` | Monthly amount; on annual billing it is × 10. | నెలవారీ మొత్తం; సంవత్సర బిల్లుకు × 10. | |
+| `admin.pr.when` | When | ఎప్పుడు | |
+| `admin.pr.startsOn` | From | నుండి | |
+| `admin.pr.endsOn` | Until (inclusive) | వరకు (ఆ రోజుతో సహా) | |
+| `admin.pr.firstDays` | First N days after joining | చేరిన తర్వాత మొదటి N రోజులు | |
+| `admin.pr.firstMonths` | First N months after joining | చేరిన తర్వాత మొదటి N నెలలు | |
+| `admin.pr.limits` | Limits | పరిమితులు | |
+| `admin.pr.maxOwners` | Only the first N owners | మొదటి N యజమానులకు మాత్రమే | |
+| `admin.pr.promoCode` | Promo code (optional) | ప్రోమో కోడ్ (ఐచ్ఛికం) | |
+| `admin.pr.stackable` | Adds on top of another rule (stackable) | మరో నియమంపై కలిపి వర్తిస్తుంది | |
+| `admin.pr.priority` | Priority (−100 to 100; higher wins a tie) | ప్రాధాన్యత (−100 నుండి 100; సమానమైతే ఎక్కువది గెలుస్తుంది) | |
+| `admin.pr.note` | Internal note (owners never see it) | అంతర్గత గమనిక (యజమానులు చూడరు) | |
+| `admin.pr.saveDraft` | Save draft | డ్రాఫ్ట్ సేవ్ చేయండి | |
+| `admin.pr.activate` | Activate | అమలు చేయండి | |
+| `admin.pr.activateHelp` | Active rules can't be changed, only ended. Check What changes first. | అమలులో ఉన్న నియమాన్ని మార్చలేరు, ముగించడమే. ముందు 'ఏమి మారుతుంది' చూడండి. | |
+| `admin.pr.end` | End rule | నియమం ముగించండి | |
+| `admin.pr.endHelp` | Owners who already pay with this rule keep their price until renewal; after that they get 30 days' notice of any rise. | ఈ నియమంతో చెల్లిస్తున్న యజమానుల ధర రెన్యువల్ వరకు మారదు; తర్వాత ధర పెరిగితే 30 రోజుల ముందే చెబుతాము. | |
+| `admin.pr.locked` | This rule is {status}: it can't be changed. Make a new rule instead. | ఈ నియమం {status}: మార్చలేరు. బదులుగా కొత్త నియమం చేయండి. | |
+| `admin.pr.whatChanges` | What changes | ఏమి మారుతుంది | |
+| `admin.pr.previewHelp` | Today's prices with this rule compared with without it, for owners on a plan it applies to. Before GST; annual bills counted as ÷ 12. | ఈ నియమం వర్తించే ప్లాన్‌లోని యజమానులకు, నియమంతో మరియు నియమం లేకుండా ఈరోజు ధరలు. GSTకి ముందు; సంవత్సర బిల్లు ÷ 12. | |
+| `admin.pr.matching` | Owners it matches | సరిపోయే యజమానులు | |
+| `admin.pr.affected` | Owners whose price changes | ధర మారే యజమానులు | |
+| `admin.pr.revBefore` | Monthly revenue now | ఇప్పటి నెలవారీ ఆదాయం | |
+| `admin.pr.revAfter` | With this rule | ఈ నియమంతో | |
+| `admin.pr.revChange` | Change per month | నెలకు మార్పు | |
+| `admin.pr.move` | {plan} ({cycle}): {before} → {after} | {plan} ({cycle}): {before} → {after} | |
+| `admin.pr.nobodyChanges` | No owner's price changes today. | ఈరోజు ఏ యజమాని ధరా మారదు. | |
+| `admin.pr.cycle.monthly` | Monthly | నెలవారీ | |
+| `admin.pr.cycle.annual` | Annual | సంవత్సరం | |
+| `admin.pr.checkWith` | Price check with this rule | ఈ నియమంతో ధర తనిఖీ | |
+| `admin.pr.back` | All rules | అన్ని నియమాలు | |
+| `admin.pr.checkHelp` | Pick an owner and a plan to see every active rule, whether it applies and why, and the final price with GST. | యజమాని, ప్లాన్ ఎంచుకోండి: ప్రతి నియమం వర్తిస్తుందా, ఎందుకు, GSTతో చివరి ధర చూడండి. | |
+| `admin.pr.owner` | Owner | యజమాని | |
+| `admin.pr.plan` | Plan | ప్లాన్ | |
+| `admin.pr.cycle` | Billing | బిల్లింగ్ | |
+| `admin.pr.on` | On date | తేదీ | |
+| `admin.pr.run` | Check price | ధర తనిఖీ చేయండి | |
+| `admin.pr.pickOwner` | Find the owner first. | ముందు యజమానిని వెతకండి. | |
+| `admin.pr.facts` | {name}: {beds} beds · {band}{overridden} · joined {date} | {name}: {beds} పడకలు · {band}{overridden} · చేరింది {date} | |
+| `admin.pr.factsByHand` |  (set by hand) |  (చేతితో) | |
+| `admin.pr.factsPlaces` | Places: {places} | ప్రాంతాలు: {places} | |
+| `admin.pr.withDraft` | Includes the draft rule “{name}” as if it were active. | డ్రాఫ్ట్ నియమం “{name}”ను అమలులో ఉన్నట్లు లెక్కించాము. | |
+| `admin.pr.step.base` | List price: {amount} | జాబితా ధర: {amount} | |
+| `admin.pr.step.match` | Matches: {rule} | సరిపోతుంది: {rule} | |
+| `admin.pr.step.winner` | Applied (most specific): {rule} → {amount} | వర్తించింది (అత్యంత నిర్దిష్టం): {rule} → {amount} | |
+| `admin.pr.step.stack` | Added on top (stackable): {rule} → {amount} | కలిపి వర్తించింది: {rule} → {amount} | |
+| `admin.pr.step.not_stackable` | Matches but doesn't add up: {rule} | సరిపోతుంది కానీ కలవదు: {rule} | |
+| `admin.pr.step.final` | Price before GST: {amount} | GSTకి ముందు ధర: {amount} | |
+| `admin.pr.step.skip` | Doesn't apply: {rule}. {why} | వర్తించదు: {rule}. {why} | |
+| `admin.pr.skip.plan` | Not for this plan. | ఈ ప్లాన్‌కు కాదు. | |
+| `admin.pr.skip.owner` | Not one of the rule's owners. | నియమంలోని యజమానుల్లో లేరు. | |
+| `admin.pr.skip.state` | Different state. | వేరే రాష్ట్రం. | |
+| `admin.pr.skip.city` | Different city. | వేరే నగరం. | |
+| `admin.pr.skip.locality` | Different locality. | వేరే ప్రాంతం. | |
+| `admin.pr.skip.band` | Different size category. | వేరే పరిమాణ వర్గం. | |
+| `admin.pr.skip.type` | Different place type. | వేరే స్థల రకం. | |
+| `admin.pr.skip.not_started` | Hasn't started on this date. | ఈ తేదీకి ఇంకా మొదలవలేదు. | |
+| `admin.pr.skip.ended` | Over by this date. | ఈ తేదీకి ముగిసింది. | |
+| `admin.pr.skip.joining_window` | The owner joined too long ago. | యజమాని చేరి చాలా కాలమైంది. | |
+| `admin.pr.skip.promo` | Needs its promo code. | దాని ప్రోమో కోడ్ కావాలి. | |
+| `admin.pr.skip.limit_reached` | Its owner limit is reached. | యజమానుల పరిమితి పూర్తయింది. | |
+| `admin.pr.gstLine` | GST: {amount} | GST: {amount} | |
+| `admin.pr.totalLine` | Total: {amount} | మొత్తం: {amount} | |
+| `admin.pr.noChargeUntil` | No charge until {date} | {date} వరకు ఛార్జీ లేదు | |
+| `oc.nav.billing` | Plan & billing | ప్లాన్ & బిల్లింగ్ | |
+| `billing.yourPlan` | Your plan | మీ ప్లాన్ | |
+| `billing.cycle.monthly` | Monthly | నెలవారీ | |
+| `billing.cycle.annual` | Annual | సంవత్సరం | |
+| `billing.priceMonth` | {amount} / month + GST | {amount} / నెల + GST | |
+| `billing.priceYear` | {amount} / year + GST | {amount} / సంవత్సరం + GST | |
+| `billing.noCharge` | No charge | ఛార్జీ లేదు | |
+| `billing.noChargeUntil` | No charge until {date}. We'll remind you 7 days and 1 day before. | {date} వరకు ఛార్జీ లేదు. 7 రోజులు, 1 రోజు ముందు గుర్తు చేస్తాము. | |
+| `billing.nextBill` | Next bill on {date}: {amount} with GST | తదుపరి బిల్లు {date}: GSTతో {amount} | |
+| `billing.noBills` | There are no bills on this plan. | ఈ ప్లాన్‌లో బిల్లులు లేవు. | |
+| `billing.periodEnds` | This period ends on {date}. | ఈ వ్యవధి {date}న ముగుస్తుంది. | |
+| `billing.pending` | Changes to {plan} ({cycle}) on {date}. | {date}న {plan} ({cycle})కి మారుతుంది. | |
+| `billing.keepCurrent` | Keep my current plan | ప్రస్తుత ప్లాన్ ఉంచండి | |
+| `billing.increase` | Your price changes to {amount} from {date}. Until then you pay what you pay now. | {date} నుండి మీ ధర {amount}. అప్పటివరకు ఇప్పటి ధరే. | |
+| `billing.grace` | Payment due. Pay by {date} to keep {plan}. After that you move to the {fallback} plan. Your listing stays up and your residents' data stays with you. | చెల్లింపు బాకీ. {plan} కొనసాగాలంటే {date} లోపు చెల్లించండి. తర్వాత {fallback} ప్లాన్‌కు మారుతారు. మీ లిస్టింగ్ ఉంటుంది, మీ నివాసితుల డేటా మీ దగ్గరే ఉంటుంది. | |
+| `billing.choose` | Change plan | ప్లాన్ మార్చండి | |
+| `billing.chooseHelp` | Moving up starts now and you pay only for the rest of this period. Moving down starts at your next bill. | పై ప్లాన్‌కు మారితే ఇప్పుడే మొదలవుతుంది, ఈ వ్యవధిలో మిగిలిన రోజులకే చెల్లిస్తారు. కింది ప్లాన్‌కు మారితే తదుపరి బిల్లు నుండి. | |
+| `billing.annualSaves` | Annual: pay for 10 months, get 12. | సంవత్సరం: 10 నెలలకు చెల్లించి 12 నెలలు పొందండి. | |
+| `billing.withGst` | {amount} with GST | GSTతో {amount} | |
+| `billing.listWas` | List price {amount} | జాబితా ధర {amount} | |
+| `billing.current` | Current plan | ప్రస్తుత ప్లాన్ | |
+| `billing.chooseThis` | Choose {plan} | {plan} ఎంచుకోండి | |
+| `billing.promo` | Promo code (optional) | ప్రోమో కోడ్ (ఐచ్ఛికం) | |
+| `billing.payBy` | How you pay | ఎలా చెల్లిస్తారు | |
+| `billing.autopay.off` | I'll pay each bill myself | ప్రతి బిల్లు నేనే చెల్లిస్తాను | |
+| `billing.autopay.upi_autopay` | UPI AutoPay | UPI ఆటోపే | |
+| `billing.autopay.card` | Card (charged automatically) | కార్డు (ఆటోమేటిక్‌గా) | |
+| `billing.autopayHelp` | Payments go through our payment gateway. NivasGo never sees your UPI PIN or card number. | చెల్లింపులు మా పేమెంట్ గేట్‌వే ద్వారా జరుగుతాయి. మీ UPI PIN లేదా కార్డు నంబర్ NivasGo చూడదు. | |
+| `billing.onlineSoon` | Online payment for plans isn't switched on yet. Your bills stay listed here until it is. | ప్లాన్‌లకు ఆన్‌లైన్ చెల్లింపు ఇంకా ఆన్ కాలేదు. అప్పటివరకు బిల్లులు ఇక్కడే ఉంటాయి. | |
+| `billing.invoices` | GST invoices | GST ఇన్‌వాయిస్‌లు | |
+| `billing.noInvoices` | No invoices yet. | ఇంకా ఇన్‌వాయిస్‌లు లేవు. | |
+| `billing.invoiceLine` | {period} · {plan} · {amount} | {period} · {plan} · {amount} | |
+| `billing.inv.due` | Payment due | చెల్లింపు బాకీ | |
+| `billing.inv.paid` | Paid | చెల్లించారు | |
+| `billing.inv.void` | Cancelled | రద్దయింది | |
+| `billing.dueOn` | Payment due by {date} | {date} లోపు చెల్లించాలి | |
+| `billing.download` | Download PDF | PDF డౌన్‌లోడ్ | |
+| `billing.pay` | Pay {amount} | {amount} చెల్లించండి | |
+| `billing.save` | Save | సేవ్ చేయండి | |
+| `billing.done.now` | Your new plan has started. | మీ కొత్త ప్లాన్ మొదలైంది. | |
+| `billing.done.next_bill` | Done. The change starts at your next bill. | సరే. మార్పు తదుపరి బిల్లు నుండి. | |
+| `billing.done.cancelled_change` | Done. You stay on your current plan. | సరే. ప్రస్తుత ప్లాన్‌లోనే ఉంటారు. | |
+| `billing.done.same` | That's already your plan. | అది ఇప్పటికే మీ ప్లాన్. | |
+| `billing.done.paid` | Paid. Thank you. | చెల్లించారు. ధన్యవాదాలు. | |
+| `billing.done.autopay` | Saved. | సేవ్ అయింది. | |
+| `error.plan_not_found` | That plan isn't offered. | ఆ ప్లాన్ అందుబాటులో లేదు. | |
+| `error.promo_invalid` | That promo code doesn't apply to you. | ఆ ప్రోమో కోడ్ మీకు వర్తించదు. | |
+| `error.billing_invoice_due` | Pay the bill that's due before changing plan. | ప్లాన్ మార్చే ముందు బాకీ బిల్లు చెల్లించండి. | |
+| `error.invoice_not_found` | That invoice wasn't found. | ఆ ఇన్‌వాయిస్ కనబడలేదు. | |
+| `error.invoice_not_due` | That invoice is already settled. | ఆ ఇన్‌వాయిస్ ఇప్పటికే పూర్తయింది. | |
+| `error.pricing_rule_not_found` | That rule wasn't found. | ఆ నియమం కనబడలేదు. | |
+| `error.pricing_rule_not_draft` | Only a draft rule can be changed or activated. | డ్రాఫ్ట్ నియమాన్నే మార్చగలరు లేదా అమలు చేయగలరు. | |
+| `error.pricing_rule_not_active` | Only an active rule can be ended. | అమలులో ఉన్న నియమాన్నే ముగించగలరు. | |
+| `error.bands_invalid` | Medium must be bigger than Small. | మధ్యస్థం చిన్నదాని కంటే పెద్దదిగా ఉండాలి. | |
+| `error.operator_not_found` | That owner wasn't found. | ఆ యజమాని కనబడలేదు. | |
+| `billing.voidWhy` | Not paid within the grace period, so this bill was cancelled and you moved to the {plan} plan. | గడువులోగా చెల్లించనందున ఈ బిల్లు రద్దయింది, మీరు {plan} ప్లాన్‌కు మారారు. | |
+| `admin.pr.setup` | setup | సెటప్ | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 14 to review
 

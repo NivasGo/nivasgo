@@ -32,6 +32,7 @@ EXPECTED_JOBS = {
     "waitlist_expiry": waitlist.expire_waitlist,
     "cleanup": cleanup.run,
     "transparency_report": send_outbox._transparency,
+    "owner_billing": send_outbox._billing,
 }
 
 

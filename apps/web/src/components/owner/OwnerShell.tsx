@@ -20,7 +20,8 @@ export type OwnerSection =
   | "rooms"
   | "compliance"
   | "team"
-  | "reports";
+  | "reports"
+  | "billing";
 
 const NAV: {
   id: OwnerSection;
@@ -40,6 +41,7 @@ const NAV: {
   { id: "compliance", href: "/owner/compliance", label: "oc.nav.compliance", manage: true },
   { id: "team", href: "/owner/team", label: "oc.nav.team", owner: true },
   { id: "reports", href: "/owner/reports", label: "oc.nav.reports", owner: true },
+  { id: "billing", href: "/owner/billing", label: "oc.nav.billing", owner: true },
 ];
 
 /** Owner console chrome: white sidebar (active item on surface-subtle with an ink bar), property switcher. */

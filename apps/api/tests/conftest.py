@@ -59,6 +59,15 @@ KEEP = {"schema_migrations", "compliance_requirements", "spatial_ref_sys", "noti
         "place_shortcuts"}
 
 
+def ensure_pricing_defaults(c) -> None:
+    """The plans and size categories migration 040 seeds (owner pricing, docs/adr/0031)."""
+    c.execute("""INSERT INTO billing_plans (key, name_en, name_te, monthly_paise, annual_paise, sort) VALUES
+                   ('free', 'Free', 'ఉచితం', 0, 0, 10), ('basic', 'Basic', 'బేసిక్', 19900, 199000, 20),
+                   ('standard', 'Standard', 'స్టాండర్డ్', 39900, 399000, 30), ('pro', 'Pro', 'ప్రో', 79900, 799000, 40)""")
+    c.execute("""INSERT INTO billing_bands (key, min_beds, max_beds, sort)
+                 VALUES ('small', 0, 20, 10), ('medium', 21, 60, 20), ('large', 61, NULL, 30)""")
+
+
 @pytest.fixture()
 def db():
     with psycopg.connect(TEST_DSN, autocommit=True) as c:
@@ -66,6 +75,7 @@ def db():
             "SELECT tablename FROM pg_tables WHERE schemaname = 'public'") if r[0] not in KEEP]
         c.execute("TRUNCATE " + ", ".join(tables) + " RESTART IDENTITY CASCADE")
         c.execute("INSERT INTO platform_fee_settings DEFAULT VALUES")  # the one settings row (fee off)
+        ensure_pricing_defaults(c)
         ensure_flag_defaults(c)
         yield c
 

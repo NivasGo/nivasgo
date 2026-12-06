@@ -213,6 +213,20 @@ How to obtain and set up:
 The worker reconciles every 5 minutes: it asks the gateway about orders still open after 5 minutes
 (missed webhooks), expires stale orders and links, and retries refunds that did not reach the gateway.
 
+### Owner subscriptions (`app/billing.py`, ADR 0031)
+
+| Variable                  | Kind | Values                                                                                                |
+| ------------------------- | ---- | ----------------------------------------------------------------------------------------------------- |
+| `NIVASGO_GSTIN`           | P    | NivasGo's GSTIN, printed on owners' GST invoices (empty locally; required before the first real bill) |
+| `NIVASGO_GST_STATE`       | P    | State of NivasGo's GST registration (default `Telangana`): same state → CGST + SGST, else IGST        |
+| `NIVASGO_LEGAL_NAME`      | P    | Legal name on invoices (default `NivasGo`)                                                            |
+| `SUBSCRIPTION_SAC`        | P    | SAC code on invoices (default `998315`; to be confirmed by our CA)                                    |
+| `SUBSCRIPTION_GST_BPS`    | P    | GST rate in basis points (default `1800` = 18%)                                                       |
+| `SUBSCRIPTION_GRACE_DAYS` | P    | Days an unpaid bill waits before the owner moves to Free (default `7`)                                |
+
+Plan payments use `PAYMENTS_PROVIDER`: only `simulated` takes payments today. A real subscription product
+(UPI AutoPay / card mandates) is a go-live item and needs Srini's OK as a paid service.
+
 ## Database connections
 
 Every process has a fixed connection limit, and the sum must stay under 80% of the database's

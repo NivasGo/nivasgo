@@ -24,6 +24,8 @@ LEDGER_READ = "ledger.read"
 LEDGER_WRITE = "ledger.write"                # record payments, pay links, rent reminders
 LEDGER_REVERSE = "ledger.reverse"
 BILLING_RUN = "billing.run"
+PLAN_READ = "plan.read"                      # the operator's own NivasGo plan, bills and GST invoices
+PLAN_MANAGE = "plan.manage"                  # choose a plan, pay a bill, AutoPay
 BOOKINGS_MANAGE = "bookings.manage"          # answer visits and booking requests
 BOOKINGS_MARK_PAID = "bookings.mark_paid"
 COMPLIANCE_READ = "compliance.read"
@@ -71,6 +73,8 @@ FILES_REVIEW = "files.review"                 # read private files for verificat
 AUTHORITY_ADMIN = "authority.admin"          # organisations, jurisdictions, request queue, reject, revoke
 AUTHORITY_APPROVE = "authority.approve"
 SUPPORT_TICKETS = "support_tickets.manage"   # read and close contact-form tickets (personal data)
+PRICING_READ = "pricing.read"                # owner plans, categories, rules, Price check, preview (docs/adr/0031)
+PRICING_MANAGE = "pricing.manage"            # change plans and categories; create, activate and end rules
 
 # Authority scope (TOTP): the officer's organisation.
 AUTHORITY_READ = "authority.read"            # jurisdiction compliance, no resident data
@@ -90,7 +94,7 @@ _OPS = {PROPERTIES_READ, PROPERTIES_MANAGE, RESIDENTS_READ, RESIDENTS_MANAGE, LE
 _SUPPORT_AND_ADMIN = {PLATFORM_OVERVIEW, BOOKINGS_SUPPORT, BOOKINGS_CANCEL, DISPUTES_RESOLVE, TEMPLATES_READ,
                       USERS_READ, DATA_REQUESTS_MANAGE, FILES_REVIEW, SUPPORT_TICKETS}
 _FINANCE_AND_ADMIN = {PLATFORM_OVERVIEW, BOOKINGS_SUPPORT, FINANCE_READ, FINANCE_RECONCILE, PAYMENTS_REFUND,
-                      PAYOUTS_CONFIGURE}
+                      PAYOUTS_CONFIGURE, PRICING_READ}
 _MODERATION_AND_ADMIN = {PLATFORM_OVERVIEW, PHOTOS_MODERATE, REVIEWS_MODERATE, LISTINGS_MODERATE, FILES_REVIEW}
 
 ROLES: dict[str, Role] = {
@@ -98,14 +102,15 @@ ROLES: dict[str, Role] = {
                                     MY_DATA_REQUEST, WAITLIST_JOIN, SAVED_PLACES_MANAGE})),
     "owner": Role(OPERATOR, frozenset(_OPS | {PROPERTIES_CREATE, ROOMS_CREATE, LISTINGS_PUBLISH, LEDGER_REVERSE,
                                               BILLING_RUN, BOOKINGS_MARK_PAID, COMPLIANCE_MANAGE, REPORTS_READ,
-                                              REVIEWS_REPLY, TEAM_MANAGE})),
+                                              REVIEWS_REPLY, TEAM_MANAGE, PLAN_READ, PLAN_MANAGE})),
     "warden": Role(OPERATOR, frozenset(_OPS)),
     # Cooks and cleaners: the bed map with first names only; never resident personal data.
     "staff": Role(OPERATOR, frozenset({PROPERTIES_READ, COMPLIANCE_READ})),
     "platform_admin": Role(PLATFORM, frozenset(
         _SUPPORT_AND_ADMIN | _FINANCE_AND_ADMIN | _MODERATION_AND_ADMIN
         | {COMPLIANCE_VERIFY, PLATFORM_FEE_SET, INTEGRATIONS_MANAGE, FLAGS_SET, AUDIT_READ, USERS_MANAGE,
-           USERS_EXPORT, DATA_REQUESTS_CLOSE, AUTHORITY_ADMIN, AUTHORITY_APPROVE, TEAM_MANAGE}), totp_always=True),
+           USERS_EXPORT, DATA_REQUESTS_CLOSE, AUTHORITY_ADMIN, AUTHORITY_APPROVE, TEAM_MANAGE, PRICING_MANAGE}),
+        totp_always=True),
     "support": Role(PLATFORM, frozenset(_SUPPORT_AND_ADMIN), totp_always=True),
     "finance": Role(PLATFORM, frozenset(_FINANCE_AND_ADMIN), totp_always=True),
     "moderator": Role(PLATFORM, frozenset(_MODERATION_AND_ADMIN), totp_always=True),
