@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2805 to review
+## UI strings (packages/i18n/src/te.ts): 2817 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2444,6 +2444,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `tasks.saved.updated` | Task saved. | పని సేవ్ అయింది. | |
 | `tasks.saved.done` | Task marked done. | పని పూర్తయినట్లు గుర్తించాం. | |
 | `tasks.saved.doneNext` | Task marked done. The next one is due {date}. | పని పూర్తయినట్లు గుర్తించాం. తదుపరిది {date}న. | |
+| `tasks.saved.reopened` | Task opened again. It is back in the list. | పని మళ్ళీ తెరిచాం. ఇది మళ్ళీ జాబితాలో ఉంది. | |
+| `tasks.reopen` | Undo Mark done | పూర్తయింది రద్దు చేయండి | |
 | `tasks.summary` | {today} due today · {overdue} overdue | ఈరోజు {today} · గడువు దాటినవి {overdue} | |
 | `tasks.title.confirm_beds` | Confirm beds today | ఈరోజు బెడ్లను నిర్ధారించండి | |
 | `tasks.title.collect_rent` | Collect pending rent | బాకీ అద్దె వసూలు చేయండి | |
@@ -2472,6 +2474,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.task_done` | This task is already done. | ఈ పని ఇప్పటికే పూర్తయింది. | |
 | `error.task_assignee_invalid` | Choose someone on this property's team. | ఈ ప్రాపర్టీ బృందంలో ఒకరిని ఎంచుకోండి. | |
 | `error.task_system_locked` | This task comes from NivasGo: you can change who does it and when, not its title. | ఈ పని NivasGo నుండి వచ్చింది: ఎవరు, ఎప్పుడు చేయాలో మార్చవచ్చు, పేరు కాదు. | |
+| `error.task_not_done` | This task isn't done, so there is nothing to undo. | ఈ పని పూర్తి కాలేదు, రద్దు చేయడానికి ఏమీ లేదు. | |
+| `error.task_not_reopenable` | NivasGo closed this task because its cause went away. If the cause comes back, a new task opens. | కారణం తీరినందున NivasGo ఈ పనిని మూసింది. కారణం మళ్ళీ వస్తే కొత్త పని తెరుచుకుంటుంది. | |
+| `error.task_reopen_too_late` | Mark done can be undone only within 24 hours. | పూర్తయింది అని గుర్తించిన 24 గంటలలోపే రద్దు చేయవచ్చు. | |
 | `oc.nav.book` | Income & expenses | ఆదాయం & ఖర్చులు | |
 | `book.title` | Income & expenses | ఆదాయం & ఖర్చులు | |
 | `book.allProperties` | All properties | అన్ని ప్రాపర్టీలు | |
@@ -2681,6 +2686,10 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `staff.salaryLine` | {amount} per month | నెలకు {amount} | |
 | `staff.joinedOn` | Joined on | చేరిన తేదీ | |
 | `staff.phone` | Mobile number (optional) | మొబైల్ నంబర్ (ఐచ్ఛికం) | |
+| `staff.login` | App login | యాప్ లాగిన్ | |
+| `staff.login.none` | No login | లాగిన్ లేదు | |
+| `staff.login.help` | The warden or staff login (from Team) this person uses in the app. | ఈ వ్యక్తి యాప్‌లో వాడే వార్డెన్ లేదా సిబ్బంది లాగిన్ (బృందం నుండి). | |
+| `staff.login.option` | {name} · {role} | {name} · {role} | |
 | `staff.phoneHelp` | Only you see it. | మీకు మాత్రమే కనిపిస్తుంది. | |
 | `staff.save` | Save | సేవ్ చేయండి | |
 | `staff.left` | Left | పని మానేశారు | |
@@ -2725,6 +2734,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `claims.approved` | Approved. It is in the book as {ref}. | ఆమోదించారు. పుస్తకంలో {ref}గా ఉంది. | |
 | `claims.rejectedDone` | Rejected. They will see your reason. | తిరస్కరించారు. మీ కారణం వారికి కనిపిస్తుంది. | |
 | `claims.viewReceipt` | View receipt photo | రసీదు ఫోటో చూడండి | |
+| `claims.hideReceipt` | Hide receipt photo | రసీదు ఫోటో దాచండి | |
+| `claims.receiptAlt` | Receipt photo for {ref} | {ref} రసీదు ఫోటో | |
 | `claims.submit.title` | Submit expense | ఖర్చు పంపండి | |
 | `claims.submit.help` | Paid for something out of pocket? Send it to the owner with the receipt photo. | సొంత డబ్బుతో ఏదైనా కొన్నారా? రసీదు ఫోటోతో యజమానికి పంపండి. | |
 | `claims.submit.save` | Send to owner | యజమానికి పంపండి | |
@@ -2732,6 +2743,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `claims.mine` | My expenses | నా ఖర్చులు | |
 | `claims.mine.none` | You have not sent any expenses yet. | మీరు ఇంకా ఖర్చులు పంపలేదు. | |
 | `error.staff_member_not_found` | That staff member wasn't found. | ఆ సిబ్బంది కనిపించలేదు. | |
+| `error.staff_login_invalid` | Choose a warden or staff login from Team, or No login. | బృందం నుండి వార్డెన్ లేదా సిబ్బంది లాగిన్ ఎంచుకోండి, లేదా లాగిన్ లేదు. | |
 | `error.staff_recovery_too_large` | That is more than the advance still to recover. | తిరిగి రావాల్సిన అడ్వాన్స్ కంటే ఇది ఎక్కువ. | |
 | `error.expense_claim_not_found` | That expense claim wasn't found. | ఆ ఖర్చు క్లెయిమ్ కనిపించలేదు. | |
 | `error.expense_claim_decided` | That expense claim was already approved or rejected. | ఆ ఖర్చు క్లెయిమ్‌ను ఇప్పటికే ఆమోదించారు లేదా తిరస్కరించారు. | |

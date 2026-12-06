@@ -11,7 +11,12 @@ import {
 import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { addTaskAction, changeTaskAction, doneTaskAction } from "@/app/owner/tasks/actions";
+import {
+  addTaskAction,
+  changeTaskAction,
+  doneTaskAction,
+  reopenTaskAction,
+} from "@/app/owner/tasks/actions";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { Alert, Card, EmptyState, PageHeader, StatusPill, btn, input } from "@/components/owner/ui";
 import { getLocale } from "@/lib/locale";
@@ -25,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const VIEWS = ["today", "upcoming", "done"] as const;
 type View = (typeof VIEWS)[number];
 const REPEATS = ["none", "daily", "weekly", "monthly"] as const;
-const SAVED = ["created", "updated", "done", "doneNext"] as const;
+const SAVED = ["created", "updated", "done", "doneNext", "reopened"] as const;
 const lbl = "flex min-w-0 flex-col gap-1";
 
 /** Today's date in India, "YYYY-MM-DD" (the default due date). */
@@ -167,6 +172,14 @@ function TaskRow({
           <input type="hidden" name="view" value={view} />
           <button type="submit" className={`${btn.primary} w-full sm:w-auto`}>
             {t(locale, "tasks.markDone")}
+          </button>
+        </form>
+      )}
+      {!open && task.can_reopen && (
+        <form action={reopenTaskAction.bind(null, task.id)} className="shrink-0">
+          <input type="hidden" name="view" value={view} />
+          <button type="submit" className={`${btn.secondary} w-full sm:w-auto`}>
+            {t(locale, "tasks.reopen")}
           </button>
         </form>
       )}

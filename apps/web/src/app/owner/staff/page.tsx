@@ -1,4 +1,4 @@
-import { listExpenseClaims, listStaff } from "@nivasgo/api-client";
+import { listExpenseClaims, listStaff, listStaffLogins } from "@nivasgo/api-client";
 import { errorMessage, formatPaise, t, type MessageKey } from "@nivasgo/i18n";
 import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { addStaffAction } from "@/app/owner/staff/actions";
 import { ScopeSwitch } from "@/components/owner/BookNav";
 import { OwnerShell } from "@/components/owner/OwnerShell";
+import { StaffLoginSelect } from "@/components/owner/StaffLoginSelect";
 import { Alert, Card, EmptyState, PageHeader, StatusPill, btn, input } from "@/components/owner/ui";
 import { dayText, todayIst } from "@/lib/book";
 import { getLocale } from "@/lib/locale";
@@ -37,12 +38,13 @@ export default async function StaffPage({
   const operatorId = p?.operator_id ?? "";
   const headers = operatorId ? { "x-operator-id": operatorId } : undefined;
   const client = await sessionClient(WEB_SESSION);
-  const [staff, waiting] = p
+  const [staff, waiting, logins] = p
     ? await Promise.all([
         listStaff({ client, headers, query: all ? {} : { property_id: p.id } }),
         listExpenseClaims({ client, headers, query: { status: "submitted" } }),
+        listStaffLogins({ client, headers }),
       ])
-    : [{ data: undefined }, { data: undefined }];
+    : [{ data: undefined }, { data: undefined }, { data: undefined }];
   const error = sp.error && /^[a-z_]{2,40}$/.test(sp.error) ? sp.error : null;
 
   return (
@@ -87,6 +89,11 @@ export default async function StaffPage({
                             ? t(locale, "staff.lastSalary", { date: dayText(m.last_salary_on) })
                             : t(locale, "staff.noSalary")}
                         </span>
+                        {m.user_id && (
+                          <span className="text-small text-ink-muted">
+                            {t(locale, "staff.login")}: {m.login_name ?? t(locale, "role.staff")}
+                          </span>
+                        )}
                         <span className="flex flex-wrap gap-2">
                           {!m.active && (
                             <StatusPill tone="neutral">{t(locale, "staff.left")}</StatusPill>
@@ -163,6 +170,7 @@ export default async function StaffPage({
                 />
                 <span className="text-small text-ink-muted">{t(locale, "staff.phoneHelp")}</span>
               </label>
+              <StaffLoginSelect locale={locale} logins={logins.data ?? []} />
               <button type="submit" className={`${btn.primary} self-end justify-self-start`}>
                 {t(locale, "staff.add")}
               </button>

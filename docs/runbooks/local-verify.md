@@ -48,6 +48,7 @@ show what it says, stop and note the step number.
 | O6  | **Payments**: record a cash rent payment for that resident.                              | **Pending rent** goes down by the amount; a receipt PDF opens (₹ with Indian grouping).                                                                                                                  |
 | O7  | **Move-out** the resident with a deposit deduction and its reason, refund the rest.      | The reason is required; the statement shows the deduction and the refund; the bed is **Available**.                                                                                                      |
 | O8  | Log in as the warden (+919000019998), open **Residents** and the bed map.                | The warden sees residents; there is no **Team** or **Reports** menu.                                                                                                                                     |
+| O9  | Log in as staff (+919000019992, Ramu), open **Tasks** and **Complaints**.                | Only the tasks and complaints assigned to Ramu; no resident names, money or **Residents** menu.                                                                                                          |
 
 ## Admin console (http://localhost:3201) — about 8 minutes
 

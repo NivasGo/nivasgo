@@ -43,6 +43,12 @@ function phone(text: string): string | null | undefined {
   return /^[6-9]\d{9}$/.test(d) ? `+91${d}` : undefined;
 }
 
+/** The linked app login from the form's select: a user id, or null for "No login". */
+const loginOf = (f: FormData): string | null => {
+  const id = str(f, "user_id");
+  return /^[0-9a-f-]{36}$/i.test(id) ? id : null;
+};
+
 function back(path: string, result: { error?: unknown }, done: string, extra = ""): never {
   revalidatePath("/owner/staff", "layout");
   revalidatePath("/owner/book", "layout");
@@ -74,6 +80,7 @@ export async function addStaffAction(operatorId: string, f: FormData): Promise<v
       salary_paise: salary,
       joined_on: str(f, "joined_on"),
       phone: ph,
+      user_id: loginOf(f),
     },
   });
   if (r.error) back(path, r, "");
@@ -96,6 +103,7 @@ export async function updateStaffAction(operatorId: string, id: string, f: FormD
       salary_paise: salary,
       phone: ph,
       active: str(f, "active") !== "false",
+      ...(f.has("user_id") ? { user_id: loginOf(f) } : {}),
     },
   });
   back(path, r, "updated");

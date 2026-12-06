@@ -93,6 +93,50 @@ def test_repeating_task_done_makes_the_next_one_once(client, db, world, girls_pg
     assert db.execute("SELECT count(*) FROM audit_log WHERE action = 'task.done'").fetchone()[0] == 2
 
 
+def test_undo_mark_done_within_24_hours(client, db, world, girls_pg):
+    """Follow-up 5: owners and wardens, or the person who marked it done, may reopen a done task within 24 hours.
+    A reopened repeating task keeps its next task, and marking it done again makes no second one. Tasks NivasGo
+    closed stay closed; another operator gets 404; audit-logged."""
+    h, pid, staff = world["owner"]["h"], girls_pg["property"]["id"], world["staff"]
+    daily = next(i for i in _items(client, h, "today") if i["title_key"] == "confirm_beds")
+    done = client.post(f"/v1/tasks/{daily['id']}/done", headers=h).json()
+    assert done["task"]["can_reopen"] and done["next_task"] is not None
+    assert client.post(f"/v1/tasks/{daily['id']}/reopen", headers=world["other_owner"]["h"]).status_code == 404
+    r = client.post(f"/v1/tasks/{daily['id']}/reopen", headers=world["warden"]["h"])
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "open" and r.json()["done_at"] is None and not r.json()["can_reopen"]
+    assert client.post(f"/v1/tasks/{daily['id']}/reopen", headers=h).json()["code"] == "task_not_done"
+    again = client.post(f"/v1/tasks/{daily['id']}/done", headers=h)
+    assert again.status_code == 200 and again.json()["next_task"] is None  # no second next task
+    assert db.execute("SELECT count(*) FROM tasks WHERE previous_task_id = %s", (daily["id"],)).fetchone()[0] == 1
+    assert db.execute("SELECT count(*) FROM audit_log WHERE action = 'task.reopen'").fetchone()[0] == 1
+
+    # Staff: their own task, done by them, may be undone; one the owner marked done may not.
+    mine = _new_task(client, h, pid, title="Clean the terrace", assignee_id=str(staff["id"]))
+    client.post(f"/v1/tasks/{mine['id']}/done", headers=staff["h"])
+    assert client.post(f"/v1/tasks/{mine['id']}/reopen", headers=staff["h"]).status_code == 200
+    client.post(f"/v1/tasks/{mine['id']}/done", headers=h)
+    assert [i["can_reopen"] for i in _items(client, staff["h"], "done") if i["id"] == mine["id"]] == [False]
+    assert client.post(f"/v1/tasks/{mine['id']}/reopen", headers=staff["h"]).status_code == 403
+
+    # After 24 hours it stays done: the API says why, and the database refuses it too (migration 054).
+    db.execute("ALTER TABLE tasks DISABLE TRIGGER tasks_guard")
+    db.execute("UPDATE tasks SET done_at = now() - interval '25 hours' WHERE id = %s", (mine["id"],))
+    db.execute("ALTER TABLE tasks ENABLE TRIGGER tasks_guard")
+    assert client.post(f"/v1/tasks/{mine['id']}/reopen", headers=h).json()["code"] == "task_reopen_too_late"
+    with pytest.raises(psycopg.errors.CheckViolation):
+        with db.transaction():
+            db.execute("UPDATE tasks SET status = 'open', done_at = NULL, done_by = NULL WHERE id = %s",
+                       (mine["id"],))
+    # Reopening changes nothing else: a done task's title or due date stays as it was.
+    fresh = _new_task(client, h, pid, title="Paint the gate")
+    client.post(f"/v1/tasks/{fresh['id']}/done", headers=h)
+    with pytest.raises(psycopg.errors.CheckViolation):
+        with db.transaction():
+            db.execute("UPDATE tasks SET status = 'open', done_at = NULL, done_by = NULL, title = 'Other' "
+                       "WHERE id = %s", (fresh["id"],))
+
+
 def test_staff_see_and_finish_only_their_own_tasks(client, world, girls_pg):
     h, pid, staff = world["owner"]["h"], girls_pg["property"]["id"], world["staff"]
     mine = _new_task(client, h, pid, title="Clean the terrace", assignee_id=str(staff["id"]))
@@ -212,8 +256,15 @@ def test_system_tasks_open_once_per_cause_and_close_when_it_goes(client, db, wor
     counts = sync()
     assert counts["closed"] == 2
     assert set(_system(db, pid)) == {"on_notice", "licence_expiring"}
-    closed = db.execute("""SELECT done_by, done_at FROM tasks WHERE system_key LIKE 'rent_overdue:%%'""").fetchone()
+    closed = db.execute("""SELECT done_by, done_at, id FROM tasks WHERE system_key LIKE 'rent_overdue:%%'""").fetchone()
     assert closed[0] is None and closed[1] is not None  # closed by NivasGo
+    # Closed by NivasGo: no Undo (follow-up 5), in the API or the database (migration 054).
+    h = world["owner"]["h"]
+    assert client.post(f"/v1/tasks/{closed[2]}/reopen", headers=h).json()["code"] == "task_not_reopenable"
+    assert not [i for i in _items(client, h, "done") if i["id"] == str(closed[2])][0]["can_reopen"]
+    with pytest.raises(psycopg.errors.CheckViolation):
+        with db.transaction():
+            db.execute("UPDATE tasks SET status = 'open', done_at = NULL WHERE id = %s", (closed[2],))
 
 
 def test_a_held_bed_about_to_expire_gets_a_task(client, db, world, girls_pg):

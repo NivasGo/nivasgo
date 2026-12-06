@@ -1,4 +1,4 @@
-import { getStaffMember } from "@nivasgo/api-client";
+import { getStaffMember, listStaffLogins } from "@nivasgo/api-client";
 import { errorMessage, formatPaise, t, type MessageKey } from "@nivasgo/i18n";
 import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
@@ -6,6 +6,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { payStaffAction, updateStaffAction } from "@/app/owner/staff/actions";
 import { OwnerShell } from "@/components/owner/OwnerShell";
+import { StaffLoginSelect } from "@/components/owner/StaffLoginSelect";
 import { Alert, Card, EmptyState, PageHeader, StatusPill, btn, input } from "@/components/owner/ui";
 import { dayText, methodText, todayIst } from "@/lib/book";
 import { getLocale } from "@/lib/locale";
@@ -36,11 +37,12 @@ export default async function StaffMemberPage({
   if (!ctx.isOwner) redirect("/owner");
   const sp = await searchParams;
   const operatorId = ctx.property?.operator_id ?? "";
-  const { data: m } = await getStaffMember({
-    client: await sessionClient(WEB_SESSION),
-    headers: operatorId ? { "x-operator-id": operatorId } : undefined,
-    path: { staff_member_id: id },
-  });
+  const client = await sessionClient(WEB_SESSION);
+  const headers = operatorId ? { "x-operator-id": operatorId } : undefined;
+  const [{ data: m }, logins] = await Promise.all([
+    getStaffMember({ client, headers, path: { staff_member_id: id } }),
+    listStaffLogins({ client, headers }),
+  ]);
   if (!m) notFound();
   const error = sp.error && /^[a-z_]{2,40}$/.test(sp.error) ? sp.error : null;
   const doneText =
@@ -78,6 +80,10 @@ export default async function StaffMemberPage({
               <dd className="tabular-nums">{m.phone}</dd>
             </>
           )}
+          <dt className="text-small text-ink-muted">{t(locale, "staff.login")}</dt>
+          <dd>
+            {m.user_id ? (m.login_name ?? t(locale, "role.staff")) : t(locale, "staff.login.none")}
+          </dd>
           <dt className="text-small text-ink-muted">{t(locale, "staff.kind.advance")}</dt>
           <dd>
             {m.advances_outstanding_paise > 0 ? (
@@ -259,6 +265,14 @@ export default async function StaffMemberPage({
               className={input}
             />
           </label>
+          {logins.data && (
+            <StaffLoginSelect
+              locale={locale}
+              logins={logins.data}
+              value={m.user_id}
+              valueName={m.login_name}
+            />
+          )}
           <label className="flex flex-col gap-1">
             <span className="font-medium">{t(locale, "staff.status")}</span>
             <select name="active" className={input} defaultValue={m.active ? "true" : "false"}>

@@ -87,6 +87,45 @@ def test_staff_list_update_and_who_may_see_it(client, db, world, place):
     assert not db.execute("SELECT 1 FROM audit_log WHERE detail::text LIKE '%%9000200055%%'").fetchone()
 
 
+def test_owner_links_a_staff_member_to_a_warden_or_staff_login(client, db, world, place):
+    """Follow-up 3: the owner picks one of the operator's warden/staff logins (or none) for a person on the payroll;
+    only that operator's logins, another operator gets 404, the database refuses anyone else, audit-logged."""
+    h = world["owner"]["h"]
+    logins = client.get("/v1/staff/logins", headers=h).json()
+    assert {(x["name"], x["role"]) for x in logins} == {("Lakshmi", "warden"), ("Cook Raju", "staff")}
+    assert all(set(x) == {"user_id", "name", "role"} for x in logins)  # no phone, no email
+    m = member(client, h, place, user_id=str(world["staff"]["id"]))
+    assert m["user_id"] == str(world["staff"]["id"]) and m["login_name"] == "Cook Raju"
+    base = {"name": "Ramu", "job": "cleaner", "salary_paise": 600000, "phone": None, "active": True}
+    # Left out: the link stays. Sent: changes (warden), or null: none.
+    assert client.put(f"/v1/staff/{m['id']}", headers=h, json=base).json()["user_id"] == str(world["staff"]["id"])
+    r = client.put(f"/v1/staff/{m['id']}", headers=h, json=base | {"user_id": str(world["warden"]["id"])})
+    assert r.status_code == 200 and r.json()["login_name"] == "Lakshmi"
+    assert client.put(f"/v1/staff/{m['id']}", headers=h, json=base | {"user_id": None}).json()["user_id"] is None
+    # Not on this operator's team as warden/staff: the owner themself, another operator's owner, a stranger.
+    for who in (world["owner"]["id"], world["other_owner"]["id"], uuid.uuid4()):
+        r = client.put(f"/v1/staff/{m['id']}", headers=h, json=base | {"user_id": str(who)})
+        assert r.json()["code"] == "staff_login_invalid", r.text
+    assert client.post("/v1/staff", headers=h, json={
+        "property_id": place, "name": "X Y", "job": "cook", "salary_paise": 1, "joined_on": str(TODAY),
+        "user_id": str(world["other_owner"]["id"])}).json()["code"] == "staff_login_invalid"
+    # Another operator: 404 for the member, and their own logins list holds none of ours.
+    other = world["other_owner"]["h"]
+    assert client.put(f"/v1/staff/{m['id']}", headers=other,
+                      json=base | {"user_id": str(world["staff"]["id"])}).status_code == 404
+    assert client.get("/v1/staff/logins", headers=other).json() == []
+    for who in ("warden", "staff"):
+        assert client.get("/v1/staff/logins", headers=world[who]["h"]).status_code == 403
+    # The database refuses a login that is not this operator's warden or staff (migration 055).
+    with pytest.raises(psycopg.errors.CheckViolation):
+        with db.transaction():
+            db.execute("UPDATE staff_members SET user_id = %s WHERE id = %s", (world["owner"]["id"], m["id"]))
+    details = [d[0] for d in db.execute("SELECT detail FROM audit_log WHERE action = 'staff.update' "
+                                        "ORDER BY created_at").fetchall()]
+    assert [d.get("login_user_id") for d in details] == [None, str(world["warden"]["id"]), None]
+    assert ["login_user_id" in d for d in details] == [False, True, True]
+
+
 def test_a_claim_reaches_the_book_only_when_the_owner_approves(client, db, world, place):
     h_staff, h_owner = world["staff"]["h"], world["owner"]["h"]
     receipt = completed_upload(db, world["staff"]["id"], place, "claim_photo", "image/jpeg")

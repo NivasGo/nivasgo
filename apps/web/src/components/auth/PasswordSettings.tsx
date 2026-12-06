@@ -76,7 +76,7 @@ export function PasswordSettings({
       {!open ? (
         <button
           type="button"
-          className={`${ui.secondary} self-start`}
+          className={`${ui.secondary} self-start sm:w-auto`}
           onClick={() => setOpen(true)}
         >
           {t(locale, title)}
@@ -107,7 +107,11 @@ export function PasswordSettings({
                   <CodeField locale={locale} value={code} onChange={setCode} />
                 </>
               ) : (
-                <button type="button" className={`${ui.secondary} self-start`} onClick={sendCode}>
+                <button
+                  type="button"
+                  className={`${ui.secondary} self-start sm:w-auto`}
+                  onClick={sendCode}
+                >
                   {t(locale, "login.sendOtp")}
                 </button>
               )}
@@ -133,10 +137,18 @@ export function PasswordSettings({
             isNew
           />
           <div className="flex flex-wrap gap-2">
-            <button type="submit" className={ui.primary} disabled={pending || !password}>
+            <button
+              type="submit"
+              className={`${ui.primary} sm:w-auto`}
+              disabled={pending || !password}
+            >
               {t(locale, title)}
             </button>
-            <button type="button" className={ui.secondary} onClick={() => setOpen(false)}>
+            <button
+              type="button"
+              className={`${ui.secondary} sm:w-auto`}
+              onClick={() => setOpen(false)}
+            >
               {t(locale, "account.cancel")}
             </button>
           </div>
