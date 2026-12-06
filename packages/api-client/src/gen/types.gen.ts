@@ -3449,6 +3449,12 @@ export type MapRoom = {
      */
     monthly_rent_paise: number;
     /**
+     * Deposit Paise
+     *
+     * The room's deposit (one month's rent unless the owner set one)
+     */
+    deposit_paise: number;
+    /**
      * Beds
      */
     beds: Array<MapBed>;
@@ -3788,6 +3794,76 @@ export type MoveOutIn = {
      * Refund Ref
      */
     refund_ref?: string | null;
+};
+
+/**
+ * MoveOutSettlement
+ *
+ * The final settlement of a stay that has moved out, computed from the ledger (reversed entries left out).
+ */
+export type MoveOutSettlement = {
+    /**
+     * Move Out Date
+     */
+    move_out_date: string;
+    /**
+     * Rent Charged Paise
+     *
+     * All rent charged for the stay
+     */
+    rent_charged_paise: number;
+    /**
+     * Rent Paid Paise
+     *
+     * Payments and waivers (adjustments), booking amount included
+     */
+    rent_paid_paise: number;
+    /**
+     * Pending Rent Paise
+     *
+     * Rent charged and not paid or waived; never negative
+     */
+    pending_rent_paise: number;
+    /**
+     * Rent Paid Ahead Paise
+     *
+     * Paid beyond the rent charged (e.g. a booking amount before any rent was billed); not refunded automatically
+     */
+    rent_paid_ahead_paise: number;
+    /**
+     * Deposit Held Paise
+     *
+     * Deposit held at move-out (deposit received)
+     */
+    deposit_held_paise: number;
+    /**
+     * Deductions
+     *
+     * Each deduction with its reason
+     */
+    deductions: Array<SettlementDeduction>;
+    /**
+     * Deducted Paise
+     */
+    deducted_paise: number;
+    /**
+     * Refund Paise
+     */
+    refund_paise: number;
+    /**
+     * Refund Method
+     */
+    refund_method: string | null;
+    /**
+     * Refund Ref
+     */
+    refund_ref: string | null;
+    /**
+     * Balanced
+     *
+     * Deductions + refund = deposit held
+     */
+    balanced: boolean;
 };
 
 /**
@@ -4456,6 +4532,12 @@ export type OwnerRequest = {
      */
     tenant_first_name: string;
     /**
+     * Tenant Full Name
+     *
+     * Bookings only, once accepted: the full name the tenant shared with the owner (pre-fills move-in)
+     */
+    tenant_full_name: string | null;
+    /**
      * Tenant Phone
      *
      * Only once a visit is confirmed or a booking accepted
@@ -4501,6 +4583,12 @@ export type OwnerRequest = {
      * Rent Paise
      */
     rent_paise: number | null;
+    /**
+     * Deposit Paise
+     *
+     * Bookings: the deposit agreed at request time (paise)
+     */
+    deposit_paise: number | null;
     /**
      * Booking Amount Paise
      */
@@ -6990,6 +7078,10 @@ export type ResidentDetail = {
      * Id Documents
      */
     id_documents: Array<IdDocument>;
+    /**
+     * After move-out only: rent, deposit held, deductions with reasons and refund
+     */
+    settlement?: MoveOutSettlement | null;
 };
 
 /**
@@ -7816,6 +7908,20 @@ export type SesWebhookAck = {
      * Suppressed
      */
     suppressed?: number;
+};
+
+/**
+ * SettlementDeduction
+ */
+export type SettlementDeduction = {
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Reason
+     */
+    reason: string;
 };
 
 /**
@@ -11657,6 +11763,73 @@ export type StatementResponses = {
 };
 
 export type StatementResponse = StatementResponses[keyof StatementResponses];
+
+export type SettlementStatementPdfData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Stay Id
+         */
+        stay_id: string;
+    };
+    query?: {
+        /**
+         * Language
+         */
+        language?: 'en' | 'te';
+    };
+    url: '/v1/stays/{stay_id}/settlement.pdf';
+};
+
+export type SettlementStatementPdfErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SettlementStatementPdfError = SettlementStatementPdfErrors[keyof SettlementStatementPdfErrors];
+
+export type SettlementStatementPdfResponses = {
+    /**
+     * Move-out settlement statement (PDF)
+     */
+    200: Blob | File;
+};
+
+export type SettlementStatementPdfResponse = SettlementStatementPdfResponses[keyof SettlementStatementPdfResponses];
 
 export type RecordPaymentData = {
     body: PaymentIn;

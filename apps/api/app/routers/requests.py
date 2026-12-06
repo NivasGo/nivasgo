@@ -339,6 +339,8 @@ class OwnerRequest(BaseModel):
     property_name: str
     property_slug: str
     tenant_first_name: str
+    tenant_full_name: str | None = Field(
+        description="Bookings only, once accepted: the full name the tenant shared with the owner (pre-fills move-in)")
     tenant_phone: str | None = Field(description="Only once a visit is confirmed or a booking accepted")
     occupation: str | None
     employer_or_institute: str | None
@@ -350,6 +352,7 @@ class OwnerRequest(BaseModel):
     ac: bool | None
     attached_bath: bool | None
     rent_paise: int | None
+    deposit_paise: int | None = Field(description="Bookings: the deposit agreed at request time (paise)")
     booking_amount_paise: int | None
     move_in_date: date | None
     stay_months: int | None
@@ -373,7 +376,8 @@ _OWNER_ROWS = """
              u.name AS tenant_name, u.phone AS tenant_phone_raw, NULL::text AS occupation,
              NULL::text AS employer_or_institute, v.note, v.slot_at, v.proposed_slot_at, v.mode::text AS mode,
              NULL::int AS sharing, NULL::boolean AS ac, NULL::boolean AS attached_bath, NULL::bigint AS rent_paise,
-             NULL::bigint AS booking_amount_paise, NULL::date AS move_in_date, NULL::int AS stay_months,
+             NULL::bigint AS deposit_paise, NULL::bigint AS booking_amount_paise, NULL::date AS move_in_date,
+             NULL::int AS stay_months,
              NULL::uuid AS bed_id, v.respond_by, NULL::timestamptz AS hold_expires_at, v.decline_reason,
              v.cancel_reason, v.created_at, v.status::text IN ('confirmed', 'completed') AS reveal
       FROM visits v JOIN properties p ON p.id = v.property_id JOIN users u ON u.id = v.tenant_user_id
@@ -381,7 +385,7 @@ _OWNER_ROWS = """
       UNION ALL
       SELECT 'booking', b.id, b.ref, b.status::text, b.property_id, p.name, p.slug, b.tenant_name, u.phone,
              b.occupation, b.employer_or_institute, b.note, NULL, NULL, NULL, b.sharing, b.ac, b.attached_bath,
-             b.rent_paise,
+             b.rent_paise, b.deposit_paise,
              b.booking_amount_paise, b.move_in_date, b.stay_months, b.bed_id, b.respond_by, b.hold_expires_at,
              b.decline_reason, b.cancel_reason, b.created_at,
              b.status::text IN ('accepted', 'confirmed', 'moved_in')
@@ -393,6 +397,7 @@ _OWNER_ROWS = """
 
 def _owner_item(conn, r: dict) -> dict:
     return r | {"tenant_first_name": rq.first_name(r["tenant_name"]),
+                "tenant_full_name": r["tenant_name"] if r["kind"] == "booking" and r["reveal"] else None,
                 "tenant_phone": r["tenant_phone_raw"] if r["reveal"] else None,
                 "bed": _bed_ref(conn, r["bed_id"])}
 
