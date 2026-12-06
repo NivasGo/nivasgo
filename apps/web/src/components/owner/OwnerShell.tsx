@@ -17,6 +17,7 @@ export type OwnerSection =
   | "residents"
   | "payments"
   | "book"
+  | "staff"
   | "listing"
   | "reviews"
   | "rooms"
@@ -45,6 +46,7 @@ const NAV: {
   { id: "reviews", href: "/owner/reviews", label: "oc.nav.reviews", manage: true },
   { id: "rooms", href: "/owner/rooms", label: "oc.nav.rooms", manage: true },
   { id: "compliance", href: "/owner/compliance", label: "oc.nav.compliance", manage: true },
+  { id: "staff", href: "/owner/staff", label: "oc.nav.staff", owner: true },
   { id: "team", href: "/owner/team", label: "oc.nav.team", owner: true },
   { id: "reports", href: "/owner/reports", label: "oc.nav.reports", owner: true },
   { id: "billing", href: "/owner/billing", label: "oc.nav.billing", owner: true },

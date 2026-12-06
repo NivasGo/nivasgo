@@ -27,6 +27,7 @@ from app.routers import (
     requests,
     reviews,
     shortlist,
+    staff,
     stays,
     support,
     tasks,
@@ -109,7 +110,7 @@ for r in (auth.router, users.router, properties.router, stays.router, ledger.rou
           requests.router, owner.router, payments.router, reviews.router, privacy.router, admin.router,
           authority.router, authority.admin_router, authority.public_router, support.public_router,
           support.admin_router, waitlist.router, pricing.admin_router, pricing.owner_router,
-          book.router, tasks.router):
+          book.router, staff.router, tasks.router):
     v1.include_router(r)
 
 

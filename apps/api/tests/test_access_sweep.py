@@ -221,6 +221,14 @@ def access(client, db, world, girls_pg, zone):  # noqa: F811
     due = db.execute("""INSERT INTO book_bills (recurring_id, operator_id, property_id, due_on, amount_paise)
                         SELECT id, operator_id, property_id, current_date, amount_paise FROM book_recurring
                         WHERE id = %s RETURNING id""", (recurring.json()["id"],)).fetchone()[0]
+    # Staff (docs/adr/0032 §2): a staff member and an expense claim.
+    staff_member = client.post("/v1/staff", headers=h, json={
+        "property_id": pid, "name": "Ramu", "job": "cleaner", "salary_paise": 600000,
+        "joined_on": str(date.today() - timedelta(days=30))})
+    assert staff_member.status_code == 201, staff_member.text
+    claim = client.post("/v1/expense-claims", headers=h, json={
+        "property_id": pid, "amount_paise": 64000, "category_id": category.json()["id"]})
+    assert claim.status_code == 201, claim.text
     request = ask(client, zone["officer_a"], property_id=pid)
     assert request.status_code == 201, request.text
     task = db.execute("SELECT id FROM tasks WHERE property_id = %s LIMIT 1", (pid,)).fetchone()[0]  # a starter task
@@ -234,6 +242,7 @@ def access(client, db, world, girls_pg, zone):  # noqa: F811
                    "review_id": review.json()["id"], "challenge_id": challenge.json()["challenge_id"],
                    "grant_id": grant, "invoice_id": invoice, "book_entry_id": book_entry.json()["id"],
                    "category_id": category.json()["id"], "recurring_id": recurring.json()["id"], "bill_id": due,
+                   "staff_member_id": staff_member.json()["id"], "claim_id": claim.json()["id"],
                    "task_id": task},
         SELF: {"booking_id": booking.json()["id"], "visit_id": visit.json()["id"],
                "review_id": review.json()["id"], "entry_id": waitlist_entry, "place_id": place},

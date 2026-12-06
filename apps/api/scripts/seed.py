@@ -450,6 +450,7 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
 
     seed_reviews(conn, rng)
     seed_money_book(conn)
+    seed_staff(conn)
     seed_tasks(conn, owners[0]["user_id"])
 
     # Authority access (docs/adr/0023): a fictional police organisation covering three localities, one officer
@@ -546,7 +547,6 @@ def seed_tasks(conn: psycopg.Connection, owner_id) -> None:
 # balances, cash counts and one reversed entry. Fictional amounts; deterministic (seeded random).
 BOOK_PROPERTY = "Ashoka Men's PG"
 BOOK_RECURRING = [  # category, amount (rupees), method, vendor, monthly day or None, weekly ISO day or None
-    ("salaries", 18000, "bank", "Cook and cleaner salaries", 1, None),
     ("lease", 15000, "bank", "Building owner (lease)", 5, None),
     ("internet", 1999, "upi", "ACT Fibernet", 10, None),
     ("water", 900, "cash", "Sai Ganesh water tanker", None, 6),
@@ -688,6 +688,91 @@ def seed_money_book(conn: psycopg.Connection) -> None:
                      (prop["operator_id"], prop["id"], d, max(0, expected + diff * 100), expected,
                       "Short by ₹200: change given for the tanker" if diff < 0 else None, owner, at(d, 21)))
 
+
+# Staff (docs/adr/0032 §2) at Ashoka Men's PG: a cook, a cleaner, the demo warden and a security guard, with last
+# month's and this month's salary paid on the 1st, an advance to the cleaner partly held back from this month's
+# salary, one approved expense claim (in the book) and one waiting for the owner. Fictional names and amounts.
+STAFF = [  # name, job, monthly salary (rupees), joined (days ago), linked demo phone or None
+    ("Lakshmi Devi", "cook", 9000, 400, None),
+    ("Ramu", "cleaner", 6000, 210, None),
+    ("Demo Warden", "warden", 8000, 300, "+919000019998"),
+    ("Venkatesh", "security", 7000, 120, None),
+]
+
+
+def seed_staff(conn: psycopg.Connection) -> None:
+    from datetime import datetime, time
+    from zoneinfo import ZoneInfo
+
+    from app import book
+
+    ist = ZoneInfo("Asia/Kolkata")
+    now = datetime.now(ist) - timedelta(minutes=5)
+    today = book.today_ist()
+    prop = conn.execute("SELECT id, operator_id FROM properties WHERE name = %s", (BOOK_PROPERTY,)).fetchone()
+    if not prop:
+        return
+    op, pid = prop["operator_id"], prop["id"]
+    owner = conn.execute("""SELECT user_id FROM role_grants WHERE operator_id = %s AND role = 'owner'
+                            ORDER BY granted_at LIMIT 1""", (op,)).fetchone()["user_id"]
+    cats = {c["key"]: c["id"] for c in conn.execute(
+        "SELECT key, id FROM book_categories WHERE operator_id IS NULL").fetchall()}
+
+    def at(d, hour: int) -> datetime:
+        return min(datetime.combine(d, time(hour, 15), ist), now)
+
+    def pay(member: dict, d, kind: str, paise: int, recovered: int = 0, method: str = "cash", note=None) -> None:
+        conn.execute(
+            """INSERT INTO book_entries (operator_id, property_id, direction, amount_paise, method, category_id,
+                   entry_date, vendor, note, staff_member_id, staff_kind, recovered_paise, created_by, created_at)
+               VALUES (%s, %s, 'out', %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+            (op, pid, paise, method, cats["salaries"], d, member["name"], note, member["id"], kind, recovered, owner,
+             at(d, 10)))
+
+    this_month = today.replace(day=1)
+    last_month = (this_month - timedelta(days=1)).replace(day=1)
+    members = {}
+    for name, job, rupees, days, phone in STAFF:
+        user = conn.execute("SELECT id FROM users WHERE phone = %s", (phone,)).fetchone() if phone else None
+        members[job] = conn.execute(
+            """INSERT INTO staff_members (operator_id, property_id, name, job, salary_paise, joined_on, user_id,
+                                          created_by, created_at)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id, name, salary_paise""",
+            (op, pid, name, job, rupees * 100, today - timedelta(days=days), user["id"] if user else None, owner,
+             at(today - timedelta(days=days), 9))).fetchone()
+    advance_on = last_month + timedelta(days=19)
+    for job, m in members.items():
+        method = "cash" if job in ("cleaner", "security") else "bank"
+        pay(m, last_month, "salary", m["salary_paise"], method=method)
+        if job == "cleaner":
+            pay(m, advance_on, "advance", 200000, note="For his daughter's school fees")
+            pay(m, this_month, "salary", m["salary_paise"] - 100000, recovered=100000, method=method)
+        else:
+            pay(m, this_month, "salary", m["salary_paise"], method=method)
+
+    # Expense claims from the demo warden: one approved (in the book), one waiting for the owner.
+    warden = conn.execute("SELECT id FROM users WHERE phone = '+919000019998'").fetchone()
+    if not warden:
+        return
+    approved_on = today - timedelta(days=6)
+    claim = conn.execute(
+        """INSERT INTO expense_claims (operator_id, property_id, submitted_by, amount_paise, category_id, spent_on,
+                                       vendor, note, created_at)
+           VALUES (%s, %s, %s, 45000, %s, %s, 'Sri Lakshmi Stores', 'Bulbs for the corridor', %s) RETURNING id""",
+        (op, pid, warden["id"], cats["repairs"], approved_on, at(approved_on, 18))).fetchone()
+    conn.execute("UPDATE expense_claims SET status = 'approved', decided_by = %s, decided_at = %s WHERE id = %s",
+                 (owner, at(approved_on + timedelta(days=1), 9), claim["id"]))
+    conn.execute(
+        """INSERT INTO book_entries (operator_id, property_id, direction, amount_paise, method, category_id,
+               entry_date, vendor, note, claim_id, created_by, created_at)
+           VALUES (%s, %s, 'out', 45000, 'cash', %s, %s, 'Sri Lakshmi Stores', 'Bulbs for the corridor', %s, %s, %s)""",
+        (op, pid, cats["repairs"], approved_on, claim["id"], owner, at(approved_on + timedelta(days=1), 9)))
+    spent = today - timedelta(days=1)
+    conn.execute(
+        """INSERT INTO expense_claims (operator_id, property_id, submitted_by, amount_paise, category_id, spent_on,
+                                       vendor, note, created_at)
+           VALUES (%s, %s, %s, 64000, %s, %s, 'Vijaya Dairy', 'Milk packets: the milkman did not come', %s)""",
+        (op, pid, warden["id"], cats["groceries"], spent, at(spent, 8)))
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

@@ -72,6 +72,8 @@ function OwnerTabs() {
       <Tabs.Screen name="book-add" options={hidden} />
       <Tabs.Screen name="cash-count" options={hidden} />
       <Tabs.Screen name="bills" options={hidden} />
+      <Tabs.Screen name="expense" options={hidden} />
+      <Tabs.Screen name="claims" options={hidden} />
     </Tabs>
   );
 }

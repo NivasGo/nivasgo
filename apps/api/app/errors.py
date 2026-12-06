@@ -181,6 +181,11 @@ ERROR_CODES: dict[str, str] = {
     "book_recurring_not_found": "No such recurring expense.",
     "book_bill_not_found": "No such due expense.",
     "book_bill_closed": "This due expense was already paid or skipped.",
+    # staff and expense claims (docs/adr/0032 §2)
+    "staff_member_not_found": "No such staff member.",
+    "staff_recovery_too_large": "That is more than the advance still to recover.",
+    "expense_claim_not_found": "No such expense claim.",
+    "expense_claim_decided": "This expense claim was already approved or rejected.",
     "invoice_not_due": "This bill is already paid or closed.",
     "bands_invalid": "Size categories must not overlap: Small up to N beds, Medium up to M beds, Large above.",
     "operator_not_found": "No such owner.",
