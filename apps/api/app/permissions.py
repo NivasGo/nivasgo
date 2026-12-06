@@ -36,10 +36,13 @@ REPORTS_READ = "reports.read"
 REVIEWS_READ = "reviews.read"
 REVIEWS_REPLY = "reviews.reply"
 TEAM_MANAGE = "team.manage"                  # owner: wardens/staff of their operator; platform_admin: any grant
-BOOK_READ = "book.read"                      # money book: entries, balances, deposits held, dues (docs/adr/0032)
-BOOK_WRITE = "book.write"                    # add income/expenses, cash counts, pay or skip a due
+BOOK_READ = "book.read"                      # money book: entries, balances, deposits held, bills (docs/adr/0032)
+BOOK_WRITE = "book.write"                    # add income/expenses, cash counts, pay or skip a bill
 BOOK_REVERSE = "book.reverse"                # reverse a money-book entry (with a reason)
 BOOK_MANAGE = "book.manage"                  # categories, recurring expenses, opening balances
+EXPENSES_SUBMIT = "expenses.submit"          # send an out-of-pocket expense with a receipt to the owner (0032 §2)
+EXPENSES_APPROVE = "expenses.approve"        # approve (into the book) or reject with a reason
+STAFF_MANAGE = "staff.manage"                # staff members, their salary and advances
 
 # Self scope: the tenant's own records.
 VISITS_REQUEST = "visits.request"
@@ -94,7 +97,8 @@ class Role:
 
 
 _OPS = {PROPERTIES_READ, PROPERTIES_MANAGE, RESIDENTS_READ, RESIDENTS_MANAGE, LEDGER_READ, LEDGER_WRITE,
-        BOOKINGS_MANAGE, COMPLIANCE_READ, COMPLIANCE_RECORD, DASHBOARD_READ, REVIEWS_READ, BOOK_READ, BOOK_WRITE}
+        BOOKINGS_MANAGE, COMPLIANCE_READ, COMPLIANCE_RECORD, DASHBOARD_READ, REVIEWS_READ, BOOK_READ, BOOK_WRITE,
+        EXPENSES_SUBMIT}
 _SUPPORT_AND_ADMIN = {PLATFORM_OVERVIEW, BOOKINGS_SUPPORT, BOOKINGS_CANCEL, DISPUTES_RESOLVE, TEMPLATES_READ,
                       USERS_READ, DATA_REQUESTS_MANAGE, FILES_REVIEW, SUPPORT_TICKETS}
 _FINANCE_AND_ADMIN = {PLATFORM_OVERVIEW, BOOKINGS_SUPPORT, FINANCE_READ, FINANCE_RECONCILE, PAYMENTS_REFUND,
@@ -107,10 +111,11 @@ ROLES: dict[str, Role] = {
     "owner": Role(OPERATOR, frozenset(_OPS | {PROPERTIES_CREATE, ROOMS_CREATE, LISTINGS_PUBLISH, LEDGER_REVERSE,
                                               BILLING_RUN, BOOKINGS_MARK_PAID, COMPLIANCE_MANAGE, REPORTS_READ,
                                               REVIEWS_REPLY, TEAM_MANAGE, PLAN_READ, PLAN_MANAGE,
-                                              BOOK_REVERSE, BOOK_MANAGE})),
+                                              BOOK_REVERSE, BOOK_MANAGE, EXPENSES_APPROVE, STAFF_MANAGE})),
     "warden": Role(OPERATOR, frozenset(_OPS)),
-    # Cooks and cleaners: the bed map with first names only; never resident personal data.
-    "staff": Role(OPERATOR, frozenset({PROPERTIES_READ, COMPLIANCE_READ})),
+    # Cooks and cleaners: the bed map with first names only; never resident personal data. They may send an
+    # out-of-pocket expense to the owner (their own claims only).
+    "staff": Role(OPERATOR, frozenset({PROPERTIES_READ, COMPLIANCE_READ, EXPENSES_SUBMIT})),
     "platform_admin": Role(PLATFORM, frozenset(
         _SUPPORT_AND_ADMIN | _FINANCE_AND_ADMIN | _MODERATION_AND_ADMIN
         | {COMPLIANCE_VERIFY, PLATFORM_FEE_SET, INTEGRATIONS_MANAGE, FLAGS_SET, AUDIT_READ, USERS_MANAGE,

@@ -59,6 +59,10 @@ PURPOSES: dict[str, PurposeRule] = {
     # A bill or receipt behind a money-book entry (docs/adr/0032): private, EXIF stripped and re-encoded.
     "receipt_photo": PurposeRule(IMAGES, 10 * MB, perm.BOOK_WRITE, "property", photo=False,
                                  read_permission=perm.BOOK_READ),
+    # The receipt behind an expense claim from staff or a warden (docs/adr/0032 §2): private, read by the
+    # owner and wardens; EXIF stripped and re-encoded like a money-book receipt.
+    "claim_photo": PurposeRule(IMAGES, 10 * MB, perm.EXPENSES_SUBMIT, "property", photo=False,
+                               read_permission=perm.BOOK_READ),
 }
 ID_DOC_KINDS = ("passport", "voter_id", "driving_licence", "pan", "aadhaar_masked")
 
@@ -280,7 +284,8 @@ def attach_check(conn: psycopg.Connection, upload_id: UUID, purpose: str, proper
     used = conn.execute("""SELECT 1 FROM compliance_documents WHERE upload_id = %(u)s
                            UNION ALL SELECT 1 FROM cctv_checks WHERE upload_id = %(u)s
                            UNION ALL SELECT 1 FROM ledger_entries WHERE evidence_upload_id = %(u)s
-                           UNION ALL SELECT 1 FROM book_entries WHERE receipt_upload_id = %(u)s""",
+                           UNION ALL SELECT 1 FROM book_entries WHERE receipt_upload_id = %(u)s
+                           UNION ALL SELECT 1 FROM expense_claims WHERE receipt_upload_id = %(u)s""",
                         {"u": upload_id}).fetchone()
     if used:
         raise ApiError(409, "conflict", "Upload already attached")

@@ -18,11 +18,12 @@ EXPECTED = {
               "billing.run", "bookings.manage", "bookings.mark_paid", "compliance.read", "compliance.record",
               "compliance.manage", "dashboard.read", "reports.read", "reviews.read", "reviews.reply",
               "team.manage", "plan.read", "plan.manage",
-              "book.read", "book.write", "book.reverse", "book.manage"},  # plan.*, book.*: ADR 0031, 0032
+              "book.read", "book.write", "book.reverse", "book.manage",  # plan.*, book.*: ADR 0031, 0032
+              "expenses.submit", "expenses.approve", "staff.manage"},  # staff and expense claims: ADR 0032 §2
     "warden": {"properties.read", "properties.manage", "residents.read", "residents.manage", "ledger.read",
                "ledger.write", "bookings.manage", "compliance.read", "compliance.record", "dashboard.read",
-               "reviews.read", "book.read", "book.write"},
-    "staff": {"properties.read", "compliance.read"},
+               "reviews.read", "book.read", "book.write", "expenses.submit"},
+    "staff": {"properties.read", "compliance.read", "expenses.submit"},  # their own expense claims (ADR 0032)
     "platform_admin": {"platform.overview", "bookings.support", "bookings.cancel", "disputes.resolve",
                        "templates.read", "users.read", "support_tickets.manage",
                        "data_requests.manage", "files.review", "finance.read", "finance.reconcile",

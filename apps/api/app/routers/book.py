@@ -126,6 +126,10 @@ class BookEntry(BaseModel):
     note: str | None
     receipt_upload_id: UUID | None
     bill_id: UUID | None
+    claim_ref: str | None = Field(default=None, description="EC- reference when the entry is an approved claim")
+    staff_member: str | None = Field(default=None, description="Salary or advance: who it was paid to")
+    staff_kind: Literal["salary", "advance"] | None = None
+    recovered_paise: int = Field(default=0, description="Salary: the part of an advance held back")
     reverses_ref: str | None
     reason: str | None
     created_by: str | None
@@ -334,16 +338,19 @@ def _check_date(d: date | None) -> date:
 def _entry(conn: psycopg.Connection, entry_id: UUID) -> dict:
     row = conn.execute(
         """SELECT e.*, p.name AS property, c.key AS category_key, c.name AS category_name, u.name AS created_by_name,
-                  o.ref AS reverses_ref
+                  o.ref AS reverses_ref, ec.ref AS claim_ref, sm.name AS staff_member,
+                  ec.receipt_upload_id AS claim_receipt_upload_id
            FROM book_entries e JOIN properties p ON p.id = e.property_id
            JOIN book_categories c ON c.id = e.category_id LEFT JOIN users u ON u.id = e.created_by
-           LEFT JOIN book_entries o ON o.id = e.reverses_id WHERE e.id = %s""", (entry_id,)).fetchone()
+           LEFT JOIN book_entries o ON o.id = e.reverses_id LEFT JOIN expense_claims ec ON ec.id = e.claim_id
+           LEFT JOIN staff_members sm ON sm.id = e.staff_member_id WHERE e.id = %s""", (entry_id,)).fetchone()
     if not row:
         raise ApiError(404, "book_entry_not_found")
     rev = conn.execute(
         """SELECT r.ref, r.reason, r.created_at AS at, u.name AS by FROM book_entries r
            LEFT JOIN users u ON u.id = r.created_by WHERE r.reverses_id = %s""", (entry_id,)).fetchone()
-    return {**row, "created_by": row["created_by_name"], "reversed": rev}
+    return {**row, "created_by": row["created_by_name"], "reversed": rev,
+            "receipt_upload_id": row["receipt_upload_id"] or row["claim_receipt_upload_id"]}
 
 
 def _load_entry(conn: psycopg.Connection, user: CurrentUser, entry_id: UUID) -> dict:
@@ -354,16 +361,18 @@ def _load_entry(conn: psycopg.Connection, user: CurrentUser, entry_id: UUID) -> 
 
 def _insert_entry(conn: psycopg.Connection, user: CurrentUser, prop: dict, *, direction: str, amount_paise: int,
                   method: str, category_id: UUID, entry_date: date, vendor: str | None, note: str | None,
-                  receipt_upload_id: UUID | None, bill_id: UUID | None = None) -> dict:
+                  receipt_upload_id: UUID | None, bill_id: UUID | None = None, staff_member_id: UUID | None = None,
+                  staff_kind: str | None = None, recovered_paise: int = 0, claim_id: UUID | None = None) -> dict:
     if receipt_upload_id is not None:
         attach_check(conn, receipt_upload_id, "receipt_photo", prop["id"])
     row = conn.execute(
         """INSERT INTO book_entries (operator_id, property_id, direction, amount_paise, method, category_id,
-                                     entry_date, vendor, note, receipt_upload_id, bill_id, created_by)
-           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id, ref""",
+                                     entry_date, vendor, note, receipt_upload_id, bill_id, staff_member_id,
+                                     staff_kind, recovered_paise, claim_id, created_by)
+           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id, ref""",
         (prop["operator_id"], prop["id"], direction, amount_paise, method, category_id, entry_date,
-         (vendor or "").strip() or None, (note or "").strip() or None, receipt_upload_id, bill_id,
-         user.id)).fetchone()
+         (vendor or "").strip() or None, (note or "").strip() or None, receipt_upload_id, bill_id, staff_member_id,
+         staff_kind, recovered_paise, claim_id, user.id)).fetchone()
     audit(conn, user.id, "book.entry_add", "book_entry", str(row["id"]),
           {"ref": row["ref"], "direction": direction, "amount_paise": amount_paise, "bill_id": str(bill_id or "")})
     return row

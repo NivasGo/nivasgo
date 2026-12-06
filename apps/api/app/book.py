@@ -191,7 +191,7 @@ def _tell_bill(conn: psycopg.Connection, item: dict, bill_id: UUID, d: date) -> 
     if not who:
         return
     lang = _lang(who)
-    link = f"{settings.web_base_url}/owner/book/recurring"
+    link = f"{settings.web_base_url}/owner/book/bills"
     what = category_text(item["category_key"], item["category_name"], lang)
     if item["vendor"]:
         what = f"{what} ({item['vendor']})"

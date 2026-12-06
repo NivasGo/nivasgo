@@ -6,8 +6,10 @@ import {
   addBookOpening,
   addBookRecurring,
   addCashCount,
+  approveExpenseClaim,
   payBookBill,
   problemCode,
+  rejectExpenseClaim,
   reverseBookEntry,
   skipBookBill,
   updateBookCategory,
@@ -208,4 +210,26 @@ export async function skipBillAction(operatorId: string, billId: string, f: Form
     body: { reason: str(f, "reason") },
   });
   back(path, r, "skipped");
+}
+
+export async function approveClaimAction(operatorId: string, claimId: string, f: FormData) {
+  const path = "/owner/book/claims";
+  const r = await approveExpenseClaim({
+    client: await client(path),
+    headers: headers(operatorId),
+    path: { claim_id: claimId },
+    body: { method: method(f) },
+  });
+  back(path, r, "approved", `&ref=${encodeURIComponent(r.data?.entry_ref ?? "")}`);
+}
+
+export async function rejectClaimAction(operatorId: string, claimId: string, f: FormData) {
+  const path = "/owner/book/claims";
+  const r = await rejectExpenseClaim({
+    client: await client(path),
+    headers: headers(operatorId),
+    path: { claim_id: claimId },
+    body: { reason: str(f, "reason") },
+  });
+  back(path, r, "rejected");
 }

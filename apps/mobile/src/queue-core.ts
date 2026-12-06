@@ -47,6 +47,17 @@ export type QueuedOp =
       vendor: string | null;
       note: string | null;
       photo: { uri: string; contentType: string; size: number } | null;
+    }
+  | {
+      // Expense claims (docs/adr/0032 §2): staff or a warden sends what they paid, for the owner to approve.
+      kind: "submit_expense_claim";
+      propertyId: string;
+      amountPaise: number;
+      categoryId: string;
+      spentOn: string;
+      vendor: string | null;
+      note: string | null;
+      photo: { uri: string; contentType: string; size: number } | null;
     };
 
 export type QueueItem = {

@@ -10,6 +10,7 @@ import {
   problemCode,
   recordPayment,
   setPoliceVerification,
+  submitExpenseClaim,
   type Client,
 } from "@nivasgo/api-client";
 import * as Crypto from "expo-crypto";
@@ -150,13 +151,36 @@ async function send(withAuth: Parameters<typeof call>[0], item: QueueItem): Prom
         }),
       );
     }
+    case "submit_expense_claim": {
+      let receipt: string | null = null;
+      if (op.photo) {
+        const upload = await uploadPhoto(withAuth, "claim_photo", op.propertyId, op.photo);
+        if (!upload.ok) return upload;
+        receipt = upload.uploadId;
+      }
+      return call(withAuth, (client) =>
+        submitExpenseClaim({
+          client,
+          headers,
+          body: {
+            property_id: op.propertyId,
+            amount_paise: op.amountPaise,
+            category_id: op.categoryId,
+            spent_on: op.spentOn,
+            vendor: op.vendor,
+            note: op.note,
+            receipt_upload_id: receipt,
+          },
+        }),
+      );
+    }
   }
 }
 
 /** Uploads a kept (encrypted) photo through a fresh presigned PUT; the upload id on success. */
 async function uploadPhoto(
   withAuth: Parameters<typeof call>[0],
-  purpose: "cctv_photo" | "receipt_photo",
+  purpose: "cctv_photo" | "receipt_photo" | "claim_photo",
   propertyId: string,
   photo: { uri: string; contentType: string; size: number },
 ): Promise<{ ok: true; uploadId: string } | Exclude<Outcome, { ok: true }>> {
@@ -192,7 +216,12 @@ async function uploadPhoto(
 
 function forget(item: QueueItem) {
   if (item.op.kind === "cctv_check") deleteFile(item.op.photoUri);
-  if (item.op.kind === "add_book_entry" && item.op.photo) deleteFile(item.op.photo.uri);
+  if (
+    (item.op.kind === "add_book_entry" || item.op.kind === "submit_expense_claim") &&
+    item.op.photo
+  ) {
+    deleteFile(item.op.photo.uri);
+  }
 }
 
 export type RunResult =

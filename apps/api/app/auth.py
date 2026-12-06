@@ -261,7 +261,11 @@ SCOPED_PARAMS: dict[tuple[str, str], ScopedParam] = {
     (OPERATOR, "recurring_id"): ScopedParam("SELECT operator_id FROM book_recurring WHERE id = %s",
                                             "book_recurring_not_found", "book_recurring"),
     (OPERATOR, "bill_id"): ScopedParam("SELECT operator_id FROM book_bills WHERE id = %s", "book_bill_not_found",
-                                      "book_due"),
+                                      "book_bill"),
+    (OPERATOR, "staff_member_id"): ScopedParam("SELECT operator_id FROM staff_members WHERE id = %s",
+                                               "staff_member_not_found", "staff_member"),
+    (OPERATOR, "claim_id"): ScopedParam("SELECT operator_id FROM expense_claims WHERE id = %s",
+                                        "expense_claim_not_found", "expense_claim"),
     (OPERATOR, "photo_id"): ScopedParam(
         "SELECT p.operator_id FROM photos x JOIN properties p ON p.id = x.property_id WHERE x.id = %s",
         "photo_not_found", "photo"),
