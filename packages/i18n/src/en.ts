@@ -1169,7 +1169,8 @@ export const en = {
   "today.moneyHelp": "Rent, booking amounts and expenses recorded today. Deposits not counted.",
   "today.cashExpected": "What the book expects now",
   "today.bedsAvailable": "Beds available",
-  "today.bedsDetail": "{occupied} of {total} occupied · {held} held for booking · {notice} on notice",
+  "today.bedsDetail":
+    "{occupied} of {total} occupied · {held} held for booking · {notice} on notice",
   "today.billsOverdue": "{count} overdue",
   "today.claims": "Expense claims waiting: {count} · {amount}",
   "today.claimsSee": "See expense claims",
