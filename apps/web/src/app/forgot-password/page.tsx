@@ -9,16 +9,21 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t(locale, "password.forgot"), robots: { index: false, follow: false } };
 }
 
-/** "Forgot password?": always "If there's an account, we've sent a link". */
-export default async function ForgotPasswordPage() {
+/** "Forgot password?": a reset code to the mobile, or a link to the email; the same answer either way. */
+export default async function ForgotPasswordPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ via?: string }>;
+}) {
   const locale = await getLocale();
+  const via = (await searchParams).via === "email" ? "email" : "phone";
   return (
     <AuthShell
       locale={locale}
       title="password.reset"
       other={{ question: "password.orMobile", href: "/login", text: "login" }}
     >
-      <ForgotPasswordForm locale={locale} />
+      <ForgotPasswordForm locale={locale} via={via} />
     </AuthShell>
   );
 }

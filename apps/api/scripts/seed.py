@@ -404,9 +404,13 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
                              "WHERE resident_id = %s", (res,))
 
         if not stale:
+            ago = timedelta(hours=rng.randint(1, 60))
             conn.execute("""INSERT INTO vacancy_confirmations (property_id, via, confirmed_by, confirmed_at)
                             VALUES (%s, 'web', %s, now() - %s)""",
-                         (prop, owner["user_id"], timedelta(hours=rng.randint(1, 60))))
+                         (prop, owner["user_id"],
+                          # Sri Sai Ladies Hostel: confirmed minutes ago, so it says "Beds updated today" at any
+                          # hour in IST (e2e listing-page.spec); the others 1-60 hours ago.
+                          timedelta(minutes=5) if name == "Sri Sai Ladies Hostel" else ago))
 
         if with_photos and i % 3 != 2:
             # Sri Sai Ladies Hostel keeps its residents' police verification "Not started": documents and CCTV

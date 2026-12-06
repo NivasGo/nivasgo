@@ -41,3 +41,8 @@ def count(conn: psycopg.Connection, bucket: str, key: str, window: int) -> int:
 
 def record(conn: psycopg.Connection, bucket: str, key: str) -> None:
     conn.execute("INSERT INTO rate_limit_events (bucket, key_hash) VALUES (%s, %s)", (bucket, key_hash(bucket, key)))
+
+
+def clear(conn: psycopg.Connection, bucket: str, key: str) -> None:
+    """Forget a key's events in a bucket (e.g. failed passwords after a successful reset by code)."""
+    conn.execute("DELETE FROM rate_limit_events WHERE bucket = %s AND key_hash = %s", (bucket, key_hash(bucket, key)))

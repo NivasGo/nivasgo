@@ -28,9 +28,11 @@ import {
 } from "@/components/auth/fields";
 
 /**
- * Log in: "Mobile | Email". Mobile: a 6-digit code ("We've sent a code", never whether an account
- * exists); a number with no account goes on to "Finish creating your account". Email: email + password;
- * anything wrong is "Email or password is incorrect". Tokens become httpOnly cookies on the server.
+ * Log in: "Mobile | Email" (docs/adr/0022, amended 2026-12-05). Mobile: mobile + password, which sends
+ * no SMS; "Use a code instead" sends a 6-digit code ("We've sent a code", never whether an account
+ * exists), and a number with no account goes on to "Finish creating your account". Email: email +
+ * password. Anything wrong is "Mobile number (Email) or password is incorrect". Tokens become httpOnly
+ * cookies on the server.
  */
 export function LoginForm({
   locale,
@@ -44,6 +46,8 @@ export function LoginForm({
   const router = useRouter();
   const tr = (k: MessageKey, p?: Record<string, string | number>) => t(locale, k, p);
   const [channel, setChannel] = useState<"phone" | "email">("phone");
+  // The Mobile tab: a password first; a code is the fallback (and the way in for a new number).
+  const [withCode, setWithCode] = useState(false);
   const [step, setStep] = useState<"id" | "code">("id");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -61,9 +65,13 @@ export function LoginForm({
     if (r.ok) return;
     if (r.code === "terms_not_accepted") setAskTerms(true);
     const field = fieldFor(r.code);
+    const byPassword = channel === "email" || !withCode;
     setError({
-      field: channel === "email" && field === "code" ? "password" : field,
-      message: errorMessage(locale, r.code, r.retryAfter),
+      field: byPassword && field === "code" ? "password" : field,
+      message:
+        channel === "phone" && r.code === "login_failed"
+          ? tr("login.mobilePasswordIncorrect")
+          : errorMessage(locale, r.code, r.retryAfter),
     });
   };
   const go = (to?: string) => {
@@ -93,7 +101,7 @@ export function LoginForm({
   const passwordLogin = () =>
     start(async () => {
       setError(null);
-      const r = await passwordLoginAction(email, password);
+      const r = await passwordLoginAction(channel === "phone" ? { phone } : { email }, password);
       if (r.ok && !("finish" in r)) go(r.next);
       else fail(r);
     });
@@ -115,7 +123,7 @@ export function LoginForm({
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
-        if (channel === "email") passwordLogin();
+        if (channel === "email" || !withCode) passwordLogin();
         else if (step === "id") send();
         else verify();
       }}
@@ -126,6 +134,7 @@ export function LoginForm({
           value={channel}
           onChange={(c) => {
             setChannel(c);
+            setWithCode(false);
             setError(null);
           }}
         />
@@ -137,7 +146,7 @@ export function LoginForm({
             <PasswordField locale={locale} value={password} onChange={setPassword} />
             <FieldError message={errorFor("password")} />
             <Link
-              href="/forgot-password"
+              href="/forgot-password?via=email"
               className="flex min-h-11 items-center self-end text-small font-semibold"
             >
               {tr("password.forgot")}
@@ -155,6 +164,47 @@ export function LoginForm({
                 : tr("login")}
           </button>
         </>
+      ) : !withCode ? (
+        <>
+          <MobileField
+            locale={locale}
+            value={phone}
+            onChange={setPhone}
+            error={errorFor("phone")}
+          />
+          <div className="flex flex-col gap-1">
+            <PasswordField locale={locale} value={password} onChange={setPassword} />
+            <FieldError message={errorFor("password")} />
+            <Link
+              href="/forgot-password?via=mobile"
+              className="flex min-h-11 items-center self-end text-small font-semibold"
+            >
+              {tr("password.forgot")}
+            </Link>
+          </div>
+          <button
+            type="submit"
+            className={ui.primary}
+            disabled={pending || !validMobile(phone) || !password}
+          >
+            {!validMobile(phone)
+              ? tr("auth.need.phone")
+              : !password
+                ? tr("auth.need.password")
+                : tr("login")}
+          </button>
+          <p className="text-center text-small text-ink-muted">{tr("login.noPasswordYet")}</p>
+          <button
+            type="button"
+            className={ui.secondary}
+            onClick={() => {
+              setWithCode(true);
+              setError(null);
+            }}
+          >
+            {tr("login.useCode")}
+          </button>
+        </>
       ) : step === "id" ? (
         <>
           <MobileField
@@ -165,6 +215,16 @@ export function LoginForm({
           />
           <button type="submit" className={ui.primary} disabled={pending || !validMobile(phone)}>
             {validMobile(phone) ? tr("login.sendOtp") : tr("auth.need.phone")}
+          </button>
+          <button
+            type="button"
+            className={`${ui.link} self-center text-small`}
+            onClick={() => {
+              setWithCode(false);
+              setError(null);
+            }}
+          >
+            {tr("login.usePassword")}
           </button>
         </>
       ) : (

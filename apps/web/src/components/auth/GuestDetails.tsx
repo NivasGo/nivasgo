@@ -2,15 +2,7 @@
 
 import { t, type Locale } from "@nivasgo/i18n";
 import Link from "next/link";
-import {
-  CodeField,
-  EmailField,
-  MobileField,
-  NameField,
-  TermsField,
-  maskedPhone,
-  ui,
-} from "@/components/auth/fields";
+import { CodeField, EmailField, MobileField, NameField, ui } from "@/components/auth/fields";
 
 export type Guest = {
   name: string;
@@ -58,7 +50,10 @@ export function GuestChoice({
   );
 }
 
-/** Name, mobile and email (all required), then the 6-digit code on the same screen. No password. */
+/**
+ * Name, mobile and email (all required), then the 6-digit code on the same screen. No password. The Terms
+ * box sits with the request's other consent, next to the button (RequestForm).
+ */
 export function GuestDetails({
   locale,
   guest,
@@ -82,8 +77,12 @@ export function GuestDetails({
         onChange={(phone) => set({ phone })}
         disabled={guest.codeSent}
       />
-      <EmailField locale={locale} value={guest.email} onChange={(email) => set({ email })} />
-      <TermsField locale={locale} checked={guest.terms} onChange={(terms) => set({ terms })} />
+      <EmailField
+        locale={locale}
+        label="guest.emailRequired"
+        value={guest.email}
+        onChange={(email) => set({ email })}
+      />
       {guest.codeSent && (
         <>
           <p role="status" className="text-small text-ink-muted">
@@ -96,24 +95,5 @@ export function GuestDetails({
         </>
       )}
     </fieldset>
-  );
-}
-
-/** After a guest's request: where it is saved, and how to track it. */
-export function GuestSent({ locale, last4 }: { locale: Locale; last4: string }) {
-  return (
-    <section
-      role="status"
-      className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5"
-    >
-      <h2 className="type-h3">{t(locale, "guest.sentTitle")}</h2>
-      <p>{t(locale, "guest.saved", { phone: maskedPhone(last4) })}</p>
-      <Link
-        href="/login?next=/bookings"
-        className="flex h-11 items-center self-start rounded-chip bg-ink px-5 font-semibold text-surface no-underline hover:text-surface hover:bg-ink-hover"
-      >
-        {t(locale, "login")}
-      </Link>
-    </section>
   );
 }

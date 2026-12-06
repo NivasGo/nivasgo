@@ -1,4 +1,5 @@
 import { listCities } from "@nivasgo/api-client";
+import { PasswordPrompt } from "@/components/auth/PasswordPrompt";
 import { t, type Locale } from "@nivasgo/i18n";
 import { WEB_SESSION, currentUser } from "@nivasgo/web-session";
 import Link from "next/link";
@@ -21,10 +22,12 @@ export async function SiteHeader({
   locale,
   city,
   children,
+  passwordPrompt = true,
 }: {
   locale: Locale;
   city: string;
   children?: ReactNode;
+  passwordPrompt?: boolean;
 }) {
   const [{ data: cities }, user] = await Promise.all([
     listCities({ client: publicClient(3600) }),
@@ -83,79 +86,86 @@ export async function SiteHeader({
     );
 
   return (
-    <HeaderFrame>
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-40 focus:rounded-control focus:bg-surface focus:p-2"
-      >
-        {t(locale, "nav.skipToContent")}
-      </a>
-      <div className="page flex h-header items-center gap-4">
-        <Link href="/" className="flex min-h-11 items-center no-underline" aria-label="NivasGo">
-          <Logo />
-        </Link>
-        <span className="hidden nav:block">{cityPicker}</span>
-        {children}
-        <nav
-          aria-label={t(locale, "nav.main")}
-          className="ml-auto hidden items-center gap-6 whitespace-nowrap nav:flex"
+    <>
+      <HeaderFrame>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-40 focus:rounded-control focus:bg-surface focus:p-2"
         >
-          {nav.map((n) => (
-            <Link key={n.href} href={n.href} className={navLink}>
-              {n.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="hidden items-center gap-2 nav:flex">
-          <LanguageMenu current={locale} label={t(locale, "language.switch")} />
-          {auth(true)}
-        </div>
-        <div className="ml-auto nav:hidden">
-          <MobileMenu label={t(locale, "header.menu")} closeLabel={t(locale, "header.closeMenu")}>
-            <nav aria-label={t(locale, "nav.main")} className="flex flex-col">
-              {nav.map((n) => (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  className="flex min-h-12 items-center border-b border-line type-h3 text-ink no-underline"
-                >
-                  {n.label}
-                </Link>
-              ))}
-            </nav>
-            {cityPicker && (
-              <div className="mt-4 flex flex-col gap-1">
-                <span className="text-label text-ink-muted">{t(locale, "header.city")}</span>
-                {cityPicker}
-              </div>
-            )}
-            <div className="mt-2 flex flex-col gap-1">
-              <span className="text-label text-ink-muted">{t(locale, "language.switch")}</span>
-              <LanguageMenu current={locale} label={t(locale, "language.switch")} block />
-            </div>
-            <div className="mt-auto flex flex-col gap-2 pt-6">
-              {user ? (
-                auth(false)
-              ) : (
-                <>
+          {t(locale, "nav.skipToContent")}
+        </a>
+        <div className="page flex h-header items-center gap-4">
+          <Link href="/" className="flex min-h-11 items-center no-underline" aria-label="NivasGo">
+            <Logo />
+          </Link>
+          <span className="hidden nav:block">{cityPicker}</span>
+          {children}
+          <nav
+            aria-label={t(locale, "nav.main")}
+            className="ml-auto hidden items-center gap-6 whitespace-nowrap nav:flex"
+          >
+            {nav.map((n) => (
+              <Link key={n.href} href={n.href} className={navLink}>
+                {n.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="hidden items-center gap-2 nav:flex">
+            <LanguageMenu current={locale} label={t(locale, "language.switch")} />
+            {auth(true)}
+          </div>
+          <div className="ml-auto nav:hidden">
+            <MobileMenu label={t(locale, "header.menu")} closeLabel={t(locale, "header.closeMenu")}>
+              <nav aria-label={t(locale, "nav.main")} className="flex flex-col">
+                {nav.map((n) => (
                   <Link
-                    href="/signup"
-                    className="flex h-12 items-center justify-center rounded-chip bg-ink font-semibold text-surface no-underline hover:text-surface"
+                    key={n.href}
+                    href={n.href}
+                    className="flex min-h-12 items-center border-b border-line type-h3 text-ink no-underline"
                   >
-                    {t(locale, "signup")}
+                    {n.label}
                   </Link>
-                  <Link
-                    href="/login"
-                    className="flex h-12 items-center justify-center rounded-chip border border-line-input font-semibold text-ink no-underline"
-                  >
-                    {t(locale, "login")}
-                  </Link>
-                </>
+                ))}
+              </nav>
+              {cityPicker && (
+                <div className="mt-4 flex flex-col gap-1">
+                  <span className="text-label text-ink-muted">{t(locale, "header.city")}</span>
+                  {cityPicker}
+                </div>
               )}
-            </div>
-          </MobileMenu>
+              <div className="mt-2 flex flex-col gap-1">
+                <span className="text-label text-ink-muted">{t(locale, "language.switch")}</span>
+                <LanguageMenu current={locale} label={t(locale, "language.switch")} block />
+              </div>
+              <div className="mt-auto flex flex-col gap-2 pt-6">
+                {user ? (
+                  auth(false)
+                ) : (
+                  <>
+                    <Link
+                      href="/signup"
+                      className="flex h-12 items-center justify-center rounded-chip bg-ink font-semibold text-surface no-underline hover:text-surface"
+                    >
+                      {t(locale, "signup")}
+                    </Link>
+                    <Link
+                      href="/login"
+                      className="flex h-12 items-center justify-center rounded-chip border border-line-input font-semibold text-ink no-underline"
+                    >
+                      {t(locale, "login")}
+                    </Link>
+                  </>
+                )}
+              </div>
+            </MobileMenu>
+          </div>
         </div>
-      </div>
-    </HeaderFrame>
+      </HeaderFrame>
+      {passwordPrompt && user?.password_prompt && (
+        <div className="page relative z-10 py-4">
+          <PasswordPrompt locale={locale} />
+        </div>
+      )}
+    </>
   );
 }

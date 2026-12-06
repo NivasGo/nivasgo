@@ -9,6 +9,7 @@ import {
   startTotpAction,
   verifyTotpAction,
 } from "@/app/account/actions";
+import { submitWhenComplete } from "@/components/auth/fields";
 
 const input =
   "h-11 w-full max-w-[13.75rem] rounded-control border border-line-input px-3 text-body tracking-[0.2em]";
@@ -30,9 +31,11 @@ function CodeInput(props: {
       autoComplete="one-time-code"
       maxLength={props.recovery ? 20 : 6}
       value={props.value}
-      onChange={(e) =>
-        props.onChange(props.recovery ? e.target.value : e.target.value.replace(/\D/g, ""))
-      }
+      onChange={(e) => {
+        const v = props.recovery ? e.target.value : e.target.value.replace(/\D/g, "");
+        props.onChange(v);
+        if (!props.recovery && v !== props.value) submitWhenComplete(e.currentTarget, v);
+      }}
       aria-label={t(props.locale, "login.code")}
     />
   );

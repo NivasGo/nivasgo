@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2284 to review
+## UI strings (packages/i18n/src/te.ts): 2319 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -892,7 +892,6 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `request.loginTitle` | Log in to schedule a visit or request to book | సందర్శన షెడ్యూల్ చేయడానికి లేదా బుక్ చేయడానికి లాగిన్ అవ్వండి | |
 | `request.openLimit` | You can have up to {limit} open requests ({open} open now). | మీకు గరిష్టంగా {limit} ఓపెన్ అభ్యర్థనలు ఉండవచ్చు (ఇప్పుడు {open}). | |
 | `request.yourName` | Your name (shared with the owner only when you send a request) | మీ పేరు (అభ్యర్థన పంపినప్పుడు మాత్రమే యజమానికి కనిపిస్తుంది) | |
-| `request.sent` | Request sent. We'll let you know when the owner replies. | అభ్యర్థన పంపబడింది. యజమాని స్పందించినప్పుడు తెలియజేస్తాం. | |
 | `listing.noPaymentNow` | No payment now. Pay the {amount} booking amount only after the owner accepts. | ఇప్పుడు చెల్లింపు లేదు. యజమాని అంగీకరించిన తర్వాతే {amount} బుకింగ్ మొత్తం చెల్లించండి. | |
 | `visit.pickDay` | Pick a day | రోజు ఎంచుకోండి | |
 | `visit.hours` | Owner's visiting hours | యజమాని సందర్శన సమయాలు | |
@@ -1758,7 +1757,6 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `guest.details` | Your details | మీ వివరాలు | |
 | `guest.detailsHelp` | We'll send a code to your mobile to confirm it's you. No password needed. | మీరేనని నిర్ధారించడానికి మీ మొబైల్‌కు కోడ్ పంపుతాము. పాస్‌వర్డ్ అవసరం లేదు. | |
 | `guest.sentTitle` | Request sent | అభ్యర్థన పంపబడింది | |
-| `guest.saved` | Your requests are saved to {phone}. Log in with this number any time to track them. | మీ అభ్యర్థనలు {phone}కి సేవ్ అయ్యాయి. వాటిని చూడటానికి ఎప్పుడైనా ఈ నంబర్‌తో లాగిన్ అవ్వండి. | |
 | `email.verifyTitle` | Verify your email | మీ ఇమెయిల్‌ను ధృవీకరించండి | |
 | `email.verifyExplain` | Press Verify to confirm this email for your NivasGo account. | మీ NivasGo ఖాతా కోసం ఈ ఇమెయిల్‌ను నిర్ధారించడానికి ధృవీకరించండి నొక్కండి. | |
 | `email.verified` | Your email is verified. | మీ ఇమెయిల్ ధృవీకరించబడింది. | |
@@ -1797,11 +1795,48 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `password.linkSent` | If there's an account, we've sent a link. It works once, for 30 minutes. | ఖాతా ఉంటే, లింక్ పంపాము. ఇది ఒక్కసారి, 30 నిమిషాలు పనిచేస్తుంది. | |
 | `password.resetDone` | Your password is reset. Other devices were logged out. | మీ పాస్‌వర్డ్ రీసెట్ అయింది. ఇతర పరికరాల నుండి లాగ్ అవుట్ చేయబడింది. | |
 | `password.orMobile` | Or log in with a code to your mobile: | లేదా మీ మొబైల్‌కు కోడ్‌తో లాగిన్ అవ్వండి: | |
-| `password.setHelp` | Set a password to log in with your email. You can always log in with a code to your mobile. | మీ ఇమెయిల్‌తో లాగిన్ అవ్వడానికి పాస్‌వర్డ్ సెట్ చేయండి. మీ మొబైల్‌కు కోడ్‌తో ఎప్పుడైనా లాగిన్ అవ్వవచ్చు. | |
+| `password.setHelp` | Set a password to log in with your mobile number (or email) without waiting for a code. You can always log in with a code to your mobile. | కోడ్ కోసం ఎదురుచూడకుండా మీ మొబైల్ నంబర్ (లేదా ఇమెయిల్)తో లాగిన్ అవ్వడానికి పాస్‌వర్డ్ సెట్ చేయండి. మీ మొబైల్‌కు కోడ్‌తో ఎప్పుడైనా లాగిన్ అవ్వవచ్చు. | |
 | `password.changeHelp` | Changing it logs out your other devices. We'll tell you by email and SMS. | దీన్ని మారిస్తే మీ ఇతర పరికరాల నుండి లాగ్ అవుట్ అవుతుంది. ఇమెయిల్ మరియు SMS ద్వారా తెలియజేస్తాము. | |
 | `password.saved` | Password saved. Other devices were logged out. | పాస్‌వర్డ్ సేవ్ అయింది. ఇతర పరికరాల నుండి లాగ్ అవుట్ చేయబడింది. | |
 | `password.useCode` | Use a code to my mobile instead | బదులుగా నా మొబైల్‌కు కోడ్ వాడండి | |
 | `password.useCurrent` | Use my current password instead | బదులుగా నా ప్రస్తుత పాస్‌వర్డ్ వాడండి | |
+| `login.mobilePasswordIncorrect` | Mobile number or password is incorrect | మొబైల్ నంబర్ లేదా పాస్‌వర్డ్ తప్పు | |
+| `login.useCode` | Use a code instead | బదులుగా కోడ్ వాడండి | |
+| `login.usePassword` | Use my password instead | బదులుగా నా పాస్‌వర్డ్ వాడండి | |
+| `login.noPasswordYet` | New here, or no password yet? Use a code instead. | ఇక్కడ కొత్తా, లేదా ఇంకా పాస్‌వర్డ్ లేదా? బదులుగా కోడ్ వాడండి. | |
+| `password.forgotMobileHelp` | Enter your mobile number. If there's an account, we'll send a code to reset your password. | మీ మొబైల్ నంబర్ నమోదు చేయండి. ఖాతా ఉంటే, మీ పాస్‌వర్డ్ రీసెట్ చేయడానికి కోడ్ పంపుతాం. | |
+| `password.resetCodeHelp` | Enter the code we sent to {phone} and choose a new password. Other devices will be logged out. | {phone}కి పంపిన కోడ్ నమోదు చేసి కొత్త పాస్‌వర్డ్ ఎంచుకోండి. ఇతర పరికరాల నుండి లాగ్ అవుట్ అవుతుంది. | |
+| `signup.passwordOptional` | Password (optional) | పాస్‌వర్డ్ (ఐచ్ఛికం) | |
+| `signup.passwordHelpTenant` | Set one to log in with your mobile and password next time, without waiting for a code. You can skip it. | తదుపరిసారి కోడ్ కోసం ఎదురుచూడకుండా మీ మొబైల్, పాస్‌వర్డ్‌తో లాగిన్ అవ్వడానికి ఒకటి పెట్టుకోండి. దీన్ని వదిలేయవచ్చు. | |
+| `signup.passwordHelpOwner` | You'll log in with your mobile (or email) and this password. | మీ మొబైల్ (లేదా ఇమెయిల్), ఈ పాస్‌వర్డ్‌తో లాగిన్ అవుతారు. | |
+| `prompt.password.title` | Set a password to log in faster | వేగంగా లాగిన్ అవ్వడానికి పాస్‌వర్డ్ పెట్టుకోండి | |
+| `prompt.password.text` | Next time, log in with your mobile number and password. No waiting for a code. | తదుపరిసారి మీ మొబైల్ నంబర్, పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి. కోడ్ కోసం ఎదురుచూడక్కర్లేదు. | |
+| `prompt.password.notNow` | Not now | ఇప్పుడు కాదు | |
+| `prompt.password.saved` | Password set. Next time, log in with your mobile number and password. | పాస్‌వర్డ్ పెట్టారు. తదుపరిసారి మీ మొబైల్ నంబర్, పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి. | |
+| `sent.replyWithin` | The owner usually replies within {hours} hours (by {when}). | యజమాని సాధారణంగా {hours} గంటల్లో ({when} లోపు) జవాబిస్తారు. | |
+| `sent.next` | What happens next | తర్వాత ఏమి జరుగుతుంది | |
+| `sent.book.step1` | The owner accepts or declines. We'll tell you by SMS. | యజమాని అంగీకరిస్తారు లేదా తిరస్కరిస్తారు. SMS ద్వారా తెలియజేస్తాం. | |
+| `sent.book.step2` | If they accept, your bed is held: pay the {amount} booking amount within {hours} hours. | వారు అంగీకరిస్తే మీ బెడ్ ఉంచబడుతుంది: {hours} గంటల్లో {amount} బుకింగ్ మొత్తం చెల్లించండి. | |
+| `sent.book.step3` | Move in on {date}: ID check and consent at the property. | {date}న చేరిక: ప్రాపర్టీ వద్ద ID తనిఖీ, సమ్మతి. | |
+| `sent.visit.step1` | The owner confirms the time or suggests another. We'll tell you by SMS. | యజమాని సమయాన్ని నిర్ధారిస్తారు లేదా మరో సమయం సూచిస్తారు. SMS ద్వారా తెలియజేస్తాం. | |
+| `sent.visit.step2` | Once it's confirmed, the exact address and phone number appear here. | నిర్ధారించిన తర్వాత, ఖచ్చితమైన చిరునామా, ఫోన్ నంబర్ ఇక్కడ కనిపిస్తాయి. | |
+| `sent.visit.step3` | Visit on {when}. | {when}న సందర్శన. | |
+| `sent.room` | Room | గది | |
+| `sent.visit` | Visit | సందర్శన | |
+| `sent.amountIfAccepted` | {amount}, only after the owner accepts | {amount}, యజమాని అంగీకరించిన తర్వాతే | |
+| `sent.setPasswordSaved` | Password set. Next time, log in with your mobile number and password. | పాస్‌వర్డ్ పెట్టారు. తదుపరిసారి మీ మొబైల్ నంబర్, పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి. | |
+| `guest.emailRequired` | Email address (required) | ఇమెయిల్ చిరునామా (తప్పనిసరి) | |
+| `guest.setPasswordTitle` | Set a password to track this request | ఈ అభ్యర్థనను ట్రాక్ చేయడానికి పాస్‌వర్డ్ పెట్టుకోండి | |
+| `guest.setPasswordText` | Then log in with {phone} and your password any time to see replies. | తర్వాత జవాబులు చూడటానికి ఎప్పుడైనా {phone}, మీ పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి. | |
+| `admin.nav.smsUsage` | SMS sent | పంపిన SMSలు | |
+| `admin.sms.title` | SMS sent per day | రోజువారీ పంపిన SMSలు | |
+| `admin.sms.help` | Each SMS costs {price}. Logging in with a password sends none; codes are for sign-up, resets and as a fallback. | ఒక్కో SMSకి {price} ఖర్చు. పాస్‌వర్డ్‌తో లాగిన్ అయితే ఏదీ పంపదు; కోడ్‌లు సైన్ అప్, రీసెట్, ప్రత్యామ్నాయం కోసం మాత్రమే. | |
+| `admin.sms.total` | {count} SMS in the last {days} days · {cost} | గత {days} రోజుల్లో {count} SMSలు · {cost} | |
+| `admin.sms.message` | Message | సందేశం | |
+| `admin.sms.count` | SMS | SMSలు | |
+| `admin.sms.cost` | Cost | ఖర్చు | |
+| `admin.sms.day` | {day}: {count} SMS · {cost} | {day}: {count} SMSలు · {cost} | |
+| `admin.sms.none` | No SMS sent in the last {days} days. | గత {days} రోజుల్లో SMSలు పంపలేదు. | |
 | `signup.checkEmail` | Check your email | మీ ఇమెయిల్ చూడండి | |
 | `signup.checkEmailText` | We've sent a message to {email}. Open it to verify your email. | {email}కి సందేశం పంపాము. మీ ఇమెయిల్‌ను ధృవీకరించడానికి దాన్ని తెరవండి. | |
 | `signup.continue` | Continue | కొనసాగండి | |

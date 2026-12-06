@@ -44,7 +44,7 @@ export default function SignupScreen() {
     phone.length === 10 &&
     terms &&
     (mode === "tenant" || !!email.trim()) &&
-    (!email.trim() || !!password);
+    ((mode === "tenant" && !email.trim()) || !!password);
 
   async function send() {
     setBusy(true);
@@ -66,7 +66,7 @@ export default function SignupScreen() {
       profile: {
         name: name.trim(),
         email: email.trim() || undefined,
-        password: email.trim() ? password : undefined,
+        password: password || undefined,
       },
     });
     setBusy(false);
@@ -114,9 +114,13 @@ export default function SignupScreen() {
           label={mode === "owner" ? "auth.emailLabel" : "signup.emailOptional"}
           editable={!sent}
         />
-        {(mode === "owner" || !!email.trim()) && (
-          <PasswordInput value={password} onChange={setPassword} isNew />
-        )}
+        {/* One code proves the mobile; the password is how they log in from then on. */}
+        <PasswordInput
+          value={password}
+          onChange={setPassword}
+          isNew
+          label={mode === "owner" || email.trim() ? "password" : "signup.passwordOptional"}
+        />
         {mode === "owner" && (
           <Txt size="small" tone="muted">
             {tr("signup.ownerEmailHelp")}

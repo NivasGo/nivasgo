@@ -25,17 +25,22 @@ export async function loginWithOtp(
   options: { keepUrl?: boolean; name?: string } = {},
 ): Promise<void> {
   if (!options.keepUrl) await page.goto(`${baseUrl}/login`);
+  await page.getByLabel(en("login.phone")).waitFor();
+  // The web's Mobile tab opens on mobile + password; a code is "Use a code instead" (ADR 0022).
+  const useCode = page.getByRole("button", { name: en("login.useCode") });
+  if (baseUrl !== ADMIN_URL && (await useCode.isVisible())) await useCode.click();
   const since = new Date();
   await page.getByLabel(en("login.phone")).fill(phone.replace(/^\+91/, ""));
   await page.getByRole("button", { name: en("login.sendOtp") }).click();
   const code = await otpFromMailpit(phone, since);
-  await page.getByLabel(en("login.code")).fill(code);
   if (baseUrl === ADMIN_URL) {
+    // The admin form sends itself on the sixth digit only once its terms box is ticked.
+    await page.getByLabel(en("login.code")).fill(code);
     await page.getByLabel(en("login.acceptTerms")).check();
     await page.getByRole("button", { name: en("login.verify"), exact: true }).click();
     return;
   }
-  await page.getByRole("button", { name: en("login.verify"), exact: true }).click();
+  await page.getByLabel(en("login.code")).fill(code); // the sixth digit sends the form
   const finish = page.getByRole("heading", { name: en("finish.title") });
   const terms = page.getByLabel(en("login.acceptTerms"));
   // The terms box of the *code* form (an existing account that has not accepted the current terms). The
@@ -130,4 +135,20 @@ export function screenshot(
         quality: 70,
         ...rest,
       });
+}
+
+/** Mobile + password on the web's Mobile tab (no code, no SMS). */
+export async function loginWithPassword(
+  page: Page,
+  baseUrl: string,
+  phone: string,
+  password: string,
+): Promise<void> {
+  await page.goto(`${baseUrl}/login`, { waitUntil: "networkidle" });
+  await page.getByLabel(en("login.phone")).fill(phone.replace(/^\+91/, ""));
+  await page.getByLabel(en("password"), { exact: true }).fill(password);
+  await page
+    .locator("main form")
+    .getByRole("button", { name: en("login"), exact: true })
+    .click();
 }

@@ -24,14 +24,16 @@ type Outcome = Failure | { finish: Finish } | null;
 const isFailure = (r: Outcome): r is Failure => !!r && "code" in r;
 
 /**
- * Log in: "Mobile | Email". Mobile: a 6-digit code ("We've sent a code"); a number with no account goes
- * on to "Finish creating your account". Email: email + password ("Email or password is incorrect" for
- * anything wrong); "Forgot password?" opens the reset page on the web.
+ * Log in: "Mobile | Email" (docs/adr/0022, amended 2026-12-05). Mobile: mobile + password, which sends no
+ * SMS; "Use a code instead" sends a 6-digit code, and a number with no account goes on to "Finish
+ * creating your account". Email: email + password. Anything wrong is "Mobile number (Email) or password
+ * is incorrect"; "Forgot password?" opens the reset page on the web (a code to the mobile, or a link).
  */
 export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
   const { locale, tr } = useLocale();
   const session = useSession();
   const [channel, setChannel] = useState<"phone" | "email">("phone");
+  const [withCode, setWithCode] = useState(false);
   const [step, setStep] = useState<"id" | "code">("id");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -52,7 +54,11 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
     setBusy(false);
     if (isFailure(r)) {
       if (r.code === "terms_not_accepted") setAskTerms(true);
-      setError(errorMessage(locale, r.code, r.retryAfter));
+      setError(
+        channel === "phone" && r.code === "login_failed"
+          ? tr("login.mobilePasswordIncorrect")
+          : errorMessage(locale, r.code, r.retryAfter),
+      );
     } else onOk?.(r);
   }
 
@@ -60,7 +66,16 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
 
   return (
     <View style={{ gap: 12 }}>
-      {step === "id" && <ChannelChoice value={channel} onChange={setChannel} />}
+      {step === "id" && (
+        <ChannelChoice
+          value={channel}
+          onChange={(c) => {
+            setChannel(c);
+            setWithCode(false);
+            setError(null);
+          }}
+        />
+      )}
       {channel === "email" ? (
         <>
           <EmailInput value={email} onChange={setEmail} />
@@ -68,15 +83,41 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
           <Button
             label={tr("login")}
             disabled={busy || !email.trim() || !password}
-            onPress={() => run(() => session.passwordLogin(email, password))}
+            onPress={() => run(() => session.passwordLogin({ email }, password))}
           />
           <Pressable
             style={{ minHeight: 44, justifyContent: "center" }}
             accessibilityRole="link"
-            onPress={() => void Linking.openURL(`${WEB_URL}/forgot-password`)}
+            onPress={() => void Linking.openURL(`${WEB_URL}/forgot-password?via=email`)}
           >
             <Txt style={{ color: color.ink }}>{tr("password.forgot")}</Txt>
           </Pressable>
+        </>
+      ) : !withCode ? (
+        <>
+          <MobileInput value={phone} onChange={setPhone} />
+          <PasswordInput value={password} onChange={setPassword} />
+          <Button
+            label={tr("login")}
+            disabled={busy || phone.length !== 10 || !password}
+            onPress={() => run(() => session.passwordLogin({ phone: e164 }, password))}
+          />
+          <Pressable
+            style={{ minHeight: 44, justifyContent: "center", alignSelf: "flex-end" }}
+            accessibilityRole="link"
+            onPress={() => void Linking.openURL(`${WEB_URL}/forgot-password?via=mobile`)}
+          >
+            <Txt style={{ color: color.ink }}>{tr("password.forgot")}</Txt>
+          </Pressable>
+          <Txt size="small" tone="muted">
+            {tr("login.noPasswordYet")}
+          </Txt>
+          <Button
+            label={tr("login.useCode")}
+            kind="secondary"
+            testID="use-code"
+            onPress={() => (setWithCode(true), setError(null))}
+          />
         </>
       ) : step === "id" ? (
         <>
@@ -186,7 +227,7 @@ function FinishAccountView({
       token,
       name: name.trim(),
       email: email.trim() || undefined,
-      password: email.trim() ? password : undefined,
+      password: password || undefined,
       acceptTerms: terms,
       language: locale,
     });
@@ -214,7 +255,12 @@ function FinishAccountView({
         onChange={setEmail}
         label={owner ? "auth.emailLabel" : "signup.emailOptional"}
       />
-      {(owner || !!email.trim()) && <PasswordInput value={password} onChange={setPassword} isNew />}
+      <PasswordInput
+        value={password}
+        onChange={setPassword}
+        isNew
+        label={owner || email.trim() ? "password" : "signup.passwordOptional"}
+      />
       <TermsSwitch value={terms} onChange={setTerms} />
       <Button
         label={tr("finish.submit")}

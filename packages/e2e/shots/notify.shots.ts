@@ -146,13 +146,14 @@ test("guest visit request: owner told at once", async ({ browser }) => {
   const phone = randomPhone();
   await guest.getByLabel(en("signup.name")).fill("Lakshmi QA");
   await guest.getByLabel(en("login.phone")).fill(phone.replace(/^\+91/, ""));
-  await guest.getByLabel(en("auth.emailLabel")).fill(`qa${Date.now()}@example.com`);
+  await guest.getByLabel(en("guest.emailRequired")).fill(`qa${Date.now()}@example.com`);
   await guest.getByLabel(en("login.acceptTerms")).check();
   const since = new Date();
   await guest.getByRole("button", { name: en("login.sendOtp") }).click();
-  await guest.getByLabel(en("login.code")).fill(await otpFromMailpit(phone, since));
+  const code = await otpFromMailpit(phone, since);
   const requested = new Date();
-  await guest.getByRole("button", { name: /^Schedule visit · / }).click();
+  await guest.getByLabel(en("login.code")).fill(code); // the sixth digit sends the request
+  await guest.waitForURL(/\/bookings\?sent=1/);
   await guest.waitForLoadState("networkidle");
   await shot(guest, "guest-visit-sent");
   await showInbox(

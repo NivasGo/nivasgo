@@ -17,6 +17,11 @@ before 2026-12-03, counts as approved as it stands. Reworking one of them needs 
 | Admin Pricing rules: list by status, rule editor (who, plans, effect, when, limits, note), What changes preview, Activate / End | admin | As above; `docs/qa/2026-12-05-batch/pricing-rule*.png` | Srini (request 2026-12-05) | 2026-12-05 |
 | Admin Price check: pick an owner, plan, billing and date; every rule with why it does or doesn't apply, price, GST and total | admin | As above; `docs/qa/2026-12-05-batch/pricing-check*.png` | Srini (request 2026-12-05) | 2026-12-05 |
 | Owner Plan & billing: your plan and price, no-charge period end, next bill, change plan (monthly / annual, promo code), how you pay, GST invoices (PDF, pay) | owner | Follows the owner console screens (Payments, Reports) and tokens; `docs/qa/2026-12-05-batch/billing-*.png` | Srini (request 2026-12-05) | 2026-12-05 |
+| Log in, Mobile tab: mobile + password, "Forgot password?", "Use a code instead" (code form as before); sign-up and "Finish creating your account" always offer a password (owners must, tenants optional) | web, owner, app | Follows the existing log-in and sign-up screens and tokens; screenshots `docs/qa/2026-12-05-batch/pw-*.png` | Srini (request 2026-12-05) | 2026-12-05 |
+| Forgot password, Mobile tab: mobile → reset code + new password (Email tab: link, as before) | web | Same layout as the existing forgot/reset pages; `docs/qa/2026-12-05-batch/pw-forgot-*.png` | Srini (request 2026-12-05) | 2026-12-05 |
+| "Set a password to log in faster" banner (Set password · Not now, asked again after 7 days) | web, owner | A card in the existing style under the header / at the top of the owner console; `docs/qa/2026-12-05-batch/pw-prompt-*.png` | Srini (request 2026-12-05) | 2026-12-05 |
+| Guest confirmation: "Set a password to track this request" | web | Added to the existing "Request sent" card; `docs/qa/2026-12-05-batch/pw-guest-*.png` | Srini (request 2026-12-05) | 2026-12-05 |
+| Admin "SMS sent per day": total, per day per message, cost at ₹0.25 | admin | Existing admin card and table styles; `docs/qa/2026-12-05-batch/pw-admin-sms-*.png` | Srini (request 2026-12-05) | 2026-12-05 |
 
 ## Needs design
 

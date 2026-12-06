@@ -33,7 +33,7 @@ const istDay = (iso: string) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date(iso));
 
 // Schedule visit / Request to book (docs/design/screens/tenant/Request.dc.html). Not logged in: "Log in"
-// or "Continue as guest" (name, mobile, email; the mobile's code on this screen; no session kept).
+// or "Continue as guest" (name, mobile, email; the mobile's code on this screen; then signed in).
 export default function RequestScreen() {
   const {
     slug,
@@ -73,21 +73,6 @@ export default function RequestScreen() {
     terms: false,
     sent: false,
   });
-  const [guestDone, setGuestDone] = useState<string | null>(null);
-
-  if (guestDone) {
-    return (
-      <SafeAreaView style={s.screen}>
-        <View style={s.pad} accessibilityLiveRegion="polite">
-          <Txt weight="bold" size="h3" accessibilityRole="header">
-            {tr("guest.sentTitle")}
-          </Txt>
-          <Txt>{tr("guest.saved", { phone: `+91 XXXXX X${guestDone}` })}</Txt>
-          <Button label={tr("login")} onPress={() => router.replace("/login")} />
-        </View>
-      </SafeAreaView>
-    );
-  }
   if (!user && !asGuest) {
     return (
       <SafeAreaView style={s.screen}>
@@ -123,7 +108,7 @@ export default function RequestScreen() {
 
   const done = () => router.replace("/bookings");
 
-  /** Guest: first the code to the mobile, then verify + send the request (session ended at once). */
+  /** Guest: first the code to the mobile, then verify + send the request (and stay signed in). */
   const submitAsGuest = async (request: { visit: VisitIn } | { booking: BookingIn }) => {
     if (g.name.trim().length < 2 || g.phone.length !== 10 || !g.email.trim()) {
       return setError(errorMessage(locale, "validation_failed"));
@@ -156,7 +141,7 @@ export default function RequestScreen() {
     );
     setBusy(false);
     if (r) setError(errorMessage(locale, r.code));
-    else setGuestDone(g.phone.slice(-4));
+    else done(); // signed in now: Bookings & visits shows the request
   };
 
   const submit = async () => {

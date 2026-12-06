@@ -24,7 +24,6 @@ test("admin: OTP + TOTP enrolment -> dashboard; Strict cookies never reach the w
   expect(secret).toMatch(/^[A-Z2-7]{16,}=*$/);
 
   await page.getByLabel(en("login.code")).fill(await generate({ secret }));
-  await page.getByRole("button", { name: en("mfa.confirm") }).click();
   await expect(page.getByTestId("recovery-codes").locator("li")).toHaveCount(10);
   await page.getByRole("button", { name: en("mfa.continue") }).click();
 

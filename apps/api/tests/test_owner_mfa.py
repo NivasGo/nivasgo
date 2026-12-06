@@ -112,10 +112,7 @@ def test_owner_is_told_about_a_new_device_but_not_a_known_one(client, db, world)
     login(client, db, owner["phone"], DEVICE_A)  # same device
     assert notices(db, owner["id"]) == []
     login(client, db, owner["phone"], DEVICE_B, "mobile")
-    assert notices(db, owner["id"]) == ["sms_dlt"]  # SMS -> WhatsApp -> email chain
-    fallbacks = db.execute("""SELECT fallback_channels::text[] FROM notifications_outbox
-                              WHERE event_key = 'account.new_device'""").fetchone()[0]
-    assert fallbacks == ["whatsapp", "email_ses"]
+    assert notices(db, owner["id"]) == ["email_ses"]  # a verified email: no SMS (2026-12-05, SMS cost)
     assert db.execute("SELECT count(*) FROM audit_log WHERE action = 'auth.new_device'").fetchone()[0] == 1
     stored = [r[0] for r in db.execute("SELECT device_hash FROM known_devices WHERE user_id = %s",
                                        (owner["id"],)).fetchall()]

@@ -29,7 +29,6 @@ test("owner: add an authenticator, log in on a new device, verify, remove it", a
   await expect(box.getByAltText(en("account.mfa.qrAlt"))).toBeVisible();
   const secret = (await box.locator("code").innerText()).replace(/\s/g, "");
   await box.getByLabel(en("login.code")).fill(await generate({ secret }));
-  await box.getByRole("button", { name: en("mfa.confirm") }).click();
   await expect(box.getByTestId("recovery-codes").locator("li")).toHaveCount(10);
   await box.getByRole("button", { name: en("mfa.continue") }).click();
   await expect(box.getByText(en("account.mfa.on"))).toBeVisible();
@@ -45,15 +44,19 @@ test("owner: add an authenticator, log in on a new device, verify, remove it", a
   await other.goto(`${WEB_URL}/owner`);
   await expect(other).toHaveURL(/\/owner\/verify/);
   await expect(other.getByText(en("owner.verify.help"))).toBeVisible();
-  expect(await messageFromMailpit(`account.new_device to ${OWNER}`, since)).toBeTruthy();
+  // The owner has a verified email, so the notice is an email, not an SMS (ADR 0022, 2026-12-05).
+  // Its subject is in the owner's language (this seed owner's is Telugu).
+  const notice = await Promise.any([
+    messageFromMailpit("NivasGo: new device logged in", since),
+    messageFromMailpit("NivasGo: కొత్త పరికరం నుండి లాగిన్", since),
+  ]);
+  expect(notice).toBeTruthy();
 
   await other.getByLabel(en("login.code")).fill("000000");
-  await other.getByRole("button", { name: en("login.verify"), exact: true }).click();
   await expect(other.locator("form [role=alert]")).toHaveText(en("error.totp_invalid"));
   // A fresh 30-second step: the code used to confirm enrolment cannot be replayed.
   await other.waitForTimeout(31_000 - (Date.now() % 30_000));
   await other.getByLabel(en("login.code")).fill(await generate({ secret }));
-  await other.getByRole("button", { name: en("login.verify"), exact: true }).click();
   await expect(other).toHaveURL(`${WEB_URL}/owner`);
   await expect(other.getByRole("navigation", { name: en("oc.menu") })).toBeVisible();
 
@@ -63,7 +66,6 @@ test("owner: add an authenticator, log in on a new device, verify, remove it", a
   await box2.getByRole("button", { name: en("account.mfa.remove") }).click();
   await other.waitForTimeout(31_000 - (Date.now() % 30_000));
   await box2.getByLabel(en("login.code")).fill(await generate({ secret }));
-  await box2.getByRole("button", { name: en("account.mfa.remove") }).click();
   await expect(box2.getByRole("button", { name: en("account.mfa.add") })).toBeVisible();
 
   await first.close();
