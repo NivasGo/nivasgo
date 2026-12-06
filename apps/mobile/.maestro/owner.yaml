@@ -106,3 +106,31 @@ env:
     visible: Payment recorded\. Receipt created\.
     timeout: 30000
 - takeScreenshot: ${output.shot}-owner-5-rent-recorded
+
+# Tasks (docs/adr/0032 §3): open them from More, see a starter task, add one for the team.
+- tapOn:
+    id: tab-owner-more
+- extendedWaitUntil:
+    visible: Tasks
+    timeout: 30000
+- tapOn: Tasks
+- extendedWaitUntil:
+    visible: Confirm beds today
+    timeout: 30000
+- takeScreenshot: ${output.shot}-owner-6-tasks
+- tapOn:
+    id: tasks-add
+- extendedWaitUntil:
+    visible: New task
+    timeout: 30000
+- tapOn:
+    id: task-title
+- inputText: Fix the geyser on floor 2
+- hideKeyboard
+- takeScreenshot: ${output.shot}-owner-7-add-task
+- tapOn:
+    id: task-save
+- extendedWaitUntil:
+    visible: Fix the geyser on floor 2
+    timeout: 30000
+- takeScreenshot: ${output.shot}-owner-8-task-added

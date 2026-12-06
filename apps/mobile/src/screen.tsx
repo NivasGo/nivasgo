@@ -102,6 +102,7 @@ export function Field({
   maxLength,
   multiline,
   placeholder,
+  testID,
 }: {
   label: string;
   value: string;
@@ -111,6 +112,8 @@ export function Field({
   maxLength?: number;
   multiline?: boolean;
   placeholder?: string;
+  /** For device tests (Maestro). */
+  testID?: string;
 }) {
   const { locale } = useLocale();
   return (
@@ -120,6 +123,7 @@ export function Field({
       </Txt>
       <TextInput
         {...TEXT_SCALING}
+        testID={testID}
         accessibilityLabel={label}
         value={value}
         onChangeText={onChange}

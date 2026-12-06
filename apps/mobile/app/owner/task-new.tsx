@@ -77,6 +77,7 @@ export default function NewTask() {
         onChange={setTitle}
         maxLength={120}
         placeholder={tr("tasks.field.titleHint")}
+        testID="task-title"
       />
       <View style={{ gap: 8 }}>
         <Txt size="small" weight="medium" tone="secondary">
