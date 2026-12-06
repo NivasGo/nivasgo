@@ -4342,6 +4342,149 @@
         }
       }
     },
+    "/v1/stays/{stay_id}/settlement.pdf": {
+      "get": {
+        "tags": [
+          "stays"
+        ],
+        "summary": "Settlement Statement Pdf",
+        "description": "The final settlement after move-out: rent, deposit held, deductions with reasons, refund. Audited.",
+        "operationId": "settlement_statement_pdf",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "stay_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Stay Id"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "en",
+                "te"
+              ],
+              "type": "string",
+              "default": "en",
+              "title": "Language"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Move-out settlement statement (PDF)",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/ledger/payments": {
       "post": {
         "tags": [
@@ -40889,6 +41032,11 @@
             "type": "integer",
             "title": "Monthly Rent Paise"
           },
+          "deposit_paise": {
+            "type": "integer",
+            "title": "Deposit Paise",
+            "description": "The room's deposit (one month's rent unless the owner set one)"
+          },
           "beds": {
             "items": {
               "$ref": "#/components/schemas/MapBed"
@@ -40906,6 +41054,7 @@
           "ac",
           "attached_bath",
           "monthly_rent_paise",
+          "deposit_paise",
           "beds"
         ],
         "title": "MapRoom"
@@ -41522,6 +41671,100 @@
         },
         "type": "object",
         "title": "MoveOutIn"
+      },
+      "MoveOutSettlement": {
+        "properties": {
+          "move_out_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Move Out Date"
+          },
+          "rent_charged_paise": {
+            "type": "integer",
+            "title": "Rent Charged Paise",
+            "description": "All rent charged for the stay"
+          },
+          "rent_paid_paise": {
+            "type": "integer",
+            "title": "Rent Paid Paise",
+            "description": "Payments and waivers (adjustments), booking amount included"
+          },
+          "pending_rent_paise": {
+            "type": "integer",
+            "title": "Pending Rent Paise",
+            "description": "Rent charged and not paid or waived; never negative"
+          },
+          "rent_paid_ahead_paise": {
+            "type": "integer",
+            "title": "Rent Paid Ahead Paise",
+            "description": "Paid beyond the rent charged (e.g. a booking amount before any rent was billed); not refunded automatically"
+          },
+          "deposit_held_paise": {
+            "type": "integer",
+            "title": "Deposit Held Paise",
+            "description": "Deposit held at move-out (deposit received)"
+          },
+          "deductions": {
+            "items": {
+              "$ref": "#/components/schemas/SettlementDeduction"
+            },
+            "type": "array",
+            "title": "Deductions",
+            "description": "Each deduction with its reason"
+          },
+          "deducted_paise": {
+            "type": "integer",
+            "title": "Deducted Paise"
+          },
+          "refund_paise": {
+            "type": "integer",
+            "title": "Refund Paise"
+          },
+          "refund_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refund Method"
+          },
+          "refund_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refund Ref"
+          },
+          "balanced": {
+            "type": "boolean",
+            "title": "Balanced",
+            "description": "Deductions + refund = deposit held"
+          }
+        },
+        "type": "object",
+        "required": [
+          "move_out_date",
+          "rent_charged_paise",
+          "rent_paid_paise",
+          "pending_rent_paise",
+          "rent_paid_ahead_paise",
+          "deposit_held_paise",
+          "deductions",
+          "deducted_paise",
+          "refund_paise",
+          "refund_method",
+          "refund_ref",
+          "balanced"
+        ],
+        "title": "MoveOutSettlement",
+        "description": "The final settlement of a stay that has moved out, computed from the ledger (reversed entries left out)."
       },
       "MyPlan": {
         "properties": {
@@ -42719,6 +42962,18 @@
             "type": "string",
             "title": "Tenant First Name"
           },
+          "tenant_full_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tenant Full Name",
+            "description": "Bookings only, once accepted: the full name the tenant shared with the owner (pre-fills move-in)"
+          },
           "tenant_phone": {
             "anyOf": [
               {
@@ -42847,6 +43102,18 @@
             ],
             "title": "Rent Paise"
           },
+          "deposit_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Paise",
+            "description": "Bookings: the deposit agreed at request time (paise)"
+          },
           "booking_amount_paise": {
             "anyOf": [
               {
@@ -42959,6 +43226,7 @@
           "property_name",
           "property_slug",
           "tenant_first_name",
+          "tenant_full_name",
           "tenant_phone",
           "occupation",
           "employer_or_institute",
@@ -42970,6 +43238,7 @@
           "ac",
           "attached_bath",
           "rent_paise",
+          "deposit_paise",
           "booking_amount_paise",
           "move_in_date",
           "stay_months",
@@ -47678,6 +47947,17 @@
             },
             "type": "array",
             "title": "Id Documents"
+          },
+          "settlement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MoveOutSettlement"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "After move-out only: rent, deposit held, deductions with reasons and refund"
           }
         },
         "type": "object",
@@ -49191,6 +49471,24 @@
           "status"
         ],
         "title": "SesWebhookAck"
+      },
+      "SettlementDeduction": {
+        "properties": {
+          "amount_paise": {
+            "type": "integer",
+            "title": "Amount Paise"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amount_paise",
+          "reason"
+        ],
+        "title": "SettlementDeduction"
       },
       "ShortlistChange": {
         "properties": {

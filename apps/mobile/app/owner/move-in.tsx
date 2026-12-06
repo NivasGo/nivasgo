@@ -21,7 +21,11 @@ const MASKED = /^X{4}-X{4}-\d{4}$|^[A-Z0-9-]{4,20}$/;
  * consent code is checked live.
  */
 export default function MoveIn() {
-  const { bedId } = useLocalSearchParams<{ bedId: string }>();
+  // `deposit` (rupees): the room's deposit from the bed map, prefilled so a received deposit is never ₹0.
+  const { bedId, deposit: roomDeposit } = useLocalSearchParams<{
+    bedId: string;
+    deposit?: string;
+  }>();
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
   const { property } = useOwner();
@@ -39,7 +43,7 @@ export default function MoveIn() {
     employer: "",
     emergencyName: "",
     emergencyPhone: "",
-    deposit: "",
+    deposit: roomDeposit ?? "",
     paid: true,
     method: "upi" as (typeof METHODS)[number],
   });
@@ -86,7 +90,11 @@ export default function MoveIn() {
 
   const submit = async () => {
     const deposit = f.deposit ? rupeesToPaise(f.deposit) : 0;
-    if (deposit === null || !MASKED.test(f.idMasked.trim().toUpperCase()))
+    if (
+      deposit === null ||
+      (f.paid && !f.deposit) || // "Deposit received now" needs the amount received
+      !MASKED.test(f.idMasked.trim().toUpperCase())
+    )
       return setError(errorMessage(locale, "validation_failed"));
     setBusy(true);
     setError(null);

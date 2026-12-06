@@ -120,11 +120,8 @@ function Bottom({ locale, card, from = false }: { locale: Locale; card: Card; fr
               ? t(locale, "result.fromRent", { price: formatPaise(card.rent_from_paise) })
               : formatPaise(card.rent_from_paise)}
           </Txt>
-          {from
-            ? card.food_included
-              ? `, ${t(locale, "result.mealsIncluded")}`
-              : ""
-            : ` ${t(locale, "card.aMonth")}`}
+          {` ${t(locale, "card.aMonth")}`}
+          {from && card.food_included ? `, ${t(locale, "result.mealsIncluded")}` : ""}
         </Txt>
       )}
       <Txt size="small">

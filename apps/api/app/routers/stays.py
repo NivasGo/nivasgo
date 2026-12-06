@@ -5,9 +5,10 @@ from zoneinfo import ZoneInfo
 
 import psycopg
 from fastapi import APIRouter, Depends
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
-from app import consent, payments, requests
+from app import consent, payments, pdf, requests
 from app.auth import CurrentUser, audit, load_stay, require
 from app.db import get_conn
 from app.errors import ApiError
@@ -118,6 +119,55 @@ class Statement(BaseModel):
     stay: StaySummary
     entries: list[StatementEntry]
     balances: StayBalances
+
+
+class SettlementDeduction(BaseModel):
+    amount_paise: int
+    reason: str
+
+
+class MoveOutSettlement(BaseModel):
+    """The final settlement of a stay that has moved out, computed from the ledger (reversed entries left out)."""
+    move_out_date: date
+    rent_charged_paise: int = Field(description="All rent charged for the stay")
+    rent_paid_paise: int = Field(description="Payments and waivers (adjustments), booking amount included")
+    pending_rent_paise: int = Field(description="Rent charged and not paid or waived; never negative")
+    rent_paid_ahead_paise: int = Field(
+        description="Paid beyond the rent charged (e.g. a booking amount before any rent was billed); "
+                    "not refunded automatically")
+    deposit_held_paise: int = Field(description="Deposit held at move-out (deposit received)")
+    deductions: list[SettlementDeduction] = Field(description="Each deduction with its reason")
+    deducted_paise: int
+    refund_paise: int
+    refund_method: str | None
+    refund_ref: str | None
+    balanced: bool = Field(description="Deductions + refund = deposit held")
+
+
+def move_out_settlement(conn: psycopg.Connection, stay_id: UUID, move_out_date: date) -> dict:
+    """One place that adds up a moved-out stay (docs/design/MONEY-WORDS.md); screens and the PDF show these."""
+    sums = conn.execute(
+        """SELECT coalesce(sum(amount_paise) FILTER (WHERE entry_type = 'rent_due'), 0)::bigint AS charged,
+                  coalesce(sum(amount_paise) FILTER (WHERE entry_type IN ('payment', 'adjustment')), 0)::bigint
+                      AS paid,
+                  coalesce(sum(amount_paise) FILTER (WHERE entry_type = 'deposit_received'), 0)::bigint AS held,
+                  coalesce(sum(amount_paise) FILTER (WHERE entry_type = 'deposit_deduction'), 0)::bigint AS deducted,
+                  coalesce(sum(amount_paise) FILTER (WHERE entry_type = 'deposit_refund'), 0)::bigint AS refund
+           FROM ledger_effective WHERE stay_id = %s""", (stay_id,)).fetchone()
+    deductions = conn.execute(
+        """SELECT amount_paise, reason FROM ledger_effective
+           WHERE stay_id = %s AND entry_type = 'deposit_deduction' ORDER BY id""", (stay_id,)).fetchall()
+    refund = conn.execute(
+        """SELECT method, external_ref FROM ledger_effective
+           WHERE stay_id = %s AND entry_type = 'deposit_refund' ORDER BY id DESC LIMIT 1""", (stay_id,)).fetchone()
+    return {"move_out_date": move_out_date, "rent_charged_paise": sums["charged"], "rent_paid_paise": sums["paid"],
+            "pending_rent_paise": max(0, sums["charged"] - sums["paid"]),
+            "rent_paid_ahead_paise": max(0, sums["paid"] - sums["charged"]), "deposit_held_paise": sums["held"],
+            "deductions": [{"amount_paise": d["amount_paise"], "reason": d["reason"] or ""} for d in deductions],
+            "deducted_paise": sums["deducted"], "refund_paise": sums["refund"],
+            "refund_method": refund["method"] if refund else None,
+            "refund_ref": refund["external_ref"] if refund else None,
+            "balanced": sums["deducted"] + sums["refund"] == sums["held"]}
 
 
 @router.post("/stays/move-in", status_code=201, response_model=Stay)
@@ -262,3 +312,25 @@ def statement(stay_id: UUID, user: CurrentUser = Depends(require("ledger.read"))
     return {"stay": {k: stay[k] for k in ("id", "ref", "bed_id", "resident_id", "move_in_date", "move_out_date",
                                           "rent_paise", "deposit_paise")},
             "entries": entries, "balances": balances}
+
+
+@router.get("/stays/{stay_id}/settlement.pdf", response_class=Response,
+            responses={200: {"description": "Move-out settlement statement (PDF)",
+                             "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}}})
+def settlement_statement_pdf(stay_id: UUID, language: Literal["en", "te"] = "en",
+                             user: CurrentUser = Depends(require("ledger.read")),
+                             conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """The final settlement after move-out: rent, deposit held, deductions with reasons, refund. Audited."""
+    stay = load_stay(conn, user, stay_id)
+    if stay["move_out_date"] is None:
+        raise ApiError(409, "stay_open")
+    row = conn.execute(
+        """SELECT s.ref, s.move_in_date, res.full_name AS resident, p.name AS property, r.label AS room,
+                  b.label AS bed
+           FROM stays s JOIN residents res ON res.id = s.resident_id JOIN beds b ON b.id = s.bed_id
+           JOIN rooms r ON r.id = b.room_id JOIN properties p ON p.id = r.property_id WHERE s.id = %s""",
+        (stay_id,)).fetchone()
+    data = pdf.settlement_pdf(row | move_out_settlement(conn, stay_id, stay["move_out_date"]), language)
+    audit(conn, user.id, "document.settlement_download", "stay", str(stay_id), {"language": language})
+    return Response(data, media_type="application/pdf", headers={
+        "Content-Disposition": f'attachment; filename="settlement-{row["ref"]}.pdf"', "Cache-Control": "no-store"})

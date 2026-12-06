@@ -35,6 +35,7 @@ from app.pagination import Page, PageParams, decode_cursor, make_page, page_para
 from app.pdf_text import label
 from app.requests import fmt_paise, now_ist
 from app.routers import waitlist
+from app.routers.stays import MoveOutSettlement, move_out_settlement
 from app.security import ratelimit
 
 router = APIRouter(tags=["owner"])
@@ -493,6 +494,7 @@ class MapRoom(BaseModel):
     ac: bool
     attached_bath: bool
     monthly_rent_paise: int
+    deposit_paise: int = Field(description="The room's deposit (one month's rent unless the owner set one)")
     beds: list[MapBed]
 
 
@@ -520,7 +522,7 @@ def property_bed_map(property_id: UUID, user: CurrentUser = Depends(require("pro
         room = rooms.setdefault(r["room_id"], {
             "room_id": r["room_id"], "label": r["room_label"], "floor": r["floor"], "sharing": r["sharing"],
             "ac": r["ac"], "attached_bath": r["attached_bath"], "monthly_rent_paise": r["monthly_rent_paise"],
-            "beds": []})
+            "deposit_paise": r["deposit_paise"], "beds": []})
         counts[r["status"]] += 1
         room["beds"].append({
             "bed_id": r["bed_id"], "label": r["bed_label"], "status": r["status"],
@@ -605,6 +607,8 @@ class ResidentDetail(BaseModel):
     consent_version: str
     consent_at: datetime
     id_documents: list[IdDocument]
+    settlement: MoveOutSettlement | None = Field(
+        default=None, description="After move-out only: rent, deposit held, deductions with reasons and refund")
 
 
 @router.get("/stays/{stay_id}/resident", response_model=ResidentDetail)
@@ -623,7 +627,8 @@ def resident_detail(stay_id: UUID, user: CurrentUser = Depends(require("resident
                            WHERE resident_id = %s AND purpose = 'id_document' AND status IN ('uploaded', 'processed')
                            ORDER BY created_at DESC""", (row["resident_id"],)).fetchall()
     audit(conn, user.id, "resident.read", "resident", str(row["resident_id"]), {"stay_id": str(stay_id)})
-    return {"resident": row, "id_documents": docs,
+    settlement = move_out_settlement(conn, stay_id, row["move_out_date"]) if row["move_out_date"] else None
+    return {"resident": row, "id_documents": docs, "settlement": settlement,
             **{k: res[k] for k in ("gender", "id_masked", "permanent_address", "occupation", "employer_or_institute",
                                    "emergency_contact_name", "emergency_contact_phone", "consent_version",
                                    "consent_at")},

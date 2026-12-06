@@ -89,6 +89,7 @@ ERROR_CODES: dict[str, str] = {
     "future_move_in": "Future move-ins are bookings (not supported yet).",
     "gender_policy_mismatch": "The property's girls/boys policy does not allow this resident.",
     "stay_closed": "Stay already closed.",
+    "stay_open": "The resident has not moved out yet; the settlement exists only after move-out.",
     "deposit_mismatch": "Deductions + refund must equal the deposit held.",
     "payment_ref_conflict": "external_ref already used for a different payment.",
     "ledger_entry_not_found": "Ledger entry not found.",
