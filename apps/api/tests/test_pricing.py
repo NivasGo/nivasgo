@@ -417,3 +417,82 @@ def test_plan_features_and_limits_edited_by_admin_audited_and_shown_to_owners(cl
     # The database refuses an unknown feature key.
     with pytest.raises(Exception, match="check"):
         db.execute("UPDATE billing_plans SET features = '{teleport}' WHERE key = 'basic'")
+
+
+# --- area rules need every place inside the area; hypothetical owners in Price check ---------------------
+
+def test_an_area_rule_needs_all_of_an_owners_places_inside_it():
+    hyd, vja = uuid4(), uuid4()
+    two = facts(states=frozenset({"Telangana", "Andhra Pradesh"}), city_slugs=frozenset({H, V}),
+                locality_ids=frozenset({hyd, vja}),
+                places=(pricing.Place("Telangana", H, hyd), pricing.Place("Andhra Pradesh", V, vja)))
+    for r in (rule(name="city", city_slugs=[H]), rule(name="state", states=["Telangana"]),
+              rule(name="locality", locality_ids=[hyd])):
+        q = pricing.price(two, BASIC, "monthly", ON, [r])
+        assert q.price_paise == 19900
+        assert [s.code for s in q.steps if s.rule_name == r["name"]] == ["skip.not_all_places_in_area"]
+    # Both cities named: every place is inside the area, so it applies.
+    assert pricing.price(two, BASIC, "monthly", ON, [rule(city_slugs=[H, V])]).price_paise == 14900
+    # Two places in the same city: applies. No place inside: the plain reason.
+    one_city = facts(places=(pricing.Place("Telangana", H, hyd), pricing.Place("Telangana", H, uuid4())))
+    assert pricing.price(one_city, BASIC, "monthly", ON, [rule(city_slugs=[H])]).price_paise == 14900
+    q = pricing.price(one_city, BASIC, "monthly", ON, [rule(name="vja", city_slugs=[V])])
+    assert [s.code for s in q.steps if s.rule_name == "vja"] == ["skip.city"]
+
+
+def test_two_city_owner_price_check_preview_and_owner_page(client, db, world):
+    admin, owner = world["admin"], world["owner"]
+    hyd_rule = make_rule(client, admin, SEED["hyd_small"])
+    place(client, owner["h"])  # Hyderabad
+    op = str(world["operator_id"])
+    check = client.post("/v1/admin/pricing/check", headers=admin["h"],
+                        json={"operator_id": op, "plan_key": "basic"}).json()
+    assert check["price_paise"] == 14900
+    place(client, owner["h"], city="Vijayawada", locality="Benz Circle")  # now in two cities
+    check = client.post("/v1/admin/pricing/check", headers=admin["h"],
+                        json={"operator_id": op, "plan_key": "basic"}).json()
+    assert check["price_paise"] == 19900 and sorted(check["owner"]["city_slugs"]) == [H, V]
+    assert {s["rule_name"]: s["code"] for s in check["steps"] if s["rule_name"]} == {
+        "Hyderabad Small ₹149": "skip.not_all_places_in_area"}
+    assert option(my_plan(client, owner), "basic")["price_paise"] == 19900
+    draft = make_rule(client, admin, SEED["vja_free"], activate=False)
+    preview = client.get(f"/v1/admin/pricing/rules/{draft['id']}/preview", headers=admin["h"]).json()
+    assert preview["owners_matching"] == 0
+    assert client.get(f"/v1/admin/pricing/rules/{hyd_rule['id']}/preview",
+                      headers=admin["h"]).json()["owners_matching"] == 0
+
+
+def test_price_check_for_a_hypothetical_owner(client, db, world):
+    admin = world["admin"]
+    for body in SEED.values():
+        make_rule(client, admin, body)
+    benz = db.execute("SELECT id FROM localities WHERE city_slug = 'vijayawada' AND name = 'Benz Circle'").fetchone()[0]
+    hypo = {"state": "Andhra Pradesh", "city_slug": V, "locality_id": str(benz), "band": "small",
+            "property_type": "pg", "joined_on": "2027-01-10"}
+    r = client.post("/v1/admin/pricing/check", headers=admin["h"],
+                    json={"hypothetical": hypo, "plan_key": "standard", "on": "2027-02-01"})
+    assert r.status_code == 200, r.text
+    c = r.json()
+    assert c["owner"]["hypothetical"] and c["owner"]["operator_id"] is None and c["owner"]["beds"] is None
+    assert c["price_paise"] == 0 and c["free_until"] == "2027-04-09"
+    codes = {s["rule_name"]: s["code"] for s in c["steps"] if s["rule_name"]}
+    assert codes["Vijayawada first 3 months free"] == "winner" and codes["Hyderabad Small ₹149"] == "skip.plan"
+    # After the joining window: list price, IGST (Andhra Pradesh).
+    later = client.post("/v1/admin/pricing/check", headers=admin["h"],
+                        json={"hypothetical": hypo, "plan_key": "standard", "on": "2027-05-01"}).json()
+    assert later["price_paise"] == 39900 and later["gst_paise"] == 7182
+    # A Medium owner in Hyderabad (state only) during 2027 Q1: the Medium rule wins; a city rule skips.
+    med = client.post("/v1/admin/pricing/check", headers=admin["h"], json={
+        "hypothetical": {"state": "Telangana", "band": "medium", "joined_on": "2026-12-01"},
+        "plan_key": "basic", "on": "2027-02-01"}).json()
+    assert med["price_paise"] == 14900
+    assert {s["rule_name"]: s["code"] for s in med["steps"] if s["rule_name"]}["Hyderabad Small ₹149"] == "skip.city"
+    # Places must fit together; one owner, real or hypothetical.
+    bad = client.post("/v1/admin/pricing/check", headers=admin["h"],
+                      json={"hypothetical": hypo | {"state": "Telangana"}, "plan_key": "basic"})
+    assert bad.status_code == 422 and bad.json()["code"] == "price_check_place_mismatch"
+    both = {"hypothetical": hypo, "operator_id": str(world["operator_id"]), "plan_key": "basic"}
+    assert client.post("/v1/admin/pricing/check", headers=admin["h"], json=both).status_code == 422
+    assert client.post("/v1/admin/pricing/check", headers=admin["h"], json={"plan_key": "basic"}).status_code == 422
+    assert client.post("/v1/admin/pricing/check", headers=world["owner"]["h"],
+                       json={"hypothetical": hypo, "plan_key": "basic"}).status_code == 403

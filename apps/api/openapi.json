@@ -28703,7 +28703,7 @@
           "admin"
         ],
         "summary": "Price Check",
-        "description": "Price check, step by step: the owner's facts, every active rule and why it does or doesn't apply, the\nwinner, stackable rules, the price and GST.",
+        "description": "Price check, step by step: the owner's facts, every active rule and why it does or doesn't apply, the\nwinner, stackable rules, the price and GST. For a real owner (today's facts) or a hypothetical one (state,\ncity, locality, size category, place type, join date).",
         "operationId": "price_check",
         "security": [
           {
@@ -34618,6 +34618,74 @@
         ],
         "title": "HelpFeedbackOut"
       },
+      "HypotheticalOwner": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "State"
+          },
+          "city_slug": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City Slug"
+          },
+          "locality_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locality Id"
+          },
+          "band": {
+            "type": "string",
+            "enum": [
+              "small",
+              "medium",
+              "large"
+            ],
+            "title": "Band"
+          },
+          "property_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Property Type"
+          },
+          "joined_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Joined On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state",
+          "band",
+          "joined_on"
+        ],
+        "title": "HypotheticalOwner",
+        "description": "An owner who doesn't exist, with one place: what would they pay?"
+      },
       "IdDocument": {
         "properties": {
           "upload_id": {
@@ -38098,13 +38166,33 @@
       "OwnerFactsOut": {
         "properties": {
           "operator_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Operator Id"
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operator Id",
+            "description": "None for a hypothetical owner"
           },
           "name": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Name"
+          },
+          "hypothetical": {
+            "type": "boolean",
+            "title": "Hypothetical",
+            "default": false
           },
           "joined_on": {
             "type": "string",
@@ -38112,8 +38200,16 @@
             "title": "Joined On"
           },
           "beds": {
-            "type": "integer",
-            "title": "Beds"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beds",
+            "description": "None for a hypothetical owner (its size category is given)"
           },
           "band": {
             "type": "string",
@@ -40675,9 +40771,28 @@
       "PriceCheckRequest": {
         "properties": {
           "operator_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Operator Id"
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operator Id",
+            "description": "A real owner, as of today's facts"
+          },
+          "hypothetical": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HypotheticalOwner"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Or an owner who doesn't exist"
           },
           "plan_key": {
             "type": "string",
@@ -40734,7 +40849,6 @@
         },
         "type": "object",
         "required": [
-          "operator_id",
           "plan_key"
         ],
         "title": "PriceCheckRequest"

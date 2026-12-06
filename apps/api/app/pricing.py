@@ -3,7 +3,9 @@
 The price of a plan for an owner on a day is the plan's list price, changed by the pricing rules that match:
 
 - **Who**: state, city, locality, size category (by beds), place type or specific owners. Each list left
-  empty matches anyone; an owner matches a list when one of their properties does.
+  empty matches anyone. An area (state, city, locality) matches only when **every** one of the owner's
+  properties is inside it (Srini, 2026-12-05): a Hyderabad offer doesn't reach an owner who also has places in
+  Vijayawada. A place type matches when one of their properties is of that type.
 - **Which plans** the rule changes (never Free).
 - **When**: a date window and/or the first N days or months after the owner joined.
 - **Limits**: the first N owners (counted once, when a rule first prices a bill for them); a promo code.
@@ -51,8 +53,16 @@ def add_months(d: date, months: int) -> date:
 # --- facts about an owner -------------------------------------------------------------------------------------
 
 @dataclass(frozen=True)
+class Place:
+    """Where one of the owner's properties is."""
+    state: str | None
+    city_slug: str | None
+    locality_id: UUID | None
+
+
+@dataclass(frozen=True)
 class OwnerFacts:
-    operator_id: UUID
+    operator_id: UUID | None        # None: a hypothetical owner (admin Price check)
     joined_on: date
     beds: int
     band: str
@@ -61,6 +71,13 @@ class OwnerFacts:
     city_slugs: frozenset[str] = frozenset()
     locality_ids: frozenset[UUID] = frozenset()
     property_types: frozenset[str] = frozenset()
+    places: tuple[Place, ...] = ()  # one per property; empty: read the area sets as one place each
+
+    def area_values(self, attr: str) -> list:
+        """Per property: its state, city or locality (for the all-places area rule)."""
+        if self.places:
+            return [getattr(p, attr) for p in self.places]
+        return list({"state": self.states, "city_slug": self.city_slugs, "locality_id": self.locality_ids}[attr])
 
 
 def band_for(beds: int, bands: Sequence[dict]) -> str:
@@ -93,11 +110,28 @@ def owner_facts(conn: psycopg.Connection, operator_id: UUID, bands: Sequence[dic
            GROUP BY o.id, ob.band_override""", (operator_id,)).fetchone()
     bands = bands or load_bands(conn)
     beds = int(row["beds"])
+    places = conn.execute(
+        """SELECT c.state, l.city_slug, p.locality_id FROM properties p
+           JOIN localities l ON l.id = p.locality_id JOIN cities c ON c.slug = l.city_slug
+           WHERE p.operator_id = %s ORDER BY p.created_at, p.id""", (operator_id,)).fetchall()
     return OwnerFacts(
         operator_id=row["id"], joined_on=row["joined_on"], beds=beds,
         band=row["band_override"] or band_for(beds, bands), band_overridden=row["band_override"] is not None,
         states=frozenset(row["states"]), city_slugs=frozenset(row["cities"]),
-        locality_ids=frozenset(row["localities"]), property_types=frozenset(row["kinds"]))
+        locality_ids=frozenset(row["localities"]), property_types=frozenset(row["kinds"]),
+        places=tuple(Place(p["state"], p["city_slug"], p["locality_id"]) for p in places))
+
+
+def _area(facts: OwnerFacts, attr: str, wanted: Sequence, code: str) -> str | None:
+    """An area rule needs every property inside it: none inside -> `code`; some -> not all of them."""
+    if not wanted:
+        return None
+    inside = [v in set(wanted) for v in facts.area_values(attr)]
+    if not any(inside):
+        return code
+    if not all(inside):
+        return "skip.not_all_places_in_area"
+    return None
 
 
 # --- matching -------------------------------------------------------------------------------------------------
@@ -141,12 +175,11 @@ def why_not(rule: dict, facts: OwnerFacts, plan_key: str, on: date, promo: str |
         return "skip.plan"
     if rule["operator_ids"] and facts.operator_id not in set(rule["operator_ids"]):
         return "skip.owner"
-    if rule["states"] and not facts.states & set(rule["states"]):
-        return "skip.state"
-    if rule["city_slugs"] and not facts.city_slugs & set(rule["city_slugs"]):
-        return "skip.city"
-    if rule["locality_ids"] and not facts.locality_ids & set(rule["locality_ids"]):
-        return "skip.locality"
+    for attr, key, code in (("state", "states", "skip.state"), ("city_slug", "city_slugs", "skip.city"),
+                            ("locality_id", "locality_ids", "skip.locality")):
+        reason = _area(facts, attr, rule[key], code)
+        if reason:
+            return reason
     if rule["bands"] and facts.band not in rule["bands"]:
         return "skip.band"
     if rule["property_types"] and not facts.property_types & set(rule["property_types"]):
