@@ -14165,6 +14165,141 @@
         }
       }
     },
+    "/v1/owner/today": {
+      "get": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Owner Today",
+        "description": "The day for an owner or warden: beds, pending rent, money in and out today, cash in hand, bills to pay\nand expense claims waiting. One property (404 for another operator's) or all of the active operator's.",
+        "operationId": "owner_today",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Property Id"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnerToday"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/properties/{property_id}/transit": {
       "get": {
         "tags": [
@@ -45230,6 +45365,73 @@
         ],
         "title": "OwnerReviewPage"
       },
+      "OwnerToday": {
+        "properties": {
+          "property_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Property Id",
+            "description": "The property, or null for every property of the operator"
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today",
+            "description": "The IST day"
+          },
+          "beds": {
+            "$ref": "#/components/schemas/TodayBeds"
+          },
+          "rent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TodayRent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "money": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TodayMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "claims": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TodayClaims"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "property_id",
+          "today",
+          "beds",
+          "rent",
+          "money",
+          "claims"
+        ],
+        "title": "OwnerToday",
+        "description": "Each part is present only when the caller's permissions allow it (null otherwise, never 0): money needs\n`book.read`, rent `ledger.read`, expense claims `expenses.approve`. No profit figures here."
+      },
       "OwnerTransitPoint": {
         "properties": {
           "landmark_id": {
@@ -53352,6 +53554,176 @@
           "message"
         ],
         "title": "TicketIn"
+      },
+      "TodayBeds": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Beds not under repair"
+          },
+          "occupied": {
+            "type": "integer",
+            "title": "Occupied"
+          },
+          "available": {
+            "type": "integer",
+            "title": "Available"
+          },
+          "held": {
+            "type": "integer",
+            "title": "Held",
+            "description": "Held for a booking"
+          },
+          "on_notice": {
+            "type": "integer",
+            "title": "On Notice"
+          },
+          "repair": {
+            "type": "integer",
+            "title": "Repair"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "occupied",
+          "available",
+          "held",
+          "on_notice",
+          "repair"
+        ],
+        "title": "TodayBeds"
+      },
+      "TodayCashCount": {
+        "properties": {
+          "counted_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Counted On"
+          },
+          "counted_paise": {
+            "type": "integer",
+            "title": "Counted Paise"
+          },
+          "expected_paise": {
+            "type": "integer",
+            "title": "Expected Paise"
+          },
+          "difference_paise": {
+            "type": "integer",
+            "title": "Difference Paise",
+            "description": "Counted minus expected; shown, never corrected"
+          }
+        },
+        "type": "object",
+        "required": [
+          "counted_on",
+          "counted_paise",
+          "expected_paise",
+          "difference_paise"
+        ],
+        "title": "TodayCashCount"
+      },
+      "TodayClaims": {
+        "properties": {
+          "waiting": {
+            "type": "integer",
+            "title": "Waiting",
+            "description": "Expense claims from staff and wardens waiting for the owner"
+          },
+          "waiting_paise": {
+            "type": "integer",
+            "title": "Waiting Paise"
+          }
+        },
+        "type": "object",
+        "required": [
+          "waiting",
+          "waiting_paise"
+        ],
+        "title": "TodayClaims"
+      },
+      "TodayMoney": {
+        "properties": {
+          "in_paise": {
+            "type": "integer",
+            "title": "In Paise",
+            "description": "Money in today (IST); deposits not counted"
+          },
+          "out_paise": {
+            "type": "integer",
+            "title": "Out Paise",
+            "description": "Money out today (IST)"
+          },
+          "cash_expected_paise": {
+            "type": "integer",
+            "title": "Cash Expected Paise",
+            "description": "Cash in hand the book expects at the end of today"
+          },
+          "last_count": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TodayCashCount"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The newest cash count (one property only)"
+          },
+          "bills_to_pay": {
+            "type": "integer",
+            "title": "Bills To Pay",
+            "description": "Bills due today or earlier and not yet paid or skipped"
+          },
+          "bills_to_pay_paise": {
+            "type": "integer",
+            "title": "Bills To Pay Paise"
+          },
+          "bills_overdue": {
+            "type": "integer",
+            "title": "Bills Overdue",
+            "description": "Of those, due before today"
+          }
+        },
+        "type": "object",
+        "required": [
+          "in_paise",
+          "out_paise",
+          "cash_expected_paise",
+          "last_count",
+          "bills_to_pay",
+          "bills_to_pay_paise",
+          "bills_overdue"
+        ],
+        "title": "TodayMoney",
+        "description": "From the money book (`money_book` view, app/book.py): the same figures as Income & expenses."
+      },
+      "TodayRent": {
+        "properties": {
+          "pending_rent_paise": {
+            "type": "integer",
+            "title": "Pending Rent Paise",
+            "description": "Still to pay, current residents (same figure as Payments)"
+          },
+          "residents_with_pending": {
+            "type": "integer",
+            "title": "Residents With Pending"
+          },
+          "rent_due_this_month_paise": {
+            "type": "integer",
+            "title": "Rent Due This Month Paise",
+            "description": "Rent raised this month"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pending_rent_paise",
+          "residents_with_pending",
+          "rent_due_this_month_paise"
+        ],
+        "title": "TodayRent"
       },
       "Totals": {
         "properties": {
