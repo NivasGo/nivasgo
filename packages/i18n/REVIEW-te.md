@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2831 to review
+## UI strings (packages/i18n/src/te.ts): 2835 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2619,6 +2619,10 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `book.counts.none` | No cash counts yet. | ఇంకా నగదు లెక్కలు లేవు. | |
 | `book.counts.line` | {date} · counted {counted} · book {expected} | {date} · లెక్కించినది {counted} · పుస్తకం {expected} | |
 | `book.counts.saved` | Count saved. | లెక్క సేవ్ అయింది. | |
+| `book.cashNegative` | Cash in hand would be {amount}: was this paid from the bank? | చేతిలో నగదు {amount} అవుతుంది: ఇది బ్యాంక్ నుండి చెల్లించారా? | |
+| `book.cashNegative.useUpi` | Paid by UPI or bank: change it | UPI/బ్యాంక్‌తో చెల్లించాం: మార్చండి | |
+| `book.cashNegative.saveAnyway` | Save anyway, in cash | అయినా నగదుగా సేవ్ చేయండి | |
+| `error.book_cash_negative` | Cash in hand would go below ₹0. Was this paid from the bank? | చేతిలో నగదు ₹0 కంటే తగ్గుతుంది. ఇది బ్యాంక్ నుండి చెల్లించారా? | |
 | `book.categories.title` | Categories | విభాగాలు | |
 | `book.categories.help` | Your own categories show as you type them. A category that was used can be hidden, never deleted. | మీ సొంత విభాగాలు మీరు టైప్ చేసినట్లే కనిపిస్తాయి. వాడిన విభాగాన్ని దాచవచ్చు, తొలగించలేరు. | |
 | `book.categories.builtIn` | Built in | ముందే ఉన్నవి | |

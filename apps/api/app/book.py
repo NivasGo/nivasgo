@@ -46,33 +46,59 @@ def method_text(method: str, language: str) -> str:
 
 # --- balances ---------------------------------------------------------------------------------------------
 
+def balance_at(conn: psycopg.Connection, property_ids: list[UUID], account: str, on: date,
+               upto_at: datetime | None = None, upto_id: str | None = None) -> int:
+    """THE balance of cash or bank (migration 055, book_balance): openings plus money in minus money out up to the
+    end of `on` (IST), or up to a point within that day in the book's order (created_at, source_id). Every figure
+    (rows' "after", Cash & bank, cash counts' "book says", Today) comes from here, so they always agree."""
+    return int(conn.execute("SELECT book_balance(%s::uuid[], %s, %s, %s, %s) AS b",
+                            (property_ids, account, on, upto_at, upto_id)).fetchone()["b"])
+
+
 def balances(conn: psycopg.Connection, property_ids: list[UUID], on: date | None = None) -> dict[str, dict]:
     """{"cash": {"balance_paise", "opening_paise", "opening_as_of"}, "bank": {...}} at the end of `on` (IST),
-    summed over the properties. opening_as_of is the newest opening's date when there is one property."""
+    summed over the properties (book_balance). opening_as_of is the newest opening's date on or before `on`."""
     on = on or today_ist()
     rows = conn.execute(
         """WITH op AS (SELECT DISTINCT ON (property_id, account) property_id, account, amount_paise, as_of
                        FROM book_openings WHERE property_id = ANY(%(props)s) AND as_of <= %(on)s
                        ORDER BY property_id, account, as_of DESC, created_at DESC)
-            SELECT acc.account,
+            SELECT acc.account, book_balance(%(props)s::uuid[], acc.account, %(on)s) AS balance_paise,
                    coalesce((SELECT sum(o.amount_paise) FROM op o WHERE o.account = acc.account), 0)::bigint
                        AS opening_paise,
-                   (SELECT max(o.as_of) FROM op o WHERE o.account = acc.account) AS opening_as_of,
-                   coalesce((SELECT sum(CASE WHEN m.direction = 'in' THEN m.amount_paise ELSE -m.amount_paise END)
-                             FROM money_book m LEFT JOIN op o ON o.property_id = m.property_id
-                                                         AND o.account = m.account
-                             WHERE m.property_id = ANY(%(props)s) AND m.account = acc.account AND m.moves_balance
-                               AND m.entry_date <= %(on)s AND (o.as_of IS NULL OR m.entry_date >= o.as_of)), 0)::bigint
-                       AS movement_paise
+                   (SELECT max(o.as_of) FROM op o WHERE o.account = acc.account) AS opening_as_of
             FROM (VALUES ('cash'), ('bank')) acc(account)""",
         {"props": property_ids, "on": on}).fetchall()
-    return {r["account"]: {"balance_paise": int(r["opening_paise"] + r["movement_paise"]),
-                           "opening_paise": int(r["opening_paise"]), "opening_as_of": r["opening_as_of"]}
-            for r in rows}
+    return {r["account"]: {"balance_paise": int(r["balance_paise"]), "opening_paise": int(r["opening_paise"]),
+                           "opening_as_of": r["opening_as_of"]} for r in rows}
 
 
-def cash_expected(conn: psycopg.Connection, property_id: UUID, on: date | None = None) -> int:
-    return balances(conn, [property_id], on)["cash"]["balance_paise"]
+def cash_expected(conn: psycopg.Connection, property_id: UUID, on: date | None = None,
+                  upto_at: datetime | None = None) -> int:
+    """What the book says is in the drawer: at the end of `on`, or at the moment a cash count was saved."""
+    return balance_at(conn, [property_id], "cash", on or today_ist(), upto_at)
+
+
+# A cash count's columns with its "book says" computed now by book_balance at the moment it was saved (the stored
+# expected_paise is what the book said then; a later backdated entry would make it stale, so it is not read).
+COUNT_COLUMNS = """c.id, c.operator_id, c.property_id, c.counted_on, c.counted_paise, c.note, c.created_by,
+                   c.created_at, book_balance(ARRAY[c.property_id], 'cash', c.counted_on, c.created_at)
+                       AS expected_paise"""
+
+
+def cash_would_be(conn: psycopg.Connection, property_id: UUID, entry_date: date, amount_paise: int) -> int | None:
+    """Cash in hand after a new cash expense of `amount_paise` on `entry_date`: the lowest of the balance at the end
+    of that day and at the end of every later day up to today (a backdated expense lowers them all). None when the
+    property has no cash opening balance on or before that day: then the book doesn't know what is in the drawer."""
+    if not conn.execute("""SELECT 1 FROM book_openings WHERE property_id = %s AND account = 'cash' AND as_of <= %s
+                           LIMIT 1""", (property_id, entry_date)).fetchone():
+        return None
+    today = today_ist()
+    lowest = conn.execute(
+        """SELECT min(book_balance(ARRAY[%s]::uuid[], 'cash', d::date)) AS low
+           FROM generate_series(%s::date, greatest(%s::date, %s::date), interval '1 day') d""",
+        (property_id, entry_date, entry_date, today)).fetchone()["low"]
+    return int(lowest) - amount_paise
 
 
 def deposits_held(conn: psycopg.Connection, property_ids: list[UUID]) -> int:

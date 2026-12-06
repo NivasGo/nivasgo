@@ -968,8 +968,9 @@ def owner_today(property_id: UUID | None = None, user: CurrentUser = Depends(req
         last = None
         if property_id is not None:
             last = conn.execute(
-                """SELECT counted_on, counted_paise, expected_paise, counted_paise - expected_paise AS difference_paise
-                   FROM cash_counts WHERE property_id = %s ORDER BY created_at DESC LIMIT 1""",
+                f"""SELECT x.*, x.counted_paise - x.expected_paise AS difference_paise
+                    FROM (SELECT {book.COUNT_COLUMNS} FROM cash_counts c WHERE c.property_id = %s
+                          ORDER BY c.created_at DESC LIMIT 1) x""",
                 (property_id,)).fetchone()
         bills = conn.execute(
             """SELECT count(*)::int AS n, coalesce(sum(amount_paise), 0)::bigint AS total,
@@ -977,7 +978,7 @@ def owner_today(property_id: UUID | None = None, user: CurrentUser = Depends(req
                FROM book_bills WHERE property_id = ANY(%(p)s) AND status = 'due' AND due_on <= %(d)s""",
             {"p": props, "d": today}).fetchone()
         out["money"] = {"in_paise": totals["in_paise"], "out_paise": totals["out_paise"],
-                        "cash_expected_paise": book.balances(conn, props, today)["cash"]["balance_paise"],
+                        "cash_expected_paise": book.balance_at(conn, props, "cash", today),
                         "last_count": last, "bills_to_pay": bills["n"], "bills_to_pay_paise": int(bills["total"]),
                         "bills_overdue": bills["overdue"]}
     if user.can(perm.EXPENSES_APPROVE, operator_id=operator_id):
