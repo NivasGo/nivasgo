@@ -90,6 +90,7 @@ def test_settlement_after_move_out_and_its_statement(client, db, world, girls_pg
     assert (s["deducted_paise"], s["refund_paise"], s["refund_method"], s["balanced"]) == (50000, 950000, "upi", True)
     assert s["deducted_paise"] + s["refund_paise"] == s["deposit_held_paise"]
     assert (s["rent_charged_paise"], s["rent_paid_paise"], s["pending_rent_paise"]) == (charged, 0, charged)
+    assert s["rent_paid_ahead_paise"] == 0
     assert s["move_out_date"] == d["resident"]["move_out_date"]
 
     for lang in ("en", "te"):

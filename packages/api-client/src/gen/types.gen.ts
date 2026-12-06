@@ -3825,6 +3825,12 @@ export type MoveOutSettlement = {
      */
     pending_rent_paise: number;
     /**
+     * Rent Paid Ahead Paise
+     *
+     * Paid beyond the rent charged (e.g. a booking amount before any rent was billed); not refunded automatically
+     */
+    rent_paid_ahead_paise: number;
+    /**
      * Deposit Held Paise
      *
      * Deposit held at move-out (deposit received)

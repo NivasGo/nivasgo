@@ -149,4 +149,5 @@ def test_move_out_settlement_equals_the_ledger(client, db, scenario):
     assert s["deducted_paise"] + s["refund_paise"] == s["deposit_held_paise"] and s["balanced"]
     assert s["rent_charged_paise"] == t["rent_due"] and s["rent_paid_paise"] == t["payment"] + t["adjustment"]
     assert s["pending_rent_paise"] == max(0, pending(t))
+    assert s["rent_paid_ahead_paise"] == max(0, -pending(t))
     assert s["deductions"] == [{"amount_paise": 125000, "reason": "Broken cupboard door"}]

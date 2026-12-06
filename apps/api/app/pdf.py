@@ -153,12 +153,14 @@ def settlement_pdf(row: dict, language: str) -> bytes:
     def total(k: str, v: str) -> str:
         return f'<tr class="total"><th>{_esc(k)}</th><td class="num">{_esc(v)}</td></tr>'
 
+    ahead = (rows([(lbl("SET_PAID_AHEAD"), rupees(row["rent_paid_ahead_paise"]))])
+             if row["rent_paid_ahead_paise"] else "")
     info = "".join(f"<tr><th>{_esc(k)}</th><td>{_esc(v)}</td></tr>" for k, v in head)
     balanced = f'<p class="note">✓ {_esc(lbl("SET_BALANCED"))}</p>' if row["balanced"] else ""
     doc = (f'<!doctype html><html lang="{language}"><head><meta charset="utf-8"><style>{DOC_CSS}</style></head>'
            f"<body><h1>{_esc(lbl('SETTLEMENT_TITLE'))}</h1><table>{info}</table>"
            f"<h2>{_esc(lbl('SET_RENT'))}</h2><table>{rows(rent)}"
-           f"{total(lbl('SET_PENDING'), rupees(row['pending_rent_paise']))}</table>"
+           f"{total(lbl('SET_PENDING'), rupees(row['pending_rent_paise']))}{ahead}</table>"
            f"<h2>{_esc(lbl('SET_DEPOSIT'))}</h2><table>{rows(deposit)}"
            f"{total(refund, rupees(row['refund_paise']))}</table>{balanced}"
            f'<p class="note">{_esc(lbl("SET_NOTE"))}</p></body></html>')

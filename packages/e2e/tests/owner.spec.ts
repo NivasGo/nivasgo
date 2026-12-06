@@ -147,7 +147,7 @@ test("rooms, move-in with the resident's consent code, then move-out with a dedu
   await shot(page, "settlement");
   const [statement] = await Promise.all([
     page.waitForEvent("download"),
-    settlement.getByRole("link", { name: en("oc.set.download") }).click(),
+    settlement.getByRole("link", { name: en("oc.set.pdfEn") }).click(),
   ]);
   expect(statement.suggestedFilename()).toMatch(/^settlement-MI-.*\.pdf$/);
 });

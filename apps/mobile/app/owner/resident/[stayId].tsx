@@ -183,10 +183,18 @@ export default function ResidentScreen() {
                 value={formatPaise(d.settlement.pending_rent_paise)}
                 tone={d.settlement.pending_rent_paise > 0 ? "warn" : undefined}
               />
+              {d.settlement.rent_paid_ahead_paise > 0 && (
+                <Line
+                  label={tr("oc.set.paidAhead")}
+                  value={formatPaise(d.settlement.rent_paid_ahead_paise)}
+                />
+              )}
               <Txt size="small" tone="secondary">
                 {d.settlement.pending_rent_paise > 0
                   ? tr("oc.set.pendingNote")
-                  : tr("oc.set.rentSettled")}
+                  : d.settlement.rent_paid_ahead_paise > 0
+                    ? tr("oc.set.paidAheadNote")
+                    : tr("oc.set.rentSettled")}
               </Txt>
               <Line label={tr("oc.mo.held")} value={formatPaise(d.settlement.deposit_held_paise)} />
               {d.settlement.deductions.length === 0 ? (

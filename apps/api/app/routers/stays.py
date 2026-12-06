@@ -132,6 +132,9 @@ class MoveOutSettlement(BaseModel):
     rent_charged_paise: int = Field(description="All rent charged for the stay")
     rent_paid_paise: int = Field(description="Payments and waivers (adjustments), booking amount included")
     pending_rent_paise: int = Field(description="Rent charged and not paid or waived; never negative")
+    rent_paid_ahead_paise: int = Field(
+        description="Paid beyond the rent charged (e.g. a booking amount before any rent was billed); "
+                    "not refunded automatically")
     deposit_held_paise: int = Field(description="Deposit held at move-out (deposit received)")
     deductions: list[SettlementDeduction] = Field(description="Each deduction with its reason")
     deducted_paise: int
@@ -158,7 +161,8 @@ def move_out_settlement(conn: psycopg.Connection, stay_id: UUID, move_out_date: 
         """SELECT method, external_ref FROM ledger_effective
            WHERE stay_id = %s AND entry_type = 'deposit_refund' ORDER BY id DESC LIMIT 1""", (stay_id,)).fetchone()
     return {"move_out_date": move_out_date, "rent_charged_paise": sums["charged"], "rent_paid_paise": sums["paid"],
-            "pending_rent_paise": max(0, sums["charged"] - sums["paid"]), "deposit_held_paise": sums["held"],
+            "pending_rent_paise": max(0, sums["charged"] - sums["paid"]),
+            "rent_paid_ahead_paise": max(0, sums["paid"] - sums["charged"]), "deposit_held_paise": sums["held"],
             "deductions": [{"amount_paise": d["amount_paise"], "reason": d["reason"] or ""} for d in deductions],
             "deducted_paise": sums["deducted"], "refund_paise": sums["refund"],
             "refund_method": refund["method"] if refund else None,

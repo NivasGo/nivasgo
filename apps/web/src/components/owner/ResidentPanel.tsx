@@ -59,9 +59,15 @@ function Settlement({
           formatPaise(s.pending_rent_paise),
           s.pending_rent_paise > 0 ? "font-semibold text-danger" : "font-semibold",
         )}
+        {s.rent_paid_ahead_paise > 0 &&
+          line(tr("oc.set.paidAhead"), formatPaise(s.rent_paid_ahead_paise))}
       </dl>
       <p className="text-small text-ink-muted">
-        {s.pending_rent_paise > 0 ? tr("oc.set.pendingNote") : tr("oc.set.rentSettled")}
+        {s.pending_rent_paise > 0
+          ? tr("oc.set.pendingNote")
+          : s.rent_paid_ahead_paise > 0
+            ? tr("oc.set.paidAheadNote")
+            : tr("oc.set.rentSettled")}
       </p>
       <dl className="flex flex-col gap-2 border-t border-line pt-3">
         {line(tr("oc.mo.held"), formatPaise(s.deposit_held_paise))}
@@ -80,13 +86,16 @@ function Settlement({
       <p className={`text-small ${s.balanced ? "text-available" : "text-danger"}`}>
         {s.balanced ? tr("oc.mo.balanced") : tr("oc.set.unbalanced")}
       </p>
-      <div className="flex flex-wrap gap-2">
-        <a className={btn.secondary} href={`/owner/documents/settlement/${stayId}?language=en`}>
-          {tr("oc.set.download")}
-        </a>
-        <a className={btn.secondary} href={`/owner/documents/settlement/${stayId}?language=te`}>
-          {tr("oc.set.downloadTe")}
-        </a>
+      <div className="flex flex-col gap-2">
+        <b>{tr("oc.set.statement")}</b>
+        <div className="flex flex-wrap gap-2">
+          <a className={btn.secondary} href={`/owner/documents/settlement/${stayId}?language=en`}>
+            {tr("oc.set.pdfEn")}
+          </a>
+          <a className={btn.secondary} href={`/owner/documents/settlement/${stayId}?language=te`}>
+            {tr("oc.set.pdfTe")}
+          </a>
+        </div>
       </div>
     </section>
   );
@@ -128,7 +137,7 @@ export function ResidentPanel({ d, locale }: { d: ResidentDetail; locale: Locale
         {row(tr("oc.col.phone"), r.phone)}
         {row(tr("oc.col.rent"), formatPaise(r.rent_paise))}
         {/* After move-out these live in the settlement above (a ₹0 "deposit held" would mislead). */}
-        {!d.settlement && row(tr("pendingRent"), formatPaise(r.pending_rent_paise))}
+        {!d.settlement && row(tr("pendingRent"), formatPaise(Math.max(0, r.pending_rent_paise)))}
         {!d.settlement && row(tr("oc.col.deposit"), formatPaise(r.deposit_held_paise))}
         {row(tr("oc.res.id"), `${tr(idTypeKey(d.id_type))} · ${d.id_masked}`)}
         {row(tr("oc.res.address"), d.permanent_address)}

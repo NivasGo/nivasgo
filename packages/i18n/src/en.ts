@@ -1291,6 +1291,12 @@ export const en = {
   "oc.set.rentSettled": "Rent settled: nothing pending.",
   "oc.set.pendingNote":
     "Not taken from the deposit. Record a payment on Payments if the resident pays it.",
+  "oc.set.paidAhead": "Paid ahead (not refunded)",
+  "oc.set.paidAheadNote":
+    "Paid more than the rent charged. Refund the difference by hand if agreed.",
+  "oc.set.statement": "Settlement statement",
+  "oc.set.pdfEn": "English (PDF)",
+  "oc.set.pdfTe": "తెలుగు (PDF)",
   "oc.set.noDeductions": "No deductions",
   "oc.set.deduction": "Deduction: {reason}",
   "oc.set.refund": "Refund",

@@ -120,7 +120,7 @@ export default async function ResidentsPage({
                         <dd
                           className={`tabular-nums ${r.pending_rent_paise > 0 ? "font-semibold text-danger" : ""}`}
                         >
-                          {formatPaise(r.pending_rent_paise)}
+                          {formatPaise(Math.max(0, r.pending_rent_paise))}
                         </dd>
                       </div>
                       <div className="flex flex-col">
@@ -141,7 +141,7 @@ export default async function ResidentsPage({
                 ))}
               </ul>
               <div className="hidden overflow-x-auto rounded-card border border-line bg-surface md:block">
-                <table className="data-table min-w-[45rem]">
+                <table className="data-table min-w-[38rem]">
                   <thead>
                     <tr className="bg-surface-subtle text-left text-small text-ink-muted">
                       {(
@@ -184,7 +184,7 @@ export default async function ResidentsPage({
                         <td
                           className={`num ${r.pending_rent_paise > 0 ? "font-semibold text-danger" : ""}`}
                         >
-                          {formatPaise(r.pending_rent_paise)}
+                          {formatPaise(Math.max(0, r.pending_rent_paise))}
                         </td>
                         <td className="num">{formatPaise(r.deposit_held_paise)}</td>
                         <td>{formatDayMonth(r.move_in_date)}</td>

@@ -37324,6 +37324,11 @@
             "title": "Pending Rent Paise",
             "description": "Rent charged and not paid or waived; never negative"
           },
+          "rent_paid_ahead_paise": {
+            "type": "integer",
+            "title": "Rent Paid Ahead Paise",
+            "description": "Paid beyond the rent charged (e.g. a booking amount before any rent was billed); not refunded automatically"
+          },
           "deposit_held_paise": {
             "type": "integer",
             "title": "Deposit Held Paise",
@@ -37379,6 +37384,7 @@
           "rent_charged_paise",
           "rent_paid_paise",
           "pending_rent_paise",
+          "rent_paid_ahead_paise",
           "deposit_held_paise",
           "deductions",
           "deducted_paise",
