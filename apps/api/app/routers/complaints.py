@@ -237,7 +237,7 @@ def _tell_team(conn, row: dict) -> None:
             notify(conn, event_key="complaint.raised", channels=["email_ses"], language=lang, variables=variables,
                    to_email=p["email"], user_id=p["id"], dedupe_key=f"complaint.raised:{row['id']}:{p['id']}:email")
         notify(conn, event_key="complaint.raised", channels=["push_expo"], language=lang,
-               variables={"ref": row["ref"], "link": link}, user_id=p["id"],
+               variables={"link": link}, user_id=p["id"],
                dedupe_key=f"complaint.raised:{row['id']}:{p['id']}:push")
 
 
@@ -254,7 +254,7 @@ def _tell_resident(conn, row: dict, status: str, event_no: int) -> None:
     if who["email"] and who["email_verified_at"]:
         notify(conn, event_key="complaint.updated", channels=["email_ses"], language=lang, variables=variables,
                to_email=who["email"], user_id=who["id"], dedupe_key=f"{key}:email")
-    notify(conn, event_key="complaint.updated", channels=["push_expo"], language=lang, variables=variables,
+    notify(conn, event_key="complaint.updated", channels=["push_expo"], language=lang, variables={"link": link},
            user_id=who["id"], dedupe_key=f"{key}:push")
 
 

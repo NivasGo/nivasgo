@@ -2987,8 +2987,10 @@ export const en = {
   "oc.nav.complaints": "Complaints",
   "cp.title": "Complaints",
   "cp.mine": "Complaints",
-  "cp.mineSub": "Something broken or not right at {property}? Tell the owner here and follow what happens.",
-  "cp.noStay": "You can raise a complaint while you live at a place booked through NivasGo, with this mobile number.",
+  "cp.mineSub":
+    "Something broken or not right at {property}? Tell the owner here and follow what happens.",
+  "cp.noStay":
+    "You can raise a complaint while you live at a place booked through NivasGo, with this mobile number.",
   "cp.new": "Raise a complaint",
   "cp.category": "What is it about",
   "cp.cat.water": "Water",
@@ -3053,14 +3055,16 @@ export const en = {
   "cp.update": "Update",
   "cp.incomplete": "Choose what it is about and write at least 5 characters.",
   "cp.cost.title": "Repair cost",
-  "cp.cost.help": "Goes to Income & expenses as a Repairs expense, with this complaint's reference.",
+  "cp.cost.help":
+    "Goes to Income & expenses as a Repairs expense, with this complaint's reference.",
   "cp.cost.vendor": "Paid to (optional)",
   "cp.cost.save": "Record repair cost",
   "cp.costSaved": "Repair cost recorded in Income & expenses.",
   "error.complaint_not_found": "That complaint wasn't found.",
   "error.complaint_no_stay": "You need a current stay to raise a complaint.",
   "error.complaint_closed": "This complaint is already resolved or closed.",
-  "error.complaint_not_reopenable": "This complaint can no longer be reopened (7 days have passed).",
+  "error.complaint_not_reopenable":
+    "This complaint can no longer be reopened (7 days have passed).",
   "error.complaint_assignee_invalid": "Choose someone on this property's team.",
 } as const;
 

@@ -2918,7 +2918,7 @@ template approved by Meta. Settle the wording here before registering them.
 | `COMPLAINT_RAISED_PUSH_TE` | ఒక నివాసి ఫిర్యాదు చేశారు. అప్పగించడానికి ఫిర్యాదులు తెరవండి. | |
 | `COMPLAINT_UPDATED_TE` | మీ ఫిర్యాదు {ref} ఇప్పుడు: {status}. ఏమి జరిగిందో చూడండి: {link} | |
 | `COMPLAINT_UPDATED_SUBJECT_TE` | మీ ఫిర్యాదుపై అప్‌డేట్ | |
-| `COMPLAINT_UPDATED_PUSH_TE` | మీ ఫిర్యాదు {ref} ఇప్పుడు: {status}. | |
+| `COMPLAINT_UPDATED_PUSH_TE` | మీ ఫిర్యాదుపై అప్‌డేట్ ఉంది. ఏమి జరిగిందో చూడటానికి NivasGo తెరవండి. | |
 | `whatsapp.bot_reply` / whatsapp | {text} | |
 | `availability.weekly_check` / whatsapp | {property}: {beds} బెడ్లు ఖాళీగా చూపిస్తున్నాయి. సరైతే 'అవును' అని పంపండి. | |
 | `support.ack` / email_ses | మీ సందేశం మాకు అందింది. మీ టికెట్ నంబర్ {ref}. ఈ ఇమెయిల్‌కే సమాధానం ఇస్తాం; మళ్లీ రాస్తే ఈ నంబర్ చెప్పండి. | |

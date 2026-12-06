@@ -678,8 +678,8 @@ COMPLAINT_UPDATED_EN = "Your complaint {ref} is now: {status}. See what happened
 COMPLAINT_UPDATED_TE = "మీ ఫిర్యాదు {ref} ఇప్పుడు: {status}. ఏమి జరిగిందో చూడండి: {link}"
 COMPLAINT_UPDATED_SUBJECT_EN = "An update on your complaint"
 COMPLAINT_UPDATED_SUBJECT_TE = "మీ ఫిర్యాదుపై అప్‌డేట్"
-COMPLAINT_UPDATED_PUSH_EN = "Your complaint {ref} is now: {status}."
-COMPLAINT_UPDATED_PUSH_TE = "మీ ఫిర్యాదు {ref} ఇప్పుడు: {status}."
+COMPLAINT_UPDATED_PUSH_EN = "There is an update on your complaint. Open NivasGo to see what happened."
+COMPLAINT_UPDATED_PUSH_TE = "మీ ఫిర్యాదుపై అప్‌డేట్ ఉంది. ఏమి జరిగిందో చూడటానికి NivasGo తెరవండి."
 for _lang, _r, _rs, _rp, _u, _us, _up in (
         ("en", COMPLAINT_RAISED_EN, COMPLAINT_RAISED_SUBJECT_EN, COMPLAINT_RAISED_PUSH_EN, COMPLAINT_UPDATED_EN,
          COMPLAINT_UPDATED_SUBJECT_EN, COMPLAINT_UPDATED_PUSH_EN),
@@ -688,11 +688,10 @@ for _lang, _r, _rs, _rp, _u, _us, _up in (
     CATALOG += [
         TemplateDef("complaint.raised", "email_ses", _lang, _r, "owner_ops", ("ref", "property", "room", "link"),
                     subject=f"NivasGo: {_rs}"),
-        TemplateDef("complaint.raised", "push_expo", _lang, _rp, "owner_ops", ("ref", "link"), subject=PUSH_TITLE),
+        TemplateDef("complaint.raised", "push_expo", _lang, _rp, "owner_ops", ("link",), subject=PUSH_TITLE),
         TemplateDef("complaint.updated", "email_ses", _lang, _u, "system", ("ref", "status", "link"),
                     subject=f"NivasGo: {_us}"),
-        TemplateDef("complaint.updated", "push_expo", _lang, _up, "system", ("ref", "status", "link"),
-                    subject=PUSH_TITLE),
+        TemplateDef("complaint.updated", "push_expo", _lang, _up, "system", ("link",), subject=PUSH_TITLE),
     ]
 
 
