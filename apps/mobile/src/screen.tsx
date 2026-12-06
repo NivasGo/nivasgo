@@ -68,14 +68,17 @@ export function Row({
   label,
   detail,
   onPress,
+  testID,
 }: {
   label: string;
   detail?: string;
   onPress: () => void;
+  testID?: string;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
+      testID={testID}
       onPress={onPress}
       style={({ pressed }) => [s.row, pressed && { backgroundColor: color["surface-subtle"] }]}
     >

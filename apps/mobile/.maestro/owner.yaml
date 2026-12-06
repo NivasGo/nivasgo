@@ -111,13 +111,24 @@ env:
 - tapOn:
     id: tab-owner-more
 - extendedWaitUntil:
-    visible: Tasks
+    visible:
+      id: more-tasks
     timeout: 30000
-- tapOn: Tasks
+- tapOn:
+    id: more-tasks
 - extendedWaitUntil:
-    visible: Confirm beds today
+    visible:
+      id: tasks-add
+    timeout: 30000
+- scrollUntilVisible:
+    element: Confirm beds today
     timeout: 30000
 - takeScreenshot: ${output.shot}-owner-6-tasks
+- scrollUntilVisible:
+    element:
+      id: tasks-add
+    direction: UP
+    timeout: 30000
 - tapOn:
     id: tasks-add
 - extendedWaitUntil:
@@ -131,6 +142,10 @@ env:
 - tapOn:
     id: task-save
 - extendedWaitUntil:
-    visible: Fix the geyser on floor 2
+    visible:
+      id: tasks-add
+    timeout: 30000
+- scrollUntilVisible:
+    element: Fix the geyser on floor 2
     timeout: 30000
 - takeScreenshot: ${output.shot}-owner-8-task-added
