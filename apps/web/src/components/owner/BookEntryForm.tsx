@@ -1,7 +1,7 @@
 "use client";
 
 import { formatPaise, t, type Locale, type MessageKey } from "@nivasgo/i18n";
-import { useRef, useState } from "react";
+import { useRef, useState, useTransition } from "react";
 import { FileUpload } from "@/components/owner/FileUpload";
 import { btn, input } from "@/components/owner/ui";
 import { DateField } from "@/components/DateField";
@@ -36,14 +36,21 @@ export function BookEntryForm({
   const [cashWouldBe, setCashWouldBe] = useState<number | null>(null);
   const [confirm, setConfirm] = useState(false);
   const form = useRef<HTMLFormElement>(null);
+  const [, startTransition] = useTransition();
   const out = direction === "out";
   return (
     <form
       ref={form}
-      action={async (f) => {
-        const r = await action(f);
-        setConfirm(false);
-        setCashWouldBe(r ? r.cashWouldBe : null);
+      // onSubmit, not a form action: React resets a form after its action returns, and the warning must keep
+      // what was typed so "Save anyway" sends the same entry again.
+      onSubmit={(e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        startTransition(async () => {
+          const r = await action(f);
+          setConfirm(false);
+          setCashWouldBe(r ? r.cashWouldBe : null);
+        });
       }}
       className="flex flex-col gap-4"
     >

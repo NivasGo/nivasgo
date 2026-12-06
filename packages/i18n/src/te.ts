@@ -2750,7 +2750,7 @@ export const te: Record<MessageKey, string> = {
   "book.counts.line": "{date} · లెక్కించినది {counted} · పుస్తకం {expected}",
   "book.counts.saved": "లెక్క సేవ్ అయింది.",
   "book.cashNegative": "చేతిలో నగదు {amount} అవుతుంది: ఇది బ్యాంక్ నుండి చెల్లించారా?",
-  "book.cashNegative.useUpi": "UPI లేదా బ్యాంక్ ద్వారా చెల్లించాం: మార్చండి",
+  "book.cashNegative.useUpi": "UPI/బ్యాంక్‌తో చెల్లించాం: మార్చండి",
   "book.cashNegative.saveAnyway": "అయినా నగదుగా సేవ్ చేయండి",
   "error.book_cash_negative": "చేతిలో నగదు ₹0 కంటే తగ్గుతుంది. ఇది బ్యాంక్ నుండి చెల్లించారా?",
   "book.categories.title": "విభాగాలు",

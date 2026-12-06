@@ -2599,7 +2599,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `book.counts.line` | {date} · counted {counted} · book {expected} | {date} · లెక్కించినది {counted} · పుస్తకం {expected} | |
 | `book.counts.saved` | Count saved. | లెక్క సేవ్ అయింది. | |
 | `book.cashNegative` | Cash in hand would be {amount}: was this paid from the bank? | చేతిలో నగదు {amount} అవుతుంది: ఇది బ్యాంక్ నుండి చెల్లించారా? | |
-| `book.cashNegative.useUpi` | Paid by UPI or bank: change it | UPI లేదా బ్యాంక్ ద్వారా చెల్లించాం: మార్చండి | |
+| `book.cashNegative.useUpi` | Paid by UPI or bank: change it | UPI/బ్యాంక్‌తో చెల్లించాం: మార్చండి | |
 | `book.cashNegative.saveAnyway` | Save anyway, in cash | అయినా నగదుగా సేవ్ చేయండి | |
 | `error.book_cash_negative` | Cash in hand would go below ₹0. Was this paid from the bank? | చేతిలో నగదు ₹0 కంటే తగ్గుతుంది. ఇది బ్యాంక్ నుండి చెల్లించారా? | |
 | `book.categories.title` | Categories | విభాగాలు | |
