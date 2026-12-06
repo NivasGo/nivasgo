@@ -59,6 +59,7 @@ function OwnerTabs() {
       <Tabs.Screen name="compliance" options={hidden} />
       <Tabs.Screen name="reviews" options={hidden} />
       <Tabs.Screen name="queue" options={hidden} />
+      <Tabs.Screen name="account" options={hidden} />
     </Tabs>
   );
 }

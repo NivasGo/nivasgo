@@ -47,7 +47,10 @@ export function AuthShell({
             className="object-cover"
           />
         </div>
-        <main id="main" className="mx-auto w-full max-w-[27.5rem] flex-1 px-5 py-10 md:py-14">
+        <main
+          id="main"
+          className="mx-auto w-full max-w-[27.5rem] flex-1 px-5 pb-10 pt-6 md:pb-14 md:pt-8"
+        >
           <h1 className="type-h1 mb-8">{t(locale, title)}</h1>
           {children}
           {other && (

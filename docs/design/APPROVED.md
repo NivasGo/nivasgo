@@ -22,6 +22,7 @@ before 2026-12-03, counts as approved as it stands. Reworking one of them needs 
 | "Set a password to log in faster" banner (Set password · Not now, asked again after 7 days) | web, owner | A card in the existing style under the header / at the top of the owner console; `docs/qa/2026-12-05-batch/pw-prompt-*.png` | Srini (request 2026-12-05) | 2026-12-05 |
 | Guest confirmation: "Set a password to track this request" | web | Added to the existing "Request sent" card; `docs/qa/2026-12-05-batch/pw-guest-*.png` | Srini (request 2026-12-05) | 2026-12-05 |
 | Admin "SMS sent per day": total, per day per message, cost at ₹0.25 | admin | Existing admin card and table styles; `docs/qa/2026-12-05-batch/pw-admin-sms-*.png` | Srini (request 2026-12-05) | 2026-12-05 |
+| Owner console Account: contact details, password (set / change), authenticator, in the owner nav ("Account"); the app's owner mode gets its own Account screen (password, authenticator, Log out) | owner, app | The existing /account sections inside the owner console shell; `docs/qa/2026-12-05-fixes/local-fresh-owner-account-*.png` | Srini (request 2026-12-05: "Set password from the owner console stays inside the owner console") | 2026-12-05 |
 
 ## Needs design
 
