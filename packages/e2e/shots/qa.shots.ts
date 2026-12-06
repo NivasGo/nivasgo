@@ -71,9 +71,10 @@ async function newPage(browser: Browser, width: number, height: number): Promise
   });
   await useEnglish(context);
   if (lang === "te")
-    await context.addCookies(
-      [WEB_URL, ADMIN_URL].map((url) => ({ name: "nivasgo-locale", value: "te", url })),
-    );
+    await context.addCookies([
+      { name: "nivasgo-locale", value: "te", url: WEB_URL },
+      { name: "nivasgo-admin-locale", value: "te", url: ADMIN_URL },
+    ]);
   return context.newPage();
 }
 

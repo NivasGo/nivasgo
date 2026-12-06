@@ -8,10 +8,19 @@ import { dismissPasswordPromptAction } from "@/app/login/actions";
 
 /**
  * "Set a password to log in faster": shown to a signed-in account with no password (so it logged in with
- * a code). "Set password" opens the Account password form; "Not now" hides it for 7 days (server-side, so
+ * a code). "Set password" opens the Account password form (the owner console's own one there); "Not now" hides it for 7 days (server-side, so
  * every device agrees). Codes cost an SMS each; a password login sends none.
  */
-export function PasswordPrompt({ locale, className = "" }: { locale: Locale; className?: string }) {
+export function PasswordPrompt({
+  locale,
+  className = "",
+  href = "/account#password",
+}: {
+  locale: Locale;
+  className?: string;
+  /** Where "Set password" goes: the owner console passes its own Account page. */
+  href?: string;
+}) {
   const router = useRouter();
   const [hidden, setHidden] = useState(false);
   const [pending, start] = useTransition();
@@ -29,7 +38,7 @@ export function PasswordPrompt({ locale, className = "" }: { locale: Locale; cla
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Link
-          href="/account#password"
+          href={href}
           className="flex h-11 items-center rounded-chip bg-ink px-5 font-semibold text-surface no-underline hover:bg-ink-hover hover:text-surface"
         >
           {t(locale, "password.set")}

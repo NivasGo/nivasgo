@@ -29,21 +29,21 @@ payloads: never in the visible text, never DLT values.
 
 ## 2. Counts (this branch)
 
-**47 events.** Every template exists in **English and Telugu**.
+**48 events.** Every template exists in **English and Telugu**.
 
 | Channel                | Templates                                                        | Registration                                                                              |
 | ---------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `sms_dlt`              | **70** (35 events × en/te)                                       | each one on the DLT portal (a DLT template is one language)                               |
-| `whatsapp` (template)  | **74** (37 events × en/te) = 37 template names, 2 languages each | Meta approval; en and te share one template name (e.g. `PLACEHOLDER_booking_accepted_v1`) |
+| `sms_dlt`              | **72** (36 events × en/te)                                       | each one on the DLT portal (a DLT template is one language)                               |
+| `whatsapp` (template)  | **76** (38 events × en/te) = 38 template names, 2 languages each | Meta approval; en and te share one template name (e.g. `PLACEHOLDER_booking_accepted_v1`) |
 | `whatsapp` (session)   | 2 (`whatsapp.bot_reply`)                                         | none: free-form replies inside the 24-hour customer-service window                        |
-| `email_ses`            | 74                                                               | none (SES sender domain must be verified)                                                 |
-| `push_expo`            | 54                                                               | none                                                                                      |
-| **Total catalog rows** | **274**                                                          |                                                                                           |
+| `email_ses`            | 76                                                               | none (SES sender domain must be verified)                                                 |
+| `push_expo`            | 58                                                               | none                                                                                      |
+| **Total catalog rows** | **282**                                                          |                                                                                           |
 
 The previous version of this page said 66 SMS and 70 WhatsApp. The catalog has not changed since then
 (`git diff 06606ab HEAD -- apps/api/app/notifications/` is empty); those figures were the counts before
-`waitlist.bed_open` (+2 SMS, +2 WhatsApp) was added. `docs/runbooks/go-live-config.md` (go-live item 11)
-still says 66 / 70 and should be updated to 68 / 72.
+`waitlist.bed_open` (+2 SMS, +2 WhatsApp) was added. 2026-12-05: `account.password_set` added (+2 SMS,
++2 WhatsApp, +2 email, +2 push) and `account.password_changed` by push (+2); go-live item 11 updated to 72 / 76.
 
 ---
 
@@ -145,9 +145,10 @@ No template on this branch is promotional or marketing; none should be registere
 | Event                           | Sent by                                      | Channels                                | Variables                  | DLT type                         | WA category          | Since previous version          | Registration                                    |
 | ------------------------------- | -------------------------------------------- | --------------------------------------- | -------------------------- | -------------------------------- | -------------------- | ------------------------------- | ----------------------------------------------- |
 | `auth.otp`                      | `app/security/otp.py`                        | sms_dlt, whatsapp                       | code                       | transactional (OTP) — see note 1 | Authentication       | first listed                    | DLT, WA                                         |
-| `account.password_changed`      | `app/accounts.py`                            | sms_dlt, whatsapp, email_ses            | —                          | service-implicit                 | Utility              | first listed                    | DLT, WA                                         |
+| `account.password_changed`      | `app/devices.py` → `tell_account`            | sms_dlt, whatsapp, email_ses, push_expo | —                          | service-implicit                 | Utility              | first listed                    | DLT, WA                                         |
+| `account.password_set`          | `app/devices.py` → `tell_account`            | sms_dlt, whatsapp, email_ses, push_expo | —                          | service-implicit                 | Utility              | new (2026-12-05)                | DLT, WA                                         |
 | `account.phone_changed`         | `app/accounts.py` (to the old number)        | sms_dlt, whatsapp                       | last4                      | service-implicit                 | Utility              | first listed                    | DLT, WA                                         |
-| `account.new_device`            | `app/devices.py` → `send_to_user`            | sms_dlt, whatsapp, email_ses, push_expo | —                          | service-implicit                 | Utility              | first listed                    | DLT, WA                                         |
+| `account.new_device`            | `app/devices.py` → `tell_account`            | sms_dlt, whatsapp, email_ses, push_expo | —                          | service-implicit                 | Utility              | first listed                    | DLT, WA                                         |
 | `upload.quarantined`            | `app/scanning.py` → `send_to_user`           | sms_dlt, whatsapp, email_ses, push_expo | —                          | service-implicit                 | Utility              | listed: re-register (§3.1)      | DLT, WA                                         |
 | `resident.consent_code`         | `app/consent.py` (to the resident)           | sms_dlt, whatsapp                       | code, property             | service-implicit — see note 1    | Utility — see note 1 | listed: proposal waiting (§3.3) | DLT, WA                                         |
 | `integration.test`              | `app/routers/admin.py` (admin's own number)  | sms_dlt, whatsapp, email_ses, push_expo | channel                    | service-implicit                 | Utility              | first listed                    | DLT, WA (only if SMS/WhatsApp tests are wanted) |

@@ -172,3 +172,24 @@ test.describe("phone (360px)", () => {
     await shot(page, "admin-360-requests");
   });
 });
+
+test("the console is English unless Telugu was picked in the console (not on the public site)", async ({
+  browser,
+}) => {
+  const context = await browser.newContext();
+  opened.push(context);
+  // Telugu picked on the public site: cookies ignore ports, so locally both apps would see this one.
+  await context.addCookies([
+    { name: "nivasgo-locale", value: "te", url: WEB_URL },
+    { name: "nivasgo-locale", value: "te", url: ADMIN_URL },
+  ]);
+  const page = await context.newPage();
+  await page.goto(`${ADMIN_URL}/login`);
+  await expect(page.getByRole("heading", { name: en("admin.title") })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  // The console's own switch still gives Telugu.
+  await page.getByRole("button", { name: /తెలుగు/ }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "te");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "te");
+});

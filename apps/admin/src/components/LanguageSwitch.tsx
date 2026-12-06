@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { localeNames, type Locale } from "@nivasgo/i18n";
 
-const COOKIE = "nivasgo-locale";
+// The console's own cookie (lib/locale.ts): the public site's language choice never carries over.
+const COOKIE = "nivasgo-admin-locale";
 
 /** EN / తెలుగు switch. Stores the choice in a cookie; server components re-render in that language. */
 export function LanguageSwitch({ current, label }: { current: Locale; label: string }) {

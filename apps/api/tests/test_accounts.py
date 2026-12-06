@@ -198,9 +198,9 @@ def test_forgot_password_link_resets_once_and_ends_every_session(client, db):
     assert client.get("/v1/me", headers=user["h"]).status_code == 401  # every session ended
     assert pw_login(client).status_code == 401
     assert pw_login(client, password="a brand new phrase").status_code == 200
-    told = db.execute("SELECT channel::text, to_address FROM notifications_outbox "
+    told = db.execute("SELECT channel::text, to_address, fallback_channels::text[] FROM notifications_outbox "
                       "WHERE event_key = 'account.password_changed'").fetchall()
-    assert told[0][1] == PHONE  # SMS first; email as a fallback channel
+    assert told == [("email_ses", EMAIL, [])]  # the verified email; no SMS (it costs money)
     assert audits(db, "account.password_changed") == 1
 
 
@@ -240,6 +240,35 @@ def test_changing_the_password_needs_reauth_and_ends_other_sessions(client, db):
     code = latest_code(db, PHONE)
     r = client.post(url, headers=user["h"], json={"password": "third phrase here", "phone_code": code})
     assert r.status_code == 200, r.text
+
+
+def password_notices(db, user_id):
+    return db.execute("""SELECT event_key, channel::text, fallback_channels::text[] FROM notifications_outbox
+                         WHERE event_key LIKE 'account.password_%%' AND event_key <> 'account.password_reset'
+                         AND recipient_user_id = %s ORDER BY id""", (user_id,)).fetchall()
+
+
+def test_setting_a_first_password_is_told_by_email_not_sms(client, db):
+    """2026-12-05: a password set from the "Set a password" prompt sent nothing, so the person never heard."""
+    user = with_email(db, make_user(db, PHONE, "Priya Reddy", [("tenant", None)]))
+    assert client.post("/v1/me/password", headers=user["h"], json={"password": PASSWORD}).status_code == 200
+    assert password_notices(db, user["id"]) == [("account.password_set", "email_ses", [])]
+    row = db.execute("SELECT to_address, variables FROM notifications_outbox WHERE event_key = "
+                     "'account.password_set'").fetchone()
+    assert row == (EMAIL, {})  # nothing about the password in the message
+
+
+def test_password_notices_go_by_push_with_the_app_and_by_sms_only_without_email_or_app(client, db):
+    pushed = make_user(db, PHONE, "Priya Reddy", [("tenant", None)], password=PASSWORD)
+    client.post("/v1/me/push-tokens", headers=pushed["h"],
+                json={"token": "ExponentPushToken[abcdefghijklmnop]", "platform": "android"})
+    assert client.post("/v1/me/password", headers=pushed["h"],
+                       json={"password": "a brand new phrase", "current_password": PASSWORD}).status_code == 200
+    assert password_notices(db, pushed["id"]) == [("account.password_changed", "push_expo", [])]
+
+    neither = make_user(db, "+919000031771", "Divya", [("tenant", None)])
+    assert client.post("/v1/me/password", headers=neither["h"], json={"password": PASSWORD}).status_code == 200
+    assert password_notices(db, neither["id"]) == [("account.password_set", "sms_dlt", ["whatsapp"])]
 
 
 def test_set_password_from_account_after_a_mobile_login(client, db):

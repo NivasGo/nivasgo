@@ -54,7 +54,7 @@ export default function OwnerMore() {
           />
         )}
         <Row label={tr("app.mode.tenant")} onPress={() => router.replace("/")} />
-        <Row label={tr("nav.account")} onPress={() => router.push("/account")} />
+        <Row label={tr("nav.account")} onPress={() => router.push("/owner/account")} />
       </View>
     </Screen>
   );
