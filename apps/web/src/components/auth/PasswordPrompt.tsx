@@ -42,9 +42,9 @@ export function PasswordPrompt({
       >
         <Link
           href={href}
-          className="min-w-0 flex-1 truncate py-2 font-semibold text-ink underline-offset-2"
+          className="flex h-11 min-w-0 flex-1 items-center font-semibold text-ink underline-offset-2"
         >
-          {t(locale, "prompt.password.bar")}
+          <span className="truncate">{t(locale, "prompt.password.bar")}</span>
         </Link>
         <button
           type="button"

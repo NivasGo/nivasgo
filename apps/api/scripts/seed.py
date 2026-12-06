@@ -316,6 +316,8 @@ DEMO_USERS = [
     ("+919000019998", "Demo Warden", "te", [("warden", 0)], "web /owner as warden of Sri Sai Hostels"),
     ("+919000019992", "Demo Warden 2", "en", [("warden", 5)],
      "web /owner as warden of Scholar Residences (plan limit reached: adding beds is refused)"),
+    ("+919000019991", "Demo Staff", "te", [("staff", 0)],
+     "web /owner as staff of Sri Sai Hostels (bed map with first names only)"),
     ("+919000019997", "Demo Tenant", "en", [("tenant", None)], "web or mobile as a tenant"),
     ("+919000019994", "Demo Support", "en", [("support", None)], "admin console as support (OTP + TOTP)"),
     ("+919000019993", "Demo Finance", "en", [("finance", None)], "admin console as finance (OTP + TOTP)"),
@@ -482,7 +484,8 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
 
 def seed_plan_limits(conn: psycopg.Connection, owners: list[dict]) -> None:
     """Plan limits (docs/adr/0031 §11). Every demo owner is on Free with more than it allows. Sri Sai Hostels gets
-    a 30-day notice starting today (the banner on Today and Plan & billing; e2e flows still add rooms there).
+    a 30-day notice starting today (the banner on Today and Plan & billing; e2e flows still add rooms and staff
+    there: with the demo warden and demo staff it is over the team limit too).
     Scholar Residences gets one that ended 10 days ago, so adding beds beyond the limit is refused (its demo warden
     is +919000019992). The other owners get theirs from the worker's billing job (or their first addition)."""
     today = now_ist().date()
