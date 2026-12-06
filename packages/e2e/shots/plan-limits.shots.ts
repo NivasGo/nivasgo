@@ -112,7 +112,10 @@ test("warden past the notice: add bed is refused, ask the owner", async ({ brows
   for (const w of WIDTHS) {
     await width(page, w);
     await page.goto(`${WEB_URL}/owner/rooms`);
-    await page.getByRole("button", { name: en("oc.rooms.addBed") }).first().click();
+    await page
+      .getByRole("button", { name: en("oc.rooms.addBed") })
+      .first()
+      .click();
     await page.getByRole("alert").first().waitFor();
     await page.getByRole("alert").first().scrollIntoViewIfNeeded();
     await shot(page, "warden-add-bed-refused");

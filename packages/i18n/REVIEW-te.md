@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2820 to review
+## UI strings (packages/i18n/src/te.ts): 2821 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2402,7 +2402,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `plan.banner.line` | {what}: your plan allows {allowed}, you have {have}. From {date} you can't add more; nothing you have now is affected. | {what}: మీ ప్లాన్‌లో {allowed} వరకు అనుమతి ఉంది, మీకు {have} ఉన్నాయి. {date} నుండి కొత్తవి జోడించలేరు; ఇప్పుడు ఉన్నవాటిపై ఎలాంటి ప్రభావం లేదు. | |
 | `plan.banner.lineBlocked` | {what}: your plan allows {allowed}, you have {have}. You can't add more on this plan; nothing you have now is affected. | {what}: మీ ప్లాన్‌లో {allowed} వరకు అనుమతి ఉంది, మీకు {have} ఉన్నాయి. ఈ ప్లాన్‌లో కొత్తవి జోడించలేరు; ఇప్పుడు ఉన్నవాటిపై ఎలాంటి ప్రభావం లేదు. | |
 | `plan.banner.upgrade` | Upgrade | అప్‌గ్రేడ్ చేయండి | |
-| `plan.limit.reached` | {what}: your plan allows {limit}, you have {current}. To add more, choose a bigger plan. | {what}: మీ ప్లాన్‌లో {limit} వరకు అనుమతి ఉంది, మీకు {current} ఉన్నాయి. ఇంకా జోడించాలంటే పెద్ద ప్లాన్ ఎంచుకోండి. | |
+| `plan.limit.reached` | {what}: your plan allows {limit}, you have {current}. | {what}: మీ ప్లాన్‌లో {limit} వరకు అనుమతి ఉంది, మీకు {current} ఉన్నాయి. | |
+| `plan.limit.chooseBigger` | To add more, choose a bigger plan. | ఇంకా జోడించాలంటే పెద్ద ప్లాన్ ఎంచుకోండి. | |
 | `plan.limit.seePlans` | See plans | ప్లాన్‌లు చూడండి | |
 | `plan.limit.askOwner` | Ask the owner to upgrade the plan. | ప్లాన్ అప్‌గ్రేడ్ చేయమని యజమానిని అడగండి. | |
 | `error.plan_limit_properties` | Your plan doesn't allow more properties. Choose a bigger plan to add one. | మీ ప్లాన్‌లో ఇంకా ప్రాపర్టీలు జోడించలేరు. జోడించాలంటే పెద్ద ప్లాన్ ఎంచుకోండి. | |

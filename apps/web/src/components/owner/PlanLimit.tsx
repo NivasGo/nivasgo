@@ -41,7 +41,7 @@ export function PlanLimitRefusal({
           what: what(locale, key),
           limit: counts.limit,
           current: counts.current,
-        })
+        }) + (isOwner ? ` ${t(locale, "plan.limit.chooseBigger")}` : "")
       : errorMessage(locale, code);
   return (
     <div role="alert" className={box}>

@@ -2651,8 +2651,8 @@ export const en = {
   "plan.banner.lineBlocked":
     "{what}: your plan allows {allowed}, you have {have}. You can't add more on this plan; nothing you have now is affected.",
   "plan.banner.upgrade": "Upgrade",
-  "plan.limit.reached":
-    "{what}: your plan allows {limit}, you have {current}. To add more, choose a bigger plan.",
+  "plan.limit.reached": "{what}: your plan allows {limit}, you have {current}.",
+  "plan.limit.chooseBigger": "To add more, choose a bigger plan.",
   "plan.limit.seePlans": "See plans",
   "plan.limit.askOwner": "Ask the owner to upgrade the plan.",
   "error.plan_limit_properties":

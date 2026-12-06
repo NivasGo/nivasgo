@@ -2551,8 +2551,8 @@ export const te: Record<MessageKey, string> = {
   "plan.banner.lineBlocked":
     "{what}: మీ ప్లాన్‌లో {allowed} వరకు అనుమతి ఉంది, మీకు {have} ఉన్నాయి. ఈ ప్లాన్‌లో కొత్తవి జోడించలేరు; ఇప్పుడు ఉన్నవాటిపై ఎలాంటి ప్రభావం లేదు.",
   "plan.banner.upgrade": "అప్‌గ్రేడ్ చేయండి",
-  "plan.limit.reached":
-    "{what}: మీ ప్లాన్‌లో {limit} వరకు అనుమతి ఉంది, మీకు {current} ఉన్నాయి. ఇంకా జోడించాలంటే పెద్ద ప్లాన్ ఎంచుకోండి.",
+  "plan.limit.reached": "{what}: మీ ప్లాన్‌లో {limit} వరకు అనుమతి ఉంది, మీకు {current} ఉన్నాయి.",
+  "plan.limit.chooseBigger": "ఇంకా జోడించాలంటే పెద్ద ప్లాన్ ఎంచుకోండి.",
   "plan.limit.seePlans": "ప్లాన్‌లు చూడండి",
   "plan.limit.askOwner": "ప్లాన్ అప్‌గ్రేడ్ చేయమని యజమానిని అడగండి.",
   "error.plan_limit_properties": "మీ ప్లాన్‌లో ఇంకా ప్రాపర్టీలు జోడించలేరు. జోడించాలంటే పెద్ద ప్లాన్ ఎంచుకోండి.",
