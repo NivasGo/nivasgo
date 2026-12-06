@@ -86,7 +86,7 @@ def test_dues_and_role_checks(db, client, world, girls_pg):
     post(client, wa_payload("d2", world["staff"]["phone"], "dues"))
     assert "యజమాని లేదా వార్డెన్" in outbox(db)[-1]
 
-    post(client, wa_payload("d3", "+919111111111", "hi"))
+    post(client, wa_payload("d3", "+919000981111", "hi"))
     assert "not registered" in outbox(db)[-1]
 
 

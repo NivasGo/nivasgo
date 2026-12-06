@@ -14,7 +14,7 @@ from tests.conftest import make_user
 from tests.test_auth import latest_code
 from tests.test_bookings import booking_body
 
-PHONE = "+919812345678"
+PHONE = "+919000945678"
 EMAIL = "priya@example.com"
 PASSWORD = "monsoon kite garden 42"
 
@@ -78,9 +78,9 @@ def test_email_and_password_log_in_for_a_verified_email(client, db, caplog):
 
 def test_wrong_email_or_password_gives_the_same_answer_in_the_same_time(client, db):
     with_email(db, make_user(db, PHONE, "Priya Reddy", [("tenant", None)], password=PASSWORD))
-    unverified = with_email(db, make_user(db, "+919811100077", "Divya", [("tenant", None)], password=PASSWORD),
+    unverified = with_email(db, make_user(db, "+919000300077", "Divya", [("tenant", None)], password=PASSWORD),
                             "divya@example.com", verified=False)
-    no_password = with_email(db, make_user(db, "+919811100078", "Ravi", [("tenant", None)]), "ravi@example.com")
+    no_password = with_email(db, make_user(db, "+919000300078", "Ravi", [("tenant", None)]), "ravi@example.com")
     cases = [pw_login(client, password="wrong password here"), pw_login(client, email="nobody@example.com"),
              pw_login(client, email="divya@example.com"), pw_login(client, email="ravi@example.com")]
     assert {r.status_code for r in cases} == {401}
@@ -119,7 +119,7 @@ def test_password_login_is_rate_limited_per_ip(client, db, monkeypatch):
 
 
 def test_password_alone_never_opens_the_admin_console(client, db):
-    admin = with_email(db, make_user(db, "+919800000044", "Email Admin", [("platform_admin", None)],
+    admin = with_email(db, make_user(db, "+919000200044", "Email Admin", [("platform_admin", None)],
                                      password=PASSWORD), "admin@example.com")
     for c in ("admin", "web"):
         r = pw_login(client, email="admin@example.com", client=c)
@@ -149,7 +149,7 @@ def test_a_hash_with_old_parameters_is_replaced_at_login(client, db, monkeypatch
 @pytest.mark.parametrize(("password", "code"), [
     ("short1", "password_too_short"), ("x" * 129, "password_too_long"), ("password123", "password_common"),
     ("Iloveyou123", "password_common"), ("priya@example.com", "password_personal"),
-    ("9812345678", "password_personal"), ("Priya Reddy", "password_personal"),
+    ("9000945678", "password_personal"), ("Priya Reddy", "password_personal"),
 ])
 def test_password_rules(client, db, password, code):
     user = with_email(db, make_user(db, PHONE, "Priya Reddy", [("tenant", None)]))
@@ -174,7 +174,7 @@ def test_passwords_are_nfkc_normalised_telugu_nfc_and_nfd_are_the_same(client, d
     assert pw_login(client, password=nfd).status_code == 200
     # Compatibility forms too: full-width Latin typed on some keyboards is the same password.
     wide = "ｍｏｎｓｏｏｎ ｋｉｔｅ ｇａｒｄｅｎ ４２"
-    with_email(db, make_user(db, "+919811100077", "Divya", [("tenant", None)], password=wide), "d@example.com")
+    with_email(db, make_user(db, "+919000300077", "Divya", [("tenant", None)], password=wide), "d@example.com")
     assert pw_login(client, email="d@example.com", password=PASSWORD).status_code == 200
 
 
@@ -304,7 +304,7 @@ def test_finish_creating_an_account_from_a_mobile(client, db):
 
 
 def test_sign_up_with_an_email_that_has_an_account_says_nothing_on_screen(client, db):
-    existing = with_email(db, make_user(db, "+919811100077", "Priya Reddy", [("tenant", None)]))
+    existing = with_email(db, make_user(db, "+919000300077", "Priya Reddy", [("tenant", None)]))
     request(client, phone=PHONE)
     r = verify(client, latest_code(db, PHONE), phone=PHONE, accept_terms=True,
                profile={"name": "Someone", "email": EMAIL, "password": PASSWORD})
@@ -331,7 +331,7 @@ def test_sign_up_needs_a_password_with_an_email_but_guests_do_not(client, db):
 
 def test_mobile_codes_answer_the_same_whether_or_not_an_account_exists(client, db):
     make_user(db, PHONE, "Priya Reddy", [("tenant", None)])
-    responses = [request(client, phone=PHONE), request(client, phone="+919811111111")]
+    responses = [request(client, phone=PHONE), request(client, phone="+919000911111")]
     assert {r.status_code for r in responses} == {202} and len({r.text for r in responses}) == 1
     assert request(client, email=EMAIL).status_code == 422  # email login uses a password, not a code
 
@@ -437,7 +437,7 @@ def test_changing_email_needs_a_code_to_the_new_one_and_tells_the_old_one(client
     assert audits(db, "account.email_changed") == 1
 
     # Someone else's verified email cannot be taken (refused only after the code proved the inbox).
-    other = with_email(db, make_user(db, "+919811100077", "Divya", [("tenant", None)]), "divya@example.com")
+    other = with_email(db, make_user(db, "+919000300077", "Divya", [("tenant", None)]), "divya@example.com")
     client.post("/v1/me/contact/code", headers=h, json={"email": "divya@example.com"})
     code = email_message(db, "divya@example.com", "account.verify_email")["code"]
     taken = client.post("/v1/me/contact/verify", headers=h, json={"email": "divya@example.com", "code": code})
@@ -450,11 +450,11 @@ def test_changing_email_needs_a_code_to_the_new_one_and_tells_the_old_one(client
 
 def test_changing_mobile_needs_a_code_to_the_new_one_and_tells_the_old_one(client, db):
     user = make_user(db, PHONE, "Priya Reddy", [("tenant", None)])
-    new = "+919899900011"
+    new = "+919000800011"
     assert client.post("/v1/me/contact/code", headers=user["h"], json={"phone": new}).status_code == 202
     code = latest_code(db, new)
     # A code for the new number proves it for this account only: another user cannot use it.
-    other = make_user(db, "+919811100077", "Divya", [("tenant", None)])
+    other = make_user(db, "+919000300077", "Divya", [("tenant", None)])
     assert client.post("/v1/me/contact/verify", headers=other["h"], json={"phone": new, "code": code}
                        ).json()["code"] == "otp_invalid"
     r = client.post("/v1/me/contact/verify", headers=user["h"], json={"phone": new, "code": code})
@@ -475,7 +475,7 @@ def test_owner_listing_is_blocked_until_mobile_and_email_are_verified(client, db
     op = db.execute("SELECT operator_id FROM properties WHERE id = %s", (pid,)).fetchone()[0]
     db.execute("UPDATE properties SET listed = false WHERE id = %s", (pid,))
     db.execute("UPDATE role_grants SET revoked_at = now() WHERE operator_id = %s AND role = 'owner'", (op,))
-    owner = make_user(db, "+919800000061", "New Owner", [("owner", op)], email=False)
+    owner = make_user(db, "+919000200061", "New Owner", [("owner", op)], email=False)
     client.post(f"/v1/properties/{pid}/vacancy/confirm", headers=owner["h"])
     db.execute("INSERT INTO photos (property_id, purpose, status, media_key, uploaded_by, label, width, height) "
                "VALUES (%s, 'listing_photo', 'approved', 'listing/x.webp', %s, 'room', 1200, 800)",
@@ -521,7 +521,7 @@ def test_erasure_removes_password_codes_links_and_the_verified_email(client, db,
     user = with_email(db, make_user(db, PHONE, "Priya Reddy", [("tenant", None)], password=PASSWORD))
     client.post("/v1/me/contact/code", headers=user["h"], json={"email": "next@example.com"})  # code + link
     client.post("/v1/auth/password/forgot", json={"email": EMAIL})  # a reset token
-    other = make_user(db, "+919811100077", "Divya", [("tenant", None)], password=PASSWORD)
+    other = make_user(db, "+919000300077", "Divya", [("tenant", None)], password=PASSWORD)
     client.post("/v1/me/contact/code", headers=other["h"], json={"email": "x@example.com"})  # someone else's
     req = client.post("/v1/me/data-requests", headers=user["h"], json={"kind": "erasure"}).json()
     export = client.get("/v1/me/data-export", headers=user["h"])
@@ -541,7 +541,7 @@ def test_erasure_removes_password_codes_links_and_the_verified_email(client, db,
 
 def test_admin_finds_a_person_by_exact_email_and_it_is_logged(client, db, world):
     user = with_email(db, make_user(db, PHONE, "Priya Reddy", [("tenant", None)]))
-    support = make_user(db, "+919800000111", "Support", [("support", None)], mfa=True)
+    support = make_user(db, "+919000200111", "Support", [("support", None)], mfa=True)
     r = client.get("/v1/admin/users", params={"email": "PRIYA@example.com"}, headers=support["h"])
     assert r.status_code == 200 and [u["id"] for u in r.json()] == [str(user["id"])]
     assert r.json()[0]["email_verified"] is True

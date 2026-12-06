@@ -24,7 +24,7 @@ def test_bed_cannot_be_double_booked(client, world, girls_pg):
     h = world["owner"]["h"]
     bed = girls_pg["r101"]["beds"][0]["id"]
     assert move_in(client, h, bed).status_code == 201
-    second = move_in(client, h, bed, phone="+919876500002", full_name="Anitha")
+    second = move_in(client, h, bed, phone="+919000400002", full_name="Anitha")
     assert second.status_code == 409
 
 

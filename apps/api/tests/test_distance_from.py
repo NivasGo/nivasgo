@@ -11,9 +11,9 @@ KUKATPALLY = (17.4849, 78.4138)
 
 @pytest.fixture()
 def two(db):
-    op = db.execute("INSERT INTO operators (name, phone) VALUES ('Dist PG', '+919800000601') "
+    op = db.execute("INSERT INTO operators (name, phone) VALUES ('Dist PG', '+919000200601') "
                     "RETURNING id").fetchone()[0]
-    make_user(db, "+919800000602", "Dist Owner", [("owner", op)])
+    make_user(db, "+919000200602", "Dist Owner", [("owner", op)])
     near = make_listing(db, op, "Near Office PG", locality="nanakramguda", point=(17.4170, 78.3420))
     far = make_listing(db, op, "Far Away PG", locality="kukatpally", point=KUKATPALLY)
     return near, far

@@ -92,7 +92,7 @@ class LogAdapter:
 
 
 def mask_phone(phone: str) -> str:
-    """+919876541234 -> +91XXXXXX1234: enough to tell demo accounts apart, never the full number."""
+    """+919000441234 -> +91XXXXXX1234: enough to tell demo accounts apart, never the full number."""
     digits = phone.lstrip("+")
     if len(digits) < 6:
         return "XXXX"

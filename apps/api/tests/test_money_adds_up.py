@@ -48,7 +48,7 @@ def scenario(client, db, world, pg):  # noqa: F811
         "bed_id": beds[0][0]["id"], "resident": resident(), "deposit_paise": 900000}).json()
     # Lakshmi (room 102, ₹7,500): paid October, then moves out with a ₹1,250 deduction and the rest refunded.
     lakshmi = client.post("/v1/stays/move-in", headers=h, json=move_in | {
-        "bed_id": beds[1][0]["id"], "resident": resident(full_name="Lakshmi Devi", phone="+919876500002"),
+        "bed_id": beds[1][0]["id"], "resident": resident(full_name="Lakshmi Devi", phone="+919000400002"),
         "deposit_paise": 750000}).json()
     for period in ("2026-10", "2026-11"):
         assert client.post("/v1/billing/run", headers=h, json={"period": period}).status_code == 200
@@ -63,7 +63,7 @@ def scenario(client, db, world, pg):  # noqa: F811
         "refund_paise": 625000, "refund_method": "upi", "refund_ref": "UPI-REFUND-1"})
     assert out.status_code == 200, out.text
     # Ravi books online: the booking amount is paid, then counts as a rent payment at move-in.
-    tenant = make_user(db, "+919811100001", "Ravi Kumar", [("tenant", None)])
+    tenant = make_user(db, "+919000300001", "Ravi Kumar", [("tenant", None)])
     b = client.post("/v1/bookings", headers=tenant["h"], json=booking_body({"id": pg["id"]})).json()
     bed = client.get(f"/v1/owner/bookings/{b['id']}/beds", headers=h).json()[0]["bed_id"]
     client.post(f"/v1/owner/bookings/{b['id']}/accept", headers=h, json={"bed_id": bed})

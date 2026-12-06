@@ -176,7 +176,7 @@ export function formatClock(hhmm: string): string {
 }
 
 /**
- * "+91 83612 29660" from an Indian mobile in E.164 ("+918361229660") or 10 digits. Anything else comes
+ * "+91 90008 29660" from an Indian mobile in E.164 ("+919000829660") or 10 digits. Anything else comes
  * back unchanged (never throws on unexpected input).
  */
 export function formatPhone(phone: string): string {

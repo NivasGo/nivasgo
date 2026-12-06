@@ -11,7 +11,7 @@ from app.config import settings
 from app.security import totp
 from tests.conftest import TEST_DSN, completed_upload, make_user
 
-NEW_PHONE = "+919812345678"
+NEW_PHONE = "+919000945678"
 
 
 def latest_code(db, phone):
@@ -114,12 +114,12 @@ def test_rate_limit_per_phone(client):
 def test_rate_limits_per_ip_on_request_and_verify(client, monkeypatch):
     monkeypatch.setattr(settings, "otp_request_per_ip", (2, 3600))
     monkeypatch.setattr(settings, "otp_verify_per_ip", (2, 3600))
-    assert request(client, "+919811111111").status_code == 202
-    assert request(client, "+919822222222").status_code == 202
-    assert request(client, "+919833333333").status_code == 429  # third phone from the same IP
-    assert verify(client, "123456", "+919811111111").status_code == 401
-    assert verify(client, "123456", "+919822222222").status_code == 401
-    assert verify(client, "123456", "+919811111111").json()["code"] == "rate_limited"
+    assert request(client, "+919000911111").status_code == 202
+    assert request(client, "+919000922222").status_code == 202
+    assert request(client, "+919000933333").status_code == 429  # third phone from the same IP
+    assert verify(client, "123456", "+919000911111").status_code == 401
+    assert verify(client, "123456", "+919000922222").status_code == 401
+    assert verify(client, "123456", "+919000911111").json()["code"] == "rate_limited"
 
 
 def test_rate_limit_rows_store_no_phone_or_ip(client, db):
@@ -179,7 +179,7 @@ def test_tenant_cannot_use_owner_endpoints(client, db):
 
 
 def test_platform_roles_need_totp_in_the_session(client, db, world, girls_pg):
-    no_mfa = make_user(db, "+919800000077", "Admin no MFA", [("platform_admin", None)])
+    no_mfa = make_user(db, "+919000200077", "Admin no MFA", [("platform_admin", None)])
     doc = client.post(f"/v1/properties/{girls_pg['property']['id']}/compliance-documents",
                       headers=world["owner"]["h"], json={"doc_type": "fire_noc", "doc_number": "F1",
                                                          "issued_on": "2026-01-01",
@@ -203,7 +203,7 @@ def test_operator_scoping_holds_with_jwt_and_multi_operator_users(client, db, wo
     assert client.get(f"/v1/properties/{pid}/beds", headers=world["other_owner"]["h"]).status_code == 404
     other_op = db.execute("SELECT operator_id FROM role_grants WHERE user_id = %s",
                           (world["other_owner"]["id"],)).fetchone()[0]
-    both = make_user(db, "+919800000088", "Two PGs", [("warden", world["operator_id"]), ("warden", other_op)])
+    both = make_user(db, "+919000200088", "Two PGs", [("warden", world["operator_id"]), ("warden", other_op)])
     assert client.get(f"/v1/properties/{pid}/beds", headers=both["h"]).status_code == 200
     ambiguous = client.get("/v1/pending-rent", headers=both["h"])
     assert ambiguous.status_code == 422  # which operator?
@@ -215,7 +215,7 @@ def test_operator_scoping_holds_with_jwt_and_multi_operator_users(client, db, wo
 
 # --- TOTP -----------------------------------------------------------------------------------------
 def test_totp_enrol_confirm_verify_replay_and_recovery(client, db):
-    admin = make_user(db, "+919800000066", "New admin", [("support", None)])
+    admin = make_user(db, "+919000200066", "New admin", [("support", None)])
     h = admin["h"]
     assert client.get("/v1/me", headers=h).json()["mfa"] == {"required": True, "optional": False, "enrolled": False,
                                                                "satisfied": False, "qa_off": False}
@@ -246,7 +246,7 @@ def test_totp_enrol_confirm_verify_replay_and_recovery(client, db):
 
 
 def test_totp_lockout_after_five_failures(client, db):
-    admin = make_user(db, "+919800000055", "x", [("finance", None)])
+    admin = make_user(db, "+919000200055", "x", [("finance", None)])
     with psycopg.connect(TEST_DSN, row_factory=psycopg.rows.dict_row) as c:
         totp.start_enrolment(c, admin["id"], "x")
         totp.confirm(c, admin["id"])
@@ -260,7 +260,7 @@ def test_totp_failures_count_per_person_across_new_sessions(client, db):
     of sessions, end every session of that person and refuse further attempts until the hour has passed."""
     from app.security.tokens import create_session
 
-    admin = make_user(db, "+919800000056", "x", [("finance", None)])
+    admin = make_user(db, "+919000200056", "x", [("finance", None)])
     with psycopg.connect(TEST_DSN, row_factory=psycopg.rows.dict_row) as c:
         totp.start_enrolment(c, admin["id"], "x")
         totp.confirm(c, admin["id"])
@@ -314,17 +314,17 @@ def test_privileged_session_lifetime_is_short():
 def test_owner_grants_and_revokes_staff_with_audit(client, db, world):
     h = world["owner"]["h"]
     g = client.post("/v1/role-grants", headers=h, json={
-        "phone": "+919800000044", "role": "warden", "operator_id": str(world["operator_id"])})
+        "phone": "+919000200044", "role": "warden", "operator_id": str(world["operator_id"])})
     assert g.status_code == 201
     team = client.get("/v1/role-grants", headers=h).json()
     mine = next(x for x in team if x["id"] == g.json()["id"])
     assert mine["phone_last4"] == "0044" and "phone" not in mine
     assert all(x["operator_id"] == str(world["operator_id"]) for x in team)
     assert client.post("/v1/role-grants", headers=h, json={
-        "phone": "+919800000044", "role": "platform_admin"}).status_code == 403
+        "phone": "+919000200044", "role": "platform_admin"}).status_code == 403
     other_op = db.execute("SELECT id FROM operators WHERE name = 'Other PG'").fetchone()[0]
     assert client.post("/v1/role-grants", headers=h, json={
-        "phone": "+919800000044", "role": "staff", "operator_id": str(other_op)}).status_code == 403
+        "phone": "+919000200044", "role": "staff", "operator_id": str(other_op)}).status_code == 403
     r = client.post(f"/v1/role-grants/{g.json()['id']}/revoke", headers=h, json={"reason": "Left the job"})
     assert r.status_code == 200 and r.json()["revoked_at"]
     actions = [a[0] for a in db.execute("SELECT action FROM audit_log WHERE entity = 'role_grant' ORDER BY id")]
@@ -340,7 +340,7 @@ def test_db_enforces_role_scope(db, world):
 
 
 def test_removing_a_platform_grant_revokes_all_their_sessions(client, db, world):
-    support = make_user(db, "+919800000033", "Support", [("support", None)], mfa=True)
+    support = make_user(db, "+919000200033", "Support", [("support", None)], mfa=True)
     assert client.get("/v1/me", headers=support["h"]).status_code == 200
     grant_id = db.execute("SELECT id FROM role_grants WHERE user_id = %s", (support["id"],)).fetchone()[0]
     r = client.post(f"/v1/role-grants/{grant_id}/revoke", headers=world["admin"]["h"],

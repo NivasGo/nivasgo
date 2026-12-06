@@ -51,19 +51,19 @@ def _otp(c: TestClient, phone: str, xff: str | None = None) -> int:
 def test_two_visitors_behind_the_web_server_do_not_share_a_limit(db, trusted, monkeypatch):
     monkeypatch.setattr(settings, "otp_request_per_ip", (2, 3600))
     with TestClient(app, client=(WEB_SERVER, 50000)) as web:
-        assert _otp(web, "+919811100001", "198.51.100.10") == 202
-        assert _otp(web, "+919811100002", "198.51.100.10") == 202
-        assert _otp(web, "+919811100003", "198.51.100.10") == 429   # visitor A is at the limit
-        assert _otp(web, "+919811100004", "198.51.100.20") == 202   # visitor B is not
+        assert _otp(web, "+919000300001", "198.51.100.10") == 202
+        assert _otp(web, "+919000300002", "198.51.100.10") == 202
+        assert _otp(web, "+919000300003", "198.51.100.10") == 429   # visitor A is at the limit
+        assert _otp(web, "+919000300004", "198.51.100.20") == 202   # visitor B is not
 
 
 def test_a_spoofed_header_from_an_untrusted_source_is_ignored(db, trusted, monkeypatch):
     monkeypatch.setattr(settings, "otp_request_per_ip", (2, 3600))
     with TestClient(app, client=(STRANGER, 50000)) as direct:
-        assert _otp(direct, "+919811100011", "198.51.100.31") == 202
-        assert _otp(direct, "+919811100012", "198.51.100.32") == 202
+        assert _otp(direct, "+919000300011", "198.51.100.31") == 202
+        assert _otp(direct, "+919000300012", "198.51.100.32") == 202
         # A new made-up address each time does not reset the limit: the socket address counts.
-        assert _otp(direct, "+919811100013", "198.51.100.33") == 429
+        assert _otp(direct, "+919000300013", "198.51.100.33") == 429
 
 
 def test_production_needs_a_narrow_trusted_list():

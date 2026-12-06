@@ -393,7 +393,7 @@ export function OwnerRequestCard({
   );
 }
 
-/** "Phone: +91 83612 29660" with the number as a tel: link. */
+/** "Phone: +91 90008 29660" with the number as a tel: link. */
 function TenantPhone({ locale, phone }: { locale: Locale; phone: string }) {
   const [before = "", after = ""] = t(locale, "owner.tenantPhone", { phone: "{phone}" }).split(
     "{phone}",

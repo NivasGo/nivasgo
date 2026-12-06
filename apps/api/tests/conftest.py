@@ -154,17 +154,17 @@ def _user(db, operator_id, role, phone, name):
 
 @pytest.fixture()
 def world(db):
-    op = db.execute("INSERT INTO operators (name, phone, language) VALUES ('Sri Sai Hostels', '+919800000001', 'te') "
+    op = db.execute("INSERT INTO operators (name, phone, language) VALUES ('Sri Sai Hostels', '+919000200001', 'te') "
                     "RETURNING id").fetchone()[0]
-    other = db.execute("INSERT INTO operators (name, phone, language) VALUES ('Other PG', '+919800000009', 'en') "
+    other = db.execute("INSERT INTO operators (name, phone, language) VALUES ('Other PG', '+919000200009', 'en') "
                        "RETURNING id").fetchone()[0]
     return {
         "operator_id": op,
-        "owner": _user(db, op, "owner", "+919800000001", "Ramesh Kumar"),
-        "warden": _user(db, op, "warden", "+919800000002", "Lakshmi"),
-        "staff": _user(db, op, "staff", "+919800000003", "Cook Raju"),
-        "admin": _user(db, None, "platform_admin", "+919800000004", "Srini"),
-        "other_owner": _user(db, other, "owner", "+919800000009", "Someone Else"),
+        "owner": _user(db, op, "owner", "+919000200001", "Ramesh Kumar"),
+        "warden": _user(db, op, "warden", "+919000200002", "Lakshmi"),
+        "staff": _user(db, op, "staff", "+919000200003", "Cook Raju"),
+        "admin": _user(db, None, "platform_admin", "+919000200004", "Srini"),
+        "other_owner": _user(db, other, "owner", "+919000200009", "Someone Else"),
     }
 
 
@@ -184,10 +184,10 @@ def girls_pg(client, world):
 
 def resident(**over):
     base = {
-        "full_name": "Priya Reddy", "phone": "+919876500001", "gender": "female",
+        "full_name": "Priya Reddy", "phone": "+919000400001", "gender": "female",
         "id_type": "aadhaar", "id_masked": "XXXX-XXXX-4321", "permanent_address": "Guntur, AP",
         "occupation": "IT employee", "employer_or_institute": "Infosys",
-        "emergency_contact_name": "Ravi Reddy", "emergency_contact_phone": "+919876500099",
+        "emergency_contact_name": "Ravi Reddy", "emergency_contact_phone": "+919000400099",
         "consent_given": True,
     }
     return base | over

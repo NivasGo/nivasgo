@@ -76,7 +76,7 @@ def test_errors_are_problem_json_with_code(client, world, girls_pg):
     bed = girls_pg["r101"]["beds"][0]["id"]
     body = {"bed_id": bed, "resident": resident(), "move_in_date": "2026-11-01"}
     assert client.post("/v1/stays/move-in", headers=h, json=body).status_code == 201
-    clash = client.post("/v1/stays/move-in", headers=h, json=body | {"resident": resident(phone="+919876500002")})
+    clash = client.post("/v1/stays/move-in", headers=h, json=body | {"resident": resident(phone="+919000400002")})
     assert clash.json()["code"] == "bed_not_available"
 
 
@@ -85,7 +85,7 @@ def test_pending_rent_cursor_pagination(client, world, girls_pg):
     beds = girls_pg["r101"]["beds"] + girls_pg["r102"]["beds"]
     for i, b in enumerate(beds):
         client.post("/v1/stays/move-in", headers=h, json={
-            "bed_id": b["id"], "resident": resident(phone=f"+91987650{1000 + i}"), "move_in_date": "2026-10-01"})
+            "bed_id": b["id"], "resident": resident(phone=f"+91900040{1000 + i}"), "move_in_date": "2026-10-01"})
     client.post("/v1/billing/run", headers=h, json={"period": "2026-11"})
 
     seen, cursor, pages = [], None, 0

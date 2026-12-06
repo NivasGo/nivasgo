@@ -10,11 +10,11 @@ from app.logging_setup import RedactingFilter, redact
 from tests.test_bookings import booking_body, pg  # noqa: F401  (fixture)
 
 PII = {
-    "phone +91": "+919876543210",
-    "phone spaced": "+91 98765 43210",
-    "phone 91": "919876543210",
-    "phone bare": "9876543210",
-    "phone 0": "09876543210",
+    "phone +91": "+919000443210",
+    "phone spaced": "+91 90004 43210",
+    "phone 91": "919000443210",
+    "phone bare": "9000443210",
+    "phone 0": "09000443210",
     "email": "priya.reddy+pg@example.co.in",
     "aadhaar": "2345 6789 0123",
     "aadhaar dashed": "2345-6789-0123",
@@ -51,12 +51,12 @@ def test_scrubber_keeps_ordinary_values():
 def test_tracebacks_are_scrubbed_too():
     flt = RedactingFilter()
     try:
-        raise ValueError("duplicate key for phone +919876543210 email a.b@example.com")
+        raise ValueError("duplicate key for phone +919000443210 email a.b@example.com")
     except ValueError:
         record = logging.LogRecord("app", logging.ERROR, __file__, 1, "insert failed", None, sys.exc_info())
     flt.filter(record)
     out = logging.Formatter().format(record)
-    assert "9876543210" not in out and "a.b@example.com" not in out
+    assert "9000443210" not in out and "a.b@example.com" not in out
     assert "insert failed" in out and "[REDACTED_PHONE]" in out
 
 
@@ -74,7 +74,7 @@ def test_a_real_flow_logs_no_personal_data(client, db, world, pg, caplog):  # no
     """Sign-up by code, a request to book, the owner's answer: the raw log records (before any scrubbing)
     hold no phone, email, Aadhaar-like number or token."""
     caplog.set_level(logging.DEBUG)
-    phone = "+919811177001"
+    phone = "+919000917701"
     client.post("/v1/auth/otp/request", json={"phone": phone, "language": "en"})
     t = pg["tenant"]
     b = client.post("/v1/bookings", headers=t["h"], json=booking_body(pg)).json()
@@ -97,4 +97,4 @@ def test_the_patterns_ignore_uuids_but_still_catch_numbers():
     aadhaar, phone = PATTERNS[2], PATTERNS[0]
     assert not aadhaar.search("booking 7c1e9a2b-24406088-9577-4f1a-8c2d accepted")
     assert aadhaar.search("id 2440 6088 9577 seen") and aadhaar.search("id=244060889577")
-    assert phone.search("sent to 9811177001") and not phone.search("ref a9811177001b")
+    assert phone.search("sent to 9000917701") and not phone.search("ref a9000917701b")

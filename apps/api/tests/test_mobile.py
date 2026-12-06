@@ -36,7 +36,7 @@ def pushes(db, event):
 # --- push tokens follow the session ---------------------------------------------------------------------
 
 def test_a_push_token_lives_only_as_long_as_its_session(client, db, world):
-    tenant = make_user(db, "+919811100050", "Ravi", [("tenant", None)])
+    tenant = make_user(db, "+919000300050", "Ravi", [("tenant", None)])
     assert register(client, tenant).status_code == 201
     assert live(db)
     session = db.execute("SELECT session_id FROM push_tokens WHERE token = %s", (TOKEN,)).fetchone()[0]
@@ -46,7 +46,7 @@ def test_a_push_token_lives_only_as_long_as_its_session(client, db, world):
     assert not live(db)
 
     # Sign in again on the same phone (a new session) and register: live again, for the new session.
-    again = make_user(db, "+919811100051", "Ravi 2", [("tenant", None)])
+    again = make_user(db, "+919000300051", "Ravi 2", [("tenant", None)])
     register(client, again)
     assert live(db)
     assert db.execute("SELECT user_id FROM push_tokens WHERE token = %s", (TOKEN,)).fetchone()[0] == again["id"]
@@ -60,8 +60,8 @@ def test_a_push_token_lives_only_as_long_as_its_session(client, db, world):
 
 
 def test_unregister_stops_pushes_and_only_for_your_own_token(client, db, world):
-    a = make_user(db, "+919811100052", "A", [("tenant", None)])
-    b = make_user(db, "+919811100053", "B", [("tenant", None)])
+    a = make_user(db, "+919000300052", "A", [("tenant", None)])
+    b = make_user(db, "+919000300053", "B", [("tenant", None)])
     register(client, a)
     r = client.post("/v1/me/push-tokens/unregister", headers=b["h"], json={"token": TOKEN})
     assert r.json() == {"removed": False} and live(db)  # someone else's token: untouched

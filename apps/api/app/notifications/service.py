@@ -1,7 +1,7 @@
 """Enqueue and deliver notifications (docs/adr/0015).
 
     notify(conn, event_key="auth.otp", channels=["sms_dlt", "whatsapp"], language="te",
-           variables={"code": "123456"}, to_phone="+919876543210")
+           variables={"code": "123456"}, to_phone="+919000443210")
 
 - Writes to notifications_outbox in the caller's transaction (nothing is sent if it rolls back).
 - Every channel in the chain must have an ACTIVE template for (event, channel, language), and the

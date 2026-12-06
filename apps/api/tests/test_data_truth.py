@@ -76,7 +76,7 @@ def test_badge_needs_every_current_resident_police_verified(client, db, world, g
 
     stays = [client.post("/v1/stays/move-in", headers=h, json={
         "bed_id": girls_pg["r101"]["beds"][i]["id"],
-        "resident": resident(full_name=f"Priya {i}", phone=f"+91987650000{i}")}).json() for i in range(2)]
+        "resident": resident(full_name=f"Priya {i}", phone=f"+91900040000{i}")}).json() for i in range(2)]
     db.execute("UPDATE properties SET listed = true WHERE id = %s", (pid,))
 
     badge = client.get(f"/v1/properties/{pid}/compliance", headers=h).json()["badge"]

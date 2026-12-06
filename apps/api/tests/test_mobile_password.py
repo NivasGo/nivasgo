@@ -5,7 +5,7 @@ from tests.conftest import make_user
 from tests.test_accounts import PASSWORD, audits, bearer, request, stale, verify
 from tests.test_auth import latest_code
 
-PHONE = "+919812345678"
+PHONE = "+919000945678"
 
 
 def phone_login(c, phone=PHONE, password=PASSWORD, client="web", device=None):
@@ -42,7 +42,7 @@ def test_sign_up_with_one_code_then_mobile_and_password_log_in_without_any_sms(c
 
 def test_wrong_number_or_password_is_the_same_401_and_five_failures_cool_down(client, db):
     sign_up(client, db)
-    unknown = phone_login(client, phone="+919800000999")
+    unknown = phone_login(client, phone="+919000200999")
     wrong = phone_login(client, password="not the password 1")
     assert unknown.status_code == wrong.status_code == 401
     assert unknown.json()["code"] == wrong.json()["code"] == "login_failed"
@@ -76,8 +76,8 @@ def test_forgot_password_by_mobile_sends_a_reset_code_and_logs_in(client, db):
     assert client.post("/v1/auth/password/forgot", json={"phone": PHONE}).json() == {"status": "sent"}
     assert sms_count(db, PHONE) == before + 1
     # The same answer, and no SMS, for a number with no account.
-    assert client.post("/v1/auth/password/forgot", json={"phone": "+919800000999"}).json() == {"status": "sent"}
-    assert sms_count(db, "+919800000999") == 0
+    assert client.post("/v1/auth/password/forgot", json={"phone": "+919000200999"}).json() == {"status": "sent"}
+    assert sms_count(db, "+919000200999") == 0
     code = latest_code(db, PHONE)
     # A login code is not a reset code, and a reset code is not a login code.
     bad = client.post("/v1/auth/password/reset-code",
@@ -167,11 +167,11 @@ def test_new_device_notice_falls_back_to_sms_without_email_or_app(client, db, wo
 
 
 def test_admin_sms_counter_per_day_and_template_at_25_paise(client, db):
-    admin = make_user(db, "+919800000001", "Admin", [("platform_admin", None)], mfa=True)
+    admin = make_user(db, "+919000200001", "Admin", [("platform_admin", None)], mfa=True)
     tenant = make_user(db, PHONE, "Priya", [("tenant", None)])
     db.execute("""INSERT INTO notifications_outbox (event_key, channel, language, template_id, to_address, priority,
                       status, sent_at)
-                  SELECT e, 'sms_dlt', 'en', t.id, '+919812345678', 'urgent', s, now()
+                  SELECT e, 'sms_dlt', 'en', t.id, '+919000945678', 'urgent', s, now()
                   FROM (VALUES ('auth.otp', 'sent'), ('auth.otp', 'sent'), ('auth.otp', 'sent'),
                                ('booking.requested', 'sent'), ('auth.otp', 'failed')) v(e, s)
                   JOIN notification_templates t ON t.event_key = v.e AND t.channel = 'sms_dlt' AND t.language = 'en'""")

@@ -9,9 +9,9 @@ from tests.test_search import make_listing
 @pytest.fixture()
 def op(db):
     """An operator whose owner has a verified mobile and email (needed before a listing goes live)."""
-    op_id = db.execute("INSERT INTO operators (name, phone) VALUES ('Home PG', '+919800000301') "
+    op_id = db.execute("INSERT INTO operators (name, phone) VALUES ('Home PG', '+919000200301') "
                        "RETURNING id").fetchone()[0]
-    make_user(db, "+919800000302", "Home Owner", [("owner", op_id)])
+    make_user(db, "+919000200302", "Home Owner", [("owner", op_id)])
     return op_id
 
 

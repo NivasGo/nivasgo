@@ -38197,7 +38197,7 @@
             "type": "string",
             "pattern": "^\\+91[6-9]\\d{9}$",
             "title": "Phone",
-            "description": "Indian mobile number in E.164, e.g. +919876543210"
+            "description": "Indian mobile number in E.164, e.g. +919000443210"
           },
           "language": {
             "type": "string",
@@ -38240,7 +38240,7 @@
             "type": "string",
             "pattern": "^\\+91[6-9]\\d{9}$",
             "title": "Phone",
-            "description": "Indian mobile number in E.164, e.g. +919876543210"
+            "description": "Indian mobile number in E.164, e.g. +919000443210"
           },
           "code": {
             "type": "string",
@@ -43150,7 +43150,7 @@
             "type": "string",
             "pattern": "^\\+91[6-9]\\d{9}$",
             "title": "Phone",
-            "description": "Indian mobile number in E.164, e.g. +919876543210"
+            "description": "Indian mobile number in E.164, e.g. +919000443210"
           },
           "code": {
             "type": "string",

@@ -37,5 +37,5 @@ def test_spans_keep_only_allow_listed_attributes():
     for span in spans:
         assert set(span.attributes) <= tracing.ALLOWED_ATTRIBUTES
         everything = repr(dict(span.attributes)) + repr([dict(e.attributes or {}) for e in span.events])
-        for leak in ("9876543210", "42?", "Secret-Agent", "testclient", "boom"):
+        for leak in ("9000443210", "42?", "Secret-Agent", "testclient", "boom"):
             assert leak not in everything, leak

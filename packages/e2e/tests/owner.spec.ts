@@ -114,7 +114,7 @@ test("rooms, move-in with the resident's consent code, then move-out with a dedu
   await page.getByLabel(en("oc.mi.idMasked")).fill("XXXX-XXXX-4321");
   await page.getByLabel(en("oc.mi.address")).fill("4-12, Main Road, Guntur");
   await page.getByLabel(en("oc.mi.emergencyName")).fill("Lakshmi");
-  await page.getByLabel(en("oc.mi.emergencyPhone")).fill("9876543210");
+  await page.getByLabel(en("oc.mi.emergencyPhone")).fill("9000443210");
   // The deposit starts as the room's (one month's rent here), so "Deposit received now" never records ₹0.
   await expect(page.getByLabel(en("oc.mi.deposit"))).toHaveValue("9000");
   await shot(page, "move-in");

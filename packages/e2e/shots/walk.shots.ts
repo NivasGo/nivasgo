@@ -526,7 +526,7 @@ test("O5 move-in the paid booking's tenant", async () => {
     await fill("oc.mi.idMasked", "XXXX-XXXX-4321");
     await fill("oc.mi.address", "4-12, Main Road, Guntur");
     await fill("oc.mi.emergencyName", "Lakshmi");
-    await fill("oc.mi.emergencyPhone", "9876543210");
+    await fill("oc.mi.emergencyPhone", "9000443210");
     const deposit = owner.getByLabel(en("oc.mi.deposit"));
     console.log(
       `  O5 prefilled: name="${await owner.getByLabel(en("oc.mi.name")).inputValue()}" rent="${await owner.getByLabel(en("oc.mi.rent")).inputValue()}" deposit="${await deposit.inputValue()}"`,

@@ -104,10 +104,10 @@ describe("formats", () => {
     expect(formatTime(d)).toBe("6:00 PM");
   });
   it("formats Indian mobile numbers as +91 XXXXX XXXXX", () => {
-    expect(formatPhone("+918361229660")).toBe("+91 83612 29660");
-    expect(formatPhone("8361229660")).toBe("+91 83612 29660");
-    expect(formatPhone("+91 83612 29660")).toBe("+91 83612 29660");
-    expect(formatPhone("08361229660")).toBe("+91 83612 29660");
+    expect(formatPhone("+919000829660")).toBe("+91 90008 29660");
+    expect(formatPhone("9000829660")).toBe("+91 90008 29660");
+    expect(formatPhone("+91 90008 29660")).toBe("+91 90008 29660");
+    expect(formatPhone("09000829660")).toBe("+91 90008 29660");
     expect(formatPhone("+4420123")).toBe("+4420123");
   });
 });

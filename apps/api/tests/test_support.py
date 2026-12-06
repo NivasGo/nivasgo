@@ -54,7 +54,7 @@ def test_ticket_is_stored_and_acknowledged_by_email_with_its_number(client, db, 
 
 
 def test_an_anonymous_ticket_never_sends_an_sms(client, db):
-    r = client.post("/v1/public/support-tickets", json=TICKET | {"email": None, "phone": "+919876500011",
+    r = client.post("/v1/public/support-tickets", json=TICKET | {"email": None, "phone": "+919000400011",
                                                                    "language": "te", "topic": "grievance"})
     assert r.status_code == 201 and r.json()["ref"]  # the number is shown on screen
     assert outbox(db) == []                          # the typed number is not verified: no SMS
@@ -64,11 +64,11 @@ def test_an_anonymous_ticket_never_sends_an_sms(client, db):
 
 
 def test_a_logged_in_person_gets_the_sms_on_their_verified_mobile_and_no_turnstile(client, db, cloudflare):
-    me = make_user(db, "+919800000510", "Logged In")
+    me = make_user(db, "+919000200510", "Logged In")
     r = client.post("/v1/public/support-tickets", headers=me["h"],
-                    json=TICKET | {"email": None, "phone": "+919876500099", "turnstile_token": None})
+                    json=TICKET | {"email": None, "phone": "+919000400099", "turnstile_token": None})
     assert r.status_code == 201
-    assert outbox(db) == [("support.ack", "sms_dlt", "+919800000510")]  # the account's number, not the typed one
+    assert outbox(db) == [("support.ack", "sms_dlt", "+919000200510")]  # the account's number, not the typed one
     assert cloudflare["calls"] == []
 
 
@@ -119,7 +119,7 @@ def test_rate_limited_per_visitor_ip_behind_the_web_server(db, monkeypatch):
 def test_the_overall_volume_alerts_admins_and_blocks_no_one(db, monkeypatch):
     monkeypatch.setattr(support, "ALL_TICKETS_ALERT", 2)
     monkeypatch.setattr(settings, "trusted_proxy_cidrs", _cidrs("10.0.0.0/16"))
-    admin = make_user(db, "+919800000520", "Admin", [("platform_admin", None)], mfa=True)
+    admin = make_user(db, "+919000200520", "Admin", [("platform_admin", None)], mfa=True)
     db.execute("UPDATE users SET email = 'admin@example.com', email_verified_at = now() WHERE id = %s",
                (admin["id"],))
     with TestClient(app, client=("10.0.3.7", 50000)) as web:
@@ -133,9 +133,9 @@ def test_the_overall_volume_alerts_admins_and_blocks_no_one(db, monkeypatch):
 
 def test_only_support_reads_tickets_and_every_read_is_audited(client, db):
     ref = client.post("/v1/public/support-tickets", json=TICKET).json()["ref"]
-    support_user = make_user(db, "+919800000501", "Support", [("support", None)], mfa=True)
-    tenant = make_user(db, "+919800000502", "Tenant")
-    no_totp = make_user(db, "+919800000503", "Support2", [("support", None)])
+    support_user = make_user(db, "+919000200501", "Support", [("support", None)], mfa=True)
+    tenant = make_user(db, "+919000200502", "Tenant")
+    no_totp = make_user(db, "+919000200503", "Support2", [("support", None)])
     assert client.get("/v1/admin/support-tickets", headers=tenant["h"]).status_code == 403
     assert client.get("/v1/admin/support-tickets", headers=no_totp["h"]).status_code in (401, 403)
     page = client.get("/v1/admin/support-tickets", headers=support_user["h"]).json()
@@ -178,32 +178,32 @@ def test_waitlist_by_email_is_confirmed_by_the_link(client, db, fixed_secrets):
 
 
 def test_waitlist_by_mobile_is_confirmed_by_the_code_with_five_tries(client, db, fixed_secrets):
-    r = client.post("/v1/public/app-waitlist", json={"phone": "+919876500012", "turnstile_token": "ok"})
+    r = client.post("/v1/public/app-waitlist", json={"phone": "+919000400012", "turnstile_token": "ok"})
     assert r.json()["confirm_by"] == "sms_code"
-    assert outbox(db) == [("app_waitlist.code", "sms_dlt", "+919876500012")]
+    assert outbox(db) == [("app_waitlist.code", "sms_dlt", "+919000400012")]
     for _ in range(5):
-        wrong = client.post("/v1/public/app-waitlist/confirm", json={"phone": "+919876500012", "code": "000000"})
+        wrong = client.post("/v1/public/app-waitlist/confirm", json={"phone": "+919000400012", "code": "000000"})
         assert wrong.status_code == 400
-    late = client.post("/v1/public/app-waitlist/confirm", json={"phone": "+919876500012", "code": "123456"})
+    late = client.post("/v1/public/app-waitlist/confirm", json={"phone": "+919000400012", "code": "123456"})
     assert late.status_code == 400  # out of tries: ask again for a new code
-    client.post("/v1/public/app-waitlist", json={"phone": "+919876500012", "turnstile_token": "ok"})
-    ok = client.post("/v1/public/app-waitlist/confirm", json={"phone": "+919876500012", "code": "123456"})
+    client.post("/v1/public/app-waitlist", json={"phone": "+919000400012", "turnstile_token": "ok"})
+    ok = client.post("/v1/public/app-waitlist/confirm", json={"phone": "+919000400012", "code": "123456"})
     assert ok.status_code == 200
-    both = client.post("/v1/public/app-waitlist", json={"phone": "+919876500013", "email": "a@example.com",
+    both = client.post("/v1/public/app-waitlist", json={"phone": "+919000400013", "email": "a@example.com",
                                                         "turnstile_token": "ok"})
     assert both.status_code == 422 and both.json()["code"] == "contact_required"
 
 
 def test_only_confirmed_entries_can_be_notified_and_unconfirmed_go_after_7_days(client, db, fixed_secrets):
     client.post("/v1/public/app-waitlist", json={"email": "late@example.com", "turnstile_token": "ok"})
-    client.post("/v1/public/app-waitlist", json={"phone": "+919876500014", "turnstile_token": "ok"})
-    client.post("/v1/public/app-waitlist/confirm", json={"phone": "+919876500014", "code": "123456"})
+    client.post("/v1/public/app-waitlist", json={"phone": "+919000400014", "turnstile_token": "ok"})
+    client.post("/v1/public/app-waitlist/confirm", json={"phone": "+919000400014", "code": "123456"})
     with pytest.raises(Exception, match="check"):  # the database refuses a launch notice to an unconfirmed entry
         with db.transaction():
             db.execute("UPDATE app_waitlist SET notified_at = now() WHERE email IS NOT NULL")
     db.execute("UPDATE app_waitlist SET created_at = now() - interval '8 days'")
     assert support.purge_expired(db)["app_waitlist_deleted"] == 1
-    assert db.execute("SELECT phone FROM app_waitlist").fetchall() == [("+919876500014",)]
+    assert db.execute("SELECT phone FROM app_waitlist").fetchall() == [("+919000400014",)]
 
 
 def test_retention_deletes_old_closed_tickets_only(client, db):
