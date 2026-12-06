@@ -31,6 +31,11 @@ from app.config import settings
 IST = ZoneInfo("Asia/Kolkata")
 Cycle = Literal["monthly", "annual"]
 ANNUAL_MONTHS = 10  # annual = 10 x monthly for set_price / amount_off rules (as the plans are priced)
+# What a plan can include (migration 045's CHECK), in the order screens list them; words: billing.feature.<key>.
+PLAN_FEATURES = ("listing", "requests", "bed_map", "rent_reminders", "compliance", "online_rent", "reports",
+                 "priority_support")
+PlanFeature = Literal["listing", "requests", "bed_map", "rent_reminders", "compliance", "online_rent", "reports",
+                      "priority_support"]
 
 
 def today_ist() -> date:

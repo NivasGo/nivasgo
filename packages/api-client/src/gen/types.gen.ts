@@ -1328,6 +1328,26 @@ export type BillingBand = {
  */
 export type BillingPlan = {
     /**
+     * Features
+     *
+     * Feature keys, in screen order (billing.feature.<key>)
+     */
+    features: Array<'listing' | 'requests' | 'bed_map' | 'rent_reminders' | 'compliance' | 'online_rent' | 'reports' | 'priority_support'>;
+    /**
+     * Max Properties
+     */
+    max_properties: number | null;
+    /**
+     * Max Beds
+     */
+    max_beds: number | null;
+    /**
+     * Max Team
+     *
+     * Warden and staff accounts
+     */
+    max_team: number | null;
+    /**
      * Key
      */
     key: string;
@@ -5447,9 +5467,57 @@ export type PlanChoiceIn = {
 };
 
 /**
+ * PlanIncludesIn
+ */
+export type PlanIncludesIn = {
+    /**
+     * Features
+     */
+    features: Array<'listing' | 'requests' | 'bed_map' | 'rent_reminders' | 'compliance' | 'online_rent' | 'reports' | 'priority_support'>;
+    /**
+     * Max Properties
+     *
+     * None: no limit
+     */
+    max_properties: number | null;
+    /**
+     * Max Beds
+     *
+     * None: no limit
+     */
+    max_beds: number | null;
+    /**
+     * Max Team
+     *
+     * Warden and staff accounts; None: no limit
+     */
+    max_team: number | null;
+};
+
+/**
  * PlanOption
  */
 export type PlanOption = {
+    /**
+     * Features
+     *
+     * Feature keys, in screen order (billing.feature.<key>)
+     */
+    features: Array<'listing' | 'requests' | 'bed_map' | 'rent_reminders' | 'compliance' | 'online_rent' | 'reports' | 'priority_support'>;
+    /**
+     * Max Properties
+     */
+    max_properties: number | null;
+    /**
+     * Max Beds
+     */
+    max_beds: number | null;
+    /**
+     * Max Team
+     *
+     * Warden and staff accounts
+     */
+    max_team: number | null;
     /**
      * Plan Key
      */
@@ -22026,6 +22094,68 @@ export type UpdateBillingPlanResponses = {
 };
 
 export type UpdateBillingPlanResponse = UpdateBillingPlanResponses[keyof UpdateBillingPlanResponses];
+
+export type UpdatePlanIncludesData = {
+    body: PlanIncludesIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Plan Key
+         */
+        plan_key: string;
+    };
+    query?: never;
+    url: '/v1/admin/pricing/plans/{plan_key}/includes';
+};
+
+export type UpdatePlanIncludesErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type UpdatePlanIncludesError = UpdatePlanIncludesErrors[keyof UpdatePlanIncludesErrors];
+
+export type UpdatePlanIncludesResponses = {
+    /**
+     * Successful Response
+     */
+    200: BillingPlan;
+};
+
+export type UpdatePlanIncludesResponse = UpdatePlanIncludesResponses[keyof UpdatePlanIncludesResponses];
 
 export type ListBillingBandsData = {
     body?: never;

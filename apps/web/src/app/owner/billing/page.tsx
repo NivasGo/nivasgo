@@ -1,5 +1,12 @@
 import { getMyPlan, type PlanOption } from "@nivasgo/api-client";
-import { errorMessage, formatPaise, t, type MessageKey } from "@nivasgo/i18n";
+import {
+  errorMessage,
+  formatPaise,
+  planFeatureText,
+  planLimitLines,
+  t,
+  type MessageKey,
+} from "@nivasgo/i18n";
 import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -152,9 +159,15 @@ export default async function BillingPage({
             <p className="text-small text-ink-muted">{t(locale, "billing.chooseHelp")}</p>
             <p className="text-small text-ink-muted">{t(locale, "billing.annualSaves")}</p>
             <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-              {[...byPlan.entries()].map(([key, opts]) => {
+              {[...byPlan.entries()].map(([key, opts], i, all) => {
                 const current = opts.some((o) => o.current);
                 const first = opts[0]!;
+                // The short compare list: what this plan adds to the one before it (or all it includes).
+                const prev = i > 0 ? all[i - 1]![1][0]! : null;
+                const adds = prev && prev.features.every((f) => first.features.includes(f));
+                const shown = adds
+                  ? first.features.filter((f) => !prev.features.includes(f))
+                  : first.features;
                 return (
                   <li
                     key={key}
@@ -179,8 +192,7 @@ export default async function BillingPage({
                           <p>{t(locale, "billing.noCharge")}</p>
                         </>
                       ) : (
-                        <fieldset className="flex flex-col gap-1">
-                          <legend className="sr-only">{t(locale, "billing.choose")}</legend>
+                        <fieldset className="flex flex-col gap-1" aria-label={name(first)}>
                           {opts.map((o) => (
                             <label key={o.cycle} className="flex min-h-11 items-start gap-2 py-1">
                               <input
@@ -216,6 +228,27 @@ export default async function BillingPage({
                           ))}
                         </fieldset>
                       )}
+                      <div className="flex flex-col gap-1 border-t border-line pt-3 text-small">
+                        {shown.length > 0 && (
+                          <>
+                            <p className="font-semibold">
+                              {adds && prev
+                                ? t(locale, "billing.plus", { plan: name(prev) })
+                                : t(locale, "billing.includes")}
+                            </p>
+                            <ul className="flex list-disc flex-col gap-1 pl-5">
+                              {shown.map((f) => (
+                                <li key={f}>{planFeatureText(locale, f)}</li>
+                              ))}
+                            </ul>
+                          </>
+                        )}
+                        <ul className="flex flex-col gap-1 text-ink-muted">
+                          {planLimitLines(locale, first).map((line) => (
+                            <li key={line}>{line}</li>
+                          ))}
+                        </ul>
+                      </div>
                       {key !== "free" && (
                         <label className="flex flex-col gap-1 text-small">
                           {t(locale, "billing.promo")}
@@ -244,7 +277,6 @@ export default async function BillingPage({
             {!plan.online_available && <Alert tone="info">{t(locale, "billing.onlineSoon")}</Alert>}
             <form action={setAutopayAction.bind(null, operatorId)} className="flex flex-col gap-2">
               <fieldset className="flex flex-col gap-1" disabled={!plan.online_available}>
-                <legend className="sr-only">{t(locale, "billing.payBy")}</legend>
                 {(["off", "upi_autopay", "card"] as const).map((m) => (
                   <label key={m} className="flex min-h-11 items-center gap-2">
                     <input

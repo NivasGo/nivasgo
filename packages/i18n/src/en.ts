@@ -2564,6 +2564,32 @@ export const en = {
   "billing.voidWhy":
     "Not paid within the grace period, so this bill was cancelled and you moved to the {plan} plan.",
   "admin.pr.setup": "setup",
+  "billing.includes": "Includes",
+  "billing.plus": "Everything in {plan}, plus:",
+  "billing.feature.listing": "Your listing, with photos and badges",
+  "billing.feature.requests": "Visits and booking requests",
+  "billing.feature.bed_map": "Bed map and residents",
+  "billing.feature.rent_reminders": "Pending rent reminders by WhatsApp and SMS",
+  "billing.feature.compliance": "Police register and compliance papers",
+  "billing.feature.online_rent": "Rent paid online by UPI",
+  "billing.feature.reports": "Reports and exports",
+  "billing.feature.priority_support": "Priority support",
+  "billing.limit.properties": "Properties: up to {n}",
+  "billing.limit.propertiesAny": "Properties: no limit",
+  "billing.limit.beds": "Beds: up to {n}",
+  "billing.limit.bedsAny": "Beds: no limit",
+  "billing.limit.team": "Warden and staff accounts: up to {n}",
+  "billing.limit.teamNone": "Warden and staff accounts: none",
+  "billing.limit.teamAny": "Warden and staff accounts: no limit",
+  "admin.pr.priceTitle": "Price",
+  "admin.pr.includesTitle": "What the plan includes",
+  "admin.pr.includesHelp":
+    "Owners see these on Plan & billing. Leave a limit empty for no limit. Limits are shown to owners, not enforced yet.",
+  "admin.pr.maxProperties": "Properties (most)",
+  "admin.pr.maxBeds": "Beds (most)",
+  "admin.pr.maxTeam": "Warden and staff (most)",
+  "admin.pr.noLimit": "No limit",
+  "admin.pr.saveIncludes": "Save what's included",
 } as const;
 
 export type MessageKey = keyof typeof en;
