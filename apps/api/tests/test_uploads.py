@@ -301,7 +301,8 @@ def test_retention_deletes_id_images_and_later_anonymises_register_data(client, 
         assert retention.run(conn)["residents_anonymized"] == 1
     r = db.execute("SELECT full_name, phone, anonymized_at FROM residents WHERE id = %s", (rid,)).fetchone()
     assert r[0] == "[deleted]" and r[1].startswith("deleted:") and r[2]
-    actions = [a[0] for a in db.execute("SELECT action FROM audit_log WHERE actor_id IS NULL ORDER BY id")]
+    actions = [a[0] for a in db.execute("SELECT action FROM audit_log WHERE actor_id IS NULL"
+                                        " AND action NOT LIKE 'plan_limit.%%' ORDER BY id")]  # test_plan_limits
     assert actions == ["file.deleted", "resident.anonymized"]
     assert client.get(f"/v1/stays/{stay_id}/statement", headers=world["owner"]["h"]).status_code == 200  # ledger intact
 
