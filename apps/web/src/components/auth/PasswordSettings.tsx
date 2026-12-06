@@ -60,7 +60,10 @@ export function PasswordSettings({
     });
 
   return (
-    <section className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5">
+    <section
+      id="password"
+      className="flex scroll-mt-24 flex-col gap-3 rounded-card border border-line bg-surface p-5"
+    >
       <h2 className="type-h3">{t(locale, "password")}</h2>
       <p className="text-small text-ink-muted">
         {t(locale, hasPassword ? "password.changeHelp" : "password.setHelp")}

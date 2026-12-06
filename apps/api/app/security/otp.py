@@ -7,8 +7,9 @@ to an account ('contact') also carries a one-time verify link (24 hours; only it
 
 Purposes: 'login' proves control of a mobile (log in, sign up, guest request); 'contact' adds or changes
 a phone or email on a signed-in user's account (bound to that user and the session that asked); 'reauth'
-goes to the user's own current mobile for "Confirm it's you" (app/security/reauth.py).
-Email login is email + password (app/security/passwords.py), not a code."""
+goes to the user's own current mobile for "Confirm it's you" (app/security/reauth.py); 'reset' goes to the
+user's own mobile for "Forgot password" on the Mobile tab (a new password, every session ends).
+Password login (mobile or email + password, app/security/passwords.py) needs no code."""
 import hashlib
 import hmac
 import secrets
@@ -52,7 +53,7 @@ def _limit(conn: psycopg.Connection, ident: Identifier, ip: str) -> None:
     ratelimit.hit(conn, f"{bucket}_daily", ident.value, settings.otp_request_per_phone_daily)
 
 
-Purpose = Literal["login", "contact", "reauth"]
+Purpose = Literal["login", "contact", "reauth", "reset"]
 
 
 def request_code(conn: psycopg.Connection, ident: Identifier, ip: str, language: str, *,

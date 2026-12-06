@@ -171,8 +171,21 @@ export function NameField({
 }
 
 /**
+ * Once the sixth digit is in, send the form the code belongs to (typed, pasted or autofilled), as long as
+ * the rest of the form is filled in. A form that isn't ready waits for its button.
+ */
+export function submitWhenComplete(input: HTMLInputElement, digits: string): void {
+  if (digits.length !== 6) return;
+  // After React has rendered the new value (and enabled the button).
+  window.setTimeout(() => {
+    const form = input.form;
+    if (form && form.checkValidity()) form.requestSubmit();
+  }, 0);
+}
+
+/**
  * The 6-digit code as six boxes. One real input sits over the boxes, so the label, paste (all six digits
- * at once), SMS autofill (one-time-code) and screen readers work as for any input.
+ * at once), SMS autofill (one-time-code) and screen readers work as for any input. Six digits send the form.
  */
 export function CodeField({
   locale,
@@ -222,12 +235,17 @@ export function CodeField({
           value={value}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 6))}
+          onChange={(e) => {
+            const digits = e.target.value.replace(/\D/g, "").slice(0, 6);
+            onChange(digits);
+            if (digits !== value) submitWhenComplete(e.currentTarget, digits);
+          }}
           onPaste={(e) => {
             const digits = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
             if (digits) {
               e.preventDefault();
               onChange(digits);
+              submitWhenComplete(e.currentTarget, digits);
             }
           }}
           aria-invalid={!!error}
@@ -319,10 +337,10 @@ export function TermsField({
   );
   return (
     <div className="flex flex-col gap-1">
-      <label className="flex min-h-11 items-start gap-3 text-small text-ink">
+      <label className="flex min-h-11 items-start gap-3 text-ink">
         <input
           type="checkbox"
-          className="mt-0.5 size-5 flex-none accent-ink"
+          className="mt-0.5 size-6 flex-none accent-ink"
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
           aria-invalid={!!error}
@@ -396,6 +414,8 @@ export function PasswordField({
   onChange,
   label = "password",
   isNew = false,
+  required = true,
+  help,
 }: {
   locale: Locale;
   value: string;
@@ -403,6 +423,10 @@ export function PasswordField({
   label?: MessageKey;
   /** A new password: show the strength hint, and let the browser suggest one. */
   isNew?: boolean;
+  /** Tenants may skip a password at sign-up. */
+  required?: boolean;
+  /** Shown under the label, before the rules. */
+  help?: MessageKey;
 }) {
   const [shown, setShown] = useState(false);
   const id = useId();
@@ -412,6 +436,7 @@ export function PasswordField({
       <label htmlFor={id} className="text-label text-ink">
         {t(locale, label)}
       </label>
+      {help && <p className="text-small text-ink-muted">{t(locale, help)}</p>}
       <span className="flex items-center gap-2">
         <input
           id={id}
@@ -421,7 +446,7 @@ export function PasswordField({
           maxLength={128}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          required
+          required={required}
         />
         <button
           type="button"

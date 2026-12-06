@@ -13,9 +13,9 @@ import {
 } from "@/components/auth/fields";
 
 /**
- * "Finish creating your account" after a verified mobile code for a number with no account: a name, and
- * an email with a password (optional for tenants; owners give both, and their email must be verified
- * before a listing goes live).
+ * "Finish creating your account" after a verified mobile code for a number with no account: a name, a
+ * password to log in with from then on (owners must; tenants may skip), and an email (optional for
+ * tenants; owners give one, and it must be verified before a listing goes live).
  */
 export function FinishAccount({
   locale,
@@ -50,7 +50,7 @@ export function FinishAccount({
         token,
         name,
         email: email || undefined,
-        password: email ? password : undefined,
+        password: password || undefined,
         acceptTerms: terms,
         language: locale,
       });
@@ -76,9 +76,15 @@ export function FinishAccount({
         required={owner}
         label={owner ? "auth.emailLabel" : "signup.emailOptional"}
       />
-      {(owner || email) && (
-        <PasswordField locale={locale} value={password} onChange={setPassword} isNew />
-      )}
+      <PasswordField
+        locale={locale}
+        value={password}
+        onChange={setPassword}
+        isNew
+        required={owner || !!email}
+        label={owner || email ? "password" : "signup.passwordOptional"}
+        help={owner ? "signup.passwordHelpOwner" : "signup.passwordHelpTenant"}
+      />
       <TermsField locale={locale} checked={terms} onChange={setTerms} />
       <button type="submit" className={ui.primary} disabled={pending || name.trim().length < 2}>
         {t(locale, "finish.submit")}

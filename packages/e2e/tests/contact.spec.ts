@@ -91,7 +91,6 @@ test("the owner-app waitlist is confirmed with the SMS code", async ({ page }) =
   const code = await codeFromMailpit("app_waitlist.code", phone, since);
   expect(sql(`SELECT confirmed_at IS NULL FROM app_waitlist WHERE phone = '${phone}'`)).toBe("t");
   await page.getByLabel(en("app.notify.code")).fill(code);
-  await page.getByRole("button", { name: en("app.notify.confirm") }).click();
   await expect(page.getByRole("status")).toHaveText(en("app.notify.done"));
   expect(sql(`SELECT confirmed_at IS NOT NULL FROM app_waitlist WHERE phone = '${phone}'`)).toBe(
     "t",

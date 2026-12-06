@@ -98,6 +98,9 @@ class Settings:
     argon2_parallelism: int = field(default_factory=lambda: _int("ARGON2_PARALLELISM", 4))
     password_login_per_ip: tuple[int, int] = field(
         default_factory=lambda: (_int("PASSWORD_LOGIN_PER_IP_HOURLY", 60), 3600))
+    # Per mobile number or email, on top of the per-IP limit (the cool-down below counts only failures).
+    password_login_per_identifier: tuple[int, int] = field(
+        default_factory=lambda: (_int("PASSWORD_LOGIN_PER_ID_HOURLY", 20), 3600))
     password_failures_before_cooldown: int = 5
     password_cooldown_seconds: int = 15 * 60
     password_reset_ttl_seconds: int = 30 * 60
@@ -200,6 +203,8 @@ class Settings:
     security_events_per_key_per_minute: int = field(
         default_factory=lambda: _int("SECURITY_EVENTS_PER_KEY_PER_MINUTE", 10))
     # A device not seen for this long counts as new again.
+    # What one SMS costs us, in paise, for the admin "SMS per day" counter (DLT route; 25 = ₹0.25).
+    sms_cost_paise: int = field(default_factory=lambda: _int("SMS_COST_PAISE", 25))
     known_device_days: int = field(default_factory=lambda: _int("KNOWN_DEVICE_DAYS", 90))
 
     # --- tracing (OpenTelemetry). Off unless an endpoint is set. ------------------------------------

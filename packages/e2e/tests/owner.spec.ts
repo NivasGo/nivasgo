@@ -20,7 +20,8 @@ async function personPage(
   opened.push(context);
   await useEnglish(context);
   const page = await context.newPage();
-  if (phone === SEED_OWNER_PHONE) clearRateLimits();
+  // Every login: the suite sends more codes than the per-IP hourly limit allows (local and CI only).
+  clearRateLimits();
   await loginWithOtp(page, WEB_URL, phone);
   await expect(page).not.toHaveURL(/\/login/);
   return page;
@@ -105,8 +106,7 @@ test("rooms, move-in with the resident's consent code, then move-out with a dedu
   const since = new Date();
   await page.getByRole("button", { name: en("oc.mi.sendCode") }).click();
   const code = await codeFromMailpit("resident.consent_code", resident, since);
-  await page.getByLabel(en("oc.mi.code")).fill(code);
-  await page.getByRole("button", { name: en("oc.mi.verify") }).click();
+  await page.getByLabel(en("oc.mi.code")).fill(code); // the sixth digit confirms it
   await expect(page.getByText(en("oc.mi.verified"))).toBeVisible();
 
   await page.getByLabel(en("oc.mi.name")).fill("E2E Sravani Reddy");

@@ -353,7 +353,6 @@ test("admin console fits every screen size", async ({ browser }) => {
   await page.getByRole("button", { name: en("mfa.start") }).click();
   const secret = (await page.locator("code").first().innerText()).replace(/\s/g, "");
   await page.getByLabel(en("login.code")).fill(await generate({ secret }));
-  await page.getByRole("button", { name: en("mfa.confirm") }).click();
   await page.getByRole("button", { name: en("mfa.continue") }).click();
   await expect(page).toHaveURL(`${ADMIN_URL}/dashboard`);
   await checkAll(

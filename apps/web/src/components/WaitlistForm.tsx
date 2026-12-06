@@ -4,6 +4,7 @@ import { errorMessage, t, type Locale } from "@nivasgo/i18n";
 import { useId, useState, useTransition } from "react";
 import { confirmWaitlist, joinWaitlist } from "@/app/contact/actions";
 import { Turnstile } from "@/components/Turnstile";
+import { submitWhenComplete } from "@/components/auth/fields";
 
 type Step =
   { kind: "ask" } | { kind: "email" } | { kind: "code"; phone: string } | { kind: "done" };
@@ -76,7 +77,11 @@ export function WaitlistForm({ locale, siteKey }: { locale: Locale; siteKey: str
             pattern="\d{6}"
             maxLength={6}
             value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+            onChange={(e) => {
+              const v = e.target.value.replace(/\D/g, "");
+              setCode(v);
+              if (v !== code) submitWhenComplete(e.currentTarget, v);
+            }}
             className={inputClass}
           />
           <button type="submit" disabled={pending || code.length !== 6} className={buttonClass}>

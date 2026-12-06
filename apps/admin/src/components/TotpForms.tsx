@@ -3,6 +3,7 @@
 import { errorMessage, t, type Locale } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { submitWhenComplete } from "@/lib/code-input";
 import {
   confirmEnrolmentAction,
   startEnrolmentAction,
@@ -81,7 +82,11 @@ export function EnrolTotp({ locale }: { locale: Locale }) {
             autoComplete="one-time-code"
             maxLength={6}
             value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+            onChange={(e) => {
+              const v = e.target.value.replace(/\D/g, "");
+              setCode(v);
+              if (v !== code) submitWhenComplete(e.currentTarget, v);
+            }}
             aria-label={t(locale, "login.code")}
           />
           <button type="submit" className={primary} disabled={pending || code.length !== 6}>
@@ -122,7 +127,11 @@ export function VerifyTotp({ locale }: { locale: Locale }) {
         autoComplete="one-time-code"
         maxLength={recovery ? 20 : 6}
         value={code}
-        onChange={(e) => setCode(recovery ? e.target.value : e.target.value.replace(/\D/g, ""))}
+        onChange={(e) => {
+          const v = recovery ? e.target.value : e.target.value.replace(/\D/g, "");
+          setCode(v);
+          if (!recovery && v !== code) submitWhenComplete(e.currentTarget, v);
+        }}
         aria-label={t(locale, "login.code")}
       />
       <button type="submit" className={primary} disabled={pending || code.length < 6}>

@@ -14,9 +14,15 @@ type P = {
   searchParams: Promise<{ type?: string; reschedule?: string; room?: string; move_in?: string }>;
 };
 
-export async function generateMetadata(): Promise<Metadata> {
+// The tab's name is the page title (RequestForm keeps it in step when the tab changes).
+export async function generateMetadata({ searchParams }: P): Promise<Metadata> {
   const locale = await getLocale();
-  return { title: t(locale, "scheduleVisit"), robots: { index: false, follow: false } };
+  const { type, reschedule } = await searchParams;
+  const book = type === "book" && !reschedule;
+  return {
+    title: t(locale, book ? "requestToBook" : "scheduleVisit"),
+    robots: { index: false, follow: false },
+  };
 }
 
 // Schedule visit / Request to book (docs/design/screens/tenant/Request.dc.html). Visitors choose
@@ -25,7 +31,15 @@ export default async function RequestPage({ params, searchParams }: P) {
   const { slug } = await params;
   const { type, reschedule, room, move_in } = await searchParams;
   const locale = await getLocale();
-  const here = `/listing/${slug}/request${type ? `?type=${type === "book" ? "book" : "visit"}` : ""}`;
+  const validRoom = room && /^\d-[01]-[01]-\d{1,9}$/.test(room) ? room : undefined;
+  const validMoveIn = move_in && /^\d{4}-\d{2}-\d{2}$/.test(move_in) ? move_in : undefined;
+  // "Log in" comes back here with the same tab, room and move-in date.
+  const back = new URLSearchParams();
+  if (type) back.set("type", type === "book" ? "book" : "visit");
+  if (validRoom) back.set("room", validRoom);
+  if (validMoveIn) back.set("move_in", validMoveIn);
+  if (reschedule && /^[0-9a-f-]{36}$/.test(reschedule)) back.set("reschedule", reschedule);
+  const here = `/listing/${slug}/request${back.size ? `?${back}` : ""}`;
   const user = await currentUser(WEB_SESSION);
   if (!user && reschedule) redirect(`/login?next=${encodeURIComponent(here)}`);
 
@@ -67,8 +81,8 @@ export default async function RequestPage({ params, searchParams }: P) {
           slots={slots?.slots ?? []}
           videoVisits={listing.video_visits}
           rooms={listing.fresh ? listing.rooms : []}
-          initialRoomKey={room && /^\d-[01]-[01]-\d{1,9}$/.test(room) ? room : undefined}
-          initialMoveIn={move_in && /^\d{4}-\d{2}-\d{2}$/.test(move_in) ? move_in : undefined}
+          initialRoomKey={validRoom}
+          initialMoveIn={validMoveIn}
           bookingAmountPaise={listing.booking_amount_paise}
           respondHours={slots?.respond_hours ?? 12}
           holdHours={slots?.hold_hours ?? 24}

@@ -75,8 +75,11 @@ type Session = {
     language: Locale;
     profile?: { name: string; email?: string; password?: string };
   }) => Promise<Failure | { finish: Finish } | null>;
-  /** Email + password; anything wrong is "Email or password is incorrect". */
-  passwordLogin: (email: string, password: string) => Promise<Failure | null>;
+  /** Mobile or email + password (no SMS); anything wrong is the same "… or password is incorrect". */
+  passwordLogin: (
+    id: { phone: string } | { email: string },
+    password: string,
+  ) => Promise<Failure | null>;
   finishAccount: (input: {
     token: string;
     name: string;
@@ -86,8 +89,8 @@ type Session = {
     language: Locale;
   }) => Promise<Failure | null>;
   /**
-   * A guest's request: verify the mobile (creating or reusing its account), send the request with that
-   * session, then end the session at once. Nothing is kept on the device.
+   * A guest's request: verify the mobile (creating or reusing its account) and send the request with that
+   * session, which is kept: the guest stays signed in (docs/adr/0022, amended 2026-12-05).
    */
   guestRequest: (
     input: {
@@ -277,7 +280,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
               ? {
                   name: profile.name,
                   email: profile.email || null,
-                  password: profile.email ? profile.password || null : null,
+                  password: profile.password || null,
                   purpose: "signup",
                 }
               : null,
@@ -291,11 +294,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         if (data.signup) return { finish: { token: data.signup.signup_token } };
         return { code: "generic" };
       },
-      async passwordLogin(email, password) {
+      async passwordLogin(id, password) {
+        const ident =
+          "phone" in id ? { phone: id.phone } : { email: id.email.trim().toLowerCase() };
         const { data, error } = await passwordLoginApi({
           client: anonymous(),
           headers: await deviceHeader(),
-          body: { email: email.trim().toLowerCase(), password, client: "mobile" },
+          body: { ...ident, password, client: "mobile" },
         });
         if (!data) return { code: problemCode(error), retryAfter: retryAfter(error) };
         await adopt(data);
@@ -312,7 +317,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             language: apiLanguage(input.language),
             accept_terms: input.acceptTerms,
             email: input.email || null,
-            password: input.email ? input.password || null : null,
+            password: input.password || null,
           },
         });
         if (!data) return { code: problemCode(error), retryAfter: retryAfter(error) };
@@ -334,12 +339,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         });
         if (!data?.auth) return { code: data ? "generic" : problemCode(error) };
         const client = createApiClient(API_URL, undefined, data.auth.access_token);
-        try {
-          const sent = await send(client);
-          return sent.error ? { code: problemCode(sent.error) } : null;
-        } finally {
-          await apiLogout({ client });
-        }
+        const sent = await send(client);
+        await adopt(data.auth); // signed in either way: the mobile was just proved
+        return sent.error ? { code: problemCode(sent.error) } : null;
       },
       withAuth,
       operatorId,

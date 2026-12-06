@@ -462,7 +462,7 @@
           "auth"
         ],
         "summary": "Password Login",
-        "description": "Email + password (a verified email with a password set). Anything wrong is the same 401\n`login_failed` (\"Email or password is incorrect\") with the same timing. After 5 failures for an email,\na 15-minute cool-down (no permanent lockout); the account's owner is told by email. Platform and\nauthority roles still need TOTP afterwards.",
+        "description": "Mobile + password, or a verified email + password. Anything wrong is the same 401 `login_failed`\n(\"Mobile number or password is incorrect\" / \"Email or password is incorrect\") with the same timing.\nRate-limited per IP and per number/email; after 5 failures, a 15-minute cool-down (no permanent lockout).\nNo SMS is sent. Platform and authority roles still need TOTP afterwards.",
         "operationId": "password_login",
         "parameters": [
           {
@@ -585,7 +585,7 @@
           "auth"
         ],
         "summary": "Forgot Password",
-        "description": "Always \"If there's an account, we've sent a link\". The link (single use, 30 minutes) goes only to a\nverified email of an account.",
+        "description": "Always the same answer. Email: a link (single use, 30 minutes) goes only to a verified email of an\naccount. Mobile: a 6-digit reset code goes only to the mobile of an account; then\nPOST /auth/password/reset-code.",
         "operationId": "forgot_password",
         "requestBody": {
           "content": {
@@ -706,6 +706,129 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Done"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/password/reset-code": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Reset Password With Code",
+        "description": "\"Forgot password\" on the Mobile tab: the reset code + a new password. Every other session ends and the\nperson is told; this device is logged in.",
+        "operationId": "reset_password_with_code",
+        "parameters": [
+          {
+            "name": "x-device-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The client's random device id (web: httpOnly cookie kept by the BFF; mobile: secure store). Used only for \"New device logged in\" notices.",
+              "title": "X-Device-Id"
+            },
+            "description": "The client's random device id (web: httpOnly cookie kept by the BFF; mobile: secure store). Used only for \"New device logged in\" notices."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetCodeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResult"
                 }
               }
             }
@@ -1832,6 +1955,103 @@
           },
           "required": true
         },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/me/password-prompt/dismiss": {
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Dismiss Password Prompt",
+        "description": "\"Not now\" on \"Set a password to log in faster\": hidden for 7 days, then asked again.",
+        "operationId": "dismiss_password_prompt",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -21185,6 +21405,136 @@
         }
       }
     },
+    "/v1/admin/sms-usage": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Sms Usage",
+        "description": "SMS sent per day (IST) and per message, with what they cost at SMS_COST_PAISE each. Counts only: no\nnumbers, no text. Shows where codes are still costing money after password login (2026-12-05).",
+        "operationId": "sms_usage",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 90,
+              "minimum": 1,
+              "default": 14,
+              "title": "Days"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SmsUsage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/admin/integrations/test": {
       "post": {
         "tags": [
@@ -30677,7 +31027,8 @@
             "type": "string",
             "enum": [
               "sent",
-              "reset"
+              "reset",
+              "dismissed"
             ],
             "title": "Status"
           }
@@ -30975,7 +31326,7 @@
               }
             ],
             "title": "Password",
-            "description": "Required with an email (email login)"
+            "description": "Mobile (and email) login from then on. Required with an email"
           }
         },
         "type": "object",
@@ -30989,18 +31340,46 @@
       },
       "ForgotIn": {
         "properties": {
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\+91[6-9]\\d{9}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone",
+            "description": "Indian mobile number in E.164"
+          },
           "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 254,
+                "pattern": "^[^@\\s]{1,64}@[^@\\s]+\\.[^@\\s]{2,}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "Email address"
+          },
+          "language": {
             "type": "string",
-            "maxLength": 254,
-            "pattern": "^[^@\\s]{1,64}@[^@\\s]+\\.[^@\\s]{2,}$",
-            "title": "Email"
+            "enum": [
+              "en",
+              "te"
+            ],
+            "title": "Language",
+            "default": "en"
           }
         },
         "type": "object",
-        "required": [
-          "email"
-        ],
-        "title": "ForgotIn"
+        "title": "ForgotIn",
+        "description": "Email: a reset link. Mobile: a reset code to that mobile (then POST /auth/password/reset-code)."
       },
       "Funnel": {
         "properties": {
@@ -33164,7 +33543,13 @@
           "has_password": {
             "type": "boolean",
             "title": "Has Password",
-            "description": "Email login is possible once the email is verified too"
+            "description": "Mobile + password login works (email + password too once verified)"
+          },
+          "password_prompt": {
+            "type": "boolean",
+            "title": "Password Prompt",
+            "description": "Show \"Set a password to log in faster\": no password yet and not dismissed in the last 7 days",
+            "default": false
           },
           "language": {
             "type": "string",
@@ -35154,11 +35539,32 @@
       },
       "PasswordLoginIn": {
         "properties": {
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\+91[6-9]\\d{9}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone",
+            "description": "Indian mobile number in E.164"
+          },
           "email": {
-            "type": "string",
-            "maxLength": 254,
-            "pattern": "^[^@\\s]{1,64}@[^@\\s]+\\.[^@\\s]{2,}$",
-            "title": "Email"
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 254,
+                "pattern": "^[^@\\s]{1,64}@[^@\\s]+\\.[^@\\s]{2,}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "Email address"
           },
           "password": {
             "type": "string",
@@ -35179,11 +35585,11 @@
         },
         "type": "object",
         "required": [
-          "email",
           "password",
           "client"
         ],
-        "title": "PasswordLoginIn"
+        "title": "PasswordLoginIn",
+        "description": "Mobile + password (the Mobile tab) or a verified email + password (the Email tab)."
       },
       "PayLink": {
         "properties": {
@@ -36634,7 +37040,7 @@
               }
             ],
             "title": "Password",
-            "description": "Sign-up: required when an email is given (email login)"
+            "description": "Sign-up: logs in with the mobile (or the email) from then on. Required when an email is given; owners always give one, tenants may skip"
           },
           "purpose": {
             "type": "string",
@@ -38134,6 +38540,44 @@
           "notice"
         ],
         "title": "RequestResidents"
+      },
+      "ResetCodeIn": {
+        "properties": {
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+91[6-9]\\d{9}$",
+            "title": "Phone",
+            "description": "Indian mobile number in E.164, e.g. +919876543210"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$",
+            "title": "Code"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password",
+            "description": "Never logged, returned or audited"
+          },
+          "client": {
+            "type": "string",
+            "enum": [
+              "web",
+              "mobile"
+            ],
+            "title": "Client"
+          }
+        },
+        "type": "object",
+        "required": [
+          "phone",
+          "code",
+          "password",
+          "client"
+        ],
+        "title": "ResetCodeIn"
       },
       "ResetIn": {
         "properties": {
@@ -39774,6 +40218,96 @@
           "slot_at"
         ],
         "title": "SlotBody"
+      },
+      "SmsDay": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day",
+            "description": "IST date the SMS were sent"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "cost_paise": {
+            "type": "integer",
+            "title": "Cost Paise"
+          },
+          "by_template": {
+            "items": {
+              "$ref": "#/components/schemas/SmsTemplateCount"
+            },
+            "type": "array",
+            "title": "By Template"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "count",
+          "cost_paise",
+          "by_template"
+        ],
+        "title": "SmsDay"
+      },
+      "SmsTemplateCount": {
+        "properties": {
+          "event_key": {
+            "type": "string",
+            "title": "Event Key",
+            "description": "Which message, e.g. auth.otp"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "cost_paise": {
+            "type": "integer",
+            "title": "Cost Paise"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event_key",
+          "count",
+          "cost_paise"
+        ],
+        "title": "SmsTemplateCount"
+      },
+      "SmsUsage": {
+        "properties": {
+          "cost_per_sms_paise": {
+            "type": "integer",
+            "title": "Cost Per Sms Paise",
+            "description": "SMS_COST_PAISE (default 25 = ₹0.25)"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/SmsDay"
+            },
+            "type": "array",
+            "title": "Days",
+            "description": "Newest first; days with no SMS are left out"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "cost_paise": {
+            "type": "integer",
+            "title": "Cost Paise"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cost_per_sms_paise",
+          "days",
+          "count",
+          "cost_paise"
+        ],
+        "title": "SmsUsage"
       },
       "Statement": {
         "properties": {

@@ -24,7 +24,8 @@ async function personPage(
   opened.push(context);
   await useEnglish(context);
   const page = await context.newPage();
-  if (phone === SEED_OWNER_PHONE) clearRateLimits();
+  // Every login: the suite sends more codes than the per-IP hourly limit allows (local and CI only).
+  clearRateLimits();
   await loginWithOtp(page, WEB_URL, phone, { name });
   await expect(page).not.toHaveURL(/\/login/);
   return page;
@@ -64,8 +65,13 @@ test("request to book: owner holds a bed, tenant sees the hold and address, owne
     .locator("form")
     .getByRole("button", { name: en("requestToBook") })
     .click();
-  await expect(tenant).toHaveURL(/\/bookings\?sent=1/);
-  await expect(tenant.getByRole("status")).toHaveText(en("request.sent"));
+  await expect(tenant).toHaveURL(/\/bookings\?sent=1&ref=BK-/);
+  // The summary: room, rent, move-in, booking amount (only after the owner accepts), reply time, next steps.
+  const summary = tenant.getByRole("status").filter({ hasText: en("guest.sentTitle") });
+  await expect(summary.getByText(en("sent.room"), { exact: true })).toBeVisible();
+  await expect(summary).toContainText(en("perBedMonth"));
+  await expect(summary.getByText(/The owner usually replies within \d+ hours/)).toBeVisible();
+  await expect(summary.getByText(en("sent.next"))).toBeVisible();
   const detail = tenant.getByRole("region", { name: "Sri Sai Ladies Hostel" });
   await expect(detail.getByText(en("step.sent"))).toBeVisible();
   await expect(detail.getByText(en("contact.title"))).toHaveCount(0); // no address yet

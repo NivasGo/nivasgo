@@ -4,6 +4,7 @@ import { errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { requestOtpAction, verifyOtpAction, type ActionResult } from "@/app/login/actions";
+import { submitWhenComplete } from "@/lib/code-input";
 
 /** Phone -> 6-digit code -> logged in. Tokens are set as httpOnly cookies by the server action. */
 export function OtpLoginForm({ locale, next }: { locale: Locale; next?: string }) {
@@ -87,7 +88,11 @@ export function OtpLoginForm({ locale, next }: { locale: Locale; next?: string }
               pattern="\d{6}"
               maxLength={6}
               value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+              onChange={(e) => {
+                const v = e.target.value.replace(/\D/g, "");
+                setCode(v);
+                if (v !== code && terms) submitWhenComplete(e.currentTarget, v);
+              }}
               required
             />
           </label>

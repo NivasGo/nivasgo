@@ -2,6 +2,7 @@ import {
   myBookings,
   myDisputes,
   myVisits,
+  visitSlots,
   type Dispute,
   type TenantBooking,
   type TenantVisit,
@@ -25,6 +26,7 @@ import { PayButton } from "@/components/PayButton";
 import { PublicShell } from "@/components/PublicShell";
 import { ReportProblem } from "@/components/ReportProblem";
 import { AcceptTimeButton, CancelRequestButton, Countdown } from "@/components/RequestActions";
+import { SetPasswordInline } from "@/components/auth/SetPasswordInline";
 import { roomTypeText } from "@/components/room-text";
 import { getLocale } from "@/lib/locale";
 import { getCity } from "@/lib/site";
@@ -357,6 +359,115 @@ function Detail({ locale, item, disputes }: { locale: Locale; item: Item; disput
   );
 }
 
+/**
+ * Right after Schedule visit / Request to book (?sent=1&ref=…): what was sent, when the owner usually
+ * replies, what happens next, and (for an account with no password yet) "Set a password to track this
+ * request". The tenant is signed in here, guests included: nothing asks them to log in.
+ */
+function SentSummary({
+  locale,
+  item,
+  holdHours,
+  last4,
+  hasPassword,
+}: {
+  locale: Locale;
+  item: Item;
+  holdHours: number;
+  last4: string | null;
+  hasPassword: boolean;
+}) {
+  const hours = Math.max(
+    1,
+    Math.round((Date.parse(item.respond_by) - Date.parse(item.created_at)) / 3_600_000),
+  );
+  const steps =
+    item.kind === "booking"
+      ? [
+          t(locale, "sent.book.step1"),
+          t(locale, "sent.book.step2", {
+            amount: formatPaise(item.booking_amount_paise),
+            hours: holdHours,
+          }),
+          t(locale, "sent.book.step3", {
+            date: formatDate(new Date(`${item.move_in_date}T12:00:00+05:30`)),
+          }),
+        ]
+      : [
+          t(locale, "sent.visit.step1"),
+          t(locale, "sent.visit.step2"),
+          t(locale, "sent.visit.step3", { when: when(item.slot_at) }),
+        ];
+  const row = (label: string, value: string) => (
+    <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-4">
+      <dt className="text-ink-muted">{label}</dt>
+      <dd className="font-semibold sm:text-right">{value}</dd>
+    </div>
+  );
+  return (
+    <section
+      role="status"
+      aria-labelledby="sent-title"
+      className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5"
+    >
+      <div className="flex flex-col gap-1">
+        <h2 id="sent-title" className="type-h3">
+          {t(locale, "guest.sentTitle")}
+        </h2>
+        <p className="text-ink-muted">
+          {item.listing.name} · <span className="tabular-nums">{item.ref}</span>
+        </p>
+      </div>
+      <dl className="flex flex-col gap-2 rounded-card bg-surface-subtle p-4">
+        {item.kind === "booking" ? (
+          <>
+            {row(t(locale, "sent.room"), roomTypeText(locale, item))}
+            {row(
+              t(locale, "book.rent"),
+              `${formatPaise(item.rent_paise)} ${t(locale, "perBedMonth")}`,
+            )}
+            {row(t(locale, "moveIn"), formatDate(new Date(`${item.move_in_date}T12:00:00+05:30`)))}
+            {row(
+              t(locale, "bookingAmount"),
+              t(locale, "sent.amountIfAccepted", {
+                amount: formatPaise(item.booking_amount_paise),
+              }),
+            )}
+          </>
+        ) : (
+          row(
+            t(locale, "sent.visit"),
+            t(locale, "visit.when", {
+              when: when(item.slot_at),
+              mode: t(locale, item.mode === "video" ? "visit.video" : "visit.inPerson"),
+            }),
+          )
+        )}
+      </dl>
+      <p className="font-semibold">
+        {t(locale, "sent.replyWithin", { hours, when: when(item.respond_by) })}
+      </p>
+      <div className="flex flex-col gap-2">
+        <h3 className="font-body text-lead font-semibold">{t(locale, "sent.next")}</h3>
+        <ol className="flex flex-col gap-2">
+          {steps.map((text, i) => (
+            <li key={i} className="flex items-start gap-3">
+              <span
+                aria-hidden
+                className="flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-line-input text-small"
+              >
+                {i + 1}
+              </span>
+              <span>{text}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      {last4 && <SetPasswordInline locale={locale} last4={last4} hasPassword={hasPassword} />}
+    </section>
+  );
+}
+
 // Bookings & visits (docs/design/screens/web/Account.dc.html, tenant/MyRequests.dc.html).
 export default async function BookingsPage({
   searchParams,
@@ -368,7 +479,8 @@ export default async function BookingsPage({
   const { ref: rawRef, id, sent } = await searchParams;
   // Links in SMS/email point here with the readable reference (BK-/VS-); older ones with the id.
   const ref = rawRef && /^(BK|VS)-[2-9A-HJ-NP-Z]{6}$/.test(rawRef) ? rawRef : undefined;
-  if (!(await currentUser(WEB_SESSION))) {
+  const user = await currentUser(WEB_SESSION);
+  if (!user) {
     // The reference survives the login.
     const back = ref
       ? `/bookings?ref=${ref}`
@@ -389,16 +501,26 @@ export default async function BookingsPage({
     ...(bookings.data?.items ?? []).map((b) => ({ kind: "booking" as const, ...b })),
   ].sort((a, b) => b.created_at.localeCompare(a.created_at));
   const selected = items.find((i) => (ref ? i.ref === ref : i.id === id)) ?? items[0];
+  // Only while the request just sent is still waiting: after the owner replies it is stale.
+  const justSent = sent && selected?.status === "requested" ? selected : undefined;
+  const holdHours = justSent
+    ? ((await visitSlots({ client, path: { slug: justSent.listing.slug } })).data?.hold_hours ?? 24)
+    : 24;
+  // The summary offers "Set a password" itself, so the header banner stays out of the way.
+  const offerPassword = !!justSent && !user.has_password;
 
   return (
-    <PublicShell locale={locale} city={city} tab="bookings" muted>
+    <PublicShell locale={locale} city={city} tab="bookings" muted passwordPrompt={!offerPassword}>
       <div className="mx-auto flex max-w-[75rem] flex-col gap-4 px-4 py-6 sm:px-6">
         <h1 className="type-h1">{t(locale, "bookingsAndVisits")}</h1>
-        {/* Only while the request just sent is still waiting: after the owner replies it is stale. */}
-        {sent && selected?.status === "requested" && (
-          <p role="status" className="rounded-card bg-surface-subtle p-3 text-ink-hover">
-            {t(locale, "request.sent")}
-          </p>
+        {justSent && (
+          <SentSummary
+            locale={locale}
+            item={justSent}
+            holdHours={holdHours}
+            last4={user.phone ? user.phone.slice(-4) : null}
+            hasPassword={!!user.has_password}
+          />
         )}
         {failed ? (
           <p role="alert" className="text-danger">

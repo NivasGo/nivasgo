@@ -2,16 +2,65 @@
 
 import { errorMessage, t, type Locale } from "@nivasgo/i18n";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { forgotPasswordAction, resetPasswordAction } from "@/app/login/actions";
-import { EmailField, ErrorNote, PasswordField, ui } from "@/components/auth/fields";
+import {
+  forgotByMobileAction,
+  forgotPasswordAction,
+  resetByCodeAction,
+  resetPasswordAction,
+} from "@/app/login/actions";
+import {
+  ChannelChoice,
+  CodeField,
+  EmailField,
+  ErrorNote,
+  FieldError,
+  MobileField,
+  PasswordField,
+  ResendCode,
+  fieldFor,
+  ui,
+  validMobile,
+  type FieldName,
+} from "@/components/auth/fields";
 
-export function ForgotPasswordForm({ locale }: { locale: Locale }) {
+/**
+ * "Forgot password?": Mobile (a reset code to the mobile, then a new password, and you're logged in) or
+ * Email (a link). The same answer whether or not there's an account.
+ */
+export function ForgotPasswordForm({
+  locale,
+  via = "phone",
+}: {
+  locale: Locale;
+  via?: "phone" | "email";
+}) {
+  const router = useRouter();
+  const [channel, setChannel] = useState<"phone" | "email">(via);
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [code, setCode] = useState("");
+  const [password, setPassword] = useState("");
   const [sent, setSent] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [sentAt, setSentAt] = useState(0);
+  const [error, setError] = useState<{ field: FieldName; message: string } | null>(null);
   const [pending, start] = useTransition();
-  if (sent) {
+  const errorFor = (f: FieldName) => (error?.field === f ? error.message : null);
+  const fail = (code: string, retryAfter?: number) =>
+    setError({ field: fieldFor(code), message: errorMessage(locale, code, retryAfter) });
+
+  const sendCode = () =>
+    start(async () => {
+      setError(null);
+      const r = await forgotByMobileAction(phone, locale);
+      if (r.ok) {
+        setSent(true);
+        setSentAt(Date.now());
+      } else fail(r.code, r.retryAfter);
+    });
+
+  if (sent && channel === "email") {
     return (
       <p role="status" className="text-ink-muted">
         {t(locale, "password.linkSent")}
@@ -23,20 +72,96 @@ export function ForgotPasswordForm({ locale }: { locale: Locale }) {
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
+        if (channel === "phone" && !sent) return sendCode();
         start(async () => {
           setError(null);
-          const r = await forgotPasswordAction(email);
-          if (r.ok) setSent(true);
-          else setError(errorMessage(locale, r.code, r.retryAfter));
+          if (channel === "email") {
+            const r = await forgotPasswordAction(email);
+            if (r.ok) setSent(true);
+            else fail(r.code, r.retryAfter);
+            return;
+          }
+          const r = await resetByCodeAction({ phone, code, password });
+          if (!r.ok) return fail(r.code, r.retryAfter);
+          router.push("next" in r && r.next ? r.next : "/");
+          router.refresh();
         });
       }}
     >
-      <p className="text-small text-ink-muted">{t(locale, "password.forgotHelp")}</p>
-      <EmailField locale={locale} value={email} onChange={setEmail} />
-      <button type="submit" className={ui.primary} disabled={pending}>
-        {t(locale, "password.sendLink")}
-      </button>
-      <ErrorNote message={error} />
+      {!sent && (
+        <ChannelChoice
+          locale={locale}
+          value={channel}
+          onChange={(c) => {
+            setChannel(c);
+            setError(null);
+          }}
+        />
+      )}
+      {channel === "email" ? (
+        <>
+          <p className="text-small text-ink-muted">{t(locale, "password.forgotHelp")}</p>
+          <EmailField locale={locale} value={email} onChange={setEmail} error={errorFor("email")} />
+          <button type="submit" className={ui.primary} disabled={pending}>
+            {t(locale, "password.sendLink")}
+          </button>
+        </>
+      ) : !sent ? (
+        <>
+          <p className="text-small text-ink-muted">{t(locale, "password.forgotMobileHelp")}</p>
+          <MobileField
+            locale={locale}
+            value={phone}
+            onChange={setPhone}
+            error={errorFor("phone")}
+          />
+          <button type="submit" className={ui.primary} disabled={pending || !validMobile(phone)}>
+            {validMobile(phone) ? t(locale, "login.sendOtp") : t(locale, "auth.need.phone")}
+          </button>
+        </>
+      ) : (
+        <>
+          <p role="status" className="text-small text-ink-muted">
+            {t(locale, "password.resetCodeHelp", { phone: `+91 ${phone}` })}
+          </p>
+          <CodeField locale={locale} value={code} onChange={setCode} error={errorFor("code")} />
+          <div className="flex flex-col gap-1">
+            <PasswordField
+              locale={locale}
+              value={password}
+              onChange={setPassword}
+              label="password.new"
+              isNew
+            />
+            <FieldError message={errorFor("password")} />
+          </div>
+          <button
+            type="submit"
+            className={ui.primary}
+            disabled={pending || code.length !== 6 || !password}
+          >
+            {code.length !== 6
+              ? t(locale, "auth.need.code")
+              : !password
+                ? t(locale, "auth.need.password")
+                : t(locale, "password.reset")}
+          </button>
+          <div className="flex items-center justify-between text-small">
+            <button
+              type="button"
+              className={ui.link}
+              onClick={() => {
+                setSent(false);
+                setCode("");
+              }}
+            >
+              {t(locale, "login.changeNumber")}
+            </button>
+            <ResendCode locale={locale} sentAt={sentAt} onResend={sendCode} disabled={pending} />
+          </div>
+        </>
+      )}
+      <ErrorNote message={errorFor("form")} />
     </form>
   );
 }

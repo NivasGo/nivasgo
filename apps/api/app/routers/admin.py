@@ -597,6 +597,48 @@ def integrations(user: CurrentUser = Depends(require("integrations.manage")),
     return out
 
 
+class SmsTemplateCount(BaseModel):
+    event_key: str = Field(description="Which message, e.g. auth.otp")
+    count: int
+    cost_paise: int
+
+
+class SmsDay(BaseModel):
+    day: date = Field(description="IST date the SMS were sent")
+    count: int
+    cost_paise: int
+    by_template: list[SmsTemplateCount]
+
+
+class SmsUsage(BaseModel):
+    cost_per_sms_paise: int = Field(description="SMS_COST_PAISE (default 25 = ₹0.25)")
+    days: list[SmsDay] = Field(description="Newest first; days with no SMS are left out")
+    count: int
+    cost_paise: int
+
+
+@router.get("/sms-usage", response_model=SmsUsage)
+def sms_usage(days: int = Query(default=14, ge=1, le=90), user: CurrentUser = Depends(require("platform.overview")),
+              conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """SMS sent per day (IST) and per message, with what they cost at SMS_COST_PAISE each. Counts only: no
+    numbers, no text. Shows where codes are still costing money after password login (2026-12-05)."""
+    price = settings.sms_cost_paise
+    rows = conn.execute(
+        """SELECT (sent_at AT TIME ZONE 'Asia/Kolkata')::date AS day, event_key, count(*) AS n
+           FROM notifications_outbox
+           WHERE channel = 'sms_dlt' AND status = 'sent'
+             AND sent_at >= ((now() AT TIME ZONE 'Asia/Kolkata')::date - (%s - 1)) AT TIME ZONE 'Asia/Kolkata'
+           GROUP BY 1, 2 ORDER BY 1 DESC, 3 DESC, 2""", (days,)).fetchall()
+    by_day: dict[date, list[SmsTemplateCount]] = {}
+    for r in rows:
+        by_day.setdefault(r["day"], []).append(
+            SmsTemplateCount(event_key=r["event_key"], count=r["n"], cost_paise=r["n"] * price))
+    out = [SmsDay(day=d, count=sum(t.count for t in ts), cost_paise=sum(t.cost_paise for t in ts), by_template=ts)
+           for d, ts in by_day.items()]
+    total = sum(d.count for d in out)
+    return SmsUsage(cost_per_sms_paise=price, days=out, count=total, cost_paise=total * price)
+
+
 class TestSendIn(BaseModel):
     channel: Literal["sms", "whatsapp", "email", "push"]
 

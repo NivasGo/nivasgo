@@ -9,7 +9,8 @@ import {
   updateMe,
 } from "@/lib/api-actions";
 
-export type RequestResult = { ok: true } | { ok: false; code: string };
+/** `ref` (VS-/BK-) picks the request on /bookings?sent=1. */
+export type RequestResult = { ok: true; ref: string } | { ok: false; code: string };
 
 export async function sendVisitRequest(input: {
   propertyId: string;
@@ -32,7 +33,7 @@ export async function sendVisitRequest(input: {
         note: input.note?.trim() || null,
       },
     });
-    return data ? { ok: true } : { ok: false, code: problemCode(error) };
+    return data ? { ok: true, ref: data.ref } : { ok: false, code: problemCode(error) };
   });
 }
 
@@ -46,7 +47,7 @@ export async function sendRescheduleRequest(
       path: { visit_id: visitId },
       body: { slot_at: slotAt },
     });
-    return data ? { ok: true } : { ok: false, code: problemCode(error) };
+    return data ? { ok: true, ref: data.ref } : { ok: false, code: problemCode(error) };
   });
 }
 
@@ -86,6 +87,6 @@ export async function sendBookingRequest(input: {
         share_consent: input.consent,
       },
     });
-    return data ? { ok: true } : { ok: false, code: problemCode(error) };
+    return data ? { ok: true, ref: data.ref } : { ok: false, code: problemCode(error) };
   });
 }
