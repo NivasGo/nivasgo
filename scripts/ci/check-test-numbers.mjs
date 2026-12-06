@@ -23,6 +23,7 @@ const SKIP = [
   /^\.github\//,
   /^apps\/api\/db\/migrations\//,
   /^infra\/terraform\//,
+  /^scripts\/ci\/check-test-numbers\.mjs$/, // its own canaries
 ];
 
 export function findBadNumbers(text) {
