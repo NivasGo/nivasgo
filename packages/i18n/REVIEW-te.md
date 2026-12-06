@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2361 to review
+## UI strings (packages/i18n/src/te.ts): 2379 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1162,6 +1162,23 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.pay.empty` | No pending rent. | బాకీ అద్దె లేదు. | |
 | `oc.pay.total` | Total pending: {amount} from {count} residents | మొత్తం బాకీ: {count} నివాసితుల నుండి {amount} | |
 | `oc.mo.photo` | Photo of the damage (optional) | నష్టం ఫోటో (ఐచ్ఛికం) | |
+| `oc.set.title` | Final settlement | తుది సెటిల్‌మెంట్ | |
+| `oc.set.movedOut` | Moved out {date} | {date}న వెళ్లిపోయారు | |
+| `oc.set.rentCharged` | Rent charged | వేసిన అద్దె | |
+| `oc.set.rentPaid` | Rent paid | చెల్లించిన అద్దె | |
+| `oc.set.rentSettled` | Rent settled: nothing pending. | అద్దె పూర్తిగా చెల్లించారు: బాకీ లేదు. | |
+| `oc.set.pendingNote` | Not taken from the deposit. Record a payment on Payments if the resident pays it. | డిపాజిట్ నుండి తీసుకోలేదు. నివాసి చెల్లిస్తే చెల్లింపులు పేజీలో నమోదు చేయండి. | |
+| `oc.set.paidAhead` | Paid ahead (not refunded) | ముందుగా చెల్లించింది (తిరిగి ఇవ్వలేదు) | |
+| `oc.set.paidAheadNote` | Paid more than the rent charged. Refund the difference by hand if agreed. | వేసిన అద్దె కంటే ఎక్కువ చెల్లించారు. ఒప్పుకుంటే తేడాను మీరే తిరిగి ఇవ్వండి. | |
+| `oc.set.statement` | Settlement statement | సెటిల్‌మెంట్ స్టేట్‌మెంట్ | |
+| `oc.set.pdfEn` | English (PDF) | English (PDF) | |
+| `oc.set.pdfTe` | తెలుగు (PDF) | తెలుగు (PDF) | |
+| `oc.set.noDeductions` | No deductions | కోతలు లేవు | |
+| `oc.set.deduction` | Deduction: {reason} | కోత: {reason} | |
+| `oc.set.refund` | Refund | తిరిగి చెల్లింపు | |
+| `oc.set.unbalanced` | Deductions + refund do not add up to the deposit held. Check Payments. | కోతలు + తిరిగి చెల్లింపు ఉన్న డిపాజిట్‌కు సరిపోలడం లేదు. చెల్లింపులు చూడండి. | |
+| `oc.set.download` | Settlement statement (PDF) | సెటిల్‌మెంట్ స్టేట్‌మెంట్ (PDF) | |
+| `oc.set.downloadTe` | Settlement statement in Telugu (PDF) | తెలుగులో సెటిల్‌మెంట్ స్టేట్‌మెంట్ (PDF) | |
 | `oc.le.title` | Listing · {name} | లిస్టింగ్ · {name} | |
 | `oc.le.live` | Live on NivasGo | NivasGoలో కనిపిస్తోంది | |
 | `oc.le.hidden` | Hidden from search | శోధనలో కనిపించదు | |
@@ -1327,6 +1344,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.deposit_mismatch` | Deductions and refund must add up to the deposit held. | కోతలు మరియు తిరిగి చెల్లింపు కలిపి ఉన్న డిపాజిట్‌కు సమానం కావాలి. | |
 | `error.location_incomplete` | Set both latitude and longitude, or neither. | అక్షాంశం, రేఖాంశం రెండూ ఇవ్వండి, లేదా ఏదీ వద్దు. | |
 | `error.stay_closed` | This resident has already moved out. | ఈ నివాసి ఇప్పటికే వెళ్లిపోయారు. | |
+| `error.stay_open` | This resident has not moved out yet. | ఈ నివాసి ఇంకా వెళ్లిపోలేదు. | |
 | `error.conflict` | That conflicts with existing data. | ఇది ఇప్పటికే ఉన్న సమాచారంతో సరిపోలడం లేదు. | |
 | `error.aadhaar_not_masked` | Only masked Aadhaar from UIDAI is allowed. | UIDAI నుండి మాస్క్ చేసిన ఆధార్ మాత్రమే అనుమతి. | |
 | `error.bed_conflict` | This bed is already taken for those dates. | ఈ తేదీలకు ఈ బెడ్ ఇప్పటికే తీసుకున్నారు. | |
@@ -1983,7 +2001,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `app.saved` | Saved. | సేవ్ అయింది. | |
 | `app.offline` | No network. Actions are saved on this phone and sent when you're back online. | నెట్‌వర్క్ లేదు. చర్యలు ఈ ఫోన్‌లో సేవ్ అవుతాయి, నెట్‌వర్క్ వచ్చాక పంపబడతాయి. | |
 | `app.dateHelp` | As YYYY-MM-DD, e.g. 2026-12-31 | YYYY-MM-DD గా, ఉదా. 2026-12-31 | |
-| `app.depositHelp` | Empty: the room's deposit. | ఖాళీగా ఉంటే: గది డిపాజిట్. | |
+| `app.depositHelp` | The room's deposit, filled in for you. Change it if you agreed another amount. | గది డిపాజిట్ ముందే నింపాము. వేరే మొత్తం ఒప్పుకుంటే మార్చండి. | |
 | `app.employer` | Employer or college (optional) | ఉద్యోగ సంస్థ లేదా కాలేజీ (ఐచ్ఛికం) | |
 | `app.cameraDenied` | Allow the camera in the phone's settings to take the CCTV photo. | CCTV ఫోటో తీయడానికి ఫోన్ సెట్టింగ్స్‌లో కెమెరాను అనుమతించండి. | |
 | `app.docsOnWeb` | Upload or replace documents from the owner console on the web. | పత్రాలను వెబ్‌లోని యజమాని కన్సోల్ నుంచి అప్‌లోడ్ చేయండి లేదా మార్చండి. | |
@@ -2476,7 +2494,7 @@ template approved by Meta. Settle the wording here before registering them.
 | `app_waitlist.confirm` / email_ses | NivasGo యజమాని యాప్ యాప్ స్టోర్లలోకి వచ్చినప్పుడు తెలియాలంటే నిర్ధారించండి: {link} . మీరు అడగకపోతే ఈ  | |
 | `app_waitlist.code` / sms_dlt | యజమాని యాప్ వెయిట్‌లిస్ట్ నిర్ధారణకు మీ NivasGo కోడ్ {code}. ఎవరికీ చెప్పకండి. | |
 
-## PDF labels (apps/api/app/pdf_text.py): 72 to review
+## PDF labels (apps/api/app/pdf_text.py): 87 to review
 
 | Label | Telugu draft | Corrected Telugu |
 |---|---|---|
@@ -2526,6 +2544,21 @@ template approved by Meta. Settle the wording here before registering them.
 | `METHOD_NETBANKING_TE` | నెట్ బ్యాంకింగ్ | |
 | `METHOD_WALLET_TE` | వాలెట్ | |
 | `METHOD_OTHER_TE` | ఇతర | |
+| `SETTLEMENT_TITLE_TE` | వెళ్లిపోవడం సెటిల్‌మెంట్ | |
+| `SET_STAY_TE` | నివాసం | |
+| `SET_STAY_LINE_TE` | గది {room} · బెడ్ {bed} · చేరిక {move_in} · వెళ్లిపోవడం {move_out} | |
+| `SET_RENT_TE` | అద్దె | |
+| `SET_RENT_CHARGED_TE` | వేసిన అద్దె | |
+| `SET_RENT_PAID_TE` | చెల్లించిన అద్దె | |
+| `SET_PAID_AHEAD_TE` | ముందుగా చెల్లించింది (తిరిగి ఇవ్వలేదు) | |
+| `SET_PENDING_TE` | బాకీ అద్దె | |
+| `SET_DEPOSIT_TE` | డిపాజిట్ | |
+| `SET_HELD_TE` | ఉన్న డిపాజిట్ | |
+| `SET_DEDUCTION_TE` | కోత: {reason} | |
+| `SET_NO_DEDUCTIONS_TE` | కోతలు లేవు | |
+| `SET_REFUND_TE` | తిరిగి చెల్లింపు | |
+| `SET_BALANCED_TE` | కోతలు + తిరిగి చెల్లింపు = ఉన్న డిపాజిట్ | |
+| `SET_NOTE_TE` | NivasGoలో ప్రాపర్టీ రికార్డుల నుండి కంప్యూటర్ రూపొందించిన పత్రం; సంతకం అవసరం లేదు. ప్రతి కోతకు దాని కారణం ఉంది. | |
 | `AUTH_COMPLIANCE_TITLE_TE` | హాస్టళ్ల నిబంధనల పాటింపు | |
 | `AUTH_RESIDENTS_TITLE_TE` | ఈ అభ్యర్థన కింద చూపిన నివాసితులు | |
 | `AUTH_NO_RESIDENTS_TE` | నివాసితుల వివరాలు లేవు. ఆక్యుపెన్సీ మొత్తాలు మాత్రమే. | |

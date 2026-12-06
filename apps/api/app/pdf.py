@@ -73,6 +73,7 @@ DOC_CSS = """
 @page { size: A5; margin: 14mm 12mm; }
 body { font: 10pt/1.45 'Noto Sans', 'Noto Sans Telugu', sans-serif; color: #0E2236; }
 h1 { font-size: 16pt; margin: 0 0 4mm; }
+h2 { font-size: 11pt; margin: 2mm 0 1mm; }
 table { width: 100%; border-collapse: collapse; margin-bottom: 5mm; }
 th { text-align: left; font-weight: 600; color: #4C5666; width: 38%; }
 th, td { padding: 1.4mm 0; vertical-align: top; border-bottom: 0.5pt solid #E6E7EA; }
@@ -120,4 +121,47 @@ def document_pdf(row: dict, language: str) -> bytes:
     doc = (f'<!doctype html><html lang="{language}"><head><meta charset="utf-8"><style>{DOC_CSS}</style></head>'
            f"<body><h1>{_esc(title)}</h1><table>{head}</table><table>{money_rows}{total}</table>"
            f'<p class="note">{_esc(lbl("DOC_NOTE"))}</p></body></html>')
+    return HTML(string=doc).write_pdf()
+
+
+def settlement_pdf(row: dict, language: str) -> bytes:
+    """Move-out settlement statement (A5), from stays.move_out_settlement(): every amount comes from there."""
+    from weasyprint import HTML
+
+    from app.money import rupees
+
+    lbl = lambda name: label(name, language)  # noqa: E731
+    day = lambda d: f"{d.day} {d:%b %Y}"  # noqa: E731
+    now = datetime.now(IST)
+    head = [(lbl("DOC_DATE"), day(now)), (lbl("DOC_FROM"), row["property"]), (lbl("DOC_TO"), row["resident"]),
+            (lbl("SET_STAY"), lbl("SET_STAY_LINE").format(room=row["room"], bed=row["bed"],
+                                                          move_in=day(row["move_in_date"]),
+                                                          move_out=day(row["move_out_date"]))),
+            (lbl("DOC_REFERENCE"), row["ref"])]
+    rent = [(lbl("SET_RENT_CHARGED"), rupees(row["rent_charged_paise"])),
+            (lbl("SET_RENT_PAID"), rupees(row["rent_paid_paise"]))]
+    deposit = [(lbl("SET_HELD"), rupees(row["deposit_held_paise"]))]
+    deposit += [(lbl("SET_DEDUCTION").format(reason=d["reason"]), "− " + rupees(d["amount_paise"]))
+                for d in row["deductions"]] or [(lbl("SET_NO_DEDUCTIONS"), rupees(0))]
+    refund = lbl("SET_REFUND")
+    if row["refund_method"]:
+        refund += f" ({lbl('METHOD_' + row['refund_method'].upper())})"
+
+    def rows(lines: list[tuple[str, str]]) -> str:
+        return "".join(f'<tr><th>{_esc(k)}</th><td class="num">{_esc(v)}</td></tr>' for k, v in lines)
+
+    def total(k: str, v: str) -> str:
+        return f'<tr class="total"><th>{_esc(k)}</th><td class="num">{_esc(v)}</td></tr>'
+
+    ahead = (rows([(lbl("SET_PAID_AHEAD"), rupees(row["rent_paid_ahead_paise"]))])
+             if row["rent_paid_ahead_paise"] else "")
+    info = "".join(f"<tr><th>{_esc(k)}</th><td>{_esc(v)}</td></tr>" for k, v in head)
+    balanced = f'<p class="note">✓ {_esc(lbl("SET_BALANCED"))}</p>' if row["balanced"] else ""
+    doc = (f'<!doctype html><html lang="{language}"><head><meta charset="utf-8"><style>{DOC_CSS}</style></head>'
+           f"<body><h1>{_esc(lbl('SETTLEMENT_TITLE'))}</h1><table>{info}</table>"
+           f"<h2>{_esc(lbl('SET_RENT'))}</h2><table>{rows(rent)}"
+           f"{total(lbl('SET_PENDING'), rupees(row['pending_rent_paise']))}{ahead}</table>"
+           f"<h2>{_esc(lbl('SET_DEPOSIT'))}</h2><table>{rows(deposit)}"
+           f"{total(refund, rupees(row['refund_paise']))}</table>{balanced}"
+           f'<p class="note">{_esc(lbl("SET_NOTE"))}</p></body></html>')
     return HTML(string=doc).write_pdf()

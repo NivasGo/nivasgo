@@ -172,6 +172,7 @@ def test_booking_flow_hold_payment_and_reveal(client, db, world, pg):
 
     item = next(i for i in client.get("/v1/owner/requests", headers=h).json()["items"] if i["id"] == b["id"])
     assert item["occupation"] == "IT employee" and item["tenant_phone"] is None
+    assert item["tenant_full_name"] is None  # the full name (for move-in) only once the owner accepts
     beds = client.get(f"/v1/owner/bookings/{b['id']}/beds", headers=h).json()
     assert len(beds) == 2
     before = client.get("/v1/public/listings", params={"city": "hyderabad"}).json()["total_available_beds"]
@@ -180,6 +181,8 @@ def test_booking_flow_hold_payment_and_reveal(client, db, world, pg):
     assert r.status_code == 200, r.text
     assert r.json()["status"] == "accepted" and r.json()["tenant_phone"] == t["phone"]
     assert r.json()["bed"] == {"room_label": "101", "bed_label": beds[1]["bed_label"]}
+    name, deposit = db.execute("SELECT tenant_name, deposit_paise FROM bookings WHERE id = %s", (b["id"],)).fetchone()
+    assert (r.json()["tenant_full_name"], r.json()["deposit_paise"]) == (name, deposit) and deposit > 0
     status = db.execute("SELECT status FROM bed_availability WHERE bed_id = %s", (beds[1]["bed_id"],)).fetchone()[0]
     assert status == "held"
     after = client.get("/v1/public/listings", params={"city": "hyderabad"}).json()["total_available_beds"]

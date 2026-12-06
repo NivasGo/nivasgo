@@ -18,10 +18,13 @@ export type BookingOption = {
   bookingId: string;
   bedId: string;
   bedLabel: string;
-  name: string;
+  firstName: string;
+  fullName: string;
   occupation: string | null;
   employer: string | null;
   rentPaise: number;
+  /** The deposit agreed on the booking; null falls back to the room's deposit. */
+  depositPaise: number | null;
 };
 
 /** Move-in: consent code to the resident's own phone, their details (masked ID only), rent and deposit. */
@@ -66,7 +69,9 @@ export function MoveInForm({
     emergency_contact_phone: "",
   });
   const [rent, setRent] = useState("");
-  const [deposit, setDeposit] = useState("");
+  // Prefilled with the room's deposit (or the booking's), so "Deposit received now" never records ₹0 by accident.
+  const rupees = (paise: number | null | undefined) => (paise == null ? "" : String(paise / 100));
+  const [deposit, setDeposit] = useState(rupees(bedOpt?.depositPaise));
   const [paid, setPaid] = useState(true);
   const [method, setMethod] = useState<"upi" | "cash" | "bank" | "card">("upi");
   const [ref, setRef] = useState("");
@@ -83,12 +88,17 @@ export function MoveInForm({
     if (b) {
       setF({
         ...f,
-        full_name: b.name,
+        full_name: b.fullName,
         occupation: b.occupation ?? "",
         employer_or_institute: b.employer ?? "",
       });
       setRent(String(b.rentPaise / 100));
-    }
+      setDeposit(rupees(b.depositPaise ?? beds.find((x) => x.bedId === b.bedId)?.depositPaise));
+    } else setDeposit(rupees(beds.find((x) => x.bedId === bed)?.depositPaise));
+  };
+  const pickBed = (bid: string) => {
+    setBed(bid);
+    setDeposit(rupees(beds.find((x) => x.bedId === bid)?.depositPaise));
   };
 
   const sendCode = () =>
@@ -111,9 +121,7 @@ export function MoveInForm({
     start(async () => {
       setMsg(null);
       const target = chosenBooking?.bedId ?? bed;
-      const depositPaise = deposit
-        ? Math.round(Number(deposit) * 100)
-        : (bedOpt?.depositPaise ?? 0);
+      const depositPaise = deposit === "" ? 0 : Math.round(Number(deposit) * 100);
       const r = await moveInAction({
         bed_id: target,
         booking_id: chosenBooking?.bookingId ?? null,
@@ -180,7 +188,7 @@ export function MoveInForm({
               <option value="">{tr("oc.mi.walkIn")}</option>
               {bookings.map((b) => (
                 <option key={b.bookingId} value={b.bookingId}>
-                  {b.name} · {b.bedLabel}
+                  {b.firstName} · {b.bedLabel}
                 </option>
               ))}
             </select>
@@ -189,7 +197,7 @@ export function MoveInForm({
         {!chosenBooking && (
           <label className="flex flex-col gap-1">
             <span className="font-medium">{tr("oc.mi.bed")}</span>
-            <select value={bed} onChange={(e) => setBed(e.target.value)} className={input}>
+            <select value={bed} onChange={(e) => pickBed(e.target.value)} className={input}>
               {beds.map((b) => (
                 <option key={b.bedId} value={b.bedId}>
                   {b.label} · {formatPaise(b.rentPaise)}
@@ -329,7 +337,7 @@ export function MoveInForm({
             <input
               inputMode="numeric"
               value={deposit}
-              placeholder={bedOpt ? String(bedOpt.depositPaise / 100) : ""}
+              required={paid}
               onChange={(e) => setDeposit(e.target.value.replace(/\D/g, ""))}
               className={input}
             />

@@ -144,12 +144,15 @@ export function BedMapView({
                           setSelected({ bed: b, room });
                           setError(null);
                         }}
-                        className={`relative flex h-14 min-w-[4rem] flex-col items-center justify-center rounded-card border-[1.5px] px-2 ${STYLE[b.status]} ${
+                        className={`relative flex min-h-14 min-w-[4rem] flex-col items-center justify-center rounded-card border-[1.5px] px-2 py-1 ${STYLE[b.status]} ${
                           bed?.bed_id === b.bed_id ? "ring-[3px] ring-ink" : ""
                         }`}
                       >
                         <b>{b.label}</b>
-                        <span className="max-w-[5.5rem] truncate text-small">{text}</span>
+                        {/* Wraps rather than cuts ("Held for booking" on two lines at 390). */}
+                        <span className="max-w-[6.5rem] break-words text-center text-small leading-tight">
+                          {text}
+                        </span>
                         {(b.pending_rent_paise ?? 0) > 0 && (
                           <span
                             aria-hidden
