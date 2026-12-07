@@ -168,7 +168,8 @@ def drain(conn: psycopg.Connection, adapters: Mapping[str, Adapter], batch: int 
         buttons = [str(r["variables"].get(v, "")) for v in r["template_variables"] if v.startswith("_")]
         msg = OutgoingMessage(
             channel=r["channel"], to=r["to_address"], language=r["language"], event_key=r["event_key"],
-            provider_template_id=r["provider_template_id"], kind=r["kind"], subject=r["subject"],
+            provider_template_id=r["provider_template_id"], kind=r["kind"],
+            subject=render(r["subject"], r["variables"]) if r["subject"] else None,
             text=render(r["body"], r["variables"]), values=values, variables=dict(r["variables"]),
             sensitive=r["sensitive"], buttons=buttons)
         try:

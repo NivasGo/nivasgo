@@ -51419,17 +51419,66 @@
             ],
             "title": "Gender Policy"
           },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pg",
+              "hostel",
+              "coliving",
+              "student_housing"
+            ],
+            "title": "Kind",
+            "default": "pg"
+          },
           "address": {
             "type": "string",
             "title": "Address"
           },
           "locality": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Locality"
           },
           "city": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "City"
+          },
+          "city_slug": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9-]{2,40}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City Slug"
+          },
+          "locality_slug": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9-]{2,60}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locality Slug"
           },
           "lat": {
             "anyOf": [
@@ -51468,11 +51517,10 @@
         "required": [
           "name",
           "gender_policy",
-          "address",
-          "locality",
-          "city"
+          "address"
         ],
-        "title": "PropertyIn"
+        "title": "PropertyIn",
+        "description": "A property: name, who it's for, type and where. Give the locality as `city_slug` + `locality_slug` (the\nconsole's Add property, from GET /v1/cities), or as `locality` + `city` names (older clients)."
       },
       "PropertySettings": {
         "properties": {

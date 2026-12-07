@@ -7463,6 +7463,9 @@ export type PropertyAvailability = {
 
 /**
  * PropertyIn
+ *
+ * A property: name, who it's for, type and where. Give the locality as `city_slug` + `locality_slug` (the
+ * console's Add property, from GET /v1/cities), or as `locality` + `city` names (older clients).
  */
 export type PropertyIn = {
     /**
@@ -7474,17 +7477,29 @@ export type PropertyIn = {
      */
     gender_policy: 'boys' | 'girls' | 'coed';
     /**
+     * Kind
+     */
+    kind?: 'pg' | 'hostel' | 'coliving' | 'student_housing';
+    /**
      * Address
      */
     address: string;
     /**
      * Locality
      */
-    locality: string;
+    locality?: string | null;
     /**
      * City
      */
-    city: string;
+    city?: string | null;
+    /**
+     * City Slug
+     */
+    city_slug?: string | null;
+    /**
+     * Locality Slug
+     */
+    locality_slug?: string | null;
     /**
      * Lat
      *

@@ -3,14 +3,15 @@
 import { apiLanguage, errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useState, useTransition } from "react";
 import { onboardAction } from "@/app/owner/actions";
+import {
+  PropertyFields,
+  emptyProperty,
+  type CityOption,
+  type PropertyValues,
+} from "@/components/owner/PropertyFields";
 import { btn, input } from "@/components/owner/ui";
-import { KINDS, type Kind } from "@/lib/kinds";
 
-export type CityOption = {
-  slug: string;
-  name: string;
-  localities: { slug: string; name: string }[];
-};
+export type { CityOption } from "@/components/owner/PropertyFields";
 
 /** Owner sign-up: business, first PG and locality. The PG starts unlisted (docs/design/screens/owner/Onboarding.dc.html). */
 export function OnboardingForm({
@@ -27,18 +28,11 @@ export function OnboardingForm({
     business_name: "",
     your_name: defaultName,
     email: "",
-    name: "",
-    gender_policy: "girls" as "boys" | "girls" | "coed",
-    kind: "pg" as Kind,
-    address: "",
-    city_slug: cities[0]?.slug ?? "",
-    locality_slug: cities[0]?.localities[0]?.slug ?? "",
-    food_included: true,
     terms: false,
   });
+  const [prop, setProp] = useState<PropertyValues>(() => emptyProperty(cities));
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const city = cities.find((c) => c.slug === f.city_slug);
   const lbl = "flex flex-col gap-1";
   const emailOk = !f.email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email);
 
@@ -56,15 +50,7 @@ export function OnboardingForm({
             email: f.email.trim() || null,
             language: apiLanguage(locale),
             accept_owner_terms: f.terms,
-            property: {
-              name: f.name.trim(),
-              gender_policy: f.gender_policy,
-              kind: f.kind,
-              address: f.address.trim(),
-              city_slug: f.city_slug,
-              locality_slug: f.locality_slug,
-              food_included: f.food_included,
-            },
+            property: { ...prop, name: prop.name.trim(), address: prop.address.trim() },
           });
           if (!r.ok) setError(errorMessage(locale, r.code));
         });
@@ -109,105 +95,7 @@ export function OnboardingForm({
         </label>
       </div>
       <h2 className="type-h3">{tr("ob.yourPg")}</h2>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <label className={`${lbl} sm:col-span-2`}>
-          <span className="font-medium">{tr("oc.le.name")}</span>
-          <input
-            required
-            minLength={3}
-            maxLength={80}
-            value={f.name}
-            onChange={(e) => setF({ ...f, name: e.target.value })}
-            className={input}
-          />
-        </label>
-        <label className={lbl}>
-          <span className="font-medium">{tr("fact.for")}</span>
-          <select
-            value={f.gender_policy}
-            onChange={(e) =>
-              setF({ ...f, gender_policy: e.target.value as typeof f.gender_policy })
-            }
-            className={input}
-          >
-            {(["girls", "boys", "coed"] as const).map((g) => (
-              <option key={g} value={g}>
-                {tr(`gender.${g}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={lbl}>
-          <span className="font-medium">{tr("fact.type")}</span>
-          <select
-            value={f.kind}
-            onChange={(e) => setF({ ...f, kind: e.target.value as typeof f.kind })}
-            className={input}
-          >
-            {KINDS.map((k) => (
-              <option key={k} value={k}>
-                {tr(`kind.${k}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={lbl}>
-          <span className="font-medium">{tr("ob.city")}</span>
-          <select
-            value={f.city_slug}
-            onChange={(e) => {
-              const c = cities.find((x) => x.slug === e.target.value);
-              setF({
-                ...f,
-                city_slug: e.target.value,
-                locality_slug: c?.localities[0]?.slug ?? "",
-              });
-            }}
-            className={input}
-          >
-            {cities.map((c) => (
-              <option key={c.slug} value={c.slug}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={lbl}>
-          <span className="font-medium">{tr("oc.le.locality")}</span>
-          <select
-            value={f.locality_slug}
-            onChange={(e) => setF({ ...f, locality_slug: e.target.value })}
-            className={input}
-          >
-            {(city?.localities ?? []).map((l) => (
-              <option key={l.slug} value={l.slug}>
-                {l.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={`${lbl} sm:col-span-2`}>
-          <span className="font-medium">{tr("oc.le.address")}</span>
-          <input
-            required
-            minLength={5}
-            maxLength={300}
-            autoComplete="street-address"
-            value={f.address}
-            onChange={(e) => setF({ ...f, address: e.target.value })}
-            className={input}
-          />
-        </label>
-      </div>
-      <label className="flex min-h-11 items-center gap-2">
-        <input
-          type="checkbox"
-          className="size-5 accent-ink"
-          checked={f.food_included}
-          onChange={(e) => setF({ ...f, food_included: e.target.checked })}
-        />
-        {tr("oc.le.foodIncluded")}
-      </label>
+      <PropertyFields locale={locale} cities={cities} value={prop} onChange={setProp} />
       <label className="flex min-h-11 items-start gap-2">
         <input
           type="checkbox"
