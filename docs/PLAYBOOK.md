@@ -17,7 +17,7 @@ H1. **Screenshots must be real.** A screenshot is only ever a capture of real ru
     and why.
     Why: R24's `2-statement-pdf.png` was a hand render of the commission invoice with made-up inputs. It showed a
     supplier text and a week that the real code never produced, and a round of work went into "fixing" it (R25).
-    NivasGo: Playwright's failure screenshots and traces reach people only in the CI artifact `ci-playwright-report`; name any screenshot you share `ci-`, `qa-` or `local-fresh-`.
+    NivasGo: Playwright's failure screenshots and traces reach people only in the CI artifacts `ci-playwright-report-shard-<i>`; name any screenshot you share `ci-`, `qa-` or `local-fresh-`.
 
 H2. **Merge only after every check has finished green.** No merging while any check is pending or queued, even for a
     docs-only PR. Wait until the checks have registered and all of them have finished; "no checks reported" means wait,
@@ -234,7 +234,7 @@ H2. **Merge only after every check has finished green.** No merging while any ch
 
 65. **On Windows, Maestro writes `takeScreenshot` files into `~/.maestro/tests/<run>/<flow>/takeScreenshot/`, and an emulator started with host GPU can capture blank screens.**
     Why: the screenshots seemed lost and the phone emulator captured black/white frames; start emulators with `-gpu swiftshader_indirect` for screenshot runs and collect from the run folder.
-    NivasGo: Maestro flows in `apps/mobile/.maestro` (tenant: log in, search, listing, schedule visit, request to book; owner: log in, accept, record rent) run on an Android emulator started with `-gpu swiftshader_indirect` in `.github/workflows/mobile-device.yml`, on PRs that touch `apps/mobile` or `packages/api-client` and nightly on main. Screenshots are named `ci-…` and collected into the `ci-maestro-*` artifact. How to run one locally: `docs/runbooks/mobile-device-tests.md`.
+    NivasGo: Maestro flows in `apps/mobile/.maestro` (tenant: log in, search, listing, schedule visit, request to book; owner: log in, accept, record rent) run on an Android emulator started with `-gpu swiftshader_indirect` in `.github/workflows/mobile-device.yml`, on PRs whose change can reach the app (`scripts/ci/maestro-needed.sh`; when unsure it runs), nightly on main and on `v*` tags. Screenshots are named `ci-…` and collected into the `ci-maestro-*` artifact. How to run one locally: `docs/runbooks/mobile-device-tests.md`.
 
 66. **Every payment provider gets a real test-mode end-to-end run, webhook included, before a PR that touches payments merges; CI runs it whenever payments code changes.**
     Why: Stripe went live on QA with every mocked test green, and the real run found four bugs in a day: Stripe Tax rejected the delivery fee as a line item (every US quote fell back to $0 tax), a parameter Stripe refuses broke every payment, the webhook handler crashed on Stripe's real event object (no paid order was ever placed; one test payment was charged, cancelled and refunded), and Connect refused v1 account creation. A mock only answers what its author expected. `pr-checks.yml` job `stripe-e2e` runs `tools/stripe_e2e` on a throwaway Railway stack (keys stay on Railway); what a browser CAPTCHA blocks stays a manual release check in the integration guide.

@@ -16,6 +16,11 @@ import { en, loginWithOtp, useEnglish } from "./helpers";
 // 64px, tap targets under 44px on phones, a hero taller than 70% of a laptop screen, and a header nav that
 // wraps instead of switching to the menu button.
 
+// Every test here stands alone (its own browser contexts), and this file is about half of the suite's time: in
+// parallel mode CI's three shards (`--shard=i/3`) split its tests instead of one shard taking the whole file.
+// The config's single worker still runs them one after another.
+test.describe.configure({ mode: "parallel" });
+
 type Size = { width: number; height: number; kind: "phone" | "tablet" | "laptop" };
 const SIZES: Size[] = [
   { width: 360, height: 800, kind: "phone" },
