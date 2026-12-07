@@ -63,7 +63,7 @@ def ensure_pricing_defaults(c) -> None:
     """The plans and size categories migrations 040 and 045 seed (owner pricing, docs/adr/0031)."""
     c.execute("""INSERT INTO billing_plans (key, name_en, name_te, monthly_paise, annual_paise, sort, features,
                      max_properties, max_beds, max_team) VALUES
-                   ('free', 'Free', 'ఉచితం', 0, 0, 10, '{listing,requests,bed_map}', 1, 20, 0),
+                   ('free', 'Free', 'ఉచితం', 0, 0, 10, '{listing,requests,bed_map}', 1, 30, 1),
                    ('basic', 'Basic', 'బేసిక్', 19900, 199000, 20, '{listing,requests,bed_map,rent_reminders,compliance}',
                     1, 60, 2),
                    ('standard', 'Standard', 'స్టాండర్డ్', 39900, 399000, 30,
@@ -147,6 +147,12 @@ def make_user(db, phone, name=None, grants=(), *, client="web", mfa=False, email
             c.execute("UPDATE auth_sessions SET totp_verified_at = now() WHERE id = %s", (tokens.session_id,))
     return {"id": uid, "phone": phone, "session_id": tokens.session_id, "refresh": tokens.refresh_token,
             "h": {"Authorization": f"Bearer {tokens.access_token}"}}
+
+
+def unlimited_plan(db, operator_id) -> None:
+    """Pro (no limits) for a test that adds more than the Free plan allows (docs/adr/0031 §11)."""
+    db.execute("""UPDATE operator_billing SET plan_key = 'pro', period_start = current_date,
+                      period_end = current_date + 30, locked_price_paise = 0 WHERE operator_id = %s""", (operator_id,))
 
 
 def _user(db, operator_id, role, phone, name):

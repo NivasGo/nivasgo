@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2826 to review
+## UI strings (packages/i18n/src/te.ts): 2847 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2399,9 +2399,30 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `billing.limit.team` | Warden and staff accounts: up to {n} | వార్డెన్, సిబ్బంది ఖాతాలు: {n} వరకు | |
 | `billing.limit.teamNone` | Warden and staff accounts: none | వార్డెన్, సిబ్బంది ఖాతాలు: లేవు | |
 | `billing.limit.teamAny` | Warden and staff accounts: no limit | వార్డెన్, సిబ్బంది ఖాతాలు: పరిమితి లేదు | |
+| `billing.limitsHelp` | Limits apply only when you add a property, beds or a warden or staff account. Nothing you already have is ever locked. | పరిమితులు కొత్త ప్రాపర్టీ, బెడ్లు లేదా వార్డెన్/సిబ్బంది ఖాతా జోడించినప్పుడు మాత్రమే వర్తిస్తాయి. మీకు ఇప్పటికే ఉన్నవి ఎప్పుడూ లాక్ అవ్వవు. | |
+| `plan.limit.name.properties` | Properties | ప్రాపర్టీలు | |
+| `plan.limit.name.beds` | Beds | బెడ్లు | |
+| `plan.limit.name.team` | Warden and staff accounts | వార్డెన్, సిబ్బంది ఖాతాలు | |
+| `plan.banner.line` | {what}: your plan allows {allowed}, you have {have}. From {date} you can't add more; nothing you have now is affected. | {what}: మీ ప్లాన్‌లో {allowed} వరకు అనుమతి ఉంది, మీకు {have} ఉన్నాయి. {date} నుండి కొత్తవి జోడించలేరు; ఇప్పుడు ఉన్నవాటిపై ఎలాంటి ప్రభావం లేదు. | |
+| `plan.banner.lineBlocked` | {what}: your plan allows {allowed}, you have {have}. You can't add more on this plan; nothing you have now is affected. | {what}: మీ ప్లాన్‌లో {allowed} వరకు అనుమతి ఉంది, మీకు {have} ఉన్నాయి. ఈ ప్లాన్‌లో కొత్తవి జోడించలేరు; ఇప్పుడు ఉన్నవాటిపై ఎలాంటి ప్రభావం లేదు. | |
+| `plan.banner.upgrade` | Upgrade | అప్‌గ్రేడ్ చేయండి | |
+| `plan.banner.summary` | Over your {plan} plan's limits | మీ {plan} ప్లాన్ పరిమితులు దాటారు | |
+| `plan.banner.details` | Details | వివరాలు | |
+| `today.short.recordRent` | Record rent | అద్దె నమోదు | |
+| `today.short.addExpense` | Add expense | ఖర్చు జోడించు | |
+| `today.short.addTask` | Add task | పని జోడించు | |
+| `prompt.password.bar` | Log in faster: set a password | వేగంగా లాగిన్: పాస్‌వర్డ్ పెట్టుకోండి | |
+| `plan.limit.reached` | {what}: your plan allows {limit}, you have {current}. | {what}: మీ ప్లాన్‌లో {limit} వరకు అనుమతి ఉంది, మీకు {current} ఉన్నాయి. | |
+| `plan.limit.chooseBigger` | To add more, choose a bigger plan. | ఇంకా జోడించాలంటే పెద్ద ప్లాన్ ఎంచుకోండి. | |
+| `plan.limit.seePlans` | See plans | ప్లాన్‌లు చూడండి | |
+| `plan.limit.askOwner` | Ask the owner to upgrade the plan. | ప్లాన్ అప్‌గ్రేడ్ చేయమని యజమానిని అడగండి. | |
+| `error.plan_limit_properties` | Your plan doesn't allow more properties. Choose a bigger plan to add one. | మీ ప్లాన్‌లో ఇంకా ప్రాపర్టీలు జోడించలేరు. జోడించాలంటే పెద్ద ప్లాన్ ఎంచుకోండి. | |
+| `error.plan_limit_beds` | Your plan doesn't allow more beds. Choose a bigger plan to add more. | మీ ప్లాన్‌లో ఇంకా బెడ్లు జోడించలేరు. జోడించాలంటే పెద్ద ప్లాన్ ఎంచుకోండి. | |
+| `error.plan_limit_team` | Your plan doesn't allow more warden or staff accounts. Choose a bigger plan to add one. | మీ ప్లాన్‌లో ఇంకా వార్డెన్ లేదా సిబ్బంది ఖాతాలు జోడించలేరు. జోడించాలంటే పెద్ద ప్లాన్ ఎంచుకోండి. | |
+| `admin.pr.overSince` | Over a plan limit since {date} | {date} నుండి ప్లాన్ పరిమితి దాటారు | |
 | `admin.pr.priceTitle` | Price | ధర | |
 | `admin.pr.includesTitle` | What the plan includes | ప్లాన్‌లో ఉన్నవి | |
-| `admin.pr.includesHelp` | Owners see these on Plan & billing. Leave a limit empty for no limit. Limits are shown to owners, not enforced yet. | యజమానులు వీటిని ప్లాన్ & బిల్లింగ్‌లో చూస్తారు. పరిమితి లేకపోతే ఖాళీగా వదలండి. పరిమితులు యజమానులకు చూపిస్తాం, ఇంకా అమలు చేయడం లేదు. | |
+| `admin.pr.includesHelp` | Owners see these on Plan & billing. Leave a limit empty for no limit. Only additions beyond a limit are refused; owners already over get 30 days' notice, and nothing they have is locked. | యజమానులు వీటిని ప్లాన్ & బిల్లింగ్‌లో చూస్తారు. పరిమితి లేకపోతే ఖాళీగా వదలండి. పరిమితి దాటి కొత్తవి జోడించడం మాత్రమే ఆపుతాం; ఇప్పటికే దాటినవారికి 30 రోజుల నోటీసు ఇస్తాం, వారికి ఉన్నవేవీ లాక్ అవ్వవు. | |
 | `admin.pr.maxProperties` | Properties (most) | ప్రాపర్టీలు (గరిష్ఠం) | |
 | `admin.pr.maxBeds` | Beds (most) | బెడ్లు (గరిష్ఠం) | |
 | `admin.pr.maxTeam` | Warden and staff (most) | వార్డెన్, సిబ్బంది (గరిష్ఠం) | |
@@ -2855,7 +2876,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 | `booking_no_bed` | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. NivasGo యాప్‌లో వేరే బెడ్ ఎంచుకోండి లేదా తిరస్కరించండి. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 98 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 104 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -2933,6 +2954,12 @@ template approved by Meta. Settle the wording here before registering them.
 | `PUSH_PASSWORD_SET_TE` | మీ ఖాతాకు పాస్‌వర్డ్ సెట్ చేయబడింది. అది మీరు కాకపోతే NivasGo తెరవండి. | |
 | `INTEGRATION_TEST_TE` | NivasGo పరీక్ష సందేశం ({channel}). ఇది చదవగలిగితే, ఈ మార్గం పనిచేస్తోంది. | |
 | `PUSH_INTEGRATION_TEST_TE` | NivasGo పరీక్ష అలర్ట్. ఇది చదవగలిగితే, ఈ ఫోన్‌లో అలర్ట్‌లు పనిచేస్తున్నాయి. | |
+| `PLAN_LIMIT_STARTED_TE` | మీ NivasGo {plan} ప్లాన్‌లో {allowed} {what} వరకు అనుమతి ఉంది; మీకు {have} ఉన్నాయి. ఇప్పుడు ఉన్నవాటిపై ఎలాంటి ప్రభావం లేదు. {date} నుండి పెద్ద ప్లాన్ ఎంచుకోకపోతే కొత్త {what} జోడించలేరు. ప్లాన్‌లు చూడండి: {link} | |
+| `PLAN_LIMIT_STARTED_SUBJECT_TE` | మీ ప్లాన్ అనుమతించిన దానికంటే మీకు ఎక్కువ ఉన్నాయి | |
+| `PLAN_LIMIT_STARTED_PUSH_TE` | మీ ప్లాన్ అనుమతించిన దానికంటే మీకు ఎక్కువ ఉన్నాయి. ఇప్పుడు ఉన్నవాటిపై ఎలాంటి ప్రభావం లేదు. ఏమి, ఎప్పుడు మారుతుందో చూడటానికి ప్లాన్ & బిల్లింగ్ తెరవండి. | |
+| `PLAN_LIMIT_ENDING_TE` | గుర్తుచేస్తున్నాం: {date} నుండి మీ NivasGo {plan} ప్లాన్‌లో కొత్త {what} జోడించలేరు. ప్లాన్‌లో {allowed} వరకు అనుమతి ఉంది; మీకు {have} ఉన్నాయి. ఇప్పుడు ఉన్నవాటిపై ఎలాంటి ప్రభావం లేదు. జోడిస్తూ ఉండాలంటే పెద్ద ప్లాన్ ఎంచుకోండి: {link} | |
+| `PLAN_LIMIT_ENDING_SUBJECT_TE` | త్వరలో మీ ప్లాన్‌లో కొత్తవి జోడించలేరు | |
+| `PLAN_LIMIT_ENDING_PUSH_TE` | కొన్ని రోజుల్లో మీ ప్రస్తుత ప్లాన్‌లో కొత్తవి జోడించలేరు. పెద్ద ప్లాన్ ఎంచుకోవడానికి ప్లాన్ & బిల్లింగ్ తెరవండి. | |
 | `BOOK_DUE_TE` | {property}లో ఈరోజు చెల్లించాల్సింది: {item}, {amount}. చెల్లించినట్లు గుర్తించండి లేదా కారణంతో దాటవేయండి: {link} | |
 | `BOOK_DUE_SUBJECT_TE` | ఈరోజు ఒక ఖర్చు చెల్లించాలి | |
 | `BOOK_DUE_PUSH_TE` | ఈరోజు ఒక ఖర్చు చెల్లించాలి. చెల్లించినట్లు గుర్తించడానికి ఆదాయం & ఖర్చులు తెరవండి. | |

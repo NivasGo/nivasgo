@@ -66,8 +66,10 @@ def _owner_contact(conn: psycopg.Connection, operator_id: UUID) -> dict | None:
            ORDER BY g.granted_at LIMIT 1""", (operator_id,)).fetchone()
 
 
-def _tell(conn: psycopg.Connection, operator_id: UUID, kind: str, about: str, event: str, variables: dict) -> bool:
-    """Each notice once per (owner, kind, what it is about). Email (verified) and the app."""
+def _tell(conn: psycopg.Connection, operator_id: UUID, kind: str, about: str, event: str, variables: dict,
+          localized: dict[str, dict] | None = None) -> bool:
+    """Each notice once per (owner, kind, what it is about). Email (verified) and the app. `localized` adds
+    variables in the owner's language ({"en": {...}, "te": {...}})."""
     sent = conn.execute(
         "INSERT INTO billing_notices (operator_id, kind, about) VALUES (%s,%s,%s) ON CONFLICT DO NOTHING RETURNING 1",
         (operator_id, kind, about)).fetchone()
@@ -78,6 +80,7 @@ def _tell(conn: psycopg.Connection, operator_id: UUID, kind: str, about: str, ev
         return True
     language = who["language"] if who["language"] in ("en", "te") else "en"
     link = f"{settings.web_base_url}/owner/billing"
+    variables = {**variables, **(localized or {}).get(language, {})}
     if who["email"] and who["email_verified_at"]:
         notify(conn, event_key=event, channels=["email_ses"], language=language, variables={**variables, "link": link},
                to_email=who["email"], user_id=who["id"], dedupe_key=f"{event}:{kind}:{operator_id}:{about}:email")
@@ -412,6 +415,12 @@ def run_daily(conn: psycopg.Connection, on: date | None = None) -> dict[str, int
         if b["increase_notice_at"] is None and send_increase_notice(conn, b, b["period_end"], rules, redemptions,
                                                                     bands):
             count("increase_notice")
+
+    # 5. Plan limits (docs/adr/0031 §11): notices start and clear; told when one starts and 7 days before its end.
+    from app import plan_limits  # plan_limits imports this module
+
+    for k, n in plan_limits.run_daily(conn, on).items():
+        counts[k] = counts.get(k, 0) + n
     return counts
 
 

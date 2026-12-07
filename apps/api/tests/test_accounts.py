@@ -10,7 +10,7 @@ import psycopg
 import pytest
 
 from app.config import settings
-from tests.conftest import make_user
+from tests.conftest import make_user, unlimited_plan
 from tests.test_auth import latest_code
 from tests.test_bookings import booking_body
 
@@ -498,6 +498,7 @@ def test_owner_listing_is_blocked_until_mobile_and_email_are_verified(client, db
 # --- shortlist kept on the device, merged at login ----------------------------------------------------
 
 def test_device_shortlist_merges_into_the_account(client, db, world, listed_pg, girls_pg):
+    unlimited_plan(db, world["operator_id"])  # a second property: more than Free allows
     hidden = client.post("/v1/properties", headers=world["owner"]["h"], json={
         "name": "Hidden PG", "gender_policy": "boys", "address": "x", "locality": "Gachibowli",
         "city": "Hyderabad"}).json()["id"]

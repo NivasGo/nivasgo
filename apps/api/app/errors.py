@@ -159,6 +159,9 @@ ERROR_CODES: dict[str, str] = {
     "payments_unavailable": "The payment gateway is not reachable right now; try again shortly.",
     # owner pricing (docs/adr/0031)
     "plan_not_found": "No such plan.",
+    "plan_limit_properties": "The plan allows no more properties (`counts`: limit, current). Upgrade to add one.",
+    "plan_limit_beds": "The plan allows no more beds (`counts`: limit, current). Upgrade to add more.",
+    "plan_limit_team": "The plan allows no more warden or staff logins (`counts`: limit, current). Upgrade to add one.",
     "price_check_place_mismatch": "The city must be in the state, and the locality in the city.",
     "billing_invoice_due": "A bill is due: pay it before changing the plan.",
     "pricing_rule_not_found": "No such pricing rule.",

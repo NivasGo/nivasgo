@@ -24,7 +24,7 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from app import requests, scanning, storage, tasks, uploads
+from app import plan_limits, requests, scanning, storage, tasks, uploads
 from app.auth import CurrentUser, load_grants
 from app.config import require_startup_settings, settings
 from app.flags import ensure_defaults as ensure_flag_defaults
@@ -171,7 +171,7 @@ def seed_pricing(conn: psycopg.Connection) -> None:
     """Idempotent: plans and categories if missing; each launch rule once (by name), active."""
     conn.execute("""INSERT INTO billing_plans (key, name_en, name_te, monthly_paise, annual_paise, sort, features,
                      max_properties, max_beds, max_team) VALUES
-                   ('free', 'Free', 'ఉచితం', 0, 0, 10, '{listing,requests,bed_map}', 1, 20, 0),
+                   ('free', 'Free', 'ఉచితం', 0, 0, 10, '{listing,requests,bed_map}', 1, 30, 1),
                    ('basic', 'Basic', 'బేసిక్', 19900, 199000, 20, '{listing,requests,bed_map,rent_reminders,compliance}',
                     1, 60, 2),
                    ('standard', 'Standard', 'స్టాండర్డ్', 39900, 399000, 30,
@@ -314,6 +314,8 @@ def make_verified(conn, owner: CurrentUser, admin: CurrentUser, property_id, foo
 DEMO_USERS = [
     ("+919000019999", "Demo Admin", "en", [("platform_admin", None)], "admin console (OTP + TOTP)"),
     ("+919000019998", "Demo Warden", "te", [("warden", 0)], "web /owner as warden of Sri Sai Hostels"),
+    ("+919000019991", "Demo Warden 2", "en", [("warden", 5)],
+     "web /owner as warden of Scholar Residences (plan limit reached: adding beds is refused)"),
     ("+919000019997", "Demo Tenant", "en", [("tenant", None)], "web or mobile as a tenant"),
     ("+919000019994", "Demo Support", "en", [("support", None)], "admin console as support (OTP + TOTP)"),
     ("+919000019993", "Demo Finance", "en", [("finance", None)], "admin console as finance (OTP + TOTP)"),
@@ -487,7 +489,19 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
     make_user(conn, "+919000019995", "Demo Admin 2", "en", [("platform_admin", None)])
     logins += ["+919000019996  Demo Inspector: admin console, authority portal (OTP + TOTP)",
                "+919000019995  Demo Admin 2: admin console; the second approval for authority requests"]
+    seed_plan_limits(conn, owners)
     return logins
+
+
+def seed_plan_limits(conn: psycopg.Connection, owners: list[dict]) -> None:
+    """Plan limits (docs/adr/0031 §11). Every demo owner is on Free with more than it allows. Sri Sai Hostels gets
+    a 30-day notice starting today (the banner on Today and Plan & billing; e2e flows still add rooms and staff
+    there: with the demo warden and Ramu it is over the team limit too).
+    Scholar Residences gets one that ended 10 days ago, so adding beds beyond the limit is refused (its demo warden
+    is +919000019991). The other owners get theirs from the worker's billing job (or their first addition)."""
+    today = now_ist().date()
+    for oi, started in ((0, today), (5, today - timedelta(days=plan_limits.NOTICE_DAYS + 10))):
+        plan_limits.sync(conn, owners[oi]["operator_id"], started)
 
 
 DEMO_REVIEWS = [

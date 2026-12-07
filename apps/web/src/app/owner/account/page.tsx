@@ -23,7 +23,7 @@ export default async function OwnerAccountPage() {
   const ctx = await ownerContext("/owner/account");
   const user = ctx.user;
   return (
-    <OwnerShell ctx={ctx} locale={locale} active="account" hidePasswordPrompt>
+    <OwnerShell ctx={ctx} locale={locale} active="account">
       <PageHeader
         title={t(locale, "account.title")}
         sub={t(locale, "login.loggedInAs", { name: user.name ?? user.phone })}

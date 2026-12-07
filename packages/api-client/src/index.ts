@@ -63,6 +63,22 @@ export function problemCode(error: unknown): string {
   return "network_error";
 }
 
+/**
+ * The numbers a problem carries (`counts`), e.g. `{ limit, current }` of a `plan_limit_*` refusal. Numbers only,
+ * never personal data; undefined when there are none.
+ */
+export function problemCounts(error: unknown): Record<string, number> | undefined {
+  if (error && typeof error === "object" && "counts" in error) {
+    const value = (error as { counts?: unknown }).counts;
+    if (value && typeof value === "object") {
+      const out: Record<string, number> = {};
+      for (const [k, v] of Object.entries(value)) if (typeof v === "number") out[k] = v;
+      return out;
+    }
+  }
+  return undefined;
+}
+
 /** Seconds to wait after a 429 (`retry_after` of the problem), if any. */
 export function retryAfter(error: unknown): number | undefined {
   if (error && typeof error === "object" && "retry_after" in error) {

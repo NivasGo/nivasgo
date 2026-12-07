@@ -3,7 +3,7 @@ import psycopg
 import pytest
 
 from app.migrate import migrate
-from tests.conftest import TEST_DSN, _admin_dsn
+from tests.conftest import TEST_DSN, _admin_dsn, unlimited_plan
 
 
 @pytest.fixture()
@@ -43,6 +43,7 @@ def test_migration_backfills_location_from_lat_lng(scratch_dsn):
 
 def test_create_property_stores_point_and_supports_distance_queries(client, world, db):
     h = world["owner"]["h"]
+    unlimited_plan(db, world["operator_id"])  # two properties: more than Free allows
     base = {"gender_policy": "girls", "address": "x", "city": "Hyderabad"}
     gachibowli = client.post("/v1/properties", headers=h, json=base | {
         "name": "Near", "locality": "Gachibowli", "lat": 17.4401, "lng": 78.3489}).json()

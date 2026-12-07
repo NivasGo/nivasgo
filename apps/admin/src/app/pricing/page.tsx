@@ -275,6 +275,11 @@ export default async function PricingPage({
                   {t(locale, "admin.pr.byHand", { reason: o.band_override_reason })}
                 </p>
               )}
+              {o.over_limit_since && (
+                <p className="text-small text-warn-text">
+                  {t(locale, "admin.pr.overSince", { date: day(o.over_limit_since) })}
+                </p>
+              )}
               {canChange && (
                 <form
                   action={setOwnerBandAction.bind(null, o.operator_id)}

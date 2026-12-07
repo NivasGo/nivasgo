@@ -21,6 +21,7 @@ import {
   moveOut,
   onboardOwner,
   problemCode,
+  problemCounts,
   publishListing,
   recordPayment,
   remindPendingRent,
@@ -55,12 +56,16 @@ type Purpose =
   | "review_photo"
   | "complaint_photo";
 export type TicketResult = { ok: true; ticket: UploadTicket } | { ok: false; code: string };
-export type OpResult<T = undefined> = { ok: true; data?: T } | { ok: false; code: string };
+/** `counts`: the numbers of a refusal, e.g. `{ limit, current }` for `plan_limit_*` (docs/adr/0031 §11). */
+export type OpResult<T = undefined> =
+  { ok: true; data?: T } | { ok: false; code: string; counts?: Record<string, number> };
 
-const fail = (error: unknown): { ok: false; code: string } => ({
-  ok: false,
-  code: problemCode(error),
-});
+const fail = (error: unknown): { ok: false; code: string; counts?: Record<string, number> } => {
+  const counts = problemCounts(error);
+  return counts
+    ? { ok: false, code: problemCode(error), counts }
+    : { ok: false, code: problemCode(error) };
+};
 
 async function client() {
   if (!(await currentUser(WEB_SESSION))) return null;

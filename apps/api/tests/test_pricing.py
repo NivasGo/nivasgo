@@ -315,7 +315,8 @@ def _run(db, on: date) -> dict:
 
 
 def _notices(db, op) -> list[str]:
-    return [r[0] for r in db.execute("SELECT kind FROM billing_notices WHERE operator_id = %s ORDER BY sent_at",
+    return [r[0] for r in db.execute("SELECT kind FROM billing_notices WHERE operator_id = %s"
+                                     " AND kind NOT LIKE 'plan_limit%%' ORDER BY sent_at",  # test_plan_limits
                                      (op,))]
 
 
@@ -392,7 +393,7 @@ def test_size_categories_contiguous_and_per_owner_override(client, db, world):
 def test_plan_features_and_limits_edited_by_admin_audited_and_shown_to_owners(client, db, world):
     admin, owner = world["admin"], world["owner"]
     plans = {p["key"]: p for p in client.get("/v1/admin/pricing/plans", headers=admin["h"]).json()}
-    assert plans["free"]["features"] == ["listing", "requests", "bed_map"] and plans["free"]["max_team"] == 0
+    assert plans["free"]["features"] == ["listing", "requests", "bed_map"] and plans["free"]["max_team"] == 1
     assert plans["pro"]["max_properties"] is None and "priority_support" in plans["pro"]["features"]
     body = {"features": ["reports", "listing", "requests", "bed_map"], "max_properties": 2, "max_beds": None,
             "max_team": 1}
@@ -407,7 +408,7 @@ def test_plan_features_and_limits_edited_by_admin_audited_and_shown_to_owners(cl
     assert r.json()["features"] == ["listing", "requests", "bed_map", "reports"]
     assert r.json()["max_beds"] is None and r.json()["monthly_paise"] == 0
     row = db.execute("SELECT detail FROM audit_log WHERE action = 'pricing.plan_includes_update'").fetchone()[0]
-    assert row["max_properties"] == [1, 2] and row["max_beds"] == [20, None]
+    assert row["max_properties"] == [1, 2] and row["max_beds"] == [30, None]
     # The owner's Plan & billing shows each plan's features and limits.
     place(client, owner["h"])
     plan = my_plan(client, owner)
@@ -448,6 +449,7 @@ def test_two_city_owner_price_check_preview_and_owner_page(client, db, world):
     check = client.post("/v1/admin/pricing/check", headers=admin["h"],
                         json={"operator_id": op, "plan_key": "basic"}).json()
     assert check["price_paise"] == 14900
+    db.execute("UPDATE billing_plans SET max_properties = NULL WHERE key = 'free'")  # a second place on Free
     place(client, owner["h"], city="Vijayawada", locality="Benz Circle")  # now in two cities
     check = client.post("/v1/admin/pricing/check", headers=admin["h"],
                         json={"operator_id": op, "plan_key": "basic"}).json()

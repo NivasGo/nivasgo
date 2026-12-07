@@ -12,6 +12,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { choosePlanAction, payInvoiceAction, setAutopayAction } from "@/app/owner/billing/actions";
 import { OwnerShell } from "@/components/owner/OwnerShell";
+import { PlanLimitBanner } from "@/components/owner/PlanLimit";
 import { Alert, Card, PageHeader, StatusPill, btn, input } from "@/components/owner/ui";
 import { getLocale } from "@/lib/locale";
 import { ownerContext } from "@/lib/owner";
@@ -100,6 +101,7 @@ export default async function BillingPage({
               })}
             </Alert>
           )}
+          <PlanLimitBanner locale={locale} planName={nameOf(plan.plan_key)} limits={plan.limits} />
           {plan.increase && (
             <Alert tone="info">
               {t(locale, "billing.increase", {
@@ -155,8 +157,9 @@ export default async function BillingPage({
             )}
           </Card>
 
-          <Card title={t(locale, "billing.choose")}>
+          <Card title={t(locale, "billing.choose")} id="plans">
             <p className="text-small text-ink-muted">{t(locale, "billing.chooseHelp")}</p>
+            <p className="text-small text-ink-muted">{t(locale, "billing.limitsHelp")}</p>
             <p className="text-small text-ink-muted">{t(locale, "billing.annualSaves")}</p>
             <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
               {[...byPlan.entries()].map(([key, opts], i, all) => {

@@ -1,5 +1,4 @@
 import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
-import { PasswordPrompt } from "@/components/auth/PasswordPrompt";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { logoutAction } from "@/app/login/actions";
@@ -63,15 +62,12 @@ export function OwnerShell({
   locale,
   active,
   badge,
-  hidePasswordPrompt = false,
   children,
 }: {
   ctx: OwnerContext;
   locale: Locale;
   active: OwnerSection;
   badge?: Partial<Record<OwnerSection, number>>;
-  /** The Account page holds the password form itself. */
-  hidePasswordPrompt?: boolean;
   children: ReactNode;
 }) {
   const items = NAV.filter((n) => (n.owner ? ctx.isOwner : n.manage ? ctx.canManage : true));
@@ -162,9 +158,6 @@ export function OwnerShell({
         id="main"
         className="mx-auto flex w-full min-w-0 max-w-[75rem] flex-1 flex-col gap-5 p-5 md:p-8"
       >
-        {ctx.user.password_prompt && !hidePasswordPrompt && (
-          <PasswordPrompt locale={locale} href="/owner/account#password" />
-        )}
         {children}
       </main>
     </div>

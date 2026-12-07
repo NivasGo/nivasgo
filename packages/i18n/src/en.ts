@@ -2644,10 +2644,37 @@ export const en = {
   "billing.limit.team": "Warden and staff accounts: up to {n}",
   "billing.limit.teamNone": "Warden and staff accounts: none",
   "billing.limit.teamAny": "Warden and staff accounts: no limit",
+  // Plan limits (docs/adr/0031 §11): only additions beyond a limit are refused; nothing existing is locked.
+  "billing.limitsHelp":
+    "Limits apply only when you add a property, beds or a warden or staff account. Nothing you already have is ever locked.",
+  "plan.limit.name.properties": "Properties",
+  "plan.limit.name.beds": "Beds",
+  "plan.limit.name.team": "Warden and staff accounts",
+  "plan.banner.line":
+    "{what}: your plan allows {allowed}, you have {have}. From {date} you can't add more; nothing you have now is affected.",
+  "plan.banner.lineBlocked":
+    "{what}: your plan allows {allowed}, you have {have}. You can't add more on this plan; nothing you have now is affected.",
+  "plan.banner.upgrade": "Upgrade",
+  "plan.banner.summary": "Over your {plan} plan's limits",
+  "plan.banner.details": "Details",
+  "today.short.recordRent": "Record rent",
+  "today.short.addExpense": "Add expense",
+  "today.short.addTask": "Add task",
+  "prompt.password.bar": "Log in faster: set a password",
+  "plan.limit.reached": "{what}: your plan allows {limit}, you have {current}.",
+  "plan.limit.chooseBigger": "To add more, choose a bigger plan.",
+  "plan.limit.seePlans": "See plans",
+  "plan.limit.askOwner": "Ask the owner to upgrade the plan.",
+  "error.plan_limit_properties":
+    "Your plan doesn't allow more properties. Choose a bigger plan to add one.",
+  "error.plan_limit_beds": "Your plan doesn't allow more beds. Choose a bigger plan to add more.",
+  "error.plan_limit_team":
+    "Your plan doesn't allow more warden or staff accounts. Choose a bigger plan to add one.",
+  "admin.pr.overSince": "Over a plan limit since {date}",
   "admin.pr.priceTitle": "Price",
   "admin.pr.includesTitle": "What the plan includes",
   "admin.pr.includesHelp":
-    "Owners see these on Plan & billing. Leave a limit empty for no limit. Limits are shown to owners, not enforced yet.",
+    "Owners see these on Plan & billing. Leave a limit empty for no limit. Only additions beyond a limit are refused; owners already over get 30 days' notice, and nothing they have is locked.",
   "admin.pr.maxProperties": "Properties (most)",
   "admin.pr.maxBeds": "Beds (most)",
   "admin.pr.maxTeam": "Warden and staff (most)",

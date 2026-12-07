@@ -5029,6 +5029,12 @@ export type MyPlan = {
      * Invoices
      */
     invoices: Array<SubscriptionInvoice>;
+    /**
+     * Limits
+     *
+     * Each limit: allowed, what you have, and any notice
+     */
+    limits: Array<PlanLimitState>;
 };
 
 /**
@@ -6783,6 +6789,72 @@ export type PlanIncludesIn = {
 };
 
 /**
+ * PlanLimitState
+ *
+ * One plan limit for the owner (docs/adr/0031 §11). Only additions beyond it are ever refused.
+ */
+export type PlanLimitState = {
+    /**
+     * Limit
+     */
+    limit: 'properties' | 'beds' | 'team';
+    /**
+     * Allowed
+     *
+     * The plan's limit; null = no limit
+     */
+    allowed: number | null;
+    /**
+     * Have
+     */
+    have: number;
+    /**
+     * Over
+     *
+     * More than the plan allows (from before enforcement, or after a plan change)
+     */
+    over: boolean;
+    /**
+     * Notice Started On
+     */
+    notice_started_on: string | null;
+    /**
+     * Blocked From
+     *
+     * From this day additions beyond the limit are refused
+     */
+    blocked_from: string | null;
+    /**
+     * Blocked
+     *
+     * Over, and the 30 days' notice has ended: additions are refused
+     */
+    blocked: boolean;
+};
+
+/**
+ * PlanLimits
+ */
+export type PlanLimits = {
+    /**
+     * Plan Key
+     */
+    plan_key: string;
+    /**
+     * Plan Name En
+     */
+    plan_name_en: string;
+    /**
+     * Plan Name Te
+     */
+    plan_name_te: string;
+    /**
+     * Limits
+     */
+    limits: Array<PlanLimitState>;
+};
+
+/**
  * PlanOption
  */
 export type PlanOption = {
@@ -7087,6 +7159,12 @@ export type PricingOwner = {
      * Cities
      */
     cities: Array<string>;
+    /**
+     * Over Limit Since
+     *
+     * Over a plan limit since (notice start)
+     */
+    over_limit_since?: string | null;
 };
 
 /**
@@ -25463,6 +25541,63 @@ export type ChooseMyPlanResponses = {
 };
 
 export type ChooseMyPlanResponse = ChooseMyPlanResponses[keyof ChooseMyPlanResponses];
+
+export type GetMyPlanLimitsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/owner/plan/limits';
+};
+
+export type GetMyPlanLimitsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type GetMyPlanLimitsError = GetMyPlanLimitsErrors[keyof GetMyPlanLimitsErrors];
+
+export type GetMyPlanLimitsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PlanLimits;
+};
+
+export type GetMyPlanLimitsResponse = GetMyPlanLimitsResponses[keyof GetMyPlanLimitsResponses];
 
 export type SetMyAutopayData = {
     body: AutopayIn;

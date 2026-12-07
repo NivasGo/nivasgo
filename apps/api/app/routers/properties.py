@@ -6,6 +6,7 @@ import psycopg
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
+from app import plan_limits
 from app.auth import CurrentUser, active_operator, load_property, require
 from app.db import get_conn
 from app.errors import ApiError
@@ -94,8 +95,11 @@ class PropertyAvailability(BaseModel):
 @router.post("/properties", status_code=201, response_model=Property)
 def create_property(body: PropertyIn, user: CurrentUser = Depends(require("properties.create")),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """A new property, within the plan's limit (409 plan_limit_properties beyond it; docs/adr/0031 §11)."""
     if (body.lat is None) != (body.lng is None):
         raise ApiError(422, "location_incomplete")
+    operator_id = active_operator(user)
+    plan_limits.check_addition(conn, operator_id, "properties")
     return conn.execute(
         """INSERT INTO properties (operator_id, name, gender_policy, address, locality, city,
                                    location, food_included)
@@ -106,7 +110,7 @@ def create_property(body: PropertyIn, user: CurrentUser = Depends(require("prope
            RETURNING id, operator_id, name, gender_policy::text AS gender_policy, address, locality, city,
                      ST_Y(location::geometry) AS lat, ST_X(location::geometry) AS lng,
                      food_included, listed, created_at""",
-        {"op": active_operator(user), **body.model_dump()},
+        {"op": operator_id, **body.model_dump()},
     ).fetchone()
 
 
@@ -133,8 +137,10 @@ def list_properties(user: CurrentUser = Depends(require("properties.read")),
 @router.post("/properties/{property_id}/rooms", status_code=201, response_model=Room)
 def create_room(property_id: UUID, body: RoomIn, user: CurrentUser = Depends(require("rooms.create")),
                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Creates the room and one bed per sharing slot (A, B, C ...)."""
-    load_property(conn, user, property_id)
+    """Creates the room and one bed per sharing slot (A, B, C ...), within the plan's bed limit (409
+    plan_limit_beds beyond it; docs/adr/0031 §11)."""
+    prop = load_property(conn, user, property_id)
+    plan_limits.check_addition(conn, prop["operator_id"], "beds", body.sharing)
     room = conn.execute(
         """INSERT INTO rooms (property_id, floor, label, sharing, ac, attached_bath, monthly_rent_paise)
            VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING *""",
