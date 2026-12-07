@@ -14,7 +14,7 @@ from fastapi.responses import Response
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from app import accounts, book, consent, listings, payments, pdf, plan_limits
+from app import accounts, book, consent, flags, listings, payments, pdf, plan_limits
 from app import permissions as perm
 from app.auth import (
     CurrentUser,
@@ -22,6 +22,7 @@ from app.auth import (
     audit,
     client_ip,
     load_property,
+    load_stay,
     require,
     require_authenticated,
 )
@@ -1440,6 +1441,53 @@ def remind_pending_rent(body: RemindIn, user: CurrentUser = Depends(require("led
                variables=variables, to_phone=r["phone"], dedupe_key=f"rent-reminder:{p['id']}:{r['phone']}:{day}")
     audit(conn, user.id, "pending_rent.remind", "property", str(p["id"]), {"count": len(rows), "links": online})
     return {"sent": len(rows), "with_pay_link": online}
+
+
+class RentReminder(BaseModel):
+    """What one "Remind" needs (Srini, owner walk fixes 2026-12-07). The owner's own WhatsApp sends it: the apps
+    compose the text from @nivasgo/i18n and open wa.me on the owner's phone or browser. NivasGo sends nothing
+    here and never stores or logs the text."""
+    phone: str = Field(description="The resident's mobile (E.164), for wa.me. Owners and wardens only")
+    first_name: str
+    language: Literal["en", "te"] = Field(description="The resident's message language (chosen at move-in)")
+    property_name: str
+    amount_paise: int = Field(description="Pending rent")
+    month: str = Field(description="This month in IST (YYYY-MM): the text says pending rent up to this month")
+    pay_url: str | None = Field(
+        description="The resident's pay link for exactly the pending rent (/pay/<token>, no id or reference in "
+                    "it), only while online payment is on for this operator; earlier rent links are replaced")
+
+
+@router.post("/stays/{stay_id}/rent-reminder", response_model=RentReminder)
+def prepare_rent_reminder(stay_id: UUID, user: CurrentUser = Depends(require("ledger.write")),
+                          conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """A WhatsApp reminder for one resident with pending rent, to send from the owner's own WhatsApp: their
+    mobile, first name, language, the amount and, with online payment on, a pay link. Audit-logged (no text)."""
+    stay = load_stay(conn, user, stay_id)
+    if not user.can(perm.RESIDENTS_READ, operator_id=stay["operator_id"]):
+        raise ApiError(403, "forbidden")
+    if stay["move_out_date"] is not None:
+        raise ApiError(409, "stay_closed")
+    info = conn.execute(
+        """SELECT res.phone, split_part(res.full_name, ' ', 1) AS first_name, res.language, p.name AS property,
+                  coalesce(sb.rent_outstanding_paise, 0)::bigint AS pending
+           FROM stays s JOIN residents res ON res.id = s.resident_id JOIN beds b ON b.id = s.bed_id
+           JOIN rooms r ON r.id = b.room_id JOIN properties p ON p.id = r.property_id
+           LEFT JOIN stay_balances sb ON sb.stay_id = s.id WHERE s.id = %s""", (stay_id,)).fetchone()
+    pending = int(info["pending"])
+    if pending <= 0:
+        raise ApiError(409, "nothing_to_pay")
+    pay_url = None
+    online = flags.enabled(conn, "payments.online") and (
+        payments.online_status(conn, stay["operator_id"])["available"])
+    if pending >= 100 and online:
+        _, pay_url = payments.create_link(conn, stay_id=stay_id, purpose="rent", amount_paise=pending,
+                                          actor_id=user.id)
+    audit(conn, user.id, "rent_reminder.prepare", "stay", str(stay_id),
+          {"amount_paise": pending, "pay_link": pay_url is not None})
+    return {"phone": info["phone"], "first_name": info["first_name"], "language": info["language"],
+            "property_name": info["property"], "amount_paise": pending, "month": _today().strftime("%Y-%m"),
+            "pay_url": pay_url}
 
 
 # --- onboarding ----------------------------------------------------------------------------------------

@@ -244,13 +244,44 @@ def test_pay_links_are_scoped_and_need_online_payments(client, db, world, pg, mo
     assert client.post(f"/v1/stays/{stay}/payment-link", headers=world["staff"]["h"],
                        json={"purpose": "rent", "amount_paise": 10000}).status_code == 403
     assert client.post(f"/v1/stays/{stay}/payment-link", headers=world["owner"]["h"],
-                       json={"purpose": "rent"}).json()["code"] == "nothing_to_pay"
+                       json={"purpose": "rent"}).json()["code"] == \
+        "nothing_to_pay"
     monkeypatch.setattr(settings, "payments_provider", "none")
     r = client.post(f"/v1/stays/{stay}/payment-link", headers=world["owner"]["h"],
                     json={"purpose": "rent", "amount_paise": 10000})
     assert r.json()["code"] == "online_payments_unavailable"
     status = client.get(f"/v1/properties/{pg['id']}/online-payments", headers=world["owner"]["h"]).json()
     assert status == {"available": False, "provider": None, "reason": "not_configured"}
+
+
+def test_one_rent_reminder_for_the_owners_own_whatsapp(client, db, world, pg, monkeypatch):
+    """Remind (Srini, owner walk fixes 2026-12-07): the mobile, first name, language, amount and month for a wa.me
+    message the owner sends; a pay link only while online payment is on. Nothing is sent; audit row, no text."""
+    stay = moved_in(client, world, pg)
+    first = client.post(f"/v1/stays/{stay}/rent-reminder", headers=world["owner"]["h"])
+    assert first.json()["code"] == "nothing_to_pay"
+    client.post("/v1/billing/run", headers=world["owner"]["h"], json={"period": date.today().strftime("%Y-%m")})
+    before = db.execute("SELECT count(*) FROM notifications_outbox").fetchone()[0]
+    r = client.post(f"/v1/stays/{stay}/rent-reminder", headers=world["warden"]["h"])
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["phone"] == "+919000400001" and body["amount_paise"] == 750000
+    assert body["language"] in ("en", "te") and body["first_name"] and " " not in body["first_name"]
+    assert body["property_name"] == pg["property"]["name"] and len(body["month"]) == 7
+    assert body["pay_url"].startswith(f"{settings.web_base_url}/pay/") and stay not in body["pay_url"]
+    token = body["pay_url"].rsplit("/", 1)[1]
+    assert client.get(f"/v1/pay/{token}").json()["amount_paise"] == 750000
+    assert db.execute("SELECT count(*) FROM notifications_outbox").fetchone()[0] == before  # nothing sent
+    audit = db.execute("SELECT detail FROM audit_log WHERE action = 'rent_reminder.prepare'").fetchall()
+    assert [a[0] for a in audit] == [{"amount_paise": 750000, "pay_link": True}]
+    # Scoping: another operator 404, staff 403; online payment off: no link.
+    assert client.post(f"/v1/stays/{stay}/rent-reminder", headers=world["other_owner"]["h"]).status_code == 404
+    assert client.post(f"/v1/stays/{stay}/rent-reminder", headers=world["staff"]["h"]).status_code == 403
+    db.execute("UPDATE feature_flags SET enabled = false WHERE key = 'payments.online'")
+    assert client.post(f"/v1/stays/{stay}/rent-reminder", headers=world["owner"]["h"]).json()["pay_url"] is None
+    db.execute("UPDATE feature_flags SET enabled = true WHERE key = 'payments.online'")
+    monkeypatch.setattr(settings, "payments_provider", "none")
+    assert client.post(f"/v1/stays/{stay}/rent-reminder", headers=world["owner"]["h"]).json()["pay_url"] is None
 
 
 def test_remind_all_sends_pay_links_when_online(client, db, world, pg):

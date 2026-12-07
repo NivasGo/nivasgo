@@ -8326,6 +8326,54 @@ export type Reminded = {
 };
 
 /**
+ * RentReminder
+ *
+ * What one "Remind" needs (Srini, owner walk fixes 2026-12-07). The owner's own WhatsApp sends it: the apps
+ * compose the text from @nivasgo/i18n and open wa.me on the owner's phone or browser. NivasGo sends nothing
+ * here and never stores or logs the text.
+ */
+export type RentReminder = {
+    /**
+     * Phone
+     *
+     * The resident's mobile (E.164), for wa.me. Owners and wardens only
+     */
+    phone: string;
+    /**
+     * First Name
+     */
+    first_name: string;
+    /**
+     * Language
+     *
+     * The resident's message language (chosen at move-in)
+     */
+    language: 'en' | 'te';
+    /**
+     * Property Name
+     */
+    property_name: string;
+    /**
+     * Amount Paise
+     *
+     * Pending rent
+     */
+    amount_paise: number;
+    /**
+     * Month
+     *
+     * This month in IST (YYYY-MM): the text says pending rent up to this month
+     */
+    month: string;
+    /**
+     * Pay Url
+     *
+     * The resident's pay link for exactly the pending rent (/pay/<token>, no id or reference in it), only while online payment is on for this operator; earlier rent links are replaced
+     */
+    pay_url: string | null;
+};
+
+/**
  * ReopenIn
  */
 export type ReopenIn = {
@@ -19310,6 +19358,68 @@ export type RemindPendingRentResponses = {
 };
 
 export type RemindPendingRentResponse = RemindPendingRentResponses[keyof RemindPendingRentResponses];
+
+export type PrepareRentReminderData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Stay Id
+         */
+        stay_id: string;
+    };
+    query?: never;
+    url: '/v1/stays/{stay_id}/rent-reminder';
+};
+
+export type PrepareRentReminderErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type PrepareRentReminderError = PrepareRentReminderErrors[keyof PrepareRentReminderErrors];
+
+export type PrepareRentReminderResponses = {
+    /**
+     * Successful Response
+     */
+    200: RentReminder;
+};
+
+export type PrepareRentReminderResponse = PrepareRentReminderResponses[keyof PrepareRentReminderResponses];
 
 export type OnboardOwnerData = {
     body: OnboardingIn;
