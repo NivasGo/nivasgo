@@ -200,12 +200,13 @@ test("team: the owner adds staff, sees only the last 4 digits, and removes them 
   // Team is now the Logins part of Staff & logins; the old address still lands there.
   await page.goto(`${WEB_URL}/owner/team`);
   await expect(page).toHaveURL(/\/owner\/staff/);
+  const logins = page.locator("#logins");
   const phone = randomPhone();
-  await page.getByLabel(en("login.phone")).fill(phone.slice(3));
-  await page.getByRole("radio", { name: new RegExp(en("role.staff")) }).check();
-  await page.getByRole("button", { name: en("oc.team.add") }).click();
+  await logins.getByLabel(en("login.phone")).fill(phone.slice(3));
+  await logins.getByRole("radio", { name: new RegExp(en("role.staff")) }).check();
+  await logins.getByRole("button", { name: en("oc.team.add") }).click();
   await expect(page.getByText(en("oc.team.added"))).toBeVisible();
-  const row = page.locator("li", { hasText: en("oc.team.phoneEnds", { digits: phone.slice(-4) }) });
+  const row = logins.locator("li", { hasText: en("oc.team.phoneEnds", { digits: phone.slice(-4) }) });
   await expect(row).toBeVisible();
   await expect(page.getByText(phone.slice(3))).toHaveCount(0); // never the full number
   await shot(page, "team");
