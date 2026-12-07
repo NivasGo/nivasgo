@@ -22,6 +22,7 @@ import {
   moveIn,
   moveOut,
   onboardOwner,
+  prepareRentReminder,
   problemCode,
   problemCounts,
   publishListing,
@@ -40,6 +41,7 @@ import {
   type MoveInData,
   type MoveOutData,
   type OnboardOwnerData,
+  type RentReminder,
   type UploadTicket,
 } from "@nivasgo/api-client";
 import { WEB_SESSION, currentUser, sessionClient } from "@nivasgo/web-session";
@@ -412,6 +414,18 @@ export async function moveOutAction(stayId: string, body: MoveOutData["body"]): 
   if (!data) return fail(error);
   revalidatePath("/owner", "layout");
   return { ok: true };
+}
+
+/**
+ * What one "Remind" needs (Srini, owner walk fixes 2026-12-07): the resident's mobile, first name, language, the
+ * Pending rent and, with online payment on, their pay link. The text is composed in the browser and opened on
+ * wa.me from the owner's own WhatsApp; NivasGo sends and logs no message text.
+ */
+export async function rentReminderAction(stayId: string): Promise<OpResult<RentReminder>> {
+  const c = await client();
+  if (!c) return { ok: false, code: "unauthenticated" };
+  const { data, error } = await prepareRentReminder({ client: c, path: { stay_id: stayId } });
+  return data ? { ok: true, data } : fail(error);
 }
 
 /** Creates the operator and first PG, then goes straight to the rooms page (server-side redirect). */

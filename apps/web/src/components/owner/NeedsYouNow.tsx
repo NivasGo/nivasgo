@@ -15,6 +15,7 @@ import type { ReactNode } from "react";
 import { openFor } from "@/components/ComplaintTimeline";
 import { Countdown } from "@/components/RequestActions";
 import { OpButton } from "@/components/owner/OpButton";
+import { RemindButton } from "@/components/owner/RemindButton";
 import { RequestReply } from "@/components/owner/RequestReply";
 import { IconTile, btn, panel } from "@/components/owner/ui";
 
@@ -193,6 +194,16 @@ function Item({
             >
               {tr("today.recordRent")}
             </Link>
+          )}
+          {/* Remind: their own reminder on WhatsApp, next to Record rent (owner walk fixes 2026-12-07). */}
+          {item.actions.includes("remind_all") && (
+            <RemindButton
+              stayId={item.id}
+              label={tr("oc.res.remind")}
+              ariaLabel={`${tr("oc.res.remind")} · ${item.first_name ?? ""}`}
+              locale={locale}
+              className={btn.secondary}
+            />
           )}
         </Row>
       );

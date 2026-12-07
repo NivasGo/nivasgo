@@ -23,7 +23,7 @@ export default async function OwnerVerifyPage({
   if (!user) redirect(withNext("/owner/login", next));
   if (!user.mfa.required || user.mfa.satisfied) redirect(next);
   return (
-    <AuthShell locale={locale} title="mfa.verifyTitle">
+    <AuthShell audience="owner" locale={locale} title="mfa.verifyTitle">
       <p className="mb-4 text-ink-muted">{t(locale, "owner.verify.help")}</p>
       <VerifyAuthenticator locale={locale} next={next} />
     </AuthShell>

@@ -1,10 +1,18 @@
 "use client";
 
 import type { ResidentRow } from "@nivasgo/api-client";
-import { formatDayMonth, formatPaise, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import {
+  formatDayMonth,
+  formatPaise,
+  t,
+  whatsAppUrl,
+  type Locale,
+  type MessageKey,
+} from "@nivasgo/i18n";
 import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/icons";
+import { RemindButton } from "@/components/owner/RemindButton";
 import { StatusPill } from "@/components/owner/ui";
 
 function PolicePill({ locale, status }: { locale: Locale; status: string }) {
@@ -38,22 +46,34 @@ const action =
   "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-chip border border-line-input bg-surface px-3 text-small text-ink no-underline hover:bg-surface-subtle";
 
 /**
- * Call, WhatsApp and Record rent for one resident (Srini, 2026-12-07). Owners and wardens only (this page needs
+ * Call, WhatsApp and Record rent for one resident (Srini, 2026-12-07). While they owe rent, WhatsApp is "Remind":
+ * a pre-written reminder on wa.me (RemindButton; owner walk fixes 2026-12-07). Owners and wardens only (this page needs
  * residents.read; staff never reach it). Record rent opens Payments with the resident chosen; it shows only while
  * they have Pending rent and live here, as the form lists only residents who owe.
  */
 function Actions({ r, locale, row }: { r: ResidentRow; locale: Locale; row?: boolean }) {
   const digits = r.phone.replace(/\D/g, "");
+  const owes = !r.move_out_date && r.pending_rent_paise > 0;
   return (
     <div className={`flex gap-2 ${row ? "flex-nowrap whitespace-nowrap" : "flex-wrap"}`}>
       <a href={`tel:+${digits}`} className={action}>
         <Icon name="phone" size={18} className="shrink-0" />
         {t(locale, "oc.res.call")}
       </a>
-      <a href={`https://wa.me/${digits}`} target="_blank" rel="noreferrer" className={action}>
-        {t(locale, "oc.res.whatsapp")}
-      </a>
-      {!r.move_out_date && r.pending_rent_paise > 0 && (
+      {owes ? (
+        <RemindButton
+          stayId={r.stay_id}
+          label={t(locale, "oc.res.remind")}
+          ariaLabel={`${t(locale, "oc.res.remind")} · ${r.full_name}`}
+          locale={locale}
+          className={action}
+        />
+      ) : (
+        <a href={whatsAppUrl(r.phone)} target="_blank" rel="noreferrer" className={action}>
+          {t(locale, "oc.res.whatsapp")}
+        </a>
+      )}
+      {owes && (
         <Link href={`/owner/payments?stay=${r.stay_id}#record`} className={action}>
           <Icon name="rupee" size={18} className="shrink-0" />
           {t(locale, "today.short.recordRent")}

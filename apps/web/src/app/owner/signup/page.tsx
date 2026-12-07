@@ -14,6 +14,7 @@ export default async function OwnerSignupPage() {
   const locale = await getLocale();
   return (
     <AuthShell
+      audience="owner"
       locale={locale}
       title="signup.ownerTitle"
       other={{

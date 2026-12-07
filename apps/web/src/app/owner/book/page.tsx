@@ -1,5 +1,5 @@
 import { bookSummary, listBookRows } from "@nivasgo/api-client";
-import { errorMessage, formatPaise, t } from "@nivasgo/i18n";
+import { errorMessage, formatPaise, profitText, t } from "@nivasgo/i18n";
 import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -54,6 +54,8 @@ export default async function BookPage({
     }),
   ]);
   const s = summary.data;
+  // This month is still running: a loss is "so far".
+  const month = profitText(locale, s?.month_totals.profit_paise ?? 0, true);
   const error = sp.error && /^[a-z_]{2,40}$/.test(sp.error) ? sp.error : null;
   const keep: Record<string, string> = all ? { all: "1" } : {};
   const nextHref = rows.data?.next_cursor
@@ -133,17 +135,29 @@ export default async function BookPage({
               value={<span className="tabular-nums">{formatPaise(s.deposits_held_paise)}</span>}
               detail={t(locale, "book.depositsHelp")}
             />
+            {/* A loss reads as on Money (owner walk fixes 2026-12-07): "So far this month", the amount in red
+                without a minus, "Spent more than received so far". */}
             <Kpi
-              label={`${t(locale, "book.profit")} · ${t(locale, "book.thisMonth")}`}
-              icon="chart"
-              tone={s.month_totals.profit_paise < 0 ? "danger" : undefined}
-              value={
-                <span className="tabular-nums">{formatPaise(s.month_totals.profit_paise)}</span>
+              testId="book-month-profit"
+              label={
+                month.loss
+                  ? t(locale, "money.soFar")
+                  : `${t(locale, "book.profit")} · ${t(locale, "book.thisMonth")}`
               }
-              detail={`${t(locale, "book.received")} ${formatPaise(s.month_totals.in_paise)} · ${t(
-                locale,
-                "book.spent",
-              )} ${formatPaise(s.month_totals.out_paise)}`}
+              icon="chart"
+              tone={month.loss ? "danger" : undefined}
+              value={<span className="tabular-nums">{month.amount}</span>}
+              detail={
+                <>
+                  {month.sentence && (
+                    <span className="block font-medium text-danger">{month.sentence}</span>
+                  )}
+                  {`${t(locale, "book.received")} ${formatPaise(s.month_totals.in_paise)} · ${t(
+                    locale,
+                    "book.spent",
+                  )} ${formatPaise(s.month_totals.out_paise)}`}
+                </>
+              }
             />
           </div>
           <p className="text-small text-ink-muted tabular-nums">

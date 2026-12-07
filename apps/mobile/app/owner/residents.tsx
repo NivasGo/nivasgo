@@ -1,10 +1,11 @@
 import { listResidents, type ResidentRow } from "@nivasgo/api-client";
-import { errorMessage, formatPaise } from "@nivasgo/i18n";
+import { errorMessage, formatPaise, whatsAppUrl } from "@nivasgo/i18n";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Linking, TextInput, View } from "react-native";
 import { PropertyLine } from "@/PropertyLine";
 import { RecordPayment } from "@/RecordPayment";
+import { RemindButton } from "@/RemindButton";
 import { useLocale } from "@/locale";
 import { useOwner } from "@/owner";
 import { Note, Row, Screen, s } from "@/screen";
@@ -125,14 +126,22 @@ export default function OwnerResidents() {
                 onPress={() => void Linking.openURL(`tel:+${digits}`).catch(() => undefined)}
                 style={{ flexGrow: 1 }}
               />
-              <Button
-                label={tr("oc.res.whatsapp")}
-                kind="secondary"
-                onPress={() =>
-                  void Linking.openURL(`https://wa.me/${digits}`).catch(() => undefined)
-                }
-                style={{ flexGrow: 1 }}
-              />
+              {r.pending_rent_paise > 0 ? (
+                // While they owe: a pre-written reminder (owner walk fixes 2026-12-07).
+                <RemindButton
+                  stayId={r.stay_id}
+                  name={r.full_name}
+                  onError={setMsg}
+                  style={{ flexGrow: 1 }}
+                />
+              ) : (
+                <Button
+                  label={tr("oc.res.whatsapp")}
+                  kind="secondary"
+                  onPress={() => void Linking.openURL(whatsAppUrl(r.phone)).catch(() => undefined)}
+                  style={{ flexGrow: 1 }}
+                />
+              )}
               {r.pending_rent_paise > 0 && open !== r.stay_id && (
                 <Button
                   label={tr("today.short.recordRent")}

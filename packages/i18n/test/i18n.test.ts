@@ -9,6 +9,9 @@ import {
   hi,
   locales,
   monthBehindText,
+  profitText,
+  rentReminderText,
+  whatsAppUrl,
   t,
   taskReason,
   taskTitle,
@@ -235,5 +238,53 @@ describe("monthBehindText (Money's So far this month)", () => {
     );
     expect(monthBehindText("en", { profitPaise: 0, salariesPaidOn: "2026-12-01" }, now)).toBeNull();
     expect(monthBehindText("en", { profitPaise: 5000 }, now)).toBeNull();
+  });
+});
+
+describe("rentReminderText and whatsAppUrl (Remind on WhatsApp)", () => {
+  const r = { name: "Mahesh", property: "Ashoka Men's PG", amountPaise: 850000, period: "2026-12" };
+  it("writes the reminder in English, with and without the pay link", () => {
+    expect(rentReminderText("en", r)).toBe(
+      "Hello Mahesh, this is a reminder from Ashoka Men's PG. Your pending rent up to December is ₹8,500. Please pay when you can. Thank you.",
+    );
+    const link = "https://nivasgo.in/pay/AbCdEfGhIjKlMnOpQrStUv";
+    expect(rentReminderText("en", { ...r, payUrl: link })).toBe(
+      `Hello Mahesh, this is a reminder from Ashoka Men's PG. Your pending rent up to December is ₹8,500. You can pay online here: ${link}\nThank you.`,
+    );
+  });
+  it("writes it in Telugu, with the Telugu month, and the link only when there is one", () => {
+    const text = rentReminderText("te", r);
+    expect(text).toContain("Mahesh గారు");
+    expect(text).toContain("డిసెంబర్ వరకు మీ బాకీ అద్దె ₹8,500");
+    expect(text).not.toContain("http");
+    expect(rentReminderText("te", { ...r, payUrl: "https://x.in/pay/tok" })).toContain(
+      "చెల్లించవచ్చు: https://x.in/pay/tok",
+    );
+  });
+  it("never says dues or shows a minus", () => {
+    for (const l of ["en", "te"] as const) expect(rentReminderText(l, r)).not.toMatch(/dues|-₹/i);
+  });
+  it("opens wa.me with the number and the text encoded", () => {
+    expect(whatsAppUrl("+919000010001")).toBe("https://wa.me/919000010001");
+    expect(whatsAppUrl("90000 10001", "Hi & bye\n₹1")).toBe(
+      "https://wa.me/919000010001?text=Hi%20%26%20bye%0A%E2%82%B91",
+    );
+  });
+});
+
+describe("profitText (Income & expenses loss wording, same as Money)", () => {
+  it("says a loss in words without a minus sign", () => {
+    expect(profitText("en", -215000, true)).toEqual({
+      amount: "₹2,150",
+      loss: true,
+      sentence: "Spent more than received so far",
+    });
+    expect(profitText("en", -215000, false).sentence).toBe("Spent more than received");
+    expect(profitText("te", -215000, true).sentence).toBe(te["money.spentMore"]);
+    expect(profitText("te", -215000, false).amount).not.toContain("-");
+  });
+  it("keeps a profit as it is", () => {
+    expect(profitText("en", 30000, true)).toEqual({ amount: "₹300", loss: false, sentence: null });
+    expect(profitText("en", 0, false).loss).toBe(false);
   });
 });
