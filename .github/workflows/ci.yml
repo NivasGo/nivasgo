@@ -216,8 +216,8 @@ jobs:
       - name: Playwright shard ${{ matrix.shard }}/3 (starts both apps with their standalone servers, as in the Docker images)
         run: pnpm --filter @nivasgo/e2e exec playwright test --shard=${{ matrix.shard }}/3
       - name: Lighthouse accessibility of the public pages (report only, target 95; see the job summary)
-        # Once per run, on the last shard.
-        if: matrix.shard == 3
+        # Once per run, on shard 2 (its Playwright part was the shortest of the three).
+        if: matrix.shard == 2
         continue-on-error: true
         run: |
           pnpm --filter @nivasgo/web start > /tmp/web.log 2>&1 &
