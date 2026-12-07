@@ -53,7 +53,7 @@ export default function OwnerRent() {
   };
 
   return (
-    <Screen title={tr("oc.kpi.pending")} back={false} onRefresh={load}>
+    <Screen title={tr("oc.kpi.pending")} onRefresh={load}>
       <QueueBanner />
       {error && !rows && (
         <StateView state="error" message={errorMessage(locale, error)} onRetry={load} />

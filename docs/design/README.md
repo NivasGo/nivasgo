@@ -129,7 +129,7 @@ stays in `packages/ui-tokens/brand/font` for the logo build only, the apps do no
 | **Booking amount** · **Payment due** | token |
 | **Move-in / Move-out** (Telugu: చేరిక / వెళ్లిపోవడం) | check-in / check-out |
 | **Pending rent** | dues |
-| **Payments** (owner menu) | money |
+| **Payments** (owner menu item); **Money** only as the owner nav group and phone tab (Srini, 2026-12-07) | money (anywhere else) |
 | **Bookings & visits** (tenant menu) | my requests |
 | **Resident** (owner side) | tenant (on owner screens) |
 | **Place to live**, **property**, **room**, **bed** (umbrella words) | PG / PGs as the umbrella word (only for the type itself: type labels, type pages) |
@@ -176,9 +176,34 @@ The UI fits the screen it is opened on. Everything below is a token in `tokens.j
 - Card grids: `grid-cards` = `repeat(auto-fill, minmax(17rem, 1fr))` (1 column on phones, 2 on tablets,
   3–4 on wide screens); `grid-cards-fit` stretches a short row (the home page's 3 cards).
 - Phone 360–767: one column, bottom navigation (Home · Search · Bookings · Account), sticky action bar.
-- Tablet 768–1279: two columns; owner sidebar collapses to the top bar.
+- Tablet 768–1279: two columns; the owner console sidebar shows icons only until opened ("Show menu names",
+  remembered), the admin sidebar stays open (see "Console navigation").
 - Desktop ≥1280: search = left filters + list (map behind a button); listing = content + sticky
   booking card. Owner console and admin: left sidebar, content max 75rem.
+
+### Console navigation (approved pattern, Srini 2026-12-07)
+
+The owner console never turns its menu into a top bar or a sideways-scrolling tab row at any width.
+
+- **Owner, phones (below 768px), web and app:** a bottom bar, icon over name, 44px+ targets:
+  **Today · Money · Residents · Tasks · More**. Money opens a hub: this month's profit and Pending rent, Record
+  rent and Add expense, then Payments, Income & expenses and Reports. More is a full-screen menu with every
+  section in the groups below, then Log out. Staff get **Bed map · Tasks · Complaints · Account** (no More).
+  Pages keep bottom padding so the bar never covers content.
+- **Owner, header (every width):** one slim line with the property switcher (name + chevron; the options show
+  name and locality) and the language menu. Not a card.
+- **Owner, 768px and wider:** a left sidebar with icons and names in groups: **Daily** (Today, Tasks,
+  Complaints) · **Money** (Payments, Income & expenses, Reports) · **Residents** (Residents, Requests, Bed map)
+  · **Property** (Rooms & rent, Listing & photos, Reviews, Compliance) · **Team & account** (Staff, Team, Plan &
+  billing, Account). 768–1279: icons only (names as tooltips and for screen readers) until "Show menu names"
+  opens it; 1280+: always open.
+- **Roles:** wardens see no Staff, Team, Reports or Plan & billing; staff see Tasks, Complaints, Bed map and
+  Account only. A group with nothing left is not shown.
+- **Names are never cut** ("…"): a long Telugu name wraps to a second line (sidebar, More, bottom bar).
+- **Admin console:** the same groups idea: a sidebar from 768px (Overview · Trust & safety · Bookings & finance
+  · Support & messages · System · Police & officials, each person seeing only their sections); on phones a
+  header with a Menu button that opens the groups full screen.
+- **Check:** CLAUDE.md "Owner navigation check" (`packages/e2e/shots/nav-check.shots.ts`).
 - Tested sizes (`packages/e2e/tests/layout.spec.ts`, home, search, listing, log in, sign up, owner
   dashboard, admin): 360×800, 390×844, 412×915, 768×1024, 1024×768, 1280×720, 1366×768, 1536×864,
   1440×900, 1920×1080. It fails on horizontal scrolling, text below 13px or above 64px, tap targets under

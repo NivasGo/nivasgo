@@ -52,9 +52,8 @@ and all 72 email templates (36 events, en + te), I looked at the following.
 - **Login and sign-up (#41):** the redesign waits for review. Until it merges, the 390 px screens show the
   previous form.
 - **Authenticator banner (#37):** "Authenticator off (QA)" waits for review.
-- **Owner console on phones:** the sidebar sits on top (switcher, a horizontal nav row, language,
-  Log out) before the content. It works, but a compact top bar with a menu sheet, like the public header,
-  would be better.
+- **Owner console on phones:** fixed on 2026-12-07: a bottom bar (Today · Money · Residents · Tasks · More)
+  and a one-line property switcher in the header (docs/design/README.md "Console navigation").
 - **Legal texts** still say "PG" (they change with a new terms version), and the **consent notice**
   wording waits for an OK (see `docs/INDIA_DLT_TEMPLATE_INVENTORY.md`).
 - **Telugu:** Telugu strings are drafts until a native speaker reviews `packages/i18n/REVIEW-te.md`.

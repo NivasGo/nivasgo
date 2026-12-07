@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2852 to review
+## UI strings (packages/i18n/src/te.ts): 2868 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2856,6 +2856,22 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.complaint_closed` | This complaint is already resolved or closed. | ఈ ఫిర్యాదు ఇప్పటికే పరిష్కరించారు లేదా ముగిసింది. | |
 | `error.complaint_not_reopenable` | This complaint can no longer be reopened (7 days have passed). | ఈ ఫిర్యాదును ఇక మళ్లీ తెరవలేరు (7 రోజులు దాటింది). | |
 | `error.complaint_assignee_invalid` | Choose someone on this property's team. | ఈ ప్రాపర్టీ బృందంలో ఒకరిని ఎంచుకోండి. | |
+| `oc.nav.money` | Money | డబ్బు | |
+| `oc.tab.residents` | Residents | నివాసులు | |
+| `oc.nav.more` | More | మరిన్ని | |
+| `oc.group.daily` | Daily | రోజువారీ | |
+| `oc.group.money` | Money | డబ్బు | |
+| `oc.group.residents` | Residents | నివాసితులు | |
+| `oc.group.property` | Property | ప్రాపర్టీ | |
+| `oc.group.team` | Team & account | బృందం & ఖాతా | |
+| `oc.nav.showLabels` | Show menu names | మెనూ పేర్లు చూపండి | |
+| `oc.nav.hideLabels` | Hide menu names | మెనూ పేర్లు దాచండి | |
+| `oc.money.help` | This month's profit, Pending rent and everything about rent and expenses. | ఈ నెల లాభం, బాకీ అద్దె, అద్దె మరియు ఖర్చుల వివరాలు అన్నీ. | |
+| `admin.group.trust` | Trust & safety | నమ్మకం & భద్రత | |
+| `admin.group.bookings` | Bookings & finance | బుకింగ్‌లు & ఆర్థికం | |
+| `admin.group.support` | Support & messages | సపోర్ట్ & సందేశాలు | |
+| `admin.group.system` | System | సిస్టమ్ | |
+| `admin.group.authority` | Police & officials | పోలీసులు & అధికారులు | |
 | `oc.addProperty` | Add property | ప్రాపర్టీ జోడించండి | |
 | `oc.addProperty.title` | Add a property | కొత్త ప్రాపర్టీ జోడించండి | |
 | `oc.addProperty.intro` | It stays hidden from search until it has rooms and an approved photo. Next you add its rooms and rent. | రూమ్‌లు, ఆమోదించిన ఫోటో వచ్చే వరకు ఇది సెర్చ్‌లో కనిపించదు. తర్వాత దాని రూమ్‌లు, అద్దె జోడిస్తారు. | |

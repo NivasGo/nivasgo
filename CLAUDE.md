@@ -132,20 +132,20 @@ docs/adr/           Decision records. docs/runbooks/ how-tos. docs/design/ the U
 
 ## Wording (mandatory; from docs/design/README.md)
 
-| Use                                            | Never                            |
-| ---------------------------------------------- | -------------------------------- |
-| **Available** (beds)                           | free                             |
-| **Schedule visit**                             | tour, visit first, request visit |
-| **Request to book**                            | book now, book a bed             |
-| **Booking amount** · **Payment due**           | token                            |
-| **Move-in / Move-out** (Telugu: చేరిక / వెళ్లిపోవడం) | check-in / check-out             |
-| **Pending rent**                               | dues                             |
-| **Payments** (owner menu)                      | money                            |
-| **Bookings & visits** (tenant menu)            | my requests                      |
-| **Resident** (owner side)                      | tenant (on owner screens)        |
-| **Place to live** / **property** (umbrella)    | PG / PGs (only as the type name) |
-| **List your property** · **Property owner**    | List your PG · PG owner          |
-| **Move-in** (not a hotel)                      | tonight, stay the night          |
+| Use                                                                               | Never                            |
+| --------------------------------------------------------------------------------- | -------------------------------- |
+| **Available** (beds)                                                              | free                             |
+| **Schedule visit**                                                                | tour, visit first, request visit |
+| **Request to book**                                                               | book now, book a bed             |
+| **Booking amount** · **Payment due**                                              | token                            |
+| **Move-in / Move-out** (Telugu: చేరిక / వెళ్లిపోవడం)                                    | check-in / check-out             |
+| **Pending rent**                                                                  | dues                             |
+| **Payments** (owner menu item); **Money** only as the owner nav group / phone tab | money (anywhere else)            |
+| **Bookings & visits** (tenant menu)                                               | my requests                      |
+| **Resident** (owner side)                                                         | tenant (on owner screens)        |
+| **Place to live** / **property** (umbrella)                                       | PG / PGs (only as the type name) |
+| **List your property** · **Property owner**                                       | List your PG · PG owner          |
+| **Move-in** (not a hotel)                                                         | tonight, stay the night          |
 
 This applies to code too: API paths, fields, DB columns and operation ids use the same words
 (`move_in_date`, `/v1/pending-rent`, `available_beds`). `apps/api/tests/test_health.py` fails if the
@@ -221,6 +221,12 @@ Override with `NIVASGO_*_PORT` env vars. See `docs/runbooks/local-dev-windows.md
 - New messages: catalog rows in en + te, Telugu added to REVIEW-te.md, provider ids listed for registration.
 - UI: matches docs/design, uses tokens and the wording table, English and Telugu strings present,
   new Telugu listed in `packages/i18n/REVIEW-te.md`, works at 360px with 44px touch targets.
+- Owner navigation check (any PR that changes the owner console's nav or Today): run
+  `packages/e2e/shots/nav-check.shots.ts` against the local stack at 390, 768 and 1366. From Today it reaches
+  Record rent, Add expense, this month's profit, resident "Mahesh", pay staff "Ramu" and Plan & billing, and
+  writes taps per task and "visible without scrolling" to `docs/qa/<date>-nav/NAV-CHECK.md`. A daily task (the
+  first four) taking more than 2 taps fails. Put the table in the PR. Nav pattern: docs/design/README.md
+  "Console navigation" (owner: bottom bar on phones, grouped sidebar from 768; never a top tab strip).
 - Migrations are additive and tested against existing data; no edits to merged migrations.
 - No secrets, no personal data in logs, docs updated (README/runbook/ADR) when behaviour changes.
 

@@ -1,0 +1,86 @@
+import { bookSummary, type BookSummary } from "@nivasgo/api-client";
+import { errorMessage, formatPaise } from "@nivasgo/i18n";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import { View } from "react-native";
+import { PropertyLine } from "@/PropertyLine";
+import { useLocale } from "@/locale";
+import { useOwner } from "@/owner";
+import { Row, Screen, s } from "@/screen";
+import { useSession } from "@/session";
+import { Button, StateView, Txt } from "@/ui";
+
+/**
+ * Money (the second owner tab; Srini, 2026-12-07): this month's profit first, Record rent and Add expense, then
+ * Pending rent, Income & expenses and expense claims. Figures come from the API (book summary), never summed here.
+ */
+export default function OwnerMoney() {
+  const { locale, tr } = useLocale();
+  const { withAuth } = useSession();
+  const { property, role } = useOwner();
+  const [sum, setSum] = useState<BookSummary | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(() => {
+    if (!property) return;
+    void withAuth((client) => bookSummary({ client, query: { property_id: property.id } })).then(
+      (r) => {
+        if (r?.data) {
+          setSum(r.data);
+          setError(null);
+        } else setError((r?.error as { code?: string } | undefined)?.code ?? "network_error");
+      },
+    );
+  }, [property, withAuth]);
+  useFocusEffect(load);
+
+  return (
+    <Screen title={tr("oc.nav.money")} back={false} onRefresh={load}>
+      <PropertyLine />
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        <Button
+          label={tr("today.short.recordRent")}
+          onPress={() => router.push("/owner/rent")}
+          style={{ flex: 1 }}
+          testID="money-record-rent"
+        />
+        <Button
+          label={tr("today.short.addExpense")}
+          kind="secondary"
+          onPress={() => router.push("/owner/book-add")}
+          style={{ flex: 1 }}
+          testID="money-add-expense"
+        />
+      </View>
+      {error && !sum && (
+        <StateView state="error" message={errorMessage(locale, error)} onRetry={load} />
+      )}
+      {!sum && !error && <StateView state="loading" />}
+      {sum && (
+        <View style={s.card} testID="money-profit">
+          <Txt size="small" tone="muted">
+            {tr("book.profit")} · {tr("book.thisMonth")}
+          </Txt>
+          <Txt size="h3" weight="bold">
+            {formatPaise(sum.month_totals.profit_paise)}
+          </Txt>
+          <Txt size="small" tone="muted">
+            {tr("book.received")} {formatPaise(sum.month_totals.in_paise)} · {tr("book.spent")}{" "}
+            {formatPaise(sum.month_totals.out_paise)}
+          </Txt>
+        </View>
+      )}
+      <View style={s.card}>
+        <Row
+          testID="money-rent"
+          label={tr("oc.kpi.pending")}
+          onPress={() => router.navigate("/owner/rent")}
+        />
+        <Row label={tr("book.app.title")} onPress={() => router.push("/owner/book")} />
+        {role === "owner" && (
+          <Row label={tr("claims.title")} onPress={() => router.push("/owner/claims")} />
+        )}
+      </View>
+    </Screen>
+  );
+}

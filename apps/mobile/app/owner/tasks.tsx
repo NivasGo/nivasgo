@@ -105,7 +105,7 @@ export default function OwnerTasks() {
   };
 
   return (
-    <Screen title={tr("oc.nav.tasks")} onRefresh={() => load()}>
+    <Screen title={tr("oc.nav.tasks")} back={false} onRefresh={() => load()}>
       <Txt size="small" tone="secondary">
         {manage ? tr("tasks.sub") : tr("tasks.staffNote")}
       </Txt>

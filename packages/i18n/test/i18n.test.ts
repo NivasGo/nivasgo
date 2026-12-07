@@ -49,9 +49,16 @@ describe("wording table (docs/design/README.md)", () => {
       /stay the night/i,
       /\bper night\b/i,
     ];
+    // "Money" names the owner console's nav group and phone tab only (Srini, 2026-12-07); the menu item is
+    // still Payments, and "money" stays banned everywhere else.
+    const moneyNav = new Set(["oc.nav.money", "oc.group.money"]);
     for (const [key, value] of Object.entries(en)) {
-      for (const re of banned) expect(value, `${key}: "${value}"`).not.toMatch(re);
+      for (const re of banned) {
+        if (moneyNav.has(key) && re.source === String.raw`\bmoney\b`) continue;
+        expect(value, `${key}: "${value}"`).not.toMatch(re);
+      }
     }
+    expect(en["oc.nav.money"]).toBe("Money");
   });
 
   it("uses PG only as a type name (umbrella words: place to live, property, room, bed)", () => {
