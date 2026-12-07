@@ -1,3 +1,4 @@
+import { execSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { t } from "@nivasgo/i18n";
@@ -215,6 +216,12 @@ test("owner navigation check: taps from Today at 390, 768 and 1366", async ({ br
   ];
   mkdirSync(outDir, { recursive: true });
   writeFileSync(`${outDir}NAV-CHECK.md`, lines.join("\n"));
+  // The repo's format check covers docs/qa too: align the table the way Prettier does.
+  try {
+    execSync(`pnpm exec prettier --write "${outDir}NAV-CHECK.md"`, { stdio: "ignore" });
+  } catch {
+    console.log("NAV-CHECK.md written; run Prettier on it before committing.");
+  }
   console.log(lines.join("\n"));
   if (failures.length)
     throw new Error(`Daily tasks over ${MAX_DAILY_TAPS} taps: ${failures.join("; ")}`);
