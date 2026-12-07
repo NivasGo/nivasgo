@@ -1,7 +1,5 @@
 import {
   dashboard,
-  getMyPlanLimits,
-  ownerRequests,
   ownerToday,
   propertyWaitlist,
   type Dashboard,
@@ -13,10 +11,7 @@ import {
   formatDate,
   formatDayMonth,
   formatPaise,
-  formatTime,
   t,
-  taskReason,
-  taskTitle,
   type Locale,
   type MessageKey,
 } from "@nivasgo/i18n";
@@ -24,12 +19,10 @@ import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { openFor, statusTone } from "@/components/ComplaintTimeline";
 import { PasswordPrompt } from "@/components/auth/PasswordPrompt";
-import { OpButton } from "@/components/owner/OpButton";
+import { NeedsYouNow } from "@/components/owner/NeedsYouNow";
 import { OwnerShell } from "@/components/owner/OwnerShell";
-import { PlanLimitBanner } from "@/components/owner/PlanLimit";
-import { Alert, Card, Kpi, PageHeader, StatusPill, btn, EmptyState } from "@/components/owner/ui";
+import { Alert, Card, Kpi, PageHeader } from "@/components/owner/ui";
 import { roomTypeText } from "@/components/room-text";
 import { dayText, differenceText } from "@/lib/book";
 import { getLocale } from "@/lib/locale";
@@ -80,8 +73,10 @@ function availabilityText(locale: Locale, d: Dashboard): string {
   return t(locale, "oc.freshness.hidden", { date });
 }
 
-// Today, the owner dashboard (docs/adr/0032 §5; docs/design/screens/owner/Dashboard.dc.html): the daily actions
-// first, today's money, cash, Pending rent and beds, then requests, highest pending rent and this week.
+// Today, the owner dashboard (docs/adr/0032 §5; docs/design/screens/owner/Dashboard.dc.html; Srini, owner
+// experience pass 2026-12-07): the daily actions, then "Needs you now" (one list by urgency, each item with its
+// action), then the money summary (Pending rent, today's money, cash in hand) and beds, then bills, claims and
+// the week. The plan-limit warning is on Plan & billing only (docs/adr/0031 §11).
 export default async function OwnerDashboard() {
   const locale = await getLocale();
   const ctx = await ownerContext("/owner");
@@ -90,24 +85,15 @@ export default async function OwnerDashboard() {
     redirect("/owner/beds");
   }
   const client = await sessionClient(WEB_SESSION);
-  const [{ data: d }, { data: reqs }, { data: waitlist }, { data: day }] = p
+  const [{ data: d }, { data: waitlist }, { data: day }] = p
     ? await Promise.all([
         dashboard({ client, path: { property_id: p.id } }),
-        ownerRequests({ client, query: { state: "open", property_id: p.id, limit: 5 } }),
         propertyWaitlist({ client, path: { property_id: p.id } }),
         ownerToday({ client, query: { property_id: p.id } }),
       ])
-    : [{ data: undefined }, { data: undefined }, { data: undefined }, { data: undefined }];
-  // Owners over a plan limit see what changes and when (docs/adr/0031 §11); wardens can't change the plan.
-  const { data: planLimits } =
-    ctx.isOwner && p
-      ? await getMyPlanLimits({ client, headers: { "x-operator-id": p.operator_id } })
-      : { data: undefined };
+    : [{ data: undefined }, { data: undefined }, { data: undefined }];
   const name = (ctx.user.name ?? "").split(" ")[0] ?? "";
   const now = new Date();
-  const waiting = (reqs?.items ?? []).filter(
-    (r) => r.status === "requested" || r.status === "new_time_proposed",
-  );
 
   return (
     <OwnerShell ctx={ctx} locale={locale} active="dashboard" badge={{ requests: d?.open_requests }}>
@@ -139,43 +125,22 @@ export default async function OwnerDashboard() {
           </>
         }
       />
-      {planLimits && (
-        <PlanLimitBanner
-          locale={locale}
-          planName={locale === "te" ? planLimits.plan_name_te : planLimits.plan_name_en}
-          limits={planLimits.limits}
-        />
-      )}
       {p && <DailyActions locale={locale} phone={false} />}
       {!p ? (
         <Card>
           <p>{t(locale, "oc.noProperty")}</p>
         </Card>
-      ) : !d ? (
+      ) : !d || !day ? (
         <Alert tone="error">{t(locale, "search.error")}</Alert>
       ) : (
         <>
-          <div
-            className={`flex flex-wrap items-center justify-between gap-3 rounded-card p-4 ${
-              d.listed && d.freshness !== "fresh"
-                ? "bg-warn-bg text-warn-text"
-                : "bg-surface-subtle text-ink"
-            }`}
-          >
-            <span role="status">{availabilityText(locale, d)}</span>
-            <OpButton
-              op={{ op: "confirm_vacancy", propertyId: p.id }}
-              label={t(locale, "oc.bedsUpToDate")}
-              kind={d.listed && d.freshness !== "fresh" ? "primary" : "secondary"}
-              done={t(locale, "oc.confirmed")}
-              locale={locale}
-            />
-          </div>
-          {!day ? (
-            <Alert tone="error">{t(locale, "search.error")}</Alert>
-          ) : (
-            <TodayFigures locale={locale} day={day} />
-          )}
+          <NeedsYouNow
+            locale={locale}
+            needs={day.needs_you_now}
+            propertyId={p.id}
+            freshness={availabilityText(locale, d)}
+          />
+          <TodayFigures locale={locale} day={day} />
           {!d.verified && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-card bg-warn-bg px-3 py-2 text-warn-text">
               {/* Always give the reason: the first one, then the compliance page for the rest. */}
@@ -191,92 +156,26 @@ export default async function OwnerDashboard() {
               </Link>
             </div>
           )}
-          {day?.tasks && <TasksCard locale={locale} tasks={day.tasks} />}
-          {day?.complaints && <ComplaintsCard locale={locale} complaints={day.complaints} />}
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_23.75rem]">
-            <Card
-              title={t(locale, "oc.requestsWaiting")}
-              actions={<Link href="/owner/requests">{t(locale, "oc.viewAll")}</Link>}
-            >
-              {waiting.length === 0 ? (
-                <EmptyState text={t(locale, "owner.noRequests")} />
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+            <Card title={t(locale, "oc.thisWeek")}>
+              {d.this_week.length === 0 ? (
+                <p className="text-ink-muted">{t(locale, "oc.nothingThisWeek")}</p>
               ) : (
-                <ul className="flex flex-col divide-y divide-line">
-                  {waiting.map((r) => (
-                    <li
-                      key={r.id}
-                      className="flex flex-wrap items-center justify-between gap-2 py-2"
-                    >
-                      <span>
-                        <b>{r.tenant_first_name}</b>
-                        <span className="block text-small text-ink-muted">
-                          {t(locale, `request.kind.${r.kind}` as MessageKey)} ·{" "}
-                          {r.kind === "visit" && r.slot_at
-                            ? `${formatDate(new Date(r.slot_at))}, ${formatTime(new Date(r.slot_at))}`
-                            : r.move_in_date
-                              ? `${t(locale, "moveIn")} ${formatDayMonth(r.move_in_date)}`
-                              : ""}
-                        </span>
+                <ul className="flex flex-col gap-2">
+                  {d.this_week.map((w, i) => (
+                    <li key={i} className="flex justify-between gap-2">
+                      <span>{weekText(locale, w)}</span>
+                      <span className="text-ink-muted">
+                        {w.date === new Date().toISOString().slice(0, 10)
+                          ? t(locale, "oc.today")
+                          : formatDayMonth(w.date)}
                       </span>
-                      <Link href="/owner/requests" className={btn.secondary}>
-                        {t(locale, "owner.requestsTitle")}
-                      </Link>
                     </li>
                   ))}
                 </ul>
               )}
             </Card>
-            <div className="flex flex-col gap-4">
-              <Card
-                title={t(locale, "oc.topPending")}
-                actions={
-                  d.top_pending.length > 0 ? (
-                    <OpButton
-                      op={{ op: "remind", propertyId: p.id }}
-                      label={t(locale, "oc.remindAll")}
-                      kind="secondary"
-                      done={t(locale, "oc.reminded", { count: d.residents_with_pending })}
-                      locale={locale}
-                    />
-                  ) : undefined
-                }
-              >
-                {d.top_pending.length === 0 ? (
-                  <EmptyState text={t(locale, "oc.pay.empty")} />
-                ) : (
-                  <ul className="flex flex-col gap-2">
-                    {d.top_pending.map((x) => (
-                      <li key={x.stay_id} className="flex justify-between gap-2">
-                        <span>
-                          {t(locale, "oc.room", { label: `${x.room_label}${x.bed_label}` })} ·{" "}
-                          {x.first_name}
-                        </span>
-                        <b>{formatPaise(x.pending_rent_paise)}</b>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </Card>
-              {waitlist && waitlist.length > 0 && <WaitlistCard locale={locale} rows={waitlist} />}
-              <Card title={t(locale, "oc.thisWeek")}>
-                {d.this_week.length === 0 ? (
-                  <p className="text-ink-muted">{t(locale, "oc.nothingThisWeek")}</p>
-                ) : (
-                  <ul className="flex flex-col gap-2">
-                    {d.this_week.map((w, i) => (
-                      <li key={i} className="flex justify-between gap-2">
-                        <span>{weekText(locale, w)}</span>
-                        <span className="text-ink-muted">
-                          {w.date === new Date().toISOString().slice(0, 10)
-                            ? t(locale, "oc.today")
-                            : formatDayMonth(w.date)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </Card>
-            </div>
+            {waitlist && waitlist.length > 0 && <WaitlistCard locale={locale} rows={waitlist} />}
           </div>
         </>
       )}
@@ -346,7 +245,8 @@ function DailyActions({ locale, phone }: { locale: Locale; phone: boolean }) {
 }
 
 /**
- * Today's figures (GET /v1/owner/today): money in and out today, cash in hand, Pending rent and beds available,
+ * Today's figures (GET /v1/owner/today), after Needs you now: Pending rent, money in and out today, cash in hand
+ * and beds available,
  * then bills to pay and expense claims waiting. A part the caller may not see is not sent and not shown.
  */
 function TodayFigures({ locale, day }: { locale: Locale; day: OwnerToday }) {
@@ -354,6 +254,30 @@ function TodayFigures({ locale, day }: { locale: Locale; day: OwnerToday }) {
   return (
     <>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {rent && (
+          <Kpi
+            label={t(locale, "oc.kpi.pending")}
+            value={<span className="tabular-nums">{formatPaise(rent.pending_rent_paise)}</span>}
+            tone={rent.pending_rent_paise > 0 ? "warn" : undefined}
+            detail={
+              <>
+                {t(
+                  locale,
+                  rent.residents_with_pending === 1
+                    ? "oc.kpi.pendingDetailOne"
+                    : "oc.kpi.pendingDetail",
+                  {
+                    count: rent.residents_with_pending,
+                    due: formatPaise(rent.rent_due_this_month_paise),
+                  },
+                )}{" "}
+                <Link href="/owner/payments" className="flex min-h-11 items-center self-start">
+                  {t(locale, "payments")}
+                </Link>
+              </>
+            }
+          />
+        )}
         {money && (
           <Kpi
             label={t(locale, "today.money")}
@@ -390,30 +314,6 @@ function TodayFigures({ locale, day }: { locale: Locale; day: OwnerToday }) {
                 </span>
                 <Link href="/owner/book/cash" className="flex min-h-11 items-center self-start">
                   {t(locale, "book.countCash")}
-                </Link>
-              </>
-            }
-          />
-        )}
-        {rent && (
-          <Kpi
-            label={t(locale, "oc.kpi.pending")}
-            value={<span className="tabular-nums">{formatPaise(rent.pending_rent_paise)}</span>}
-            tone={rent.pending_rent_paise > 0 ? "warn" : undefined}
-            detail={
-              <>
-                {t(
-                  locale,
-                  rent.residents_with_pending === 1
-                    ? "oc.kpi.pendingDetailOne"
-                    : "oc.kpi.pendingDetail",
-                  {
-                    count: rent.residents_with_pending,
-                    due: formatPaise(rent.rent_due_this_month_paise),
-                  },
-                )}{" "}
-                <Link href="/owner/payments" className="flex min-h-11 items-center self-start">
-                  {t(locale, "payments")}
                 </Link>
               </>
             }
@@ -473,89 +373,6 @@ function TodayFigures({ locale, day }: { locale: Locale; day: OwnerToday }) {
         </div>
       )}
     </>
-  );
-}
-
-/** Tasks due today and overdue (the first five, overdue first), with the counts and a link to all of them. */
-function TasksCard({ locale, tasks }: { locale: Locale; tasks: NonNullable<OwnerToday["tasks"]> }) {
-  return (
-    <Card
-      title={t(locale, "oc.nav.tasks")}
-      actions={<Link href="/owner/tasks">{t(locale, "oc.viewAll")}</Link>}
-    >
-      <p className="text-small text-ink-muted">
-        {t(locale, "tasks.summary", { today: tasks.today, overdue: tasks.overdue })}
-      </p>
-      {tasks.items.length === 0 ? (
-        <EmptyState text={t(locale, "tasks.empty.today")} />
-      ) : (
-        <ul className="flex flex-col divide-y divide-line">
-          {tasks.items.map((task) => {
-            const reason = taskReason(locale, task.reason_key, task.reason_params);
-            return (
-              <li key={task.id} className="flex flex-wrap items-start justify-between gap-2 py-2">
-                <span className="min-w-0">
-                  <b>{taskTitle(locale, task)}</b>
-                  {reason && <span className="block text-small text-ink-muted">{reason}</span>}
-                </span>
-                {task.overdue ? (
-                  <StatusPill tone="issue">{t(locale, "tasks.overdue")}</StatusPill>
-                ) : (
-                  <StatusPill tone="neutral">{t(locale, "tasks.dueToday")}</StatusPill>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </Card>
-  );
-}
-
-/** Open complaints: the count and the oldest three, with the room and how long each has been open (no names). */
-function ComplaintsCard({
-  locale,
-  complaints,
-}: {
-  locale: Locale;
-  complaints: NonNullable<OwnerToday["complaints"]>;
-}) {
-  return (
-    <Card
-      title={t(locale, "cp.dash.title")}
-      actions={<Link href="/owner/complaints">{t(locale, "cp.dash.all")}</Link>}
-    >
-      {complaints.items.length === 0 ? (
-        <EmptyState text={t(locale, "cp.dash.none")} />
-      ) : (
-        <>
-          <p className="text-small text-ink-muted">
-            {t(locale, "cp.dash.count", { count: complaints.open })}
-          </p>
-          <ul className="flex flex-col divide-y divide-line">
-            {complaints.items.map((c) => (
-              <li key={c.id}>
-                <Link
-                  href={`/owner/complaints/${c.id}`}
-                  className="flex min-h-11 flex-wrap items-start justify-between gap-2 py-2 text-ink"
-                >
-                  <span className="min-w-0">
-                    <b>{t(locale, `cp.cat.${c.category}` as MessageKey)}</b>
-                    <span className="block text-small text-ink-muted">
-                      {t(locale, "oc.room", { label: c.room })} · {c.ref} ·{" "}
-                      {openFor(locale, c.open_days)}
-                    </span>
-                  </span>
-                  <StatusPill tone={statusTone(c.status)}>
-                    {t(locale, `cp.status.${c.status}` as MessageKey)}
-                  </StatusPill>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </Card>
   );
 }
 

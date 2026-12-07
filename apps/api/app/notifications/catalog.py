@@ -636,6 +636,24 @@ for _lang, _start, _start_subj, _start_push, _end, _end_subj, _end_push in (
                     subject=PUSH_TITLE),
     ]
 
+# The weekly reminder while an owner is still over a limit (Srini, 2026-12-07: the plan-limit warning left Today for
+# Plan & billing plus this reminder). At most once every 7 days per owner; email (verified) and push; never SMS.
+PLAN_LIMIT_WEEKLY_EN = "Reminder: you have more than your NivasGo {plan} plan allows. Nothing you have now is affected. See what changes and when, or choose a bigger plan: {link}"
+PLAN_LIMIT_WEEKLY_TE = "గుర్తుచేస్తున్నాం: మీ NivasGo {plan} ప్లాన్ అనుమతించిన దానికంటే మీకు ఎక్కువ ఉన్నాయి. ఇప్పుడు ఉన్నవాటిపై ఎలాంటి ప్రభావం లేదు. ఏమి, ఎప్పుడు మారుతుందో చూడండి లేదా పెద్ద ప్లాన్ ఎంచుకోండి: {link}"
+PLAN_LIMIT_WEEKLY_SUBJECT_EN = "You still have more than your plan allows"
+PLAN_LIMIT_WEEKLY_SUBJECT_TE = "మీ ప్లాన్ అనుమతించిన దానికంటే మీకు ఇంకా ఎక్కువ ఉన్నాయి"
+PLAN_LIMIT_WEEKLY_PUSH_EN = "You still have more than your plan allows. Nothing you have now is affected. Open Plan & billing to see what changes and when."
+PLAN_LIMIT_WEEKLY_PUSH_TE = "మీ ప్లాన్ అనుమతించిన దానికంటే మీకు ఇంకా ఎక్కువ ఉన్నాయి. ఇప్పుడు ఉన్నవాటిపై ఎలాంటి ప్రభావం లేదు. ఏమి, ఎప్పుడు మారుతుందో చూడటానికి ప్లాన్ & బిల్లింగ్ తెరవండి."
+for _lang, _body, _subj, _push in (
+        ("en", PLAN_LIMIT_WEEKLY_EN, PLAN_LIMIT_WEEKLY_SUBJECT_EN, PLAN_LIMIT_WEEKLY_PUSH_EN),
+        ("te", PLAN_LIMIT_WEEKLY_TE, PLAN_LIMIT_WEEKLY_SUBJECT_TE, PLAN_LIMIT_WEEKLY_PUSH_TE)):
+    CATALOG += [
+        TemplateDef("billing.plan_limit_weekly", "email_ses", _lang, _body, "payments", ("plan", "link"),
+                    subject=f"NivasGo: {_subj}"),
+        TemplateDef("billing.plan_limit_weekly", "push_expo", _lang, _push, "payments", ("link",),
+                    subject=PUSH_TITLE),
+    ]
+
 
 # --- income & expenses (the money book, docs/adr/0032 §7): to the owner. A due expense by push and email; the
 # monthly summary by email only. Telugu as one line each (REVIEW-te.md lists the constants).

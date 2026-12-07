@@ -1,0 +1,264 @@
+import type { NeedsItem, NeedsYouNow as Needs } from "@nivasgo/api-client";
+import {
+  formatDate,
+  formatDayMonth,
+  formatPaise,
+  formatTime,
+  t,
+  taskReason,
+  taskTitle,
+  type Locale,
+  type MessageKey,
+} from "@nivasgo/i18n";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { openFor } from "@/components/ComplaintTimeline";
+import { Countdown } from "@/components/RequestActions";
+import { OpButton } from "@/components/owner/OpButton";
+import { RequestReply } from "@/components/owner/RequestReply";
+import { btn } from "@/components/owner/ui";
+
+const PAGE: Record<NeedsItem["kind"], string> = {
+  request: "/owner/requests",
+  unpaid_rent: "/owner/payments",
+  task: "/owner/tasks",
+  complaint: "/owner/complaints",
+  confirm_beds: "/owner/beds",
+};
+
+/**
+ * Needs you now (Srini, owner experience pass 2026-12-07; docs/adr/0032 §5): first on Today, one list ordered by
+ * urgency (the API's order), each item with its action. People see first names, rooms and readable references.
+ */
+export function NeedsYouNow({
+  locale,
+  needs,
+  propertyId,
+  freshness,
+}: {
+  locale: Locale;
+  needs: Needs;
+  propertyId: string;
+  /** "Beds last confirmed on …": the detail of the daily check. */
+  freshness?: string;
+}) {
+  const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
+  const unpaid = needs.items.filter((i) => i.kind === "unpaid_rent");
+  const canRemind = unpaid.some((i) => i.actions.includes("remind_all"));
+  const more = (Object.entries(needs.more) as [NeedsItem["kind"], number][]).filter(
+    ([, n]) => n > 0,
+  );
+  return (
+    <section
+      aria-labelledby="needs-you-now"
+      className="flex flex-col gap-2 rounded-card border border-line bg-surface p-4 sm:p-5"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="needs-you-now" className="type-h3">
+          {tr("nyn.title")}
+        </h2>
+      </div>
+      {needs.items.length === 0 ? (
+        <p className="text-ink-muted">{tr("nyn.empty")}</p>
+      ) : (
+        <ul className="flex flex-col divide-y divide-line">
+          {needs.items.map((item) => (
+            <Item
+              key={`${item.kind}-${item.id}`}
+              locale={locale}
+              item={item}
+              freshness={freshness}
+            />
+          ))}
+        </ul>
+      )}
+      {more.length > 0 && (
+        <p className="flex flex-wrap gap-x-4 text-small">
+          {more.map(([kind, n]) => (
+            <Link key={kind} href={PAGE[kind]} className="inline-flex min-h-11 items-center">
+              {tr("nyn.more", { count: n })} · {tr(MORE_LABEL[kind])}
+            </Link>
+          ))}
+        </p>
+      )}
+      {canRemind && (
+        <OpButton
+          op={{ op: "remind", propertyId }}
+          label={tr("oc.remindAll")}
+          kind="secondary"
+          done={tr("oc.reminded", { count: unpaid.length + (needs.more.unpaid_rent ?? 0) })}
+          locale={locale}
+        />
+      )}
+    </section>
+  );
+}
+
+const MORE_LABEL: Record<NeedsItem["kind"], MessageKey> = {
+  request: "owner.requestsTitle",
+  unpaid_rent: "oc.kpi.pending",
+  task: "oc.nav.tasks",
+  complaint: "cp.dash.title",
+  confirm_beds: "oc.nav.beds",
+};
+
+function Row({
+  title,
+  detail,
+  urgent,
+  children,
+}: {
+  title: ReactNode;
+  detail?: ReactNode;
+  urgent?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3">
+      <span className="min-w-0 flex-1 basis-48">
+        <b className="block">{title}</b>
+        {detail && (
+          <span
+            className={`block text-small tabular-nums ${urgent ? "text-warn-text" : "text-ink-muted"}`}
+          >
+            {detail}
+          </span>
+        )}
+      </span>
+      <span className="flex flex-wrap items-center gap-2">{children}</span>
+    </li>
+  );
+}
+
+function Item({
+  locale,
+  item,
+  freshness,
+}: {
+  locale: Locale;
+  item: NeedsItem;
+  freshness?: string;
+}) {
+  const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
+  switch (item.kind) {
+    case "request": {
+      const kind = item.request_kind ?? "booking";
+      const when =
+        kind === "visit" && item.slot_at
+          ? `${formatDate(new Date(item.slot_at))}, ${formatTime(new Date(item.slot_at))}`
+          : item.move_in_date
+            ? tr("nyn.moveIn", { date: formatDayMonth(item.move_in_date) })
+            : "";
+      return (
+        <Row
+          title={tr(kind === "booking" ? "nyn.request.booking" : "nyn.request.visit", {
+            name: item.first_name ?? "",
+          })}
+          urgent
+          detail={
+            <>
+              {item.deadline && (
+                <span className="whitespace-nowrap">
+                  <Countdown until={item.deadline} locale={locale} labelKey="nyn.replyIn" />
+                </span>
+              )}
+              {/* Each part stays whole (a reference never breaks); lines break between them. */}
+              {[when, item.ref].filter(Boolean).map((x) => (
+                <span key={x}>
+                  {" "}
+                  <span className="whitespace-nowrap">· {x}</span>
+                </span>
+              ))}
+            </>
+          }
+        >
+          <RequestReply kind={kind} id={item.id} locale={locale} />
+        </Row>
+      );
+    }
+    case "unpaid_rent":
+      return (
+        <Row
+          title={tr("nyn.unpaid", { name: item.first_name ?? "" })}
+          urgent={(item.days ?? 0) > 5}
+          detail={tr("nyn.unpaidDetail", {
+            amount: formatPaise(item.amount_paise ?? 0),
+            room: item.room ?? "",
+            date: item.unpaid_since ? formatDayMonth(item.unpaid_since) : "",
+          })}
+        >
+          {item.actions.includes("record_rent") && (
+            <Link
+              href={`/owner/payments?stay=${item.id}#record`}
+              className={btn.primary}
+              aria-label={`${tr("today.recordRent")} · ${item.first_name ?? ""}`}
+            >
+              {tr("today.recordRent")}
+            </Link>
+          )}
+        </Row>
+      );
+    case "task": {
+      const task = item.task;
+      if (!task) return null;
+      const days = item.days ?? 0;
+      const reason = taskReason(locale, task.reason_key, task.reason_params);
+      const due =
+        days <= 0
+          ? tr("tasks.dueToday")
+          : days === 1
+            ? tr("nyn.overdueOne")
+            : tr("nyn.overdueDays", { days });
+      return (
+        <Row
+          title={taskTitle(locale, task)}
+          urgent={days > 0}
+          detail={[due, reason].filter(Boolean).join(" · ")}
+        >
+          {item.actions.includes("mark_done") && (
+            <OpButton
+              op={{ op: "task_done", taskId: item.id }}
+              label={tr("nyn.done")}
+              kind="secondary"
+              locale={locale}
+            />
+          )}
+        </Row>
+      );
+    }
+    case "complaint":
+      return (
+        <Row
+          title={tr(`cp.cat.${item.category}` as MessageKey)}
+          urgent={(item.days ?? 0) >= 3}
+          detail={[
+            tr("oc.room", { label: item.room ?? "" }),
+            item.ref,
+            item.complaint_status && tr(`cp.status.${item.complaint_status}` as MessageKey),
+            openFor(locale, item.days ?? 0),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        >
+          <Link
+            href={`/owner/complaints/${item.id}`}
+            className={item.actions.includes("assign") ? btn.primary : btn.secondary}
+          >
+            {tr(item.actions.includes("assign") ? "cp.assign" : "nyn.open")}
+          </Link>
+        </Row>
+      );
+    case "confirm_beds":
+      return (
+        <Row title={tr("nyn.confirmBeds")} detail={freshness ?? tr("nyn.confirmBedsHelp")}>
+          <OpButton
+            op={{ op: "confirm_vacancy", propertyId: item.property_id }}
+            label={tr("oc.bedsUpToDate")}
+            kind="secondary"
+            done={tr("oc.confirmed")}
+            locale={locale}
+          />
+        </Row>
+      );
+  }
+}

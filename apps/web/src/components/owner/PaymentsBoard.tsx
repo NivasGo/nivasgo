@@ -30,6 +30,7 @@ export function PaymentsBoard({
   payments,
   isOwner,
   total,
+  stay,
 }: {
   locale: Locale;
   online: OnlinePayments;
@@ -38,6 +39,8 @@ export function PaymentsBoard({
   isOwner: boolean;
   /** Pending rent of the whole property, from the API (the dashboard), never summed here. */
   total: number;
+  /** Record rent for this resident first (Today's "Record rent" on a resident who hasn't paid). */
+  stay?: string;
 }) {
   const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
   const router = useRouter();
@@ -69,6 +72,7 @@ export function PaymentsBoard({
         <RecordPayment
           locale={locale}
           owing={owing}
+          first={stay}
           pending={pending}
           run={run}
           key={owing.map((r) => `${r.stay_id}:${r.pending_rent_paise}`).join(",")}
@@ -255,17 +259,20 @@ const owedRupees = (r: ResidentRow | undefined) =>
 function RecordPayment({
   locale,
   owing,
+  first,
   pending,
   run,
 }: {
   locale: Locale;
   owing: ResidentRow[];
+  first?: string;
   pending: boolean;
   run: (op: OwnerOp, done: string) => void;
 }) {
   const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
-  const [stayId, setStayId] = useState(owing[0]?.stay_id ?? "");
-  const [rupees, setRupees] = useState(owedRupees(owing[0]));
+  const start = owing.find((r) => r.stay_id === first) ?? owing[0];
+  const [stayId, setStayId] = useState(start?.stay_id ?? "");
+  const [rupees, setRupees] = useState(owedRupees(start));
   const [method, setMethod] = useState<"upi" | "cash" | "bank" | "card">("upi");
   const [ref, setRef] = useState("");
   if (owing.length === 0)

@@ -4,6 +4,7 @@ import {
   addBed,
   addCctvCheck,
   addDocument,
+  completeTask,
   completeUpload,
   confirmVacancy,
   createPaymentLink,
@@ -208,7 +209,8 @@ export type OwnerOp =
       ref: string | null;
     }
   | { op: "bill_run"; period: string; operatorId: string }
-  | { op: "reverse"; entryId: number; reason: string };
+  | { op: "reverse"; entryId: number; reason: string }
+  | { op: "task_done"; taskId: string };
 
 /** Every owner-console change goes through here; the API checks scope and roles and audits it. */
 export async function ownerOp(a: OwnerOp): Promise<OpResult> {
@@ -345,6 +347,9 @@ export async function ownerOp(a: OwnerOp): Promise<OpResult> {
         path: { entry_id: a.entryId },
         body: { reason: a.reason },
       });
+      break;
+    case "task_done":
+      r = await completeTask({ client: c, path: { task_id: a.taskId } });
       break;
     case "revoke":
       r = await revokeRoleGrant({

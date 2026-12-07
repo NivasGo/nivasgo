@@ -88,9 +88,23 @@ GST filing.
 
 ### 5. Today (owner dashboard, phone first)
 
-Money in and out today, cash in hand (expected and last count), rent still due this month, today's tasks,
-open complaints with how long each has been open, and beds available. Three big actions at the top on
-phones: **Record rent**, **Add expense**, **Add task**.
+Three big actions at the top on phones: **Record rent**, **Add expense**, **Add task**. Then **Needs you now**
+(Srini, owner experience pass 2026-12-07): one list, ordered by urgency, each item with its action, from
+`GET /v1/owner/today` (`needs_you_now`; each kind only with the permission its action needs, so staff never
+see it and wardens see what they may act on):
+
+1. Requests waiting for a reply (visits and booking requests), the nearest reply deadline first, with the
+   countdown: **Accept** (booking) or **Confirm** (visit), **Decline** (with a reason).
+2. Residents who haven't paid, the longest unpaid first (the oldest month not fully paid): **Record rent**, and
+   **Remind all on WhatsApp** (the existing once-a-day reminder to everyone with Pending rent).
+3. Overdue tasks, then tasks due today: **Done**.
+4. Open complaints, the oldest first, room only: **Assign** (open or reopened) or **Open**.
+5. Once a day, **Confirm beds are up to date**; it leaves the list once confirmed today (IST).
+
+At most five of each kind, with "N more" and a link to the full page. Then the money summary: Pending rent,
+received and spent today, cash in hand (expected and last count), and beds available; then bills to pay,
+expense claims, the Safe Stay badge, the waitlist and this week. The plan-limit warning is not on Today
+(Plan & billing and a weekly reminder, ADR 0031 §11).
 
 ### 6. Access (`app/permissions.py`)
 

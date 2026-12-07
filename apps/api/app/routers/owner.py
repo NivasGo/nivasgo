@@ -930,11 +930,147 @@ class TodayComplaints(BaseModel):
     items: list[TodayComplaint] = Field(description="Up to 3 open complaints, oldest first")
 
 
+NeedsKind = Literal["request", "unpaid_rent", "task", "complaint", "confirm_beds"]
+NeedsAction = Literal["accept", "confirm_visit", "decline", "record_rent", "remind_all", "mark_done", "assign",
+                      "open", "confirm_beds"]
+NEEDS_PER_KIND = 5
+
+
+class NeedsItem(BaseModel):
+    """One thing that needs the owner now, with what they can do about it. Fields not about this kind are null."""
+    kind: NeedsKind
+    id: UUID = Field(description="What the actions work on: the visit or booking, the stay, the task, the complaint "
+                                 "or the property (for links and actions only; never shown)")
+    ref: str | None = Field(description="Readable reference shown to people (VS-, BK-, complaint ref)")
+    property_id: UUID
+    property_name: str
+    request_kind: Literal["visit", "booking"] | None = None
+    first_name: str | None = Field(default=None, description="Requests: the tenant's first name; unpaid rent: the "
+                                                             "resident's first name. Never a phone or full name")
+    room: str | None = Field(default=None, description="Room (and bed) label")
+    slot_at: datetime | None = Field(default=None, description="Visits: the time asked for")
+    move_in_date: date | None = None
+    deadline: datetime | None = Field(default=None, description="Requests: reply by this time (the countdown)")
+    amount_paise: int | None = Field(default=None, description="Unpaid rent: still to pay")
+    unpaid_since: date | None = Field(default=None, description="Unpaid rent: the oldest month not fully paid")
+    days: int | None = Field(default=None, description="Unpaid rent: days since that month began; tasks: days "
+                                                       "overdue; complaints: days open (IST)")
+    task: TaskOut | None = None
+    category: str | None = Field(default=None, description="Complaints: the category")
+    complaint_status: Literal["open", "assigned", "in_progress", "reopened"] | None = None
+    actions: list[NeedsAction] = Field(description="What the owner can do here, the main one first")
+
+
+class NeedsYouNow(BaseModel):
+    items: list[NeedsItem] = Field(
+        description="Ordered by urgency: requests by reply deadline, unpaid rent (longest unpaid first), overdue "
+                    "tasks then tasks due today, open complaints (oldest first), then 'Confirm beds are up to "
+                    f"date' until confirmed today (IST). At most {NEEDS_PER_KIND} of each kind")
+    more: dict[NeedsKind, int] = Field(description="Of each kind, how many more there are than the items show")
+
+
+def needs_you_now(conn: psycopg.Connection, user: CurrentUser, operator_id: UUID, props: list[UUID],
+                  today: date) -> dict:
+    """The 'Needs you now' list of Today (Srini, owner experience pass 2026-12-07). Each kind only with the
+    permission its action needs, so a warden sees what a warden may act on and staff never reach it."""
+    def can(p: str) -> bool:
+        return user.can(p, operator_id=operator_id)
+
+    items: list[dict] = []
+    more: dict[str, int] = {}
+
+    def take(kind: str, rows: list[dict]) -> list[dict]:
+        if len(rows) > NEEDS_PER_KIND:
+            more[kind] = len(rows) - NEEDS_PER_KIND
+        return rows[:NEEDS_PER_KIND]
+
+    if can(perm.BOOKINGS_MANAGE):
+        rows = conn.execute(
+            """SELECT * FROM (
+                 SELECT 'visit' AS request_kind, v.id, v.ref, v.property_id, p.name AS property_name,
+                        split_part(u.name, ' ', 1) AS first_name, v.slot_at, NULL::date AS move_in_date, v.respond_by
+                 FROM visits v JOIN properties p ON p.id = v.property_id JOIN users u ON u.id = v.tenant_user_id
+                 WHERE v.property_id = ANY(%(p)s) AND v.status = 'requested'
+                 UNION ALL
+                 SELECT 'booking', b.id, b.ref, b.property_id, p.name, split_part(b.tenant_name, ' ', 1), NULL,
+                        b.move_in_date, b.respond_by
+                 FROM bookings b JOIN properties p ON p.id = b.property_id
+                 WHERE b.property_id = ANY(%(p)s) AND b.status = 'requested') x
+               WHERE respond_by > now()
+               ORDER BY respond_by, id""", {"p": props}).fetchall()
+        for r in take("request", rows):
+            deadline = r.pop("respond_by")
+            items.append({"kind": "request", **r, "deadline": deadline,
+                          "actions": ["accept" if r["request_kind"] == "booking" else "confirm_visit", "decline"]})
+    if can(perm.LEDGER_READ) and can(perm.RESIDENTS_READ):
+        rows = conn.execute(
+            """WITH owed AS (
+                 SELECT s.id AS stay_id, p.id AS property_id, p.name AS property_name,
+                        r.label || b.label AS room, split_part(res.full_name, ' ', 1) AS first_name,
+                        sb.rent_outstanding_paise AS amount
+                 FROM stays s JOIN residents res ON res.id = s.resident_id JOIN beds b ON b.id = s.bed_id
+                 JOIN rooms r ON r.id = b.room_id JOIN properties p ON p.id = r.property_id
+                 JOIN stay_balances sb ON sb.stay_id = s.id
+                 WHERE p.id = ANY(%(p)s) AND s.move_out_date IS NULL AND sb.rent_outstanding_paise > 0),
+               dues AS (
+                 SELECT e.stay_id, e.period,
+                        sum(e.amount_paise) OVER (PARTITION BY e.stay_id ORDER BY e.period DESC) AS from_here
+                 FROM ledger_effective e JOIN owed o ON o.stay_id = e.stay_id WHERE e.entry_type = 'rent_due')
+               SELECT o.*, coalesce(max(d.period) FILTER (WHERE d.from_here >= o.amount), min(d.period),
+                                    %(t)s::date) AS since
+               FROM owed o LEFT JOIN dues d ON d.stay_id = o.stay_id
+               GROUP BY o.stay_id, o.property_id, o.property_name, o.room, o.first_name, o.amount
+               ORDER BY since, o.amount DESC, o.stay_id""", {"p": props, "t": today}).fetchall()
+        actions = ["record_rent", "remind_all"] if can(perm.LEDGER_WRITE) else []
+        for r in take("unpaid_rent", rows):
+            items.append({"kind": "unpaid_rent", "id": r["stay_id"], "ref": None, "property_id": r["property_id"],
+                          "property_name": r["property_name"], "first_name": r["first_name"], "room": r["room"],
+                          "amount_paise": int(r["amount"]), "unpaid_since": r["since"],
+                          "days": (today - r["since"]).days, "actions": actions})
+    if can(perm.TASKS_MANAGE):
+        rows = conn.execute(
+            f"""{task_routes.TASKS_SELECT} WHERE t.property_id = ANY(%s) AND t.status = 'open' AND t.due_on <= %s
+                ORDER BY t.due_on, t.id""", (props, today)).fetchall()  # noqa: S608 (a fixed fragment)
+        for r in take("task", rows):
+            task = task_routes.task_out(r, user, today)
+            items.append({"kind": "task", "id": task["id"], "ref": None, "property_id": task["property_id"],
+                          "property_name": task["property_name"], "task": task, "days": (today - r["due_on"]).days,
+                          "actions": ["mark_done"]})
+    if can(perm.COMPLAINTS_MANAGE) and can(perm.RESIDENTS_READ):
+        rows = conn.execute(
+            """SELECT c.id, c.ref, c.category, c.status, r.label AS room, p.id AS property_id,
+                      p.name AS property_name,
+                      (now() AT TIME ZONE 'Asia/Kolkata')::date
+                        - (c.created_at AT TIME ZONE 'Asia/Kolkata')::date AS open_days
+               FROM complaints c JOIN stays s ON s.id = c.stay_id JOIN beds b ON b.id = s.bed_id
+               JOIN rooms r ON r.id = b.room_id JOIN properties p ON p.id = c.property_id
+               WHERE c.property_id = ANY(%s) AND c.status IN ('open', 'assigned', 'in_progress', 'reopened')
+               ORDER BY c.created_at, c.id""", (props,)).fetchall()
+        for r in take("complaint", rows):
+            items.append({"kind": "complaint", "id": r["id"], "ref": r["ref"], "property_id": r["property_id"],
+                          "property_name": r["property_name"], "room": r["room"], "category": r["category"],
+                          "complaint_status": r["status"], "days": r["open_days"],
+                          "actions": ["assign" if r["status"] in ("open", "reopened") else "open"]})
+    if can(perm.PROPERTIES_MANAGE):
+        rows = conn.execute(
+            """SELECT p.id, p.name FROM properties p
+               WHERE p.id = ANY(%s) AND NOT EXISTS (
+                 SELECT 1 FROM vacancy_confirmations v WHERE v.property_id = p.id
+                 AND (v.confirmed_at AT TIME ZONE 'Asia/Kolkata')::date >= %s)
+               ORDER BY p.name, p.id""", (props, today)).fetchall()  # an explicit check today, not a move-in
+        for r in take("confirm_beds", rows):
+            items.append({"kind": "confirm_beds", "id": r["id"], "ref": None, "property_id": r["id"],
+                          "property_name": r["name"], "actions": ["confirm_beds"]})
+    return {"items": items, "more": more}
+
+
 class OwnerToday(BaseModel):
     """Each part is present only when the caller's permissions allow it (null otherwise, never 0): money needs
     `book.read`, rent `ledger.read`, expense claims `expenses.approve`. No profit figures here."""
     property_id: UUID | None = Field(description="The property, or null for every property of the operator")
     today: date = Field(description="The IST day")
+    needs_you_now: NeedsYouNow = Field(
+        description="First on Today: what needs the owner now, each with its action; only kinds the caller may act on")
     beds: TodayBeds
     rent: TodayRent | None
     money: TodayMoney | None
@@ -959,6 +1095,7 @@ def owner_today(property_id: UUID | None = None, user: CurrentUser = Depends(req
     today = book.today_ist()
     c = bed_counts(conn, props)
     out: dict = {"property_id": property_id, "today": today, "rent": None, "money": None, "claims": None,
+                 "needs_you_now": needs_you_now(conn, user, operator_id, props, today),
                  "tasks": None, "complaints": None,
                  "beds": {k: int(c[k]) for k in ("total", "occupied", "available", "held", "on_notice", "repair")}}
     if user.can(perm.LEDGER_READ, operator_id=operator_id):

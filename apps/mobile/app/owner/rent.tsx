@@ -1,6 +1,6 @@
 import { pendingRent, remindPendingRent, type PendingRentRow } from "@nivasgo/api-client";
 import { errorMessage, formatPaise } from "@nivasgo/i18n";
-import { router, useFocusEffect } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { View } from "react-native";
 import { RecordPayment } from "@/RecordPayment";
@@ -19,7 +19,9 @@ export default function OwnerRent() {
   const [total, setTotal] = useState(0); // from the API: every page, never a client-side sum
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
-  const [open, setOpen] = useState<string | null>(null);
+  // Today's "Record rent" on a resident who hasn't paid opens that resident's form (?stay=).
+  const { stay } = useLocalSearchParams<{ stay?: string }>();
+  const [open, setOpen] = useState<string | null>(stay ?? null);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(() => {

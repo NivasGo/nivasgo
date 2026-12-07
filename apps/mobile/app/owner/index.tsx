@@ -11,13 +11,12 @@ import {
   errorMessage,
   formatDayMonth,
   formatPaise,
-  taskReason,
-  taskTitle,
   type MessageKey,
 } from "@nivasgo/i18n";
 import { type Href, Redirect, router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, View } from "react-native";
+import { NeedsYouNow } from "@/NeedsYouNow";
 import { PropertyLine } from "@/PropertyLine";
 import { useLocale } from "@/locale";
 import { useOffline } from "@/offline";
@@ -66,8 +65,9 @@ function roomText(
 }
 
 /**
- * Today (docs/adr/0032 §5; docs/design/screens/ownerapp/Today.dc.html): the three daily actions first, then
- * money in and out today, cash in hand, Pending rent, beds available, bills and claims, requests, this week.
+ * Today (docs/adr/0032 §5; docs/design/screens/ownerapp/Today.dc.html; Srini, owner experience pass 2026-12-07):
+ * the three daily actions first, then "Needs you now" (one list by urgency, each item with its action), then
+ * Pending rent, money in and out today, cash in hand, beds available, bills and claims, the waitlist, this week.
  */
 export default function OwnerToday() {
   const { locale, tr } = useLocale();
@@ -169,90 +169,23 @@ export default function OwnerToday() {
       {propError && !properties && (
         <StateView state="error" message={errorMessage(locale, propError)} onRetry={reloadProps} />
       )}
-      {push.state === "off" && (
-        <View style={s.card}>
-          <Txt weight="semibold">{tr("app.push.title")}</Txt>
-          <Txt size="small" tone="muted">
-            {tr("app.push.ownerHelp")}
-          </Txt>
-          <Button
-            label={tr("app.push.enable")}
-            onPress={() => void push.enable()}
-            kind="secondary"
-          />
-        </View>
-      )}
       {error && !d && (
         <StateView state="error" message={errorMessage(locale, error)} onRetry={load} />
       )}
       {!d && !error && property && <StateView state="loading" />}
       {d && (
         <>
-          <View style={s.card}>
-            <Txt size="small" tone={d.listed && d.freshness !== "fresh" ? "warn" : "secondary"}>
-              {availabilityText(tr, d)}
-            </Txt>
-            <Button
-              label={tr("oc.bedsUpToDate")}
-              kind={d.listed && d.freshness !== "fresh" ? "primary" : "secondary"}
-              onPress={() => void confirm()}
+          {day && property && (
+            <NeedsYouNow
+              needs={day.needs_you_now}
+              propertyId={property.id}
+              freshness={availabilityText(tr, d)}
+              onConfirmBeds={() => void confirm()}
+              onChanged={load}
             />
-          </View>
+          )}
           {msg && <Note>{msg}</Note>}
           {day && <TodayFigures day={day} tr={tr} />}
-          {day?.tasks && (
-            <View style={s.card}>
-              <Row
-                label={tr("oc.nav.tasks")}
-                detail={tr("tasks.summary", { today: day.tasks.today, overdue: day.tasks.overdue })}
-                onPress={() => router.push("/owner/tasks")}
-              />
-              {day.tasks.items.map((task) => {
-                const reason = taskReason(locale, task.reason_key, task.reason_params);
-                return (
-                  <View key={task.id}>
-                    <Txt weight="semibold">{taskTitle(locale, task)}</Txt>
-                    <Txt size="small" tone={task.overdue ? "danger" : "muted"}>
-                      {[task.overdue ? tr("tasks.overdue") : tr("tasks.dueToday"), reason]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </Txt>
-                  </View>
-                );
-              })}
-            </View>
-          )}
-          {day?.complaints && (
-            <View style={s.card} testID="today-complaints">
-              <Row
-                label={tr("cp.dash.title")}
-                detail={
-                  day.complaints.open === 0
-                    ? tr("cp.dash.none")
-                    : tr("cp.dash.count", { count: day.complaints.open })
-                }
-                onPress={() => router.navigate("/owner/complaints")}
-              />
-              {day.complaints.items.map((c) => (
-                <View key={c.id}>
-                  <Txt weight="semibold">
-                    {tr(`cp.cat.${c.category}` as MessageKey)} · {tr("oc.room", { label: c.room })}
-                  </Txt>
-                  <Txt size="small" tone={c.open_days >= 3 ? "danger" : "muted"}>
-                    {[
-                      c.ref,
-                      tr(`cp.status.${c.status}` as MessageKey),
-                      c.open_days <= 0
-                        ? tr("cp.openToday")
-                        : c.open_days === 1
-                          ? tr("cp.openForOne")
-                          : tr("cp.openFor", { days: c.open_days }),
-                    ].join(" · ")}
-                  </Txt>
-                </View>
-              ))}
-            </View>
-          )}
           {!d.verified && (
             <View style={s.card}>
               <Txt weight="semibold" tone="warn">
@@ -264,26 +197,6 @@ export default function OwnerToday() {
               <Row label={tr("oc.badge.fix")} onPress={() => router.push("/owner/compliance")} />
             </View>
           )}
-          <View style={s.card}>
-            <Row
-              label={tr("oc.requestsWaiting")}
-              detail={String(d.open_requests)}
-              onPress={() => router.push("/owner/requests")}
-            />
-            {d.top_pending.length > 0 && (
-              <>
-                <Txt weight="semibold">{tr("oc.topPending")}</Txt>
-                {d.top_pending.map((p) => (
-                  <Row
-                    key={p.stay_id}
-                    label={`${p.room_label} ${p.bed_label} · ${p.first_name}`}
-                    detail={formatPaise(p.pending_rent_paise)}
-                    onPress={() => router.push(`/owner/resident/${p.stay_id}`)}
-                  />
-                ))}
-              </>
-            )}
-          </View>
           {waitlist.length > 0 && (
             <View style={s.card}>
               <Txt weight="semibold">{tr("oc.waitlist.title")}</Txt>
@@ -316,6 +229,19 @@ export default function OwnerToday() {
             ))}
           </View>
         </>
+      )}
+      {push.state === "off" && (
+        <View style={s.card}>
+          <Txt weight="semibold">{tr("app.push.title")}</Txt>
+          <Txt size="small" tone="muted">
+            {tr("app.push.ownerHelp")}
+          </Txt>
+          <Button
+            label={tr("app.push.enable")}
+            onPress={() => void push.enable()}
+            kind="secondary"
+          />
+        </View>
       )}
     </Screen>
   );
@@ -382,6 +308,22 @@ function TodayFigures({ day, tr }: { day: Today; tr: Tr }) {
   return (
     <>
       <View style={s.rowWrap}>
+        {rent && (
+          <Kpi
+            label={tr("oc.kpi.pending")}
+            value={formatPaise(rent.pending_rent_paise)}
+            detail={tr(
+              rent.residents_with_pending === 1
+                ? "oc.kpi.pendingDetailOne"
+                : "oc.kpi.pendingDetail",
+              {
+                count: rent.residents_with_pending,
+                due: formatPaise(rent.rent_due_this_month_paise),
+              },
+            )}
+            onPress={() => router.push("/owner/rent")}
+          />
+        )}
         {money && (
           <Kpi
             label={tr("today.money")}
@@ -405,22 +347,6 @@ function TodayFigures({ day, tr }: { day: Today; tr: Tr }) {
                 : tr("book.noCount")
             }`}
             onPress={() => router.push("/owner/cash-count")}
-          />
-        )}
-        {rent && (
-          <Kpi
-            label={tr("oc.kpi.pending")}
-            value={formatPaise(rent.pending_rent_paise)}
-            detail={tr(
-              rent.residents_with_pending === 1
-                ? "oc.kpi.pendingDetailOne"
-                : "oc.kpi.pendingDetail",
-              {
-                count: rent.residents_with_pending,
-                due: formatPaise(rent.rent_due_this_month_paise),
-              },
-            )}
-            onPress={() => router.push("/owner/rent")}
           />
         )}
         <Kpi
