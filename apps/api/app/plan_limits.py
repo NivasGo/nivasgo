@@ -12,7 +12,10 @@
   same limit and plan is given only after a plan change, so freeing beds and taking them back from repair
   doesn't restart the 30 days.
 - **Messages**: email (verified) and push to the owner, en + te, when a notice starts and 7 days before it ends
-  (`billing.plan_limit_started`, `billing.plan_limit_ending`), each once (billing_notices).
+  (`billing.plan_limit_started`, `billing.plan_limit_ending`), each once (billing_notices); and, while any limit is
+  still over, a weekly reminder (`billing.plan_limit_weekly`, at most once every 7 days per owner, not in the week
+  after a notice started nor in the 7 days before one ends). The warning is on Plan & billing, not on Today
+  (Srini, owner experience pass 2026-12-07).
 """
 from __future__ import annotations
 
@@ -31,6 +34,7 @@ LimitKey = Literal["properties", "beds", "team"]
 LIMIT_KEYS: tuple[LimitKey, ...] = ("properties", "beds", "team")
 NOTICE_DAYS = 30
 ENDING_DAYS = 7
+WEEKLY_DAYS = 7
 
 # What the limit counts, in the message's language (the template has {what}).
 WHAT = {
@@ -138,4 +142,20 @@ def run_daily(conn: psycopg.Connection, on: date | None = None) -> dict[str, int
                                   (n["ends_on"] - on).days <= ENDING_DAYS)):
             if due and billing._tell(conn, n["operator_id"], kind, str(n["id"]), event, variables, localized):
                 counts[kind] = counts.get(kind, 0) + 1
+    for o in conn.execute(
+            """SELECT n.operator_id, p.name_en, max(n.started_on) AS newest_start,
+                      bool_or(n.ends_on > %(on)s AND n.ends_on - %(on)s <= %(ending)s) AS ending_soon,
+                      (SELECT max(about) FROM billing_notices bn WHERE bn.operator_id = n.operator_id
+                       AND bn.kind = 'plan_limit_weekly') AS last_weekly
+               FROM plan_limit_notices n JOIN operator_billing b ON b.operator_id = n.operator_id
+               JOIN billing_plans p ON p.key = b.plan_key
+               WHERE n.cleared_at IS NULL GROUP BY n.operator_id, p.name_en ORDER BY n.operator_id""",
+            {"on": on, "ending": ENDING_DAYS}).fetchall():
+        if (on - o["newest_start"]).days < WEEKLY_DAYS or o["ending_soon"]:
+            continue  # the started or ending message already told them this week
+        if o["last_weekly"] and (on - date.fromisoformat(o["last_weekly"])).days < WEEKLY_DAYS:
+            continue
+        if billing._tell(conn, o["operator_id"], "plan_limit_weekly", on.isoformat(), "billing.plan_limit_weekly",
+                         {"plan": o["name_en"]}):
+            counts["plan_limit_weekly"] = counts.get("plan_limit_weekly", 0) + 1
     return counts

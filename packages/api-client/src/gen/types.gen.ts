@@ -5122,6 +5122,125 @@ export type NearbyPlace = {
 };
 
 /**
+ * NeedsItem
+ *
+ * One thing that needs the owner now, with what they can do about it. Fields not about this kind are null.
+ */
+export type NeedsItem = {
+    /**
+     * Kind
+     */
+    kind: 'request' | 'unpaid_rent' | 'task' | 'complaint' | 'confirm_beds';
+    /**
+     * Id
+     *
+     * What the actions work on: the visit or booking, the stay, the task, the complaint or the property (for links and actions only; never shown)
+     */
+    id: string;
+    /**
+     * Ref
+     *
+     * Readable reference shown to people (VS-, BK-, complaint ref)
+     */
+    ref: string | null;
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Property Name
+     */
+    property_name: string;
+    /**
+     * Request Kind
+     */
+    request_kind?: 'visit' | 'booking' | null;
+    /**
+     * First Name
+     *
+     * Requests: the tenant's first name; unpaid rent: the resident's first name. Never a phone or full name
+     */
+    first_name?: string | null;
+    /**
+     * Room
+     *
+     * Room (and bed) label
+     */
+    room?: string | null;
+    /**
+     * Slot At
+     *
+     * Visits: the time asked for
+     */
+    slot_at?: string | null;
+    /**
+     * Move In Date
+     */
+    move_in_date?: string | null;
+    /**
+     * Deadline
+     *
+     * Requests: reply by this time (the countdown)
+     */
+    deadline?: string | null;
+    /**
+     * Amount Paise
+     *
+     * Unpaid rent: still to pay
+     */
+    amount_paise?: number | null;
+    /**
+     * Unpaid Since
+     *
+     * Unpaid rent: the oldest month not fully paid
+     */
+    unpaid_since?: string | null;
+    /**
+     * Days
+     *
+     * Unpaid rent: days since that month began; tasks: days overdue; complaints: days open (IST)
+     */
+    days?: number | null;
+    task?: TaskOut | null;
+    /**
+     * Category
+     *
+     * Complaints: the category
+     */
+    category?: string | null;
+    /**
+     * Complaint Status
+     */
+    complaint_status?: 'open' | 'assigned' | 'in_progress' | 'reopened' | null;
+    /**
+     * Actions
+     *
+     * What the owner can do here, the main one first
+     */
+    actions: Array<'accept' | 'confirm_visit' | 'decline' | 'record_rent' | 'remind_all' | 'mark_done' | 'assign' | 'open' | 'confirm_beds'>;
+};
+
+/**
+ * NeedsYouNow
+ */
+export type NeedsYouNow = {
+    /**
+     * Items
+     *
+     * Ordered by urgency: requests by reply deadline, unpaid rent (longest unpaid first), overdue tasks then tasks due today, open complaints (oldest first), then 'Confirm beds are up to date' until confirmed today (IST). At most 5 of each kind
+     */
+    items: Array<NeedsItem>;
+    /**
+     * More
+     *
+     * Of each kind, how many more there are than the items show
+     */
+    more: {
+        [key: string]: number;
+    };
+};
+
+/**
  * NextBill
  */
 export type NextBill = {
@@ -5884,6 +6003,10 @@ export type OwnerToday = {
      * The IST day
      */
     today: string;
+    /**
+     * First on Today: what needs the owner now, each with its action; only kinds the caller may act on
+     */
+    needs_you_now: NeedsYouNow;
     beds: TodayBeds;
     rent: TodayRent | null;
     money: TodayMoney | null;
