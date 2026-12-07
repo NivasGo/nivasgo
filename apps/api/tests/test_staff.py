@@ -194,3 +194,21 @@ def test_claims_are_scoped_and_checked(client, db, world, place):
     up = {"content_type": "image/jpeg", "size_bytes": 1000, "property_id": place}
     assert client.post("/v1/uploads", headers=h_staff, json=up | {"purpose": "claim_photo"}).status_code == 201
     assert client.post("/v1/uploads", headers=h_staff, json=up | {"purpose": "receipt_photo"}).status_code == 403
+
+
+def test_book_summary_says_when_salaries_went_out_this_month(client, world, place):
+    """Money's "So far this month" explains a loss from data: the salaries paid this month and the day."""
+    h = world["owner"]["h"]
+    s = summary(client, h, place)
+    assert s["month_salaries_paise"] == 0 and s["month_salaries_paid_on"] is None
+    m = member(client, h, place)
+    sal = client.post(f"/v1/staff/{m['id']}/payments", headers=h, json={"kind": "salary", "amount_paise": 600000})
+    assert sal.status_code == 201, sal.text
+    s = summary(client, h, place)
+    assert s["month_salaries_paise"] == 600000 and s["month_salaries_paid_on"] == str(TODAY)
+    # A reversed salary no longer counts.
+    client.post(f"/v1/book/entries/{sal.json()['id']}/reverse", headers=h, json={"reason": "Entered twice"})
+    assert summary(client, h, place)["month_salaries_paise"] == 0
+    # Another operator never sees these figures.
+    other = client.get("/v1/book/summary", headers=world["other_owner"]["h"], params={"property_id": place})
+    assert other.status_code == 404

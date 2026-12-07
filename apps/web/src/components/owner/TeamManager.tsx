@@ -8,7 +8,8 @@ import { ownerOp } from "@/app/owner/actions";
 import { PlanLimitRefusal, planLimitKey } from "@/components/owner/PlanLimit";
 import { Alert, Card, PrefixedInput, btn, input } from "@/components/owner/ui";
 
-/** Wardens and staff for one operator (docs/design/screens/owner/Team.dc.html). Owner only. */
+/** Wardens and staff logins for one operator (docs/design/screens/owner/Team.dc.html), on Staff & logins. Owner
+ *  only. */
 export function TeamManager({
   locale,
   operatorId,
@@ -41,7 +42,8 @@ export function TeamManager({
 
   return (
     <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
-      <Card title={tr("oc.nav.team")}>
+      <Card title={tr("staff.logins")}>
+        <p className="text-small text-ink-muted">{tr("staff.loginsHelp")}</p>
         {msg && <Alert tone={msg.ok ? "ok" : "error"}>{msg.text}</Alert>}
         <ul className="flex flex-col divide-y divide-line">
           {team.map((g) => (

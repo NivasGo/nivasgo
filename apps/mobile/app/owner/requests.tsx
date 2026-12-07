@@ -20,6 +20,7 @@ import { useCallback, useState } from "react";
 import { FlatList, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocale } from "@/locale";
+import { useOwner } from "@/owner";
 import { useSession } from "@/session";
 import { color, font, tokens, TEXT_SCALING } from "@/theme";
 import { Button, Chip, StateView, Txt, styles as ui } from "@/ui";
@@ -37,8 +38,10 @@ export default function OwnerRequests() {
   const [reasons, setReasons] = useState<Record<string, string>>({});
   const [refs, setRefs] = useState<Record<string, string>>({});
   const isOwner = !!user?.grants.some((g) => g.role === "owner");
+  const { refreshWaiting } = useOwner();
 
   const load = useCallback(() => {
+    refreshWaiting(); // the Residents tab's badge follows what is answered here
     withAuth((client) => ownerRequests({ client, query: { state: "open", limit: 50 } })).then(
       (r) => {
         if (r?.data) {
@@ -47,7 +50,7 @@ export default function OwnerRequests() {
         } else setError((r?.error as { code?: string } | undefined)?.code ?? "network_error");
       },
     );
-  }, [withAuth]);
+  }, [withAuth, refreshWaiting]);
   useFocusEffect(load);
 
   const act = async (fn: () => Promise<{ data?: unknown; error?: unknown } | null>) => {

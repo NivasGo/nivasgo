@@ -13,7 +13,7 @@ import { color, font } from "@/theme";
  */
 function OwnerTabs() {
   const { locale, tr } = useLocale();
-  const { role } = useOwner();
+  const { role, waiting } = useOwner();
   const ops = canSeeResidents(role);
   // Screens opened from other screens (no tab button). Not `href: null`: expo-router 58 turns that into a hidden
   // route that redirects to the first tab, so router.navigate("/owner/tasks") would land on Today.
@@ -44,7 +44,13 @@ function OwnerTabs() {
         name="residents"
         options={
           ops
-            ? { title: tr("oc.tab.residents"), tabBarButtonTestID: "tab-owner-residents" }
+            ? {
+                title: tr("oc.tab.residents"),
+                tabBarButtonTestID: "tab-owner-residents",
+                // Requests waiting for an answer (Requests is the first row inside Residents).
+                tabBarBadge: waiting ? waiting : undefined,
+                tabBarBadgeStyle: { backgroundColor: color.accent, color: color.ink },
+              }
             : hidden
         }
       />

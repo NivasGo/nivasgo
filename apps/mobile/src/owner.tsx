@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { listProperties, type PropertySummary } from "@nivasgo/api-client";
+import { listProperties, requestsWaiting, type PropertySummary } from "@nivasgo/api-client";
 import {
   createContext,
   useCallback,
@@ -28,6 +28,9 @@ type OwnerValue = {
   role: OpsRole | null;
   error: string | null;
   reload: () => void;
+  /** Requests waiting for an answer (the Residents tab's badge); null for staff and until loaded. */
+  waiting: number | null;
+  refreshWaiting: () => void;
 };
 
 const OwnerContext = createContext<OwnerValue | null>(null);
@@ -85,14 +88,41 @@ export function OwnerProvider({ children }: { children: ReactNode }) {
           : null;
   }, [user, property]);
 
+  // The Residents tab's badge (Srini, 2026-12-07): the same requests as the Requests screen (all of this
+  // person's properties). Owners and wardens only; staff get no count at all.
+  const [count, setCount] = useState<number | null>(null);
+  const [waitTick, setWaitTick] = useState(0);
+  const manage = role === "owner" || role === "warden";
+  const waiting = user && manage ? count : null;
+  useEffect(() => {
+    if (!user || !manage) return;
+    let alive = true;
+    withAuth((client) => requestsWaiting({ client })).then((r) => {
+      if (alive && r?.data) setCount(r.data.waiting);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [user, manage, withAuth, waitTick, property]);
+  const refreshWaiting = useCallback(() => setWaitTick((x) => x + 1), []);
+
   const choose = useCallback((id: string) => {
     setPicked(id);
     void AsyncStorage.setItem(PICK_KEY, id);
   }, []);
 
   const value = useMemo(
-    () => ({ properties, property, choose, role, error, reload: () => setTick((x) => x + 1) }),
-    [properties, property, choose, role, error],
+    () => ({
+      properties,
+      property,
+      choose,
+      role,
+      error,
+      reload: () => setTick((x) => x + 1),
+      waiting,
+      refreshWaiting,
+    }),
+    [properties, property, choose, role, error, waiting, refreshWaiting],
   );
   return <OwnerContext.Provider value={value}>{children}</OwnerContext.Provider>;
 }

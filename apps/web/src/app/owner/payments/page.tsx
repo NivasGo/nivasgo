@@ -17,11 +17,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Pending rent, pay links, payments received (by hand and online), receipts and reversals. */
-export default async function PaymentsPage() {
+export default async function PaymentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ stay?: string }>;
+}) {
   const locale = await getLocale();
   const ctx = await ownerContext("/owner/payments");
   if (!ctx.canManage) redirect("/owner/beds");
   const p = ctx.property;
+  // Residents' "Record rent" opens the form with that resident chosen (a stay id, never personal data).
+  const { stay } = await searchParams;
+  const preselect = stay && /^[0-9a-f-]{36}$/i.test(stay) ? stay : undefined;
   const client = await sessionClient(WEB_SESSION);
   const [residents, payments, online, dash] = p
     ? await Promise.all([
@@ -73,6 +80,7 @@ export default async function PaymentsPage() {
           payments={payments.data.items}
           isOwner={ctx.isOwner}
           total={dash.data.pending_rent_paise}
+          preselect={preselect}
         />
       )}
     </OwnerShell>

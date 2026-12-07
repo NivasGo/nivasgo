@@ -30,12 +30,15 @@ export function PaymentsBoard({
   payments,
   isOwner,
   total,
+  preselect,
 }: {
   locale: Locale;
   online: OnlinePayments;
   residents: ResidentRow[];
   payments: PaymentRow[];
   isOwner: boolean;
+  /** The resident to record for (Residents' "Record rent"), when they owe. */
+  preselect?: string;
   /** Pending rent of the whole property, from the API (the dashboard), never summed here. */
   total: number;
 }) {
@@ -71,7 +74,8 @@ export function PaymentsBoard({
           owing={owing}
           pending={pending}
           run={run}
-          key={owing.map((r) => `${r.stay_id}:${r.pending_rent_paise}`).join(",")}
+          preselect={preselect}
+          key={`${preselect ?? ""}|${owing.map((r) => `${r.stay_id}:${r.pending_rent_paise}`).join(",")}`}
         />
       </div>
       <div className="xl:order-1 xl:col-span-2">
@@ -257,15 +261,18 @@ function RecordPayment({
   owing,
   pending,
   run,
+  preselect,
 }: {
   locale: Locale;
   owing: ResidentRow[];
   pending: boolean;
   run: (op: OwnerOp, done: string) => void;
+  preselect?: string;
 }) {
   const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
-  const [stayId, setStayId] = useState(owing[0]?.stay_id ?? "");
-  const [rupees, setRupees] = useState(owedRupees(owing[0]));
+  const first = owing.find((r) => r.stay_id === preselect) ?? owing[0];
+  const [stayId, setStayId] = useState(first?.stay_id ?? "");
+  const [rupees, setRupees] = useState(owedRupees(first));
   const [method, setMethod] = useState<"upi" | "cash" | "bank" | "card">("upi");
   const [ref, setRef] = useState("");
   if (owing.length === 0)

@@ -23,7 +23,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 /**
  * More (Srini, 2026-12-07): everything that isn't a tab, in the web console's groups: Daily (complaints), Money
  * (income & expenses, expense claims), Residents (requests, bed map), Property (compliance, reviews, the listing
- * editor on the web), Team & account (account, actions waiting to send, the web console, tenant mode).
+ * editor and Add property on the web), Team & account (account, actions waiting to send, the web console, tenant mode).
  */
 export default function OwnerMore() {
   const { tr } = useLocale();
@@ -68,6 +68,15 @@ export default function OwnerMore() {
               label={tr("oc.nav.listing")}
               detail={tr("app.owner.listingHelp")}
               onPress={() => void WebBrowser.openBrowserAsync(`${WEB_URL}/owner/listing`)}
+            />
+          ) : null}
+          {/* Add property (Srini, 2026-12-07): owners; the form is on the web console. */}
+          {role === "owner" && WEB_URL ? (
+            <Row
+              testID="more-add-property"
+              label={tr("oc.addProperty")}
+              detail={tr("app.owner.opensWeb")}
+              onPress={() => void WebBrowser.openBrowserAsync(`${WEB_URL}/owner/properties/new`)}
             />
           ) : null}
         </Group>

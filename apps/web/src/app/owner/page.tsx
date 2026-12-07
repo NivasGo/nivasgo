@@ -122,11 +122,13 @@ export default async function OwnerDashboard() {
           <>
             <span className="whitespace-nowrap">{formatDate(now)}</span>
             {/* Each part stays whole; a line may break only between them (spaces outside the spans). */}
+            {/* Phones: the property's name is already in the header line, so it isn't repeated here and the
+                Safe Stay badge stays on the date's line instead of starting a stray "· Safe Stay badge" line. */}
             {p && (
-              <>
+              <span className="hidden md:inline">
                 {" "}
                 <span className="whitespace-nowrap">· {p.name}</span>
-              </>
+              </span>
             )}
             {d?.verified && (
               <>

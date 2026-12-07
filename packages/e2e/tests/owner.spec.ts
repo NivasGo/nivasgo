@@ -53,7 +53,12 @@ test("dashboard, bed map, compliance and reports load for the owner", async ({ b
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     /Good (morning|afternoon|evening)/,
   );
-  for (const key of ["oc.nav.beds", "oc.nav.listing", "oc.nav.team", "oc.nav.reports"] as const) {
+  for (const key of [
+    "oc.nav.beds",
+    "oc.nav.listing",
+    "oc.nav.staffLogins",
+    "oc.nav.reports",
+  ] as const) {
     await expect(menu(page).getByRole("link", { name: en(key) })).toBeVisible();
   }
   await shot(page, "dashboard");
@@ -192,7 +197,9 @@ test("team: the owner adds staff, sees only the last 4 digits, and removes them 
   browser,
 }) => {
   const page = await personPage(browser, SEED_OWNER_PHONE);
+  // Team is now the Logins part of Staff & logins; the old address still lands there.
   await page.goto(`${WEB_URL}/owner/team`);
+  await expect(page).toHaveURL(/\/owner\/staff/);
   const phone = randomPhone();
   await page.getByLabel(en("login.phone")).fill(phone.slice(3));
   await page.getByRole("radio", { name: new RegExp(en("role.staff")) }).check();

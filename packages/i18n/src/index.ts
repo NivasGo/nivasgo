@@ -162,6 +162,27 @@ export function formatDayMonth(d: string | Date, now: Date = new Date()): string
   }).format(date);
 }
 
+/**
+ * Money's "So far this month" when more went out than came in (Srini, 2026-12-07): a plain sentence with the
+ * reasons the figures give, never "-₹": "Spent more than received so far: salaries were paid on 1 Dec, ₹16,000
+ * rent still to collect". Null when the month is not behind. Reasons only from data: the day salaries went out
+ * this month (when any did) and the Pending rent (when there is some).
+ */
+export function monthBehindText(
+  locale: Locale,
+  m: { profitPaise: number; salariesPaidOn?: string | null; pendingRentPaise?: number | null },
+  now: Date = new Date(),
+): string | null {
+  if (!(m.profitPaise < 0)) return null;
+  const why: string[] = [];
+  if (m.salariesPaidOn)
+    why.push(t(locale, "money.why.salaries", { date: formatDayMonth(m.salariesPaidOn, now) }));
+  if (m.pendingRentPaise != null && m.pendingRentPaise > 0)
+    why.push(t(locale, "money.why.pendingRent", { amount: formatPaise(m.pendingRentPaise) }));
+  const head = t(locale, "money.spentMore");
+  return why.length ? `${head}: ${why.join(", ")}` : head;
+}
+
 /** "Nov 2026" from a "YYYY-MM-DD" month start (same en-IN style as formatDayMonth). */
 export function formatMonth(d: string): string {
   return new Intl.DateTimeFormat("en-IN", {

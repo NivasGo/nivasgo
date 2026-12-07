@@ -22,7 +22,8 @@ export type SidebarGroup = {
 /**
  * The owner console sidebar from 768px (Srini, 2026-12-07): grouped items with icons. Tablets (768–1279) show
  * icons only until "Show menu names" opens it (remembered in a cookie); from 1280 it is always open. Names are
- * never cut: a long Telugu name wraps to a second line.
+ * never cut: a long Telugu name wraps to a second line. Rows are 40px (Srini, 2026-12-07); the sidebar scrolls on
+ * its own when the groups don't fit the window. Requests carries a badge with the requests waiting.
  */
 export function OwnerSidebar({
   label,
@@ -85,7 +86,7 @@ export function OwnerSidebar({
                   href={n.href}
                   title={n.label}
                   aria-current={n.current ? "page" : undefined}
-                  className={`relative flex min-h-11 items-center gap-3 rounded-control border-l-[3px] py-1 text-small no-underline xl:min-h-9 ${
+                  className={`relative flex min-h-10 items-center gap-3 rounded-control border-l-[3px] py-1 text-small no-underline ${
                     open ? "px-3" : "justify-center px-0 xl:justify-start xl:px-3"
                   } ${
                     n.current
@@ -97,6 +98,7 @@ export function OwnerSidebar({
                   <span className={name}>{n.label}</span>
                   {n.badge ? (
                     <span
+                      data-testid={`nav-badge-${n.id}`}
                       className={`rounded-chip bg-accent px-2 text-label text-ink ${
                         open ? "" : "absolute -top-1 right-0 xl:static"
                       }`}

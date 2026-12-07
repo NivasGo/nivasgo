@@ -181,6 +181,10 @@ class BookSummary(BaseModel):
     last_count: CashCount | None
     bills_open: int
     bills_open_paise: int
+    month_salaries_paise: int = Field(
+        default=0, description="Salaries paid this month (category salaries, entries that stand); part of month out")
+    month_salaries_paid_on: date | None = Field(
+        default=None, description="The last IST day this month a salary was paid; null when none was")
 
 
 class OpeningIn(BaseModel):
@@ -541,7 +545,12 @@ def book_summary(property_id: UUID | None = None, user: CurrentUser = Depends(re
     bills = conn.execute("""SELECT count(*)::int AS n, coalesce(sum(amount_paise), 0)::bigint AS total FROM book_bills
                            WHERE property_id = ANY(%s) AND status = 'due' AND due_on <= %s""",
                         (props, today)).fetchone()
+    salaries = conn.execute(
+        """SELECT coalesce(sum(amount_paise), 0)::bigint AS total, max(entry_date) AS paid_on FROM money_book
+           WHERE property_id = ANY(%s) AND direction = 'out' AND category_key = 'salaries'
+             AND entry_date BETWEEN %s AND %s""", (props, *book.month_bounds(today))).fetchone()
     return {"property_id": property_id, "today": today, "cash": bal["cash"], "bank": bal["bank"],
+            "month_salaries_paise": int(salaries["total"]), "month_salaries_paid_on": salaries["paid_on"],
             "deposits_held_paise": book.deposits_held(conn, props),
             "today_totals": book.totals(conn, props, today, today),
             "month_totals": book.totals(conn, props, *book.month_bounds(today)),

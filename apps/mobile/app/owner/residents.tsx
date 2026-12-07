@@ -2,27 +2,48 @@ import { listResidents, type ResidentRow } from "@nivasgo/api-client";
 import { errorMessage, formatPaise } from "@nivasgo/i18n";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { View } from "react-native";
+import { Linking, TextInput, View } from "react-native";
 import { PropertyLine } from "@/PropertyLine";
+import { RecordPayment } from "@/RecordPayment";
 import { useLocale } from "@/locale";
 import { useOwner } from "@/owner";
-import { Row, Screen, s } from "@/screen";
+import { Note, Row, Screen, s } from "@/screen";
 import { useSession } from "@/session";
-import { StateView } from "@/ui";
+import { color, font, TEXT_SCALING } from "@/theme";
+import { Button, StateView } from "@/ui";
+
+/** Lower case, no spaces or dashes: "A-101 b" and "a101B" match each other. */
+const squash = (v: string) => v.toLowerCase().replace(/[\s-]/g, "");
+
+/** Part of the name, the room and bed, or at least 3 digits of the phone (same rule as the web console). */
+function matches(r: ResidentRow, query: string): boolean {
+  const q = query.trim();
+  if (!q) return true;
+  if (r.full_name.toLowerCase().includes(q.toLowerCase())) return true;
+  if (squash(q) && squash(`${r.room_label}${r.bed_label}`).includes(squash(q))) return true;
+  const digits = q.replace(/\D/g, "");
+  return digits.length >= 3 && r.phone.replace(/\D/g, "").includes(digits);
+}
 
 /**
- * Residents (the third owner tab; Srini, 2026-12-07): requests and the bed map first, then everyone living at the
- * property now with their room, bed and Pending rent; a tap opens the resident. Owners and wardens only.
+ * Residents (the third owner tab; Srini, 2026-12-07): Requests first (with the number waiting) and the bed map,
+ * then search by name, room or phone (filtered on the phone over the residents loaded, so nothing typed leaves
+ * it) and everyone living at the property now. Each card: Call, WhatsApp and, while they owe, Record rent; a tap
+ * on the name opens the resident. Owners and wardens only.
  */
 export default function OwnerResidents() {
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
-  const { property } = useOwner();
+  const { property, waiting, refreshWaiting } = useOwner();
   const [rows, setRows] = useState<ResidentRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
 
   const load = useCallback(() => {
     if (!property) return;
+    refreshWaiting();
     void withAuth((client) =>
       listResidents({
         client,
@@ -35,8 +56,10 @@ export default function OwnerResidents() {
         setError(null);
       } else setError((r?.error as { code?: string } | undefined)?.code ?? "network_error");
     });
-  }, [property, withAuth]);
+  }, [property, withAuth, refreshWaiting]);
   useFocusEffect(load);
+
+  const shown = rows?.filter((r) => matches(r, query)) ?? null;
 
   return (
     <Screen title={tr("oc.nav.residents")} back={false} onRefresh={load}>
@@ -45,6 +68,7 @@ export default function OwnerResidents() {
         <Row
           testID="residents-requests"
           label={tr("app.owner.requests")}
+          detail={waiting ? tr("oc.badge.waiting", { count: waiting }) : undefined}
           onPress={() => router.navigate("/owner/requests")}
         />
         <Row
@@ -53,15 +77,32 @@ export default function OwnerResidents() {
           onPress={() => router.navigate("/owner/beds")}
         />
       </View>
+      {rows && rows.length > 0 && (
+        <TextInput
+          {...TEXT_SCALING}
+          testID="residents-search"
+          accessibilityLabel={tr("oc.res.search")}
+          value={query}
+          onChangeText={setQuery}
+          placeholder={tr("oc.res.search")}
+          placeholderTextColor={color["ink-muted"]}
+          autoCorrect={false}
+          style={[s.input, font(locale, "regular")]}
+        />
+      )}
+      {msg && <Note>{msg}</Note>}
       {error && !rows && (
         <StateView state="error" message={errorMessage(locale, error)} onRetry={load} />
       )}
       {!rows && !error && <StateView state="loading" />}
-      {rows && (
-        <View style={s.card}>
-          {rows.map((r) => (
+      {shown && rows && rows.length > 0 && shown.length === 0 && (
+        <StateView state="empty" message={tr("oc.res.noMatch")} />
+      )}
+      {shown?.map((r) => {
+        const digits = r.phone.replace(/\D/g, "");
+        return (
+          <View key={r.stay_id} style={s.card}>
             <Row
-              key={r.stay_id}
               label={r.full_name}
               detail={`${tr("oc.room", { label: `${r.room_label}${r.bed_label}` })}${
                 r.pending_rent_paise > 0
@@ -70,9 +111,45 @@ export default function OwnerResidents() {
               }`}
               onPress={() => router.push(`/owner/resident/${r.stay_id}`)}
             />
-          ))}
-        </View>
-      )}
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+              <Button
+                label={tr("oc.res.call")}
+                kind="secondary"
+                onPress={() => void Linking.openURL(`tel:+${digits}`).catch(() => undefined)}
+                style={{ flexGrow: 1 }}
+              />
+              <Button
+                label={tr("oc.res.whatsapp")}
+                kind="secondary"
+                onPress={() =>
+                  void Linking.openURL(`https://wa.me/${digits}`).catch(() => undefined)
+                }
+                style={{ flexGrow: 1 }}
+              />
+              {r.pending_rent_paise > 0 && open !== r.stay_id && (
+                <Button
+                  label={tr("today.short.recordRent")}
+                  kind="secondary"
+                  onPress={() => setOpen(r.stay_id)}
+                  style={{ flexGrow: 1 }}
+                />
+              )}
+            </View>
+            {open === r.stay_id && (
+              <RecordPayment
+                stayId={r.stay_id}
+                label={`${r.room_label} ${r.bed_label}`}
+                suggestedPaise={r.pending_rent_paise}
+                onDone={(text) => {
+                  setOpen(null);
+                  setMsg(text);
+                  load();
+                }}
+              />
+            )}
+          </View>
+        );
+      })}
     </Screen>
   );
 }

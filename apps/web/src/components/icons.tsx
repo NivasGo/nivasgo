@@ -40,6 +40,7 @@ export type IconName =
   | "phone"
   | "chevron-right"
   | "chevron-down"
+  | "plus"
   | "home"
   | "rupee"
   | "users"
@@ -149,6 +150,7 @@ const PATHS: Record<IconName, ReactNode> = {
   ),
   "chevron-right": <path d="m9 6 6 6-6 6" />,
   "chevron-down": <path d="m6 9 6 6 6-6" />,
+  plus: <path d="M12 5v14M5 12h14" />,
   alert: <path d="M12 3 2 20h20L12 3Zm0 7v4m0 3.5v.01" />,
   leaf: <path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15H5Zm0 0 8-8" />,
   drumstick: (

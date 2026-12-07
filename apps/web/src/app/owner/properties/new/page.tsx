@@ -44,7 +44,7 @@ export default async function AddPropertyPage() {
       : null;
 
   return (
-    <OwnerShell ctx={ctx} locale={locale}>
+    <OwnerShell ctx={ctx} locale={locale} active="addProperty">
       <PageHeader
         title={t(locale, "oc.addProperty.title")}
         sub={t(locale, "oc.addProperty.intro")}

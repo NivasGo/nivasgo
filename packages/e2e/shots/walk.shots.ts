@@ -641,7 +641,7 @@ test("O8 warden sees residents and the bed map", async ({ browser }) => {
       }
       const nav = page.getByRole("navigation", { name: en("oc.menu") });
       console.log(
-        `  O8@${width} menu: Team=${await nav.getByRole("link", { name: en("oc.nav.team") }).count()} Reports=${await nav.getByRole("link", { name: en("oc.nav.reports") }).count()} Residents=${await nav.getByRole("link", { name: en("oc.nav.residents") }).count()}`,
+        `  O8@${width} menu: Staff & logins=${await nav.getByRole("link", { name: en("oc.nav.staffLogins") }).count()} Reports=${await nav.getByRole("link", { name: en("oc.nav.reports") }).count()} Residents=${await nav.getByRole("link", { name: en("oc.nav.residents") }).count()}`,
       );
     });
     await page.context().close();

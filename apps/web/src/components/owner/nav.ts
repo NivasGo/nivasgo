@@ -16,7 +16,7 @@ export type OwnerSection =
   | "reviews"
   | "rooms"
   | "compliance"
-  | "team"
+  | "addProperty"
   | "reports"
   | "billing"
   | "account"
@@ -39,8 +39,8 @@ export type NavGroup = { id: string; label: MessageKey; items: NavItem[] };
 /**
  * The owner console menu, grouped (Srini, 2026-12-07; docs/design/README.md "Owner console navigation"):
  * a sidebar from 768px (icons only on tablets until opened), and on phones a bottom bar with More for the rest.
- * Wardens see the manage items (no Staff, Team, Reports, Plan & billing); staff see Tasks, Complaints, Bed map
- * and Account only.
+ * Wardens see the manage items (no Staff & logins, Reports, Plan & billing, Add property); staff see Tasks,
+ * Complaints, Bed map and Account only.
  */
 export const NAV_GROUPS: NavGroup[] = [
   {
@@ -91,18 +91,19 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "residents",
     label: "oc.group.residents",
     items: [
-      {
-        id: "residents",
-        href: "/owner/residents",
-        label: "oc.nav.residents",
-        icon: "users",
-        access: "manage",
-      },
+      // Requests first (Srini, 2026-12-07): with a badge for the requests waiting for an answer.
       {
         id: "requests",
         href: "/owner/requests",
         label: "owner.requestsTitle",
         icon: "inbox",
+        access: "manage",
+      },
+      {
+        id: "residents",
+        href: "/owner/residents",
+        label: "oc.nav.residents",
+        icon: "users",
         access: "manage",
       },
       { id: "beds", href: "/owner/beds", label: "oc.nav.beds", icon: "pg", access: "all" },
@@ -134,14 +135,27 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: "shield",
         access: "manage",
       },
+      {
+        id: "addProperty",
+        href: "/owner/properties/new",
+        label: "oc.addProperty",
+        icon: "plus",
+        access: "owner",
+      },
     ],
   },
   {
     id: "team",
     label: "oc.group.team",
     items: [
-      { id: "staff", href: "/owner/staff", label: "oc.nav.staff", icon: "warden", access: "owner" },
-      { id: "team", href: "/owner/team", label: "oc.nav.team", icon: "gate", access: "owner" },
+      // Staff (people, salaries) and Team (logins) on one page (Srini, 2026-12-07); /owner/team redirects.
+      {
+        id: "staff",
+        href: "/owner/staff",
+        label: "oc.nav.staffLogins",
+        icon: "warden",
+        access: "owner",
+      },
       {
         id: "billing",
         href: "/owner/billing",
@@ -201,7 +215,8 @@ export function bottomNavFor(who: Who, active: OwnerSection | undefined): Bottom
   const group = groupOf(active);
   const today = active === "dashboard";
   const money = active === "money" || group === "money";
-  const residents = active === "residents";
+  // Residents holds Requests and the bed map too (they open from it on phones).
+  const residents = group === "residents";
   const tasks = active === "tasks";
   return [
     { id: "dashboard", href: "/owner", label: "oc.nav.dashboard", icon: "home", current: today },
