@@ -3,13 +3,16 @@ name: Mobile on a device
 # The app on an Android emulator: Maestro flows (apps/mobile/.maestro) against the seeded Docker stack.
 # Tenant: log in with a code, search, open a listing, schedule a visit, request to book. Owner: log in, accept
 # that request, record rent. Runbook: docs/runbooks/mobile-device-tests.md.
+#
+# When it runs (Srini, 2026-12-07): every pull request whose change can reach the app (apps/mobile, apps/api,
+# the generated client, packages/i18n, design tokens, shared packages, workflows, scripts, infra, lockfile;
+# when unsure, it runs: scripts/ci/maestro-needed.sh), nightly on main, on release tags (v*) and on demand.
+# A pull request that only touches web, admin, the Playwright suite, API tests or docs skips the emulator: the
+# device job then reports "skipped", which GitHub treats as passed.
 on:
   pull_request:
-    paths:
-      - apps/mobile/**
-      - packages/api-client/**
-      - scripts/ci/maestro-device.sh
-      - .github/workflows/mobile-device.yml
+  push:
+    tags: ["v*"] # before a release build: tag the commit, or run it by hand on the commit (workflow_dispatch)
   schedule:
     - cron: "30 21 * * *" # nightly on main (03:00 IST)
   workflow_dispatch:
@@ -31,10 +34,54 @@ env:
   APP_VARIANT: preview
   # The emulator reaches the host's API through 10.0.2.2.
   EXPO_PUBLIC_API_URL: http://10.0.2.2:8000
+  # The APK the flows install (prebuilt and cached, or built in this run).
+  APK: apk-cache/app-release.apk
+  # scripts/ci/maestro-device.sh creates this file once the emulator has booted and the flows begin. After that,
+  # nothing is retried; before it, a failed emulator boot gets one more try.
+  MAESTRO_STARTED_MARKER: ${{ github.workspace }}/.maestro-started
 
 jobs:
+  changes:
+    name: Does this change reach the app?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Changed files decide (pull requests); everything else always runs the flows
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          bash scripts/ci/maestro-needed.sh --self-test
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "$EVENT: the flows run" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # Old and new names of every file (a move out of apps/mobile counts too). If the list can't be read,
+          # the flows run.
+          if files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)'); then
+            run=$(printf '%s\n' "$files" | bash scripts/ci/maestro-needed.sh)
+          else
+            echo "::warning::could not list the changed files; the flows run"
+            files=""
+            run=true
+          fi
+          echo "changed files: $(printf '%s\n' "$files" | grep -c .); Maestro flows needed: $run" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
   device:
     name: Maestro flows on an Android emulator
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -45,32 +92,91 @@ jobs:
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL
           df -h /
 
+      # The APK depends only on the app, the packages it imports, the lockfile and this workflow's build settings.
+      # When none of those changed (e.g. an API-only change), the APK built earlier is reused and the 7-8 minute
+      # Gradle build is skipped. Caches saved on main (nightly) are visible to every pull request.
+      - name: Reuse the APK built from the same sources (cache)
+        id: apk
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: apk-cache
+          key: >-
+            apk-preview-x86_64-${{ hashFiles('apps/mobile/**', '!apps/mobile/.maestro/**', 'packages/api-client/**',
+            'packages/i18n/**', 'packages/ui-tokens/**', 'packages/config/**', 'package.json', 'pnpm-lock.yaml',
+            'pnpm-workspace.yaml', '.nvmrc', '.github/workflows/mobile-device.yml') }}
+
+      - uses: docker/setup-buildx-action@v4.4.1
+      - name: Build the API image (nivasgo-api:dev, as infra/docker-compose.yml builds it) with cached layers
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: apps/api
+          build-args: UV_SYNC_ARGS=
+          load: true
+          push: false
+          tags: nivasgo-api:dev
+          # Read only: CI's e2e job writes this cache.
+          cache-from: type=gha,scope=api-dev
+
       - name: Start the stack (Postgres/PostGIS, MinIO, Mailpit, ClamAV, API, worker) and seed, as ci.yml's e2e job
+        # No --build: the image above is the one compose would build (same context and build argument).
         run: |
-          docker compose -f infra/docker-compose.yml up -d --build --wait db minio mailpit api worker
+          docker compose -f infra/docker-compose.yml up -d --wait db minio mailpit api worker
           docker compose -f infra/docker-compose.yml run --rm seed
 
       - uses: pnpm/action-setup@v6
+        if: steps.apk.outputs.cache-hit != 'true'
       - uses: actions/setup-node@v7
+        if: steps.apk.outputs.cache-hit != 'true'
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - if: steps.apk.outputs.cache-hit != 'true'
+        run: pnpm install --frozen-lockfile
 
       - uses: actions/setup-java@v6.3.0
+        if: steps.apk.outputs.cache-hit != 'true'
         with:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v6.4.1
+        if: steps.apk.outputs.cache-hit != 'true'
         with:
-          # Pull requests save the Gradle cache too, so the next run of the same PR builds faster.
+          # Pull requests save the Gradle cache too (dependencies and the build cache), so the next run of the same
+          # PR builds faster.
           cache-read-only: false
 
+      # The NDK and CMake React Native needs are not on the runner image; Gradle downloaded them (about 1 GB) on
+      # every run, and a broken NDK download failed run 47877023461 (#133). Cached by version instead.
+      - name: NDK version React Native asks for
+        if: steps.apk.outputs.cache-hit != 'true'
+        id: ndk
+        working-directory: apps/mobile
+        run: |
+          v=$(sed -nE 's/^ndkVersion = "([^"]+)"/\1/p' node_modules/react-native/gradle/libs.versions.toml)
+          test -n "$v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Cache the NDK and CMake
+        if: steps.apk.outputs.cache-hit != 'true'
+        id: ndk-cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            /usr/local/lib/android/sdk/ndk/${{ steps.ndk.outputs.version }}
+            /usr/local/lib/android/sdk/cmake/3.22.1
+          key: android-ndk-${{ steps.ndk.outputs.version }}-cmake-3.22.1
+      - name: Install the NDK and CMake (cache miss only)
+        if: steps.apk.outputs.cache-hit != 'true' && steps.ndk-cache.outputs.cache-hit != 'true'
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;${{ steps.ndk.outputs.version }}" "cmake;3.22.1" > /dev/null
+
       - name: Generate the Android project (expo prebuild)
+        if: steps.apk.outputs.cache-hit != 'true'
         working-directory: apps/mobile
         run: pnpm exec expo prebuild --platform android --no-install --clean
 
       - name: Allow plain HTTP to the CI stack (this build only; store builds keep Android's default)
+        if: steps.apk.outputs.cache-hit != 'true'
         working-directory: apps/mobile/android/app/src/main
         run: |
           if grep -q 'android:usesCleartextTraffic=' AndroidManifest.xml; then
@@ -80,12 +186,24 @@ jobs:
           fi
           grep -q 'android:usesCleartextTraffic="true"' AndroidManifest.xml
 
-      - name: Build the release APK for the emulator (x86_64 only)
+      - name: Build the release APK for the emulator (x86_64 only; Gradle build cache on)
+        if: steps.apk.outputs.cache-hit != 'true'
         working-directory: apps/mobile/android
         run: >-
-          ./gradlew assembleRelease --no-daemon
+          ./gradlew assembleRelease --no-daemon --build-cache
           -PreactNativeArchitectures=x86_64
           -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
+
+      - name: Keep the APK for later runs with the same sources
+        if: steps.apk.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p apk-cache
+          cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk "$APK"
+      - uses: actions/cache/save@v6.1.0
+        if: steps.apk.outputs.cache-hit != 'true'
+        with:
+          path: apk-cache
+          key: ${{ steps.apk.outputs.cache-primary-key }}
 
       - name: Enable KVM (hardware acceleration for the emulator)
         run: |
@@ -103,7 +221,13 @@ jobs:
           curl -sf http://localhost:8000/v1/health
           curl -sf http://localhost:8125/api/v1/info > /dev/null
 
+      # Emulator boot is retried once; the flows never are (Srini, 2026-12-07). continue-on-error only hands the
+      # outcome to the next step, which fails the job if the flows had started (PLAYBOOK 3: nothing is hidden), and
+      # otherwise boots a fresh emulator once more. The AVD is cold-booted every time (PLAYBOOK 18), not restored
+      # from a cached snapshot: boot takes about 30 s here.
       - name: Maestro flows on the emulator (software GPU so screenshots are not blank; PLAYBOOK 65)
+        id: emu1
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2.38.0
         env:
           SHOT_PREFIX: ci
@@ -118,6 +242,37 @@ jobs:
           profile: pixel_6
           ram-size: 4096M
           disable-animations: true
+          emulator-boot-timeout: 300
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save
+          script: bash scripts/ci/maestro-device.sh
+
+      - name: Flows failed, or the emulator did not boot? (a failed boot gets one retry; failed flows fail the job)
+        id: boot
+        if: steps.emu1.outcome == 'failure'
+        run: |
+          if [ -f "$MAESTRO_STARTED_MARKER" ]; then
+            echo "::error::the Maestro flows failed (flows are never retried; see the step above and the artifact)"
+            exit 1
+          fi
+          echo "::warning::the emulator did not boot, so the flows never started; booting a fresh emulator once more"
+          pkill -f qemu-system || echo "no emulator process left"
+          adb kill-server || echo "adb was not running"
+          echo "retry=true" >> "$GITHUB_OUTPUT"
+
+      - name: Maestro flows on the emulator, second boot (only after the first boot failed)
+        if: steps.boot.outputs.retry == 'true'
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        env:
+          SHOT_PREFIX: ci
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          channel: stable
+          profile: pixel_6
+          ram-size: 4096M
+          disable-animations: true
+          emulator-boot-timeout: 300
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save
           script: bash scripts/ci/maestro-device.sh
 

@@ -1,9 +1,23 @@
 # Mobile device tests (Maestro on an Android emulator)
 
 The app is tested on a real Android emulator with [Maestro](https://maestro.mobile.dev) flows in
-`apps/mobile/.maestro`. They run in CI (`.github/workflows/mobile-device.yml`) on every pull request that
-touches `apps/mobile` or `packages/api-client`, nightly on `main` (21:30 UTC), and on demand (Actions → "Mobile on
-a device" → Run workflow).
+`apps/mobile/.maestro`. They run in CI (`.github/workflows/mobile-device.yml`):
+
+- on every pull request whose change can reach the app: `apps/mobile`, `apps/api` (responses), the generated API
+  client, `packages/i18n`, design tokens, `packages/config`, workflows, scripts, infra, root `package.json` or the
+  lockfile, and any other path. Only a PR made entirely of web/admin, `packages/web-session`, `packages/e2e`,
+  `apps/api/tests`, `docs/` or `*.md` changes skips the emulator (`scripts/ci/maestro-needed.sh`; its
+  `--self-test` lists the cases). The job then shows "skipped", which counts as passed;
+- nightly on `main` (21:30 UTC);
+- on release tags (`v*`). Before an EAS release build, push the tag or run it by hand on that commit;
+- on demand (Actions → "Mobile on a device" → Run workflow).
+
+Speed: the APK is reused from the cache when the app, its packages, the lockfile and the workflow are unchanged
+(an API-only PR skips the 7-8 minute Gradle build); otherwise Gradle builds with its build cache and a cached NDK.
+The API image's Docker layers come from the cache CI's e2e job writes.
+
+Retries: if the emulator fails to boot, it is booted once more. Once the flows have started
+(`scripts/ci/maestro-device.sh` writes `.maestro-started`), a failure fails the job and is never retried.
 
 | Flow          | What it does                                                                                                                                                                                                                                                                                              |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
