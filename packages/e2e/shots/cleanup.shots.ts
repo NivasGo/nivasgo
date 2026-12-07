@@ -47,7 +47,9 @@ async function te(page: Page): Promise<void> {
 
 /** The newest Mailpit message whose subject starts with "NivasGo: Bill", opened in Mailpit's own viewer. */
 async function billEmail(page: Page, name: string): Promise<void> {
-  const res = await page.request.get(`${MAILPIT_URL}/api/v1/search?query=${encodeURIComponent('subject:"Bill"')}&limit=1`);
+  const res = await page.request.get(
+    `${MAILPIT_URL}/api/v1/search?query=${encodeURIComponent('subject:"Bill"')}&limit=1`,
+  );
   const id = ((await res.json()) as { messages: { ID: string }[] }).messages[0]?.ID;
   if (!id) throw new Error("no bill email in Mailpit");
   await width(page, 1366);

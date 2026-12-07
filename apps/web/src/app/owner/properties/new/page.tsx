@@ -45,15 +45,13 @@ export default async function AddPropertyPage() {
 
   return (
     <OwnerShell ctx={ctx} locale={locale}>
-      <PageHeader title={t(locale, "oc.addProperty.title")} sub={t(locale, "oc.addProperty.intro")} />
+      <PageHeader
+        title={t(locale, "oc.addProperty.title")}
+        sub={t(locale, "oc.addProperty.intro")}
+      />
       {refused ? (
         <Card title={t(locale, "oc.addProperty.limitTitle")}>
-          <PlanLimitRefusal
-            locale={locale}
-            code="plan_limit_properties"
-            counts={refused}
-            isOwner
-          />
+          <PlanLimitRefusal locale={locale} code="plan_limit_properties" counts={refused} isOwner />
         </Card>
       ) : cities.length === 0 ? (
         <Alert tone="error">{t(locale, "search.error")}</Alert>

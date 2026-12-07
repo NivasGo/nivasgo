@@ -3015,7 +3015,8 @@ export const te: Record<MessageKey, string> = {
   "error.complaint_assignee_invalid": "ఈ ప్రాపర్టీ బృందంలో ఒకరిని ఎంచుకోండి.",
   "oc.addProperty": "ప్రాపర్టీ జోడించండి",
   "oc.addProperty.title": "కొత్త ప్రాపర్టీ జోడించండి",
-  "oc.addProperty.intro": "రూమ్‌లు, ఆమోదించిన ఫోటో వచ్చే వరకు ఇది సెర్చ్‌లో కనిపించదు. తర్వాత దాని రూమ్‌లు, అద్దె జోడిస్తారు.",
+  "oc.addProperty.intro":
+    "రూమ్‌లు, ఆమోదించిన ఫోటో వచ్చే వరకు ఇది సెర్చ్‌లో కనిపించదు. తర్వాత దాని రూమ్‌లు, అద్దె జోడిస్తారు.",
   "oc.addProperty.submit": "ప్రాపర్టీ జోడించండి",
   "oc.addProperty.limitTitle": "మీ ప్లాన్‌లో మరో ప్రాపర్టీకి అవకాశం లేదు",
 };
