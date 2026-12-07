@@ -61,7 +61,7 @@ async function part(
   await page.goto(`${WEB_URL}${path}`);
   await settle(page);
   const el = target(page).first();
-  await el.scrollIntoViewIfNeeded();
+  await el.evaluate((e) => e.scrollIntoView({ block: "center" }));
   await page.waitForTimeout(300);
   const w = page.viewportSize()?.width ?? 0;
   await page.screenshot({ path: file(name, lang, w) });
@@ -117,19 +117,27 @@ test(`owner screens ${PHASE}`, async ({ browser }) => {
         "residents",
         lang,
       );
+      // Phones: the card of the first resident who owes (Remind there; before: WhatsApp).
+      if (w < 768)
+        await part(
+          page,
+          "/owner/residents",
+          (p) => p.locator("ul li").filter({ has: p.locator("dd.text-danger") }),
+          "residents-owing",
+          lang,
+        );
       // Today: the "hasn't paid" rows of Needs you now.
       if (lang === "en") await part(page, "/owner", unpaid, "today-unpaid", lang);
       else await part(page, "/owner", needs, "today-unpaid", lang);
       // Income & expenses: this month's figure, and Reports for this month and for last month.
-      await part(page, "/owner/book", (p) => p.getByText(/₹/), "income-expenses", lang);
-      if (PHASE === "after")
-        await part(
-          page,
-          "/owner/book",
-          (p) => p.getByTestId("book-month-profit"),
-          "income-expenses-month",
-          lang,
-        );
+      // The month's figure is the last tile of the first grid (before: "Profit · This month" with "-₹").
+      await part(
+        page,
+        "/owner/book",
+        (p) => p.locator("main div.grid").first().locator(":scope > div").last(),
+        "income-expenses",
+        lang,
+      );
       await shot(page, "/owner/book/reports", "reports-month", lang);
       await shot(page, "/owner/book/reports?period=last", "reports-last", lang);
     }
@@ -149,7 +157,7 @@ test(`owner screens ${PHASE}`, async ({ browser }) => {
     "",
     "Captured by packages/e2e/shots/owner-walk.shots.ts: Remind clicked on the local stack, the wa.me address the new",
     "tab was sent to, decoded. The phone number is a fictional seed number. The language is the resident's (chosen at",
-    "move-in).",
+    "move-in). The pay link's token is removed here: the link is the resident's credential to pay.",
     "",
   ];
   for (const [path, where] of [
@@ -167,7 +175,11 @@ test(`owner screens ${PHASE}`, async ({ browser }) => {
       ]);
       await tab.waitForURL(/wa\.me/, { timeout: 30_000 });
       const url = new URL(tab.url());
-      const text = url.searchParams.get("text") ?? "";
+      // The pay link's token is the resident's credential: it is not written into the repo.
+      const text = (url.searchParams.get("text") ?? "").replace(
+        /\/pay\/[\w-]{16,64}/g,
+        "/pay/<token, removed here>",
+      );
       lines.push(
         `## ${where} ${i + 1}`,
         "",
