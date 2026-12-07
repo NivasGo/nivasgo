@@ -1,5 +1,6 @@
 import { t } from "@nivasgo/i18n";
 import type { Metadata } from "next";
+import { logoutAction } from "@/app/login/actions";
 import { Authenticator } from "@/components/auth/Authenticator";
 import { ContactDetails } from "@/components/auth/ContactDetails";
 import { PasswordSettings } from "@/components/auth/PasswordSettings";
@@ -38,6 +39,15 @@ export default async function OwnerAccountPage() {
         />
         <PasswordSettings locale={locale} phone={user.phone} hasPassword={user.has_password} />
         {user.mfa.optional && <Authenticator locale={locale} enrolled={user.mfa.enrolled} />}
+        {/* Phones: the sidebar's Log out is hidden, and staff have no More screen (Srini, 2026-12-07). */}
+        <form action={logoutAction} className="md:hidden">
+          <button
+            type="submit"
+            className="min-h-12 w-full rounded-chip border border-line-input px-3 font-medium text-ink hover:bg-surface-subtle"
+          >
+            {t(locale, "logout")}
+          </button>
+        </form>
       </div>
     </OwnerShell>
   );

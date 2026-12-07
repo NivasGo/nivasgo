@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { t } from "@nivasgo/i18n";
 import { test, type Browser, type Locator, type Page } from "@playwright/test";
 import { ADMIN_URL, WEB_URL } from "../stack";
 import { en, loginWithOtp, useEnglish } from "../tests/helpers";
@@ -85,7 +86,7 @@ const TASKS: Task[] = [
     name: "Record rent",
     daily: true,
     steps: (page) => [shown(page.getByRole("link", { name: en("today.recordRent"), exact: true }))],
-    goal: (page) => page.locator("#record"),
+    goal: (page) => page.locator("#record").getByRole("heading").first(),
   },
   {
     name: "Add expense",
@@ -131,6 +132,18 @@ const TASKS: Task[] = [
 
 type Result = { taps: number; visible: boolean; note: string };
 
+// One owner login for both tests: a second code for the same number within a minute is refused.
+let ownerPage: Page | undefined;
+async function ownerLogin(browser: Browser): Promise<Page> {
+  if (ownerPage) return ownerPage;
+  const page = await person(browser);
+  await loginWithOtp(page, WEB_URL, OWNER);
+  await page.waitForURL(/\/owner/);
+  await chooseProperty(page);
+  ownerPage = page;
+  return page;
+}
+
 async function run(page: Page, task: Task, phone: boolean): Promise<Result> {
   await page.goto(`${WEB_URL}/owner`);
   await settle(page);
@@ -161,10 +174,7 @@ async function run(page: Page, task: Task, phone: boolean): Promise<Result> {
 }
 
 test("owner navigation check: taps from Today at 390, 768 and 1366", async ({ browser }) => {
-  const page = await person(browser);
-  await loginWithOtp(page, WEB_URL, OWNER);
-  await page.waitForURL(/\/owner/);
-  await chooseProperty(page);
+  const page = await ownerLogin(browser);
   // Tablets start with the sidebar closed to icons (the default for a new browser).
   await page.context().clearCookies({ name: "nivasgo-owner-nav" });
 
@@ -228,10 +238,7 @@ async function language(page: Page, lang: "en" | "te"): Promise<void> {
 }
 
 test("nav screenshots: owner (English and Telugu), warden, staff, admin", async ({ browser }) => {
-  const owner = await person(browser);
-  await loginWithOtp(owner, WEB_URL, OWNER);
-  await owner.waitForURL(/\/owner/);
-  await chooseProperty(owner);
+  const owner = await ownerLogin(browser);
   for (const lang of ["en", "te"] as const) {
     await language(owner, lang);
     await owner.context().clearCookies({ name: "nivasgo-owner-nav" });
@@ -290,7 +297,7 @@ test("nav screenshots: owner (English and Telugu), warden, staff, admin", async 
     await admin.setViewportSize(SIZES[0]);
     await admin.goto(`${ADMIN_URL}/dashboard`);
     await shot(admin, `admin-${lang}`);
-    await admin.getByRole("button", { name: en("header.menu") }).click();
+    await admin.getByRole("button", { name: t(lang, "header.menu") }).click();
     await shot(admin, `admin-menu-${lang}`);
     await admin.setViewportSize(SIZES[1]);
     await admin.goto(`${ADMIN_URL}/dashboard`);

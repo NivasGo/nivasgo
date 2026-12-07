@@ -64,14 +64,6 @@ export async function OwnerShell({
         initialOpen={open}
         showLabels={t(locale, "oc.nav.showLabels")}
         hideLabels={t(locale, "oc.nav.hideLabels")}
-        top={
-          <Link
-            href="/"
-            className="flex min-h-11 items-center gap-2 text-ink no-underline hover:text-ink"
-          >
-            <Logo height={24} />
-          </Link>
-        }
         bottom={
           <form action={logoutAction}>
             <button
@@ -84,7 +76,11 @@ export async function OwnerShell({
         }
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex min-h-14 items-center justify-between gap-2 border-b border-line bg-surface px-3 md:px-8">
+        <header className="sticky top-0 z-20 flex min-h-14 items-center gap-2 md:gap-6 border-b border-line bg-surface px-3 md:px-8">
+          {/* From 768 the logo leads the header (the sidebar keeps its height for the menu). */}
+          <Link href="/" className="hidden min-h-11 shrink-0 items-center md:flex">
+            <Logo height={24} />
+          </Link>
           {ctx.properties.length > 0 ? (
             <PropertySwitcher
               properties={ctx.properties.map((p) => ({
@@ -100,13 +96,13 @@ export async function OwnerShell({
               <Logo height={24} />
             </Link>
           )}
-          <span className="flex shrink-0 items-center">
+          <span className="ms-auto flex shrink-0 items-center">
             <LanguageMenu current={locale} label={t(locale, "language.switch")} />
           </span>
         </header>
         <main
           id="main"
-          className="mx-auto flex w-full min-w-0 max-w-[75rem] flex-1 flex-col gap-5 p-5 pb-28 md:p-8"
+          className="mx-auto flex w-full min-w-0 max-w-[75rem] flex-1 flex-col gap-5 p-5 pb-28 md:p-8 [&_[id]]:scroll-mt-20"
         >
           {children}
         </main>

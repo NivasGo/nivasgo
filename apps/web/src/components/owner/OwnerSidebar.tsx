@@ -30,7 +30,6 @@ export function OwnerSidebar({
   initialOpen,
   showLabels,
   hideLabels,
-  top,
   bottom,
 }: {
   label: string;
@@ -38,7 +37,6 @@ export function OwnerSidebar({
   initialOpen: boolean;
   showLabels: string;
   hideLabels: string;
-  top: ReactNode;
   bottom: ReactNode;
 }) {
   const [open, setOpen] = useState(initialOpen);
@@ -53,13 +51,10 @@ export function OwnerSidebar({
     <nav
       aria-label={label}
       data-open={open}
-      className={`sticky top-0 hidden h-dvh shrink-0 flex-col gap-3 overflow-y-auto border-r border-line bg-surface py-4 text-ink md:flex ${
+      className={`sticky top-0 hidden h-dvh shrink-0 flex-col gap-2 overflow-y-auto border-r border-line bg-surface py-3 text-ink md:flex ${
         open ? "w-64 px-3" : "w-18 px-2 xl:w-64 xl:px-3"
       }`}
     >
-      <div className={`flex items-center gap-2 ${open ? "" : "justify-center xl:justify-start"}`}>
-        {top}
-      </div>
       <button
         type="button"
         onClick={toggle}
@@ -73,7 +68,7 @@ export function OwnerSidebar({
         <span className={open ? "" : "sr-only"}>{open ? hideLabels : showLabels}</span>
       </button>
       {groups.map((g) => (
-        <div key={g.id} className="flex flex-col gap-1">
+        <div key={g.id} className="flex flex-col gap-1 xl:gap-0">
           <p
             id={`nav-group-${g.id}`}
             className={`px-3 pt-1 text-label font-semibold text-ink-muted ${
@@ -83,14 +78,14 @@ export function OwnerSidebar({
             {g.label}
           </p>
           {!open && <hr aria-hidden className="mx-2 border-line xl:hidden" />}
-          <ul aria-labelledby={`nav-group-${g.id}`} className="flex flex-col gap-1">
+          <ul aria-labelledby={`nav-group-${g.id}`} className="flex flex-col gap-1 xl:gap-0">
             {g.items.map((n) => (
               <li key={n.id}>
                 <Link
                   href={n.href}
                   title={n.label}
                   aria-current={n.current ? "page" : undefined}
-                  className={`relative flex min-h-11 items-center gap-3 rounded-control border-l-[3px] py-1 text-small no-underline ${
+                  className={`relative flex min-h-11 items-center gap-3 rounded-control border-l-[3px] py-1 text-small no-underline xl:min-h-9 ${
                     open ? "px-3" : "justify-center px-0 xl:justify-start xl:px-3"
                   } ${
                     n.current
