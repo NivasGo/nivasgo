@@ -3134,6 +3134,23 @@ export const en = {
   "oc.nav.money": "Money",
   // Phone bottom bar: a shorter Telugu word so it fits one line at 360px.
   "oc.tab.residents": "Residents",
+  // Owner experience pass (Srini, 2026-12-07): Requests badge, Residents search and card actions, Money's
+  // "So far this month", Staff & logins.
+  "oc.nav.staffLogins": "Staff & logins",
+  "staff.logins": "Logins",
+  "staff.loginsHelp":
+    "Who may open this console: wardens and staff log in with their own mobile number.",
+  "oc.badge.waiting": "{count} waiting",
+  "oc.res.search": "Search by name, room or phone",
+  "oc.res.noMatch": "No resident matches your search.",
+  "oc.res.call": "Call",
+  "oc.res.whatsapp": "WhatsApp",
+  "oc.res.actions": "Actions",
+  "money.soFar": "So far this month",
+  "money.spentMore": "Spent more than received so far",
+  "money.why.salaries": "salaries were paid on {date}",
+  "money.why.pendingRent": "{amount} rent still to collect",
+  "app.owner.opensWeb": "Opens the web console.",
   "oc.nav.more": "More",
   "oc.group.daily": "Daily",
   "oc.group.money": "Money",

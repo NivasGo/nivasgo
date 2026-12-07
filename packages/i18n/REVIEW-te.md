@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2886 to review
+## UI strings (packages/i18n/src/te.ts): 2900 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2858,6 +2858,20 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.complaint_assignee_invalid` | Choose someone on this property's team. | ఈ ప్రాపర్టీ బృందంలో ఒకరిని ఎంచుకోండి. | |
 | `oc.nav.money` | Money | డబ్బు | |
 | `oc.tab.residents` | Residents | నివాసులు | |
+| `oc.nav.staffLogins` | Staff & logins | సిబ్బంది & లాగిన్‌లు | |
+| `staff.logins` | Logins | లాగిన్‌లు | |
+| `staff.loginsHelp` | Who may open this console: wardens and staff log in with their own mobile number. | ఈ కన్సోల్‌ను ఎవరు తెరవవచ్చు: వార్డెన్‌లు, సిబ్బంది తమ సొంత మొబైల్ నంబర్‌తో లాగిన్ అవుతారు. | |
+| `oc.badge.waiting` | {count} waiting | {count} వేచి ఉన్నాయి | |
+| `oc.res.search` | Search by name, room or phone | పేరు, గది లేదా ఫోన్‌తో వెతకండి | |
+| `oc.res.noMatch` | No resident matches your search. | మీరు వెతికిన దానికి సరిపోయే నివాసి లేరు. | |
+| `oc.res.call` | Call | కాల్ | |
+| `oc.res.whatsapp` | WhatsApp | WhatsApp | |
+| `oc.res.actions` | Actions | చర్యలు | |
+| `money.soFar` | So far this month | ఈ నెల ఇప్పటివరకు | |
+| `money.spentMore` | Spent more than received so far | ఇప్పటివరకు వచ్చిన దానికంటే ఖర్చు ఎక్కువ | |
+| `money.why.salaries` | salaries were paid on {date} | {date}న జీతాలు చెల్లించారు | |
+| `money.why.pendingRent` | {amount} rent still to collect | ఇంకా {amount} అద్దె రావాలి | |
+| `app.owner.opensWeb` | Opens the web console. | వెబ్ కన్సోల్‌లో తెరుచుకుంటుంది. | |
 | `oc.nav.more` | More | మరిన్ని | |
 | `oc.group.daily` | Daily | రోజువారీ | |
 | `oc.group.money` | Money | డబ్బు | |

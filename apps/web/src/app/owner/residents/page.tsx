@@ -1,28 +1,20 @@
-import { listResidents, residentDetail } from "@nivasgo/api-client";
-import { formatDayMonth, formatPaise, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { listResidents, requestsWaiting, residentDetail } from "@nivasgo/api-client";
+import { t } from "@nivasgo/i18n";
 import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { OwnerShell } from "@/components/owner/OwnerShell";
+import { Icon } from "@/components/icons";
+import { ResidentList } from "@/components/owner/ResidentList";
 import { ResidentPanel } from "@/components/owner/ResidentPanel";
-import { Alert, Card, PageHeader, btn, StatusPill, EmptyState } from "@/components/owner/ui";
+import { Alert, Card, PageHeader, btn, EmptyState } from "@/components/owner/ui";
 import { getLocale } from "@/lib/locale";
 import { ownerContext } from "@/lib/owner";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   return { title: t(locale, "oc.nav.residents"), robots: { index: false, follow: false } };
-}
-
-function PolicePill({ locale, status }: { locale: Locale; status: string }) {
-  return (
-    <StatusPill
-      tone={status === "rejected" ? "issue" : status === "submitted" ? "pending" : "neutral"}
-    >
-      {t(locale, `police.${status}` as MessageKey)}
-    </StatusPill>
-  );
 }
 
 export default async function ResidentsPage({
@@ -37,14 +29,21 @@ export default async function ResidentsPage({
   const state = s === "past" ? "past" : "current";
   const p = ctx.property;
   const client = await sessionClient(WEB_SESSION);
-  const [{ data }, detail] = p
+  // Up to 100 a page (the API's most): the search filters what is loaded, in the browser (ResidentList).
+  const [{ data }, detail, waiting] = p
     ? await Promise.all([
-        listResidents({ client, path: { property_id: p.id }, query: { state, cursor, limit: 50 } }),
+        listResidents({
+          client,
+          path: { property_id: p.id },
+          query: { state, cursor, limit: 100 },
+        }),
         stay && /^[0-9a-f-]{36}$/i.test(stay)
           ? residentDetail({ client, path: { stay_id: stay } })
           : Promise.resolve({ data: undefined }),
+        requestsWaiting({ client, query: { property_id: p.id } }),
       ])
-    : [{ data: undefined }, { data: undefined }];
+    : [{ data: undefined }, { data: undefined }, { data: undefined }];
+  const waitingCount = waiting.data?.waiting ?? 0;
   const exportHref = (kind: string, language = "en") =>
     `/owner/exports/${kind}?property=${p?.id}&language=${language}`;
 
@@ -59,6 +58,32 @@ export default async function ResidentsPage({
           </Link>
         }
       />
+      {/* Phones: Requests first inside Residents (the tab holds them), then the bed map (Srini, 2026-12-07). From
+          768 the sidebar's Residents group has the same order. */}
+      <ul className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface md:hidden">
+        {(
+          [
+            ["/owner/requests", "inbox", "owner.requestsTitle", waitingCount],
+            ["/owner/beds", "pg", "oc.nav.beds", 0],
+          ] as const
+        ).map(([href, icon, label, count]) => (
+          <li key={href}>
+            <Link
+              href={href}
+              className="flex min-h-12 items-center gap-3 px-3 py-2 text-ink no-underline hover:bg-surface-subtle"
+            >
+              <Icon name={icon} className="shrink-0 text-ink-muted" />
+              <span className="min-w-0 flex-1 break-words">{t(locale, label)}</span>
+              {count > 0 && (
+                <span className="rounded-chip bg-accent px-2 text-label font-semibold text-ink">
+                  {t(locale, "oc.badge.waiting", { count })}
+                </span>
+              )}
+              <Icon name="chevron-right" size={18} className="shrink-0 text-ink-muted" />
+            </Link>
+          </li>
+        ))}
+      </ul>
       <nav aria-label={t(locale, "oc.nav.residents")} className="flex gap-2">
         {(["current", "past"] as const).map((x) => (
           <Link
@@ -89,114 +114,7 @@ export default async function ResidentsPage({
               }
             />
           ) : (
-            <>
-              {/* Phones: one card per resident, so Pending rent is never cut off (table from md up). */}
-              <ul className="flex flex-col gap-2 md:hidden">
-                {data.items.map((r) => (
-                  <li
-                    key={r.stay_id}
-                    className={`flex flex-col gap-2 rounded-card border border-line p-3 ${
-                      r.stay_id === stay ? "bg-surface-subtle" : "bg-surface"
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <Link
-                        href={`/owner/residents?state=${state}&stay=${r.stay_id}`}
-                        className="flex min-h-11 min-w-0 items-center break-words font-semibold"
-                      >
-                        {r.full_name}
-                      </Link>
-                      <span className="shrink-0 pt-2.5 text-small text-ink-muted">
-                        {t(locale, "oc.room", { label: `${r.room_label} ${r.bed_label}` })}
-                      </span>
-                    </div>
-                    <dl className="grid grid-cols-3 gap-2 text-small">
-                      <div className="flex flex-col">
-                        <dt className="text-ink-muted">{t(locale, "oc.col.rent")}</dt>
-                        <dd className="tabular-nums">{formatPaise(r.rent_paise)}</dd>
-                      </div>
-                      <div className="flex flex-col">
-                        <dt className="text-ink-muted">{t(locale, "pendingRent")}</dt>
-                        <dd
-                          className={`tabular-nums ${r.pending_rent_paise > 0 ? "font-semibold text-danger" : ""}`}
-                        >
-                          {formatPaise(Math.max(0, r.pending_rent_paise))}
-                        </dd>
-                      </div>
-                      <div className="flex flex-col">
-                        <dt className="text-ink-muted">{t(locale, "oc.col.deposit")}</dt>
-                        <dd className="tabular-nums">{formatPaise(r.deposit_held_paise)}</dd>
-                      </div>
-                    </dl>
-                    <div className="flex flex-wrap items-center gap-2 text-small text-ink-muted">
-                      <span>
-                        {t(locale, "moveIn")} {formatDayMonth(r.move_in_date)}
-                        {r.move_out_date
-                          ? ` · ${t(locale, "oc.set.movedOut", { date: formatDayMonth(r.move_out_date) })}`
-                          : ""}
-                      </span>
-                      <PolicePill locale={locale} status={r.police_verification} />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <div className="hidden overflow-x-auto rounded-card border border-line bg-surface md:block">
-                <table className="data-table min-w-[38rem]">
-                  <thead>
-                    <tr className="bg-surface-subtle text-left text-small text-ink-muted">
-                      {(
-                        [
-                          "oc.col.roomBed",
-                          "oc.col.name",
-                          "oc.col.rent",
-                          "pendingRent",
-                          "oc.col.deposit",
-                          "moveIn",
-                          "oc.col.police",
-                        ] as MessageKey[]
-                      ).map((k) => (
-                        <th
-                          key={k}
-                          scope="col"
-                          className={
-                            ["oc.col.rent", "pendingRent", "oc.col.deposit"].includes(k)
-                              ? "num"
-                              : ""
-                          }
-                        >
-                          {t(locale, k)}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.items.map((r) => (
-                      <tr key={r.stay_id} className={r.stay_id === stay ? "bg-surface-subtle" : ""}>
-                        <td>
-                          {r.room_label} {r.bed_label}
-                        </td>
-                        <td>
-                          <Link href={`/owner/residents?state=${state}&stay=${r.stay_id}`}>
-                            {r.full_name}
-                          </Link>
-                        </td>
-                        <td className="num">{formatPaise(r.rent_paise)}</td>
-                        <td
-                          className={`num ${r.pending_rent_paise > 0 ? "font-semibold text-danger" : ""}`}
-                        >
-                          {formatPaise(Math.max(0, r.pending_rent_paise))}
-                        </td>
-                        <td className="num">{formatPaise(r.deposit_held_paise)}</td>
-                        <td>{formatDayMonth(r.move_in_date)}</td>
-                        <td>
-                          <PolicePill locale={locale} status={r.police_verification} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </>
+            <ResidentList locale={locale} rows={data.items} state={state} selected={stay} />
           )}
           {data?.next_cursor && (
             <Link

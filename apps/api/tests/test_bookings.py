@@ -430,3 +430,29 @@ def test_booking_takes_the_rent_shown_and_holds_a_bed_at_that_rent(client, db, w
     assert r.status_code == 201 and r.json()["rent_paise"] == 700000
     beds = client.get(f"/v1/owner/bookings/{r.json()['id']}/beds", headers=h).json()
     assert beds and {x["room_label"] for x in beds} == {"103"}
+
+
+def test_requests_waiting_counts_only_the_operators_own_requests(client, db, world, pg):
+    """The menu badge: visit and booking requests waiting for the owner, operator-scoped, no personal data."""
+    h = world["owner"]["h"]
+    waiting = lambda hh, **q: client.get("/v1/owner/requests/waiting", headers=hh, params=q)  # noqa: E731
+    assert waiting(h).json() == {"waiting": 0}
+    b = client.post("/v1/bookings", headers=pg["tenant"]["h"], json=booking_body(pg)).json()
+    v = client.post("/v1/visits", headers=pg["tenant"]["h"],
+                    json={"property_id": pg["id"], "slot_at": slots(client, pg)[0]}).json()
+    r = waiting(h, property_id=pg["id"])
+    assert r.status_code == 200 and r.json() == {"waiting": 2}
+    assert "Priya" not in r.text
+    assert waiting(h).json() == {"waiting": 2}
+    # Answered: no longer waiting for the owner.
+    client.post(f"/v1/owner/visits/{v['id']}/confirm", headers=h)
+    assert waiting(h).json() == {"waiting": 1}
+    client.post(f"/v1/owner/bookings/{b['id']}/decline", headers=h, json={"reason": "No bed for those dates"})
+    assert waiting(h).json() == {"waiting": 0}
+    # Another operator counts none of them, even naming this property; staff and tenants may not ask.
+    client.post("/v1/bookings", headers=pg["tenant"]["h"], json=booking_body(pg))
+    assert waiting(world["other_owner"]["h"], property_id=pg["id"]).json() == {"waiting": 0}
+    assert waiting(world["other_owner"]["h"]).json() == {"waiting": 0}
+    assert waiting(world["staff"]["h"]).status_code == 403
+    assert waiting(pg["tenant"]["h"]).status_code == 403
+    assert client.get("/v1/owner/requests/waiting").status_code == 401

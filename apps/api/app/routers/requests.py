@@ -428,6 +428,29 @@ def owner_requests(
     return result | {"hold_hours": settings.booking_hold_hours}
 
 
+class RequestsWaiting(BaseModel):
+    waiting: int = Field(description="Visit and booking requests waiting for the owner's answer (status requested)")
+
+
+@router.get("/owner/requests/waiting", response_model=RequestsWaiting)
+def requests_waiting(
+    property_id: UUID | None = None,
+    user: CurrentUser = Depends(require("bookings.manage")),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
+):
+    """How many requests wait for an answer (the menu's badge): a count only, no personal data, so not audited.
+    Only the caller's operator(s); another operator's property counts 0."""
+    n = conn.execute(
+        """SELECT (SELECT count(*) FROM visits v JOIN properties p ON p.id = v.property_id
+                   WHERE p.operator_id = ANY(%(ops)s) AND v.status = 'requested'
+                     AND (%(pid)s::uuid IS NULL OR v.property_id = %(pid)s))
+                + (SELECT count(*) FROM bookings b JOIN properties p ON p.id = b.property_id
+                   WHERE p.operator_id = ANY(%(ops)s) AND b.status = 'requested'
+                     AND (%(pid)s::uuid IS NULL OR b.property_id = %(pid)s)) AS n""",
+        {"ops": list(user.operator_ids), "pid": property_id}).fetchone()["n"]
+    return {"waiting": int(n)}
+
+
 def _owner_one(conn, user: CurrentUser, kind: str, rid: UUID) -> dict:
     row = conn.execute(_OWNER_ROWS + "WHERE kind = %(k)s AND id = %(id)s",
                        {"ops": list(user.operator_ids), "k": kind, "id": rid}).fetchone()

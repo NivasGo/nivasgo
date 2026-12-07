@@ -1983,6 +1983,18 @@ export type BookSummary = {
      * Bills Open Paise
      */
     bills_open_paise: number;
+    /**
+     * Month Salaries Paise
+     *
+     * Salaries paid this month (category salaries, entries that stand); part of month out
+     */
+    month_salaries_paise?: number;
+    /**
+     * Month Salaries Paid On
+     *
+     * The last IST day this month a salary was paid; null when none was
+     */
+    month_salaries_paid_on?: string | null;
 };
 
 /**
@@ -8561,6 +8573,18 @@ export type RequestResidents = {
      * Read-only, logged, for the stated purpose only
      */
     notice: string;
+};
+
+/**
+ * RequestsWaiting
+ */
+export type RequestsWaiting = {
+    /**
+     * Waiting
+     *
+     * Visit and booking requests waiting for the owner's answer (status requested)
+     */
+    waiting: number;
 };
 
 /**
@@ -16875,6 +16899,68 @@ export type OwnerRequestsResponses = {
 };
 
 export type OwnerRequestsResponse = OwnerRequestsResponses[keyof OwnerRequestsResponses];
+
+export type RequestsWaitingData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Property Id
+         */
+        property_id?: string | null;
+    };
+    url: '/v1/owner/requests/waiting';
+};
+
+export type RequestsWaitingErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RequestsWaitingError = RequestsWaitingErrors[keyof RequestsWaitingErrors];
+
+export type RequestsWaitingResponses = {
+    /**
+     * Successful Response
+     */
+    200: RequestsWaiting;
+};
+
+export type RequestsWaitingResponse = RequestsWaitingResponses[keyof RequestsWaitingResponses];
 
 export type BookingCandidateBedsData = {
     body?: never;

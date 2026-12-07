@@ -1,4 +1,6 @@
+import { requestsWaiting } from "@nivasgo/api-client";
 import { t, type Locale } from "@nivasgo/i18n";
+import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -16,9 +18,9 @@ export type { OwnerSection } from "@/components/owner/nav";
 /**
  * Owner console chrome (Srini, 2026-12-07; docs/design/README.md "Owner console navigation"):
  * - from 768px a grouped sidebar (Daily, Money, Residents, Property, Team & account), icons only on tablets until
- *   opened, always open from 1280;
+ *   opened, always open from 1280; rows 40px, the sidebar scrolls when they don't fit;
  * - below 768px a bottom bar (Today · Money · Residents · Tasks · More; staff: Bed map · Tasks · Complaints ·
- *   Account), More opening the full grouped menu;
+ *   Account), More opening the full grouped menu; the Residents tab and Requests carry the waiting requests;
  * - at every size a slim header with the property switcher (name and chevron) and the language.
  */
 export async function OwnerShell({
@@ -30,12 +32,24 @@ export async function OwnerShell({
 }: {
   ctx: OwnerContext;
   locale: Locale;
-  /** None for pages outside the menu (Add property, from the property switcher). */
+  /** None for pages outside the menu. */
   active?: OwnerSection;
   badge?: Partial<Record<OwnerSection, number>>;
   children: ReactNode;
 }) {
   const who = { isOwner: ctx.isOwner, canManage: ctx.canManage };
+  // Requests waiting for an answer, on Requests (sidebar, More) and the Residents tab (Srini, 2026-12-07). Owners
+  // and wardens only: staff can't open Requests, so they get no count at all (not a 0). A failed count shows none.
+  const waiting =
+    ctx.canManage && ctx.property
+      ? ((
+          await requestsWaiting({
+            client: await sessionClient(WEB_SESSION),
+            query: { property_id: ctx.property.id },
+          }).catch(() => ({ data: undefined }))
+        ).data?.waiting ?? badge?.requests)
+      : undefined;
+  const badges = { ...badge, requests: waiting };
   const groups = navGroupsFor(who).map((g) => ({
     id: g.id,
     label: t(locale, g.label),
@@ -44,7 +58,7 @@ export async function OwnerShell({
       href: n.href,
       label: t(locale, n.label),
       icon: n.icon,
-      badge: badge?.[n.id],
+      badge: badges[n.id],
       current: active === n.id,
     })),
   }));
@@ -127,7 +141,21 @@ export async function OwnerShell({
                   n.current ? "font-semibold text-ink" : "text-ink-muted hover:text-ink"
                 }`}
               >
-                <Icon name={n.icon} size={22} className="shrink-0" />
+                <span className="relative">
+                  <Icon name={n.icon} size={22} className="shrink-0" />
+                  {n.id === "residents" && waiting ? (
+                    <span
+                      data-testid="residents-badge"
+                      className="absolute -top-2 left-4 rounded-chip bg-accent px-1.5 text-label font-semibold text-ink"
+                    >
+                      {waiting}
+                      <span className="sr-only">
+                        {" "}
+                        · {t(locale, "oc.badge.waiting", { count: waiting })}
+                      </span>
+                    </span>
+                  ) : null}
+                </span>
                 <span className="max-w-full">{t(locale, n.label)}</span>
                 {n.current && <span aria-hidden className="h-0.5 w-6 rounded-chip bg-ink" />}
               </Link>

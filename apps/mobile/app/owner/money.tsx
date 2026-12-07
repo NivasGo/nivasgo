@@ -1,5 +1,5 @@
-import { bookSummary, type BookSummary } from "@nivasgo/api-client";
-import { errorMessage, formatPaise } from "@nivasgo/i18n";
+import { bookSummary, pendingRent, type BookSummary } from "@nivasgo/api-client";
+import { errorMessage, formatPaise, monthBehindText } from "@nivasgo/i18n";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { View } from "react-native";
@@ -11,7 +11,7 @@ import { useSession } from "@/session";
 import { Button, StateView, Txt } from "@/ui";
 
 /**
- * Money (the second owner tab; Srini, 2026-12-07): this month's profit first, Record rent and Add expense, then
+ * Money (the second owner tab; Srini, 2026-12-07): "So far this month" first, Record rent and Add expense, then
  * Pending rent, Income & expenses and expense claims. Figures come from the API (book summary), never summed here.
  */
 export default function OwnerMoney() {
@@ -19,6 +19,7 @@ export default function OwnerMoney() {
   const { withAuth } = useSession();
   const { property, role } = useOwner();
   const [sum, setSum] = useState<BookSummary | null>(null);
+  const [pending, setPending] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(() => {
@@ -31,6 +32,10 @@ export default function OwnerMoney() {
         } else setError((r?.error as { code?: string } | undefined)?.code ?? "network_error");
       },
     );
+    // Pending rent for the "So far this month" reasons: the API's total, never summed here.
+    void withAuth((client) =>
+      pendingRent({ client, query: { limit: 1, property_id: property.id } }),
+    ).then((r) => setPending(r?.data ? r.data.total_paise : null));
   }, [property, withAuth]);
   useFocusEffect(load);
 
@@ -59,11 +64,21 @@ export default function OwnerMoney() {
       {sum && (
         <View style={s.card} testID="money-profit">
           <Txt size="small" tone="muted">
-            {tr("book.profit")} · {tr("book.thisMonth")}
+            {tr("money.soFar")}
           </Txt>
-          <Txt size="h3" weight="bold">
-            {formatPaise(sum.month_totals.profit_paise)}
+          {/* Behind: the amount in red with a plain sentence and its reasons, never "-₹" (Srini, 2026-12-07). */}
+          <Txt size="h3" weight="bold" tone={sum.month_totals.profit_paise < 0 ? "danger" : "ink"}>
+            {formatPaise(Math.abs(sum.month_totals.profit_paise))}
           </Txt>
+          {sum.month_totals.profit_paise < 0 && (
+            <Txt weight="medium" tone="danger" testID="money-behind">
+              {monthBehindText(locale, {
+                profitPaise: sum.month_totals.profit_paise,
+                salariesPaidOn: sum.month_salaries_paid_on,
+                pendingRentPaise: pending,
+              }) ?? ""}
+            </Txt>
+          )}
           <Txt size="small" tone="muted">
             {tr("book.received")} {formatPaise(sum.month_totals.in_paise)} · {tr("book.spent")}{" "}
             {formatPaise(sum.month_totals.out_paise)}

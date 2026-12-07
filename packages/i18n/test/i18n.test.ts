@@ -8,6 +8,7 @@ import {
   formatTime,
   hi,
   locales,
+  monthBehindText,
   t,
   taskReason,
   taskTitle,
@@ -209,5 +210,30 @@ describe("tasks", () => {
       taskReason("en", "licence_expiring", { doc_type: "fire_noc", expires_on: "2026-12-01" }, now),
     ).toBe("Fire NOC expired on 1 Dec.");
     expect(taskReason("en", null, {})).toBe("");
+  });
+});
+
+describe("monthBehindText (Money's So far this month)", () => {
+  const now = new Date("2026-12-07T10:00:00+05:30");
+  it("says why in plain words, never a minus sign", () => {
+    const text = monthBehindText(
+      "en",
+      { profitPaise: -450000, salariesPaidOn: "2026-12-01", pendingRentPaise: 1600000 },
+      now,
+    );
+    expect(text).toBe(
+      "Spent more than received so far: salaries were paid on 1 Dec, ₹16,000 rent still to collect",
+    );
+    expect(text).not.toMatch(/-₹|−/);
+    expect(monthBehindText("te", { profitPaise: -1, pendingRentPaise: 1600000 }, now)).toContain(
+      "₹16,000",
+    );
+  });
+  it("gives only the reasons the figures show, and nothing when the month is not behind", () => {
+    expect(monthBehindText("en", { profitPaise: -100, pendingRentPaise: 0 }, now)).toBe(
+      "Spent more than received so far",
+    );
+    expect(monthBehindText("en", { profitPaise: 0, salariesPaidOn: "2026-12-01" }, now)).toBeNull();
+    expect(monthBehindText("en", { profitPaise: 5000 }, now)).toBeNull();
   });
 });

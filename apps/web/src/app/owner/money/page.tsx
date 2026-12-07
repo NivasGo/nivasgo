@@ -1,5 +1,5 @@
 import { bookSummary, ownerToday } from "@nivasgo/api-client";
-import { formatPaise, t } from "@nivasgo/i18n";
+import { formatPaise, monthBehindText, t } from "@nivasgo/i18n";
 import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Money (the phone bottom bar's second tab; Srini, 2026-12-07): this month's profit and Pending rent first, Record
+ * Money (the phone bottom bar's second tab; Srini, 2026-12-07): "So far this month" and Pending rent first, Record
  * rent and Add expense, then Payments, Income & expenses and Reports (owners). Figures come from the same API as
  * Income & expenses and Today; nothing is computed here.
  */
@@ -57,14 +57,32 @@ export default async function OwnerMoneyPage() {
         <Alert tone="error">{t(locale, "search.error")}</Alert>
       ) : s ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Kpi
-            label={`${t(locale, "book.profit")} · ${t(locale, "book.thisMonth")}`}
-            value={<span className="tabular-nums">{formatPaise(s.month_totals.profit_paise)}</span>}
-            detail={`${t(locale, "book.received")} ${formatPaise(s.month_totals.in_paise)} · ${t(
-              locale,
-              "book.spent",
-            )} ${formatPaise(s.month_totals.out_paise)}`}
-          />
+          {/* "So far this month" (Srini, 2026-12-07): behind shows in red as an amount with a plain sentence and
+              its reasons from the figures, never "-₹". */}
+          <div
+            data-testid="money-so-far"
+            className="flex flex-col gap-1 rounded-card border border-line bg-surface p-4"
+          >
+            <span className="text-small text-ink-muted">{t(locale, "money.soFar")}</span>
+            <b
+              className={`type-h3 tabular-nums ${s.month_totals.profit_paise < 0 ? "text-danger" : ""}`}
+            >
+              {formatPaise(Math.abs(s.month_totals.profit_paise))}
+            </b>
+            {s.month_totals.profit_paise < 0 && (
+              <span className="font-medium text-danger">
+                {monthBehindText(locale, {
+                  profitPaise: s.month_totals.profit_paise,
+                  salariesPaidOn: s.month_salaries_paid_on,
+                  pendingRentPaise: rent?.pending_rent_paise,
+                })}
+              </span>
+            )}
+            <span className="text-small text-ink-muted">
+              {t(locale, "book.received")} {formatPaise(s.month_totals.in_paise)} ·{" "}
+              {t(locale, "book.spent")} {formatPaise(s.month_totals.out_paise)}
+            </span>
+          </div>
           {rent && (
             <Kpi
               label={t(locale, "oc.kpi.pending")}

@@ -12,9 +12,9 @@ import { en, loginWithOtp, useEnglish } from "../tests/helpers";
 // every tap target and the goal were on screen without scrolling, and write the table to
 // docs/qa/<QA_DIR>/NAV-CHECK.md. Fails if a daily task takes more than 2 taps. The second test takes the nav
 // screenshots (English and Telugu; owner, warden, staff, admin).
-//   $env:QA_DIR = "2026-12-07-nav"; pnpm --filter @nivasgo/e2e exec playwright test -c playwright.shots.config.ts nav-check.shots.ts
+//   $env:QA_DIR = "2026-12-07-owner-pass"; pnpm --filter @nivasgo/e2e exec playwright test -c playwright.shots.config.ts nav-check.shots.ts
 
-const QA_DIR = process.env.QA_DIR ?? "2026-12-07-nav";
+const QA_DIR = process.env.QA_DIR ?? "2026-12-07-owner-pass";
 const outDir = fileURLToPath(new URL(`../../../docs/qa/${QA_DIR}/`, import.meta.url));
 const PREFIX = process.env.QA_PREFIX ?? "local-fresh-";
 const OWNER = "+919000010001"; // Ramesh K., Sri Sai Hostels: runs Ashoka Men's PG (seed)
@@ -101,8 +101,13 @@ const TASKS: Task[] = [
     steps: (page, phone) => [
       shown(menu(page).getByRole("link", { name: en(phone ? "oc.nav.money" : "oc.nav.book") })),
     ],
+    // Phones: Money's "So far this month"; from 768: Income & expenses' "Profit · This month".
     goal: (page) =>
-      shown(page.getByText(`${en("book.profit")} · ${en("book.thisMonth")}`, { exact: true })),
+      shown(
+        page
+          .getByText(en("money.soFar"), { exact: true })
+          .or(page.getByText(`${en("book.profit")} · ${en("book.thisMonth")}`, { exact: true })),
+      ),
   },
   {
     name: 'Find resident "Mahesh"',
@@ -115,7 +120,9 @@ const TASKS: Task[] = [
     daily: false,
     steps: (page, phone) => [
       ...(phone ? [shown(menu(page).getByRole("link", { name: en("oc.nav.more") }))] : []),
-      shown((phone ? more(page) : menu(page)).getByRole("link", { name: en("oc.nav.staff") })),
+      shown(
+        (phone ? more(page) : menu(page)).getByRole("link", { name: en("oc.nav.staffLogins") }),
+      ),
       shown(page.locator("main").getByRole("link", { name: /\bRamu\b/ })),
     ],
     goal: (page) => page.getByRole("heading", { name: en("staff.pay.title") }),

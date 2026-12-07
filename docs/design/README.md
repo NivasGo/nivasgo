@@ -186,19 +186,27 @@ The UI fits the screen it is opened on. Everything below is a token in `tokens.j
 The owner console never turns its menu into a top bar or a sideways-scrolling tab row at any width.
 
 - **Owner, phones (below 768px), web and app:** a bottom bar, icon over name, 44px+ targets:
-  **Today · Money · Residents · Tasks · More**. Money opens a hub: this month's profit and Pending rent, Record
-  rent and Add expense, then Payments, Income & expenses and Reports. More is a full-screen menu with every
-  section in the groups below, then Log out. Staff get **Bed map · Tasks · Complaints · Account** (no More).
-  Pages keep bottom padding so the bar never covers content.
+  **Today · Money · Residents · Tasks · More**. Money opens a hub: "So far this month" and Pending rent, Record
+  rent and Add expense, then Payments, Income & expenses and Reports. When more went out than came in, "So far
+  this month" shows the amount in red with a plain sentence and its reasons from the figures ("Spent more than
+  received so far: salaries were paid on 1 Dec, ₹16,000 rent still to collect"), never "-₹". Residents holds
+  Requests first (with the number waiting), then the bed map, search (name, room or phone) and one card per
+  resident with Call, WhatsApp and Record rent (while they owe). The Residents tab carries a badge with the
+  requests waiting for an answer. More is a full-screen menu with every section in the groups below, then Log
+  out. Staff get **Bed map · Tasks · Complaints · Account** (no More, no badge). Pages keep bottom padding so the
+  bar never covers content.
 - **Owner, header (every width):** one slim line with the property switcher (name + chevron; the options show
   name and locality) and the language menu. Not a card.
 - **Owner, 768px and wider:** a left sidebar with icons and names in groups: **Daily** (Today, Tasks,
-  Complaints) · **Money** (Payments, Income & expenses, Reports) · **Residents** (Residents, Requests, Bed map)
-  · **Property** (Rooms & rent, Listing & photos, Reviews, Compliance) · **Team & account** (Staff, Team, Plan &
-  billing, Account). 768–1279: icons only (names as tooltips and for screen readers) until "Show menu names"
-  opens it; 1280+: always open.
-- **Roles:** wardens see no Staff, Team, Reports or Plan & billing; staff see Tasks, Complaints, Bed map and
-  Account only. A group with nothing left is not shown.
+  Complaints) · **Money** (Payments, Income & expenses, Reports) · **Residents** (Requests with the number
+  waiting, Residents, Bed map) · **Property** (Rooms & rent, Listing & photos, Reviews, Compliance, Add
+  property) · **Team & account** (Staff & logins, Plan & billing, Account). Rows are 40px; the sidebar scrolls
+  on its own when the groups don't fit. 768–1279: icons only (names as tooltips and for screen readers) until
+  "Show menu names" opens it; 1280+: always open. More (phones) has the same groups, Add property included.
+- **Staff & logins** (one page, Srini 2026-12-07): the people who work at the property (salary, advances,
+  payments) and, below, the logins that may open the console (wardens and staff); `/owner/team` redirects to it.
+- **Roles:** wardens see no Staff & logins, Reports, Plan & billing or Add property; staff see Tasks,
+  Complaints, Bed map and Account only. A group with nothing left is not shown.
 - **Names are never cut** ("…"): a long Telugu name wraps to a second line (sidebar, More, bottom bar).
 - **Admin console:** the same groups idea: a sidebar from 768px (Overview · Trust & safety · Bookings & finance
   · Support & messages · System · Police & officials, each person seeing only their sections); on phones a

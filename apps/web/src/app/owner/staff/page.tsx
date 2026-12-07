@@ -1,4 +1,4 @@
-import { listExpenseClaims, listStaff, listStaffLogins } from "@nivasgo/api-client";
+import { listExpenseClaims, listRoleGrants, listStaff, listStaffLogins } from "@nivasgo/api-client";
 import { errorMessage, formatPaise, t, type MessageKey } from "@nivasgo/i18n";
 import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
@@ -8,6 +8,7 @@ import { addStaffAction } from "@/app/owner/staff/actions";
 import { ScopeSwitch } from "@/components/owner/BookNav";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { StaffLoginSelect } from "@/components/owner/StaffLoginSelect";
+import { TeamManager } from "@/components/owner/TeamManager";
 import { Alert, Card, EmptyState, PageHeader, StatusPill, btn, input } from "@/components/owner/ui";
 import { dayText, todayIst } from "@/lib/book";
 import { getLocale } from "@/lib/locale";
@@ -16,14 +17,16 @@ import { DateField } from "@/components/DateField";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  return { title: t(locale, "staff.title"), robots: { index: false, follow: false } };
+  return { title: t(locale, "oc.nav.staffLogins"), robots: { index: false, follow: false } };
 }
 
 const JOBS = ["cook", "cleaner", "warden", "security", "other"] as const;
 
 /**
- * Staff (docs/adr/0032 §2): the people who work at the owner's properties, their monthly salary, the advance
- * still to recover and the last salary paid. Owner only; the phone number is shown on the person's page only.
+ * Staff & logins (Srini, 2026-12-07): one page for the people who work at the owner's properties (docs/adr/0032 §2:
+ * monthly salary, the advance still to recover, the last salary paid; the phone number only on the person's page)
+ * and, below, the logins that may open the console (wardens and staff, formerly Team; /owner/team redirects to
+ * #logins). Owner only.
  */
 export default async function StaffPage({
   searchParams,
@@ -39,18 +42,35 @@ export default async function StaffPage({
   const operatorId = p?.operator_id ?? "";
   const headers = operatorId ? { "x-operator-id": operatorId } : undefined;
   const client = await sessionClient(WEB_SESSION);
-  const [staff, waiting, logins] = p
+  const [staff, waiting, logins, grants] = p
     ? await Promise.all([
         listStaff({ client, headers, query: all ? {} : { property_id: p.id } }),
         listExpenseClaims({ client, headers, query: { status: "submitted" } }),
         listStaffLogins({ client, headers }),
+        listRoleGrants({ client, headers }),
       ])
-    : [{ data: undefined }, { data: undefined }, { data: undefined }];
+    : [{ data: undefined }, { data: undefined }, { data: undefined }, { data: undefined }];
   const error = sp.error && /^[a-z_]{2,40}$/.test(sp.error) ? sp.error : null;
 
   return (
     <OwnerShell ctx={ctx} locale={locale} active="staff">
-      <PageHeader title={t(locale, "staff.title")} sub={all ? undefined : p?.name} />
+      <PageHeader title={t(locale, "oc.nav.staffLogins")} sub={all ? undefined : p?.name} />
+      <nav aria-label={t(locale, "oc.nav.staffLogins")} className="flex flex-wrap gap-2">
+        {(
+          [
+            ["#staff", "staff.title"],
+            ["#logins", "staff.logins"],
+          ] as const
+        ).map(([href, key]) => (
+          <a
+            key={href}
+            href={href}
+            className="flex h-11 items-center rounded-chip border border-line-input bg-surface px-4 text-ink no-underline hover:bg-surface-subtle"
+          >
+            {t(locale, key)}
+          </a>
+        ))}
+      </nav>
       {error && <Alert tone="error">{errorMessage(locale, error)}</Alert>}
       <p className="text-ink-muted">{t(locale, "staff.help")}</p>
       {(waiting.data?.length ?? 0) > 0 && (
@@ -70,7 +90,7 @@ export default async function StaffPage({
         <Alert tone="error">{t(locale, "search.error")}</Alert>
       ) : (
         <>
-          <Card title={t(locale, "staff.title")}>
+          <Card title={t(locale, "staff.title")} id="staff">
             {staff.data.length === 0 ? (
               <EmptyState text={t(locale, "staff.none")} />
             ) : (
@@ -179,6 +199,18 @@ export default async function StaffPage({
           </Card>
         </>
       )}
+      <div id="logins">
+        {!operatorId || !grants.data ? (
+          <Alert tone="error">{t(locale, "search.error")}</Alert>
+        ) : (
+          <TeamManager
+            locale={locale}
+            operatorId={operatorId}
+            grants={grants.data}
+            myUserId={ctx.user.id}
+          />
+        )}
+      </div>
     </OwnerShell>
   );
 }
