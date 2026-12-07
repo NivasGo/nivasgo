@@ -7,6 +7,7 @@ import {
   completeUpload,
   confirmVacancy,
   createPaymentLink,
+  createProperty,
   createRoleGrant,
   createRoom,
   createUpload,
@@ -33,6 +34,7 @@ import {
   setVisitHours,
   startMoveInConsent,
   verifyMoveInConsent,
+  type CreatePropertyData,
   type EditPropertyData,
   type MoveInData,
   type MoveOutData,
@@ -420,4 +422,29 @@ export async function onboardAction(body: OnboardOwnerData["body"]): Promise<OpR
     maxAge: 31_536_000,
   });
   redirect("/owner/rooms?welcome=1");
+}
+
+/**
+ * Add property (owner console): another property for the owner's business, within the plan's limit (a refusal
+ * comes back as `plan_limit_properties` with its counts). Then the console switches to it and opens Rooms & rent.
+ */
+export async function addPropertyAction(
+  operatorId: string,
+  body: CreatePropertyData["body"],
+): Promise<OpResult> {
+  const c = await client();
+  if (!c) return { ok: false, code: "unauthenticated" };
+  const { data, error } = await createProperty({
+    client: c,
+    body,
+    headers: { "x-operator-id": operatorId },
+  });
+  if (!data) return fail(error);
+  (await cookies()).set(OWNER_PROPERTY_COOKIE, data.id, {
+    path: "/",
+    sameSite: "lax",
+    maxAge: 31_536_000,
+  });
+  revalidatePath("/owner", "layout");
+  redirect("/owner/rooms");
 }

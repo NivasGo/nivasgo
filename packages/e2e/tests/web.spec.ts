@@ -45,7 +45,7 @@ test("owner: OTP login opens the owner console, switching PG keeps the session, 
 
   // Switching to another PG (the one-line switcher in the header) keeps the session.
   const switcher = page.getByLabel(en("oc.switchProperty"));
-  const options = switcher.locator("option");
+  const options = switcher.locator("option:not([value='__add__'])");
   if ((await options.count()) > 1) {
     await switcher.selectOption((await options.nth(1).getAttribute("value"))!);
     await expect(page).toHaveURL(/\/owner/);

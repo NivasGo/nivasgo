@@ -30,7 +30,8 @@ export async function OwnerShell({
 }: {
   ctx: OwnerContext;
   locale: Locale;
-  active: OwnerSection;
+  /** None for pages outside the menu (Add property, from the property switcher). */
+  active?: OwnerSection;
   badge?: Partial<Record<OwnerSection, number>>;
   children: ReactNode;
 }) {
@@ -90,6 +91,11 @@ export async function OwnerShell({
               }))}
               current={ctx.property?.id ?? ""}
               label={t(locale, "oc.switchProperty")}
+              add={
+                ctx.isOwner
+                  ? { href: "/owner/properties/new", label: t(locale, "oc.addProperty") }
+                  : undefined
+              }
             />
           ) : (
             <Link href="/" className="flex min-h-11 items-center md:hidden">

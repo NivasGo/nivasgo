@@ -249,6 +249,10 @@ test("nav screenshots: owner (English and Telugu), warden, staff, admin", async 
   for (const lang of ["en", "te"] as const) {
     await language(owner, lang);
     await owner.context().clearCookies({ name: "nivasgo-owner-nav" });
+    // 360 too: the plan-limit line and the bottom bar in Telugu must not be cut.
+    await owner.setViewportSize({ width: 360, height: 800 });
+    await owner.goto(`${WEB_URL}/owner`);
+    await shot(owner, `owner-today-${lang}`);
     await owner.setViewportSize(SIZES[0]);
     await owner.goto(`${WEB_URL}/owner`);
     await shot(owner, `owner-today-${lang}`);

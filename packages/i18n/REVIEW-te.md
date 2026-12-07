@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2862 to review
+## UI strings (packages/i18n/src/te.ts): 2867 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2871,6 +2871,11 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.group.support` | Support & messages | సపోర్ట్ & సందేశాలు | |
 | `admin.group.system` | System | సిస్టమ్ | |
 | `admin.group.authority` | Police & officials | పోలీసులు & అధికారులు | |
+| `oc.addProperty` | Add property | ప్రాపర్టీ జోడించండి | |
+| `oc.addProperty.title` | Add a property | కొత్త ప్రాపర్టీ జోడించండి | |
+| `oc.addProperty.intro` | It stays hidden from search until it has rooms and an approved photo. Next you add its rooms and rent. | రూమ్‌లు, ఆమోదించిన ఫోటో వచ్చే వరకు ఇది సెర్చ్‌లో కనిపించదు. తర్వాత దాని రూమ్‌లు, అద్దె జోడిస్తారు. | |
+| `oc.addProperty.submit` | Add property | ప్రాపర్టీ జోడించండి | |
+| `oc.addProperty.limitTitle` | Your plan has no room for another property | మీ ప్లాన్‌లో మరో ప్రాపర్టీకి అవకాశం లేదు | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 14 to review
 

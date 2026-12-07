@@ -7,10 +7,11 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from app import plan_limits
-from app.auth import CurrentUser, active_operator, load_property, require
+from app.auth import CurrentUser, active_operator, audit, load_property, require
 from app.db import get_conn
 from app.errors import ApiError
 from app.idempotency import IdempotencyKey, Idempotent
+from app.listings import PropertyKind
 
 router = APIRouter(tags=["inventory"])
 
@@ -18,11 +19,17 @@ GenderPolicy = Literal["boys", "girls", "coed"]
 
 
 class PropertyIn(BaseModel):
+    """A property: name, who it's for, type and where. Give the locality as `city_slug` + `locality_slug` (the
+    console's Add property, from GET /v1/cities), or as `locality` + `city` names (older clients)."""
+
     name: str = Field(min_length=2)
     gender_policy: GenderPolicy
+    kind: PropertyKind = "pg"
     address: str
-    locality: str
-    city: str
+    locality: str | None = None
+    city: str | None = None
+    city_slug: str | None = Field(default=None, pattern=r"^[a-z0-9-]{2,40}$")
+    locality_slug: str | None = Field(default=None, pattern=r"^[a-z0-9-]{2,60}$")
     lat: float | None = Field(default=None, ge=-90, le=90, description="Stored as a PostGIS point")
     lng: float | None = Field(default=None, ge=-180, le=180)
     food_included: bool = True
@@ -98,20 +105,32 @@ def create_property(body: PropertyIn, user: CurrentUser = Depends(require("prope
     """A new property, within the plan's limit (409 plan_limit_properties beyond it; docs/adr/0031 §11)."""
     if (body.lat is None) != (body.lng is None):
         raise ApiError(422, "location_incomplete")
+    locality_id = None
+    if body.city_slug or body.locality_slug:
+        loc = conn.execute("SELECT id FROM localities WHERE city_slug = %s AND slug = %s",
+                           (body.city_slug, body.locality_slug)).fetchone()
+        if not loc:
+            raise ApiError(404, "locality_not_found")
+        locality_id = loc["id"]
+    elif not (body.locality and body.city):
+        raise ApiError(404, "locality_not_found")
     operator_id = active_operator(user)
     plan_limits.check_addition(conn, operator_id, "properties")
-    return conn.execute(
-        """INSERT INTO properties (operator_id, name, gender_policy, address, locality, city,
+    prop = conn.execute(
+        """INSERT INTO properties (operator_id, name, gender_policy, kind, address, locality_id, locality, city,
                                    location, food_included)
-           VALUES (%(op)s, %(name)s, %(gender_policy)s, %(address)s, %(locality)s, %(city)s,
+           VALUES (%(op)s, %(name)s, %(gender_policy)s, %(kind)s, %(address)s, %(locality_id)s, %(locality)s,
+                   %(city)s,
                    CASE WHEN %(lat)s::float8 IS NULL THEN NULL
                         ELSE ST_SetSRID(ST_MakePoint(%(lng)s::float8, %(lat)s::float8), 4326)::geography END,
                    %(food_included)s)
            RETURNING id, operator_id, name, gender_policy::text AS gender_policy, address, locality, city,
                      ST_Y(location::geometry) AS lat, ST_X(location::geometry) AS lng,
                      food_included, listed, created_at""",
-        {"op": operator_id, **body.model_dump()},
+        {"op": operator_id, "locality_id": locality_id, **body.model_dump()},
     ).fetchone()
+    audit(conn, user.id, "property.create", "property", str(prop["id"]), {"via": "console"})
+    return prop
 
 
 class PropertySummary(BaseModel):

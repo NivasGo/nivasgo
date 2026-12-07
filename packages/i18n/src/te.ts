@@ -3028,6 +3028,12 @@ export const te: Record<MessageKey, string> = {
   "admin.group.support": "సపోర్ట్ & సందేశాలు",
   "admin.group.system": "సిస్టమ్",
   "admin.group.authority": "పోలీసులు & అధికారులు",
+  "oc.addProperty": "ప్రాపర్టీ జోడించండి",
+  "oc.addProperty.title": "కొత్త ప్రాపర్టీ జోడించండి",
+  "oc.addProperty.intro":
+    "రూమ్‌లు, ఆమోదించిన ఫోటో వచ్చే వరకు ఇది సెర్చ్‌లో కనిపించదు. తర్వాత దాని రూమ్‌లు, అద్దె జోడిస్తారు.",
+  "oc.addProperty.submit": "ప్రాపర్టీ జోడించండి",
+  "oc.addProperty.limitTitle": "మీ ప్లాన్‌లో మరో ప్రాపర్టీకి అవకాశం లేదు",
 };
 
 /** Telugu strings taken verbatim from a reviewed source (docs/design/README.md wording table). */

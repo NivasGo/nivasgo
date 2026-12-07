@@ -175,7 +175,7 @@ export function navGroupsFor(who: Who): NavGroup[] {
 }
 
 /** Which group a page belongs to (the Money hub and More belong to none). */
-function groupOf(section: OwnerSection): string | undefined {
+function groupOf(section: OwnerSection | undefined): string | undefined {
   return NAV_GROUPS.find((g) => g.items.some((i) => i.id === section))?.id;
 }
 
@@ -191,7 +191,7 @@ export type BottomItem = {
  * The phone bottom bar. Owners and wardens: Today · Money · Residents · Tasks · More. Staff (no Today, no money,
  * no residents): Bed map · Tasks · Complaints · Account, so nothing hides behind More.
  */
-export function bottomNavFor(who: Who, active: OwnerSection): BottomItem[] {
+export function bottomNavFor(who: Who, active: OwnerSection | undefined): BottomItem[] {
   if (!who.canManage) {
     return (["beds", "tasks", "complaints", "account"] as const).map((id) => {
       const item = NAV_GROUPS.flatMap((g) => g.items).find((i) => i.id === id)!;
@@ -219,7 +219,7 @@ export function bottomNavFor(who: Who, active: OwnerSection): BottomItem[] {
       href: "/owner/more",
       label: "oc.nav.more",
       icon: "menu",
-      current: !today && !money && !residents && !tasks,
+      current: active !== undefined && !today && !money && !residents && !tasks,
     },
   ];
 }
