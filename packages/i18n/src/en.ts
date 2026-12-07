@@ -3130,6 +3130,12 @@ export const en = {
   "error.complaint_not_reopenable":
     "This complaint can no longer be reopened (7 days have passed).",
   "error.complaint_assignee_invalid": "Choose someone on this property's team.",
+  "oc.addProperty": "Add property",
+  "oc.addProperty.title": "Add a property",
+  "oc.addProperty.intro":
+    "It stays hidden from search until it has rooms and an approved photo. Next you add its rooms and rent.",
+  "oc.addProperty.submit": "Add property",
+  "oc.addProperty.limitTitle": "Your plan has no room for another property",
 } as const;
 
 export type MessageKey = keyof typeof en;

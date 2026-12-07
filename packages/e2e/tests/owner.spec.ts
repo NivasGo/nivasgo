@@ -236,4 +236,16 @@ test("onboarding: a new person lists a PG, lands on rooms, and staff-only pages 
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
+
+  // Free allows one property: "Add property" in the switcher shows the plan-limit prompt, not a form that fails.
+  await page.getByLabel(en("oc.switchProperty")).selectOption("__add__");
+  await expect(page).toHaveURL(/\/owner\/properties\/new/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: en("oc.addProperty.title") }),
+  ).toBeVisible();
+  await expect(page.getByRole("alert")).toContainText(
+    en("plan.limit.reached", { what: en("plan.limit.name.properties"), limit: 1, current: 1 }),
+  );
+  await expect(page.getByRole("link", { name: en("plan.limit.seePlans") })).toBeVisible();
+  await expect(page.getByLabel(en("oc.le.address"))).toHaveCount(0);
 });

@@ -66,7 +66,8 @@ export function OwnerShell({
 }: {
   ctx: OwnerContext;
   locale: Locale;
-  active: OwnerSection;
+  /** None for pages outside the menu (Add property, from the property switcher). */
+  active?: OwnerSection;
   badge?: Partial<Record<OwnerSection, number>>;
   children: ReactNode;
 }) {
@@ -116,6 +117,11 @@ export function OwnerShell({
             }))}
             current={ctx.property?.id ?? ""}
             label={t(locale, "oc.switchProperty")}
+            add={
+              ctx.isOwner
+                ? { href: "/owner/properties/new", label: t(locale, "oc.addProperty") }
+                : undefined
+            }
           />
         )}
         <OwnerTabs>

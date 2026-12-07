@@ -230,3 +230,33 @@ def test_ses_webhook_rejects_bad_signatures_and_untrusted_certs(client, sns_sign
     assert client.post("/webhooks/ses", content=json.dumps(evil)).status_code == 401
     other_topic = sns_signer(_bounce("a@example.com") | {"TopicArn": "arn:aws:sns:ap-south-1:1:other"})
     assert client.post("/webhooks/ses", content=json.dumps(other_topic)).status_code == 403
+
+
+def test_every_email_template_renders_subject_and_body_without_placeholders():
+    """Each email (and any template with a subject) fills every {variable} in its subject and body."""
+    from app.notifications.catalog import CATALOG
+    from app.notifications.service import render
+
+    with_subject = [t for t in CATALOG if t.channel == "email_ses" or t.subject]
+    assert len(with_subject) > 20  # the walk found the catalog (rule 25)
+    for t in with_subject:
+        sample = {v: f"x{i}" for i, v in enumerate(t.variables)}
+        name = f"{t.event_key}/{t.channel}/{t.language}"
+        assert "{" not in render(t.subject or "", sample), f"{name} subject keeps a placeholder"
+        assert "{" not in render(t.body, sample), f"{name} body keeps a placeholder"
+
+
+def test_drain_fills_email_subject_variables(conn):
+    notify(conn, event_key="billing.invoice_due", channels=["email_ses"], language="en",
+           variables={"number": "NG-INV-0042", "amount": "₹599", "date": "Wed, 9 Dec", "link": "https://x/b"},
+           to_email="owner@example.com")
+    notify(conn, event_key="billing.free_ending", channels=["email_ses"], language="te",
+           variables={"plan": "Pro", "date": "Wed, 9 Dec", "amount": "₹599", "link": "https://x/b"},
+           to_email="owner@example.com")
+    conn.execute("UPDATE notifications_outbox SET not_before = now()")  # now() is the transaction's start
+    mail = Recorder()
+    assert drain(conn, {"email_ses": mail}) == 2
+    subjects = [m.subject for m in mail.sent]
+    assert subjects[0] == "NivasGo: Bill NG-INV-0042 is due"
+    assert "Wed, 9 Dec" in subjects[1]
+    assert all("{" not in s for s in subjects)

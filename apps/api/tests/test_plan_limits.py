@@ -231,3 +231,24 @@ def test_a_notice_keeps_its_dates(db, world):
         pass
     else:
         raise AssertionError("a notice's dates changed")
+
+
+def test_console_add_property_by_slugs_keeps_kind_and_writes_audit(client, db, world):
+    """The console's Add property sends the city/locality slugs and the type, like onboarding."""
+    h = world["owner"]["h"]
+    body = {"name": "Second Home", "gender_policy": "boys", "kind": "hostel", "address": "Plot 2",
+            "city_slug": "hyderabad", "locality_slug": "gachibowli", "food_included": False}
+    r = client.post("/v1/properties", headers=h, json=body)
+    assert r.status_code == 201, r.text
+    assert (r.json()["locality"], r.json()["city"]) == ("Gachibowli", "Hyderabad")
+    row = db.execute("SELECT kind, operator_id FROM properties WHERE id = %s", (r.json()["id"],)).fetchone()
+    assert (row[0], row[1]) == ("hostel", world["operator_id"])
+    assert db.execute("SELECT count(*) FROM audit_log WHERE action = 'property.create' AND entity_id = %s",
+                      (r.json()["id"],)).fetchone()[0] == 1
+    # At Free's limit now: refused with the counts the plan-limit prompt shows.
+    again = client.post("/v1/properties", headers=h, json=body | {"name": "Third Home"})
+    assert again.status_code == 409 and again.json()["counts"] == {"limit": 1, "current": 1}
+    unknown = client.post("/v1/properties", headers=h, json=body | {"locality_slug": "nowhere"})
+    assert unknown.status_code == 404 and unknown.json()["code"] == "locality_not_found"
+    # Wardens can't add properties (properties.create is the owner's).
+    assert client.post("/v1/properties", headers=world["warden"]["h"], json=body).status_code == 403

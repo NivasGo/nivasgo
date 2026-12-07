@@ -1,11 +1,10 @@
-import { listCities, listLocalities } from "@nivasgo/api-client";
 import { t } from "@nivasgo/i18n";
 import { WEB_SESSION, currentUser, hasRole } from "@nivasgo/web-session";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { OnboardingForm, type CityOption } from "@/components/owner/OnboardingForm";
+import { OnboardingForm } from "@/components/owner/OnboardingForm";
 import { PublicShell } from "@/components/PublicShell";
-import { publicClient } from "@/lib/api";
+import { cityOptions } from "@/lib/city-options";
 import { getLocale } from "@/lib/locale";
 import { getCity } from "@/lib/site";
 
@@ -55,22 +54,7 @@ export default async function ListYourPgPage() {
       </>
     );
   } else {
-    const client = publicClient(3600);
-    const { data: cities } = await listCities({ client });
-    const options: CityOption[] = await Promise.all(
-      (cities ?? []).map(async (c) => {
-        const { data } = await listLocalities({ client, path: { city: c.slug } });
-        return {
-          slug: c.slug,
-          name: locale === "te" && c.name_te ? c.name_te : c.name,
-          localities: (data ?? []).map((l) => ({
-            slug: l.slug,
-            name: locale === "te" && l.name_te ? l.name_te : l.name,
-          })),
-        };
-      }),
-    );
-    options.sort((a, b) => (a.slug === cityCookie ? -1 : b.slug === cityCookie ? 1 : 0));
+    const options = await cityOptions(locale, cityCookie);
     body =
       options.length === 0 ? (
         <p role="alert">{t(locale, "search.error")}</p>

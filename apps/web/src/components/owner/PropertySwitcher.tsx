@@ -3,19 +3,27 @@
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 
-/** Chooses which PG the console works on (remembered in a cookie). */
+const ADD = "__add__";
+
+/**
+ * Chooses which PG the console works on (remembered in a cookie). For owners the menu ends with "+ Add property"
+ * (`add`), which opens the Add property page instead of switching.
+ */
 export function PropertySwitcher({
   properties,
   current,
   label,
+  add,
 }: {
   properties: { id: string; name: string; locality: string }[];
   current: string;
   label: string;
+  add?: { href: string; label: string };
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const chosen = properties.find((p) => p.id === current) ?? properties[0];
+  const opens = properties.length > 1 || add != null;
   // The closed control shows the name on one line and the locality under it, each cut with an ellipsis;
   // the native select sits on top (transparent) so the menu, keyboard and screen readers stay native.
   return (
@@ -28,7 +36,7 @@ export function PropertySwitcher({
             <span className="truncate text-small text-ink-muted">{chosen.locality}</span>
           )}
         </span>
-        {properties.length > 1 && (
+        {opens && (
           <svg
             width="14"
             height="14"
@@ -44,8 +52,12 @@ export function PropertySwitcher({
         )}
         <select
           value={current}
-          disabled={pending || properties.length < 2}
+          disabled={pending || !opens}
           onChange={(e) => {
+            if (add && e.target.value === ADD) {
+              router.push(add.href);
+              return;
+            }
             document.cookie = `nivasgo-owner-p=${e.target.value}; path=/; max-age=31536000; samesite=lax`;
             start(() => router.refresh());
           }}
@@ -56,6 +68,7 @@ export function PropertySwitcher({
               {p.name} · {p.locality}
             </option>
           ))}
+          {add && <option value={ADD}>+ {add.label}</option>}
         </select>
       </span>
     </label>
