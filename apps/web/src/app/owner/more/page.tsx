@@ -40,9 +40,9 @@ export default async function OwnerMorePage() {
                 <li key={n.id} className="min-w-0">
                   <Link
                     href={n.href}
-                    className="flex min-h-22 h-full flex-col items-center justify-center gap-1.5 rounded-photo bg-surface-subtle px-1 py-3 text-center text-small leading-tight font-medium text-ink no-underline hover:bg-accent-tint hover:text-ink"
+                    className="flex min-h-18 h-full flex-col items-center justify-center gap-1 rounded-photo bg-surface-subtle px-1 py-2 text-center text-small leading-tight font-medium text-ink no-underline hover:bg-accent-tint hover:text-ink"
                   >
-                    <IconTile name={n.icon} />
+                    <IconTile name={n.icon} size="sm" />
                     <span className="max-w-full break-words">{t(locale, n.label)}</span>
                   </Link>
                 </li>
