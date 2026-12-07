@@ -1,6 +1,6 @@
 # Owner navigation check
 
-Run 2026-12-07 20:48 UTC against http://localhost:3200 as the seed owner of
+Run 2026-12-07 20:56 UTC against http://localhost:3200 as the seed owner of
 Ashoka Men's PG (`packages/e2e/shots/nav-check.shots.ts`). Each cell: taps from Today · every tap target and
 the goal visible without scrolling. A daily task taking more than 2 taps fails.
 

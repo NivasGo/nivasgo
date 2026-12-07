@@ -15657,6 +15657,134 @@
         }
       }
     },
+    "/v1/stays/{stay_id}/rent-reminder": {
+      "post": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Prepare Rent Reminder",
+        "description": "A WhatsApp reminder for one resident with pending rent, to send from the owner's own WhatsApp: their\nmobile, first name, language, the amount and, with online payment on, a pay link. Audit-logged (no text).",
+        "operationId": "prepare_rent_reminder",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "stay_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Stay Id"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentReminder"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/onboarding": {
       "post": {
         "tags": [
@@ -53326,6 +53454,66 @@
           "with_pay_link"
         ],
         "title": "Reminded"
+      },
+      "RentReminder": {
+        "properties": {
+          "phone": {
+            "type": "string",
+            "title": "Phone",
+            "description": "The resident's mobile (E.164), for wa.me. Owners and wardens only"
+          },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "te"
+            ],
+            "title": "Language",
+            "description": "The resident's message language (chosen at move-in)"
+          },
+          "property_name": {
+            "type": "string",
+            "title": "Property Name"
+          },
+          "amount_paise": {
+            "type": "integer",
+            "title": "Amount Paise",
+            "description": "Pending rent"
+          },
+          "month": {
+            "type": "string",
+            "title": "Month",
+            "description": "This month in IST (YYYY-MM): the text says pending rent up to this month"
+          },
+          "pay_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pay Url",
+            "description": "The resident's pay link for exactly the pending rent (/pay/<token>, no id or reference in it), only while online payment is on for this operator; earlier rent links are replaced"
+          }
+        },
+        "type": "object",
+        "required": [
+          "phone",
+          "first_name",
+          "language",
+          "property_name",
+          "amount_paise",
+          "month",
+          "pay_url"
+        ],
+        "title": "RentReminder",
+        "description": "What one \"Remind\" needs (Srini, owner walk fixes 2026-12-07). The owner's own WhatsApp sends it: the apps\ncompose the text from @nivasgo/i18n and open wa.me on the owner's phone or browser. NivasGo sends nothing\nhere and never stores or logs the text."
       },
       "ReopenIn": {
         "properties": {

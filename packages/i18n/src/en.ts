@@ -3150,6 +3150,14 @@ export const en = {
   "money.spentMore": "Spent more than received so far",
   "money.why.salaries": "salaries were paid on {date}",
   "money.why.pendingRent": "{amount} rent still to collect",
+  // Owner walk fixes (Srini, 2026-12-07): Remind on WhatsApp (the owner's own WhatsApp, wa.me) and the loss
+  // wording of Income & expenses for a range that has ended.
+  "oc.res.remind": "Remind",
+  "remind.text":
+    "Hello {name}, this is a reminder from {property}. Your pending rent up to {month} is {amount}. Please pay when you can. Thank you.",
+  "remind.textLink":
+    "Hello {name}, this is a reminder from {property}. Your pending rent up to {month} is {amount}. You can pay online here: {link}\nThank you.",
+  "book.spentMore": "Spent more than received",
   "app.owner.opensWeb": "Opens the web console.",
   "oc.nav.more": "More",
   "oc.group.daily": "Daily",

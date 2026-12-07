@@ -183,6 +183,64 @@ export function monthBehindText(
   return why.length ? `${head}: ${why.join(", ")}` : head;
 }
 
+/**
+ * A profit figure that may be a loss, for Income & expenses (Srini, owner walk fixes 2026-12-07), in the same words
+ * as Money: never "-₹". A loss gives `loss: true`, the amount without a sign and the sentence: "Spent more than
+ * received so far" while the period is still running (today, this month, a range ending today or later), "Spent
+ * more than received" for a period that has ended. A profit (or zero) gives the amount and no sentence.
+ */
+export function profitText(
+  locale: Locale,
+  profitPaise: number,
+  running: boolean,
+): { amount: string; loss: boolean; sentence: string | null } {
+  if (profitPaise < 0)
+    return {
+      amount: formatPaise(-profitPaise),
+      loss: true,
+      sentence: t(locale, running ? "money.spentMore" : "book.spentMore"),
+    };
+  return { amount: formatPaise(profitPaise), loss: false, sentence: null };
+}
+
+/**
+ * The text of one rent reminder the owner sends from their own WhatsApp (Srini, owner walk fixes 2026-12-07):
+ * the resident's first name, the property, "pending rent up to <month>" and the amount, and the pay link only when
+ * there is one (online payment on). `period` is "YYYY-MM" (the API's month, IST). Never "dues".
+ */
+export function rentReminderText(
+  locale: Locale,
+  r: {
+    name: string;
+    property: string;
+    amountPaise: number;
+    period: string;
+    payUrl?: string | null;
+  },
+): string {
+  const vars = {
+    name: r.name,
+    property: r.property,
+    month: formatMonthName(locale, r.period),
+    amount: formatPaise(r.amountPaise),
+  };
+  return r.payUrl
+    ? t(locale, "remind.textLink", { ...vars, link: r.payUrl })
+    : t(locale, "remind.text", vars);
+}
+
+/**
+ * A wa.me link to an Indian mobile ("+91 90000 10001", "9000010001" or E.164), with the text when given. Opened
+ * on the owner's own phone or browser; it never goes through NivasGo's servers.
+ */
+export function whatsAppUrl(phone: string, text?: string): string {
+  const digits = phone.replace(/\D/g, "");
+  const number = digits.length === 10 ? `91${digits}` : digits;
+  return text
+    ? `https://wa.me/${number}?text=${encodeURIComponent(text)}`
+    : `https://wa.me/${number}`;
+}
+
 /** "Nov 2026" from a "YYYY-MM-DD" month start (same en-IN style as formatDayMonth). */
 export function formatMonth(d: string): string {
   return new Intl.DateTimeFormat("en-IN", {

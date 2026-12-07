@@ -1,5 +1,5 @@
 import { bookSummary, listBookRows, type BookRow, type BookSummary } from "@nivasgo/api-client";
-import { errorMessage, formatPaise } from "@nivasgo/i18n";
+import { errorMessage, formatPaise, profitText } from "@nivasgo/i18n";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { View } from "react-native";
@@ -23,6 +23,8 @@ export default function Book() {
   const [rows, setRows] = useState<BookRow[] | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // This month is still running: a loss is "so far".
+  const month = profitText(locale, sum?.month_totals.profit_paise ?? 0, true);
 
   const load = useCallback(() => {
     if (!property) return;
@@ -91,13 +93,26 @@ export default function Book() {
               </Txt>
             </View>
           </View>
-          <Txt size="small">
-            {tr("book.monthLine", {
-              in: formatPaise(sum.month_totals.in_paise),
-              out: formatPaise(sum.month_totals.out_paise),
-              profit: formatPaise(sum.month_totals.profit_paise),
-            })}
-          </Txt>
+          {sum.month_totals.profit_paise < 0 ? (
+            // A loss reads as on Money (owner walk fixes 2026-12-07): red, in words, no "-₹".
+            <View testID="book-month-loss">
+              <Txt size="small">
+                {tr("money.soFar")}: {tr("book.received")} {formatPaise(sum.month_totals.in_paise)}{" "}
+                · {tr("book.spent")} {formatPaise(sum.month_totals.out_paise)}
+              </Txt>
+              <Txt size="small" weight="medium" tone="danger">
+                {month.sentence} · {month.amount}
+              </Txt>
+            </View>
+          ) : (
+            <Txt size="small">
+              {tr("book.monthLine", {
+                in: formatPaise(sum.month_totals.in_paise),
+                out: formatPaise(sum.month_totals.out_paise),
+                profit: month.amount,
+              })}
+            </Txt>
+          )}
           <Txt size="small" tone="muted">
             {tr("book.depositsHeld")}: {formatPaise(sum.deposits_held_paise)} ·{" "}
             {tr("book.depositsHelp")}

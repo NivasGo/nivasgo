@@ -3029,6 +3029,12 @@ export const te: Record<MessageKey, string> = {
   "money.spentMore": "ఇప్పటివరకు వచ్చిన దానికంటే ఖర్చు ఎక్కువ",
   "money.why.salaries": "{date}న జీతాలు చెల్లించారు",
   "money.why.pendingRent": "ఇంకా {amount} అద్దె రావాలి",
+  "oc.res.remind": "గుర్తు చేయండి",
+  "remind.text":
+    "నమస్తే {name} గారు, {property} నుండి గుర్తు చేస్తున్నాం. {month} వరకు మీ బాకీ అద్దె {amount}. వీలైనప్పుడు చెల్లించండి. ధన్యవాదాలు.",
+  "remind.textLink":
+    "నమస్తే {name} గారు, {property} నుండి గుర్తు చేస్తున్నాం. {month} వరకు మీ బాకీ అద్దె {amount}. ఇక్కడ ఆన్‌లైన్‌లో చెల్లించవచ్చు: {link}\nధన్యవాదాలు.",
+  "book.spentMore": "వచ్చిన దానికంటే ఖర్చు ఎక్కువ",
   "app.owner.opensWeb": "వెబ్ కన్సోల్‌లో తెరుచుకుంటుంది.",
   "oc.nav.more": "మరిన్ని",
   "oc.group.daily": "రోజువారీ",

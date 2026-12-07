@@ -291,6 +291,31 @@ def test_reports_and_downloads_are_audited(client, db, world, place):
         days=1))}).status_code == 422
 
 
+def test_the_pdf_says_a_loss_in_words_without_a_minus(client, db, world, place):
+    """Srini, owner walk fixes 2026-12-07: the PDF's summary line says "Spent more than received" (with "so far"
+    while the range is still running) and the amount without "-"; the CSV keeps the signed number."""
+    from tests.test_authority import pdf_text
+
+    h = world["owner"]["h"]
+    add(client, h, place, "out", 245000, "groceries")
+    add(client, h, place, "in", 30000, "laundry")
+    now = pdf_text(client.get("/v1/book/export.pdf", headers=h, params={"property_id": place}).content)
+    assert "Spentmorethanreceivedsofar" in now and "₹2,150" in now and "-₹" not in now
+    te = pdf_text(client.get("/v1/book/export.pdf", headers=h,
+                             params={"property_id": place, "language": "te"}).content)
+    assert "-₹" not in te and "₹2,150" in te
+    # A closed range in the past: no "so far".
+    past = TODAY.replace(day=1) - timedelta(days=10)
+    add(client, h, place, "out", 50000, "groceries", entry_date=str(past))
+    closed = pdf_text(client.get("/v1/book/export.pdf", headers=h, params={
+        "property_id": place, "start": str(past), "end": str(past)}).content)
+    assert "Spentmorethanreceived(" in closed and "sofar" not in closed and "-₹" not in closed
+    # A profit keeps "Profit".
+    add(client, h, place, "in", 500000, "laundry")
+    gain = pdf_text(client.get("/v1/book/export.pdf", headers=h, params={"property_id": place}).content)
+    assert "Profit(depositsnotcounted)" in gain and "Spentmore" not in gain
+
+
 def test_receipt_photo_is_private_attached_once(client, db, world, place, girls_pg):
     h = world["owner"]["h"]
     up = completed_upload(db, world["owner"]["id"], place, purpose="receipt_photo", content_type="image/jpeg")

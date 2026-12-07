@@ -19,6 +19,7 @@ export default async function OwnerLoginPage({
   const next = safeNext((await searchParams).next);
   return (
     <AuthShell
+      audience="owner"
       locale={locale}
       title="login.ownerTitle"
       other={{ question: "login.noAccount", href: withNext("/owner/signup", next), text: "signup" }}

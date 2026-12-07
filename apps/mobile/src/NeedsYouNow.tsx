@@ -22,6 +22,7 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { AcceptButton } from "@/AcceptSheet";
 import { IconTile } from "@/Icon";
+import { RemindButton } from "@/RemindButton";
 import { useLocale } from "@/locale";
 import { s } from "@/screen";
 import { useSession } from "@/session";
@@ -243,12 +244,23 @@ export function NeedsYouNow({
             date: item.unpaid_since ? formatDayMonth(item.unpaid_since) : "",
           }),
           urgent: (item.days ?? 0) > 5,
-          actions: item.actions.includes("record_rent") ? (
-            <Button
-              label={tr("today.recordRent")}
-              onPress={() => router.push({ pathname: "/owner/rent", params: { stay: item.id } })}
-            />
-          ) : null,
+          actions:
+            item.actions.includes("record_rent") || item.actions.includes("remind_all") ? (
+              <>
+                {item.actions.includes("record_rent") && (
+                  <Button
+                    label={tr("today.recordRent")}
+                    onPress={() =>
+                      router.push({ pathname: "/owner/rent", params: { stay: item.id } })
+                    }
+                  />
+                )}
+                {/* Remind: their own reminder on WhatsApp (owner walk fixes 2026-12-07). */}
+                {item.actions.includes("remind_all") && (
+                  <RemindButton stayId={item.id} name={item.first_name ?? ""} onError={setMsg} />
+                )}
+              </>
+            ) : null,
         };
       case "task": {
         if (!item.task) return null;
