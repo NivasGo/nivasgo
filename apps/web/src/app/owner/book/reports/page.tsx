@@ -1,5 +1,5 @@
 import { bookReport } from "@nivasgo/api-client";
-import { formatPaise, t } from "@nivasgo/i18n";
+import { formatPaise, profitText, t } from "@nivasgo/i18n";
 import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -7,7 +7,7 @@ import { BookNav, ScopeSwitch } from "@/components/owner/BookNav";
 import { PeriodPicker } from "@/components/owner/BookParts";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { Alert, Card, EmptyState, Kpi, PageHeader, StatusPill, btn } from "@/components/owner/ui";
-import { categoryText, dayText, periodRange } from "@/lib/book";
+import { categoryText, dayText, periodRange, todayIst } from "@/lib/book";
 import { getLocale } from "@/lib/locale";
 import { ownerContext } from "@/lib/owner";
 
@@ -39,6 +39,9 @@ export default async function BookReportsPage({
     headers: operatorId ? { "x-operator-id": operatorId } : undefined,
     query: { property_id: propertyId, start: range.start, end: range.end },
   });
+  // A range that includes today is still running: a loss there is "so far".
+  const running = range.end >= todayIst();
+  const total = profitText(locale, r?.totals.profit_paise ?? 0, running);
   const keep: Record<string, string> = all ? { all: "1" } : {};
   const download = (kind: "csv" | "pdf") =>
     `/owner/book/reports/export?${new URLSearchParams({
@@ -94,9 +97,15 @@ export default async function BookReportsPage({
               label={t(locale, "book.spent")}
               value={<span className="tabular-nums">{formatPaise(r.totals.out_paise)}</span>}
             />
+            {/* A loss in words, never "-₹" (owner walk fixes 2026-12-07); "so far" while the range runs. */}
             <Kpi
+              testId="book-report-profit"
               label={t(locale, "book.profit")}
-              value={<span className="tabular-nums">{formatPaise(r.totals.profit_paise)}</span>}
+              tone={total.loss ? "danger" : undefined}
+              value={<span className="tabular-nums">{total.amount}</span>}
+              detail={
+                total.sentence && <span className="font-medium text-danger">{total.sentence}</span>
+              }
             />
             <Kpi
               label={t(locale, "book.depositsHeld")}
@@ -140,16 +149,25 @@ export default async function BookReportsPage({
           {r.properties.length > 1 && (
             <Card title={t(locale, "book.reports.byProperty")}>
               <ul className="flex flex-col divide-y divide-line">
-                {r.properties.map((x) => (
-                  <li key={x.property_id} className="flex flex-col gap-1 py-2">
-                    <b className="break-words">{x.name}</b>
-                    <span className="text-small tabular-nums text-ink-muted">
-                      {t(locale, "book.received")} {formatPaise(x.in_paise)} ·{" "}
-                      {t(locale, "book.spent")} {formatPaise(x.out_paise)} ·{" "}
-                      {t(locale, "book.profit")} {formatPaise(x.profit_paise)}
-                    </span>
-                  </li>
-                ))}
+                {r.properties.map((x) => {
+                  const pr = profitText(locale, x.profit_paise, running);
+                  return (
+                    <li key={x.property_id} className="flex flex-col gap-1 py-2">
+                      <b className="break-words">{x.name}</b>
+                      <span className="text-small tabular-nums text-ink-muted">
+                        {t(locale, "book.received")} {formatPaise(x.in_paise)} ·{" "}
+                        {t(locale, "book.spent")} {formatPaise(x.out_paise)} ·{" "}
+                        {pr.loss ? (
+                          <span className="font-medium text-danger">
+                            {pr.sentence} {pr.amount}
+                          </span>
+                        ) : (
+                          `${t(locale, "book.profit")} ${pr.amount}`
+                        )}
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
             </Card>
           )}

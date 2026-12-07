@@ -823,8 +823,15 @@ def book_export_pdf(start: date | None = None, end: date | None = None, property
              book.category_text(r["category_key"], r["category_name"], lang), _detail(r),
              book.method_text(r["method"], lang), rupees(r["amount_paise"]) if r["direction"] == "in" else "",
              rupees(r["amount_paise"]) if r["direction"] == "out" else ""] for r in rows]
-    body.append(["", "", "", label("BOOK_PROFIT", lang), label("BOOK_DEPOSIT_NOTE", lang), "", "",
-                 rupees(t["profit_paise"])])
+    # The human summary says a loss in words, never "-₹" (Srini, owner walk fixes 2026-12-07): "Spent more than
+    # received" with the amount, plus "so far" while the range is still running. The CSV keeps the signed number.
+    profit = int(t["profit_paise"])
+    if profit < 0:
+        what = "BOOK_SPENT_MORE_SO_FAR" if e >= book.today_ist() else "BOOK_SPENT_MORE"
+        body.append(["", "", "", label(what, lang), label("BOOK_DEPOSIT_NOTE", lang), "", "", rupees(-profit)])
+    else:
+        body.append(["", "", "", label("BOOK_PROFIT", lang), label("BOOK_DEPOSIT_NOTE", lang), "", "",
+                     rupees(profit)])
     data = pdf.table_pdf(
         title=f"{label('BOOK_TITLE', lang)} · {where}",
         subtitle=f"{s.strftime('%d %b %Y')} – {e.strftime('%d %b %Y')}", language=lang, columns=cols, rows=body,

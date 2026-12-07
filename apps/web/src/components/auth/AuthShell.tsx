@@ -4,11 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LanguageMenu } from "@/components/LanguageMenu";
+import { OwnerArt } from "@/components/auth/OwnerArt";
 import { Logo } from "@/components/Logo";
 
 /**
  * Frame of the log in, sign up and verify-email pages. Desktop: the form on the left (max 27.5rem) and a
- * photo on the right with three reasons over a soft overlay. Phones: the form only, the photo as a slim
+ * photo (owners: a drawing of a shared room) on the right with three reasons over a soft overlay. Phones: the form only, the photo as a slim
  * banner on top. The link to the other page ("New to NivasGo? Sign up") sits under the form.
  */
 export function AuthShell({
@@ -16,12 +17,16 @@ export function AuthShell({
   title,
   children,
   other,
+  audience = "tenant",
 }: {
   locale: Locale;
   title: MessageKey;
   children: ReactNode;
   other?: { question: MessageKey; href: string; text: MessageKey };
+  /** owner: the shared-room drawing instead of the room photo (owner walk fixes 2026-12-07). */
+  audience?: "tenant" | "owner";
 }) {
+  const owner = audience === "owner";
   const reasons: MessageKey[] = [
     "auth.reason.verified",
     "auth.reason.availability",
@@ -36,16 +41,23 @@ export function AuthShell({
           </Link>
           <LanguageMenu current={locale} label={t(locale, "language.switch")} />
         </header>
-        <div className="relative mx-5 h-28 overflow-hidden rounded-panel lg:hidden">
-          <Image
-            src={PHOTO}
-            alt=""
-            fill
-            sizes="100vw"
-            priority
-            unoptimized
-            className="object-cover"
-          />
+        <div
+          data-testid="auth-art"
+          className="relative mx-5 h-28 overflow-hidden rounded-panel lg:hidden"
+        >
+          {owner ? (
+            <OwnerArt crop className="absolute inset-0 size-full" />
+          ) : (
+            <Image
+              src={PHOTO}
+              alt=""
+              fill
+              sizes="100vw"
+              priority
+              unoptimized
+              className="object-cover"
+            />
+          )}
         </div>
         <main
           id="main"
@@ -64,7 +76,19 @@ export function AuthShell({
         </main>
       </div>
       <aside className="relative m-4 hidden overflow-hidden rounded-hero lg:block" aria-hidden>
-        <Image src={PHOTO} alt="" fill sizes="50vw" priority unoptimized className="object-cover" />
+        {owner ? (
+          <OwnerArt className="absolute inset-0 size-full" />
+        ) : (
+          <Image
+            src={PHOTO}
+            alt=""
+            fill
+            sizes="50vw"
+            priority
+            unoptimized
+            className="object-cover"
+          />
+        )}
         <div className="absolute inset-0 bg-linear-to-t from-ink/80 via-ink/20 to-transparent" />
         <ul className="absolute inset-x-0 bottom-0 flex flex-col gap-3 p-10 text-surface">
           {reasons.map((r) => (

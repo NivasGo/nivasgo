@@ -190,9 +190,14 @@ The owner console never turns its menu into a top bar or a sideways-scrolling ta
   **Today · Money · Residents · Tasks · More**. Money opens a hub: "So far this month" and Pending rent, Record
   rent and Add expense, then Payments, Income & expenses and Reports. When more went out than came in, "So far
   this month" shows the amount in red with a plain sentence and its reasons from the figures ("Spent more than
-  received so far: salaries were paid on 1 Dec, ₹16,000 rent still to collect"), never "-₹". Residents holds
+  received so far: salaries were paid on 1 Dec, ₹16,000 rent still to collect"), never "-₹". Income & expenses
+  (web and app) and its Reports say a loss the same way: red amount without a sign and "Spent more than received
+  so far" (a range that has ended: "Spent more than received"); the PDF summary line too, the CSV keeps the sign. Residents holds
   Requests first (with the number waiting), then the bed map, search (name, room or phone) and one card per
-  resident with Call, WhatsApp and Record rent (while they owe). The Residents tab carries a badge with the
+  resident with Call, WhatsApp and Record rent (while they owe). While a resident owes rent, WhatsApp becomes
+  **Remind** (also on Today's "hasn't paid" rows, next to Record rent): the owner's own WhatsApp opens (wa.me)
+  with a reminder in the resident's language (first name, amount, "pending rent up to <month>", and the pay link
+  when online payment is on); NivasGo sends and logs no text (owner walk fixes, 2026-12-07). The Residents tab carries a badge with the
   requests waiting for an answer. More is a full-screen menu with every section in the groups below, then Log
   out. Staff get **Bed map · Tasks · Complaints · Account** (no More, no badge). Pages keep bottom padding so the
   bar never covers content.

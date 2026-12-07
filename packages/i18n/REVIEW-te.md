@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2900 to review
+## UI strings (packages/i18n/src/te.ts): 2904 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2871,6 +2871,10 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `money.spentMore` | Spent more than received so far | ఇప్పటివరకు వచ్చిన దానికంటే ఖర్చు ఎక్కువ | |
 | `money.why.salaries` | salaries were paid on {date} | {date}న జీతాలు చెల్లించారు | |
 | `money.why.pendingRent` | {amount} rent still to collect | ఇంకా {amount} అద్దె రావాలి | |
+| `oc.res.remind` | Remind | గుర్తు చేయండి | |
+| `remind.text` | Hello {name}, this is a reminder from {property}. Your pending rent up to {month} is {amount}. Please pay when you can. Thank you. | నమస్తే {name} గారు, {property} నుండి గుర్తు చేస్తున్నాం. {month} వరకు మీ బాకీ అద్దె {amount}. వీలైనప్పుడు చెల్లించండి. ధన్యవాదాలు. | |
+| `remind.textLink` | Hello {name}, this is a reminder from {property}. Your pending rent up to {month} is {amount}. You can pay online here: {link}<br>Thank you. | నమస్తే {name} గారు, {property} నుండి గుర్తు చేస్తున్నాం. {month} వరకు మీ బాకీ అద్దె {amount}. ఇక్కడ ఆన్‌లైన్‌లో చెల్లించవచ్చు: {link}<br>ధన్యవాదాలు. | |
+| `book.spentMore` | Spent more than received | వచ్చిన దానికంటే ఖర్చు ఎక్కువ | |
 | `app.owner.opensWeb` | Opens the web console. | వెబ్ కన్సోల్‌లో తెరుచుకుంటుంది. | |
 | `oc.nav.more` | More | మరిన్ని | |
 | `oc.group.daily` | Daily | రోజువారీ | |
@@ -3044,7 +3048,7 @@ template approved by Meta. Settle the wording here before registering them.
 | `app_waitlist.confirm` / email_ses | NivasGo యజమాని యాప్ యాప్ స్టోర్లలోకి వచ్చినప్పుడు తెలియాలంటే నిర్ధారించండి: {link} . మీరు అడగకపోతే ఈ  | |
 | `app_waitlist.code` / sms_dlt | యజమాని యాప్ వెయిట్‌లిస్ట్ నిర్ధారణకు మీ NivasGo కోడ్ {code}. ఎవరికీ చెప్పకండి. | |
 
-## PDF labels (apps/api/app/pdf_text.py): 125 to review
+## PDF labels (apps/api/app/pdf_text.py): 127 to review
 
 | Label | Telugu draft | Corrected Telugu |
 |---|---|---|
@@ -3146,6 +3150,8 @@ template approved by Meta. Settle the wording here before registering them.
 | `BOOK_COL_IN_TE` | వచ్చింది | |
 | `BOOK_COL_OUT_TE` | ఖర్చు | |
 | `BOOK_PROFIT_TE` | లాభం (డిపాజిట్లు లెక్కలో లేవు) | |
+| `BOOK_SPENT_MORE_TE` | వచ్చిన దానికంటే ఖర్చు ఎక్కువ (డిపాజిట్లు లెక్కలో లేవు) | |
+| `BOOK_SPENT_MORE_SO_FAR_TE` | ఇప్పటివరకు వచ్చిన దానికంటే ఖర్చు ఎక్కువ (డిపాజిట్లు లెక్కలో లేవు) | |
 | `BOOK_DEPOSIT_NOTE_TE` | అందిన, తిరిగి ఇచ్చిన డిపాజిట్లు చూపించాం కానీ అవి ఆదాయం కాదు. | |
 | `BOOK_GENERATED_TE` | {when}న {who} రూపొందించారు | |
 | `BOOK_CAT_GROCERIES_TE` | కిరాణా / మెస్ | |
