@@ -243,7 +243,7 @@ test("onboarding: a new person lists a PG, lands on rooms, and staff-only pages 
   await expect(
     page.getByRole("heading", { level: 1, name: en("oc.addProperty.title") }),
   ).toBeVisible();
-  await expect(page.getByRole("alert")).toContainText(
+  await expect(page.locator("main").getByRole("alert")).toContainText(
     en("plan.limit.reached", { what: en("plan.limit.name.properties"), limit: 1, current: 1 }),
   );
   await expect(page.getByRole("link", { name: en("plan.limit.seePlans") })).toBeVisible();
