@@ -98,13 +98,13 @@ export function OwnerRequestCard({
   return (
     <article
       aria-labelledby={`${id}-h`}
-      className="flex flex-col gap-4 rounded-card border border-line bg-surface p-4"
+      className="flex flex-col gap-4 rounded-panel bg-surface-subtle p-4 sm:p-6"
     >
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex items-center gap-3">
           <span
             aria-hidden
-            className="flex size-10 items-center justify-center rounded-full bg-surface-subtle font-semibold text-ink-hover"
+            className="flex size-10 items-center justify-center rounded-full bg-accent-tint font-semibold text-accent-text"
           >
             {item.tenant_first_name.charAt(0)}
           </span>
@@ -121,7 +121,7 @@ export function OwnerRequestCard({
             </div>
           </div>
         </div>
-        <span className="rounded-chip bg-surface-subtle px-2 py-0.5 text-small font-semibold">
+        <span className="rounded-chip bg-surface px-2 py-0.5 text-small font-semibold">
           {status}
         </span>
       </header>
@@ -208,7 +208,7 @@ export function OwnerRequestCard({
               ))
             )}
           </fieldset>
-          <p className="rounded-card bg-surface-subtle p-3 text-small">
+          <p className="rounded-card bg-surface p-3 text-small">
             {tr("owner.holdInfo", {
               hours: holdHours,
               name: item.tenant_first_name,

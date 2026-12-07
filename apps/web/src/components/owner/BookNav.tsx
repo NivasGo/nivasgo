@@ -34,7 +34,7 @@ export function BookNav({
               className={`inline-flex min-h-11 items-center rounded-chip border px-3 text-small no-underline ${
                 active === tab.id
                   ? "border-ink bg-ink font-semibold text-surface hover:text-surface"
-                  : "border-line-input bg-surface text-ink hover:bg-surface-subtle"
+                  : "border-transparent bg-surface-subtle text-ink hover:bg-accent-tint"
               }`}
             >
               {t(locale, tab.label)}
@@ -64,14 +64,14 @@ export function ScopeSwitch({
       href={to}
       aria-current={on ? "true" : undefined}
       className={`inline-flex min-h-11 items-center rounded-chip px-3 text-small no-underline ${
-        on ? "bg-surface-subtle font-semibold text-ink" : "text-ink-muted hover:text-ink"
+        on ? "bg-surface font-semibold text-ink" : "text-ink-muted hover:text-ink"
       }`}
     >
       {label}
     </Link>
   );
   return (
-    <div className="flex flex-wrap items-center gap-1 rounded-chip border border-line p-1">
+    <div className="flex flex-wrap items-center gap-1 self-start rounded-chip bg-surface-subtle p-1">
       {propertyName && item(!all, href, propertyName)}
       {item(all, `${href}${sep}all=1`, t(locale, "book.allProperties"))}
     </div>

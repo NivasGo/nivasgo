@@ -77,7 +77,7 @@ export default function OwnerRent() {
       )}
       {msg && <Note>{msg}</Note>}
       {rows?.map((x) => (
-        <View key={x.stay_id} style={s.card}>
+        <View key={x.stay_id} style={s.panel}>
           <Row
             label={`${x.room} ${x.bed} · ${x.resident}`}
             detail={formatPaise(x.rent_outstanding_paise)}

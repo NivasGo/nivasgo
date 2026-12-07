@@ -10,12 +10,18 @@ import {
   type KeyboardTypeOptions,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { IconTile, type IconName } from "@/Icon";
+import { Logo } from "@/Logo";
 import { useLocale } from "@/locale";
 import { useOffline } from "@/offline";
 import { color, font, tokens, TEXT_SCALING } from "@/theme";
 import { Txt } from "@/ui";
 
-/** A screen: safe area, a 56px top bar (back + title), scrolling content with pull-to-refresh. */
+/**
+ * A screen: safe area, a 56px top bar (back + title), scrolling content with pull-to-refresh. `brand` (the owner
+ * tabs; Srini, owner experience pass 2026-12-07, item 5): the bar carries the NivasGo logo and `right` (the
+ * property line), and the title becomes the page's heading at the top of the content.
+ */
 export function Screen({
   title,
   back = true,
@@ -23,6 +29,7 @@ export function Screen({
   onRefresh,
   refreshing = false,
   right,
+  brand = false,
 }: {
   title: string;
   back?: boolean;
@@ -30,8 +37,30 @@ export function Screen({
   onRefresh?: () => void;
   refreshing?: boolean;
   right?: ReactNode;
+  brand?: boolean;
 }) {
   const { tr } = useLocale();
+  if (brand)
+    return (
+      <SafeAreaView style={s.screen} edges={["top", "left", "right"]}>
+        <View style={[s.bar, s.brandBar]}>
+          <Logo height={22} />
+          <View style={{ flex: 1, alignItems: "flex-end", minWidth: 0 }}>{right}</View>
+        </View>
+        <ScrollView
+          contentContainerStyle={s.body}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={
+            onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} /> : undefined
+          }
+        >
+          <Txt weight="bold" size="h2" accessibilityRole="header">
+            {title}
+          </Txt>
+          {children}
+        </ScrollView>
+      </SafeAreaView>
+    );
   return (
     <SafeAreaView style={s.screen} edges={["top", "left", "right"]}>
       <View style={s.bar}>
@@ -63,17 +92,19 @@ export function Screen({
   );
 }
 
-/** A tappable row in a menu (44px+). */
+/** A tappable row in a menu (44px+); `icon` puts a brand-tinted icon tile before the label. */
 export function Row({
   label,
   detail,
   onPress,
   testID,
+  icon,
 }: {
   label: string;
   detail?: string;
   onPress: () => void;
   testID?: string;
+  icon?: IconName;
 }) {
   return (
     <Pressable
@@ -82,6 +113,7 @@ export function Row({
       onPress={onPress}
       style={({ pressed }) => [s.row, pressed && { backgroundColor: color["surface-subtle"] }]}
     >
+      {icon ? <IconTile name={icon} size={36} /> : null}
       <View style={{ flex: 1 }}>
         <Txt weight="semibold">{label}</Txt>
         {detail ? (
@@ -217,6 +249,7 @@ export const s = StyleSheet.create({
     justifyContent: "center",
   },
   title: { flex: 1, paddingHorizontal: 8 },
+  brandBar: { paddingHorizontal: 16, gap: 12 },
   body: { padding: 16, gap: 12, paddingBottom: 40 },
   row: {
     minHeight: 56,
@@ -246,4 +279,19 @@ export const s = StyleSheet.create({
     gap: 8,
   },
   rowWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  /** Owner screens: a soft panel without a border (the web console's panels). Rows inside keep their dividers. */
+  panel: {
+    backgroundColor: color["surface-subtle"],
+    borderRadius: tokens.radius.panel,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    gap: 8,
+  },
+  /** A panel holding only menu rows. */
+  panelList: {
+    backgroundColor: color["surface-subtle"],
+    borderRadius: tokens.radius.panel,
+    paddingHorizontal: 4,
+    paddingVertical: 4,
+  },
 });

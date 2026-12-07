@@ -2,8 +2,8 @@ import { t } from "@nivasgo/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { logoutAction } from "@/app/login/actions";
-import { Icon } from "@/components/icons";
 import { OwnerShell } from "@/components/owner/OwnerShell";
+import { IconTile } from "@/components/owner/ui";
 import { navGroupsFor } from "@/components/owner/nav";
 import { getLocale } from "@/lib/locale";
 import { ownerContext } from "@/lib/owner";
@@ -40,9 +40,9 @@ export default async function OwnerMorePage() {
                 <li key={n.id} className="min-w-0">
                   <Link
                     href={n.href}
-                    className="flex min-h-18 h-full flex-col items-center justify-center gap-1 rounded-card border border-line bg-surface px-1 py-2 text-center text-small leading-tight text-ink no-underline hover:bg-surface-subtle"
+                    className="flex min-h-18 h-full flex-col items-center justify-center gap-1 rounded-photo bg-surface-subtle px-1 py-2 text-center text-small leading-tight font-medium text-ink no-underline hover:bg-accent-tint hover:text-ink"
                   >
-                    <Icon name={n.icon} className="shrink-0 text-ink-muted" />
+                    <IconTile name={n.icon} size="sm" />
                     <span className="max-w-full break-words">{t(locale, n.label)}</span>
                   </Link>
                 </li>
@@ -54,7 +54,7 @@ export default async function OwnerMorePage() {
       <form action={logoutAction}>
         <button
           type="submit"
-          className="min-h-12 w-full rounded-chip border border-line-input px-3 font-medium text-ink hover:bg-surface-subtle"
+          className="min-h-12 w-full rounded-chip bg-surface-subtle px-3 font-medium text-ink hover:bg-accent-tint"
         >
           {t(locale, "logout")}
         </button>

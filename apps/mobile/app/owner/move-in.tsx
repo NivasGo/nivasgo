@@ -131,7 +131,7 @@ export default function MoveIn() {
 
   return (
     <Screen title={tr("oc.action.moveIn")}>
-      <View style={s.card}>
+      <View style={s.panel}>
         <Txt weight="semibold">{tr("oc.mi.step1")}</Txt>
         <Field
           label={tr("oc.col.phone")}
@@ -163,7 +163,7 @@ export default function MoveIn() {
 
       {verified && (
         <>
-          <View style={s.card}>
+          <View style={s.panel}>
             <Txt weight="semibold">{tr("oc.mi.step2")}</Txt>
             <Field
               label={tr("oc.mi.name")}
@@ -233,7 +233,7 @@ export default function MoveIn() {
               maxLength={14}
             />
           </View>
-          <View style={s.card}>
+          <View style={s.panel}>
             <Txt weight="semibold">{tr("oc.mi.step3")}</Txt>
             <Field
               label={tr("oc.mi.deposit")}

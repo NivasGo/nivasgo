@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { navGroupsFor } from "@/components/owner/nav";
-import { Alert, Card, Kpi, PageHeader, btn } from "@/components/owner/ui";
+import { Alert, Card, IconTile, Kpi, PageHeader, btn, panel } from "@/components/owner/ui";
 import { getLocale } from "@/lib/locale";
 import { ownerContext } from "@/lib/owner";
 
@@ -45,10 +45,12 @@ export default async function OwnerMoneyPage() {
       <PageHeader title={t(locale, "oc.nav.money")} sub={p?.name} />
       {p && (
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
-          <Link href="/owner/payments#record" className={btn.primary}>
+          <Link href="/owner/payments#record" className={btn.brand}>
+            <Icon name="rupee" size={18} className="shrink-0" />
             {t(locale, "today.short.recordRent")}
           </Link>
-          <Link href="/owner/book/add?direction=out" className={btn.secondary}>
+          <Link href="/owner/book/add?direction=out" className={`${btn.secondary} gap-2`}>
+            <Icon name="wallet" size={18} className="shrink-0 text-accent-text" />
             {t(locale, "today.short.addExpense")}
           </Link>
         </div>
@@ -59,13 +61,13 @@ export default async function OwnerMoneyPage() {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {/* "So far this month" (Srini, 2026-12-07): behind shows in red as an amount with a plain sentence and
               its reasons from the figures, never "-₹". */}
-          <div
-            data-testid="money-so-far"
-            className="flex flex-col gap-1 rounded-card border border-line bg-surface p-4"
-          >
-            <span className="text-small text-ink-muted">{t(locale, "money.soFar")}</span>
+          <div data-testid="money-so-far" className={`flex flex-col gap-1 ${panel}`}>
+            <span className="flex items-center gap-2 text-small font-medium text-ink-muted">
+              <IconTile name="chart" size="sm" />
+              {t(locale, "money.soFar")}
+            </span>
             <b
-              className={`type-h3 tabular-nums ${s.month_totals.profit_paise < 0 ? "text-danger" : ""}`}
+              className={`type-h2 tabular-nums ${s.month_totals.profit_paise < 0 ? "text-danger" : "text-ink"}`}
             >
               {formatPaise(Math.abs(s.month_totals.profit_paise))}
             </b>
@@ -86,6 +88,7 @@ export default async function OwnerMoneyPage() {
           {rent && (
             <Kpi
               label={t(locale, "oc.kpi.pending")}
+              icon="rupee"
               value={<span className="tabular-nums">{formatPaise(rent.pending_rent_paise)}</span>}
               tone={rent.pending_rent_paise > 0 ? "warn" : undefined}
               detail={t(
@@ -109,9 +112,9 @@ export default async function OwnerMoneyPage() {
             <li key={n.id}>
               <Link
                 href={n.href}
-                className="flex min-h-12 items-center gap-3 py-2 text-ink no-underline hover:bg-surface-subtle"
+                className="flex min-h-14 items-center gap-3 py-2 font-medium text-ink no-underline hover:text-ink-hover"
               >
-                <Icon name={n.icon} className="shrink-0 text-ink-muted" />
+                <IconTile name={n.icon} />
                 <span className="min-w-0 flex-1 break-words">{t(locale, n.label)}</span>
                 <Icon name="chevron-right" size={18} className="shrink-0 text-ink-muted" />
               </Link>

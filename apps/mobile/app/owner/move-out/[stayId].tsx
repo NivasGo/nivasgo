@@ -75,7 +75,7 @@ export default function MoveOut() {
       title={tr("oc.mo.title", { name: res.full_name, room: res.room_label, bed: res.bed_label })}
     >
       {res.pending_rent_paise > 0 && <Note tone="warn">{tr("oc.mo.pendingNote")}</Note>}
-      <View style={s.card}>
+      <View style={s.panel}>
         <Txt weight="semibold">{tr("oc.mo.deductions")}</Txt>
         <Txt size="small" tone="muted">
           {tr("oc.mo.deductionsHelp")}
@@ -111,7 +111,7 @@ export default function MoveOut() {
           onPress={() => setLines((x) => [...x, { reason: "", amount: "" }])}
         />
       </View>
-      <View style={s.card}>
+      <View style={s.panel}>
         <Txt weight="semibold">{tr("oc.mo.settlement")}</Txt>
         <Txt>
           {tr("oc.mo.held")}: {formatPaise(held)}

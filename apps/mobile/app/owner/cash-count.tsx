@@ -89,7 +89,7 @@ export default function CashCountScreen() {
       )}
       {!sum && !error && <StateView state="loading" />}
       {sum && (
-        <View style={s.card}>
+        <View style={s.panel}>
           <Txt size="small" tone="muted">
             {tr("book.counts.help")}
           </Txt>
@@ -113,7 +113,7 @@ export default function CashCountScreen() {
       )}
       {msg && <Note tone={msg.tone}>{msg.text}</Note>}
       {counts && (
-        <View style={s.card}>
+        <View style={s.panel}>
           <Txt weight="semibold">{tr("book.counts.title")}</Txt>
           {counts.length === 0 && <Txt tone="muted">{tr("book.counts.none")}</Txt>}
           {counts.slice(0, 10).map((c) => (

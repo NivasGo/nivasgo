@@ -83,7 +83,7 @@ export async function OwnerShell({
           <form action={logoutAction}>
             <button
               type="submit"
-              className="min-h-11 w-full rounded-chip border border-line-input px-3 font-medium text-ink hover:bg-surface-subtle"
+              className="min-h-11 w-full rounded-chip px-3 text-start font-medium text-ink-muted hover:bg-surface-subtle hover:text-ink"
             >
               {t(locale, "logout")}
             </button>
@@ -91,33 +91,33 @@ export async function OwnerShell({
         }
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex min-h-14 items-center gap-2 md:gap-6 border-b border-line bg-surface px-3 md:px-8">
-          {/* From 768 the logo leads the header (the sidebar keeps its height for the menu). */}
-          <Link href="/" className="hidden min-h-11 shrink-0 items-center md:flex">
-            <Logo height={24} />
+        <header className="sticky top-0 z-20 flex min-h-14 items-center gap-2 border-b border-line bg-surface px-3 md:gap-6 md:px-8">
+          {/* The brand leads the header at every width (Srini, item 5: "logo in the phone header"). */}
+          <Link href="/" aria-label="NivasGo" className="flex min-h-11 shrink-0 items-center">
+            <Logo height={22} />
           </Link>
-          {ctx.properties.length > 0 ? (
-            <PropertySwitcher
-              properties={ctx.properties.map((p) => ({
-                id: p.id,
-                name: p.name,
-                locality: p.locality,
-              }))}
-              current={ctx.property?.id ?? ""}
-              label={t(locale, "oc.switchProperty")}
-              add={
-                ctx.isOwner
-                  ? { href: "/owner/properties/new", label: t(locale, "oc.addProperty") }
-                  : undefined
-              }
-            />
-          ) : (
-            <Link href="/" className="flex min-h-11 items-center md:hidden">
-              <Logo height={24} />
-            </Link>
+          {ctx.properties.length > 0 && (
+            <>
+              <span aria-hidden className="h-6 w-px shrink-0 bg-line" />
+              <PropertySwitcher
+                properties={ctx.properties.map((p) => ({
+                  id: p.id,
+                  name: p.name,
+                  locality: p.locality,
+                }))}
+                current={ctx.property?.id ?? ""}
+                label={t(locale, "oc.switchProperty")}
+                add={
+                  ctx.isOwner
+                    ? { href: "/owner/properties/new", label: t(locale, "oc.addProperty") }
+                    : undefined
+                }
+              />
+            </>
           )}
           <span className="ms-auto flex shrink-0 items-center">
-            <LanguageMenu current={locale} label={t(locale, "language.switch")} />
+            {/* Phones: the globe only (the language's name is in its label), so the property name has room. */}
+            <LanguageMenu current={locale} label={t(locale, "language.switch")} compact />
           </span>
         </header>
         <main
@@ -137,16 +137,21 @@ export async function OwnerShell({
               <Link
                 href={n.href}
                 aria-current={n.current ? "page" : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 py-1 text-center text-label leading-tight no-underline ${
+                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-center text-label leading-tight no-underline ${
                   n.current ? "font-semibold text-ink" : "text-ink-muted hover:text-ink"
                 }`}
               >
-                <span className="relative">
+                {/* The current tab's icon sits on the brand's coral tint (Srini, item 5). */}
+                <span
+                  className={`relative flex h-8 w-14 items-center justify-center rounded-chip ${
+                    n.current ? "bg-accent-tint text-accent-text" : ""
+                  }`}
+                >
                   <Icon name={n.icon} size={22} className="shrink-0" />
                   {n.id === "residents" && waiting ? (
                     <span
                       data-testid="residents-badge"
-                      className="absolute -top-2 left-4 rounded-chip bg-accent px-1.5 text-label font-semibold text-ink"
+                      className="absolute -top-1.5 left-8 min-w-5 rounded-chip bg-accent-text px-1.5 text-center text-label font-semibold text-surface ring-2 ring-surface"
                     >
                       {waiting}
                       <span className="sr-only">
@@ -157,7 +162,6 @@ export async function OwnerShell({
                   ) : null}
                 </span>
                 <span className="max-w-full">{t(locale, n.label)}</span>
-                {n.current && <span aria-hidden className="h-0.5 w-6 rounded-chip bg-ink" />}
               </Link>
             </li>
           ))}

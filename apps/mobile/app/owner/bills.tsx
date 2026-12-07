@@ -84,7 +84,7 @@ export default function Bills() {
       {!bills && !error && <StateView state="loading" />}
       {bills && bills.length === 0 && <StateView state="empty" message={tr("book.bills.none")} />}
       {(bills ?? []).map((d) => (
-        <View key={d.id} style={s.card}>
+        <View key={d.id} style={s.panel}>
           <View style={{ flexDirection: "row", gap: 8 }}>
             <View style={{ flex: 1 }}>
               <Txt weight="semibold">{categoryText(locale, d.category_key, d.category_name)}</Txt>

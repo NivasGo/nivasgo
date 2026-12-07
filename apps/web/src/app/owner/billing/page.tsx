@@ -111,14 +111,14 @@ export default async function BillingPage({
             </Alert>
           )}
 
-          <Card title={t(locale, "billing.yourPlan")} id="plan">
+          <Card title={t(locale, "billing.yourPlan")} id="plan" icon="star">
             <p className="flex flex-wrap items-center gap-2">
               <b className="type-h3">{nameOf(plan.plan_key)}</b>
               {plan.plan_key !== "free" && (
                 <StatusPill tone="neutral">{cycleText(plan.cycle)}</StatusPill>
               )}
             </p>
-            <p className="tabular-nums">{priceText(plan.price_paise, plan.cycle)}</p>
+            <p className="type-h3 tabular-nums">{priceText(plan.price_paise, plan.cycle)}</p>
             {plan.free_until && (
               <p>{t(locale, "billing.noChargeUntil", { date: day(plan.free_until) })}</p>
             )}
@@ -157,7 +157,7 @@ export default async function BillingPage({
             )}
           </Card>
 
-          <Card title={t(locale, "billing.choose")} id="plans">
+          <Card title={t(locale, "billing.choose")} id="plans" icon="chart">
             <p className="text-small text-ink-muted">{t(locale, "billing.chooseHelp")}</p>
             <p className="text-small text-ink-muted">{t(locale, "billing.limitsHelp")}</p>
             <p className="text-small text-ink-muted">{t(locale, "billing.annualSaves")}</p>
@@ -174,8 +174,8 @@ export default async function BillingPage({
                 return (
                   <li
                     key={key}
-                    className={`flex flex-col gap-3 rounded-card border p-4 ${
-                      current ? "border-ink" : "border-line"
+                    className={`flex flex-col gap-3 rounded-photo p-4 ${
+                      current ? "bg-surface ring-2 ring-accent-text" : "bg-surface"
                     }`}
                   >
                     <p className="flex flex-wrap items-center gap-2">
@@ -284,7 +284,7 @@ export default async function BillingPage({
             </ul>
           </Card>
 
-          <Card title={t(locale, "billing.payBy")}>
+          <Card title={t(locale, "billing.payBy")} icon="card">
             {!plan.online_available && <Alert tone="info">{t(locale, "billing.onlineSoon")}</Alert>}
             <form action={setAutopayAction.bind(null, operatorId)} className="flex flex-col gap-2">
               <fieldset className="flex flex-col gap-1" disabled={!plan.online_available}>
@@ -310,7 +310,7 @@ export default async function BillingPage({
             </form>
           </Card>
 
-          <Card title={t(locale, "billing.invoices")}>
+          <Card title={t(locale, "billing.invoices")} icon="book">
             {plan.invoices.length === 0 ? (
               <p className="text-ink-muted">{t(locale, "billing.noInvoices")}</p>
             ) : (

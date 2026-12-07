@@ -180,7 +180,7 @@ export function MoveInForm({
         submit();
       }}
     >
-      <fieldset className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4">
+      <fieldset className="flex flex-col gap-3 rounded-panel bg-surface-subtle p-4 sm:p-6">
         {bookings.length > 0 && (
           <label className="flex flex-col gap-1">
             <span className="font-medium">{tr("oc.mi.fromBooking")}</span>
@@ -208,7 +208,7 @@ export function MoveInForm({
         )}
       </fieldset>
 
-      <fieldset className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4">
+      <fieldset className="flex flex-col gap-3 rounded-panel bg-surface-subtle p-4 sm:p-6">
         <legend className="px-1 type-h3">{tr("oc.mi.step1")}</legend>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_12.5rem]">
           <label className="flex flex-col gap-1">
@@ -279,7 +279,7 @@ export function MoveInForm({
 
       <fieldset
         disabled={!verified}
-        className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 disabled:opacity-60"
+        className="flex flex-col gap-3 rounded-panel bg-surface-subtle p-4 sm:p-6 disabled:opacity-60"
       >
         <legend className="px-1 type-h3">{tr("oc.mi.step2")}</legend>
         {field("full_name", tr("oc.mi.name"))}
@@ -318,7 +318,7 @@ export function MoveInForm({
 
       <fieldset
         disabled={!verified}
-        className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 disabled:opacity-60"
+        className="flex flex-col gap-3 rounded-panel bg-surface-subtle p-4 sm:p-6 disabled:opacity-60"
       >
         <legend className="px-1 type-h3">{tr("oc.mi.step3")}</legend>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

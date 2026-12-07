@@ -22,6 +22,7 @@ import { redirect } from "next/navigation";
 import { PasswordPrompt } from "@/components/auth/PasswordPrompt";
 import { NeedsYouNow } from "@/components/owner/NeedsYouNow";
 import { OwnerShell } from "@/components/owner/OwnerShell";
+import { Icon, type IconName } from "@/components/icons";
 import { Alert, Card, Kpi, PageHeader } from "@/components/owner/ui";
 import { roomTypeText } from "@/components/room-text";
 import { dayText, differenceText } from "@/lib/book";
@@ -159,7 +160,7 @@ export default async function OwnerDashboard() {
             </div>
           )}
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-            <Card title={t(locale, "oc.thisWeek")}>
+            <Card title={t(locale, "oc.thisWeek")} icon="calendar">
               {d.this_week.length === 0 ? (
                 <p className="text-ink-muted">{t(locale, "oc.nothingThisWeek")}</p>
               ) : (
@@ -194,15 +195,31 @@ export default async function OwnerDashboard() {
  * short labels never wrap. Wider screens: under the greeting, as before.
  */
 function DailyActions({ locale, phone }: { locale: Locale; phone: boolean }) {
-  const actions: { href: string; label: MessageKey; short: MessageKey }[] = [
-    { href: "/owner/payments#record", label: "today.recordRent", short: "today.short.recordRent" },
+  const actions: { href: string; label: MessageKey; short: MessageKey; icon: IconName }[] = [
+    {
+      href: "/owner/payments#record",
+      label: "today.recordRent",
+      short: "today.short.recordRent",
+      icon: "rupee",
+    },
     {
       href: "/owner/book/add?direction=out",
       label: "book.addExpense",
       short: "today.short.addExpense",
+      icon: "wallet",
     },
-    { href: "/owner/tasks#new-task", label: "tasks.add", short: "today.short.addTask" },
+    {
+      href: "/owner/tasks#new-task",
+      label: "tasks.add",
+      short: "today.short.addTask",
+      icon: "plus",
+    },
   ];
+  // Record rent is the page's key action: coral (Srini, item 5). The others are quiet tiles with a coral icon.
+  const look = (i: number) =>
+    i === 0
+      ? "bg-accent-text text-surface hover:bg-accent-hover hover:text-surface"
+      : "bg-surface-subtle text-ink hover:bg-accent-tint hover:text-ink";
   if (phone)
     return (
       <nav aria-label={t(locale, "today.actions")} className="md:hidden">
@@ -211,12 +228,13 @@ function DailyActions({ locale, phone }: { locale: Locale; phone: boolean }) {
             <li key={a.href} className="min-w-0">
               <Link
                 href={a.href}
-                className={`flex min-h-14 w-full min-w-0 items-center justify-center overflow-hidden rounded-card px-1 py-2 text-center text-label whitespace-nowrap no-underline ${
-                  i === 0
-                    ? "bg-ink text-surface hover:bg-ink-hover hover:text-surface"
-                    : "border border-line-input bg-surface text-ink"
-                }`}
+                className={`flex min-h-16 w-full min-w-0 flex-col items-center justify-center gap-1 overflow-hidden rounded-photo px-1 py-2 text-center text-label whitespace-nowrap no-underline ${look(i)}`}
               >
+                <Icon
+                  name={a.icon}
+                  size={20}
+                  className={`shrink-0 ${i === 0 ? "" : "text-accent-text"}`}
+                />
                 {t(locale, a.short)}
               </Link>
             </li>
@@ -231,12 +249,13 @@ function DailyActions({ locale, phone }: { locale: Locale; phone: boolean }) {
           <li key={a.href} className="min-w-0">
             <Link
               href={a.href}
-              className={`flex min-h-16 w-full min-w-48 items-center justify-center rounded-card px-2 py-2 text-center break-words font-semibold no-underline ${
-                i === 0
-                  ? "bg-ink text-surface hover:bg-ink-hover hover:text-surface"
-                  : "border border-line-input bg-surface text-ink"
-              }`}
+              className={`flex min-h-16 w-full min-w-48 items-center justify-center gap-2 rounded-photo px-5 py-2 text-center break-words font-semibold no-underline ${look(i)}`}
             >
+              <Icon
+                name={a.icon}
+                size={20}
+                className={`shrink-0 ${i === 0 ? "" : "text-accent-text"}`}
+              />
               {t(locale, a.label)}
             </Link>
           </li>
@@ -259,6 +278,7 @@ function TodayFigures({ locale, day }: { locale: Locale; day: OwnerToday }) {
         {rent && (
           <Kpi
             label={t(locale, "oc.kpi.pending")}
+            icon="rupee"
             value={<span className="tabular-nums">{formatPaise(rent.pending_rent_paise)}</span>}
             tone={rent.pending_rent_paise > 0 ? "warn" : undefined}
             detail={
@@ -283,6 +303,8 @@ function TodayFigures({ locale, day }: { locale: Locale; day: OwnerToday }) {
         {money && (
           <Kpi
             label={t(locale, "today.money")}
+            icon="wallet"
+            size="md"
             value={
               <span className="flex flex-col tabular-nums">
                 <span>{t(locale, "today.in", { amount: formatPaise(money.in_paise) })}</span>
@@ -302,6 +324,7 @@ function TodayFigures({ locale, day }: { locale: Locale; day: OwnerToday }) {
         {money && (
           <Kpi
             label={t(locale, "book.cash")}
+            icon="card"
             value={<span className="tabular-nums">{formatPaise(money.cash_expected_paise)}</span>}
             detail={
               <>
@@ -323,6 +346,7 @@ function TodayFigures({ locale, day }: { locale: Locale; day: OwnerToday }) {
         )}
         <Kpi
           label={t(locale, "today.bedsAvailable")}
+          icon="pg"
           value={beds.available}
           tone="ok"
           detail={
@@ -359,7 +383,7 @@ function TodayFigures({ locale, day }: { locale: Locale; day: OwnerToday }) {
         </div>
       )}
       {claims && claims.waiting > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-card bg-surface-subtle px-3 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-panel bg-surface-subtle px-4 py-2 sm:px-6">
           <span className="tabular-nums">
             {t(locale, "today.claims", {
               count: claims.waiting,

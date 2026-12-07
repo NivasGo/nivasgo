@@ -65,7 +65,7 @@ export default async function StaffPage({
           <a
             key={href}
             href={href}
-            className="flex h-11 items-center rounded-chip border border-line-input bg-surface px-4 text-ink no-underline hover:bg-surface-subtle"
+            className="flex h-11 items-center rounded-chip bg-surface-subtle px-4 text-ink no-underline hover:bg-accent-tint"
           >
             {t(locale, key)}
           </a>
@@ -90,7 +90,7 @@ export default async function StaffPage({
         <Alert tone="error">{t(locale, "search.error")}</Alert>
       ) : (
         <>
-          <Card title={t(locale, "staff.title")} id="staff">
+          <Card title={t(locale, "staff.title")} id="staff" icon="users">
             {staff.data.length === 0 ? (
               <EmptyState text={t(locale, "staff.none")} />
             ) : (
@@ -128,7 +128,7 @@ export default async function StaffPage({
                           )}
                         </span>
                       </span>
-                      <span className="tabular-nums">
+                      <span className="text-value font-semibold tabular-nums">
                         {t(locale, "staff.salaryLine", { amount: formatPaise(m.salary_paise) })}
                       </span>
                     </Link>
@@ -138,7 +138,7 @@ export default async function StaffPage({
             )}
           </Card>
 
-          <Card title={t(locale, "staff.add")} id="add">
+          <Card title={t(locale, "staff.add")} id="add" icon="plus">
             <form
               action={addStaffAction.bind(null, operatorId)}
               className="grid grid-cols-1 gap-3 md:grid-cols-2"

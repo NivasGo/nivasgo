@@ -117,7 +117,7 @@ export default function SubmitExpense() {
           {property.name}
         </Txt>
       )}
-      <View style={s.card}>
+      <View style={s.panel}>
         <Field
           label={tr("book.form.amount")}
           value={amount}
@@ -183,7 +183,7 @@ export default function SubmitExpense() {
       <Txt weight="semibold">{tr("claims.mine")}</Txt>
       {mine && mine.length === 0 && <StateView state="empty" message={tr("claims.mine.none")} />}
       {(mine ?? []).map((c) => (
-        <View key={c.id} style={s.card}>
+        <View key={c.id} style={s.panel}>
           <View style={{ flexDirection: "row", gap: 8 }}>
             <View style={{ flex: 1 }}>
               <Txt weight="semibold">{categoryText(locale, c.category_key, c.category_name)}</Txt>

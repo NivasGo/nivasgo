@@ -38,7 +38,7 @@ export function PasswordPrompt({
     return (
       <aside
         aria-label={t(locale, "prompt.password.title")}
-        className={`flex min-h-11 items-center gap-2 rounded-card border border-line bg-surface-subtle pl-3 ${className}`}
+        className={`flex min-h-11 items-center gap-2 rounded-photo bg-surface-subtle pl-4 ${className}`}
       >
         <Link
           href={href}

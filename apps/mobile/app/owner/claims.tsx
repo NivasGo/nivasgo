@@ -108,7 +108,7 @@ export default function Claims() {
       {!claims && !error && <StateView state="loading" />}
       {claims && claims.length === 0 && <StateView state="empty" message={tr("claims.none")} />}
       {(claims ?? []).map((c) => (
-        <View key={c.id} style={s.card}>
+        <View key={c.id} style={s.panel}>
           <View style={{ flexDirection: "row", gap: 8 }}>
             <View style={{ flex: 1 }}>
               <Txt weight="semibold">

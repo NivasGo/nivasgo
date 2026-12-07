@@ -111,8 +111,8 @@ export function ResidentList({
             {shown.map((r) => (
               <li
                 key={r.stay_id}
-                className={`flex flex-col gap-2 rounded-card border border-line p-3 ${
-                  r.stay_id === selected ? "bg-surface-subtle" : "bg-surface"
+                className={`flex flex-col gap-3 rounded-photo p-4 ${
+                  r.stay_id === selected ? "bg-accent-tint" : "bg-surface-subtle"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -129,19 +129,23 @@ export function ResidentList({
                 <dl className="grid grid-cols-3 gap-2 text-small">
                   <div className="flex flex-col">
                     <dt className="text-ink-muted">{t(locale, "oc.col.rent")}</dt>
-                    <dd className="tabular-nums">{formatPaise(r.rent_paise)}</dd>
+                    <dd className="text-value font-semibold tabular-nums">
+                      {formatPaise(r.rent_paise)}
+                    </dd>
                   </div>
                   <div className="flex flex-col">
                     <dt className="text-ink-muted">{t(locale, "pendingRent")}</dt>
                     <dd
-                      className={`tabular-nums ${r.pending_rent_paise > 0 ? "font-semibold text-danger" : ""}`}
+                      className={`text-value font-semibold tabular-nums ${r.pending_rent_paise > 0 ? "text-danger" : ""}`}
                     >
                       {formatPaise(Math.max(0, r.pending_rent_paise))}
                     </dd>
                   </div>
                   <div className="flex flex-col">
                     <dt className="text-ink-muted">{t(locale, "oc.col.deposit")}</dt>
-                    <dd className="tabular-nums">{formatPaise(r.deposit_held_paise)}</dd>
+                    <dd className="text-value font-semibold tabular-nums">
+                      {formatPaise(r.deposit_held_paise)}
+                    </dd>
                   </div>
                 </dl>
                 <div className="flex flex-wrap items-center gap-2 text-small text-ink-muted">
@@ -157,7 +161,7 @@ export function ResidentList({
               </li>
             ))}
           </ul>
-          <div className="hidden overflow-x-auto rounded-card border border-line bg-surface md:block">
+          <div className="hidden overflow-x-auto md:block">
             <table className="data-table min-w-[60rem]">
               <thead>
                 <tr className="bg-surface-subtle text-left text-small text-ink-muted">

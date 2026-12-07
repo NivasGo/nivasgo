@@ -56,7 +56,7 @@ export default function OwnerReviews() {
       {items?.length === 0 && <StateView state="empty" message={tr("app.reviews.none")} />}
       {msg && <Note>{msg}</Note>}
       {items?.map((r) => (
-        <View key={r.id} style={s.card}>
+        <View key={r.id} style={s.panel}>
           <Txt weight="semibold">
             {r.author_display} · ★ {r.overall.toFixed(1)}
           </Txt>

@@ -40,11 +40,17 @@ export default function OwnerMoney() {
   useFocusEffect(load);
 
   return (
-    <Screen title={tr("oc.nav.money")} back={false} onRefresh={load}>
-      <PropertyLine />
+    <Screen
+      title={tr("oc.nav.money")}
+      back={false}
+      brand
+      right={<PropertyLine compact />}
+      onRefresh={load}
+    >
       <View style={{ flexDirection: "row", gap: 8 }}>
         <Button
           label={tr("today.short.recordRent")}
+          kind="brand"
           onPress={() => router.push("/owner/rent")}
           style={{ flex: 1 }}
           testID="money-record-rent"
@@ -62,12 +68,12 @@ export default function OwnerMoney() {
       )}
       {!sum && !error && <StateView state="loading" />}
       {sum && (
-        <View style={s.card} testID="money-profit">
+        <View style={s.panel} testID="money-profit">
           <Txt size="small" tone="muted">
             {tr("money.soFar")}
           </Txt>
           {/* Behind: the amount in red with a plain sentence and its reasons, never "-₹" (Srini, 2026-12-07). */}
-          <Txt size="h3" weight="bold" tone={sum.month_totals.profit_paise < 0 ? "danger" : "ink"}>
+          <Txt size="h2" weight="bold" tone={sum.month_totals.profit_paise < 0 ? "danger" : "ink"}>
             {formatPaise(Math.abs(sum.month_totals.profit_paise))}
           </Txt>
           {sum.month_totals.profit_paise < 0 && (
@@ -85,15 +91,20 @@ export default function OwnerMoney() {
           </Txt>
         </View>
       )}
-      <View style={s.card}>
+      <View style={s.panelList}>
         <Row
           testID="money-rent"
+          icon="rupee"
           label={tr("oc.kpi.pending")}
           onPress={() => router.navigate("/owner/rent")}
         />
-        <Row label={tr("book.app.title")} onPress={() => router.push("/owner/book")} />
+        <Row icon="book" label={tr("book.app.title")} onPress={() => router.push("/owner/book")} />
         {role === "owner" && (
-          <Row label={tr("claims.title")} onPress={() => router.push("/owner/claims")} />
+          <Row
+            icon="wallet"
+            label={tr("claims.title")}
+            onPress={() => router.push("/owner/claims")}
+          />
         )}
       </View>
     </Screen>

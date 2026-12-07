@@ -245,7 +245,7 @@ export default async function TasksPage({
         sub={ctx.canManage ? t(locale, "tasks.sub") : t(locale, "tasks.staffNote")}
         actions={
           ctx.canManage && property ? (
-            <a href="#new-task" className={btn.primary}>
+            <a href="#new-task" className={btn.brand}>
               {t(locale, "tasks.add")}
             </a>
           ) : undefined
@@ -276,7 +276,7 @@ export default async function TasksPage({
                   className={`inline-flex min-h-11 shrink-0 items-center rounded-chip px-4 no-underline ${
                     view === v
                       ? "bg-ink font-semibold text-surface hover:text-surface"
-                      : "border border-line-input bg-surface text-ink"
+                      : "bg-surface-subtle text-ink hover:bg-accent-tint"
                   }`}
                 >
                   {n === null ? label : t(locale, "tasks.tabCount", { label, count: n })}
@@ -303,7 +303,7 @@ export default async function TasksPage({
           </Card>
 
           {ctx.canManage && (
-            <Card title={t(locale, "tasks.addTitle")} id="new-task">
+            <Card title={t(locale, "tasks.addTitle")} id="new-task" icon="plus">
               <form
                 action={addTaskAction.bind(null, property.id)}
                 className="grid grid-cols-1 gap-3 md:grid-cols-2"

@@ -128,7 +128,7 @@ export default function BookAdd() {
           {property.name}
         </Txt>
       )}
-      <View style={s.card}>
+      <View style={s.panel}>
         <Field
           label={tr("book.form.amount")}
           value={amount}
@@ -205,7 +205,7 @@ export default function BookAdd() {
           </View>
         )}
         {cashWouldBe !== null && (
-          <View style={s.card} testID="book-cash-negative">
+          <View style={s.panel} testID="book-cash-negative">
             <Note tone="danger">
               {tr("book.cashNegative", { amount: `−${formatPaise(Math.abs(cashWouldBe))}` })}
             </Note>

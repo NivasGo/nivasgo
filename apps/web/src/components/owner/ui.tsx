@@ -1,6 +1,26 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
+import { Icon, type IconName } from "@/components/icons";
 
-/** Small building blocks for owner console pages (tokens only). */
+/**
+ * Small building blocks for owner console pages (tokens only). Look (Srini, owner experience pass 2026-12-07,
+ * item 5; docs/design/README.md "Owner console styling"): sections are soft panels (surface-subtle, 24px radius,
+ * no border) on the white page; money figures are large with quiet labels; icons sit on a coral tile; the one
+ * key action of a page is coral (`btn.brand`).
+ */
+
+/** A line icon on the brand's coral tile, as on the public home page's trust strip. */
+export function IconTile({ name, size = "md" }: { name: IconName; size?: "sm" | "md" }) {
+  return (
+    <span
+      aria-hidden
+      className={`inline-flex shrink-0 items-center justify-center rounded-control bg-accent-tint text-accent-text ${
+        size === "sm" ? "size-8" : "size-10"
+      }`}
+    >
+      <Icon name={name} size={size === "sm" ? 18 : 20} />
+    </span>
+  );
+}
 export function PageHeader({
   title,
   sub,
@@ -21,26 +41,33 @@ export function PageHeader({
   );
 }
 
+/** A section of a page: a soft panel without a border. */
+export const panel = "rounded-panel bg-surface-subtle p-4 sm:p-6";
+
 export function Card({
   title,
   actions,
   children,
   id,
+  icon,
 }: {
   title?: string;
   actions?: ReactNode;
   children: ReactNode;
   id?: string;
+  /** A brand-tinted icon before the title. */
+  icon?: IconName;
 }) {
   return (
-    <section
-      id={id}
-      aria-label={title}
-      className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 sm:p-5"
-    >
+    <section id={id} aria-label={title} className={`flex flex-col gap-3 ${panel}`}>
       {(title || actions) && (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          {title && <h2 className="type-h3">{title}</h2>}
+          {title && (
+            <h2 className="flex items-center gap-3 type-h3">
+              {icon && <IconTile name={icon} size="sm" />}
+              {title}
+            </h2>
+          )}
           {/* Links in the header row are 44px tap targets (phones). */}
           <div className="flex items-center gap-2 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
             {actions}
@@ -52,31 +79,51 @@ export function Card({
   );
 }
 
+/**
+ * A figure: a quiet label, the number large (heading font, tabular), then the detail. `size="md"` for a value
+ * that is two lines (money in and out).
+ */
 export function Kpi({
   label,
   value,
   detail,
   tone,
+  icon,
+  size = "lg",
+  testId,
 }: {
   label: string;
   value: ReactNode;
   detail?: ReactNode;
-  tone?: "ok" | "warn";
+  tone?: "ok" | "warn" | "danger";
+  icon?: IconName;
+  size?: "lg" | "md";
+  testId?: string;
 }) {
+  const color =
+    tone === "ok"
+      ? "text-available"
+      : tone === "warn"
+        ? "text-warn-text"
+        : tone === "danger"
+          ? "text-danger"
+          : "text-ink";
   return (
-    <div className="flex flex-col gap-1 rounded-card border border-line bg-surface p-4">
-      <span className="text-small text-ink-muted">{label}</span>
-      <b
-        className={`type-h3 ${tone === "ok" ? "text-available" : tone === "warn" ? "text-warn-text" : ""}`}
-      >
-        {value}
-      </b>
+    <div data-testid={testId} className={`flex flex-col gap-1 ${panel}`}>
+      <span className="flex items-center gap-2 text-small font-medium text-ink-muted">
+        {icon && <IconTile name={icon} size="sm" />}
+        {label}
+      </span>
+      <b className={`tabular-nums ${size === "lg" ? "type-h2" : "type-h3"} ${color}`}>{value}</b>
       {detail && <span className="text-small text-ink-muted">{detail}</span>}
     </div>
   );
 }
 
 export const btn = {
+  /** The one key action of a page (Record rent): coral, white text (5.9:1). */
+  brand:
+    "inline-flex h-11 items-center justify-center gap-2 rounded-chip bg-accent-text px-5 font-semibold text-surface no-underline hover:bg-accent-hover hover:text-surface disabled:opacity-60",
   primary:
     "inline-flex h-11 items-center justify-center rounded-chip bg-ink px-4 font-semibold text-surface no-underline hover:text-surface disabled:opacity-60 hover:bg-ink-hover",
   secondary:
@@ -165,7 +212,7 @@ export function StatusPill({
 /** An empty list: one line saying why, and the next thing to do. */
 export function EmptyState({ text, action }: { text: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-3 rounded-card border border-dashed border-line-input bg-surface p-5">
+    <div className="flex flex-col items-start gap-3 rounded-panel bg-surface-subtle p-5 sm:p-6">
       <p className="text-ink-muted">{text}</p>
       {action}
     </div>

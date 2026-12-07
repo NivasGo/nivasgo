@@ -72,7 +72,7 @@ export default function Book() {
       )}
       {!sum && !error && <StateView state="loading" />}
       {sum && (
-        <View style={s.card}>
+        <View style={s.panel}>
           <View style={s.rowWrap}>
             <View style={{ flex: 1, minWidth: 140 }}>
               <Txt size="small" tone="muted">
@@ -125,7 +125,7 @@ export default function Book() {
           style={{ flexGrow: 1 }}
         />
       </View>
-      <View style={s.card}>
+      <View style={s.panel}>
         <Row label={tr("book.countCash")} onPress={() => router.push("/owner/cash-count")} />
         <Row
           label={tr("book.tab.bills")}
@@ -141,7 +141,7 @@ export default function Book() {
         />
       </View>
       {rows && (
-        <View style={s.card}>
+        <View style={s.panel}>
           <Txt weight="semibold">{tr("book.entries")}</Txt>
           {rows.length === 0 && <Txt tone="muted">{tr("book.none")}</Txt>}
           {rows.map((r) => (
