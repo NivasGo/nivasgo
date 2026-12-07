@@ -57,15 +57,6 @@ export function NeedsYouNow({
         <h2 id="needs-you-now" className="type-h3">
           {tr("nyn.title")}
         </h2>
-        {canRemind && (
-          <OpButton
-            op={{ op: "remind", propertyId }}
-            label={tr("oc.remindAll")}
-            kind="secondary"
-            done={tr("oc.reminded", { count: unpaid.length + (needs.more.unpaid_rent ?? 0) })}
-            locale={locale}
-          />
-        )}
       </div>
       {needs.items.length === 0 ? (
         <p className="text-ink-muted">{tr("nyn.empty")}</p>
@@ -89,6 +80,15 @@ export function NeedsYouNow({
             </Link>
           ))}
         </p>
+      )}
+      {canRemind && (
+        <OpButton
+          op={{ op: "remind", propertyId }}
+          label={tr("oc.remindAll")}
+          kind="secondary"
+          done={tr("oc.reminded", { count: unpaid.length + (needs.more.unpaid_rent ?? 0) })}
+          locale={locale}
+        />
       )}
     </section>
   );
@@ -158,9 +158,17 @@ function Item({
           detail={
             <>
               {item.deadline && (
-                <Countdown until={item.deadline} locale={locale} labelKey="nyn.replyIn" />
+                <span className="whitespace-nowrap">
+                  <Countdown until={item.deadline} locale={locale} labelKey="nyn.replyIn" />
+                </span>
               )}
-              {[when, item.ref].filter(Boolean).map((x) => ` · ${x}`)}
+              {/* Each part stays whole (a reference never breaks); lines break between them. */}
+              {[when, item.ref].filter(Boolean).map((x) => (
+                <span key={x}>
+                  {" "}
+                  <span className="whitespace-nowrap">· {x}</span>
+                </span>
+              ))}
             </>
           }
         >
