@@ -151,3 +151,121 @@ def test_open_complaints_oldest_first_with_the_room_and_no_names(client, db, wor
     assert "Priya" not in str(c) and "9000200071" not in str(c)
     assert today(client, world["warden"]["h"], place)["complaints"]["open"] == 3
     assert today(client, world["other_owner"]["h"])["complaints"] == {"open": 0, "items": []}
+
+
+# --- Needs you now (Srini, owner experience pass 2026-12-07) -------------------------------------------------
+
+def _request(db, world, place, kind, hours, name, phone):
+    tenant = make_user(db, phone, name, [("tenant", None)])
+    if kind == "visit":
+        row = db.execute("""INSERT INTO visits (property_id, tenant_user_id, slot_at, respond_by)
+                            VALUES (%s, %s, now() + interval '2 days', now() + make_interval(hours => %s))
+                            RETURNING id, ref""", (place, tenant["id"], hours)).fetchone()
+    else:
+        row = db.execute("""INSERT INTO bookings (property_id, tenant_user_id, sharing, ac, attached_bath, rent_paise,
+                                                  deposit_paise, booking_amount_paise, move_in_date, stay_months,
+                                                  tenant_name, consent_shared_at, respond_by)
+                            VALUES (%s, %s, 2, false, false, 900000, 900000, 200000, current_date + 5, 3, %s,
+                                    now(), now() + make_interval(hours => %s)) RETURNING id, ref""",
+                         (place, tenant["id"], name, hours)).fetchone()
+    return {"id": str(row[0]), "ref": row[1]}
+
+
+def _move_in(client, h, bed, phone, name, days_ago):
+    r = client.post("/v1/stays/move-in", headers=h, json={
+        "bed_id": bed, "resident": resident(phone=phone, full_name=name),
+        "move_in_date": str(TODAY - timedelta(days=days_ago))})
+    assert r.status_code == 201, r.text
+    return r.json()["id"]
+
+
+@pytest.fixture()
+def busy_day(client, db, world, place, girls_pg):
+    """Two requests, two residents who haven't paid (one for longer), an overdue task, a task due today and an open
+    complaint, at a property whose beds were last confirmed yesterday (moving in doesn't count as the check)."""
+    h = world["owner"]["h"]
+    visit = _request(db, world, place, "visit", 20, "Anil Kumar", "+919000200081")
+    booking = _request(db, world, place, "booking", 3, "Divya Rao", "+919000200082")
+    beds = girls_pg["r101"]["beds"] + girls_pg["r102"]["beds"]
+    recent = _move_in(client, h, beds[0]["id"], "+919000200083", "Sneha Patel", 3)
+    older = _move_in(client, h, beds[1]["id"], "+919000200084", "Kavya Iyer", 3)
+    # This month's rent for both; Kavya also owes last month, so her oldest unpaid month is earlier: she comes
+    # first although Sneha owes as much this month.
+    month = TODAY.replace(day=1)
+    last = (month - timedelta(days=1)).replace(day=1)
+    for stay, period, amount in ((recent, month, 900000), (older, month, 900000), (older, last, 50000)):
+        db.execute("""INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, period, created_by)
+                      VALUES (%s, 'rent_due', %s, %s, %s) ON CONFLICT DO NOTHING""",
+                   (stay, amount, period, world["owner"]["id"]))
+    late = client.post("/v1/tasks", headers=h, json={"property_id": place, "title": "Fix the geyser",
+                                                     "due_on": str(TODAY)}).json()
+    db.execute("UPDATE tasks SET due_on = due_on - 2 WHERE id = %s", (late["id"],))
+    now = client.post("/v1/tasks", headers=h, json={"property_id": place, "title": "Clean the tank",
+                                                    "due_on": str(TODAY)}).json()
+    complaint = client.post("/v1/complaints", headers=h, json={
+        "stay_id": recent, "category": "plumbing", "description": "The tap leaks all night."}).json()
+    db.execute("""INSERT INTO vacancy_confirmations (property_id, via, confirmed_by, confirmed_at)
+                  VALUES (%s, 'web', %s, now() - interval '1 day')""", (place, world["owner"]["id"]))
+    return {"visit": visit, "booking": booking, "recent": recent, "older": older, "late": late["id"],
+            "now": now["id"], "complaint": complaint}
+
+
+def test_needs_you_now_is_one_list_ordered_by_urgency(client, db, world, place, busy_day):
+    t = today(client, world["owner"]["h"], place)
+    items = t["needs_you_now"]["items"]
+    kinds = [i["kind"] for i in items]
+    assert kinds == sorted(kinds, key=["request", "unpaid_rent", "task", "complaint", "confirm_beds"].index)
+    by = {k: [i for i in items if i["kind"] == k] for k in kinds}
+    assert [i["id"] for i in by["request"]] == [busy_day["booking"]["id"], busy_day["visit"]["id"]]
+    assert [i["id"] for i in by["unpaid_rent"]] == [busy_day["older"], busy_day["recent"]]
+    tasks = [i["id"] for i in by["task"]]
+    assert tasks[0] == busy_day["late"] and busy_day["now"] in tasks  # overdue first, then due today
+    assert [i["id"] for i in by["complaint"]] == [busy_day["complaint"]["id"]]
+    assert [i["id"] for i in by["confirm_beds"]] == [place]
+    (booking, visit), (kavya, sneha), late = by["request"], by["unpaid_rent"], by["task"][0]
+    complaint, beds = by["complaint"][0], by["confirm_beds"][0]
+    assert booking["ref"] == busy_day["booking"]["ref"] and booking["ref"].startswith("BK-")
+    assert booking["actions"] == ["accept", "decline"] and visit["actions"] == ["confirm_visit", "decline"]
+    assert booking["first_name"] == "Divya" and booking["deadline"] < visit["deadline"]
+    assert kavya["first_name"] == "Kavya" and kavya["days"] > sneha["days"]
+    assert kavya["actions"] == ["record_rent", "remind_all"] and kavya["amount_paise"] > sneha["amount_paise"]
+    assert late["days"] == 2 and late["task"]["title"] == "Fix the geyser" and late["actions"] == ["mark_done"]
+    assert complaint["actions"] == ["assign"] and complaint["room"] == "101" and complaint["days"] == 0
+    assert beds["actions"] == ["confirm_beds"] and beds["property_name"] == "Sri Sai Ladies Hostel"
+    # People see first names and readable references only: no phone, full name or surname.
+    for leak in ("9000200083", "Patel", "Iyer", "Rao", "+91"):
+        assert leak not in str(t["needs_you_now"])
+    assert t["needs_you_now"]["more"] == ({"task": len(tasks) - 5} if len(tasks) > 5 else {})
+
+
+def test_confirming_beds_today_takes_it_off_the_list(client, db, world, place, busy_day):
+    h = world["owner"]["h"]
+    assert client.post(f"/v1/properties/{place}/vacancy/confirm", headers=h).status_code == 201
+    kinds = [i["kind"] for i in today(client, h, place)["needs_you_now"]["items"]]
+    assert "confirm_beds" not in kinds and kinds[0] == "request"
+
+
+def test_at_most_five_of_a_kind_and_the_rest_counted(client, db, world, place):
+    h = world["owner"]["h"]
+    for n in range(7):
+        r = client.post("/v1/tasks", headers=h, json={"property_id": place, "title": f"Task {n}",
+                                                      "due_on": str(TODAY)})
+        assert r.status_code == 201, r.text
+    n = today(client, h, place)["needs_you_now"]
+    due = client.get("/v1/tasks/summary", headers=h, params={"property_id": place}).json()["today"]
+    assert due >= 7  # with the starter tasks of a new property
+    assert sum(i["kind"] == "task" for i in n["items"]) == 5 and n["more"] == {"task": due - 5}
+
+
+def test_needs_you_now_warden_owner_staff_and_another_operator(client, db, world, place, busy_day):
+    owner = today(client, world["owner"]["h"], place)["needs_you_now"]
+    warden = today(client, world["warden"]["h"], place)["needs_you_now"]
+    # A warden may act on every kind here (bookings, rent, tasks, complaints, beds): the same list.
+    assert [(i["kind"], i["id"], i["actions"]) for i in warden["items"]] == \
+        [(i["kind"], i["id"], i["actions"]) for i in owner["items"]]
+    # Staff never reach Today (no personal data); another operator gets 404 and an empty list of its own.
+    assert client.get("/v1/owner/today", headers=world["staff"]["h"],
+                      params={"property_id": place}).status_code == 403
+    r = client.get("/v1/owner/today", headers=world["other_owner"]["h"], params={"property_id": place})
+    assert r.status_code == 404 and r.json()["code"] == "property_not_found"
+    assert today(client, world["other_owner"]["h"])["needs_you_now"] == {"items": [], "more": {}}

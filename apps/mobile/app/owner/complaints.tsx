@@ -8,8 +8,8 @@ import {
   type TaskPerson,
 } from "@nivasgo/api-client";
 import { errorMessage, formatDayMonth, formatTime } from "@nivasgo/i18n";
-import { useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 import { useLocale } from "@/locale";
 import { canSeeResidents, useOwner } from "@/owner";
@@ -78,6 +78,18 @@ export default function OwnerComplaints() {
       setMsg(null);
     }
   };
+  // Today's "Assign" or "Open" on a complaint opens it here (?id=).
+  const { id: openId } = useLocalSearchParams<{ id?: string }>();
+  useEffect(() => {
+    if (!openId) return;
+    let live = true;
+    withAuth((client) => getComplaint({ client, path: { complaint_id: openId } })).then((r) => {
+      if (live && r?.data) setOpen(r.data);
+    });
+    return () => {
+      live = false;
+    };
+  }, [openId, withAuth]);
 
   const after = (r: { data?: Complaint; error?: unknown } | null | undefined) => {
     setBusy(false);

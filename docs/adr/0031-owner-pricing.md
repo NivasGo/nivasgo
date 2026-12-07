@@ -87,10 +87,14 @@ always be able to see why they pay what they pay, and nobody may be surprised by
     - _Already over_ (when enforcement started, or after a downgrade, the move to Free after an unpaid bill, or an
       admin changing a plan's limits): a **30-day notice** starts (`plan_limit_notices`, migration 053: start,
       end, the plan, the limit and the count then). During it additions still work; from its end only additions
-      beyond the limit are refused. Owners see a banner on Today and Plan & billing ("Your plan allows N, you have
+      beyond the limit are refused. Owners see a banner on Plan & billing ("Your plan allows N, you have
       M. From <date> you can't add more; nothing you have now is affected." with **Upgrade**) and get an email
       (verified) and a push, en + te, when it starts and 7 days before it ends (`billing.plan_limit_started`,
-      `billing.plan_limit_ending`; never SMS). The worker's billing job starts and clears notices daily; an
+      `billing.plan_limit_ending`; never SMS). While any limit is still over they also get a weekly reminder
+      (`billing.plan_limit_weekly`, email and push, at most once every 7 days per owner; not in the week after a
+      notice started nor in the 7 days before one ends). The banner is no longer on Today (Srini, owner
+      experience pass 2026-12-07: "The plan-limit warning moves to Plan & billing, plus a weekly reminder, not a
+      daily banner on Today"). The worker's billing job starts and clears notices daily; an
       addition or a look at the plan starts one at once if the job hasn't yet.
     - _Clears_ when the owner is within the limit again, or on a plan that allows what they have. A second notice
       for the same limit and plan is given only after a plan change, so moving beds to repair and back can't

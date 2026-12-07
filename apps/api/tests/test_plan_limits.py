@@ -252,3 +252,34 @@ def test_console_add_property_by_slugs_keeps_kind_and_writes_audit(client, db, w
     assert unknown.status_code == 404 and unknown.json()["code"] == "locality_not_found"
     # Wardens can't add properties (properties.create is the owner's).
     assert client.post("/v1/properties", headers=world["warden"]["h"], json=body).status_code == 403
+
+
+def test_weekly_reminder_while_over_at_most_once_in_7_days(client, db, world):
+    """Srini, 2026-12-07: the warning left Today; owners still over a limit get a weekly email and push instead,
+    never in the week a notice started (that message told them) nor in the 7 days before one ends."""
+    op = world["operator_id"]
+    sql_property(db, op, "One")
+    sql_property(db, op, "Two")
+    today = today_ist()
+
+    def run(on):
+        with _conn() as c:
+            out = billing.run_daily(c, on)
+            c.commit()
+        return out.get("plan_limit_weekly", 0)
+
+    assert run(today) == 0  # the notice starts today: the started message is enough
+    assert run(today + timedelta(days=6)) == 0
+    assert run(today + timedelta(days=7)) == 1
+    assert run(today + timedelta(days=8)) == 0 and run(today + timedelta(days=13)) == 0
+    assert run(today + timedelta(days=14)) == 1
+    assert run(today + timedelta(days=23)) == 0  # the 7 days before the notice ends: the ending message
+    assert run(today + timedelta(days=31)) == 1  # still over after it ended: weekly again
+    rows = db.execute("""SELECT channel::text, language, variables FROM notifications_outbox
+                         WHERE event_key = 'billing.plan_limit_weekly' ORDER BY id""").fetchall()
+    assert [r[0] for r in rows] == ["email_ses"] * 3  # no SMS (and no app installed here, so no push)
+    assert "/owner/billing" in rows[0][2]["link"] and rows[0][2]["plan"]
+
+    # On a plan that allows what they have: the notices clear and the reminders stop.
+    set_plan(db, op, "standard")
+    assert run(today + timedelta(days=40)) == 0

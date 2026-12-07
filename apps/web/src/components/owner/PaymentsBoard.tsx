@@ -30,17 +30,17 @@ export function PaymentsBoard({
   payments,
   isOwner,
   total,
-  preselect,
+  stay,
 }: {
   locale: Locale;
   online: OnlinePayments;
   residents: ResidentRow[];
   payments: PaymentRow[];
   isOwner: boolean;
-  /** The resident to record for (Residents' "Record rent"), when they owe. */
-  preselect?: string;
   /** Pending rent of the whole property, from the API (the dashboard), never summed here. */
   total: number;
+  /** Record rent for this resident first (Today's "Record rent" on a resident who hasn't paid). */
+  stay?: string;
 }) {
   const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
   const router = useRouter();
@@ -72,10 +72,10 @@ export function PaymentsBoard({
         <RecordPayment
           locale={locale}
           owing={owing}
+          first={stay}
           pending={pending}
           run={run}
-          preselect={preselect}
-          key={`${preselect ?? ""}|${owing.map((r) => `${r.stay_id}:${r.pending_rent_paise}`).join(",")}`}
+          key={owing.map((r) => `${r.stay_id}:${r.pending_rent_paise}`).join(",")}
         />
       </div>
       <div className="xl:order-1 xl:col-span-2">
@@ -259,20 +259,20 @@ const owedRupees = (r: ResidentRow | undefined) =>
 function RecordPayment({
   locale,
   owing,
+  first,
   pending,
   run,
-  preselect,
 }: {
   locale: Locale;
   owing: ResidentRow[];
+  first?: string;
   pending: boolean;
   run: (op: OwnerOp, done: string) => void;
-  preselect?: string;
 }) {
   const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
-  const first = owing.find((r) => r.stay_id === preselect) ?? owing[0];
-  const [stayId, setStayId] = useState(first?.stay_id ?? "");
-  const [rupees, setRupees] = useState(owedRupees(first));
+  const start = owing.find((r) => r.stay_id === first) ?? owing[0];
+  const [stayId, setStayId] = useState(start?.stay_id ?? "");
+  const [rupees, setRupees] = useState(owedRupees(start));
   const [method, setMethod] = useState<"upi" | "cash" | "bank" | "card">("upi");
   const [ref, setRef] = useState("");
   if (owing.length === 0)

@@ -49,25 +49,25 @@ env:
     timeout: 30000
 - tapOn:
     id: tab-owner-index
-# Today (docs/adr/0032 §5): the daily actions at the top, then today's money.
+# Today (docs/adr/0032 §5): the daily actions at the top, then "Needs you now" (Srini, owner experience pass
+# 2026-12-07: requests, unpaid rent, tasks, complaints and the daily beds check, each with its action) without
+# scrolling, then today's money.
 - extendedWaitUntil:
     visible:
       id: today-record-rent
     timeout: 30000
 - extendedWaitUntil:
-    visible: Received and spent today
+    visible:
+      id: today-needs-you-now
     timeout: 30000
+- assertVisible: Needs you now
 - waitForAnimationToEnd
 - takeScreenshot: ${output.shot}-site-app-owner-home
-# Open complaints on Today (docs/adr/0032 §4; follow-up 7): the card is there, with its count or "No open
-# complaints." (Green Nest Living has none in the seed).
 - scrollUntilVisible:
-    element:
-      id: today-complaints
+    element: Received and spent today
     direction: DOWN
     timeout: 30000
-- assertVisible: Open complaints
-- takeScreenshot: ${output.shot}-owner-today-complaints
+- takeScreenshot: ${output.shot}-owner-today-money
 
 # Accept the request to book: holds a bed for the tenant. Requests open from the Residents tab (owner nav,
 # Srini 2026-12-07: Today · Money · Residents · Tasks · More).

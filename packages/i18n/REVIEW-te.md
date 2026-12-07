@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2882 to review
+## UI strings (packages/i18n/src/te.ts): 2900 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2891,6 +2891,24 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.addProperty.intro` | It stays hidden from search until it has rooms and an approved photo. Next you add its rooms and rent. | రూమ్‌లు, ఆమోదించిన ఫోటో వచ్చే వరకు ఇది సెర్చ్‌లో కనిపించదు. తర్వాత దాని రూమ్‌లు, అద్దె జోడిస్తారు. | |
 | `oc.addProperty.submit` | Add property | ప్రాపర్టీ జోడించండి | |
 | `oc.addProperty.limitTitle` | Your plan has no room for another property | మీ ప్లాన్‌లో మరో ప్రాపర్టీకి అవకాశం లేదు | |
+| `nyn.title` | Needs you now | ఇప్పుడు మీరు చూడాల్సినవి | |
+| `nyn.empty` | Nothing needs you right now. | ఇప్పుడు మీరు చూడాల్సినది ఏమీ లేదు. | |
+| `nyn.request.booking` | {name} · Request to book | {name} · బుక్ చేయడానికి అభ్యర్థన | |
+| `nyn.request.visit` | {name} · Visit | {name} · సందర్శన | |
+| `nyn.replyIn` | Reply in {time} | {time}లో జవాబు ఇవ్వండి | |
+| `nyn.moveIn` | Move-in {date} | చేరిక {date} | |
+| `nyn.accept` | Accept | అంగీకరించండి | |
+| `nyn.confirm` | Confirm | నిర్ధారించండి | |
+| `nyn.unpaid` | {name} hasn't paid | {name} ఇంకా చెల్లించలేదు | |
+| `nyn.unpaidDetail` | {amount} · Room {room} · since {date} | {amount} · గది {room} · {date} నుండి | |
+| `nyn.overdueDays` | Overdue {days} days | {days} రోజులు ఆలస్యం | |
+| `nyn.overdueOne` | Overdue 1 day | 1 రోజు ఆలస్యం | |
+| `nyn.done` | Done | పూర్తయింది | |
+| `nyn.open` | Open | తెరవండి | |
+| `nyn.confirmBeds` | Confirm beds are up to date | బెడ్ల సమాచారం సరిగ్గా ఉందని నిర్ధారించండి | |
+| `nyn.confirmBedsHelp` | Once a day, so people searching see the right beds. | రోజుకు ఒకసారి, వెతికేవారికి సరైన బెడ్లు కనిపించేలా. | |
+| `nyn.more` | {count} more | ఇంకా {count} | |
+| `nyn.declineTitle` | Decline this request? | ఈ అభ్యర్థనను తిరస్కరించాలా? | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 14 to review
 
@@ -2911,7 +2929,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 | `booking_no_bed` | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. NivasGo యాప్‌లో వేరే బెడ్ ఎంచుకోండి లేదా తిరస్కరించండి. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 104 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 107 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -2995,6 +3013,9 @@ template approved by Meta. Settle the wording here before registering them.
 | `PLAN_LIMIT_ENDING_TE` | గుర్తుచేస్తున్నాం: {date} నుండి మీ NivasGo {plan} ప్లాన్‌లో కొత్త {what} జోడించలేరు. ప్లాన్‌లో {allowed} వరకు అనుమతి ఉంది; మీకు {have} ఉన్నాయి. ఇప్పుడు ఉన్నవాటిపై ఎలాంటి ప్రభావం లేదు. జోడిస్తూ ఉండాలంటే పెద్ద ప్లాన్ ఎంచుకోండి: {link} | |
 | `PLAN_LIMIT_ENDING_SUBJECT_TE` | త్వరలో మీ ప్లాన్‌లో కొత్తవి జోడించలేరు | |
 | `PLAN_LIMIT_ENDING_PUSH_TE` | కొన్ని రోజుల్లో మీ ప్రస్తుత ప్లాన్‌లో కొత్తవి జోడించలేరు. పెద్ద ప్లాన్ ఎంచుకోవడానికి ప్లాన్ & బిల్లింగ్ తెరవండి. | |
+| `PLAN_LIMIT_WEEKLY_TE` | గుర్తుచేస్తున్నాం: మీ NivasGo {plan} ప్లాన్ అనుమతించిన దానికంటే మీకు ఎక్కువ ఉన్నాయి. ఇప్పుడు ఉన్నవాటిపై ఎలాంటి ప్రభావం లేదు. ఏమి, ఎప్పుడు మారుతుందో చూడండి లేదా పెద్ద ప్లాన్ ఎంచుకోండి: {link} | |
+| `PLAN_LIMIT_WEEKLY_SUBJECT_TE` | మీ ప్లాన్ అనుమతించిన దానికంటే మీకు ఇంకా ఎక్కువ ఉన్నాయి | |
+| `PLAN_LIMIT_WEEKLY_PUSH_TE` | మీ ప్లాన్ అనుమతించిన దానికంటే మీకు ఇంకా ఎక్కువ ఉన్నాయి. ఇప్పుడు ఉన్నవాటిపై ఎలాంటి ప్రభావం లేదు. ఏమి, ఎప్పుడు మారుతుందో చూడటానికి ప్లాన్ & బిల్లింగ్ తెరవండి. | |
 | `BOOK_DUE_TE` | {property}లో ఈరోజు చెల్లించాల్సింది: {item}, {amount}. చెల్లించినట్లు గుర్తించండి లేదా కారణంతో దాటవేయండి: {link} | |
 | `BOOK_DUE_SUBJECT_TE` | ఈరోజు ఒక ఖర్చు చెల్లించాలి | |
 | `BOOK_DUE_PUSH_TE` | ఈరోజు ఒక ఖర్చు చెల్లించాలి. చెల్లించినట్లు గుర్తించడానికి ఆదాయం & ఖర్చులు తెరవండి. | |
