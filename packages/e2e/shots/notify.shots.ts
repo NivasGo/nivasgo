@@ -1,6 +1,6 @@
 import { test, type Browser, type Page } from "@playwright/test";
 import { MAILPIT_URL, WEB_URL, otpFromMailpit, randomPhone } from "../stack";
-import { en, loginWithOtp, openOwnerPage, useEnglish } from "../tests/helpers";
+import { en, loginWithOtp, openOwnerPage, useEnglish, acceptRequestToBook } from "../tests/helpers";
 
 // Visual QA for request messages (group A, 2026-12-05): a request to book and a guest's visit request
 // reach the owner, and "accepted, pay the booking amount" reaches the tenant, in the Mailpit dev-inbox
@@ -116,7 +116,7 @@ test("request to book: owner told at once; acceptance tells the tenant to pay", 
   await card.scrollIntoViewIfNeeded();
   await shot(owner, "owner-request-card");
   const accepted = new Date();
-  await card.getByRole("button", { name: /Accept & hold/ }).click();
+  await acceptRequestToBook(card);
   await card.getByText(en("booking.accepted")).waitFor();
   await showInbox(
     browser,

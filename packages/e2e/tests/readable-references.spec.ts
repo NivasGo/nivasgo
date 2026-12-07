@@ -8,7 +8,14 @@ import {
   compose,
   randomPhone,
 } from "../stack";
-import { en, expectNoRawIds, loginWithOtp, openOwnerPage, useEnglish } from "./helpers";
+import {
+  en,
+  expectNoRawIds,
+  loginWithOtp,
+  openOwnerPage,
+  useEnglish,
+  acceptRequestToBook,
+} from "./helpers";
 
 // Readable references (SaaradhiGo lessons, item 3): people see BK-/PY-/RF- references, and no screen they
 // open on the way shows a UUID or a hex id. Tenant requests to book and pays online; the owner accepts, then
@@ -93,7 +100,7 @@ test("people see readable references, never raw ids, from request to refund", as
   const card = owner.locator("article", { hasText: bookingRef! });
   await expect(card).toContainText(`${name.split(" ")[0]} · ${en("request.kind.booking")}`);
   await expectNoRawIds(owner, "owner requests");
-  await card.getByRole("button", { name: /Accept & hold/ }).click();
+  await acceptRequestToBook(card);
   await expect(card.getByText(en("booking.accepted"))).toBeVisible();
 
   // Pay online: the payment page shows PY-, never the ng_ reference in its address.

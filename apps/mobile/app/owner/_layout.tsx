@@ -6,6 +6,7 @@ import { useLocale } from "@/locale";
 import { OwnerProvider, canSeeResidents, useOwner } from "@/owner";
 import { Screen } from "@/screen";
 import { useSession } from "@/session";
+import { ToastProvider } from "@/Toast";
 import { color, font, tokens } from "@/theme";
 
 /** A tab's icon; the current tab's sits on the brand's coral tint (Srini, owner experience pass 2026-12-07, item 5). */
@@ -158,7 +159,9 @@ export default function OwnerLayout() {
   }
   return (
     <OwnerProvider>
-      <OwnerTabs />
+      <ToastProvider>
+        <OwnerTabs />
+      </ToastProvider>
     </OwnerProvider>
   );
 }

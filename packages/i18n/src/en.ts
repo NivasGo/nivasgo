@@ -3190,6 +3190,20 @@ export const en = {
   "nyn.confirmBedsHelp": "Once a day, so people searching see the right beds.",
   "nyn.more": "{count} more",
   "nyn.declineTitle": "Decline this request?",
+  // Accept sheet and Undo (Srini, owner walk fixes 2026-12-07).
+  "nyn.requestToBook": "Request to book",
+  "accept.title": "Accept request to book",
+  "accept.who": "Who",
+  "accept.room": "Room and rent",
+  "accept.rent": "{rent} per bed / month",
+  "accept.suggested": "Suggested",
+  "accept.done": "Bed {bed} held for {name} for {hours} h; asked to pay {amount}",
+  "accept.undo": "Undo",
+  "accept.undone": "Undone: {name}'s request is waiting for your answer again.",
+  "error.undo_window_passed":
+    "It's too late to undo this. Cancel the booking with a reason instead.",
+  "error.booking_payment_started":
+    "Payment of the booking amount has started, so this can't be undone.",
 } as const;
 
 export type MessageKey = keyof typeof en;

@@ -4,22 +4,28 @@ import { errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, useTransition } from "react";
 import { ownerAction } from "@/app/owner/requests/actions";
+import { AcceptButton, type AcceptRequest } from "@/components/owner/AcceptSheet";
 import { btn } from "@/components/owner/ui";
 
 const DECLINE = ["decline.bed_taken", "decline.dates", "decline.visit_first"] as const;
 
 /**
- * Today's quick reply to a request (Needs you now): Accept a booking request (holds the first available bed of
- * the room type asked for, as on Requests) or Confirm a visit, or Decline with a reason in a dialog.
+ * Today's quick reply to a request (Needs you now): Accept a booking request (opens the Accept sheet: which bed to
+ * hold, then a toast with Undo) or Confirm a visit, or Decline with a reason in a dialog.
  */
 export function RequestReply({
   kind,
   id,
   locale,
+  accept,
+  holdHours,
 }: {
   kind: "visit" | "booking";
   id: string;
   locale: Locale;
+  /** Bookings: what the Accept sheet shows. */
+  accept?: AcceptRequest;
+  holdHours: number;
 }) {
   const tr = (k: MessageKey) => t(locale, k);
   const router = useRouter();
@@ -43,16 +49,22 @@ export function RequestReply({
     });
   return (
     <>
-      <button
-        type="button"
-        disabled={pending}
-        className={btn.primary}
-        onClick={() =>
-          run(kind === "booking" ? { do: "accept_booking", id } : { do: "confirm_visit", id })
-        }
-      >
-        {tr(kind === "booking" ? "nyn.accept" : "nyn.confirm")}
-      </button>
+      {kind === "booking" ? (
+        <AcceptButton
+          request={accept ?? { id, firstName: "" }}
+          locale={locale}
+          holdHours={holdHours}
+        />
+      ) : (
+        <button
+          type="button"
+          disabled={pending}
+          className={btn.primary}
+          onClick={() => run({ do: "confirm_visit", id })}
+        >
+          {tr("nyn.confirm")}
+        </button>
+      )}
       <button
         type="button"
         disabled={pending}

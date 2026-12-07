@@ -11,7 +11,7 @@ import {
   otpFromMailpit,
   randomPhone,
 } from "../stack";
-import { RAW_ID, en, openOwnerPage, useEnglish } from "../tests/helpers";
+import { RAW_ID, en, openOwnerPage, useEnglish, acceptRequestToBook } from "../tests/helpers";
 
 // Hand-check runbook walk (docs/runbooks/local-verify.md, T1–T7 and O1–O8) in a real browser: each step as the
 // runbook says, a full-page screenshot after each meaningful moment into
@@ -258,18 +258,8 @@ async function acceptBooking(
   await openOwnerPage(owner, "/owner/requests", PG);
   const card = owner.locator("article", { hasText: occupation }).first();
   await card.waitFor();
-  const radios = card.getByRole("group", { name: en("owner.holdWhich") }).getByRole("radio");
-  await radios
-    .first()
-    .waitFor({ timeout: 10_000 })
-    .catch(() => undefined);
-  let bed = "(no picker)";
-  if (await radios.count()) {
-    await radios.first().check();
-    bed = (await radios.first().locator("xpath=..").innerText()).trim();
-  }
   if (step) await shot(owner, step, "owner-request-card");
-  await card.getByRole("button", { name: /Accept & hold/ }).click();
+  const bed = await acceptRequestToBook(card);
   await card.getByText(en("booking.accepted")).waitFor();
   return bed;
 }

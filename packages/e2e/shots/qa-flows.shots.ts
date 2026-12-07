@@ -1,6 +1,6 @@
 import { test, type Browser, type Page } from "@playwright/test";
 import { WEB_URL, otpFromMailpit, randomPhone } from "../stack";
-import { en, loginWithOtp, openOwnerPage, useEnglish } from "../tests/helpers";
+import { en, loginWithOtp, openOwnerPage, useEnglish, acceptRequestToBook } from "../tests/helpers";
 
 // Visual QA: the real flows as a person clicks them, on a phone (390×844), a screenshot after every step
 // into docs/qa/<QA_DATE>/flow-<n>-<step>.png. Not a test: nothing here asserts what a screen should say;
@@ -114,7 +114,7 @@ test("flow 2-5: tenant signs up and requests to book; owner accepts; tenant pays
   await openOwnerPage(owner, "/owner/requests", PG);
   await step(owner, "owner-requests");
   const card = owner.locator("article", { hasText: "Software engineer" }).first();
-  await card.getByRole("button", { name: /Accept & hold/ }).click();
+  await acceptRequestToBook(card);
   await card.getByText(en("booking.accepted")).waitFor();
   await step(owner, "owner-accepted");
 

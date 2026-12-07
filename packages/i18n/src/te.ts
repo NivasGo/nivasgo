@@ -3068,6 +3068,17 @@ export const te: Record<MessageKey, string> = {
   "nyn.confirmBedsHelp": "రోజుకు ఒకసారి, వెతికేవారికి సరైన బెడ్లు కనిపించేలా.",
   "nyn.more": "ఇంకా {count}",
   "nyn.declineTitle": "ఈ అభ్యర్థనను తిరస్కరించాలా?",
+  "nyn.requestToBook": "బుక్ చేయడానికి అభ్యర్థన",
+  "accept.title": "బుక్ చేయడానికి అభ్యర్థనను అంగీకరించండి",
+  "accept.who": "ఎవరు",
+  "accept.room": "గది, అద్దె",
+  "accept.rent": "{rent} ఒక్క బెడ్ / నెలకు",
+  "accept.suggested": "సూచించినది",
+  "accept.done": "బెడ్ {bed} {name} కోసం {hours} గంటలు ఉంచబడింది; {amount} చెల్లించమని అడిగాము",
+  "accept.undo": "వెనక్కి తీసుకోండి",
+  "accept.undone": "వెనక్కి తీసుకున్నాం: {name} అభ్యర్థన మళ్లీ మీ జవాబు కోసం వేచి ఉంది.",
+  "error.undo_window_passed": "ఇప్పుడు వెనక్కి తీసుకోలేరు. బదులుగా కారణంతో బుకింగ్ రద్దు చేయండి.",
+  "error.booking_payment_started": "బుకింగ్ మొత్తం చెల్లింపు మొదలైంది, కాబట్టి దీన్ని వెనక్కి తీసుకోలేరు.",
 };
 
 /** Telugu strings taken verbatim from a reviewed source (docs/design/README.md wording table). */

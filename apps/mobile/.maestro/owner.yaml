@@ -89,18 +89,38 @@ env:
 - waitForAnimationToEnd
 - takeScreenshot: ${output.shot}-site-app-owner-requests
 - scrollUntilVisible:
-    element: Accept & hold
+    element:
+      id: request-accept
     direction: DOWN
     timeout: 30000
 - takeScreenshot: ${output.shot}-owner-2-requests
-- tapOn: Accept & hold
+# Accept opens the sheet (who, room and rent, move-in, the suggested bed chosen); "Accept & hold <bed>" holds it and a
+# toast offers Undo for 10 seconds (Srini, owner walk fixes 2026-12-07).
+- tapOn:
+    id: request-accept
 - extendedWaitUntil:
-    notVisible: Accept & hold
+    visible:
+      id: accept-confirm
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-owner-2b-accept-sheet
+- tapOn:
+    id: accept-confirm
+- extendedWaitUntil:
+    visible:
+      id: owner-toast
+    timeout: 30000
+- takeScreenshot: ${output.shot}-owner-2c-accepted-toast
+- extendedWaitUntil:
+    notVisible:
+      id: request-accept
     timeout: 30000
 - scrollUntilVisible:
     element: Mark booking amount received
     direction: DOWN
     timeout: 30000
+- assertVisible:
+    id: request-held-bed
 - takeScreenshot: ${output.shot}-owner-3-accepted
 
 # Site artwork: the bed map (Residents tab, then Bed map).

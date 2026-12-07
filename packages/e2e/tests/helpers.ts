@@ -1,5 +1,11 @@
 import { t, type MessageKey } from "@nivasgo/i18n";
-import { expect, type BrowserContext, type Cookie, type Page } from "@playwright/test";
+import {
+  expect,
+  type BrowserContext,
+  type Cookie,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 import { ADMIN_URL, WEB_URL, otpFromMailpit } from "../stack";
 
 /** UI copy comes from @nivasgo/i18n, so wording changes do not break the tests. */
@@ -152,4 +158,17 @@ export async function loginWithPassword(
     .locator("main form")
     .getByRole("button", { name: en("login"), exact: true })
     .click();
+}
+
+/**
+ * Accept a request to book from its Requests card (Srini, owner walk fixes 2026-12-07): Accept opens the sheet with
+ * the suggested bed chosen; "Accept & hold <bed>" holds it. Returns the bed held ("102 C").
+ */
+export async function acceptRequestToBook(card: Locator): Promise<string> {
+  await card.getByTestId("accept-open").click();
+  const confirm = card.getByTestId("accept-confirm");
+  await expect(confirm).toBeEnabled({ timeout: 15_000 });
+  const bed = (await confirm.innerText()).replace(/^Accept & hold\s*/, "").trim();
+  await confirm.click();
+  return bed;
 }
