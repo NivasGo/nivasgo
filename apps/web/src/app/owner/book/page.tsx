@@ -136,6 +136,7 @@ export default async function BookPage({
             <Kpi
               label={`${t(locale, "book.profit")} · ${t(locale, "book.thisMonth")}`}
               icon="chart"
+              tone={s.month_totals.profit_paise < 0 ? "danger" : undefined}
               value={
                 <span className="tabular-nums">{formatPaise(s.month_totals.profit_paise)}</span>
               }

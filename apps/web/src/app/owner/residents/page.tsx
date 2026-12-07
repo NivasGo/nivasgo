@@ -102,7 +102,7 @@ export default async function ResidentsPage({
         ))}
       </nav>
       <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
-        <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-4">
           {!data ? (
             <Alert tone="error">{t(locale, "search.error")}</Alert>
           ) : data.items.length === 0 ? (
@@ -120,7 +120,7 @@ export default async function ResidentsPage({
           {data?.next_cursor && (
             <Link
               href={`/owner/residents?state=${state}&cursor=${encodeURIComponent(data.next_cursor)}`}
-              className={`${btn.secondary} mt-3`}
+              className={`${btn.secondary} self-start`}
             >
               {t(locale, "search.next")} ›
             </Link>

@@ -106,7 +106,7 @@ export function PeriodPicker({
             className={`inline-flex min-h-11 items-center rounded-chip border px-3 text-small no-underline ${
               period === p
                 ? "border-ink bg-ink font-semibold text-surface hover:text-surface"
-                : "border-transparent bg-surface-subtle text-ink hover:bg-accent-tint"
+                : "border-line bg-surface text-ink hover:bg-accent-tint"
             }`}
           >
             {t(locale, `book.period.${p}`)}

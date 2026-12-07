@@ -128,7 +128,7 @@ export default async function StaffPage({
                           )}
                         </span>
                       </span>
-                      <span className="tabular-nums">
+                      <span className="text-value font-semibold tabular-nums">
                         {t(locale, "staff.salaryLine", { amount: formatPaise(m.salary_paise) })}
                       </span>
                     </Link>
