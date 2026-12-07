@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
+import { View } from "react-native";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
-import { color } from "@/theme";
+import { color, tokens } from "@/theme";
 
 /**
  * The web's line icons (apps/web/src/components/icons.tsx: 24 px grid, 2 px stroke), drawn with
@@ -38,7 +39,20 @@ export type IconName =
   | "drumstick"
   | "calendar"
   | "wallet"
-  | "door";
+  | "door"
+  | "home"
+  | "rupee"
+  | "users"
+  | "list"
+  | "chart"
+  | "star"
+  | "menu"
+  | "user"
+  | "card"
+  | "inbox"
+  | "book"
+  | "plus"
+  | "chevron-right";
 
 const PATHS: Record<IconName, ReactNode> = {
   all: <Path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />,
@@ -144,7 +158,54 @@ const PATHS: Record<IconName, ReactNode> = {
   ),
   wallet: <Path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2Zm13 7h.01" />,
   door: <Path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18M15 12h.01" />,
+  // Owner mode (tab bar, Today, More): the same shapes as the web console's icons.
+  home: <Path d="M3 11 12 4l9 7M5 10v10h5v-6h4v6h5V10" />,
+  rupee: <Path d="M7 4h11M7 9h11M7 4h3a5 5 0 0 1 0 10H7l8 7" />,
+  users: (
+    <>
+      <Circle cx="9" cy="8" r="3.5" />
+      <Path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .6 3.5 2.8 3.5 6" />
+    </>
+  ),
+  list: <Path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />,
+  chart: <Path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6" />,
+  star: <Path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9L12 3Z" />,
+  menu: <Path d="M4 6h16M4 12h16M4 18h16" />,
+  user: (
+    <>
+      <Circle cx="12" cy="8" r="4" />
+      <Path d="M4 21c0-4 3.5-7 8-7s8 3 8 7" />
+    </>
+  ),
+  card: (
+    <>
+      <Rect x="3" y="5" width="18" height="14" rx="2" />
+      <Path d="M3 10h18M7 15h4" />
+    </>
+  ),
+  inbox: <Path d="M3 13h5l1.5 3h5l1.5-3h5M5 5h14l2 8v6H3v-6l2-8Z" />,
+  book: <Path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Zm0 13a3 3 0 0 1 3-3h11M9 8h6" />,
+  plus: <Path d="M12 5v14M5 12h14" />,
+  "chevron-right": <Path d="m9 6 6 6-6 6" />,
 };
+
+/** A line icon on the brand's coral tile (owner screens; the web console's IconTile). */
+export function IconTile({ name, size = 40 }: { name: IconName; size?: number }) {
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: tokens.radius.control,
+        backgroundColor: color["accent-tint"],
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Icon name={name} size={Math.round(size / 2)} tint={color["accent-text"]} />
+    </View>
+  );
+}
 
 export function Icon({
   name,

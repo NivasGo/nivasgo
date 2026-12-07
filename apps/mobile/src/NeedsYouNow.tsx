@@ -19,6 +19,7 @@ import {
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
+import { IconTile } from "@/Icon";
 import { useLocale } from "@/locale";
 import { s } from "@/screen";
 import { useSession } from "@/session";
@@ -267,10 +268,13 @@ export function NeedsYouNow({
   };
 
   return (
-    <View style={s.card} testID="today-needs-you-now">
-      <Txt weight="bold" size="h3" accessibilityRole="header">
-        {tr("nyn.title")}
-      </Txt>
+    <View style={s.panel} testID="today-needs-you-now">
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+        <IconTile name="bell" size={32} />
+        <Txt weight="bold" size="h3" accessibilityRole="header">
+          {tr("nyn.title")}
+        </Txt>
+      </View>
       {needs.items.length === 0 && <Txt tone="muted">{tr("nyn.empty")}</Txt>}
       {needs.items.map((item, i) => {
         const b = body(item);

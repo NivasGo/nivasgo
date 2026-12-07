@@ -10,6 +10,7 @@ import { errorMessage, formatDayMonth, taskReason, taskTitle } from "@nivasgo/i1
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { View } from "react-native";
+import { PropertyLine } from "@/PropertyLine";
 import { useLocale } from "@/locale";
 import { canSeeResidents, useOwner } from "@/owner";
 import { Note, Screen, s } from "@/screen";
@@ -105,7 +106,13 @@ export default function OwnerTasks() {
   };
 
   return (
-    <Screen title={tr("oc.nav.tasks")} back={false} onRefresh={() => load()}>
+    <Screen
+      title={tr("oc.nav.tasks")}
+      back={false}
+      brand
+      right={<PropertyLine compact />}
+      onRefresh={() => load()}
+    >
       <Txt size="small" tone="secondary">
         {manage ? tr("tasks.sub") : tr("tasks.staffNote")}
       </Txt>
@@ -147,7 +154,7 @@ export default function OwnerTasks() {
             ? tr("tasks.dueToday")
             : tr("tasks.dueOn", { date: formatDayMonth(task.due_on) });
         return (
-          <View key={task.id} style={s.card}>
+          <View key={task.id} style={s.panel}>
             <Txt weight="semibold">{taskTitle(locale, task)}</Txt>
             {open && (
               <Txt size="small" tone={task.overdue ? "danger" : "secondary"}>

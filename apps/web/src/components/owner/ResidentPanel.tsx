@@ -46,7 +46,7 @@ function Settlement({
   return (
     <section
       aria-labelledby={`settlement-${stayId}`}
-      className="flex flex-col gap-3 rounded-card border border-line bg-surface-subtle p-4"
+      className="flex flex-col gap-3 rounded-panel bg-surface-subtle p-4 sm:p-6"
     >
       <h2 id={`settlement-${stayId}`} className="type-h3">
         {tr("oc.set.title")}
@@ -120,7 +120,7 @@ export function ResidentPanel({ d, locale }: { d: ResidentDetail; locale: Locale
   return (
     <section
       aria-label={r.full_name}
-      className="flex flex-col gap-4 rounded-card border border-line bg-surface p-4 sm:p-5"
+      className="flex flex-col gap-4 rounded-panel bg-surface-subtle p-4 sm:p-6"
     >
       <div>
         <b className="text-lead">{r.full_name}</b>

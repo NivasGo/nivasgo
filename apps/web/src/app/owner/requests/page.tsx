@@ -40,10 +40,10 @@ export default async function OwnerRequestsPage({
             key={x}
             href={`/owner/requests?state=${x}`}
             aria-current={state === x ? "page" : undefined}
-            className={`flex h-11 items-center rounded-chip border px-4 no-underline ${
+            className={`flex h-11 items-center rounded-chip px-4 no-underline ${
               state === x
-                ? "border-ink bg-surface-subtle font-semibold text-ink-hover"
-                : "border-line-input bg-surface text-ink"
+                ? "bg-ink font-semibold text-surface hover:text-surface"
+                : "bg-surface-subtle text-ink hover:bg-accent-tint"
             }`}
           >
             {t(locale, x === "open" ? "owner.requestsOpen" : "owner.requestsAll")}

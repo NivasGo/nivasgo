@@ -145,7 +145,7 @@ export default function ResidentScreen() {
             {tr("oc.res.logged")}
           </Txt>
           {msg && <Note>{msg}</Note>}
-          <View style={s.card}>
+          <View style={s.panel}>
             <Txt weight="semibold">{tr("oc.room", { label })}</Txt>
             <Txt>
               {tr("oc.col.phone")}: {res.phone}
@@ -173,7 +173,7 @@ export default function ResidentScreen() {
           </View>
 
           {d.settlement && (
-            <View style={s.card}>
+            <View style={s.panel}>
               <Txt weight="semibold">{tr("oc.set.title")}</Txt>
               <Line
                 label={tr("oc.set.rentCharged")}
@@ -240,7 +240,7 @@ export default function ResidentScreen() {
             </View>
           )}
 
-          <View style={s.card}>
+          <View style={s.panel}>
             <Txt weight="semibold">{tr("oc.col.police")}</Txt>
             <View style={s.rowWrap}>
               {POLICE.map((p) => (
@@ -255,7 +255,7 @@ export default function ResidentScreen() {
           </View>
 
           {res.pending_rent_paise > 0 && !res.move_out_date && (
-            <View style={s.card}>
+            <View style={s.panel}>
               <Txt weight="semibold">{tr("oc.pay.record")}</Txt>
               {paying ? (
                 <RecordPayment
@@ -284,7 +284,7 @@ export default function ResidentScreen() {
             </View>
           )}
 
-          <View style={s.card}>
+          <View style={s.panel}>
             <Txt weight="semibold">{tr("oc.res.idDocs")}</Txt>
             <Txt>
               {tr(`doc.${d.id_type === "aadhaar" ? "aadhaar_masked" : d.id_type}` as MessageKey)} ·{" "}
@@ -299,7 +299,7 @@ export default function ResidentScreen() {
           </View>
 
           {!res.move_out_date && (
-            <View style={s.card}>
+            <View style={s.panel}>
               {!res.expected_move_out_date && (
                 <>
                   <Field

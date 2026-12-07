@@ -23,10 +23,7 @@ export function OwnerReviews({
   return (
     <ul className="flex flex-col gap-4">
       {reviews.map((r) => (
-        <li
-          key={r.id}
-          className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 sm:p-5"
-        >
+        <li key={r.id} className="flex flex-col gap-3 rounded-panel bg-surface-subtle p-4 sm:p-6">
           <ReviewItem locale={locale} r={r} />
           {r.deposit_outcome && (
             <p className="text-small text-ink-muted">

@@ -97,7 +97,7 @@ export default async function ComplaintsPage({
                   className={`inline-flex min-h-11 shrink-0 items-center rounded-chip px-4 no-underline ${
                     state === s
                       ? "bg-ink font-semibold text-surface hover:text-surface"
-                      : "border border-line-input bg-surface text-ink"
+                      : "bg-surface-subtle text-ink hover:bg-accent-tint"
                   }`}
                 >
                   {s === "open"

@@ -11,7 +11,7 @@ import { Txt } from "@/ui";
  * The property being worked on, as one compact line (name and a chevron) at the top of owner screens (Srini,
  * 2026-12-07). With several properties a tap opens the list in a sheet; with one it is just the name.
  */
-export function PropertyLine() {
+export function PropertyLine({ compact = false }: { compact?: boolean } = {}) {
   const { tr } = useLocale();
   const { properties, property, choose } = useOwner();
   const [open, setOpen] = useState(false);
@@ -30,7 +30,9 @@ export function PropertyLine() {
           flexDirection: "row",
           alignItems: "center",
           gap: 6,
-          alignSelf: "flex-start",
+          // In the brand header (compact) it sits at the right end of the bar; otherwise at the start.
+          alignSelf: compact ? "flex-end" : "flex-start",
+          maxWidth: "100%",
         }}
       >
         <Txt weight="semibold" numberOfLines={1} style={{ flexShrink: 1 }}>

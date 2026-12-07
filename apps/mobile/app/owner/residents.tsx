@@ -62,17 +62,24 @@ export default function OwnerResidents() {
   const shown = rows?.filter((r) => matches(r, query)) ?? null;
 
   return (
-    <Screen title={tr("oc.nav.residents")} back={false} onRefresh={load}>
-      <PropertyLine />
-      <View style={s.card}>
+    <Screen
+      title={tr("oc.nav.residents")}
+      back={false}
+      brand
+      right={<PropertyLine compact />}
+      onRefresh={load}
+    >
+      <View style={s.panelList}>
         <Row
           testID="residents-requests"
+          icon="inbox"
           label={tr("app.owner.requests")}
           detail={waiting ? tr("oc.badge.waiting", { count: waiting }) : undefined}
           onPress={() => router.navigate("/owner/requests")}
         />
         <Row
           testID="residents-beds"
+          icon="pg"
           label={tr("oc.nav.beds")}
           onPress={() => router.navigate("/owner/beds")}
         />
@@ -101,7 +108,7 @@ export default function OwnerResidents() {
       {shown?.map((r) => {
         const digits = r.phone.replace(/\D/g, "");
         return (
-          <View key={r.stay_id} style={s.card}>
+          <View key={r.stay_id} style={s.panel}>
             <Row
               label={r.full_name}
               detail={`${tr("oc.room", { label: `${r.room_label}${r.bed_label}` })}${

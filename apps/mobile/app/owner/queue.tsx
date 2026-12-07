@@ -27,7 +27,7 @@ export default function Queue() {
         />
       )}
       {items.map((x) => (
-        <View key={x.key} style={s.card}>
+        <View key={x.key} style={s.panel}>
           <Txt weight="semibold">{x.label}</Txt>
           <Txt size="small" tone="muted">
             {tr("app.queue.savedAt", { when: when(x.queuedAt) })}

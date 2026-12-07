@@ -52,7 +52,7 @@ export function OwnerSidebar({
     <nav
       aria-label={label}
       data-open={open}
-      className={`sticky top-0 hidden h-dvh shrink-0 flex-col gap-2 overflow-y-auto border-r border-line bg-surface py-3 text-ink md:flex ${
+      className={`sticky top-0 hidden h-dvh shrink-0 flex-col gap-2 overflow-y-auto bg-surface-subtle py-3 text-ink md:flex ${
         open ? "w-64 px-3" : "w-18 px-2 xl:w-64 xl:px-3"
       }`}
     >
@@ -61,7 +61,7 @@ export function OwnerSidebar({
         onClick={toggle}
         aria-expanded={open}
         title={open ? hideLabels : showLabels}
-        className={`flex min-h-11 items-center gap-3 rounded-control px-3 text-small text-ink-muted hover:bg-surface-subtle hover:text-ink xl:hidden ${
+        className={`flex min-h-11 items-center gap-3 rounded-control px-3 text-small text-ink-muted hover:bg-surface hover:text-ink xl:hidden ${
           open ? "" : "justify-center px-0"
         }`}
       >
@@ -72,7 +72,7 @@ export function OwnerSidebar({
         <div key={g.id} className="flex flex-col gap-1 xl:gap-0">
           <p
             id={`nav-group-${g.id}`}
-            className={`px-3 pt-1 text-label font-semibold text-ink-muted ${
+            className={`px-3 pt-2 text-label font-semibold text-ink-muted ${
               open ? "" : "sr-only xl:not-sr-only"
             }`}
           >
@@ -86,20 +86,24 @@ export function OwnerSidebar({
                   href={n.href}
                   title={n.label}
                   aria-current={n.current ? "page" : undefined}
-                  className={`relative flex min-h-10 items-center gap-3 rounded-control border-l-[3px] py-1 text-small no-underline ${
+                  className={`group relative flex min-h-10 items-center gap-3 rounded-control py-1 text-small no-underline ${
                     open ? "px-3" : "justify-center px-0 xl:justify-start xl:px-3"
                   } ${
                     n.current
-                      ? "border-ink bg-surface-subtle font-semibold text-ink"
-                      : "border-transparent text-ink-muted hover:bg-surface-subtle hover:text-ink"
+                      ? "bg-surface font-semibold text-ink"
+                      : "text-ink-muted hover:bg-surface hover:text-ink"
                   }`}
                 >
-                  <Icon name={n.icon} className="shrink-0" />
+                  {/* Brand tint on the current item's icon (Srini, item 5); the others stay quiet. */}
+                  <Icon
+                    name={n.icon}
+                    className={`shrink-0 ${n.current ? "text-accent-text" : "group-hover:text-ink"}`}
+                  />
                   <span className={name}>{n.label}</span>
                   {n.badge ? (
                     <span
                       data-testid={`nav-badge-${n.id}`}
-                      className={`rounded-chip bg-accent px-2 text-label text-ink ${
+                      className={`min-w-6 rounded-chip bg-accent-text px-2 text-center text-label text-surface ${
                         open ? "" : "absolute -top-1 right-0 xl:static"
                       }`}
                     >

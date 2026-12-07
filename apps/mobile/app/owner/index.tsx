@@ -16,6 +16,7 @@ import {
 import { type Href, Redirect, router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, View } from "react-native";
+import { Icon, IconTile, type IconName } from "@/Icon";
 import { NeedsYouNow } from "@/NeedsYouNow";
 import { PropertyLine } from "@/PropertyLine";
 import { useLocale } from "@/locale";
@@ -123,31 +124,35 @@ export default function OwnerToday() {
     <Screen
       title={tr(`oc.greeting.${greeting()}`, { name: first })}
       back={false}
+      brand
+      right={<PropertyLine compact />}
       onRefresh={() => {
         reloadProps();
         load();
       }}
       refreshing={loading}
     >
-      {/* The property as one compact line (Srini, 2026-12-07), then the three daily actions, one equal-width row
-          that never wraps (Srini, 2026-12-06). */}
-      <PropertyLine />
+      {/* The property is one compact line in the header next to the logo (Srini, 2026-12-07; item 5), then the
+          three daily actions, one equal-width row that never wraps (Srini, 2026-12-06). */}
       {property && (
         <View style={{ flexDirection: "row", gap: 8 }} accessibilityLabel={tr("today.actions")}>
           <BigAction
             label={tr("today.short.recordRent")}
             href="/owner/rent"
+            icon="rupee"
             primary
             testID="today-record-rent"
           />
           <BigAction
             label={tr("today.short.addExpense")}
             href="/owner/book-add"
+            icon="wallet"
             testID="today-add-expense"
           />
           <BigAction
             label={tr("today.short.addTask")}
             href="/owner/task-new"
+            icon="plus"
             testID="today-add-task"
           />
         </View>
@@ -187,7 +192,7 @@ export default function OwnerToday() {
           {msg && <Note>{msg}</Note>}
           {day && <TodayFigures day={day} tr={tr} />}
           {!d.verified && (
-            <View style={s.card}>
+            <View style={s.panel}>
               <Txt weight="semibold" tone="warn">
                 {tr("oc.kpi.badge")} · {tr("oc.badge.inactive")}
               </Txt>
@@ -198,7 +203,7 @@ export default function OwnerToday() {
             </View>
           )}
           {waitlist.length > 0 && (
-            <View style={s.card}>
+            <View style={s.panel}>
               <Txt weight="semibold">{tr("oc.waitlist.title")}</Txt>
               <Txt size="small" tone="muted">
                 {tr("oc.waitlist.help")}
@@ -211,7 +216,7 @@ export default function OwnerToday() {
               ))}
             </View>
           )}
-          <View style={s.card}>
+          <View style={s.panel}>
             <Txt weight="semibold">{tr("oc.thisWeek")}</Txt>
             {d.this_week.length === 0 && <Txt tone="muted">{tr("oc.nothingThisWeek")}</Txt>}
             {d.this_week.map((w, i) => (
@@ -231,7 +236,7 @@ export default function OwnerToday() {
         </>
       )}
       {push.state === "off" && (
-        <View style={s.card}>
+        <View style={s.panel}>
           <Txt weight="semibold">{tr("app.push.title")}</Txt>
           <Txt size="small" tone="muted">
             {tr("app.push.ownerHelp")}
@@ -253,11 +258,13 @@ type Tr = (k: MessageKey, v?: Record<string, string | number>) => string;
 function BigAction({
   label,
   href,
+  icon,
   primary,
   testID,
 }: {
   label: string;
   href: Href;
+  icon: IconName;
   primary?: boolean;
   testID?: string;
 }) {
@@ -270,19 +277,22 @@ function BigAction({
       style={({ pressed }) => [
         {
           flex: 1,
-          minHeight: tokens.touchTarget + 20,
-          borderRadius: tokens.radius.control,
+          minHeight: tokens.touchTarget + 28,
+          borderRadius: tokens.radius.photo,
           paddingHorizontal: 8,
-          paddingVertical: 8,
+          paddingVertical: 10,
+          gap: 4,
           alignItems: "center",
           justifyContent: "center",
         },
+        // Record rent is the key action: coral (Srini, item 5); the others are quiet tiles with a coral icon.
         primary
-          ? { backgroundColor: color.ink }
-          : { borderWidth: 1, borderColor: color["line-input"], backgroundColor: color.surface },
+          ? { backgroundColor: color["accent-text"] }
+          : { backgroundColor: color["surface-subtle"] },
         pressed && { opacity: 0.7 },
       ]}
     >
+      <Icon name={icon} size={20} tint={primary ? color.surface : color["accent-text"]} />
       {/* One line: a long label (Telugu, large fonts) shrinks, never below 13px, instead of wrapping. */}
       <Txt
         weight="semibold"
@@ -310,6 +320,7 @@ function TodayFigures({ day, tr }: { day: Today; tr: Tr }) {
       <View style={s.rowWrap}>
         {rent && (
           <Kpi
+            icon="rupee"
             label={tr("oc.kpi.pending")}
             value={formatPaise(rent.pending_rent_paise)}
             detail={tr(
@@ -326,6 +337,8 @@ function TodayFigures({ day, tr }: { day: Today; tr: Tr }) {
         )}
         {money && (
           <Kpi
+            icon="wallet"
+            small
             label={tr("today.money")}
             value={`${tr("today.in", { amount: formatPaise(money.in_paise) })}\n${tr("today.out", {
               amount: formatPaise(money.out_paise),
@@ -336,6 +349,7 @@ function TodayFigures({ day, tr }: { day: Today; tr: Tr }) {
         )}
         {money && (
           <Kpi
+            icon="card"
             label={tr("book.cash")}
             value={formatPaise(money.cash_expected_paise)}
             detail={`${tr("today.cashExpected")}\n${
@@ -350,6 +364,7 @@ function TodayFigures({ day, tr }: { day: Today; tr: Tr }) {
           />
         )}
         <Kpi
+          icon="pg"
           label={tr("today.bedsAvailable")}
           value={String(beds.available)}
           detail={tr("today.bedsDetail", {
@@ -362,7 +377,7 @@ function TodayFigures({ day, tr }: { day: Today; tr: Tr }) {
         />
       </View>
       {((money && money.bills_to_pay > 0) || (claims && claims.waiting > 0)) && (
-        <View style={s.card}>
+        <View style={s.panel}>
           {money && money.bills_to_pay > 0 && (
             <Row
               label={tr("book.billsSee")}
@@ -396,28 +411,37 @@ function TodayFigures({ day, tr }: { day: Today; tr: Tr }) {
   );
 }
 
+/** A figure: quiet label with a brand-tinted icon, the number large (Srini, item 5), then the detail. */
 function Kpi({
   label,
   value,
   detail,
   onPress,
+  icon,
+  small,
 }: {
   label: string;
   value: string;
   detail: string;
   onPress?: () => void;
+  icon: IconName;
+  /** A two-line value (money in and out): one step smaller. */
+  small?: boolean;
 }) {
   return (
     <Pressable
       accessibilityRole={onPress ? "button" : undefined}
       onPress={onPress}
       disabled={!onPress}
-      style={[s.card, { flexGrow: 1, flexBasis: 150, minHeight: tokens.touchTarget }]}
+      style={[s.panel, { flexGrow: 1, flexBasis: 150, minHeight: tokens.touchTarget }]}
     >
-      <Txt size="small" tone="muted">
-        {label}
-      </Txt>
-      <Txt weight="bold" size="h3">
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <IconTile name={icon} size={28} />
+        <Txt size="small" weight="medium" tone="muted" style={{ flexShrink: 1 }}>
+          {label}
+        </Txt>
+      </View>
+      <Txt weight="bold" size={small ? "h3" : "h2"}>
         {value}
       </Txt>
       <Txt size="small" tone="secondary">

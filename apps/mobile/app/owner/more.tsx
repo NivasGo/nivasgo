@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 import { useLocale } from "@/locale";
 import { canSeeResidents, useOwner } from "@/owner";
+import { PropertyLine } from "@/PropertyLine";
 import { Row, Screen, s } from "@/screen";
 import { Txt } from "@/ui";
 
@@ -15,7 +16,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
       <Txt size="small" weight="semibold" tone="muted" accessibilityRole="header">
         {title}
       </Txt>
-      <View style={s.card}>{children}</View>
+      <View style={s.panelList}>{children}</View>
     </View>
   );
 }
@@ -30,30 +31,47 @@ export default function OwnerMore() {
   const { role } = useOwner();
   const ops = canSeeResidents(role);
   return (
-    <Screen title={tr("app.owner.more")} back={false}>
+    <Screen title={tr("app.owner.more")} back={false} brand right={<PropertyLine compact />}>
       <Group title={tr("oc.group.daily")}>
         <Row
           testID="more-complaints"
+          icon="alert"
           label={tr("oc.nav.complaints")}
           onPress={() => router.navigate("/owner/complaints")}
         />
       </Group>
       <Group title={tr("oc.group.money")}>
-        {ops && <Row label={tr("book.app.title")} onPress={() => router.push("/owner/book")} />}
-        {role === "owner" && (
-          <Row label={tr("claims.title")} onPress={() => router.push("/owner/claims")} />
+        {ops && (
+          <Row
+            icon="book"
+            label={tr("book.app.title")}
+            onPress={() => router.push("/owner/book")}
+          />
         )}
-        <Row label={tr("claims.submit.title")} onPress={() => router.push("/owner/expense")} />
+        {role === "owner" && (
+          <Row
+            icon="wallet"
+            label={tr("claims.title")}
+            onPress={() => router.push("/owner/claims")}
+          />
+        )}
+        <Row
+          icon="plus"
+          label={tr("claims.submit.title")}
+          onPress={() => router.push("/owner/expense")}
+        />
       </Group>
       {ops && (
         <Group title={tr("oc.group.residents")}>
           <Row
             testID="more-requests"
+            icon="inbox"
             label={tr("app.owner.requests")}
             onPress={() => router.navigate("/owner/requests")}
           />
           <Row
             testID="more-beds"
+            icon="pg"
             label={tr("oc.nav.beds")}
             onPress={() => router.navigate("/owner/beds")}
           />
@@ -61,10 +79,19 @@ export default function OwnerMore() {
       )}
       {ops && (
         <Group title={tr("oc.group.property")}>
-          <Row label={tr("oc.nav.compliance")} onPress={() => router.push("/owner/compliance")} />
-          <Row label={tr("oc.nav.reviews")} onPress={() => router.push("/owner/reviews")} />
+          <Row
+            icon="shield"
+            label={tr("oc.nav.compliance")}
+            onPress={() => router.push("/owner/compliance")}
+          />
+          <Row
+            icon="star"
+            label={tr("oc.nav.reviews")}
+            onPress={() => router.push("/owner/reviews")}
+          />
           {WEB_URL ? (
             <Row
+              icon="camera"
               label={tr("oc.nav.listing")}
               detail={tr("app.owner.listingHelp")}
               onPress={() => void WebBrowser.openBrowserAsync(`${WEB_URL}/owner/listing`)}
@@ -74,6 +101,7 @@ export default function OwnerMore() {
           {role === "owner" && WEB_URL ? (
             <Row
               testID="more-add-property"
+              icon="plus"
               label={tr("oc.addProperty")}
               detail={tr("app.owner.opensWeb")}
               onPress={() => void WebBrowser.openBrowserAsync(`${WEB_URL}/owner/properties/new`)}
@@ -82,16 +110,21 @@ export default function OwnerMore() {
         </Group>
       )}
       <Group title={tr("oc.group.team")}>
-        <Row label={tr("nav.account")} onPress={() => router.push("/owner/account")} />
-        <Row label={tr("app.queue.title")} onPress={() => router.push("/owner/queue")} />
+        <Row icon="user" label={tr("nav.account")} onPress={() => router.push("/owner/account")} />
+        <Row
+          icon="refresh"
+          label={tr("app.queue.title")}
+          onPress={() => router.push("/owner/queue")}
+        />
         {ops && WEB_URL ? (
           <Row
+            icon="office"
             label={tr("app.owner.webConsole")}
             detail={tr("app.owner.webConsoleHelp")}
             onPress={() => void WebBrowser.openBrowserAsync(`${WEB_URL}/owner`)}
           />
         ) : null}
-        <Row label={tr("app.mode.tenant")} onPress={() => router.replace("/")} />
+        <Row icon="home" label={tr("app.mode.tenant")} onPress={() => router.replace("/")} />
       </Group>
     </Screen>
   );

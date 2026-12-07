@@ -73,7 +73,7 @@ export default async function BookPage({
         actions={
           p ? (
             <>
-              <Link href="/owner/book/add?direction=out" className={btn.primary}>
+              <Link href="/owner/book/add?direction=out" className={btn.brand}>
                 {t(locale, "book.addExpense")}
               </Link>
               <Link href="/owner/book/add?direction=in" className={btn.secondary}>
@@ -98,6 +98,7 @@ export default async function BookPage({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <Kpi
               label={t(locale, "book.cash")}
+              icon="wallet"
               value={<span className="tabular-nums">{formatPaise(s.cash.balance_paise)}</span>}
               detail={
                 s.last_count
@@ -115,6 +116,7 @@ export default async function BookPage({
             />
             <Kpi
               label={t(locale, "book.bank")}
+              icon="card"
               value={<span className="tabular-nums">{formatPaise(s.bank.balance_paise)}</span>}
               detail={
                 s.bank.opening_as_of
@@ -127,11 +129,13 @@ export default async function BookPage({
             />
             <Kpi
               label={t(locale, "book.depositsHeld")}
+              icon="shield"
               value={<span className="tabular-nums">{formatPaise(s.deposits_held_paise)}</span>}
               detail={t(locale, "book.depositsHelp")}
             />
             <Kpi
               label={`${t(locale, "book.profit")} · ${t(locale, "book.thisMonth")}`}
+              icon="chart"
               value={
                 <span className="tabular-nums">{formatPaise(s.month_totals.profit_paise)}</span>
               }

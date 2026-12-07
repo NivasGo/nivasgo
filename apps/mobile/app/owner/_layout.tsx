@@ -1,10 +1,33 @@
 import { Redirect, Tabs } from "expo-router";
+import { View } from "react-native";
 import { VerifyAuthenticator } from "@/Authenticator";
+import { Icon, type IconName } from "@/Icon";
 import { useLocale } from "@/locale";
 import { OwnerProvider, canSeeResidents, useOwner } from "@/owner";
 import { Screen } from "@/screen";
 import { useSession } from "@/session";
-import { color, font } from "@/theme";
+import { color, font, tokens } from "@/theme";
+
+/** A tab's icon; the current tab's sits on the brand's coral tint (Srini, owner experience pass 2026-12-07, item 5). */
+function tabIcon(name: IconName) {
+  function TabIcon({ focused }: { focused: boolean }) {
+    return (
+      <View
+        style={{
+          width: 56,
+          height: 30,
+          borderRadius: tokens.radius.chip,
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: focused ? color["accent-tint"] : "transparent",
+        }}
+      >
+        <Icon name={name} size={22} tint={focused ? color["accent-text"] : color["ink-muted"]} />
+      </View>
+    );
+  }
+  return TabIcon;
+}
 
 /**
  * Owner mode (Srini, 2026-12-07; docs/design/README.md "Owner console navigation"): Today · Money · Residents ·
@@ -24,20 +47,33 @@ function OwnerTabs() {
         headerShown: false,
         tabBarActiveTintColor: color.ink,
         tabBarInactiveTintColor: color["ink-muted"],
-        tabBarLabelStyle: { ...font(locale, "medium", "small"), lineHeight: undefined },
-        tabBarIconStyle: { display: "none" },
-        tabBarStyle: { minHeight: 56, borderTopColor: color.line },
-        tabBarItemStyle: { justifyContent: "center" },
+        tabBarLabelStyle: { ...font(locale, "medium", "label"), lineHeight: undefined },
+        tabBarStyle: { minHeight: 64, borderTopColor: color.line, paddingTop: 6 },
+        tabBarItemStyle: { justifyContent: "center", gap: 2 },
       }}
     >
       <Tabs.Screen
         name="index"
-        options={ops ? { title: tr("oc.today"), tabBarButtonTestID: "tab-owner-index" } : hidden}
+        options={
+          ops
+            ? {
+                title: tr("oc.today"),
+                tabBarButtonTestID: "tab-owner-index",
+                tabBarIcon: tabIcon("home"),
+              }
+            : hidden
+        }
       />
       <Tabs.Screen
         name="money"
         options={
-          ops ? { title: tr("oc.nav.money"), tabBarButtonTestID: "tab-owner-money" } : hidden
+          ops
+            ? {
+                title: tr("oc.nav.money"),
+                tabBarButtonTestID: "tab-owner-money",
+                tabBarIcon: tabIcon("rupee"),
+              }
+            : hidden
         }
       />
       <Tabs.Screen
@@ -47,9 +83,10 @@ function OwnerTabs() {
             ? {
                 title: tr("oc.tab.residents"),
                 tabBarButtonTestID: "tab-owner-residents",
+                tabBarIcon: tabIcon("users"),
                 // Requests waiting for an answer (Requests is the first row inside Residents).
                 tabBarBadge: waiting ? waiting : undefined,
-                tabBarBadgeStyle: { backgroundColor: color.accent, color: color.ink },
+                tabBarBadgeStyle: { backgroundColor: color["accent-text"], color: color.surface },
               }
             : hidden
         }
@@ -57,16 +94,32 @@ function OwnerTabs() {
       {/* Staff: the bed map is their first tab; owners and wardens open it from Residents. */}
       <Tabs.Screen
         name="beds"
-        options={ops ? hidden : { title: tr("oc.nav.beds"), tabBarButtonTestID: "tab-owner-beds" }}
+        options={
+          ops
+            ? hidden
+            : {
+                title: tr("oc.nav.beds"),
+                tabBarButtonTestID: "tab-owner-beds",
+                tabBarIcon: tabIcon("pg"),
+              }
+        }
       />
       {/* Tasks (docs/adr/0032 §3): everyone; staff see their own tasks. */}
       <Tabs.Screen
         name="tasks"
-        options={{ title: tr("oc.nav.tasks"), tabBarButtonTestID: "tab-owner-tasks" }}
+        options={{
+          title: tr("oc.nav.tasks"),
+          tabBarButtonTestID: "tab-owner-tasks",
+          tabBarIcon: tabIcon("list"),
+        }}
       />
       <Tabs.Screen
         name="more"
-        options={{ title: tr("app.owner.more"), tabBarButtonTestID: "tab-owner-more" }}
+        options={{
+          title: tr("app.owner.more"),
+          tabBarButtonTestID: "tab-owner-more",
+          tabBarIcon: tabIcon("menu"),
+        }}
       />
       <Tabs.Screen name="requests" options={hidden} />
       <Tabs.Screen name="rent" options={hidden} />

@@ -100,7 +100,7 @@ export default function Compliance() {
       )}
       {!c && !error && <StateView state="loading" />}
       {c && (
-        <View style={s.card}>
+        <View style={s.panel}>
           <Txt weight="semibold">
             {c.badge?.eligible ? tr("oc.comp.badgeOn") : tr("oc.comp.badgeOff")}
           </Txt>
@@ -127,7 +127,7 @@ export default function Compliance() {
           </Txt>
         </View>
       )}
-      <View style={s.card}>
+      <View style={s.panel}>
         <Txt weight="semibold">{tr("oc.week.cctv_due")}</Txt>
         {c?.last_cctv && (
           <Txt size="small" tone="muted">

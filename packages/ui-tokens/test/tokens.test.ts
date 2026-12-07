@@ -54,6 +54,8 @@ describe("ui-tokens", () => {
       ["coral label on ink (owners band)", c["accent-on-ink"], c.ink],
       ["accent-text on accent-tint (icon tiles)", c["accent-text"], c["accent-tint"]],
       ["ink on accent-tint", c.ink, c["accent-tint"]],
+      ["white on accent-text (owner key actions, count badges)", c.surface, c["accent-text"]],
+      ["white on accent-hover", c.surface, c["accent-hover"]],
     ];
     for (const [name, fg, bg] of pairs) {
       expect(contrast(fg, bg), name).toBeGreaterThanOrEqual(4.5);

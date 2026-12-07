@@ -89,7 +89,8 @@ export function Button({
 }: {
   label: string;
   onPress: () => void;
-  kind?: "primary" | "secondary";
+  /** brand: the one key action of an owner screen (coral, white text). */
+  kind?: "primary" | "secondary" | "brand";
   disabled?: boolean;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
@@ -106,12 +107,12 @@ export function Button({
       disabled={disabled}
       style={({ pressed }) => [
         styles.button,
-        kind === "primary" ? styles.primary : styles.secondary,
+        kind === "primary" ? styles.primary : kind === "brand" ? styles.brand : styles.secondary,
         (pressed || disabled) && { opacity: 0.7 },
         style,
       ]}
     >
-      <Txt weight="semibold" tone={kind === "primary" ? "onPrimary" : "ink"}>
+      <Txt weight="semibold" tone={kind === "secondary" ? "ink" : "onPrimary"}>
         {label}
       </Txt>
     </Pressable>
@@ -184,6 +185,7 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
   },
   primary: { backgroundColor: color.ink },
+  brand: { backgroundColor: color["accent-text"] },
   secondary: { borderWidth: 1, borderColor: color["line-input"], backgroundColor: color.surface },
   chip: {
     minHeight: tokens.touchTarget,

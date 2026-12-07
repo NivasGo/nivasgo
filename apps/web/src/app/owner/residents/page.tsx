@@ -8,7 +8,7 @@ import { OwnerShell } from "@/components/owner/OwnerShell";
 import { Icon } from "@/components/icons";
 import { ResidentList } from "@/components/owner/ResidentList";
 import { ResidentPanel } from "@/components/owner/ResidentPanel";
-import { Alert, Card, PageHeader, btn, EmptyState } from "@/components/owner/ui";
+import { Alert, Card, EmptyState, IconTile, PageHeader, btn } from "@/components/owner/ui";
 import { getLocale } from "@/lib/locale";
 import { ownerContext } from "@/lib/owner";
 
@@ -53,14 +53,15 @@ export default async function ResidentsPage({
         title={t(locale, "oc.nav.residents")}
         sub={p?.name}
         actions={
-          <Link href="/owner/move-in" className={btn.primary}>
+          <Link href="/owner/move-in" className={btn.brand}>
+            <Icon name="plus" size={18} className="shrink-0" />
             {t(locale, "oc.action.moveIn")}
           </Link>
         }
       />
       {/* Phones: Requests first inside Residents (the tab holds them), then the bed map (Srini, 2026-12-07). From
           768 the sidebar's Residents group has the same order. */}
-      <ul className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface md:hidden">
+      <ul className="flex flex-col divide-y divide-line rounded-panel bg-surface-subtle px-4 md:hidden">
         {(
           [
             ["/owner/requests", "inbox", "owner.requestsTitle", waitingCount],
@@ -70,12 +71,12 @@ export default async function ResidentsPage({
           <li key={href}>
             <Link
               href={href}
-              className="flex min-h-12 items-center gap-3 px-3 py-2 text-ink no-underline hover:bg-surface-subtle"
+              className="flex min-h-14 items-center gap-3 py-2 font-medium text-ink no-underline hover:text-ink-hover"
             >
-              <Icon name={icon} className="shrink-0 text-ink-muted" />
+              <IconTile name={icon} />
               <span className="min-w-0 flex-1 break-words">{t(locale, label)}</span>
               {count > 0 && (
-                <span className="rounded-chip bg-accent px-2 text-label font-semibold text-ink">
+                <span className="rounded-chip bg-accent-text px-2 text-label font-semibold text-surface">
                   {t(locale, "oc.badge.waiting", { count })}
                 </span>
               )}
@@ -90,10 +91,10 @@ export default async function ResidentsPage({
             key={x}
             href={`/owner/residents?state=${x}`}
             aria-current={state === x ? "page" : undefined}
-            className={`flex h-11 items-center rounded-chip border px-4 no-underline ${
+            className={`flex h-11 items-center rounded-chip px-4 no-underline ${
               state === x
-                ? "border-ink bg-surface-subtle font-semibold text-ink-hover"
-                : "border-line-input bg-surface text-ink"
+                ? "bg-ink font-semibold text-surface hover:text-surface"
+                : "bg-surface-subtle text-ink hover:bg-accent-tint"
             }`}
           >
             {t(locale, x === "current" ? "oc.res.current" : "oc.res.past")}
@@ -125,7 +126,7 @@ export default async function ResidentsPage({
             </Link>
           )}
           {p && (
-            <Card title={t(locale, "oc.export.title")}>
+            <Card title={t(locale, "oc.export.title")} icon="book">
               <p className="text-small text-ink-muted">{t(locale, "oc.export.note")}</p>
               <div className="flex flex-wrap gap-2">
                 <a className={btn.secondary} href={exportHref("resident-register.pdf")}>

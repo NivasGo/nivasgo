@@ -79,7 +79,7 @@ export function PaymentsBoard({
         />
       </div>
       <div className="xl:order-1 xl:col-span-2">
-        <Card title={tr("oc.pay.online")}>
+        <Card title={tr("oc.pay.online")} icon="card">
           {online.available ? (
             <p className="text-available">✓ {tr("oc.pay.onlineOn")}</p>
           ) : (
@@ -93,7 +93,7 @@ export function PaymentsBoard({
       </div>
 
       <div className="xl:order-2">
-        <Card title={tr("pendingRent")}>
+        <Card title={tr("pendingRent")} icon="rupee">
           {owing.length === 0 ? (
             <p className="text-ink-muted">{tr("oc.pay.empty")}</p>
           ) : (
@@ -135,7 +135,7 @@ export function PaymentsBoard({
       </div>
 
       <div className="xl:order-4 xl:col-span-2">
-        <Card title={tr("oc.pay.recent")}>
+        <Card title={tr("oc.pay.recent")} icon="list">
           {payments.length === 0 ? (
             <p className="text-ink-muted">{tr("oc.pay.noneYet")}</p>
           ) : (
@@ -277,12 +277,12 @@ function RecordPayment({
   const [ref, setRef] = useState("");
   if (owing.length === 0)
     return (
-      <Card title={tr("oc.pay.record")} id="record">
+      <Card title={tr("oc.pay.record")} id="record" icon="wallet">
         <p className="text-ink-muted">{tr("oc.pay.nobodyOwes")}</p>
       </Card>
     );
   return (
-    <Card title={tr("oc.pay.record")} id="record">
+    <Card title={tr("oc.pay.record")} id="record" icon="wallet">
       <form
         className="flex flex-col gap-3"
         onSubmit={(e) => {
@@ -357,7 +357,7 @@ function RecordPayment({
         <button
           type="submit"
           disabled={pending || !rupees || Number(rupees) < 1}
-          className={`${btn.primary} self-start`}
+          className={`${btn.brand} self-start`}
         >
           {tr("oc.pay.recordButton")}
         </button>

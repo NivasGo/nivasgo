@@ -16,7 +16,7 @@ import { openFor } from "@/components/ComplaintTimeline";
 import { Countdown } from "@/components/RequestActions";
 import { OpButton } from "@/components/owner/OpButton";
 import { RequestReply } from "@/components/owner/RequestReply";
-import { btn } from "@/components/owner/ui";
+import { IconTile, btn, panel } from "@/components/owner/ui";
 
 const PAGE: Record<NeedsItem["kind"], string> = {
   request: "/owner/requests",
@@ -49,12 +49,10 @@ export function NeedsYouNow({
     ([, n]) => n > 0,
   );
   return (
-    <section
-      aria-labelledby="needs-you-now"
-      className="flex flex-col gap-2 rounded-card border border-line bg-surface p-4 sm:p-5"
-    >
+    <section aria-labelledby="needs-you-now" className={`flex flex-col gap-2 ${panel}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="needs-you-now" className="type-h3">
+        <h2 id="needs-you-now" className="flex items-center gap-3 type-h3">
+          <IconTile name="bell" size="sm" />
           {tr("nyn.title")}
         </h2>
       </div>

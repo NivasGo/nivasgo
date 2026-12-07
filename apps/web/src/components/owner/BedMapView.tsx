@@ -116,7 +116,7 @@ export function BedMapView({
             .map((room) => (
               <div
                 key={room.room_id}
-                className="flex flex-col gap-2 rounded-card border border-line bg-surface p-3"
+                className="flex flex-col gap-2 rounded-photo bg-surface-subtle p-3"
               >
                 <div className="flex justify-between gap-2">
                   <b>{tr("oc.room", { label: room.label })}</b>
@@ -169,7 +169,7 @@ export function BedMapView({
         </section>
         <aside
           aria-label={tr("oc.selectBed")}
-          className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 xl:sticky xl:top-4 xl:w-[21.25rem]"
+          className="flex flex-col gap-3 rounded-panel bg-surface-subtle p-4 sm:p-6 xl:sticky xl:top-4 xl:w-[21.25rem]"
         >
           {!selected || !bed ? (
             <p className="text-ink-muted">{tr("oc.selectBed")}</p>

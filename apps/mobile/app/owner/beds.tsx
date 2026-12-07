@@ -59,7 +59,7 @@ export default function OwnerBeds() {
       {!map && !error && <StateView state="loading" />}
       {!ops && <Txt tone="muted">{tr("oc.staffNote")}</Txt>}
       {map?.rooms.map((room) => (
-        <View key={room.room_id} style={s.card}>
+        <View key={room.room_id} style={s.panel}>
           <Txt weight="semibold">
             {tr("oc.room", { label: room.label })} · {formatPaise(room.monthly_rent_paise)}
           </Txt>

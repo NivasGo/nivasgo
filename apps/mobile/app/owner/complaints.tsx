@@ -165,7 +165,7 @@ export default function OwnerComplaints() {
       )}
       {!items && !error && <StateView state="loading" />}
       {open && (
-        <View style={s.card}>
+        <View style={s.panel}>
           <Txt weight="semibold">
             {tr(`cp.cat.${open.category}`)} · {where(open)}
           </Txt>
@@ -244,7 +244,7 @@ export default function OwnerComplaints() {
         </View>
       )}
       {items && (
-        <View style={s.card}>
+        <View style={s.panel}>
           {items.length === 0 && (
             <Txt tone="muted">{tr(state === "open" ? "cp.noneOpen" : "cp.noneDone")}</Txt>
           )}

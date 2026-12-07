@@ -48,7 +48,8 @@ font size or font family written outside the tokens in apps/web, apps/admin and 
 | `ink-muted` | `#4C5666` | Secondary text (7.4:1 on white) |
 | `ink-subtle` | `#6A7280` | Captions, placeholders (large or non-essential text only) |
 | `accent` | `#E2583E` | Coral fills: logo step, small highlights. Never body text. |
-| `accent-text` | `#B63A22` | Coral text (type labels, step numbers) |
+| `accent-text` | `#B63A22` | Coral text (type labels, step numbers); owner console: icons on `accent-tint`, the key-action fill and count badges (white text, 5.9:1) |
+| `accent-tint` / `accent-hover` | `#FDECE7` / `#962F1B` | Coral icon tiles and the current tab/menu item's icon; hover on coral (`accent-text`) buttons |
 | `available` / `available-bg` | `#1E7A46` / `#E8F3EC` | Only "beds available" / availability. Nothing else is green. |
 | `warn` / `warn-bg` / `warn-text` | `#B26A00` / `#FFF4E0` / `#8A5300` | Pending: amber border/dot on the pale background; text uses `warn-text` (amber `#B26A00` text is only 3.9:1 on `#FFF4E0`) |
 | `danger` / `danger-bg` | `#C62828` / `#FDECEA` | Errors only |
@@ -208,6 +209,25 @@ The owner console never turns its menu into a top bar or a sideways-scrolling ta
 - **Roles:** wardens see no Staff & logins, Reports, Plan & billing or Add property; staff see Tasks,
   Complaints, Bed map and Account only. A group with nothing left is not shown.
 - **Names are never cut** ("…"): a long Telugu name wraps to a second line (sidebar, More, bottom bar).
+- **Owner console styling** (Srini, owner experience pass 2026-12-07, item 5: "a premium product, not an admin
+  template", matching the public site's brand). Web (`apps/web/src/components/owner/ui.tsx`) and app
+  (`apps/mobile/src/screen.tsx` `s.panel`, `Icon.tsx` `IconTile`) share these rules:
+  - **Logo in the header at every width**, phones included: the lockup, then a thin divider and the property
+    switcher; on web phones the language menu shows the globe only (its name stays in the label). The app's owner
+    tabs carry the logo and the property line in the top bar; the page title becomes the first heading.
+  - **Fewer bordered boxes:** sections are soft panels (`surface-subtle`, radius `panel`, no border) on the white
+    page; items inside a panel (request cards, deductions) are white. Tables sit on the page with row dividers
+    only. Filter and tab chips: selected ink, others `surface-subtle` (no outline). The sidebar is a
+    `surface-subtle` column; the current item is a white row with a coral icon.
+  - **Money figures:** a quiet label (small, `ink-muted`, with its icon tile), the amount large (`type-h2`,
+    tabular), then the detail in small text. A two-line figure (received and spent) is one step smaller (`type-h3`).
+  - **Brand colour:** the one key action of a page is coral (`btn.brand` / `kind="brand"`: `accent-text` fill,
+    white text, hover `accent-hover`): Record rent (Today, Money, Payments), Add expense (Income & expenses), Move-in
+    (Residents), Add task (Tasks). Everything else stays ink or quiet. Count badges (Requests, Residents tab) are
+    `accent-text` with white text. Status pills keep their meaning colours (green only for availability).
+  - **Icons with brand tint:** section titles, figures and menu rows (Money, More, Residents) put their icon on a
+    coral tile (`IconTile`: `accent-tint` with `accent-text`, like the public home page's trust strip); the phone
+    bottom bar's current tab sits on an `accent-tint` pill with a coral icon (web and app).
 - **Admin console:** the same groups idea: a sidebar from 768px (Overview · Trust & safety · Bookings & finance
   · Support & messages · System · Police & officials, each person seeing only their sections); on phones a
   header with a Menu button that opens the groups full screen.
