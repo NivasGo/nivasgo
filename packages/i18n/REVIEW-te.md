@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2904 to review
+## UI strings (packages/i18n/src/te.ts): 2915 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2913,6 +2913,17 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `nyn.confirmBedsHelp` | Once a day, so people searching see the right beds. | రోజుకు ఒకసారి, వెతికేవారికి సరైన బెడ్లు కనిపించేలా. | |
 | `nyn.more` | {count} more | ఇంకా {count} | |
 | `nyn.declineTitle` | Decline this request? | ఈ అభ్యర్థనను తిరస్కరించాలా? | |
+| `nyn.requestToBook` | Request to book | బుక్ చేయడానికి అభ్యర్థన | |
+| `accept.title` | Accept request to book | బుక్ చేయడానికి అభ్యర్థనను అంగీకరించండి | |
+| `accept.who` | Who | ఎవరు | |
+| `accept.room` | Room and rent | గది, అద్దె | |
+| `accept.rent` | {rent} per bed / month | {rent} ఒక్క బెడ్ / నెలకు | |
+| `accept.suggested` | Suggested | సూచించినది | |
+| `accept.done` | Bed {bed} held for {name} for {hours} h; asked to pay {amount} | బెడ్ {bed} {name} కోసం {hours} గంటలు ఉంచబడింది; {amount} చెల్లించమని అడిగాము | |
+| `accept.undo` | Undo | వెనక్కి తీసుకోండి | |
+| `accept.undone` | Undone: {name}'s request is waiting for your answer again. | వెనక్కి తీసుకున్నాం: {name} అభ్యర్థన మళ్లీ మీ జవాబు కోసం వేచి ఉంది. | |
+| `error.undo_window_passed` | It's too late to undo this. Cancel the booking with a reason instead. | ఇప్పుడు వెనక్కి తీసుకోలేరు. బదులుగా కారణంతో బుకింగ్ రద్దు చేయండి. | |
+| `error.booking_payment_started` | Payment of the booking amount has started, so this can't be undone. | బుకింగ్ మొత్తం చెల్లింపు మొదలైంది, కాబట్టి దీన్ని వెనక్కి తీసుకోలేరు. | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 14 to review
 

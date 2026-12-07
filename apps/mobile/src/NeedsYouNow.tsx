@@ -1,6 +1,5 @@
 import {
   completeTask,
-  ownerAcceptBooking,
   ownerConfirmVisit,
   ownerDeclineBooking,
   ownerDeclineVisit,
@@ -12,13 +11,16 @@ import {
   errorMessage,
   formatDayMonth,
   formatPaise,
+  t,
   taskReason,
   taskTitle,
+  type Locale,
   type MessageKey,
 } from "@nivasgo/i18n";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
+import { AcceptButton } from "@/AcceptSheet";
 import { IconTile } from "@/Icon";
 import { RemindButton } from "@/RemindButton";
 import { useLocale } from "@/locale";
@@ -36,6 +38,35 @@ const MORE: Record<NeedsItem["kind"], MessageKey> = {
   confirm_beds: "oc.nav.beds",
 };
 type Result = { data?: unknown; error?: unknown } | null | undefined;
+
+/**
+ * A request to book says who and what (Srini, owner walk fixes 2026-12-07, item 2): "Kiran · IT employee ·
+ * 3 sharing · ₹7,500" (rent per bed / month); a missing part is left out. Same as the web.
+ */
+export function requestToBookTitle(
+  locale: Locale,
+  r: {
+    first_name?: string | null;
+    occupation?: string | null;
+    sharing?: number | null;
+    rent_paise?: number | null;
+  },
+): string {
+  const sharing =
+    r.sharing == null
+      ? ""
+      : r.sharing === 1
+        ? t(locale, "sharing.single")
+        : t(locale, "sharing.n", { n: r.sharing });
+  return [
+    r.first_name,
+    r.occupation,
+    sharing,
+    r.rent_paise != null ? formatPaise(r.rent_paise) : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 
 /** Minutes ticking for the reply countdowns (every 30 s, like the web). */
 function useNow(): number {
@@ -108,28 +139,50 @@ export function NeedsYouNow({
             ? formatDayMonth(item.slot_at)
             : "";
         return {
-          title: tr(booking ? "nyn.request.booking" : "nyn.request.visit", {
-            name: item.first_name ?? "",
-          }),
-          detail: [item.deadline ? left(item.deadline) : "", when, item.ref]
+          title: booking
+            ? requestToBookTitle(locale, item)
+            : tr("nyn.request.visit", { name: item.first_name ?? "" }),
+          detail: [
+            booking ? tr("nyn.requestToBook") : "",
+            item.deadline ? left(item.deadline) : "",
+            when,
+            item.ref,
+          ]
             .filter(Boolean)
             .join(" · "),
           urgent: true,
           actions: (
             <>
-              <Button
-                label={tr(booking ? "nyn.accept" : "nyn.confirm")}
-                disabled={busy}
-                onPress={() =>
-                  act(() =>
-                    withAuth((client) =>
-                      booking
-                        ? ownerAcceptBooking({ client, path: { booking_id: item.id }, body: {} })
-                        : ownerConfirmVisit({ client, path: { visit_id: item.id } }),
-                    ),
-                  )
-                }
-              />
+              {booking ? (
+                <AcceptButton
+                  disabled={busy}
+                  holdHours={needs.hold_hours}
+                  onChanged={onChanged}
+                  request={{
+                    id: item.id,
+                    firstName: item.first_name ?? "",
+                    occupation: item.occupation,
+                    sharing: item.sharing,
+                    ac: item.ac,
+                    attachedBath: item.attached_bath,
+                    rentPaise: item.rent_paise,
+                    moveInDate: item.move_in_date,
+                    bookingAmountPaise: item.booking_amount_paise,
+                  }}
+                />
+              ) : (
+                <Button
+                  label={tr("nyn.confirm")}
+                  disabled={busy}
+                  onPress={() =>
+                    act(() =>
+                      withAuth((client) =>
+                        ownerConfirmVisit({ client, path: { visit_id: item.id } }),
+                      ),
+                    )
+                  }
+                />
+              )}
               <Button
                 kind="secondary"
                 label={tr("owner.decline")}

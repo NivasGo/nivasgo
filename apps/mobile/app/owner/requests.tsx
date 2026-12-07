@@ -1,5 +1,4 @@
 import {
-  ownerAcceptBooking,
   ownerConfirmVisit,
   ownerDeclineBooking,
   ownerDeclineVisit,
@@ -19,6 +18,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { FlatList, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { AcceptButton, bedName } from "@/AcceptSheet";
 import { useLocale } from "@/locale";
 import { useOwner } from "@/owner";
 import { useSession } from "@/session";
@@ -33,6 +33,7 @@ export default function OwnerRequests() {
   const { locale, tr } = useLocale();
   const { user, withAuth } = useSession();
   const [items, setItems] = useState<OwnerRequest[] | null>(null);
+  const [holdHours, setHoldHours] = useState(24);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [reasons, setReasons] = useState<Record<string, string>>({});
@@ -46,6 +47,7 @@ export default function OwnerRequests() {
       (r) => {
         if (r?.data) {
           setItems(r.data.items);
+          setHoldHours(r.data.hold_hours);
           setError(null);
         } else setError((r?.error as { code?: string } | undefined)?.code ?? "network_error");
       },
@@ -81,6 +83,11 @@ export default function OwnerRequests() {
             : `${item.slot_at ? when(item.slot_at) : ""} · ${tr(item.mode === "video" ? "visit.video" : "visit.inPerson")}`}
         </Txt>
         {item.note && <Txt size="small">“{item.note}”</Txt>}
+        {item.bed && (
+          <Txt size="small" weight="semibold" testID="request-held-bed">
+            {tr("bed.held")}: {bedName(item.bed)}
+          </Txt>
+        )}
         <Txt size="small" tone="muted">
           {item.tenant_phone
             ? tr("owner.tenantPhone", { phone: item.tenant_phone })
@@ -140,16 +147,21 @@ export default function OwnerRequests() {
             />
           )}
           {isBooking && item.status === "requested" && (
-            <Button
-              label={tr("owner.acceptHold", { bed: "" }).trim()}
+            <AcceptButton
               disabled={busy}
-              onPress={() =>
-                act(() =>
-                  withAuth((client) =>
-                    ownerAcceptBooking({ client, path: { booking_id: item.id }, body: {} }),
-                  ),
-                )
-              }
+              holdHours={holdHours}
+              onChanged={load}
+              request={{
+                id: item.id,
+                firstName: item.tenant_first_name,
+                occupation: item.occupation,
+                sharing: item.sharing,
+                ac: item.ac,
+                attachedBath: item.attached_bath,
+                rentPaise: item.rent_paise,
+                moveInDate: item.move_in_date,
+                bookingAmountPaise: item.booking_amount_paise,
+              }}
             />
           )}
           {!isBooking && item.status === "requested" && (

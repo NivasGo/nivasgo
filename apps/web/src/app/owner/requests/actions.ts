@@ -10,6 +10,7 @@ import {
   ownerDeclineVisit,
   ownerMarkBookingPaid,
   ownerProposeVisitTime,
+  ownerUndoAcceptBooking,
   problemCode,
   visitSlots,
   withSession,
@@ -25,6 +26,7 @@ type Action =
   | { do: "propose_visit"; id: string; slotAt: string }
   | { do: "decline_visit"; id: string; reason: string }
   | { do: "accept_booking"; id: string; bedId?: string }
+  | { do: "undo_accept"; id: string }
   | { do: "decline_booking"; id: string; reason: string }
   | { do: "mark_paid"; id: string; reference: string }
   | { do: "cancel_booking"; id: string; reason: string };
@@ -51,6 +53,9 @@ export async function ownerAction(a: Action): Promise<OwnerActionResult> {
         break;
       case "accept_booking":
         r = await ownerAcceptBooking({ client, path: booking, body: { bed_id: a.bedId ?? null } });
+        break;
+      case "undo_accept":
+        r = await ownerUndoAcceptBooking({ client, path: booking });
         break;
       case "decline_booking":
         r = await ownerDeclineBooking({ client, path: booking, body: { reason: a.reason.trim() } });

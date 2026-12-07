@@ -1,6 +1,13 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { SEED_OWNER_PHONE, WEB_URL, clearRateLimits, randomPhone } from "../stack";
-import { en, loginWithOtp, openOwnerPage, useEnglish, screenshot } from "./helpers";
+import {
+  en,
+  loginWithOtp,
+  openOwnerPage,
+  useEnglish,
+  screenshot,
+  acceptRequestToBook,
+} from "./helpers";
 
 const PG = "Sri Sai Ladies Hostel";
 
@@ -86,7 +93,7 @@ test("request to book: owner holds a bed, tenant sees the hold and address, owne
   await expect(card).toBeVisible();
   await expect(card.getByText(en("owner.phoneAfter"))).toBeVisible();
   await shot(owner, "owner-inbox");
-  await card.getByRole("button", { name: /Accept & hold/ }).click();
+  await acceptRequestToBook(card);
   await expect(card.getByText(en("booking.accepted"))).toBeVisible();
   await expect(card.getByText(/Phone: \+91/)).toBeVisible();
 

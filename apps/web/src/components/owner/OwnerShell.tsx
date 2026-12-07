@@ -10,6 +10,7 @@ import { Logo } from "@/components/Logo";
 import { Icon } from "@/components/icons";
 import { OWNER_NAV_COOKIE, OwnerSidebar } from "@/components/owner/OwnerSidebar";
 import { PropertySwitcher } from "@/components/owner/PropertySwitcher";
+import { ToastHost } from "@/components/owner/Toast";
 import { bottomNavFor, navGroupsFor, type OwnerSection } from "@/components/owner/nav";
 import type { OwnerContext } from "@/lib/owner";
 
@@ -127,6 +128,7 @@ export async function OwnerShell({
           {children}
         </main>
       </div>
+      <ToastHost />
       <nav
         aria-label={menuLabel}
         className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"

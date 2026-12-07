@@ -67,6 +67,7 @@ export function NeedsYouNow({
               locale={locale}
               item={item}
               freshness={freshness}
+              holdHours={needs.hold_hours}
             />
           ))}
         </ul>
@@ -129,14 +130,45 @@ function Row({
   );
 }
 
+/**
+ * A request to book says who and what (Srini, owner walk fixes 2026-12-07, item 2): "Kiran · IT employee ·
+ * 3 sharing · ₹7,500" (rent per bed / month); a missing part is left out.
+ */
+export function requestToBookTitle(
+  locale: Locale,
+  r: {
+    first_name?: string | null;
+    occupation?: string | null;
+    sharing?: number | null;
+    rent_paise?: number | null;
+  },
+): string {
+  const sharing =
+    r.sharing == null
+      ? ""
+      : r.sharing === 1
+        ? t(locale, "sharing.single")
+        : t(locale, "sharing.n", { n: r.sharing });
+  return [
+    r.first_name,
+    r.occupation,
+    sharing,
+    r.rent_paise != null ? formatPaise(r.rent_paise) : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 function Item({
   locale,
   item,
   freshness,
+  holdHours,
 }: {
   locale: Locale;
   item: NeedsItem;
   freshness?: string;
+  holdHours: number;
 }) {
   const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
   switch (item.kind) {
@@ -150,12 +182,17 @@ function Item({
             : "";
       return (
         <Row
-          title={tr(kind === "booking" ? "nyn.request.booking" : "nyn.request.visit", {
-            name: item.first_name ?? "",
-          })}
+          title={
+            kind === "booking"
+              ? requestToBookTitle(locale, item)
+              : tr("nyn.request.visit", { name: item.first_name ?? "" })
+          }
           urgent
           detail={
             <>
+              {kind === "booking" && (
+                <span className="whitespace-nowrap">{tr("nyn.requestToBook")} · </span>
+              )}
               {item.deadline && (
                 <span className="whitespace-nowrap">
                   <Countdown until={item.deadline} locale={locale} labelKey="nyn.replyIn" />
@@ -171,7 +208,23 @@ function Item({
             </>
           }
         >
-          <RequestReply kind={kind} id={item.id} locale={locale} />
+          <RequestReply
+            kind={kind}
+            id={item.id}
+            locale={locale}
+            holdHours={holdHours}
+            accept={{
+              id: item.id,
+              firstName: item.first_name ?? "",
+              occupation: item.occupation,
+              sharing: item.sharing,
+              ac: item.ac,
+              attachedBath: item.attached_bath,
+              rentPaise: item.rent_paise,
+              moveInDate: item.move_in_date,
+              bookingAmountPaise: item.booking_amount_paise,
+            }}
+          />
         </Row>
       );
     }

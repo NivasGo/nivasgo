@@ -6,7 +6,15 @@ import {
   messageFromMailpit,
   randomPhone,
 } from "../stack";
-import { en, expectNoRawIds, loginWithOtp, openOwnerPage, useEnglish, screenshot } from "./helpers";
+import {
+  en,
+  expectNoRawIds,
+  loginWithOtp,
+  openOwnerPage,
+  useEnglish,
+  screenshot,
+  acceptRequestToBook,
+} from "./helpers";
 
 // Phase 6: online payments through the simulated gateway (the same webhook path as Razorpay/Cashfree).
 // Uses the seeded "Sri Sai Ladies Hostel" (owner +91 90000 10001).
@@ -63,7 +71,7 @@ test("booking amount: the tenant pays online and the booking is confirmed by the
   const card = owner
     .locator("article", { hasText: `${name.split(" ")[0]} · ${en("request.kind.booking")}` })
     .filter({ hasText: "Analyst" });
-  await card.getByRole("button", { name: /Accept & hold/ }).click();
+  await acceptRequestToBook(card);
   await expect(card.getByText(en("booking.accepted"))).toBeVisible();
 
   await tenant.reload({ waitUntil: "networkidle" });
@@ -118,7 +126,7 @@ test("a failed payment takes nothing and can be tried again", async ({ browser }
   const card = owner.locator("article", {
     hasText: `${name.split(" ")[0]} · ${en("request.kind.booking")}`,
   });
-  await card.getByRole("button", { name: /Accept & hold/ }).click();
+  await acceptRequestToBook(card);
   await expect(card.getByText(en("booking.accepted"))).toBeVisible();
 
   await tenant.reload({ waitUntil: "networkidle" });

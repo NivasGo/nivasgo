@@ -38,6 +38,17 @@ confirmed or a booking accepted. The owner sees the tenant's first name, occupat
 **Payment (until phase 6).** The owner marks the booking amount received (reference noted);
 phase 6 replaces this with the payment gateway confirming it.
 
+**Choosing the bed, and Undo (2026-12-07, Srini's owner walk fixes).** Accept opens a sheet with who, the room
+type and rent, the move-in date and the available beds of that type at the agreed rent (`GET
+/owner/bookings/{id}/beds`); the first is `suggested` (a bed in a room that already has residents, then the
+lowest floor). `POST .../accept` takes the chosen `bed_id`; the exclusion constraint still decides. After
+accepting, the owner sees "Bed 102 C held for Kiran for 24 h; asked to pay ₹2,000" with Undo for 10 seconds.
+`POST .../undo-accept` puts the booking back to Requested (transition `accepted → requested`, migration 059) and
+releases the hold (`release_reason = 'undone'`), only within 60 seconds of the accept and while no payment order
+exists; a trigger refuses it otherwise. The tenant is never told about an undone accept: the "accepted" message
+is queued with `not_before` = accept + 90 s (the window plus a margin for the worker), Undo cancels it, and Undo is
+refused if it was already sent. A booking can therefore have several released holds but only one active hold.
+
 **Owner replies anywhere.** Web inbox, mobile inbox, and WhatsApp quick-reply buttons whose
 payloads are HMAC-signed and only act for an owner/warden of that PG. Every owner action is audited.
 

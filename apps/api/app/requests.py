@@ -169,23 +169,24 @@ def fmt_paise(p: int) -> str:
     return f"₹{s}"
 
 
-def _send(conn, user_id: UUID, event_key: str, variables: dict, *, dedupe: str) -> None:
+def _send(conn, user_id: UUID, event_key: str, variables: dict, *, dedupe: str,
+          not_before: datetime | None = None) -> None:
     """One message to one person, in their language, SMS -> WhatsApp -> email (only a verified one: an
-    address someone typed but never confirmed may not be theirs)."""
+    address someone typed but never confirmed may not be theirs). `not_before` holds it back (Undo window)."""
     u = conn.execute("""SELECT id, phone, CASE WHEN email_verified_at IS NOT NULL THEN email END AS email, language
                         FROM users WHERE id = %s AND active""", (user_id,)).fetchone()
     if not u:
         return
     channels = ["sms_dlt", "whatsapp"] + (["email_ses"] if u["email"] else [])
     notify(conn, event_key=event_key, channels=channels, language=u["language"], variables=variables,
-           to_phone=u["phone"], to_email=u["email"], user_id=u["id"], dedupe_key=dedupe)
+           to_phone=u["phone"], to_email=u["email"], user_id=u["id"], dedupe_key=dedupe, not_before=not_before)
     # Also a push to each phone signed in to the app (docs/adr/0024); tapping it opens the request. It is
     # in addition to the chain above, never instead: a push can be missed.
     if conn.execute("SELECT 1 FROM live_push_tokens WHERE user_id = %s", (u["id"],)).fetchone():
         # Generic lock-screen text: the only variable a push gets is the link (the screen to open).
         push_vars = {"link": variables["link"]} if "link" in variables else {}
         notify(conn, event_key=event_key, channels=["push_expo"], language=u["language"], variables=push_vars,
-               user_id=u["id"], dedupe_key=f"{dedupe}:push" if dedupe else None)
+               user_id=u["id"], dedupe_key=f"{dedupe}:push" if dedupe else None, not_before=not_before)
 
 
 def send_to_user(conn, user_id: UUID, event_key: str, variables: dict, *, dedupe: str) -> None:
@@ -418,14 +419,33 @@ def room_text(b: dict) -> str:
 
 def candidate_beds(conn, booking: dict) -> list[dict]:
     """Available beds of the requested room type at the booking's rent (for the owner to hold): a bed in a
-    dearer or cheaper room of the same type would not match what the tenant agreed to pay."""
-    return conn.execute(
-        """SELECT bed_id, bed_label, room_label, floor FROM bed_availability
-           WHERE property_id = %s AND sharing = %s AND ac = %s AND attached_bath = %s AND status = 'available'
-             AND monthly_rent_paise = %s
-           ORDER BY room_label, bed_label""",
+    dearer or cheaper room of the same type would not match what the tenant agreed to pay. A hold claims the bed
+    from today (bed_claims), so a bed free today is free on the move-in date too; the exclusion constraint decides.
+
+    The first is the suggested one: a bed in a room that already has residents (fill rooms before opening new
+    ones), then the lowest floor, then room and bed order."""
+    rows = conn.execute(
+        """SELECT a.bed_id, a.bed_label, a.room_label, a.floor FROM bed_availability a
+           WHERE a.property_id = %s AND a.sharing = %s AND a.ac = %s AND a.attached_bath = %s
+             AND a.status = 'available' AND a.monthly_rent_paise = %s
+           ORDER BY (SELECT count(*) FROM bed_availability o WHERE o.room_id = a.room_id
+                       AND o.status IN ('occupied', 'on_notice', 'held')) DESC,
+                    a.floor, a.room_label, a.bed_label""",
         (booking["property_id"], booking["sharing"], booking["ac"], booking["attached_bath"],
          booking["rent_paise"])).fetchall()
+    return [r | {"suggested": i == 0} for i, r in enumerate(rows)]
+
+
+# Undo of an Accept (Srini, owner walk fixes 2026-12-07): the app shows Undo for 10 seconds; the server allows it for
+# UNDO_SECONDS (the same limit is a database rule, migration 059). The tenant's "accepted" message waits until the
+# window has passed (plus a margin for the worker), so an undone accept never reaches them.
+UNDO_SECONDS = 60
+ACCEPTED_MESSAGE_DELAY = timedelta(seconds=UNDO_SECONDS + 30)
+
+
+def _accepted_dedupe(b: dict) -> str:
+    # Accepted again after an Undo is a new message (a new accept time), not a duplicate of the cancelled one.
+    return f"booking:{b['id']}:accepted:{b['accepted_at'].timestamp()}"
 
 
 def accept_booking(conn, actor_id: UUID, booking: dict, bed_id: UUID | None) -> dict:
@@ -439,7 +459,8 @@ def accept_booking(conn, actor_id: UUID, booking: dict, bed_id: UUID | None) -> 
         raise ApiError(409, "bed_not_available")
     set_actor(conn, actor_id)
     try:
-        conn.execute("INSERT INTO bed_holds (bed_id, booking_id) VALUES (%s, %s)", (bed_id, booking["id"]))
+        with conn.transaction():
+            conn.execute("INSERT INTO bed_holds (bed_id, booking_id) VALUES (%s, %s)", (bed_id, booking["id"]))
     except (psycopg.errors.ExclusionViolation, psycopg.errors.UniqueViolation) as e:
         raise ApiError(409, "bed_not_available") from e
     hold_until = now_ist() + timedelta(hours=settings.booking_hold_hours)
@@ -450,7 +471,36 @@ def accept_booking(conn, actor_id: UUID, booking: dict, bed_id: UUID | None) -> 
     _send(conn, b["tenant_user_id"], "booking.accepted",
           {"property": p["name"], "amount": fmt_paise(b["booking_amount_paise"]), "pay_by": fmt_when(hold_until),
            "link": request_link(b["ref"])},
-          dedupe=f"booking:{b['id']}:accepted")
+          dedupe=_accepted_dedupe(b), not_before=now_ist() + ACCEPTED_MESSAGE_DELAY)
+    return b
+
+
+def undo_accept(conn, actor_id: UUID, booking: dict) -> dict:
+    """Put an accepted request back to Requested and release its bed: only within UNDO_SECONDS of the accept, while
+    no payment was started and before the tenant was told (their message is still waiting in the outbox)."""
+    _require_status(booking, "accepted")
+    accepted_at = booking["accepted_at"]
+    if accepted_at is None or now_ist() - accepted_at > timedelta(seconds=UNDO_SECONDS):
+        raise ApiError(409, "undo_window_passed")
+    if conn.execute("""SELECT 1 FROM payment_orders WHERE booking_id = %s
+                       AND status IN ('created', 'pending', 'paid', 'refunded')""", (booking["id"],)).fetchone():
+        raise ApiError(409, "booking_payment_started")
+    # Lock the waiting message so the worker cannot send it while we cancel it (it skips locked rows).
+    dedupe = _accepted_dedupe(booking)
+    queued = conn.execute(
+        """SELECT id, status FROM notifications_outbox WHERE dedupe_key = %s OR dedupe_key = %s FOR UPDATE""",
+        (dedupe, f"{dedupe}:push")).fetchall()
+    if any(m["status"] == "sent" for m in queued):
+        raise ApiError(409, "undo_window_passed")
+    set_actor(conn, actor_id)
+    _release_hold(conn, booking["id"], "undone")
+    try:
+        b = conn.execute("""UPDATE bookings SET status = 'requested', bed_id = NULL, accepted_at = NULL,
+                            hold_expires_at = NULL WHERE id = %s RETURNING *""", (booking["id"],)).fetchone()
+    except psycopg.errors.CheckViolation as e:  # the database's own window (migration 059)
+        raise ApiError(409, "undo_window_passed") from e
+    conn.execute("UPDATE notifications_outbox SET status = 'cancelled' WHERE id = ANY(%s) AND status = 'pending'",
+                 ([m["id"] for m in queued],))
     return b
 
 

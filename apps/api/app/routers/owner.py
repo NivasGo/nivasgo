@@ -949,6 +949,13 @@ class NeedsItem(BaseModel):
     first_name: str | None = Field(default=None, description="Requests: the tenant's first name; unpaid rent: the "
                                                              "resident's first name. Never a phone or full name")
     room: str | None = Field(default=None, description="Room (and bed) label")
+    occupation: str | None = Field(default=None, description="Requests to book: the occupation the tenant shared "
+                                                             "with the owner (owners and wardens only; never staff)")
+    sharing: int | None = Field(default=None, description="Requests to book: the room type asked for")
+    ac: bool | None = None
+    attached_bath: bool | None = None
+    rent_paise: int | None = Field(default=None, description="Requests to book: rent per bed / month agreed")
+    booking_amount_paise: int | None = Field(default=None, description="Requests to book: asked for once accepted")
     slot_at: datetime | None = Field(default=None, description="Visits: the time asked for")
     move_in_date: date | None = None
     deadline: datetime | None = Field(default=None, description="Requests: reply by this time (the countdown)")
@@ -968,6 +975,7 @@ class NeedsYouNow(BaseModel):
                     "tasks then tasks due today, open complaints (oldest first), then 'Confirm beds are up to "
                     f"date' until confirmed today (IST). At most {NEEDS_PER_KIND} of each kind")
     more: dict[NeedsKind, int] = Field(description="Of each kind, how many more there are than the items show")
+    hold_hours: int = Field(description="Hours a bed stays held after an Accept, waiting for the booking amount")
 
 
 def needs_you_now(conn: psycopg.Connection, user: CurrentUser, operator_id: UUID, props: list[UUID],
@@ -989,20 +997,28 @@ def needs_you_now(conn: psycopg.Connection, user: CurrentUser, operator_id: UUID
         rows = conn.execute(
             """SELECT * FROM (
                  SELECT 'visit' AS request_kind, v.id, v.ref, v.property_id, p.name AS property_name,
-                        split_part(u.name, ' ', 1) AS first_name, v.slot_at, NULL::date AS move_in_date, v.respond_by
+                        split_part(u.name, ' ', 1) AS first_name, v.slot_at, NULL::date AS move_in_date, v.respond_by,
+                        NULL::text AS occupation, NULL::int AS sharing, NULL::boolean AS ac,
+                        NULL::boolean AS attached_bath, NULL::bigint AS rent_paise,
+                        NULL::bigint AS booking_amount_paise
                  FROM visits v JOIN properties p ON p.id = v.property_id JOIN users u ON u.id = v.tenant_user_id
                  WHERE v.property_id = ANY(%(p)s) AND v.status = 'requested'
                  UNION ALL
                  SELECT 'booking', b.id, b.ref, b.property_id, p.name, split_part(b.tenant_name, ' ', 1), NULL,
-                        b.move_in_date, b.respond_by
+                        b.move_in_date, b.respond_by, nullif(trim(b.occupation), ''), b.sharing, b.ac,
+                        b.attached_bath, b.rent_paise, b.booking_amount_paise
                  FROM bookings b JOIN properties p ON p.id = b.property_id
                  WHERE b.property_id = ANY(%(p)s) AND b.status = 'requested') x
                WHERE respond_by > now()
                ORDER BY respond_by, id""", {"p": props}).fetchall()
-        for r in take("request", rows):
+        shown = take("request", rows)
+        for r in shown:
             deadline = r.pop("respond_by")
             items.append({"kind": "request", **r, "deadline": deadline,
                           "actions": ["accept" if r["request_kind"] == "booking" else "confirm_visit", "decline"]})
+        if any(r["occupation"] for r in shown):  # a requester's occupation is their personal data: the read is logged
+            audit(conn, user.id, "requests.today", "operator", str(operator_id),
+                  {"count": sum(1 for r in shown if r["occupation"])})
     if can(perm.LEDGER_READ) and can(perm.RESIDENTS_READ):
         rows = conn.execute(
             """WITH owed AS (
@@ -1062,7 +1078,7 @@ def needs_you_now(conn: psycopg.Connection, user: CurrentUser, operator_id: UUID
         for r in take("confirm_beds", rows):
             items.append({"kind": "confirm_beds", "id": r["id"], "ref": None, "property_id": r["id"],
                           "property_name": r["name"], "actions": ["confirm_beds"]})
-    return {"items": items, "more": more}
+    return {"items": items, "more": more, "hold_hours": settings.booking_hold_hours}
 
 
 class OwnerToday(BaseModel):

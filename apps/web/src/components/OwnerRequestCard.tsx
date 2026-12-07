@@ -1,6 +1,6 @@
 "use client";
 
-import type { CandidateBed, OwnerRequest } from "@nivasgo/api-client";
+import type { OwnerRequest } from "@nivasgo/api-client";
 import {
   errorMessage,
   formatDate,
@@ -13,9 +13,10 @@ import {
   type MessageKey,
 } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState, useTransition } from "react";
-import { loadBeds, loadSlots, ownerAction } from "@/app/owner/requests/actions";
+import { useId, useState, useTransition } from "react";
+import { loadSlots, ownerAction } from "@/app/owner/requests/actions";
 import { Countdown } from "@/components/RequestActions";
+import { AcceptButton, bedName } from "@/components/owner/AcceptSheet";
 import { roomTypeText } from "@/components/room-text";
 
 const when = (iso: string) => `${formatDate(new Date(iso))}, ${formatTime(new Date(iso))}`;
@@ -38,23 +39,12 @@ export function OwnerRequestCard({
   const id = useId();
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const [beds, setBeds] = useState<CandidateBed[] | null>(null);
-  const [bed, setBed] = useState<string | undefined>();
   const [reason, setReason] = useState<string>("");
   const [slots, setSlots] = useState<string[] | null>(null);
   const [slot, setSlot] = useState("");
   const [reference, setReference] = useState("");
   const isBooking = item.kind === "booking";
   const waiting = item.status === "requested" || item.status === "new_time_proposed";
-
-  useEffect(() => {
-    if (isBooking && item.status === "requested") {
-      loadBeds(item.id).then((b) => {
-        setBeds(b);
-        setBed(b[0]?.bed_id);
-      });
-    }
-  }, [isBooking, item.id, item.status]);
 
   const run = (a: Parameters<typeof ownerAction>[0]) =>
     start(async () => {
@@ -64,7 +54,6 @@ export function OwnerRequestCard({
       else setError(errorMessage(locale, r.code));
     });
 
-  const chosenBed = beds?.find((b) => b.bed_id === bed);
   const status = isBooking
     ? tr(
         (
@@ -170,7 +159,7 @@ export function OwnerRequestCard({
         {item.bed && (
           <>
             <dt className="text-ink-muted">{tr("bed.held")}</dt>
-            <dd>{tr("owner.bedOption", { room: item.bed.room_label, bed: item.bed.bed_label })}</dd>
+            <dd className="font-semibold tabular-nums">{bedName(item.bed)}</dd>
           </>
         )}
       </dl>
@@ -183,39 +172,6 @@ export function OwnerRequestCard({
       </p>
       {(item.decline_reason || item.cancel_reason) && (
         <p className="text-small text-ink-muted">{item.decline_reason ?? item.cancel_reason}</p>
-      )}
-
-      {isBooking && item.status === "requested" && (
-        <>
-          <fieldset className="flex flex-col gap-1">
-            <legend className="mb-1 font-semibold">{tr("owner.holdWhich")}</legend>
-            {beds === null ? (
-              <span className="text-ink-muted">{tr("loading")}</span>
-            ) : beds.length === 0 ? (
-              <span className="text-ink-muted">{tr("owner.noBeds")}</span>
-            ) : (
-              beds.map((b) => (
-                <label key={b.bed_id} className="flex min-h-11 items-center gap-2">
-                  <input
-                    type="radio"
-                    name={`${id}-bed`}
-                    className="size-5 accent-ink"
-                    checked={bed === b.bed_id}
-                    onChange={() => setBed(b.bed_id)}
-                  />
-                  {tr("owner.bedOption", { room: b.room_label, bed: b.bed_label })}
-                </label>
-              ))
-            )}
-          </fieldset>
-          <p className="rounded-card bg-surface p-3 text-small">
-            {tr("owner.holdInfo", {
-              hours: holdHours,
-              name: item.tenant_first_name,
-              amount: formatPaise(item.booking_amount_paise ?? 0),
-            })}
-          </p>
-        </>
       )}
 
       {waiting && (
@@ -341,16 +297,21 @@ export function OwnerRequestCard({
           </button>
         )}
         {isBooking && item.status === "requested" && (
-          <button
-            type="button"
-            disabled={!bed || pending}
-            className={`${btn} bg-ink text-surface`}
-            onClick={() => run({ do: "accept_booking", id: item.id, bedId: bed })}
-          >
-            {tr("owner.acceptHold", {
-              bed: chosenBed ? `${chosenBed.room_label} ${chosenBed.bed_label}` : "",
-            })}
-          </button>
+          <AcceptButton
+            locale={locale}
+            holdHours={holdHours}
+            request={{
+              id: item.id,
+              firstName: item.tenant_first_name,
+              occupation: item.occupation,
+              sharing: item.sharing,
+              ac: item.ac,
+              attachedBath: item.attached_bath,
+              rentPaise: item.rent_paise,
+              moveInDate: item.move_in_date,
+              bookingAmountPaise: item.booking_amount_paise,
+            }}
+          />
         )}
         {!isBooking && item.status === "requested" && (
           <button
