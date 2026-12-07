@@ -42,10 +42,10 @@ const action =
  * residents.read; staff never reach it). Record rent opens Payments with the resident chosen; it shows only while
  * they have Pending rent and live here, as the form lists only residents who owe.
  */
-function Actions({ r, locale }: { r: ResidentRow; locale: Locale }) {
+function Actions({ r, locale, row }: { r: ResidentRow; locale: Locale; row?: boolean }) {
   const digits = r.phone.replace(/\D/g, "");
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className={`flex gap-2 ${row ? "flex-nowrap whitespace-nowrap" : "flex-wrap"}`}>
       <a href={`tel:+${digits}`} className={action}>
         <Icon name="phone" size={18} className="shrink-0" />
         {t(locale, "oc.res.call")}
@@ -158,7 +158,7 @@ export function ResidentList({
             ))}
           </ul>
           <div className="hidden overflow-x-auto rounded-card border border-line bg-surface md:block">
-            <table className="data-table min-w-[38rem]">
+            <table className="data-table min-w-[60rem]">
               <thead>
                 <tr className="bg-surface-subtle text-left text-small text-ink-muted">
                   {(
@@ -191,7 +191,7 @@ export function ResidentList({
                     <td>
                       {r.room_label} {r.bed_label}
                     </td>
-                    <td>
+                    <td className="whitespace-nowrap">
                       <Link href={open(r)}>{r.full_name}</Link>
                     </td>
                     <td className="num">{formatPaise(r.rent_paise)}</td>
@@ -206,7 +206,7 @@ export function ResidentList({
                       <PolicePill locale={locale} status={r.police_verification} />
                     </td>
                     <td>
-                      <Actions r={r} locale={locale} />
+                      <Actions r={r} locale={locale} row />
                     </td>
                   </tr>
                 ))}
