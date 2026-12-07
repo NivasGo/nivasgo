@@ -17,7 +17,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Pending rent, pay links, payments received (by hand and online), receipts and reversals. */
-export default async function PaymentsPage() {
+export default async function PaymentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ stay?: string }>;
+}) {
+  const { stay } = await searchParams;
   const locale = await getLocale();
   const ctx = await ownerContext("/owner/payments");
   if (!ctx.canManage) redirect("/owner/beds");
@@ -73,6 +78,7 @@ export default async function PaymentsPage() {
           payments={payments.data.items}
           isOwner={ctx.isOwner}
           total={dash.data.pending_rent_paise}
+          stay={stay}
         />
       )}
     </OwnerShell>

@@ -157,9 +157,17 @@ test("one tap says beds are up to date; the listing editor lists transit points 
 }) => {
   const page = await personPage(browser, SEED_OWNER_PHONE);
   await page.goto(`${WEB_URL}/owner`);
-  await page.getByRole("button", { name: en("oc.bedsUpToDate") }).click();
-  await expect(page.getByText(en("oc.confirmed"))).toBeVisible();
-  await expect(page.getByText(/^Beds last confirmed on /)).toBeVisible();
+  // Today's "Needs you now" asks once a day (Srini, 2026-12-07); the seed may have confirmed this property already
+  // today, so tap it if it is there. Either way, once confirmed today it is off the list.
+  const needs = page.getByRole("region", { name: en("nyn.title") });
+  await expect(needs).toBeVisible();
+  const confirm = needs.getByRole("button", { name: en("oc.bedsUpToDate") });
+  if (await confirm.count()) {
+    await expect(needs.getByText(/^Beds last confirmed on /)).toBeVisible();
+    await confirm.click();
+  }
+  await expect(confirm).toHaveCount(0);
+  await expect(needs.getByText(en("nyn.confirmBeds"))).toHaveCount(0);
 
   await page.goto(`${WEB_URL}/owner/listing`);
   const transit = page.getByRole("region", { name: en("oc.le.transit") });
