@@ -3013,6 +3013,21 @@ export const te: Record<MessageKey, string> = {
   "error.complaint_closed": "ఈ ఫిర్యాదు ఇప్పటికే పరిష్కరించారు లేదా ముగిసింది.",
   "error.complaint_not_reopenable": "ఈ ఫిర్యాదును ఇక మళ్లీ తెరవలేరు (7 రోజులు దాటింది).",
   "error.complaint_assignee_invalid": "ఈ ప్రాపర్టీ బృందంలో ఒకరిని ఎంచుకోండి.",
+  "oc.nav.money": "డబ్బు",
+  "oc.nav.more": "మరిన్ని",
+  "oc.group.daily": "రోజువారీ",
+  "oc.group.money": "డబ్బు",
+  "oc.group.residents": "నివాసితులు",
+  "oc.group.property": "ప్రాపర్టీ",
+  "oc.group.team": "బృందం & ఖాతా",
+  "oc.nav.showLabels": "మెనూ పేర్లు చూపండి",
+  "oc.nav.hideLabels": "మెనూ పేర్లు దాచండి",
+  "oc.money.help": "ఈ నెల లాభం, బాకీ అద్దె, అద్దె మరియు ఖర్చుల వివరాలు అన్నీ.",
+  "admin.group.trust": "నమ్మకం & భద్రత",
+  "admin.group.bookings": "బుకింగ్‌లు & ఆర్థికం",
+  "admin.group.support": "సపోర్ట్ & సందేశాలు",
+  "admin.group.system": "సిస్టమ్",
+  "admin.group.authority": "పోలీసులు & అధికారులు",
 };
 
 /** Telugu strings taken verbatim from a reviewed source (docs/design/README.md wording table). */

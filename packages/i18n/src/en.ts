@@ -3130,6 +3130,23 @@ export const en = {
   "error.complaint_not_reopenable":
     "This complaint can no longer be reopened (7 days have passed).",
   "error.complaint_assignee_invalid": "Choose someone on this property's team.",
+  // Owner navigation (Srini, 2026-12-07): bottom nav on phones, grouped sidebar from 768px.
+  "oc.nav.money": "Money",
+  "oc.nav.more": "More",
+  "oc.group.daily": "Daily",
+  "oc.group.money": "Money",
+  "oc.group.residents": "Residents",
+  "oc.group.property": "Property",
+  "oc.group.team": "Team & account",
+  "oc.nav.showLabels": "Show menu names",
+  "oc.nav.hideLabels": "Hide menu names",
+  "oc.money.help": "This month's profit, Pending rent and everything about rent and expenses.",
+  // Admin console navigation groups (Srini, 2026-12-07).
+  "admin.group.trust": "Trust & safety",
+  "admin.group.bookings": "Bookings & finance",
+  "admin.group.support": "Support & messages",
+  "admin.group.system": "System",
+  "admin.group.authority": "Police & officials",
 } as const;
 
 export type MessageKey = keyof typeof en;

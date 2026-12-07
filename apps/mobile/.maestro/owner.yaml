@@ -69,13 +69,20 @@ env:
 - assertVisible: Open complaints
 - takeScreenshot: ${output.shot}-owner-today-complaints
 
-# Accept the request to book: holds a bed for the tenant.
+# Accept the request to book: holds a bed for the tenant. Requests open from the Residents tab (owner nav,
+# Srini 2026-12-07: Today · Money · Residents · Tasks · More).
 - extendedWaitUntil:
     visible:
-      id: tab-owner-requests
+      id: tab-owner-residents
     timeout: 30000
 - tapOn:
-    id: tab-owner-requests
+    id: tab-owner-residents
+- extendedWaitUntil:
+    visible:
+      id: residents-requests
+    timeout: 30000
+- tapOn:
+    id: residents-requests
 - extendedWaitUntil:
     visible: Requests
     timeout: 30000
@@ -96,18 +103,31 @@ env:
     timeout: 30000
 - takeScreenshot: ${output.shot}-owner-3-accepted
 
-# Site artwork: the bed map.
+# Site artwork: the bed map (Residents tab, then Bed map).
 - tapOn:
-    id: tab-owner-beds
+    id: tab-owner-residents
+- extendedWaitUntil:
+    visible:
+      id: residents-beds
+    timeout: 30000
+- tapOn:
+    id: residents-beds
 - extendedWaitUntil:
     visible: Bed map
     timeout: 30000
 - waitForAnimationToEnd
 - takeScreenshot: ${output.shot}-site-app-owner-beds
 
-# Record rent received from the first resident with pending rent.
+# Record rent received from the first resident with pending rent (Money tab, then Pending rent).
 - tapOn:
-    id: tab-owner-rent
+    id: tab-owner-money
+- extendedWaitUntil:
+    visible:
+      id: money-profit
+    timeout: 30000
+- takeScreenshot: ${output.shot}-owner-money
+- tapOn:
+    id: money-rent
 - extendedWaitUntil:
     visible: Record a payment
     timeout: 30000
@@ -124,15 +144,9 @@ env:
     timeout: 30000
 - takeScreenshot: ${output.shot}-owner-5-rent-recorded
 
-# Tasks (docs/adr/0032 §3): open them from More, see a starter task, add one for the team.
+# Tasks (docs/adr/0032 §3): their own tab, see a starter task, add one for the team.
 - tapOn:
-    id: tab-owner-more
-- extendedWaitUntil:
-    visible:
-      id: more-tasks
-    timeout: 30000
-- tapOn:
-    id: more-tasks
+    id: tab-owner-tasks
 - extendedWaitUntil:
     visible:
       id: tasks-add

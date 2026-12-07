@@ -43,8 +43,8 @@ test("owner: OTP login opens the owner console, switching PG keeps the session, 
   const nav = page.getByRole("navigation", { name: en("oc.menu") });
   await expect(nav.getByRole("link", { name: en("oc.nav.beds") })).toBeVisible();
 
-  // Switching to another PG keeps the session.
-  const switcher = nav.getByLabel(en("oc.switchProperty"));
+  // Switching to another PG (the one-line switcher in the header) keeps the session.
+  const switcher = page.getByLabel(en("oc.switchProperty"));
   const options = switcher.locator("option");
   if ((await options.count()) > 1) {
     await switcher.selectOption((await options.nth(1).getAttribute("value"))!);

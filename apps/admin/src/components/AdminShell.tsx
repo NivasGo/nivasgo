@@ -5,14 +5,64 @@ import type { ReactNode } from "react";
 import { IdleLogout } from "./IdleLogout";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { Logo } from "./Logo";
-import { NavTabs } from "./NavTabs";
-import { SECTIONS, canOpen, isOfficerOnly } from "@/lib/admin";
+import { AdminMenu } from "./AdminMenu";
+import { GROUPS, SECTIONS, canOpen, isOfficerOnly } from "@/lib/admin";
+
+/** The console's sections in their groups, as 44px links (sidebar and phone menu). */
+function SectionList({
+  locale,
+  sections,
+  current,
+  idPrefix,
+}: {
+  locale: Locale;
+  sections: typeof SECTIONS;
+  current?: string;
+  idPrefix: string;
+}) {
+  return (
+    <nav aria-label={t(locale, "admin.nav.label")} className="flex flex-col gap-3">
+      {GROUPS.map((g) => {
+        const items = sections.filter((s) => s.group === g.id);
+        if (items.length === 0) return null;
+        const headingId = `${idPrefix}-${g.id}`;
+        return (
+          <div key={g.id} className="flex flex-col gap-1">
+            {g.label && (
+              <p id={headingId} className="px-3 text-label font-semibold text-ink-muted">
+                {t(locale, g.label)}
+              </p>
+            )}
+            <ul aria-labelledby={g.label ? headingId : undefined} className="flex flex-col gap-1">
+              {items.map((s) => (
+                <li key={s.href}>
+                  <Link
+                    href={s.href}
+                    aria-current={current === s.href ? "page" : undefined}
+                    className={`flex min-h-11 items-center rounded-control border-l-[3px] px-3 py-1 text-small break-words no-underline ${
+                      current === s.href
+                        ? "border-ink bg-surface-subtle font-semibold text-ink"
+                        : "border-transparent text-ink-muted hover:bg-surface-subtle hover:text-ink"
+                    }`}
+                  >
+                    {t(locale, s.label)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </nav>
+  );
+}
 
 /**
  * Admin chrome: white sidebar (active item on surface-subtle with an ink bar) with the sections this person's roles open
  * (docs/design/screens/admin/Verification.dc.html), and "every action is logged" on every page. Police and
  * officials get the Authority portal chrome instead (authority-navy, docs/design/screens/admin/Authority.dc.html).
- * Phones and tablets (below lg) get a top bar with a scrolling tab row instead of the sidebar, like the owner console.
+ * From 768px the sections sit in a grouped sidebar; phones get a header with a Menu button that opens the same
+ * groups full screen (Srini, 2026-12-07; docs/design/README.md "Console navigation").
  */
 export function AdminShell({
   locale,
@@ -31,45 +81,40 @@ export function AdminShell({
 }) {
   const sections = user ? SECTIONS.filter((s) => canOpen(user, s.href)) : [];
   const officer = !!user && isOfficerOnly(user);
+  const who = user && (
+    <p className="text-small text-ink-muted">
+      {user.name ?? `••${user.phone.slice(-4)}`} ·{" "}
+      {user.grants
+        .map((g) => g.role)
+        .filter((r) => r !== "tenant")
+        .join(", ")}{" "}
+      {user.mfa.qa_off ? "" : "· TOTP ✓"}
+    </p>
+  );
+  const brand = (
+    <div className="flex items-center gap-2">
+      <Logo height={26} />
+      <span className="text-small text-ink-muted">
+        {officer ? t(locale, "authp.portal") : "Admin"}
+      </span>
+    </div>
+  );
   return (
-    <div className="flex min-h-dvh flex-col xl:flex-row">
-      <aside className="flex flex-col gap-3 border-b border-line bg-surface p-4 text-ink xl:min-h-dvh xl:w-64 xl:border-b-0 xl:border-r xl:p-5">
-        <div className="flex items-center gap-2">
-          <Logo height={26} />
-          <span className="text-small text-ink-muted">
-            {officer ? t(locale, "authp.portal") : "Admin"}
-          </span>
-        </div>
-        {user && (
-          <p className="text-small text-ink-muted">
-            {user.name ?? `••${user.phone.slice(-4)}`} ·{" "}
-            {user.grants
-              .map((g) => g.role)
-              .filter((r) => r !== "tenant")
-              .join(", ")}{" "}
-            {user.mfa.qa_off ? "" : "· TOTP ✓"}
-          </p>
-        )}
+    <div className="flex min-h-dvh flex-col md:flex-row">
+      <header className="flex items-center justify-between gap-2 border-b border-line bg-surface px-4 py-2 md:hidden">
+        {brand}
         {sections.length > 0 && (
-          <nav aria-label={t(locale, "admin.nav.label")}>
-            <NavTabs>
-              {sections.map((s) => (
-                <li key={s.href} className="shrink-0">
-                  <Link
-                    href={s.href}
-                    aria-current={current === s.href ? "page" : undefined}
-                    className={`flex min-h-11 items-center rounded-control border-l-[3px] px-3 text-small no-underline ${
-                      current === s.href
-                        ? "border-ink bg-surface-subtle font-semibold text-ink"
-                        : "border-transparent text-ink-muted hover:bg-surface-subtle hover:text-ink"
-                    }`}
-                  >
-                    {t(locale, s.label)}
-                  </Link>
-                </li>
-              ))}
-            </NavTabs>
-          </nav>
+          <AdminMenu label={t(locale, "header.menu")} closeLabel={t(locale, "header.closeMenu")}>
+            {who}
+            <SectionList locale={locale} sections={sections} current={current} idPrefix="menu" />
+          </AdminMenu>
+        )}
+      </header>
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-3 overflow-y-auto border-r border-line bg-surface p-4 text-ink md:flex xl:w-64 xl:p-5">
+        {brand}
+        {who}
+        {sections.length > 0 && (
+          <SectionList locale={locale} sections={sections} current={current} idPrefix="side" />
         )}
       </aside>
       <main className="mx-auto flex w-full min-w-0 max-w-[75rem] flex-1 flex-col gap-4 p-5 md:p-8">

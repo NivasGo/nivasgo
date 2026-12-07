@@ -7,8 +7,9 @@ import { useSession } from "@/session";
 import { color, font } from "@/theme";
 
 /**
- * Owner mode (docs/design/screens/ownerapp): Today · Requests · Beds · Rent · More. Staff get the bed map
- * only (first names, no personal data). Other owner screens open from these and keep the tab bar.
+ * Owner mode (Srini, 2026-12-07; docs/design/README.md "Owner console navigation"): Today · Money · Residents ·
+ * Tasks · More. Staff get Bed map · Tasks · More (first names only, no personal data, no money). Other owner screens
+ * open from these and keep the tab bar.
  */
 function OwnerTabs() {
   const { locale, tr } = useLocale();
@@ -34,34 +35,35 @@ function OwnerTabs() {
         options={ops ? { title: tr("oc.today"), tabBarButtonTestID: "tab-owner-index" } : hidden}
       />
       <Tabs.Screen
-        name="requests"
+        name="money"
+        options={
+          ops ? { title: tr("oc.nav.money"), tabBarButtonTestID: "tab-owner-money" } : hidden
+        }
+      />
+      <Tabs.Screen
+        name="residents"
         options={
           ops
-            ? { title: tr("app.owner.requests"), tabBarButtonTestID: "tab-owner-requests" }
+            ? { title: tr("oc.nav.residents"), tabBarButtonTestID: "tab-owner-residents" }
             : hidden
         }
       />
+      {/* Staff: the bed map is their first tab; owners and wardens open it from Residents. */}
       <Tabs.Screen
         name="beds"
-        options={{ title: tr("oc.nav.beds"), tabBarButtonTestID: "tab-owner-beds" }}
+        options={ops ? hidden : { title: tr("oc.nav.beds"), tabBarButtonTestID: "tab-owner-beds" }}
       />
-      {/* Tasks (docs/adr/0032 §3): a tab for staff (their own tasks); owners and wardens open it from More. */}
+      {/* Tasks (docs/adr/0032 §3): everyone; staff see their own tasks. */}
       <Tabs.Screen
         name="tasks"
-        options={
-          ops ? hidden : { title: tr("oc.nav.tasks"), tabBarButtonTestID: "tab-owner-tasks" }
-        }
-      />
-      <Tabs.Screen
-        name="rent"
-        options={
-          ops ? { title: tr("oc.kpi.pending"), tabBarButtonTestID: "tab-owner-rent" } : hidden
-        }
+        options={{ title: tr("oc.nav.tasks"), tabBarButtonTestID: "tab-owner-tasks" }}
       />
       <Tabs.Screen
         name="more"
         options={{ title: tr("app.owner.more"), tabBarButtonTestID: "tab-owner-more" }}
       />
+      <Tabs.Screen name="requests" options={hidden} />
+      <Tabs.Screen name="rent" options={hidden} />
       <Tabs.Screen name="resident/[stayId]" options={hidden} />
       <Tabs.Screen name="move-in" options={hidden} />
       <Tabs.Screen name="move-out/[stayId]" options={hidden} />

@@ -18,6 +18,7 @@ import {
 import { type Href, Redirect, router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, View } from "react-native";
+import { PropertyLine } from "@/PropertyLine";
 import { useLocale } from "@/locale";
 import { useOffline } from "@/offline";
 import { useOwner } from "@/owner";
@@ -128,7 +129,9 @@ export default function OwnerToday() {
       }}
       refreshing={loading}
     >
-      {/* The three daily actions first, one equal-width row that never wraps (Srini, 2026-12-06). */}
+      {/* The property as one compact line (Srini, 2026-12-07), then the three daily actions, one equal-width row
+          that never wraps (Srini, 2026-12-06). */}
+      <PropertyLine />
       {property && (
         <View style={{ flexDirection: "row", gap: 8 }} accessibilityLabel={tr("today.actions")}>
           <BigAction

@@ -51,7 +51,7 @@ export default function OwnerBeds() {
   useFocusEffect(load);
 
   return (
-    <Screen title={tr("oc.nav.beds")} back={false} onRefresh={load}>
+    <Screen title={tr("oc.nav.beds")} back={ops} onRefresh={load}>
       <QueueBanner />
       {error && !map && (
         <StateView state="error" message={errorMessage(locale, error)} onRetry={load} />
