@@ -206,7 +206,9 @@ test("team: the owner adds staff, sees only the last 4 digits, and removes them 
   await logins.getByRole("radio", { name: new RegExp(en("role.staff")) }).check();
   await logins.getByRole("button", { name: en("oc.team.add") }).click();
   await expect(page.getByText(en("oc.team.added"))).toBeVisible();
-  const row = logins.locator("li", { hasText: en("oc.team.phoneEnds", { digits: phone.slice(-4) }) });
+  const row = logins.locator("li", {
+    hasText: en("oc.team.phoneEnds", { digits: phone.slice(-4) }),
+  });
   await expect(row).toBeVisible();
   await expect(page.getByText(phone.slice(3))).toHaveCount(0); // never the full number
   await shot(page, "team");
