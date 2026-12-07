@@ -10461,7 +10461,7 @@
           "bookings"
         ],
         "summary": "Booking Candidate Beds",
-        "description": "Available beds of the requested room type, to choose which one to hold.",
+        "description": "Available beds of the requested room type at the agreed rent, to choose which one to hold; the suggested\none first. Another operator's booking: 404.",
         "operationId": "booking_candidate_beds",
         "security": [
           {
@@ -11169,6 +11169,134 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnerRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/owner/bookings/{booking_id}/undo-accept": {
+      "post": {
+        "tags": [
+          "bookings"
+        ],
+        "summary": "Owner Undo Accept Booking",
+        "description": "Undo an Accept: the request goes back to Requested and the held bed is released. Only within\n60 seconds of the accept (the app offers it for 10), while no payment was started, and before the tenant was\ntold (their message waits out this window). 409 `undo_window_passed` / `booking_payment_started` otherwise.",
+        "operationId": "owner_undo_accept_booking",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "booking_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Booking Id"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -37562,7 +37690,7 @@
               }
             ],
             "title": "Bed Id",
-            "description": "Defaults to the first available matching bed"
+            "description": "The bed to hold, one of GET .../beds (it must be available; the database refuses a bed already claimed). Defaults to the suggested bed"
           }
         },
         "type": "object",
@@ -41368,6 +41496,11 @@
           "floor": {
             "type": "integer",
             "title": "Floor"
+          },
+          "suggested": {
+            "type": "boolean",
+            "title": "Suggested",
+            "description": "The bed NivasGo suggests holding (the first one): a bed in a room that already has residents, then the lowest floor"
           }
         },
         "type": "object",
@@ -41375,7 +41508,8 @@
           "bed_id",
           "room_label",
           "bed_label",
-          "floor"
+          "floor",
+          "suggested"
         ],
         "title": "CandidateBed"
       },
@@ -47264,6 +47398,76 @@
             "title": "Room",
             "description": "Room (and bed) label"
           },
+          "occupation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occupation",
+            "description": "Requests to book: the occupation the tenant shared with the owner (owners and wardens only; never staff)"
+          },
+          "sharing": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sharing",
+            "description": "Requests to book: the room type asked for"
+          },
+          "ac": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ac"
+          },
+          "attached_bath": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attached Bath"
+          },
+          "rent_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rent Paise",
+            "description": "Requests to book: rent per bed / month agreed"
+          },
+          "booking_amount_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking Amount Paise",
+            "description": "Requests to book: asked for once accepted"
+          },
           "slot_at": {
             "anyOf": [
               {
@@ -47436,12 +47640,18 @@
             "type": "object",
             "title": "More",
             "description": "Of each kind, how many more there are than the items show"
+          },
+          "hold_hours": {
+            "type": "integer",
+            "title": "Hold Hours",
+            "description": "Hours a bed stays held after an Accept, waiting for the booking amount"
           }
         },
         "type": "object",
         "required": [
           "items",
-          "more"
+          "more",
+          "hold_hours"
         ],
         "title": "NeedsYouNow"
       },

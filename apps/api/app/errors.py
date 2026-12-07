@@ -131,6 +131,8 @@ ERROR_CODES: dict[str, str] = {
     "video_visit_unavailable": "This PG does not offer video visits.",
     "move_in_out_of_range": "Move-in date must be between today and 90 days from now.",
     "room_type_not_found": "This PG has no room of that type.",
+    "undo_window_passed": "The accept can no longer be undone (more than a minute ago, or the tenant was told).",
+    "booking_payment_started": "The tenant started paying the booking amount, so the accept cannot be undone.",
     "consent_to_share_required": "Agree to share your name, phone and occupation with the owner to send a request.",
     # owner console
     "consent_not_found": "No such consent code request (or not yours).",

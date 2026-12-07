@@ -268,4 +268,25 @@ def test_needs_you_now_warden_owner_staff_and_another_operator(client, db, world
                       params={"property_id": place}).status_code == 403
     r = client.get("/v1/owner/today", headers=world["other_owner"]["h"], params={"property_id": place})
     assert r.status_code == 404 and r.json()["code"] == "property_not_found"
-    assert today(client, world["other_owner"]["h"])["needs_you_now"] == {"items": [], "more": {}}
+    assert today(client, world["other_owner"]["h"])["needs_you_now"] == {"items": [], "more": {}, "hold_hours": 24}
+
+
+def test_request_items_say_who_and_what_room(client, db, world, place, busy_day):
+    """Srini, owner walk fixes 2026-12-07, item 2: "Kiran · IT employee · 3 sharing · ₹7,500". The occupation is the
+    requester's personal data: owners and wardens see it (the read is logged), staff never reach Today."""
+    db.execute("UPDATE bookings SET occupation = 'IT employee' WHERE id = %s", (busy_day["booking"]["id"],))
+    items = today(client, world["warden"]["h"], place)["needs_you_now"]["items"]
+    booking = next(i for i in items if i["id"] == busy_day["booking"]["id"])
+    visit = next(i for i in items if i["id"] == busy_day["visit"]["id"])
+    assert (booking["first_name"], booking["occupation"], booking["sharing"], booking["rent_paise"]) == \
+        ("Divya", "IT employee", 2, 900000)
+    assert booking["ac"] is False and booking["attached_bath"] is False and booking["booking_amount_paise"] == 200000
+    assert (visit["occupation"], visit["sharing"], visit["rent_paise"]) == (None, None, None)
+    logged = db.execute("SELECT actor_id, detail FROM audit_log WHERE action = 'requests.today'").fetchall()
+    assert [(str(a), m["count"]) for a, m in logged] == [(str(world["warden"]["id"]), 1)]
+    # Without an occupation the item leaves it out (nothing to log).
+    db.execute("UPDATE bookings SET occupation = NULL WHERE id = %s", (busy_day["booking"]["id"],))
+    item = next(i for i in today(client, world["owner"]["h"], place)["needs_you_now"]["items"]
+                if i["id"] == busy_day["booking"]["id"])
+    assert item["occupation"] is None and item["sharing"] == 2
+    assert db.execute("SELECT count(*) FROM audit_log WHERE action = 'requests.today'").fetchone()[0] == 1

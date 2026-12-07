@@ -11,7 +11,7 @@ export type AcceptBody = {
     /**
      * Bed Id
      *
-     * Defaults to the first available matching bed
+     * The bed to hold, one of GET .../beds (it must be available; the database refuses a bed already claimed). Defaults to the suggested bed
      */
     bed_id?: string | null;
 };
@@ -2071,6 +2071,12 @@ export type CandidateBed = {
      * Floor
      */
     floor: number;
+    /**
+     * Suggested
+     *
+     * The bed NivasGo suggests holding (the first one): a bed in a room that already has residents, then the lowest floor
+     */
+    suggested: boolean;
 };
 
 /**
@@ -5180,6 +5186,38 @@ export type NeedsItem = {
      */
     room?: string | null;
     /**
+     * Occupation
+     *
+     * Requests to book: the occupation the tenant shared with the owner (owners and wardens only; never staff)
+     */
+    occupation?: string | null;
+    /**
+     * Sharing
+     *
+     * Requests to book: the room type asked for
+     */
+    sharing?: number | null;
+    /**
+     * Ac
+     */
+    ac?: boolean | null;
+    /**
+     * Attached Bath
+     */
+    attached_bath?: boolean | null;
+    /**
+     * Rent Paise
+     *
+     * Requests to book: rent per bed / month agreed
+     */
+    rent_paise?: number | null;
+    /**
+     * Booking Amount Paise
+     *
+     * Requests to book: asked for once accepted
+     */
+    booking_amount_paise?: number | null;
+    /**
      * Slot At
      *
      * Visits: the time asked for
@@ -5250,6 +5288,12 @@ export type NeedsYouNow = {
     more: {
         [key: string]: number;
     };
+    /**
+     * Hold Hours
+     *
+     * Hours a bed stays held after an Accept, waiting for the booking amount
+     */
+    hold_hours: number;
 };
 
 /**
@@ -17335,6 +17379,68 @@ export type OwnerAcceptBookingResponses = {
 };
 
 export type OwnerAcceptBookingResponse = OwnerAcceptBookingResponses[keyof OwnerAcceptBookingResponses];
+
+export type OwnerUndoAcceptBookingData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Booking Id
+         */
+        booking_id: string;
+    };
+    query?: never;
+    url: '/v1/owner/bookings/{booking_id}/undo-accept';
+};
+
+export type OwnerUndoAcceptBookingErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type OwnerUndoAcceptBookingError = OwnerUndoAcceptBookingErrors[keyof OwnerUndoAcceptBookingErrors];
+
+export type OwnerUndoAcceptBookingResponses = {
+    /**
+     * Successful Response
+     */
+    200: OwnerRequest;
+};
+
+export type OwnerUndoAcceptBookingResponse = OwnerUndoAcceptBookingResponses[keyof OwnerUndoAcceptBookingResponses];
 
 export type OwnerDeclineBookingData = {
     body: Reason;

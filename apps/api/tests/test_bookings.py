@@ -1,5 +1,6 @@
 """Phase 4: visits, booking requests, bed holds, expiry, notifications, WhatsApp quick replies."""
 from datetime import date, datetime, timedelta
+from uuid import uuid4
 
 import psycopg
 import pytest
@@ -456,3 +457,133 @@ def test_requests_waiting_counts_only_the_operators_own_requests(client, db, wor
     assert waiting(world["staff"]["h"]).status_code == 403
     assert waiting(pg["tenant"]["h"]).status_code == 403
     assert client.get("/v1/owner/requests/waiting").status_code == 401
+
+
+# --- Accept sheet: bed choice, suggested bed, Undo (Srini, owner walk fixes 2026-12-07) ---------------------
+
+def _accepted_messages(db, booking_id):
+    return db.execute("SELECT status, not_before - created_at AS wait FROM notifications_outbox "
+                      "WHERE event_key = 'booking.accepted' AND dedupe_key LIKE %s ORDER BY id",
+                      (f"booking:{booking_id}:accepted:%",)).fetchall()
+
+
+def test_accept_holds_the_chosen_bed_and_the_suggested_one_first(client, db, world, pg):
+    t, h = pg["tenant"], world["owner"]["h"]
+    r103 = client.post(f"/v1/properties/{pg['id']}/rooms", headers=h, json={
+        "label": "G3", "floor": 0, "sharing": 3, "monthly_rent_paise": 750000}).json()
+    b = client.post("/v1/bookings", headers=t["h"], json=booking_body(pg, sharing=3, rent_paise=750000)).json()
+    # Both rooms empty: the lowest floor is suggested (one suggestion, first).
+    beds = client.get(f"/v1/owner/bookings/{b['id']}/beds", headers=h).json()
+    assert len(beds) == 6 and [x["suggested"] for x in beds] == [True] + [False] * 5
+    assert beds[0]["room_label"] == r103["label"]
+    # Someone moves into room 102: its free beds come first now (fill a room before opening another).
+    client.post("/v1/stays/move-in", headers=h, json={"bed_id": pg["r102"]["beds"][0]["id"], "resident": resident()})
+    beds = client.get(f"/v1/owner/bookings/{b['id']}/beds", headers=h).json()
+    assert len(beds) == 5 and beds[0]["suggested"] and beds[0]["room_label"] == "102"
+    # The owner picks the other one, not the suggestion: that bed is held, and only that one.
+    chosen = beds[1]
+    r = client.post(f"/v1/owner/bookings/{b['id']}/accept", headers=h, json={"bed_id": chosen["bed_id"]})
+    assert r.status_code == 200, r.text
+    assert r.json()["bed"] == {"room_label": chosen["room_label"], "bed_label": chosen["bed_label"]}
+    assert r.json()["bed_id"] == chosen["bed_id"]
+    held = [x[0] for x in db.execute("SELECT bed_id::text FROM bed_availability WHERE status = 'held'")]
+    assert held == [chosen["bed_id"]]
+    # The tenant's message waits out the Undo window (queued, not yet due).
+    (status, wait), = _accepted_messages(db, b["id"])
+    assert status == "pending" and wait >= timedelta(seconds=rq.UNDO_SECONDS)
+
+
+def test_accept_refuses_an_unavailable_bed(client, db, world, pg):
+    t, h = pg["tenant"], world["owner"]["h"]
+    b = client.post("/v1/bookings", headers=t["h"], json=booking_body(pg)).json()
+    bed = client.get(f"/v1/owner/bookings/{b['id']}/beds", headers=h).json()[0]["bed_id"]
+    client.post("/v1/stays/move-in", headers=h, json={"bed_id": bed, "resident": resident()})
+    r = client.post(f"/v1/owner/bookings/{b['id']}/accept", headers=h, json={"bed_id": bed})
+    assert r.status_code == 409 and r.json()["code"] == "bed_not_available"
+    # A bed of another property (or a made-up id) is no different.
+    r = client.post(f"/v1/owner/bookings/{b['id']}/accept", headers=h, json={"bed_id": str(uuid4())})
+    assert r.status_code == 409 and r.json()["code"] == "bed_not_available"
+    assert db.execute("SELECT status FROM bookings WHERE id = %s", (b["id"],)).fetchone()[0] == "requested"
+
+
+def test_undo_puts_the_request_back_and_frees_the_bed(client, db, world, pg):
+    t, h = pg["tenant"], world["owner"]["h"]
+    b = client.post("/v1/bookings", headers=t["h"], json=booking_body(pg)).json()
+    bed = client.get(f"/v1/owner/bookings/{b['id']}/beds", headers=h).json()[0]["bed_id"]
+    client.post(f"/v1/owner/bookings/{b['id']}/accept", headers=h, json={"bed_id": bed})
+
+    r = client.post(f"/v1/owner/bookings/{b['id']}/undo-accept", headers=world["warden"]["h"])
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "requested" and r.json()["bed"] is None and r.json()["tenant_phone"] is None
+    assert db.execute("SELECT status FROM bed_availability WHERE bed_id = %s", (bed,)).fetchone()[0] == "available"
+    assert db.execute("SELECT release_reason FROM bed_holds WHERE booking_id = %s", (b["id"],)).fetchone()[0] \
+        == "undone"
+    # The tenant is never told: the waiting message is cancelled; their page shows the request waiting again.
+    assert [m[0] for m in _accepted_messages(db, b["id"])] == ["cancelled"]
+    assert client.get("/v1/me/bookings", headers=t["h"]).json()["items"][0]["contact"] is None
+    assert db.execute("SELECT count(*) FROM audit_log WHERE action = 'booking.undo_accept'").fetchone()[0] == 1
+    # Accepting again holds a bed again and queues a new message.
+    r = client.post(f"/v1/owner/bookings/{b['id']}/accept", headers=h, json={"bed_id": bed})
+    assert r.status_code == 200, r.text
+    assert [m[0] for m in _accepted_messages(db, b["id"])] == ["cancelled", "pending"]
+    # Undo twice: the second finds nothing accepted.
+    client.post(f"/v1/owner/bookings/{b['id']}/undo-accept", headers=h)
+    r = client.post(f"/v1/owner/bookings/{b['id']}/undo-accept", headers=h)
+    assert r.status_code == 409 and r.json()["code"] == "request_wrong_state"
+
+
+def test_undo_only_within_the_window(client, db, world, pg):
+    t, h = pg["tenant"], world["owner"]["h"]
+    b = client.post("/v1/bookings", headers=t["h"], json=booking_body(pg)).json()
+    client.post(f"/v1/owner/bookings/{b['id']}/accept", headers=h, json={})
+    db.execute("UPDATE bookings SET accepted_at = now() - interval '61 seconds' WHERE id = %s", (b["id"],))
+    r = client.post(f"/v1/owner/bookings/{b['id']}/undo-accept", headers=h)
+    assert r.status_code == 409 and r.json()["code"] == "undo_window_passed"
+    assert db.execute("SELECT status FROM bookings WHERE id = %s", (b["id"],)).fetchone()[0] == "accepted"
+    # The database refuses it too (migration 059), whatever the app does.
+    db.execute("UPDATE bed_holds SET released_at = now(), release_reason = 'undone' WHERE booking_id = %s",
+               (b["id"],))
+    with pytest.raises(psycopg.errors.CheckViolation):
+        db.execute("""UPDATE bookings SET status = 'requested', bed_id = NULL, accepted_at = NULL,
+                      hold_expires_at = NULL WHERE id = %s""", (b["id"],))
+
+
+def test_undo_after_the_tenant_was_told_is_refused(client, db, world, pg):
+    t, h = pg["tenant"], world["owner"]["h"]
+    b = client.post("/v1/bookings", headers=t["h"], json=booking_body(pg)).json()
+    client.post(f"/v1/owner/bookings/{b['id']}/accept", headers=h, json={})
+    db.execute("UPDATE notifications_outbox SET status = 'sent', sent_at = now() WHERE event_key = 'booking.accepted'")
+    r = client.post(f"/v1/owner/bookings/{b['id']}/undo-accept", headers=h)
+    assert r.status_code == 409 and r.json()["code"] == "undo_window_passed"
+
+
+def test_undo_after_payment_is_refused(client, db, world, pg):
+    t, h = pg["tenant"], world["owner"]["h"]
+    b = client.post("/v1/bookings", headers=t["h"], json=booking_body(pg)).json()
+    client.post(f"/v1/owner/bookings/{b['id']}/accept", headers=h, json={})
+    # Paid directly (owner marks it): the booking is confirmed and cannot go back.
+    client.post(f"/v1/owner/bookings/{b['id']}/mark-paid", headers=h, json={"reference": "UPI 4321"})
+    r = client.post(f"/v1/owner/bookings/{b['id']}/undo-accept", headers=h)
+    assert r.status_code == 409 and r.json()["code"] == "request_wrong_state"
+    # Paying online started (an order exists) while still accepted: refused, and the database agrees.
+    t2 = make_user(db, "+919000300002", "Sneha Rao", [("tenant", None)])
+    b2 = client.post("/v1/bookings", headers=t2["h"], json=booking_body(pg)).json()
+    client.post(f"/v1/owner/bookings/{b2['id']}/accept", headers=h, json={})
+    assert client.post(f"/v1/bookings/{b2['id']}/pay", headers=t2["h"]).status_code == 200
+    r = client.post(f"/v1/owner/bookings/{b2['id']}/undo-accept", headers=h)
+    assert r.status_code == 409 and r.json()["code"] == "booking_payment_started"
+    db.execute("UPDATE bed_holds SET released_at = now(), release_reason = 'undone' WHERE booking_id = %s",
+               (b2["id"],))
+    with pytest.raises(psycopg.errors.CheckViolation):
+        db.execute("""UPDATE bookings SET status = 'requested', bed_id = NULL, accepted_at = NULL,
+                      hold_expires_at = NULL WHERE id = %s""", (b2["id"],))
+
+
+def test_undo_and_beds_of_another_operator_are_404(client, db, world, pg):
+    b = client.post("/v1/bookings", headers=pg["tenant"]["h"], json=booking_body(pg)).json()
+    client.post(f"/v1/owner/bookings/{b['id']}/accept", headers=world["owner"]["h"], json={})
+    other = world["other_owner"]["h"]
+    r = client.post(f"/v1/owner/bookings/{b['id']}/undo-accept", headers=other)
+    assert r.status_code == 404 and r.json()["code"] == "request_not_found"
+    assert client.post(f"/v1/owner/bookings/{b['id']}/undo-accept", headers=world["staff"]["h"]).status_code == 403
+    assert db.execute("SELECT status FROM bookings WHERE id = %s", (b["id"],)).fetchone()[0] == "accepted"

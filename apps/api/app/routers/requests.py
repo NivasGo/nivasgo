@@ -464,17 +464,22 @@ class CandidateBed(BaseModel):
     room_label: str
     bed_label: str
     floor: int
+    suggested: bool = Field(description="The bed NivasGo suggests holding (the first one): a bed in a room that "
+                                        "already has residents, then the lowest floor")
 
 
 @router.get("/owner/bookings/{booking_id}/beds", response_model=list[CandidateBed])
 def booking_candidate_beds(booking_id: UUID, user: CurrentUser = Depends(require("bookings.manage")),
                            conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Available beds of the requested room type, to choose which one to hold."""
+    """Available beds of the requested room type at the agreed rent, to choose which one to hold; the suggested
+    one first. Another operator's booking: 404."""
     return rq.candidate_beds(conn, rq.booking_for_operator(conn, user.operator_ids, booking_id))
 
 
 class AcceptBody(BaseModel):
-    bed_id: UUID | None = Field(default=None, description="Defaults to the first available matching bed")
+    bed_id: UUID | None = Field(default=None, description="The bed to hold, one of GET .../beds (it must be "
+                                                          "available; the database refuses a bed already claimed). "
+                                                          "Defaults to the suggested bed")
 
 
 class PaidBody(BaseModel):
@@ -522,6 +527,16 @@ def owner_accept_booking(booking_id: UUID, body: AcceptBody, user: CurrentUser =
     rq.accept_booking(conn, user.id, rq.booking_for_operator(conn, user.operator_ids, booking_id, lock=True),
                       body.bed_id)
     return _owner_action(conn, user, "accept", "booking", booking_id)
+
+
+@router.post("/owner/bookings/{booking_id}/undo-accept", response_model=OwnerRequest)
+def owner_undo_accept_booking(booking_id: UUID, user: CurrentUser = Depends(require("bookings.manage")),
+                              conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Undo an Accept: the request goes back to Requested and the held bed is released. Only within
+    60 seconds of the accept (the app offers it for 10), while no payment was started, and before the tenant was
+    told (their message waits out this window). 409 `undo_window_passed` / `booking_payment_started` otherwise."""
+    rq.undo_accept(conn, user.id, rq.booking_for_operator(conn, user.operator_ids, booking_id, lock=True))
+    return _owner_action(conn, user, "undo_accept", "booking", booking_id)
 
 
 @router.post("/owner/bookings/{booking_id}/decline", response_model=OwnerRequest)

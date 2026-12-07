@@ -80,8 +80,10 @@ def quiet_hours_end(now: datetime, start: time, end: time) -> datetime | None:
 
 def notify(conn: psycopg.Connection, *, event_key: str, channels: Sequence[str], language: str,
            variables: Mapping[str, Any], to_phone: str | None = None, to_email: str | None = None,
-           user_id: Any = None, dedupe_key: str | None = None, now: datetime | None = None) -> list[int]:
-    """Queue a message. Returns outbox ids (empty if every channel was muted by the user)."""
+           user_id: Any = None, dedupe_key: str | None = None, now: datetime | None = None,
+           not_before: datetime | None = None) -> list[int]:
+    """Queue a message. Returns outbox ids (empty if every channel was muted by the user). `not_before` holds it
+    back until then (an owner's Accept waits out its Undo window, so an undone accept never reaches the tenant)."""
     if not channels:
         raise ValueError("at least one channel")
     templates = [_template(conn, event_key, ch, language) for ch in channels]  # all must exist
@@ -111,10 +113,11 @@ def notify(conn: psycopg.Connection, *, event_key: str, channels: Sequence[str],
 
     first = chain[0]
     now = now or datetime.now(IST)
-    not_before = now
+    earliest = not_before
+    not_before = max(now, earliest) if earliest else now
     # Deadline messages skip quiet hours: a reply or payment clock is already running (catalog.DEADLINE_EVENTS).
     if first["priority"] == "normal" and event_key not in DEADLINE_EVENTS and user and user["quiet_hours_enabled"]:
-        not_before = quiet_hours_end(now, user["quiet_hours_start"], user["quiet_hours_end"]) or now
+        not_before = quiet_hours_end(not_before, user["quiet_hours_start"], user["quiet_hours_end"]) or not_before
 
     ids = []
     for address in _addresses(conn, first["channel"], to_phone, to_email, user_id):
