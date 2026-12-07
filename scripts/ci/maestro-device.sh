@@ -13,6 +13,9 @@ PREFIX="${SHOT_PREFIX:-local-fresh}"
 redact() { sed -E 's/\b[0-9]{6}\b/[code]/g'; }
 
 mkdir -p "$OUT"
+# The emulator has booted and the flows begin: from here on a failure is the flows' own, and CI never retries it
+# (mobile-device.yml retries only a failed emulator boot, i.e. when this file does not exist).
+if [ -n "${MAESTRO_STARTED_MARKER:-}" ]; then touch "$MAESTRO_STARTED_MARKER"; fi
 adb install -r "$APK"
 # The google_apis image's launcher hangs on CI and its "Pixel Launcher isn't responding" dialog covers the app
 # mid-flow: hide error dialogs and turn the launcher off (the app is started by Maestro, not from the launcher).

@@ -16,6 +16,11 @@ import { en, loginWithOtp, useEnglish } from "./helpers";
 // 64px, tap targets under 44px on phones, a hero taller than 70% of a laptop screen, and a header nav that
 // wraps instead of switching to the menu button.
 
+// Every test here stands alone (its own browser contexts), and this file is about half of the suite's time: in
+// parallel mode CI's three shards (`--shard=i/3`) split its tests instead of one shard taking the whole file.
+// The config's single worker still runs them one after another.
+test.describe.configure({ mode: "parallel" });
+
 type Size = { width: number; height: number; kind: "phone" | "tablet" | "laptop" };
 const SIZES: Size[] = [
   { width: 360, height: 800, kind: "phone" },
@@ -173,9 +178,10 @@ async function audit(page: Page, size: Size): Promise<string[]> {
 async function checkAll(
   open: (page: Page) => Promise<void>,
   page: (size: Size) => Promise<Page>,
+  sizes: Size[] = SIZES,
 ): Promise<void> {
   const problems: string[] = [];
-  for (const size of SIZES) {
+  for (const size of sizes) {
     const p = await page(size);
     await p.setViewportSize({ width: size.width, height: size.height });
     await open(p);
@@ -301,10 +307,14 @@ const publicPages: { name: string; open: (page: Page) => Promise<void> }[] = [
   },
 ];
 
+// One test per page and size (a fresh window each): CI's shards split tests by count, so many short tests spread
+// this file evenly over the three shards.
 for (const screen of publicPages) {
-  test(`${screen.name} fits every screen size`, async ({ browser }) => {
-    await checkAll(screen.open, (size) => newPage(browser, size));
-  });
+  for (const size of SIZES) {
+    test(`${screen.name} fits ${label(size)}`, async ({ browser }) => {
+      await checkAll(screen.open, (s) => newPage(browser, s), [size]);
+    });
+  }
 }
 
 test("home: at 1366x768 the search card and the trust strip are above the fold", async ({
