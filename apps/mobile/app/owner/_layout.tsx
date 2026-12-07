@@ -44,7 +44,7 @@ function OwnerTabs() {
         name="residents"
         options={
           ops
-            ? { title: tr("oc.nav.residents"), tabBarButtonTestID: "tab-owner-residents" }
+            ? { title: tr("oc.tab.residents"), tabBarButtonTestID: "tab-owner-residents" }
             : hidden
         }
       />

@@ -128,7 +128,7 @@ export async function OwnerShell({
                 }`}
               >
                 <Icon name={n.icon} size={22} className="shrink-0" />
-                <span className="max-w-full break-words">{t(locale, n.label)}</span>
+                <span className="max-w-full">{t(locale, n.label)}</span>
                 {n.current && <span aria-hidden className="h-0.5 w-6 rounded-chip bg-ink" />}
               </Link>
             </li>

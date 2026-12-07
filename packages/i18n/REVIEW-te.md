@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2867 to review
+## UI strings (packages/i18n/src/te.ts): 2868 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2857,6 +2857,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.complaint_not_reopenable` | This complaint can no longer be reopened (7 days have passed). | ఈ ఫిర్యాదును ఇక మళ్లీ తెరవలేరు (7 రోజులు దాటింది). | |
 | `error.complaint_assignee_invalid` | Choose someone on this property's team. | ఈ ప్రాపర్టీ బృందంలో ఒకరిని ఎంచుకోండి. | |
 | `oc.nav.money` | Money | డబ్బు | |
+| `oc.tab.residents` | Residents | నివాసులు | |
 | `oc.nav.more` | More | మరిన్ని | |
 | `oc.group.daily` | Daily | రోజువారీ | |
 | `oc.group.money` | Money | డబ్బు | |

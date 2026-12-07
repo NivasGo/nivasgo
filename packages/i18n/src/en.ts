@@ -3132,6 +3132,8 @@ export const en = {
   "error.complaint_assignee_invalid": "Choose someone on this property's team.",
   // Owner navigation (Srini, 2026-12-07): bottom nav on phones, grouped sidebar from 768px.
   "oc.nav.money": "Money",
+  // Phone bottom bar: a shorter Telugu word so it fits one line at 360px.
+  "oc.tab.residents": "Residents",
   "oc.nav.more": "More",
   "oc.group.daily": "Daily",
   "oc.group.money": "Money",

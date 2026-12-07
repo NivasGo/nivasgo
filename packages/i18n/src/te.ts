@@ -3014,6 +3014,8 @@ export const te: Record<MessageKey, string> = {
   "error.complaint_not_reopenable": "ఈ ఫిర్యాదును ఇక మళ్లీ తెరవలేరు (7 రోజులు దాటింది).",
   "error.complaint_assignee_invalid": "ఈ ప్రాపర్టీ బృందంలో ఒకరిని ఎంచుకోండి.",
   "oc.nav.money": "డబ్బు",
+  // Phone bottom bar: a shorter Telugu word so it fits one line at 360px.
+  "oc.tab.residents": "నివాసులు",
   "oc.nav.more": "మరిన్ని",
   "oc.group.daily": "రోజువారీ",
   "oc.group.money": "డబ్బు",

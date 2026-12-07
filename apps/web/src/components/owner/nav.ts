@@ -209,7 +209,7 @@ export function bottomNavFor(who: Who, active: OwnerSection | undefined): Bottom
     {
       id: "residents",
       href: "/owner/residents",
-      label: "oc.nav.residents",
+      label: "oc.tab.residents",
       icon: "users",
       current: residents,
     },
