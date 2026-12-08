@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appPathFor, webHostOf } from "../src/links";
+import { appPathFor, loginHrefFor, safeReturnPath, webHostOf } from "../src/links";
 
 const host = "nivasgo.in";
 const id = "0f8fad5b-d9cb-469f-a165-70867728950e";
@@ -31,10 +31,31 @@ describe("deep links", () => {
     ).toBe(`/owner/requests?booking=${id}&reply=decline`);
     expect(
       appPathFor({ url: `https://nivasgo.in/owner/requests?booking=${id}&reply=pay` }, host),
-    ).toBe("/owner/requests");
+    ).toBe(`/owner/requests?booking=${id}`); // an unknown reply opens the request, no sheet
     expect(
       appPathFor({ url: "https://nivasgo.in/owner/requests?booking=BK-7KQ4XM&reply=accept" }, host),
     ).toBe("/owner/requests");
+  });
+
+  it("a push or an SMS link opens the request itself", () => {
+    expect(appPathFor({ url: `https://nivasgo.in/owner/requests?booking=${id}` }, host)).toBe(
+      `/owner/requests?booking=${id}`,
+    );
+  });
+
+  it("a logged-out owner logs in and returns to the request with the sheet open", () => {
+    const href = loginHrefFor("/owner/requests", { booking: id, reply: "accept" });
+    expect(href).toBe(
+      `/login?next=${encodeURIComponent(`/owner/requests?booking=${id}&reply=accept`)}`,
+    );
+    const next = decodeURIComponent(href.split("next=")[1] ?? "");
+    expect(safeReturnPath(next)).toBe(`/owner/requests?booking=${id}&reply=accept`);
+    // Plain owner screens come back too; anything else never does.
+    expect(loginHrefFor("/owner/rent")).toBe("/login?next=%2Fowner%2Frent");
+    expect(safeReturnPath("https://evil.example/owner")).toBeNull();
+    expect(safeReturnPath("//evil.example")).toBeNull();
+    expect(safeReturnPath("/account")).toBeNull();
+    expect(safeReturnPath(undefined)).toBeNull();
   });
 
   it("maps message links with a readable booking or visit reference", () => {

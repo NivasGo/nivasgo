@@ -225,6 +225,12 @@ BOOKING_REQUESTED_EN = "NivasGo: {name} sent a request to book {property}: {room
 BOOKING_REQUESTED_TE = "NivasGo: {property}లో బుక్ చేయడానికి {name} అభ్యర్థన పంపారు: {room}, చేరిక {move_in}. NivasGoలో అంగీకరించండి లేదా తిరస్కరించండి."
 # The email's two buttons under BOOKING_REQUESTED (app/notifications/quick_reply.py): links that open the console at
 # the request, the Accept sheet or the decline reasons open. They never accept or decline by themselves.
+# The SMS for a request to book carries the console link (Srini, 2026-12-08): a DRAFT DLT text with one more variable,
+# {#var#} for the link, to register before go-live (docs/INDIA_DLT_TEMPLATE_INVENTORY.md 3.1c). SMS is only the fallback.
+BOOKING_REQUESTED_SMS_EN = ("NivasGo: {name} sent a request to book {property}: {room}, move-in {move_in}. "
+                            "Accept or decline: {link}")
+BOOKING_REQUESTED_SMS_TE = ("NivasGo: {property}లో బుక్ చేయడానికి {name} అభ్యర్థన పంపారు: {room}, చేరిక {move_in}. "
+                            "అంగీకరించండి లేదా తిరస్కరించండి: {link}")
 QUICK_REPLY_ACCEPT_EN = "Accept"
 QUICK_REPLY_ACCEPT_TE = "అంగీకరించండి"
 QUICK_REPLY_DECLINE_EN = "Decline"
@@ -418,19 +424,28 @@ PUSH_TEXT = {
 }
 
 
+# Owner request events whose push carries the link of the request (the app opens it), and the SMS text that carries it.
+LINKED_PUSH_EVENTS = frozenset({"visit.requested", "booking.requested"})
+SMS_TEXT = {"booking.requested": (BOOKING_REQUESTED_SMS_EN, BOOKING_REQUESTED_SMS_TE)}
+
+
 def _request_templates() -> list[TemplateDef]:
     out = []
     for event, (category, variables, en, te, subj_en, subj_te) in REQUEST_EVENTS.items():
         slug = event.replace(".", "_")
         for lang, body, subject in (("en", en, subj_en), ("te", te, subj_te)):
+            sms_body, sms_vars = body, variables
+            if event in SMS_TEXT:
+                sms_body = SMS_TEXT[event][0 if lang == "en" else 1]
+                sms_vars = (*variables, "link")
             out += [
-                TemplateDef(event, "sms_dlt", lang, body, category, variables, f"{PLACEHOLDER}-DLT-{slug.upper()}-{lang.upper()}"),
+                TemplateDef(event, "sms_dlt", lang, sms_body, category, sms_vars, f"{PLACEHOLDER}-DLT-{slug.upper()}-{lang.upper()}"),
                 TemplateDef(event, "whatsapp", lang, body, category, variables, f"{PLACEHOLDER}_{slug}_v1"),
                 TemplateDef(event, "email_ses", lang, body, category, variables, subject=f"NivasGo: {subject}"),
             ]
         # The phone app (docs/adr/0024): sent besides SMS/WhatsApp/email when the person is signed in. Generic
         # text only; the one variable is the link, which goes in the push's data (the screen to open).
-        push_vars = ("link",) if "link" in variables else ()
+        push_vars = ("link",) if "link" in variables or event in LINKED_PUSH_EVENTS else ()
         for lang, text in zip(("en", "te"), PUSH_TEXT[event], strict=True):
             out.append(TemplateDef(event, "push_expo", lang, text, category, push_vars, subject=PUSH_TITLE))
     return out

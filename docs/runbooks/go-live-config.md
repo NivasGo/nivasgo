@@ -103,6 +103,11 @@ NivasGo sends a signed payload per button; the webhook answers a tap with a link
 (Accept sheet or decline reasons open) and never accepts or declines by itself (owner/warden only; ADR 0017,
 2026-12-08). The template text and buttons are unchanged by that, so nothing needs re-registering; the reply is a
 session message inside the 24-hour window the tap opens.
+**Owner alerts (2026-12-08).** A new visit or booking request goes to the owner by push (app signed in), verified
+email and WhatsApp, each with the way to reply; SMS is only the fallback (WhatsApp failed, or no app and no verified
+email). The `booking.requested` SMS now has a link variable: a **draft** DLT text to register before go-live
+(docs/INDIA_DLT_TEMPLATE_INVENTORY.md 3.1c; replaces the old no-link text if that was ever submitted). Nothing else
+needs re-registering.
 Until a template id is set, that channel fails and the message falls back to the next channel
 (SMS → WhatsApp → email); if every channel fails it is recorded as undeliverable.
 

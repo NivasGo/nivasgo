@@ -133,7 +133,7 @@ def test_deadline_messages_skip_quiet_hours(conn, db):
     night = datetime(2026, 12, 6, 2, 30, tzinfo=IST)
     notify(conn, event_key="booking.requested", channels=["sms_dlt", "whatsapp"], language="en",
            variables={"property": "P", "name": "Priya", "room": "2 sharing", "move_in": "Mon, 7 Dec",
-                      "_accept": "a", "_decline": "d"}, to_phone=PHONE, user_id=user["id"], now=night)
+                      "_accept": "a", "_decline": "d", "link": "l"}, to_phone=PHONE, user_id=user["id"], now=night)
     notify(conn, event_key="visit.requested", channels=["sms_dlt"], language="en",
            variables={"property": "P", "name": "Priya", "when": "Mon, 7 Dec, 6:00 PM"},
            to_phone=PHONE, user_id=user["id"], now=night)

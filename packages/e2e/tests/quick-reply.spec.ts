@@ -109,6 +109,19 @@ test("390: Accept in the message → login → the request with the sheet open; 
 
   // Decline (logged in now): the request with the decline reasons in view; nothing declined until confirmed.
   const ref2 = await requestToBook(browser);
+  // The console is on another property of the owner's (cookie, as the header switcher sets it): opening the link
+  // switches it to the request's property, and the choice sticks.
+  const other = sql(
+    `SELECT p2.id FROM properties p2 WHERE p2.name <> '${PG}' AND p2.operator_id =
+       (SELECT operator_id FROM properties WHERE name = '${PG}') ORDER BY p2.name LIMIT 1`,
+  );
+  expect(other).toMatch(/^[0-9a-f-]{36}$/);
+  await owner.context().addCookies([{ name: "nivasgo-owner-p", value: other, url: WEB_URL }]);
+  await owner.goto(messageLink(ref2, "decline"), { waitUntil: "networkidle" });
+  const switcher = owner.locator("header select").first();
+  await expect(switcher.locator("option:checked")).toContainText(PG);
+  await owner.goto(`${WEB_URL}/owner/requests`, { waitUntil: "networkidle" });
+  await expect(owner.locator("header select").first().locator("option:checked")).toContainText(PG);
   await owner.goto(messageLink(ref2, "decline"), { waitUntil: "networkidle" });
   const card = owner.getByTestId("request-focus");
   await expect(card).toContainText(ref2);

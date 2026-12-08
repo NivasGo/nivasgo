@@ -61,8 +61,14 @@ def _template(conn: psycopg.Connection, event_key: str, channel: str, language: 
     return row
 
 
+# A web link some channels of one message carry and others leave out (an owner's request: the SMS and the push have
+# it, the registered WhatsApp text does not). Any other extra variable is still a mismatch.
+OPTIONAL_EXTRAS = frozenset({"link"})
+
+
 def _check_variables(t: dict, variables: Mapping[str, Any]) -> None:
-    if set(variables) != set(t["variables"]):
+    expected = set(t["variables"])
+    if not expected <= set(variables) or set(variables) - expected - OPTIONAL_EXTRAS:
         raise TemplateVariablesMismatch(
             f"{t['event_key']}/{t['channel']}/{t['language']} expects {sorted(t['variables'])}, "
             f"got {sorted(variables)}")

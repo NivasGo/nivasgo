@@ -1,5 +1,5 @@
 import { localeNames } from "@nivasgo/i18n";
-import { router } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useApiStatus } from "@/api";
+import { safeReturnPath } from "@/links";
 import { LoginFlow } from "@/LoginFlow";
 import { Logo } from "@/Logo";
 import { useLocale } from "@/locale";
@@ -36,6 +37,8 @@ export default function LoginScreen() {
 
   const { items: queued } = useOffline();
   const user = session.user;
+  const { next } = useLocalSearchParams<{ next?: string }>();
+  const returnTo = safeReturnPath(next);
   const logout = () => {
     const waiting = queued.filter((x) => x.state === "waiting").length;
     if (!waiting) return void session.logout();
@@ -46,6 +49,9 @@ export default function LoginScreen() {
     ]);
   };
   const isOperator = !!user?.grants.some((g) => OPERATOR_ROLES.includes(g.role));
+
+  // Came here from a link to an owner screen: once logged in, go back to it (the request with its sheet open).
+  if (user && returnTo) return <Redirect href={returnTo as never} />;
 
   return (
     <SafeAreaView style={styles.screen}>

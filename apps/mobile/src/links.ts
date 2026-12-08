@@ -101,8 +101,12 @@ export function appPathFor(input: LinkInput, webHost: string | null): string | n
       if (second === "requests") {
         // Accept / Decline in the owner's WhatsApp or email: that request with the sheet or the reasons open.
         const { booking, reply } = u.query;
-        if (booking && UUID.test(booking) && (reply === "accept" || reply === "decline"))
-          return `/owner/requests?booking=${booking}&reply=${reply}`;
+        if (booking && UUID.test(booking)) {
+          // A push or an SMS link opens the request itself; Accept / Decline also open the sheet or the reasons.
+          return reply === "accept" || reply === "decline"
+            ? `/owner/requests?booking=${booking}&reply=${reply}`
+            : `/owner/requests?booking=${booking}`;
+        }
         return "/owner/requests";
       }
       if (second === "payments") return "/owner/rent";
@@ -120,4 +124,22 @@ export function appPathFor(input: LinkInput, webHost: string | null): string | n
 export function webHostOf(webUrl: string | undefined): string | null {
   if (!webUrl) return null;
   return split(webUrl)?.host || null;
+}
+
+/**
+ * A logged-out owner who opens a request link logs in first and returns to it with the sheet open. The screen they
+ * wanted travels as `/login?next=<path>`; this is the login href for that path and its query (only owner screens,
+ * so a link can never send anyone elsewhere).
+ */
+export function loginHrefFor(path: string, query: Record<string, string | undefined> = {}): string {
+  const pairs = Object.entries(query).filter((e): e is [string, string] => !!e[1]);
+  const qs = pairs.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join("&");
+  const next = `${path}${qs ? `?${qs}` : ""}`;
+  return safeReturnPath(next) ? `/login?next=${encodeURIComponent(next)}` : "/login";
+}
+
+/** `next` from the login screen if it is an owner screen of this app (never an external or protocol-relative URL). */
+export function safeReturnPath(next: string | null | undefined): string | null {
+  if (!next || !/^\/owner(\/[a-z0-9-]+)*(\?[A-Za-z0-9=&%._-]*)?$/.test(next)) return null;
+  return next;
 }

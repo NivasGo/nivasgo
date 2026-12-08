@@ -3004,6 +3004,7 @@ template approved by Meta. Settle the wording here before registering them.
 | `VISIT_DECLINED_TE` | NivasGo: {property} మీ సందర్శనను స్వీకరించలేకపోయారు. కారణం: {reason}. వివరాలు: {link} | |
 | `VISIT_EXPIRED_TE` | NivasGo: {property} సమయానికి స్పందించనందున మీ సందర్శన అభ్యర్థన గడువు ముగిసింది. వివరాలు: {link} | |
 | `BOOKING_REQUESTED_TE` | NivasGo: {property}లో బుక్ చేయడానికి {name} అభ్యర్థన పంపారు: {room}, చేరిక {move_in}. NivasGoలో అంగీకరించండి లేదా తిరస్కరించండి. | |
+| `BOOKING_REQUESTED_SMS_TE` | NivasGo: {property}లో బుక్ చేయడానికి {name} అభ్యర్థన పంపారు: {room}, చేరిక {move_in}. అంగీకరించండి లేదా తిరస్కరించండి: {link} | |
 | `QUICK_REPLY_ACCEPT_TE` | అంగీకరించండి | |
 | `QUICK_REPLY_DECLINE_TE` | తిరస్కరించండి | |
 | `BOOKING_ACCEPTED_TE` | NivasGo: {property} మీ అభ్యర్థనను అంగీకరించి బెడ్ ఉంచారు. నిర్ధారించడానికి {pay_by} లోపు {amount} బుకింగ్ మొత్తం చెల్లించండి. వివరాలు: {link} | |

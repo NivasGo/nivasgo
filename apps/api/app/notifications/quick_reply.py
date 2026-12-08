@@ -47,6 +47,11 @@ def console_link(booking_id: UUID | str, action: str) -> str:
     return f"{settings.web_base_url.rstrip('/')}/owner/requests?booking={UUID(str(booking_id))}&reply={action}"
 
 
+def request_console_link(booking_id: UUID | str) -> str:
+    """The console (or the app, from a push) at that request, no sheet open. Opening it never acts."""
+    return f"{settings.web_base_url.rstrip('/')}/owner/requests?booking={UUID(str(booking_id))}"
+
+
 def email_actions(language: str, payloads: list[str]) -> list[tuple[str, str]]:
     """The email's buttons for a message's quick-reply payloads: (label, console link), Accept first."""
     from app.notifications.catalog import QUICK_REPLY_LABELS

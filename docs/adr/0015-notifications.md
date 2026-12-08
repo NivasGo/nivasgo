@@ -44,3 +44,7 @@ sent for a change that rolled back, and nothing real may be sent from developmen
 - Adding a message = add catalog rows (en + te), register them with the provider, then call
   `notify()`. A missing template fails tests, not production users.
 - An SMS gateway still has to be chosen; the interface is ready (`SmsProvider.send_dlt`).
+- Owner alerts for new visit and booking requests (2026-12-08) are not one fallback chain: push + verified email +
+  WhatsApp each go out, with SMS only as WhatsApp's fallback (or, for an owner with no app and no verified email,
+  alongside it). A message may carry an optional `link` variable that some of its channel templates (the SMS, the
+  push) use and others (the registered WhatsApp text) leave out; any other extra variable is still refused.
