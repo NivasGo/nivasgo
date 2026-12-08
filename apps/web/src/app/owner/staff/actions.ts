@@ -4,6 +4,7 @@ import {
   addStaffMember,
   payStaffMember,
   problemCode,
+  setSalaryPosting,
   updateStaffMember,
   type StaffIn,
 } from "@nivasgo/api-client";
@@ -129,4 +130,26 @@ export async function payStaffAction(operatorId: string, id: string, f: FormData
     },
   });
   back(path, r, "paid", `&ref=${encodeURIComponent(r.data?.ref ?? "")}`);
+}
+
+/**
+ * Post salary as a bill each month (daily-ops follow-ups 2026-12-08): on, with the day of the month and how the
+ * salary is usually paid, or off. The bill is never paid on its own (Bills to pay).
+ */
+export async function salaryPostingAction(
+  operatorId: string,
+  id: string,
+  on: boolean,
+  f: FormData,
+) {
+  const path = `/owner/staff/${id}`;
+  const day = Number(str(f, "day") || "1");
+  if (!Number.isInteger(day) || day < 1 || day > 31) invalid(path);
+  const r = await setSalaryPosting({
+    client: await client(path),
+    headers: headers(operatorId),
+    path: { staff_member_id: id },
+    body: { on, day_of_month: day, method: method(f) },
+  });
+  back(path, r, on ? "posting_on" : "posting_off", "#posting");
 }

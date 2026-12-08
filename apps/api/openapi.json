@@ -32633,7 +32633,7 @@
           "book"
         ],
         "summary": "Pay Book Bill",
-        "description": "Mark a bill paid: writes the expense entry (pointing at the due) and closes the due.",
+        "description": "Mark a bill paid: writes the expense entry (pointing at the due) and closes the due. A salary bill (a staff\nmember's monthly salary posting) writes that person's salary entry, as paying them from Staff does.",
         "operationId": "pay_book_bill",
         "security": [
           {
@@ -34089,6 +34089,144 @@
         }
       }
     },
+    "/v1/staff/{staff_member_id}/salary-posting": {
+      "put": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Set Salary Posting",
+        "description": "Post salary as a bill each month (off by default). On the day of the month the worker posts the monthly\nsalary as a bill to pay; it is never paid on its own. Paying the bill writes the salary entry tagged with the\nperson, dated the day it is paid. Turning it off stops new bills; bills already posted stay.",
+        "operationId": "set_salary_posting",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "staff_member_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Staff Member Id"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalaryPostingIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffMember"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/staff/{staff_member_id}/payments": {
       "post": {
         "tags": [
@@ -34355,7 +34493,7 @@
           "staff"
         ],
         "summary": "List Expense Claims",
-        "description": "The owner sees every claim of the operator; staff and wardens see their own. Newest first.",
+        "description": "The owner sees every claim of the operator (one property, or all of them with the property on each row);\nstaff and wardens see their own. Waiting ones first, then newest first; cursor pagination.",
         "operationId": "list_expense_claims",
         "security": [
           {
@@ -34404,14 +34542,32 @@
             }
           },
           {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque cursor from a previous page",
+              "title": "Cursor"
+            },
+            "description": "Opaque cursor from a previous page"
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
             "schema": {
               "type": "integer",
-              "maximum": 200,
+              "maximum": 100,
               "minimum": 1,
-              "default": 50,
+              "default": 20,
               "title": "Limit"
             }
           },
@@ -34441,11 +34597,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ExpenseClaim"
-                  },
-                  "title": "Response List Expense Claims"
+                  "$ref": "#/components/schemas/ExpenseClaimPage"
                 }
               }
             }
@@ -40705,6 +40857,19 @@
               }
             ],
             "title": "Done At"
+          },
+          "staff_member_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staff Member Id",
+            "description": "A salary bill: paying it writes this person's salary entry"
           }
         },
         "type": "object",
@@ -40722,7 +40887,8 @@
           "vendor",
           "method",
           "paid_ref",
-          "done_at"
+          "done_at",
+          "staff_member_id"
         ],
         "title": "BookBill"
       },
@@ -41255,6 +41421,19 @@
               }
             ],
             "title": "Next Due"
+          },
+          "staff_member_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staff Member Id",
+            "description": "A staff member's monthly salary posting (Staff), if it is one"
           }
         },
         "type": "object",
@@ -41274,7 +41453,8 @@
           "weekday",
           "starts_on",
           "active",
-          "next_due"
+          "next_due",
+          "staff_member_id"
         ],
         "title": "BookRecurring"
       },
@@ -44016,6 +44196,35 @@
           "created_at"
         ],
         "title": "ExpenseClaim"
+      },
+      "ExpenseClaimPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExpenseClaim"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor",
+            "description": "Pass as `cursor` to get the next page; null on the last page"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "ExpenseClaimPage"
       },
       "FeatureFlag": {
         "properties": {
@@ -55529,6 +55738,84 @@
         ],
         "title": "SafeStayBadge"
       },
+      "SalaryPosting": {
+        "properties": {
+          "on": {
+            "type": "boolean",
+            "title": "On"
+          },
+          "day_of_month": {
+            "type": "integer",
+            "title": "Day Of Month",
+            "description": "29-31 mean the month's last day when it is shorter"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "upi",
+              "bank",
+              "card"
+            ],
+            "title": "Method"
+          },
+          "next_due": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Due",
+            "description": "The day the next bill is posted, while on"
+          }
+        },
+        "type": "object",
+        "required": [
+          "on",
+          "day_of_month",
+          "method",
+          "next_due"
+        ],
+        "title": "SalaryPosting",
+        "description": "Post salary as a bill each month (migration 060): a bill to pay on `day_of_month`, never paid on its own."
+      },
+      "SalaryPostingIn": {
+        "properties": {
+          "on": {
+            "type": "boolean",
+            "title": "On"
+          },
+          "day_of_month": {
+            "type": "integer",
+            "maximum": 31.0,
+            "minimum": 1.0,
+            "title": "Day Of Month",
+            "description": "29-31 mean the month's last day when shorter",
+            "default": 1
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "upi",
+              "bank",
+              "card"
+            ],
+            "title": "Method",
+            "description": "How the salary is usually paid (the bill's default)",
+            "default": "cash"
+          }
+        },
+        "type": "object",
+        "required": [
+          "on"
+        ],
+        "title": "SalaryPostingIn"
+      },
       "SavedPlace": {
         "properties": {
           "id": {
@@ -56286,6 +56573,17 @@
             "title": "Login Name",
             "description": "That login's name, shown only to the owner"
           },
+          "salary_posting": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SalaryPosting"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null until the owner first turns it on"
+          },
           "payments": {
             "items": {
               "$ref": "#/components/schemas/StaffPayment"
@@ -56309,6 +56607,7 @@
           "last_salary_on",
           "user_id",
           "login_name",
+          "salary_posting",
           "payments"
         ],
         "title": "StaffDetail"
@@ -56517,6 +56816,17 @@
             ],
             "title": "Login Name",
             "description": "That login's name, shown only to the owner"
+          },
+          "salary_posting": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SalaryPosting"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null until the owner first turns it on"
           }
         },
         "type": "object",
@@ -56533,7 +56843,8 @@
           "advances_outstanding_paise",
           "last_salary_on",
           "user_id",
-          "login_name"
+          "login_name",
+          "salary_posting"
         ],
         "title": "StaffMember"
       },

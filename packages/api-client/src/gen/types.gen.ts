@@ -1545,6 +1545,12 @@ export type BookBill = {
      * Done At
      */
     done_at: string | null;
+    /**
+     * Staff Member Id
+     *
+     * A salary bill: paying it writes this person's salary entry
+     */
+    staff_member_id: string | null;
 };
 
 /**
@@ -1814,6 +1820,12 @@ export type BookRecurring = {
      * Next Due
      */
     next_due: string | null;
+    /**
+     * Staff Member Id
+     *
+     * A staff member's monthly salary posting (Staff), if it is one
+     */
+    staff_member_id: string | null;
 };
 
 /**
@@ -3272,6 +3284,22 @@ export type ExpenseClaim = {
      * Created At
      */
     created_at: string;
+};
+
+/**
+ * ExpenseClaimPage
+ */
+export type ExpenseClaimPage = {
+    /**
+     * Items
+     */
+    items: Array<ExpenseClaim>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
 };
 
 /**
@@ -9505,6 +9533,56 @@ export type SafeStayBadge = {
 };
 
 /**
+ * SalaryPosting
+ *
+ * Post salary as a bill each month (migration 060): a bill to pay on `day_of_month`, never paid on its own.
+ */
+export type SalaryPosting = {
+    /**
+     * On
+     */
+    on: boolean;
+    /**
+     * Day Of Month
+     *
+     * 29-31 mean the month's last day when it is shorter
+     */
+    day_of_month: number;
+    /**
+     * Method
+     */
+    method: 'cash' | 'upi' | 'bank' | 'card';
+    /**
+     * Next Due
+     *
+     * The day the next bill is posted, while on
+     */
+    next_due: string | null;
+};
+
+/**
+ * SalaryPostingIn
+ */
+export type SalaryPostingIn = {
+    /**
+     * On
+     */
+    on: boolean;
+    /**
+     * Day Of Month
+     *
+     * 29-31 mean the month's last day when shorter
+     */
+    day_of_month?: number;
+    /**
+     * Method
+     *
+     * How the salary is usually paid (the bill's default)
+     */
+    method?: 'cash' | 'upi' | 'bank' | 'card';
+};
+
+/**
  * SavedPlace
  */
 export type SavedPlace = {
@@ -9970,6 +10048,10 @@ export type StaffDetail = {
      */
     login_name: string | null;
     /**
+     * Null until the owner first turns it on
+     */
+    salary_posting: SalaryPosting | null;
+    /**
      * Payments
      */
     payments: Array<StaffPayment>;
@@ -10095,6 +10177,10 @@ export type StaffMember = {
      * That login's name, shown only to the owner
      */
     login_name: string | null;
+    /**
+     * Null until the owner first turns it on
+     */
+    salary_posting: SalaryPosting | null;
 };
 
 /**
@@ -27943,6 +28029,68 @@ export type UpdateStaffMemberResponses = {
 
 export type UpdateStaffMemberResponse = UpdateStaffMemberResponses[keyof UpdateStaffMemberResponses];
 
+export type SetSalaryPostingData = {
+    body: SalaryPostingIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Staff Member Id
+         */
+        staff_member_id: string;
+    };
+    query?: never;
+    url: '/v1/staff/{staff_member_id}/salary-posting';
+};
+
+export type SetSalaryPostingErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SetSalaryPostingError = SetSalaryPostingErrors[keyof SetSalaryPostingErrors];
+
+export type SetSalaryPostingResponses = {
+    /**
+     * Successful Response
+     */
+    200: StaffMember;
+};
+
+export type SetSalaryPostingResponse = SetSalaryPostingResponses[keyof SetSalaryPostingResponses];
+
 export type PayStaffMemberData = {
     body: StaffPayIn;
     headers?: {
@@ -28085,6 +28233,12 @@ export type ListExpenseClaimsData = {
          */
         property_id?: string | null;
         /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
          * Limit
          */
         limit?: number;
@@ -28127,11 +28281,9 @@ export type ListExpenseClaimsError = ListExpenseClaimsErrors[keyof ListExpenseCl
 
 export type ListExpenseClaimsResponses = {
     /**
-     * Response List Expense Claims
-     *
      * Successful Response
      */
-    200: Array<ExpenseClaim>;
+    200: ExpenseClaimPage;
 };
 
 export type ListExpenseClaimsResponse = ListExpenseClaimsResponses[keyof ListExpenseClaimsResponses];

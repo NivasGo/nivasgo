@@ -201,6 +201,7 @@ ERROR_CODES: dict[str, str] = {
     "staff_member_not_found": "No such staff member.",
     "staff_login_invalid": "Choose a warden or staff login of this business (Team), or none.",
     "staff_recovery_too_large": "That is more than the advance still to recover.",
+    "staff_salary_missing": "Set a monthly salary for this person (and keep them active) before posting it as a bill.",
     "expense_claim_not_found": "No such expense claim.",
     "expense_claim_decided": "This expense claim was already approved or rejected.",
     "invoice_not_due": "This bill is already paid or closed.",

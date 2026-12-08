@@ -344,9 +344,12 @@ export function NeedsYouNow({
       {needs.items.map((item, i) => {
         const b = body(item);
         if (!b) return null;
+        // nyn-<kind>-<n>: the n-th item of that kind (Maestro scrolls to the first complaint).
+        const nth = needs.items.slice(0, i).filter((x) => x.kind === item.kind).length;
         return (
           <View
             key={`${item.kind}-${item.id}`}
+            testID={`nyn-${item.kind}-${nth}`}
             style={{
               gap: 8,
               paddingTop: i === 0 ? 0 : 10,

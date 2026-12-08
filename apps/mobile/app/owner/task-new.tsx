@@ -3,6 +3,8 @@ import { errorMessage } from "@nivasgo/i18n";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
+import { DatePicker } from "@/DatePicker";
+import { istToday } from "@/date-core";
 import { useLocale } from "@/locale";
 import { useOwner } from "@/owner";
 import { Field, Note, Screen, s } from "@/screen";
@@ -11,26 +13,22 @@ import { Button, Chip, Txt } from "@/ui";
 
 const REPEATS = ["none", "daily", "weekly", "monthly"] as const;
 const DUE = [
-  ["today", 0],
-  ["tomorrow", 1],
-  ["week", 7],
-  ["month", 30],
+  ["tasks.due.today", 0],
+  ["tasks.due.tomorrow", 1],
+  ["tasks.due.week", 7],
+  ["tasks.due.month", 30],
 ] as const;
 
-/** "YYYY-MM-DD" in India, `days` from today. */
-function istDay(days: number): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(
-    new Date(Date.now() + days * 86_400_000),
-  );
-}
-
-/** Add task (docs/adr/0032 §3): what, when, who and how often. Owners and wardens. */
+/**
+ * Add task (docs/adr/0032 §3): what, when, who and how often. Owners and wardens. The due date comes from quick
+ * choices or a calendar, never typed (daily-ops follow-ups 2026-12-08).
+ */
 export default function NewTask() {
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
   const { property } = useOwner();
   const [title, setTitle] = useState("");
-  const [due, setDue] = useState<number>(0);
+  const [due, setDue] = useState<string>(() => istToday());
   const [assignee, setAssignee] = useState<string | null>(null);
   const [repeat, setRepeat] = useState<(typeof REPEATS)[number]>("none");
   const [team, setTeam] = useState<TaskPerson[]>([]);
@@ -55,7 +53,7 @@ export default function NewTask() {
         body: {
           property_id: property.id,
           title: title.trim(),
-          due_on: istDay(due),
+          due_on: due,
           assignee_id: assignee,
           repeat,
         },
@@ -65,7 +63,7 @@ export default function NewTask() {
     if (r?.data) {
       // Tab screens stay mounted: start the next one empty.
       setTitle("");
-      setDue(0);
+      setDue(istToday());
       setAssignee(null);
       setRepeat("none");
       setMsg(null);
@@ -86,21 +84,14 @@ export default function NewTask() {
         placeholder={tr("tasks.field.titleHint")}
         testID="task-title"
       />
-      <View style={{ gap: 8 }}>
-        <Txt size="small" weight="medium" tone="secondary">
-          {tr("tasks.field.due")}
-        </Txt>
-        <View style={s.rowWrap}>
-          {DUE.map(([key, days]) => (
-            <Chip
-              key={key}
-              label={tr(`tasks.due.${key}`)}
-              selected={due === days}
-              onPress={() => setDue(days)}
-            />
-          ))}
-        </View>
-      </View>
+      <DatePicker
+        label={tr("tasks.field.due")}
+        value={due}
+        onChange={setDue}
+        min={istToday()}
+        quick={DUE}
+        testID="task-due"
+      />
       <View style={{ gap: 8 }}>
         <Txt size="small" weight="medium" tone="secondary">
           {tr("tasks.field.assignee")}

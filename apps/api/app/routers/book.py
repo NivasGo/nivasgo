@@ -256,6 +256,7 @@ class BookRecurring(BaseModel):
     starts_on: date
     active: bool
     next_due: date | None
+    staff_member_id: UUID | None = Field(description="A staff member's monthly salary posting (Staff), if it is one")
 
 
 class BookBill(BaseModel):
@@ -273,6 +274,7 @@ class BookBill(BaseModel):
     method: Method
     paid_ref: str | None
     done_at: datetime | None
+    staff_member_id: UUID | None = Field(description="A salary bill: paying it writes this person's salary entry")
 
 
 class BillPayIn(BaseModel):
@@ -680,7 +682,7 @@ def update_book_recurring(recurring_id: UUID, body: RecurringUpdateIn,
 
 
 _BILLS = """SELECT d.*, p.name AS property, c.key AS category_key, c.name AS category_name, r.vendor, r.method,
-                  r.category_id, e.ref AS paid_ref
+                  r.category_id, r.staff_member_id, e.ref AS paid_ref
            FROM book_bills d JOIN book_recurring r ON r.id = d.recurring_id JOIN properties p ON p.id = d.property_id
            JOIN book_categories c ON c.id = r.category_id
            LEFT JOIN book_entries e ON e.bill_id = d.id AND e.kind = 'entry'"""
@@ -708,15 +710,21 @@ def list_book_bills(property_id: UUID | None = None, status: Literal["due", "pai
 @router.post("/bills/{bill_id}/pay", response_model=BookEntry, status_code=201)
 def pay_book_bill(bill_id: UUID, body: BillPayIn, user: CurrentUser = Depends(require("book.write")),
                  conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Mark a bill paid: writes the expense entry (pointing at the due) and closes the due."""
+    """Mark a bill paid: writes the expense entry (pointing at the due) and closes the due. A salary bill (a staff
+    member's monthly salary posting) writes that person's salary entry, as paying them from Staff does."""
     due = _due(conn, user, bill_id)
     if due["status"] != "due":
         raise ApiError(409, "book_bill_closed")
     prop = load_property(conn, user, due["property_id"])
-    row = _insert_entry(conn, user, prop, direction="out", amount_paise=body.amount_paise or due["amount_paise"],
+    salary = due["staff_member_id"] is not None
+    if salary and not user.can("staff.manage", operator_id=prop["operator_id"]):
+        raise ApiError(403, "forbidden")  # salaries are paid by the owner (staff.manage), as on Staff
+    row = _insert_entry(conn, user, prop, direction="out",
+                        amount_paise=body.amount_paise if body.amount_paise is not None else due["amount_paise"],
                         method=body.method or due["method"], category_id=due["category_id"],
                         entry_date=_check_date(body.entry_date), vendor=due["vendor"], note=None,
-                        receipt_upload_id=body.receipt_upload_id, bill_id=bill_id)
+                        receipt_upload_id=body.receipt_upload_id, bill_id=bill_id,
+                        staff_member_id=due["staff_member_id"], staff_kind="salary" if salary else None)
     conn.execute("UPDATE book_bills SET status = 'paid', done_by = %s, done_at = now() WHERE id = %s",
                  (user.id, bill_id))
     audit(conn, user.id, "book.bill_paid", "book_due", str(bill_id), {"entry_ref": row["ref"]})

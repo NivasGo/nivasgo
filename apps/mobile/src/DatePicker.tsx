@@ -1,0 +1,185 @@
+import type { MessageKey } from "@nivasgo/i18n";
+import { useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
+import {
+  addDays,
+  dateText,
+  istToday,
+  monthGrid,
+  monthStart,
+  monthTitle,
+  WEEKDAYS,
+} from "@/date-core";
+import { Icon } from "@/Icon";
+import { useLocale } from "@/locale";
+import { s } from "@/screen";
+import { color, tokens } from "@/theme";
+import { Button, Chip, Txt } from "@/ui";
+
+/**
+ * Pick a day without typing it (daily-ops follow-ups 2026-12-08): quick choices (Today, Tomorrow…) and a month
+ * calendar, Monday first, 44px days. The chosen day reads "Wed, 2 Dec · 02/12/2026" (Indian formats). Days before
+ * `min` can't be chosen. No extra dependency: plain React Native.
+ */
+export function DatePicker({
+  label,
+  value,
+  onChange,
+  min,
+  quick,
+  testID,
+}: {
+  label: string;
+  /** ISO "YYYY-MM-DD". */
+  value: string;
+  onChange: (iso: string) => void;
+  min?: string;
+  /** Quick choices: a label and days from today. */
+  quick: readonly (readonly [MessageKey, number])[];
+  testID?: string;
+}) {
+  const { tr } = useLocale();
+  const today = istToday();
+  const [open, setOpen] = useState(false);
+  const [month, setMonth] = useState(monthStart(value));
+  const canBack = !min || monthStart(month, -1) >= monthStart(min);
+
+  return (
+    <View style={{ gap: 8 }}>
+      <Txt size="small" weight="medium" tone="secondary">
+        {label}
+      </Txt>
+      <Txt weight="semibold" testID={testID ? `${testID}-value` : undefined}>
+        {dateText(value)}
+      </Txt>
+      <View style={s.rowWrap}>
+        {quick.map(([key, days]) => {
+          const day = addDays(today, days);
+          return (
+            <Chip
+              key={key}
+              label={tr(key)}
+              selected={!open && value === day}
+              onPress={() => {
+                onChange(day);
+                setOpen(false);
+              }}
+            />
+          );
+        })}
+        <Chip
+          label={tr("date.pick")}
+          selected={open}
+          onPress={() => {
+            setMonth(monthStart(value));
+            setOpen(!open);
+          }}
+          testID={testID ? `${testID}-pick` : undefined}
+        />
+      </View>
+      {open && (
+        <View style={styles.calendar} testID={testID ? `${testID}-calendar` : undefined}>
+          <View style={styles.head}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={tr("date.prevMonth")}
+              disabled={!canBack}
+              onPress={() => setMonth(monthStart(month, -1))}
+              style={[styles.nav, !canBack && { opacity: 0.4 }]}
+            >
+              <View style={{ transform: [{ rotate: "180deg" }] }}>
+                <Icon name="chevron-right" size={22} tint={color.ink} />
+              </View>
+            </Pressable>
+            <Txt weight="semibold" style={{ flex: 1, textAlign: "center" }}>
+              {monthTitle(month)}
+            </Txt>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={tr("date.nextMonth")}
+              onPress={() => setMonth(monthStart(month, 1))}
+              style={styles.nav}
+              testID={testID ? `${testID}-next-month` : undefined}
+            >
+              <Icon name="chevron-right" size={22} tint={color.ink} />
+            </Pressable>
+          </View>
+          <View style={styles.week}>
+            {WEEKDAYS.map((w) => (
+              <Txt key={w} size="label" tone="muted" style={styles.weekday}>
+                {w}
+              </Txt>
+            ))}
+          </View>
+          {monthGrid(month).map((week, i) => (
+            <View key={i} style={styles.week}>
+              {week.map((day, j) => {
+                if (!day) return <View key={j} style={styles.day} />;
+                const off = !!min && day < min;
+                const on = day === value;
+                return (
+                  <Pressable
+                    key={day}
+                    accessibilityRole="button"
+                    accessibilityLabel={dateText(day)}
+                    accessibilityState={{ selected: on, disabled: off }}
+                    disabled={off}
+                    onPress={() => onChange(day)}
+                    testID={testID ? `${testID}-day-${day}` : undefined}
+                    style={[
+                      styles.day,
+                      day === today && styles.today,
+                      on && styles.on,
+                      off && { opacity: 0.35 },
+                    ]}
+                  >
+                    <Txt
+                      size="small"
+                      weight={on ? "semibold" : "regular"}
+                      tone={on ? "onPrimary" : "ink"}
+                    >
+                      {String(Number(day.slice(8)))}
+                    </Txt>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ))}
+          <Button
+            label={tr("date.close")}
+            kind="secondary"
+            onPress={() => setOpen(false)}
+            testID={testID ? `${testID}-done` : undefined}
+          />
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  calendar: {
+    gap: 4,
+    padding: 8,
+    borderRadius: tokens.radius.card,
+    backgroundColor: color["surface-subtle"],
+  },
+  head: { flexDirection: "row", alignItems: "center", gap: 4 },
+  nav: {
+    minWidth: tokens.touchTarget,
+    minHeight: tokens.touchTarget,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  week: { flexDirection: "row", gap: 2 },
+  weekday: { flex: 1, textAlign: "center" },
+  day: {
+    flex: 1,
+    minHeight: tokens.touchTarget,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: tokens.radius.control,
+  },
+  today: { borderWidth: 1, borderColor: color["line-input"] },
+  on: { backgroundColor: color.ink },
+});
