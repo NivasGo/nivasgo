@@ -1,6 +1,8 @@
 # QA box (t4g.small, 2 GB RAM, ADR 0033): docker compose -f docker-compose.yml -f compose.qa.yml --env-file /opt/nivasgo/.env
-# Added to the shared file: logs to CloudWatch (group /nivasgo/qa/app), memory limits that keep the 2 GB box
-# alive, the simulated malware scanner (clamd needs 1.25 GB), and no search-engine indexing.
+# Added to the shared file: logs to CloudWatch (group /nivasgo/qa/app), the memory limits, the GuardDuty malware
+# scanner (the same path as PROD), and no search-engine indexing.
+# Memory: every long-running service has a limit and together they stay within 80 % of RAM without swap
+# (1.6 GiB of 2 GiB: 1,632 MiB here); deploy/README.md "Memory" has the measured peaks behind each number.
 # deploy.sh checks that APP_ENV in .env is "staging" (the QA rules, ADR 0028) before it starts anything.
 
 x-logs: &logs
@@ -10,13 +12,14 @@ x-logs: &logs
     awslogs-group: /nivasgo/qa/app
     tag: "{{.Name}}"
 
-x-scanner: &scanner
-  MALWARE_SCANNER: simulated # flags only the EICAR test string; refused in production
+x-scanner:
+  &scanner # GuardDuty Malware Protection for S3 tags each upload; the worker reads the tag (ADR 0033)
+  MALWARE_SCANNER: guardduty
 
 services:
   postgres:
     logging: *logs
-    mem_limit: 640m
+    mem_limit: 384m
     command: # the shared command, with this box's memory settings (repeat the archive settings: a command replaces it)
       - postgres
       - -c
@@ -42,19 +45,19 @@ services:
     environment: *scanner
   backup:
     logging: *logs
-    mem_limit: 192m
+    mem_limit: 96m
   worker:
     logging: *logs
-    mem_limit: 256m
+    mem_limit: 160m
     environment: *scanner
   web:
     logging: *logs
-    mem_limit: 384m
+    mem_limit: 416m
   admin:
     logging: *logs
-    mem_limit: 256m
+    mem_limit: 128m
   caddy:
     logging: *logs
-    mem_limit: 96m
+    mem_limit: 64m
     volumes:
       - ./caddy/qa.caddy:/etc/caddy/site-extra/qa.caddy:ro

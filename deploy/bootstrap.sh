@@ -32,7 +32,7 @@ if ! command -v aws >/dev/null; then
 fi
 
 if [ ! -f /swapfile ]; then
-  step "2 GB swap (clamd and Next builds peak above RAM)"
+  step "2 GB swap (a safety net only: the compose memory limits fit in 80 % of RAM without it)"
   fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap -q /swapfile && swapon /swapfile
   echo '/swapfile none swap sw 0 0' >> /etc/fstab
 fi

@@ -117,7 +117,7 @@ jobs:
           # Read only: CI's e2e job writes this cache.
           cache-from: type=gha,scope=api-dev
 
-      - name: Start the stack (Postgres/PostGIS, MinIO, Mailpit, ClamAV, API, worker) and seed, as ci.yml's e2e job
+      - name: Start the stack (Postgres/PostGIS, MinIO, Mailpit, API, worker) and seed, as ci.yml's e2e job
         # No --build: the image above is the one compose would build (same context and build argument).
         run: |
           docker compose -f infra/docker-compose.yml up -d --wait db minio mailpit api worker

@@ -10,14 +10,31 @@ Nothing has been created in AWS yet; Claude never runs `terraform apply`.
 
 ## Expected cost (USD a month, before 18% GST)
 
-| Part   | About     | What                                                                                    |
-| ------ | --------- | --------------------------------------------------------------------------------------- |
-| QA     | 14.60     | t4g.small, 20 GB gp3, Elastic IP, S3, CloudFront, logs (14 days)                        |
-| PROD   | 26.65     | t4g.medium, 40 GB gp3, Elastic IP, S3, CloudFront, logs (180 days), daily snapshots (7) |
-| Shared | 3.30      | Route 53 zone, ECR images, CloudWatch alarms, SES                                       |
-| Total  | **44.55** | Budget e-mails at 40 and 60                                                             |
+| Part             | About     | What                                                                                    |
+| ---------------- | --------- | --------------------------------------------------------------------------------------- |
+| QA               | 14.60     | t4g.small, 20 GB gp3, Elastic IP, S3, CloudFront, logs (14 days)                        |
+| PROD             | 26.65     | t4g.medium, 40 GB gp3, Elastic IP, S3, CloudFront, logs (180 days), daily snapshots (7) |
+| Shared           | 3.30      | Route 53 zone, ECR images, CloudWatch alarms, SES                                       |
+| Malware scanning | 0.00      | GuardDuty Malware Protection for S3, QA + PROD inside the shared free tier (below)      |
+| Total            | **44.55** | Budget e-mails at 40 and 60                                                             |
 
 Messages are extra and per use: DLT SMS, WhatsApp, SES beyond the free tier. QA sends only to the allowlist.
+
+**Malware scanning (GuardDuty Malware Protection for S3, ADR 0033).** Billed per object evaluated and per GB
+scanned. Free tier: 1,000 objects + 1 GB a month per account and region; QA and PROD share it (one account, one
+region). Rates used: us-east-1, $0.215 per 1,000 objects and $0.09 per GB (ap-south-2 prices were not readable;
+expect them to be similar or a little higher). Every photo is scanned as 4 objects (the raw upload, then the
+processed photo and its two smaller widths), another image as 2 (raw + processed), a PDF as 1.
+
+| Volume (QA + PROD a month)                                                  | Objects | GB    | USD a month |
+| --------------------------------------------------------------------------- | ------- | ----- | ----------- |
+| Expected: 150 photos (3.5 MB raw + 0.5 MB processed) + 150 documents (1 MB) | ~825    | ~0.75 | **0.00**    |
+| 10x: 1,500 photos + 1,500 documents                                         | ~8,250  | ~7.5  | **~2.15**   |
+| The expected volume if the free tier did not apply                          | ~825    | ~0.75 | ~0.24       |
+
+10x: (8,250 - 1,000) x $0.215/1,000 = $1.56, plus (7.5 - 1) GB x $0.09 = $0.59. Reading the verdict tag is one S3
+GET request per check (fractions of a cent). There is no ClamAV container any more, so the instance sizes do not
+change.
 
 ## 1. One-time AWS setup
 
@@ -36,6 +53,12 @@ Messages are extra and per use: DLT SMS, WhatsApp, SES beyond the free tier. QA 
 5. **Name servers:** at your registrar, set the name servers for `nivasgo.com` to the four from the `name_servers`
    output. Wait until `nslookup -type=NS nivasgo.com` shows them (minutes to a few hours).
 6. **Apply `envs/qa`.** Do PROD later, when you are ready to run it (it starts costing from that day).
+   - **Before the first apply:** open the GuardDuty console with the region set to **Asia Pacific (Hyderabad)
+     ap-south-2** and check that **Malware Protection for S3** is offered there (left menu). AWS says it runs in
+     every region GuardDuty does; if it is missing, stop and tell Claude (the plan resource would fail).
+     Do not "Enable GuardDuty" itself: Terraform creates only the S3 malware plan (no detector, no other charges).
+   - **After the apply:** GuardDuty → Malware Protection for S3 → Protected buckets shows `nivasgo-qa-docs` as
+     **Active**, tagging on, prefixes `raw/`, `photos/`, `files/`. go-live-config step 23 has the EICAR test.
 7. **Confirm the e-mails:** click the links AWS sends for the alarm topic and the budgets.
 8. **SES:** the domain verifies by itself through the DKIM records Terraform wrote (SES console → Identities shows
    "Verified"). Then ask for production access (SES console → Account dashboard → Request production access):

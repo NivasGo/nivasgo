@@ -16,8 +16,6 @@ env:
   UV_VERSION: "0.13.10"
   # Same digest as infra/docker-compose.yml (see docs/adr/0012-local-object-storage.md).
   MINIO_IMAGE: cgr.dev/chainguard/minio@sha256:fdbc0d5b977a24ad86a8525f49c6bec64fe869742f92b9009957e67f80729ae4
-  # Same tag as infra/docker-compose.yml. The image ships with signatures; CI does not update them.
-  CLAMAV_IMAGE: clamav/clamav-debian:1.5.5
 
 jobs:
   api:
@@ -47,13 +45,9 @@ jobs:
       S3_ACCESS_KEY_ID: nivasgo
       S3_SECRET_ACCESS_KEY: nivasgo-ci-secret
       S3_AUTO_CREATE_BUCKET: "true"
-      MALWARE_SCANNER: clamav
-      CLAMAV_HOST: localhost
+      MALWARE_SCANNER: simulated # tags objects on MinIO as GuardDuty does on S3, then reads the tag
     steps:
       - uses: actions/checkout@v7
-      - name: Start ClamAV
-        # Loading signatures takes about a minute; it starts first and is awaited before pytest.
-        run: docker run -d --name clamav -p 3310:3310 -e CLAMAV_NO_FRESHCLAMD=true "$CLAMAV_IMAGE"
       - name: Start MinIO
         # Service containers cannot take a command, so MinIO is started here.
         run: |
@@ -69,10 +63,6 @@ jobs:
           enable-cache: true
       - run: uv sync --locked
       - run: uv run ruff check .
-      - name: Wait for ClamAV
-        run: |
-          for i in $(seq 1 120); do docker exec clamav clamdcheck.sh >/dev/null 2>&1 && exit 0; sleep 2; done
-          docker logs clamav | tail -20; exit 1
       - name: "pytest (skipped tests fail the job: storage tests must run in CI)"
         shell: bash
         run: |
@@ -126,7 +116,7 @@ jobs:
 
   images-arm64:
     # AWS runs every task on ARM64 (Graviton, ADR 0030): prove the three images build natively for linux/arm64
-    # and that the API's native wheels import there. The ClamAV sidecar (clamav/clamav-debian) is multi-arch.
+    # and that the API's native wheels import there.
     name: Docker images arm64 (${{ matrix.app }}; built, not pushed)
     runs-on: ubuntu-24.04-arm
     strategy:
@@ -155,10 +145,6 @@ jobs:
         run: >-
           docker run --rm --entrypoint python nivasgo-api:arm64 -c
           "import platform, psycopg, PIL.Image, argon2; assert platform.machine() == 'aarch64', platform.machine(); print('ok', platform.machine())"
-      - name: ClamAV image has an arm64 build
-        if: matrix.app == 'api'
-        run: |
-          docker manifest inspect "$CLAMAV_IMAGE" | grep -q '"architecture": "arm64"'
 
   # E2E in three parallel shards, each on its own fresh stack (Srini, 2026-12-07: CI speed). Branch protection
   # requires the "E2E smoke (Playwright on the Docker stack)" check, which is the e2e summary job below; the shards
@@ -191,7 +177,7 @@ jobs:
           cache-from: type=gha,scope=api-dev
           # One writer per run: the three shards build the same layers.
           cache-to: ${{ matrix.shard == 1 && 'type=gha,mode=max,scope=api-dev' || '' }}
-      - name: Start the stack (Postgres/PostGIS, MinIO, Mailpit, ClamAV, API, worker) and seed
+      - name: Start the stack (Postgres/PostGIS, MinIO, Mailpit, API, worker) and seed
         # No --build: the image above is the one compose would build (same context and build argument).
         run: |
           docker compose -f infra/docker-compose.yml up -d --wait db minio mailpit api worker
@@ -266,8 +252,8 @@ jobs:
           delete-merged: true
 
   # The stack the way .railway/railway.ts runs it (docs/PLAYBOOK.md rule 35; docs/runbooks/railway-deploy.md):
-  # Railway's Postgres image + PostGIS with no init script, migrations as a pre-deploy step, API, worker and
-  # ClamAV as separate services, web and admin as standalone servers with read-only filesystems, and the
+  # Railway's Postgres image + PostGIS with no init script, migrations as a pre-deploy step, API and worker
+  # as separate services, web and admin as standalone servers with read-only filesystems, and the
   # Cloudflare origin secret switched on. Then the post-deploy smoke test against it.
   railway:
     name: Railway-shaped stack (ci-railway)
