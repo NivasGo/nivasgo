@@ -8,6 +8,7 @@ import pytest
 from psycopg.rows import dict_row
 
 from app import book
+from app.notifications.service import render
 from tests.conftest import TEST_DSN, completed_upload, make_user, resident
 from tests.test_payments import accepted_booking, complete, pg  # noqa: F401  (fixture)
 
@@ -268,7 +269,17 @@ def test_monthly_summary_on_the_first_once(client, db, world, place):
     assert worker(book.monthly_summaries, first) == 0  # once
     v = db.execute("SELECT variables, language FROM notifications_outbox "
                    "WHERE event_key = 'book.monthly_summary'").fetchone()
-    assert v[0]["expenses"] == "₹2,450" and v[0]["profit"] == "-₹2,450"
+    assert v[0]["expenses"] == "₹2,450"
+    # A loss in Income & expenses' words, never "-₹" (Srini, 2026-12-08), in English and Telugu.
+    assert v[0]["result"] == "Spent more than received (deposits not counted): ₹2,450"
+    for lang in ("en", "te"):
+        t = db.execute("SELECT subject, body FROM notification_templates WHERE event_key = 'book.monthly_summary' "
+                       "AND channel = 'email_ses' AND language = %s AND active", (lang,)).fetchone()
+        variables = {**v[0], "result": book.result_text(-245000, lang)}
+        text = render(t[0] or "", variables) + render(t[1], variables)
+        assert "-₹" not in text and "₹2,450" in text and "{" not in text
+    assert "వచ్చిన దానికంటే ఖర్చు ఎక్కువ" in book.result_text(-245000, "te")
+    assert book.result_text(120000, "en") == "Profit (deposits not counted): ₹1,200"
 
 
 def test_reports_and_downloads_are_audited(client, db, world, place):

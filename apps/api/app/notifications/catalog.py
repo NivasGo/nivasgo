@@ -663,8 +663,10 @@ BOOK_DUE_SUBJECT_EN = "An expense is due today"
 BOOK_DUE_SUBJECT_TE = "ఈరోజు ఒక ఖర్చు చెల్లించాలి"
 BOOK_DUE_PUSH_EN = "An expense is due today. Open Income & expenses to mark it paid."
 BOOK_DUE_PUSH_TE = "ఈరోజు ఒక ఖర్చు చెల్లించాలి. చెల్లించినట్లు గుర్తించడానికి ఆదాయం & ఖర్చులు తెరవండి."
-BOOK_SUMMARY_EN = "Your NivasGo summary for {month}: received {income}, spent {expenses}, profit {profit} (deposits not counted). Deposits held now: {deposits}. Reports and downloads: {link}"
-BOOK_SUMMARY_TE = "{month} కోసం మీ NivasGo సారాంశం: వచ్చింది {income}, ఖర్చు {expenses}, లాభం {profit} (డిపాజిట్లు లెక్కలో లేవు). ఇప్పుడు ఉన్న డిపాజిట్లు: {deposits}. నివేదికలు, డౌన్‌లోడ్‌లు: {link}"
+# {result} is the profit or the loss in Income & expenses' words, never "-₹" (app/book.py, result_text): "Profit
+# (deposits not counted): ₹12,000" or "Spent more than received (deposits not counted): ₹2,450".
+BOOK_SUMMARY_EN = "Your NivasGo summary for {month}: received {income}, spent {expenses}. {result}. Deposits held now: {deposits}. Reports and downloads: {link}"
+BOOK_SUMMARY_TE = "{month} కోసం మీ NivasGo సారాంశం: వచ్చింది {income}, ఖర్చు {expenses}. {result}. ఇప్పుడు ఉన్న డిపాజిట్లు: {deposits}. నివేదికలు, డౌన్‌లోడ్‌లు: {link}"
 BOOK_SUMMARY_SUBJECT_EN = "Your monthly summary"
 BOOK_SUMMARY_SUBJECT_TE = "మీ నెలవారీ సారాంశం"
 for _lang, _due, _due_subj, _push, _sum, _sum_subj in (
@@ -675,7 +677,7 @@ for _lang, _due, _due_subj, _push, _sum, _sum_subj in (
                     subject=f"NivasGo: {_due_subj}"),
         TemplateDef("book.due_today", "push_expo", _lang, _push, "payments", ("link",), subject=PUSH_TITLE),
         TemplateDef("book.monthly_summary", "email_ses", _lang, _sum, "payments",
-                    ("month", "income", "expenses", "profit", "deposits", "link"), subject=f"NivasGo: {_sum_subj}"),
+                    ("month", "income", "expenses", "result", "deposits", "link"), subject=f"NivasGo: {_sum_subj}"),
     ]
 
 # Expense claims (docs/adr/0032 §2, §7): to the owner when one arrives, to the submitter when it is answered.

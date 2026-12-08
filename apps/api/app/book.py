@@ -162,6 +162,14 @@ def month_text(d: date, language: str) -> str:
     return f"{MONTHS_TE[d.month - 1]} {d.year}" if language == "te" else d.strftime("%B %Y")
 
 
+def result_text(profit_paise: int, language: str) -> str:
+    """A month's profit or loss for a message, in the words of Income & expenses (never "-₹"; the CSV keeps the
+    numeric minus): "Profit (deposits not counted): ₹12,000" or "Spent more than received (deposits not
+    counted): ₹2,450". For a month that has ended."""
+    name = "BOOK_SPENT_MORE" if profit_paise < 0 else "BOOK_PROFIT"
+    return f"{label(name, language)}: {rupees(abs(profit_paise))}"
+
+
 def month_bounds(d: date) -> tuple[date, date]:
     return d.replace(day=1), d.replace(day=calendar.monthrange(d.year, d.month)[1])
 
@@ -250,7 +258,7 @@ def monthly_summaries(conn: psycopg.Connection, on: date) -> int:
         lang = _lang(who)
         ids = notify(conn, event_key="book.monthly_summary", channels=["email_ses"], language=lang,
                      variables={"month": month_text(start, lang), "income": rupees(t["in_paise"]),
-                                "expenses": rupees(t["out_paise"]), "profit": rupees(t["profit_paise"]),
+                                "expenses": rupees(t["out_paise"]), "result": result_text(t["profit_paise"], lang),
                                 "deposits": rupees(deposits_held(conn, props)),
                                 "link": f"{settings.web_base_url}/owner/book/reports"},
                      to_email=who["email"], user_id=who["id"],
