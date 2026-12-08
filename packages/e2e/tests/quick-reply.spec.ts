@@ -134,3 +134,41 @@ test("390: Accept in the message → login → the request with the sheet open; 
   await card.getByRole("button", { name: en("owner.decline"), exact: true }).click();
   await expect.poll(() => booking(ref2).status).toBe("declined");
 });
+
+/** The short link (/r/<code>) from the owner's SMS or push for this booking (migration 061). */
+function shortLink(ref: string): string {
+  const code = sql(
+    `SELECT c.code FROM request_link_codes c JOIN bookings b ON b.id = c.booking_id
+     WHERE b.ref = '${checkRef(ref)}' ORDER BY c.created_at LIMIT 1`,
+  );
+  if (!/^[A-HJ-NP-Z2-9]{8}$/.test(code)) throw new Error(`no short link for ${ref}`);
+  return `${WEB_URL}/r/${code}`;
+}
+
+test("390: a request link opened while signed in as a tenant → owner login with the reason → the request", async ({
+  browser,
+}) => {
+  const ref = await requestToBook(browser);
+  for (const link of [messageLink(ref, "accept"), shortLink(ref)]) {
+    // Signed in as a tenant (not the owner): owner login, keeping the link, and the line saying who should log in.
+    const page = await phonePage(browser);
+    clearRateLimits();
+    await loginWithOtp(page, WEB_URL, randomPhone(), { name: `Qt${Date.now() % 100000} E2E` });
+    await expect(page).not.toHaveURL(/\/login/);
+    await page.goto(link);
+    await expect(page).toHaveURL(/\/owner\/login\?next=.*&as=owner/);
+    expect(new URL(page.url()).searchParams.get("next")).toBe(
+      new URL(link).pathname + new URL(link).search,
+    );
+    await expect(page.getByTestId("login-as-owner")).toHaveText(en("login.asOwnerForRequest"));
+    expect(booking(ref)).toEqual({ status: "requested", holds: 0 });
+
+    // The owner logs in here: back at that request with the Accept sheet open; still nothing accepted.
+    clearRateLimits();
+    await loginWithOtp(page, WEB_URL, SEED_OWNER_PHONE, { keepUrl: true });
+    await expect(page).toHaveURL(/\/owner\/requests\?booking=/);
+    await expect(page.getByTestId("request-focus")).toContainText(ref);
+    await expect(page.getByRole("dialog", { name: en("accept.title") })).toBeVisible();
+    expect(booking(ref)).toEqual({ status: "requested", holds: 0 });
+  }
+});

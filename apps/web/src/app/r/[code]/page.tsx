@@ -23,7 +23,8 @@ export default async function RequestLinkPage({ params }: { params: Promise<{ co
     ? await resolveRequestLink({ client, path: { code } })
     : { data: undefined, error: { code: "forbidden" }, response: undefined };
   if (data) {
-    const reply = data.reply ? `&reply=${data.reply}` : "";
+    // The SMS / push says "Accept or decline": open the Accept sheet (Cancel closes it; Decline is on the card).
+    const reply = `&reply=${data.reply ?? "accept"}`;
     redirect(
       data.kind === "booking"
         ? `/owner/requests?booking=${data.request_id}${reply}`
