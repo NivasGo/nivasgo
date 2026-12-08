@@ -470,6 +470,31 @@ def owner_booking_request(booking_id: UUID, user: CurrentUser = Depends(require(
     return item
 
 
+class RequestLink(BaseModel):
+    kind: Literal["booking", "visit"]
+    request_id: UUID
+    reply: Literal["accept", "decline"] | None = Field(
+        None, description="Open the Accept sheet or the decline reasons (never acts); none for a plain open")
+
+
+@router.get("/owner/request-links/{code}", response_model=RequestLink)
+def resolve_request_link(code: str, user: CurrentUser = Depends(require("bookings.manage")),
+                         conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Where the short link in the owner's SMS or push (`/r/<code>`) leads: the request it was made for. Only for an
+    owner or warden of that request's operator (another operator or an unknown code: 404); a link older than 7 days
+    is 410 `request_link_expired`. Resolving reads; it never accepts, declines or changes anything."""
+    row = conn.execute(
+        """SELECT kind, booking_id, visit_id, expires_at < now() AS expired FROM request_link_codes
+           WHERE code = %s AND operator_id = ANY(%s)""", (code.upper(), list(user.operator_ids))).fetchone()
+    if not row:
+        raise ApiError(404, "request_not_found")
+    rid = row["booking_id"] or row["visit_id"]
+    if row["expired"]:
+        raise ApiError(410, "request_link_expired")
+    audit(conn, user.id, "requests.link_opened", row["kind"], str(rid))
+    return RequestLink(kind=row["kind"], request_id=rid)
+
+
 class CandidateBed(BaseModel):
     bed_id: UUID
     room_label: str

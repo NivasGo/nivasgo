@@ -124,6 +124,7 @@ ERROR_CODES: dict[str, str] = {
     "place_not_found": "The place could not be resolved (provider unavailable or unknown reference).",
     # visits & bookings
     "request_not_found": "No such visit or booking request (or not yours).",
+    "request_link_expired": "This link has expired.",
     "request_wrong_state": "The request is not in a state that allows this.",
     "request_already_open": "You already have an open request of this kind for this PG.",
     "too_many_open_requests": "You can have at most 5 open requests; cancel one first.",

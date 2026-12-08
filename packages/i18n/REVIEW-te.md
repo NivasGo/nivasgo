@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2945 to review
+## UI strings (packages/i18n/src/te.ts): 2948 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -975,6 +975,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `decline.visit_first` | Please schedule a visit before booking | బుక్ చేయడానికి ముందు సందర్శన షెడ్యూల్ చేయండి | |
 | `decline.reasonLabel` | Reason (shown to the tenant) | కారణం (అద్దెదారుకు కనిపిస్తుంది) | |
 | `owner.decline` | Decline | తిరస్కరించండి | |
+| `owner.linkExpiredTitle` | This link has expired | ఈ లింక్ గడువు ముగిసింది | |
+| `owner.linkExpiredBody` | Links in messages work for 7 days. The request itself is still in Requests, if it is still open. | సందేశాల్లోని లింకులు 7 రోజులు పని చేస్తాయి. అభ్యర్థన ఇంకా తెరిచి ఉంటే, అది అభ్యర్థనల్లో ఉంటుంది. | |
+| `error.request_link_expired` | This link has expired. | ఈ లింక్ గడువు ముగిసింది. | |
 | `owner.replyClosed` | This request is already answered or has expired. | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 | `owner.acceptHold` | Accept & hold {bed} | అంగీకరించి {bed} ఉంచండి | |
 | `owner.confirmVisit` | Confirm visit | సందర్శన నిర్ధారించండి | |
@@ -2973,7 +2976,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_open_decline` | కారణం ఎంచుకుని తిరస్కరించడానికి NivasGoలో తెరవండి: {link} | |
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 109 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 110 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -3004,6 +3007,7 @@ template approved by Meta. Settle the wording here before registering them.
 | `VISIT_DECLINED_TE` | NivasGo: {property} మీ సందర్శనను స్వీకరించలేకపోయారు. కారణం: {reason}. వివరాలు: {link} | |
 | `VISIT_EXPIRED_TE` | NivasGo: {property} సమయానికి స్పందించనందున మీ సందర్శన అభ్యర్థన గడువు ముగిసింది. వివరాలు: {link} | |
 | `BOOKING_REQUESTED_TE` | NivasGo: {property}లో బుక్ చేయడానికి {name} అభ్యర్థన పంపారు: {room}, చేరిక {move_in}. NivasGoలో అంగీకరించండి లేదా తిరస్కరించండి. | |
+| `BOOKING_REQUESTED_SMS_TE` | NivasGo: {property}లో బుక్ చేయడానికి {name} అభ్యర్థన పంపారు: {room}, చేరిక {move_in}. అంగీకరించండి లేదా తిరస్కరించండి: {link} | |
 | `QUICK_REPLY_ACCEPT_TE` | అంగీకరించండి | |
 | `QUICK_REPLY_DECLINE_TE` | తిరస్కరించండి | |
 | `BOOKING_ACCEPTED_TE` | NivasGo: {property} మీ అభ్యర్థనను అంగీకరించి బెడ్ ఉంచారు. నిర్ధారించడానికి {pay_by} లోపు {amount} బుకింగ్ మొత్తం చెల్లించండి. వివరాలు: {link} | |

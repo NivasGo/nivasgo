@@ -1085,6 +1085,10 @@ export const en = {
   "decline.visit_first": "Please schedule a visit before booking",
   "decline.reasonLabel": "Reason (shown to the tenant)",
   "owner.decline": "Decline",
+  "owner.linkExpiredTitle": "This link has expired",
+  "owner.linkExpiredBody":
+    "Links in messages work for 7 days. The request itself is still in Requests, if it is still open.",
+  "error.request_link_expired": "This link has expired.",
   "owner.replyClosed": "This request is already answered or has expired.",
   "owner.acceptHold": "Accept & hold {bed}",
   "owner.confirmVisit": "Confirm visit",

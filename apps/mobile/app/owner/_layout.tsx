@@ -1,7 +1,8 @@
-import { Redirect, Tabs } from "expo-router";
+import { Redirect, Tabs, useGlobalSearchParams, usePathname } from "expo-router";
 import { View } from "react-native";
 import { VerifyAuthenticator } from "@/Authenticator";
 import { Icon, type IconName } from "@/Icon";
+import { loginHrefFor } from "@/links";
 import { useLocale } from "@/locale";
 import { OwnerProvider, canSeeResidents, useOwner } from "@/owner";
 import { Screen } from "@/screen";
@@ -139,6 +140,7 @@ function OwnerTabs() {
       <Tabs.Screen name="bills" options={hidden} />
       <Tabs.Screen name="expense" options={hidden} />
       <Tabs.Screen name="claims" options={hidden} />
+      <Tabs.Screen name="link" options={hidden} />
     </Tabs>
   );
 }
@@ -146,6 +148,22 @@ function OwnerTabs() {
 export default function OwnerLayout() {
   const { user, ready } = useSession();
   const { tr } = useLocale();
+  const path = usePathname();
+  const query = useGlobalSearchParams<{ booking?: string; reply?: string; code?: string }>();
+  // Logged out (a link from a message or a push): log in, then come back to this screen with its sheet open.
+  if (ready && !user) {
+    return (
+      <Redirect
+        href={
+          loginHrefFor(path, {
+            booking: query.booking,
+            reply: query.reply,
+            code: query.code,
+          }) as never
+        }
+      />
+    );
+  }
   if (ready && !user?.grants.some((g) => ["owner", "warden", "staff"].includes(g.role))) {
     return <Redirect href="/account" />;
   }

@@ -4,6 +4,7 @@ import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { OwnerRequestCard } from "@/components/OwnerRequestCard";
+import { RememberProperty } from "@/components/owner/RememberProperty";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { PageHeader, EmptyState, btn } from "@/components/owner/ui";
 import { getLocale } from "@/lib/locale";
@@ -36,12 +37,6 @@ export default async function OwnerRequestsPage({
   );
   const state = s === "all" ? "all" : "open";
   const client = ctx.canManage ? await sessionClient(WEB_SESSION) : undefined;
-  const { data, error } = client
-    ? await ownerRequests({
-        client,
-        query: { state, cursor, limit: 20, property_id: ctx.property?.id },
-      })
-    : { data: undefined, error: { code: "forbidden" } };
   const focus: { item?: OwnerRequest; code?: string } | undefined =
     focusId && client
       ? await ownerBookingRequest({ client, path: { booking_id: focusId } }).then((x) =>
@@ -50,13 +45,28 @@ export default async function OwnerRequestsPage({
             : { code: (x.error as { code?: string } | undefined)?.code ?? "generic" },
         )
       : undefined;
+  // A request opened from a message belongs to its own property: switch the console to it (the header, the list),
+  // and remember it like the switcher does. Only among this user's properties (the booking read already 404s others).
+  const focusProperty = focus?.item
+    ? ctx.properties.find((p) => p.id === focus.item?.property_id)
+    : undefined;
+  const switched =
+    focusProperty && focusProperty.id !== ctx.property?.id ? focusProperty : undefined;
+  const shell = switched ? { ...ctx, property: switched } : ctx;
+  const { data, error } = client
+    ? await ownerRequests({
+        client,
+        query: { state, cursor, limit: 20, property_id: shell.property?.id },
+      })
+    : { data: undefined, error: { code: "forbidden" } };
   const items = (data?.items ?? []).filter(
     (i) => !(focus?.item && i.kind === "booking" && i.id === focus.item.id),
   );
 
   return (
-    <OwnerShell ctx={ctx} locale={locale} active="requests">
-      <PageHeader title={t(locale, "owner.requestsTitle")} sub={ctx.property?.name} />
+    <OwnerShell ctx={shell} locale={locale} active="requests">
+      {switched && <RememberProperty id={switched.id} />}
+      <PageHeader title={t(locale, "owner.requestsTitle")} sub={shell.property?.name} />
       <nav aria-label={t(locale, "owner.requestsTitle")} className="flex gap-2">
         {(["open", "all"] as const).map((x) => (
           <Link

@@ -101,6 +101,8 @@ SELF_SERVICE = {
 UNSCOPED_OK: dict[tuple[str, str], str] = {
     (OPERATOR, "landmark_id"): "a public station or landmark, not operator data; the transit row is looked up "
                                "together with property_id, which is scoped",
+    (OPERATOR, "code"): "a short link code is not an id: it is looked up together with the caller's operator ids "
+                        "(WHERE operator_id = ANY(...)), so another operator's code is a 404 (test_bookings.py)",
 }
 
 NO_ID_REASON = {
