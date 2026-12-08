@@ -1,0 +1,90 @@
+name: Deploy PROD
+
+# A tag v* deploys the images main already built for that commit to PROD (docs/adr/0033): no rebuild.
+#   1. release-tag (qa environment, QA role): checks the four images of the tag's commit exist in ECR and adds the
+#      v* tag to them, so ECR's keep-last-20 rule never expires what PROD runs. This step uses the QA role on
+#      purpose: tagging needs ecr:PutImage, which cannot be limited to v* tags, and the PROD role stays read-only.
+#   2. deploy (prod environment: waits for the required reviewer, Srini): checks the images again with the PROD
+#      role, deploys with SSM (`nivasgo-deploy <sha>`) and smoke-checks /api/health.
+# Until AWS exists (AWS_ROLE_ARN unset on the environment) each job skips with a notice and stays green.
+
+on:
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  release-tag:
+    name: Images exist; add the release tag (QA role)
+    runs-on: ubuntu-latest
+    environment: qa
+    timeout-minutes: 10
+    steps:
+      - name: AWS configured?
+        id: aws
+        env:
+          ROLE: ${{ vars.AWS_ROLE_ARN }}
+        run: |
+          if [ -z "$ROLE" ]; then
+            echo "::notice::AWS_ROLE_ARN is not set on the qa environment: skipping (no AWS yet)"
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.aws.outputs.enabled == 'true'
+      - uses: aws-actions/configure-aws-credentials@v6.3.2
+        if: steps.aws.outputs.enabled == 'true'
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: release-tag-${{ github.run_id }}
+      - name: Tag the images of ${{ github.sha }} as ${{ github.ref_name }}
+        if: steps.aws.outputs.enabled == 'true'
+        run: |
+          bash scripts/ci/ecr-image-check.sh "$GITHUB_SHA"
+          bash scripts/ci/ecr-release-tag.sh "$GITHUB_SHA" "$GITHUB_REF_NAME"
+
+  deploy:
+    name: Deploy to PROD (SSM) and smoke
+    needs: release-tag
+    runs-on: ubuntu-latest
+    environment:
+      name: prod
+      url: https://${{ vars.SITE_DOMAIN || 'nivasgo.com' }}
+    timeout-minutes: 50
+    env:
+      SITE_DOMAIN: ${{ vars.SITE_DOMAIN || 'nivasgo.com' }}
+    steps:
+      - name: AWS configured?
+        id: aws
+        env:
+          ROLE: ${{ vars.AWS_ROLE_ARN }}
+        run: |
+          if [ -z "$ROLE" ]; then
+            echo "::notice::AWS_ROLE_ARN is not set on the prod environment: skipping (no AWS yet)"
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.aws.outputs.enabled == 'true'
+      - uses: aws-actions/configure-aws-credentials@v6.3.2
+        if: steps.aws.outputs.enabled == 'true'
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: deploy-prod-${{ github.run_id }}
+      - name: Images of ${{ github.sha }} exist
+        if: steps.aws.outputs.enabled == 'true'
+        run: bash scripts/ci/ecr-image-check.sh "$GITHUB_SHA"
+      - name: Deploy ${{ github.ref_name }} (${{ github.sha }}) and smoke /api/health
+        if: steps.aws.outputs.enabled == 'true'
+        run: bash scripts/ci/ssm-deploy.sh prod "$GITHUB_SHA" "$SITE_DOMAIN"

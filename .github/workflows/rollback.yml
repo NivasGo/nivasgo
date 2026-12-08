@@ -1,0 +1,69 @@
+name: Rollback
+
+# One click: redeploy an earlier release to QA or PROD (docs/adr/0033). Runs `nivasgo-deploy <sha>` on the box,
+# which pulls that commit's images and deploy scripts from ECR. Migrations are additive, so an older release runs on
+# the newer schema. PROD waits for the prod environment's required reviewer, as a normal deploy does.
+
+on:
+  workflow_dispatch:
+    inputs:
+      env:
+        description: Environment
+        type: choice
+        options: [qa, prod]
+        required: true
+      sha:
+        description: Full commit SHA of the release to redeploy (its images must be in ECR)
+        type: string
+        required: true
+
+# Shares the deploy workflows' groups: a rollback never overlaps a deploy of the same environment.
+concurrency:
+  group: deploy-${{ inputs.env }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  rollback:
+    name: Redeploy ${{ inputs.sha }} to ${{ inputs.env }}
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ inputs.env }}
+      url: https://${{ vars.SITE_DOMAIN || (inputs.env == 'prod' && 'nivasgo.com' || 'qa.nivasgo.com') }}
+    timeout-minutes: 50
+    env:
+      SITE_DOMAIN: ${{ vars.SITE_DOMAIN || (inputs.env == 'prod' && 'nivasgo.com' || 'qa.nivasgo.com') }}
+      TARGET_ENV: ${{ inputs.env }}
+      TARGET_SHA: ${{ inputs.sha }}
+    steps:
+      - name: Inputs
+        run: |
+          [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::sha must be a full 40-character commit SHA"; exit 1; }
+      - name: AWS configured?
+        id: aws
+        env:
+          ROLE: ${{ vars.AWS_ROLE_ARN }}
+        run: |
+          if [ -z "$ROLE" ]; then
+            echo "::notice::AWS_ROLE_ARN is not set on the $TARGET_ENV environment: skipping (no AWS yet)"
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.aws.outputs.enabled == 'true'
+      - uses: aws-actions/configure-aws-credentials@v6.3.2
+        if: steps.aws.outputs.enabled == 'true'
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: rollback-${{ inputs.env }}-${{ github.run_id }}
+      - name: Images of the release exist
+        if: steps.aws.outputs.enabled == 'true'
+        run: bash scripts/ci/ecr-image-check.sh "$TARGET_SHA"
+      - name: Redeploy and smoke /api/health
+        if: steps.aws.outputs.enabled == 'true'
+        run: bash scripts/ci/ssm-deploy.sh "$TARGET_ENV" "$TARGET_SHA" "$SITE_DOMAIN"
