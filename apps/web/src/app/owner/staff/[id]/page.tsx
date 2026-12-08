@@ -63,7 +63,7 @@ export default async function StaffMemberPage({
   return (
     <OwnerShell ctx={ctx} locale={locale} active="staff">
       <Link href="/owner/staff" className="inline-flex min-h-11 items-center text-small">
-        ← {t(locale, "staff.title")}
+        ← {t(locale, "oc.nav.staffLogins")}
       </Link>
       <PageHeader
         title={m.name}
