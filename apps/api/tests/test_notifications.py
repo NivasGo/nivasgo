@@ -278,13 +278,13 @@ def test_allowlist_mode_sends_only_to_allowlisted_recipients_and_logs_the_rest(c
                 "email_ses": AllowlistAdapter(mail, s.notify_allowlist_emails, emails=True)}
     with caplog.at_level("INFO"):
         adapters["sms_dlt"].send(_msg("sms_dlt", "+91 90004 12345"))
-        skipped = adapters["sms_dlt"].send(_msg("sms_dlt", "+919876543210"))
+        skipped = adapters["sms_dlt"].send(_msg("sms_dlt", "+919000543210"))
         adapters["email_ses"].send(_msg("email_ses", "Tester@Example.com"))
         adapters["email_ses"].send(_msg("email_ses", "stranger@example.com"))
     assert len(sms.sent) == 1 and len(mail.sent) == 1
     assert skipped.startswith("allowlist-skipped-")
     text = caplog.text
-    assert "not on the allowlist" in text and "+919876543210" not in text and "stranger@example.com" not in text
+    assert "not on the allowlist" in text and "+919000543210" not in text and "stranger@example.com" not in text
 
 
 def test_allowlist_mode_is_ignored_outside_staging_and_wraps_every_channel_in_qa():
