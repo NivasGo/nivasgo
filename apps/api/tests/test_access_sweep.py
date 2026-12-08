@@ -61,6 +61,8 @@ PUBLIC = {
     "sitemap_data": "public URLs for the sitemap",
     "transparency_reports": "published authority-request statistics",
     "health": "liveness; no data",
+    "liveness": "liveness for the reverse proxy (/api/health); no data",
+    "readiness": "readiness for the reverse proxy (/api/ready): database and storage up or down; no data",
     # Pay links: the unguessable link token is the credential (resident pays without logging in).
     "get_pay_link": "pay-link token",
     "start_link_payment": "pay-link token",

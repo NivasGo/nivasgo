@@ -22,7 +22,8 @@ function isUrl(value: string | undefined, https: boolean): boolean {
 
 /** Problems that stop a server from starting; empty when the environment is fine. */
 export function envProblems(app: "web" | "admin", env: Env = process.env): string[] {
-  const appEnv = env.APP_ENV ?? "";
+  // Unset means a plain development server (next dev, tests); a wrong value is a typo that must not pass.
+  const appEnv = env.APP_ENV ?? "development";
   if (!APP_ENVS.includes(appEnv)) return [`APP_ENV must be one of ${APP_ENVS.join(", ")}`];
   const problems = [...originConfigProblems(env)];
   if (appEnv !== "staging" && appEnv !== "production") return problems;

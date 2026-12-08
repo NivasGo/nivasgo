@@ -3,15 +3,15 @@
 Everything one NivasGo server runs (docs/adr/0033). The same Compose stack runs on the QA and PROD EC2 boxes and,
 with `compose.local.yml`, on a developer machine. The runbook for Srini is `docs/deploy/README.md`.
 
-| File | What |
-| --- | --- |
-| `docker-compose.yml` | The stack: caddy, web, admin, api, worker, postgres (+ migrate, db-roles, db-setup, seed steps) |
-| `compose.local.yml` | Local defaults: MinIO, Mailpit, throwaway secrets, Caddy on `nivasgo.localhost` |
-| `compose.qa.yml`, `compose.prod.yml` | CloudWatch logs (awslogs), memory limits; QA: noindex; PROD: ClamAV, www redirect |
-| `Caddyfile`, `caddy/` | Routing, headers, TLS; per-environment extras |
-| `.env.example` | Every runtime variable, with a comment and which are secrets (one SSM parameter each) |
-| `postgres.Dockerfile` | Postgres 16 + PostGIS for amd64 and arm64 |
-| `Dockerfile` | The `nivasgo/deploy` image: this folder, pulled by the box to get a release's scripts |
+| File                                 | What                                                                                            |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `docker-compose.yml`                 | The stack: caddy, web, admin, api, worker, postgres (+ migrate, db-roles, db-setup, seed steps) |
+| `compose.local.yml`                  | Local defaults: MinIO, Mailpit, throwaway secrets, Caddy on `nivasgo.localhost`                 |
+| `compose.qa.yml`, `compose.prod.yml` | CloudWatch logs (awslogs), memory limits; QA: noindex; PROD: ClamAV, www redirect               |
+| `Caddyfile`, `caddy/`                | Routing, headers, TLS; per-environment extras                                                   |
+| `.env.example`                       | Every runtime variable, with a comment and which are secrets (one SSM parameter each)           |
+| `postgres.Dockerfile`                | Postgres 16 + PostGIS for amd64 and arm64                                                       |
+| `Dockerfile`                         | The `nivasgo/deploy` image: this folder, pulled by the box to get a release's scripts           |
 
 ## Run it locally
 

@@ -16,8 +16,8 @@ describe("web and admin environment", () => {
     expect(envProblems("web", good)).toEqual([]);
   });
 
-  it("refuses an unset or unknown APP_ENV", () => {
-    expect(envProblems("web", {})).toHaveLength(1);
+  it("refuses an unknown APP_ENV; unset is a development server", () => {
+    expect(envProblems("web", {})).toEqual([]);
     expect(envProblems("web", { APP_ENV: "prod" })).toHaveLength(1);
   });
 
