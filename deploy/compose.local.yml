@@ -63,6 +63,10 @@ services:
   postgres:
     environment:
       <<: [*db, *walg-local]
+    # WAL archiving starts during initdb: without the bucket, each segment retries against MinIO and slow runners
+    # miss the health-check window (CI "Deploy stack" on 2026-12-08).
+    depends_on:
+      minio-setup: { condition: service_completed_successfully }
 
   backup:
     environment:
