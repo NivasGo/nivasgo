@@ -380,6 +380,8 @@ export default async function ListingPage({ params }: P) {
         <Gallery
           photos={l.photos.map((p) => ({
             url: p.url,
+            thumb_url: p.thumb_url,
+            card_url: p.card_url,
             width: p.width,
             height: p.height,
             alt: photoAlt(p.label),

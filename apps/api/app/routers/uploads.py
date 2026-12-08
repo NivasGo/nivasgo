@@ -59,6 +59,10 @@ class Photo(BaseModel):
         description="Malware scan. Pending: no preview and no approval yet (shown as \"Scanning the file\").")
     url: str | None = Field(description="Approved: public CDN URL. Pending: presigned preview (5 min) for the "
                             "owner/moderator once the malware scan is clean. Rejected: null (file deleted).")
+    thumb_url: str | None = Field(default=None, description="Approved: 320 px wide copy; null when it does not exist "
+                                  "(use url)")
+    card_url: str | None = Field(default=None, description="Approved: 720 px wide copy; null when it does not exist "
+                                 "(use url)")
     created_at: datetime
 
 
@@ -96,13 +100,15 @@ SCAN = "coalesce(u.scan_status, 'clean') AS scan_status"
 def photo_out(p: dict, *, preview: bool) -> dict:
     from app import storage
 
-    url = uploads.public_photo_url(p)
+    urls = uploads.public_photo_urls(p)
+    url = urls["url"]
     scan = p.get("scan_status") or "pending"
     if url is None and preview and p["status"] == "pending" and p["storage_key"] and scan == "clean":
         url = storage.presign_get(p["storage_key"])
     return {**{k: p[k] for k in ("id", "property_id", "label", "status", "rejection_reason", "width", "height",
                                  "is_demo", "created_at")}, "scan_status": scan,
-            "purpose": str(p["purpose"]), "label": str(p["label"]), "status": str(p["status"]), "url": url}
+            "purpose": str(p["purpose"]), "label": str(p["label"]), "status": str(p["status"]), "url": url,
+            "thumb_url": urls["thumb_url"], "card_url": urls["card_url"]}
 
 
 @router.post("/uploads", status_code=201, response_model=UploadTicket)

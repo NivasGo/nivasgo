@@ -342,6 +342,38 @@ def test_every_photo_gets_thumb_card_and_full_widths_and_all_reach_the_cdn_when_
     assert not storage.exists(variant_key(key, "card"))
 
 
+@needs_s3
+def test_approved_photos_offer_thumb_and_card_urls_and_old_ones_fall_back_to_full(client, db, world, girls_pg):
+    h, pid = world["owner"]["h"], girls_pg["property"]["id"]
+    t = upload(client, h, jpeg_with_gps(3000, 2000), purpose="listing_photo", content_type="image/jpeg",
+               property_id=pid)
+    photo = client.post(f"/v1/uploads/{t['upload_id']}/complete", headers=h, json={}).json()["photo"]
+    assert photo["thumb_url"] is None and photo["card_url"] is None  # pending: nothing public
+    assert scan_now() == {"clean": 1, "quarantined": 0, "failed": 0}
+    approved = client.post(f"/v1/admin/photos/{photo['id']}/approve", headers=world["admin"]["h"]).json()
+    base = approved["url"].rsplit("/p/", 1)[0]
+    assert approved["thumb_url"] == f"{base}/p/{photo['id']}-thumb.webp"
+    assert approved["card_url"] == f"{base}/p/{photo['id']}-card.webp"
+    slug = db.execute("SELECT slug FROM properties WHERE id = %s", (pid,)).fetchone()[0]
+
+    def public_photos():
+        detail = client.get(f"/v1/public/listings/{slug}").json()
+        mine = [p for p in detail["photos"] if p["url"] == approved["url"]]
+        assert len(mine) == 1
+        return mine[0]
+
+    assert public_photos()["thumb_url"] == approved["thumb_url"]
+    assert public_photos()["card_url"] == approved["card_url"]
+    mine = client.get(f"/v1/properties/{pid}/photos", headers=h).json()
+    assert [p["thumb_url"] for p in mine if p["id"] == photo["id"]] == [approved["thumb_url"]]
+    # A photo approved before the resized copies existed has no flag: clients get null and use the full photo.
+    db.execute("UPDATE photos SET has_variants = false WHERE id = %s", (photo["id"],))
+    assert public_photos()["thumb_url"] is None and public_photos()["card_url"] is None
+    assert public_photos()["url"] == approved["url"]
+    # Public photo objects carry only urls, label and size: no ids, no owner or uploader.
+    assert set(public_photos()) == {"url", "thumb_url", "card_url", "label", "width", "height"}
+
+
 def test_variants_never_enlarge_a_small_photo():
     small = process_image(jpeg_with_gps(200, 100))
     assert {n: v.width for n, v in make_variants(small).items()} == {"thumb": 200, "card": 200}

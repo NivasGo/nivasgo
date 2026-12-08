@@ -248,7 +248,11 @@ function Detail({ locale, item, disputes }: { locale: Locale; item: Item; disput
         <div className="size-16 shrink-0 overflow-hidden rounded-control bg-surface-subtle">
           {item.listing.cover_photo_url && (
             // eslint-disable-next-line @next/next/no-img-element -- CDN WebP
-            <img src={item.listing.cover_photo_url} alt="" className="size-full object-cover" />
+            <img
+              src={item.listing.cover_photo_thumb_url ?? item.listing.cover_photo_url}
+              alt=""
+              className="size-full object-cover"
+            />
           )}
         </div>
         <div className="flex min-w-0 flex-1 flex-col">

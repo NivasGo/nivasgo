@@ -43292,7 +43292,32 @@
         "properties": {
           "url": {
             "type": "string",
-            "title": "Url"
+            "title": "Url",
+            "description": "The full photo (1600 px wide)"
+          },
+          "thumb_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumb Url",
+            "description": "320 px wide copy; null when it does not exist: use url"
+          },
+          "card_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Card Url",
+            "description": "720 px wide copy; null when it does not exist: use url"
           },
           "label": {
             "type": "string",
@@ -43317,6 +43342,8 @@
         "type": "object",
         "required": [
           "url",
+          "thumb_url",
+          "card_url",
           "label",
           "width",
           "height"
@@ -46386,7 +46413,32 @@
         "properties": {
           "url": {
             "type": "string",
-            "title": "Url"
+            "title": "Url",
+            "description": "The full photo (1600 px wide)"
+          },
+          "thumb_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumb Url",
+            "description": "320 px wide copy; null when it does not exist: use url"
+          },
+          "card_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Card Url",
+            "description": "720 px wide copy; null when it does not exist: use url"
           },
           "label": {
             "type": "string",
@@ -46411,6 +46463,8 @@
         "type": "object",
         "required": [
           "url",
+          "thumb_url",
+          "card_url",
           "label",
           "width",
           "height"
@@ -46452,6 +46506,17 @@
               }
             ],
             "title": "Cover Photo Url"
+          },
+          "cover_photo_thumb_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Photo Thumb Url"
           }
         },
         "type": "object",
@@ -50904,6 +50969,30 @@
             ],
             "title": "Url",
             "description": "Approved: public CDN URL. Pending: presigned preview (5 min) for the owner/moderator once the malware scan is clean. Rejected: null (file deleted)."
+          },
+          "thumb_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumb Url",
+            "description": "Approved: 320 px wide copy; null when it does not exist (use url)"
+          },
+          "card_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Card Url",
+            "description": "Approved: 720 px wide copy; null when it does not exist (use url)"
           },
           "created_at": {
             "type": "string",

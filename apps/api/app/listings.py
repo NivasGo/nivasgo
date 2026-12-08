@@ -22,7 +22,7 @@ import psycopg
 from app.config import settings
 from app.errors import ApiError
 from app.pagination import decode_cursor, make_page
-from app.uploads import public_photo_url
+from app.uploads import public_photo_urls
 
 IST = ZoneInfo("Asia/Kolkata")
 
@@ -280,7 +280,7 @@ def _with_photos(conn: psycopg.Connection, rows: list[dict]) -> list[dict]:
     ids = [r["id"] for r in rows]
     photos = conn.execute(
         """SELECT DISTINCT ON (property_id) property_id, media_key, label::text AS label, width, height, is_demo,
-                  count(*) OVER (PARTITION BY property_id) AS n
+                  has_variants, count(*) OVER (PARTITION BY property_id) AS n
            FROM photos
            WHERE property_id = ANY(%(ids)s) AND purpose = 'listing_photo' AND status = 'approved'
              AND (NOT is_demo OR NOT %(production)s)
@@ -291,8 +291,7 @@ def _with_photos(conn: psycopg.Connection, rows: list[dict]) -> list[dict]:
         _card_facts(r)
         p = by_id.get(r["id"])
         r["photo_count"] = p["n"] if p else 0
-        r["cover_photo"] = {"url": public_photo_url({"status": "approved", "media_key": p["media_key"],
-                                                     "is_demo": p["is_demo"]}),
+        r["cover_photo"] = {**public_photo_urls({"status": "approved", **p}),
                             "label": p["label"], "width": p["width"], "height": p["height"]} if p else None
     return rows
 
@@ -407,7 +406,7 @@ def listing_detail(conn: psycopg.Connection, slug: str) -> dict:
             r["next_available_on"] = None
 
     photos = conn.execute(
-        """SELECT media_key, label::text AS label, width, height, is_demo FROM photos
+        """SELECT media_key, label::text AS label, width, height, is_demo, has_variants FROM photos
            WHERE property_id = %(id)s AND purpose = 'listing_photo' AND status = 'approved'
              AND (NOT is_demo OR NOT %(production)s)
            ORDER BY sort_order, created_at""", {"id": p["id"], "production": settings.is_production}).fetchall()
@@ -459,8 +458,7 @@ def listing_detail(conn: psycopg.Connection, slug: str) -> dict:
         "rooms": rooms,
         "available_beds": sum(r["available_beds"] or 0 for r in rooms),
         "rent_from_paise": min((r["rent_paise"] for r in (available or rooms)), default=None),
-        "photos": [{"url": public_photo_url({"status": "approved", "media_key": ph["media_key"],
-                                             "is_demo": ph["is_demo"]}),
+        "photos": [{**public_photo_urls({"status": "approved", **ph}),
                     "label": ph["label"], "width": ph["width"], "height": ph["height"]} for ph in photos],
         "verification": {
             "checks": checks,
