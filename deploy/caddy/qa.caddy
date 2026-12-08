@@ -1,0 +1,6 @@
+# QA only (compose.qa.yml mounts this into the main site and the admin site): nothing here is indexed.
+header X-Robots-Tag "noindex, nofollow"
+handle /robots.txt {
+	header Content-Type "text/plain; charset=utf-8"
+	respond "User-agent: *\nDisallow: /\n" 200
+}

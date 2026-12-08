@@ -1,0 +1,68 @@
+# PROD box (t4g.medium, 4 GB RAM, ADR 0033): docker compose -f docker-compose.yml -f compose.prod.yml --env-file /opt/nivasgo/.env
+# Added to the shared file: logs to CloudWatch (group /nivasgo/prod/app, 180 days), the memory limits, ClamAV
+# (production refuses to start without it, ADR 0026) and the www -> apex redirect.
+# deploy.sh checks that APP_ENV in .env is "production" before it starts anything.
+
+x-logs: &logs
+  driver: awslogs
+  options:
+    awslogs-region: ap-south-2
+    awslogs-group: /nivasgo/prod/app
+    tag: "{{.Name}}"
+
+x-scanner: &scanner
+  MALWARE_SCANNER: clamav
+  CLAMAV_HOST: clamav
+
+services:
+  postgres:
+    logging: *logs
+    mem_limit: 1536m
+    command: ["postgres", "-c", "shared_buffers=384MB", "-c", "max_connections=60"]
+  migrate:
+    logging: *logs
+  db-roles:
+    logging: *logs
+  api:
+    logging: *logs
+    mem_limit: 768m
+    environment: *scanner
+    depends_on:
+      clamav: { condition: service_started } # clamd needs a minute to load its signatures; uploads wait for it
+  worker:
+    logging: *logs
+    mem_limit: 384m
+    environment: *scanner
+    depends_on:
+      clamav: { condition: service_started }
+  web:
+    logging: *logs
+    mem_limit: 512m
+  admin:
+    logging: *logs
+    mem_limit: 384m
+  caddy:
+    logging: *logs
+    mem_limit: 128m
+    volumes:
+      - ./caddy/prod-www.caddy:/etc/caddy/sites/www.caddy:ro
+  clamav:
+    image: clamav/clamav-debian:1.5.5 # multi-arch, runs on the arm64 box
+    restart: unless-stopped
+    networks: [box]
+    logging: *logs
+    mem_limit: 1280m
+    environment:
+      FRESHCLAM_CHECKS: "1" # signature updates per day
+    volumes:
+      - ./clamav/clamd.conf:/etc/clamav/clamd.conf:ro
+      - clamav_db:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 90s
+
+volumes:
+  clamav_db:

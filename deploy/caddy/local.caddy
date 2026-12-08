@@ -1,0 +1,5 @@
+# Local only (compose.local.yml): MinIO as browsers see it, so presigned URLs signed for s3.nivasgo.localhost
+# work from a page served over https. Caddy keeps the Host header, which the signature covers.
+s3.{$SITE_DOMAIN} {
+	reverse_proxy minio:9000
+}

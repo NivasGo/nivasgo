@@ -1,0 +1,4 @@
+# PROD only (compose.prod.yml mounts this as a whole extra site): www.nivasgo.com -> nivasgo.com, permanently.
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}

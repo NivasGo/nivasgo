@@ -100,3 +100,22 @@ describe("without Cloudflare", () => {
     expect(forwardFor("203.0.113.9")).toEqual({ "X-Forwarded-For": "203.0.113.9" });
   });
 });
+
+describe("ORIGIN_CHECK=off (no Cloudflare in front, docs/adr/0033)", () => {
+  const off = { ORIGIN_CHECK: "off", APP_ENV: "production", TRUSTED_PROXY_CIDRS: OURS };
+
+  it("needs no origin secret and lets every request through", () => {
+    expect(originAuthorized(h({}), { ...off, ORIGIN_SHARED_SECRET: SECRET })).toBe(true);
+    expect(originConfigProblems(off)).toEqual([]);
+  });
+
+  it("still insists on the proxy network, and reads the visitor from X-Forwarded-For", () => {
+    expect(originConfigProblems({ ORIGIN_CHECK: "off", APP_ENV: "production" })).toHaveLength(1);
+    expect(ipSource({ ...off, ORIGIN_SHARED_SECRET: SECRET })).toBe("forwarded");
+    expect(visitorIpFrom(h({ "x-forwarded-for": "203.0.113.9" }), off)).toBe("203.0.113.9");
+  });
+
+  it("anything but 'off' keeps the check on", () => {
+    expect(originConfigProblems({ APP_ENV: "production", ORIGIN_CHECK: "on" })).toHaveLength(1);
+  });
+});

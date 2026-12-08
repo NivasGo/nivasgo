@@ -1,3 +1,5 @@
+> **Superseded by [ADR 0033](../adr/0033-aws-ec2-compose-hosting.md):** one EC2 box per environment (about USD 45 a month); the cost table is in `docs/deploy/README.md`.
+
 # AWS cost estimate: staging box now, production at launch (ap-south-1)
 
 Prepared 2026-12-04 for ADR 0030, updated 2026-12-05 after Srini's review. Nothing has been created in any

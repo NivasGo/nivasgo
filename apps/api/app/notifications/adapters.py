@@ -108,7 +108,7 @@ class MailpitInboxAdapter:
     """SMS_ADAPTER / WHATSAPP_ADAPTER = "mailpit": every SMS or WhatsApp message becomes an e-mail in Mailpit
     ("SMS to +91XXXXXX1234: <text>"), so testers on staging can read their codes. Development and staging
     only: every other APP_ENV refuses to start with it (check_startup_settings), and the adapter refuses too.
-    On the staging box Mailpit is behind Cloudflare Access and basic auth (docs/runbooks/launch-plan.md).
+    Locally Mailpit receives these messages (deploy/compose.local.yml).
     Logs carry metadata only, as everywhere."""
 
     LABELS = {"sms": "SMS", "whatsapp": "WhatsApp"}

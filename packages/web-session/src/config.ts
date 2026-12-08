@@ -41,7 +41,7 @@ export function apiHeaders(
   extra: Record<string, string> = {},
   env: Record<string, string | undefined> = process.env,
 ): Record<string, string> {
-  const secret = env.ORIGIN_SHARED_SECRET;
+  const secret = env.ORIGIN_CHECK === "off" ? undefined : env.ORIGIN_SHARED_SECRET;
   return { ...(secret ? { "x-origin-auth": secret } : {}), ...extra };
 }
 

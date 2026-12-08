@@ -1,9 +1,9 @@
-// Runs once when the server starts. Production and staging refuse to start without the origin secret that
-// Cloudflare adds to every request (packages/web-session/src/visitor-ip.ts, docs/runbooks/go-live-config.md).
+// Runs once when the server starts: the environment is checked (packages/web-session/src/env.ts) and a server
+// that is misconfigured refuses to start. Variables: deploy/.env.example.
 export async function register(): Promise<void> {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
-  const { originConfigProblems } = await import("@nivasgo/web-session/visitor-ip");
-  const problems = originConfigProblems();
+  const { envProblems } = await import("@nivasgo/web-session/env");
+  const problems = envProblems("web");
   if (problems.length > 0) {
     console.error(`Refusing to start: ${problems.join("; ")}`);
     process.exit(1);

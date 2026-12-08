@@ -8,7 +8,7 @@ holds the grants and is re-applied after every `python -m app.migrate`.
 Staging and production databases belong to a dedicated migration login, `nivasgo_migrator` (`LOGIN
 CREATEROLE`, never superuser). Migrations, `db_login_roles.py` and the staging seed connect as it, through
 `MIGRATION_DATABASE_URL`. It has its own random password in Secrets Manager (the api secret's
-`MIGRATION_DATABASE_URL` key; `MIGRATOR_DB_PASSWORD` on the staging box).
+`MIGRATION_DATABASE_URL` key; `MIGRATOR_DB_PASSWORD` on the QA/PROD boxes).
 
 The RDS master user (`nivasgo_owner`) is used **once per new database**, by
 `python -m scripts.db_login_roles --setup` (the ECS **db-setup** task; `db-setup` in the box compose). As the
@@ -33,7 +33,7 @@ passwords from the login URLs (`API_DATABASE_URL`, `WORKER_DATABASE_URL`) and se
   `python -m scripts.db_login_roles` (`launch-plan.md`, rebuild script step 6). That task gets
   `API_DATABASE_URL` / `WORKER_DATABASE_URL` from the `DATABASE_URL` keys of the api and worker secrets
   (`nivasgo/<env>/api`, `nivasgo/<env>/worker`).
-- **Staging box:** the `db-roles` step of `infra/docker-compose.staging-box.yml` runs it after every migration.
+- **QA/PROD boxes:** the `db-roles` step of `deploy/docker-compose.yml` runs it after every migration.
 
 Generate each password as random hex (`openssl rand -hex 24`) and store only the full `postgresql://` URL in
 Secrets Manager, never in the repo. `nivasgo_report_login` (`REPORTING_DATABASE_URL` in the worker secret) is
