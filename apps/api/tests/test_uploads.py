@@ -349,7 +349,7 @@ def test_approved_photos_offer_thumb_and_card_urls_and_old_ones_fall_back_to_ful
                property_id=pid)
     photo = client.post(f"/v1/uploads/{t['upload_id']}/complete", headers=h, json={}).json()["photo"]
     assert photo["thumb_url"] is None and photo["card_url"] is None  # pending: nothing public
-    assert scan_now() == {"clean": 1, "quarantined": 0, "failed": 0}
+    assert scan_now() == {"clean": 1, "quarantined": 0, "failed": 0, "waiting": 0, "unavailable": 0}
     approved = client.post(f"/v1/admin/photos/{photo['id']}/approve", headers=world["admin"]["h"]).json()
     base = approved["url"].rsplit("/p/", 1)[0]
     assert approved["thumb_url"] == f"{base}/p/{photo['id']}-thumb.webp"
