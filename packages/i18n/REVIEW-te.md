@@ -2728,7 +2728,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `staff.phone` | Mobile number (optional) | మొబైల్ నంబర్ (ఐచ్ఛికం) | |
 | `staff.login` | App login | యాప్ లాగిన్ | |
 | `staff.login.none` | No login | లాగిన్ లేదు | |
-| `staff.login.help` | The warden or staff login (from Team) this person uses in the app. | ఈ వ్యక్తి యాప్‌లో వాడే వార్డెన్ లేదా సిబ్బంది లాగిన్ (బృందం నుండి). | |
+| `staff.login.help` | The warden or staff login (under Logins) this person uses in the app. | ఈ వ్యక్తి యాప్‌లో వాడే వార్డెన్ లేదా సిబ్బంది లాగిన్ (లాగిన్‌లు నుండి). | |
 | `staff.login.option` | {name} · {role} | {name} · {role} | |
 | `staff.phoneHelp` | Only you see it. | మీకు మాత్రమే కనిపిస్తుంది. | |
 | `staff.save` | Save | సేవ్ చేయండి | |
@@ -2802,7 +2802,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `claims.openReceipt` | Open receipt photo | రసీదు ఫోటో తెరవండి | |
 | `claims.receiptPrivate` | Private photo: opening it is logged. | ప్రైవేట్ ఫోటో: తెరిచినట్లు నమోదు అవుతుంది. | |
 | `error.staff_member_not_found` | That staff member wasn't found. | ఆ సిబ్బంది కనిపించలేదు. | |
-| `error.staff_login_invalid` | Choose a warden or staff login from Team, or No login. | బృందం నుండి వార్డెన్ లేదా సిబ్బంది లాగిన్ ఎంచుకోండి, లేదా లాగిన్ లేదు. | |
+| `error.staff_login_invalid` | Choose a warden or staff login from Logins, or No login. | లాగిన్‌లు నుండి వార్డెన్ లేదా సిబ్బంది లాగిన్ ఎంచుకోండి, లేదా లాగిన్ లేదు. | |
 | `error.staff_recovery_too_large` | That is more than the advance still to recover. | తిరిగి రావాల్సిన అడ్వాన్స్ కంటే ఇది ఎక్కువ. | |
 | `error.staff_salary_missing` | Set a monthly salary for this person (and keep them active) first. | ముందుగా ఈ వ్యక్తికి నెల జీతం పెట్టండి (మరియు యాక్టివ్‌గా ఉంచండి). | |
 | `error.expense_claim_not_found` | That expense claim wasn't found. | ఆ ఖర్చు క్లెయిమ్ కనిపించలేదు. | |
