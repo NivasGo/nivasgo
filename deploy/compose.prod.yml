@@ -18,7 +18,21 @@ services:
   postgres:
     logging: *logs
     mem_limit: 1536m
-    command: ["postgres", "-c", "shared_buffers=384MB", "-c", "max_connections=60"]
+    command: # the shared command, with this box's memory settings (repeat the archive settings: a command replaces it)
+      - postgres
+      - -c
+      - shared_buffers=384MB
+      - -c
+      - max_connections=60
+      # Continuous archiving to the backups bucket (WAL-G): with the nightly base backup this is point-in-time recovery.
+      - -c
+      - wal_level=replica
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=wal-g wal-push %p
+      - -c
+      - archive_timeout=300
   migrate:
     logging: *logs
   db-roles:
@@ -29,6 +43,9 @@ services:
     environment: *scanner
     depends_on:
       clamav: { condition: service_started } # clamd needs a minute to load its signatures; uploads wait for it
+  backup:
+    logging: *logs
+    mem_limit: 256m
   worker:
     logging: *logs
     mem_limit: 384m
