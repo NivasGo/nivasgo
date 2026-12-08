@@ -359,28 +359,72 @@ def test_rejecting_a_photo_deletes_its_master(client, db, world, girls_pg):
     assert row["master_key"] is None and row["storage_key"] is None
 
 
+def seed_master(db, property_id, uploader_id) -> tuple[str, str]:
+    """A listing photo with a master object in MinIO, uploaded by `uploader_id`. Returns (photo id, master key)."""
+    photo_id = db.execute(
+        """INSERT INTO photos (property_id, label, width, height, uploaded_by) VALUES (%s, 'room', 1600, 1200, %s)
+           RETURNING id""", (property_id, uploader_id)).fetchone()[0]
+    key = f"masters/{photo_id}.webp"
+    storage.put_bytes(key, webp(noise((40, 30))), "image/webp")
+    db.execute("UPDATE photos SET master_key = %s, master_width = 40, master_height = 30 WHERE id = %s",
+               (key, photo_id))
+    return str(photo_id), key
+
+
+def erase(db, user_id, admin_id) -> dict:
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as conn:
+        counts = privacy.erase_user(conn, user_id, admin_id)
+        conn.commit()
+    return counts
+
+
 @needs_s3
-def test_data_erasure_deletes_the_masters_the_person_uploaded_and_only_theirs(client, db, world, girls_pg):
+def test_erasing_an_owner_deletes_masters_their_own_and_their_wardens_on_the_property(client, db, world, girls_pg):
     pid = girls_pg["property"]["id"]
     mine = upload_listing_photo(client, world["owner"]["h"], pid)
-    colleague = make_user(db, "+919000200077", "Co-owner", [("owner", world["operator_id"])])
-    colleague_photo = upload_listing_photo(client, colleague["h"], pid)  # same property, another uploader
     scan_now()
     approve(client, world, mine["id"])
     client.patch(f"/v1/photos/{mine['id']}", headers=world["owner"]["h"], json={"edits": {"brightness": 15}})
     row = db_photo(db, mine["id"])
-    gone = [row["master_key"], row["pending_key"]]
+    warden_photo, warden_master = seed_master(db, pid, world["warden"]["id"])  # uploaded by the warden
+    gone = [row["master_key"], row["pending_key"], warden_master]
     assert all(storage.exists(k) for k in gone)
-    with psycopg.connect(TEST_DSN, row_factory=dict_row) as conn:
-        counts = privacy.erase_user(conn, world["owner"]["id"], world["admin"]["id"])
-        conn.commit()
-    assert counts["photo_masters"] == 1
+    db.execute("UPDATE role_grants SET revoked_at = now() WHERE user_id = %s", (world["owner"]["id"],))  # the flow
+    counts = erase(db, world["owner"]["id"], world["admin"]["id"])
+    assert counts["photo_masters"] == 2
     assert not any(storage.exists(k) for k in gone)
     after = db_photo(db, mine["id"])
     assert after["master_key"] is None and after["pending_key"] is None and after["status"] == "approved"
     assert storage.exists(after["storage_key"])  # the approved render is the property's listing, not the master
-    assert storage.exists(f"masters/{colleague_photo['id']}.webp")  # another person's master is untouched
-    assert db.execute("SELECT detail FROM audit_log WHERE action = 'user.erase'").fetchone()[0]["photo_masters"] == 1
+    assert db_photo(db, warden_photo)["master_key"] is None
+    assert db.execute("SELECT detail FROM audit_log WHERE action = 'user.erase'").fetchone()[0]["photo_masters"] == 2
+
+
+@needs_s3
+def test_erasing_an_owner_keeps_masters_while_a_co_owner_is_active(client, db, world, girls_pg):
+    pid = girls_pg["property"]["id"]
+    make_user(db, "+919000200077", "Co-owner", [("owner", world["operator_id"])])
+    _, warden_master = seed_master(db, pid, world["warden"]["id"])
+    _, own_master = seed_master(db, pid, world["owner"]["id"])
+    db.execute("UPDATE role_grants SET revoked_at = now() WHERE user_id = %s", (world["owner"]["id"],))
+    counts = erase(db, world["owner"]["id"], world["admin"]["id"])
+    assert counts["photo_masters"] == 1                 # only what the erased person uploaded themselves
+    assert storage.exists(warden_master)                # the co-owner still runs this operator
+    assert not storage.exists(own_master)
+
+
+@needs_s3
+def test_erasing_an_owner_leaves_other_operators_masters_alone(client, db, world, girls_pg):
+    other_pg = client.post("/v1/properties", headers=world["other_owner"]["h"], json={
+        "name": "Other Hostel", "gender_policy": "boys", "address": "Plot 1, Madhapur", "locality": "Madhapur",
+        "city": "Hyderabad", "food_included": False}).json()
+    _, theirs = seed_master(db, other_pg["id"], world["other_owner"]["id"])
+    _, their_warden = seed_master(db, other_pg["id"], world["warden"]["id"])  # same uploader id, other operator
+    _, mine = seed_master(db, girls_pg["property"]["id"], world["staff"]["id"])
+    db.execute("UPDATE role_grants SET revoked_at = now() WHERE user_id = %s", (world["owner"]["id"],))
+    counts = erase(db, world["owner"]["id"], world["admin"]["id"])
+    assert counts["photo_masters"] == 1 and not storage.exists(mine)
+    assert storage.exists(theirs) and storage.exists(their_warden)
 
 
 @needs_s3

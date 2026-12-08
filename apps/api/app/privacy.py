@@ -7,9 +7,9 @@ Erasure is checked and carried out by a platform admin:
 - Blocked while the person has an open visit/booking, an active operator/platform role, or a
   pending payment (they are told why).
 - Removes: name, phone, email, push tokens, preferences, sessions, OTP codes, shortlist, the text
-  and photos of their reviews, the private masters of listing photos they uploaded, the personal details
-  shared with owners on past bookings, notes on
-  visits, and the addresses/variables of messages sent to them.
+  and photos of their reviews, the private masters of listing photos they uploaded or that sit on the
+  properties of an operator they owned alone (a co-owner's masters stay), the personal details shared with
+  owners on past bookings, notes on visits, and the addresses/variables of messages sent to them.
 - Keeps, because the law requires it or other people rely on it: payment and invoice records
   (tax law), the audit log, and the PG's own resident register (police rules; the PG is
   responsible for it). The completion message says so.

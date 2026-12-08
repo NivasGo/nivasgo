@@ -192,10 +192,21 @@ def reject_pending(conn: psycopg.Connection, reviewer_id: UUID, photo: dict, rea
 # --- erasure ----------------------------------------------------------------------------------------
 def erase_masters(conn: psycopg.Connection, user_id: UUID) -> int:
     """Data erasure: deletes the private masters (and any render waiting for review) of the photos this person
-    uploaded. The approved public renders stay: they belong to the property's listing."""
+    uploaded, and of the photos on properties of every operator where they held an owner grant (revoked or not),
+    whoever uploaded them (wardens and staff often do), unless another person still holds an active owner grant
+    for that operator: a co-owner's masters stay. The approved public renders stay: they belong to the listing."""
     rows = conn.execute(
-        """SELECT id, master_key, pending_key FROM photos
-           WHERE uploaded_by = %s AND (master_key IS NOT NULL OR pending_key IS NOT NULL)""", (user_id,)).fetchall()
+        """SELECT ph.id, ph.master_key, ph.pending_key FROM photos ph
+           WHERE (ph.master_key IS NOT NULL OR ph.pending_key IS NOT NULL)
+             AND (ph.uploaded_by = %(u)s
+                  OR ph.property_id IN (
+                      SELECT p.id FROM properties p
+                      WHERE p.operator_id IN (SELECT operator_id FROM role_grants
+                                              WHERE user_id = %(u)s AND role = 'owner' AND operator_id IS NOT NULL)
+                        AND NOT EXISTS (SELECT 1 FROM role_grants g
+                                        WHERE g.operator_id = p.operator_id AND g.role = 'owner'
+                                          AND g.revoked_at IS NULL AND g.user_id <> %(u)s)))""",
+        {"u": user_id}).fetchall()
     for photo in rows:
         if photo["master_key"]:
             storage.delete(photo["master_key"])
