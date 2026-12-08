@@ -16,6 +16,7 @@ from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
 from app.notifications import notify
+from app.notifications.quick_reply import console_link
 from app.whatsapp.parser import parse_intent
 from app.whatsapp.replies import UNREGISTERED, fmt_rent, t
 
@@ -122,10 +123,13 @@ def handle_message(conn: psycopg.Connection, msg_id: str, phone: str, body: str)
 
 
 def handle_quick_reply(conn: psycopg.Connection, msg_id: str, phone: str, booking_id, action: str) -> None:
-    """Owner/warden tapped Accept or Decline on a booking request. The payload is HMAC-signed and the
-    sender must hold an owner/warden grant for that PG's operator; otherwise nothing happens."""
-    booking = conn.execute("SELECT b.*, p.operator_id FROM bookings b JOIN properties p ON p.id = b.property_id "
-                           "WHERE b.id = %s FOR UPDATE OF b", (booking_id,)).fetchone()
+    """Owner/warden tapped Accept or Decline on a booking request. The tap never changes the booking (Srini,
+    2026-12-08; app/notifications/quick_reply.py): the reply is a link to the console at that request with the
+    Accept sheet (which bed to hold) or the decline reasons open. Messages sent before then carry the same signed
+    payload, so their buttons now do the same. The payload is HMAC-signed and the sender must hold an owner/warden
+    grant for that property's operator; otherwise no link is sent."""
+    booking = conn.execute("SELECT b.id, b.status::text AS status, p.operator_id FROM bookings b "
+                           "JOIN properties p ON p.id = b.property_id WHERE b.id = %s", (booking_id,)).fetchone()
     user = booking and conn.execute(
         """SELECT u.id, u.language FROM users u JOIN role_grants g ON g.user_id = u.id AND g.revoked_at IS NULL
            WHERE u.phone = %s AND u.active AND g.role IN ('owner', 'warden') AND g.operator_id = %s LIMIT 1""",
@@ -139,25 +143,9 @@ def handle_quick_reply(conn: psycopg.Connection, msg_id: str, phone: str, bookin
     if booking["status"] != "requested":
         reply(conn, phone, t(lang, "booking_not_open"), lang, user["id"])
         return
-    if action == "decline":
-        reason = DECLINE_REASON[lang if lang in DECLINE_REASON else "en"]
-        requests.decline_booking(conn, user["id"], booking, reason)
-        audit(conn, user["id"], "booking.decline", "booking", str(booking_id), {"via": "whatsapp"})
-        reply(conn, phone, t(lang, "booking_declined", reason=reason), lang, user["id"])
-        return
-    try:
-        b = requests.accept_booking(conn, user["id"], booking, None)
-    except ApiError:
-        reply(conn, phone, t(lang, "booking_no_bed"), lang, user["id"])
-        return
-    audit(conn, user["id"], "booking.accept", "booking", str(booking_id), {"via": "whatsapp"})
-    bed = conn.execute("SELECT room_label, bed_label FROM bed_availability WHERE bed_id = %s",
-                       (b["bed_id"],)).fetchone()
-    reply(conn, phone, t(lang, "booking_accepted", room=bed["room_label"], bed=bed["bed_label"],
-                         hours=settings.booking_hold_hours), lang, user["id"])
-
-
-DECLINE_REASON = {"en": "The bed is not available for these dates", "te": "ఈ తేదీలకు బెడ్ అందుబాటులో లేదు"}
+    audit(conn, user["id"], "booking.quick_reply_link", "booking", str(booking_id),
+          {"via": "whatsapp", "action": action})
+    reply(conn, phone, t(lang, f"booking_open_{action}", link=console_link(booking_id, action)), lang, user["id"])
 
 
 def vacancy_reply(conn, user, lang: str) -> str:

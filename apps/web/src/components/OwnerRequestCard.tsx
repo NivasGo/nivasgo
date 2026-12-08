@@ -13,7 +13,7 @@ import {
   type MessageKey,
 } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { loadSlots, ownerAction } from "@/app/owner/requests/actions";
 import { Countdown } from "@/components/RequestActions";
 import { AcceptButton, bedName } from "@/components/owner/AcceptSheet";
@@ -28,11 +28,14 @@ export function OwnerRequestCard({
   locale,
   canMarkPaid,
   holdHours,
+  reply,
 }: {
   item: OwnerRequest;
   locale: Locale;
   canMarkPaid: boolean;
   holdHours: number;
+  /** Opened from Accept or Decline in the owner's message: open the Accept sheet or go to the decline reasons. */
+  reply?: "accept" | "decline";
 }) {
   const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
   const router = useRouter();
@@ -45,6 +48,17 @@ export function OwnerRequestCard({
   const [reference, setReference] = useState("");
   const isBooking = item.kind === "booking";
   const waiting = item.status === "requested" || item.status === "new_time_proposed";
+  const card = useRef<HTMLElement>(null);
+  const firstReason = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!reply) return;
+    card.current?.scrollIntoView({ block: "start" });
+    if (reply === "decline") firstReason.current?.focus();
+    // Once only: a later refresh (after Undo, say) must not open it again.
+    const url = new URL(window.location.href);
+    url.searchParams.delete("reply");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search);
+  }, [reply]);
 
   const run = (a: Parameters<typeof ownerAction>[0]) =>
     start(async () => {
@@ -86,8 +100,10 @@ export function OwnerRequestCard({
   const btn = "h-11 rounded-control px-4 font-semibold disabled:opacity-60";
   return (
     <article
+      ref={card}
       aria-labelledby={`${id}-h`}
-      className="flex flex-col gap-4 rounded-panel bg-surface-subtle p-4 sm:p-6"
+      data-testid={reply ? "request-focus" : undefined}
+      className={`flex flex-col gap-4 rounded-panel bg-surface-subtle p-4 sm:p-6 ${reply ? "ring-2 ring-ink" : ""}`}
     >
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex items-center gap-3">
@@ -178,9 +194,10 @@ export function OwnerRequestCard({
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 font-semibold">{tr("owner.declineWhy")}</legend>
           <div className="flex flex-wrap gap-2">
-            {DECLINE.map((k) => (
+            {DECLINE.map((k, i) => (
               <button
                 key={k}
+                ref={i === 0 ? firstReason : undefined}
                 type="button"
                 aria-pressed={reason === tr(k)}
                 onClick={() => setReason(tr(k))}
@@ -300,6 +317,7 @@ export function OwnerRequestCard({
           <AcceptButton
             locale={locale}
             holdHours={holdHours}
+            openOnMount={reply === "accept"}
             request={{
               id: item.id,
               firstName: item.tenant_first_name,

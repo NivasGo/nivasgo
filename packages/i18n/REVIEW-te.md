@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2919 to review
+## UI strings (packages/i18n/src/te.ts): 2920 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -975,6 +975,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `decline.visit_first` | Please schedule a visit before booking | బుక్ చేయడానికి ముందు సందర్శన షెడ్యూల్ చేయండి | |
 | `decline.reasonLabel` | Reason (shown to the tenant) | కారణం (అద్దెదారుకు కనిపిస్తుంది) | |
 | `owner.decline` | Decline | తిరస్కరించండి | |
+| `owner.replyClosed` | This request is already answered or has expired. | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 | `owner.acceptHold` | Accept & hold {bed} | అంగీకరించి {bed} ఉంచండి | |
 | `owner.confirmVisit` | Confirm visit | సందర్శన నిర్ధారించండి | |
 | `owner.suggestTime` | Suggest another time | వేరే సమయం సూచించండి | |
@@ -2929,7 +2930,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.undo_window_passed` | It's too late to undo this. Cancel the booking with a reason instead. | ఇప్పుడు వెనక్కి తీసుకోలేరు. బదులుగా కారణంతో బుకింగ్ రద్దు చేయండి. | |
 | `error.booking_payment_started` | Payment of the booking amount has started, so this can't be undone. | బుకింగ్ మొత్తం చెల్లింపు మొదలైంది, కాబట్టి దీన్ని వెనక్కి తీసుకోలేరు. | |
 
-## WhatsApp replies (apps/api/app/whatsapp/replies.py): 14 to review
+## WhatsApp replies (apps/api/app/whatsapp/replies.py): 13 to review
 
 | Key | Telugu draft | Corrected Telugu |
 |---|---|---|
@@ -2943,12 +2944,11 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `dues_none` | బకాయిలు ఏమీ లేవు. | |
 | `help` | ఈ పదాలు పంపండి:<br>• ఖాళీ – ఖాళీ బెడ్లు<br>• బకాయి – రావలసిన అద్దెలు<br>• అవును – ఖాళీలు నిర్ధారించడానికి | |
 | `staff_denied` | క్షమించండి, ఈ సమాచారం యజమాని లేదా వార్డెన్‌కు మాత్రమే. | |
-| `booking_accepted` | అంగీకరించారు. గది {room} బెడ్ {bed} {hours} గంటలు ఉంచబడింది; బుకింగ్ మొత్తం చెల్లించమని అడిగాము. | |
-| `booking_declined` | తిరస్కరించారు. కారణం పంపాము: {reason}. | |
+| `booking_open_accept` | ఏ బెడ్ ఉంచాలో ఎంచుకుని అంగీకరించడానికి NivasGoలో తెరవండి: {link} | |
+| `booking_open_decline` | కారణం ఎంచుకుని తిరస్కరించడానికి NivasGoలో తెరవండి: {link} | |
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
-| `booking_no_bed` | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. NivasGo యాప్‌లో వేరే బెడ్ ఎంచుకోండి లేదా తిరస్కరించండి. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 107 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 109 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -2979,6 +2979,8 @@ template approved by Meta. Settle the wording here before registering them.
 | `VISIT_DECLINED_TE` | NivasGo: {property} మీ సందర్శనను స్వీకరించలేకపోయారు. కారణం: {reason}. వివరాలు: {link} | |
 | `VISIT_EXPIRED_TE` | NivasGo: {property} సమయానికి స్పందించనందున మీ సందర్శన అభ్యర్థన గడువు ముగిసింది. వివరాలు: {link} | |
 | `BOOKING_REQUESTED_TE` | NivasGo: {property}లో బుక్ చేయడానికి {name} అభ్యర్థన పంపారు: {room}, చేరిక {move_in}. NivasGoలో అంగీకరించండి లేదా తిరస్కరించండి. | |
+| `QUICK_REPLY_ACCEPT_TE` | అంగీకరించండి | |
+| `QUICK_REPLY_DECLINE_TE` | తిరస్కరించండి | |
 | `BOOKING_ACCEPTED_TE` | NivasGo: {property} మీ అభ్యర్థనను అంగీకరించి బెడ్ ఉంచారు. నిర్ధారించడానికి {pay_by} లోపు {amount} బుకింగ్ మొత్తం చెల్లించండి. వివరాలు: {link} | |
 | `BOOKING_DECLINED_TE` | NivasGo: {property} మీ బుకింగ్ అభ్యర్థనను తిరస్కరించారు. కారణం: {reason}. వివరాలు: {link} | |
 | `BOOKING_CONFIRMED_TE` | NivasGo: {property}లో మీ బుకింగ్ నిర్ధారించబడింది. చేరిక {move_in}. చిరునామా: {address}. ఫోన్: {phone}. వివరాలు: {link} | |

@@ -278,29 +278,108 @@ def tap(client, phone, payload, msg_id):
          "button": {"text": "Accept", "payload": payload}}]}}]}]})
 
 
-def test_whatsapp_quick_reply_accepts_and_declines(client, db, world, pg):
+def _state(db, booking_id):
+    row = db.execute("SELECT status::text, decline_reason FROM bookings WHERE id = %s", (booking_id,)).fetchone()
+    holds = db.execute("SELECT count(*) FROM bed_holds WHERE booking_id = %s", (booking_id,)).fetchone()[0]
+    return row[0], row[1], holds
+
+
+def _bot_replies(db, phone):
+    return [r[0]["text"] for r in db.execute(
+        "SELECT variables FROM notifications_outbox WHERE event_key = 'whatsapp.bot_reply' AND to_address = %s "
+        "ORDER BY id", (phone,))]
+
+
+def test_whatsapp_quick_reply_never_acts_and_links_to_the_console(client, db, world, pg):
+    """Srini, 2026-12-08: a tap on Accept or Decline (in a new message or one sent before) never changes the
+    booking; the reply is a link to the console at that request with the Accept sheet or the decline reasons open."""
     t = pg["tenant"]
     b = client.post("/v1/bookings", headers=t["h"], json=booking_body(pg)).json()
     requested = db.execute("SELECT variables FROM notifications_outbox WHERE event_key = 'booking.requested' "
                            "AND to_address = %s", (world["owner"]["phone"],)).fetchone()[0]
     assert requested["_accept"].startswith(f"bk:{b['id']}:accept:")
+    owner = world["owner"]["phone"]
 
-    # Forged signature and someone else's phone do nothing.
-    assert tap(client, world["owner"]["phone"], f"bk:{b['id']}:accept:0000000000000000", "w1").status_code == 200
+    # Forged signature and someone else's phone: nothing changes and no link is sent.
+    assert tap(client, owner, f"bk:{b['id']}:accept:0000000000000000", "w1").status_code == 200
     assert tap(client, world["other_owner"]["phone"], requested["_accept"], "w2").status_code == 200
-    assert db.execute("SELECT status FROM bookings WHERE id = %s", (b["id"],)).fetchone()[0] == "requested"
+    assert not any("/owner/requests" in x for x in _bot_replies(db, world["other_owner"]["phone"]))
 
-    assert tap(client, world["owner"]["phone"], requested["_accept"], "w3").status_code == 200
-    assert db.execute("SELECT status FROM bookings WHERE id = %s", (b["id"],)).fetchone()[0] == "accepted"
-    assert db.execute("SELECT count(*) FROM audit_log WHERE action = 'booking.accept'").fetchone()[0] == 1
-    tap(client, world["owner"]["phone"], requested["_accept"], "w3")  # webhook retry: idempotent
-    assert db.execute("SELECT count(*) FROM bed_holds").fetchone()[0] == 1
+    # The genuine Accept (the payload format of messages already delivered) and Decline: still requested, no hold.
+    assert tap(client, owner, requested["_accept"], "w3").status_code == 200
+    assert tap(client, owner, requested["_decline"], "w4").status_code == 200
+    tap(client, world["warden"]["phone"], rq.quick_reply_token(b["id"], "decline"), "w5")
+    assert _state(db, b["id"]) == ("requested", None, 0)
+    assert db.execute("SELECT count(*) FROM audit_log WHERE action IN ('booking.accept', 'booking.decline')"
+                      ).fetchone()[0] == 0
+    assert db.execute("SELECT count(*) FROM notifications_outbox WHERE event_key IN "
+                      "('booking.accepted', 'booking.declined')").fetchone()[0] == 0
 
-    t2 = make_user(db, "+919000300002", "Sneha Rao", [("tenant", None)])
-    b2 = client.post("/v1/bookings", headers=t2["h"], json=booking_body(pg)).json()
-    tap(client, world["warden"]["phone"], rq.quick_reply_token(b2["id"], "decline"), "w4")
-    row = db.execute("SELECT status, decline_reason FROM bookings WHERE id = %s", (b2["id"],)).fetchone()
-    assert row[0] == "declined" and len(row[1]) > 3
+    replies = _bot_replies(db, owner)
+    assert any(f"/owner/requests?booking={b['id']}&reply=accept" in x for x in replies), replies
+    assert any(f"/owner/requests?booking={b['id']}&reply=decline" in x for x in replies), replies
+    assert not any(b["ref"] in x for x in replies)  # a readable reference never opens anything
+    assert db.execute("SELECT count(*) FROM audit_log WHERE action = 'booking.quick_reply_link'").fetchone()[0] == 3
+
+    # Once answered in the console, a later tap says so (no link).
+    client.post(f"/v1/owner/bookings/{b['id']}/decline", headers=world["owner"]["h"], json={"reason": "Full now"})
+    tap(client, owner, requested["_accept"], "w6")
+    assert _bot_replies(db, owner)[-1] == "This request is already answered or has expired."
+    assert _state(db, b["id"])[0] == "declined"
+
+
+def test_owner_email_buttons_open_the_console(client, db, world, pg):
+    """The email's Accept and Decline are links to the console (the drain adds them); neither acts."""
+    from app.config import settings
+    from app.notifications.email_layout import build_email
+    from app.notifications.quick_reply import console_link, email_actions
+
+    db.execute("UPDATE users SET email = 'owner@example.com', email_verified_at = now() WHERE id = %s",
+               (world["owner"]["id"],))
+    b = client.post("/v1/bookings", headers=pg["tenant"]["h"], json=booking_body(pg)).json()
+    accept, decline = console_link(b["id"], "accept"), console_link(b["id"], "decline")
+    assert email_actions("en", [rq.quick_reply_token(b["id"], "accept"), rq.quick_reply_token(b["id"], "decline"),
+                                f"bk:{b['id']}:accept:0000000000000000"]) == [("Accept", accept), ("Decline", decline)]
+    assert email_actions("te", [rq.quick_reply_token(b["id"], "accept")])[0][0] == "అంగీకరించండి"
+
+    class Broken:
+        def send(self, msg):
+            raise RuntimeError("down")
+
+    class Capture:
+        def __init__(self):
+            self.sent = []
+
+        def send(self, msg):
+            self.sent.append(msg)
+            return "ok"
+
+    email = Capture()
+    db.execute("UPDATE notifications_outbox SET max_attempts = 1, not_before = now()")
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        for _ in range(3):
+            drain(c, {"sms_dlt": Broken(), "whatsapp": Broken(), "email_ses": email, "push_expo": Capture()})
+            c.commit()
+    owner_mail = [m for m in email.sent if m.event_key == "booking.requested" and m.to == "owner@example.com"]
+    assert owner_mail and owner_mail[0].actions == [("Accept", accept), ("Decline", decline)]
+
+    m = owner_mail[0]
+    built = build_email(settings, m.to, m.subject, m.text, m.language, actions=m.actions)
+    assert f"Accept: {accept}" in built.get_body(("plain",)).get_content()
+    assert f'href="{decline.replace("&", "&amp;")}"' in built.get_body(("html",)).get_content()
+    assert _state(db, b["id"]) == ("requested", None, 0)
+
+
+def test_owner_booking_request_reads_one_and_scopes(client, db, world, pg):
+    b = client.post("/v1/bookings", headers=pg["tenant"]["h"], json=booking_body(pg)).json()
+    r = client.get(f"/v1/owner/bookings/{b['id']}", headers=world["owner"]["h"])
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "requested" and r.json()["tenant_phone"] is None
+    assert client.get(f"/v1/owner/bookings/{b['id']}", headers=world["other_owner"]["h"]).status_code == 404
+    assert client.get(f"/v1/owner/bookings/{b['id']}", headers=world["staff"]["h"]).status_code == 403
+    assert db.execute("SELECT count(*) FROM audit_log WHERE action = 'requests.read' AND entity_id = %s",
+                      (b["id"],)).fetchone()[0] == 1
+    assert _state(db, b["id"]) == ("requested", None, 0)
 
 
 # --- templates, fallback, providers ----------------------------------------------------------------

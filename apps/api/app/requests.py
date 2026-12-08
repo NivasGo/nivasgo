@@ -1,5 +1,5 @@
-"""Visits and booking requests (Phase 4): the rules in one place, used by the HTTP routers, the
-WhatsApp quick replies and the expiry job.
+"""Visits and booking requests (Phase 4): the rules in one place, used by the HTTP routers and
+the expiry job.
 
 - Status changes are validated by the database (request_transitions + triggers); this module only
   chooses which change to make and records who made it (`SET LOCAL nivasgo.actor`).
@@ -8,8 +8,6 @@ WhatsApp quick replies and the expiry job.
   confirmed or a booking accepted; the owner sees the tenant's phone only then too.
 - Every transition notifies the other side through notify() (SMS -> WhatsApp -> email).
 """
-import hashlib
-import hmac
 import logging
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
@@ -20,6 +18,7 @@ import psycopg
 
 from app.config import settings
 from app.errors import ApiError
+from app.notifications.quick_reply import parse_quick_reply, quick_reply_token  # noqa: F401
 from app.notifications.service import notify
 
 log = logging.getLogger(__name__)
@@ -221,25 +220,7 @@ def first_name(name: str | None) -> str:
     return (name or "").strip().split(" ")[0][:40] or "-"
 
 
-# --- quick replies (WhatsApp buttons) ------------------------------------------------------------
-
-def quick_reply_token(booking_id: UUID, action: str) -> str:
-    """Payload for a WhatsApp button: unguessable (HMAC), so a forged tap does nothing."""
-    sig = hmac.new(settings.app_secret.encode(), f"bk:{booking_id}:{action}".encode(), hashlib.sha256).hexdigest()[:16]
-    return f"bk:{booking_id}:{action}:{sig}"
-
-
-def parse_quick_reply(payload: str) -> tuple[UUID, str] | None:
-    try:
-        kind, booking_id, action, sig = payload.split(":")
-        if kind != "bk" or action not in ("accept", "decline"):
-            return None
-        if not hmac.compare_digest(quick_reply_token(UUID(booking_id), action), payload):
-            return None
-        return UUID(booking_id), action
-    except ValueError:
-        return None
-
+# --- quick replies (WhatsApp buttons, email links): app/notifications/quick_reply.py ------------------
 
 # --- visits --------------------------------------------------------------------------------------
 

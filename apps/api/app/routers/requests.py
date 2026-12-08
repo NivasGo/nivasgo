@@ -459,6 +459,17 @@ def _owner_one(conn, user: CurrentUser, kind: str, rid: UUID) -> dict:
     return _owner_item(conn, row)
 
 
+@router.get("/owner/bookings/{booking_id}", response_model=OwnerRequest)
+def owner_booking_request(booking_id: UUID, user: CurrentUser = Depends(require("bookings.manage")),
+                          conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """One request to book, as in the inbox: where the Accept and Decline buttons of the owner's message land
+    (`/owner/requests?booking=<id>&reply=accept|decline`, app/notifications/quick_reply.py), whichever property is
+    selected and however old it is. Reading never changes it. Another operator's booking: 404."""
+    item = _owner_one(conn, user, "booking", booking_id)
+    audit(conn, user.id, "requests.read", "booking", str(booking_id))
+    return item
+
+
 class CandidateBed(BaseModel):
     bed_id: UUID
     room_label: str

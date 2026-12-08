@@ -24,6 +24,7 @@ from psycopg.types.json import Jsonb
 
 from app.notifications.adapters import Adapter, OutgoingMessage, PushTokenGone, mask_address
 from app.notifications.catalog import DEADLINE_EVENTS
+from app.notifications.quick_reply import email_actions
 
 log = logging.getLogger(__name__)
 IST = ZoneInfo("Asia/Kolkata")
@@ -174,7 +175,8 @@ def drain(conn: psycopg.Connection, adapters: Mapping[str, Adapter], batch: int 
             provider_template_id=r["provider_template_id"], kind=r["kind"],
             subject=render(r["subject"], r["variables"]) if r["subject"] else None,
             text=render(r["body"], r["variables"]), values=values, variables=dict(r["variables"]),
-            sensitive=r["sensitive"], buttons=buttons)
+            sensitive=r["sensitive"], buttons=buttons,
+            actions=email_actions(r["language"], buttons) if r["channel"] == "email_ses" and buttons else [])
         try:
             provider_id = adapters[r["channel"]].send(msg)
         except PushTokenGone:  # the app was removed from that phone: forget the token, no retry

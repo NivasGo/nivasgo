@@ -1037,6 +1037,7 @@ export const te: Record<MessageKey, string> = {
   "decline.visit_first": "బుక్ చేయడానికి ముందు సందర్శన షెడ్యూల్ చేయండి",
   "decline.reasonLabel": "కారణం (అద్దెదారుకు కనిపిస్తుంది)",
   "owner.decline": "తిరస్కరించండి",
+  "owner.replyClosed": "ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది.",
   "owner.acceptHold": "అంగీకరించి {bed} ఉంచండి",
   "owner.confirmVisit": "సందర్శన నిర్ధారించండి",
   "owner.suggestTime": "వేరే సమయం సూచించండి",

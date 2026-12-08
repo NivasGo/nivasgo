@@ -99,7 +99,10 @@ SMS DLT templates and WhatsApp templates for `visit.requested`, `visit.time_acce
 `booking.requested`, `booking.accepted`, `booking.declined`, `booking.confirmed`, `booking.cancelled`,
 `booking.expired`, `booking.hold_released` (28 SMS + 28 WhatsApp; ids via `NOTIFICATION_PROVIDER_IDS`).
 The WhatsApp `booking.requested` template needs **two quick-reply buttons** ("Accept", "Decline"):
-NivasGo sends a signed payload per button and the webhook acts on the tap (owner/warden only).
+NivasGo sends a signed payload per button; the webhook answers a tap with a link to the console at that request
+(Accept sheet or decline reasons open) and never accepts or declines by itself (owner/warden only; ADR 0017,
+2026-12-08). The template text and buttons are unchanged by that, so nothing needs re-registering; the reply is a
+session message inside the 24-hour window the tap opens.
 Until a template id is set, that channel fails and the message falls back to the next channel
 (SMS → WhatsApp → email); if every channel fails it is recorded as undeliverable.
 

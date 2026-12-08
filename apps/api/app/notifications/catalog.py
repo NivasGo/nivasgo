@@ -223,6 +223,14 @@ VISIT_EXPIRED_EN = "NivasGo: {property} did not reply to your visit request in t
 VISIT_EXPIRED_TE = "NivasGo: {property} సమయానికి స్పందించనందున మీ సందర్శన అభ్యర్థన గడువు ముగిసింది. వివరాలు: {link}"
 BOOKING_REQUESTED_EN = "NivasGo: {name} sent a request to book {property}: {room}, move-in {move_in}. Accept or decline in NivasGo."
 BOOKING_REQUESTED_TE = "NivasGo: {property}లో బుక్ చేయడానికి {name} అభ్యర్థన పంపారు: {room}, చేరిక {move_in}. NivasGoలో అంగీకరించండి లేదా తిరస్కరించండి."
+# The email's two buttons under BOOKING_REQUESTED (app/notifications/quick_reply.py): links that open the console at
+# the request, the Accept sheet or the decline reasons open. They never accept or decline by themselves.
+QUICK_REPLY_ACCEPT_EN = "Accept"
+QUICK_REPLY_ACCEPT_TE = "అంగీకరించండి"
+QUICK_REPLY_DECLINE_EN = "Decline"
+QUICK_REPLY_DECLINE_TE = "తిరస్కరించండి"
+QUICK_REPLY_LABELS = {"en": {"accept": QUICK_REPLY_ACCEPT_EN, "decline": QUICK_REPLY_DECLINE_EN},
+                      "te": {"accept": QUICK_REPLY_ACCEPT_TE, "decline": QUICK_REPLY_DECLINE_TE}}
 BOOKING_ACCEPTED_EN = "NivasGo: {property} accepted your request and is holding a bed. Pay the {amount} booking amount by {pay_by} to confirm. Details: {link}"
 BOOKING_ACCEPTED_TE = "NivasGo: {property} మీ అభ్యర్థనను అంగీకరించి బెడ్ ఉంచారు. నిర్ధారించడానికి {pay_by} లోపు {amount} బుకింగ్ మొత్తం చెల్లించండి. వివరాలు: {link}"
 BOOKING_DECLINED_EN = "NivasGo: {property} declined your request to book. Reason: {reason}. Details: {link}"
