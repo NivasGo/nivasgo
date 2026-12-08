@@ -50,8 +50,9 @@ module "env" {
   termination_protection = true
   alarm_email            = var.alarm_email
 
-  deploy_subjects = ["environment:prod"]
-  allow_ecr_push  = false
+  deploy_workflows      = ["deploy-prod.yml@refs/tags/v*", "rollback.yml@refs/tags/v*"]
+  allow_ecr_push        = false
+  allow_release_tagging = true
 
   ssm_parameters = var.ssm_parameters
   app_env        = "production"

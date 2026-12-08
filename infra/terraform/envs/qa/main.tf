@@ -50,8 +50,8 @@ module "env" {
   termination_protection = true
   alarm_email            = var.alarm_email
 
-  deploy_subjects = ["ref:refs/heads/main", "environment:qa"]
-  allow_ecr_push  = true
+  deploy_workflows = ["deploy-qa.yml@refs/heads/main", "rollback.yml@refs/heads/main"]
+  allow_ecr_push   = true
 
   ssm_parameters = var.ssm_parameters
   # QA runs the staging rules (ADR 0033, 0028): TOTP off, simulated payments, messages in log + allowlist mode.

@@ -94,10 +94,12 @@ module "monitoring" {
 }
 
 module "deploy_role" {
-  source            = "../deploy-role"
-  env               = var.env
-  oidc_provider_arn = data.aws_iam_openid_connect_provider.github.arn
-  github_repository = var.github_repository
-  allowed_subjects  = var.deploy_subjects
-  allow_ecr_push    = var.allow_ecr_push
+  source                = "../deploy-role"
+  env                   = var.env
+  oidc_provider_arn     = data.aws_iam_openid_connect_provider.github.arn
+  github_repository     = var.github_repository
+  github_environment    = var.env
+  allowed_workflows     = var.deploy_workflows
+  allow_ecr_push        = var.allow_ecr_push
+  allow_release_tagging = var.allow_release_tagging
 }

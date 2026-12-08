@@ -62,9 +62,14 @@ variable "github_repository" {
   default = "NivasGo/nivasgo"
 }
 
-variable "deploy_subjects" {
-  description = "GitHub OIDC subjects allowed to assume this environment's deploy role."
+variable "deploy_workflows" {
+  description = "Workflows (file@ref) allowed to assume this environment's deploy role (modules/deploy-role)."
   type        = list(string)
+}
+
+variable "allow_release_tagging" {
+  type    = bool
+  default = false
 }
 
 variable "allow_ecr_push" {
