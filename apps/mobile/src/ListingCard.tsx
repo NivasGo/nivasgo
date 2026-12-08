@@ -11,10 +11,11 @@ import {
   type MessageKey,
 } from "@nivasgo/i18n";
 import { router } from "expo-router";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Image, PixelRatio, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Icon, type IconName } from "@/Icon";
 import { acText, transitText, typeWho } from "@/listing-text";
 import { useLocale } from "@/locale";
+import { pickPhotoUrl } from "@/photo-core";
 import { color, tokens } from "@/theme";
 import { Txt } from "@/ui";
 
@@ -31,11 +32,12 @@ function ratingLine(locale: Locale, card: Pick<Card, "rating" | "review_count">)
 function Cover({ card, height }: { card: Card; height: number }) {
   const { locale } = useLocale();
   const photo = card.cover_photo;
+  const { width } = useWindowDimensions(); // a card photo is about as wide as the screen
   return (
     <View style={[s.photo, { height }]}>
       {photo ? (
         <Image
-          source={{ uri: photo.url }}
+          source={{ uri: pickPhotoUrl(photo, width, PixelRatio.get()) }}
           style={StyleSheet.absoluteFill}
           accessibilityLabel={t(locale, "listing.photoAlt", {
             label: t(locale, `photo.label.${photo.label}` as MessageKey),

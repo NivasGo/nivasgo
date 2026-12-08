@@ -2752,8 +2752,22 @@ export type ContactVerifyIn = {
 export type CoverPhoto = {
     /**
      * Url
+     *
+     * The full photo (1600 px wide)
      */
     url: string;
+    /**
+     * Thumb Url
+     *
+     * 320 px wide copy; null when it does not exist: use url
+     */
+    thumb_url: string | null;
+    /**
+     * Card Url
+     *
+     * 720 px wide copy; null when it does not exist: use url
+     */
+    card_url: string | null;
     /**
      * Label
      */
@@ -4322,8 +4336,22 @@ export type ListingEdit = {
 export type ListingPhoto = {
     /**
      * Url
+     *
+     * The full photo (1600 px wide)
      */
     url: string;
+    /**
+     * Thumb Url
+     *
+     * 320 px wide copy; null when it does not exist: use url
+     */
+    thumb_url: string | null;
+    /**
+     * Card Url
+     *
+     * 720 px wide copy; null when it does not exist: use url
+     */
+    card_url: string | null;
     /**
      * Label
      */
@@ -4362,6 +4390,10 @@ export type ListingRef = {
      * Cover Photo Url
      */
     cover_photo_url: string | null;
+    /**
+     * Cover Photo Thumb Url
+     */
+    cover_photo_thumb_url?: string | null;
 };
 
 /**
@@ -6783,6 +6815,18 @@ export type Photo = {
      * Approved: public CDN URL. Pending: presigned preview (5 min) for the owner/moderator once the malware scan is clean. Rejected: null (file deleted).
      */
     url: string | null;
+    /**
+     * Thumb Url
+     *
+     * Approved: 320 px wide copy; null when it does not exist (use url)
+     */
+    thumb_url?: string | null;
+    /**
+     * Card Url
+     *
+     * Approved: 720 px wide copy; null when it does not exist (use url)
+     */
+    card_url?: string | null;
     /**
      * Created At
      */

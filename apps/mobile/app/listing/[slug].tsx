@@ -22,6 +22,7 @@ import { useState, type ReactNode } from "react";
 import {
   FlatList,
   Image,
+  PixelRatio,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -32,6 +33,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { publicApi, useApi } from "@/data";
 import { Icon, type IconName } from "@/Icon";
 import { roomTypeText, transitText, typeWho } from "@/listing-text";
+import { pickPhotoUrl } from "@/photo-core";
 import { useLocale } from "@/locale";
 import { daysSince, firstOpenRoom, istDayKey, menuDays, roomKey, type DayKey } from "@/search-core";
 import { useSession } from "@/session";
@@ -342,7 +344,7 @@ function Carousel({ listing: l }: { listing: ListingDetail }) {
         onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
         renderItem={({ item }) => (
           <Image
-            source={{ uri: item.url }}
+            source={{ uri: pickPhotoUrl(item, width, PixelRatio.get()) }}
             style={{ width, height: 260, backgroundColor: color["surface-subtle"] }}
             accessibilityLabel={tr("listing.photoAlt", {
               label: tr(`photo.label.${item.label}` as MessageKey),

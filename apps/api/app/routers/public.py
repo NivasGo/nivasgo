@@ -222,7 +222,9 @@ def resolve_place(ref: str = Query(min_length=3, max_length=300, pattern=r"^[a-z
 # --- search ------------------------------------------------------------------------------------
 
 class CoverPhoto(BaseModel):
-    url: str
+    url: str = Field(description="The full photo (1600 px wide)")
+    thumb_url: str | None = Field(description="320 px wide copy; null when it does not exist: use url")
+    card_url: str | None = Field(description="720 px wide copy; null when it does not exist: use url")
     label: PhotoLabel
     width: int
     height: int
@@ -400,7 +402,9 @@ class RoomType(BaseModel):
 
 
 class ListingPhoto(BaseModel):
-    url: str
+    url: str = Field(description="The full photo (1600 px wide)")
+    thumb_url: str | None = Field(description="320 px wide copy; null when it does not exist: use url")
+    card_url: str | None = Field(description="720 px wide copy; null when it does not exist: use url")
     label: PhotoLabel
     width: int
     height: int

@@ -215,12 +215,16 @@ def approve_photo(conn: psycopg.Connection, reviewer: CurrentUser, photo_id: UUI
         raise ApiError(409, "file_scan_pending")
     media_key = f"p/{photo_id}.webp"
     storage.publish_to_media(photo["storage_key"], media_key)
+    has_variants = True
     for name in VARIANTS:  # photos from before the resized copies existed have none
         if storage.exists(variant_key(photo["storage_key"], name)):
             storage.publish_to_media(variant_key(photo["storage_key"], name), variant_key(media_key, name))
+        else:
+            has_variants = False
     row = conn.execute(
-        """UPDATE photos SET status = 'approved', media_key = %s, reviewed_by = %s, reviewed_at = now()
-           WHERE id = %s RETURNING *""", (media_key, reviewer.id, photo_id)).fetchone()
+        """UPDATE photos SET status = 'approved', media_key = %s, has_variants = %s, reviewed_by = %s,
+                             reviewed_at = now()
+           WHERE id = %s RETURNING *""", (media_key, has_variants, reviewer.id, photo_id)).fetchone()
     audit(conn, reviewer.id, "photo.approve", "photo", str(photo_id))
     return row
 
@@ -262,6 +266,16 @@ def public_photo_url(photo: dict, variant: str | None = None) -> str | None:
     if photo["is_demo"] and settings.is_production:
         return None
     return storage.media_url(variant_key(photo["media_key"], variant) if variant else photo["media_key"])
+
+
+def public_photo_urls(photo: dict) -> dict[str, str | None]:
+    """The full URL and the resized ones (thumb 320 px, card 720 px wide) of an approved photo. A resized URL is
+    None when that copy does not exist (photo approved before the copies were made): clients then use `url`."""
+    url = public_photo_url(photo)
+    sized = url is not None and bool(photo.get("has_variants"))
+    return {"url": url,
+            "thumb_url": public_photo_url(photo, "thumb") if sized else None,
+            "card_url": public_photo_url(photo, "card") if sized else None}
 
 
 # --- private files ----------------------------------------------------------------------------------
@@ -326,4 +340,4 @@ def attach_check(conn: psycopg.Connection, upload_id: UUID, purpose: str, proper
 
 
 __all__ = ["PURPOSES", "approve_photo", "attach_check", "complete_upload", "create_upload",
-           "public_photo_url", "read_private_file", "reject_photo"]
+           "public_photo_url", "public_photo_urls", "read_private_file", "reject_photo"]

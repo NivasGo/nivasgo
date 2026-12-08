@@ -2,7 +2,22 @@
 
 import { useRef } from "react";
 
-export type GalleryPhoto = { url: string; alt: string; width: number; height: number };
+import { photoSrcSet } from "@/lib/photo-sizes";
+
+export type GalleryPhoto = {
+  url: string;
+  thumb_url?: string | null;
+  card_url?: string | null;
+  alt: string;
+  width: number;
+  height: number;
+};
+
+// The big tile is the full width on phones and half the grid from tablets up; the small tiles a quarter of it;
+// the "all photos" dialog is one column up to 60rem.
+const BIG_SIZES = "(min-width: 640px) 50vw, 100vw";
+const TILE_SIZES = "(min-width: 640px) 25vw, 100vw";
+const DIALOG_SIZES = "(min-width: 960px) 56rem, 100vw";
 
 /** Listing photo grid (1 large + 4) with a dialog showing every photo. */
 export function Gallery({
@@ -44,7 +59,9 @@ export function Gallery({
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- CDN WebP from the photo pipeline */}
             <img
-              src={first.url}
+              src={first.card_url ?? first.url}
+              srcSet={photoSrcSet(first)}
+              sizes={BIG_SIZES}
               alt={first.alt}
               width={first.width}
               height={first.height}
@@ -59,7 +76,9 @@ export function Gallery({
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- CDN WebP from the photo pipeline */}
             <img
-              src={p.url}
+              src={p.thumb_url ?? p.card_url ?? p.url}
+              srcSet={photoSrcSet(p)}
+              sizes={TILE_SIZES}
               alt={p.alt}
               width={p.width}
               height={p.height}
@@ -96,7 +115,9 @@ export function Gallery({
             <li key={p.url}>
               {/* eslint-disable-next-line @next/next/no-img-element -- CDN WebP from the photo pipeline */}
               <img
-                src={p.url}
+                src={p.card_url ?? p.url}
+                srcSet={photoSrcSet(p)}
+                sizes={DIALOG_SIZES}
                 alt={p.alt}
                 width={p.width}
                 height={p.height}
