@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs INSIDE the postgres image for scripts/restore.sh --at: fetches the newest WAL-G base backup that finished
+# Runs INSIDE the postgres image for deploy/restore.sh --at: fetches the newest WAL-G base backup that finished
 # before $AT into $PGDATA and writes the recovery settings (replay the WAL up to $AT, then promote).
 # Needs WALG_S3_PREFIX (s3://<backups bucket>/walg), AT (a timestamp with a time zone) and PGDATA.
 set -euo pipefail

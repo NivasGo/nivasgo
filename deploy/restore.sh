@@ -2,8 +2,8 @@
 # Restore the NivasGo database from the backups bucket into a TARGET database (docs/adr/0033). Never into the
 # running production database by accident: the target is always given, and must be empty or --force.
 #
-#   scripts/restore.sh --latest --into postgresql://user:pass@host:5432/dbname
-#   scripts/restore.sh --at "2026-12-08 10:15:00+00" --into postgresql://...        # point in time (WAL-G)
+#   deploy/restore.sh --latest --into postgresql://user:pass@host:5432/dbname
+#   deploy/restore.sh --at "2026-12-08 10:15:00+00" --into postgresql://...        # point in time (WAL-G)
 #
 #   --latest   the newest nightly pg_dump (pgdump/daily/)
 #   --at TIME  point-in-time recovery: the latest WAL-G base backup before TIME, WAL replayed up to TIME in a
@@ -74,7 +74,7 @@ else
   name="nivasgo-pitr-$$"
   docker volume create "$name" >/dev/null
   trap 'docker rm -f "$name" >/dev/null 2>&1 || true; docker volume rm -f "$name" >/dev/null 2>&1 || true; rm -rf "$work"' EXIT
-  # 1. fetch the newest base backup older than TIME and write the recovery settings (scripts/restore-fetch-base.sh).
+  # 1. fetch the newest base backup older than TIME and write the recovery settings (deploy/restore-fetch-base.sh).
   here=$(cd "$(dirname "$0")" && (pwd -W 2>/dev/null || pwd))
   docker run --rm --network "$network" "${walg_env[@]}" -e "WALG_S3_PREFIX=s3://$bucket/walg" -e "AT=$at"     -e PGDATA=/var/lib/postgresql/data/pgdata -v "$name:/var/lib/postgresql/data"     -v "$here/restore-fetch-base.sh:/restore-fetch-base.sh:ro" --user root "$image" bash /restore-fetch-base.sh
   # 2. start it (no published port), wait until recovery is done, dump, restore into the target.

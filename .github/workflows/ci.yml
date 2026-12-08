@@ -320,7 +320,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: shellcheck (deploy, backup and restore scripts)
-        run: shellcheck deploy/*.sh deploy/backup/*.sh scripts/restore.sh scripts/restore-fetch-base.sh scripts/ci/deploy-stack.sh scripts/ci/ssm-deploy.sh scripts/ci/ecr-image-check.sh scripts/ci/ecr-release-tag.sh
+        run: shellcheck deploy/*.sh deploy/backup/*.sh scripts/ci/deploy-stack.sh scripts/ci/ssm-deploy.sh scripts/ci/ecr-image-check.sh scripts/ci/ecr-release-tag.sh
       - name: Build, start, health and routing through Caddy
         run: bash scripts/ci/deploy-stack.sh
       - name: Stack logs (metadata only; OTP codes and tokens are never logged)
