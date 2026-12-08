@@ -1,0 +1,2 @@
+# Copy to shared.tfvars (git-ignored) and fill in. Never commit the real file.
+budget_email = "billing@example.com"

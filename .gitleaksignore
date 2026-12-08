@@ -10,5 +10,5 @@ d8923c2308e80748683a69ac33f0bed49750b38c:apps/mobile/test/vault.test.ts:generic-
 9ed06d4f3bd49fff155e60a75bb678856c9c3acc:_handoff/api-v0.1/.env.example:generic-api-key:6
 # a fixed Idempotency-Key (a UUID, not a secret) in the money book offline-queue test
 1f3839f6132a595e3b867ff57835822edbd16f35:apps/api/tests/test_money_book.py:generic-api-key:313
-# SSM parameter TYPE "SecureString" next to the name GUPSHUP_PASSWORD in the Terraform variable map: no secret (branch setup/aws-terraform)
+# GUPSHUP_PASSWORD = "SecureString": an SSM parameter type in Terraform, not a password
 98fe5014a332d2a47bab4f7d2495cfb00e520b98:infra/terraform/modules/environment/variables.tf:hashicorp-tf-password:101

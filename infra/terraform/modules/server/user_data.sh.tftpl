@@ -1,0 +1,28 @@
+#!/bin/bash
+# NivasGo ${env}: first boot only (Terraform, infra/terraform/modules/server). Writes the instance settings, then
+# runs deploy/bootstrap.sh from the repo (embedded at apply time). Releases never come through user_data: they
+# arrive with `nivasgo-deploy <sha>` (installed by bootstrap.sh) over SSM send-command.
+set -euo pipefail
+
+install -d -o root -g root -m 0755 /etc/nivasgo /opt/nivasgo
+
+# Non-secret facts about this box. Secrets stay in SSM and reach /opt/nivasgo/.env through fetch-env.sh.
+cat > /etc/nivasgo/instance.env <<'SETTINGS'
+NIVASGO_ENV=${env}
+AWS_REGION=${region}
+AWS_DEFAULT_REGION=${region}
+SITE_DOMAIN=${site_domain}
+NIVASGO_SSM_PATH=${ssm_path}
+NIVASGO_ECR_REGISTRY=${ecr_registry}
+NIVASGO_LOG_GROUP=${log_group}
+NIVASGO_CLOUDWATCH_AGENT_CONFIG=${cloudwatch_agent_config}
+SETTINGS
+chmod 0644 /etc/nivasgo/instance.env
+
+echo '${bootstrap_b64}' | base64 -d > /opt/nivasgo/bootstrap.sh
+chmod 0700 /opt/nivasgo/bootstrap.sh
+
+set -a
+. /etc/nivasgo/instance.env
+set +a
+/opt/nivasgo/bootstrap.sh "${env}" 2>&1 | tee -a /var/log/nivasgo-bootstrap.log

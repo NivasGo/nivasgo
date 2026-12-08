@@ -1,0 +1,65 @@
+variable "region" {
+  description = "Region for every data-holding resource (ADR 0033: ap-south-2, Hyderabad)."
+  type        = string
+  default     = "ap-south-2"
+}
+
+variable "ses_region" {
+  description = "SES region; null = region. ap-south-1 is the fallback if SES in ap-south-2 is not enough."
+  type        = string
+  default     = null
+}
+
+variable "zone_name" {
+  description = "Route 53 zone created by envs/shared."
+  type        = string
+  default     = "nivasgo.com"
+}
+
+variable "instance_type" {
+  description = "Graviton type; scaling up is a change here plus a stop/start."
+  type        = string
+  default     = "t4g.small"
+}
+
+variable "root_volume_gb" {
+  type    = number
+  default = 20
+}
+
+variable "cpu_credits" {
+  description = "standard (throttle when credits run out) or unlimited (bill surplus credits)."
+  type        = string
+  default     = "standard"
+}
+
+variable "alarm_email" {
+  description = "Receives the CloudWatch alarms. Set in qa.tfvars (git-ignored); never committed."
+  type        = string
+}
+
+variable "ssm_parameters" {
+  description = "Override the runtime variable list (modules/environment default). null = the default list."
+  type        = map(string)
+  default     = null
+}
+
+variable "log_retention_days" {
+  description = "CloudWatch Logs retention for /nivasgo/qa/app."
+  type        = number
+  default     = 14
+}
+
+variable "ssm_settings" {
+  description = "QA's non-secret settings (String parameters with real values). Override in qa.tfvars."
+  type        = map(string)
+  default = {
+    SMS_ADAPTER              = "log"
+    WHATSAPP_ADAPTER         = "log"
+    PUSH_ADAPTER             = "log"
+    NOTIFY_ALLOWLIST_MODE    = "on"
+    PAYMENTS_PROVIDER        = "simulated"
+    ALLOW_SIMULATED_PAYMENTS = "true"
+    MAPS_PROVIDER            = "simulated"
+  }
+}

@@ -1,0 +1,37 @@
+variable "region" {
+  description = "Region of the ECR repositories (the same region as the boxes: ap-south-2)."
+  type        = string
+  default     = "ap-south-2"
+}
+
+variable "zone_name" {
+  type    = string
+  default = "nivasgo.com"
+}
+
+variable "ecr_repositories" {
+  description = "CONTRACT: nivasgo/api, nivasgo/web, nivasgo/admin, nivasgo/deploy."
+  type        = list(string)
+  default     = ["nivasgo/api", "nivasgo/web", "nivasgo/admin", "nivasgo/deploy"]
+
+  validation {
+    condition     = alltrue([for r in var.ecr_repositories : startswith(r, "nivasgo/")])
+    error_message = "Repositories live under nivasgo/ (the IAM policies are scoped to repository/nivasgo/*)."
+  }
+}
+
+variable "ecr_keep_images" {
+  type    = number
+  default = 20
+}
+
+variable "budget_limits_usd" {
+  description = "Monthly cost budgets (USD), each e-mailed at 100% actual and 100% forecast."
+  type        = list(number)
+  default     = [40, 60]
+}
+
+variable "budget_email" {
+  description = "Receives budget alerts. Set in shared.tfvars (git-ignored); never committed."
+  type        = string
+}

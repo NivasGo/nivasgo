@@ -1,0 +1,10 @@
+# Copy to prod.tfvars (git-ignored) and fill in. Never commit the real file.
+alarm_email = "alerts@example.com"
+
+# Optional overrides (defaults in variables.tf):
+# region         = "ap-south-2"
+# ses_region     = "ap-south-2"
+# instance_type  = "t4g.medium"
+#
+# Extra or overriding non-secret settings (String parameters with real values):
+# ssm_settings = { SUPPORT_PHONE = "+91..." }
