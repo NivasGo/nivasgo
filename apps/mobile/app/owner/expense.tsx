@@ -47,8 +47,8 @@ export default function SubmitExpense() {
         setError(null);
       } else setError((r?.error as { code?: string } | undefined)?.code ?? "network_error");
     });
-    withAuth((client) => listExpenseClaims({ client })).then((r) => {
-      if (r?.data) setMine(r.data.filter((c) => c.mine));
+    withAuth((client) => listExpenseClaims({ client, query: { limit: 50 } })).then((r) => {
+      if (r?.data) setMine(r.data.items.filter((c) => c.mine));
     });
   }, [withAuth]);
   useFocusEffect(load);

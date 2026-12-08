@@ -100,15 +100,23 @@ export default async function BookBillsPage({
                             </StatusPill>
                           )}
                         </span>
+                        {d.staff_member_id && (
+                          <span className="text-small text-ink-muted">
+                            {t(locale, "book.bills.salaryNote", { name: d.vendor ?? "" })}
+                          </span>
+                        )}
                       </span>
                       <b className="tabular-nums">{formatPaise(d.amount_paise)}</b>
                     </div>
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-                      <form action={payBillAction.bind(null, operatorId, d.id)}>
-                        <button type="submit" className={btn.primary}>
-                          {t(locale, "book.bills.markPaid")}
-                        </button>
-                      </form>
+                      {/* Salaries are paid by the owner (staff.manage), as on Staff & logins. */}
+                      {(ctx.isOwner || !d.staff_member_id) && (
+                        <form action={payBillAction.bind(null, operatorId, d.id)}>
+                          <button type="submit" className={btn.primary}>
+                            {t(locale, "book.bills.markPaid")}
+                          </button>
+                        </form>
+                      )}
                       <form
                         action={skipBillAction.bind(null, operatorId, d.id)}
                         className="flex flex-col gap-2 sm:flex-1 sm:flex-row sm:items-end"

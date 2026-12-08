@@ -123,16 +123,19 @@ export function Chip({
   label,
   selected,
   onPress,
+  testID,
 }: {
   label: string;
   selected?: boolean;
   onPress: () => void;
+  testID?: string;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
       onPress={onPress}
+      testID={testID}
       style={[styles.chip, selected && styles.chipOn]}
     >
       <Txt

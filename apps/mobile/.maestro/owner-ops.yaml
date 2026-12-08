@@ -1,0 +1,119 @@
+# Owner, daily operations (daily-ops follow-ups 2026-12-08): an open complaint in Today's "Needs you now", expense
+# claims with a receipt photo (this property, then all properties) and the task due-date calendar.
+# Demo owner from apps/api/scripts/seed.py: Ramesh K. +919000010001, Sri Sai Hostels. Ashoka Men's PG (first by name,
+# so the app opens on it) has the seeded complaints, tasks and claims. Nothing here changes data.
+appId: in.nivasgo.app.preview
+env:
+  PHONE: "+919000010001"
+---
+- runScript: scripts/init.js
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- runFlow:
+    when:
+      visible: .*isn't responding
+    commands:
+      - tapOn: Wait
+- extendedWaitUntil:
+    visible:
+      id: tab-account
+    timeout: 60000
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      PHONE: ${PHONE}
+      MODE: I own a property
+- assertVisible: Logged in as Ramesh K\.
+- tapOn: Owner mode
+- extendedWaitUntil:
+    visible:
+      id: tab-owner-index
+    timeout: 30000
+- tapOn:
+    id: tab-owner-index
+- extendedWaitUntil:
+    visible:
+      id: today-needs-you-now
+    timeout: 30000
+- waitForAnimationToEnd
+
+# Open complaints are in "Needs you now" (#132). Scroll until the first one is wholly on screen and centred, so
+# nothing (the tab bar included) covers it, then check it is there.
+- scrollUntilVisible:
+    element:
+      id: nyn-complaint-0
+    direction: DOWN
+    timeout: 30000
+    visibilityPercentage: 100
+    centerElement: true
+- assertVisible:
+    id: nyn-complaint-0
+- takeScreenshot: ${output.shot}-owner-ops-1-today-complaint
+
+# Expense claims (Money tab): the waiting claim's receipt photo as a thumbnail, then all properties.
+- tapOn:
+    id: tab-owner-money
+- extendedWaitUntil:
+    visible:
+      id: money-profit
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: money-claims
+    direction: DOWN
+    timeout: 30000
+    visibilityPercentage: 100
+- tapOn:
+    id: money-claims
+- extendedWaitUntil:
+    visible:
+      id: claims-status-submitted
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: claim-receipt-.*
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-owner-ops-2-claims-receipt
+- tapOn:
+    id: claim-receipt-.*
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-owner-ops-3-claims-receipt-open
+- scrollUntilVisible:
+    element:
+      id: claims-all-properties
+    direction: UP
+    timeout: 30000
+- tapOn:
+    id: claims-all-properties
+- extendedWaitUntil:
+    visible: Sri Sai Ladies Hostel
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-owner-ops-4-claims-all-properties
+
+# Add task: the due date from quick choices or a month calendar, never typed.
+- tapOn:
+    id: tab-owner-tasks
+- extendedWaitUntil:
+    visible:
+      id: tasks-add
+    timeout: 30000
+- tapOn:
+    id: tasks-add
+- extendedWaitUntil:
+    visible:
+      id: task-due-pick
+    timeout: 30000
+- tapOn:
+    id: task-due-pick
+- extendedWaitUntil:
+    visible:
+      id: task-due-calendar
+    timeout: 30000
+- tapOn:
+    id: task-due-next-month
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-owner-ops-task-date

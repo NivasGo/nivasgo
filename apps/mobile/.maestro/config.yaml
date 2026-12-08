@@ -1,7 +1,10 @@
 # Maestro device tests for the app (docs/runbooks/mobile-device-tests.md). CI: .github/workflows/mobile-device.yml.
 # The owner flow answers the request the tenant flow sends, so they run in this order and stop at the first failure.
+# owner-ops (Today's complaints, claims with a receipt, the task calendar) and staff (the staff login) change nothing.
 executionOrder:
   continueOnFailure: false
   flowsOrder:
     - tenant
     - owner
+    - owner-ops
+    - staff

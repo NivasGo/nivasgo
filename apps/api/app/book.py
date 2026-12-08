@@ -208,6 +208,12 @@ def post_bills(conn: psycopg.Connection, on: date, catch_up_days: int = 7) -> in
             d = on - timedelta(days=back)
             if not falls_on(item, d):
                 continue
+            # A salary posting (migration 060) is one bill a month, even after the owner moves its day.
+            if item["staff_member_id"] is not None and conn.execute(
+                    """SELECT 1 FROM book_bills WHERE recurring_id = %s
+                         AND date_trunc('month', due_on) = date_trunc('month', %s::date)""",
+                    (item["id"], d)).fetchone():
+                continue
             due = conn.execute(
                 """INSERT INTO book_bills (recurring_id, operator_id, property_id, due_on, amount_paise)
                    VALUES (%s, %s, %s, %s, %s) ON CONFLICT (recurring_id, due_on) DO NOTHING RETURNING id""",

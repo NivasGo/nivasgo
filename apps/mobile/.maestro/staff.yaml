@@ -1,0 +1,63 @@
+# Staff (docs/adr/0032 §6; daily-ops follow-ups 2026-12-08): the seeded staff login Ramu +919000019992 (cleaner at
+# Ashoka Men's PG, Sri Sai Hostels). Staff get Bed map · Tasks · More (complaints from More): the bed map with first
+# names only, the tasks and complaints assigned to them with room numbers, never a resident's personal data.
+# Nothing here changes data.
+appId: in.nivasgo.app.preview
+env:
+  PHONE: "+919000019992"
+---
+- runScript: scripts/init.js
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- runFlow:
+    when:
+      visible: .*isn't responding
+    commands:
+      - tapOn: Wait
+- extendedWaitUntil:
+    visible:
+      id: tab-account
+    timeout: 60000
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      PHONE: ${PHONE}
+      MODE: I own a property
+- assertVisible: Logged in as Ramu
+- tapOn: Owner mode
+# Staff have no Today or Money: the bed map is their first tab.
+- extendedWaitUntil:
+    visible:
+      id: tab-owner-beds
+    timeout: 30000
+- assertNotVisible:
+    id: tab-owner-money
+- tapOn:
+    id: tab-owner-beds
+- extendedWaitUntil:
+    visible: Bed map
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-staff-1-bed-map
+- tapOn:
+    id: tab-owner-tasks
+- extendedWaitUntil:
+    visible: You see the tasks assigned to you\.
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-staff-2-tasks
+- tapOn:
+    id: tab-owner-more
+- extendedWaitUntil:
+    visible:
+      id: more-complaints
+    timeout: 30000
+- tapOn:
+    id: more-complaints
+- extendedWaitUntil:
+    visible: You see the complaints assigned to you\.
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-staff-3-complaints

@@ -9,12 +9,12 @@ A staff member's phone is returned only to the owner (staff.manage) and never lo
 """
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Literal
 from uuid import UUID
 
 import psycopg
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from app import book
@@ -25,6 +25,7 @@ from app.errors import ApiError
 from app.idempotency import IdempotencyKey, Idempotent
 from app.money import rupees
 from app.notifications import notify
+from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
 from app.routers.book import MAX_PAISE, Method, _check_date, _insert_entry
 from app.uploads import attach_check
 
@@ -36,6 +37,14 @@ ClaimStatus = Literal["submitted", "approved", "rejected"]
 
 
 # --- models -------------------------------------------------------------------------------------------------
+
+class SalaryPosting(BaseModel):
+    """Post salary as a bill each month (migration 060): a bill to pay on `day_of_month`, never paid on its own."""
+    on: bool
+    day_of_month: int = Field(description="29-31 mean the month's last day when it is shorter")
+    method: Method
+    next_due: date | None = Field(description="The day the next bill is posted, while on")
+
 
 class StaffMember(BaseModel):
     id: UUID
@@ -51,6 +60,7 @@ class StaffMember(BaseModel):
     last_salary_on: date | None
     user_id: UUID | None = Field(description="The warden or staff login linked to this person (Team), if any")
     login_name: str | None = Field(description="That login's name, shown only to the owner")
+    salary_posting: SalaryPosting | None = Field(description="Null until the owner first turns it on")
 
 
 class StaffLogin(BaseModel):
@@ -78,6 +88,12 @@ class StaffUpdateIn(BaseModel):
     active: bool
     user_id: UUID | None = Field(default=None, description="Sent: link this warden or staff login (null: none). "
                                                            "Left out: the link stays as it is")
+
+
+class SalaryPostingIn(BaseModel):
+    on: bool
+    day_of_month: int = Field(default=1, ge=1, le=31, description="29-31 mean the month's last day when shorter")
+    method: Method = Field(default="cash", description="How the salary is usually paid (the bill's default)")
 
 
 class StaffPayment(BaseModel):
@@ -145,6 +161,10 @@ class ExpenseClaim(BaseModel):
     created_at: datetime
 
 
+class ExpenseClaimPage(Page[ExpenseClaim]):
+    pass
+
+
 class ClaimApproveIn(BaseModel):
     method: Method = Field(default="cash", description="How the owner paid the person back")
 
@@ -160,10 +180,28 @@ _STAFF = """SELECT m.id, m.property_id, p.name AS property, m.name, m.job, m.sal
                    (SELECT max(e.entry_date) FROM book_entries e WHERE e.staff_member_id = m.id
                       AND e.staff_kind = 'salary' AND e.kind = 'entry'
                       AND NOT EXISTS (SELECT 1 FROM book_entries r WHERE r.reverses_id = e.id)) AS last_salary_on,
-                   m.user_id, lu.name AS login_name, m.operator_id
+                   m.user_id, lu.name AS login_name, m.operator_id,
+                   sr.id AS posting_id, sr.active AS posting_on, sr.day_of_month AS posting_day,
+                   sr.method AS posting_method, sr.starts_on AS posting_starts_on
             FROM staff_members m JOIN properties p ON p.id = m.property_id
             JOIN staff_advances a ON a.staff_member_id = m.id
-            LEFT JOIN users lu ON lu.id = m.user_id"""
+            LEFT JOIN users lu ON lu.id = m.user_id
+            LEFT JOIN book_recurring sr ON sr.staff_member_id = m.id"""
+
+
+def _with_posting(row: dict) -> dict:
+    """The salary posting as the API shows it, with the day the next bill is posted while it is on."""
+    posting = None
+    if row["posting_id"] is not None:
+        next_due = None
+        if row["posting_on"]:
+            item = {"frequency": "monthly", "day_of_month": row["posting_day"], "starts_on": row["posting_starts_on"]}
+            today = book.today_ist()
+            next_due = next((today + timedelta(days=n) for n in range(0, 62)
+                             if book.falls_on(item, today + timedelta(days=n))), None)
+        posting = {"on": row["posting_on"], "day_of_month": row["posting_day"], "method": row["posting_method"],
+                   "next_due": next_due}
+    return {**row, "salary_posting": posting}
 
 
 def _staff(conn: psycopg.Connection, user: CurrentUser, staff_member_id: UUID) -> dict:
@@ -171,7 +209,7 @@ def _staff(conn: psycopg.Connection, user: CurrentUser, staff_member_id: UUID) -
     if not row:
         raise ApiError(404, "staff_member_not_found")
     load_property(conn, user, row["property_id"])  # another operator's: 404
-    return row
+    return _with_posting(row)
 
 
 def _check_login(conn: psycopg.Connection, operator_id: UUID, user_id: UUID | None) -> None:
@@ -202,10 +240,10 @@ def list_staff(property_id: UUID | None = None, user: CurrentUser = Depends(requ
     """The people on the payroll (active first), with advances outstanding; one property or all of them."""
     if property_id is not None:
         load_property(conn, user, property_id)
-    return conn.execute(
+    return [_with_posting(r) for r in conn.execute(
         f"""{_STAFF} WHERE m.operator_id = %s AND (%s::uuid IS NULL OR m.property_id = %s)
             ORDER BY m.active DESC, p.name, m.name""",
-        (active_operator(user), property_id, property_id)).fetchall()
+        (active_operator(user), property_id, property_id)).fetchall()]
 
 
 @router.post("/staff", response_model=StaffMember, status_code=201)
@@ -242,6 +280,52 @@ def update_staff_member(staff_member_id: UUID, body: StaffUpdateIn,
     if login != member["user_id"]:
         detail["login_user_id"] = str(login) if login else None
     audit(conn, user.id, "staff.update", "staff_member", str(staff_member_id), detail)
+    if member["posting_id"] is not None and member["posting_on"]:
+        # The posting follows the salary, and pauses when the person leaves or has no salary. Bills already posted
+        # keep their amount.
+        keep = body.active and body.salary_paise > 0
+        conn.execute("""UPDATE book_recurring SET amount_paise = %s, vendor = %s, active = %s, updated_at = now()
+                        WHERE id = %s""",
+                     (body.salary_paise if keep else max(member["salary_paise"], 1), body.name.strip(), keep,
+                      member["posting_id"]))
+        if not keep:
+            audit(conn, user.id, "staff.salary_posting", "staff_member", str(staff_member_id),
+                  {"on": False, "why": "left" if not body.active else "no_salary"})
+    return _staff(conn, user, staff_member_id)
+
+
+@router.put("/staff/{staff_member_id}/salary-posting", response_model=StaffMember)
+def set_salary_posting(staff_member_id: UUID, body: SalaryPostingIn,
+                       user: CurrentUser = Depends(require("staff.manage")),
+                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Post salary as a bill each month (off by default). On the day of the month the worker posts the monthly
+    salary as a bill to pay; it is never paid on its own. Paying the bill writes the salary entry tagged with the
+    person, dated the day it is paid. Turning it off stops new bills; bills already posted stay."""
+    member = _staff(conn, user, staff_member_id)
+    if body.on and (not member["active"] or member["salary_paise"] <= 0):
+        raise ApiError(422, "staff_salary_missing")
+    today = book.today_ist()
+    if member["posting_id"] is None:
+        if not body.on:
+            return member
+        salaries = conn.execute("SELECT id FROM book_categories WHERE operator_id IS NULL AND key = 'salaries'"
+                                ).fetchone()["id"]
+        conn.execute(
+            """INSERT INTO book_recurring (operator_id, property_id, category_id, amount_paise, method, vendor,
+                                           frequency, day_of_month, starts_on, staff_member_id, created_by)
+               VALUES (%s, %s, %s, %s, %s, %s, 'monthly', %s, %s, %s, %s)""",
+            (member["operator_id"], member["property_id"], salaries, member["salary_paise"], body.method,
+             member["name"], body.day_of_month, today, staff_member_id, user.id))
+    else:
+        # Turned on again: it starts from today, so the days it was off are not posted afterwards.
+        conn.execute(
+            """UPDATE book_recurring SET active = %s, day_of_month = %s, method = %s, amount_paise = %s, vendor = %s,
+                   starts_on = CASE WHEN %s AND NOT active THEN %s ELSE starts_on END, updated_at = now()
+               WHERE id = %s""",
+            (body.on, body.day_of_month, body.method, max(member["salary_paise"], 1), member["name"], body.on, today,
+             member["posting_id"]))
+    audit(conn, user.id, "staff.salary_posting", "staff_member", str(staff_member_id),
+          {"on": body.on, "day_of_month": body.day_of_month, "method": body.method})
     return _staff(conn, user, staff_member_id)
 
 
@@ -314,22 +398,32 @@ def list_claim_categories(user: CurrentUser = Depends(require("expenses.submit")
         (active_operator(user),)).fetchall()
 
 
-@router.get("/expense-claims", response_model=list[ExpenseClaim])
+@router.get("/expense-claims", response_model=ExpenseClaimPage)
 def list_expense_claims(status: ClaimStatus | Literal["all"] = "all", property_id: UUID | None = None,
-                        limit: int = Query(default=50, ge=1, le=200),
+                        page: PageParams = Depends(page_params),
                         user: CurrentUser = Depends(require("expenses.submit")),
                         conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """The owner sees every claim of the operator; staff and wardens see their own. Newest first."""
+    """The owner sees every claim of the operator (one property, or all of them with the property on each row);
+    staff and wardens see their own. Waiting ones first, then newest first; cursor pagination."""
     if property_id is not None:
         load_property(conn, user, property_id)
     everyone = user.can("expenses.approve", operator_id=active_operator(user))
-    return conn.execute(
+    after = decode_cursor(page.cursor, scope="expense_claims")
+    if after is not None and (len(after) != 3 or after[0] not in (0, 1)):
+        raise ApiError(422, "validation_failed", "Invalid cursor")
+    rows = conn.execute(
         f"""{_CLAIM} WHERE c.operator_id = %(op)s AND (%(everyone)s OR c.submitted_by = %(me)s)
               AND (%(status)s::text = 'all' OR c.status = %(status)s)
               AND (%(prop)s::uuid IS NULL OR c.property_id = %(prop)s)
-            ORDER BY c.status = 'submitted' DESC, c.created_at DESC LIMIT %(limit)s""",
+              AND (%(r)s::int IS NULL OR (c.status <> 'submitted')::int > %(r)s
+                   OR ((c.status <> 'submitted')::int = %(r)s
+                       AND (c.created_at, c.id) < (%(t)s::timestamptz, %(i)s::uuid)))
+            ORDER BY (c.status <> 'submitted')::int, c.created_at DESC, c.id DESC LIMIT %(n)s""",
         {"me": user.id, "op": active_operator(user), "everyone": everyone, "status": status, "prop": property_id,
-         "limit": limit}).fetchall()
+         "r": after[0] if after else None, "t": after[1] if after else None, "i": after[2] if after else None,
+         "n": page.limit + 1}).fetchall()
+    return make_page(rows, page.limit, scope="expense_claims",
+                     key=lambda r: [int(r["status"] != "submitted"), r["created_at"].isoformat(), str(r["id"])])
 
 
 @router.post("/expense-claims", response_model=ExpenseClaim, status_code=201)

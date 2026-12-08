@@ -464,7 +464,7 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
 
     seed_reviews(conn, rng)
     seed_money_book(conn)
-    seed_staff(conn)
+    seed_staff(conn, with_photos)
     seed_tasks(conn, owners[0]["user_id"])
     resident_phone = seed_complaints(conn)
     seed_cash_counts(conn)  # last: the book is complete, so each count's "book says" is right
@@ -826,7 +826,7 @@ STAFF = [  # name, job, monthly salary (rupees), joined (days ago), linked demo 
 ]
 
 
-def seed_staff(conn: psycopg.Connection) -> None:
+def seed_staff(conn: psycopg.Connection, with_photos: bool = False) -> None:
     from datetime import datetime, time
     from zoneinfo import ZoneInfo
 
@@ -894,11 +894,51 @@ def seed_staff(conn: psycopg.Connection) -> None:
            VALUES (%s, %s, 'out', 45000, 'cash', %s, %s, 'Sri Lakshmi Stores', 'Bulbs for the corridor', %s, %s, %s)""",
         (op, pid, cats["repairs"], approved_on, claim["id"], owner, at(approved_on + timedelta(days=1), 9)))
     spent = today - timedelta(days=1)
+    # The waiting claim has its receipt photo (daily-ops follow-ups 2026-12-08), through the real upload path
+    # (claim_photo: private, EXIF stripped and re-encoded by app/photos.py). The receipt is drawn here: fictional.
+    receipt = None
+    if with_photos:
+        receipt = upload_private(conn, acting_as(conn, warden["id"]), "claim_photo", "image/jpeg",
+                                 demo_receipt("Vijaya Dairy", spent, [("Milk 500 ml x 16", 640)]), pid)
     conn.execute(
         """INSERT INTO expense_claims (operator_id, property_id, submitted_by, amount_paise, category_id, spent_on,
-                                       vendor, note, created_at)
-           VALUES (%s, %s, %s, 64000, %s, %s, 'Vijaya Dairy', 'Milk packets: the milkman did not come', %s)""",
-        (op, pid, warden["id"], cats["groceries"], spent, at(spent, 8)))
+                                       vendor, note, receipt_upload_id, created_at)
+           VALUES (%s, %s, %s, 64000, %s, %s, 'Vijaya Dairy', 'Milk packets: the milkman did not come', %s, %s)""",
+        (op, pid, warden["id"], cats["groceries"], spent, receipt, at(spent, 8)))
+    # And one waiting at the owner's other place, so the all-properties claims view has more than one property.
+    other = conn.execute("SELECT id FROM properties WHERE name = 'Sri Sai Ladies Hostel'").fetchone()
+    if other:
+        conn.execute(
+            """INSERT INTO expense_claims (operator_id, property_id, submitted_by, amount_paise, category_id,
+                                           spent_on, vendor, note, created_at)
+               VALUES (%s, %s, %s, 35000, %s, %s, 'Balaji Traders', 'Phenyl and brooms', %s)""",
+            (op, other["id"], warden["id"], cats["cleaning"], today - timedelta(days=2),
+             at(today - timedelta(days=2), 17)))
+
+
+def demo_receipt(shop: str, on, lines: list[tuple[str, int]]) -> bytes:
+    """A plain shop bill as a JPEG (demo data; it still goes through the upload pipeline like a phone photo)."""
+    from io import BytesIO
+
+    from PIL import Image, ImageDraw
+
+    img = Image.new("RGB", (600, 800), "white")
+    d = ImageDraw.Draw(img)
+    y = 40
+    for text in (shop, "Cash bill", on.strftime("%d/%m/%Y"), "-" * 40):
+        d.text((40, y), text, fill="black")
+        y += 40
+    for item, rupees in lines:
+        d.text((40, y), item, fill="black")
+        d.text((440, y), f"Rs {rupees}", fill="black")
+        y += 40
+    d.text((40, y + 20), "-" * 40, fill="black")
+    d.text((40, y + 60), "Total", fill="black")
+    d.text((440, y + 60), f"Rs {sum(r for _, r in lines)}", fill="black")
+    d.text((40, 720), "DEMO RECEIPT", fill="black")
+    out = BytesIO()
+    img.save(out, "JPEG", quality=85)
+    return out.getvalue()
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

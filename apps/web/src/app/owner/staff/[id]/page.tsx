@@ -4,7 +4,7 @@ import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { payStaffAction, updateStaffAction } from "@/app/owner/staff/actions";
+import { payStaffAction, salaryPostingAction, updateStaffAction } from "@/app/owner/staff/actions";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { StaffLoginSelect } from "@/components/owner/StaffLoginSelect";
 import { Alert, Card, EmptyState, PageHeader, StatusPill, btn, input } from "@/components/owner/ui";
@@ -51,7 +51,12 @@ export default async function StaffMemberPage({
       ? t(locale, "staff.pay.done", { ref: sp.ref })
       : sp.done && ["added", "updated"].includes(sp.done)
         ? t(locale, "app.saved")
-        : null;
+        : sp.done === "posting_on" && m.salary_posting
+          ? t(locale, "staff.posting.doneOn", { day: m.salary_posting.day_of_month })
+          : sp.done === "posting_off"
+            ? t(locale, "staff.posting.doneOff")
+            : null;
+  const posting = m.salary_posting;
   const rupees = (paise: number) =>
     paise % 100 === 0 ? String(paise / 100) : (paise / 100).toFixed(2);
 
@@ -177,6 +182,72 @@ export default async function StaffMemberPage({
               {t(locale, "staff.pay.save")}
             </button>
           </form>
+        </Card>
+      )}
+
+      {(m.active || posting?.on) && (
+        <Card title={t(locale, "staff.posting.title")} id="posting">
+          <p className="text-small text-ink-muted">
+            {t(locale, "staff.posting.help", { amount: formatPaise(m.salary_paise) })}
+          </p>
+          <p>
+            {posting?.on ? (
+              <StatusPill tone="available">
+                {t(locale, "staff.posting.on", {
+                  date: posting.next_due ? dayText(posting.next_due) : "",
+                })}
+              </StatusPill>
+            ) : (
+              <StatusPill tone="neutral">{t(locale, "staff.posting.off")}</StatusPill>
+            )}
+          </p>
+          <form
+            action={salaryPostingAction.bind(null, operatorId, m.id, true)}
+            className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end"
+          >
+            <label className="flex flex-col gap-1">
+              <span className="font-medium">{t(locale, "staff.posting.day")}</span>
+              <select
+                name="day"
+                className={input}
+                defaultValue={String(posting?.day_of_month ?? 1)}
+                data-testid="posting-day"
+              >
+                {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="font-medium">{t(locale, "book.form.paidBy")}</span>
+              <select name="method" className={input} defaultValue={posting?.method ?? "cash"}>
+                {(["cash", "upi", "bank", "card"] as const).map((x) => (
+                  <option key={x} value={x}>
+                    {methodText(locale, x)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="submit"
+              className={`${posting?.on ? btn.secondary : btn.primary} self-start`}
+              data-testid="posting-on"
+            >
+              {t(locale, posting?.on ? "staff.posting.saveDay" : "staff.posting.turnOn")}
+            </button>
+          </form>
+          <p className="text-small text-ink-muted">{t(locale, "staff.posting.dayHelp")}</p>
+          {posting?.on && (
+            <form action={salaryPostingAction.bind(null, operatorId, m.id, false)}>
+              <input type="hidden" name="day" value={posting.day_of_month} />
+              <input type="hidden" name="method" value={posting.method} />
+              <button type="submit" className={btn.secondary} data-testid="posting-off">
+                {t(locale, "staff.posting.turnOff")}
+              </button>
+            </form>
+          )}
         </Card>
       )}
 

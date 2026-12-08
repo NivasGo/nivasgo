@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2919 to review
+## UI strings (packages/i18n/src/te.ts): 2944 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2500,6 +2500,10 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `tasks.due.tomorrow` | Tomorrow | రేపు | |
 | `tasks.due.week` | In a week | వారంలో | |
 | `tasks.due.month` | In a month | నెలలో | |
+| `date.pick` | Pick a date | తేదీ ఎంచుకోండి | |
+| `date.prevMonth` | Previous month | గత నెల | |
+| `date.nextMonth` | Next month | తదుపరి నెల | |
+| `date.close` | Done | పూర్తయింది | |
 | `error.task_not_found` | That task wasn't found. | ఆ పని కనబడలేదు. | |
 | `error.task_done` | This task is already done. | ఈ పని ఇప్పటికే పూర్తయింది. | |
 | `error.task_assignee_invalid` | Choose someone on this property's team. | ఈ ప్రాపర్టీ బృందంలో ఒకరిని ఎంచుకోండి. | |
@@ -2680,6 +2684,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `book.bills.done` | Recent | ఇటీవలివి | |
 | `book.bills.paidDone` | Marked paid as {ref}. | {ref}గా చెల్లించినట్లు గుర్తించారు. | |
 | `book.bills.skippedDone` | Skipped. | దాటవేశారు. | |
+| `book.bills.salaryNote` | Marking it paid saves it as {name}'s salary. | చెల్లించినట్లు గుర్తిస్తే, ఇది {name} జీతంగా సేవ్ అవుతుంది. | |
 | `book.reports.title` | Reports | నివేదికలు | |
 | `book.reports.help` | Profit = received − spent. Deposits are not counted; amounts kept from a deposit at move-out are. | లాభం = వచ్చింది − ఖర్చు. డిపాజిట్లు లెక్కించం; వెళ్లిపోయేటప్పుడు డిపాజిట్ నుండి ఉంచుకున్నవి లెక్కిస్తాం. | |
 | `book.reports.byCategory` | By category | విభాగం వారీగా | |
@@ -2747,6 +2752,18 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `staff.payments` | Salary and advances | జీతం మరియు అడ్వాన్సులు | |
 | `staff.payments.none` | Nothing paid yet. | ఇంకా ఏమీ ఇవ్వలేదు. | |
 | `staff.payLine` | {kind} · {date} · {ref} | {kind} · {date} · {ref} | |
+| `staff.posting.title` | Post salary as a bill each month | ప్రతి నెలా జీతాన్ని చెల్లించాల్సిన బిల్లుగా చేర్చండి | |
+| `staff.posting.help` | On the day you choose, the monthly salary ({amount}) is added to Bills to pay. It is never paid on its own: when you mark the bill paid, it is saved as this person's salary on that day. | మీరు ఎంచుకున్న రోజున నెల జీతం ({amount}) చెల్లించాల్సిన బిల్లులలో చేరుతుంది. అది తనంతట తానే చెల్లించబడదు: మీరు బిల్లును చెల్లించినట్లు గుర్తించినప్పుడు, ఆ రోజు ఈ వ్యక్తి జీతంగా సేవ్ అవుతుంది. | |
+| `staff.posting.day` | Day of the month | నెలలో రోజు | |
+| `staff.posting.dayHelp` | 29, 30 or 31 mean the last day in shorter months. | చిన్న నెలల్లో 29, 30 లేదా 31 అంటే చివరి రోజు. | |
+| `staff.posting.on` | On · next bill {date} | ఆన్ · తదుపరి బిల్లు {date} | |
+| `staff.posting.off` | Off | ఆఫ్ | |
+| `staff.posting.turnOn` | Turn on | ఆన్ చేయండి | |
+| `staff.posting.turnOff` | Turn off | ఆఫ్ చేయండి | |
+| `staff.posting.saveDay` | Save day | రోజు సేవ్ చేయండి | |
+| `staff.posting.doneOn` | Salary will be added to Bills to pay on day {day} of each month. | ప్రతి నెల {day}వ తేదీన జీతం చెల్లించాల్సిన బిల్లులలో చేరుతుంది. | |
+| `staff.posting.doneOff` | Salary posting is off. Bills already added stay in Bills to pay. | జీతం బిల్లుగా చేర్చడం ఆఫ్ అయింది. ఇప్పటికే చేర్చిన బిల్లులు చెల్లించాల్సిన బిల్లులలోనే ఉంటాయి. | |
+| `staff.posting.short` | Salary bill on day {day} | {day}వ తేదీన జీతం బిల్లు | |
 | `staff.recoveredLine` | {amount} of an advance held back | అడ్వాన్స్‌లో {amount} పట్టుకున్నారు | |
 | `staff.edit` | Change details | వివరాలు మార్చండి | |
 | `staff.allProperties` | All properties | అన్ని ప్రాపర్టీలు | |
@@ -2776,9 +2793,17 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `claims.submit.sent` | Sent to the owner as {ref}. | {ref}గా యజమానికి పంపాం. | |
 | `claims.mine` | My expenses | నా ఖర్చులు | |
 | `claims.mine.none` | You have not sent any expenses yet. | మీరు ఇంకా ఖర్చులు పంపలేదు. | |
+| `claims.filter.waiting` | Waiting | వేచి ఉన్నవి | |
+| `claims.filter.all` | All | అన్నీ | |
+| `claims.filterLabel` | Show | చూపించు | |
+| `claims.noneHere` | No expense claims here. | ఇక్కడ ఖర్చు క్లెయిమ్‌లు లేవు. | |
+| `claims.more` | Show more claims | మరిన్ని క్లెయిమ్‌లు చూపించు | |
+| `claims.openReceipt` | Open receipt photo | రసీదు ఫోటో తెరవండి | |
+| `claims.receiptPrivate` | Private photo: opening it is logged. | ప్రైవేట్ ఫోటో: తెరిచినట్లు నమోదు అవుతుంది. | |
 | `error.staff_member_not_found` | That staff member wasn't found. | ఆ సిబ్బంది కనిపించలేదు. | |
 | `error.staff_login_invalid` | Choose a warden or staff login from Team, or No login. | బృందం నుండి వార్డెన్ లేదా సిబ్బంది లాగిన్ ఎంచుకోండి, లేదా లాగిన్ లేదు. | |
 | `error.staff_recovery_too_large` | That is more than the advance still to recover. | తిరిగి రావాల్సిన అడ్వాన్స్ కంటే ఇది ఎక్కువ. | |
+| `error.staff_salary_missing` | Set a monthly salary for this person (and keep them active) first. | ముందుగా ఈ వ్యక్తికి నెల జీతం పెట్టండి (మరియు యాక్టివ్‌గా ఉంచండి). | |
 | `error.expense_claim_not_found` | That expense claim wasn't found. | ఆ ఖర్చు క్లెయిమ్ కనిపించలేదు. | |
 | `error.expense_claim_decided` | That expense claim was already approved or rejected. | ఆ ఖర్చు క్లెయిమ్‌ను ఇప్పటికే ఆమోదించారు లేదా తిరస్కరించారు. | |
 | `oc.nav.complaints` | Complaints | ఫిర్యాదులు | |

@@ -101,6 +101,7 @@ export default function OwnerMoney() {
         <Row icon="book" label={tr("book.app.title")} onPress={() => router.push("/owner/book")} />
         {role === "owner" && (
           <Row
+            testID="money-claims"
             icon="wallet"
             label={tr("claims.title")}
             onPress={() => router.push("/owner/claims")}

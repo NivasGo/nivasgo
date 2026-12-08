@@ -59,9 +59,21 @@ GST filing.
 - **Salary and advances** are money-book entries (category salaries) tagged with the staff member and a kind
   (`salary` or `advance`). Advances given minus advances recovered (a salary entry may record a recovery)
   is shown per person.
+- **Monthly salary posting** (optional, per person, off by default; Srini, daily-ops follow-ups 2026-12-08):
+  "Post salary as a bill each month" with a day of the month (29–31: the last day of shorter months) and how
+  the salary is usually paid. It is a `book_recurring` row in Salaries that carries `staff_member_id`
+  (migration 060: one per person, monthly, at the person's property; the database checks it), so the worker
+  posts it as a **bill to pay** like any recurring expense, at most one a month even after the day moves. It
+  is never paid on its own. Marking the bill paid (owner only: `staff.manage`; a warden sees it but can't pay
+  it) writes the person's salary entry (`staff_kind = 'salary'`, tagged with them), dated the day it is paid,
+  as paying from Staff does. The amount follows the salary; the posting pauses when the person leaves or has
+  no salary; turning it on again starts from that day. Every change is audit-logged (`staff.salary_posting`).
 - **Staff-submitted expenses** (`expense_claims`): staff and wardens with the app can submit an expense
   (amount, category, receipt photo, note). Nothing reaches the book until the owner approves; approving
-  writes a `book_entries` row pointing at the claim; rejecting needs a reason that the submitter sees.
+  writes a `book_entries` row pointing at the claim; rejecting needs a reason that the submitter sees. The
+  owner's claims list covers one property or all of them (each row names its property), filters by status
+  and pages with a cursor; the receipt shows as a thumbnail that loads through `GET /v1/files/{id}` (checked,
+  audit-logged, a link of at most 5 minutes) each time it is shown (daily-ops follow-ups 2026-12-08).
 
 ### 3. Tasks
 
