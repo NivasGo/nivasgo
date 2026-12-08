@@ -10583,6 +10583,133 @@
         }
       }
     },
+    "/v1/owner/request-links/{code}": {
+      "get": {
+        "tags": [
+          "bookings"
+        ],
+        "summary": "Resolve Request Link",
+        "description": "Where the short link in the owner's SMS or push (`/r/<code>`) leads: the request it was made for. Only for an\nowner or warden of that request's operator (another operator or an unknown code: 404); a link older than 7 days\nis 410 `request_link_expired`. Resolving reads; it never accepts, declines or changes anything.",
+        "operationId": "resolve_request_link",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestLink"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/owner/bookings/{booking_id}/beds": {
       "get": {
         "tags": [
@@ -54238,6 +54365,45 @@
           "legal_reference"
         ],
         "title": "RequestIn"
+      },
+      "RequestLink": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "booking",
+              "visit"
+            ],
+            "title": "Kind"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "reply": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "accept",
+                  "decline"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply",
+            "description": "Open the Accept sheet or the decline reasons (never acts); none for a plain open"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "request_id"
+        ],
+        "title": "RequestLink"
       },
       "RequestResidents": {
         "properties": {

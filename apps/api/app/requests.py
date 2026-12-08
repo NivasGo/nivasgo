@@ -9,6 +9,7 @@ the expiry job.
 - Every transition notifies the other side through notify() (SMS -> WhatsApp -> email).
 """
 import logging
+import secrets
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from uuid import UUID
@@ -212,6 +213,32 @@ def _operator_people(conn, property_id: UUID) -> list[UUID]:
         (property_id,)).fetchall()]
 
 
+LINK_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no 0/O/1/I
+HEX_CHARS = set("ABCDEF23456789")
+
+
+def new_link_code(conn, kind: str, request_id: UUID, property_id: UUID) -> str:
+    """A short opaque code for one owner alert (migration 061): 8 characters, never all hex so it can't pass for
+    an id. The message carries /r/<code>; the console resolves it for that operator's owner or warden."""
+    for _ in range(20):
+        code = "".join(secrets.choice(LINK_ALPHABET) for _ in range(8))
+        if set(code) <= HEX_CHARS:
+            continue
+        row = conn.execute(
+            """INSERT INTO request_link_codes (code, kind, booking_id, visit_id, operator_id)
+               SELECT %s, %s, %s, %s, operator_id FROM properties WHERE id = %s
+               ON CONFLICT (code) DO NOTHING RETURNING code""",
+            (code, kind, request_id if kind == "booking" else None, request_id if kind == "visit" else None,
+             property_id)).fetchone()
+        if row:
+            return code
+    raise RuntimeError("no free link code")
+
+
+def short_link(code: str) -> str:
+    return f"{settings.web_base_url.rstrip('/')}/r/{code}"
+
+
 def _send_owner_request(conn, user_id: UUID, event_key: str, variables: dict, *, dedupe: str) -> None:
     """A new visit or booking request to an owner or warden (Srini, 2026-12-08): push (app signed in) + email
     (verified) + WhatsApp, each with the way to reply (the email's Accept/Decline links, WhatsApp's buttons, the
@@ -235,10 +262,13 @@ def _send_owner_request(conn, user_id: UUID, event_key: str, variables: dict, *,
         notify(conn, channels=["push_expo"], dedupe_key=f"{dedupe}:push", **push)
 
 
-def tell_owners(conn, property_id: UUID, event_key: str, variables: dict, *, dedupe: str) -> None:
+def tell_owners(conn, property_id: UUID, event_key: str, variables: dict, *, dedupe: str,
+                request: tuple[str, UUID] | None = None) -> None:
     for uid in _operator_people(conn, property_id):
-        if event_key in OWNER_ALERT_EVENTS:
-            _send_owner_request(conn, uid, event_key, variables, dedupe=f"{dedupe}:{uid}")
+        if event_key in OWNER_ALERT_EVENTS and request:
+            # One short link per alert (SMS and push carry it): /r/<code>, see new_link_code.
+            code = new_link_code(conn, request[0], request[1], property_id)
+            _send_owner_request(conn, uid, event_key, {**variables, "link": short_link(code)}, dedupe=f"{dedupe}:{uid}")
         else:
             _send(conn, uid, event_key, variables, dedupe=f"{dedupe}:{uid}")
 
@@ -277,9 +307,8 @@ def request_visit(conn, tenant, body: VisitRequest) -> dict:
     except psycopg.errors.UniqueViolation as e:
         raise ApiError(409, "request_already_open") from e
     tell_owners(conn, p["id"], "visit.requested",
-                {"property": p["name"], "name": first_name(tenant.name), "when": fmt_when(slot),
-                 "link": f"{settings.web_base_url.rstrip('/')}{OWNER_REQUESTS_LINK}"},
-                dedupe=f"visit:{visit['id']}:requested")
+                {"property": p["name"], "name": first_name(tenant.name), "when": fmt_when(slot)},
+                dedupe=f"visit:{visit['id']}:requested", request=("visit", visit["id"]))
     return visit
 
 
@@ -348,9 +377,8 @@ def reschedule_visit(conn, tenant, visit: dict, slot_at: datetime) -> dict:
                         respond_by = %s WHERE id = %s RETURNING *""", (slot, respond_by, visit["id"])).fetchone()
     p = conn.execute("SELECT name FROM properties WHERE id = %s", (v["property_id"],)).fetchone()
     tell_owners(conn, v["property_id"], "visit.requested",
-                {"property": p["name"], "name": first_name(tenant.name), "when": fmt_when(slot),
-                 "link": f"{settings.web_base_url.rstrip('/')}{OWNER_REQUESTS_LINK}"},
-                dedupe=f"visit:{v['id']}:requested:{v['updated_at'].timestamp()}")
+                {"property": p["name"], "name": first_name(tenant.name), "when": fmt_when(slot)},
+                dedupe=f"visit:{v['id']}:requested:{v['updated_at'].timestamp()}", request=("visit", v["id"]))
     return v
 
 
@@ -417,9 +445,8 @@ def request_booking(conn, tenant, body: BookingRequest) -> dict:
     tell_owners(conn, p["id"], "booking.requested",
                 {"property": p["name"], "name": first_name(body.tenant_name), "room": room_text(b),
                  "move_in": fmt_day(b["move_in_date"]),
-                 "_accept": quick_reply_token(b["id"], "accept"), "_decline": quick_reply_token(b["id"], "decline"),
-                 "link": request_console_link(b["id"])},
-                dedupe=f"booking:{b['id']}:requested")
+                 "_accept": quick_reply_token(b["id"], "accept"), "_decline": quick_reply_token(b["id"], "decline")},
+                dedupe=f"booking:{b['id']}:requested", request=("booking", b["id"]))
     return b
 
 

@@ -181,11 +181,7 @@ def test_no_raw_id_in_any_message_or_pdf(client, db, world, pg):  # noqa: F811
     sent = db.execute("SELECT event_key, variables FROM notifications_outbox").fetchall()
     assert {"visit.confirmed", "booking.accepted", "payment.receipt"} <= {e for e, _ in sent}
     for event, variables in sent:
-        # The owner's request link (SMS, push) is a console URL that needs the owner's login, like the email's
-        # Accept / Decline links (quick_reply.py): the id in it is a locator, never shown as a reference.
-        skip = event == "booking.requested"
-        visible = " ".join(str(v) for k, v in (variables or {}).items()
-                           if not k.startswith("_") and not (skip and k == "link"))
+        visible = " ".join(str(v) for k, v in (variables or {}).items() if not k.startswith("_"))
         assert not raw_ids(visible), (event, raw_ids(visible))
 
     # Every receipt and invoice, as a PDF.

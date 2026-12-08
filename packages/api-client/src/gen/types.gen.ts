@@ -8667,6 +8667,26 @@ export type RequestIn = {
 };
 
 /**
+ * RequestLink
+ */
+export type RequestLink = {
+    /**
+     * Kind
+     */
+    kind: 'booking' | 'visit';
+    /**
+     * Request Id
+     */
+    request_id: string;
+    /**
+     * Reply
+     *
+     * Open the Accept sheet or the decline reasons (never acts); none for a plain open
+     */
+    reply?: 'accept' | 'decline' | null;
+};
+
+/**
  * RequestResidents
  */
 export type RequestResidents = {
@@ -17201,6 +17221,68 @@ export type OwnerBookingRequestResponses = {
 };
 
 export type OwnerBookingRequestResponse = OwnerBookingRequestResponses[keyof OwnerBookingRequestResponses];
+
+export type ResolveRequestLinkData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Code
+         */
+        code: string;
+    };
+    query?: never;
+    url: '/v1/owner/request-links/{code}';
+};
+
+export type ResolveRequestLinkErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ResolveRequestLinkError = ResolveRequestLinkErrors[keyof ResolveRequestLinkErrors];
+
+export type ResolveRequestLinkResponses = {
+    /**
+     * Successful Response
+     */
+    200: RequestLink;
+};
+
+export type ResolveRequestLinkResponse = ResolveRequestLinkResponses[keyof ResolveRequestLinkResponses];
 
 export type BookingCandidateBedsData = {
     body?: never;

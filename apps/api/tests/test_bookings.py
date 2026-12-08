@@ -1,4 +1,5 @@
 """Phase 4: visits, booking requests, bed holds, expiry, notifications, WhatsApp quick replies."""
+import re
 from datetime import date, datetime, timedelta
 from uuid import uuid4
 
@@ -674,6 +675,9 @@ def test_undo_and_beds_of_another_operator_are_404(client, db, world, pg):
 
 # --- owner alerts: push + email + WhatsApp, SMS only as the fallback (Srini, 2026-12-08) ---------------------------
 
+short_re = re.compile(r"https?://[^/]+/r/[A-HJ-NP-Z2-9]{8}")
+
+
 def _owner_channels(db, event, phone=None):
     """(channel, fallback chain) of the messages queued for the owner, in order."""
     return [(r[0], r[1]) for r in db.execute(
@@ -691,10 +695,10 @@ def test_owner_request_goes_to_app_email_and_whatsapp_not_sms(client, db, world,
     sent = _owner_channels(db, "booking.requested", owner["phone"])
     assert sorted(c for c, _ in sent) == ["email_ses", "push_expo", "whatsapp"]  # no SMS queued up front
     assert dict(sent)["whatsapp"] == ["sms_dlt"]  # SMS waits as the WhatsApp fallback
-    link = f"{rq.settings.web_base_url.rstrip('/')}/owner/requests?booking={b['id']}"
     row = db.execute("SELECT variables FROM notifications_outbox WHERE event_key = 'booking.requested' "
                      "AND channel = 'push_expo'").fetchone()[0]
-    assert row == {"link": link}  # the push opens the request; nothing else (no names) on the lock screen
+    assert list(row) == ["link"] and short_re.fullmatch(row["link"])  # a short link; nothing else on the lock screen
+    assert str(b["id"]) not in row["link"]
     # Visit requests take the same route.
     slot = slots(client, pg)[0]
     client.post("/v1/visits", headers=pg["tenant"]["h"], json={"property_id": pg["id"], "slot_at": slot})
@@ -710,7 +714,8 @@ def test_owner_with_no_app_and_no_email_gets_whatsapp_and_sms_with_the_link(clie
     assert sorted(c for c, _ in sent) == ["sms_dlt", "whatsapp"]
     sms = db.execute("SELECT variables FROM notifications_outbox WHERE event_key = 'booking.requested' "
                      "AND channel = 'sms_dlt' AND to_address = %s", (owner["phone"],)).fetchone()[0]
-    assert sms["link"].endswith(f"/owner/requests?booking={b['id']}")
+    assert short_re.fullmatch(sms["link"]) and str(b["id"]) not in sms["link"]
+    assert len(sms["link"].replace(rq.settings.web_base_url.rstrip("/"), "https://nivasgo.in")) <= 30  # one DLT var
     # The SMS template is the draft with the link as its last (DLT) value.
     t = db.execute("SELECT body, variables FROM notification_templates WHERE event_key = 'booking.requested' "
                    "AND channel = 'sms_dlt' AND language = 'en'").fetchone()
@@ -746,7 +751,44 @@ def test_sms_follows_a_failed_whatsapp_and_the_link_never_acts(client, db, world
             drain(c, {"sms_dlt": sms, "whatsapp": Broken(), "email_ses": email, "push_expo": Capture()})
             c.commit()
     to_owner = [m for m in sms.sent if m.event_key == "booking.requested" and m.to == owner["phone"]]
-    assert len(to_owner) == 1 and to_owner[0].values[-1].endswith(f"/owner/requests?booking={b['id']}")
+    assert len(to_owner) == 1 and short_re.fullmatch(to_owner[0].values[-1])
+    assert str(b["id"]) not in to_owner[0].values[-1]
     assert len([m for m in email.sent if m.event_key == "booking.requested"]) == 1
     # Neither the SMS link nor the email's buttons accepted or declined anything.
     assert _state(db, b["id"]) == ("requested", None, 0)
+
+
+def _code_of(db, booking_id):
+    return db.execute("SELECT code FROM request_link_codes WHERE booking_id = %s ORDER BY created_at DESC",
+                      (booking_id,)).fetchone()[0]
+
+
+def test_short_link_resolves_only_for_its_operator_and_never_acts(client, db, world, pg):
+    b = client.post("/v1/bookings", headers=pg["tenant"]["h"], json=booking_body(pg)).json()
+    code = _code_of(db, b["id"])
+    assert re.fullmatch(r"[A-HJ-NP-Z2-9]{8}", code) and re.search(r"[G-Z]", code)  # never only hex
+    r = client.get(f"/v1/owner/request-links/{code}", headers=world["owner"]["h"])
+    assert r.status_code == 200 and r.json() == {"kind": "booking", "request_id": b["id"], "reply": None}
+    assert client.get(f"/v1/owner/request-links/{code.lower()}", headers=world["owner"]["h"]).status_code == 200
+    assert db.execute("SELECT count(*) FROM audit_log WHERE action = 'requests.link_opened' AND entity_id = %s",
+                      (b["id"],)).fetchone()[0] == 2
+    # Another operator, staff, a tenant and an unknown code: nothing is revealed.
+    assert client.get(f"/v1/owner/request-links/{code}", headers=world["other_owner"]["h"]).status_code == 404
+    assert client.get(f"/v1/owner/request-links/{code}", headers=world["staff"]["h"]).status_code == 403
+    assert client.get(f"/v1/owner/request-links/{code}", headers=pg["tenant"]["h"]).status_code == 403
+    assert client.get("/v1/owner/request-links/ZZZZZZZZ", headers=world["owner"]["h"]).status_code == 404
+    # Resolving changed nothing.
+    assert _state(db, b["id"]) == ("requested", None, 0)
+    # A week later it is expired: 410, still nothing changed.
+    db.execute("UPDATE request_link_codes SET expires_at = now() - interval '1 minute' WHERE code = %s", (code,))
+    r = client.get(f"/v1/owner/request-links/{code}", headers=world["owner"]["h"])
+    assert r.status_code == 410 and r.json()["code"] == "request_link_expired"
+    assert _state(db, b["id"]) == ("requested", None, 0)
+
+
+def test_codes_are_rejected_when_they_look_like_ids(db):
+    for bad in ("ABCDEF23", "abcdef23", "AB0DEFGH", "ABCDEFG"):
+        with psycopg.connect(TEST_DSN) as c:
+            with pytest.raises(psycopg.errors.CheckViolation):
+                c.execute("INSERT INTO request_link_codes (code, kind, visit_id, operator_id) "
+                             "VALUES (%s, 'visit', gen_random_uuid(), gen_random_uuid())", (bad,))

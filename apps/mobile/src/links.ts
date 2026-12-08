@@ -9,6 +9,8 @@
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SLUG = /^[a-z0-9-]{1,120}$/;
+/** The 8-character code of a short request link (apps/api request_link_codes): no 0, O, 1 or I. */
+const LINK_CODE = /^[A-HJ-NP-Z2-9]{8}$/i;
 const REFERENCE = /^ng_[0-9a-f]{24}$/;
 /** Readable booking and visit references (BK-, VS-) in links from messages. */
 const REQUEST_REF = /^(BK|VS)-[2-9A-HJ-NP-Z]{6}$/;
@@ -97,7 +99,19 @@ export function appPathFor(input: LinkInput, webHost: string | null): string | n
     if (first === "reviews") return "/account/reviews";
     if (first === "complaints") return "/account/complaints";
     if (first === "account") return "/account";
+    if (first === "r") {
+      // The short link in an owner's SMS or push: the screen resolves the code for the logged-in owner.
+      return second && LINK_CODE.test(second)
+        ? `/owner/link?code=${second.toUpperCase()}`
+        : "/owner/requests";
+    }
     if (first === "owner") {
+      if (second === "link") {
+        const code = u.query.code;
+        return code && LINK_CODE.test(code)
+          ? `/owner/link?code=${code.toUpperCase()}`
+          : "/owner/requests";
+      }
       if (second === "requests") {
         // Accept / Decline in the owner's WhatsApp or email: that request with the sheet or the reasons open.
         const { booking, reply } = u.query;

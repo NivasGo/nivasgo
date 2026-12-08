@@ -140,6 +140,7 @@ function OwnerTabs() {
       <Tabs.Screen name="bills" options={hidden} />
       <Tabs.Screen name="expense" options={hidden} />
       <Tabs.Screen name="claims" options={hidden} />
+      <Tabs.Screen name="link" options={hidden} />
     </Tabs>
   );
 }
@@ -148,12 +149,18 @@ export default function OwnerLayout() {
   const { user, ready } = useSession();
   const { tr } = useLocale();
   const path = usePathname();
-  const query = useGlobalSearchParams<{ booking?: string; reply?: string }>();
+  const query = useGlobalSearchParams<{ booking?: string; reply?: string; code?: string }>();
   // Logged out (a link from a message or a push): log in, then come back to this screen with its sheet open.
   if (ready && !user) {
     return (
       <Redirect
-        href={loginHrefFor(path, { booking: query.booking, reply: query.reply }) as never}
+        href={
+          loginHrefFor(path, {
+            booking: query.booking,
+            reply: query.reply,
+            code: query.code,
+          }) as never
+        }
       />
     );
   }

@@ -1037,6 +1037,10 @@ export const te: Record<MessageKey, string> = {
   "decline.visit_first": "బుక్ చేయడానికి ముందు సందర్శన షెడ్యూల్ చేయండి",
   "decline.reasonLabel": "కారణం (అద్దెదారుకు కనిపిస్తుంది)",
   "owner.decline": "తిరస్కరించండి",
+  "owner.linkExpiredTitle": "ఈ లింక్ గడువు ముగిసింది",
+  "owner.linkExpiredBody":
+    "సందేశాల్లోని లింకులు 7 రోజులు పని చేస్తాయి. అభ్యర్థన ఇంకా తెరిచి ఉంటే, అది అభ్యర్థనల్లో ఉంటుంది.",
+  "error.request_link_expired": "ఈ లింక్ గడువు ముగిసింది.",
   "owner.replyClosed": "ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది.",
   "owner.acceptHold": "అంగీకరించి {bed} ఉంచండి",
   "owner.confirmVisit": "సందర్శన నిర్ధారించండి",

@@ -118,9 +118,12 @@ added: if it was ever submitted, retire it. Nothing is registered yet (every SMS
 
 (Values go to the provider in the catalog's order: property, name, room, move_in, link; MSG91 gets them as
 `var1`..`var5`. In the English sentence `{#var#}` for the name comes first, so map the DLT variable slots to the catalog
-order when registering.) The link domain must be whitelisted on DLT (the console host, `WEB_BASE_URL`); a shortener is
-optional. The WhatsApp and
-email texts are unchanged, so nothing there needs re-registering.
+order when registering.) The link is a short opaque
+link, `https://<WEB_BASE_URL host>/r/<8 characters>` (migration 061, `request_link_codes`; valid 7 days, resolved
+only for a logged-in owner or warden of that operator): **29 characters with the production host `nivasgo.in`**, so it
+fits one DLT variable (30). A longer host would not: keep `WEB_BASE_URL` short. The domain must be whitelisted on
+DLT. The SMS and the push carry this link; the WhatsApp and email texts are unchanged (buttons, no visible ids), so
+nothing there needs re-registering.
 
 ### 3.3 Proposed, waiting for Srini (privacy notice)
 

@@ -48,3 +48,6 @@ sent for a change that rolled back, and nothing real may be sent from developmen
   WhatsApp each go out, with SMS only as WhatsApp's fallback (or, for an owner with no app and no verified email,
   alongside it). A message may carry an optional `link` variable that some of its channel templates (the SMS, the
   push) use and others (the registered WhatsApp text) leave out; any other extra variable is still refused.
+  The SMS and push link is a short opaque code (`/r/<8 characters>`, table `request_link_codes`, 7 days), never a
+  booking id: a DLT variable holds 30 characters and no message shows a raw id. Resolving it needs an owner or
+  warden login for that operator, only reads, and is audited (`requests.link_opened`).

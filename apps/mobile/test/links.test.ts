@@ -43,6 +43,20 @@ describe("deep links", () => {
     );
   });
 
+  it("the short link in an SMS or push opens through its code", () => {
+    expect(appPathFor({ url: "https://nivasgo.in/r/KX7M2QPA" }, host)).toBe(
+      "/owner/link?code=KX7M2QPA",
+    );
+    expect(appPathFor({ url: "https://nivasgo.in/r/kx7m2qpa" }, host)).toBe(
+      "/owner/link?code=KX7M2QPA",
+    );
+    expect(appPathFor({ url: "https://nivasgo.in/r/BAD" }, host)).toBe("/owner/requests");
+    const href = loginHrefFor("/owner/link", { code: "KX7M2QPA" });
+    expect(safeReturnPath(decodeURIComponent(href.split("next=")[1] ?? ""))).toBe(
+      "/owner/link?code=KX7M2QPA",
+    );
+  });
+
   it("a logged-out owner logs in and returns to the request with the sheet open", () => {
     const href = loginHrefFor("/owner/requests", { booking: id, reply: "accept" });
     expect(href).toBe(
