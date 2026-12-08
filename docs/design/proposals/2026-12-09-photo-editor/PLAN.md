@@ -74,14 +74,20 @@ Five PRs, built one after another, about one working day of agent time in all. A
 on-screen check. Costs nothing extra to run: rendering happens in the API/worker containers already budgeted (a
 12 MP render was measured inside the api limit in #164).
 
-## Decisions for Srini
+## Srini's decisions (2026-12-09, approved)
 
-1. Ratio **4:3 landscape** (proposed; the designs show it). The alternative 3:2 is wider and shows less of a
-   room's height.
-2. Re-edit of an approved photo goes **back to review** with the old version still live (proposed), not straight
-   live.
-3. The backfill's automatic crops are **re-published without a new review** (proposed); the owner gets "Check
-   crops".
+1. Ratio **4:3**; the search list card changes to 4:3.
+2. Re-editing an approved photo sends it **back to review**; the old version stays live until the new one is approved.
+3. The backfill **publishes automatic crops without review**, and owners get the "Check crops" prompt.
+4. **Keep the private master.** It is deleted with the photo and in the owner data-erasure flow, with tests for both.
+5. **App: one Save** for the batch. Edits persist when switching photos; ✕ asks before discarding unsaved edits.
+
+Changes to the mockups (build these, not the mockup):
+- Quality warnings in plain words, no pixel numbers (en + te; the Telugu still needs native review). For example
+  "This photo is small and may look blurry. A photo taken closer or with more light will look better."
+- Web and app downscale to 2400 px on the longest side before uploading; the server pipeline is unchanged.
+- The web editor dims the photo outside the crop frame.
+- A checked photo shows no "Looks good" (only "Checked" and "Adjust").
 
 ## Polish noted on the mockups (for the build, not a design change)
 
