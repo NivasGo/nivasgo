@@ -14,6 +14,7 @@ import { geocodeAction, ownerOp } from "@/app/owner/actions";
 import { PhotoUploader } from "@/components/PhotoUploader";
 import { Alert, Card, PrefixedInput, btn, input } from "@/components/owner/ui";
 import { KINDS, type Kind } from "@/lib/kinds";
+import { photoSrcSet } from "@/lib/photo-sizes";
 
 const AMENITIES = [
   "wifi",
@@ -218,7 +219,9 @@ export function ListingEditor({
                   {ph.url && (
                     // eslint-disable-next-line @next/next/no-img-element -- CDN or short-lived preview
                     <img
-                      src={ph.url}
+                      src={ph.card_url ?? ph.url}
+                      srcSet={ph.url ? photoSrcSet({ ...ph, url: ph.url }) : undefined}
+                      sizes="(min-width: 1024px) 12rem, (min-width: 640px) 30vw, 50vw"
                       alt={tr(`photo.label.${ph.label}` as MessageKey)}
                       className="size-full object-cover"
                     />

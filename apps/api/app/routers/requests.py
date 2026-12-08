@@ -20,7 +20,7 @@ from app.errors import ApiError
 from app.flags import require_flag
 from app.idempotency import IdempotencyKey, Idempotent
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
-from app.uploads import public_photo_url
+from app.uploads import public_photo_urls
 
 router = APIRouter(tags=["bookings"])
 
@@ -42,6 +42,7 @@ class ListingRef(BaseModel):
     locality: str
     locality_te: str | None
     cover_photo_url: str | None
+    cover_photo_thumb_url: str | None = None
 
 
 class Contact(BaseModel):
@@ -113,12 +114,14 @@ def _listing_ref(conn, property_id: UUID) -> dict:
         """SELECT p.slug, p.name, l.name AS locality, l.name_te AS locality_te,
                   (SELECT media_key FROM photos ph WHERE ph.property_id = p.id AND ph.purpose = 'listing_photo'
                    AND ph.status = 'approved' ORDER BY ph.sort_order, ph.created_at LIMIT 1) AS media_key,
+                  (SELECT has_variants FROM photos ph WHERE ph.property_id = p.id AND ph.purpose = 'listing_photo'
+                   AND ph.status = 'approved' ORDER BY ph.sort_order, ph.created_at LIMIT 1) AS has_variants,
                   p.address, coalesce(p.contact_phone, o.phone) AS phone
            FROM properties p JOIN localities l ON l.id = p.locality_id JOIN operators o ON o.id = p.operator_id
            WHERE p.id = %s""", (property_id,)).fetchone()
-    cover = public_photo_url({"status": "approved", "media_key": row["media_key"], "is_demo": False}) \
-        if row["media_key"] else None
-    return row | {"cover_photo_url": cover}
+    urls = public_photo_urls({"status": "approved", "media_key": row["media_key"], "is_demo": False,
+                              "has_variants": row["has_variants"]}) if row["media_key"] else {}
+    return row | {"cover_photo_url": urls.get("url"), "cover_photo_thumb_url": urls.get("thumb_url")}
 
 
 def _events(conn, column: str, rid: UUID) -> list[dict]:

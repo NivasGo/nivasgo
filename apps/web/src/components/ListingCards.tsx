@@ -15,6 +15,7 @@ import { RatingLine } from "@/components/Reviews";
 import { ShortlistButton } from "@/components/ShortlistButton";
 import { Icon, type IconName } from "@/components/icons";
 import { acText, factsLine, transitText } from "@/components/listing-text";
+import { photoSrcSet } from "@/lib/photo-sizes";
 
 export function VerifiedBadge({ locale, solid = false }: { locale: Locale; solid?: boolean }) {
   return (
@@ -27,6 +28,9 @@ export function VerifiedBadge({ locale, solid = false }: { locale: Locale; solid
     </span>
   );
 }
+
+/** Card photos are a full-width row on phones and a third to a half of the page from tablets up. */
+const CARD_SIZES = "(min-width: 1024px) 19rem, (min-width: 640px) 45vw, 100vw";
 
 function Cover({
   card,
@@ -41,7 +45,9 @@ function Cover({
   return photo ? (
     // eslint-disable-next-line @next/next/no-img-element -- CDN WebP, already resized by the pipeline
     <img
-      src={photo.url}
+      src={photo.card_url ?? photo.url}
+      srcSet={photoSrcSet(photo)}
+      sizes={CARD_SIZES}
       alt={t(locale, "listing.photoAlt", {
         label: t(locale, `photo.label.${photo.label}` as MessageKey),
         name: card.name,
