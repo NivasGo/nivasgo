@@ -1,12 +1,14 @@
-"""Object storage over the S3 API (docs/adr/0012, 0014, 0030). AWS S3 in ap-south-1 (Mumbai) in
-staging/production, MinIO locally; only endpoint, region and credentials (env) differ. On AWS the ECS task
-role supplies the credentials (S3_ACCESS_KEY_ID / S3_SECRET_ACCESS_KEY empty).
+"""Object storage over the S3 API (docs/adr/0012, 0014, 0030, 0033). AWS S3 in S3_REGION (ap-south-2) on QA and
+PROD, MinIO locally; only endpoint, region and credentials (env) differ. On AWS the instance role supplies the
+credentials (S3_ACCESS_KEY_ID / S3_SECRET_ACCESS_KEY empty) and S3_ENDPOINT_URL stays empty (boto3 picks the
+regional endpoint). The third bucket of an environment, S3_BACKUPS_BUCKET, is for backups only: the app never
+touches it.
 
 Two buckets:
-- PRIVATE (S3_PRIVATE_BUCKET): raw uploads, documents, ID images, CCTV photos, unapproved photos.
+- DOCS (S3_DOCS_BUCKET; settings.s3_private_bucket): raw uploads, documents, ID images, CCTV photos, unapproved photos.
   Never public; read only through short-lived presigned GETs from an access-checked endpoint.
-- MEDIA (S3_MEDIA_BUCKET): approved WebP photos only, public-read behind the CDN
-  (MEDIA_PUBLIC_BASE_URL). Nothing else is ever written there.
+- MEDIA (S3_MEDIA_BUCKET): approved WebP photos only, public through CloudFront
+  (MEDIA_CDN_URL). Nothing else is ever written there.
 
 Two clients because presigned URLs embed the host in their signature: the API talks to storage on
 an internal address (http://minio:9000 in Docker); browsers and phones use the public one."""
@@ -27,11 +29,9 @@ PUT_EXPIRES_SECONDS = 600
 
 
 def _client(endpoint: str) -> BaseClient:
-    if not endpoint:
-        raise RuntimeError("S3_ENDPOINT_URL is not set")
     return boto3.client(
         "s3",
-        endpoint_url=endpoint,
+        endpoint_url=endpoint or None,  # empty on AWS: the regional endpoint of S3_REGION
         region_name=settings.s3_region,
         # None (not "") lets boto3 use the task role on AWS.
         aws_access_key_id=settings.s3_access_key_id or None,

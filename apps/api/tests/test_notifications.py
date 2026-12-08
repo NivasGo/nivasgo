@@ -260,3 +260,43 @@ def test_drain_fills_email_subject_variables(conn):
     assert subjects[0] == "NivasGo: Bill NG-INV-0042 is due"
     assert "Wed, 9 Dec" in subjects[1]
     assert all("{" not in s for s in subjects)
+
+
+# --- QA "log + allowlist" mode (docs/adr/0033) ---------------------------------------------------------------
+def _msg(channel, to):
+    return OutgoingMessage(channel, to, "en", "auth.otp", None, "session", "Hi", "hello", [], {}, False)
+
+
+def test_allowlist_mode_sends_only_to_allowlisted_recipients_and_logs_the_rest(caplog):
+    from app.notifications.adapters import AllowlistAdapter
+
+    sms, mail = Recorder(), Recorder()
+    s = Settings(app_env="staging", notify_allowlist_mode="on", sms_adapter="log", email_adapter="log",
+                 notify_allowlist_phones=("+919000412345",), notify_allowlist_emails=("tester@example.com",))
+    assert s.allowlist_active
+    adapters = {"sms_dlt": AllowlistAdapter(sms, s.notify_allowlist_phones),
+                "email_ses": AllowlistAdapter(mail, s.notify_allowlist_emails, emails=True)}
+    with caplog.at_level("INFO"):
+        adapters["sms_dlt"].send(_msg("sms_dlt", "+91 90004 12345"))
+        skipped = adapters["sms_dlt"].send(_msg("sms_dlt", "+919000543210"))
+        adapters["email_ses"].send(_msg("email_ses", "Tester@Example.com"))
+        adapters["email_ses"].send(_msg("email_ses", "stranger@example.com"))
+    assert len(sms.sent) == 1 and len(mail.sent) == 1
+    assert skipped.startswith("allowlist-skipped-")
+    text = caplog.text
+    assert "not on the allowlist" in text and "+919000543210" not in text and "stranger@example.com" not in text
+
+
+def test_allowlist_mode_is_ignored_outside_staging_and_wraps_every_channel_in_qa():
+    for env in ("production", "development", "test"):
+        assert not Settings(app_env=env, notify_allowlist_mode="on").allowlist_active
+    qa = Settings(app_env="staging", notify_allowlist_mode="on", sms_adapter="log", email_adapter="log",
+                  whatsapp_adapter="log", push_adapter="log")
+    assert {type(a).__name__ for a in build_adapters(qa).values()} == {"AllowlistAdapter"}
+    off = Settings(app_env="staging", sms_adapter="log", email_adapter="log", whatsapp_adapter="log")
+    assert "AllowlistAdapter" not in {type(a).__name__ for a in build_adapters(off).values()}
+
+
+def test_ses_region_defaults_to_hyderabad(monkeypatch):
+    monkeypatch.delenv("SES_REGION", raising=False)
+    assert Settings().ses_region == "ap-south-2"

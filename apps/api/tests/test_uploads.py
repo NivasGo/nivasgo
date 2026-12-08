@@ -12,7 +12,7 @@ from PIL import Image
 
 from app import retention, storage
 from app.config import settings
-from app.photos import InvalidImage, process_image, sniff
+from app.photos import InvalidImage, make_variants, process_image, sniff, variant_key
 from tests.conftest import make_user, resident, scan_now
 
 needs_s3 = pytest.mark.skipif(not settings.s3_endpoint_url, reason="S3_ENDPOINT_URL not set (start MinIO)")
@@ -313,3 +313,35 @@ def test_new_user_for_review_photo_must_be_tenant(client, db, girls_pg):
         "purpose": "listing_photo", "content_type": "image/jpeg", "size_bytes": 10,
         "property_id": girls_pg["property"]["id"]})
     assert r.status_code == 403
+
+
+@needs_s3
+def test_every_photo_gets_thumb_card_and_full_widths_and_all_reach_the_cdn_when_approved(
+        client, db, world, girls_pg):
+    h, pid = world["owner"]["h"], girls_pg["property"]["id"]
+    t = upload(client, h, jpeg_with_gps(3000, 2000), purpose="listing_photo", content_type="image/jpeg",
+               property_id=pid)
+    photo = client.post(f"/v1/uploads/{t['upload_id']}/complete", headers=h, json={}).json()["photo"]
+    key = db.execute("SELECT storage_key FROM photos WHERE id = %s", (photo["id"],)).fetchone()[0]
+    assert storage.exists(variant_key(key, "thumb")) and storage.exists(variant_key(key, "card"))
+    assert scan_now() == {"clean": 1, "quarantined": 0, "failed": 0}
+    approved = client.post(f"/v1/admin/photos/{photo['id']}/approve", headers=world["admin"]["h"]).json()
+    widths = {}
+    for name in (None, "card", "thumb"):
+        media_key = f"p/{photo['id']}.webp" if name is None else f"p/{photo['id']}-{name}.webp"
+        body = storage.internal().get_object(Bucket=storage.media_bucket(), Key=media_key)["Body"].read()
+        with Image.open(BytesIO(body)) as im:
+            assert im.format == "WEBP" and len(im.getexif()) == 0
+            widths[name or "full"] = im.width
+    assert widths == {"full": 1600, "card": 720, "thumb": 320}
+    assert approved["url"].endswith(f"/p/{photo['id']}.webp")
+    r = client.post(f"/v1/admin/photos/{photo['id']}/reject", headers=world["admin"]["h"],
+                    json={"reason": "Shows a resident's face"})
+    assert r.status_code == 200, r.text
+    assert not storage.exists(f"p/{photo['id']}-thumb.webp", bucket=storage.media_bucket())
+    assert not storage.exists(variant_key(key, "card"))
+
+
+def test_variants_never_enlarge_a_small_photo():
+    small = process_image(jpeg_with_gps(200, 100))
+    assert {n: v.width for n, v in make_variants(small).items()} == {"thumb": 200, "card": 200}
