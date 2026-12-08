@@ -3,6 +3,7 @@ name: Rollback
 # One click: redeploy an earlier release to QA or PROD (docs/adr/0033). Runs `nivasgo-deploy <sha>` on the box,
 # which pulls that commit's images and deploy scripts from ECR. Migrations are additive, so an older release runs on
 # the newer schema. PROD waits for the prod environment's required reviewer, as a normal deploy does.
+# Run it from main for QA and from a release tag (v*) for PROD: the deploy roles trust nothing else.
 
 on:
   workflow_dispatch:
@@ -42,6 +43,13 @@ jobs:
       - name: Inputs
         run: |
           [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::sha must be a full 40-character commit SHA"; exit 1; }
+          # The deploy roles trust this workflow only from main (QA) or a v* tag (PROD) (modules/deploy-role).
+          if [ "$TARGET_ENV" = prod ] && [[ "$GITHUB_REF" != refs/tags/v* ]]; then
+            echo "::error::Run a PROD rollback from a release tag: Use workflow from → Tags → v…"; exit 1
+          fi
+          if [ "$TARGET_ENV" = qa ] && [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::Run a QA rollback from main"; exit 1
+          fi
       - name: AWS configured?
         id: aws
         env:

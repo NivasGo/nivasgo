@@ -1,10 +1,12 @@
 # The GitHub Actions deploy role of one environment (GitHub OIDC; no AWS keys in GitHub).
 #
-#   Trust  only tokens from repo NivasGo/nivasgo with audience sts.amazonaws.com and one of the exact subjects
-#          in allowed_subjects (QA: the main branch or the qa environment; PROD: the prod environment only,
-#          which has Srini as required reviewer).
-#   May    push images to the nivasgo/* ECR repositories (QA only; PROD deploys tags that already exist and
-#          may only describe/pull them), run AWS-RunShellScript through SSM on instances tagged
+#   Trust  only tokens from repo NivasGo/nivasgo with audience sts.amazonaws.com whose sub claim names this
+#          environment AND one of allowed_workflows at its ref (QA: deploy-qa/rollback on refs/heads/main; PROD:
+#          deploy-prod/rollback on refs/tags/v*). The sub carries job_workflow_ref because the repository's OIDC
+#          subject template includes it (repo, context, job_workflow_ref); IAM cannot read job_workflow_ref as its
+#          own condition key. Environment settings in GitHub (reviewer, allowed refs) are a second layer, not the only one.
+#   May    push images to the nivasgo/* ECR repositories (QA only; PROD deploys tags that already exist: it
+#          may describe/pull them and add a release tag with PutImage, but never upload layers), run AWS-RunShellScript through SSM on instances tagged
 #          nivasgo:env=<env> only, look up instance ids, and read the results of its commands. Nothing else.
 
 data "aws_region" "current" {}
@@ -16,6 +18,12 @@ locals {
   account   = data.aws_caller_identity.current.account_id
   partition = data.aws_partition.current.partition
   repos_arn = "arn:${local.partition}:ecr:${local.region}:${local.account}:repository/nivasgo/*"
+
+  # repo:<owner/repo>:environment:<env>:job_workflow_ref:<owner/repo>/.github/workflows/<file>@<ref>
+  subjects = [
+    for w in var.allowed_workflows :
+    "repo:${var.github_repository}:environment:${var.github_environment}:job_workflow_ref:${var.github_repository}/.github/workflows/${w}"
+  ]
 
   pull_actions = [
     "ecr:BatchCheckLayerAvailability",
@@ -43,10 +51,11 @@ data "aws_iam_policy_document" "trust" {
       variable = "token.actions.githubusercontent.com:aud"
       values   = ["sts.amazonaws.com"]
     }
+    # StringLike only for the trailing refs/tags/v* (validated in variables.tf); every other part is literal.
     condition {
-      test     = "StringEquals"
+      test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = [for s in var.allowed_subjects : "repo:${var.github_repository}:${s}"]
+      values   = local.subjects
     }
   }
 }
@@ -69,6 +78,15 @@ data "aws_iam_policy_document" "deploy" {
     sid       = var.allow_ecr_push ? "EcrPushAndPull" : "EcrDescribeAndPull"
     actions   = var.allow_ecr_push ? concat(local.pull_actions, local.push_actions) : local.pull_actions
     resources = [local.repos_arn]
+  }
+
+  dynamic "statement" {
+    for_each = var.allow_release_tagging && !var.allow_ecr_push ? [1] : []
+    content {
+      sid       = "EcrReleaseTagOnly"
+      actions   = ["ecr:PutImage"] # re-tags an existing manifest; without layer-upload actions it cannot add content
+      resources = [local.repos_arn]
+    }
   }
 
   # send-command needs permission on both the instance and the document.

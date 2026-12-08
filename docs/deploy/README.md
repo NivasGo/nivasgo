@@ -51,15 +51,32 @@ Messages are extra and per use: DLT SMS, WhatsApp, SES beyond the free tier. QA 
      and then delete `v.txt`.
    - What each one is: `deploy/.env.example`. How to generate keys: `docs/runbooks/secrets-and-keys.md`.
    - A parameter still at `CHANGE_ME` is skipped. The deploy stops and names any `[required]` one you missed.
-10. **GitHub** (repo Settings → Environments):
+10. **GitHub.** The AWS deploy roles check two things in every GitHub token:
+    - the environment (`qa` or `prod`);
+    - the exact workflow and branch or tag: QA accepts only `deploy-qa.yml` or `rollback.yml` on `main`, PROD only
+      `deploy-prod.yml` or `rollback.yml` on a `v*` tag.
+
+    For that, GitHub must put the workflow in the token's subject. Run this once, from any terminal signed in to
+    GitHub:
+
+    ```sh
+    gh api -X PUT repos/NivasGo/nivasgo/actions/oidc/customization/sub --input - <<< '{"use_default":false,"include_claim_keys":["repo","context","job_workflow_ref"]}'
+    ```
+
+    Check it with `gh api repos/NivasGo/nivasgo/actions/oidc/customization/sub`. Without this step every deploy
+    fails with "Not authorized to perform sts:AssumeRoleWithWebIdentity".
+
+    Then, in repo Settings → Environments:
     - Environment **`qa`**:
       - Variables: `AWS_ROLE_ARN` = the `deploy_role_arn` output of `envs/qa`, and `AWS_REGION` = `ap-south-2`.
-      - Deployment branches and tags: **only `main` and tags `v*`**. This matters: the QA deploy role trusts any
-        run that uses this environment.
+      - Deployment branches and tags: **only `main`**.
     - Environment **`prod`**:
       - Variables: the same, with the PROD role.
       - Required reviewer: **you**.
       - Deployment tags: **only `v*`**.
+
+    These GitHub settings are a second layer; AWS enforces the workflow and branch or tag rule on its own.
+
 11. **CloudFront flat-rate plan (optional):** CloudFront console → Pricing plans → subscribe the media
     distribution to the **Free** flat-rate plan. It covers our traffic with no overage charges.
 
@@ -83,7 +100,8 @@ Messages are extra and per use: DLT SMS, WhatsApp, SES beyond the free tier. QA 
    nothing is rebuilt.
 3. **Rollback:**
    - Automatic: a deploy that fails its health check puts the previous release back by itself.
-   - By hand: Actions → "Rollback" → Run workflow, choose `qa` or `prod` and paste the full commit id of the
+   - By hand: Actions → "Rollback" → Run workflow. For QA choose "Use workflow from: main"; for PROD choose the
+     release tag you are on (Tags → `v…`). Then pick `qa` or `prod` and paste the full commit id of the
      release to go back to.
    - The database is not rolled back. Migrations only add things, so an older release runs on a newer schema.
 4. **Shell on a box:** EC2 console → the instance → Connect → Session Manager. There is no SSH.

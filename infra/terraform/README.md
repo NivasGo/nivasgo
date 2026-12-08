@@ -75,9 +75,10 @@ passwords, proxy CIDRs, `ORIGIN_CHECK`, internal URLs, malware scanner).
   only via SSM for its own parameter ARNs. Its own three buckets; never `DeleteObjectVersion`, governance bypass or
   bucket-setting changes. SES send as its own identity only. ECR pull from `nivasgo/*`. Logs to its own group,
   metrics in `CWAgent`. IMDS hop limit 2 so the api, worker and backup containers can use the role.
-- **Deploy roles** (`modules/deploy-role`): trust only `repo:NivasGo/nivasgo` with exact subjects: QA
-  `ref:refs/heads/main` or `environment:qa`; PROD `environment:prod`. QA may push to `nivasgo/*`; PROD may only
-  describe/pull. Both may `ssm:SendCommand` with `AWS-RunShellScript` only on instances tagged `nivasgo:env=<env>`,
+- **Deploy roles** (`modules/deploy-role`): trust only `repo:NivasGo/nivasgo` tokens whose `sub` names the
+  environment and the workflow at its ref (the repo's OIDC subject template includes `job_workflow_ref`; runbook
+  step 10). QA: `deploy-qa.yml` or `rollback.yml` on `refs/heads/main`. PROD: `deploy-prod.yml` or `rollback.yml`
+  on `refs/tags/v*`. QA may push to `nivasgo/*`; PROD may describe/pull and re-tag (`ecr:PutImage`, no layer upload). Both may `ssm:SendCommand` with `AWS-RunShellScript` only on instances tagged `nivasgo:env=<env>`,
   and read command results.
 - **ECR**: immutable SHA tags, last 20 images kept; images tagged `v*` (releases) are protected first, so the
   deploy-prod workflow should add the `v*` tag to the images it deploys.
