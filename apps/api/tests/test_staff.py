@@ -2,14 +2,14 @@
 advances outstanding per person, expense claims that reach the book only when the owner approves, rejections with
 a reason the submitter sees, scoping (another operator gets 404), permissions and audit rows."""
 import uuid
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 
 import psycopg
 import pytest
 
 from app import book
-from tests.conftest import completed_upload, make_user
-from tests.test_money_book import audits, cat, rows, summary
+from tests.conftest import completed_upload, make_user, unlimited_plan
+from tests.test_money_book import audits, cat, rows, summary, worker
 
 TODAY = book.today_ist()
 
@@ -138,8 +138,8 @@ def test_a_claim_reaches_the_book_only_when_the_owner_approves(client, db, world
                       ).fetchall()
     assert ("email_ses",) in sent and ("sms",) not in sent
     # Staff see only their own claims; the warden (who did not submit it) does not see it.
-    assert [x["ref"] for x in client.get("/v1/expense-claims", headers=h_staff).json()] == [c["ref"]]
-    assert client.get("/v1/expense-claims", headers=world["warden"]["h"]).json() == []
+    assert [x["ref"] for x in client.get("/v1/expense-claims", headers=h_staff).json()["items"]] == [c["ref"]]
+    assert client.get("/v1/expense-claims", headers=world["warden"]["h"]).json()["items"] == []
     assert client.post(f"/v1/expense-claims/{c['id']}/approve", headers=world["warden"]["h"],
                        json={}).status_code == 403
     ok = client.post(f"/v1/expense-claims/{c['id']}/approve", headers=h_owner, json={"method": "cash"})
@@ -163,7 +163,7 @@ def test_a_rejected_claim_carries_the_reason_the_submitter_sees(client, db, worl
     r = client.post(f"/v1/expense-claims/{c['id']}/reject", headers=h_owner,
                     json={"reason": "Bought twice; Ravi already fixed it"})
     assert r.status_code == 200 and r.json()["status"] == "rejected"
-    mine = client.get("/v1/expense-claims", headers=h_warden).json()[0]
+    mine = client.get("/v1/expense-claims", headers=h_warden).json()["items"][0]
     assert mine["reason"] == "Bought twice; Ravi already fixed it" and mine["entry_ref"] is None
     assert not [x for x in rows(client, h_owner, place) if x["category_key"] == "repairs"]
     assert audits(db, "expense_claim.reject") == 1
@@ -212,3 +212,129 @@ def test_book_summary_says_when_salaries_went_out_this_month(client, world, plac
     # Another operator never sees these figures.
     other = client.get("/v1/book/summary", headers=world["other_owner"]["h"], params={"property_id": place})
     assert other.status_code == 404
+
+
+# --- daily-ops follow-ups 2026-12-08 --------------------------------------------------------------------------------
+
+def second_place(client, db, world):
+    unlimited_plan(db, world["operator_id"])
+    r = client.post("/v1/properties", headers=world["owner"]["h"], json={
+        "name": "Ashoka Men's PG", "gender_policy": "boys", "address": "Plot 4, Gachibowli",
+        "locality": "Gachibowli", "city": "Hyderabad", "food_included": True})
+    assert r.status_code == 201, r.text
+    return r.json()["id"]
+
+
+def test_all_properties_claims_with_status_filter_and_cursor(client, db, world, place):
+    """Follow-up 2: the owner sees claims across every property (each names its property), filters by status and
+    pages with a cursor; staff and wardens see only their own; another operator sees none and gets 404."""
+    h_owner, h_staff, h_warden = world["owner"]["h"], world["staff"]["h"], world["warden"]["h"]
+    ashoka = second_place(client, db, world)
+    a = claim(client, h_staff, place, amount=10000)
+    b = claim(client, h_warden, ashoka, amount=20000)
+    c = claim(client, h_warden, ashoka, amount=30000)
+    client.post(f"/v1/expense-claims/{c['id']}/reject", headers=h_owner, json={"reason": "Bought twice already"})
+    got = client.get("/v1/expense-claims", headers=h_owner).json()
+    # Waiting first (newest first), then the decided ones; every row names its property.
+    assert [x["ref"] for x in got["items"]] == [b["ref"], a["ref"], c["ref"]] and got["next_cursor"] is None
+    assert {x["property"] for x in got["items"]} == {"Sri Sai Ladies Hostel", "Ashoka Men's PG"}
+    waiting = client.get("/v1/expense-claims", headers=h_owner, params={"status": "submitted"}).json()["items"]
+    assert [x["ref"] for x in waiting] == [b["ref"], a["ref"]]
+    rejected = client.get("/v1/expense-claims", headers=h_owner, params={"status": "rejected"}).json()["items"]
+    assert [x["ref"] for x in rejected] == [c["ref"]]
+    one = client.get("/v1/expense-claims", headers=h_owner, params={"property_id": ashoka}).json()["items"]
+    assert [x["ref"] for x in one] == [b["ref"], c["ref"]]
+    # Cursor pagination: one at a time, every claim once, in the same order.
+    seen, cursor = [], None
+    for _ in range(5):
+        page = client.get("/v1/expense-claims", headers=h_owner,
+                          params={"limit": 1} | ({"cursor": cursor} if cursor else {})).json()
+        seen += [x["ref"] for x in page["items"]]
+        cursor = page["next_cursor"]
+        if not cursor:
+            break
+    assert seen == [b["ref"], a["ref"], c["ref"]]
+    assert client.get("/v1/expense-claims", headers=h_owner, params={"cursor": "forged.abc"}).status_code == 422
+    # Staff and wardens: their own only, across properties too.
+    assert [x["ref"] for x in client.get("/v1/expense-claims", headers=h_staff).json()["items"]] == [a["ref"]]
+    assert {x["ref"] for x in client.get("/v1/expense-claims", headers=h_warden).json()["items"]} == {
+        b["ref"], c["ref"]}
+    # Another operator: nothing of ours, and 404 for our property.
+    other = world["other_owner"]["h"]
+    assert client.get("/v1/expense-claims", headers=other).json()["items"] == []
+    assert client.get("/v1/expense-claims", headers=other, params={"property_id": ashoka}).status_code == 404
+
+
+def test_a_claims_receipt_opens_only_through_the_checked_file_link(client, db, world, place):
+    """Follow-up 1: the receipt thumbnail is GET /v1/files/{id}: the owner and wardens open it (audit-logged, a link
+    of at most 5 minutes); staff who did not send it and another operator get 404."""
+    receipt = completed_upload(db, world["warden"]["id"], place, "claim_photo", "image/jpeg")
+    db.execute("UPDATE uploads SET status = 'processed', scan_status = 'clean', scanned_at = now() WHERE id = %s",
+               (receipt,))
+    claim(client, world["warden"]["h"], place, receipt_upload_id=receipt)
+    r = client.get(f"/v1/files/{receipt}", headers=world["owner"]["h"])
+    assert r.status_code == 200, r.text
+    expires = datetime.fromisoformat(r.json()["expires_at"].replace("Z", "+00:00"))
+    assert expires <= datetime.now(UTC) + timedelta(seconds=301)
+    assert db.execute("SELECT count(*) FROM audit_log WHERE action = 'file.read' AND entity_id = %s",
+                      (receipt,)).fetchone()[0] == 1
+    assert client.get(f"/v1/files/{receipt}", headers=world["other_owner"]["h"]).status_code == 404
+    assert client.get(f"/v1/files/{receipt}", headers=world["staff"]["h"]).status_code in (403, 404)
+
+
+def test_salary_posting_makes_a_bill_to_pay_never_a_payment(client, db, world, place):
+    """Follow-up 3: off by default; turned on, the worker posts the monthly salary as a bill on the day; nothing is
+    paid until the owner marks it paid, which writes the person's salary entry dated today. Audit-logged; another
+    operator gets 404; wardens may not pay a salary bill."""
+    h = world["owner"]["h"]
+    m = member(client, h, place)
+    assert m["salary_posting"] is None
+    url = f"/v1/staff/{m['id']}/salary-posting"
+    # Another operator, a warden and staff can't touch it.
+    assert client.put(url, headers=world["other_owner"]["h"], json={"on": True}).status_code == 404
+    for who in ("warden", "staff"):
+        assert client.put(url, headers=world[who]["h"], json={"on": True}).status_code == 403
+    on = client.put(url, headers=h, json={"on": True, "day_of_month": TODAY.day, "method": "upi"})
+    assert on.status_code == 200, on.text
+    assert on.json()["salary_posting"] == {"on": True, "day_of_month": TODAY.day, "method": "upi",
+                                           "next_due": str(TODAY)}
+    rec = db.execute("SELECT * FROM book_recurring WHERE staff_member_id = %s", (m["id"],)).fetchone()
+    assert rec is not None
+    # The worker posts it as a bill once; nothing reaches the book on its own.
+    assert worker(book.post_bills, TODAY) == 1 and worker(book.post_bills, TODAY) == 0
+    bills = client.get("/v1/book/bills", headers=h, params={"property_id": place}).json()
+    bill = next(b for b in bills if b["staff_member_id"] == m["id"])
+    assert bill["amount_paise"] == 600000 and bill["vendor"] == "Ramu" and bill["category_key"] == "salaries"
+    assert not [r for r in rows(client, h, place) if r["category_key"] == "salaries"]
+    # Moving the day in the same month does not post a second bill this month.
+    other_day = 1 if TODAY.day != 1 else 2
+    client.put(url, headers=h, json={"on": True, "day_of_month": other_day})
+    first = TODAY.replace(day=1)
+    for n in range(0, 31):
+        if (first + timedelta(days=n)).month == TODAY.month:
+            worker(book.post_bills, first + timedelta(days=n), 0)
+    assert db.execute("SELECT count(*) FROM book_bills WHERE recurring_id = %s", (rec[0],)).fetchone()[0] == 1
+    # A warden sees the bill but can't pay a salary; the owner pays it: the person's salary entry, today.
+    assert client.post(f"/v1/book/bills/{bill['id']}/pay", headers=world["warden"]["h"], json={}).status_code == 403
+    paid = client.post(f"/v1/book/bills/{bill['id']}/pay", headers=h, json={})
+    assert paid.status_code == 201, paid.text
+    entry = paid.json()
+    assert entry["staff_member"] == "Ramu" and entry["staff_kind"] == "salary" and entry["entry_date"] == str(TODAY)
+    detail = client.get(f"/v1/staff/{m['id']}", headers=h).json()
+    assert detail["last_salary_on"] == str(TODAY) and [p["kind"] for p in detail["payments"]] == ["salary"]
+    # The posting follows the salary; it pauses when the person leaves; and turns off.
+    base = {"name": "Ramu", "job": "cleaner", "salary_paise": 650000, "phone": None, "active": True}
+    client.put(f"/v1/staff/{m['id']}", headers=h, json=base)
+    assert db.execute("SELECT amount_paise FROM book_recurring WHERE id = %s", (rec[0],)).fetchone()[0] == 650000
+    left = client.put(f"/v1/staff/{m['id']}", headers=h, json=base | {"active": False}).json()
+    assert left["salary_posting"]["on"] is False
+    assert client.put(url, headers=h, json={"on": True}).json()["code"] == "staff_salary_missing"
+    client.put(f"/v1/staff/{m['id']}", headers=h, json=base)
+    assert client.put(url, headers=h, json={"on": True, "day_of_month": 5}).json()["salary_posting"]["on"] is True
+    off = client.put(url, headers=h, json={"on": False}).json()
+    assert off["salary_posting"]["on"] is False and off["salary_posting"]["next_due"] is None
+    assert audits(db, "staff.salary_posting") >= 4
+    # The database keeps a salary posting monthly, in salaries, at the person's property.
+    with pytest.raises(psycopg.errors.CheckViolation):
+        db.execute("UPDATE book_recurring SET frequency = 'weekly', day_of_month = NULL, weekday = 1 WHERE id = %s",
+                   (rec[0],))

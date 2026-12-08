@@ -23,7 +23,7 @@ import { Button, StateView, Txt } from "@/ui";
 export default function Bills() {
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
-  const { property } = useOwner();
+  const { property, role } = useOwner();
   const [bills, setBills] = useState<BookBill[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [skipping, setSkipping] = useState<string | null>(null);
@@ -98,6 +98,11 @@ export default function Bills() {
                   .filter(Boolean)
                   .join(" · ")}
               </Txt>
+              {d.staff_member_id && (
+                <Txt size="small" tone="muted">
+                  {tr("book.bills.salaryNote", { name: d.vendor ?? "" })}
+                </Txt>
+              )}
             </View>
             <Txt weight="semibold">{formatPaise(d.amount_paise)}</Txt>
           </View>
@@ -126,12 +131,15 @@ export default function Bills() {
             </>
           ) : (
             <View style={s.rowWrap}>
-              <Button
-                label={tr("book.bills.markPaid")}
-                onPress={() => void pay(d)}
-                disabled={busy}
-                style={{ flexGrow: 1 }}
-              />
+              {/* Salaries are paid by the owner (staff.manage), as on Staff. */}
+              {(role === "owner" || !d.staff_member_id) && (
+                <Button
+                  label={tr("book.bills.markPaid")}
+                  onPress={() => void pay(d)}
+                  disabled={busy}
+                  style={{ flexGrow: 1 }}
+                />
+              )}
               <Button
                 label={tr("book.bills.skip")}
                 kind="secondary"

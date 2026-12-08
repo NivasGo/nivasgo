@@ -45,7 +45,7 @@ export default async function StaffPage({
   const [staff, waiting, logins, grants] = p
     ? await Promise.all([
         listStaff({ client, headers, query: all ? {} : { property_id: p.id } }),
-        listExpenseClaims({ client, headers, query: { status: "submitted" } }),
+        listExpenseClaims({ client, headers, query: { status: "submitted", limit: 100 } }),
         listStaffLogins({ client, headers }),
         listRoleGrants({ client, headers }),
       ])
@@ -73,11 +73,11 @@ export default async function StaffPage({
       </nav>
       {error && <Alert tone="error">{errorMessage(locale, error)}</Alert>}
       <p className="text-ink-muted">{t(locale, "staff.help")}</p>
-      {(waiting.data?.length ?? 0) > 0 && (
+      {(waiting.data?.items.length ?? 0) > 0 && (
         <Alert tone="info">
-          <Link href="/owner/book/claims" className="font-semibold">
+          <Link href="/owner/book/claims?all=1" className="font-semibold">
             {t(locale, "claims.title")}:{" "}
-            {t(locale, "claims.waiting", { count: waiting.data?.length ?? 0 })}
+            {t(locale, "claims.waiting", { count: waiting.data?.items.length ?? 0 })}
           </Link>
         </Alert>
       )}
@@ -113,6 +113,13 @@ export default async function StaffPage({
                         {m.user_id && (
                           <span className="text-small text-ink-muted">
                             {t(locale, "staff.login")}: {m.login_name ?? t(locale, "role.staff")}
+                          </span>
+                        )}
+                        {m.salary_posting?.on && (
+                          <span className="text-small text-ink-muted">
+                            {t(locale, "staff.posting.short", {
+                              day: m.salary_posting.day_of_month,
+                            })}
                           </span>
                         )}
                         <span className="flex flex-wrap gap-2">

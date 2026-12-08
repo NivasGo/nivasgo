@@ -228,8 +228,18 @@ export async function skipBillAction(operatorId: string, billId: string, f: Form
   back(path, r, "skipped");
 }
 
+/** Back to the claims list as it was shown (one property or all of them, and the status filter). */
+function claimsPath(f: FormData): string {
+  const q = new URLSearchParams();
+  if (str(f, "all") === "1") q.set("all", "1");
+  const status = str(f, "status");
+  if (["submitted", "approved", "rejected", "all"].includes(status)) q.set("status", status);
+  const qs = q.toString();
+  return qs ? `/owner/book/claims?${qs}` : "/owner/book/claims";
+}
+
 export async function approveClaimAction(operatorId: string, claimId: string, f: FormData) {
-  const path = "/owner/book/claims";
+  const path = claimsPath(f);
   const r = await approveExpenseClaim({
     client: await client(path),
     headers: headers(operatorId),
@@ -240,7 +250,7 @@ export async function approveClaimAction(operatorId: string, claimId: string, f:
 }
 
 export async function rejectClaimAction(operatorId: string, claimId: string, f: FormData) {
-  const path = "/owner/book/claims";
+  const path = claimsPath(f);
   const r = await rejectExpenseClaim({
     client: await client(path),
     headers: headers(operatorId),
