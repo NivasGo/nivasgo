@@ -1,0 +1,9 @@
+#!/bin/bash
+# One-time copy of the files in Cloudflare R2 to the AWS S3 buckets (docs/adr/0033). Written, never run by the build:
+# Srini runs it when moving a running environment. Dry run first; add --apply to copy.
+#   scripts/copy-r2-to-s3 <env file with R2_* and S3_* variables> [--apply]
+set -euo pipefail
+envfile=${1:?env file (see apps/api/scripts/copy_r2_to_s3.py for the variables)}
+shift
+docker run --rm --env-file "$envfile" -v "$HOME/.aws:/home/app/.aws:ro" "${NIVASGO_API_IMAGE:-nivasgo/api:local}" \
+  python -m scripts.copy_r2_to_s3 "$@"

@@ -93,6 +93,10 @@ export async function otpFromMailpit(phone: string, since: Date): Promise<string
   return codeFromMailpit("auth.otp", phone, since);
 }
 
+/** +919000599999 -> +91XXXXXX9999, as the staging inbox shows it (apps/api/app/notifications/adapters.py). */
+const maskPhone = (phone: string) =>
+  `+${phone.slice(1, 3)}${"X".repeat(phone.length - 7)}${phone.slice(-4)}`;
+
 /** The 6-digit code of the latest `event` message (auth.otp, resident.consent_code) sent to `phone`. */
 export async function codeFromMailpit(event: string, phone: string, since: Date): Promise<string> {
   const deadline = Date.now() + 20_000;
@@ -103,7 +107,9 @@ export async function codeFromMailpit(event: string, phone: string, since: Date)
     const hit = list.messages.find(
       (m) =>
         !usedMessages.has(m.ID) &&
-        m.Subject.includes(`${event} to ${phone}`) &&
+        (m.Subject.includes(`${event} to ${phone}`) ||
+          // The staging inbox (SMS_ADAPTER=mailpit, deploy/compose.local.yml with APP_ENV=staging) masks the number.
+          (event === "auth.otp" && m.Subject.includes(`SMS to ${maskPhone(phone)}`))) &&
         new Date(m.Created).getTime() >= since.getTime() - 1000,
     );
     if (hit) {

@@ -134,6 +134,11 @@ class Settings:
         default_factory=lambda: _env("S3_DOCS_BUCKET") or _env("S3_PRIVATE_BUCKET", "nivasgo-private"))
     s3_media_bucket: str = field(default_factory=lambda: _env("S3_MEDIA_BUCKET", "nivasgo-media"))
     # Where browsers load approved photos: the CloudFront domain on AWS (MEDIA_CDN_URL), MinIO locally.
+    # pg_dump and WAL-G backups (deploy/): the app never touches it; listed so one schema names every bucket.
+    s3_backups_bucket: str = field(default_factory=lambda: _env("S3_BACKUPS_BUCKET"))
+    # Widths in pixels of the resized WebP copies of every photo: thumb, card, full (app/photos.py).
+    photo_widths: tuple[int, ...] = field(default_factory=lambda: tuple(
+        int(w) for w in _env("PHOTO_WIDTHS", "320,720,1600").split(",") if w.strip()))
     media_public_base_url: str = field(default_factory=lambda: _env("MEDIA_CDN_URL") or _env(
         "MEDIA_PUBLIC_BASE_URL", "http://localhost:9100/nivasgo-media"))
     # Local dev only: create buckets (and make media public-read). Never set in staging/production.
@@ -180,6 +185,14 @@ class Settings:
     ses_configuration_set: str = field(default_factory=lambda: _env("SES_CONFIGURATION_SET"))
     # SNS topic ARNs allowed to post SES bounce/complaint notifications.
     ses_sns_topic_arns: str = field(default_factory=lambda: _env("SES_SNS_TOPIC_ARNS"))
+    # QA "log + allowlist" mode (staging only, ignored elsewhere): messages go to the real provider only when the
+    # recipient is on these lists (comma-separated; +91 numbers and e-mail addresses); everything else is logged
+    # as "not sent: not on the allowlist" and marked sent, so testers never message real people.
+    notify_allowlist_mode: str = field(default_factory=lambda: _env("NOTIFY_ALLOWLIST_MODE", "off").lower())
+    notify_allowlist_phones: tuple[str, ...] = field(default_factory=lambda: tuple(
+        p.replace(" ", "") for p in _env("NOTIFY_ALLOWLIST_PHONES").split(",") if p.strip()))
+    notify_allowlist_emails: tuple[str, ...] = field(default_factory=lambda: tuple(
+        e.strip().lower() for e in _env("NOTIFY_ALLOWLIST_EMAILS").split(",") if e.strip()))
     # SMS gateways (SMS_ADAPTER=msg91 | gupshup). docs/runbooks/go-live-config.md
     msg91_auth_key: str = field(default_factory=lambda: _env("MSG91_AUTH_KEY"))
     msg91_template_map: str = field(default_factory=lambda: _env("MSG91_TEMPLATE_MAP"))
@@ -249,6 +262,10 @@ class Settings:
     subscription_sac: str = field(default_factory=lambda: _env("SUBSCRIPTION_SAC", "998315"))
     subscription_gst_bps: int = field(default_factory=lambda: _int("SUBSCRIPTION_GST_BPS", 1800))
     subscription_grace_days: int = field(default_factory=lambda: _int("SUBSCRIPTION_GRACE_DAYS", 7))
+
+    @property
+    def allowlist_active(self) -> bool:
+        return self.app_env == "staging" and self.notify_allowlist_mode == "on"
 
     @property
     def origin_check_enabled(self) -> bool:
