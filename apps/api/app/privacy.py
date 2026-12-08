@@ -7,7 +7,8 @@ Erasure is checked and carried out by a platform admin:
 - Blocked while the person has an open visit/booking, an active operator/platform role, or a
   pending payment (they are told why).
 - Removes: name, phone, email, push tokens, preferences, sessions, OTP codes, shortlist, the text
-  and photos of their reviews, the personal details shared with owners on past bookings, notes on
+  and photos of their reviews, the private masters of listing photos they uploaded, the personal details
+  shared with owners on past bookings, notes on
   visits, and the addresses/variables of messages sent to them.
 - Keeps, because the law requires it or other people rely on it: payment and invoice records
   (tax law), the audit log, and the PG's own resident register (police rules; the PG is
@@ -19,7 +20,7 @@ from uuid import UUID
 
 import psycopg
 
-from app import uploads
+from app import photo_edits, uploads
 from app.auth import audit
 from app.security.tokens import revoke_user_sessions
 
@@ -120,6 +121,8 @@ def erase_user(conn: psycopg.Connection, user_id: UUID, actor_id: UUID, *, keep_
             """SELECT ph.id FROM photos ph JOIN reviews r ON r.id = ph.review_id
                WHERE r.author_user_id = %s AND ph.status <> 'rejected'""", (user_id,)).fetchall():
         uploads.reject_photo(conn, actor, photo["id"], "Removed at the author's request (data erasure).")
+    # Private photo masters (and renders waiting for review) of listing photos this person uploaded.
+    counts["photo_masters"] = photo_edits.erase_masters(conn, user_id)
     counts["reviews"] = conn.execute(
         """UPDATE reviews SET body = %s, author_display = 'Former resident', owner_reply = NULL,
                   owner_reply_by = NULL, owner_reply_at = NULL, flagged_reason = NULL,

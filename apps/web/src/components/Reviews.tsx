@@ -1,5 +1,6 @@
 import type { PublicReview, ReviewSummary } from "@nivasgo/api-client";
 import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { photoSrcSet } from "@/lib/photo-sizes";
 
 const ASPECTS = [
   ["safety", "review.safety"],
@@ -90,13 +91,16 @@ export function ReviewItem({ locale, r }: { locale: Locale; r: PublicReview }) {
         </span>
       </p>
       <p className="leading-relaxed">{r.body}</p>
-      {r.photos.length > 0 && (
+      {r.photo_sizes.length > 0 && (
         <ul className="flex gap-2">
-          {r.photos.map((url) => (
-            <li key={url}>
+          {r.photo_sizes.map((p) => (
+            <li key={p.url}>
               {/* eslint-disable-next-line @next/next/no-img-element -- moderated photos on the CDN */}
               <img
-                src={url}
+                src={p.thumb_url ?? p.card_url ?? p.url}
+                srcSet={photoSrcSet(p)}
+                sizes="80px"
+                loading="lazy"
                 alt={t(locale, "review.photoAlt")}
                 className="size-20 rounded-control object-cover"
               />

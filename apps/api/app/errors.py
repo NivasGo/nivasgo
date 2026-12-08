@@ -148,6 +148,8 @@ ERROR_CODES: dict[str, str] = {
     "upload_purpose_mismatch": "The upload was created for a different purpose or property.",
     "aadhaar_not_masked": "Only UIDAI masked Aadhaar may be uploaded; full Aadhaar images are refused.",
     "photo_not_found": "Photo not found.",
+    "photo_not_editable": "This photo cannot be edited yet.",
+    "photo_crop_invalid": "The crop must be a 4:3 window inside the photo.",
     "file_not_found": "File not found.",
     # notifications
     "template_missing": "No active template is registered for this event, channel and language.",

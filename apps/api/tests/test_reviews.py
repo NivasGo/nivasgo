@@ -169,6 +169,24 @@ def test_review_photos_must_be_the_authors_own(client, db, world, pg):
     assert db.execute("SELECT review_id::text FROM photos WHERE id = %s", (mine,)).fetchone()[0] == r.json()["id"]
 
 
+def test_published_review_photos_come_with_thumb_and_card_sizes(client, db, world, pg):
+    tenant = make_user(db, PHONE, "Priya Reddy", [("tenant", None)])
+    s = stay(client, world, pg)
+    review = client.post("/v1/reviews", headers=tenant["h"], json=body(s)).json()["id"]
+    db.execute("""INSERT INTO photos (property_id, purpose, uploaded_by, label, status, width, height, media_key,
+                                      has_variants, review_id)
+                  VALUES (%s, 'review_photo', %s, 'room', 'approved', 1600, 1200, 'p/r1.webp', true, %s),
+                         (%s, 'review_photo', %s, 'room', 'approved', 800, 600, 'p/r2.webp', false, %s)""",
+               (pg["id"], tenant["id"], review, pg["id"], tenant["id"], review))
+    publish(client, world, review)
+    item = client.get(f"/v1/public/listings/{pg['slug']}/reviews").json()["items"][0]
+    sized = {p["url"].rsplit("/", 1)[1]: p for p in item["photo_sizes"]}
+    assert sized["r1.webp"]["thumb_url"].endswith("/p/r1-thumb.webp") and sized["r1.webp"]["width"] == 1600
+    assert sized["r1.webp"]["card_url"].endswith("/p/r1-card.webp")
+    assert sized["r2.webp"]["thumb_url"] is None and sized["r2.webp"]["card_url"] is None  # older: full only
+    assert sorted(item["photos"]) == sorted(p["url"] for p in item["photo_sizes"])
+
+
 def test_bayesian_rating_deposit_reliability_and_reply_time(client, db, world, pg):
     """Stats come from published reviews only; deposit % needs 3 movers-out; reply time needs 3 replies."""
     owner_id = world["owner"]["id"]

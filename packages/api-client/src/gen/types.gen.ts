@@ -2783,6 +2783,30 @@ export type CoverPhoto = {
 };
 
 /**
+ * CropFractions
+ *
+ * A 4:3 window as fractions (0..1) of the working image: the master after rotation and straightening.
+ */
+export type CropFractions = {
+    /**
+     * X
+     */
+    x: number;
+    /**
+     * Y
+     */
+    y: number;
+    /**
+     * W
+     */
+    w: number;
+    /**
+     * H
+     */
+    h: number;
+};
+
+/**
  * Dashboard
  */
 export type Dashboard = {
@@ -3122,6 +3146,33 @@ export type Done = {
      * Status
      */
     status: 'sent' | 'reset' | 'dismissed';
+};
+
+/**
+ * EditsIn
+ */
+export type EditsIn = {
+    crop?: CropFractions | null;
+    /**
+     * Rotation
+     */
+    rotation?: 0 | 90 | 180 | 270;
+    /**
+     * Straighten
+     */
+    straighten?: number;
+    /**
+     * Brightness
+     */
+    brightness?: number;
+    /**
+     * Contrast
+     */
+    contrast?: number;
+    /**
+     * Auto Fix
+     */
+    auto_fix?: boolean;
 };
 
 /**
@@ -4810,8 +4861,14 @@ export type ModerationReview = {
     owner_reply_at: string | null;
     /**
      * Photos
+     *
+     * The photos' full URLs; photo_sizes has the same photos with resized copies
      */
     photos: Array<string>;
+    /**
+     * Photo Sizes
+     */
+    photo_sizes: Array<ReviewPhotoSizes>;
     /**
      * Status
      */
@@ -6068,8 +6125,14 @@ export type OwnerReview = {
     owner_reply_at: string | null;
     /**
      * Photos
+     *
+     * The photos' full URLs; photo_sizes has the same photos with resized copies
      */
     photos: Array<string>;
+    /**
+     * Photo Sizes
+     */
+    photo_sizes: Array<ReviewPhotoSizes>;
     /**
      * Status
      */
@@ -6828,6 +6891,10 @@ export type Photo = {
      */
     card_url?: string | null;
     /**
+     * Listing photos: the current edits, quality warnings and re-edit state; null for review photos
+     */
+    edit?: PhotoEditState | null;
+    /**
      * Created At
      */
     created_at: string;
@@ -6835,6 +6902,9 @@ export type Photo = {
 
 /**
  * PhotoEdit
+ *
+ * Label, order and/or the picture edits. Edits are parameters: the server renders them from the private
+ * master. Edits on an approved photo send the new version to review; the old photo stays public until then.
  */
 export type PhotoEdit = {
     /**
@@ -6845,6 +6915,111 @@ export type PhotoEdit = {
      * Sort Order
      */
     sort_order?: number | null;
+    /**
+     * The complete edits (what the editor shows); a crop that is null means the automatic one
+     */
+    edits?: EditsIn | null;
+};
+
+/**
+ * PhotoEditState
+ *
+ * The photo's current edits and checks, for the editors' previews.
+ */
+export type PhotoEditState = {
+    /**
+     * Has Master
+     *
+     * False for photos from before the editor (no master yet): not editable
+     */
+    has_master: boolean;
+    /**
+     * Master Width
+     */
+    master_width: number | null;
+    /**
+     * Master Height
+     */
+    master_height: number | null;
+    crop: CropFractions | null;
+    /**
+     * Rotation
+     */
+    rotation: 0 | 90 | 180 | 270;
+    /**
+     * Straighten
+     */
+    straighten: number;
+    /**
+     * Brightness
+     */
+    brightness: number;
+    /**
+     * Contrast
+     */
+    contrast: number;
+    /**
+     * Auto Fix
+     */
+    auto_fix: boolean;
+    /**
+     * Edit Version
+     */
+    edit_version: number;
+    /**
+     * Crop Checked
+     *
+     * False while the crop is the automatic one and the owner has not confirmed it ("Looks good" or an edit)
+     */
+    crop_checked: boolean;
+    /**
+     * Quality
+     *
+     * Warnings only: small, dark, blurry. Never blocks.
+     */
+    quality: Array<'small' | 'dark' | 'blurry'>;
+    /**
+     * Pending
+     *
+     * A re-edit of an approved photo is waiting for review; url stays the old one
+     */
+    pending: boolean;
+    /**
+     * Pending Url
+     *
+     * Presigned preview (5 min) of the version waiting for review, for the owner and moderators
+     */
+    pending_url: string | null;
+    /**
+     * Rejection Reason
+     *
+     * Why the last re-edit was rejected (the old photo stays)
+     */
+    rejection_reason: string | null;
+};
+
+/**
+ * PhotoMaster
+ */
+export type PhotoMaster = {
+    /**
+     * Url
+     *
+     * Presigned GET of the private master (WebP, at most 2400 px), valid 5 minutes
+     */
+    url: string;
+    /**
+     * Width
+     */
+    width: number;
+    /**
+     * Height
+     */
+    height: number;
+    /**
+     * Expires In
+     */
+    expires_in: number;
 };
 
 /**
@@ -6867,6 +7042,7 @@ export type PhotoOut = {
      * Status
      */
     status: string;
+    edit: PhotoEditState;
 };
 
 /**
@@ -8039,8 +8215,14 @@ export type PublicReview = {
     owner_reply_at: string | null;
     /**
      * Photos
+     *
+     * The photos' full URLs; photo_sizes has the same photos with resized copies
      */
     photos: Array<string>;
+    /**
+     * Photo Sizes
+     */
+    photo_sizes: Array<ReviewPhotoSizes>;
 };
 
 /**
@@ -9090,6 +9272,30 @@ export type ReviewIn = {
      * Review photos uploaded by you (purpose review_photo)
      */
     photo_ids?: Array<string>;
+};
+
+/**
+ * ReviewPhotoSizes
+ *
+ * An approved review photo with its resized copies (null when that copy does not exist: use url).
+ */
+export type ReviewPhotoSizes = {
+    /**
+     * Url
+     */
+    url: string;
+    /**
+     * Thumb Url
+     */
+    thumb_url: string | null;
+    /**
+     * Card Url
+     */
+    card_url: string | null;
+    /**
+     * Width
+     */
+    width: number;
 };
 
 /**
@@ -19100,6 +19306,130 @@ export type EditPhotoResponses = {
 };
 
 export type EditPhotoResponse = EditPhotoResponses[keyof EditPhotoResponses];
+
+export type ConfirmPhotoCropData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Photo Id
+         */
+        photo_id: string;
+    };
+    query?: never;
+    url: '/v1/photos/{photo_id}/crop-checked';
+};
+
+export type ConfirmPhotoCropErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ConfirmPhotoCropError = ConfirmPhotoCropErrors[keyof ConfirmPhotoCropErrors];
+
+export type ConfirmPhotoCropResponses = {
+    /**
+     * Successful Response
+     */
+    200: PhotoOut;
+};
+
+export type ConfirmPhotoCropResponse = ConfirmPhotoCropResponses[keyof ConfirmPhotoCropResponses];
+
+export type ReadPhotoMasterData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Photo Id
+         */
+        photo_id: string;
+    };
+    query?: never;
+    url: '/v1/photos/{photo_id}/master';
+};
+
+export type ReadPhotoMasterErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ReadPhotoMasterError = ReadPhotoMasterErrors[keyof ReadPhotoMasterErrors];
+
+export type ReadPhotoMasterResponses = {
+    /**
+     * Successful Response
+     */
+    200: PhotoMaster;
+};
+
+export type ReadPhotoMasterResponse = ReadPhotoMasterResponses[keyof ReadPhotoMasterResponses];
 
 export type DashboardData = {
     body?: never;

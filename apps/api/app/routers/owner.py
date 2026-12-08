@@ -14,7 +14,7 @@ from fastapi.responses import Response
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from app import accounts, book, consent, flags, listings, payments, pdf, plan_limits
+from app import accounts, book, consent, flags, listings, payments, pdf, photo_edits, plan_limits
 from app import permissions as perm
 from app.auth import (
     CurrentUser,
@@ -35,6 +35,7 @@ from app.listings import PropertyKind
 from app.notifications import notify
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
 from app.pdf_text import label
+from app.photo_edits import EditsIn, PhotoEditState
 from app.requests import fmt_paise, now_ist
 from app.routers import tasks as task_routes
 from app.routers import waitlist
@@ -663,8 +664,12 @@ def set_police_verification(stay_id: UUID, body: PoliceVerification, idempotency
 # --- photos ------------------------------------------------------------------------------------------
 
 class PhotoEdit(BaseModel):
+    """Label, order and/or the picture edits. Edits are parameters: the server renders them from the private
+    master. Edits on an approved photo send the new version to review; the old photo stays public until then."""
     label: Literal["room", "bathroom", "food", "building", "other"] | None = None
     sort_order: int | None = Field(default=None, ge=0, le=100)
+    edits: EditsIn | None = Field(default=None, description="The complete edits (what the editor shows); a "
+                                  "crop that is null means the automatic one")
 
 
 class PhotoOut(BaseModel):
@@ -672,6 +677,7 @@ class PhotoOut(BaseModel):
     label: str
     sort_order: int
     status: str
+    edit: PhotoEditState
 
 
 def _photo(conn, user: CurrentUser, photo_id: UUID) -> dict:
@@ -682,18 +688,53 @@ def _photo(conn, user: CurrentUser, photo_id: UUID) -> dict:
     return row
 
 
+def _photo_out(conn, photo_id: UUID) -> dict:
+    row = conn.execute("SELECT * FROM photos WHERE id = %s", (photo_id,)).fetchone()
+    return {"id": row["id"], "label": str(row["label"]), "sort_order": row["sort_order"],
+            "status": str(row["status"]), "edit": photo_edits.edit_state(row, preview=True)}
+
+
 @router.patch("/photos/{photo_id}", response_model=PhotoOut)
 def edit_photo(photo_id: UUID, body: PhotoEdit, user: CurrentUser = Depends(require("properties.manage")),
                conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Label and order (0 = cover). Approval is not affected."""
-    _photo(conn, user, photo_id)
-    fields = body.model_dump(exclude_unset=True)
+    """Label and order (0 = cover) take effect at once. Picture edits re-render from the master: a photo waiting for
+    review is replaced in place; an approved photo keeps its public copy and the new version goes to review."""
+    photo = _photo(conn, user, photo_id)
+    fields = body.model_dump(exclude_unset=True, exclude={"edits"})
     if fields:
         sets = ", ".join(f"{k} = %({k})s" for k in fields)
         conn.execute(f"UPDATE photos SET {sets} WHERE id = %(id)s", fields | {"id": photo_id})  # noqa: S608
-    row = conn.execute("SELECT id, label::text AS label, sort_order, status::text AS status FROM photos "
-                       "WHERE id = %s", (photo_id,)).fetchone()
-    return row
+    if body.edits is not None:
+        photo_edits.save_edits(conn, user.id, photo, body.edits)
+    return _photo_out(conn, photo_id)
+
+
+@router.post("/photos/{photo_id}/crop-checked", response_model=PhotoOut)
+def confirm_photo_crop(photo_id: UUID, user: CurrentUser = Depends(require("properties.manage")),
+                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """"Looks good": the owner accepts the automatic crop as it is."""
+    photo_edits.confirm_crop(conn, user.id, _photo(conn, user, photo_id))
+    return _photo_out(conn, photo_id)
+
+
+class PhotoMaster(BaseModel):
+    url: str = Field(description="Presigned GET of the private master (WebP, at most 2400 px), valid 5 minutes")
+    width: int
+    height: int
+    expires_in: int
+
+
+@router.get("/photos/{photo_id}/master", response_model=PhotoMaster)
+def read_photo_master(photo_id: UUID, user: CurrentUser = Depends(require("properties.manage")),
+                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """The editor's preview source. Access-checked, audit-logged, short-lived: the master is never public."""
+    from app import storage
+    photo = _photo(conn, user, photo_id)
+    if not photo["master_key"]:
+        raise ApiError(409, "photo_not_editable")
+    audit(conn, user.id, "photo.master_read", "photo", str(photo_id))
+    return {"url": storage.presign_get(photo["master_key"], expires=300), "width": photo["master_width"],
+            "height": photo["master_height"], "expires_in": 300}
 
 
 class Deleted(BaseModel):
@@ -704,13 +745,11 @@ class Deleted(BaseModel):
 @router.delete("/photos/{photo_id}", response_model=Deleted)
 def delete_photo(photo_id: UUID, user: CurrentUser = Depends(require("properties.manage")),
                  conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Removes the photo and its files (public copy included)."""
-    from app import storage
+    """Removes the photo and every file of it: renders, the public copy, the private master and a version waiting
+    for review."""
     ph = _photo(conn, user, photo_id)
     conn.execute("DELETE FROM photos WHERE id = %s", (photo_id,))
-    for key, bucket in ((ph["storage_key"], None), (ph["media_key"], storage.media_bucket())):
-        if key:
-            storage.delete(key, bucket=bucket)
+    photo_edits.delete_photo_files(ph)
     audit(conn, user.id, "photo.delete", "photo", str(photo_id))
     return {"id": photo_id, "deleted": True}
 
