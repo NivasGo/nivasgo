@@ -211,7 +211,8 @@ def completed_upload(db, user_id, property_id, purpose="compliance_doc", content
 
 
 def scan_now() -> dict:
-    """What the worker does: scan every pending upload for malware (real clamd in docker-compose and CI)."""
+    """What the worker does: get a malware verdict for every pending upload (MALWARE_SCANNER=simulated in tests:
+    it tags the object on MinIO as GuardDuty would on S3, then reads the tag)."""
     from app.scanning import build_scanner, scan_pending
 
     with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:

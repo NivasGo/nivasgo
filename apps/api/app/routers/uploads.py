@@ -55,8 +55,9 @@ class Photo(BaseModel):
     width: int
     height: int
     is_demo: bool
-    scan_status: Literal["pending", "clean", "quarantined"] = Field(
-        description="Malware scan. Pending: no preview and no approval yet (shown as \"Scanning the file\").")
+    scan_status: Literal["pending", "clean", "quarantined", "failed"] = Field(
+        description="Malware scan. Pending: no preview and no approval yet (shown as \"Scanning the file\"). "
+                    "Quarantined or failed (no verdict possible): the photo is rejected and rejection_reason says why.")
     url: str | None = Field(description="Approved: public CDN URL. Pending: presigned preview (5 min) for the "
                             "owner/moderator once the malware scan is clean. Rejected: null (file deleted).")
     created_at: datetime
@@ -66,8 +67,9 @@ class UploadResult(BaseModel):
     id: UUID
     purpose: Purpose
     status: Literal["uploaded", "processed"]
-    scan_status: Literal["pending", "clean", "quarantined"] = Field(
-        description="Malware scan by the worker; the file can be viewed only once it is clean")
+    scan_status: Literal["pending", "clean", "quarantined", "failed"] = Field(
+        description="Malware scan by the worker; the file can be viewed only once it is clean. Failed: no verdict "
+                    "was possible (file_scan_failed); upload it again")
     content_type: str
     size_bytes: int
     created_at: datetime

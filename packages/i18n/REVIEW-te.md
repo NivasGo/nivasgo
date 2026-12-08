@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2949 to review
+## UI strings (packages/i18n/src/te.ts): 2950 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -109,6 +109,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.totp_required_for_role` | Your role needs the authenticator app; it cannot be removed. | మీ పాత్రకు ఆథెంటికేటర్ యాప్ అవసరం; దాన్ని తీసివేయలేరు. | |
 | `error.file_scan_pending` | This file is still being checked for viruses. Try again in a minute. | ఈ ఫైల్‌ను ఇంకా వైరస్‌ల కోసం తనిఖీ చేస్తున్నాము. ఒక నిమిషం తర్వాత మళ్లీ ప్రయత్నించండి. | |
 | `error.file_quarantined` | This file failed the virus check and was removed. Please upload a clean copy. | ఈ ఫైల్ వైరస్ తనిఖీలో విఫలమై తొలగించబడింది. దయచేసి సురక్షితమైన కాపీని అప్‌లోడ్ చేయండి. | |
+| `error.file_scan_failed` | We could not check this file for viruses, so it can't be used. Please upload it again. | ఈ ఫైల్‌ను వైరస్‌ల కోసం తనిఖీ చేయలేకపోయాము, కాబట్టి దీన్ని ఉపయోగించలేము. దయచేసి మళ్లీ అప్‌లోడ్ చేయండి. | |
 | `admin.idleNotice` | For security you are logged out after 30 minutes without activity. | భద్రత కోసం, 30 నిమిషాలు ఎలాంటి కార్యకలాపం లేకపోతే మీరు లాగ్ అవుట్ అవుతారు. | |
 | `admin.photoQueue` | Photos waiting for review | సమీక్ష కోసం వేచి ఉన్న ఫోటోలు | |
 | `admin.noPhotos` | No photos waiting for review. | సమీక్ష కోసం ఫోటోలు ఏవీ లేవు. | |
