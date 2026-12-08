@@ -46,19 +46,19 @@ Legend: **S** secret (secret store only) · **P** plain config · **B** exposed 
 
 Terraform sets all of these on AWS (`infra/terraform/modules/app/config.tf`); nothing here is a secret.
 
-| Variable                                                         | Kind | Production value                                                                         |
-| ---------------------------------------------------------------- | ---- | ---------------------------------------------------------------------------------------- |
-| `S3_ENDPOINT_URL`                                                | P    | `https://s3.ap-south-1.amazonaws.com`                                                    |
-| `S3_PUBLIC_ENDPOINT_URL`                                         | P    | same (browsers PUT to it)                                                                |
-| `S3_REGION`                                                      | P    | `ap-south-1` (`ap-south-2` only if ADR 0030's alternative is chosen)                     |
-| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`                       | P    | **empty** on AWS: the ECS task role is used. Keys only for local MinIO.                  |
-| `S3_PRIVATE_BUCKET` / `S3_MEDIA_BUCKET`                          | P    | `nivasgo-private` / `nivasgo-media` (Terraform outputs `s3_buckets`)                     |
-| `S3_LOCK_DAYS`                                                   | P    | `29` (staging `7`): Object Lock GOVERNANCE retention on `files/`; production refuses < 1 |
-| `S3_LOCK_PREFIXES`                                               | P    | `files/` (production refuses a list without it; never add `raw/`, `photos/` or `masters/`)         |
-| `MEDIA_PUBLIC_BASE_URL`                                          | P    | `https://media.<domain>` (CloudFront distribution on the media bucket)                   |
-| `S3_AUTO_CREATE_BUCKET`                                          | P    | `false`                                                                                  |
-| `ID_DOCUMENT_RETENTION_DAYS`, `RESIDENT_REGISTER_RETENTION_DAYS` | P    | `90`, `1095` (pending legal review)                                                      |
-| `SUPPORT_TICKET_RETENTION_DAYS`                                  | O    | `365`: closed support tickets are deleted after this (pending legal review)              |
+| Variable                                                         | Kind | Production value                                                                           |
+| ---------------------------------------------------------------- | ---- | ------------------------------------------------------------------------------------------ |
+| `S3_ENDPOINT_URL`                                                | P    | `https://s3.ap-south-1.amazonaws.com`                                                      |
+| `S3_PUBLIC_ENDPOINT_URL`                                         | P    | same (browsers PUT to it)                                                                  |
+| `S3_REGION`                                                      | P    | `ap-south-1` (`ap-south-2` only if ADR 0030's alternative is chosen)                       |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`                       | P    | **empty** on AWS: the ECS task role is used. Keys only for local MinIO.                    |
+| `S3_PRIVATE_BUCKET` / `S3_MEDIA_BUCKET`                          | P    | `nivasgo-private` / `nivasgo-media` (Terraform outputs `s3_buckets`)                       |
+| `S3_LOCK_DAYS`                                                   | P    | `29` (staging `7`): Object Lock GOVERNANCE retention on `files/`; production refuses < 1   |
+| `S3_LOCK_PREFIXES`                                               | P    | `files/` (production refuses a list without it; never add `raw/`, `photos/` or `masters/`) |
+| `MEDIA_PUBLIC_BASE_URL`                                          | P    | `https://media.<domain>` (CloudFront distribution on the media bucket)                     |
+| `S3_AUTO_CREATE_BUCKET`                                          | P    | `false`                                                                                    |
+| `ID_DOCUMENT_RETENTION_DAYS`, `RESIDENT_REGISTER_RETENTION_DAYS` | P    | `90`, `1095` (pending legal review)                                                        |
+| `SUPPORT_TICKET_RETENTION_DAYS`                                  | O    | `365`: closed support tickets are deleted after this (pending legal review)                |
 
 ### Messaging (ADR 0015)
 
