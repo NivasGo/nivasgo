@@ -227,10 +227,8 @@ BOOKING_REQUESTED_TE = "NivasGo: {property}లో బుక్ చేయడా�
 # the request, the Accept sheet or the decline reasons open. They never accept or decline by themselves.
 # The SMS for a request to book carries the console link (Srini, 2026-12-08): a DRAFT DLT text with one more variable,
 # {#var#} for the link, to register before go-live (docs/INDIA_DLT_TEMPLATE_INVENTORY.md 3.1c). SMS is only the fallback.
-BOOKING_REQUESTED_SMS_EN = ("NivasGo: {name} sent a request to book {property}: {room}, move-in {move_in}. "
-                            "Accept or decline: {link}")
-BOOKING_REQUESTED_SMS_TE = ("NivasGo: {property}లో బుక్ చేయడానికి {name} అభ్యర్థన పంపారు: {room}, చేరిక {move_in}. "
-                            "అంగీకరించండి లేదా తిరస్కరించండి: {link}")
+BOOKING_REQUESTED_SMS_EN = "NivasGo: {name} sent a request to book {property}: {room}, move-in {move_in}. Accept or decline: {link}"
+BOOKING_REQUESTED_SMS_TE = "NivasGo: {property}లో బుక్ చేయడానికి {name} అభ్యర్థన పంపారు: {room}, చేరిక {move_in}. అంగీకరించండి లేదా తిరస్కరించండి: {link}"
 QUICK_REPLY_ACCEPT_EN = "Accept"
 QUICK_REPLY_ACCEPT_TE = "అంగీకరించండి"
 QUICK_REPLY_DECLINE_EN = "Decline"

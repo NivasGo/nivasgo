@@ -111,9 +111,9 @@ link, so its DLT text has one more variable (`{#var#}` = the link). The old SMS 
 added: if it was ever submitted, retire it. Nothing is registered yet (every SMS id in the catalog is still a
 `PLACEHOLDER`), so this is simply the text to submit.
 
-| Event               | Channel | Lang | Provider id             | Draft text (DLT form)                                                                                           | Variables (DLT order)                      | Status                          |
-| ------------------- | ------- | ---- | ----------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------- |
-| `booking.requested` | sms_dlt | en   | `PLACEHOLDER-DLT-BOOKING_REQUESTED-EN` | "NivasGo: {#var#} sent a request to book {#var#}: {#var#}, move-in {#var#}. Accept or decline: {#var#}" | property, name, room, move_in, **link** | **draft, register before go-live** |
+| Event               | Channel | Lang | Provider id                            | Draft text (DLT form)                                                                                     | Variables (DLT order)                   | Status                             |
+| ------------------- | ------- | ---- | -------------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------- | ---------------------------------- |
+| `booking.requested` | sms_dlt | en   | `PLACEHOLDER-DLT-BOOKING_REQUESTED-EN` | "NivasGo: {#var#} sent a request to book {#var#}: {#var#}, move-in {#var#}. Accept or decline: {#var#}"   | property, name, room, move_in, **link** | **draft, register before go-live** |
 | `booking.requested` | sms_dlt | te   | `PLACEHOLDER-DLT-BOOKING_REQUESTED-TE` | "NivasGo: {#var#}లో బుక్ చేయడానికి {#var#} అభ్యర్థన పంపారు: {#var#}, చేరిక {#var#}. అంగీకరించండి లేదా తిరస్కరించండి: {#var#}" | property, name, room, move_in, **link** | **draft, register before go-live** |
 
 (Values go to the provider in the catalog's order: property, name, room, move_in, link; MSG91 gets them as

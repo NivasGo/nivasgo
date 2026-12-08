@@ -231,7 +231,8 @@ def _send_owner_request(conn, user_id: UUID, event_key: str, variables: dict, *,
     if u["email"]:
         notify(conn, channels=["email_ses"], to_email=u["email"], dedupe_key=f"{dedupe}:email", **common)
     if has_app:
-        notify(conn, channels=["push_expo"], dedupe_key=f"{dedupe}:push", **{**common, "variables": {"link": variables["link"]}})
+        push = {**common, "variables": {"link": variables["link"]}}  # generic text: the link is all a push carries
+        notify(conn, channels=["push_expo"], dedupe_key=f"{dedupe}:push", **push)
 
 
 def tell_owners(conn, property_id: UUID, event_key: str, variables: dict, *, dedupe: str) -> None:
