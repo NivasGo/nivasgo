@@ -2998,7 +2998,7 @@ export const en = {
   "staff.phone": "Mobile number (optional)",
   "staff.login": "App login",
   "staff.login.none": "No login",
-  "staff.login.help": "The warden or staff login (from Team) this person uses in the app.",
+  "staff.login.help": "The warden or staff login (under Logins) this person uses in the app.",
   "staff.login.option": "{name} · {role}",
   "staff.phoneHelp": "Only you see it.",
   "staff.save": "Save",
@@ -3075,7 +3075,7 @@ export const en = {
   "claims.openReceipt": "Open receipt photo",
   "claims.receiptPrivate": "Private photo: opening it is logged.",
   "error.staff_member_not_found": "That staff member wasn't found.",
-  "error.staff_login_invalid": "Choose a warden or staff login from Team, or No login.",
+  "error.staff_login_invalid": "Choose a warden or staff login from Logins, or No login.",
   "error.staff_recovery_too_large": "That is more than the advance still to recover.",
   "error.staff_salary_missing":
     "Set a monthly salary for this person (and keep them active) first.",
