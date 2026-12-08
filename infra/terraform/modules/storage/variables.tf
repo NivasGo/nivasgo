@@ -45,3 +45,14 @@ variable "backup_noncurrent_days" {
     error_message = "Keep deleted backups at least 7 days (the PITR window)."
   }
 }
+
+variable "malware_scan_prefixes" {
+  description = "Docs-bucket prefixes GuardDuty Malware Protection for S3 scans: where the app uploads to and serves from (app/storage.py raw_upload_key, app/uploads.py). At most 5."
+  type        = list(string)
+  default     = ["raw/", "photos/", "files/"]
+
+  validation {
+    condition     = length(var.malware_scan_prefixes) >= 1 && length(var.malware_scan_prefixes) <= 5 && alltrue([for p in var.malware_scan_prefixes : can(regex("^[a-z0-9-]+/$", p)) && p != "quarantine/"])
+    error_message = "1 to 5 top-level prefixes ending in '/', never quarantine/."
+  }
+}
