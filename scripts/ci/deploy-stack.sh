@@ -77,7 +77,7 @@ echo "dropped packets: start $before, after api probe $after_api, after web prob
 [ "$after_api" = "$before" ] && [ "$after_web" -gt "$before" ]
 
 # Backup round trip: one backup now (pg_dump + WAL-G base backup to MinIO), then the latest dump restored into a
-# new database with scripts/restore.sh, same table count as the live database.
+# new database with deploy/restore.sh, same table count as the live database.
 MSYS_NO_PATHCONV=1 "${compose[@]}" exec -T backup /backup/backup.sh once | grep -E '^\[' | tail -2
 "${compose[@]}" exec -T postgres psql -U postgres -Atc "DROP DATABASE IF EXISTS restore_check" -c "CREATE DATABASE restore_check" >/dev/null
 envfile=$(mktemp)
@@ -87,7 +87,7 @@ S3_ENDPOINT_URL=http://minio:9000
 S3_ACCESS_KEY_ID=nivasgo
 S3_SECRET_ACCESS_KEY=nivasgo-local-secret
 ' > "$envfile"
-bash scripts/restore.sh --latest --into postgresql://postgres:postgres@postgres:5432/restore_check --env-file "$envfile"   --network nivasgo-deploy-ci_box --image nivasgo-postgres:16
+bash deploy/restore.sh --latest --into postgresql://postgres:postgres@postgres:5432/restore_check --env-file "$envfile"   --network nivasgo-deploy-ci_box --image nivasgo-postgres:16
 rm -f "$envfile"
 live=$("${compose[@]}" exec -T postgres psql -U postgres -d nivasgo -Atc "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")
 restored=$("${compose[@]}" exec -T postgres psql -U postgres -d restore_check -Atc "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")

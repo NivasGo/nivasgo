@@ -59,7 +59,8 @@ packages/ui-tokens  Design tokens (docs/design/README.md) → Tailwind v4 theme.
 packages/i18n       en + te strings (wording table), Indian money/date formats, REVIEW-te.md.
 packages/web-session BFF session cookies + token refresh proxy for the Next apps.
 packages/config     Shared tsconfig, ESLint, Prettier.
-infra/              docker-compose for local dev (Postgres/PostGIS, API, worker, Mailpit, MinIO).
+infra/              docker-compose for local dev; terraform/ for AWS (never applied by Claude).
+deploy/             AWS QA/PROD box: compose, Caddy, backups, deploy scripts (ADR 0033; docs/deploy/README.md).
 docs/adr/           Decision records. docs/runbooks/ how-tos. docs/design/ the UI spec.
 ```
 
@@ -98,9 +99,9 @@ docs/adr/           Decision records. docs/runbooks/ how-tos. docs/design/ the U
 
 **Files and messaging**
 
-- Files: AWS S3 in ap-south-1 (ADR 0030: all personal data, files, backups and logs in India; Cloudflare only
-  at the edge) via `POST /v1/uploads` presigned PUTs; MinIO locally (ADR 0014).
-  Two buckets: **private** (everything) and **media** (approved WebP photos only, public via CDN).
+- Files: AWS S3 in ap-south-2 (ADR 0033 hosting, ADR 0030 residency: all personal data, files, backups and logs
+  in India) via `POST /v1/uploads` presigned PUTs; MinIO locally (ADR 0014).
+  Buckets: **docs** (private, everything), **media** (approved WebP photos only, public via CloudFront) and **backups**.
   Nothing else is ever public; pending/rejected photos never get a public URL. Object keys contain
   no personal data. Private files only via `GET /v1/files/{id}` (checked, audit-logged, ≤ 5 min).
 - Photos go through `app/photos.py`: location/EXIF stripped, resized, WebP. No exceptions, including
@@ -111,7 +112,7 @@ docs/adr/           Decision records. docs/runbooks/ how-tos. docs/design/ the U
   degrading gracefully (never crash), health logged to `integration_events` (codes only). Every
   variable is listed in `docs/runbooks/go-live-config.md`. Secrets never go in the database.
 - Messages only via `notify()` (one outbox, ADR 0015) from a registered template (event, channel,
-  language). SMS only DLT templates; email via AWS SES (ap-south-1); WhatsApp via the Cloud API.
+  language). SMS only DLT templates; email via the AWS SES API (`SES_REGION`, ap-south-2); WhatsApp via the Cloud API.
 - Never log OTP codes, tokens, TOTP secrets or message text.
 
 **UI**

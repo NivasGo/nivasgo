@@ -1,0 +1,133 @@
+# Running NivasGo on AWS (QA and PROD): runbook for Srini
+
+One EC2 box per environment in **ap-south-2 (Hyderabad)**, running the Compose stack in `deploy/`
+([ADR 0033](../adr/0033-aws-ec2-compose-hosting.md)). QA is `qa.nivasgo.com`, PROD is `nivasgo.com`. Admin is
+`admin.<domain>`, photos come from `media.<domain>` (CloudFront), and the API is `<domain>/api`.
+
+Details live elsewhere: Terraform in [`infra/terraform/README.md`](../../infra/terraform/README.md), the stack in
+[`deploy/README.md`](../../deploy/README.md), every variable in [`deploy/.env.example`](../../deploy/.env.example).
+Nothing has been created in AWS yet; Claude never runs `terraform apply`.
+
+## Expected cost (USD a month, before 18% GST)
+
+| Part   | About     | What                                                                                    |
+| ------ | --------- | --------------------------------------------------------------------------------------- |
+| QA     | 14.60     | t4g.small, 20 GB gp3, Elastic IP, S3, CloudFront, logs (14 days)                        |
+| PROD   | 26.65     | t4g.medium, 40 GB gp3, Elastic IP, S3, CloudFront, logs (180 days), daily snapshots (7) |
+| Shared | 3.30      | Route 53 zone, ECR images, CloudWatch alarms, SES                                       |
+| Total  | **44.55** | Budget e-mails at 40 and 60                                                             |
+
+Messages are extra and per use: DLT SMS, WhatsApp, SES beyond the free tier. QA sends only to the allowlist.
+
+## 1. One-time AWS setup
+
+1. **Root user:** turn on MFA for the root user, then stop using it.
+2. **Your own user:** in IAM Identity Center, create a user for yourself with AdministratorAccess and MFA. Do
+   everything below as that user (`aws configure sso`).
+3. **Terraform state bucket:** create one S3 bucket by hand in ap-south-2, e.g. `nivasgo-tfstate-<random>`:
+   - versioning on;
+   - default encryption on;
+   - all public access blocked.
+
+   Locking uses a lock file in that bucket; no DynamoDB.
+
+4. **Apply `infra/terraform/envs/shared`.** It creates the Route 53 zone, the ECR repositories, GitHub OIDC and the
+   budgets. Commands: `infra/terraform/README.md`, "Order and commands".
+5. **Name servers:** at your registrar, set the name servers for `nivasgo.com` to the four from the `name_servers`
+   output. Wait until `nslookup -type=NS nivasgo.com` shows them (minutes to a few hours).
+6. **Apply `envs/qa`.** Do PROD later, when you are ready to run it (it starts costing from that day).
+7. **Confirm the e-mails:** click the links AWS sends for the alarm topic and the budgets.
+8. **SES:** the domain verifies by itself through the DKIM records Terraform wrote (SES console → Identities shows
+   "Verified"). Then ask for production access (SES console → Account dashboard → Request production access):
+   - Use case: transactional (login codes, booking and rent notices).
+   - Expected volume: under 1,000 a day.
+
+   Until AWS approves, SES sends only to verified addresses.
+
+9. **Secrets:** every `/nivasgo/qa/*` parameter that shows `CHANGE_ME` needs a real value.
+   - List them: `aws ssm get-parameters-by-path --path /nivasgo/qa --query "Parameters[].Name"`.
+   - Set each value from a file, never typed on the command line:
+     `aws ssm put-parameter --name /nivasgo/qa/APP_SECRET --type SecureString --overwrite --value file://v.txt`
+     and then delete `v.txt`.
+   - What each one is: `deploy/.env.example`. How to generate keys: `docs/runbooks/secrets-and-keys.md`.
+   - A parameter still at `CHANGE_ME` is skipped. The deploy stops and names any `[required]` one you missed.
+10. **GitHub** (repo Settings → Environments):
+    - Environment **`qa`**:
+      - Variables: `AWS_ROLE_ARN` = the `deploy_role_arn` output of `envs/qa`, and `AWS_REGION` = `ap-south-2`.
+      - Deployment branches and tags: **only `main` and tags `v*`**. This matters: the QA deploy role trusts any
+        run that uses this environment.
+    - Environment **`prod`**:
+      - Variables: the same, with the PROD role.
+      - Required reviewer: **you**.
+      - Deployment tags: **only `v*`**.
+11. **CloudFront flat-rate plan (optional):** CloudFront console → Pricing plans → subscribe the media
+    distribution to the **Free** flat-rate plan. It covers our traffic with no overage charges.
+
+## 2. First deploy (QA)
+
+1. Merge anything to `main`, or re-run the latest "Deploy QA" workflow from the Actions tab. The workflow:
+   - builds the arm64 images and pushes them to ECR, tagged with the commit;
+   - runs `nivasgo-deploy <commit>` on the box through SSM;
+   - checks `https://qa.nivasgo.com/api/health`.
+2. On the first deploy the box creates the database, runs every migration and starts the stack. Caddy gets the
+   HTTPS certificates by itself, which takes about a minute after DNS points at the box.
+3. Open `https://qa.nivasgo.com` and `https://admin.qa.nivasgo.com`. Demo data on QA (never PROD): open a shell
+   on the box (step 4 under "Day to day") and run
+   `cd /opt/nivasgo/current && sudo IMAGE_TAG=$(basename "$(readlink -f .)") REGISTRY_PREFIX=<ECR registry>/ docker compose -p nivasgo -f docker-compose.yml -f compose.qa.yml --env-file /opt/nivasgo/.env --profile tools run --rm seed`.
+
+## 3. Day to day
+
+1. **Normal deploy to QA:** merge a PR into `main`. Nothing else.
+2. **Deploy to PROD:** tag the commit that QA runs, e.g. `git tag v2026.12.1 <commit>` and
+   `git push origin v2026.12.1`. Then approve the "Deploy PROD" run in GitHub. PROD gets the same images QA tested;
+   nothing is rebuilt.
+3. **Rollback:**
+   - Automatic: a deploy that fails its health check puts the previous release back by itself.
+   - By hand: Actions → "Rollback" → Run workflow, choose `qa` or `prod` and paste the full commit id of the
+     release to go back to.
+   - The database is not rolled back. Migrations only add things, so an older release runs on a newer schema.
+4. **Shell on a box:** EC2 console → the instance → Connect → Session Manager. There is no SSH.
+   - Logs are in CloudWatch → Log groups → `/nivasgo/<env>/app`, one stream per container.
+
+## 4. Restore the database
+
+The backups are:
+
+- a nightly dump (30 daily, 12 monthly);
+- continuous WAL archiving, which can return to any minute in the last 7 days.
+
+All are in `nivasgo-<env>-backups`.
+
+1. Open a shell on the box and create an empty target database.
+2. Run `restore.sh` (it ships with every release, in `/opt/nivasgo/current`):
+   - From the last dump: `sudo /opt/nivasgo/current/restore.sh --latest --into postgresql://...`
+   - To a moment (for example just before a mistake at 10:14 IST):
+     `sudo /opt/nivasgo/current/restore.sh --at "2026-12-08 10:13:00+05:30" --into postgresql://...`
+3. The restore never writes into the live database unless you point it there yourself. Check the target, then
+   switch to it or copy back what you need.
+4. Whole box lost (PROD): launch from the latest daily EBS snapshot, or re-apply Terraform and restore from S3.
+
+## 5. Growing later
+
+1. **Bigger box:** change `instance_type` in `envs/<env>` tfvars (e.g. PROD `t4g.large`) and apply. This means a
+   stop/start, about 2 minutes of downtime. Raise the memory limits in `deploy/compose.prod.yml` to match.
+2. **Postgres to RDS:**
+   1. Create RDS PostgreSQL 16 with PostGIS in ap-south-2.
+   2. Take the site down for a few minutes (or do it at night).
+   3. `pg_dump` from the box and restore into RDS.
+   4. Point the database URLs in SSM at RDS and remove the `postgres` and `backup` services through a compose
+      override.
+   5. Deploy. RDS takes over backups.
+3. **More traffic:** put CloudFront (and AWS WAF, if needed) in front of the site, then split web and api onto
+   separate boxes or ECS. ADR 0030's Fargate design is in git history (before commit 56d5540).
+
+## What was proven before AWS existed
+
+- The full stack ran locally from `deploy/` with MinIO, behind Caddy on `nivasgo.localhost`, and was walked as a
+  tenant and as an owner. Screenshots: `docs/qa/2026-12-08-aws-ready/`.
+- Backup and restore round trips (latest and point in time) passed locally and in CI.
+- The arm64 images build. `terraform validate` passes for shared, qa and prod. The deploy workflows skip cleanly
+  until `AWS_ROLE_ARN` is set.
+- **Not yet proven:** anything that needs a real AWS account. That covers OIDC sign-in, ECR push, the SSM deploy,
+  instance-role access to SSM/S3/SES, the CloudWatch agent and alarms, and real HTTPS certificates. The first QA
+  deploy is that test; watch it in the Actions log.
