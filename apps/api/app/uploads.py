@@ -25,7 +25,7 @@ from app import storage
 from app.auth import CurrentUser, audit, authorize, load_property
 from app.config import settings
 from app.errors import ApiError
-from app.photos import InvalidImage, process_image, sniff
+from app.photos import VARIANTS, InvalidImage, make_variants, process_image, sniff, variant_key
 
 MB = 1024 * 1024
 IMAGES = frozenset({"image/jpeg", "image/png", "image/webp"})
@@ -193,6 +193,8 @@ def _process_photo(conn, upload: dict, purpose: str, label: str | None, is_demo:
     photo_id = uuid4()
     key = f"photos/{photo_id}.webp"
     storage.put_bytes(key, processed.data, processed.content_type)
+    for name, copy in make_variants(processed).items():  # thumb and card widths, from the clean photo
+        storage.put_bytes(variant_key(key, name), copy.data, copy.content_type)
     storage.delete(upload["object_key"])  # the raw original (with its metadata) is gone
     return conn.execute(
         """INSERT INTO photos (id, property_id, purpose, upload_id, storage_key, label, width, height, is_demo,
@@ -213,6 +215,9 @@ def approve_photo(conn: psycopg.Connection, reviewer: CurrentUser, photo_id: UUI
         raise ApiError(409, "file_scan_pending")
     media_key = f"p/{photo_id}.webp"
     storage.publish_to_media(photo["storage_key"], media_key)
+    for name in VARIANTS:  # photos from before the resized copies existed have none
+        if storage.exists(variant_key(photo["storage_key"], name)):
+            storage.publish_to_media(variant_key(photo["storage_key"], name), variant_key(media_key, name))
     row = conn.execute(
         """UPDATE photos SET status = 'approved', media_key = %s, reviewed_by = %s, reviewed_at = now()
            WHERE id = %s RETURNING *""", (media_key, reviewer.id, photo_id)).fetchone()
@@ -237,6 +242,8 @@ def reject_photo(conn: psycopg.Connection, reviewer: CurrentUser, photo_id: UUID
     for key, bucket in ((photo["storage_key"], None), (photo["media_key"], storage.media_bucket())):
         if key:
             storage.delete(key, bucket=bucket)
+            for name in VARIANTS:
+                storage.delete(variant_key(key, name), bucket=bucket)
     if photo["upload_id"]:
         conn.execute("UPDATE uploads SET status = 'rejected' WHERE id = %s", (photo["upload_id"],))
     row = conn.execute(
@@ -247,14 +254,14 @@ def reject_photo(conn: psycopg.Connection, reviewer: CurrentUser, photo_id: UUID
     return row
 
 
-def public_photo_url(photo: dict) -> str | None:
+def public_photo_url(photo: dict, variant: str | None = None) -> str | None:
     """CDN URL for an approved photo. Demo photos are never served in production (app-level guard,
     in addition to the database trigger that refuses to store them)."""
     if photo["status"] != "approved" or not photo["media_key"]:
         return None
     if photo["is_demo"] and settings.is_production:
         return None
-    return storage.media_url(photo["media_key"])
+    return storage.media_url(variant_key(photo["media_key"], variant) if variant else photo["media_key"])
 
 
 # --- private files ----------------------------------------------------------------------------------

@@ -20,7 +20,7 @@ export type CspInput = {
   dev: boolean;
   /** The app is served over https (adds upgrade-insecure-requests). */
   https: boolean;
-  /** Origin of presigned storage URLs, e.g. https://<account>.r2.cloudflarestorage.com. */
+  /** Origin of presigned storage URLs, e.g. https://s3.ap-south-2.amazonaws.com (MinIO locally). */
   storageOrigin?: string;
   /** Public media CDN origin (approved photos). */
   mediaOrigin?: string;
@@ -200,7 +200,8 @@ export function cspFromEnv(app: AppKind, nonce: string): string {
     https: (env.SITE_URL ?? "").startsWith("https://"),
     // The same variables the API uses for presigned URLs and public photo URLs.
     storageOrigin: env.S3_PUBLIC_ENDPOINT_URL ?? "http://localhost:9100",
-    mediaOrigin: env.MEDIA_PUBLIC_BASE_URL ?? "http://localhost:9100/nivasgo-media",
+    mediaOrigin:
+      env.MEDIA_CDN_URL ?? env.MEDIA_PUBLIC_BASE_URL ?? "http://localhost:9100/nivasgo-media",
     // The browser map's vendor (web; the same MAPS_PROVIDER the API uses).
     mapsProvider: env.MAPS_PROVIDER ?? "",
   });

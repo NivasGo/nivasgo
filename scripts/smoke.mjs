@@ -162,7 +162,7 @@ await check(
   },
 );
 
-// SMOKE_NO_HTTP=1 when nothing answers plain HTTP (CI's staging-box job: Cloudflare does the redirect on the box).
+// SMOKE_NO_HTTP=1 when nothing answers plain HTTP (CI's deploy-stack job: Caddy does the redirect on the box).
 if (HTTPS && process.env.SMOKE_NO_HTTP !== "1") {
   await check("HTTP redirects to HTTPS", async () => {
     for (const base of [WEB, ADMIN, API]) {

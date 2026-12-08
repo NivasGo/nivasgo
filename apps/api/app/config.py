@@ -59,6 +59,9 @@ class Settings:
     # Cloudflare adds X-Origin-Auth with this value; when set, the API answers 403 without it (app/origin.py).
     # Empty = no check (local dev, tests). The API refuses to start without it in staging and production.
     origin_shared_secret: str = field(default_factory=lambda: _env("ORIGIN_SHARED_SECRET", ""))
+    # "off": no Cloudflare in front (the AWS boxes, docs/adr/0033), so the origin-secret check does not apply.
+    # Caddy then sets X-Forwarded-For itself and TRUSTED_PROXY_CIDRS lists its network. Anything else = on.
+    origin_check: str = field(default_factory=lambda: _env("ORIGIN_CHECK", "on").lower())
 
     # --- product ----------------------------------------------------------------------------
     # Availability freshness, in days since beds were last confirmed (or a move-in/move-out):
@@ -127,10 +130,17 @@ class Settings:
     s3_lock_prefixes: tuple[str, ...] = field(default_factory=lambda: tuple(
         p.strip() for p in _env("S3_LOCK_PREFIXES", "files/").split(",") if p.strip()))
     # Private: raw uploads, documents, IDs, CCTV. Media: approved WebP photos only, public via CDN.
-    s3_private_bucket: str = field(default_factory=lambda: _env("S3_PRIVATE_BUCKET", "nivasgo-private"))
+    s3_private_bucket: str = field(
+        default_factory=lambda: _env("S3_DOCS_BUCKET") or _env("S3_PRIVATE_BUCKET", "nivasgo-private"))
     s3_media_bucket: str = field(default_factory=lambda: _env("S3_MEDIA_BUCKET", "nivasgo-media"))
-    media_public_base_url: str = field(
-        default_factory=lambda: _env("MEDIA_PUBLIC_BASE_URL", "http://localhost:9100/nivasgo-media"))
+    # Where browsers load approved photos: the CloudFront domain on AWS (MEDIA_CDN_URL), MinIO locally.
+    # pg_dump and WAL-G backups (deploy/): the app never touches it; listed so one schema names every bucket.
+    s3_backups_bucket: str = field(default_factory=lambda: _env("S3_BACKUPS_BUCKET"))
+    # Widths in pixels of the resized WebP copies of every photo: thumb, card, full (app/photos.py).
+    photo_widths: tuple[int, ...] = field(default_factory=lambda: tuple(
+        int(w) for w in _env("PHOTO_WIDTHS", "320,720,1600").split(",") if w.strip()))
+    media_public_base_url: str = field(default_factory=lambda: _env("MEDIA_CDN_URL") or _env(
+        "MEDIA_PUBLIC_BASE_URL", "http://localhost:9100/nivasgo-media"))
     # Local dev only: create buckets (and make media public-read). Never set in staging/production.
     s3_auto_create_bucket: bool = field(default_factory=lambda: _bool("S3_AUTO_CREATE_BUCKET", False))
     private_get_ttl_seconds: int = 300  # presigned GET for private files: 5 minutes max
@@ -171,10 +181,18 @@ class Settings:
     smtp_password: str = field(default_factory=lambda: _env("SMTP_PASSWORD"))
     smtp_starttls: bool = field(default_factory=lambda: _bool("SMTP_STARTTLS", False))
     email_from: str = field(default_factory=lambda: _env("EMAIL_FROM", "NivasGo <no-reply@nivasgo.local>"))
-    ses_region: str = field(default_factory=lambda: _env("SES_REGION", "ap-south-1"))
+    ses_region: str = field(default_factory=lambda: _env("SES_REGION", "ap-south-2"))
     ses_configuration_set: str = field(default_factory=lambda: _env("SES_CONFIGURATION_SET"))
     # SNS topic ARNs allowed to post SES bounce/complaint notifications.
     ses_sns_topic_arns: str = field(default_factory=lambda: _env("SES_SNS_TOPIC_ARNS"))
+    # QA "log + allowlist" mode (staging only, ignored elsewhere): messages go to the real provider only when the
+    # recipient is on these lists (comma-separated; +91 numbers and e-mail addresses); everything else is logged
+    # as "not sent: not on the allowlist" and marked sent, so testers never message real people.
+    notify_allowlist_mode: str = field(default_factory=lambda: _env("NOTIFY_ALLOWLIST_MODE", "off").lower())
+    notify_allowlist_phones: tuple[str, ...] = field(default_factory=lambda: tuple(
+        p.replace(" ", "") for p in _env("NOTIFY_ALLOWLIST_PHONES").split(",") if p.strip()))
+    notify_allowlist_emails: tuple[str, ...] = field(default_factory=lambda: tuple(
+        e.strip().lower() for e in _env("NOTIFY_ALLOWLIST_EMAILS").split(",") if e.strip()))
     # SMS gateways (SMS_ADAPTER=msg91 | gupshup). docs/runbooks/go-live-config.md
     msg91_auth_key: str = field(default_factory=lambda: _env("MSG91_AUTH_KEY"))
     msg91_template_map: str = field(default_factory=lambda: _env("MSG91_TEMPLATE_MAP"))
@@ -244,6 +262,14 @@ class Settings:
     subscription_sac: str = field(default_factory=lambda: _env("SUBSCRIPTION_SAC", "998315"))
     subscription_gst_bps: int = field(default_factory=lambda: _int("SUBSCRIPTION_GST_BPS", 1800))
     subscription_grace_days: int = field(default_factory=lambda: _int("SUBSCRIPTION_GRACE_DAYS", 7))
+
+    @property
+    def allowlist_active(self) -> bool:
+        return self.app_env == "staging" and self.notify_allowlist_mode == "on"
+
+    @property
+    def origin_check_enabled(self) -> bool:
+        return self.origin_check != "off" and bool(self.origin_shared_secret)
 
     @property
     def is_production(self) -> bool:
@@ -316,7 +342,7 @@ ORIGIN_SECRET_MIN_LENGTH = 32
 
 def check_origin_settings(s: Settings = settings) -> list[str]:
     """The API only: behind Cloudflare in staging and production, so the origin check must be on."""
-    if s.app_env not in ("staging", "production"):
+    if s.app_env not in ("staging", "production") or s.origin_check == "off":
         return []
     if not s.origin_shared_secret:
         return ["ORIGIN_SHARED_SECRET must be set (Cloudflare adds it; requests without it get 403)"]

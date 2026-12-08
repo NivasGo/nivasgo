@@ -1,6 +1,6 @@
 # 0030 — Data residency: all personal data in AWS ap-south-1 (Mumbai); Cloudflare only at the edge
 
-- Status: Accepted (Srini, 2026-12-04, with the changes below: 29-day lock, ARM64, one secret per consumer,
+- Status: Partly superseded by [0033](0033-aws-ec2-compose-hosting.md) (hosting shape, region, secrets). Accepted (Srini, 2026-12-04, with the changes below: 29-day lock, ARM64, one secret per consumer,
   database alarms, staging on one EC2 box until production is built)
 - Date: 2026-12-04
 - Supersedes: the Railway deployment plan (`docs/runbooks/railway-deploy.md`) and the Cloudflare R2 part of

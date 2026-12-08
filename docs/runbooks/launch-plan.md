@@ -1,3 +1,5 @@
+> **Superseded by [ADR 0033](../adr/0033-aws-ec2-compose-hosting.md) and `docs/deploy/README.md`:** the staging box and its scripts (`infra/staging-box`, `pnpm staging:deploy`) are gone; QA and PROD run from `deploy/`. Kept for the launch checklist items that still apply.
+
 # Launch plan: staging box now, production 3–4 weeks before launch
 
 Decision: ADR 0030 (2026-12-04). Costs: `docs/ops/aws-cost-estimate.md`. Everything here is done by Srini (or

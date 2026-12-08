@@ -28,7 +28,16 @@ const MIN_SECRET_LENGTH = 32;
 
 export type IpSource = "cloudflare" | "forwarded" | "none";
 
+/**
+ * ORIGIN_CHECK=off: no Cloudflare in front (the AWS boxes, docs/adr/0033). Caddy is the only proxy; it replaces
+ * X-Forwarded-For with the visitor's address, so the "forwarded" source applies and no secret is needed.
+ */
+export function originCheckOff(env: Env = process.env): boolean {
+  return env.ORIGIN_CHECK === "off";
+}
+
 export function ipSource(env: Env = process.env): IpSource {
+  if (originCheckOff(env)) return "forwarded";
   if (env.ORIGIN_SHARED_SECRET) return "cloudflare";
   return env.CLIENT_IP_SOURCE === "forwarded" ? "forwarded" : "none";
 }
@@ -45,13 +54,19 @@ function sameSecret(given: string, expected: string): boolean {
 /** Whether this request came through Cloudflare (always true when no origin secret is configured). */
 export function originAuthorized(headers: HeaderBag, env: Env = process.env, path = ""): boolean {
   const secret = env.ORIGIN_SHARED_SECRET;
-  if (!secret || ORIGIN_EXEMPT_PATHS.includes(path)) return true;
+  if (originCheckOff(env) || !secret || ORIGIN_EXEMPT_PATHS.includes(path)) return true;
   return sameSecret(headers.get(ORIGIN_AUTH_HEADER) ?? "", secret);
 }
 
 /** Problems that stop a production or staging server from starting (instrumentation.ts). */
 export function originConfigProblems(env: Env = process.env): string[] {
   if (env.APP_ENV !== "production" && env.APP_ENV !== "staging") return [];
+  if (originCheckOff(env)) {
+    // Without Cloudflare the visitor's address comes from Caddy's X-Forwarded-For: its network must be listed.
+    return parseCidrs(env.TRUSTED_PROXY_CIDRS).length > 0
+      ? []
+      : ["TRUSTED_PROXY_CIDRS must list the proxy network when ORIGIN_CHECK=off"];
+  }
   const secret = env.ORIGIN_SHARED_SECRET ?? "";
   if (!secret)
     return ["ORIGIN_SHARED_SECRET must be set (Cloudflare adds it; requests without it get 403)"];

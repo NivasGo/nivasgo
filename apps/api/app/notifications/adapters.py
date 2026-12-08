@@ -108,7 +108,7 @@ class MailpitInboxAdapter:
     """SMS_ADAPTER / WHATSAPP_ADAPTER = "mailpit": every SMS or WhatsApp message becomes an e-mail in Mailpit
     ("SMS to +91XXXXXX1234: <text>"), so testers on staging can read their codes. Development and staging
     only: every other APP_ENV refuses to start with it (check_startup_settings), and the adapter refuses too.
-    On the staging box Mailpit is behind Cloudflare Access and basic auth (docs/runbooks/launch-plan.md).
+    Locally Mailpit receives these messages (deploy/compose.local.yml).
     Logs carry metadata only, as everywhere."""
 
     LABELS = {"sms": "SMS", "whatsapp": "WhatsApp"}
@@ -142,10 +142,30 @@ class SmtpEmailAdapter:
                           branded=True, actions=msg.actions)
 
 
+class AllowlistAdapter:
+    """QA "log + allowlist" mode (NOTIFY_ALLOWLIST_MODE=on, APP_ENV=staging): the real provider only for recipients
+    on the allowlist; everyone else's message is logged (metadata only) and counts as sent, so a tester can never
+    message a real person from QA. Push has no recipient address to check, so it is only ever logged."""
+
+    def __init__(self, inner: Adapter | None, allowed: tuple[str, ...], *, emails: bool = False):
+        self.inner = inner
+        self.allowed = frozenset(a.lower() for a in allowed)
+        self.emails = emails
+
+    def send(self, msg: OutgoingMessage) -> str:
+        to = msg.to.lower() if self.emails else msg.to.replace(" ", "")
+        if self.inner is not None and to in self.allowed:
+            return self.inner.send(msg)
+        log.info("notify[allowlist] not sent: not on the allowlist: %s %s to %s", msg.channel, msg.event_key,
+                 mask_address(msg.to))
+        return f"allowlist-skipped-{uuid.uuid4()}"
+
+
 # ------------------------------------------------------------------------------ production ----
 class SesEmailAdapter:
-    """AWS SES v2 API in ap-south-1. Uses a stored SES template when provider_template_id is set,
-    otherwise sends the rendered text. Bounces/complaints arrive via SNS at /webhooks/ses."""
+    """AWS SES v2 API (region SES_REGION, default ap-south-2). Uses a stored SES template when
+    provider_template_id is set, otherwise sends the rendered text.
+    Bounces/complaints arrive via SNS at /webhooks/ses."""
 
     def __init__(self, s: Settings = settings):
         import boto3
@@ -349,4 +369,9 @@ def build_adapters(s: Settings = settings) -> dict[str, Adapter]:
                 else WhatsAppCloudAdapter(s))
     email = {"log": log_adapter, "smtp": SmtpEmailAdapter(s)}.get(s.email_adapter) or SesEmailAdapter(s)
     push = log_adapter if s.push_adapter == "log" else ExpoPushAdapter(s)
+    if s.allowlist_active:
+        sms = AllowlistAdapter(sms, s.notify_allowlist_phones)
+        whatsapp = AllowlistAdapter(whatsapp, s.notify_allowlist_phones)
+        email = AllowlistAdapter(email, s.notify_allowlist_emails, emails=True)
+        push = AllowlistAdapter(None, ())
     return {"sms_dlt": sms, "whatsapp": whatsapp, "email_ses": email, "push_expo": push}

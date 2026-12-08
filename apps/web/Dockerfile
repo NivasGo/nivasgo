@@ -3,7 +3,7 @@
 # Build from the repo root:  docker build -f apps/web/Dockerfile -t nivasgo-web:<git sha> .
 # The image is environment-agnostic: every setting (SITE_URL, API_URL, MAPS_PROVIDER...) is read at
 # runtime, so the same image is promoted from staging to production. No build args, no secrets.
-# docs/runbooks/deploy-and-smoke.md lists the runtime variables.
+# deploy/.env.example lists the runtime variables.
 
 # Node 24.22.3 (released 2026-11-10). Dependabot proposes updates (.github/dependabot.yml).
 FROM node:24.22.3-bookworm-slim AS build
@@ -44,7 +44,7 @@ WORKDIR /app
 # (experimental.isrFlushToDisk = false), so the container runs with a read-only root filesystem;
 # only /tmp needs to be writable.
 COPY --from=build /repo/apps/web/.next/standalone ./
-# uid/gid 1000 ("node" in the base image); ECS sets the same user (infra/terraform/modules/app/ecs.tf).
+# uid/gid 1000 ("node" in the base image). Builds for linux/amd64 and linux/arm64 (the AWS boxes are arm64).
 USER node:node
 EXPOSE 3100
 CMD ["node", "apps/web/server.js"]

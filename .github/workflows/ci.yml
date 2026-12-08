@@ -311,27 +311,28 @@ jobs:
         if: always()
         run: docker compose -f infra/docker-compose.railway.yml --profile tools down -v --remove-orphans
 
-  staging-box:
-    # infra/docker-compose.staging-box.yml as on the box (APP_ENV=staging, login roles, Caddy with an origin
-    # certificate and the origin-secret check), with a throwaway self-signed certificate for *.localtest.me.
-    name: Staging box stack (compose, TLS, login roles, smoke)
+  deploy-stack:
+    # deploy/ as on the AWS boxes (ADR 0033): the images built from source, real Caddy with its own CA, MinIO, the
+    # QA rules (APP_ENV=staging, least-privilege database logins). Checks the routing, health and headers.
+    name: Deploy stack (compose, Caddy, login roles)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-      - name: Build, start, health through Caddy, 403 without the origin header, seed, smoke
-        run: bash scripts/ci/staging-box-stack.sh "$RUNNER_TEMP/staging-box" 443
+      - name: shellcheck (deploy, backup and restore scripts)
+        run: shellcheck deploy/*.sh deploy/backup/*.sh scripts/restore.sh scripts/restore-fetch-base.sh scripts/ci/deploy-stack.sh
+      - name: Build, start, health and routing through Caddy
+        run: bash scripts/ci/deploy-stack.sh
       - name: Stack logs (metadata only; OTP codes and tokens are never logged)
         if: failure()
         run: >-
-          docker compose -p nivasgo-staging-ci -f infra/docker-compose.staging-box.yml
-          --env-file "$RUNNER_TEMP/staging-box/staging.env" logs --no-color --tail 100
+          docker compose -p nivasgo-deploy-ci -f deploy/docker-compose.yml -f deploy/compose.local.yml
+          logs --no-color --tail 100
+        env:
+          APP_ENV: staging
       - name: Tear down
         if: always()
-        run: bash scripts/ci/staging-box-stack.sh "$RUNNER_TEMP/staging-box" 443 down
+        run: bash scripts/ci/deploy-stack.sh down
 
   mobile:
     name: Mobile (typecheck, lint)

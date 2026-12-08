@@ -1,0 +1,174 @@
+# Local run of the same stack the AWS boxes run (docs/adr/0033): real Caddy with its own local CA on
+# https://nivasgo.localhost, the containers built from source, MinIO instead of S3, Mailpit instead of SES/SMS.
+# The only place with local defaults. Credentials here are throwaway; nothing here is used on a box.
+#
+#   docker compose -f deploy/docker-compose.yml -f deploy/compose.local.yml up --build -d --wait
+#   APP_ENV=staging docker compose ...      # the QA rules: login roles checked, TOTP off, simulated payments allowed
+#
+# https://nivasgo.localhost (site), https://admin.nivasgo.localhost, https://s3.nivasgo.localhost (MinIO as the
+# browser sees it), http://localhost:8125 (Mailpit). Chrome and Firefox resolve *.localhost; Caddy's local CA
+# is not trusted by the browser, so accept the certificate warning once (or `docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt .`).
+# Ports 80 and 443 must be free. Local ports of the other tools: NIVASGO_MINIO_CONSOLE_PORT, NIVASGO_MAIL_UI_PORT.
+
+x-local: &local
+  SITE_DOMAIN: nivasgo.localhost
+  APP_ENV: ${APP_ENV:-development}
+  APP_SECRET: local-only-app-secret-0123456789abcdef0123456789abcdef
+  JWT_KEYS: "local1:local-only-jwt-signing-key-0123456789abcdef0123456789abcdef"
+  TOTP_REQUIRED: "false"
+  # Storage: MinIO inside Docker; browsers reach it through Caddy at s3.nivasgo.localhost (see caddy/local.caddy).
+  S3_ENDPOINT_URL: http://minio:9000
+  S3_PUBLIC_ENDPOINT_URL: https://s3.nivasgo.localhost
+  S3_REGION: us-east-1
+  S3_ACCESS_KEY_ID: nivasgo
+  S3_SECRET_ACCESS_KEY: nivasgo-local-secret
+  S3_DOCS_BUCKET: nivasgo-local-docs
+  S3_MEDIA_BUCKET: nivasgo-local-media
+  S3_AUTO_CREATE_BUCKET: "true"
+  MEDIA_CDN_URL: https://s3.nivasgo.localhost/nivasgo-local-media
+  # Uploads are checked by the built-in test scanner (flags only the EICAR string); PROD runs clamd.
+  MALWARE_SCANNER: simulated
+  # Messages: the staging inbox. SMS and WhatsApp arrive in Mailpit as e-mails; e-mail goes to Mailpit.
+  SMTP_HOST: mailpit
+  SMTP_PORT: "1025"
+  SMS_ADAPTER: mailpit
+  WHATSAPP_ADAPTER: mailpit
+  PUSH_ADAPTER: log
+  # QA "log + allowlist" mode (APP_ENV=staging only): NOTIFY_ALLOWLIST_MODE=on NOTIFY_ALLOWLIST_PHONES=+91... docker compose ...
+  NOTIFY_ALLOWLIST_MODE: ${NOTIFY_ALLOWLIST_MODE:-off}
+  NOTIFY_ALLOWLIST_PHONES: ${NOTIFY_ALLOWLIST_PHONES:-}
+  NOTIFY_ALLOWLIST_EMAILS: ${NOTIFY_ALLOWLIST_EMAILS:-}
+  EMAIL_ADAPTER: smtp
+  PAYMENTS_PROVIDER: simulated
+  ALLOW_SIMULATED_PAYMENTS: "true"
+  MAPS_PROVIDER: simulated
+
+x-db: &db
+  POSTGRES_PASSWORD: postgres
+x-walg-local: &walg-local # MinIO as the backups bucket (created by the minio-setup step)
+  WALG_S3_PREFIX: s3://nivasgo-local-backups/walg
+  AWS_REGION: us-east-1
+  AWS_ENDPOINT: http://minio:9000
+  AWS_S3_FORCE_PATH_STYLE: "true"
+  AWS_ACCESS_KEY_ID: nivasgo
+  AWS_SECRET_ACCESS_KEY: nivasgo-local-secret
+x-owner-db-local: &owner-db-local
+  DATABASE_URL: postgresql://nivasgo_migrator:local-migrator@postgres:5432/nivasgo
+  MIGRATION_DATABASE_URL: postgresql://nivasgo_migrator:local-migrator@postgres:5432/nivasgo
+x-api-db-local: &api-db-local
+  DATABASE_URL: postgresql://nivasgo_api_login:local-api@postgres:5432/nivasgo
+
+services:
+  postgres:
+    environment:
+      <<: [*db, *walg-local]
+
+  backup:
+    environment:
+      <<: *walg-local
+      PGPASSWORD: postgres
+      BACKUP_BUCKET: nivasgo-local-backups
+    depends_on:
+      minio-setup: { condition: service_completed_successfully }
+
+  db-setup:
+    environment:
+      <<: [*local, *owner-db-local]
+      SETUP_DATABASE_URL: postgresql://postgres:postgres@postgres:5432/nivasgo
+
+  migrate:
+    environment:
+      <<: [*local, *owner-db-local]
+
+  db-roles:
+    environment:
+      <<: [*local, *owner-db-local]
+      API_DATABASE_URL: postgresql://nivasgo_api_login:local-api@postgres:5432/nivasgo
+      WORKER_DATABASE_URL: postgresql://nivasgo_worker_login:local-worker@postgres:5432/nivasgo
+
+  api:
+    environment:
+      <<: [*local, *api-db-local]
+
+  worker:
+    environment:
+      <<: *local
+      DATABASE_URL: postgresql://nivasgo_worker_login:local-worker@postgres:5432/nivasgo
+    depends_on:
+      minio: { condition: service_healthy }
+
+  seed:
+    environment:
+      <<: [*local, *owner-db-local]
+      S3_PUBLIC_ENDPOINT_URL: http://minio:9000 # the seed uploads from inside Docker
+
+  web:
+    environment:
+      S3_PUBLIC_ENDPOINT_URL: https://s3.nivasgo.localhost
+      MEDIA_CDN_URL: https://s3.nivasgo.localhost/nivasgo-local-media
+      MAPS_PROVIDER: ""
+      APP_ENV: ${APP_ENV:-development}
+      COOKIE_SECURE: "true" # https via Caddy, like production
+
+  admin:
+    environment:
+      S3_PUBLIC_ENDPOINT_URL: https://s3.nivasgo.localhost
+      MEDIA_CDN_URL: https://s3.nivasgo.localhost/nivasgo-local-media
+      APP_ENV: ${APP_ENV:-development}
+
+  caddy:
+    volumes:
+      - ./caddy/local.caddy:/etc/caddy/sites/local.caddy:ro
+    depends_on:
+      minio: { condition: service_healthy }
+
+  minio:
+    # LOCAL ONLY (docs/adr/0012). MinIO no longer publishes community images; this is Chainguard's build of upstream
+    # MinIO, pinned by digest. Stands in for S3: the app creates the buckets and makes media public-read.
+    image: cgr.dev/chainguard/minio@sha256:fdbc0d5b977a24ad86a8525f49c6bec64fe869742f92b9009957e67f80729ae4
+    restart: unless-stopped
+    networks: [box]
+    user: "0:0" # the image's non-root user cannot write a fresh named volume
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: nivasgo
+      MINIO_ROOT_PASSWORD: nivasgo-local-secret
+    ports: ["127.0.0.1:${NIVASGO_MINIO_CONSOLE_PORT:-9301}:9001"]
+    volumes: ["minio_data:/data"]
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/9000"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
+
+  minio-setup: # creates the backups bucket (the app creates its own two on start)
+    image: nivasgo/api:${IMAGE_TAG:-local}
+    networks: [box]
+    restart: "no"
+    environment:
+      S3_ACCESS_KEY_ID: nivasgo
+      S3_SECRET_ACCESS_KEY: nivasgo-local-secret
+    command:
+      - python
+      - -c
+      - |
+        import boto3, os
+        s3 = boto3.client("s3", endpoint_url="http://minio:9000", region_name="us-east-1",
+                          aws_access_key_id=os.environ["S3_ACCESS_KEY_ID"],
+                          aws_secret_access_key=os.environ["S3_SECRET_ACCESS_KEY"])
+        try:
+            s3.create_bucket(Bucket="nivasgo-local-backups")
+        except s3.exceptions.BucketAlreadyOwnedByYou:
+            pass
+    depends_on:
+      minio: { condition: service_healthy }
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    restart: unless-stopped
+    networks: [box]
+    ports: ["127.0.0.1:${NIVASGO_MAIL_UI_PORT:-8325}:8025"]
+
+volumes:
+  minio_data:

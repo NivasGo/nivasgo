@@ -32,3 +32,6 @@ scripts
 **/blob-report
 **/coverage
 **/*.md
+deploy
+.test-runs
+_handoff

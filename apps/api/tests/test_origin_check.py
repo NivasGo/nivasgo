@@ -70,3 +70,31 @@ def test_staging_and_production_refuse_to_start_without_it():
         assert check_origin_settings(dataclasses.replace(settings, app_env=env, origin_shared_secret=SECRET)) == []
     for env in ("development", "test"):
         assert check_origin_settings(dataclasses.replace(settings, app_env=env, origin_shared_secret="")) == []
+
+
+def test_origin_check_off_lets_every_request_through(client, monkeypatch):
+    """ORIGIN_CHECK=off (the AWS boxes have no Cloudflare in front): the secret is not required, and staging or
+    production start without it."""
+    monkeypatch.setattr(settings, "origin_shared_secret", SECRET)
+    monkeypatch.setattr(settings, "origin_check", "off")
+    assert client.get("/v1/public/cities").status_code == 200
+    for env in ("staging", "production"):
+        s = dataclasses.replace(settings, app_env=env, origin_shared_secret="")
+        assert check_origin_settings(s) == []
+    s = dataclasses.replace(settings, app_env="staging", origin_shared_secret="", origin_check="on")
+    assert check_origin_settings(s)
+
+
+def test_unversioned_health_routes_are_open_behind_the_origin_check(client, behind_cloudflare):
+    assert client.get("/health").status_code == 200
+    r = client.get("/ready")
+    assert r.status_code == 200 and r.json() == {"status": "ready", "database": "ok", "storage": "ok"}
+    assert client.get("/v1/me").status_code == 403
+
+
+def test_ready_is_503_when_storage_is_down(client, monkeypatch):
+    from app import main
+
+    monkeypatch.setattr(main, "_storage_ok", lambda: False)
+    r = client.get("/ready")
+    assert r.status_code == 503 and r.json()["storage"] == "unavailable" and r.json()["database"] == "ok"
