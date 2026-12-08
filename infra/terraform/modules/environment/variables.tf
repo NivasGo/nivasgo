@@ -75,52 +75,81 @@ variable "bootstrap_script_path" {
   type = string
 }
 
-# The runtime variables Srini sets per environment (API, web, admin; apps/*/.env.example and app/config.py as of
-# 2026-12-08). Left out on purpose: tunables with safe code defaults, values Terraform or compose.<env>.yml
-# already know (bucket names, regions, URLs, APP_ENV, S3_LOCK_DAYS), local-only settings (S3 access keys and
-# endpoints, SMTP: the boxes use the instance role and the SES API), and ORIGIN_SHARED_SECRET (no Cloudflare,
-# ADR 0033). Remove the payment/SMS provider you do not use in an environment: SSM cannot hold an empty value.
-# Srini syncs this list once the app PRs land.
+# The runtime variables of deploy/.env.example (tags [required] / [secret] / [optional]), split three ways:
+#   ssm_parameters   CHANGE_ME placeholders Srini fills in: every [secret] (SecureString) plus the provider ids
+#                    and required values only a person can give. fetch-env.sh skips a parameter still holding
+#                    CHANGE_ME, so an unused provider's placeholder is harmless; deploy.sh stops while a
+#                    [required] one is unset.
+#   app settings     non-secret [required] values Terraform knows, written with real values (main.tf, String).
+#   per-env          extra_ssm_parameters / extra_ssm_settings from envs/qa and envs/prod.
+# Not in SSM: what deploy/docker-compose.yml and compose.<env>.yml fix themselves (DATABASE_URLs built from the
+# DB passwords, TRUSTED_PROXY_CIDRS, ORIGIN_CHECK, API_URL, WEB_BASE_URL, SITE_URL, MALWARE_SCANNER, CLAMAV_HOST)
+# and the optional site texts with code defaults (add them here or by hand when needed).
 variable "ssm_parameters" {
   description = "NAME => SecureString | String, created as CHANGE_ME placeholders under /nivasgo/<env>/."
   type        = map(string)
   nullable    = false
   default = {
-    # Secrets (SecureString)
-    APP_SECRET              = "SecureString"
-    JWT_KEYS                = "SecureString"
-    TOTP_ENCRYPTION_KEY     = "SecureString"
-    DATABASE_URL            = "SecureString"
-    MIGRATION_DATABASE_URL  = "SecureString"
-    TURNSTILE_SECRET_KEY    = "SecureString"
+    # [required] [secret]
+    POSTGRES_PASSWORD    = "SecureString" # gitleaks:allow (a parameter type, not a password)
+    MIGRATOR_DB_PASSWORD = "SecureString" # gitleaks:allow (a parameter type, not a password)
+    API_DB_PASSWORD      = "SecureString" # gitleaks:allow (a parameter type, not a password)
+    WORKER_DB_PASSWORD   = "SecureString" # gitleaks:allow (a parameter type, not a password)
+    APP_SECRET           = "SecureString"
+    JWT_KEYS             = "SecureString"
+    TOTP_ENCRYPTION_KEY  = "SecureString"
+    TURNSTILE_SECRET_KEY = "SecureString"
+    # [required]
+    TURNSTILE_SITE_KEY = "String"
+    # [secret] [optional]: provider credentials
     MAPS_API_KEY            = "SecureString"
-    RAZORPAY_KEY_SECRET     = "SecureString"
-    RAZORPAY_WEBHOOK_SECRET = "SecureString"
-    CASHFREE_SECRET_KEY     = "SecureString"
     MSG91_AUTH_KEY          = "SecureString"
     GUPSHUP_PASSWORD        = "SecureString" # gitleaks:allow (a parameter type, not a password)
-    WA_ACCESS_TOKEN         = "SecureString"
-    WA_APP_SECRET           = "SecureString"
     WA_VERIFY_TOKEN         = "SecureString"
+    WA_APP_SECRET           = "SecureString"
+    WA_ACCESS_TOKEN         = "SecureString"
     EXPO_ACCESS_TOKEN       = "SecureString"
-    # Provider ids and per-environment settings (String)
-    EMAIL_FROM                = "String"
-    TURNSTILE_SITE_KEY        = "String"
-    MAPS_BROWSER_KEY          = "String"
-    RAZORPAY_KEY_ID           = "String"
-    CASHFREE_APP_ID           = "String"
-    MSG91_TEMPLATE_MAP        = "String"
-    GUPSHUP_USER_ID           = "String"
-    DLT_ENTITY_ID             = "String"
-    SMS_SENDER_HEADER         = "String"
-    WA_PHONE_NUMBER_ID        = "String"
-    NOTIFICATION_PROVIDER_IDS = "String"
-    NIVASGO_GSTIN             = "String"
+    RAZORPAY_KEY_ID         = "SecureString"
+    RAZORPAY_KEY_SECRET     = "SecureString"
+    RAZORPAY_WEBHOOK_SECRET = "SecureString"
+    CASHFREE_APP_ID         = "SecureString"
+    CASHFREE_SECRET_KEY     = "SecureString"
+    # [optional]: provider ids
+    MAPS_BROWSER_KEY   = "String"
+    MSG91_TEMPLATE_MAP = "String"
+    GUPSHUP_USER_ID    = "String"
+    WA_PHONE_NUMBER_ID = "String"
   }
 }
 
 variable "extra_ssm_parameters" {
-  description = "Added to ssm_parameters for this environment only (e.g. QA's simulated-payments secret)."
+  description = "Placeholders added for this environment only (e.g. PROD's provider choices)."
   type        = map(string)
   default     = {}
+}
+
+variable "extra_ssm_settings" {
+  description = "Non-secret values written as String parameters for this environment only (e.g. QA's log adapters). Override a computed app setting by naming it here."
+  type        = map(string)
+  default     = {}
+}
+
+variable "s3_lock_days" {
+  description = "S3_LOCK_DAYS: Object Lock retention on docs files/ (ADR 0030): 29 PROD, 7 QA."
+  type        = number
+}
+
+variable "totp_required" {
+  description = "TOTP_REQUIRED: true on PROD (refused otherwise), false on QA (ADR 0028)."
+  type        = bool
+}
+
+variable "app_env" {
+  description = "APP_ENV: staging on QA, production on PROD (ADR 0033)."
+  type        = string
+
+  validation {
+    condition     = contains(["staging", "production"], var.app_env)
+    error_message = "staging (QA) or production (PROD)."
+  }
 }

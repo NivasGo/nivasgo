@@ -49,3 +49,17 @@ variable "log_retention_days" {
   type        = number
   default     = 14
 }
+
+variable "ssm_settings" {
+  description = "QA's non-secret settings (String parameters with real values). Override in qa.tfvars."
+  type        = map(string)
+  default = {
+    SMS_ADAPTER              = "log"
+    WHATSAPP_ADAPTER         = "log"
+    PUSH_ADAPTER             = "log"
+    NOTIFY_ALLOWLIST_MODE    = "on"
+    PAYMENTS_PROVIDER        = "simulated"
+    ALLOW_SIMULATED_PAYMENTS = "true"
+    MAPS_PROVIDER            = "simulated"
+  }
+}

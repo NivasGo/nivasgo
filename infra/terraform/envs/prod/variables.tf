@@ -54,3 +54,9 @@ variable "log_retention_days" {
     error_message = "PROD keeps logs at least 180 days (CERT-In, ADR 0033)."
   }
 }
+
+variable "ssm_settings" {
+  description = "Extra non-secret settings for PROD (String parameters with real values), e.g. { SUPPORT_PHONE = \"...\" }."
+  type        = map(string)
+  default     = {}
+}

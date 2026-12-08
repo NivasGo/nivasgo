@@ -49,12 +49,23 @@ hashicorp/terraform:1.14 init -backend=false`, then `validate`, and `fmt -check 
 
 ## Secrets and settings (SSM Parameter Store)
 
-Every runtime variable is `/nivasgo/<env>/<VAR_NAME>` (SecureString for secrets). Terraform creates the names in
-`modules/environment` (`ssm_parameters`) as placeholders with the value `CHANGE_ME`, write-only (`value_wo`): the
-state never holds a real value and later applies never overwrite one. Set values from a file, never on the command
-line: `aws ssm put-parameter --name /nivasgo/qa/APP_SECRET --type SecureString --overwrite --value file://v.txt`.
-SSM cannot hold an empty value: remove the providers an environment does not use from its list (`ssm_parameters`
-in its tfvars). Non-secret values Terraform knows (buckets, regions, media URL) are in the `app_settings` output.
+Every runtime variable of `deploy/.env.example` is `/nivasgo/<env>/<VAR_NAME>`; `deploy/fetch-env.sh` turns the
+path into `/opt/nivasgo/.env`. Terraform writes two kinds (`modules/environment`):
+
+- **Settings** (String, real values): the non-secret `[required]` values it knows: `APP_ENV`, `SITE_DOMAIN`,
+  `TOTP_REQUIRED`, `S3_REGION`, `S3_PUBLIC_ENDPOINT_URL`, the three bucket names, `MEDIA_CDN_URL`, `S3_LOCK_DAYS`,
+  `EMAIL_ADAPTER`, `EMAIL_FROM`, `SES_REGION`; on QA also the log adapters, allowlist mode and simulated
+  payments and maps (`ssm_settings` in `envs/qa`). Change them in Terraform (tfvars), not by hand.
+- **Placeholders** (`CHANGE_ME`, write-only `value_wo`, so the state never holds a real value and applies never
+  overwrite one): every `[secret]` (SecureString: `POSTGRES_PASSWORD`, the three DB login passwords,
+  `APP_SECRET`, `JWT_KEYS`, `TOTP_ENCRYPTION_KEY`, Turnstile, provider credentials), `TURNSTILE_SITE_KEY`, provider
+  ids, and on PROD the provider choices and DLT ids. `fetch-env.sh` skips a parameter still at `CHANGE_ME`, so
+  an unused provider's placeholder is harmless; `deploy.sh` refuses to start while a `[required]` one is unset.
+
+Set values from a file, never on the command line:
+`aws ssm put-parameter --name /nivasgo/qa/APP_SECRET --type SecureString --overwrite --value file://v.txt`.
+Not in SSM: what `deploy/docker-compose.yml` and `compose.<env>.yml` fix themselves (database URLs built from the
+passwords, proxy CIDRs, `ORIGIN_CHECK`, internal URLs, malware scanner).
 
 ## IAM boundaries
 

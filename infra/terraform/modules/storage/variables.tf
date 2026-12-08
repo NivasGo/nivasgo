@@ -6,6 +6,11 @@ variable "bucket_prefix" {
 variable "upload_cors_origins" {
   description = "Origins whose browsers PUT presigned uploads into the docs bucket (https://<site>, https://admin.<site>)."
   type        = list(string)
+
+  validation {
+    condition     = length(var.upload_cors_origins) > 0 && alltrue([for o in var.upload_cors_origins : can(regex("^https://[a-z0-9.-]+$", o))])
+    error_message = "Exact https origins only (no wildcards, no paths)."
+  }
 }
 
 variable "docs_noncurrent_version_days" {

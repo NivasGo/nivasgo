@@ -123,6 +123,17 @@ variable "ssm_parameters" {
   }
 }
 
+variable "ssm_settings" {
+  description = "Non-secret runtime variables written with their real values under /nivasgo/<env>/: NAME => value."
+  type        = map(string)
+  default     = {}
+
+  validation {
+    condition     = alltrue([for n in keys(var.ssm_settings) : can(regex("^[A-Z][A-Z0-9_]*$", n))])
+    error_message = "Setting names are env var names (A-Z, 0-9, _)."
+  }
+}
+
 variable "bootstrap_script_path" {
   description = "Path to deploy/bootstrap.sh in this checkout. Embedded in user_data at apply time; plan fails if it is missing."
   type        = string

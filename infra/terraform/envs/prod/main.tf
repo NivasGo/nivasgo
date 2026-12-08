@@ -53,6 +53,21 @@ module "env" {
   deploy_subjects = ["environment:prod"]
   allow_ecr_push  = false
 
-  ssm_parameters        = var.ssm_parameters
+  ssm_parameters = var.ssm_parameters
+  app_env        = "production"
+  totp_required  = true
+  s3_lock_days   = 29
+  # Provider choices and DLT registration: only Srini can give them (deploy.sh stops while a [required] one is unset).
+  extra_ssm_parameters = {
+    SMS_ADAPTER       = "String"
+    WHATSAPP_ADAPTER  = "String"
+    PUSH_ADAPTER      = "String"
+    PAYMENTS_PROVIDER = "String"
+    MAPS_PROVIDER     = "String"
+    DLT_ENTITY_ID     = "String"
+    SMS_SENDER_HEADER = "String"
+    CASHFREE_ENV      = "String"
+  }
+  extra_ssm_settings    = var.ssm_settings
   bootstrap_script_path = "${path.root}/../../../../deploy/bootstrap.sh"
 }

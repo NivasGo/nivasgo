@@ -17,7 +17,29 @@ locals {
     var.www_redirect ? ["www.${var.site_domain}"] : [],
   )
   media_hostname = "media.${var.site_domain}"
+  region         = data.aws_region.current.region
+
+  # Non-secret [required] values of deploy/.env.example that Terraform knows: real values, not placeholders.
+  app_settings = merge({
+    APP_ENV                = var.app_env
+    SITE_DOMAIN            = var.site_domain
+    TOTP_REQUIRED          = tostring(var.totp_required)
+    S3_REGION              = local.region
+    S3_PUBLIC_ENDPOINT_URL = "https://s3.${local.region}.amazonaws.com"
+    S3_MEDIA_BUCKET        = module.storage.bucket_names["media"]
+    S3_DOCS_BUCKET         = module.storage.bucket_names["docs"]
+    S3_BACKUPS_BUCKET      = module.storage.bucket_names["backups"]
+    MEDIA_CDN_URL          = module.cdn.media_base_url
+    S3_LOCK_DAYS           = tostring(var.s3_lock_days)
+    EMAIL_ADAPTER          = "ses"
+    EMAIL_FROM             = "NivasGo <no-reply@${var.site_domain}>"
+    SES_REGION             = var.ses_region
+  }, var.extra_ssm_settings)
+
+  placeholders = { for k, v in merge(var.ssm_parameters, var.extra_ssm_parameters) : k => v if !contains(keys(local.app_settings), k) }
 }
+
+data "aws_region" "current" {}
 
 module "storage" {
   source        = "../storage"
@@ -59,7 +81,8 @@ module "server" {
   termination_protection = var.termination_protection
   bucket_arns            = module.storage.bucket_arns
   ses_identity_arn       = module.ses.identity_arn
-  ssm_parameters         = merge(var.ssm_parameters, var.extra_ssm_parameters)
+  ssm_parameters         = local.placeholders
+  ssm_settings           = local.app_settings
   bootstrap_script_path  = var.bootstrap_script_path
 }
 

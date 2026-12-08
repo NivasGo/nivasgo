@@ -6,5 +6,5 @@ alarm_email = "alerts@example.com"
 # ses_region     = "ap-south-2"
 # instance_type  = "t4g.small"
 #
-# Remove the providers this environment does not use from the parameter list by passing the whole map, e.g.
-# ssm_parameters = { APP_SECRET = "SecureString", ... }
+# Extra or overriding non-secret settings (String parameters with real values):
+# ssm_settings = { SUPPORT_PHONE = "+91..." }

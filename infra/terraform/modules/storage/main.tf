@@ -203,13 +203,16 @@ resource "aws_s3_bucket_lifecycle_configuration" "backups" {
 
 }
 
-# Browsers upload straight to S3 with presigned PUTs (POST /v1/uploads) into the docs bucket.
+# Browsers upload straight to S3 with presigned PUTs into the docs bucket (POST /v1/uploads; app/storage.py
+# presign_put; apps/web FileUpload and PhotoUploader send only Content-Type). Downloads are presigned GETs the
+# browser navigates to (no JS fetch), so GET needs no CORS. Nothing else ever talks to S3 from a browser.
 resource "aws_s3_bucket_cors_configuration" "docs" {
   bucket = aws_s3_bucket.this["docs"].id
   cors_rule {
     allowed_methods = ["PUT"]
     allowed_origins = var.upload_cors_origins
     allowed_headers = ["content-type"]
+    expose_headers  = ["ETag"]
     max_age_seconds = 3600
   }
 }
