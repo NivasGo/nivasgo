@@ -19,5 +19,6 @@ updates:
     directories: [/apps/api, /apps/web, /apps/admin]
     schedule: { interval: weekly, day: monday }
   - package-ecosystem: terraform
-    directories: [/infra/terraform/envs/staging, /infra/terraform/envs/production]
+    directories:
+      [/infra/terraform/envs/shared, /infra/terraform/envs/qa, /infra/terraform/envs/prod]
     schedule: { interval: weekly, day: monday }

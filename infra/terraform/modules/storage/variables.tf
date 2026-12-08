@@ -1,35 +1,42 @@
-variable "zone_id" {
-  description = "Cloudflare zone that holds the media hostname's DNS record."
-  type        = string
-}
-
-variable "bucket_suffix" {
-  description = "Appended to the bucket names: \"\" in production (nivasgo-private, nivasgo-media), \"-staging\" in staging. S3 names are global: if taken, add a project-specific suffix."
-  type        = string
-}
-
-variable "media_hostname" {
-  description = "Public hostname for approved WebP photos (MEDIA_PUBLIC_BASE_URL = https://<this>), served by CloudFront."
-  type        = string
-}
-
-variable "media_certificate_arn" {
-  description = "ACM certificate for media_hostname in us-east-1 (CloudFront only accepts certificates from there). Created by hand with DNS validation, like certificate_arn. It is a certificate, not data."
+variable "bucket_prefix" {
+  description = "Bucket names are <prefix>-media, <prefix>-docs, <prefix>-backups (CONTRACT: nivasgo-<env>). S3 names are global: if one is taken, change the prefix and the app's bucket settings together."
   type        = string
 }
 
 variable "upload_cors_origins" {
-  description = "Origins whose browsers PUT presigned uploads into the private bucket (web and admin, https://...)."
+  description = "Origins whose browsers PUT presigned uploads into the docs bucket (https://<site>, https://admin.<site>)."
   type        = list(string)
 }
 
-variable "noncurrent_version_days" {
-  description = "Days an overwritten or deleted version is kept (undo window) before the lifecycle removes it. Locked files/ versions are kept at least until their lock ends (S3_LOCK_DAYS)."
+variable "docs_noncurrent_version_days" {
+  description = "Days an overwritten or deleted docs version is kept (undo window). Locked files/ versions are kept at least until their lock ends (S3_LOCK_DAYS)."
   type        = number
   default     = 1
 
   validation {
-    condition     = var.noncurrent_version_days >= 1 && var.noncurrent_version_days <= 7
+    condition     = var.docs_noncurrent_version_days >= 1 && var.docs_noncurrent_version_days <= 7
     error_message = "1 to 7 days: deleted raw originals (EXIF) and rejected photos must not linger."
+  }
+}
+
+variable "backup_cold_storage_class" {
+  description = "Storage class backups move to after 30 days."
+  type        = string
+  default     = "STANDARD_IA"
+
+  validation {
+    condition     = contains(["STANDARD_IA", "ONEZONE_IA", "GLACIER_IR"], var.backup_cold_storage_class)
+    error_message = "Use an instant-retrieval class (STANDARD_IA, ONEZONE_IA or GLACIER_IR) so a restore never waits."
+  }
+}
+
+variable "backup_noncurrent_days" {
+  description = "Days a deleted or overwritten backup object stays recoverable (the box cannot delete versions)."
+  type        = number
+  default     = 30
+
+  validation {
+    condition     = var.backup_noncurrent_days >= 7
+    error_message = "Keep deleted backups at least 7 days (the PITR window)."
   }
 }

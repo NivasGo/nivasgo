@@ -1,0 +1,16 @@
+output "name_servers" {
+  description = "Set these at the domain registrar."
+  value       = aws_route53_zone.this.name_servers
+}
+
+output "zone_id" {
+  value = aws_route53_zone.this.zone_id
+}
+
+output "ecr_repository_urls" {
+  value = { for k, v in aws_ecr_repository.this : k => v.repository_url }
+}
+
+output "github_oidc_provider_arn" {
+  value = aws_iam_openid_connect_provider.github.arn
+}

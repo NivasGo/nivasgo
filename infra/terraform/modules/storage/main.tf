@@ -1,46 +1,57 @@
-# AWS S3 in the deployment region (ap-south-1, Mumbai; docs/adr/0030, 0014): two buckets.
+# The three S3 buckets of one environment (ADR 0033 and its bucket contract):
 #
-#   private  everything (raw uploads, documents, ID images, CCTV photos, unapproved photos). Never public.
-#            Versioning + S3 Object Lock. The app locks files/ objects (GOVERNANCE, S3_LOCK_DAYS) when it
-#            writes them; raw/ and photos/ are never locked, so deleting an EXIF-bearing original or a
-#            rejected photo takes effect. Every overwritten or deleted version is kept for
-#            noncurrent_version_days (undo window), then removed; locked versions only once their lock ends.
-#   media    approved WebP photos only. Private too: CloudFront reads it with Origin Access Control and
-#            serves it at the media hostname. Nothing else is ever public.
+#   media    nivasgo-<env>-media    approved WebP photos only. Private: CloudFront reads it with Origin Access
+#                                   Control (modules/cdn owns its bucket policy). Nothing else is ever public.
+#   docs     nivasgo-<env>-docs     everything else (uploads, documents, ID images, unapproved photos). Never
+#                                   public, never behind the CDN; presigned GET only. Versioning + Object Lock:
+#                                   the app locks files/ objects (GOVERNANCE, S3_LOCK_DAYS) when it writes them;
+#                                   raw/ and photos/ are never locked, so deleting an EXIF original or a rejected
+#                                   photo takes effect.
+#   backups  nivasgo-<env>-backups  WAL-G (walg/) and pg_dump (pgdump/daily/, pgdump/monthly/). Versioned so a
+#                                   compromised box cannot destroy history (it may not delete versions).
 #
-# The app reaches both with its ECS task role (modules/app/iam.tf); there are no S3 access keys.
-
-data "aws_region" "current" {}
+# The box reaches all three with its instance role (modules/server/iam.tf); there are no S3 access keys.
 
 locals {
-  private_name = "nivasgo-private${var.bucket_suffix}"
-  media_name   = "nivasgo-media${var.bucket_suffix}"
-}
-
-# --- Private bucket -------------------------------------------------------------------------------------
-
-resource "aws_s3_bucket" "private" {
-  bucket              = local.private_name
-  object_lock_enabled = true # can only be chosen at creation
-  force_destroy       = false
-}
-
-resource "aws_s3_bucket_versioning" "private" {
-  bucket = aws_s3_bucket.private.id
-  versioning_configuration {
-    status = "Enabled" # required by Object Lock
+  buckets = {
+    media   = "${var.bucket_prefix}-media"
+    docs    = "${var.bucket_prefix}-docs"
+    backups = "${var.bucket_prefix}-backups"
   }
 }
 
-# Object Lock with NO bucket-wide default retention: a default would also lock raw/ originals (EXIF,
-# location) and rejected photos that must disappear when deleted. The app sets retention per object on files/.
-resource "aws_s3_bucket_object_lock_configuration" "private" {
-  bucket     = aws_s3_bucket.private.id
-  depends_on = [aws_s3_bucket_versioning.private]
+resource "aws_s3_bucket" "this" {
+  for_each = local.buckets
+  bucket   = each.value
+  # Object Lock can only be chosen when a bucket is created.
+  object_lock_enabled = each.key == "docs"
+  force_destroy       = false
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
-resource "aws_s3_bucket_server_side_encryption_configuration" "private" {
-  bucket = aws_s3_bucket.private.id
+resource "aws_s3_bucket_public_access_block" "this" {
+  for_each                = aws_s3_bucket.this
+  bucket                  = each.value.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_ownership_controls" "this" {
+  for_each = aws_s3_bucket.this
+  bucket   = each.value.id
+  rule {
+    object_ownership = "BucketOwnerEnforced" # ACLs off
+  }
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "this" {
+  for_each = aws_s3_bucket.this
+  bucket   = each.value.id
   rule {
     apply_server_side_encryption_by_default {
       sse_algorithm = "AES256" # SSE-S3: no per-request KMS cost
@@ -48,34 +59,30 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "private" {
   }
 }
 
-resource "aws_s3_bucket_public_access_block" "private" {
-  bucket                  = aws_s3_bucket.private.id
-  block_public_acls       = true
-  block_public_policy     = true
-  ignore_public_acls      = true
-  restrict_public_buckets = true
-}
-
-resource "aws_s3_bucket_ownership_controls" "private" {
-  bucket = aws_s3_bucket.private.id
-  rule {
-    object_ownership = "BucketOwnerEnforced" # ACLs off
+resource "aws_s3_bucket_versioning" "this" {
+  for_each = { for k, v in aws_s3_bucket.this : k => v if k != "media" }
+  bucket   = each.value.id
+  versioning_configuration {
+    status = "Enabled" # docs: required by Object Lock; backups: deleted dumps stay recoverable
   }
 }
 
-# TLS only.
-resource "aws_s3_bucket_policy" "private" {
-  bucket     = aws_s3_bucket.private.id
-  policy     = data.aws_iam_policy_document.private.json
-  depends_on = [aws_s3_bucket_public_access_block.private]
+# Object Lock with NO bucket-wide default retention: a default would also lock raw/ originals (EXIF, location)
+# and rejected photos that must disappear when deleted. The app sets retention per object on files/.
+resource "aws_s3_bucket_object_lock_configuration" "docs" {
+  bucket     = aws_s3_bucket.this["docs"].id
+  depends_on = [aws_s3_bucket_versioning.this]
 }
 
-data "aws_iam_policy_document" "private" {
+# TLS only, on the private buckets. The media bucket's policy (TLS only + CloudFront OAC) lives in modules/cdn,
+# because it names the distribution.
+data "aws_iam_policy_document" "tls_only" {
+  for_each = { for k, v in aws_s3_bucket.this : k => v if k != "media" }
   statement {
     sid       = "TlsOnly"
     effect    = "Deny"
     actions   = ["s3:*"]
-    resources = [aws_s3_bucket.private.arn, "${aws_s3_bucket.private.arn}/*"]
+    resources = [each.value.arn, "${each.value.arn}/*"]
     principals {
       type        = "*"
       identifiers = ["*"]
@@ -88,11 +95,21 @@ data "aws_iam_policy_document" "private" {
   }
 }
 
+resource "aws_s3_bucket_policy" "private" {
+  for_each   = data.aws_iam_policy_document.tls_only
+  bucket     = aws_s3_bucket.this[each.key].id
+  policy     = each.value.json
+  depends_on = [aws_s3_bucket_public_access_block.this]
+}
+
+# --- Lifecycle ---------------------------------------------------------------------------------------------
+
 # Retention deletes are done by the app (app/retention.py) so each one is audit-logged. The lifecycle only
-# clears multipart leftovers, malware-quarantined files after 30 days, and old versions.
-resource "aws_s3_bucket_lifecycle_configuration" "private" {
-  bucket     = aws_s3_bucket.private.id
-  depends_on = [aws_s3_bucket_versioning.private]
+# clears multipart leftovers, malware-quarantined files after 30 days, and old versions (locked versions only
+# once their lock ends).
+resource "aws_s3_bucket_lifecycle_configuration" "docs" {
+  bucket     = aws_s3_bucket.this["docs"].id
+  depends_on = [aws_s3_bucket_versioning.this]
 
   rule {
     id     = "abort-incomplete-multipart-1d"
@@ -108,7 +125,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "private" {
     status = "Enabled"
     filter {}
     noncurrent_version_expiration {
-      noncurrent_days = var.noncurrent_version_days
+      noncurrent_days = var.docs_noncurrent_version_days
     }
     expiration {
       expired_object_delete_marker = true
@@ -127,50 +144,8 @@ resource "aws_s3_bucket_lifecycle_configuration" "private" {
   }
 }
 
-# Browsers upload straight to the private bucket with presigned PUTs (POST /v1/uploads).
-resource "aws_s3_bucket_cors_configuration" "private" {
-  bucket = aws_s3_bucket.private.id
-  cors_rule {
-    allowed_methods = ["PUT"]
-    allowed_origins = var.upload_cors_origins
-    allowed_headers = ["content-type"]
-    max_age_seconds = 3600
-  }
-}
-
-# --- Media bucket (served by CloudFront) ---------------------------------------------------------------
-
-resource "aws_s3_bucket" "media" {
-  bucket        = local.media_name
-  force_destroy = false
-}
-
-resource "aws_s3_bucket_server_side_encryption_configuration" "media" {
-  bucket = aws_s3_bucket.media.id
-  rule {
-    apply_server_side_encryption_by_default {
-      sse_algorithm = "AES256"
-    }
-  }
-}
-
-resource "aws_s3_bucket_public_access_block" "media" {
-  bucket                  = aws_s3_bucket.media.id
-  block_public_acls       = true
-  block_public_policy     = true
-  ignore_public_acls      = true
-  restrict_public_buckets = true
-}
-
-resource "aws_s3_bucket_ownership_controls" "media" {
-  bucket = aws_s3_bucket.media.id
-  rule {
-    object_ownership = "BucketOwnerEnforced"
-  }
-}
-
 resource "aws_s3_bucket_lifecycle_configuration" "media" {
-  bucket = aws_s3_bucket.media.id
+  bucket = aws_s3_bucket.this["media"].id
   rule {
     id     = "abort-incomplete-multipart-1d"
     status = "Enabled"
@@ -181,101 +156,60 @@ resource "aws_s3_bucket_lifecycle_configuration" "media" {
   }
 }
 
-resource "aws_cloudfront_origin_access_control" "media" {
-  name                              = local.media_name
-  description                       = "NivasGo media bucket (approved photos)"
-  origin_access_control_origin_type = "s3"
-  signing_behavior                  = "always"
-  signing_protocol                  = "sigv4"
-}
+# Backups: the box's scripts and WAL-G prune what they keep (30 daily, 12 monthly dumps; 7-day PITR). The
+# lifecycle moves everything older than 30 days to a cheaper class, expires dumps the scripts missed (backstop),
+# and removes deleted/overwritten versions after backup_noncurrent_days.
+resource "aws_s3_bucket_lifecycle_configuration" "backups" {
+  bucket     = aws_s3_bucket.this["backups"].id
+  depends_on = [aws_s3_bucket_versioning.this]
 
-data "aws_cloudfront_cache_policy" "optimized" {
-  name = "Managed-CachingOptimized"
-}
-
-# CloudFront caches at the edge only; the bucket (the only copy) stays in the region. A rejected or deleted
-# photo is removed from the bucket at once; its key is random and never reused, and the app stops linking it.
-resource "aws_cloudfront_distribution" "media" {
-  enabled         = true
-  is_ipv6_enabled = true
-  http_version    = "http2and3"
-  comment         = "NivasGo media (${local.media_name})"
-  aliases         = [var.media_hostname]
-  price_class     = "PriceClass_200" # includes India edge locations
-
-  origin {
-    origin_id                = "media"
-    domain_name              = aws_s3_bucket.media.bucket_regional_domain_name
-    origin_access_control_id = aws_cloudfront_origin_access_control.media.id
-  }
-
-  default_cache_behavior {
-    target_origin_id       = "media"
-    viewer_protocol_policy = "redirect-to-https"
-    allowed_methods        = ["GET", "HEAD"]
-    cached_methods         = ["GET", "HEAD"]
-    compress               = false # WebP is already compressed
-    cache_policy_id        = data.aws_cloudfront_cache_policy.optimized.id
-  }
-
-  restrictions {
-    geo_restriction {
-      restriction_type = "none"
+  rule {
+    id     = "cheaper-after-30d"
+    status = "Enabled"
+    filter {}
+    transition {
+      days          = 30
+      storage_class = var.backup_cold_storage_class
+    }
+    noncurrent_version_expiration {
+      noncurrent_days = var.backup_noncurrent_days
+    }
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 1
     }
   }
 
-  viewer_certificate {
-    acm_certificate_arn      = var.media_certificate_arn # ACM in us-east-1 (CloudFront requires it)
-    ssl_support_method       = "sni-only"
-    minimum_protocol_version = "TLSv1.2_2021"
-  }
-}
-
-resource "aws_s3_bucket_policy" "media" {
-  bucket     = aws_s3_bucket.media.id
-  policy     = data.aws_iam_policy_document.media.json
-  depends_on = [aws_s3_bucket_public_access_block.media]
-}
-
-data "aws_iam_policy_document" "media" {
-  statement {
-    sid       = "CloudFrontReadsApprovedPhotos"
-    actions   = ["s3:GetObject"]
-    resources = ["${aws_s3_bucket.media.arn}/*"]
-    principals {
-      type        = "Service"
-      identifiers = ["cloudfront.amazonaws.com"]
+  rule {
+    id     = "pgdump-daily-backstop"
+    status = "Enabled"
+    filter {
+      prefix = "pgdump/daily/"
     }
-    condition {
-      test     = "StringEquals"
-      variable = "AWS:SourceArn"
-      values   = [aws_cloudfront_distribution.media.arn]
+    expiration {
+      days = 40
     }
   }
-  statement {
-    sid       = "TlsOnly"
-    effect    = "Deny"
-    actions   = ["s3:*"]
-    resources = [aws_s3_bucket.media.arn, "${aws_s3_bucket.media.arn}/*"]
-    principals {
-      type        = "*"
-      identifiers = ["*"]
+
+  rule {
+    id     = "pgdump-monthly-backstop"
+    status = "Enabled"
+    filter {
+      prefix = "pgdump/monthly/"
     }
-    condition {
-      test     = "Bool"
-      variable = "aws:SecureTransport"
-      values   = ["false"]
+    expiration {
+      days = 400
     }
   }
+
 }
 
-# DNS only (not proxied): CloudFront already is the CDN for this hostname.
-resource "cloudflare_dns_record" "media" {
-  zone_id = var.zone_id
-  name    = var.media_hostname
-  type    = "CNAME"
-  content = aws_cloudfront_distribution.media.domain_name
-  proxied = false
-  ttl     = 300
-  comment = "NivasGo media CDN (CloudFront, Terraform)"
+# Browsers upload straight to S3 with presigned PUTs (POST /v1/uploads) into the docs bucket.
+resource "aws_s3_bucket_cors_configuration" "docs" {
+  bucket = aws_s3_bucket.this["docs"].id
+  cors_rule {
+    allowed_methods = ["PUT"]
+    allowed_origins = var.upload_cors_origins
+    allowed_headers = ["content-type"]
+    max_age_seconds = 3600
+  }
 }

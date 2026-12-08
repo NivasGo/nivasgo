@@ -398,17 +398,17 @@ jobs:
           artifact-name: sbom.cdx.json
 
   terraform:
-    name: Terraform (OpenTofu fmt + validate, never applied)
+    name: Terraform (fmt + validate, never applied)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - name: fmt -check
-        run: docker run --rm -v "$PWD/infra/terraform:/tf" ghcr.io/opentofu/opentofu:1.13.9 fmt -check -recursive /tf
-      - name: init (no backend) + validate, staging, staging-box and production
+        run: docker run --rm -v "$PWD/infra/terraform:/tf" hashicorp/terraform:1.14 fmt -check -recursive /tf
+      - name: init (no backend) + validate, shared, qa and prod
         run: |
-          for env in staging staging-box production; do
-            docker run --rm -v "$PWD/infra/terraform:/tf" -w /tf/envs/$env ghcr.io/opentofu/opentofu:1.13.9 init -backend=false -lockfile=readonly -input=false
-            docker run --rm -v "$PWD/infra/terraform:/tf" -w /tf/envs/$env ghcr.io/opentofu/opentofu:1.13.9 validate
+          for env in shared qa prod; do
+            docker run --rm -v "$PWD/infra/terraform:/tf" -w /tf/envs/$env hashicorp/terraform:1.14 init -backend=false -lockfile=readonly -input=false
+            docker run --rm -v "$PWD/infra/terraform:/tf" -w /tf/envs/$env hashicorp/terraform:1.14 validate
           done
 
   generated:

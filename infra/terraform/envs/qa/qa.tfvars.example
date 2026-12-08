@@ -1,0 +1,10 @@
+# Copy to qa.tfvars (git-ignored) and fill in. Never commit the real file.
+alarm_email = "alerts@example.com"
+
+# Optional overrides (defaults in variables.tf):
+# region         = "ap-south-2"
+# ses_region     = "ap-south-2"
+# instance_type  = "t4g.small"
+#
+# Remove the providers this environment does not use from the parameter list by passing the whole map, e.g.
+# ssm_parameters = { APP_SECRET = "SecureString", ... }
