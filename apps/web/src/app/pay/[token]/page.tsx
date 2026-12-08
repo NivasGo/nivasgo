@@ -67,7 +67,11 @@ export default async function PayLinkPage({ params }: { params: Promise<{ token:
             {t(locale, link?.purpose === "deposit" ? "pay.titleDeposit" : "pay.title")}
           </h1>
           {link && <span className="text-ink-muted">{link.property}</span>}
-          <LinkGone locale={locale} kind={link ? "replaced" : "invalid"} property={link?.property} />
+          <LinkGone
+            locale={locale}
+            kind={link ? "replaced" : "invalid"}
+            property={link?.property}
+          />
         </div>
       </PublicShell>
     );

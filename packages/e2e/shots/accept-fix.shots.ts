@@ -135,7 +135,10 @@ test("Ashoka 4 sharing, guest Sai · Student: Accept opens the sheet everywhere"
   await guest.locator("main article h2 a", { hasText: PROPERTY }).first().click();
   await guest.waitForURL(/\/listing\//);
   await guest.waitForLoadState("networkidle");
-  await guest.getByRole("link", { name: en("requestToBook") }).first().click();
+  await guest
+    .getByRole("link", { name: en("requestToBook") })
+    .first()
+    .click();
   await guest.waitForURL(/type=book/);
   await guest.getByRole("button", { name: en("guest.continue") }).click();
   const roomType = guest.getByLabel(en("rooms.type"));
@@ -149,7 +152,10 @@ test("Ashoka 4 sharing, guest Sai · Student: Accept opens the sheet everywhere"
   await guest.getByLabel(en("book.consent")).check();
   await guest.getByLabel(en("login.acceptTerms")).check();
   const since = new Date();
-  await guest.locator("main form").getByRole("button", { name: en("login.sendOtp") }).click();
+  await guest
+    .locator("main form")
+    .getByRole("button", { name: en("login.sendOtp") })
+    .click();
   const code = await otpFromMailpit(phone, since);
   await guest.getByLabel(en("login.code")).fill(code);
   await guest.waitForURL(/\/bookings\?sent=1&ref=BK-/);

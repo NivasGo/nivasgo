@@ -51,11 +51,17 @@ test("390: Accept on Today opens the sheet; nothing is accepted until Accept & h
   await tenant.locator("main article h2 a", { hasText: PG }).first().click();
   await expect(tenant).toHaveURL(/\/listing\//);
   await tenant.waitForLoadState("networkidle");
-  await tenant.getByRole("link", { name: en("requestToBook") }).first().click();
+  await tenant
+    .getByRole("link", { name: en("requestToBook") })
+    .first()
+    .click();
   await expect(tenant).toHaveURL(/\/request\?type=book/);
   await tenant.getByLabel(en("book.occupation")).fill("Student");
   await tenant.getByLabel(en("book.consent")).check();
-  await tenant.locator("form").getByRole("button", { name: en("requestToBook") }).click();
+  await tenant
+    .locator("form")
+    .getByRole("button", { name: en("requestToBook") })
+    .click();
   await expect(tenant).toHaveURL(/\/bookings\?sent=1&ref=BK-/);
   const ref = new URL(tenant.url()).searchParams.get("ref") ?? "";
   expect(booking(ref)).toEqual({ status: "requested", bed: "", holds: 0 });
