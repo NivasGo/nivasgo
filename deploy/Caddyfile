@@ -1,0 +1,64 @@
+# NivasGo's front door on every box (docs/adr/0033). One file for local, QA and PROD; SITE_DOMAIN decides:
+#   PROD nivasgo.com | QA qa.nivasgo.com | local nivasgo.localhost (Caddy's own CA)
+# Certificates: Caddy gets and renews them from Let's Encrypt by itself (ports 80 and 443 must reach the box).
+# Per-environment extras are mounted by the compose files, so this file has no environment switches:
+#   /etc/caddy/site-extra/*  directives inside the main site   (QA: noindex header + robots.txt)
+#   /etc/caddy/sites/*       whole extra sites                  (PROD: www -> apex; local: s3.<domain> for MinIO)
+#
+# Routing on the main domain (the API lives on the same origin, so there is no CORS):
+#   /api/health /api/ready /api/v1/* /api/webhooks/*   ->  api   (the /api prefix is removed: the API serves /v1/...)
+#   everything else, including the web app's own /api/places and /api/localities  ->  web
+#   admin.<domain>                                      ->  admin console
+# The mobile app's base URL is https://<domain>/api.
+{
+	# Metrics and the admin API stay off the network; the health check reads the local admin endpoint.
+	admin 127.0.0.1:2019
+}
+
+(security) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+		-X-Powered-By
+	}
+}
+
+(upstream_headers) {
+	# Nothing in front of Caddy (no Cloudflare): the visitor's address is the connection's. A client-sent
+	# X-Forwarded-For is replaced, never appended to, so the API and web read a value nobody can forge.
+	header_up X-Forwarded-For {remote_host}
+	header_up X-Forwarded-Proto https
+}
+
+{$SITE_DOMAIN} {
+	import security
+	import /etc/caddy/site-extra/*
+
+	@api path /api/health /api/ready /api/v1/* /api/webhooks/*
+	handle @api {
+		uri strip_prefix /api
+		reverse_proxy api:8000 {
+			import upstream_headers
+		}
+	}
+
+	handle {
+		reverse_proxy web:3100 {
+			import upstream_headers
+		}
+	}
+}
+
+admin.{$SITE_DOMAIN} {
+	import security
+	import /etc/caddy/site-extra/*
+	reverse_proxy admin:3101 {
+		import upstream_headers
+	}
+}
+
+import /etc/caddy/sites/*

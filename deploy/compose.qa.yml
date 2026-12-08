@@ -1,0 +1,43 @@
+# QA box (t4g.small, 2 GB RAM, ADR 0033): docker compose -f docker-compose.yml -f compose.qa.yml --env-file /opt/nivasgo/.env
+# Added to the shared file: logs to CloudWatch (group /nivasgo/qa/app), memory limits that keep the 2 GB box
+# alive, the simulated malware scanner (clamd needs 1.25 GB), and no search-engine indexing.
+# deploy.sh checks that APP_ENV in .env is "staging" (the QA rules, ADR 0028) before it starts anything.
+
+x-logs: &logs
+  driver: awslogs
+  options:
+    awslogs-region: ap-south-2
+    awslogs-group: /nivasgo/qa/app
+    tag: "{{.Name}}"
+
+x-scanner: &scanner
+  MALWARE_SCANNER: simulated # flags only the EICAR test string; refused in production
+
+services:
+  postgres:
+    logging: *logs
+    mem_limit: 640m
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=40"]
+  migrate:
+    logging: *logs
+  db-roles:
+    logging: *logs
+  api:
+    logging: *logs
+    mem_limit: 384m
+    environment: *scanner
+  worker:
+    logging: *logs
+    mem_limit: 256m
+    environment: *scanner
+  web:
+    logging: *logs
+    mem_limit: 384m
+  admin:
+    logging: *logs
+    mem_limit: 256m
+  caddy:
+    logging: *logs
+    mem_limit: 96m
+    volumes:
+      - ./caddy/qa.caddy:/etc/caddy/site-extra/qa.caddy:ro

@@ -2,11 +2,11 @@ import logging
 from contextlib import asynccontextmanager
 from typing import Literal
 
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, Response
 from fastapi.routing import APIRoute
 from pydantic import BaseModel
 
-from app import errors, tracing
+from app import errors, storage, tracing
 from app.config import require_startup_settings
 from app.db import close_pool, open_pool
 from app.logging_setup import configure_logging
@@ -48,6 +48,10 @@ async def lifespan(_: FastAPI):
     configure_logging()
     require_startup_settings("api")
     open_pool()
+    try:
+        storage.ensure_bucket()  # no-op unless S3_AUTO_CREATE_BUCKET=true (local MinIO only)
+    except Exception:  # noqa: BLE001 - /ready reports an unreachable store; the API still starts
+        logging.getLogger(__name__).warning("storage.ensure_bucket failed")
     yield
     close_pool()
 
@@ -132,6 +136,47 @@ def health() -> Health:
     except Exception:  # noqa: BLE001 - any failure means the DB is not usable
         database = "unavailable"
     return Health(status="ok", version=API_VERSION, database=database)
+
+
+def _database_ok() -> bool:
+    try:
+        with open_pool().connection(timeout=2) as conn:
+            conn.execute("SELECT 1")
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _storage_ok() -> bool:
+    try:
+        storage.internal().head_bucket(Bucket=storage.private_bucket())
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+class Ready(BaseModel):
+    status: Literal["ready", "not_ready"]
+    database: Literal["ok", "unavailable"]
+    storage: Literal["ok", "unavailable"]
+
+
+# Unversioned health routes for the reverse proxy: Caddy serves them as /api/health and /api/ready (it strips
+# /api, docs/adr/0033). Not in the OpenAPI spec (the client has /v1/health); the origin check lets them through.
+@app.get("/health", include_in_schema=False, response_model=Health)
+def liveness() -> Health:
+    """Liveness: the process answers. Same body as /v1/health."""
+    return health()
+
+
+@app.get("/ready", include_in_schema=False, response_model=Ready)
+def readiness(response: Response) -> Ready:
+    """Readiness: the database and the document bucket both answer. 503 otherwise. No data in the body."""
+    database, store = _database_ok(), _storage_ok()
+    if not (database and store):
+        response.status_code = 503
+    return Ready(status="ready" if database and store else "not_ready",
+                 database="ok" if database else "unavailable", storage="ok" if store else "unavailable")
 
 
 app.include_router(v1)

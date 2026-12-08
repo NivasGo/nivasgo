@@ -15,7 +15,7 @@ from app.config import settings
 from app.errors import problem_response
 
 ORIGIN_AUTH_HEADER = b"x-origin-auth"
-EXEMPT_PATHS = frozenset({"/v1/health"})
+EXEMPT_PATHS = frozenset({"/v1/health", "/health", "/ready"})
 
 
 def origin_allowed(path: str, headers: list[tuple[bytes, bytes]], secret: str) -> bool:
@@ -31,8 +31,8 @@ class OriginCheck:
         self.app = app
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope["type"] == "http" and not origin_allowed(scope["path"], scope["headers"],
-                                                          settings.origin_shared_secret):
+        if scope["type"] == "http" and settings.origin_check_enabled and not origin_allowed(
+                scope["path"], scope["headers"], settings.origin_shared_secret):
             await problem_response(403, "forbidden")(scope, receive, send)
             return
         await self.app(scope, receive, send)

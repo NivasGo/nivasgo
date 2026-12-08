@@ -16,7 +16,6 @@
     "e2e:spec": "node scripts/local-test.mjs e2e",
     "local:up": "node scripts/local-stack.mjs up",
     "local:down": "node scripts/local-stack.mjs down",
-    "staging:deploy": "node scripts/staging-box-deploy.mjs",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "gen:api": "pnpm --filter @nivasgo/api gen:openapi && pnpm --filter @nivasgo/api-client generate",

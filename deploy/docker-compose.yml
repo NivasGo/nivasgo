@@ -1,0 +1,255 @@
+# NivasGo on one box (ADR 0033): the same stack runs on the QA and PROD EC2 instances and, with
+# compose.local.yml, on a developer machine. Never start it with this file alone:
+#
+#   docker compose -f docker-compose.yml -f compose.local.yml up --build       # local (see deploy/README.md)
+#   docker compose -f docker-compose.yml -f compose.qa.yml   --env-file /opt/nivasgo/.env ...  # on the box (deploy.sh)
+#
+# - Every runtime variable comes from one env file: /opt/nivasgo/.env on a box (fetch-env.sh writes it from SSM
+#   Parameter Store), nothing on a developer machine (compose.local.yml carries the local defaults).
+#   deploy/.env.example lists every variable, what it is for and which are secrets.
+# - Images: ${REGISTRY_PREFIX}nivasgo/<name>:${IMAGE_TAG}. On a box REGISTRY_PREFIX is the ECR registry
+#   (account.dkr.ecr.ap-south-2.amazonaws.com/) and IMAGE_TAG the commit SHA; locally they are built from source.
+# - Postgres has no published port. Caddy is the only service that listens on the host (80/443).
+# - The database login roles follow docs/adr/0025: migrations run as nivasgo_migrator, the API and the worker
+#   as their own least-privilege logins (created by the db-roles step after every migration).
+name: nivasgo
+
+x-env-file: &env-file
+  env_file:
+    - path: ${NIVASGO_ENV_FILE:-/opt/nivasgo/.env}
+      required: false
+
+x-app: &app
+  restart: unless-stopped
+  networks: [box]
+
+x-api-env: &api-env
+  APP_ENV: ${APP_ENV:-}
+  # Caddy, web and admin are on this network; the API believes X-Forwarded-For only from them (app/auth.py).
+  TRUSTED_PROXY_CIDRS: 172.30.0.0/24
+  ORIGIN_CHECK: ${ORIGIN_CHECK:-off} # no Cloudflare in front of these boxes (ADR 0033)
+  WEB_BASE_URL: https://${SITE_DOMAIN:-nivasgo.localhost}
+  DATABASE_URL: postgresql://nivasgo_api_login:${API_DB_PASSWORD:-}@postgres:5432/nivasgo
+
+x-owner-db:
+  &owner-db # Migrations, login roles and the seed run as the migration login, the schema owner (never a superuser).
+  DATABASE_URL: postgresql://nivasgo_migrator:${MIGRATOR_DB_PASSWORD:-}@postgres:5432/nivasgo
+  MIGRATION_DATABASE_URL: postgresql://nivasgo_migrator:${MIGRATOR_DB_PASSWORD:-}@postgres:5432/nivasgo
+
+x-api: &api-image
+  <<: [*app, *env-file]
+  image: ${REGISTRY_PREFIX:-}nivasgo/api:${IMAGE_TAG:-local}
+  build:
+    context: ../apps/api
+
+x-node-health: &node-health # the Next standalone servers answer /healthz without touching the API
+  interval: 10s
+  timeout: 5s
+  retries: 6
+  start_period: 20s
+
+networks:
+  box:
+    ipam:
+      config: [{ subnet: 172.30.0.0/24 }]
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:
+
+services:
+  postgres:
+    <<: *app
+    # PostGIS 16 for amd64 and arm64: the upstream postgis/postgis image is amd64 only, so this builds on
+    # postgres:16 (deploy/postgres.Dockerfile), once per box. WAL-G is added in the same image.
+    image: nivasgo-postgres:16
+    build:
+      context: .
+      dockerfile: postgres.Dockerfile
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_DB: nivasgo
+      PGDATA: /var/lib/postgresql/data/pgdata
+    command:
+      ["postgres", "-c", "shared_buffers=${PG_SHARED_BUFFERS:-256MB}", "-c", "max_connections=60"]
+    volumes: ["postgres_data:/var/lib/postgresql/data"]
+    shm_size: 256m
+    healthcheck:
+      # TCP, not the socket: during first-time init Postgres runs a temporary socket-only server.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d nivasgo"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  db-setup: # ONCE per new database, as the postgres superuser: the migration login owns it (deploy.sh)
+    <<: *api-image
+    restart: "no"
+    profiles: ["tools"]
+    environment:
+      <<: [*owner-db, *api-env]
+      SETUP_DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-}@postgres:5432/nivasgo
+    command: ["python", "-m", "scripts.db_login_roles", "--setup"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  migrate:
+    <<: *api-image
+    restart: "no"
+    environment:
+      <<: [*owner-db, *api-env]
+    command: ["python", "-m", "app.migrate"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  db-roles: # the api and worker login users, after every migration (idempotent; scripts/db_login_roles.py)
+    <<: *api-image
+    restart: "no"
+    environment:
+      <<: [*owner-db, *api-env]
+      API_DATABASE_URL: postgresql://nivasgo_api_login:${API_DB_PASSWORD:-}@postgres:5432/nivasgo
+      WORKER_DATABASE_URL: postgresql://nivasgo_worker_login:${WORKER_DB_PASSWORD:-}@postgres:5432/nivasgo
+    command: ["python", "-m", "scripts.db_login_roles"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  api:
+    <<: *api-image
+    environment:
+      <<: *api-env
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
+    depends_on:
+      db-roles: { condition: service_completed_successfully }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  worker: # the api image running the job loop: outbox (SMS, email, WhatsApp), reminders, scans, photo resizing
+    <<: *api-image
+    environment:
+      <<: *api-env
+      DATABASE_URL: postgresql://nivasgo_worker_login:${WORKER_DB_PASSWORD:-}@postgres:5432/nivasgo
+      LOOP: "1"
+    command: ["python", "-m", "jobs.send_outbox"]
+    depends_on:
+      db-roles: { condition: service_completed_successfully }
+    healthcheck:
+      # The loop is one process; look for it in /proc (the slim image has no pgrep).
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os,sys; sys.exit(0 if any(b'jobs.send_outbox' in open(f'/proc/{p}/cmdline','rb').read() for p in os.listdir('/proc') if p.isdigit()) else 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  seed: # demo data for local and QA; a no-op once it exists. Never on PROD.
+    <<: *api-image
+    restart: "no"
+    profiles: ["tools"]
+    environment:
+      <<: [*owner-db, *api-env]
+      SEED_PHOTOS_DIR: /photos
+    command: ["python", "-m", "scripts.seed"]
+    volumes: ["../docs/design/photos:/photos:ro"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  web:
+    <<: *app
+    image: ${REGISTRY_PREFIX:-}nivasgo/web:${IMAGE_TAG:-local}
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+    environment:
+      &web-env # only what the Next servers read; no database or API secrets (packages/web-session/src/env.ts)
+      APP_ENV: ${APP_ENV:-}
+      API_URL: http://api:8000
+      SITE_URL: https://${SITE_DOMAIN:-nivasgo.localhost}
+      WEB_BASE_URL: https://${SITE_DOMAIN:-nivasgo.localhost}
+      ORIGIN_CHECK: ${ORIGIN_CHECK:-off}
+      CLIENT_IP_SOURCE: forwarded # Caddy sets X-Forwarded-For to the visitor's address
+      TRUSTED_PROXY_CIDRS: 172.30.0.0/24
+      S3_PUBLIC_ENDPOINT_URL: ${S3_PUBLIC_ENDPOINT_URL:-}
+      MEDIA_CDN_URL: ${MEDIA_CDN_URL:-}
+      MAPS_PROVIDER: ${MAPS_PROVIDER:-}
+      MAPS_BROWSER_KEY: ${MAPS_BROWSER_KEY:-}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+      TERMS_VERSION: ${TERMS_VERSION:-2026-11-v1}
+      PRIVACY_NOTICE_VERSION: ${PRIVACY_NOTICE_VERSION:-2026-11-v1}
+      LEGAL_REVIEWED: ${LEGAL_REVIEWED:-}
+      SUPPORT_PHONE: ${SUPPORT_PHONE:-}
+      SUPPORT_WHATSAPP: ${SUPPORT_WHATSAPP:-}
+      SUPPORT_HOURS: ${SUPPORT_HOURS:-}
+      OWNER_PRICING_NOTE: ${OWNER_PRICING_NOTE:-}
+      APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
+      ANDROID_CERT_SHA256: ${ANDROID_CERT_SHA256:-}
+    read_only: true
+    tmpfs: ["/tmp"]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      <<: *node-health
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3100/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+
+  admin:
+    <<: *app
+    image: ${REGISTRY_PREFIX:-}nivasgo/admin:${IMAGE_TAG:-local}
+    build:
+      context: ..
+      dockerfile: apps/admin/Dockerfile
+    environment:
+      <<: *web-env
+      SITE_URL: https://admin.${SITE_DOMAIN:-nivasgo.localhost}
+    read_only: true
+    tmpfs: ["/tmp"]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      <<: *node-health
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3101/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+
+  caddy:
+    <<: *app
+    image: caddy:2.11.9-alpine
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:-nivasgo.localhost}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web: { condition: service_healthy }
+      admin: { condition: service_healthy }
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s

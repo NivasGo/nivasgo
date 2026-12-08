@@ -9,7 +9,8 @@
     "./jwt": "./src/jwt.ts",
     "./csp": "./src/csp.ts",
     "./redirect": "./src/redirect.ts",
-    "./visitor-ip": "./src/visitor-ip.ts"
+    "./visitor-ip": "./src/visitor-ip.ts",
+    "./env": "./src/env.ts"
   },
   "scripts": {
     "lint": "eslint .",
