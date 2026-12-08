@@ -23,7 +23,8 @@ How SMS variables reach DLT: the adapter sends our variables in template order (
 MSG91 needs its template variables named `var1`, `var2`, … in DLT order (`Msg91Provider`); Gupshup gets the
 fully rendered text (`GupshupProvider`). Telugu SMS go as Unicode (`unicode = language == "te"`).
 Variables starting with `_` (`booking.requested`: `_accept`, `_decline`) are WhatsApp quick-reply button
-payloads: never in the visible text, never DLT values.
+payloads: never in the visible text, never DLT values. In the email they become Accept / Decline links to the
+console (`app/notifications/quick_reply.py`); a tap or a click only opens the request, it never acts (ADR 0017).
 
 ---
 

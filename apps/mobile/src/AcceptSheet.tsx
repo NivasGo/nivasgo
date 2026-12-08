@@ -5,7 +5,7 @@ import {
   type CandidateBed,
 } from "@nivasgo/api-client";
 import { errorMessage, formatDayMonth, formatPaise, type MessageKey } from "@nivasgo/i18n";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { roomTypeText } from "@/listing-text";
 import { useLocale } from "@/locale";
@@ -42,11 +42,14 @@ export function AcceptButton({
   holdHours,
   onChanged,
   disabled,
+  openOnMount = false,
 }: {
   request: AcceptRequest;
   holdHours: number;
   onChanged: () => void;
   disabled?: boolean;
+  /** Opened from Accept in the owner's WhatsApp/email: show the sheet at once (it still needs Accept & hold). */
+  openOnMount?: boolean;
 }) {
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
@@ -74,6 +77,14 @@ export function AcceptButton({
       },
     );
   };
+
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!openOnMount || opened.current) return;
+    opened.current = true;
+    openSheet();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival from the message
+  }, [openOnMount]);
 
   const undo = async () => {
     const r = await withAuth((client) =>

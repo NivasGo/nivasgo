@@ -1085,6 +1085,7 @@ export const en = {
   "decline.visit_first": "Please schedule a visit before booking",
   "decline.reasonLabel": "Reason (shown to the tenant)",
   "owner.decline": "Decline",
+  "owner.replyClosed": "This request is already answered or has expired.",
   "owner.acceptHold": "Accept & hold {bed}",
   "owner.confirmVisit": "Confirm visit",
   "owner.suggestTime": "Suggest another time",

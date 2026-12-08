@@ -1,4 +1,5 @@
 import {
+  ownerBookingRequest,
   ownerConfirmVisit,
   ownerDeclineBooking,
   ownerDeclineVisit,
@@ -14,7 +15,7 @@ import {
   formatTime,
   type MessageKey,
 } from "@nivasgo/i18n";
-import { router, useFocusEffect } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { FlatList, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -27,6 +28,7 @@ import { Button, Chip, StateView, Txt, styles as ui } from "@/ui";
 
 const when = (iso: string) => `${formatDate(new Date(iso))}, ${formatTime(new Date(iso))}`;
 const DECLINE = ["decline.bed_taken", "decline.dates", "decline.visit_first"] as const;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Owner inbox on the phone (docs/design/screens/ownerapp/Requests.dc.html). */
 export default function OwnerRequests() {
@@ -40,9 +42,25 @@ export default function OwnerRequests() {
   const [refs, setRefs] = useState<Record<string, string>>({});
   const isOwner = !!user?.grants.some((g) => g.role === "owner");
   const { refreshWaiting } = useOwner();
+  // Accept / Decline in the owner's WhatsApp or email (src/links.ts): that request first, with the Accept sheet
+  // open or its decline reasons in view. Nothing is accepted or declined until the owner confirms.
+  const params = useLocalSearchParams<{ booking?: string; reply?: string }>();
+  const focusId = params.booking && UUID.test(params.booking) ? params.booking : undefined;
+  const [reply, setReply] = useState<"accept" | "decline" | undefined>(
+    params.reply === "accept" || params.reply === "decline" ? params.reply : undefined,
+  );
+  const [focus, setFocus] = useState<OwnerRequest | null>(null);
 
   const load = useCallback(() => {
     refreshWaiting(); // the Residents tab's badge follows what is answered here
+    if (focusId) {
+      withAuth((client) => ownerBookingRequest({ client, path: { booking_id: focusId } })).then(
+        (r) => {
+          if (r?.data) setFocus(r.data);
+          else setError((r?.error as { code?: string } | undefined)?.code ?? "network_error");
+        },
+      );
+    }
     withAuth((client) => ownerRequests({ client, query: { state: "open", limit: 50 } })).then(
       (r) => {
         if (r?.data) {
@@ -52,7 +70,14 @@ export default function OwnerRequests() {
         } else setError((r?.error as { code?: string } | undefined)?.code ?? "network_error");
       },
     );
-  }, [withAuth, refreshWaiting]);
+  }, [withAuth, refreshWaiting, focusId]);
+  // Once only: after Undo the sheet must not open again by itself.
+  const replyFor = (item: OwnerRequest) =>
+    focus && item.id === focus.id && item.status === "requested" ? reply : undefined;
+  const list =
+    items && focus
+      ? [focus, ...items.filter((i) => !(i.kind === "booking" && i.id === focus.id))]
+      : items;
   useFocusEffect(load);
 
   const act = async (fn: () => Promise<{ data?: unknown; error?: unknown } | null>) => {
@@ -67,8 +92,12 @@ export default function OwnerRequests() {
     const reason = reasons[item.id] ?? "";
     const isBooking = item.kind === "booking";
     const waiting = item.status === "requested" || item.status === "new_time_proposed";
+    const focused = !!focus && isBooking && item.id === focus.id;
     return (
-      <View style={[ui.card, s.card]}>
+      <View
+        style={[ui.card, s.card, focused && s.focused]}
+        testID={focused ? "request-focus" : undefined}
+      >
         <Txt weight="bold" size="body">
           {item.tenant_first_name} · {tr(`request.kind.${item.kind}` as MessageKey)}
         </Txt>
@@ -150,7 +179,11 @@ export default function OwnerRequests() {
             <AcceptButton
               disabled={busy}
               holdHours={holdHours}
-              onChanged={load}
+              openOnMount={replyFor(item) === "accept"}
+              onChanged={() => {
+                setReply(undefined);
+                load();
+              }}
               request={{
                 id: item.id,
                 firstName: item.tenant_first_name,
@@ -218,7 +251,7 @@ export default function OwnerRequests() {
         <StateView state="loading" />
       ) : (
         <FlatList
-          data={items}
+          data={list ?? undefined}
           keyExtractor={(i) => `${i.kind}-${i.id}`}
           renderItem={render}
           contentContainerStyle={s.pad}
@@ -245,6 +278,7 @@ const s = StyleSheet.create({
   back: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   pad: { padding: 16, gap: 12 },
   card: { padding: 14, gap: 6 },
+  focused: { borderWidth: 2, borderColor: color.ink },
   row: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
   input: {
     minHeight: 48,

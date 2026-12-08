@@ -10,7 +10,7 @@ import {
   type MessageKey,
 } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { loadBeds, ownerAction } from "@/app/owner/requests/actions";
 import { roomTypeText } from "@/components/room-text";
 import { UNDO_MS, showToast } from "@/components/owner/Toast";
@@ -44,11 +44,14 @@ export function AcceptButton({
   locale,
   holdHours,
   className = btn.primary,
+  openOnMount = false,
 }: {
   request: AcceptRequest;
   locale: Locale;
   holdHours: number;
   className?: string;
+  /** Opened from Accept in the owner's WhatsApp/email: show the sheet at once (it still needs Accept & hold). */
+  openOnMount?: boolean;
 }) {
   const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
   const router = useRouter();
@@ -71,6 +74,14 @@ export function AcceptButton({
       setBed((b.find((x) => x.suggested) ?? b[0])?.bed_id);
     });
   };
+
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!openOnMount || opened.current || dialog.current?.open) return;
+    opened.current = true;
+    open();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival from the message
+  }, [openOnMount]);
 
   const undo = async () => {
     const r = await ownerAction({ do: "undo_accept", id: request.id });

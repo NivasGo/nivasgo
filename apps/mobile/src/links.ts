@@ -98,7 +98,13 @@ export function appPathFor(input: LinkInput, webHost: string | null): string | n
     if (first === "complaints") return "/account/complaints";
     if (first === "account") return "/account";
     if (first === "owner") {
-      if (second === "requests") return "/owner/requests";
+      if (second === "requests") {
+        // Accept / Decline in the owner's WhatsApp or email: that request with the sheet or the reasons open.
+        const { booking, reply } = u.query;
+        if (booking && UUID.test(booking) && (reply === "accept" || reply === "decline"))
+          return `/owner/requests?booking=${booking}&reply=${reply}`;
+        return "/owner/requests";
+      }
       if (second === "payments") return "/owner/rent";
       if (second === "beds") return "/owner/beds";
       if (second === "complaints") return "/owner/complaints";

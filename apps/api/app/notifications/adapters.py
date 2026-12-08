@@ -16,7 +16,7 @@ from email.utils import make_msgid
 from typing import Protocol
 
 from app.config import Settings, settings
-from app.notifications.email_layout import build_email, render_html
+from app.notifications.email_layout import build_email, render_html, with_actions
 
 log = logging.getLogger(__name__)
 
@@ -35,6 +35,8 @@ class OutgoingMessage:
     variables: dict           # the same, by name (SES templates)
     sensitive: bool
     buttons: list[str] = field(default_factory=list)  # WhatsApp quick-reply payloads ("_" variables)
+    # Email only: (label, link) buttons for those quick replies; each opens the console, never acts.
+    actions: list[tuple[str, str]] = field(default_factory=list)
 
 
 class Adapter(Protocol):
@@ -50,11 +52,11 @@ def mask_address(address: str) -> str:
 
 # ---------------------------------------------------------------------------------------- dev ---
 def _smtp_send(s: Settings, to: str, subject: str, body: str, sender: str | None = None,
-               language: str = "en", branded: bool = False) -> str:
+               language: str = "en", branded: bool = False, actions: list[tuple[str, str]] | None = None) -> str:
     """Plain text; `branded` emails also get the HTML layout (app/notifications/email_layout.py)."""
     msg_id = make_msgid(domain="nivasgo.local")
     if branded:
-        message = build_email(s, to, subject, body, language, sender, msg_id)
+        message = build_email(s, to, subject, body, language, sender, msg_id, actions=actions)
     else:
         message = EmailMessage()
         message["From"] = sender or s.email_from
@@ -137,7 +139,7 @@ class SmtpEmailAdapter:
 
     def send(self, msg: OutgoingMessage) -> str:
         return _smtp_send(self.s, msg.to, msg.subject or msg.event_key, msg.text, language=msg.language,
-                          branded=True)
+                          branded=True, actions=msg.actions)
 
 
 # ------------------------------------------------------------------------------ production ----
@@ -157,9 +159,9 @@ class SesEmailAdapter:
                                     "TemplateData": json.dumps(msg.variables)}}
         else:
             content = {"Simple": {"Subject": {"Data": msg.subject or "", "Charset": "UTF-8"},
-                                  "Body": {"Text": {"Data": msg.text, "Charset": "UTF-8"},
+                                  "Body": {"Text": {"Data": with_actions(msg.text, msg.actions), "Charset": "UTF-8"},
                                            "Html": {"Data": render_html(msg.subject or "", msg.text,
-                                                                        msg.language, self.s),
+                                                                        msg.language, self.s, msg.actions),
                                                     "Charset": "UTF-8"}}}}
         kwargs = {"FromEmailAddress": self.s.email_from, "Destination": {"ToAddresses": [msg.to]},
                   "Content": content}

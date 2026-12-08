@@ -1,4 +1,4 @@
-import { ownerRequests } from "@nivasgo/api-client";
+import { ownerBookingRequest, ownerRequests, type OwnerRequest } from "@nivasgo/api-client";
 import { errorMessage, t } from "@nivasgo/i18n";
 import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
@@ -14,22 +14,45 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t(locale, "owner.requestsTitle"), robots: { index: false, follow: false } };
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 // Owner inbox: visits and booking requests to answer (docs/design/screens/ownerapp/Requests.dc.html).
+// `?booking=<id>&reply=accept|decline`: where Accept and Decline in the owner's WhatsApp/email land
+// (apps/api/app/notifications/quick_reply.py). That request is shown first with the Accept sheet or the decline
+// reasons open; nothing is accepted or declined until the owner confirms. Logged out: login, then back here.
 export default async function OwnerRequestsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ state?: string; cursor?: string }>;
+  searchParams: Promise<{ state?: string; cursor?: string; booking?: string; reply?: string }>;
 }) {
   const locale = await getLocale();
-  const ctx = await ownerContext("/owner/requests");
-  const { state: s, cursor } = await searchParams;
+  const { state: s, cursor, booking, reply: r } = await searchParams;
+  const focusId = booking && UUID.test(booking) ? booking : undefined;
+  const reply = r === "accept" || r === "decline" ? r : undefined;
+  const ctx = await ownerContext(
+    focusId
+      ? `/owner/requests?booking=${focusId}${reply ? `&reply=${reply}` : ""}`
+      : "/owner/requests",
+  );
   const state = s === "all" ? "all" : "open";
-  const { data, error } = ctx.canManage
+  const client = ctx.canManage ? await sessionClient(WEB_SESSION) : undefined;
+  const { data, error } = client
     ? await ownerRequests({
-        client: await sessionClient(WEB_SESSION),
+        client,
         query: { state, cursor, limit: 20, property_id: ctx.property?.id },
       })
     : { data: undefined, error: { code: "forbidden" } };
+  const focus: { item?: OwnerRequest; code?: string } | undefined =
+    focusId && client
+      ? await ownerBookingRequest({ client, path: { booking_id: focusId } }).then((x) =>
+          x.data
+            ? { item: x.data }
+            : { code: (x.error as { code?: string } | undefined)?.code ?? "generic" },
+        )
+      : undefined;
+  const items = (data?.items ?? []).filter(
+    (i) => !(focus?.item && i.kind === "booking" && i.id === focus.item.id),
+  );
 
   return (
     <OwnerShell ctx={ctx} locale={locale} active="requests">
@@ -50,11 +73,33 @@ export default async function OwnerRequestsPage({
           </Link>
         ))}
       </nav>
+      {focus?.code && (
+        <p role="alert" className="text-danger">
+          {errorMessage(locale, focus.code)}
+        </p>
+      )}
+      {focus?.item && (
+        <div className="flex max-w-[60rem] flex-col gap-2">
+          {reply && focus.item.status !== "requested" && (
+            <p role="status" className="text-ink-muted">
+              {t(locale, "owner.replyClosed")}
+            </p>
+          )}
+          <OwnerRequestCard
+            key={`focus-${focus.item.id}-${focus.item.status}`}
+            item={focus.item}
+            locale={locale}
+            canMarkPaid={ctx.isOwner}
+            holdHours={data?.hold_hours ?? 24}
+            reply={focus.item.status === "requested" ? reply : undefined}
+          />
+        </div>
+      )}
       {!data ? (
         <p role="alert" className="text-danger">
           {errorMessage(locale, (error as { code?: string } | undefined)?.code ?? "generic")}
         </p>
-      ) : data.items.length === 0 ? (
+      ) : items.length === 0 && !focus?.item ? (
         <EmptyState
           text={t(locale, "owner.noRequests")}
           action={
@@ -65,7 +110,7 @@ export default async function OwnerRequestsPage({
         />
       ) : (
         <div className="flex max-w-[60rem] flex-col gap-3">
-          {data.items.map((item) => (
+          {items.map((item) => (
             <OwnerRequestCard
               key={`${item.kind}-${item.id}-${item.status}`}
               item={item}

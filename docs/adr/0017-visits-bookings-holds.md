@@ -49,8 +49,18 @@ exists; a trigger refuses it otherwise. The tenant is never told about an undone
 is queued with `not_before` = accept + 90 s (the window plus a margin for the worker), Undo cancels it, and Undo is
 refused if it was already sent. A booking can therefore have several released holds but only one active hold.
 
-**Owner replies anywhere.** Web inbox, mobile inbox, and WhatsApp quick-reply buttons whose
-payloads are HMAC-signed and only act for an owner/warden of that PG. Every owner action is audited.
+**Owner replies anywhere.** Web inbox, mobile inbox, and the Accept / Decline buttons in the owner's
+`booking.requested` message (WhatsApp quick-reply buttons with HMAC-signed payloads; links in the email). Every
+owner action is audited.
+
+_Changed 2026-12-08 (Srini): a button never accepts or declines._ Accepting means choosing which bed to hold and
+declining needs a reason, so both buttons only open the console at that request
+(`/owner/requests?booking=<id>&reply=accept|decline`, `app/notifications/quick_reply.py`): Accept with the Accept
+sheet open, Decline with the decline reasons in view. Logged out, the owner logs in first and comes back to the same
+place (`?next=`, same-site paths only). A WhatsApp tap is answered with that link (owner/warden of that property
+only; audited as `booking.quick_reply_link`); taps on messages sent before the change carry the same payload and
+get the same link. Before, a tap accepted with the suggested bed or declined with a fixed reason. The link holds the
+booking id (as console URLs do), never a BK- reference or personal data; another operator gets 404.
 
 ## Consequences
 

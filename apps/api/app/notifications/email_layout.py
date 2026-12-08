@@ -28,8 +28,10 @@ _LABELS = {
 }
 
 
-def render_html(subject: str, text: str, language: str, s: Settings = settings) -> str:
-    """The HTML part for an email whose plain text is `text`."""
+def render_html(subject: str, text: str, language: str, s: Settings = settings,
+                actions: list[tuple[str, str]] | None = None) -> str:
+    """The HTML part for an email whose plain text is `text`. `actions`: (label, link) buttons in a row under the
+    text, the first one primary (a request to book: Accept, Decline; each only opens the console)."""
     labels = _LABELS.get(language, _LABELS["en"])
     base = s.web_base_url.rstrip("/")
     blocks: list[str] = []
@@ -47,6 +49,9 @@ def render_html(subject: str, text: str, language: str, s: Settings = settings) 
         # A link inside the text also gets an ink button under the paragraph (the action to take).
         for url in dict.fromkeys(re.findall(r"https?://[^\s<>\"]+", para)):
             blocks.append(_button(url.rstrip(".,)"), labels["open"]))
+    if actions:
+        blocks.append('<p style="margin:8px 0 24px">' + "&nbsp;&nbsp;".join(
+            _action(url, label, primary=i == 0) for i, (label, url) in enumerate(actions)) + "</p>")
     footer_links = " · ".join(
         f'<a href="{base}{path}" style="color:{INK_MUTED}">{html.escape(labels[key])}</a>'
         for key, path in (("terms", "/legal/terms"), ("privacy", "/legal/privacy"),
@@ -74,6 +79,21 @@ def _button(url: str, label: str) -> str:
             f'padding:14px 24px;border-radius:999px">{html.escape(label)}</a></p>')
 
 
+def _action(url: str, label: str, primary: bool) -> str:
+    colours = (f"background:{INK};color:#FFFFFF;border:2px solid {INK}" if primary
+               else f"background:#FFFFFF;color:{INK};border:2px solid {INK}")
+    return (f'<a href="{html.escape(url, quote=True)}" style="display:inline-block;{colours};text-decoration:none;'
+            f'font-weight:600;font-size:16px;padding:12px 24px;border-radius:999px;margin:0 0 8px">'
+            f'{html.escape(label)}</a>')
+
+
+def with_actions(text: str, actions: list[tuple[str, str]] | None) -> str:
+    """The plain-text part: the text, then one "Label: link" line per action."""
+    if not actions:
+        return text
+    return text.rstrip() + "\n\n" + "\n".join(f"{label}: {url}" for label, url in actions)
+
+
 def _linkify(line: str) -> str:
     """Escapes a line and makes bare http(s) links inside it clickable."""
     out, last = [], 0
@@ -87,7 +107,8 @@ def _linkify(line: str) -> str:
 
 
 def build_email(s: Settings, to: str, subject: str, text: str, language: str = "en",
-                sender: str | None = None, message_id: str | None = None) -> EmailMessage:
+                sender: str | None = None, message_id: str | None = None,
+                actions: list[tuple[str, str]] | None = None) -> EmailMessage:
     """A multipart/alternative email: the plain text first, then the branded HTML."""
     message = EmailMessage()
     message["From"] = sender or s.email_from
@@ -95,6 +116,6 @@ def build_email(s: Settings, to: str, subject: str, text: str, language: str = "
     message["Subject"] = subject
     if message_id:
         message["Message-ID"] = message_id
-    message.set_content(text, charset="utf-8")
-    message.add_alternative(render_html(subject, text, language, s), subtype="html", charset="utf-8")
+    message.set_content(with_actions(text, actions), charset="utf-8")
+    message.add_alternative(render_html(subject, text, language, s, actions), subtype="html", charset="utf-8")
     return message

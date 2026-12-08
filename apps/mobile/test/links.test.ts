@@ -22,6 +22,21 @@ describe("deep links", () => {
     expect(appPathFor({ url: "/owner" }, host)).toBe("/owner");
   });
 
+  it("opens the owner's request from Accept / Decline in a message, nothing else", () => {
+    expect(
+      appPathFor({ url: `https://nivasgo.in/owner/requests?booking=${id}&reply=accept` }, host),
+    ).toBe(`/owner/requests?booking=${id}&reply=accept`);
+    expect(
+      appPathFor({ url: `https://nivasgo.in/owner/requests?booking=${id}&reply=decline` }, host),
+    ).toBe(`/owner/requests?booking=${id}&reply=decline`);
+    expect(
+      appPathFor({ url: `https://nivasgo.in/owner/requests?booking=${id}&reply=pay` }, host),
+    ).toBe("/owner/requests");
+    expect(
+      appPathFor({ url: "https://nivasgo.in/owner/requests?booking=BK-7KQ4XM&reply=accept" }, host),
+    ).toBe("/owner/requests");
+  });
+
   it("maps message links with a readable booking or visit reference", () => {
     expect(appPathFor({ url: "https://nivasgo.in/bookings?ref=BK-7KQ4XM" }, host)).toBe(
       "/bookings?ref=BK-7KQ4XM",

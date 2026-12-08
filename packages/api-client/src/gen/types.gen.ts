@@ -17140,6 +17140,68 @@ export type RequestsWaitingResponses = {
 
 export type RequestsWaitingResponse = RequestsWaitingResponses[keyof RequestsWaitingResponses];
 
+export type OwnerBookingRequestData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Booking Id
+         */
+        booking_id: string;
+    };
+    query?: never;
+    url: '/v1/owner/bookings/{booking_id}';
+};
+
+export type OwnerBookingRequestErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type OwnerBookingRequestError = OwnerBookingRequestErrors[keyof OwnerBookingRequestErrors];
+
+export type OwnerBookingRequestResponses = {
+    /**
+     * Successful Response
+     */
+    200: OwnerRequest;
+};
+
+export type OwnerBookingRequestResponse = OwnerBookingRequestResponses[keyof OwnerBookingRequestResponses];
+
 export type BookingCandidateBedsData = {
     body?: never;
     headers?: {
