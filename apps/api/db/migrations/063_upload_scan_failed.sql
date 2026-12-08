@@ -1,4 +1,4 @@
--- 062_upload_scan_failed: malware scanning reads the verdict that Amazon GuardDuty Malware Protection for S3 writes
+-- 063_upload_scan_failed: malware scanning reads the verdict that Amazon GuardDuty Malware Protection for S3 writes
 -- as the object tag GuardDutyMalwareScanStatus (docs/adr/0026 amendment, docs/adr/0033). Besides clean and
 -- quarantined, a scan can now end without a verdict: GuardDuty could not scan the file (UNSUPPORTED,
 -- ACCESS_DENIED, FAILED) or no verdict arrived within SCAN_RESULT_TIMEOUT_MINUTES. Such a file is never usable;
