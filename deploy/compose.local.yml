@@ -45,6 +45,13 @@ x-local: &local
 
 x-db: &db
   POSTGRES_PASSWORD: postgres
+x-walg-local: &walg-local # MinIO as the backups bucket (created by the minio-setup step)
+  WALG_S3_PREFIX: s3://nivasgo-local-backups/walg
+  AWS_REGION: us-east-1
+  AWS_ENDPOINT: http://minio:9000
+  AWS_S3_FORCE_PATH_STYLE: "true"
+  AWS_ACCESS_KEY_ID: nivasgo
+  AWS_SECRET_ACCESS_KEY: nivasgo-local-secret
 x-owner-db-local: &owner-db-local
   DATABASE_URL: postgresql://nivasgo_migrator:local-migrator@postgres:5432/nivasgo
   MIGRATION_DATABASE_URL: postgresql://nivasgo_migrator:local-migrator@postgres:5432/nivasgo
@@ -54,7 +61,15 @@ x-api-db-local: &api-db-local
 services:
   postgres:
     environment:
-      <<: *db
+      <<: [*db, *walg-local]
+
+  backup:
+    environment:
+      <<: *walg-local
+      PGPASSWORD: postgres
+      BACKUP_BUCKET: nivasgo-local-backups
+    depends_on:
+      minio-setup: { condition: service_completed_successfully }
 
   db-setup:
     environment:
@@ -126,6 +141,28 @@ services:
       timeout: 5s
       retries: 20
       start_period: 5s
+
+  minio-setup: # creates the backups bucket (the app creates its own two on start)
+    image: nivasgo/api:${IMAGE_TAG:-local}
+    networks: [box]
+    restart: "no"
+    environment:
+      S3_ACCESS_KEY_ID: nivasgo
+      S3_SECRET_ACCESS_KEY: nivasgo-local-secret
+    command:
+      - python
+      - -c
+      - |
+        import boto3, os
+        s3 = boto3.client("s3", endpoint_url="http://minio:9000", region_name="us-east-1",
+                          aws_access_key_id=os.environ["S3_ACCESS_KEY_ID"],
+                          aws_secret_access_key=os.environ["S3_SECRET_ACCESS_KEY"])
+        try:
+            s3.create_bucket(Bucket="nivasgo-local-backups")
+        except s3.exceptions.BucketAlreadyOwnedByYou:
+            pass
+    depends_on:
+      minio: { condition: service_healthy }
 
   mailpit:
     image: axllent/mailpit:v1.34.1

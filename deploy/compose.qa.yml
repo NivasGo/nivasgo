@@ -17,7 +17,21 @@ services:
   postgres:
     logging: *logs
     mem_limit: 640m
-    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=40"]
+    command: # the shared command, with this box's memory settings (repeat the archive settings: a command replaces it)
+      - postgres
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - max_connections=40
+      # Continuous archiving to the backups bucket (WAL-G): with the nightly base backup this is point-in-time recovery.
+      - -c
+      - wal_level=replica
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=wal-g wal-push %p
+      - -c
+      - archive_timeout=300
   migrate:
     logging: *logs
   db-roles:
@@ -26,6 +40,9 @@ services:
     logging: *logs
     mem_limit: 384m
     environment: *scanner
+  backup:
+    logging: *logs
+    mem_limit: 192m
   worker:
     logging: *logs
     mem_limit: 256m
