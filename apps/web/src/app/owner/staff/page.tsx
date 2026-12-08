@@ -115,6 +115,13 @@ export default async function StaffPage({
                             {t(locale, "staff.login")}: {m.login_name ?? t(locale, "role.staff")}
                           </span>
                         )}
+                        {m.salary_posting?.on && (
+                          <span className="text-small text-ink-muted">
+                            {t(locale, "staff.posting.short", {
+                              day: m.salary_posting.day_of_month,
+                            })}
+                          </span>
+                        )}
                         <span className="flex flex-wrap gap-2">
                           {!m.active && (
                             <StatusPill tone="neutral">{t(locale, "staff.left")}</StatusPill>
