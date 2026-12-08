@@ -3,7 +3,7 @@ import { t, type Locale } from "@nivasgo/i18n";
 import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import { cookies } from "next/headers";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { logoutAction } from "@/app/login/actions";
 import { LanguageMenu } from "@/components/LanguageMenu";
 import { Logo } from "@/components/Logo";
@@ -125,7 +125,9 @@ export async function OwnerShell({
           id="main"
           className="mx-auto flex w-full min-w-0 max-w-[75rem] flex-1 flex-col gap-5 p-5 pb-28 md:p-8 [&_[id]]:scroll-mt-20"
         >
-          {children}
+          {/* Keyed by property: switching property remounts the screen, so no form keeps the previous property's
+              values (useState starts from props only once) and a save can never write them to the new one. */}
+          <Fragment key={ctx.property?.id ?? "none"}>{children}</Fragment>
         </main>
       </div>
       <ToastHost />
