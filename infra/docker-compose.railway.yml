@@ -6,11 +6,11 @@
 #   - Postgres is Railway's own image plus PostGIS (infra/railway/postgis.Dockerfile), with no init script:
 #     the migrations create everything.
 #   - Migrations run once as their own step before the API starts (Railway's pre-deploy command).
-#   - The API, the worker and ClamAV are separate services; the API and worker use the production image
+#   - The API and the worker are separate services; they use the production image
 #     (apps/api/Dockerfile, no dev tools, no source mounts, no --reload).
 #   - Web and admin run from their Dockerfiles (Next standalone servers), not `next dev`.
 #   - Only web, admin and the API are published, like the public services on Railway. Mailpit and the MinIO
-#     console are published too, for you to read OTP codes and look at files; Postgres and ClamAV are not.
+#     console are published too, for you to read OTP codes and look at files; Postgres is not.
 #   - MinIO stands in for Cloudflare R2 (S3 API), Mailpit for email; SMS, WhatsApp and push use the log
 #     adapters (mirrored into Mailpit in development); payments use the simulated gateway.
 #
@@ -40,8 +40,8 @@ x-api-env: &api-env
   S3_ACCESS_KEY_ID: nivasgo
   S3_SECRET_ACCESS_KEY: nivasgo-dev-secret
   S3_AUTO_CREATE_BUCKET: "true"
-  MALWARE_SCANNER: clamav
-  CLAMAV_HOST: clamav
+  # The GuardDuty stand-in: the worker tags uploads on MinIO itself and reads the tag (docs/adr/0026 amendment).
+  MALWARE_SCANNER: simulated
   SMTP_HOST: mailpit
   SMTP_PORT: "1025"
   SMS_ADAPTER: log
@@ -111,17 +111,6 @@ services:
     command: ["python", "-m", "jobs.send_outbox"]
     depends_on:
       migrate: { condition: service_completed_successfully }
-      clamav: { condition: service_started }
-
-  clamav:
-    image: clamav/clamav-debian:1.5.5
-    environment:
-      FRESHCLAM_CHECKS: "1"
-    healthcheck:
-      test: ["CMD", "clamdcheck.sh"]
-      interval: 5s
-      retries: 60
-      start_period: 30s
 
   minio:
     # Stands in for Cloudflare R2 (S3 API). Same pinned build as infra/docker-compose.yml (ADR 0012).
@@ -150,7 +139,6 @@ services:
     depends_on:
       api: { condition: service_healthy }
       minio: { condition: service_started }
-      clamav: { condition: service_healthy }
 
   web:
     build:

@@ -128,15 +128,36 @@ def put_bytes(key: str, data: bytes, content_type: str) -> None:
 
 def publish_to_media(private_key: str, media_key: str, content_type: str = "image/webp") -> None:
     """Copy an approved, already-processed photo to the public media bucket."""
+    # TaggingDirective REPLACE (no tags): copying the GuardDuty scan tag would need tagging permissions the
+    # instance role does not have, and the media bucket has no use for it.
     internal().copy_object(Bucket=media_bucket(), Key=media_key, ContentType=content_type,
                            MetadataDirective="REPLACE", CacheControl="public, max-age=31536000, immutable",
+                           TaggingDirective="REPLACE",
                            CopySource={"Bucket": private_bucket(), "Key": private_key})
 
 
 def copy_private(source_key: str, target_key: str) -> None:
-    """Copy within the private bucket (quarantine)."""
-    internal().copy_object(Bucket=private_bucket(), Key=target_key,
+    """Copy within the private bucket (quarantine). Tags are not copied (see publish_to_media)."""
+    internal().copy_object(Bucket=private_bucket(), Key=target_key, TaggingDirective="REPLACE",
                            CopySource={"Bucket": private_bucket(), "Key": source_key})
+
+
+def get_tag(key: str, name: str) -> str | None:
+    """One tag of a private object (the GuardDuty malware verdict), or None when it has no such tag or the object
+    is missing. Needs s3:GetObjectTagging; the instance role may never write tags (modules/server/iam.tf)."""
+    try:
+        tags = internal().get_object_tagging(Bucket=private_bucket(), Key=key)["TagSet"]
+    except ClientError as e:
+        if e.response.get("Error", {}).get("Code") in ("404", "NoSuchKey", "NotFound"):
+            return None
+        raise
+    return next((t["Value"] for t in tags if t["Key"] == name), None)
+
+
+def put_tag(key: str, name: str, value: str) -> None:
+    """Local/CI only (MALWARE_SCANNER=simulated stands in for GuardDuty). Denied to the instance role on AWS."""
+    internal().put_object_tagging(Bucket=private_bucket(), Key=key,
+                                  Tagging={"TagSet": [{"Key": name, "Value": value}]})
 
 
 def delete(key: str, *, bucket: str | None = None) -> None:

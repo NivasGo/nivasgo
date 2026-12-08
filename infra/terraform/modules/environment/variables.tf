@@ -88,7 +88,7 @@ variable "bootstrap_script_path" {
 #   app settings     non-secret [required] values Terraform knows, written with real values (main.tf, String).
 #   per-env          extra_ssm_parameters / extra_ssm_settings from envs/qa and envs/prod.
 # Not in SSM: what deploy/docker-compose.yml and compose.<env>.yml fix themselves (DATABASE_URLs built from the
-# DB passwords, TRUSTED_PROXY_CIDRS, ORIGIN_CHECK, API_URL, WEB_BASE_URL, SITE_URL, MALWARE_SCANNER, CLAMAV_HOST)
+# DB passwords, TRUSTED_PROXY_CIDRS, ORIGIN_CHECK, API_URL, WEB_BASE_URL, SITE_URL, MALWARE_SCANNER)
 # and the optional site texts with code defaults (add them here or by hand when needed).
 variable "ssm_parameters" {
   description = "NAME => SecureString | String, created as CHANGE_ME placeholders under /nivasgo/<env>/."

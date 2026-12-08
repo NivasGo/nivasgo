@@ -126,6 +126,8 @@ export const en = {
   "error.file_scan_pending": "This file is still being checked for viruses. Try again in a minute.",
   "error.file_quarantined":
     "This file failed the virus check and was removed. Please upload a clean copy.",
+  "error.file_scan_failed":
+    "We could not check this file for viruses, so it can't be used. Please upload it again.",
   "admin.idleNotice": "For security you are logged out after 30 minutes without activity.",
   "admin.photoQueue": "Photos waiting for review",
   "admin.noPhotos": "No photos waiting for review.",

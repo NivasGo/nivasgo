@@ -307,6 +307,8 @@ def read_private_file(conn: psycopg.Connection, user: CurrentUser, upload_id: UU
     # Viewable only once the malware scan is clean (docs/adr/0026).
     if upload["scan_status"] == "quarantined":
         raise ApiError(410, "file_quarantined")
+    if upload["scan_status"] == "failed":  # no verdict was possible: never usable (the reason is the error text)
+        raise ApiError(422, "file_scan_failed")
     if upload["scan_status"] != "clean":
         raise ApiError(409, "file_scan_pending")
     audit(conn, user.id, "file.read", "upload", str(upload_id),

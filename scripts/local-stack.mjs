@@ -225,7 +225,6 @@ async function up(phoneMode) {
         "admin",
         "mailpit",
         "minio",
-        "clamav",
       ],
       { env },
     );

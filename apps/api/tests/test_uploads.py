@@ -134,7 +134,7 @@ def test_listing_photo_pipeline_pending_then_approved_on_cdn(client, db, world, 
     assert done["scan_status"] == photo["scan_status"] == "pending" and photo["url"] is None
     early = client.post(f"/v1/admin/photos/{photo['id']}/approve", headers=world["admin"]["h"])
     assert early.status_code == 409 and early.json()["code"] == "file_scan_pending"
-    assert scan_now() == {"clean": 1, "quarantined": 0, "failed": 0}
+    assert scan_now() == {"clean": 1, "quarantined": 0, "failed": 0, "waiting": 0, "unavailable": 0}
     listed = client.get(f"/v1/properties/{pid}/photos", headers=h).json()[0]
     assert listed["scan_status"] == "clean"
     assert "nivasgo-media" not in listed["url"]  # pending: private presigned preview, not public
@@ -324,7 +324,7 @@ def test_every_photo_gets_thumb_card_and_full_widths_and_all_reach_the_cdn_when_
     photo = client.post(f"/v1/uploads/{t['upload_id']}/complete", headers=h, json={}).json()["photo"]
     key = db.execute("SELECT storage_key FROM photos WHERE id = %s", (photo["id"],)).fetchone()[0]
     assert storage.exists(variant_key(key, "thumb")) and storage.exists(variant_key(key, "card"))
-    assert scan_now() == {"clean": 1, "quarantined": 0, "failed": 0}
+    assert scan_now() == {"clean": 1, "quarantined": 0, "failed": 0, "waiting": 0, "unavailable": 0}
     approved = client.post(f"/v1/admin/photos/{photo['id']}/approve", headers=world["admin"]["h"]).json()
     widths = {}
     for name in (None, "card", "thumb"):
@@ -349,7 +349,7 @@ def test_approved_photos_offer_thumb_and_card_urls_and_old_ones_fall_back_to_ful
                property_id=pid)
     photo = client.post(f"/v1/uploads/{t['upload_id']}/complete", headers=h, json={}).json()["photo"]
     assert photo["thumb_url"] is None and photo["card_url"] is None  # pending: nothing public
-    assert scan_now() == {"clean": 1, "quarantined": 0, "failed": 0}
+    assert scan_now() == {"clean": 1, "quarantined": 0, "failed": 0, "waiting": 0, "unavailable": 0}
     approved = client.post(f"/v1/admin/photos/{photo['id']}/approve", headers=world["admin"]["h"]).json()
     base = approved["url"].rsplit("/p/", 1)[0]
     assert approved["thumb_url"] == f"{base}/p/{photo['id']}-thumb.webp"

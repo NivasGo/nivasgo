@@ -1,4 +1,4 @@
-"""Malware scanning of uploads (app/scanning.py, docs/adr/0026).
+"""Malware scanning of uploads (app/scanning.py, docs/adr/0026): reads GuardDuty's verdict tag (or asks clamd).
 
 The notification worker (jobs/send_outbox.py) runs this loop in a background thread, so a slow scan never
 delays an OTP. It can also run on its own:
@@ -33,13 +33,15 @@ def loop(stop=None) -> None:
     while not (stop and stop.is_set()):
         found = 0
         try:
-            if time.monotonic() - last_check > SIGNATURE_CHECK_SECONDS:
+            if scanner.name == "clamav" and time.monotonic() - last_check > SIGNATURE_CHECK_SECONDS:
                 check_signatures(scanner)  # stale signatures -> Integrations page + a warning in the logs
                 last_check = time.monotonic()
             with psycopg.connect(settings.database_url, row_factory=dict_row,
                                  application_name="nivasgo-worker-scan") as conn:
                 counts = scan_pending(conn, scanner)
-            found = counts["clean"] + counts["quarantined"]
+            found = counts["clean"] + counts["quarantined"] + counts["failed"]  # waiting ones: asked again
+            if counts["failed"]:
+                log.warning("malware scan gave no verdict for %s file(s)", counts["failed"])
             if counts["quarantined"]:
                 log.warning("malware scan quarantined %s file(s)", counts["quarantined"])
         except psycopg.OperationalError as e:

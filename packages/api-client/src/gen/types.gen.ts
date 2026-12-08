@@ -6806,9 +6806,9 @@ export type Photo = {
     /**
      * Scan Status
      *
-     * Malware scan. Pending: no preview and no approval yet (shown as "Scanning the file").
+     * Malware scan. Pending: no preview and no approval yet (shown as "Scanning the file"). Quarantined or failed (no verdict possible): the photo is rejected and rejection_reason says why.
      */
-    scan_status: 'pending' | 'clean' | 'quarantined';
+    scan_status: 'pending' | 'clean' | 'quarantined' | 'failed';
     /**
      * Url
      *
@@ -11742,9 +11742,9 @@ export type UploadResult = {
     /**
      * Scan Status
      *
-     * Malware scan by the worker; the file can be viewed only once it is clean
+     * Malware scan by the worker; the file can be viewed only once it is clean. Failed: no verdict was possible (file_scan_failed); upload it again
      */
-    scan_status: 'pending' | 'clean' | 'quarantined';
+    scan_status: 'pending' | 'clean' | 'quarantined' | 'failed';
     /**
      * Content Type
      */

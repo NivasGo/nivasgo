@@ -54,6 +54,7 @@ ERROR_CODES: dict[str, str] = {
     "totp_required_for_role": "Your role needs the authenticator app; it cannot be removed.",
     "file_scan_pending": "The file is still being checked for viruses. Try again in a minute.",
     "file_quarantined": "The file failed the virus check and was removed. Upload a clean copy.",
+    "file_scan_failed": "We could not check this file for viruses, so it can't be used. Upload it again.",
     "terms_not_accepted": "New accounts must accept the current terms and privacy notice.",
     "link_invalid": "This link has expired or was already used. Ask for a new one.",
     "login_failed": "Email or password is incorrect",

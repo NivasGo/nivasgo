@@ -167,18 +167,19 @@ Without any provider the site still works: search box suggestions come from our 
 landmarks and listing names; "Near me" picks the nearest locality in the browser; the map view
 shows locality-level pins on a plain plan.
 
-### Malware scanning, security events, tracing (ADR 0026)
+### Malware scanning, security events, tracing (ADR 0026, ADR 0033 "Malware scanning")
 
-| Variable                             | Kind | Value / notes                                                                                                       |
-| ------------------------------------ | ---- | ------------------------------------------------------------------------------------------------------------------- |
-| `MALWARE_SCANNER`                    | P    | `clamav` (production refuses anything else) · `simulated` (dev only: flags just the EICAR test string)              |
-| `CLAMAV_HOST`, `CLAMAV_PORT`         | P    | worker only: `localhost`, `3310` (ClamAV is a sidecar in the worker task; Terraform sets them)                      |
-| `CLAMAV_TIMEOUT_SECONDS`             | P    | default `60`                                                                                                        |
-| `SCAN_SIGNATURES_MAX_AGE_HOURS`      | P    | default `48`: older signatures show as `signatures_stale` on the admin Integrations page                            |
-| `SECURITY_EVENTS_PER_KEY_PER_MINUTE` | P    | default `10` security-event log lines per person per minute; the rest are counted                                   |
-| `KNOWN_DEVICE_DAYS`                  | P    | default `90`: a device unseen this long counts as new again ("New device logged in")                                |
-| `OTEL_EXPORTER_OTLP_ENDPOINT`        | P    | empty = tracing off. An OTLP/HTTP collector (e.g. an ADOT sidecar); spans carry no personal data (`app/tracing.py`) |
-| `OTEL_SERVICE_NAME`                  | P    | default `nivasgo-api`; sampling via the standard `OTEL_TRACES_SAMPLER`, `OTEL_TRACES_SAMPLER_ARG`                   |
+| Variable                             | Kind | Value / notes                                                                                                                                                 |
+| ------------------------------------ | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MALWARE_SCANNER`                    | P    | `guardduty` (QA and PROD; set by `deploy/compose.<env>.yml`, the code default) · `clamav` (kept as an option) · `simulated` (local/CI; production refuses it) |
+| `SCAN_RESULT_TIMEOUT_MINUTES`        | P    | default `60`: an upload with no GuardDuty verdict tag this long after upload ends as scan "failed" (never usable; the owner sees why)                         |
+| `CLAMAV_HOST`, `CLAMAV_PORT`         | P    | only with `MALWARE_SCANNER=clamav`: default `localhost`, `3310`                                                                                               |
+| `CLAMAV_TIMEOUT_SECONDS`             | P    | only with `clamav`: default `60`                                                                                                                              |
+| `SCAN_SIGNATURES_MAX_AGE_HOURS`      | P    | only with `clamav`: default `48`: older signatures show as `signatures_stale` on the admin Integrations page                                                  |
+| `SECURITY_EVENTS_PER_KEY_PER_MINUTE` | P    | default `10` security-event log lines per person per minute; the rest are counted                                                                             |
+| `KNOWN_DEVICE_DAYS`                  | P    | default `90`: a device unseen this long counts as new again ("New device logged in")                                                                          |
+| `OTEL_EXPORTER_OTLP_ENDPOINT`        | P    | empty = tracing off. An OTLP/HTTP collector (e.g. an ADOT sidecar); spans carry no personal data (`app/tracing.py`)                                           |
+| `OTEL_SERVICE_NAME`                  | P    | default `nivasgo-api`; sampling via the standard `OTEL_TRACES_SAMPLER`, `OTEL_TRACES_SAMPLER_ARG`                                                             |
 
 ### Payments (phase 6, `app/integrations/payments.py`, ADR 0019)
 
@@ -410,9 +411,11 @@ lawyer's written OK; **(account)** means an account or paid plan someone must cr
     - Lock-screen pushes show generic text only.
     - The owner offline queue sends after the network returns, and is gone after logout.
     - Telugu and 360px-wide screens checked.
-23. **Malware scanning:** the ClamAV sidecar in the worker task is running; the admin Integrations page shows
-    `malware_scan` healthy and no `signatures_stale`; uploading the EICAR test file (inside a PDF) on staging
-    is quarantined, the owner is told and the admins get the alert email. The sidecar adds the worker
-    task's extra memory (see `docs/ops/aws-cost-estimate.md`).
+23. **Malware scanning (GuardDuty Malware Protection for S3):** the GuardDuty console in ap-south-2 shows
+    the `nivasgo-<env>-docs` bucket under Malware Protection for S3 with status **Active** (tagging on, prefixes
+    `raw/`, `photos/`, `files/`); the admin Integrations page shows `malware_scan` (adapter `guardduty`) healthy;
+    uploading the EICAR test file (inside a PDF) on QA gets the tag `THREATS_FOUND` within a minute, is
+    quarantined, the owner is told and the admins get the alert email; a clean PDF opens. No IAM or EventBridge
+    error in the plan's status (a missing role permission shows there and as `access_denied` scans).
 24. **Security alarms:** the four `security-*` CloudWatch alarms exist and the alarms e-mail subscription is
     confirmed; a test burst of wrong codes on staging trips `security-auth-failures`.

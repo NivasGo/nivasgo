@@ -247,8 +247,8 @@ const pnpm = (name, args, limit, env) =>
 
 async function api() {
   await docker(
-    "Start Postgres, MinIO, Mailpit, ClamAV",
-    ["up", "-d", "--wait", "db", "minio", "mailpit", "clamav"],
+    "Start Postgres, MinIO, Mailpit",
+    ["up", "-d", "--wait", "db", "minio", "mailpit"],
     10 * MIN,
   );
   await emptyMailpit();
@@ -257,8 +257,7 @@ async function api() {
     "run",
     "--rm",
     "api-test",
-    "uv",
-    "run",
+    // The image's venv is on PATH (apps/api/Dockerfile runtime stage has no uv).
     "pytest",
     "-q",
     "-o",
@@ -274,7 +273,7 @@ async function e2e() {
   const specs = rest.filter((a) => a !== "--no-build");
   await docker(
     "Start the stack",
-    ["up", "-d", "--build", "--wait", "db", "minio", "mailpit", "clamav", "api", "worker"],
+    ["up", "-d", "--build", "--wait", "db", "minio", "mailpit", "api", "worker"],
     10 * MIN,
   );
   await docker(

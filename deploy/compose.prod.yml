@@ -1,6 +1,8 @@
 # PROD box (t4g.medium, 4 GB RAM, ADR 0033): docker compose -f docker-compose.yml -f compose.prod.yml --env-file /opt/nivasgo/.env
-# Added to the shared file: logs to CloudWatch (group /nivasgo/prod/app, 180 days), the memory limits, ClamAV
-# (production refuses to start without it, ADR 0026) and the www -> apex redirect.
+# Added to the shared file: logs to CloudWatch (group /nivasgo/prod/app, 180 days), the memory limits, the
+# GuardDuty malware scanner and the www -> apex redirect.
+# Memory: every long-running service has a limit and together they stay within 80 % of RAM without swap
+# (3.2 GiB of 4 GiB: 3,168 MiB here); deploy/README.md "Memory" has the measured peaks behind each number.
 # deploy.sh checks that APP_ENV in .env is "production" before it starts anything.
 
 x-logs: &logs
@@ -10,14 +12,14 @@ x-logs: &logs
     awslogs-group: /nivasgo/prod/app
     tag: "{{.Name}}"
 
-x-scanner: &scanner
-  MALWARE_SCANNER: clamav
-  CLAMAV_HOST: clamav
+x-scanner:
+  &scanner # GuardDuty Malware Protection for S3 tags each upload; the worker reads the tag (ADR 0033)
+  MALWARE_SCANNER: guardduty
 
 services:
   postgres:
     logging: *logs
-    mem_limit: 1536m
+    mem_limit: 1024m
     command: # the shared command, with this box's memory settings (repeat the archive settings: a command replaces it)
       - postgres
       - -c
@@ -39,47 +41,23 @@ services:
     logging: *logs
   api:
     logging: *logs
-    mem_limit: 768m
+    mem_limit: 640m
     environment: *scanner
-    depends_on:
-      clamav: { condition: service_started } # clamd needs a minute to load its signatures; uploads wait for it
   backup:
     logging: *logs
     mem_limit: 256m
   worker:
     logging: *logs
-    mem_limit: 384m
+    mem_limit: 256m
     environment: *scanner
-    depends_on:
-      clamav: { condition: service_started }
   web:
     logging: *logs
-    mem_limit: 512m
+    mem_limit: 640m
   admin:
     logging: *logs
-    mem_limit: 384m
+    mem_limit: 256m
   caddy:
     logging: *logs
-    mem_limit: 128m
+    mem_limit: 96m
     volumes:
       - ./caddy/prod-www.caddy:/etc/caddy/sites/www.caddy:ro
-  clamav:
-    image: clamav/clamav-debian:1.5.5 # multi-arch, runs on the arm64 box
-    restart: unless-stopped
-    networks: [box]
-    logging: *logs
-    mem_limit: 1280m
-    environment:
-      FRESHCLAM_CHECKS: "1" # signature updates per day
-    volumes:
-      - ./clamav/clamd.conf:/etc/clamav/clamd.conf:ro
-      - clamav_db:/var/lib/clamav
-    healthcheck:
-      test: ["CMD", "clamdcheck.sh"]
-      interval: 15s
-      timeout: 10s
-      retries: 20
-      start_period: 90s
-
-volumes:
-  clamav_db:

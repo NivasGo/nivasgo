@@ -50953,10 +50953,11 @@
             "enum": [
               "pending",
               "clean",
-              "quarantined"
+              "quarantined",
+              "failed"
             ],
             "title": "Scan Status",
-            "description": "Malware scan. Pending: no preview and no approval yet (shown as \"Scanning the file\")."
+            "description": "Malware scan. Pending: no preview and no approval yet (shown as \"Scanning the file\"). Quarantined or failed (no verdict possible): the photo is rejected and rejection_reason says why."
           },
           "url": {
             "anyOf": [
@@ -59661,10 +59662,11 @@
             "enum": [
               "pending",
               "clean",
-              "quarantined"
+              "quarantined",
+              "failed"
             ],
             "title": "Scan Status",
-            "description": "Malware scan by the worker; the file can be viewed only once it is clean"
+            "description": "Malware scan by the worker; the file can be viewed only once it is clean. Failed: no verdict was possible (file_scan_failed); upload it again"
           },
           "content_type": {
             "type": "string",

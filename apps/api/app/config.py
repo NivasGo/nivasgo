@@ -208,8 +208,12 @@ class Settings:
     expo_access_token: str = field(default_factory=lambda: _env("EXPO_ACCESS_TOKEN"))
 
     # --- malware scanning (docs/adr/0026, app/scanning.py) ---------------------------------------
-    # clamav (clamd over TCP) | simulated (flags only the EICAR test string; refused in production).
-    malware_scanner: str = field(default_factory=lambda: _env("MALWARE_SCANNER", "clamav"))
+    # guardduty (reads the GuardDutyMalwareScanStatus tag that GuardDuty Malware Protection for S3 writes; QA and
+    # PROD) | clamav (clamd over TCP; kept as an option) | simulated (local/CI: writes the same tag itself on MinIO,
+    # THREATS_FOUND only for the EICAR test string, then reads it like guardduty; refused in production).
+    malware_scanner: str = field(default_factory=lambda: _env("MALWARE_SCANNER", "guardduty"))
+    # guardduty/simulated: a file with no verdict tag this long after upload ends as scan "failed" (never usable).
+    scan_result_timeout_minutes: int = field(default_factory=lambda: int(_env("SCAN_RESULT_TIMEOUT_MINUTES") or 60))
     clamav_host: str = field(default_factory=lambda: _env("CLAMAV_HOST", "localhost"))
     clamav_port: int = field(default_factory=lambda: _int("CLAMAV_PORT", 3310))
     clamav_timeout_seconds: int = field(default_factory=lambda: _int("CLAMAV_TIMEOUT_SECONDS", 60))
@@ -403,8 +407,8 @@ def check_production_settings(s: Settings = settings) -> list[str]:
     for name, value in (("WA_APP_SECRET", s.wa_app_secret), ("WA_VERIFY_TOKEN", s.wa_verify_token)):
         if value in ("", "change-me") or len(value) < 16:
             problems.append(f"{name} must be set to a long random value")
-    if s.malware_scanner != "clamav":
-        problems.append("MALWARE_SCANNER must be 'clamav' in production")
+    if s.malware_scanner not in ("guardduty", "clamav"):
+        problems.append("MALWARE_SCANNER must be 'guardduty' or 'clamav' in production")
     if Path(".env").exists():
         problems.append("No .env file in production: secrets come from AWS Secrets Manager / SSM")
     if not s.web_base_url.startswith("https://"):

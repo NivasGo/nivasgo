@@ -18,7 +18,8 @@ infra/terraform/
   modules/server       VPC (1 public subnet, no NAT), SG 80/443 in, EC2 (Ubuntu 24.04 arm64, IMDSv2, encrypted gp3,
                        no key pair, SSM), Elastic IP, site A records, log group, DLM snapshots, instance role,
                        SSM placeholders
-  modules/storage      nivasgo-<env>-media / -docs (Object Lock) / -backups: public access blocked, SSE, lifecycle
+  modules/storage      nivasgo-<env>-media / -docs (Object Lock) / -backups: public access blocked, SSE, lifecycle;
+                       GuardDuty Malware Protection for S3 on docs (raw/, photos/, files/; tags the verdict)
   modules/cdn          media.<site>: ACM cert in us-east-1 (DNS-validated), CloudFront + OAC, media bucket policy
   modules/ses          SES domain identity (ses_region), DKIM, MAIL FROM mail.<site>, DMARC p=none
   modules/monitoring   SNS e-mail topic; alarms disk > 80 %, memory > 85 %, CPU credits low, status check; auto-recover
@@ -73,13 +74,20 @@ passwords, proxy CIDRs, `ORIGIN_CHECK`, internal URLs, malware scanner).
   explicit Deny on every other parameter (`AmazonSSMManagedInstanceCore` allows `ssm:GetParameter` on `*` and the
   `aws/ssm` key policy lets account principals decrypt through SSM, so the Deny is the real boundary); `kms:Decrypt`
   only via SSM for its own parameter ARNs. Its own three buckets; never `DeleteObjectVersion`, governance bypass or
-  bucket-setting changes. SES send as its own identity only. ECR pull from `nivasgo/*`. Logs to its own group,
+  bucket-setting changes. On docs it may read object tags (the GuardDuty malware verdict) but never write or delete
+  one, so the app cannot mark a file clean itself. SES send as its own identity only. ECR pull from `nivasgo/*`. Logs to its own group,
   metrics in `CWAgent`. IMDS hop limit 2 so the api, worker and backup containers can use the role.
 - **Deploy roles** (`modules/deploy-role`): trust only `repo:NivasGo/nivasgo` tokens whose `sub` names the
   environment and the workflow at its ref (the repo's OIDC subject template includes `job_workflow_ref`; runbook
   step 10). QA: `deploy-qa.yml` or `rollback.yml` on `refs/heads/main`. PROD: `deploy-prod.yml` or `rollback.yml`
   on `refs/tags/v*`. QA may push to `nivasgo/*`; PROD may describe/pull and re-tag (`ecr:PutImage`, no layer upload). Both may `ssm:SendCommand` with `AWS-RunShellScript` only on instances tagged `nivasgo:env=<env>`,
   and read command results.
+- **Malware scan role** (`modules/storage/malware_protection.tf`, `nivasgo-<env>-malware-scan`): assumed only by
+  `malware-protection-plan.guardduty.amazonaws.com` from this account. The AWS template, narrowed: read and tag
+  objects under the scanned prefixes only, the bucket's EventBridge notification setting, the validation object,
+  ListBucket, and only the `DO-NOT-DELETE-AmazonGuardDutyMalwareProtectionS3*` managed EventBridge rule. No KMS
+  (SSE-S3). No GuardDuty detector is created: the plan runs as an independent feature (no findings, no
+  account-wide GuardDuty charges); the app alerts from the tag.
 - **ECR**: immutable SHA tags, last 20 images kept; images tagged `v*` (releases) are protected first, so the
   deploy-prod workflow should add the `v*` tag to the images it deploys.
 
@@ -101,4 +109,5 @@ passwords, proxy CIDRs, `ORIGIN_CHECK`, internal URLs, malware scanner).
 
 Nothing has been created. Ask before applying (CLAUDE.md). About USD 45 a month for both environments (ADR 0033):
 two t4g instances with gp3 volumes, two Elastic IPs (public IPv4), the Route 53 zone, CloudWatch alarms and logs,
-S3, CloudFront, SES, ECR storage and PROD snapshots. Budgets e-mail at USD 40 and 60.
+S3, CloudFront, SES, ECR storage and PROD snapshots; GuardDuty Malware Protection for S3 is per object and GB
+scanned and stays inside its free tier at our volume (docs/deploy/README.md). Budgets e-mail at USD 40 and 60.

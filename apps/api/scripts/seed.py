@@ -281,10 +281,13 @@ def upload_private(conn, owner: CurrentUser, purpose: str, content_type: str, da
     return ticket["upload_id"]
 
 
-def scan(conn, upload_id) -> None:
-    """The worker's malware scan, run inline so the demo files are viewable at once."""
+def scan(conn, upload_id, wait_seconds: int = 180) -> None:
+    """The worker's malware scan, run inline so the demo files are viewable at once. On QA the verdict is the tag
+    GuardDuty writes a few seconds after the object lands, so wait for it (the worker would pick it up anyway)."""
     row = conn.execute("SELECT * FROM uploads WHERE id = %s FOR UPDATE", (upload_id,)).fetchone()
-    scanning.scan_upload(conn, scanning.build_scanner(), row)
+    scanner, deadline = scanning.build_scanner(), time.monotonic() + wait_seconds
+    while scanning.scan_upload(conn, scanner, row) == "waiting" and time.monotonic() < deadline:
+        time.sleep(2)
 
 
 def make_verified(conn, owner: CurrentUser, admin: CurrentUser, property_id, food: bool, n: int,

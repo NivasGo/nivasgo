@@ -5,9 +5,11 @@
 #             because AmazonSSMManagedInstanceCore allows ssm:GetParameter(s) on "*" and the aws/ssm key policy
 #             lets any account principal decrypt through SSM.
 #   KMS       kms:Decrypt only through SSM (kms:ViaService) and only for this environment's parameter ARNs.
-#   S3        own three buckets. docs: read/write/delete objects + set the GOVERNANCE lock on writes. media:
-#             read/write/delete objects. backups: read/write/delete objects (WAL-G and the dump pruning).
-#             Never: delete an object VERSION, bypass or shorten a lock, change bucket settings.
+#   S3        own three buckets. docs: read/write/delete objects + set the GOVERNANCE lock on writes + read object
+#             tags (the GuardDuty malware verdict, GuardDutyMalwareScanStatus). media: read/write/delete objects.
+#             backups: read/write/delete objects (WAL-G and the dump pruning).
+#             Never: delete an object VERSION, bypass or shorten a lock, change bucket settings, write or delete a
+#             docs object tag (so the app can never mark a file clean itself).
 #   SES       send only as this environment's identity.
 #   ECR       pull only from the nivasgo/* repositories.
 #   Logs      write only to /nivasgo/<env>/app. Metrics only in the CWAgent namespace.
@@ -112,6 +114,19 @@ data "aws_iam_policy_document" "box" {
       "s3:AbortMultipartUpload",
       "s3:PutObjectRetention", # sets the lock on files/ when writing (GOVERNANCE: it cannot shorten it)
       "s3:GetObjectRetention",
+      "s3:GetObjectTagging", # the malware verdict GuardDuty writes (app/scanning.py)
+    ]
+    resources = ["${local.docs_arn}/*"]
+  }
+
+  statement {
+    sid    = "NeverWriteDocsTags"
+    effect = "Deny"
+    actions = [
+      "s3:PutObjectTagging",
+      "s3:PutObjectVersionTagging",
+      "s3:DeleteObjectTagging",
+      "s3:DeleteObjectVersionTagging",
     ]
     resources = ["${local.docs_arn}/*"]
   }

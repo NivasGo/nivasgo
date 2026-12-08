@@ -15,3 +15,8 @@ output "media_bucket_regional_domain_name" {
 output "media_bucket_id" {
   value = aws_s3_bucket.this["media"].id
 }
+
+output "malware_protection_plan_arn" {
+  description = "GuardDuty Malware Protection for S3 plan on the docs bucket."
+  value       = aws_guardduty_malware_protection_plan.docs.arn
+}

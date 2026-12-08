@@ -26,7 +26,8 @@ x-local: &local
   S3_MEDIA_BUCKET: nivasgo-local-media
   S3_AUTO_CREATE_BUCKET: "true"
   MEDIA_CDN_URL: https://s3.nivasgo.localhost/nivasgo-local-media
-  # Uploads are checked by the built-in test scanner (flags only the EICAR string); PROD runs clamd.
+  # The GuardDuty stand-in: the worker tags uploads on MinIO itself (EICAR -> THREATS_FOUND) and reads the tag,
+  # as QA and PROD read the tag GuardDuty Malware Protection for S3 writes.
   MALWARE_SCANNER: simulated
   # Messages: the staging inbox. SMS and WhatsApp arrive in Mailpit as e-mails; e-mail goes to Mailpit.
   SMTP_HOST: mailpit

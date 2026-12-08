@@ -187,7 +187,7 @@ services:
       retries: 6
       start_period: 20s
 
-  worker: # the api image running the job loop: outbox (SMS, email, WhatsApp), reminders, scans, photo resizing
+  worker: # the api image running the job loop: outbox (SMS, email, WhatsApp), reminders, malware verdicts
     <<: *api-image
     networks: [box, aws]
     environment:
