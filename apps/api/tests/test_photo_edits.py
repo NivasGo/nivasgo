@@ -10,7 +10,7 @@ import pytest
 from PIL import Image, ImageFilter, ImageStat
 from psycopg.rows import dict_row
 
-from app import privacy, storage
+from app import photo_edits, privacy, storage
 from app.config import settings
 from app.photos import Crop, Edits, make_master, quality, render, smart_crop, variant_key, working_size
 from tests.conftest import TEST_DSN, make_user, scan_now
@@ -372,14 +372,17 @@ def seed_master(db, property_id, uploader_id) -> tuple[str, str]:
 
 
 def erase(db, user_id, admin_id) -> dict:
+    """As the admin route does: erase, commit, then delete the collected files."""
+    files: list = []
     with psycopg.connect(TEST_DSN, row_factory=dict_row) as conn:
-        counts = privacy.erase_user(conn, user_id, admin_id)
+        counts = privacy.erase_user(conn, user_id, admin_id, files=files)
         conn.commit()
+    photo_edits.delete_files(files)
     return counts
 
 
 @needs_s3
-def test_erasing_an_owner_deletes_masters_their_own_and_their_wardens_on_the_property(client, db, world, girls_pg):
+def test_erasing_the_sole_owner_deletes_every_master_on_their_properties(client, db, world, girls_pg):
     pid = girls_pg["property"]["id"]
     mine = upload_listing_photo(client, world["owner"]["h"], pid)
     scan_now()
@@ -395,9 +398,22 @@ def test_erasing_an_owner_deletes_masters_their_own_and_their_wardens_on_the_pro
     assert not any(storage.exists(k) for k in gone)
     after = db_photo(db, mine["id"])
     assert after["master_key"] is None and after["pending_key"] is None and after["status"] == "approved"
+    assert after["uploaded_by"] is None
     assert storage.exists(after["storage_key"])  # the approved render is the property's listing, not the master
     assert db_photo(db, warden_photo)["master_key"] is None
     assert db.execute("SELECT detail FROM audit_log WHERE action = 'user.erase'").fetchone()[0]["photo_masters"] == 2
+
+
+@needs_s3
+def test_erasing_a_warden_keeps_listing_masters_and_clears_only_the_uploader_link(client, db, world, girls_pg):
+    pid = girls_pg["property"]["id"]
+    photo_id, master = seed_master(db, pid, world["warden"]["id"])
+    db.execute("UPDATE role_grants SET revoked_at = now() WHERE user_id = %s", (world["warden"]["id"],))
+    counts = erase(db, world["warden"]["id"], world["admin"]["id"])
+    assert counts["photo_masters"] == 0
+    row = db_photo(db, photo_id)
+    assert storage.exists(master) and row["master_key"] == master  # the owner can still re-crop it
+    assert row["uploaded_by"] is None                                # the personal link is gone
 
 
 @needs_s3
@@ -405,12 +421,12 @@ def test_erasing_an_owner_keeps_masters_while_a_co_owner_is_active(client, db, w
     pid = girls_pg["property"]["id"]
     make_user(db, "+919000200077", "Co-owner", [("owner", world["operator_id"])])
     _, warden_master = seed_master(db, pid, world["warden"]["id"])
-    _, own_master = seed_master(db, pid, world["owner"]["id"])
+    own_photo, own_master = seed_master(db, pid, world["owner"]["id"])
     db.execute("UPDATE role_grants SET revoked_at = now() WHERE user_id = %s", (world["owner"]["id"],))
     counts = erase(db, world["owner"]["id"], world["admin"]["id"])
-    assert counts["photo_masters"] == 1                 # only what the erased person uploaded themselves
-    assert storage.exists(warden_master)                # the co-owner still runs this operator
-    assert not storage.exists(own_master)
+    assert counts["photo_masters"] == 0                 # the co-owner still runs this operator's listings
+    assert storage.exists(warden_master) and storage.exists(own_master)
+    assert db_photo(db, own_photo)["uploaded_by"] is None
 
 
 @needs_s3
@@ -425,6 +441,41 @@ def test_erasing_an_owner_leaves_other_operators_masters_alone(client, db, world
     counts = erase(db, world["owner"]["id"], world["admin"]["id"])
     assert counts["photo_masters"] == 1 and not storage.exists(mine)
     assert storage.exists(theirs) and storage.exists(their_warden)
+
+
+@needs_s3
+def test_erasure_deletes_files_only_after_it_commits(client, db, world, girls_pg):
+    photo_id, master = seed_master(db, girls_pg["property"]["id"], world["warden"]["id"])
+    db.execute("UPDATE role_grants SET revoked_at = now() WHERE user_id = %s", (world["owner"]["id"],))
+    files: list = []
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as conn:
+        privacy.erase_user(conn, world["owner"]["id"], world["admin"]["id"], files=files)
+        assert (master, None) in files and storage.exists(master)  # collected, not yet deleted
+        conn.rollback()                                             # e.g. a later step fails
+    assert storage.exists(master) and db_photo(db, photo_id)["master_key"] == master  # nothing half-done
+
+
+@needs_s3
+def test_admin_erasure_route_deletes_masters_after_commit(client, db, world, girls_pg):
+    _, master = seed_master(db, girls_pg["property"]["id"], world["warden"]["id"])
+    db.execute("UPDATE role_grants SET revoked_at = now() WHERE user_id = %s", (world["owner"]["id"],))
+    req = db.execute("INSERT INTO data_requests (user_id, kind) VALUES (%s, 'erasure') RETURNING id",
+                     (world["owner"]["id"],)).fetchone()[0]
+    r = client.post(f"/v1/admin/data-requests/{req}/close", headers=world["admin"]["h"], json={"action": "erase"})
+    assert r.status_code == 200, r.text
+    assert not storage.exists(master)
+
+
+@needs_s3
+def test_a_missing_master_file_means_not_editable_never_a_500(client, db, world, girls_pg):
+    h = world["owner"]["h"]
+    photo = upload_listing_photo(client, h, girls_pg["property"]["id"])
+    storage.delete(db_photo(db, photo["id"])["master_key"])  # the file is gone; the column still names it
+    assert client.get(f"/v1/photos/{photo['id']}/master", headers=h).json()["code"] == "photo_not_editable"
+    r = client.patch(f"/v1/photos/{photo['id']}", headers=h, json={"edits": {"brightness": 10}})
+    assert r.status_code == 409 and r.json()["code"] == "photo_not_editable"
+    r = client.patch(f"/v1/photos/{photo['id']}", headers=h, json={"label": "room"})
+    assert r.status_code == 200 and r.json()["edit"]["has_master"] is False
 
 
 @needs_s3

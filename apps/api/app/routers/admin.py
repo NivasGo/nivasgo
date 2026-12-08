@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field
 
 from app import payments as pay
 from app import permissions as perm
-from app import refs
+from app import photo_edits, refs
 from app import requests as rq
 from app.auth import CurrentUser, audit, require
 from app.config import settings
@@ -1015,7 +1015,10 @@ def close_data_request(request_id: UUID, body: CloseIn, user: CurrentUser = Depe
         f"""UPDATE data_requests SET status = %s, outcome = %s, handled_by = %s, closed_at = now()
             WHERE id = %s RETURNING {ADMIN_REQUEST_COLUMNS}""",
         (status, outcome, user.id, request_id)).fetchone()
+    files: list = []
     if status == "completed":
-        erase_user(conn, req["user_id"], user.id, keep_message=farewell)
+        erase_user(conn, req["user_id"], user.id, files=files, keep_message=farewell)
     audit(conn, user.id, f"data_request.{status}", "data_request", str(request_id))
+    conn.commit()  # files go only once the erasure is committed: a rollback never points rows at deleted files
+    photo_edits.delete_files(files)
     return row | {"blockers": []}

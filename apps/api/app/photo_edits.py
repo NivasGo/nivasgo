@@ -5,7 +5,8 @@ never public). The edit columns on `photos` hold the latest saved edits. Saving 
 re-renders it in place; saving on an approved photo renders a NEW version into `pending_key` and the old public copy
 stays live until a moderator approves it (`approve_pending`) or rejects it (`reject_pending`, with a reason).
 
-The master is deleted with the photo, when the photo is rejected, and in the data-erasure flow (`erase_masters`)."""
+The master is deleted with the photo, when the photo is rejected, and in the data-erasure flow (`erase_masters`).
+A master whose file is missing counts as no master: the photo is not editable (409 photo_not_editable), never a 500."""
 from io import BytesIO
 from typing import Literal
 from uuid import UUID, uuid4
@@ -14,7 +15,7 @@ import psycopg
 from PIL import Image
 from pydantic import BaseModel, Field
 
-from app import storage
+from app import ops, storage
 from app.auth import audit
 from app.errors import ApiError
 from app.photos import VARIANTS, Crop, Edits, Rendered, crop_is_43, render, variant_key, working_size
@@ -51,10 +52,13 @@ class PhotoEditState(BaseModel):
     rejection_reason: str | None = Field(description="Why the last re-edit was rejected (the old photo stays)")
 
 
-def edit_state(photo: dict, *, preview: bool) -> PhotoEditState:
+def edit_state(photo: dict, *, preview: bool, master_present: bool | None = None) -> PhotoEditState:
+    """`master_present`: whether the master file was checked to exist (single-photo responses); lists pass None and
+    trust the column, and the editor's master read (409 when the file is gone) settles it."""
     has_crop = photo.get("crop_x") is not None
     return PhotoEditState(
-        has_master=bool(photo.get("master_key")), master_width=photo.get("master_width"),
+        has_master=bool(photo.get("master_key")) if master_present is None else master_present,
+        master_width=photo.get("master_width"),
         master_height=photo.get("master_height"),
         crop=CropFractions(x=float(photo["crop_x"]), y=float(photo["crop_y"]), w=float(photo["crop_w"]),
                            h=float(photo["crop_h"])) if has_crop else None,
@@ -71,15 +75,42 @@ def _with_variants(key: str | None) -> list[str]:
     return [key, *(variant_key(key, v) for v in VARIANTS)] if key else []
 
 
-def delete_photo_files(photo: dict) -> None:
+# (key, bucket): bucket None is the private docs bucket.
+StoredFile = tuple[str, str | None]
+
+
+def photo_files(photo: dict) -> list[StoredFile]:
     """Every object of a photo: private renders, public renders, the private master and a pending render."""
     media = storage.media_bucket()
-    for key in _with_variants(photo.get("storage_key")) + _with_variants(photo.get("pending_key")):
-        storage.delete(key)
-    for key in _with_variants(photo.get("media_key")):
-        storage.delete(key, bucket=media)
+    private = _with_variants(photo.get("storage_key")) + _with_variants(photo.get("pending_key"))
     if photo.get("master_key"):
-        storage.delete(photo["master_key"])
+        private.append(photo["master_key"])
+    return [(k, None) for k in private] + [(k, media) for k in _with_variants(photo.get("media_key"))]
+
+
+def delete_files(files: list[StoredFile]) -> int:
+    """Deletes objects; one that fails is logged (code only) and skipped, so the rest still go. Returns failures.
+    The erasure flow calls this only AFTER its transaction commits: a rollback never leaves rows pointing at
+    deleted files."""
+    failed = 0
+    for key, bucket in files:
+        try:
+            storage.delete(key, bucket=bucket)
+        except Exception:  # noqa: BLE001 - storage outage: the row no longer points here; ops are told
+            failed += 1
+    if failed:
+        ops.ops_event("storage_delete_failed", count=failed)
+    return failed
+
+
+def delete_photo_files(photo: dict) -> None:
+    for key, bucket in photo_files(photo):
+        storage.delete(key, bucket=bucket)
+
+
+def master_available(photo: dict) -> bool:
+    """True when the photo has a master AND its file is there (it can go missing; never trust the column alone)."""
+    return bool(photo.get("master_key")) and storage.exists(photo["master_key"])
 
 
 def master_key_for(photo_id: UUID) -> str:
@@ -114,7 +145,7 @@ class EditsIn(BaseModel):
 
 def save_edits(conn: psycopg.Connection, actor_id: UUID, photo: dict, body: EditsIn) -> None:
     """Re-renders from the master. Pending photo: in place. Approved photo: a new version waits for review."""
-    if not photo["master_key"] or photo["status"] == "rejected":
+    if photo["status"] == "rejected" or not master_available(photo):
         raise ApiError(409, "photo_not_editable")
     edits = body.to_edits()
     if edits.crop:
@@ -190,28 +221,30 @@ def reject_pending(conn: psycopg.Connection, reviewer_id: UUID, photo: dict, rea
 
 
 # --- erasure ----------------------------------------------------------------------------------------
-def erase_masters(conn: psycopg.Connection, user_id: UUID) -> int:
-    """Data erasure: deletes the private masters (and any render waiting for review) of the photos this person
-    uploaded, and of the photos on properties of every operator where they held an owner grant (revoked or not),
-    whoever uploaded them (wardens and staff often do), unless another person still holds an active owner grant
-    for that operator: a co-owner's masters stay. The approved public renders stay: they belong to the listing."""
+def erase_masters(conn: psycopg.Connection, user_id: UUID, files: list[StoredFile]) -> int:
+    """Data erasure. Listing photos belong to the property, not to whoever uploaded them: erasing a warden or staff
+    member only removes the personal link (`uploaded_by` cleared) and their masters stay, so the owner can still
+    re-crop. Erasing the SOLE owner of an operator (an owner grant, revoked or not, and nobody else with an active
+    owner grant) clears the private masters and any render waiting for review on all its properties; a co-owner's
+    masters stay. Approved public renders stay: they are the listing.
+
+    Nothing is deleted here: the files go into `files`, which the caller deletes only after its transaction
+    commits (`delete_files`). Returns the number of photos whose master or pending render was cleared."""
+    conn.execute("UPDATE photos SET uploaded_by = NULL WHERE uploaded_by = %s AND purpose = 'listing_photo'",
+                 (user_id,))
     rows = conn.execute(
-        """SELECT ph.id, ph.master_key, ph.pending_key FROM photos ph
-           WHERE (ph.master_key IS NOT NULL OR ph.pending_key IS NOT NULL)
-             AND (ph.uploaded_by = %(u)s
-                  OR ph.property_id IN (
-                      SELECT p.id FROM properties p
-                      WHERE p.operator_id IN (SELECT operator_id FROM role_grants
-                                              WHERE user_id = %(u)s AND role = 'owner' AND operator_id IS NOT NULL)
-                        AND NOT EXISTS (SELECT 1 FROM role_grants g
-                                        WHERE g.operator_id = p.operator_id AND g.role = 'owner'
-                                          AND g.revoked_at IS NULL AND g.user_id <> %(u)s)))""",
+        """SELECT ph.id, ph.master_key, ph.pending_key FROM photos ph JOIN properties p ON p.id = ph.property_id
+           WHERE ph.purpose = 'listing_photo' AND (ph.master_key IS NOT NULL OR ph.pending_key IS NOT NULL)
+             AND p.operator_id IN (SELECT operator_id FROM role_grants
+                                   WHERE user_id = %(u)s AND role = 'owner' AND operator_id IS NOT NULL)
+             AND NOT EXISTS (SELECT 1 FROM role_grants g
+                             WHERE g.operator_id = p.operator_id AND g.role = 'owner'
+                               AND g.revoked_at IS NULL AND g.user_id <> %(u)s)""",
         {"u": user_id}).fetchall()
     for photo in rows:
         if photo["master_key"]:
-            storage.delete(photo["master_key"])
-        for key in _with_variants(photo["pending_key"]):
-            storage.delete(key)
+            files.append((photo["master_key"], None))
+        files.extend((k, None) for k in _with_variants(photo["pending_key"]))
         conn.execute("""UPDATE photos SET master_key = NULL, master_width = NULL, master_height = NULL,
                                pending_key = NULL WHERE id = %s""", (photo["id"],))
     return len(rows)

@@ -146,5 +146,5 @@ def test_erasure_forgets_known_devices(client, db, world):
     login(client, db, tenant["phone"], DEVICE_A)
     assert db.execute("SELECT count(*) FROM known_devices WHERE user_id = %s", (tenant["id"],)).fetchone()[0] == 1
     with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
-        erase_user(c, tenant["id"], world["admin"]["id"])
+        erase_user(c, tenant["id"], world["admin"]["id"], files=[])
     assert db.execute("SELECT count(*) FROM known_devices WHERE user_id = %s", (tenant["id"],)).fetchone()[0] == 0

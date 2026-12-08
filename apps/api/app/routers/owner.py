@@ -691,7 +691,8 @@ def _photo(conn, user: CurrentUser, photo_id: UUID) -> dict:
 def _photo_out(conn, photo_id: UUID) -> dict:
     row = conn.execute("SELECT * FROM photos WHERE id = %s", (photo_id,)).fetchone()
     return {"id": row["id"], "label": str(row["label"]), "sort_order": row["sort_order"],
-            "status": str(row["status"]), "edit": photo_edits.edit_state(row, preview=True)}
+            "status": str(row["status"]),
+            "edit": photo_edits.edit_state(row, preview=True, master_present=photo_edits.master_available(row))}
 
 
 @router.patch("/photos/{photo_id}", response_model=PhotoOut)
@@ -730,7 +731,7 @@ def read_photo_master(photo_id: UUID, user: CurrentUser = Depends(require("prope
     """The editor's preview source. Access-checked, audit-logged, short-lived: the master is never public."""
     from app import storage
     photo = _photo(conn, user, photo_id)
-    if not photo["master_key"]:
+    if not photo_edits.master_available(photo):  # no master, or its file is gone
         raise ApiError(409, "photo_not_editable")
     audit(conn, user.id, "photo.master_read", "photo", str(photo_id))
     return {"url": storage.presign_get(photo["master_key"], expires=300), "width": photo["master_width"],

@@ -271,7 +271,9 @@ def scan_status(conn: psycopg.Connection, photo: dict) -> str:
         "scan_status"]
 
 
-def reject_photo(conn: psycopg.Connection, reviewer: CurrentUser, photo_id: UUID, reason: str) -> dict:
+def reject_photo(conn: psycopg.Connection, reviewer: CurrentUser, photo_id: UUID, reason: str,
+                 files: list | None = None) -> dict:
+    """`files`: when given (data erasure), the photo's objects are collected there for deletion after commit."""
     photo = conn.execute("SELECT * FROM photos WHERE id = %s FOR UPDATE", (photo_id,)).fetchone()
     if not photo:
         raise ApiError(404, "photo_not_found")
@@ -279,7 +281,10 @@ def reject_photo(conn: psycopg.Connection, reviewer: CurrentUser, photo_id: UUID
         raise ApiError(409, "upload_wrong_state")
     if photo["status"] == "approved" and photo["pending_key"]:  # only the owner's re-edit is refused
         return photo_edits.reject_pending(conn, reviewer.id, photo, reason)
-    photo_edits.delete_photo_files(photo)  # renders, public copies and the private master
+    if files is None:
+        photo_edits.delete_photo_files(photo)  # renders, public copies and the private master
+    else:
+        files.extend(photo_edits.photo_files(photo))
     if photo["upload_id"]:
         conn.execute("UPDATE uploads SET status = 'rejected' WHERE id = %s", (photo["upload_id"],))
     row = conn.execute(

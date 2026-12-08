@@ -43,3 +43,7 @@ ALTER TABLE photos
 
 -- The moderation queue's "edited, waiting" lookup.
 CREATE INDEX photos_pending_edit_idx ON photos (created_at, id) WHERE pending_key IS NOT NULL;
+
+-- Listing photos belong to the property: erasing the warden/staff member who uploaded one clears this link
+-- (app/photo_edits.py erase_masters) and the photo stays.
+ALTER TABLE photos ALTER COLUMN uploaded_by DROP NOT NULL;
