@@ -1850,6 +1850,7 @@ export const te: Record<MessageKey, string> = {
   "oc.comp.rejected": "ఆమోదించలేదు: {reason}. కొత్త పత్రం అప్‌లోడ్ చేయండి.",
   "oc.le.suspended": "NivasGo ఈ జాబితాను దాచింది: {reason}. సరిచేయడానికి సహాయాన్ని సంప్రదించండి.",
   "login.ownerTitle": "మీ ప్రాపర్టీని నిర్వహించడానికి లాగిన్ అవ్వండి",
+  "login.asOwnerForRequest": "ఈ అభ్యర్థనకు జవాబివ్వడానికి ప్రాపర్టీ యజమానిగా లాగిన్ అవ్వండి.",
   "login.noAccount": "NivasGoకి కొత్తా?",
   signup: "సైన్ అప్ చేయండి",
   "signup.title": "మీ NivasGo ఖాతాను సృష్టించండి",

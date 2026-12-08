@@ -1927,6 +1927,7 @@ export const en = {
   "oc.comp.rejected": "Not accepted: {reason}. Upload a new document.",
   "oc.le.suspended": "NivasGo has hidden this listing: {reason}. Contact support to fix it.",
   "login.ownerTitle": "Log in to manage your property",
+  "login.asOwnerForRequest": "Log in as the property owner to answer this request.",
   "login.noAccount": "New to NivasGo?",
   signup: "Sign up",
   "signup.title": "Create your NivasGo account",

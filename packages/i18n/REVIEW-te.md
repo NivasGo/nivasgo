@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2948 to review
+## UI strings (packages/i18n/src/te.ts): 2949 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1757,6 +1757,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.comp.rejected` | Not accepted: {reason}. Upload a new document. | ఆమోదించలేదు: {reason}. కొత్త పత్రం అప్‌లోడ్ చేయండి. | |
 | `oc.le.suspended` | NivasGo has hidden this listing: {reason}. Contact support to fix it. | NivasGo ఈ జాబితాను దాచింది: {reason}. సరిచేయడానికి సహాయాన్ని సంప్రదించండి. | |
 | `login.ownerTitle` | Log in to manage your property | మీ ప్రాపర్టీని నిర్వహించడానికి లాగిన్ అవ్వండి | |
+| `login.asOwnerForRequest` | Log in as the property owner to answer this request. | ఈ అభ్యర్థనకు జవాబివ్వడానికి ప్రాపర్టీ యజమానిగా లాగిన్ అవ్వండి. | |
 | `login.noAccount` | New to NivasGo? | NivasGoకి కొత్తా? | |
 | `signup` | Sign up | సైన్ అప్ చేయండి | |
 | `signup.title` | Create your NivasGo account | మీ NivasGo ఖాతాను సృష్టించండి | |

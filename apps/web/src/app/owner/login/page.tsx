@@ -13,10 +13,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function OwnerLoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; as?: string }>;
 }) {
   const locale = await getLocale();
-  const next = safeNext((await searchParams).next);
+  const params = await searchParams;
+  const next = safeNext(params.next);
+  // Opened a request link while signed in as someone else (lib/owner.ts): say who should log in.
+  const asOwner = params.as === "owner" && next !== undefined;
   return (
     <AuthShell
       audience="owner"
@@ -24,6 +27,11 @@ export default async function OwnerLoginPage({
       title="login.ownerTitle"
       other={{ question: "login.noAccount", href: withNext("/owner/signup", next), text: "signup" }}
     >
+      {asOwner && (
+        <p role="status" data-testid="login-as-owner" className="text-ink">
+          {t(locale, "login.asOwnerForRequest")}
+        </p>
+      )}
       <LoginForm locale={locale} next={next} audience="owner" />
     </AuthShell>
   );

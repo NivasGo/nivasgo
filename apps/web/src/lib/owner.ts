@@ -14,11 +14,21 @@ export type OwnerContext = {
   canManage: boolean; // owner or warden (staff: bed map only)
 };
 
+/** A link from an owner's message: /r/<code> (SMS, push) or the console request (email, WhatsApp buttons). */
+export function isRequestLink(next: string): boolean {
+  return next.startsWith("/r/") || next.startsWith("/owner/requests?booking=");
+}
+
 /** The signed-in operator user, their PGs and the PG being worked on (cookie, else the first). */
 export async function ownerContext(next: string): Promise<OwnerContext> {
   const user = await currentUser(WEB_SESSION);
   if (!user) redirect(`/owner/login?next=${encodeURIComponent(next)}`);
-  if (!hasRole(user, "owner", "warden", "staff")) redirect("/list-your-pg");
+  if (!hasRole(user, "owner", "warden", "staff")) {
+    // Signed in as someone else (e.g. a tenant) on a request link from an owner's message: owner login, keeping the
+    // link, so the owner lands back on that request after logging in. Other console pages: List your property.
+    if (isRequestLink(next)) redirect(`/owner/login?next=${encodeURIComponent(next)}&as=owner`);
+    redirect("/list-your-pg");
+  }
   // Added an authenticator app (Account): owner screens need its code in this session first.
   if (user.mfa.required && !user.mfa.satisfied) {
     redirect(`/owner/verify?next=${encodeURIComponent(next)}`);
