@@ -1,7 +1,6 @@
 import { getPayLink } from "@nivasgo/api-client";
-import { formatDayMonth, formatPaise, t } from "@nivasgo/i18n";
+import { formatDayMonth, formatPaise, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { startLinkAction } from "@/app/payment/actions";
 import { PayButton } from "@/components/PayButton";
 import { PublicShell } from "@/components/PublicShell";
@@ -22,13 +21,61 @@ export async function generateMetadata(): Promise<Metadata> {
 const primary =
   "flex h-12 w-full items-center justify-center rounded-chip bg-ink px-5 text-body font-semibold text-surface disabled:opacity-60 hover:bg-ink-hover";
 
+/**
+ * A link that can't be used any more says why and what to do, in plain words (Srini, 2026-12-08): replaced by a
+ * newer link (the owner pressed Remind or sent a new one), expired, or not a link we know. Never an error page.
+ */
+function LinkGone({
+  locale,
+  kind,
+  property,
+}: {
+  locale: Locale;
+  kind: "replaced" | "expired" | "invalid";
+  property?: string;
+}) {
+  return (
+    <section
+      role="status"
+      aria-labelledby="pay-gone"
+      data-testid={`pay-${kind}`}
+      className="flex flex-col gap-2 rounded-card border border-line bg-surface p-5"
+    >
+      <h2 id="pay-gone" className="type-h3">
+        {t(locale, `pay.${kind}Title` as MessageKey)}
+      </h2>
+      <p className="text-ink-muted">
+        {t(locale, `pay.${kind}Body` as MessageKey, { property: property ?? "" })}
+      </p>
+    </section>
+  );
+}
+
 /** A resident's pay link from SMS/WhatsApp. No login; shows the PG and the amount, nothing personal. */
 export default async function PayLinkPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) notFound();
-  const { data: link } = await getPayLink({ client: await liveClient(), path: { token } });
-  if (!link) notFound();
   const locale = await getLocale();
+  const link = /^[A-Za-z0-9_-]{16,64}$/.test(token)
+    ? (await getPayLink({ client: await liveClient(), path: { token } })).data
+    : undefined;
+  if (!link || link.status === "cancelled") {
+    // A replaced link shows the property (whose message to look for), not the old amount.
+    return (
+      <PublicShell locale={locale} city={await getCity()}>
+        <div className="mx-auto flex max-w-[30rem] flex-col gap-4 px-4 py-10">
+          <h1 className="type-h1">
+            {t(locale, link?.purpose === "deposit" ? "pay.titleDeposit" : "pay.title")}
+          </h1>
+          {link && <span className="text-ink-muted">{link.property}</span>}
+          <LinkGone
+            locale={locale}
+            kind={link ? "replaced" : "invalid"}
+            property={link?.property}
+          />
+        </div>
+      </PublicShell>
+    );
+  }
   const amount = formatPaise(link.amount_paise);
   const start = async () => {
     "use server";
@@ -63,10 +110,8 @@ export default async function PayLinkPage({ params }: { params: Promise<{ token:
               {t(locale, "pay.receipt")}
             </a>
           </div>
-        ) : link.status !== "active" ? (
-          <p role="alert" className="rounded-card bg-warn-bg p-5 text-warn-text">
-            {t(locale, link.status === "expired" ? "pay.expired" : "pay.replaced")}
-          </p>
+        ) : link.status === "expired" ? (
+          <LinkGone locale={locale} kind="expired" property={link.property} />
         ) : !link.online_available ? (
           <p role="alert" className="rounded-card bg-warn-bg p-5 text-warn-text">
             {t(locale, "pay.unavailable")}

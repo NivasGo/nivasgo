@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2915 to review
+## UI strings (packages/i18n/src/te.ts): 2919 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1385,8 +1385,12 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `pay.validTill` | Link valid till {date} | లింక్ {date} వరకు చెల్లుతుంది | |
 | `pay.paid` | Paid. Receipt {number}. | చెల్లించారు. రసీదు {number}. | |
 | `pay.receipt` | Download receipt (PDF) | రసీదు డౌన్‌లోడ్ (PDF) | |
-| `pay.expired` | This link has expired. Ask the owner for a new one. | ఈ లింక్ గడువు ముగిసింది. కొత్తది కోసం యజమానిని అడగండి. | |
-| `pay.replaced` | This link is no longer valid. Use the latest link the owner sent. | ఈ లింక్ ఇక చెల్లదు. యజమాని పంపిన తాజా లింక్ ఉపయోగించండి. | |
+| `pay.expiredTitle` | This link has expired | ఈ లింక్ గడువు ముగిసింది | |
+| `pay.expiredBody` | Pay links last a few days. Ask the owner of {property} for a new link. | చెల్లింపు లింక్‌లు కొన్ని రోజులే పని చేస్తాయి. కొత్త లింక్ కోసం {property} యజమానిని అడగండి. | |
+| `pay.replacedTitle` | This link was replaced | ఈ లింక్ స్థానంలో కొత్త లింక్ వచ్చింది | |
+| `pay.replacedBody` | The owner sent you a newer pay link. Open the latest message from {property} and pay from there, or ask the owner for the latest link. | యజమాని మీకు కొత్త చెల్లింపు లింక్ పంపారు. {property} నుండి వచ్చిన తాజా సందేశం తెరిచి అక్కడి నుండి చెల్లించండి, లేదా తాజా లింక్ కోసం యజమానిని అడగండి. | |
+| `pay.invalidTitle` | This link doesn't work | ఈ లింక్ పని చేయడం లేదు | |
+| `pay.invalidBody` | Check that you opened the whole link from the message, or ask the owner for the latest link. | సందేశంలోని పూర్తి లింక్ తెరిచారో లేదో చూడండి, లేదా తాజా లింక్ కోసం యజమానిని అడగండి. | |
 | `pay.unavailable` | Online payment is not available for this place right now. Please pay the owner directly. | ఈ వసతికి ఇప్పుడు ఆన్‌లైన్ చెల్లింపు అందుబాటులో లేదు. దయచేసి నేరుగా యజమానికి చెల్లించండి. | |
 | `pay.inProgress` | A payment for this link may be in progress. If you already paid, wait for the SMS receipt. | ఈ లింక్‌కు చెల్లింపు జరుగుతూ ఉండవచ్చు. ఇప్పటికే చెల్లించి ఉంటే, SMS రసీదు కోసం వేచి ఉండండి. | |
 | `pay.secure` | Secure payment by UPI, card or net banking. It goes straight to the owner's bank account; NivasGo never holds it. | UPI, కార్డు లేదా నెట్ బ్యాంకింగ్‌తో సురక్షిత చెల్లింపు. డబ్బు నేరుగా యజమాని బ్యాంక్ ఖాతాకు వెళ్తుంది; NivasGo దాన్ని ఎప్పుడూ ఉంచుకోదు. | |
@@ -3034,7 +3038,7 @@ template approved by Meta. Settle the wording here before registering them.
 | `BOOK_DUE_TE` | {property}లో ఈరోజు చెల్లించాల్సింది: {item}, {amount}. చెల్లించినట్లు గుర్తించండి లేదా కారణంతో దాటవేయండి: {link} | |
 | `BOOK_DUE_SUBJECT_TE` | ఈరోజు ఒక ఖర్చు చెల్లించాలి | |
 | `BOOK_DUE_PUSH_TE` | ఈరోజు ఒక ఖర్చు చెల్లించాలి. చెల్లించినట్లు గుర్తించడానికి ఆదాయం & ఖర్చులు తెరవండి. | |
-| `BOOK_SUMMARY_TE` | {month} కోసం మీ NivasGo సారాంశం: వచ్చింది {income}, ఖర్చు {expenses}, లాభం {profit} (డిపాజిట్లు లెక్కలో లేవు). ఇప్పుడు ఉన్న డిపాజిట్లు: {deposits}. నివేదికలు, డౌన్‌లోడ్‌లు: {link} | |
+| `BOOK_SUMMARY_TE` | {month} కోసం మీ NivasGo సారాంశం: వచ్చింది {income}, ఖర్చు {expenses}. {result}. ఇప్పుడు ఉన్న డిపాజిట్లు: {deposits}. నివేదికలు, డౌన్‌లోడ్‌లు: {link} | |
 | `BOOK_SUMMARY_SUBJECT_TE` | మీ నెలవారీ సారాంశం | |
 | `CLAIM_IN_TE` | {ref}: {property}లో {amount} ఖర్చు మీ ఆమోదం కోసం వేచి ఉంది. ఆమోదించండి లేదా తిరస్కరించండి: {link} | |
 | `CLAIM_IN_SUBJECT_TE` | ఒక ఖర్చు మీ ఆమోదం కోసం వేచి ఉంది | |

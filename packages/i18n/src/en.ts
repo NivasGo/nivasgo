@@ -1523,8 +1523,16 @@ export const en = {
   "pay.validTill": "Link valid till {date}",
   "pay.paid": "Paid. Receipt {number}.",
   "pay.receipt": "Download receipt (PDF)",
-  "pay.expired": "This link has expired. Ask the owner for a new one.",
-  "pay.replaced": "This link is no longer valid. Use the latest link the owner sent.",
+  // A pay link that can't be used any more says why and what to do, not an error (Srini, 2026-12-08). No personal
+  // data: the property name only.
+  "pay.expiredTitle": "This link has expired",
+  "pay.expiredBody": "Pay links last a few days. Ask the owner of {property} for a new link.",
+  "pay.replacedTitle": "This link was replaced",
+  "pay.replacedBody":
+    "The owner sent you a newer pay link. Open the latest message from {property} and pay from there, or ask the owner for the latest link.",
+  "pay.invalidTitle": "This link doesn't work",
+  "pay.invalidBody":
+    "Check that you opened the whole link from the message, or ask the owner for the latest link.",
   "pay.unavailable":
     "Online payment is not available for this place right now. Please pay the owner directly.",
   "pay.inProgress":
