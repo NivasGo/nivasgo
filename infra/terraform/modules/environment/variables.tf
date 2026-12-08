@@ -98,7 +98,7 @@ variable "ssm_parameters" {
     RAZORPAY_WEBHOOK_SECRET = "SecureString"
     CASHFREE_SECRET_KEY     = "SecureString"
     MSG91_AUTH_KEY          = "SecureString"
-    GUPSHUP_PASSWORD        = "SecureString"
+    GUPSHUP_PASSWORD        = "SecureString" # gitleaks:allow (a parameter type, not a password)
     WA_ACCESS_TOKEN         = "SecureString"
     WA_APP_SECRET           = "SecureString"
     WA_VERIFY_TOKEN         = "SecureString"
