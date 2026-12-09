@@ -50117,6 +50117,18 @@
               }
             ],
             "description": "Open complaints (`complaints.manage`, owners and wardens), room only"
+          },
+          "photos_to_check": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photos To Check",
+            "description": "Listing photos with an automatic 4:3 crop the owner has not checked yet (`properties.manage`): Today shows \"We fitted your photos\" with Check crops while this is above 0"
           }
         },
         "type": "object",

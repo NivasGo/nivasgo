@@ -180,6 +180,26 @@ export default function OwnerToday() {
       {!d && !error && property && <StateView state="loading" />}
       {d && (
         <>
+          {/* "We fitted your photos" (photo editor PR 5): while an automatic 4:3 crop is unchecked. */}
+          {(day?.photos_to_check ?? 0) > 0 && (
+            <View style={s.panel} testID="today-fitted-photos">
+              <View style={{ flexDirection: "row", gap: 12, alignItems: "flex-start" }}>
+                <IconTile name="crop" size={44} />
+                <View style={{ flex: 1, gap: 4 }}>
+                  <Txt weight="semibold">{tr("pe.fit.title")}</Txt>
+                  <Txt size="small" tone="muted">
+                    {tr("pe.fit.why")}
+                  </Txt>
+                </View>
+              </View>
+              <Button
+                testID="today-check-crops"
+                kind="primary"
+                label={tr("pe.fit.cta")}
+                onPress={() => router.push("/owner/check-crops")}
+              />
+            </View>
+          )}
           {day && property && (
             <NeedsYouNow
               needs={day.needs_you_now}

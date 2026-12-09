@@ -6198,6 +6198,12 @@ export type OwnerToday = {
      * Open complaints (`complaints.manage`, owners and wardens), room only
      */
     complaints?: TodayComplaints | null;
+    /**
+     * Photos To Check
+     *
+     * Listing photos with an automatic 4:3 crop the owner has not checked yet (`properties.manage`): Today shows "We fitted your photos" with Check crops while this is above 0
+     */
+    photos_to_check?: number | null;
 };
 
 /**

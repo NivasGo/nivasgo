@@ -25,6 +25,7 @@ export type IconName =
   | "fan"
   | "gate"
   | "camera"
+  | "crop"
   | "warden"
   | "pin"
   | "bell"
@@ -118,6 +119,7 @@ const PATHS: Record<IconName, ReactNode> = {
     </>
   ),
   gate: <path d="M4 21V8l8-5 8 5v13M8 21v-8h8v8M12 13v8" />,
+  crop: <path d="M6 2v14a2 2 0 0 0 2 2h14M18 22V8a2 2 0 0 0-2-2H2" />,
   camera: (
     <>
       <path d="M3 8h13l5-3v10l-5-3H3z" />

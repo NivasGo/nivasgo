@@ -311,7 +311,7 @@ def check_startup_settings(s: Settings = settings) -> list[str]:
 
 # Which least-privilege database role each long-running component must use (docs/adr/0025).
 DB_ROLE_FOR = {"api": "nivasgo_api", "worker": "nivasgo_worker", "jobs.cleanup": "nivasgo_worker",
-               "jobs.vacancy_ping": "nivasgo_worker"}
+               "jobs.vacancy_ping": "nivasgo_worker", "jobs.photo_backfill": "nivasgo_worker"}
 
 
 def check_database_role(component: str, dsn: str) -> list[str]:

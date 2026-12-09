@@ -30,7 +30,9 @@ PHOTO_RATIO = 4 / 3        # width / height of every listing photo (mirrored in 
 RATIO_TOLERANCE = 0.02     # a crop from a client may be this far from 4:3 (pixel rounding)
 SMALL_WIDTH = 1200         # px wide after the crop: below this a photo is "small"
 DARK_LUMINANCE = 70        # mean luminance (0..255) below which a photo is "dark"
-BLURRY_VARIANCE = 35.0     # variance of the Laplacian (at 800 px wide) below which a photo is "blurry"
+BLURRY_VARIANCE = 60.0     # variance of the Laplacian (at 800 px wide) below which a photo is "blurry". Tuned on
+#                            the 21 demo photos (PR 5): sharp ones score 104-1835 (none warn); a 2-3 px blur
+#                            scores 15-65 (14/21 and 20/21 warn; at the old 35 only 7/21 and 11/21 did).
 
 
 @dataclass(frozen=True)

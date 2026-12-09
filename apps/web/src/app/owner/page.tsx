@@ -23,7 +23,7 @@ import { PasswordPrompt } from "@/components/auth/PasswordPrompt";
 import { NeedsYouNow } from "@/components/owner/NeedsYouNow";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { Icon, type IconName } from "@/components/icons";
-import { Alert, Card, Kpi, PageHeader } from "@/components/owner/ui";
+import { Alert, Card, Kpi, PageHeader, btn } from "@/components/owner/ui";
 import { roomTypeText } from "@/components/room-text";
 import { dayText, differenceText } from "@/lib/book";
 import { getLocale } from "@/lib/locale";
@@ -137,6 +137,7 @@ export default async function OwnerDashboard() {
         <Alert tone="error">{t(locale, "search.error")}</Alert>
       ) : (
         <>
+          {(day.photos_to_check ?? 0) > 0 && <FittedPhotos locale={locale} />}
           <NeedsYouNow
             locale={locale}
             needs={day.needs_you_now}
@@ -183,6 +184,35 @@ export default async function OwnerDashboard() {
         </>
       )}
     </OwnerShell>
+  );
+}
+
+/**
+ * "We fitted your photos" (photo editor PR 5; docs/design/APPROVED.md "Existing photos"): shown while any listing
+ * photo of the property has an automatic 4:3 crop the owner hasn't checked. Phone: stacked; wider: one row.
+ */
+function FittedPhotos({ locale }: { locale: Locale }) {
+  return (
+    <section
+      aria-label={t(locale, "pe.fit.cta")}
+      className="flex flex-col gap-3 rounded-card bg-accent-tint p-4 md:flex-row md:items-center"
+    >
+      <div className="flex min-w-0 flex-1 items-start gap-3">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-surface text-accent-text">
+          <Icon name="crop" size={20} />
+        </span>
+        <div className="flex min-w-0 flex-col gap-1">
+          <p className="font-semibold">{t(locale, "pe.fit.title")}</p>
+          <p className="text-small text-ink-muted">{t(locale, "pe.fit.why")}</p>
+        </div>
+      </div>
+      <Link
+        href="/owner/listing/check-crops"
+        className={`${btn.primary} self-start md:self-center`}
+      >
+        {t(locale, "pe.fit.cta")}
+      </Link>
+    </section>
   );
 }
 

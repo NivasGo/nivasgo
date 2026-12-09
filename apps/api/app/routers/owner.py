@@ -1135,6 +1135,9 @@ class OwnerToday(BaseModel):
     tasks: TodayTasks | None = Field(description="Tasks of the team (`tasks.read`), the same as the Tasks page")
     complaints: TodayComplaints | None = Field(
         default=None, description="Open complaints (`complaints.manage`, owners and wardens), room only")
+    photos_to_check: int | None = Field(
+        default=None, description="Listing photos with an automatic 4:3 crop the owner has not checked yet "
+        "(`properties.manage`): Today shows \"We fitted your photos\" with Check crops while this is above 0")
 
 
 @router.get("/owner/today", response_model=OwnerToday)
@@ -1199,6 +1202,11 @@ def owner_today(property_id: UUID | None = None, user: CurrentUser = Depends(req
                WHERE c.property_id = ANY(%s) AND c.status IN ('open', 'assigned', 'in_progress', 'reopened')
                ORDER BY c.created_at, c.id""", (props,)).fetchall()
         out["complaints"] = {"open": len(rows), "items": rows[:3]}
+    if user.can(perm.PROPERTIES_MANAGE, operator_id=operator_id):
+        out["photos_to_check"] = conn.execute(
+            """SELECT count(*)::int AS n FROM photos
+               WHERE property_id = ANY(%s) AND purpose = 'listing_photo' AND status <> 'rejected'
+                 AND master_key IS NOT NULL AND NOT crop_checked""", (props,)).fetchone()["n"]
     return out
 
 

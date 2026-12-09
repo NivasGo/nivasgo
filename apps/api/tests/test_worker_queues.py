@@ -35,6 +35,7 @@ EXPECTED_JOBS = {
     "owner_billing": send_outbox._billing,
     "system_tasks": send_outbox._system_tasks,
     "money_book": send_outbox._book,
+    "photo_backfill": send_outbox.photo_backfill.worker_pass,
 }
 
 
