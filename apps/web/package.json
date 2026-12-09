@@ -24,7 +24,7 @@
   "devDependencies": {
     "@nivasgo/config": "workspace:*",
     "@tailwindcss/postcss": "4.3.5",
-    "@types/node": "24.19.4",
+    "@types/node": "26.6.11",
     "@types/qrcode": "1.5.6",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
