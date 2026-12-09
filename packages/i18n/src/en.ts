@@ -3307,6 +3307,15 @@ export const en = {
   "pe.check.done": "Checked",
   "pe.check.back": "Back to Listing & photos",
   "pe.check.empty": "All your photos are checked.",
+  "pe.app.save": "Save",
+  "pe.app.tab.crop": "Crop",
+  "pe.app.tab.tag": "Tag",
+  "pe.app.keep": "Keep editing",
+  "pe.app.discard": "Discard changes",
+  "pe.app.photos": "Photos",
+  "pe.app.photosHelp": "Add photos, change how each one is cut and lit, and check the crops.",
+  "pe.app.empty": "No photos yet. Tap Add photos to start.",
+  "pe.app.preparing": "Getting your photos ready…",
   "error.photo_not_editable": "This photo can't be edited yet.",
 } as const;
 

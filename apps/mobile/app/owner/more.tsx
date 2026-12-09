@@ -89,9 +89,16 @@ export default function OwnerMore() {
             label={tr("oc.nav.reviews")}
             onPress={() => router.push("/owner/reviews")}
           />
+          <Row
+            testID="more-photos"
+            icon="camera"
+            label={tr("pe.app.photos")}
+            detail={tr("pe.app.photosHelp")}
+            onPress={() => router.push("/owner/photos")}
+          />
           {WEB_URL ? (
             <Row
-              icon="camera"
+              icon="list"
               label={tr("oc.nav.listing")}
               detail={tr("app.owner.listingHelp")}
               onPress={() => void WebBrowser.openBrowserAsync(`${WEB_URL}/owner/listing`)}

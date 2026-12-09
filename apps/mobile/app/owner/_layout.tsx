@@ -141,6 +141,10 @@ function OwnerTabs() {
       <Tabs.Screen name="expense" options={hidden} />
       <Tabs.Screen name="claims" options={hidden} />
       <Tabs.Screen name="link" options={hidden} />
+      <Tabs.Screen name="photos" options={hidden} />
+      <Tabs.Screen name="check-crops" options={hidden} />
+      {/* The photo editor is full screen with its own tabs (Crop · Adjust · Tag): no tab bar. */}
+      <Tabs.Screen name="photo-editor" options={{ ...hidden, tabBarStyle: { display: "none" } }} />
     </Tabs>
   );
 }

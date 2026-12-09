@@ -149,11 +149,15 @@ test("tenant and owner walk behind Caddy", async ({ browser }) => {
   await expect(owner).not.toHaveURL(/\/login/);
   await openOwnerPage(owner, "/owner/listing", PG);
   const before = Number(sql("SELECT count(*) FROM photos"));
-  await owner.locator('input[type="file"]').first().setInputFiles(PHOTO);
-  await owner.locator("button[type=submit]", { hasText: en("owner.uploadPhoto") }).click();
+  // "Add photos": the picked photo opens in the editor; nothing uploads until Save photo.
+  await owner.getByTestId("photo-input").setInputFiles(PHOTO);
+  const editor = owner.getByRole("dialog", { name: en("pe.title") });
+  await expect(editor).toBeVisible();
+  await editor.getByRole("button", { name: en("pe.save.one") }).click();
   await expect
     .poll(() => Number(sql("SELECT count(*) FROM photos")), { timeout: 60_000 })
     .toBe(before + 1);
+  await expect(editor).toBeHidden({ timeout: 60_000 });
   const key = sql("SELECT storage_key FROM photos ORDER BY created_at DESC LIMIT 1");
   await shots(owner, "owner-listing-upload");
 
