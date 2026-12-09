@@ -15,7 +15,7 @@
     "@nivasgo/photo-edit": "workspace:*",
     "@nivasgo/ui-tokens": "workspace:*",
     "@nivasgo/web-session": "workspace:*",
-    "next": "16.4.6",
+    "next": "16.5.0",
     "qrcode": "1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",

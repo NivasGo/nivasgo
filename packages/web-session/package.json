@@ -27,7 +27,7 @@
     "@nivasgo/config": "workspace:*",
     "@types/node": "24.19.4",
     "eslint": "9.39.5",
-    "next": "16.4.6",
+    "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "typescript": "6.0.3",
