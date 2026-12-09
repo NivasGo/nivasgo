@@ -10,6 +10,7 @@ const config: NextConfig = {
   transpilePackages: [
     "@nivasgo/api-client",
     "@nivasgo/i18n",
+    "@nivasgo/photo-edit",
     "@nivasgo/ui-tokens",
     "@nivasgo/web-session",
   ],

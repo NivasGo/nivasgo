@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 2950 to review
+## UI strings (packages/i18n/src/te.ts): 3000 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2959,6 +2959,56 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `accept.undone` | Undone: {name}'s request is waiting for your answer again. | వెనక్కి తీసుకున్నాం: {name} అభ్యర్థన మళ్లీ మీ జవాబు కోసం వేచి ఉంది. | |
 | `error.undo_window_passed` | It's too late to undo this. Cancel the booking with a reason instead. | ఇప్పుడు వెనక్కి తీసుకోలేరు. బదులుగా కారణంతో బుకింగ్ రద్దు చేయండి. | |
 | `error.booking_payment_started` | Payment of the booking amount has started, so this can't be undone. | బుకింగ్ మొత్తం చెల్లింపు మొదలైంది, కాబట్టి దీన్ని వెనక్కి తీసుకోలేరు. | |
+| `pe.add` | Add photos | ఫోటోలు జోడించండి | |
+| `pe.title` | Edit photos | ఫోటోలను సరిచేయండి | |
+| `pe.count` | Photo {n} of {total} | ఫోటో {n} / {total} | |
+| `pe.picked` | Photos to add ({n}) | జోడించే ఫోటోలు ({n}) | |
+| `pe.edit` | Edit photo | ఫోటోను సరిచేయండి | |
+| `pe.addMore` | Add more | ఇంకా జోడించండి | |
+| `pe.close` | Close | మూసివేయండి | |
+| `pe.loading` | Opening the photo… | ఫోటోను తెరుస్తున్నాం… | |
+| `pe.crop.title` | Crop to 4:3 | 4:3 షేప్‌కు కత్తిరించండి | |
+| `pe.crop.help` | Drag the photo to choose what shows. Every photo is shown in this shape. | ఫోటోను లాగి, కనిపించాల్సిన భాగాన్ని ఎంచుకోండి. అన్ని ఫోటోలూ ఇదే ఆకారంలో కనిపిస్తాయి. | |
+| `pe.crop.portrait` | This photo is tall, so we picked the best 4:3 part. Move it if you like. | ఈ ఫోటో నిలువుగా ఉంది, అందుకే 4:3లో బాగా కనిపించే భాగాన్ని మేమే ఎంచుకున్నాం. కావాలంటే మార్చండి. | |
+| `pe.crop.frame` | The part of the photo that will show. Use the arrow keys to move it. | ఫోటోలో కనిపించే భాగం. కదిలించడానికి బాణం కీలు వాడండి. | |
+| `pe.preview` | How it looks in search | సెర్చ్‌లో ఇలా కనిపిస్తుంది | |
+| `pe.zoom` | Zoom | జూమ్ | |
+| `pe.rotate` | Rotate 90° | 90° తిప్పండి | |
+| `pe.straighten` | Straighten | నిటారుగా చేయండి | |
+| `pe.brightness` | Brightness | వెలుగు | |
+| `pe.contrast` | Contrast | కాంట్రాస్ట్ | |
+| `pe.autofix` | Auto-fix | ఆటో సరిచేయి | |
+| `pe.autofixHelp` | Fixes light and colour in one tap. You can still change it. | ఒక్క ట్యాప్‌తో వెలుగు, రంగులను సరిచేస్తుంది. తర్వాత మీరు మార్చుకోవచ్చు. | |
+| `pe.reset` | Reset | మొదటి స్థితికి | |
+| `pe.adjust` | Adjust | సరిచేయండి | |
+| `pe.warn.small` | This photo is small and may look blurry. A photo taken closer or with more light will look better. | ఈ ఫోటో చిన్నదిగా ఉంది, అస్పష్టంగా కనిపించవచ్చు. దగ్గరగా లేదా ఎక్కువ వెలుతురులో తీసిన ఫోటో బాగా కనిపిస్తుంది. | |
+| `pe.warn.dark` | This photo is dark, so the room may be hard to see. Try Auto-fix or raise Brightness. | ఈ ఫోటో చీకటిగా ఉంది, గది సరిగా కనిపించకపోవచ్చు. ఆటో సరిచేయి వాడండి లేదా వెలుగు పెంచండి. | |
+| `pe.warn.blurry` | This photo looks blurry. Hold the phone steady, or retake it in good light. | ఈ ఫోటో అస్పష్టంగా ఉంది. ఫోన్‌ను స్థిరంగా పట్టుకొని, మంచి వెలుతురులో మళ్లీ తీయండి. | |
+| `pe.warn.note` | You can still save this photo. | ఈ ఫోటోను అయినా సేవ్ చేయవచ్చు. | |
+| `pe.warn.badge` | Check | చూడండి | |
+| `pe.save.one` | Save photo | ఫోటోను సేవ్ చేయండి | |
+| `pe.save.all` | Save all ({n}) | అన్నీ సేవ్ చేయండి ({n}) | |
+| `pe.saving` | Saving… | సేవ్ అవుతోంది… | |
+| `pe.cancel` | Cancel | రద్దు చేయండి | |
+| `pe.saveNote` | After saving, each photo shows Waiting for review until our team approves it. | సేవ్ చేశాక, మా బృందం ఆమోదించే వరకు ప్రతి ఫోటో “సమీక్ష కోసం వేచి ఉంది” అని చూపిస్తుంది. | |
+| `pe.discard` | Close without saving your changes? | మార్పులను సేవ్ చేయకుండా మూసివేయాలా? | |
+| `pe.saveFailed` | {name} could not be saved: {reason} | {name} సేవ్ కాలేదు: {reason} | |
+| `pe.notEditable.old` | This photo was added before the editor, so it can't be edited. Delete it and add it again to change how it looks. | ఈ ఫోటో ఎడిటర్ రాకముందే జోడించారు, అందుకే సరిచేయలేం. మార్చాలంటే దీన్ని తొలగించి, మళ్లీ జోడించండి. | |
+| `pe.notEditable.later` | This photo can't be edited yet. Please try again in a little while. | ఈ ఫోటోను ఇప్పుడే సరిచేయలేం. కొంచెం సేపటి తర్వాత మళ్లీ ప్రయత్నించండి. | |
+| `pe.waiting` | Waiting for review. The current photo stays live until the new one is approved. | సమీక్ష కోసం వేచి ఉంది. కొత్తది ఆమోదించే వరకు ప్రస్తుత ఫోటో అలాగే కనిపిస్తుంది. | |
+| `pe.reEditRejected` | The new version was not approved: {reason}. The current photo stays live. | కొత్త వెర్షన్ ఆమోదించలేదు: {reason}. ప్రస్తుత ఫోటో అలాగే కనిపిస్తుంది. | |
+| `pe.fit.title` | We fitted your photos to the new shape. Check the crops. | మీ ఫోటోలను కొత్త ఆకారానికి సరిచేశాం. కత్తిరింపులు చూడండి. | |
+| `pe.fit.why` | Search now shows every photo in 4:3. We chose the best part of each tall photo. | ఇకపై సెర్చ్‌లో ప్రతి ఫోటో 4:3 ఆకారంలో కనిపిస్తుంది. నిలువు ఫోటోలలో బాగా కనిపించే భాగాన్ని మేమే ఎంచుకున్నాం. | |
+| `pe.fit.cta` | Check crops | కత్తిరింపులు చూడండి | |
+| `pe.check.title` | Check crops | కత్తిరింపులు చూడండి | |
+| `pe.check.help` | {n} photos were cut to 4:3. Tap Looks good, or Adjust to move the crop. | {n} ఫోటోలను 4:3కి కత్తిరించాం. బాగుంటే “బాగుంది” నొక్కండి, లేకపోతే “మార్చండి” నొక్కి సరిచేయండి. | |
+| `pe.check.progress` | {done} of {n} checked | {n}లో {done} సరిచూశారు | |
+| `pe.check.good` | Looks good | బాగుంది | |
+| `pe.check.adjust` | Adjust | మార్చండి | |
+| `pe.check.done` | Checked | సరిచూశారు | |
+| `pe.check.back` | Back to Listing & photos | లిస్టింగ్ & ఫోటోలకు తిరిగి | |
+| `pe.check.empty` | All your photos are checked. | మీ ఫోటోలన్నీ సరిచూశారు. | |
+| `error.photo_not_editable` | This photo can't be edited yet. | ఈ ఫోటోను ఇప్పుడే సరిచేయలేం. | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 13 to review
 

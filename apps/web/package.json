@@ -12,6 +12,7 @@
   "dependencies": {
     "@nivasgo/api-client": "workspace:*",
     "@nivasgo/i18n": "workspace:*",
+    "@nivasgo/photo-edit": "workspace:*",
     "@nivasgo/ui-tokens": "workspace:*",
     "@nivasgo/web-session": "workspace:*",
     "next": "16.4.6",

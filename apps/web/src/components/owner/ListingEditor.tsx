@@ -8,10 +8,11 @@ import type {
   VisitHours,
 } from "@nivasgo/api-client";
 import { errorMessage, formatDistance, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { geocodeAction, ownerOp } from "@/app/owner/actions";
-import { PhotoUploader } from "@/components/PhotoUploader";
+import { AddPhotos, EditPhotoButton } from "@/components/owner/PhotoActions";
 import { Alert, Card, PrefixedInput, btn, input } from "@/components/owner/ui";
 import { KINDS, type Kind } from "@/lib/kinds";
 import { photoSrcSet } from "@/lib/photo-sizes";
@@ -211,7 +212,16 @@ export function ListingEditor({
       <div className="flex min-w-0 flex-1 flex-col gap-4">
         <Card title={tr("oc.le.photos", { count: photos.length })}>
           <p className="text-small text-ink-muted">{tr("oc.le.photosHelp")}</p>
-          <PhotoUploader propertyId={s.id} locale={locale} />
+          {photos.some((p) => p.edit?.has_master && !p.edit.crop_checked) && (
+            <div className="flex flex-col gap-2 rounded-card bg-warn-bg p-4 text-warn-text">
+              <p className="font-semibold">{tr("pe.fit.title")}</p>
+              <p className="text-small">{tr("pe.fit.why")}</p>
+              <Link href="/owner/listing/check-crops" className={`${btn.primary} self-start`}>
+                {tr("pe.fit.cta")}
+              </Link>
+            </div>
+          )}
+          <AddPhotos propertyId={s.id} locale={locale} coverId={photos[0]?.id} />
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {photos.map((ph, i) => (
               <li key={ph.id} className="flex flex-col gap-1 rounded-card border border-line p-2">
@@ -232,6 +242,7 @@ export function ListingEditor({
                     </span>
                   )}
                 </div>
+                <PhotoNotes photo={ph} locale={locale} />
                 <span
                   className={`text-small ${ph.status === "approved" ? "text-available" : ph.status === "rejected" ? "text-danger" : "text-warn-text"}`}
                 >
@@ -245,6 +256,16 @@ export function ListingEditor({
                             : "photo.pending",
                       )}
                 </span>
+                {ph.edit?.has_master ? (
+                  <EditPhotoButton
+                    photo={ph}
+                    propertyId={s.id}
+                    locale={locale}
+                    coverId={photos[0]?.id}
+                  />
+                ) : (
+                  <p className="text-small text-ink-muted">{tr("pe.notEditable.old")}</p>
+                )}
                 <select
                   aria-label={tr("oc.le.photoLabel")}
                   value={ph.label}
@@ -974,4 +995,17 @@ function Chevron({ dir }: { dir: "left" | "right" }) {
       <path d={dir === "left" ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"} />
     </svg>
   );
+}
+
+/** A re-edit of an approved photo: waiting (the current photo stays live) or rejected, with its reason. */
+function PhotoNotes({ photo, locale }: { photo: Photo; locale: Locale }) {
+  const e = photo.edit;
+  if (e?.pending) return <p className="text-small text-warn-text">{t(locale, "pe.waiting")}</p>;
+  if (e?.rejection_reason)
+    return (
+      <p className="text-small text-danger">
+        {t(locale, "pe.reEditRejected", { reason: e.rejection_reason })}
+      </p>
+    );
+  return null;
 }
