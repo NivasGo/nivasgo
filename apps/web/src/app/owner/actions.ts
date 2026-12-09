@@ -6,6 +6,7 @@ import {
   addDocument,
   completeTask,
   completeUpload,
+  confirmPhotoCrop,
   confirmVacancy,
   createPaymentLink,
   createProperty,
@@ -23,6 +24,7 @@ import {
   moveOut,
   onboardOwner,
   prepareRentReminder,
+  readPhotoMaster,
   problemCode,
   problemCounts,
   publishListing,
@@ -38,6 +40,8 @@ import {
   verifyMoveInConsent,
   type CreatePropertyData,
   type EditPropertyData,
+  type EditsIn,
+  type PhotoEditState,
   type MoveInData,
   type MoveOutData,
   type OnboardOwnerData,
@@ -466,4 +470,50 @@ export async function addPropertyAction(
   });
   revalidatePath("/owner", "layout");
   redirect("/owner/rooms");
+}
+
+/** What the editors need back after a photo save or a "Looks good". */
+export type PhotoSaved = { id: string; status: string; edit: PhotoEditState };
+
+/** The private master for the editor preview (short-lived link; the API checks and audits the read). */
+export async function photoMasterAction(
+  photoId: string,
+): Promise<OpResult<{ url: string; width: number; height: number }>> {
+  const c = await client();
+  if (!c) return { ok: false, code: "unauthenticated" };
+  const { data, error } = await readPhotoMaster({ client: c, path: { photo_id: photoId } });
+  if (!data) return fail(error);
+  return { ok: true, data: { url: data.url, width: data.width, height: data.height } };
+}
+
+/** Saves picture edits (parameters only; the server renders) and optionally the label and cover position. */
+export async function savePhotoEditsAction(
+  photoId: string,
+  body: { edits: EditsIn; label?: Label; sortOrder?: number },
+): Promise<OpResult<PhotoSaved>> {
+  const c = await client();
+  if (!c) return { ok: false, code: "unauthenticated" };
+  const { data, error } = await editPhoto({
+    client: c,
+    path: { photo_id: photoId },
+    // Only what changes: the API sets every field that is present, null included.
+    body: {
+      edits: body.edits,
+      ...(body.label ? { label: body.label } : {}),
+      ...(body.sortOrder != null ? { sort_order: body.sortOrder } : {}),
+    },
+  });
+  if (!data) return fail(error);
+  revalidatePath("/owner", "layout");
+  return { ok: true, data };
+}
+
+/** "Looks good": the owner accepts the automatic crop as it is. */
+export async function confirmCropAction(photoId: string): Promise<OpResult<PhotoSaved>> {
+  const c = await client();
+  if (!c) return { ok: false, code: "unauthenticated" };
+  const { data, error } = await confirmPhotoCrop({ client: c, path: { photo_id: photoId } });
+  if (!data) return fail(error);
+  revalidatePath("/owner", "layout");
+  return { ok: true, data };
 }

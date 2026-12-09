@@ -17,6 +17,7 @@ COPY apps/web/package.json apps/web/
 COPY packages/api-client/package.json packages/api-client/
 COPY packages/config/package.json packages/config/
 COPY packages/i18n/package.json packages/i18n/
+COPY packages/photo-edit/package.json packages/photo-edit/
 COPY packages/ui-tokens/package.json packages/ui-tokens/
 COPY packages/web-session/package.json packages/web-session/
 RUN --mount=type=cache,id=nivasgo-pnpm-store,target=/pnpm-store \
@@ -25,6 +26,7 @@ RUN --mount=type=cache,id=nivasgo-pnpm-store,target=/pnpm-store \
 COPY packages/api-client packages/api-client
 COPY packages/config packages/config
 COPY packages/i18n packages/i18n
+COPY packages/photo-edit packages/photo-edit
 COPY packages/ui-tokens packages/ui-tokens
 COPY packages/web-session packages/web-session
 COPY apps/web apps/web

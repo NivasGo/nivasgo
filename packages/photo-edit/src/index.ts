@@ -1,0 +1,138 @@
+/**
+ * Photo editor maths. The server renders (apps/api/app/photos.py); this only previews, so every rule here mirrors
+ * it: rotate by quarter turns, straighten with a zoom that leaves no empty corner, then a crop that is exactly
+ * 4:3 in pixels of that working image. Crop values are fractions of the working image.
+ */
+
+export const PHOTO_RATIO = 4 / 3;
+/** The browser downscales to this long side before uploading (the server master is the same size). */
+export const UPLOAD_EDGE = 2400;
+export const STRAIGHTEN_MAX = 10;
+export const ADJUST_MAX = 50;
+
+export type Crop = { x: number; y: number; w: number; h: number };
+export type Size = { width: number; height: number };
+export type Rotation = 0 | 90 | 180 | 270;
+
+/** Python's round(): halves go to the even number, so sizes match the server's. */
+function pyRound(n: number): number {
+  const f = Math.floor(n);
+  const d = n - f;
+  if (d < 0.5) return f;
+  if (d > 0.5) return f + 1;
+  return f % 2 === 0 ? f : f + 1;
+}
+
+/** Scale that lets a straightened canvas of this size be cut without empty corners (`_zoom_for`). */
+export function zoomFor(width: number, height: number, degrees: number): number {
+  const a = (Math.abs(degrees) * Math.PI) / 180;
+  return Math.cos(a) + Math.sin(a) * Math.max(width / height, height / width);
+}
+
+/** Pixel size of the working image (`working_size`): what crop fractions refer to. */
+export function workingSize(master: Size, rotation: Rotation = 0, straighten = 0): Size {
+  let { width, height } = master;
+  if (rotation === 90 || rotation === 270) [width, height] = [height, width];
+  if (straighten) {
+    const z = zoomFor(width, height, straighten);
+    width = Math.max(1, pyRound(width / z));
+    height = Math.max(1, pyRound(height / z));
+  }
+  return { width, height };
+}
+
+const clamp = (n: number, lo: number, hi: number) => Math.min(Math.max(n, lo), hi);
+
+/** The largest 4:3 crop of a working image (zoom 1), centred; a tall image sits a little high (ceilings matter less). */
+export function fullCrop(work: Size): Crop {
+  const wide = work.width / work.height > PHOTO_RATIO;
+  const pw = wide ? work.height * PHOTO_RATIO : work.width;
+  const ph = pw / PHOTO_RATIO;
+  const w = pw / work.width;
+  const h = ph / work.height;
+  const y = work.height > work.width ? (1 - h) * 0.4 : (1 - h) / 2;
+  return { x: (1 - w) / 2, y, w, h };
+}
+
+/** A 4:3 crop at a zoom (1 = the largest), centred on (cx, cy) as fractions, kept inside the image. */
+export function cropAt(work: Size, zoom: number, cx: number, cy: number): Crop {
+  const big = fullCrop(work);
+  const z = clamp(zoom, 1, 4);
+  const w = big.w / z;
+  const h = big.h / z;
+  return { x: clamp(cx - w / 2, 0, 1 - w), y: clamp(cy - h / 2, 0, 1 - h), w, h };
+}
+
+/** Zoom and centre of a crop (the reverse of `cropAt`). */
+export function zoomOf(work: Size, crop: Crop): { zoom: number; cx: number; cy: number } {
+  const big = fullCrop(work);
+  return { zoom: clamp(big.w / crop.w, 1, 4), cx: crop.x + crop.w / 2, cy: crop.y + crop.h / 2 };
+}
+
+/** Is the crop exactly 4:3 in pixels of the working image (the server allows 2% either way)? */
+export function isCrop43(work: Size, crop: Crop, tolerance = 0.02): boolean {
+  return Math.abs((crop.w * work.width) / (crop.h * work.height) / PHOTO_RATIO - 1) <= tolerance;
+}
+
+export type Layout = { width: number; height: number; left: number; top: number; rotate: number };
+
+/**
+ * Where to put the (unrotated) master inside a 4:3 frame `frameWidth` px wide so the frame shows exactly the crop.
+ * The master is turned about its own centre by rotation + straighten (both clockwise, like CSS rotate), and the
+ * working image is the centre of that turned canvas, so the master's centre lands on the working image's centre.
+ */
+export function previewLayout(
+  master: Size,
+  rotation: Rotation,
+  straighten: number,
+  crop: Crop,
+  frameWidth: number,
+): Layout {
+  const work = workingSize(master, rotation, straighten);
+  const scale = frameWidth / (crop.w * work.width); // frame px per working-image px
+  const width = master.width * scale;
+  const height = master.height * scale;
+  const centreX = (work.width / 2 - crop.x * work.width) * scale;
+  const centreY = (work.height / 2 - crop.y * work.height) * scale;
+  return {
+    width,
+    height,
+    left: centreX - width / 2,
+    top: centreY - height / 2,
+    rotate: rotation + straighten,
+  };
+}
+
+/** CSS filter approximating the server's brightness, contrast and auto-fix (preview only). */
+export function previewFilter(brightness: number, contrast: number, autoFix: boolean): string {
+  const parts: string[] = [];
+  if (brightness) parts.push(`brightness(${1 + brightness / 100})`);
+  if (contrast) parts.push(`contrast(${1 + contrast / 100})`);
+  if (autoFix) parts.push("contrast(1.12) brightness(1.08)");
+  return parts.join(" ") || "none";
+}
+
+/** Size to draw an upload at: the same picture, long side at most `UPLOAD_EDGE`, never enlarged. */
+export function downscaledSize(size: Size, maxEdge = UPLOAD_EDGE): Size {
+  const long = Math.max(size.width, size.height);
+  if (long <= maxEdge) return { ...size };
+  const k = maxEdge / long;
+  return {
+    width: Math.max(1, Math.round(size.width * k)),
+    height: Math.max(1, Math.round(size.height * k)),
+  };
+}
+
+/** Photos look sharp from this many pixels wide after the crop (the server's "small" warning). */
+export const SMALL_WIDTH = 1200;
+
+/** Width in pixels of the crop, on the working image. */
+export function cropPixelWidth(work: Size, crop: Crop): number {
+  return Math.round(crop.w * work.width);
+}
+
+/** Crop for the API: six decimals, rounded down so it never leaves the image (x + w <= 1). */
+export function roundCrop(crop: Crop): Crop {
+  const f = (n: number) => Math.floor(n * 1e6) / 1e6;
+  return { x: f(crop.x), y: f(crop.y), w: f(crop.w), h: f(crop.h) };
+}

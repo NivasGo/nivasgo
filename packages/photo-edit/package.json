@@ -1,0 +1,21 @@
+{
+  "name": "@nivasgo/photo-edit",
+  "private": true,
+  "type": "module",
+  "description": "Photo editor maths shared by the web and app editors: the server's working size, 4:3 crops and the preview layout (apps/api/app/photos.py is the source of truth).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@nivasgo/config": "workspace:*",
+    "@types/node": "24.19.4",
+    "eslint": "9.39.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}
