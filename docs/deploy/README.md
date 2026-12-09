@@ -129,6 +129,15 @@ change.
    - The database is not rolled back. Migrations only add things, so an older release runs on a newer schema.
 4. **Shell on a box:** EC2 console → the instance → Connect → Session Manager. There is no SSH.
    - Logs are in CloudWatch → Log groups → `/nivasgo/<env>/app`, one stream per container.
+5. **Photo backfill (once per environment, after the release with photo editor PR 5):** listing photos from
+   before the editor get a private master, the automatic 4:3 crop and all three sizes; approved ones are
+   re-published without a new review, and owners see "We fitted your photos" on Today. The worker already does
+   5 photos a minute by itself; to do them all at once, open a shell on the box (step 4) and run
+   `cd /opt/nivasgo/current && sudo IMAGE_TAG=$(basename "$(readlink -f .)") REGISTRY_PREFIX=<ECR registry>/ docker compose -p nivasgo -f docker-compose.yml -f compose.<env>.yml --env-file /opt/nivasgo/.env run --rm worker python -m jobs.photo_backfill`
+   (`<env>` is `qa` or `prod`). It prints `{'before': N, 'published': …, 'done': …, 'after': 0}`. It is safe to
+   stop and run again; a second run changes nothing. A count such as `source_missing` is photos it skipped (their
+   file is gone): logged by code only, and they keep their old photo. Each photo changed writes a `photo.backfill`
+   row to `audit_log` (system actor).
 
 ## 4. Restore the database
 
