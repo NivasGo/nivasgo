@@ -2,7 +2,7 @@
 # NivasGo API image (linux/amd64 and linux/arm64). Same image runs the API, the outbox worker, migrations and the
 # seed. Multi-stage: uv and the build cache stay in the first stage; the runtime image has only the venv and the
 # app, and runs as a non-root user.
-FROM python:3.12-slim AS build
+FROM python:3.13-slim AS build
 COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /uvx /bin/
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
     UV_PYTHON_DOWNLOADS=never \
@@ -15,7 +15,7 @@ COPY pyproject.toml uv.lock .python-version ./
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-install-project $UV_SYNC_ARGS
 
-FROM python:3.12-slim AS runtime
+FROM python:3.13-slim AS runtime
 ENV PATH=/opt/venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
