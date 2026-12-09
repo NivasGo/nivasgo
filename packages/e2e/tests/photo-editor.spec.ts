@@ -131,7 +131,7 @@ test("Check crops and the editor at phone, tablet and desktop, in English and Te
     `UPDATE photos SET crop_checked = false WHERE id IN (SELECT id FROM photos WHERE master_key IS NOT NULL ORDER BY created_at DESC LIMIT 2)`,
   );
   sql(
-    `UPDATE photos SET status = 'approved', edit_rejection_reason = 'Too dark to see the room' WHERE id = (SELECT id FROM photos WHERE master_key IS NOT NULL ORDER BY created_at DESC OFFSET 2 LIMIT 1)`,
+    `UPDATE photos SET edit_rejection_reason = 'Too dark to see the room' WHERE id = (SELECT id FROM photos WHERE master_key IS NOT NULL ORDER BY created_at DESC OFFSET 2 LIMIT 1)`,
   );
 
   // A photo from before the editor has no master: shown as not editable, with the reason.
