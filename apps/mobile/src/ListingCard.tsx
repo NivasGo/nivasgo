@@ -29,12 +29,12 @@ function ratingLine(locale: Locale, card: Pick<Card, "rating" | "review_count">)
   })}`;
 }
 
-function Cover({ card, height }: { card: Card; height: number }) {
+function Cover({ card }: { card: Card }) {
   const { locale } = useLocale();
   const photo = card.cover_photo;
   const { width } = useWindowDimensions(); // a card photo is about as wide as the screen
   return (
-    <View style={[s.photo, { height }]}>
+    <View style={s.photo}>
       {photo ? (
         <Image
           source={{ uri: pickPhotoUrl(photo, width, PixelRatio.get()) }}
@@ -79,7 +79,7 @@ export function ListingCard({ card }: { card: Card }) {
       onPress={() => router.push(`/listing/${card.slug}`)}
       style={s.card}
     >
-      <Cover card={card} height={200} />
+      <Cover card={card} />
       <View style={s.body}>
         <View style={s.between}>
           <Txt size="label" tone="accent" style={{ flexShrink: 1 }}>
@@ -189,7 +189,7 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
       style={s.card}
     >
       <View>
-        <Cover card={card} height={220} />
+        <Cover card={card} />
         {card.photo_count > 1 && (
           <View style={s.count}>
             <Txt size="label" tone="onPrimary" style={s.price}>
@@ -262,6 +262,7 @@ const s = StyleSheet.create({
     overflow: "hidden",
   },
   photo: {
+    aspectRatio: 4 / 3,
     backgroundColor: color["surface-subtle"],
     justifyContent: "center",
     alignItems: "center",

@@ -245,7 +245,7 @@ function Detail({ locale, item, disputes }: { locale: Locale; item: Item; disput
       className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5"
     >
       <div className="flex items-start gap-3">
-        <div className="size-16 shrink-0 overflow-hidden rounded-control bg-surface-subtle">
+        <div className="h-[3.75rem] w-20 shrink-0 overflow-hidden rounded-control bg-surface-subtle">
           {item.listing.cover_photo_url && (
             // eslint-disable-next-line @next/next/no-img-element -- CDN WebP
             <img

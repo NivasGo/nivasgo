@@ -210,7 +210,7 @@ export function ResultRow({
   return (
     <article className="relative flex flex-col overflow-hidden rounded-card border border-line bg-surface md:flex-row">
       {/* overflow-hidden + a block link: a portrait cover used to stretch the box (aspect-ratio grows with content). */}
-      <div className="relative aspect-[10/7] shrink-0 overflow-hidden bg-surface-subtle md:aspect-auto md:h-[13.125rem] md:w-[18.75rem]">
+      <div className="relative aspect-[4/3] shrink-0 overflow-hidden bg-surface-subtle md:aspect-auto md:h-[13.125rem] md:w-[17.5rem]">
         <Link href={href} tabIndex={-1} aria-hidden="true" className="block size-full">
           <Cover card={card} locale={locale} className="" />
         </Link>
