@@ -182,7 +182,10 @@ def test_photo_label_order_and_delete(client, db, world, pg):
            VALUES (%s, NULL, 'room', 'pending', 10, 10, %s) RETURNING id""",
         (pg["id"], world["owner"]["id"])).fetchone()[0]
     r = client.patch(f"/v1/photos/{pid}", headers=world["owner"]["h"], json={"label": "bathroom", "sort_order": 0})
-    assert r.json() == {"id": str(pid), "label": "bathroom", "sort_order": 0, "status": "pending"}
+    out = r.json()
+    assert {k: out[k] for k in ("id", "label", "sort_order", "status")} == {
+        "id": str(pid), "label": "bathroom", "sort_order": 0, "status": "pending"}
+    assert out["edit"]["has_master"] is False  # a photo from before the editor: label and order still work
     assert client.delete(f"/v1/photos/{pid}", headers=world["other_owner"]["h"]).status_code == 404
     assert client.delete(f"/v1/photos/{pid}", headers=world["owner"]["h"]).json()["deleted"] is True
     assert db.execute("SELECT count(*) FROM photos").fetchone()[0] == 0

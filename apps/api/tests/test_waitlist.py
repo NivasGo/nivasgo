@@ -160,6 +160,6 @@ def test_erasure_removes_waitlist_and_saved_places(client, db, full):
     with psycopg.connect(TEST_DSN, row_factory=dict_row, autocommit=True) as conn:
         data = build_export(conn, full["tenant"]["id"])
         assert len(data["room_waitlist"]) == 1 and len(data["saved_places"]) == 1
-        erase_user(conn, full["tenant"]["id"], full["tenant"]["id"])
+        erase_user(conn, full["tenant"]["id"], full["tenant"]["id"], files=[])
     assert db.execute("SELECT count(*) FROM room_waitlist").fetchone()[0] == 0
     assert db.execute("SELECT count(*) FROM saved_places").fetchone()[0] == 0

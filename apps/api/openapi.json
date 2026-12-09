@@ -6232,7 +6232,7 @@
           "admin"
         ],
         "summary": "Photo Queue",
-        "description": "Moderation queue, oldest first.",
+        "description": "Moderation queue, oldest first. \"pending\" also lists approved photos whose owner re-edited them: `url` is the\nphoto as it is public now, `edit.pending_url` the new version (approve replaces it, reject keeps the old one).",
         "operationId": "photo_queue",
         "security": [
           {
@@ -14299,7 +14299,7 @@
           "owner"
         ],
         "summary": "Edit Photo",
-        "description": "Label and order (0 = cover). Approval is not affected.",
+        "description": "Label and order (0 = cover) take effect at once. Picture edits re-render from the master: a photo waiting for\nreview is replaced in place; an approved photo keeps its public copy and the new version goes to review.",
         "operationId": "edit_photo",
         "security": [
           {
@@ -14435,7 +14435,7 @@
           "owner"
         ],
         "summary": "Delete Photo",
-        "description": "Removes the photo and its files (public copy included).",
+        "description": "Removes the photo and every file of it: renders, the public copy, the private master and a version waiting\nfor review.",
         "operationId": "delete_photo",
         "security": [
           {
@@ -14480,6 +14480,262 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Deleted"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/photos/{photo_id}/crop-checked": {
+      "post": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Confirm Photo Crop",
+        "description": "\"Looks good\": the owner accepts the automatic crop as it is.",
+        "operationId": "confirm_photo_crop",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "photo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Photo Id"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/photos/{photo_id}/master": {
+      "get": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Read Photo Master",
+        "description": "The editor's preview source. Access-checked, audit-logged, short-lived: the master is never public.",
+        "operationId": "read_photo_master",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "photo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Photo Id"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoMaster"
                 }
               }
             }
@@ -43350,6 +43606,43 @@
         ],
         "title": "CoverPhoto"
       },
+      "CropFractions": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Y"
+          },
+          "w": {
+            "type": "number",
+            "maximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "W"
+          },
+          "h": {
+            "type": "number",
+            "maximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "H"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "w",
+          "h"
+        ],
+        "title": "CropFractions",
+        "description": "A 4:3 window as fractions (0..1) of the working image: the master after rotation and straightening."
+      },
       "Dashboard": {
         "properties": {
           "property_id": {
@@ -43988,6 +44281,59 @@
           "status"
         ],
         "title": "Done"
+      },
+      "EditsIn": {
+        "properties": {
+          "crop": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CropFractions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rotation": {
+            "type": "integer",
+            "enum": [
+              0,
+              90,
+              180,
+              270
+            ],
+            "title": "Rotation",
+            "default": 0
+          },
+          "straighten": {
+            "type": "number",
+            "maximum": 10.0,
+            "minimum": -10.0,
+            "title": "Straighten",
+            "default": 0
+          },
+          "brightness": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": -50.0,
+            "title": "Brightness",
+            "default": 0
+          },
+          "contrast": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": -50.0,
+            "title": "Contrast",
+            "default": 0
+          },
+          "auto_fix": {
+            "type": "boolean",
+            "title": "Auto Fix",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "EditsIn"
       },
       "Electricity": {
         "properties": {
@@ -47220,7 +47566,15 @@
               "type": "string"
             },
             "type": "array",
-            "title": "Photos"
+            "title": "Photos",
+            "description": "The photos' full URLs; photo_sizes has the same photos with resized copies"
+          },
+          "photo_sizes": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewPhotoSizes"
+            },
+            "type": "array",
+            "title": "Photo Sizes"
           },
           "status": {
             "type": "string",
@@ -47286,6 +47640,7 @@
           "owner_reply",
           "owner_reply_at",
           "photos",
+          "photo_sizes",
           "status",
           "flagged_reason",
           "deposit_outcome",
@@ -49582,7 +49937,15 @@
               "type": "string"
             },
             "type": "array",
-            "title": "Photos"
+            "title": "Photos",
+            "description": "The photos' full URLs; photo_sizes has the same photos with resized copies"
+          },
+          "photo_sizes": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewPhotoSizes"
+            },
+            "type": "array",
+            "title": "Photo Sizes"
           },
           "status": {
             "type": "string",
@@ -49639,6 +50002,7 @@
           "owner_reply",
           "owner_reply_at",
           "photos",
+          "photo_sizes",
           "status",
           "flagged_reason",
           "deposit_outcome"
@@ -50995,6 +51359,17 @@
             "title": "Card Url",
             "description": "Approved: 720 px wide copy; null when it does not exist (use url)"
           },
+          "edit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhotoEditState"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Listing photos: the current edits, quality warnings and re-edit state; null for review photos"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -51050,10 +51425,189 @@
               }
             ],
             "title": "Sort Order"
+          },
+          "edits": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EditsIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The complete edits (what the editor shows); a crop that is null means the automatic one"
           }
         },
         "type": "object",
-        "title": "PhotoEdit"
+        "title": "PhotoEdit",
+        "description": "Label, order and/or the picture edits. Edits are parameters: the server renders them from the private\nmaster. Edits on an approved photo send the new version to review; the old photo stays public until then."
+      },
+      "PhotoEditState": {
+        "properties": {
+          "has_master": {
+            "type": "boolean",
+            "title": "Has Master",
+            "description": "False for photos from before the editor (no master yet): not editable"
+          },
+          "master_width": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Master Width"
+          },
+          "master_height": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Master Height"
+          },
+          "crop": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CropFractions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rotation": {
+            "type": "integer",
+            "enum": [
+              0,
+              90,
+              180,
+              270
+            ],
+            "title": "Rotation"
+          },
+          "straighten": {
+            "type": "number",
+            "title": "Straighten"
+          },
+          "brightness": {
+            "type": "integer",
+            "title": "Brightness"
+          },
+          "contrast": {
+            "type": "integer",
+            "title": "Contrast"
+          },
+          "auto_fix": {
+            "type": "boolean",
+            "title": "Auto Fix"
+          },
+          "edit_version": {
+            "type": "integer",
+            "title": "Edit Version"
+          },
+          "crop_checked": {
+            "type": "boolean",
+            "title": "Crop Checked",
+            "description": "False while the crop is the automatic one and the owner has not confirmed it (\"Looks good\" or an edit)"
+          },
+          "quality": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "small",
+                "dark",
+                "blurry"
+              ]
+            },
+            "type": "array",
+            "title": "Quality",
+            "description": "Warnings only: small, dark, blurry. Never blocks."
+          },
+          "pending": {
+            "type": "boolean",
+            "title": "Pending",
+            "description": "A re-edit of an approved photo is waiting for review; url stays the old one"
+          },
+          "pending_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Url",
+            "description": "Presigned preview (5 min) of the version waiting for review, for the owner and moderators"
+          },
+          "rejection_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Reason",
+            "description": "Why the last re-edit was rejected (the old photo stays)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "has_master",
+          "master_width",
+          "master_height",
+          "crop",
+          "rotation",
+          "straighten",
+          "brightness",
+          "contrast",
+          "auto_fix",
+          "edit_version",
+          "crop_checked",
+          "quality",
+          "pending",
+          "pending_url",
+          "rejection_reason"
+        ],
+        "title": "PhotoEditState",
+        "description": "The photo's current edits and checks, for the editors' previews."
+      },
+      "PhotoMaster": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "description": "Presigned GET of the private master (WebP, at most 2400 px), valid 5 minutes"
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height"
+          },
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "width",
+          "height",
+          "expires_in"
+        ],
+        "title": "PhotoMaster"
       },
       "PhotoOut": {
         "properties": {
@@ -51073,6 +51627,9 @@
           "status": {
             "type": "string",
             "title": "Status"
+          },
+          "edit": {
+            "$ref": "#/components/schemas/PhotoEditState"
           }
         },
         "type": "object",
@@ -51080,7 +51637,8 @@
           "id",
           "label",
           "sort_order",
-          "status"
+          "status",
+          "edit"
         ],
         "title": "PhotoOut"
       },
@@ -53301,7 +53859,15 @@
               "type": "string"
             },
             "type": "array",
-            "title": "Photos"
+            "title": "Photos",
+            "description": "The photos' full URLs; photo_sizes has the same photos with resized copies"
+          },
+          "photo_sizes": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewPhotoSizes"
+            },
+            "type": "array",
+            "title": "Photo Sizes"
           }
         },
         "type": "object",
@@ -53320,7 +53886,8 @@
           "body",
           "owner_reply",
           "owner_reply_at",
-          "photos"
+          "photos",
+          "photo_sizes"
         ],
         "title": "PublicReview",
         "description": "No personal data beyond the first name and occupation the author agreed to show."
@@ -55099,6 +55666,49 @@
           "body"
         ],
         "title": "ReviewIn"
+      },
+      "ReviewPhotoSizes": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "thumb_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumb Url"
+          },
+          "card_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Card Url"
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "thumb_url",
+          "card_url",
+          "width"
+        ],
+        "title": "ReviewPhotoSizes",
+        "description": "An approved review photo with its resized copies (null when that copy does not exist: use url)."
       },
       "ReviewSummary": {
         "properties": {

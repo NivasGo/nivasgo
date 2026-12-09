@@ -21,11 +21,21 @@ from uuid import UUID, uuid4
 import psycopg
 
 from app import permissions as perm
-from app import storage
+from app import photo_edits, storage
 from app.auth import CurrentUser, audit, authorize, load_property
 from app.config import settings
 from app.errors import ApiError
-from app.photos import VARIANTS, InvalidImage, make_variants, process_image, sniff, variant_key
+from app.photos import (
+    VARIANTS,
+    Edits,
+    InvalidImage,
+    make_master,
+    make_variants,
+    process_image,
+    render,
+    sniff,
+    variant_key,
+)
 
 MB = 1024 * 1024
 IMAGES = frozenset({"image/jpeg", "image/png", "image/webp"})
@@ -186,22 +196,44 @@ def complete_upload(conn: psycopg.Connection, user: CurrentUser, upload_id: UUID
 
 
 def _process_photo(conn, upload: dict, purpose: str, label: str | None, is_demo: bool) -> dict:
+    """Listing photos: a private master plus the 4:3 renders of the smart crop (app/photos.py). Review photos keep
+    their own shape (no master: nothing for the author to edit). The raw upload, with its metadata, is deleted."""
+    listing = purpose == "listing_photo"
     try:
-        processed = process_image(storage.get_bytes(upload["object_key"]))
+        raw = storage.get_bytes(upload["object_key"])
+        processed = make_master(raw) if listing else process_image(raw)
     except InvalidImage:
         _reject_upload(conn, upload, "upload_type_not_allowed")
     photo_id = uuid4()
     key = f"photos/{photo_id}.webp"
-    storage.put_bytes(key, processed.data, processed.content_type)
-    for name, copy in make_variants(processed).items():  # thumb and card widths, from the clean photo
-        storage.put_bytes(variant_key(key, name), copy.data, copy.content_type)
+    master: dict = {}
+    if listing:
+        rendered = render(processed.data, Edits())
+        photo_edits.put_renders(key, rendered)
+        master_key = photo_edits.master_key_for(photo_id)
+        storage.put_bytes(master_key, processed.data, processed.content_type)
+        master = photo_edits.crop_columns(rendered.crop) | {
+            "master_key": master_key, "master_width": processed.width, "master_height": processed.height,
+            "quality_codes": rendered.quality, "crop_checked": False}
+        shown = rendered.full
+    else:
+        storage.put_bytes(key, processed.data, processed.content_type)
+        for name, copy in make_variants(processed).items():  # thumb and card widths, from the clean photo
+            storage.put_bytes(variant_key(key, name), copy.data, copy.content_type)
+        shown = processed
     storage.delete(upload["object_key"])  # the raw original (with its metadata) is gone
     return conn.execute(
         """INSERT INTO photos (id, property_id, purpose, upload_id, storage_key, label, width, height, is_demo,
-                               uploaded_by)
-           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING *""",
-        (photo_id, upload["property_id"], purpose, upload["id"], key, label or "other", processed.width,
-         processed.height, is_demo, upload["uploaded_by"])).fetchone()
+                               uploaded_by, crop_x, crop_y, crop_w, crop_h, master_key, master_width, master_height,
+                               quality_codes, crop_checked)
+           VALUES (%(id)s, %(property_id)s, %(purpose)s, %(upload_id)s, %(key)s, %(label)s, %(width)s, %(height)s,
+                   %(is_demo)s, %(uploaded_by)s, %(crop_x)s, %(crop_y)s, %(crop_w)s, %(crop_h)s, %(master_key)s,
+                   %(master_width)s, %(master_height)s, %(quality_codes)s, %(crop_checked)s) RETURNING *""",
+        {"crop_x": None, "crop_y": None, "crop_w": None, "crop_h": None, "master_key": None, "master_width": None,
+         "master_height": None, "quality_codes": [], "crop_checked": True} | master | {
+            "id": photo_id, "property_id": upload["property_id"], "purpose": purpose, "upload_id": upload["id"],
+            "key": key, "label": label or "other", "width": shown.width, "height": shown.height, "is_demo": is_demo,
+            "uploaded_by": upload["uploaded_by"]}).fetchone()
 
 
 # --- moderation -------------------------------------------------------------------------------------
@@ -209,6 +241,8 @@ def approve_photo(conn: psycopg.Connection, reviewer: CurrentUser, photo_id: UUI
     photo = conn.execute("SELECT * FROM photos WHERE id = %s FOR UPDATE", (photo_id,)).fetchone()
     if not photo:
         raise ApiError(404, "photo_not_found")
+    if photo["status"] == "approved" and photo["pending_key"]:  # an owner's re-edit replaces the public copy
+        return photo_edits.approve_pending(conn, reviewer.id, photo)
     if photo["status"] != "pending":
         raise ApiError(409, "upload_wrong_state")
     if scan_status(conn, photo) != "clean":  # never published before the malware scan is clean
@@ -237,22 +271,26 @@ def scan_status(conn: psycopg.Connection, photo: dict) -> str:
         "scan_status"]
 
 
-def reject_photo(conn: psycopg.Connection, reviewer: CurrentUser, photo_id: UUID, reason: str) -> dict:
+def reject_photo(conn: psycopg.Connection, reviewer: CurrentUser, photo_id: UUID, reason: str,
+                 files: list | None = None) -> dict:
+    """`files`: when given (data erasure), the photo's objects are collected there for deletion after commit."""
     photo = conn.execute("SELECT * FROM photos WHERE id = %s FOR UPDATE", (photo_id,)).fetchone()
     if not photo:
         raise ApiError(404, "photo_not_found")
     if photo["status"] == "rejected":
         raise ApiError(409, "upload_wrong_state")
-    for key, bucket in ((photo["storage_key"], None), (photo["media_key"], storage.media_bucket())):
-        if key:
-            storage.delete(key, bucket=bucket)
-            for name in VARIANTS:
-                storage.delete(variant_key(key, name), bucket=bucket)
+    if photo["status"] == "approved" and photo["pending_key"]:  # only the owner's re-edit is refused
+        return photo_edits.reject_pending(conn, reviewer.id, photo, reason)
+    if files is None:
+        photo_edits.delete_photo_files(photo)  # renders, public copies and the private master
+    else:
+        files.extend(photo_edits.photo_files(photo))
     if photo["upload_id"]:
         conn.execute("UPDATE uploads SET status = 'rejected' WHERE id = %s", (photo["upload_id"],))
     row = conn.execute(
         """UPDATE photos SET status = 'rejected', rejection_reason = %s, storage_key = NULL, media_key = NULL,
-                             reviewed_by = %s, reviewed_at = now() WHERE id = %s RETURNING *""",
+                             master_key = NULL, pending_key = NULL, reviewed_by = %s, reviewed_at = now()
+           WHERE id = %s RETURNING *""",
         (reason, reviewer.id, photo_id)).fetchone()
     audit(conn, reviewer.id, "photo.reject", "photo", str(photo_id), {"reason": reason})
     return row

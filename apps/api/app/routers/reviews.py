@@ -20,7 +20,7 @@ from app.db import get_conn
 from app.errors import ApiError
 from app.flags import require_flag
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
-from app.uploads import public_photo_url
+from app.uploads import public_photo_urls
 
 router = APIRouter(tags=["reviews"])
 
@@ -172,6 +172,14 @@ def delete_my_review(review_id: UUID, user: CurrentUser = Depends(require("revie
 
 # --- public --------------------------------------------------------------------------------------
 
+class ReviewPhotoSizes(BaseModel):
+    """An approved review photo with its resized copies (null when that copy does not exist: use url)."""
+    url: str
+    thumb_url: str | None
+    card_url: str | None
+    width: int
+
+
 class PublicReview(BaseModel):
     """No personal data beyond the first name and occupation the author agreed to show."""
     id: UUID
@@ -188,7 +196,8 @@ class PublicReview(BaseModel):
     body: str
     owner_reply: str | None
     owner_reply_at: datetime | None
-    photos: list[str]
+    photos: list[str] = Field(description="The photos' full URLs; photo_sizes has the same photos with resized copies")
+    photo_sizes: list[ReviewPhotoSizes]
 
 
 class PublicReviewPage(Page[PublicReview]):
@@ -199,13 +208,16 @@ def _public(conn, rows: list[dict]) -> list[dict]:
     ids = [r["id"] for r in rows]
     photos: dict = {}
     for ph in conn.execute(
-            """SELECT review_id, media_key, is_demo FROM photos WHERE review_id = ANY(%s) AND status = 'approved'
-               ORDER BY created_at""", (ids,)).fetchall() if ids else []:
-        url = public_photo_url({"status": "approved", "media_key": ph["media_key"], "is_demo": ph["is_demo"]})
-        if url:
-            photos.setdefault(ph["review_id"], []).append(url)
+            """SELECT review_id, media_key, is_demo, has_variants, width FROM photos
+               WHERE review_id = ANY(%s) AND status = 'approved' ORDER BY created_at""",
+            (ids,)).fetchall() if ids else []:
+        urls = public_photo_urls({"status": "approved", "media_key": ph["media_key"], "is_demo": ph["is_demo"],
+                                  "has_variants": ph["has_variants"]})
+        if urls["url"]:
+            photos.setdefault(ph["review_id"], []).append(urls | {"width": ph["width"]})
     return [{**r, "still_living_there": r["stayed_until"] is None, "month": r["created_at"].strftime("%Y-%m"),
-             "photos": photos.get(r["id"], [])} for r in rows]
+             "photos": [p["url"] for p in photos.get(r["id"], [])], "photo_sizes": photos.get(r["id"], [])}
+            for r in rows]
 
 
 @router.get("/public/listings/{slug}/reviews", response_model=PublicReviewPage, tags=["public"])

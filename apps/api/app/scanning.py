@@ -239,19 +239,17 @@ def fail(conn: psycopg.Connection, upload: dict, result: ScanResult) -> None:
     """No verdict was possible: the file is never usable. A photo is rejected with the reason and its files
     deleted; a document stays where it is, unreadable (`file_scan_failed`). Codes only in the logs."""
     upload_id: UUID = upload["id"]
-    photo = conn.execute("SELECT id, storage_key, media_key FROM photos WHERE upload_id = %s",
-                         (upload_id,)).fetchone()
+    photo = conn.execute("SELECT * FROM photos WHERE upload_id = %s", (upload_id,)).fetchone()
     if photo:
-        from app.photos import VARIANTS, variant_key
+        from app import photo_edits
 
-        for key, bucket in ((photo["storage_key"], None), (photo["media_key"], storage.media_bucket())):
-            for k in ([key, *(variant_key(key, v) for v in VARIANTS)] if key else []):
-                try:
-                    storage.delete(k, bucket=bucket)
-                except Exception as e:  # noqa: BLE001 - storage down: the rows below still block every read
-                    log.warning("unscanned photo file not deleted yet: %s", health.code_for(e))
+        try:
+            photo_edits.delete_photo_files(photo)
+        except Exception as e:  # noqa: BLE001 - storage down: the rows below still block every read
+            log.warning("unscanned photo file not deleted yet: %s", health.code_for(e))
         conn.execute("""UPDATE photos SET status = 'rejected', rejection_reason = %s, storage_key = NULL,
-                               media_key = NULL, reviewed_at = now() WHERE id = %s""",
+                               media_key = NULL, master_key = NULL, pending_key = NULL, reviewed_at = now()
+                        WHERE id = %s""",
                      (SCAN_FAILED_REASON, photo["id"]))
     conn.execute("""UPDATE uploads SET scan_status = 'failed', scanned_at = now(), scan_engine = %s,
                                        scan_failure = %s WHERE id = %s""",
@@ -272,12 +270,16 @@ def quarantine(conn: psycopg.Connection, upload: dict, key: str | None, result: 
             storage.delete(key)
         except Exception as e:  # noqa: BLE001 - storage down: the row below still blocks every read
             log.warning("quarantined file not deleted yet: %s", health.code_for(e))
-    photo = conn.execute("SELECT id, media_key FROM photos WHERE upload_id = %s", (upload_id,)).fetchone()
+    photo = conn.execute("SELECT * FROM photos WHERE upload_id = %s", (upload_id,)).fetchone()
     if photo:
-        if photo["media_key"]:  # scanned after approval (uploads from before scanning existed)
-            storage.delete(photo["media_key"], bucket=storage.media_bucket())
+        from app import photo_edits
+
+        # Its renders, the public copy (scanned after approval: uploads from before scanning existed), the master and
+        # any waiting render. The quarantined original is kept apart, below.
+        photo_edits.delete_photo_files(photo)
         conn.execute("""UPDATE photos SET status = 'rejected', rejection_reason = %s, storage_key = NULL,
-                               media_key = NULL, reviewed_at = now() WHERE id = %s""",
+                               media_key = NULL, master_key = NULL, pending_key = NULL, reviewed_at = now()
+                        WHERE id = %s""",
                      (QUARANTINE_REASON, photo["id"]))
     conn.execute(
         """UPDATE uploads SET scan_status = 'quarantined', scanned_at = now(), scan_engine = %s,

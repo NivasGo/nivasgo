@@ -7,11 +7,12 @@ import psycopg
 from fastapi import APIRouter, Depends, Header
 from pydantic import BaseModel, Field
 
-from app import uploads
+from app import photo_edits, uploads
 from app.auth import CurrentUser, current_user, load_property, require
 from app.db import get_conn
 from app.errors import ApiError
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
+from app.photo_edits import PhotoEditState
 
 router = APIRouter(tags=["uploads"])
 
@@ -64,6 +65,8 @@ class Photo(BaseModel):
                                   "(use url)")
     card_url: str | None = Field(default=None, description="Approved: 720 px wide copy; null when it does not exist "
                                  "(use url)")
+    edit: PhotoEditState | None = Field(default=None, description="Listing photos: the current edits, quality "
+                                        "warnings and re-edit state; null for review photos")
     created_at: datetime
 
 
@@ -110,7 +113,8 @@ def photo_out(p: dict, *, preview: bool) -> dict:
     return {**{k: p[k] for k in ("id", "property_id", "label", "status", "rejection_reason", "width", "height",
                                  "is_demo", "created_at")}, "scan_status": scan,
             "purpose": str(p["purpose"]), "label": str(p["label"]), "status": str(p["status"]), "url": url,
-            "thumb_url": urls["thumb_url"], "card_url": urls["card_url"]}
+            "thumb_url": urls["thumb_url"], "card_url": urls["card_url"],
+            "edit": photo_edits.edit_state(p, preview=preview) if str(p["purpose"]) == "listing_photo" else None}
 
 
 @router.post("/uploads", status_code=201, response_model=UploadTicket)
@@ -156,10 +160,12 @@ def property_photos(property_id: UUID, user: CurrentUser = Depends(require("prop
 def photo_queue(status: Literal["pending", "approved", "rejected"] = "pending", page: PageParams = Depends(page_params),
                 user: CurrentUser = Depends(require("photos.moderate")),
                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Moderation queue, oldest first."""
+    """Moderation queue, oldest first. "pending" also lists approved photos whose owner re-edited them: `url` is the
+    photo as it is public now, `edit.pending_url` the new version (approve replaces it, reject keeps the old one)."""
     after = decode_cursor(page.cursor, scope="photo_queue")
     rows = conn.execute(
-        f"""SELECT p.*, {SCAN} FROM photos p LEFT JOIN uploads u ON u.id = p.upload_id WHERE p.status = %(s)s
+        f"""SELECT p.*, {SCAN} FROM photos p LEFT JOIN uploads u ON u.id = p.upload_id
+           WHERE (p.status = %(s)s OR (%(s)s = 'pending' AND p.pending_key IS NOT NULL))
              AND (%(a_ts)s::timestamptz IS NULL OR (p.created_at, p.id) > (%(a_ts)s, %(a_id)s::uuid))
            ORDER BY p.created_at, p.id LIMIT %(n)s""",  # noqa: S608
         {"s": status, "a_ts": after[0] if after else None, "a_id": after[1] if after else None,

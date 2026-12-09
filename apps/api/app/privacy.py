@@ -7,8 +7,12 @@ Erasure is checked and carried out by a platform admin:
 - Blocked while the person has an open visit/booking, an active operator/platform role, or a
   pending payment (they are told why).
 - Removes: name, phone, email, push tokens, preferences, sessions, OTP codes, shortlist, the text
-  and photos of their reviews, the personal details shared with owners on past bookings, notes on
-  visits, and the addresses/variables of messages sent to them.
+  and photos of their reviews (their personal photos), the personal details shared with owners on past bookings,
+  notes on visits, and the addresses/variables of messages sent to them.
+- Listing photos belong to the property: erasing a warden/staff member only clears `uploaded_by` (the photo and
+  its master stay). Erasing the sole owner of an operator also deletes the private masters (and renders waiting
+  for review) of its listing photos; while a co-owner holds an active owner grant they stay.
+- Files are deleted only after the erasure commits (`erase_user` collects them; `delete_files` after commit).
 - Keeps, because the law requires it or other people rely on it: payment and invoice records
   (tax law), the audit log, and the PG's own resident register (police rules; the PG is
   responsible for it). The completion message says so.
@@ -19,7 +23,7 @@ from uuid import UUID
 
 import psycopg
 
-from app import uploads
+from app import photo_edits, uploads
 from app.auth import audit
 from app.security.tokens import revoke_user_sessions
 
@@ -109,8 +113,10 @@ def erasure_blockers(conn: psycopg.Connection, user_id: UUID) -> list[str]:
     return blockers
 
 
-def erase_user(conn: psycopg.Connection, user_id: UUID, actor_id: UUID, *, keep_message: str | None = None) -> dict:
+def erase_user(conn: psycopg.Connection, user_id: UUID, actor_id: UUID, *, files: list,
+               keep_message: str | None = None) -> dict:
     """Carries out an erasure (caller checked erasure_blockers). Returns counts for the audit log.
+    `files`: storage objects to delete; the caller deletes them (photo_edits.delete_files) only AFTER commit.
     `keep_message`: dedupe key of the outcome message to the person, left to be delivered; the cleanup
     job scrubs its address once it has been sent."""
     user = conn.execute("SELECT id, phone, email FROM users WHERE id = %s FOR UPDATE", (user_id,)).fetchone()
@@ -119,7 +125,8 @@ def erase_user(conn: psycopg.Connection, user_id: UUID, actor_id: UUID, *, keep_
     for photo in conn.execute(
             """SELECT ph.id FROM photos ph JOIN reviews r ON r.id = ph.review_id
                WHERE r.author_user_id = %s AND ph.status <> 'rejected'""", (user_id,)).fetchall():
-        uploads.reject_photo(conn, actor, photo["id"], "Removed at the author's request (data erasure).")
+        uploads.reject_photo(conn, actor, photo["id"], "Removed at the author's request (data erasure).", files)
+    counts["photo_masters"] = photo_edits.erase_masters(conn, user_id, files)
     counts["reviews"] = conn.execute(
         """UPDATE reviews SET body = %s, author_display = 'Former resident', owner_reply = NULL,
                   owner_reply_by = NULL, owner_reply_at = NULL, flagged_reason = NULL,
