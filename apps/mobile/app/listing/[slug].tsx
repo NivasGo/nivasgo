@@ -345,7 +345,7 @@ function Carousel({ listing: l }: { listing: ListingDetail }) {
         renderItem={({ item }) => (
           <Image
             source={{ uri: pickPhotoUrl(item, width, PixelRatio.get()) }}
-            style={{ width, height: 260, backgroundColor: color["surface-subtle"] }}
+            style={{ width, aspectRatio: 4 / 3, backgroundColor: color["surface-subtle"] }}
             accessibilityLabel={tr("listing.photoAlt", {
               label: tr(`photo.label.${item.label}` as MessageKey),
               name: l.name,

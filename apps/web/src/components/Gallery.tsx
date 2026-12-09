@@ -44,11 +44,13 @@ export function Gallery({
   const [first, ...rest] = photos;
   // 1 large + 4 tiles; with fewer photos, 2 tiles or 1 tall tile, so no cell is ever left empty.
   const tiles = rest.length >= 4 ? 4 : rest.length >= 2 ? 2 : rest.length;
+  // Every cell is 4:3: the whole grid is 8:3 with 4 tiles, 2:1 with 2 (big photo 4:3), 4:3 alone.
+  const shape = tiles === 4 ? "sm:aspect-[8/3]" : tiles > 0 ? "sm:aspect-[2/1]" : "sm:aspect-[4/3]";
   const cols = tiles === 4 ? "sm:grid-cols-4" : tiles > 0 ? "sm:grid-cols-3" : "sm:grid-cols-1";
   return (
     <div className="relative">
       <div
-        className={`grid h-[16.25rem] grid-cols-1 gap-2 overflow-hidden rounded-photo sm:h-[27.5rem] sm:grid-rows-2 ${cols}`}
+        className={`grid aspect-[4/3] grid-cols-1 gap-2 overflow-hidden rounded-photo sm:grid-rows-2 ${shape} ${cols}`}
       >
         {first && (
           <button
@@ -122,7 +124,7 @@ export function Gallery({
                 width={p.width}
                 height={p.height}
                 loading="lazy"
-                className="w-full rounded-control"
+                className="aspect-[4/3] w-full rounded-control object-cover"
               />
             </li>
           ))}
