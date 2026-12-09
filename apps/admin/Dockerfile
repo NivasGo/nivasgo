@@ -6,7 +6,7 @@
 # deploy/.env.example lists the runtime variables.
 
 # Node 24.22.3 (released 2026-11-10). Dependabot proposes updates (.github/dependabot.yml).
-FROM node:24.22.3-bookworm-slim AS build
+FROM node:26.14.0-bookworm-slim AS build
 ENV CI=true NEXT_TELEMETRY_DISABLED=1
 RUN npm install --global --no-fund --no-audit pnpm@12.25.1
 WORKDIR /repo
@@ -34,7 +34,7 @@ RUN pnpm --filter @nivasgo/admin build \
  && cp -r apps/admin/public apps/admin/.next/standalone/apps/admin/public \
  && cp -r apps/admin/.next/static apps/admin/.next/standalone/apps/admin/.next/static
 
-FROM node:24.22.3-bookworm-slim AS runtime
+FROM node:26.14.0-bookworm-slim AS runtime
 ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0 \
     PORT=3101 \
