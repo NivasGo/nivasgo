@@ -52,6 +52,9 @@ export type IconName =
   | "inbox"
   | "book"
   | "plus"
+  | "crop"
+  | "sliders"
+  | "tag"
   | "chevron-right";
 
 const PATHS: Record<IconName, ReactNode> = {
@@ -186,6 +189,15 @@ const PATHS: Record<IconName, ReactNode> = {
   inbox: <Path d="M3 13h5l1.5 3h5l1.5-3h5M5 5h14l2 8v6H3v-6l2-8Z" />,
   book: <Path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Zm0 13a3 3 0 0 1 3-3h11M9 8h6" />,
   plus: <Path d="M12 5v14M5 12h14" />,
+  // Photo editor tabs (Crop · Adjust · Tag).
+  crop: <Path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14" />,
+  sliders: <Path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4" />,
+  tag: (
+    <>
+      <Path d="M3 12V4h8l10 10-8 8L3 12Z" />
+      <Path d="M7.5 8.5h.01" />
+    </>
+  ),
   "chevron-right": <Path d="m9 6 6 6-6 6" />,
 };
 

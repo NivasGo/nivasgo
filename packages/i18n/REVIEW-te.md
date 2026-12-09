@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3000 to review
+## UI strings (packages/i18n/src/te.ts): 3009 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -3008,6 +3008,15 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `pe.check.done` | Checked | సరిచూశారు | |
 | `pe.check.back` | Back to Listing & photos | లిస్టింగ్ & ఫోటోలకు తిరిగి | |
 | `pe.check.empty` | All your photos are checked. | మీ ఫోటోలన్నీ సరిచూశారు. | |
+| `pe.app.save` | Save | సేవ్ చేయండి | |
+| `pe.app.tab.crop` | Crop | కత్తిరించండి | |
+| `pe.app.tab.tag` | Tag | ట్యాగ్ | |
+| `pe.app.keep` | Keep editing | సరిచేయడం కొనసాగించండి | |
+| `pe.app.discard` | Discard changes | మార్పులను వదిలేయండి | |
+| `pe.app.photos` | Photos | ఫోటోలు | |
+| `pe.app.photosHelp` | Add photos, change how each one is cut and lit, and check the crops. | ఫోటోలు జోడించండి, ప్రతి ఫోటో ఎలా కత్తిరించాలో, వెలుగు ఎలా ఉండాలో మార్చండి, కత్తిరింపులు చూడండి. | |
+| `pe.app.empty` | No photos yet. Tap Add photos to start. | ఇంకా ఫోటోలు లేవు. మొదలుపెట్టడానికి “ఫోటోలు జోడించండి” నొక్కండి. | |
+| `pe.app.preparing` | Getting your photos ready… | మీ ఫోటోలను సిద్ధం చేస్తున్నాం… | |
 | `error.photo_not_editable` | This photo can't be edited yet. | ఈ ఫోటోను ఇప్పుడే సరిచేయలేం. | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 13 to review

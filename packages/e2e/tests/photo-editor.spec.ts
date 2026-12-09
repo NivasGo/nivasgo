@@ -189,6 +189,8 @@ test("Check crops and the editor at phone, tablet and desktop, in English and Te
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
       ).toBe(true);
+      // Filling the slider scrolled the dialog past the photo: bring the crop box back into the shot.
+      await editor.getByTestId("crop-stage").scrollIntoViewIfNeeded();
       await screenshot(page, "photo-editor", `editor-${tag}`);
       await editor.getByRole("button", { name: L("pe.close") }).click();
       await expect(editor).toBeHidden();
