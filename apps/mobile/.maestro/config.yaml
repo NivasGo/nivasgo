@@ -1,6 +1,6 @@
 # Maestro device tests for the app (docs/runbooks/mobile-device-tests.md). CI: .github/workflows/mobile-device.yml.
 # The owner flow answers the request the tenant flow sends, so they run in this order and stop at the first failure.
-# photo-editor, photo-gallery and photo-editor-te re-edit and add photos as owner Ramesh K. (they wait for review);
+# photo-editor, photo-editor and photo-editor-te re-edit photos as owner Ramesh K., photo-gallery adds photos as Anjali R. (a number allows 3 login codes per 15 min) (they wait for review);
 # tenant-photos only shortlists one listing. owner-ops (Today's complaints, claims with a receipt, the task calendar) and staff (the staff login) change nothing.
 executionOrder:
   continueOnFailure: false
