@@ -185,9 +185,9 @@ export function DistanceFrom({
   if (fromName)
     return (
       <span className="flex flex-col gap-1">
-        <span className="flex min-h-11 items-center gap-2 rounded-chip border border-ink bg-surface pl-4 text-small">
+        <span className="flex min-h-11 flex-wrap items-center gap-x-2 rounded-chip border border-ink bg-surface py-1 pl-4 text-small">
           <Icon name="pin" size={16} />
-          <span className="text-ink-muted">{t(locale, "distFrom.label")}:</span>
+          <span className="whitespace-nowrap text-ink-muted">{t(locale, "distFrom.label")}:</span>
           <b className="font-semibold">{fromName}</b>
           {saved && !alreadySaved && (
             <button
@@ -225,11 +225,11 @@ export function DistanceFrom({
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen(!open)}
-        className="flex min-h-11 items-center gap-2 rounded-chip border border-dashed border-line-input bg-surface px-4 text-small text-ink hover:bg-surface-subtle"
+        className="flex min-h-11 flex-wrap items-center gap-x-2 rounded-chip border border-dashed border-line-input bg-surface px-4 py-1 text-left text-small text-ink hover:bg-surface-subtle"
       >
         <Icon name="pin" size={16} />
-        <span className="text-ink-muted">{t(locale, "distFrom.label")}:</span>
-        <span className="font-semibold">{t(locale, "distFrom.add")}</span>
+        <span className="whitespace-nowrap text-ink-muted">{t(locale, "distFrom.label")}:</span>
+        <span className="whitespace-nowrap font-semibold">{t(locale, "distFrom.add")}</span>
       </button>
       {open && (
         <div

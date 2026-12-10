@@ -91,9 +91,7 @@ export function ListingCard({ card }: { card: Card }) {
             </Txt>
           )}
         </View>
-        <Txt size="h3" numberOfLines={2}>
-          {card.name}
-        </Txt>
+        <Txt size="h3">{card.name}</Txt>
         {card.transit && <Transit locale={locale} transit={card.transit} />}
         <Bottom locale={locale} card={card} />
       </View>
