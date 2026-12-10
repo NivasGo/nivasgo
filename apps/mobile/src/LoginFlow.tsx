@@ -44,7 +44,10 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
   const [terms, setTerms] = useState(false);
   const [finish, setFinish] = useState<Finish | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // A message is in the language it was made in: it is dropped when the language changes.
+  const [shown, setShown] = useState<{ message: string; locale: string } | null>(null);
+  const error = shown && shown.locale === locale ? shown.message : null;
+  const setError = (message: string | null) => setShown(message ? { message, locale } : null);
   const e164 = `+91${phone}`;
 
   async function run(fn: () => Promise<Outcome>, onOk?: (r: Outcome) => void) {
@@ -61,6 +64,13 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
       );
     } else onOk?.(r);
   }
+
+  // Right under the button it belongs to (never after the links below it).
+  const errorView = error ? (
+    <Txt tone="danger" accessibilityRole="alert">
+      {error}
+    </Txt>
+  ) : null;
 
   if (finish) return <FinishAccountView token={finish.token} shown={`+91 ${phone}`} mode={mode} />;
 
@@ -82,15 +92,24 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
           <PasswordInput value={password} onChange={setPassword} />
           <Button
             label={tr("login")}
-            disabled={busy || !email.trim() || !password}
-            onPress={() => run(() => session.passwordLogin({ email }, password))}
+            disabled={busy}
+            onPress={() =>
+              !email.includes("@")
+                ? setError(tr("auth.need.email"))
+                : !password
+                  ? setError(tr("auth.need.password"))
+                  : run(() => session.passwordLogin({ email }, password))
+            }
           />
+          {errorView}
           <Pressable
-            style={{ minHeight: 44, justifyContent: "center" }}
+            style={{ minHeight: 44, justifyContent: "center", alignSelf: "center" }}
             accessibilityRole="link"
             onPress={() => void Linking.openURL(`${WEB_URL}/forgot-password?via=email`)}
           >
-            <Txt style={{ color: color.ink }}>{tr("password.forgot")}</Txt>
+            <Txt weight="semibold" style={{ color: color.ink }}>
+              {tr("password.forgot")}
+            </Txt>
           </Pressable>
         </>
       ) : !withCode ? (
@@ -99,42 +118,56 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
           <PasswordInput value={password} onChange={setPassword} />
           <Button
             label={tr("login")}
-            disabled={busy || phone.length !== 10 || !password}
-            onPress={() => run(() => session.passwordLogin({ phone: e164 }, password))}
+            disabled={busy}
+            onPress={() =>
+              phone.length !== 10
+                ? setError(tr("auth.need.phone"))
+                : !password
+                  ? setError(tr("auth.need.password"))
+                  : run(() => session.passwordLogin({ phone: e164 }, password))
+            }
           />
+          {errorView}
           <Pressable
-            style={{ minHeight: 44, justifyContent: "center", alignSelf: "flex-end" }}
+            style={{ minHeight: 44, justifyContent: "center", alignSelf: "center" }}
             accessibilityRole="link"
             onPress={() => void Linking.openURL(`${WEB_URL}/forgot-password?via=mobile`)}
           >
-            <Txt style={{ color: color.ink }}>{tr("password.forgot")}</Txt>
+            <Txt weight="semibold" style={{ color: color.ink }}>
+              {tr("password.forgot")}
+            </Txt>
           </Pressable>
-          <Txt size="small" tone="muted">
-            {tr("login.noPasswordYet")}
-          </Txt>
-          <Button
-            label={tr("login.useCode")}
-            kind="secondary"
-            testID="use-code"
-            onPress={() => (setWithCode(true), setError(null))}
-          />
+          <View style={{ gap: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: color.line }}>
+            <Txt size="small" tone="muted">
+              {tr("login.noPasswordYet")}
+            </Txt>
+            <Button
+              label={tr("login.useCode")}
+              kind="secondary"
+              testID="use-code"
+              onPress={() => (setWithCode(true), setError(null))}
+            />
+          </View>
         </>
       ) : step === "id" ? (
         <>
           <MobileInput value={phone} onChange={setPhone} />
           <Button
             label={tr("login.sendOtp")}
-            disabled={busy || phone.length !== 10}
+            disabled={busy}
             onPress={() =>
-              run(
-                () => session.requestCode(e164, locale),
-                () => {
-                  setStep("code");
-                  setSentAt(Date.now());
-                },
-              )
+              phone.length !== 10
+                ? setError(tr("auth.need.phone"))
+                : run(
+                    () => session.requestCode(e164, locale),
+                    () => {
+                      setStep("code");
+                      setSentAt(Date.now());
+                    },
+                  )
             }
           />
+          {errorView}
         </>
       ) : (
         <>
@@ -145,17 +178,25 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
           {askTerms && <TermsSwitch value={terms} onChange={setTerms} />}
           <Button
             label={tr("login.verify")}
-            disabled={busy || code.length !== 6}
+            disabled={busy}
             onPress={() =>
-              run(
-                () =>
-                  session.verifyCode({ phone: e164, code, acceptTerms: terms, language: locale }),
-                (r) => {
-                  if (r && "finish" in r) setFinish(r.finish);
-                },
-              )
+              code.length !== 6
+                ? setError(tr("auth.need.code"))
+                : run(
+                    () =>
+                      session.verifyCode({
+                        phone: e164,
+                        code,
+                        acceptTerms: terms,
+                        language: locale,
+                      }),
+                    (r) => {
+                      if (r && "finish" in r) setFinish(r.finish);
+                    },
+                  )
             }
           />
+          {errorView}
           <View
             style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}
           >
@@ -179,12 +220,18 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
           </View>
         </>
       )}
-      {error && (
-        <Txt tone="danger" accessibilityRole="alert">
-          {error}
-        </Txt>
-      )}
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 4, flexWrap: "wrap" }}>
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 4,
+          flexWrap: "wrap",
+          justifyContent: "center",
+          paddingTop: 8,
+          borderTopWidth: 1,
+          borderTopColor: color.line,
+        }}
+      >
         <Txt tone="muted">{tr("login.noAccount")}</Txt>
         <Pressable
           style={{ minHeight: 44, justifyContent: "center" }}
