@@ -143,9 +143,7 @@ test("search at 360px: every filter chip is fully visible and no field is cut of
     }).length;
   });
   expect(clipped).toBe(0);
-  const wide = await page.evaluate(
-    () => document.documentElement.scrollWidth > window.innerWidth,
-  );
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(wide).toBe(false);
   for (const sel of await page.locator("main form[role=search] select").all()) {
     expect(await sel.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
