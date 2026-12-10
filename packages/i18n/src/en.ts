@@ -131,6 +131,11 @@ export const en = {
   "admin.idleNotice": "For security you are logged out after 30 minutes without activity.",
   "admin.photoQueue": "Photos waiting for review",
   "admin.noPhotos": "No photos waiting for review.",
+  "admin.photoReedited": "Re-edited",
+  "admin.photoReeditedWhy":
+    "The owner changed a photo that is already live. Approve replaces the live photo with the new one; reject keeps the live one.",
+  "admin.photoLiveNow": "Live now",
+  "admin.photoNewVersion": "New version, waiting",
   approve: "Approve",
   reject: "Reject",
   "reject.reason": "Reason (shown to the owner)",
