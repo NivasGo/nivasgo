@@ -86,8 +86,8 @@ export default function LoginScreen() {
             <Text {...TEXT_SCALING} style={[font(locale, "medium", "small"), styles.muted]}>
               {tr("login.yourRoles")}
             </Text>
-            <Text {...TEXT_SCALING} style={[font("en"), styles.ink]}>
-              {user.grants.map((g) => g.role).join(", ")}
+            <Text {...TEXT_SCALING} style={[font(locale), styles.ink]}>
+              {user.grants.map((g) => tr(`role.${g.role}`)).join(", ")}
             </Text>
             <Text {...TEXT_SCALING} style={[font(locale, "semibold"), styles.ink]}>
               {tr(isOperator ? "mode.owner" : "mode.tenant")}

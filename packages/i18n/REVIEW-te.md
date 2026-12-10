@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3010 to review
+## UI strings (packages/i18n/src/te.ts): 3016 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1317,6 +1317,12 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `role.owner` | Owner | యజమాని | |
 | `role.warden` | Warden | వార్డెన్ | |
 | `role.staff` | Staff | సిబ్బంది | |
+| `role.tenant` | Tenant | అద్దెదారు | |
+| `role.platform_admin` | Platform admin | ప్లాట్‌ఫామ్ అడ్మిన్ | |
+| `role.support` | Support | సపోర్ట్ | |
+| `role.finance` | Finance | ఫైనాన్స్ | |
+| `role.moderator` | Moderator | మోడరేటర్ | |
+| `role.authority_user` | Authority officer | అధికార సంస్థ అధికారి | |
 | `oc.team.help.warden` | Move-ins, move-outs, requests, photos and residents. | చేరికలు, వెళ్లిపోవడాలు, అభ్యర్థనలు, ఫోటోలు, నివాసితులు. | |
 | `oc.team.help.staff` | Bed map with first names only. No personal data. | మొదటి పేర్లతో బెడ్ మ్యాప్ మాత్రమే. వ్యక్తిగత సమాచారం ఉండదు. | |
 | `oc.team.remove` | Remove | తీసివేయండి | |
