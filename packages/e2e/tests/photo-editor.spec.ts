@@ -83,8 +83,10 @@ test("owner picks photos, edits the crop, saves, and they wait for review; the u
     "true",
   );
   // Zoomed in to 2x, the crop is under 1200 px wide: a plain-words warning, no pixel numbers, never blocking.
-  const small = dialog.getByText(en("pe.warn.small"));
+  // It shows twice: under the stage and right under the Zoom slider.
+  const small = dialog.getByText(en("pe.warn.small")).first();
   await expect(small).toBeVisible();
+  await expect(dialog.getByTestId("pe-zoom-warn")).toBeVisible();
   expect(await small.innerText()).not.toMatch(/\d/);
 
   await dialog.getByRole("button", { name: en("pe.save.all", { n: 2 }) }).click();
