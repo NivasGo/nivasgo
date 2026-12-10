@@ -1,0 +1,129 @@
+# Owner photo editor (photo-editor PRs #169-#172; verified on a phone 2026-12-10, docs/qa/2026-12-10-mobile-verify):
+# Today's "We fitted your photos" card -> Check crops -> Adjust -> the editor (drag the crop, zoom, Rotate 90°,
+# Straighten, switch photo and back with the edits kept, Adjust tab, Tag tab, close asks before discarding) -> Save ->
+# the Photos list shows the photo "Waiting for review". Then a photo picked from the phone's gallery (a tall
+# 1200x3600 image, pushed by scripts/ci/maestro-device.sh) goes through the downscale and the editor as a new upload.
+# Demo owner from apps/api/scripts/seed.py: Ramesh K. +919000010001 (Ashoka Men's PG: photos with unchecked crops).
+# Saves one re-edit and one new photo; both wait for review and change nothing else.
+appId: in.nivasgo.app.preview
+env:
+  PHONE: "+919000010001"
+---
+- runScript: scripts/init.js
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- runFlow:
+    when:
+      visible: .*isn't responding
+    commands:
+      - tapOn: Wait
+- extendedWaitUntil:
+    visible:
+      id: tab-account
+    timeout: 60000
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      PHONE: ${PHONE}
+      MODE: I own a property
+- assertVisible: Logged in as Ramesh K\.
+- tapOn: Owner mode
+- extendedWaitUntil:
+    visible:
+      id: tab-owner-index
+    timeout: 30000
+- tapOn:
+    id: tab-owner-index
+
+# Today: the prompt while an automatic 4:3 crop is unchecked.
+- extendedWaitUntil:
+    visible:
+      id: today-fitted-photos
+    timeout: 30000
+- takeScreenshot: ${output.shot}-photo-1-today-fitted
+- tapOn:
+    id: today-check-crops
+- extendedWaitUntil:
+    visible: Check crops
+    timeout: 30000
+- takeScreenshot: ${output.shot}-photo-2-check-crops
+
+# Adjust the first photo: the editor opens with the crop on the photo.
+- tapOn:
+    id: crop-adjust-.*
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: pe-frame
+    timeout: 30000
+- takeScreenshot: ${output.shot}-photo-3-editor
+- tapOn:
+    id: pe-zoom
+    point: 70%,50%
+- takeScreenshot: ${output.shot}-photo-4-zoom
+# Drag the (now smaller) crop frame to another part of the photo.
+- swipe:
+    from:
+      id: pe-frame
+    direction: LEFT
+    duration: 500
+- takeScreenshot: ${output.shot}-photo-5-crop-dragged
+- tapOn:
+    id: pe-rotate
+- takeScreenshot: ${output.shot}-photo-6-rotated
+- tapOn:
+    id: pe-straighten
+    point: 70%,50%
+- takeScreenshot: ${output.shot}-photo-7-straighten
+
+# Another photo and back: the edits are kept.
+- tapOn:
+    id: pe-thumb-1
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-photo-8-other-photo
+- tapOn:
+    id: pe-thumb-0
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-photo-9-back-edits-kept
+
+# Adjust tab (auto-fix, brightness, the quality warning when there is one) and Tag tab.
+- tapOn:
+    id: pe-tab-adjust
+- takeScreenshot: ${output.shot}-photo-10-adjust-tab
+- tapOn:
+    id: pe-autofix
+- takeScreenshot: ${output.shot}-photo-11-autofix
+- tapOn:
+    id: pe-tab-tag
+- takeScreenshot: ${output.shot}-photo-12-tag-tab
+
+# Close asks before throwing the edits away; Keep editing returns to them.
+- tapOn:
+    id: pe-close
+- extendedWaitUntil:
+    visible:
+      id: pe-discard
+    timeout: 10000
+- takeScreenshot: ${output.shot}-photo-13-discard-asks
+- tapOn:
+    id: pe-keep
+- assertNotVisible:
+    id: pe-discard
+
+# Save: the editor goes back to Check crops; the Photos list says Waiting for review.
+- tapOn:
+    id: pe-save
+- extendedWaitUntil:
+    visible: Check crops
+    timeout: 60000
+- takeScreenshot: ${output.shot}-photo-14-saved
+- tapOn:
+    id: tab-owner-more
+- tapOn:
+    id: more-photos
+- extendedWaitUntil:
+    visible: Waiting for review.*
+    timeout: 30000
+- takeScreenshot: ${output.shot}-photo-15-waiting-for-review

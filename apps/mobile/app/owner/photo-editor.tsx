@@ -12,6 +12,8 @@ import {
   STRAIGHTEN_MAX,
   ADJUST_MAX,
   cropAt,
+  isAutoTallCrop,
+  panCentre,
   previewFilter,
   previewLayout,
   workingSize,
@@ -37,7 +39,6 @@ import { useLocale } from "@/locale";
 import { useOwner } from "@/owner";
 import {
   LABELS,
-  dimBands,
   freshEdits,
   isPending,
   masterFailure,
@@ -543,17 +544,18 @@ function Stage({
 }) {
   const work = workingSize(m, edits.rotation, edits.straighten);
   const crop = cropAt(work, edits.zoom, edits.cx, edits.cy);
-  const sw = Math.max(1, Math.min(maxW, 240 * (work.width / work.height)));
-  const sh = sw * (work.height / work.width);
-  const layout = previewLayout(m, edits.rotation, edits.straighten, { x: 0, y: 0, w: 1, h: 1 }, sw);
+  // A large fixed 4:3 frame: the photo is magnified and moved behind it, so what you see is what is saved.
+  const sw = Math.max(1, maxW);
+  const sh = sw / PHOTO_RATIO;
+  const layout = previewLayout(m, edits.rotation, edits.straighten, crop, sw);
   const filter = previewFilter(edits.brightness, edits.contrast, edits.autoFix);
 
   // The responder is made once, so it reads the latest values through a ref (set after each render).
-  const [live] = useState(() => ({ current: { edits, sw, sh, work, onEdits } }));
+  const [live] = useState(() => ({ current: { edits, sw, work, onEdits } }));
   useEffect(() => {
     // The pan responder is created once and must see the latest props (it is not read while rendering).
     // eslint-disable-next-line react-hooks/immutability
-    live.current = { edits, sw, sh, work, onEdits };
+    live.current = { edits, sw, work, onEdits };
   });
   const [pan] = useState(() => {
     let from = { cx: 0, cy: 0 };
@@ -565,9 +567,8 @@ function Stage({
         from = { cx: live.current.edits.cx, cy: live.current.edits.cy };
       },
       onPanResponderMove: (_e, g) => {
-        const { edits: e, sw: w, sh: h, work: wk, onEdits: change } = live.current;
-        const c = cropAt(wk, e.zoom, from.cx + g.dx / w, from.cy + g.dy / h);
-        change({ cx: c.x + c.w / 2, cy: c.y + c.h / 2 });
+        const { edits: e, sw: w, work: wk, onEdits: change } = live.current;
+        change(panCentre(wk, e.zoom, from, g.dx, g.dy, w));
       },
     });
   });
@@ -588,28 +589,14 @@ function Stage({
       style={{ width: sw, height: sh, overflow: "hidden", backgroundColor: color.ink }}
     >
       <Image source={{ uri: m.url }} style={imageStyle} accessibilityIgnoresInvertColors />
-      {dimBands(crop).map((b, i) => (
-        <View
-          key={i}
-          pointerEvents="none"
-          style={{
-            position: "absolute",
-            left: b.left * sw,
-            top: b.top * sh,
-            width: b.width * sw,
-            height: b.height * sh,
-            backgroundColor: color["overlay-strong"],
-          }}
-        />
-      ))}
       <View
         testID="pe-frame"
         style={{
           position: "absolute",
-          left: crop.x * sw,
-          top: crop.y * sh,
-          width: crop.w * sw,
-          height: crop.h * sh,
+          left: 0,
+          top: 0,
+          width: sw,
+          height: sh,
           borderWidth: 2,
           borderColor: color.surface,
         }}
@@ -674,7 +661,7 @@ function Panel({
   if (tab === "crop")
     return (
       <>
-        <Note>{work.height > work.width ? tr("pe.crop.portrait") : tr("pe.crop.help")}</Note>
+        <Note>{isAutoTallCrop(master, e) ? tr("pe.crop.portrait") : tr("pe.crop.help")}</Note>
         <Slider
           testID="pe-zoom"
           label={tr("pe.zoom")}
@@ -799,13 +786,29 @@ function Panel({
           />
         ))}
       </View>
-      <Button
-        testID="pe-cover"
-        kind={item.cover || isCover ? "primary" : "secondary"}
-        disabled={isCover}
-        label={item.cover || isCover ? tr("oc.le.cover") : tr("oc.le.makeCover")}
-        onPress={onCover}
-      />
+      {isCover ? (
+        <View
+          testID="pe-cover"
+          accessible
+          accessibilityLabel={tr("pe.coverIs")}
+          style={{
+            minHeight: tokens.touchTarget,
+            borderRadius: tokens.radius.control,
+            backgroundColor: color["accent-tint"],
+            paddingHorizontal: 16,
+            justifyContent: "center",
+          }}
+        >
+          <Txt weight="semibold">{tr("pe.coverIs")}</Txt>
+        </View>
+      ) : (
+        <Button
+          testID="pe-cover"
+          kind={item.cover ? "primary" : "secondary"}
+          label={item.cover ? tr("pe.coverIs") : tr("oc.le.makeCover")}
+          onPress={onCover}
+        />
+      )}
     </>
   );
 }

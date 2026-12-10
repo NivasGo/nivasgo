@@ -3268,6 +3268,7 @@ export const en = {
   "pe.crop.portrait": "This photo is tall, so we picked the best 4:3 part. Move it if you like.",
   "pe.crop.frame": "The part of the photo that will show. Use the arrow keys to move it.",
   "pe.preview": "How it looks in search",
+  "pe.coverIs": "Cover photo ✓",
   "pe.zoom": "Zoom",
   "pe.rotate": "Rotate 90°",
   "pe.straighten": "Straighten",

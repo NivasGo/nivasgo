@@ -1,0 +1,90 @@
+# Owner adds a photo from the phone's gallery (photo editor, new-upload path; verified on a phone 2026-12-10,
+# docs/qa/2026-12-10-mobile-verify): More -> Photos -> Add photos -> the system photo picker -> a tall 1200x3600 photo
+# (apps/mobile/.maestro/fixtures/tall-portrait.jpg, pushed to the gallery by scripts/ci/maestro-device.sh) is
+# downscaled to 2400 px and opens in the editor with the best 4:3 part chosen ("This photo is tall..."); Save puts it in
+# the list as "Waiting for review". Demo owner Anjali R. +919000010002 (Orchid House; not Ramesh, whose number is at the 3-codes-per-15-minutes limit after owner-ops, photo-editor and photo-editor-te). Adds one photo that waits for review.
+appId: in.nivasgo.app.preview
+env:
+  PHONE: "+919000010002"
+---
+- runScript: scripts/init.js
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- runFlow:
+    when:
+      visible: .*isn't responding
+    commands:
+      - tapOn: Wait
+- extendedWaitUntil:
+    visible:
+      id: tab-account
+    timeout: 60000
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      PHONE: ${PHONE}
+      MODE: I own a property
+- assertVisible: Logged in as Anjali R.
+- tapOn: Owner mode
+- extendedWaitUntil:
+    visible:
+      id: tab-owner-more
+    timeout: 30000
+- tapOn:
+    id: tab-owner-more
+- tapOn:
+    id: more-photos
+- extendedWaitUntil:
+    visible:
+      id: photos-add
+    timeout: 30000
+- takeScreenshot: ${output.shot}-gallery-1-photos
+- tapOn:
+    id: photos-add
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-gallery-2-picker
+# Pick the tall photo and a 3600x2400 one (the picker lists the 3600x2400 first).
+- tapOn:
+    point: 16%,34%
+- tapOn:
+    point: 50%,34%
+- takeScreenshot: ${output.shot}-gallery-3-picked
+- tapOn:
+    text: Add.*
+- extendedWaitUntil:
+    visible:
+      id: pe-frame
+    timeout: 90000
+- takeScreenshot: ${output.shot}-gallery-4-editor-first
+# A new photo is not the cover yet: Tag offers "Make cover".
+- tapOn:
+    id: pe-tab-tag
+- takeScreenshot: ${output.shot}-gallery-4b-first-tag-make-cover
+- tapOn:
+    id: pe-tab-crop
+# The "tall photo" note belongs to the automatic crop only: after the owner turns it, it goes away.
+- tapOn:
+    id: pe-rotate
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-gallery-4c-first-turned
+- tapOn:
+    id: pe-thumb-1
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-gallery-5-editor-second-tall
+- tapOn:
+    id: pe-thumb-0
+- waitForAnimationToEnd
+- tapOn:
+    id: pe-save
+# The two new photos are in the list, each "Waiting for review" (a re-edited live photo says it in its own note instead).
+- extendedWaitUntil:
+    visible:
+      id: photos-add
+    timeout: 90000
+- scrollUntilVisible:
+    element: .* · Waiting for review
+    direction: DOWN
+    timeout: 60000
+- takeScreenshot: ${output.shot}-gallery-6-saved
