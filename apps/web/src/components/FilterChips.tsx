@@ -39,11 +39,7 @@ export function FilterChips({ query, locale, near, view }: Props) {
   const roomCount = sharing.length + (query.ac ? 1 : 0) + (query.attached_bath ? 1 : 0);
 
   return (
-    <div
-      role="group"
-      aria-label={tr("chip.label")}
-      className="flex gap-2 overflow-x-auto pb-1 pr-8 [scrollbar-width:none] md:flex-wrap md:overflow-visible md:pr-0 [mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)] md:[mask-image:none]"
-    >
+    <div role="group" aria-label={tr("chip.label")} className="flex flex-wrap gap-2">
       <Chip
         label={query.kind ? tr(`kind.${query.kind}`) : tr("filters.type")}
         active={!!query.kind}

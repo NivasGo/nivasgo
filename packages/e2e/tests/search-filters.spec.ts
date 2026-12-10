@@ -127,3 +127,25 @@ test.describe("phone (390px)", () => {
     await expect(page).toHaveURL(/kind=hostel/);
   });
 });
+
+test("search at 360px: every filter chip is fully visible and no field is cut off", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto(`${WEB_URL}/search?city=hyderabad`);
+  const chips = page.getByRole("group", { name: en("chip.label") });
+  await expect(chips).toBeVisible();
+  const clipped = await chips.evaluate((g) => {
+    const box = g.getBoundingClientRect();
+    return [...g.querySelectorAll("button")].filter((b) => {
+      const r = b.getBoundingClientRect();
+      return r.left < box.left - 1 || r.right > box.right + 1;
+    }).length;
+  });
+  expect(clipped).toBe(0);
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(wide).toBe(false);
+  for (const sel of await page.locator("main form[role=search] select").all()) {
+    expect(await sel.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
+  }
+});

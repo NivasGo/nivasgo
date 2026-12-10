@@ -86,11 +86,11 @@ export function CompactSearch({
           ),
         );
       }}
-      className="grid grid-cols-[1fr_1fr_auto] items-center gap-y-1 rounded-panel border border-line-input bg-surface p-1.5 md:flex md:rounded-chip"
+      className="grid grid-cols-2 items-center gap-y-1 rounded-panel border border-line-input bg-surface p-1.5 md:flex md:rounded-chip"
     >
       <label
         htmlFor={`${id}-q`}
-        className={`${field} col-span-3 min-h-11 md:min-w-[14rem] md:flex-[1.4]`}
+        className={`${field} col-span-2 min-h-11 md:min-w-[14rem] md:flex-[1.4]`}
       >
         <span className="text-label text-ink-muted">{t(locale, "home.search.where")}</span>
         <SearchBox
@@ -146,7 +146,7 @@ export function CompactSearch({
       <button
         type="submit"
         aria-label={t(locale, "search")}
-        className="flex size-12 shrink-0 items-center justify-center self-center rounded-chip bg-ink text-surface hover:bg-ink-hover"
+        className="col-span-2 mt-1 flex h-12 w-full shrink-0 items-center justify-center self-center rounded-chip bg-ink md:mt-0 md:size-12 md:w-auto text-surface hover:bg-ink-hover"
       >
         <Icon name="search" size={20} />
       </button>

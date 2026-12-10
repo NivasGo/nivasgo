@@ -87,8 +87,8 @@ export async function SearchResults({
       <div className="border-b border-line bg-surface">
         <div className="page flex flex-col gap-3 py-3">
           <CompactSearch query={query} locale={locale} placeName={anchorName} />
-          <div className="flex items-center gap-2">
-            <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="min-w-0 basis-full md:basis-0 md:flex-1">
               <FilterChips query={query} locale={locale} near={near} view={view} />
             </div>
             <FiltersButton
