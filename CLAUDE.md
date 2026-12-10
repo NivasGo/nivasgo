@@ -19,6 +19,10 @@ Platform for PGs and hostels in Telangana and Andhra Pradesh (Hyderabad, Vijayaw
 - Worktrees go under one folder outside the repo, `C:\Users\srini\nivasgo-worktrees\`, at most two at a
   time. When a PR merges, remove its worktree and local branch in the same session. At the end of every run,
   `git worktree list` shows only the main checkout plus worktrees with an open PR.
+  One exception, for Windows path length: Android/Maestro builds (APK, Gradle, Maestro install) may use one
+  short folder `C:\ngb\`. Delete it at the end of every run. Nothing else goes outside
+  `C:\Users\srini\nivasgo-worktrees\` (no `C:\b`, `C:\w`, home-folder build dirs). Every report lists any
+  leftover paths outside these two folders.
 - Design freeze: no new or reworked screen is built until its design is approved, with a row (canvas link or
   screenshot) in `docs/design/APPROVED.md`. Fixes to an approved screen don't need a new row.
 
