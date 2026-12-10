@@ -21,6 +21,13 @@ adb install -r "$APK"
 # mid-flow: hide error dialogs and turn the launcher off (the app is started by Maestro, not from the launcher).
 adb shell settings put global hide_error_dialogs 1 || true
 adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher || true
+# A tall 1200x3600 and a 3600x2400 photo in the gallery for photo-gallery.yaml (the system photo picker lists them).
+adb shell mkdir -p /sdcard/Pictures
+adb push apps/mobile/.maestro/fixtures/tall-portrait.jpg /sdcard/Pictures/tall-portrait.jpg
+adb push apps/mobile/.maestro/fixtures/big-landscape.jpg /sdcard/Pictures/big-landscape.jpg
+for f in tall-portrait big-landscape; do
+  adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Pictures/$f.jpg" > /dev/null
+done
 # Listing photos are served from MinIO at localhost:9100 (MEDIA_PUBLIC_BASE_URL); let the emulator reach it.
 adb reverse tcp:9100 tcp:9100
 

@@ -362,7 +362,7 @@ export function PhotoEditor({
               type="button"
               disabled={busy || !cur || !isPending(cur) || !canSave(cur)}
               onClick={() => cur && save([cur])}
-              className={btn.secondary}
+              className={pending.length > 1 ? btn.secondary : btn.primary}
             >
               {busy ? tr("pe.saving") : tr("pe.save.one")}
             </button>

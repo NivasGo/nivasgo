@@ -1,0 +1,99 @@
+# Tenant photos in 4:3 (#171, verified on a phone 2026-12-10, docs/qa/2026-12-10-mobile-verify): the search results
+# cards (4:3, no bars), a listing's photo carousel, the shortlist; then the same screens in Telugu (the language button
+# on the Account tab). Changes nothing but the shortlist heart on one listing.
+# Demo data from apps/api/scripts/seed.py: Demo Tenant +919000019997; Orchid House (Green Nest Living).
+appId: in.nivasgo.app.preview
+env:
+  LISTING: Orchid House
+---
+- runScript: scripts/init.js
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- runFlow:
+    when:
+      visible: .*isn't responding
+    commands:
+      - tapOn: Wait
+- extendedWaitUntil:
+    visible:
+      id: tab-account
+    timeout: 60000
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      PHONE: "+919000019997"
+      MODE: Find a bed
+- assertVisible: Logged in as Demo Tenant
+
+# Search results: every card photo 4:3, no bars.
+- tapOn:
+    id: tab-search
+- extendedWaitUntil:
+    visible: .*available.*
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-tenant-photos-1-search
+- scroll
+- takeScreenshot: ${output.shot}-tenant-photos-2-search-scrolled
+
+# A listing: the photo carousel (first photo, then swiped).
+- runFlow:
+    file: subflows/open-listing.yaml
+    env:
+      LISTING: ${LISTING}
+- takeScreenshot: ${output.shot}-tenant-photos-3-listing
+- swipe:
+    start: 85%,22%
+    end: 15%,22%
+    duration: 400
+- takeScreenshot: ${output.shot}-tenant-photos-4-carousel-swiped
+
+# Shortlist: the heart on the listing, then the Saved tab.
+- runFlow:
+    when:
+      visible: Add .* to shortlist
+    commands:
+      - tapOn: Add .* to shortlist
+- assertVisible: Remove .* from shortlist
+- back
+- tapOn:
+    id: tab-shortlist
+- extendedWaitUntil:
+    visible: Your shortlist
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-tenant-photos-5-shortlist
+
+# Telugu: the same screens.
+- tapOn:
+    id: tab-account
+- tapOn: "Language: తెలుగు"
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-tenant-photos-6-account-te
+- tapOn:
+    id: tab-search
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-tenant-photos-7-search-te
+- tapOn:
+    id: tab-shortlist
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-tenant-photos-8-shortlist-te
+- tapOn:
+    id: tab-search
+- scrollUntilVisible:
+    element: ${LISTING}, .*
+    direction: DOWN
+    timeout: 30000
+- tapOn: ${LISTING}, .*
+- extendedWaitUntil:
+    visible:
+      id: listing-title
+    timeout: 30000
+- takeScreenshot: ${output.shot}-tenant-photos-9-listing-te
+- swipe:
+    start: 85%,22%
+    end: 15%,22%
+    duration: 400
+- takeScreenshot: ${output.shot}-tenant-photos-10-carousel-te

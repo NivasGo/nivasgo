@@ -1,0 +1,81 @@
+# The owner photo screens in Telugu (verified on a phone 2026-12-10, docs/qa/2026-12-10-mobile-verify): the language
+# button on the Account tab switches the app; then Today's "We fitted your photos" card, Check crops, the editor (crop,
+# Adjust with its warning, Tag) and the close-without-saving question, all in Telugu. Changes nothing.
+# Demo owner Ramesh K. +919000010001 (Ashoka Men's PG).
+appId: in.nivasgo.app.preview
+env:
+  PHONE: "+919000010001"
+---
+- runScript: scripts/init.js
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- runFlow:
+    when:
+      visible: .*isn't responding
+    commands:
+      - tapOn: Wait
+- extendedWaitUntil:
+    visible:
+      id: tab-account
+    timeout: 60000
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      PHONE: ${PHONE}
+      MODE: I own a property
+- assertVisible: Logged in as Ramesh K\.
+- tapOn: "Language: తెలుగు"
+- waitForAnimationToEnd
+- tapOn: యజమాని మోడ్
+- extendedWaitUntil:
+    visible:
+      id: today-fitted-photos
+    timeout: 30000
+- takeScreenshot: ${output.shot}-photo-te-1-today
+- tapOn:
+    id: today-check-crops
+- extendedWaitUntil:
+    visible:
+      id: crop-adjust-.*
+    timeout: 30000
+- takeScreenshot: ${output.shot}-photo-te-2-check-crops
+- tapOn:
+    id: crop-adjust-.*
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: pe-frame
+    timeout: 30000
+- tapOn:
+    id: pe-zoom
+    point: 70%,50%
+- takeScreenshot: ${output.shot}-photo-te-3-editor-crop
+- tapOn:
+    id: pe-tab-adjust
+- takeScreenshot: ${output.shot}-photo-te-4-adjust
+- tapOn:
+    id: pe-autofix
+- tapOn:
+    id: pe-tab-tag
+- takeScreenshot: ${output.shot}-photo-te-5-tag
+- tapOn:
+    id: pe-close
+- extendedWaitUntil:
+    visible:
+      id: pe-discard
+    timeout: 10000
+- takeScreenshot: ${output.shot}-photo-te-6-discard-asks
+- tapOn:
+    id: pe-discard-yes
+- waitForAnimationToEnd
+- tapOn:
+    id: tab-owner-more
+- tapOn:
+    id: more-photos
+- extendedWaitUntil:
+    visible:
+      id: photos-add
+    timeout: 30000
+- takeScreenshot: ${output.shot}-photo-te-7-photos-list
