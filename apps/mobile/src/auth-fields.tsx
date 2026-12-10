@@ -186,7 +186,7 @@ export function ChannelChoice(p: {
           <Txt
             style={[
               font(locale, p.value === c ? "semibold" : "regular"),
-              { color: p.value === c ? color["ink-hover"] : color["ink-muted"] },
+              { color: p.value === c ? color.surface : color.ink },
             ]}
           >
             {tr(c === "phone" ? "auth.mobile" : "auth.email")}
@@ -237,10 +237,10 @@ export const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: tokens.radius.control,
-    borderWidth: 1,
-    borderColor: color["line-input"],
+    backgroundColor: color["surface-subtle"],
   },
-  tabSelected: { backgroundColor: color["surface-subtle"], borderColor: color.ink },
+  // Selected: ink fill with white text (docs/design/README.md: selected ink, others surface-subtle).
+  tabSelected: { backgroundColor: color.ink },
 });
 
 /** Password (hidden). With `isNew`, a hint about length (never a blocking meter). */

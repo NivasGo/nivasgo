@@ -33,6 +33,8 @@ export default function LoginScreen() {
   const session = useSession();
   const api = useApiStatus();
   const other = locale === "en" ? "te" : "en";
+  // The API badge is for developers; people see it only when the server can't be reached.
+  const showStatus = __DEV__ || (api !== null && api.state !== "connected");
   const [mode, setMode] = useState<Mode>("tenant");
 
   const { items: queued } = useOffline();
@@ -142,7 +144,7 @@ export default function LoginScreen() {
                     {...TEXT_SCALING}
                     style={[
                       font(locale, mode === m ? "semibold" : "regular"),
-                      { color: mode === m ? color["ink-hover"] : color["ink-muted"] },
+                      { color: mode === m ? color.surface : color.ink },
                     ]}
                   >
                     {tr(m === "tenant" ? "mode.tenant" : "mode.owner")}
@@ -155,45 +157,49 @@ export default function LoginScreen() {
           </>
         )}
 
-        <View
-          testID="api-status"
-          accessibilityRole="text"
-          style={[styles.status, api?.state === "connected" ? styles.statusOk : styles.statusOff]}
-        >
+        {showStatus && (
           <View
-            style={[
-              styles.dot,
-              {
-                backgroundColor:
-                  api?.state === "connected"
-                    ? color.available
-                    : api
-                      ? color.danger
-                      : color["ink-muted"],
-              },
-            ]}
-          />
-          <Text
-            {...TEXT_SCALING}
-            style={[
-              font(locale, "medium", "small"),
-              {
-                color:
-                  api?.state === "connected"
-                    ? color["ink-hover"]
-                    : api
-                      ? color.danger
-                      : color["ink-muted"],
-              },
-            ]}
+            testID="api-status"
+            accessibilityRole="text"
+            style={[styles.status, api?.state === "connected" ? styles.statusOk : styles.statusOff]}
           >
-            {api === null
-              ? tr("api.checking")
-              : api.state === "connected"
-                ? `${tr("api.connected")} · v${api.version}`
-                : `${tr("api.unreachable")} · ${api.reason}`}
-          </Text>
-        </View>
+            <View
+              style={[
+                styles.dot,
+                {
+                  backgroundColor:
+                    api?.state === "connected"
+                      ? color.available
+                      : api
+                        ? color.danger
+                        : color["ink-muted"],
+                },
+              ]}
+            />
+            <Text
+              {...TEXT_SCALING}
+              style={[
+                font(locale, "medium", "small"),
+                {
+                  color:
+                    api?.state === "connected"
+                      ? color["ink-hover"]
+                      : api
+                        ? color.danger
+                        : color["ink-muted"],
+                },
+              ]}
+            >
+              {api === null
+                ? tr("api.checking")
+                : api.state === "connected"
+                  ? `${tr("api.connected")} · v${api.version}`
+                  : __DEV__
+                    ? `${tr("api.unreachable")} · ${api.reason}`
+                    : tr("api.unreachable")}
+            </Text>
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -219,7 +225,7 @@ const styles = StyleSheet.create({
   },
   ink: { color: color.ink },
   muted: { color: color["ink-muted"] },
-  body: { padding: 16, gap: 12 },
+  body: { padding: 20, gap: 12 },
   tabs: { flexDirection: "row", gap: 8, marginVertical: 4 },
   tab: {
     flex: 1,
@@ -227,10 +233,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: tokens.radius.control,
-    borderWidth: 1,
-    borderColor: color["line-input"],
+    backgroundColor: color["surface-subtle"],
   },
-  tabSelected: { backgroundColor: color["surface-subtle"], borderColor: color.ink },
+  tabSelected: { backgroundColor: color.ink },
   inputRow: {
     flexDirection: "row",
     alignItems: "center",

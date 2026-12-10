@@ -7,10 +7,10 @@ appId: in.nivasgo.app.preview
 - extendedWaitUntil:
     visible: Log in to NivasGo
     timeout: 30000
-- extendedWaitUntil:
-    visible: API connected.*
-    timeout: 30000
 - tapOn: ${MODE}
+# "Log in" stays enabled; with nothing typed it says what is missing.
+- tapOn: Log in
+- assertVisible: Enter your mobile number
 # The Mobile tab opens on mobile + password; these flows log in with a code (docs/adr/0022).
 - tapOn:
     id: use-code
