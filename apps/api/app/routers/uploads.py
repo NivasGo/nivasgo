@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, Header
 from pydantic import BaseModel, Field
 
 from app import photo_edits, uploads
-from app.auth import CurrentUser, current_user, load_property, require
+from app.auth import CurrentUser, audit, current_user, load_property, require
 from app.db import get_conn
 from app.errors import ApiError
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
@@ -172,6 +172,11 @@ def photo_queue(status: Literal["pending", "approved", "rejected"] = "pending", 
          "n": page.limit + 1}).fetchall()
     result = make_page(rows, page.limit, scope="photo_queue", key=lambda r: [r["created_at"].isoformat(), str(r["id"])])
     result["items"] = [photo_out(r, preview=True) for r in result["items"]]
+    if status == "pending" and result["items"]:
+        # Previews of waiting photos (and pending re-edits) are private: each moderator read is audited (ids only).
+        audit(conn, user.id, "photo.queue_view", "photo", None,
+              {"photo_ids": [str(p["id"]) for p in result["items"]],
+               "reedits": sum(1 for p in result["items"] if p["edit"] and p["edit"].pending)})
     return result
 
 

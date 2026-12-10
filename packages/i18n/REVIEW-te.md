@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3010 to review
+## UI strings (packages/i18n/src/te.ts): 3014 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -113,6 +113,10 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.idleNotice` | For security you are logged out after 30 minutes without activity. | భద్రత కోసం, 30 నిమిషాలు ఎలాంటి కార్యకలాపం లేకపోతే మీరు లాగ్ అవుట్ అవుతారు. | |
 | `admin.photoQueue` | Photos waiting for review | సమీక్ష కోసం వేచి ఉన్న ఫోటోలు | |
 | `admin.noPhotos` | No photos waiting for review. | సమీక్ష కోసం ఫోటోలు ఏవీ లేవు. | |
+| `admin.photoReedited` | Re-edited | తిరిగి సవరించబడింది | |
+| `admin.photoReeditedWhy` | The owner changed a photo that is already live. Approve replaces the live photo with the new one; reject keeps the live one. | యజమాని ఇప్పటికే ప్రచురితమైన ఫోటోను మార్చారు. ఆమోదిస్తే ప్రస్తుత ఫోటో కొత్తదానితో మారుతుంది; తిరస్కరిస్తే ప్రస్తుత ఫోటో అలాగే ఉంటుంది. | |
+| `admin.photoLiveNow` | Live now | ఇప్పుడు ప్రచురితం | |
+| `admin.photoNewVersion` | New version, waiting | కొత్త వెర్షన్, వేచి ఉంది | |
 | `approve` | Approve | ఆమోదించండి | |
 | `reject` | Reject | తిరస్కరించండి | |
 | `reject.reason` | Reason (shown to the owner) | కారణం (యజమానికి చూపబడుతుంది) | |
