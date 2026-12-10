@@ -99,3 +99,12 @@ test("result cards: freshness, price line, beds and facts", async ({ page }) => 
   // No text is cut with an ellipsis: the facts carry the detail.
   expect(await card.innerText()).not.toContain("…");
 });
+
+test("search result card: the property-name link is a 44px touch target", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto(`${WEB_URL}/search?city=hyderabad`);
+  const link = page.locator("main article h2 a").first();
+  await expect(link).toBeVisible();
+  const box = await link.boundingBox();
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+});
