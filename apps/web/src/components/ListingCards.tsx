@@ -115,7 +115,7 @@ export function PlaceCard({
         <Heading className="type-h3">
           <Link
             href={href}
-            className="text-ink no-underline after:absolute after:inset-0 hover:text-ink-hover"
+            className="inline-flex min-h-11 items-center text-ink no-underline after:absolute after:inset-0 hover:text-ink-hover"
           >
             {card.name}
           </Link>
@@ -242,7 +242,7 @@ export function ResultRow({
             <h2 className="type-h3">
               <Link
                 href={href}
-                className="text-ink no-underline after:absolute after:inset-0 hover:text-ink-hover"
+                className="inline-flex min-h-11 items-center text-ink no-underline after:absolute after:inset-0 hover:text-ink-hover"
               >
                 {card.name}
               </Link>
