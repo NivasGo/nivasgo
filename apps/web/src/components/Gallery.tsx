@@ -100,19 +100,28 @@ export function Gallery({
       <dialog
         ref={dialog}
         aria-label={dialogLabel}
-        className="m-auto max-h-[92dvh] w-[min(60rem,100vw)] max-w-none rounded-card bg-surface p-0 backdrop:bg-ink/60"
+        className="m-auto max-h-[92dvh] w-[min(60rem,100vw)] max-w-none rounded-card bg-surface p-0 backdrop:bg-ink/60 max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:rounded-none"
       >
-        <div className="sticky top-0 flex justify-end bg-surface p-2">
+        <div className="sticky top-0 z-10 flex justify-end bg-surface p-2">
           <button
             type="button"
             onClick={() => dialog.current?.close()}
             aria-label={closeLabel}
-            className="flex size-11 items-center justify-center type-h3"
+            className="flex size-11 items-center justify-center rounded-full bg-surface-subtle text-ink hover:bg-line"
           >
-            ×
+            <svg
+              viewBox="0 0 24 24"
+              className="size-6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              aria-hidden
+            >
+              <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
+            </svg>
           </button>
         </div>
-        <ul className="flex flex-col gap-3 px-3 pb-3">
+        <ul className="flex flex-col gap-3 px-3 pb-6">
           {photos.map((p) => (
             <li key={p.url}>
               {/* eslint-disable-next-line @next/next/no-img-element -- CDN WebP from the photo pipeline */}

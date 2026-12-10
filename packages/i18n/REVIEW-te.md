@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3009 to review
+## UI strings (packages/i18n/src/te.ts): 3010 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2972,6 +2972,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `pe.crop.portrait` | This photo is tall, so we picked the best 4:3 part. Move it if you like. | ఈ ఫోటో నిలువుగా ఉంది, అందుకే 4:3లో బాగా కనిపించే భాగాన్ని మేమే ఎంచుకున్నాం. కావాలంటే మార్చండి. | |
 | `pe.crop.frame` | The part of the photo that will show. Use the arrow keys to move it. | ఫోటోలో కనిపించే భాగం. కదిలించడానికి బాణం కీలు వాడండి. | |
 | `pe.preview` | How it looks in search | సెర్చ్‌లో ఇలా కనిపిస్తుంది | |
+| `pe.coverIs` | Cover photo ✓ | కవర్ ఫోటో ✓ | |
 | `pe.zoom` | Zoom | జూమ్ | |
 | `pe.rotate` | Rotate 90° | 90° తిప్పండి | |
 | `pe.straighten` | Straighten | నిటారుగా చేయండి | |

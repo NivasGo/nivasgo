@@ -69,6 +69,43 @@ export function zoomOf(work: Size, crop: Crop): { zoom: number; cx: number; cy: 
   return { zoom: clamp(big.w / crop.w, 1, 4), cx: crop.x + crop.w / 2, cy: crop.y + crop.h / 2 };
 }
 
+/**
+ * Drag the photo behind a fixed 4:3 frame `frameWidth` px wide: the photo follows the finger, so the crop centre
+ * moves the other way, by the drag as a share of the frame times the crop's size. Returns the new, clamped centre.
+ */
+export function panCentre(
+  work: Size,
+  zoom: number,
+  from: { cx: number; cy: number },
+  dx: number,
+  dy: number,
+  frameWidth: number,
+): { cx: number; cy: number } {
+  const crop = cropAt(work, zoom, from.cx, from.cy);
+  const frameHeight = frameWidth / PHOTO_RATIO;
+  const next = cropAt(
+    work,
+    zoom,
+    from.cx - (dx * crop.w) / frameWidth,
+    from.cy - (dy * crop.h) / frameHeight,
+  );
+  return { cx: next.x + next.w / 2, cy: next.y + next.h / 2 };
+}
+
+/** True while the crop is the automatic one of a tall photo: nothing turned, straightened, zoomed or moved by the owner. */
+export function isAutoTallCrop(
+  master: Size,
+  edits: { rotation: Rotation; straighten: number; zoom: number; cx: number; cy: number },
+): boolean {
+  if (master.height <= master.width || edits.rotation !== 0 || edits.straighten !== 0) return false;
+  if (Math.abs(edits.zoom - 1) > 0.005) return false;
+  const auto = fullCrop(master);
+  return (
+    Math.abs(edits.cx - (auto.x + auto.w / 2)) < 0.005 &&
+    Math.abs(edits.cy - (auto.y + auto.h / 2)) < 0.005
+  );
+}
+
 /** Is the crop exactly 4:3 in pixels of the working image (the server allows 2% either way)? */
 export function isCrop43(work: Size, crop: Crop, tolerance = 0.02): boolean {
   return Math.abs((crop.w * work.width) / (crop.h * work.height) / PHOTO_RATIO - 1) <= tolerance;

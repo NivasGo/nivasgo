@@ -11,6 +11,8 @@ import {
   cropPixelWidth,
   fullCrop,
   previewFilter,
+  isAutoTallCrop,
+  panCentre,
   previewLayout,
   roundCrop,
   workingSize,
@@ -348,13 +350,12 @@ export function PhotoEditor({
           )}
         </div>
 
-        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 sm:px-6">
-          <p className="min-w-0 flex-1 basis-60 text-small text-ink-muted">{tr("pe.saveNote")}</p>
-          <div className="flex flex-wrap items-center gap-2">
+        <footer className="flex items-center justify-end gap-2 border-t border-line px-4 py-3 sm:px-6">
+          <div className="flex w-full items-center justify-end gap-2 [&>button]:min-w-0 max-sm:[&>button:not(:first-child)]:flex-1">
             <button
               type="button"
               onClick={requestClose}
-              className="inline-flex h-11 items-center px-3 font-medium underline"
+              className="inline-flex h-11 items-center px-3 font-medium underline max-sm:hidden"
             >
               {tr("pe.cancel")}
             </button>
@@ -439,9 +440,9 @@ function EditorBody({
           {tr("pe.picked", { n: items.length })}
         </span>
       )}
-      <ul className="flex flex-wrap items-center gap-2">
+      <ul className="flex items-center gap-2 max-lg:overflow-x-auto max-lg:pb-1 lg:flex-wrap">
         {items.map((it, i) => (
-          <li key={it.key}>
+          <li key={it.key} className="shrink-0">
             <button
               type="button"
               onClick={() => onPick(i)}
@@ -514,10 +515,10 @@ function EditorBody({
   const work = workingSize(m, e.rotation, e.straighten);
   const crop = cropAt(work, e.zoom, e.cx, e.cy);
   const filter = previewFilter(e.brightness, e.contrast, e.autoFix);
-  const whole = { x: 0, y: 0, w: 1, h: 1 };
-  const sw = Math.max(0, Math.min(stageBox, 420 * (work.width / work.height)));
-  const sh = sw * (work.height / work.width);
-  const stageLayout = previewLayout(m, e.rotation, e.straighten, whole, sw);
+  // A large fixed 4:3 frame: the photo is magnified and moved behind it, so the stage shows exactly what is saved.
+  const sw = Math.max(0, Math.min(stageBox, 560));
+  const sh = sw / PHOTO_RATIO;
+  const stageLayout = previewLayout(m, e.rotation, e.straighten, crop, sw);
   const thumbLayout = previewLayout(m, e.rotation, e.straighten, crop, prevWidth);
 
   const warnings: MessageKey[] = [];
@@ -579,43 +580,17 @@ function EditorBody({
   const card = "flex flex-col gap-3 rounded-card border border-line p-4";
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-      <div className="flex min-w-0 flex-col gap-3">
-        {notices}
+    <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-4">
+      {/* On phones this block stays under the header while the controls scroll, so the crop is always in view. */}
+      <div className="flex min-w-0 flex-col gap-2 max-lg:sticky max-lg:top-0 max-lg:z-10 max-lg:-mx-4 max-lg:bg-surface max-lg:px-4 max-lg:pb-2 sm:max-lg:-mx-6 sm:max-lg:px-6 lg:col-start-1 lg:row-start-1 lg:gap-3">
         <div ref={stageRef} className="flex justify-center rounded-card bg-ink p-0">
           <div
-            className="relative overflow-hidden bg-ink"
+            className="relative touch-none overflow-hidden bg-ink"
             style={{ width: sw, height: sh }}
             data-testid="crop-stage"
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- preview from the private master */}
             <img src={m.url} alt="" draggable={false} style={imgStyle(stageLayout, filter)} />
-            {/* Dim everything outside the crop frame. */}
-            {(
-              [
-                { left: 0, top: 0, width: "100%", height: `${crop.y * 100}%` },
-                { left: 0, top: `${(crop.y + crop.h) * 100}%`, width: "100%", bottom: 0 },
-                {
-                  left: 0,
-                  top: `${crop.y * 100}%`,
-                  width: `${crop.x * 100}%`,
-                  height: `${crop.h * 100}%`,
-                },
-                {
-                  left: `${(crop.x + crop.w) * 100}%`,
-                  top: `${crop.y * 100}%`,
-                  right: 0,
-                  height: `${crop.h * 100}%`,
-                },
-              ] as CSSProperties[]
-            ).map((s, i) => (
-              <div
-                key={i}
-                className="pointer-events-none absolute bg-ink/60"
-                style={s}
-                aria-hidden
-              />
-            ))}
             <div
               role="group"
               tabIndex={0}
@@ -628,35 +603,58 @@ function EditorBody({
               onPointerMove={(ev) => {
                 const d = drag.current;
                 if (!d || !sw) return;
-                onEdits({ cx: d.cx + (ev.clientX - d.x) / sw, cy: d.cy + (ev.clientY - d.y) / sh });
+                onEdits(panCentre(work, e.zoom, d, ev.clientX - d.x, ev.clientY - d.y, sw));
               }}
               onPointerUp={() => (drag.current = null)}
               onPointerCancel={() => (drag.current = null)}
-              className="absolute cursor-move touch-none border-2 border-surface outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus"
-              style={{
-                left: `${crop.x * 100}%`,
-                top: `${crop.y * 100}%`,
-                width: `${crop.w * 100}%`,
-                height: `${crop.h * 100}%`,
-              }}
-            />
-          </div>
-        </div>
-        {strip}
-        <section className={`${card} sm:flex-row sm:items-center`} aria-label={tr("pe.preview")}>
-          <div ref={prevRef} className="w-40 shrink-0">
-            <div
-              className="relative overflow-hidden rounded-control bg-surface-subtle"
-              style={{ aspectRatio: PHOTO_RATIO }}
-              data-testid="crop-preview"
+              className="absolute inset-0 cursor-move touch-none border-2 border-surface outline-offset-[-4px] focus-visible:outline-2 focus-visible:outline-focus"
+              data-testid="crop-frame"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- preview from the private master */}
-              <img src={m.url} alt="" draggable={false} style={imgStyle(thumbLayout, filter)} />
+              {[1, 2].map((k) => (
+                <span
+                  key={`v${k}`}
+                  aria-hidden
+                  className="pointer-events-none absolute inset-y-0 w-px bg-surface/50"
+                  style={{ left: `${(k / 3) * 100}%` }}
+                />
+              ))}
+              {[1, 2].map((k) => (
+                <span
+                  key={`h${k}`}
+                  aria-hidden
+                  className="pointer-events-none absolute inset-x-0 h-px bg-surface/50"
+                  style={{ top: `${(k / 3) * 100}%` }}
+                />
+              ))}
             </div>
           </div>
-          <p className="text-small font-medium">{tr("pe.preview")} · 4:3</p>
-        </section>
+        </div>
+        <div className="flex items-start gap-3 max-lg:items-center lg:flex-col lg:items-stretch lg:gap-3">
+          <div className="min-w-0 flex-1">{strip}</div>
+          <section
+            className="flex shrink-0 flex-col gap-1 lg:flex-row lg:items-center lg:gap-3 lg:rounded-card lg:border lg:border-line lg:p-4"
+            aria-label={tr("pe.preview")}
+          >
+            <div ref={prevRef} className="w-20 shrink-0 lg:w-40">
+              <div
+                className="relative overflow-hidden rounded-control bg-surface-subtle"
+                style={{ aspectRatio: PHOTO_RATIO }}
+                data-testid="crop-preview"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element -- preview from the private master */}
+                <img src={m.url} alt="" draggable={false} style={imgStyle(thumbLayout, filter)} />
+              </div>
+            </div>
+            <p className="max-w-24 text-small font-medium leading-tight lg:max-w-none">
+              {tr("pe.preview")}
+              <span className="max-lg:hidden"> · 4:3</span>
+            </p>
+          </section>
+        </div>
+      </div>
 
+      <div className="flex min-w-0 flex-col gap-3 lg:col-start-1 lg:row-start-2">
+        {notices}
         {warnings.length > 0 && (
           <div
             role="status"
@@ -670,13 +668,13 @@ function EditorBody({
         )}
       </div>
 
-      <div className="flex min-w-0 flex-col gap-3">
+      <div className="flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <section className={card} aria-labelledby={`${uid}-crop`}>
           <h3 id={`${uid}-crop`} className="font-semibold">
             {tr("pe.crop.title")}
           </h3>
           <p className="text-small text-ink-muted">
-            {work.height > work.width ? tr("pe.crop.portrait") : tr("pe.crop.help")}
+            {isAutoTallCrop(m, e) ? tr("pe.crop.portrait") : tr("pe.crop.help")}
           </p>
           {slider("zoom", tr("pe.zoom"), e.zoom, 1, 4, 0.01, `${Math.round(e.zoom * 100)}%`, (n) =>
             onEdits({ zoom: n }),
@@ -764,15 +762,23 @@ function EditorBody({
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            aria-pressed={item.cover}
-            disabled={photo?.id === coverId}
-            onClick={onCover}
-            className={`${item.cover ? btn.primary : btn.secondary} self-start`}
-          >
-            {photo?.id === coverId || item.cover ? tr("oc.le.cover") : tr("oc.le.makeCover")}
-          </button>
+          {photo?.id === coverId ? (
+            <p
+              data-testid="cover-state"
+              className="inline-flex min-h-11 items-center self-start rounded-control bg-accent-tint px-4 font-semibold text-ink"
+            >
+              {tr("pe.coverIs")}
+            </p>
+          ) : (
+            <button
+              type="button"
+              aria-pressed={item.cover}
+              onClick={onCover}
+              className={`${item.cover ? btn.primary : btn.secondary} self-start`}
+            >
+              {item.cover ? tr("pe.coverIs") : tr("oc.le.makeCover")}
+            </button>
+          )}
         </section>
 
         {item.error && (
@@ -780,6 +786,7 @@ function EditorBody({
             {item.error}
           </p>
         )}
+        <p className="text-small text-ink-muted">{tr("pe.saveNote")}</p>
       </div>
     </div>
   );

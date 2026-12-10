@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
+  PHOTO_RATIO,
   SMALL_WIDTH,
   cropAt,
   cropPixelWidth,
   downscaledSize,
   fullCrop,
+  isAutoTallCrop,
   isCrop43,
+  panCentre,
   previewFilter,
   previewLayout,
   roundCrop,
@@ -129,5 +132,79 @@ describe("crop for the API", () => {
     const s = { width: 2400, height: 1800 };
     expect(cropPixelWidth(s, fullCrop(s))).toBe(2400);
     expect(cropPixelWidth(s, cropAt(s, 3, 0.5, 0.5))).toBeLessThan(SMALL_WIDTH);
+  });
+});
+
+describe("a fixed 4:3 frame over a zoomed photo", () => {
+  const F = 300;
+  const master = { width: 2400, height: 1800 };
+  const centre = (l: ReturnType<typeof previewLayout>) => ({
+    x: l.left + l.width / 2,
+    y: l.top + l.height / 2,
+  });
+
+  for (const rotation of [0, 90, 180, 270] as const) {
+    it(`magnifies the photo behind the frame at zoom 2, rotation ${rotation}`, () => {
+      const work = workingSize(master, rotation, 0);
+      const crop = cropAt(work, 2, 0.5, 0.5);
+      const l = previewLayout(master, rotation, 0, crop, F);
+      // The frame shows exactly the crop: one frame is crop.w of the working image wide.
+      const scale = l.width / master.width;
+      expect(F / scale).toBeCloseTo(crop.w * work.width, 6);
+      expect(F / PHOTO_RATIO / scale).toBeCloseTo(crop.h * work.height, 6);
+      // Zoom 2 shows half the full 4:3 area's width, so the photo is twice as big as at zoom 1.
+      const l1 = previewLayout(master, rotation, 0, cropAt(work, 1, 0.5, 0.5), F);
+      expect(l.width / l1.width).toBeCloseTo(2, 6);
+      // The crop centre sits in the middle of the frame.
+      expect(centre(l).x).toBeCloseTo(F / 2, 6);
+      expect(centre(l).y).toBeCloseTo(F / PHOTO_RATIO / 2, 6);
+    });
+
+    it(`a drag of dx, dy moves the photo by exactly dx, dy at zoom 2, rotation ${rotation}`, () => {
+      const work = workingSize(master, rotation, 0);
+      const from = { cx: 0.5, cy: 0.5 };
+      const to = panCentre(work, 2, from, 20, -10, F);
+      const a = previewLayout(master, rotation, 0, cropAt(work, 2, from.cx, from.cy), F);
+      const b = previewLayout(master, rotation, 0, cropAt(work, 2, to.cx, to.cy), F);
+      expect(centre(b).x - centre(a).x).toBeCloseTo(20, 6);
+      expect(centre(b).y - centre(a).y).toBeCloseTo(-10, 6);
+    });
+  }
+
+  it("keeps the frame inside the photo when dragged too far", () => {
+    const work = workingSize(master, 90, 0);
+    const to = panCentre(work, 2, { cx: 0.5, cy: 0.5 }, 5000, 5000, F);
+    const c = cropAt(work, 2, to.cx, to.cy);
+    expect(c.x).toBeGreaterThanOrEqual(0);
+    expect(c.y).toBeGreaterThanOrEqual(0);
+    expect(c.x + c.w).toBeLessThanOrEqual(1 + 1e-9);
+    expect(c.y + c.h).toBeLessThanOrEqual(1 + 1e-9);
+  });
+});
+
+describe("isAutoTallCrop", () => {
+  const tall = { width: 1200, height: 2400 };
+  const auto = fullCrop(tall);
+  const base = {
+    rotation: 0 as const,
+    straighten: 0,
+    zoom: 1,
+    cx: auto.x + auto.w / 2,
+    cy: auto.y + auto.h / 2,
+  };
+  it("is true only for the untouched automatic crop of a tall photo", () => {
+    expect(isAutoTallCrop(tall, base)).toBe(true);
+    expect(isAutoTallCrop({ width: 2400, height: 1800 }, { ...base, cx: 0.5, cy: 0.5 })).toBe(
+      false,
+    );
+    expect(isAutoTallCrop(tall, { ...base, rotation: 90 })).toBe(false);
+    expect(isAutoTallCrop(tall, { ...base, straighten: 2 })).toBe(false);
+    expect(isAutoTallCrop(tall, { ...base, zoom: 1.5 })).toBe(false);
+    expect(isAutoTallCrop(tall, { ...base, cy: base.cy + 0.1 })).toBe(false);
+  });
+  it("is false for a landscape photo the owner turned into a tall working image", () => {
+    expect(
+      isAutoTallCrop({ width: 2400, height: 1800 }, { ...base, rotation: 90, cx: 0.5, cy: 0.5 }),
+    ).toBe(false);
   });
 });
