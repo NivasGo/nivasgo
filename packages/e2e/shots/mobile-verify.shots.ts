@@ -111,7 +111,6 @@ async function shot(page: Page, name: string, opts: { full?: boolean } = {}): Pr
 async function open(
   browser: import("@playwright/test").Browser,
   w: number,
-  loc: Loc,
 ): Promise<{ page: Page; context: BrowserContext }> {
   const context = await browser.newContext({
     viewport: { width: w, height: 800 },
@@ -182,7 +181,7 @@ for (const w of WIDTHS) {
     const tag = `${loc}-${w}`;
     test(`owner ${tag}`, async ({ browser }) => {
       test.skip(!run("owner"));
-      const { page, context } = await open(browser, w, loc);
+      const { page, context } = await open(browser, w);
       await loginWithOtp(page, WEB, OWNER);
       await setLocale(context, loc);
 
@@ -274,7 +273,7 @@ for (const w of WIDTHS) {
     const tag = `${loc}-${w}`;
     test(`owner add photos ${tag}`, async ({ browser }) => {
       test.skip(!run("add"));
-      const { page, context } = await open(browser, w, loc);
+      const { page, context } = await open(browser, w);
       await loginWithOtp(page, WEB, OWNER);
       await setLocale(context, loc);
       await page.goto(`${WEB}/owner/listing`, { waitUntil: "networkidle" });
@@ -319,7 +318,7 @@ test("re-edit and admin approval", async ({ browser }) => {
   test.skip(!run("admin"));
   const w = 390;
   const loc: Loc = "en";
-  const { page, context } = await open(browser, w, loc);
+  const { page, context } = await open(browser, w);
   await loginWithOtp(page, WEB, OWNER);
   await page.goto(`${WEB}/owner/listing/check-crops`, { waitUntil: "networkidle" });
   await page
@@ -379,7 +378,7 @@ for (const w of WIDTHS) {
     const tag = `${loc}-${w}`;
     test(`tenant ${tag}`, async ({ browser }) => {
       test.skip(!run("tenant"));
-      const { page, context } = await open(browser, w, loc);
+      const { page, context } = await open(browser, w);
       await setLocale(context, loc);
       await page.goto(`${WEB}/search?city=hyderabad`, { waitUntil: "networkidle" });
       await settle(page);
@@ -416,7 +415,7 @@ test("tenant shortlist and bookings", async ({ browser }) => {
   for (const w of WIDTHS) {
     for (const loc of LOCALES) {
       const tag = `${loc}-${w}`;
-      const { page, context } = await open(browser, w, loc);
+      const { page, context } = await open(browser, w);
       await loginWithOtp(page, WEB, TENANT);
       await setLocale(context, loc);
       await page.goto(`${WEB}/search?city=hyderabad`, { waitUntil: "networkidle" });
