@@ -208,28 +208,31 @@ for (const w of WIDTHS) {
       await page.waitForTimeout(500);
       await shot(page, `owner-editor-open-${tag}`);
 
-      // Real drag on the crop box.
+      // Real drag on the fixed frame: the photo follows the finger behind it.
       const frame = dlg.getByRole("group", { name: L(loc, "pe.crop.frame") });
+      const img = stage.locator("img").first();
       const fb = (await frame.boundingBox())!;
       const sb = (await stage.boundingBox())!;
-      const before = (await frame.boundingBox())!;
+      await dlg.getByLabel(L(loc, "pe.zoom")).fill("1.6");
+      const before = (await img.boundingBox())!;
       await page.mouse.move(fb.x + fb.width / 2, fb.y + fb.height / 2);
       await page.mouse.down();
       await page.mouse.move(fb.x + fb.width / 2 + 40, fb.y + fb.height / 2 + 30, { steps: 8 });
       await page.mouse.up();
-      const after = (await frame.boundingBox())!;
+      const after = (await img.boundingBox())!;
+      const fa = (await frame.boundingBox())!;
       appendFileSync(
         AUDIT,
         JSON.stringify({
           name: `drag-${tag}`,
-          moved: [after.x - before.x, after.y - before.y],
+          photoMoved: [after.x - before.x, after.y - before.y],
+          frameMoved: [fa.x - fb.x, fa.y - fb.y],
           stage: [sb.width, sb.height],
         }) + "\n",
       );
       await shot(page, `owner-editor-dragged-${tag}`);
 
       await dlg.getByLabel(L(loc, "pe.zoom")).fill("2");
-      await stage.scrollIntoViewIfNeeded();
       await shot(page, `owner-editor-zoom-${tag}`);
       await dlg.getByRole("button", { name: L(loc, "pe.rotate") }).click();
       await page.waitForTimeout(300);
@@ -245,8 +248,11 @@ for (const w of WIDTHS) {
         .getByRole("button", { name: L(loc, "photo.label.bathroom"), exact: true })
         .scrollIntoViewIfNeeded();
       await shot(page, `owner-editor-tag-${tag}`);
-      await dlg.evaluate((el) => el.scrollTo?.(0, el.scrollHeight));
-      await page.mouse.wheel(0, 3000);
+      await dlg
+        .locator(".overflow-y-auto")
+        .first()
+        .evaluate((el) => el.scrollTo(0, el.scrollHeight));
+      await page.waitForTimeout(200);
       await shot(page, `owner-editor-bottom-${tag}`);
       // Is the Save button reachable and not hidden?
       const save = dlg.getByRole("button", {
@@ -404,6 +410,11 @@ for (const w of WIDTHS) {
       await first.click().catch(() => undefined);
       await page.waitForTimeout(600);
       await shot(page, `tenant-lightbox-${tag}`);
+      await page
+        .locator("dialog[open] ul")
+        .evaluate((el) => el.parentElement?.scrollTo(0, el.scrollHeight));
+      await page.waitForTimeout(300);
+      await shot(page, `tenant-lightbox-end-${tag}`);
       await page.keyboard.press("Escape");
       await context.close();
     });
@@ -419,8 +430,10 @@ test("tenant shortlist and bookings", async ({ browser }) => {
       await loginWithOtp(page, WEB, TENANT);
       await setLocale(context, loc);
       await page.goto(`${WEB}/search?city=hyderabad`, { waitUntil: "networkidle" });
-      const save = page.getByRole("button", { name: /shortlist|save|షార్ట్|సేవ్/i }).first();
-      if (await save.count()) await save.click().catch(() => undefined);
+      // Save one listing first, so the shortlist shows a 4:3 card. aria-label is "Add <name> to shortlist".
+      const save = page.locator('button[aria-pressed="false"][title]').first();
+      if (await save.count()) await save.click();
+      await page.waitForTimeout(800);
       await page.goto(`${WEB}/shortlist`, { waitUntil: "networkidle" });
       await settle(page);
       await shot(page, `tenant-shortlist-${tag}`);

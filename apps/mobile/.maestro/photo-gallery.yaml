@@ -45,7 +45,7 @@ env:
     id: photos-add
 - waitForAnimationToEnd
 - takeScreenshot: ${output.shot}-gallery-2-picker
-# Pick the tall photo and a 3600x2400 one.
+# Pick the tall photo and a 3600x2400 one (the picker lists the 3600x2400 first).
 - tapOn:
     point: 16%,34%
 - tapOn:
@@ -57,11 +57,22 @@ env:
     visible:
       id: pe-frame
     timeout: 90000
-- takeScreenshot: ${output.shot}-gallery-4-editor-tall
+- takeScreenshot: ${output.shot}-gallery-4-editor-first
+# A new photo is not the cover yet: Tag offers "Make cover".
+- tapOn:
+    id: pe-tab-tag
+- takeScreenshot: ${output.shot}-gallery-4b-first-tag-make-cover
+- tapOn:
+    id: pe-tab-crop
+# The "tall photo" note belongs to the automatic crop only: after the owner turns it, it goes away.
+- tapOn:
+    id: pe-rotate
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-gallery-4c-first-turned
 - tapOn:
     id: pe-thumb-1
 - waitForAnimationToEnd
-- takeScreenshot: ${output.shot}-gallery-5-editor-landscape
+- takeScreenshot: ${output.shot}-gallery-5-editor-second-tall
 - tapOn:
     id: pe-thumb-0
 - waitForAnimationToEnd

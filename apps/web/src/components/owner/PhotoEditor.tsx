@@ -351,7 +351,7 @@ export function PhotoEditor({
         </div>
 
         <footer className="flex items-center justify-end gap-2 border-t border-line px-4 py-3 sm:px-6">
-          <div className="flex w-full items-center justify-end gap-2 [&>button]:min-w-0 max-sm:[&>button:not(:first-child)]:flex-1">
+          <div className="flex w-full items-center justify-end gap-2 [&>button]:min-w-0 max-sm:[&>button]:flex-auto max-sm:[&>button]:whitespace-nowrap max-sm:[&>button]:px-2 max-sm:[&>button]:text-small">
             <button
               type="button"
               onClick={requestClose}
@@ -582,7 +582,7 @@ function EditorBody({
   return (
     <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-4">
       {/* On phones this block stays under the header while the controls scroll, so the crop is always in view. */}
-      <div className="flex min-w-0 flex-col gap-2 max-lg:sticky max-lg:top-0 max-lg:z-10 max-lg:-mx-4 max-lg:bg-surface max-lg:px-4 max-lg:pb-2 sm:max-lg:-mx-6 sm:max-lg:px-6 lg:col-start-1 lg:row-start-1 lg:gap-3">
+      <div className="flex min-w-0 flex-col gap-2 max-lg:sticky max-lg:-top-4 max-lg:z-10 max-lg:pt-4 max-lg:-mx-4 max-lg:bg-surface max-lg:px-4 max-lg:pb-2 sm:max-lg:-mx-6 sm:max-lg:px-6 lg:col-start-1 lg:row-start-1 lg:gap-3">
         <div ref={stageRef} className="flex justify-center rounded-card bg-ink p-0">
           <div
             className="relative touch-none overflow-hidden bg-ink"
@@ -632,7 +632,7 @@ function EditorBody({
         <div className="flex items-start gap-3 max-lg:items-center lg:flex-col lg:items-stretch lg:gap-3">
           <div className="min-w-0 flex-1">{strip}</div>
           <section
-            className="flex shrink-0 flex-col gap-1 lg:flex-row lg:items-center lg:gap-3 lg:rounded-card lg:border lg:border-line lg:p-4"
+            className="flex shrink-0 flex-row-reverse items-center gap-2 lg:flex-row lg:gap-3 lg:rounded-card lg:border lg:border-line lg:p-4"
             aria-label={tr("pe.preview")}
           >
             <div ref={prevRef} className="w-20 shrink-0 lg:w-40">
@@ -645,7 +645,7 @@ function EditorBody({
                 <img src={m.url} alt="" draggable={false} style={imgStyle(thumbLayout, filter)} />
               </div>
             </div>
-            <p className="max-w-24 text-small font-medium leading-tight lg:max-w-none">
+            <p className="max-w-24 text-right text-small font-medium leading-tight lg:max-w-none lg:text-left">
               {tr("pe.preview")}
               <span className="max-lg:hidden"> · 4:3</span>
             </p>
