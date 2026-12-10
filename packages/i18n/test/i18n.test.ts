@@ -288,3 +288,27 @@ describe("profitText (Income & expenses loss wording, same as Money)", () => {
     expect(profitText("en", 0, false).loss).toBe(false);
   });
 });
+
+describe("role names", () => {
+  // Every role the API can grant (app/permissions.py ROLES) is shown by its name, never its raw key.
+  const permissions = readFileSync(
+    new URL("../../../apps/api/app/permissions.py", import.meta.url),
+    "utf8",
+  );
+  const roles = [...permissions.matchAll(/^ {4}"(\w+)": Role\(/gm)].map((m) => m[1]!);
+
+  it("finds the roles in permissions.py", () => {
+    expect(roles).toEqual(expect.arrayContaining(["tenant", "owner", "warden", "staff"]));
+  });
+
+  it.each(["en", "te"] as const)("has a %s name for every role", (locale) => {
+    for (const role of roles) {
+      const dict: Record<string, string> = locale === "en" ? en : te;
+      expect(dict[`role.${role}`], `role.${role} missing in ${locale}`).toBeTruthy();
+      const text = t(locale, `role.${role}` as never);
+      expect(text, `role.${role} (${locale})`).not.toBe(`role.${role}`);
+      expect(text).not.toBe(role);
+      expect(text.length).toBeGreaterThan(0);
+    }
+  });
+});
