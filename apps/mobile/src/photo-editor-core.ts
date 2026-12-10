@@ -1,9 +1,8 @@
 import type { EditsIn, Photo } from "@nivasgo/api-client";
 import type { MessageKey } from "@nivasgo/i18n";
 import {
-  SMALL_WIDTH,
   cropAt,
-  cropPixelWidth,
+  isSmallCrop,
   downscaledSize,
   fullCrop,
   roundCrop,
@@ -158,7 +157,7 @@ export function qualityWarnings(
   serverCodes: readonly string[],
 ): MessageKey[] {
   const w: MessageKey[] = [];
-  if (cropPixelWidth(work, crop) < SMALL_WIDTH) w.push("pe.warn.small");
+  if (isSmallCrop(work, crop)) w.push("pe.warn.small");
   const lightFixed = edits.autoFix || edits.brightness >= 20;
   if (!lightFixed && serverCodes.includes("dark")) w.push("pe.warn.dark");
   if (serverCodes.includes("blurry")) w.push("pe.warn.blurry");

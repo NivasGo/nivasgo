@@ -18,6 +18,7 @@ import {
   previewLayout,
   workingSize,
   type Rotation,
+  isSmallCrop,
 } from "@nivasgo/photo-edit";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -672,6 +673,11 @@ function Panel({
           step={0.01}
           onChange={(zoom) => onEdits({ zoom })}
         />
+        {isSmallCrop(work, crop) && (
+          <Txt testID="pe-zoom-warn" size="small" tone="warn" accessibilityRole="alert">
+            {tr("pe.warn.small")}
+          </Txt>
+        )}
         <Slider
           testID="pe-straighten"
           label={tr("pe.straighten")}
