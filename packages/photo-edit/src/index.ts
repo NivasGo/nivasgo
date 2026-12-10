@@ -168,6 +168,20 @@ export function cropPixelWidth(work: Size, crop: Crop): number {
   return Math.round(crop.w * work.width);
 }
 
+/** Is the crop narrower than `SMALL_WIDTH` pixels? Recomputed from the zoom, so the warning follows the slider. */
+export function isSmallCrop(work: Size, crop: Crop): boolean {
+  return cropPixelWidth(work, crop) < SMALL_WIDTH;
+}
+
+/**
+ * The most zoom (1 = the largest crop) that still keeps the crop `SMALL_WIDTH` pixels wide; above it the photo
+ * will look soft. 1 when even the largest crop is already small.
+ */
+export function sharpZoomLimit(work: Size): number {
+  const full = cropPixelWidth(work, fullCrop(work));
+  return Math.max(1, full / SMALL_WIDTH);
+}
+
 /** Crop for the API: six decimals, rounded down so it never leaves the image (x + w <= 1). */
 export function roundCrop(crop: Crop): Crop {
   const f = (n: number) => Math.floor(n * 1e6) / 1e6;

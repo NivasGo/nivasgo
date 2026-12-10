@@ -5,10 +5,9 @@ import { errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import {
   ADJUST_MAX,
   PHOTO_RATIO,
-  SMALL_WIDTH,
   STRAIGHTEN_MAX,
   cropAt,
-  cropPixelWidth,
+  isSmallCrop,
   fullCrop,
   previewFilter,
   isAutoTallCrop,
@@ -522,7 +521,7 @@ function EditorBody({
   const thumbLayout = previewLayout(m, e.rotation, e.straighten, crop, prevWidth);
 
   const warnings: MessageKey[] = [];
-  if (cropPixelWidth(work, crop) < SMALL_WIDTH) warnings.push("pe.warn.small");
+  if (isSmallCrop(work, crop)) warnings.push("pe.warn.small");
   const codes = state?.quality ?? [];
   const lightFixed = e.autoFix || e.brightness >= 20;
   if (
@@ -678,6 +677,11 @@ function EditorBody({
           </p>
           {slider("zoom", tr("pe.zoom"), e.zoom, 1, 4, 0.01, `${Math.round(e.zoom * 100)}%`, (n) =>
             onEdits({ zoom: n }),
+          )}
+          {isSmallCrop(work, crop) && (
+            <p role="status" data-testid="pe-zoom-warn" className="text-small text-warn-text">
+              {tr("pe.warn.small")}
+            </p>
           )}
           {slider(
             "str",

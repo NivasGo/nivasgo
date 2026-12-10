@@ -8,10 +8,12 @@ import {
   fullCrop,
   isAutoTallCrop,
   isCrop43,
+  isSmallCrop,
   panCentre,
   previewFilter,
   previewLayout,
   roundCrop,
+  sharpZoomLimit,
   workingSize,
   zoomFor,
   zoomOf,
@@ -206,5 +208,35 @@ describe("isAutoTallCrop", () => {
     expect(
       isAutoTallCrop({ width: 2400, height: 1800 }, { ...base, rotation: 90, cx: 0.5, cy: 0.5 }),
     ).toBe(false);
+  });
+});
+
+describe("small-photo warning follows the zoom", () => {
+  const work = { width: 2400, height: 1800 };
+
+  it("is off at zoom 1 and on once zoom shrinks the crop below 1200 px", () => {
+    expect(isSmallCrop(work, cropAt(work, 1, 0.5, 0.5))).toBe(false);
+    expect(isSmallCrop(work, cropAt(work, 2, 0.5, 0.5))).toBe(false); // exactly 1200 px wide
+    expect(isSmallCrop(work, cropAt(work, 2.01, 0.5, 0.5))).toBe(true);
+    expect(isSmallCrop(work, cropAt(work, 4, 0.5, 0.5))).toBe(true);
+  });
+
+  it("flips exactly at sharpZoomLimit", () => {
+    const limit = sharpZoomLimit(work);
+    expect(limit).toBeCloseTo(2, 5);
+    expect(isSmallCrop(work, cropAt(work, limit - 0.01, 0.5, 0.5))).toBe(false);
+    expect(isSmallCrop(work, cropAt(work, limit + 0.01, 0.5, 0.5))).toBe(true);
+  });
+
+  it("uses the working image, so straightening and rotating move the limit", () => {
+    const straight = workingSize({ width: 2400, height: 1800 }, 0, 10);
+    expect(sharpZoomLimit(straight)).toBeLessThan(sharpZoomLimit(work));
+    expect(sharpZoomLimit(workingSize({ width: 1800, height: 2400 }, 90, 0))).toBeCloseTo(2, 5);
+  });
+
+  it("warns at every zoom when the photo is small already; the limit is never below 1", () => {
+    const small = { width: 1000, height: 750 };
+    expect(isSmallCrop(small, cropAt(small, 1, 0.5, 0.5))).toBe(true);
+    expect(sharpZoomLimit(small)).toBe(1);
   });
 });
