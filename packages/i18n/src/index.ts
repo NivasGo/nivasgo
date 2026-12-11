@@ -43,12 +43,12 @@ export function t(
     REFUND_DAYS_TEXT[locale],
   );
   if (!params) return template;
-  return template.replace(/\{(\w+)\}([ఀ-౿]?)/g, (match, name: string, next: string) => {
+  return template.replace(/\{(\w+)\}([\u0C00-\u0C7F]?)/g, (match, name: string, next: string) => {
     if (!(name in params)) return match;
     const value = String(params[name]);
     // "హైదరాబాద్" + "లో" would fuse into a conjunct ("హైదరాబాద్లో"); a zero-width non-joiner keeps the
     // virama visible ("హైదరాబాద్‌లో"), as hand-written strings do ("లాగిన్‌లో").
-    return value.endsWith("్") && next ? `${value}‌${next}` : value + next;
+    return value.endsWith("\u0C4D") && next ? `${value}\u200C${next}` : value + next;
   });
 }
 
