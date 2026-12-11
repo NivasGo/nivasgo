@@ -66,7 +66,8 @@ export default async function MyComplaintsPage() {
                         {c.description}
                       </span>
                       <span className="text-small text-ink-muted tabular-nums">
-                        {c.ref} · {t(locale, "cp.raised", { date: formatDayMonth(c.created_at) })}
+                        {c.ref} ·{" "}
+                        {t(locale, "cp.raised", { date: formatDayMonth(locale, c.created_at) })}
                       </span>
                     </Link>
                   </li>

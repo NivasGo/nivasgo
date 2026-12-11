@@ -162,7 +162,7 @@ export default async function ListingPage({ params }: P) {
       title: tr("kf.verified"),
       lines: l.verification.checked_at
         ? [
-            tr("kf.verifiedOn", { date: formatDayMonth(l.verification.checked_at) }),
+            tr("kf.verifiedOn", { date: formatDayMonth(locale, l.verification.checked_at) }),
             tr("kf.checksPassed", {
               passed: passed + (cctv ? 1 : 0) + (police ? 1 : 0),
               total: allChecks.length + 2,
@@ -176,7 +176,7 @@ export default async function ListingPage({ params }: P) {
       lines: cctv
         ? [
             tr("kf.cctvWorking", { working: cctv.cameras_working, total: cctv.cameras_total }),
-            tr("kf.verifiedOn", { date: formatDayMonth(cctv.checked_at) }),
+            tr("kf.verifiedOn", { date: formatDayMonth(locale, cctv.checked_at) }),
           ]
         : [tr("kf.noCctv")],
     },
@@ -485,7 +485,9 @@ export default async function ListingPage({ params }: P) {
                             >
                               {ok
                                 ? c.valid_until
-                                  ? tr("check.validTill2", { date: formatDayMonth(c.valid_until) })
+                                  ? tr("check.validTill2", {
+                                      date: formatDayMonth(locale, c.valid_until),
+                                    })
                                   : tr("check.noExpiry")
                                 : expired
                                   ? tr("check.renewal")
@@ -512,7 +514,7 @@ export default async function ListingPage({ params }: P) {
                             ? tr("check.cctvResult", {
                                 working: cctv.cameras_working,
                                 total: cctv.cameras_total,
-                                date: formatDayMonth(cctv.checked_at),
+                                date: formatDayMonth(locale, cctv.checked_at),
                               })
                             : tr("check.notYet")}
                         </span>
@@ -541,7 +543,9 @@ export default async function ListingPage({ params }: P) {
                   {l.verification.checked_at && (
                     <p className="flex items-center gap-2 text-small text-ink-muted">
                       <Icon name="shield" size={16} />
-                      {tr("safety.checkedBy", { date: formatDayMonth(l.verification.checked_at) })}
+                      {tr("safety.checkedBy", {
+                        date: formatDayMonth(locale, l.verification.checked_at),
+                      })}
                     </p>
                   )}
                 </div>

@@ -80,7 +80,7 @@ export default async function BookCashPage({
                   s[a].opening_as_of
                     ? t(locale, "book.openingFrom", {
                         amount: formatPaise(s[a].opening_paise),
-                        date: dayText(s[a].opening_as_of),
+                        date: dayText(locale, s[a].opening_as_of),
                       })
                     : t(locale, "book.noOpening")
                 }
@@ -125,7 +125,7 @@ export default async function BookCashPage({
                     <span className="flex min-w-0 flex-col gap-1">
                       <span className="tabular-nums">
                         {t(locale, "book.counts.line", {
-                          date: dayText(c.counted_on),
+                          date: dayText(locale, c.counted_on),
                           counted: formatPaise(c.counted_paise),
                           expected: formatPaise(c.expected_paise),
                         })}
@@ -157,7 +157,7 @@ export default async function BookCashPage({
                       {t(locale, "book.openings.line", {
                         account: account(o.account),
                         amount: formatPaise(o.amount_paise),
-                        date: dayText(o.as_of),
+                        date: dayText(locale, o.as_of),
                       })}
                     </span>
                     {o.current && (

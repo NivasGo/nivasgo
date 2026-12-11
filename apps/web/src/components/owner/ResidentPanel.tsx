@@ -126,9 +126,9 @@ export function ResidentPanel({ d, locale }: { d: ResidentDetail; locale: Locale
         <b className="text-lead">{r.full_name}</b>
         <div className="text-small text-ink-muted">
           {tr("oc.room", { label: `${r.room_label} ${r.bed_label}` })} · {tr("moveIn")}{" "}
-          {formatDayMonth(r.move_in_date)}
+          {formatDayMonth(locale, r.move_in_date)}
           {r.move_out_date &&
-            ` · ${tr("oc.set.movedOut", { date: formatDayMonth(r.move_out_date) })}`}{" "}
+            ` · ${tr("oc.set.movedOut", { date: formatDayMonth(locale, r.move_out_date) })}`}{" "}
           · <span className="tabular-nums">{r.stay_ref}</span>
         </div>
       </div>
@@ -150,10 +150,10 @@ export function ResidentPanel({ d, locale }: { d: ResidentDetail; locale: Locale
           tr("oc.res.consent"),
           r.consent_method === "otp"
             ? tr("oc.res.consentOtp", {
-                date: formatDayMonth(d.consent_at),
+                date: formatDayMonth(locale, d.consent_at),
                 version: d.consent_version,
               })
-            : tr("oc.res.consentLegacy", { date: formatDayMonth(d.consent_at) }),
+            : tr("oc.res.consentLegacy", { date: formatDayMonth(locale, d.consent_at) }),
         )}
       </dl>
       <label className="flex flex-col gap-1">
@@ -190,7 +190,8 @@ export function ResidentPanel({ d, locale }: { d: ResidentDetail; locale: Locale
             {d.id_documents.map((doc) => (
               <li key={doc.upload_id} className="flex items-center justify-between gap-2">
                 <span>
-                  {tr(`doc.${doc.doc_kind}` as MessageKey)} · {formatDayMonth(doc.created_at)}
+                  {tr(`doc.${doc.doc_kind}` as MessageKey)} ·{" "}
+                  {formatDayMonth(locale, doc.created_at)}
                 </span>
                 <a
                   href={`/owner/files/${doc.upload_id}`}

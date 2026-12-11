@@ -58,18 +58,18 @@ function weekText(locale: Locale, w: Dashboard["this_week"][number]): string {
 
 /** Where availability stands and why: confirmed, please check, "may be out of date", or out of search. */
 function availabilityText(locale: Locale, d: Dashboard): string {
-  const date = d.last_verified_at ? formatDayMonth(d.last_verified_at) : "";
+  const date = d.last_verified_at ? formatDayMonth(locale, d.last_verified_at) : "";
   if (!d.last_verified_at) return t(locale, "oc.freshness.never");
   if (!d.listed || d.freshness === "fresh") return t(locale, "oc.freshness.fresh", { date });
   if (d.freshness === "remind")
     return t(locale, "oc.freshness.remind", {
       date,
-      outOfDate: d.out_of_date_on ? formatDayMonth(d.out_of_date_on) : "",
+      outOfDate: d.out_of_date_on ? formatDayMonth(locale, d.out_of_date_on) : "",
     });
   if (d.freshness === "out_of_date")
     return t(locale, "oc.freshness.outOfDate", {
       date,
-      hides: d.hides_on ? formatDayMonth(d.hides_on) : "",
+      hides: d.hides_on ? formatDayMonth(locale, d.hides_on) : "",
     });
   return t(locale, "oc.freshness.hidden", { date });
 }
@@ -107,7 +107,7 @@ export default async function OwnerDashboard() {
         title={greeting(locale, name)}
         sub={
           <>
-            <span className="whitespace-nowrap">{formatDate(now)}</span>
+            <span className="whitespace-nowrap">{formatDate(locale, now)}</span>
             {/* Each part stays whole; a line may break only between them (spaces outside the spans). */}
             {/* Phones: the property's name is already in the header line, so it isn't repeated here and the
                 Safe Stay badge stays on the date's line instead of starting a stray "· Safe Stay badge" line. */}
@@ -172,7 +172,7 @@ export default async function OwnerDashboard() {
                       <span className="text-ink-muted">
                         {w.date === new Date().toISOString().slice(0, 10)
                           ? t(locale, "oc.today")
-                          : formatDayMonth(w.date)}
+                          : formatDayMonth(locale, w.date)}
                       </span>
                     </li>
                   ))}
@@ -362,7 +362,7 @@ function TodayFigures({ locale, day }: { locale: Locale; day: OwnerToday }) {
                 <span className="block tabular-nums">
                   {money.last_count
                     ? `${t(locale, "book.lastCount", {
-                        date: dayText(money.last_count.counted_on),
+                        date: dayText(locale, money.last_count.counted_on),
                         amount: formatPaise(money.last_count.counted_paise),
                       })} · ${differenceText(locale, money.last_count.difference_paise)}`
                     : t(locale, "book.noCount")}

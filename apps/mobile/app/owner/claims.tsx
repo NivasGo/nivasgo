@@ -235,8 +235,8 @@ export default function Claims() {
               </Txt>
               {all && <Txt size="small">{c.property}</Txt>}
               <Txt size="small" tone="muted">
-                {tr("claims.by", { name: c.submitted_by ?? "", date: dayText(c.spent_on) })} ·{" "}
-                {c.ref}
+                {tr("claims.by", { name: c.submitted_by ?? "", date: dayText(locale, c.spent_on) })}{" "}
+                · {c.ref}
               </Txt>
               <Txt
                 size="small"

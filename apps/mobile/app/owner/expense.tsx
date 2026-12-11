@@ -188,7 +188,7 @@ export default function SubmitExpense() {
             <View style={{ flex: 1 }}>
               <Txt weight="semibold">{categoryText(locale, c.category_key, c.category_name)}</Txt>
               <Txt size="small" tone="muted">
-                {[dayText(c.spent_on), c.vendor, c.ref].filter(Boolean).join(" · ")}
+                {[dayText(locale, c.spent_on), c.vendor, c.ref].filter(Boolean).join(" · ")}
               </Txt>
             </View>
             <Txt weight="semibold">{formatPaise(c.amount_paise)}</Txt>

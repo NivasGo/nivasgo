@@ -11,6 +11,7 @@ import {
 import {
   errorMessage,
   formatDate,
+  type Locale,
   formatDayMonth,
   formatPaise,
   formatTime,
@@ -28,7 +29,8 @@ import { Button, StateView, Txt, styles as ui } from "@/ui";
 
 type Item = ({ kind: "visit" } & TenantVisit) | ({ kind: "booking" } & TenantBooking);
 const OPEN = ["requested", "confirmed", "new_time_proposed", "accepted"];
-const when = (iso: string) => `${formatDate(new Date(iso))}, ${formatTime(new Date(iso))}`;
+const when = (locale: Locale, iso: string) =>
+  `${formatDate(locale, new Date(iso))}, ${formatTime(new Date(iso))}`;
 
 const STATUS: Record<string, MessageKey> = {
   "visit:requested": "visit.requested",
@@ -99,12 +101,12 @@ export default function Bookings() {
     const line =
       item.kind === "visit"
         ? item.status === "new_time_proposed" && item.proposed_slot_at
-          ? tr("visit.ownerSuggests", { when: when(item.proposed_slot_at) })
+          ? tr("visit.ownerSuggests", { when: when(locale, item.proposed_slot_at) })
           : tr("visit.when", {
-              when: when(item.slot_at),
+              when: when(locale, item.slot_at),
               mode: tr(item.mode === "video" ? "visit.video" : "visit.inPerson"),
             })
-        : `${item.bed ? `${item.bed.room_label} ${item.bed.bed_label} · ` : ""}${tr("moveIn")} ${formatDayMonth(item.move_in_date)}`;
+        : `${item.bed ? `${item.bed.room_label} ${item.bed.bed_label} · ` : ""}${tr("moveIn")} ${formatDayMonth(locale, item.move_in_date)}`;
     const reason = item.decline_reason ?? item.cancel_reason;
     return (
       <View style={[ui.card, s.card]}>
@@ -131,7 +133,7 @@ export default function Bookings() {
           <View style={s.warn}>
             <Txt weight="semibold" tone="warn">
               {tr("step.pay", { amount: formatPaise(item.booking_amount_paise) })} ·{" "}
-              {tr("step.payBy", { when: when(item.hold_expires_at) })}
+              {tr("step.payBy", { when: when(locale, item.hold_expires_at) })}
             </Txt>
             <Txt size="small" tone="warn">
               {tr("bookings.payOwner", { amount: formatPaise(item.booking_amount_paise) })}

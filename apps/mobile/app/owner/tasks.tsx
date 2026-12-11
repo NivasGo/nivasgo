@@ -74,7 +74,9 @@ export default function OwnerTasks() {
     if (r?.data) {
       const next = r.data.next_task?.due_on;
       setMsg(
-        next ? tr("tasks.saved.doneNext", { date: formatDayMonth(next) }) : tr("tasks.saved.done"),
+        next
+          ? tr("tasks.saved.doneNext", { date: formatDayMonth(locale, next) })
+          : tr("tasks.saved.done"),
       );
       load();
     } else setMsg(errorMessage(locale, codeOf(r?.error)));
@@ -140,8 +142,11 @@ export default function OwnerTasks() {
         const who =
           !open && task.done_at
             ? task.done_by_name
-              ? tr("tasks.doneBy", { name: task.done_by_name, date: formatDayMonth(task.done_at) })
-              : tr("tasks.closedByNivasGo", { date: formatDayMonth(task.done_at) })
+              ? tr("tasks.doneBy", {
+                  name: task.done_by_name,
+                  date: formatDayMonth(locale, task.done_at),
+                })
+              : tr("tasks.closedByNivasGo", { date: formatDayMonth(locale, task.done_at) })
             : task.assignee
               ? tr("tasks.assignedTo", {
                   name: task.assignee.name ?? tr(`role.${task.assignee.role}`),
@@ -149,10 +154,10 @@ export default function OwnerTasks() {
                 })
               : tr("tasks.unassigned");
         const due = task.overdue
-          ? `${tr("tasks.overdue")} · ${tr("tasks.dueOn", { date: formatDayMonth(task.due_on) })}`
+          ? `${tr("tasks.overdue")} · ${tr("tasks.dueOn", { date: formatDayMonth(locale, task.due_on) })}`
           : task.due_on === today
             ? tr("tasks.dueToday")
-            : tr("tasks.dueOn", { date: formatDayMonth(task.due_on) });
+            : tr("tasks.dueOn", { date: formatDayMonth(locale, task.due_on) });
         return (
           <View key={task.id} style={s.panel}>
             <Txt weight="semibold">{taskTitle(locale, task)}</Txt>

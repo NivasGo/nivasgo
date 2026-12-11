@@ -10,6 +10,7 @@ import {
   badgeReasonText,
   errorMessage,
   formatDayMonth,
+  type Locale,
   formatPaise,
   type MessageKey,
 } from "@nivasgo/i18n";
@@ -35,21 +36,22 @@ function greeting(): "morning" | "afternoon" | "evening" {
 
 /** Where availability stands and why (the same steps as the web dashboard). */
 function availabilityText(
+  locale: Locale,
   tr: (k: MessageKey, v?: Record<string, string | number>) => string,
   d: Dashboard,
 ) {
   if (!d.last_verified_at) return tr("oc.freshness.never");
-  const date = formatDayMonth(d.last_verified_at);
+  const date = formatDayMonth(locale, d.last_verified_at);
   if (!d.listed || d.freshness === "fresh") return tr("oc.freshness.fresh", { date });
   if (d.freshness === "remind")
     return tr("oc.freshness.remind", {
       date,
-      outOfDate: d.out_of_date_on ? formatDayMonth(d.out_of_date_on) : "",
+      outOfDate: d.out_of_date_on ? formatDayMonth(locale, d.out_of_date_on) : "",
     });
   if (d.freshness === "out_of_date")
     return tr("oc.freshness.outOfDate", {
       date,
-      hides: d.hides_on ? formatDayMonth(d.hides_on) : "",
+      hides: d.hides_on ? formatDayMonth(locale, d.hides_on) : "",
     });
   return tr("oc.freshness.hidden", { date });
 }
@@ -204,13 +206,13 @@ export default function OwnerToday() {
             <NeedsYouNow
               needs={day.needs_you_now}
               propertyId={property.id}
-              freshness={availabilityText(tr, d)}
+              freshness={availabilityText(locale, tr, d)}
               onConfirmBeds={() => void confirm()}
               onChanged={load}
             />
           )}
           {msg && <Note>{msg}</Note>}
-          {day && <TodayFigures day={day} tr={tr} />}
+          {day && <TodayFigures day={day} tr={tr} locale={locale} />}
           {!d.verified && (
             <View style={s.panel}>
               <Txt weight="semibold" tone="warn">
@@ -241,7 +243,7 @@ export default function OwnerToday() {
             {d.this_week.length === 0 && <Txt tone="muted">{tr("oc.nothingThisWeek")}</Txt>}
             {d.this_week.map((w, i) => (
               <Txt key={`${w.kind}-${i}`} size="small">
-                {formatDayMonth(w.date)} ·{" "}
+                {formatDayMonth(locale, w.date)} ·{" "}
                 {w.kind === "cctv_due"
                   ? tr("oc.week.cctv_due")
                   : w.kind === "document_expiring"
@@ -329,7 +331,7 @@ function BigAction({
 }
 
 /** GET /v1/owner/today: a part the caller may not see is not sent and not shown. */
-function TodayFigures({ day, tr }: { day: Today; tr: Tr }) {
+function TodayFigures({ day, tr, locale }: { day: Today; tr: Tr; locale: Locale }) {
   const { money, rent, beds, claims } = day;
   const diff = (p: number) =>
     p === 0
@@ -375,7 +377,7 @@ function TodayFigures({ day, tr }: { day: Today; tr: Tr }) {
             detail={`${tr("today.cashExpected")}\n${
               money.last_count
                 ? `${tr("book.lastCount", {
-                    date: formatDayMonth(money.last_count.counted_on),
+                    date: formatDayMonth(locale, money.last_count.counted_on),
                     amount: formatPaise(money.last_count.counted_paise),
                   })} · ${diff(money.last_count.difference_paise)}`
                 : tr("book.noCount")

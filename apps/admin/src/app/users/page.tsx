@@ -91,7 +91,7 @@ export default async function UsersPage({
               <Card>
                 <p className="font-semibold">
                   {t(locale, `admin.usr.kind.${r.kind}` as MessageKey)} ·{" "}
-                  {t(locale, "admin.usr.due", { date: formatDayMonth(r.due_by) })}
+                  {t(locale, "admin.usr.due", { date: formatDayMonth(locale, r.due_by) })}
                   {r.status === "requested" && new Date(r.due_by) < new Date() && (
                     <span className="ml-2 text-danger">{t(locale, "admin.usr.overdue")}</span>
                   )}

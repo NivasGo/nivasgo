@@ -8,7 +8,7 @@ import {
   monthGrid,
   monthStart,
   monthTitle,
-  WEEKDAYS,
+  weekdayNames,
 } from "@/date-core";
 import { Icon } from "@/Icon";
 import { useLocale } from "@/locale";
@@ -38,7 +38,7 @@ export function DatePicker({
   quick: readonly (readonly [MessageKey, number])[];
   testID?: string;
 }) {
-  const { tr } = useLocale();
+  const { tr, locale } = useLocale();
   const today = istToday();
   const [open, setOpen] = useState(false);
   const [month, setMonth] = useState(monthStart(value));
@@ -50,7 +50,7 @@ export function DatePicker({
         {label}
       </Txt>
       <Txt weight="semibold" testID={testID ? `${testID}-value` : undefined}>
-        {dateText(value)}
+        {dateText(locale, value)}
       </Txt>
       <View style={s.rowWrap}>
         {quick.map(([key, days]) => {
@@ -92,7 +92,7 @@ export function DatePicker({
               </View>
             </Pressable>
             <Txt weight="semibold" style={{ flex: 1, textAlign: "center" }}>
-              {monthTitle(month)}
+              {monthTitle(locale, month)}
             </Txt>
             <Pressable
               accessibilityRole="button"
@@ -105,7 +105,7 @@ export function DatePicker({
             </Pressable>
           </View>
           <View style={styles.week}>
-            {WEEKDAYS.map((w) => (
+            {weekdayNames(locale).map((w) => (
               <Txt key={w} size="label" tone="muted" style={styles.weekday}>
                 {w}
               </Txt>
@@ -121,7 +121,7 @@ export function DatePicker({
                   <Pressable
                     key={day}
                     accessibilityRole="button"
-                    accessibilityLabel={dateText(day)}
+                    accessibilityLabel={dateText(locale, day)}
                     accessibilityState={{ selected: on, disabled: off }}
                     disabled={off}
                     onPress={() => onChange(day)}

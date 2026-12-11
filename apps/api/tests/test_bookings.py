@@ -286,8 +286,44 @@ def test_any_signed_in_account_reads_only_its_own_bookings_and_visits(client, db
         assert client.get(path, headers=world["staff"]["h"]).json()["items"] == []
         assert len(client.get(path, headers=t["h"]).json()["items"]) == 1  # the tenant still sees theirs
         assert client.get(path).status_code == 401
-    # Making requests stays tenant-only.
-    assert client.post("/v1/bookings", headers=owner, json=booking_body(pg)).status_code == 403
+    # Requesting to book at its own property is refused, with the reason (test below covers the rest).
+    r = client.post("/v1/bookings", headers=owner, json=booking_body(pg))
+    assert r.status_code == 403 and r.json()["code"] == "own_property_booking"
+
+
+def test_any_account_may_request_to_book_except_at_its_own_property(client, db, world, pg):
+    """Srini, 2026-12-11: any signed-in account may request to book, except at a property of an operator where it
+    holds an owner, warden or staff grant; that refusal says why. The tenant flow is unchanged."""
+    # Owner, warden and staff of the PG's operator: refused with the reason, nothing written.
+    for who in ("owner", "warden", "staff"):
+        r = client.post("/v1/bookings", headers=world[who]["h"], json=booking_body(pg))
+        assert r.status_code == 403, (who, r.text)
+        assert r.json()["code"] == "own_property_booking", who
+    assert db.execute("SELECT count(*) FROM bookings").fetchone()[0] == 0
+
+    # An owner of another operator (no tenant grant) books here like anyone else, and manages its own request.
+    other = world["other_owner"]["h"]
+    r = client.post("/v1/bookings", headers=other, json=booking_body(pg))
+    assert r.status_code == 201, r.text
+    b = r.json()
+    assert client.get("/v1/me/open-requests", headers=other).json()["open"] == 1
+    assert [x["id"] for x in client.get("/v1/me/bookings", headers=other).json()["items"]] == [b["id"]]
+    # Someone else's booking stays invisible: the tenant can't cancel or pay it (404, not 403).
+    t = pg["tenant"]
+    assert client.post(f"/v1/bookings/{b['id']}/cancel", headers=t["h"], json={"reason": "Not mine"}).status_code == 404
+    assert client.post(f"/v1/bookings/{b['id']}/pay", headers=t["h"]).status_code in (404, 409)
+    r = client.post(f"/v1/bookings/{b['id']}/cancel", headers=other, json={"reason": "Found another place"})
+    assert r.status_code == 200 and r.json()["status"] == "cancelled", r.text
+
+    # A revoked grant no longer counts as "own property".
+    db.execute("UPDATE role_grants SET revoked_at = now(), revoked_by = user_id, revoke_reason = 'left' "
+               "WHERE user_id = (SELECT id FROM users WHERE phone = %s) AND role = 'staff'",
+               (world["staff"]["phone"],))
+    assert client.post("/v1/bookings", headers=world["staff"]["h"], json=booking_body(pg)).status_code == 201
+
+    # The tenant is unchanged; no token is still 401.
+    assert client.post("/v1/bookings", headers=t["h"], json=booking_body(pg)).status_code == 201
+    assert client.post("/v1/bookings", json=booking_body(pg)).status_code == 401
 
 
 # --- WhatsApp quick replies -------------------------------------------------------------------------

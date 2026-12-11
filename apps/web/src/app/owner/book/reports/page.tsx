@@ -86,7 +86,7 @@ export default async function BookReportsPage({
       ) : (
         <>
           <p className="text-small text-ink-muted">
-            {dayText(r.start)} – {dayText(r.end)} · {t(locale, "book.reports.help")}
+            {dayText(locale, r.start)} – {dayText(locale, r.end)} · {t(locale, "book.reports.help")}
           </p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <Kpi

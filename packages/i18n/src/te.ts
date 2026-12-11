@@ -3197,6 +3197,8 @@ export const te: Record<MessageKey, string> = {
     "ఈ లిస్టింగ్‌లో {max} ఫోటోలు ఉన్నాయి, ఇదే గరిష్ఠం. ఇంకొకటి జోడించడానికి వెబ్ కన్సోల్‌లోని “లిస్టింగ్ & ఫోటోలు”లో ఒకదాన్ని తీసివేయండి.",
   "pe.app.preparing": "మీ ఫోటోలను సిద్ధం చేస్తున్నాం…",
   "error.photo_not_editable": "ఈ ఫోటోను ఇప్పుడే సరిచేయలేం.",
+  "error.photo_limit_reached": "ఈ లిస్టింగ్‌లో ఇప్పటికే 20 ఫోటోలు ఉన్నాయి, ఇదే గరిష్ఠం. మరొకటి జోడించాలంటే ఒకదాన్ని తీసివేయండి.",
+  "error.own_property_booking": "మీ సొంత ప్రాపర్టీలో మీరు బుక్ చేయలేరు.",
 };
 
 /** Telugu strings taken verbatim from a reviewed source (docs/design/README.md wording table). */

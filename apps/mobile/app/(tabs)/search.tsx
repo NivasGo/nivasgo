@@ -162,7 +162,7 @@ export default function Search() {
   const budget = currentBudget(query);
   const sharing = query.sharing ?? [];
   const roomCount = sharing.length + (query.ac ? 1 : 0) + (query.attached_bath ? 1 : 0);
-  const dayLabel = (d: string) => formatDate(new Date(`${d}T12:00:00+05:30`));
+  const dayLabel = (d: string) => formatDate(locale, new Date(`${d}T12:00:00+05:30`));
   const anchored = !!(query.locality || query.landmark) || hasDistanceFrom(query);
   const sorts = SORTS.filter((x) => x !== "distance" || anchored);
   const more = moreFilterCount(query);

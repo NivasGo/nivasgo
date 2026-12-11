@@ -120,7 +120,7 @@ export default function CashCountScreen() {
             <View key={c.id} style={{ paddingVertical: 4 }}>
               <Txt>
                 {tr("book.counts.line", {
-                  date: dayText(c.counted_on),
+                  date: dayText(locale, c.counted_on),
                   counted: formatPaise(c.counted_paise),
                   expected: formatPaise(c.expected_paise),
                 })}

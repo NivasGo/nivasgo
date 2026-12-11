@@ -176,9 +176,9 @@ function Item({
       const kind = item.request_kind ?? "booking";
       const when =
         kind === "visit" && item.slot_at
-          ? `${formatDate(new Date(item.slot_at))}, ${formatTime(new Date(item.slot_at))}`
+          ? `${formatDate(locale, new Date(item.slot_at))}, ${formatTime(new Date(item.slot_at))}`
           : item.move_in_date
-            ? tr("nyn.moveIn", { date: formatDayMonth(item.move_in_date) })
+            ? tr("nyn.moveIn", { date: formatDayMonth(locale, item.move_in_date) })
             : "";
       return (
         <Row
@@ -236,7 +236,7 @@ function Item({
           detail={tr("nyn.unpaidDetail", {
             amount: formatPaise(item.amount_paise ?? 0),
             room: item.room ?? "",
-            date: item.unpaid_since ? formatDayMonth(item.unpaid_since) : "",
+            date: item.unpaid_since ? formatDayMonth(locale, item.unpaid_since) : "",
           })}
         >
           {item.actions.includes("record_rent") && (

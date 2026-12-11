@@ -52,7 +52,7 @@ export default async function SupportPage({
                     <b className="tabular-nums">{tk.ref}</b>
                     <span className="text-small text-ink-muted">
                       {t(locale, `contact.topic.${tk.topic}` as MessageKey)} ·{" "}
-                      {formatDayMonth(tk.created_at)}
+                      {formatDayMonth(locale, tk.created_at)}
                     </span>
                   </div>
                   <p className="text-small">

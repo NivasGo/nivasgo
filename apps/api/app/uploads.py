@@ -133,6 +133,8 @@ def create_upload(conn: psycopg.Connection, user: CurrentUser, *, purpose: str, 
         property_id, resident_id, operator_id = home["property_id"], None, home["operator_id"]
     else:
         operator_id = _target_operator(conn, user, rule, property_id, resident_id)
+    if purpose == "listing_photo":
+        _check_photo_room(conn, property_id)
 
     key = storage.raw_upload_key()
     row = conn.execute(
@@ -144,6 +146,17 @@ def create_upload(conn: psycopg.Connection, user: CurrentUser, *, purpose: str, 
     return {"upload_id": row["id"], "method": "PUT", "url": storage.presign_put(key, content_type, size_bytes),
             "headers": {"Content-Type": content_type, "Content-Length": str(size_bytes)},
             "expires_at": expires_at, "max_bytes": rule.max_bytes}
+
+
+LISTING_PHOTO_LIMIT = 20  # per property; the database refuses the 21st (migration 065_listing_photo_limit)
+
+
+def _check_photo_room(conn: psycopg.Connection, property_id: UUID | None) -> None:
+    """A listing photo needs a free place among the property's 20 (any status: the owner removes rejected ones)."""
+    n = conn.execute("SELECT count(*) AS n FROM photos WHERE property_id = %s AND purpose = 'listing_photo'",
+                     (property_id,)).fetchone()["n"]
+    if n >= LISTING_PHOTO_LIMIT:
+        raise ApiError(409, "photo_limit_reached")
 
 
 def _reject_upload(conn, upload: dict, code: str) -> None:
@@ -199,6 +212,14 @@ def _process_photo(conn, upload: dict, purpose: str, label: str | None, is_demo:
     """Listing photos: a private master plus the 4:3 renders of the smart crop (app/photos.py). Review photos keep
     their own shape (no master: nothing for the author to edit). The raw upload, with its metadata, is deleted."""
     listing = purpose == "listing_photo"
+    if listing:
+        try:
+            _check_photo_room(conn, upload["property_id"])
+        except ApiError:
+            storage.delete(upload["object_key"])
+            conn.execute("UPDATE uploads SET status = 'rejected' WHERE id = %s", (upload["id"],))
+            conn.commit()  # keep the rejection; the request then fails
+            raise
     try:
         raw = storage.get_bytes(upload["object_key"])
         processed = make_master(raw) if listing else process_image(raw)
@@ -222,6 +243,18 @@ def _process_photo(conn, upload: dict, purpose: str, label: str | None, is_demo:
             storage.put_bytes(variant_key(key, name), copy.data, copy.content_type)
         shown = processed
     storage.delete(upload["object_key"])  # the raw original (with its metadata) is gone
+    try:
+        return _insert_photo(conn, upload, photo_id, purpose, key, label, is_demo, shown, master)
+    except psycopg.errors.CheckViolation as e:  # another upload took the 20th place meanwhile (migration 065)
+        if e.diag.constraint_name != "listing_photo_limit":
+            raise
+        photo_edits.delete_files([(k, None) for k in (key, variant_key(key, "card"), variant_key(key, "thumb"),
+                                                      master.get("master_key")) if k])
+        raise ApiError(409, "photo_limit_reached") from e
+
+
+def _insert_photo(conn, upload: dict, photo_id: UUID, purpose: str, key: str, label: str | None, is_demo: bool,
+                  shown, master: dict) -> dict:
     return conn.execute(
         """INSERT INTO photos (id, property_id, purpose, upload_id, storage_key, label, width, height, is_demo,
                                uploaded_by, crop_x, crop_y, crop_w, crop_h, master_key, master_width, master_height,

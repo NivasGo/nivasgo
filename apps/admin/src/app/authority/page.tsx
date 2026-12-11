@@ -139,7 +139,7 @@ function Row({ p, locale }: { p: AuthorityProperty; locale: Locale }) {
   const fire = docText(locale, p.fire_noc);
   const cctvOk = !p.cctv.overdue && p.cctv.cameras_working === p.cctv.cameras_total;
   const cctv = p.cctv.checked_at
-    ? `${p.cctv.cameras_working}/${p.cctv.cameras_total} · ${formatDate(new Date(p.cctv.checked_at))}`
+    ? `${p.cctv.cameras_working}/${p.cctv.cameras_total} · ${formatDate(locale, new Date(p.cctv.checked_at))}`
     : t(locale, "authp.cctvNever");
   const tone = (ok: boolean) => (ok ? "text-available" : "text-danger");
   return (

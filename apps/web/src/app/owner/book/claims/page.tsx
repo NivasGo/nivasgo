@@ -165,7 +165,7 @@ export default async function BookClaimsPage({
                       <span className="break-words text-small text-ink-muted">
                         {t(locale, "claims.by", {
                           name: c.submitted_by ?? "",
-                          date: dayText(c.spent_on),
+                          date: dayText(locale, c.spent_on),
                         })}{" "}
                         · {c.ref}
                         {c.status === "approved" &&

@@ -107,12 +107,12 @@ function TaskRow({
             <span className="tabular-nums">
               {task.due_on === today
                 ? t(locale, "tasks.dueToday")
-                : t(locale, "tasks.dueOn", { date: formatDayMonth(task.due_on) })}
+                : t(locale, "tasks.dueOn", { date: formatDayMonth(locale, task.due_on) })}
             </span>
           )}
           {open && task.overdue && (
             <span className="tabular-nums">
-              {t(locale, "tasks.dueOn", { date: formatDayMonth(task.due_on) })}
+              {t(locale, "tasks.dueOn", { date: formatDayMonth(locale, task.due_on) })}
             </span>
           )}
           {task.source === "system" && (
@@ -128,9 +128,9 @@ function TaskRow({
             ? task.done_by_name
               ? t(locale, "tasks.doneBy", {
                   name: task.done_by_name,
-                  date: formatDayMonth(task.done_at),
+                  date: formatDayMonth(locale, task.done_at),
                 })
-              : t(locale, "tasks.closedByNivasGo", { date: formatDayMonth(task.done_at) })
+              : t(locale, "tasks.closedByNivasGo", { date: formatDayMonth(locale, task.done_at) })
             : task.assignee
               ? personText(locale, task.assignee)
               : t(locale, "tasks.unassigned")}
@@ -254,7 +254,7 @@ export default async function TasksPage({
       {saved && (
         <Alert tone="ok">
           {saved === "doneNext" && next
-            ? t(locale, "tasks.saved.doneNext", { date: formatDayMonth(next) })
+            ? t(locale, "tasks.saved.doneNext", { date: formatDayMonth(locale, next) })
             : t(locale, `tasks.saved.${saved}` as MessageKey)}
         </Alert>
       )}

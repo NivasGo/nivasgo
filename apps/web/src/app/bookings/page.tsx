@@ -38,7 +38,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 type Item = ({ kind: "visit" } & TenantVisit) | ({ kind: "booking" } & TenantBooking);
 
-const when = (iso: string) => `${formatDate(new Date(iso))}, ${formatTime(new Date(iso))}`;
+const when = (locale: Locale, iso: string) =>
+  `${formatDate(locale, new Date(iso))}, ${formatTime(new Date(iso))}`;
 const OPEN = ["requested", "confirmed", "new_time_proposed", "accepted"];
 
 function statusLabel(locale: Locale, item: Item): string {
@@ -73,13 +74,13 @@ function statusLabel(locale: Locale, item: Item): string {
 function summary(locale: Locale, item: Item): string {
   if (item.kind === "visit") {
     if (item.status === "new_time_proposed" && item.proposed_slot_at)
-      return t(locale, "visit.ownerSuggests", { when: when(item.proposed_slot_at) });
+      return t(locale, "visit.ownerSuggests", { when: when(locale, item.proposed_slot_at) });
     return t(locale, "visit.when", {
-      when: when(item.slot_at),
+      when: when(locale, item.slot_at),
       mode: t(locale, item.mode === "video" ? "visit.video" : "visit.inPerson"),
     });
   }
-  return `${roomTypeText(locale, item)} · ${t(locale, "moveIn")} ${formatDayMonth(item.move_in_date)}`;
+  return `${roomTypeText(locale, item)} · ${t(locale, "moveIn")} ${formatDayMonth(locale, item.move_in_date)}`;
 }
 
 function Outcome({ locale, item }: { locale: Locale; item: Item }) {
@@ -100,7 +101,7 @@ function Outcome({ locale, item }: { locale: Locale; item: Item }) {
   if (item.status === "requested")
     return (
       <p className="text-ink-muted">
-        {t(locale, "request.replyBy", { when: when(item.respond_by) })}
+        {t(locale, "request.replyBy", { when: when(locale, item.respond_by) })}
       </p>
     );
   return null;
@@ -173,14 +174,14 @@ function BookingSteps({ locale, b }: { locale: Locale; b: TenantBooking }) {
         b.status === "accepted" && b.hold_expires_at ? (
           <span className="text-warn-text">
             {" "}
-            · {t(locale, "step.payBy", { when: when(b.hold_expires_at) })}
+            · {t(locale, "step.payBy", { when: when(locale, b.hold_expires_at) })}
           </span>
         ) : null,
     },
     {
       done: b.status === "moved_in",
       current: b.status === "confirmed",
-      text: t(locale, "step.moveIn", { date: formatDayMonth(b.move_in_date) }),
+      text: t(locale, "step.moveIn", { date: formatDayMonth(locale, b.move_in_date) }),
     },
   ];
   return (
@@ -201,7 +202,7 @@ function BookingSteps({ locale, b }: { locale: Locale; b: TenantBooking }) {
           </span>
           <span>
             <b className={s.current ? "font-semibold" : "font-medium"}>{s.text}</b>
-            {s.at && <span className="text-ink-muted"> · {when(s.at)}</span>}
+            {s.at && <span className="text-ink-muted"> · {when(locale, s.at)}</span>}
             {s.extra}
           </span>
         </li>
@@ -222,7 +223,7 @@ function Disputes({ locale, item, disputes }: { locale: Locale; item: Item; disp
               kind: t(locale, `dispute.kind.${d.kind}` as MessageKey),
             })}
           </b>{" "}
-          · {formatDayMonth(d.created_at)}
+          · {formatDayMonth(locale, d.created_at)}
           <span className="block">
             {d.resolution
               ? t(locale, "dispute.answer", { answer: d.resolution })
@@ -329,7 +330,7 @@ function Detail({ locale, item, disputes }: { locale: Locale; item: Item; disput
       {item.kind === "visit" && item.status === "new_time_proposed" && (
         <div className="flex flex-col gap-2">
           <span className="text-ink-muted">
-            {t(locale, "visit.youAsked", { when: when(item.slot_at) })}
+            {t(locale, "visit.youAsked", { when: when(locale, item.slot_at) })}
           </span>
           <div className="flex flex-wrap gap-2">
             <AcceptTimeButton id={item.id} locale={locale} />
@@ -394,13 +395,13 @@ function SentSummary({
             hours: holdHours,
           }),
           t(locale, "sent.book.step3", {
-            date: formatDate(new Date(`${item.move_in_date}T12:00:00+05:30`)),
+            date: formatDate(locale, new Date(`${item.move_in_date}T12:00:00+05:30`)),
           }),
         ]
       : [
           t(locale, "sent.visit.step1"),
           t(locale, "sent.visit.step2"),
-          t(locale, "sent.visit.step3", { when: when(item.slot_at) }),
+          t(locale, "sent.visit.step3", { when: when(locale, item.slot_at) }),
         ];
   const row = (label: string, value: string) => (
     <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-4">
@@ -430,7 +431,10 @@ function SentSummary({
               t(locale, "book.rent"),
               `${formatPaise(item.rent_paise)} ${t(locale, "perBedMonth")}`,
             )}
-            {row(t(locale, "moveIn"), formatDate(new Date(`${item.move_in_date}T12:00:00+05:30`)))}
+            {row(
+              t(locale, "moveIn"),
+              formatDate(locale, new Date(`${item.move_in_date}T12:00:00+05:30`)),
+            )}
             {row(
               t(locale, "bookingAmount"),
               t(locale, "sent.amountIfAccepted", {
@@ -442,14 +446,14 @@ function SentSummary({
           row(
             t(locale, "sent.visit"),
             t(locale, "visit.when", {
-              when: when(item.slot_at),
+              when: when(locale, item.slot_at),
               mode: t(locale, item.mode === "video" ? "visit.video" : "visit.inPerson"),
             }),
           )
         )}
       </dl>
       <p className="font-semibold">
-        {t(locale, "sent.replyWithin", { hours, when: when(item.respond_by) })}
+        {t(locale, "sent.replyWithin", { hours, when: when(locale, item.respond_by) })}
       </p>
       <div className="flex flex-col gap-2">
         <h3 className="font-body text-lead font-semibold">{t(locale, "sent.next")}</h3>

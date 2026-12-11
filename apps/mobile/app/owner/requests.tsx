@@ -10,6 +10,7 @@ import {
 import {
   errorMessage,
   formatDate,
+  type Locale,
   formatDayMonth,
   formatPaise,
   formatTime,
@@ -26,7 +27,8 @@ import { useSession } from "@/session";
 import { color, font, tokens, TEXT_SCALING } from "@/theme";
 import { Button, Chip, StateView, Txt, styles as ui } from "@/ui";
 
-const when = (iso: string) => `${formatDate(new Date(iso))}, ${formatTime(new Date(iso))}`;
+const when = (locale: Locale, iso: string) =>
+  `${formatDate(locale, new Date(iso))}, ${formatTime(new Date(iso))}`;
 const DECLINE = ["decline.bed_taken", "decline.dates", "decline.visit_first"] as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -108,8 +110,8 @@ export default function OwnerRequests() {
         </Txt>
         <Txt size="small">
           {isBooking
-            ? `${item.sharing === 1 ? tr("sharing.single") : tr("sharing.n", { n: item.sharing ?? 0 })} · ${formatPaise(item.rent_paise ?? 0)} · ${tr("moveIn")} ${item.move_in_date ? formatDayMonth(item.move_in_date) : ""}`
-            : `${item.slot_at ? when(item.slot_at) : ""} · ${tr(item.mode === "video" ? "visit.video" : "visit.inPerson")}`}
+            ? `${item.sharing === 1 ? tr("sharing.single") : tr("sharing.n", { n: item.sharing ?? 0 })} · ${formatPaise(item.rent_paise ?? 0)} · ${tr("moveIn")} ${item.move_in_date ? formatDayMonth(locale, item.move_in_date) : ""}`
+            : `${item.slot_at ? when(locale, item.slot_at) : ""} · ${tr(item.mode === "video" ? "visit.video" : "visit.inPerson")}`}
         </Txt>
         {item.note && <Txt size="small">“{item.note}”</Txt>}
         {item.bed && (

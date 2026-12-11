@@ -415,6 +415,8 @@ class BookingRequest:
 
 def request_booking(conn, tenant, body: BookingRequest) -> dict:
     p = listed_property(conn, body.property_id)
+    if works_at(conn, tenant.id, p["id"]):
+        raise ApiError(403, "own_property_booking")
     today = now_ist().date()
     if not today <= body.move_in_date <= today + timedelta(days=90):
         raise ApiError(422, "move_in_out_of_range")
@@ -448,6 +450,15 @@ def request_booking(conn, tenant, body: BookingRequest) -> dict:
                  "_accept": quick_reply_token(b["id"], "accept"), "_decline": quick_reply_token(b["id"], "decline")},
                 dedupe=f"booking:{b['id']}:requested", request=("booking", b["id"]))
     return b
+
+
+def works_at(conn, user_id: UUID, property_id: UUID) -> bool:
+    """Any signed-in account may request to book (Srini, 2026-12-11), except at a property of an operator where it
+    holds an owner, warden or staff grant: its own property. Read from role_grants now, not the session's copy."""
+    return conn.execute(
+        """SELECT EXISTS (SELECT 1 FROM role_grants g JOIN properties p ON p.operator_id = g.operator_id
+                          WHERE p.id = %s AND g.user_id = %s AND g.role IN ('owner', 'warden', 'staff')
+                            AND g.revoked_at IS NULL) AS yes""", (property_id, user_id)).fetchone()["yes"]
 
 
 def room_text(b: dict) -> str:

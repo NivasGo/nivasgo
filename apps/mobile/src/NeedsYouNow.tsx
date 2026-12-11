@@ -133,10 +133,10 @@ export function NeedsYouNow({
         const booking = item.request_kind === "booking";
         const when = booking
           ? item.move_in_date
-            ? tr("nyn.moveIn", { date: formatDayMonth(item.move_in_date) })
+            ? tr("nyn.moveIn", { date: formatDayMonth(locale, item.move_in_date) })
             : ""
           : item.slot_at
-            ? formatDayMonth(item.slot_at)
+            ? formatDayMonth(locale, item.slot_at)
             : "";
         return {
           title: booking
@@ -241,7 +241,7 @@ export function NeedsYouNow({
           detail: tr("nyn.unpaidDetail", {
             amount: formatPaise(item.amount_paise ?? 0),
             room: item.room ?? "",
-            date: item.unpaid_since ? formatDayMonth(item.unpaid_since) : "",
+            date: item.unpaid_since ? formatDayMonth(locale, item.unpaid_since) : "",
           }),
           urgent: (item.days ?? 0) > 5,
           actions:

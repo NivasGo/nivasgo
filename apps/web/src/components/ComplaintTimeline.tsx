@@ -24,7 +24,7 @@ export function ComplaintTimeline({
               <p className="font-semibold">{t(locale, `cp.status.${e.status}`)}</p>
               <p className="text-small text-ink-muted tabular-nums">
                 {e.by_name ? t(locale, "cp.byName", { name: e.by_name, role }) : role} ·{" "}
-                {formatDayMonth(e.at)}, {formatTime(new Date(e.at))}
+                {formatDayMonth(locale, e.at)}, {formatTime(new Date(e.at))}
               </p>
               {e.note && <p className="break-words">{e.note}</p>}
             </div>

@@ -9598,43 +9598,17 @@
           "bookings"
         ],
         "summary": "Request Booking",
-        "description": "Request to book. No payment now; the owner has a set time to accept or decline.",
+        "description": "Request to book. No payment now; the owner has a set time to accept or decline. Any signed-in account may\nask (Srini, 2026-12-11), except at its own property: 403 own_property_booking.",
         "operationId": "request_booking",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "x-operator-id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Active operator, when the user works for more than one",
-              "title": "X-Operator-Id"
-            },
-            "description": "Active operator, when the user works for more than one"
-          }
-        ],
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/BookingIn"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "201": {
@@ -9717,7 +9691,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/v1/bookings/{booking_id}/cancel": {
@@ -9742,25 +9721,6 @@
               "format": "uuid",
               "title": "Booking Id"
             }
-          },
-          {
-            "name": "x-operator-id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Active operator, when the user works for more than one",
-              "title": "X-Operator-Id"
-            },
-            "description": "Active operator, when the user works for more than one"
           }
         ],
         "requestBody": {
@@ -9993,32 +9953,6 @@
         ],
         "summary": "My Open Requests",
         "operationId": "my_open_requests",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "x-operator-id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Active operator, when the user works for more than one",
-              "title": "X-Operator-Id"
-            },
-            "description": "Active operator, when the user works for more than one"
-          }
-        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -10100,7 +10034,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/v1/owner/requests": {
@@ -16390,25 +16329,6 @@
               "format": "uuid",
               "title": "Booking Id"
             }
-          },
-          {
-            "name": "x-operator-id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Active operator, when the user works for more than one",
-              "title": "X-Operator-Id"
-            },
-            "description": "Active operator, when the user works for more than one"
           }
         ],
         "responses": {

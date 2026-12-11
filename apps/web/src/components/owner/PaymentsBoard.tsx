@@ -186,7 +186,7 @@ function PaymentItem({
           · {tr(ENTRY[p.entry_type])} · {p.resident} ·{" "}
           {tr("oc.room", { label: `${p.room} ${p.bed}` })}
           <span className="block text-small text-ink-muted">
-            {formatDayMonth(p.created_at)} ·{" "}
+            {formatDayMonth(locale, p.created_at)} ·{" "}
             {p.online ? tr("oc.pay.viaOnline") : tr("oc.pay.byHand")}
             {p.method ? ` · ${tr(`method.${p.method}` as MessageKey)}` : ""}
             {p.reason ? ` · ${p.reason}` : ""}

@@ -91,7 +91,7 @@ export default function Bills() {
               <Txt size="small" tone={d.due_on < today ? "warn" : "muted"}>
                 {[
                   d.due_on < today ? tr("book.bills.overdue") : null,
-                  tr("book.bills.dueOn", { date: dayText(d.due_on) }),
+                  tr("book.bills.dueOn", { date: dayText(locale, d.due_on) }),
                   d.vendor,
                   tr(`method.${d.method}`),
                 ]

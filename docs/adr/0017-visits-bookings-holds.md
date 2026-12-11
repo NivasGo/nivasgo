@@ -62,6 +62,13 @@ only; audited as `booking.quick_reply_link`); taps on messages sent before the c
 get the same link. Before, a tap accepted with the suggested bed or declined with a fixed reason. The link holds the
 booking id (as console URLs do), never a BK- reference or personal data; another operator gets 404.
 
+_Changed 2026-12-11 (Srini): who may request to book._ Any signed-in account, not only one with a tenant grant: an
+owner can look for a place for themselves. Except at its own property: an account with an owner, warden or staff
+grant (not revoked) at the property's operator gets 403 `own_property_booking`, "You can't book at your own
+property." Checked from `role_grants` at request time (`app/requests.py: works_at`). Requesting, cancelling, paying
+the booking amount and the open-request count need only a session (the `bookings.request` permission is gone);
+each acts only on the caller's own bookings (`tenant_user_id = caller`, else 404). Visits still need a tenant grant.
+
 ## Consequences
 
 - Rules hold even for scripts and future code paths (the database refuses illegal moves).

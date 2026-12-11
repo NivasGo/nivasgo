@@ -66,7 +66,7 @@ export default async function MyComplaintPage({
           </div>
           <p className="text-small text-ink-muted tabular-nums">
             {c.ref} · {c.property_name} ·{" "}
-            {t(locale, "cp.raised", { date: formatDayMonth(c.created_at) })}
+            {t(locale, "cp.raised", { date: formatDayMonth(locale, c.created_at) })}
           </p>
           <p className="break-words">{c.description}</p>
           {c.has_photo && (

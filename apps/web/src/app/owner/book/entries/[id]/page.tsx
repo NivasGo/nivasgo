@@ -49,7 +49,7 @@ export default async function BookEntryPage({
           t(locale, e.direction === "in" ? "book.form.receivedBy" : "book.form.paidBy"),
           t(locale, `method.${e.method}` as MessageKey),
         ],
-        [t(locale, "book.form.date"), dayText(e.entry_date)],
+        [t(locale, "book.form.date"), dayText(locale, e.entry_date)],
         [t(locale, "book.form.property"), e.property],
         ...(e.vendor
           ? [
@@ -71,7 +71,7 @@ export default async function BookEntryPage({
           e
             ? t(locale, "book.entry.addedBy", {
                 name: e.created_by ?? "NivasGo",
-                date: dayText(e.created_at.slice(0, 10)),
+                date: dayText(locale, e.created_at.slice(0, 10)),
               })
             : undefined
         }
@@ -94,7 +94,7 @@ export default async function BookEntryPage({
                 <span className="text-small">
                   {t(locale, "book.reversedLine", {
                     name: e.reversed.by ?? "NivasGo",
-                    date: dayText(e.reversed.at.slice(0, 10)),
+                    date: dayText(locale, e.reversed.at.slice(0, 10)),
                     ref: e.reversed.ref,
                     reason: e.reversed.reason,
                   })}

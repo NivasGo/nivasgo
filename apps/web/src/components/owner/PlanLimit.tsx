@@ -108,7 +108,7 @@ export function PlanLimitBanner({
                     what: what(locale, l.limit),
                     allowed: l.allowed ?? 0,
                     have: l.have,
-                    date: formatDayMonth(l.blocked_from),
+                    date: formatDayMonth(locale, l.blocked_from),
                   })}
             </li>
           ))}

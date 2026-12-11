@@ -4,6 +4,9 @@ import {
   en,
   errorMessage,
   formatDate,
+  formatDayMonth,
+  formatMonth,
+  formatMonthName,
   formatPaise,
   formatPhone,
   formatTime,
@@ -145,7 +148,7 @@ describe("formats", () => {
   });
   it("formats dates and times in IST", () => {
     const d = new Date("2026-12-02T12:30:00Z"); // 6:00 PM IST
-    expect(formatDate(d)).toBe("Wed, 2 Dec");
+    expect(formatDate("en", d)).toBe("Wed, 2 Dec");
     expect(formatTime(d)).toBe("6:00 PM");
   });
   it("formats Indian mobile numbers as +91 XXXXX XXXXX", () => {
@@ -186,11 +189,10 @@ describe("listing helpers", () => {
     expect(formatClock("00:05")).toBe("12:05 AM");
     expect(listText("en", ["2", "3"])).toBe("2 & 3");
     expect(listText("en", ["a", "b", "c"])).toBe("a, b & c");
-    expect(formatDayMonth("2026-12-15", now)).toBe("15 Dec");
-    expect(formatDayMonth("2027-01-04", now)).toBe("4 Jan 2027");
+    expect(formatDayMonth("en", "2026-12-15", now)).toBe("15 Dec");
+    expect(formatDayMonth("en", "2027-01-04", now)).toBe("4 Jan 2027");
   });
   it("names the billing month in the reader's language", async () => {
-    const { formatMonthName } = await import("../src/index");
     expect(formatMonthName("en", "2026-12")).toBe("December");
     expect(formatMonthName("te", "2026-12")).toBe("డిసెంబర్");
     expect(t("en", "oc.pay.alreadyBilled", { month: formatMonthName("en", "2026-12") })).toBe(
@@ -332,5 +334,40 @@ describe("role names", () => {
       expect(text).not.toBe(role);
       expect(text.length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("written dates follow the screen language", () => {
+  const ENGLISH_NAMES =
+    /\b(Jan(uary)?|Feb(ruary)?|Mar(ch)?|Apr(il)?|May|Jun(e)?|Jul(y)?|Aug(ust)?|Sep(t(ember)?)?|Oct(ober)?|Nov(ember)?|Dec(ember)?|Mon(day)?|Tue(s(day)?)?|Wed(nesday)?|Thu(r(s(day)?)?)?|Fri(day)?|Sat(urday)?|Sun(day)?)\b/;
+  const NOW = new Date("2026-06-15T06:00:00Z");
+
+  it("Telugu has no English month or weekday names, in any month or weekday", () => {
+    // 2026-12-07 is a Monday: seven consecutive days cover every weekday.
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(Date.UTC(2026, 11, 7 + i, 6));
+      expect(formatDate("te", d)).not.toMatch(ENGLISH_NAMES);
+    }
+    for (let m = 1; m <= 12; m++) {
+      const iso = `2026-${String(m).padStart(2, "0")}-15`;
+      expect(formatDayMonth("te", iso, NOW)).not.toMatch(ENGLISH_NAMES);
+      expect(formatDayMonth("te", `2027-${String(m).padStart(2, "0")}-04`, NOW)).not.toMatch(
+        ENGLISH_NAMES,
+      );
+      expect(formatMonth("te", iso)).not.toMatch(ENGLISH_NAMES);
+      expect(formatMonthName("te", iso)).not.toMatch(ENGLISH_NAMES);
+    }
+  });
+
+  it("English output is unchanged", () => {
+    expect(formatDate("en", new Date("2026-12-02T12:30:00Z"))).toBe("Wed, 2 Dec");
+    expect(formatDayMonth("en", "2026-12-15", NOW)).toBe("15 Dec");
+    expect(formatDayMonth("en", "2027-12-15", NOW)).toBe("15 Dec 2027");
+    expect(formatMonth("en", "2026-11-01")).toBe("Nov 2026");
+  });
+
+  it("Telugu differs from English", () => {
+    expect(formatDate("te", new Date("2026-12-02T12:30:00Z"))).not.toBe("Wed, 2 Dec");
+    expect(formatMonth("te", "2026-11-01")).not.toBe("Nov 2026");
   });
 });

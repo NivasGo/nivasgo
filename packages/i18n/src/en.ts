@@ -3332,6 +3332,9 @@ export const en = {
     "This listing has {max} photos, the most it can have. To add another, remove one in Listing & photos on the web console.",
   "pe.app.preparing": "Getting your photos ready…",
   "error.photo_not_editable": "This photo can't be edited yet.",
+  "error.photo_limit_reached":
+    "This listing already has 20 photos, the most it can have. Remove one to add another.",
+  "error.own_property_booking": "You can't book at your own property.",
 } as const;
 
 export type MessageKey = keyof typeof en;

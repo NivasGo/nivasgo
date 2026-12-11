@@ -171,7 +171,7 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
             icon: "camera" as const,
             text: t(locale, "result.cctv", {
               n: card.cctv.cameras_working,
-              date: formatDayMonth(card.cctv.checked_at),
+              date: formatDayMonth(locale, card.cctv.checked_at),
             }),
           },
         ]

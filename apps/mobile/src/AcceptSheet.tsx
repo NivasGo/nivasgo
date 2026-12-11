@@ -146,7 +146,7 @@ export function AcceptButton({
   const rows: [MessageKey, string][] = [
     ["accept.who", [request.firstName, request.occupation].filter(Boolean).join(" · ")],
     ["accept.room", room],
-    ["moveIn", request.moveInDate ? formatDayMonth(request.moveInDate) : ""],
+    ["moveIn", request.moveInDate ? formatDayMonth(locale, request.moveInDate) : ""],
   ];
 
   return (

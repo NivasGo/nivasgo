@@ -38,8 +38,8 @@ export default async function MoveOutPage({ params }: { params: Promise<{ stayId
       <PageHeader
         title={t(locale, "oc.mo.title", { name: first, room: r.room_label, bed: r.bed_label })}
         sub={t(locale, "oc.mo.stayed", {
-          from: formatDayMonth(r.move_in_date),
-          to: formatDayMonth(r.expected_move_out_date ?? today),
+          from: formatDayMonth(locale, r.move_in_date),
+          to: formatDayMonth(locale, r.expected_move_out_date ?? today),
         })}
       />
       {r.move_out_date ? (

@@ -63,7 +63,7 @@ export default function Privacy() {
     setBusy(false);
     if (r?.data) {
       setConfirming(false);
-      setMsg(tr("account.erasePending", { date: formatDate(new Date(r.data.due_by)) }));
+      setMsg(tr("account.erasePending", { date: formatDate(locale, new Date(r.data.due_by)) }));
       load();
     } else if (r?.error)
       setMsg(errorMessage(locale, (r.error as { code?: string }).code ?? "generic"));
@@ -117,7 +117,7 @@ export default function Privacy() {
       {requests.map((q) => (
         <Txt key={q.id} size="small">
           {tr(`account.req.${q.kind}`)} · {tr(`account.status.${q.status}`)} ·{" "}
-          {formatDate(new Date(q.requested_at))}
+          {formatDate(locale, new Date(q.requested_at))}
         </Txt>
       ))}
       {reauth.modal}

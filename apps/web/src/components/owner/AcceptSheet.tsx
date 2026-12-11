@@ -170,7 +170,7 @@ export function AcceptButton({
             {request.moveInDate && (
               <>
                 <dt className="text-ink-muted">{tr("moveIn")}</dt>
-                <dd>{formatDate(new Date(`${request.moveInDate}T12:00:00+05:30`))}</dd>
+                <dd>{formatDate(locale, new Date(`${request.moveInDate}T12:00:00+05:30`))}</dd>
               </>
             )}
           </dl>

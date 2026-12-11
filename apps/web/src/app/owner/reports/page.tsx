@@ -77,7 +77,7 @@ export default async function ReportsPage() {
                   {[...data.months].reverse().map((m) => (
                     <tr key={m.month}>
                       <th scope="row" className="font-normal">
-                        {formatMonth(m.month)}
+                        {formatMonth(locale, m.month)}
                       </th>
                       <td className={td}>
                         <span className="flex items-center gap-2">

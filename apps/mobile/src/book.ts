@@ -9,8 +9,8 @@ export function istDay(daysBack = 0, now: Date = new Date()): string {
 }
 
 /** "2 Dec" (or "2 Dec 2025" in another year) for an ISO day. */
-export function dayText(iso: string): string {
-  return formatDayMonth(iso.slice(0, 10));
+export function dayText(locale: Locale, iso: string): string {
+  return formatDayMonth(locale, iso.slice(0, 10));
 }
 
 /** A built-in category (or a rent-ledger source) in the reader's language; an owner's own as typed. */

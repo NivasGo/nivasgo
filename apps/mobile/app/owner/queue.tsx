@@ -12,7 +12,8 @@ import { Button, StateView, Txt } from "@/ui";
 export default function Queue() {
   const { locale, tr } = useLocale();
   const { items, online, sending, sendNow, dismiss } = useOffline();
-  const when = (iso: string) => `${formatDate(new Date(iso))}, ${formatTime(new Date(iso))}`;
+  const when = (iso: string) =>
+    `${formatDate(locale, new Date(iso))}, ${formatTime(new Date(iso))}`;
   return (
     <Screen title={tr("app.queue.title")}>
       <Note tone={online ? "info" : "warn"}>

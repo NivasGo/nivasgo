@@ -6,13 +6,14 @@ import { PrintButtons } from "@/components/PrintButtons";
 import { PublicShell } from "@/components/PublicShell";
 import { LEGAL_UPDATED, legalReviewed } from "@/lib/legal";
 
-// A legal date needs the year ("2 Dec 2026"), in IST.
-const UPDATED = new Intl.DateTimeFormat("en-IN", {
-  timeZone: "Asia/Kolkata",
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-}).format(LEGAL_UPDATED);
+// A legal date needs the year ("2 Dec 2026"), in IST, in the screen's language.
+const updated = (locale: Locale) =>
+  new Intl.DateTimeFormat(locale === "te" ? "te-IN" : "en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(LEGAL_UPDATED);
 
 const NAV = [
   { href: "/legal/terms", key: "legal.nav.terms" },
@@ -120,7 +121,7 @@ export function LegalShell({
               <h1 className="type-h1">{title}</h1>
               {version && (
                 <p className="text-small text-ink-muted">
-                  {t(locale, "legal.version", { version, date: UPDATED })}
+                  {t(locale, "legal.version", { version, date: updated(locale) })}
                 </p>
               )}
             </header>
