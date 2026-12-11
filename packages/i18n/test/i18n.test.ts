@@ -108,6 +108,15 @@ describe("t()", () => {
     expect(t("en", "bedsAvailable", { count: 3 })).toBe("3 beds available");
     expect(t("te", "bedsAvailable", { count: 3 })).toBe("3 బెడ్లు ఖాళీగా ఉన్నాయి");
   });
+
+  it("keeps the virama visible when a Telugu value meets a Telugu suffix", () => {
+    // Without the zero-width non-joiner "హైదరాబాద్" + "లో" fuses into "హైదరాబాద్లో" (seen on the search heading).
+    expect(t("te", "home.titleCity", { city: "హైదరాబాద్" })).toBe("హైదరాబాద్‌లో నివసించడానికి వసతులు");
+    // A value that ends in a vowel, or a Latin value, is left as it is.
+    expect(t("te", "home.titleCity", { city: "విజయవాడ" })).toBe("విజయవాడలో నివసించడానికి వసతులు");
+    expect(t("te", "home.inCityToday", { city: "Hyderabad" })).toBe("ఈ రోజు Hyderabadలో");
+    expect(t("en", "home.titleCity", { city: "Hyderabad" })).toBe("Places to live in Hyderabad");
+  });
 });
 
 describe("formats", () => {

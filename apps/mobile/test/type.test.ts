@@ -2,7 +2,14 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { tokens } from "@nivasgo/ui-tokens";
 import { describe, expect, it } from "vitest";
-import { TELUGU_MIN, TEXT_SCALING, font, scaledSize } from "../src/type-core";
+import {
+  ANDROID_TELUGU_FONTS,
+  TELUGU_MIN,
+  TEXT_SCALING,
+  font,
+  scaledSize,
+  type Weight,
+} from "../src/type-core";
 
 const roles = Object.keys(tokens.type) as (keyof typeof tokens.type)[];
 
@@ -20,20 +27,31 @@ describe("app type scale", () => {
     expect(font("en", "regular", "display").fontFamily).toBe("Baloo2-Bold");
   });
 
-  it("Telugu: Hind Guntur (headings Baloo Tammudu 2), body 17px, never below 14px, room for vowel signs", () => {
+  it("Telugu: Hind Guntur (headings in its bold weights), body 17px, never below 14px, room for vowel signs", () => {
     expect(font("te", "regular", "body")).toMatchObject({
       fontFamily: "HindGuntur-Regular",
       fontSize: 17,
     });
     for (const role of roles) {
       const f = font("te", "regular", role);
-      expect(f.fontFamily, role).toMatch(
-        tokens.type[role].heading ? /^BalooTammudu2-/ : /^HindGuntur-/,
-      );
+      expect(f.fontFamily, role).toMatch(/^HindGuntur-/);
       expect(f.fontSize, role).toBeGreaterThanOrEqual(TELUGU_MIN);
       // Line height leaves room above and below for vowel signs (no clipping).
       expect(f.lineHeight / f.fontSize, role).toBeGreaterThanOrEqual(1.35);
     }
+  });
+
+  it("every Telugu style, headings included, uses a font that draws Telugu correctly on Android", () => {
+    // Baloo Tammudu 2 dropped the virama on Android ("లాగిన" for "లాగిన్"): only fonts checked on the
+    // emulator are allowed (ANDROID_TELUGU_FONTS).
+    const weights: Weight[] = ["regular", "medium", "semibold", "bold"];
+    for (const role of roles) {
+      for (const w of weights) {
+        expect(ANDROID_TELUGU_FONTS, `${role} ${w}`).toContain(font("te", w, role).fontFamily);
+      }
+    }
+    for (const f of Object.values(tokens.mobileFonts.teluguHeading))
+      expect(ANDROID_TELUGU_FONTS).toContain(f);
   });
 
   it("follows the phone's font-size setting, up to 1.3x", () => {

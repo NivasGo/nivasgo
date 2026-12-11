@@ -67,7 +67,9 @@ The tests in `packages/ui-tokens/test` check every text pairing for 4.5:1 and in
 ## Type
 
 - **Headings:** Baloo 2, weight 600 (`type-h1`, `type-h2`, `type-h3`) and 700 (`type-display`, `type-band`),
-  letter-spacing -0.01em. Telugu headings: Baloo Tammudu 2 (same weights).
+  letter-spacing -0.01em. Telugu headings: web Baloo Tammudu 2 (same weights); app Hind Guntur SemiBold/Bold, because
+  Android drops the virama (్) when drawing Baloo Tammudu 2 ("లాగిన" for "లాగిన్"). Only fonts checked on the
+  emulator may draw Telugu in the app (`ANDROID_TELUGU_FONTS`, apps/mobile/src/type-core.ts).
 - **Body and UI:** Hind 400/500/600 (700 only for `<strong>`). Telugu body: Hind Guntur (line height 1.6).
 - Families are tokens (`fontFamily` in `packages/ui-tokens/src/tokens.json` → `font-heading`, `font-body`;
   mobile: `font()` in `apps/mobile/src/type-core.ts`). Components never name a font (CI rule `font-family`).

@@ -18,6 +18,4 @@ export const FONT_FILES = {
   "HindGuntur-Bold": require("../assets/fonts/HindGuntur-Bold.ttf"),
   "Baloo2-SemiBold": require("../assets/fonts/Baloo2-SemiBold.ttf"),
   "Baloo2-Bold": require("../assets/fonts/Baloo2-Bold.ttf"),
-  "BalooTammudu2-SemiBold": require("../assets/fonts/BalooTammudu2-SemiBold.ttf"),
-  "BalooTammudu2-Bold": require("../assets/fonts/BalooTammudu2-Bold.ttf"),
 } as const;
