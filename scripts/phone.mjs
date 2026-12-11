@@ -138,6 +138,9 @@ function loginDone() {
 
 function shot(file) {
   if (!file) fail("usage: node scripts/phone.mjs shot <file.png>");
+  // Node on Windows reads a Git Bash path /c/x as C:\c\x: refuse it instead of writing to the wrong folder.
+  if (process.platform === "win32" && /^\/[a-z]\//i.test(file))
+    fail(`use a Windows path (C:/...), not ${file.slice(0, 3)}...`);
   if (existsSync(PENDING))
     fail("screenshot refused: a login is pending (run `login-done` after it completes)");
   if (existsSync(PASSWORDS) && leaks(screen(), secrets()))
