@@ -2,7 +2,14 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { tokens } from "@nivasgo/ui-tokens";
 import { describe, expect, it } from "vitest";
-import { ANDROID_TELUGU_FONTS, TELUGU_MIN, TEXT_SCALING, font, scaledSize, type Weight } from "../src/type-core";
+import {
+  ANDROID_TELUGU_FONTS,
+  TELUGU_MIN,
+  TEXT_SCALING,
+  font,
+  scaledSize,
+  type Weight,
+} from "../src/type-core";
 
 const roles = Object.keys(tokens.type) as (keyof typeof tokens.type)[];
 
@@ -27,9 +34,7 @@ describe("app type scale", () => {
     });
     for (const role of roles) {
       const f = font("te", "regular", role);
-      expect(f.fontFamily, role).toMatch(
-        /^HindGuntur-/,
-      );
+      expect(f.fontFamily, role).toMatch(/^HindGuntur-/);
       expect(f.fontSize, role).toBeGreaterThanOrEqual(TELUGU_MIN);
       // Line height leaves room above and below for vowel signs (no clipping).
       expect(f.lineHeight / f.fontSize, role).toBeGreaterThanOrEqual(1.35);
@@ -45,7 +50,8 @@ describe("app type scale", () => {
         expect(ANDROID_TELUGU_FONTS, `${role} ${w}`).toContain(font("te", w, role).fontFamily);
       }
     }
-    for (const f of Object.values(tokens.mobileFonts.teluguHeading)) expect(ANDROID_TELUGU_FONTS).toContain(f);
+    for (const f of Object.values(tokens.mobileFonts.teluguHeading))
+      expect(ANDROID_TELUGU_FONTS).toContain(f);
   });
 
   it("follows the phone's font-size setting, up to 1.3x", () => {
