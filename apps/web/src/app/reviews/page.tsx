@@ -73,8 +73,10 @@ export default async function MyReviewsPage({
                 <span>
                   <b>{s.property}</b>
                   <span className="block text-small text-ink-muted">
-                    {formatDayMonth(s.stayed_from)} –{" "}
-                    {s.stayed_until ? formatDayMonth(s.stayed_until) : t(locale, "review.now")}
+                    {formatDayMonth(locale, s.stayed_from)} –{" "}
+                    {s.stayed_until
+                      ? formatDayMonth(locale, s.stayed_until)
+                      : t(locale, "review.now")}
                   </span>
                 </span>
                 <Link

@@ -976,7 +976,8 @@ export const myVisits = <ThrowOnError extends boolean = false>(options?: Options
 /**
  * Request Booking
  *
- * Request to book. No payment now; the owner has a set time to accept or decline.
+ * Request to book. No payment now; the owner has a set time to accept or decline. Any signed-in account may
+ * ask (Srini, 2026-12-11), except at its own property: 403 own_property_booking.
  */
 export const requestBooking = <ThrowOnError extends boolean = false>(options: Options<RequestBookingData, ThrowOnError>): RequestResult<RequestBookingResponses, RequestBookingErrors, ThrowOnError> => (options.client ?? client).post<RequestBookingResponses, RequestBookingErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

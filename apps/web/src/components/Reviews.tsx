@@ -1,5 +1,5 @@
 import type { PublicReview, ReviewSummary } from "@nivasgo/api-client";
-import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { formatMonth, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { photoSrcSet } from "@/lib/photo-sizes";
 
 const ASPECTS = [
@@ -74,10 +74,7 @@ export function ReviewSummaryBlock({ locale, s }: { locale: Locale; s: ReviewSum
 }
 
 export function ReviewItem({ locale, r }: { locale: Locale; r: PublicReview }) {
-  const [y, m] = r.month.split("-").map(Number);
-  const month = new Intl.DateTimeFormat("en-IN", { month: "short", year: "numeric" }).format(
-    new Date(y ?? 2026, (m ?? 1) - 1, 15),
-  );
+  const month = formatMonth(locale, `${r.month.slice(0, 7)}-15`);
   return (
     <article className="flex flex-col gap-1.5 border-b border-line pb-4 last:border-b-0">
       <p className="text-small text-ink-muted">

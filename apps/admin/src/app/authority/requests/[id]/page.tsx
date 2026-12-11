@@ -67,8 +67,8 @@ const COLUMNS: Column[] = [
     head: "authp.colStay",
     needs: ["move_in_date"],
     cell: (x, locale) =>
-      `${formatDate(new Date(x.move_in_date))} – ${
-        x.move_out_date ? formatDate(new Date(x.move_out_date)) : t(locale, "authp.now")
+      `${formatDate(locale, new Date(x.move_in_date))} – ${
+        x.move_out_date ? formatDate(locale, new Date(x.move_out_date)) : t(locale, "authp.now")
       }`,
   },
   {

@@ -79,7 +79,7 @@ export default async function StaffMemberPage({
             {t(locale, "staff.salaryLine", { amount: formatPaise(m.salary_paise) })}
           </dd>
           <dt className="text-small text-ink-muted">{t(locale, "staff.joinedOn")}</dt>
-          <dd>{dayText(m.joined_on)}</dd>
+          <dd>{dayText(locale, m.joined_on)}</dd>
           {m.phone && (
             <>
               <dt className="text-small text-ink-muted">{t(locale, "staff.phone")}</dt>
@@ -194,7 +194,7 @@ export default async function StaffMemberPage({
             {posting?.on ? (
               <StatusPill tone="available">
                 {t(locale, "staff.posting.on", {
-                  date: posting.next_due ? dayText(posting.next_due) : "",
+                  date: posting.next_due ? dayText(locale, posting.next_due) : "",
                 })}
               </StatusPill>
             ) : (
@@ -262,7 +262,7 @@ export default async function StaffMemberPage({
                   <Link href={`/owner/book/entries/${x.id}`} className="font-semibold">
                     {t(locale, "staff.payLine", {
                       kind: t(locale, `staff.kind.${x.kind}`),
-                      date: dayText(x.entry_date),
+                      date: dayText(locale, x.entry_date),
                       ref: x.ref,
                     })}
                   </Link>

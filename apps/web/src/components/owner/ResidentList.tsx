@@ -170,9 +170,9 @@ export function ResidentList({
                 </dl>
                 <div className="flex flex-wrap items-center gap-2 text-small text-ink-muted">
                   <span>
-                    {t(locale, "moveIn")} {formatDayMonth(r.move_in_date)}
+                    {t(locale, "moveIn")} {formatDayMonth(locale, r.move_in_date)}
                     {r.move_out_date
-                      ? ` · ${t(locale, "oc.set.movedOut", { date: formatDayMonth(r.move_out_date) })}`
+                      ? ` · ${t(locale, "oc.set.movedOut", { date: formatDayMonth(locale, r.move_out_date) })}`
                       : ""}
                   </span>
                   <PolicePill locale={locale} status={r.police_verification} />
@@ -225,7 +225,7 @@ export function ResidentList({
                       {formatPaise(Math.max(0, r.pending_rent_paise))}
                     </td>
                     <td className="num">{formatPaise(r.deposit_held_paise)}</td>
-                    <td>{formatDayMonth(r.move_in_date)}</td>
+                    <td>{formatDayMonth(locale, r.move_in_date)}</td>
                     <td>
                       <PolicePill locale={locale} status={r.police_verification} />
                     </td>

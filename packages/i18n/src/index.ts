@@ -70,9 +70,13 @@ export function formatPaise(paise: number): string {
 
 const IST = "Asia/Kolkata";
 
+function intlLocale(locale: Locale): string {
+  return locale === "te" ? "te-IN" : "en-IN";
+}
+
 /** "Wed, 2 Dec" in IST. */
-export function formatDate(d: Date): string {
-  return new Intl.DateTimeFormat("en-IN", {
+export function formatDate(locale: Locale, d: Date): string {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     timeZone: IST,
     weekday: "short",
     day: "numeric",
@@ -150,7 +154,7 @@ export function formatDistance(locale: Locale, metres: number): string {
 }
 
 /** "15 Dec" (or "15 Dec 2027" when not this year), IST. Dates without time are calendar dates. */
-export function formatDayMonth(d: string | Date, now: Date = new Date()): string {
+export function formatDayMonth(locale: Locale, d: string | Date, now: Date = new Date()): string {
   const date =
     typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)
       ? new Date(`${d}T12:00:00+05:30`)
@@ -158,7 +162,7 @@ export function formatDayMonth(d: string | Date, now: Date = new Date()): string
   const sameYear =
     new Intl.DateTimeFormat("en-IN", { timeZone: IST, year: "numeric" }).format(date) ===
     new Intl.DateTimeFormat("en-IN", { timeZone: IST, year: "numeric" }).format(now);
-  return new Intl.DateTimeFormat("en-IN", {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     timeZone: IST,
     day: "numeric",
     month: "short",
@@ -180,7 +184,9 @@ export function monthBehindText(
   if (!(m.profitPaise < 0)) return null;
   const why: string[] = [];
   if (m.salariesPaidOn)
-    why.push(t(locale, "money.why.salaries", { date: formatDayMonth(m.salariesPaidOn, now) }));
+    why.push(
+      t(locale, "money.why.salaries", { date: formatDayMonth(locale, m.salariesPaidOn, now) }),
+    );
   if (m.pendingRentPaise != null && m.pendingRentPaise > 0)
     why.push(t(locale, "money.why.pendingRent", { amount: formatPaise(m.pendingRentPaise) }));
   const head = t(locale, "money.spentMore");
@@ -246,8 +252,8 @@ export function whatsAppUrl(phone: string, text?: string): string {
 }
 
 /** "Nov 2026" from a "YYYY-MM-DD" month start (same en-IN style as formatDayMonth). */
-export function formatMonth(d: string): string {
-  return new Intl.DateTimeFormat("en-IN", {
+export function formatMonth(locale: Locale, d: string): string {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     timeZone: IST,
     month: "short",
     year: "numeric",
@@ -256,7 +262,7 @@ export function formatMonth(d: string): string {
 
 /** "December" / "డిసెంబర్" from a billing period "YYYY-MM" (or a "YYYY-MM-DD" month start). */
 export function formatMonthName(locale: Locale, period: string): string {
-  return new Intl.DateTimeFormat(locale === "te" ? "te-IN" : "en-IN", {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     timeZone: IST,
     month: "long",
   }).format(new Date(`${period.slice(0, 7)}-15T12:00:00+05:30`));
@@ -398,7 +404,7 @@ export function taskReason(
         booking: str("booking_ref"),
         room: str("room"),
         bed: str("bed"),
-        time: `${formatDate(at)}, ${formatTime(at)}`,
+        time: `${formatDate(locale, at)}, ${formatTime(at)}`,
       });
     }
     case "licence_expiring": {
@@ -409,7 +415,7 @@ export function taskReason(
       return t(
         locale,
         on < today ? "tasks.reason.licence_expired" : "tasks.reason.licence_expiring",
-        { document, date: formatDayMonth(on, now) },
+        { document, date: formatDayMonth(locale, on, now) },
       );
     }
     case "on_notice":
@@ -417,7 +423,7 @@ export function taskReason(
         stay: str("stay_ref"),
         room: str("room"),
         bed: str("bed"),
-        date: formatDayMonth(str("move_out_on"), now),
+        date: formatDayMonth(locale, str("move_out_on"), now),
       });
     default:
       return "";

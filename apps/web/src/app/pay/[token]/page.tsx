@@ -93,7 +93,7 @@ export default async function PayLinkPage({ params }: { params: Promise<{ token:
           <b className="type-h1">{amount}</b>
           {link.status === "active" && (
             <span className="text-small text-ink-muted">
-              {t(locale, "pay.validTill", { date: formatDayMonth(link.expires_at) })}
+              {t(locale, "pay.validTill", { date: formatDayMonth(locale, link.expires_at) })}
             </span>
           )}
         </div>

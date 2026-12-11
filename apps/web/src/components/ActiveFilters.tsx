@@ -79,7 +79,7 @@ export function ActiveFilters({
     chips.push({ label: tr("filters.verifiedOnly"), href: without({ verified_only: undefined }) });
   if (query.move_in)
     chips.push({
-      label: `${tr("filters.moveIn")}: ${formatDate(new Date(`${query.move_in}T00:00:00+05:30`))}`,
+      label: `${tr("filters.moveIn")}: ${formatDate(locale, new Date(`${query.move_in}T00:00:00+05:30`))}`,
       href: without({ move_in: undefined }),
     });
 

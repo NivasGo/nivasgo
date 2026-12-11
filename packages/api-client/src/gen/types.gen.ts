@@ -17026,14 +17026,6 @@ export type MyVisitsResponse = MyVisitsResponses[keyof MyVisitsResponses];
 
 export type RequestBookingData = {
     body: BookingIn;
-    headers?: {
-        /**
-         * X-Operator-Id
-         *
-         * Active operator, when the user works for more than one
-         */
-        'x-operator-id'?: string | null;
-    };
     path?: never;
     query?: never;
     url: '/v1/bookings';
@@ -17083,14 +17075,6 @@ export type RequestBookingResponse = RequestBookingResponses[keyof RequestBookin
 
 export type CancelBookingData = {
     body: Reason;
-    headers?: {
-        /**
-         * X-Operator-Id
-         *
-         * Active operator, when the user works for more than one
-         */
-        'x-operator-id'?: string | null;
-    };
     path: {
         /**
          * Booking Id
@@ -17205,14 +17189,6 @@ export type MyBookingsResponse = MyBookingsResponses[keyof MyBookingsResponses];
 
 export type MyOpenRequestsData = {
     body?: never;
-    headers?: {
-        /**
-         * X-Operator-Id
-         *
-         * Active operator, when the user works for more than one
-         */
-        'x-operator-id'?: string | null;
-    };
     path?: never;
     query?: never;
     url: '/v1/me/open-requests';
@@ -20172,14 +20148,6 @@ export type OnboardOwnerResponse = OnboardOwnerResponses[keyof OnboardOwnerRespo
 
 export type PayBookingAmountData = {
     body?: never;
-    headers?: {
-        /**
-         * X-Operator-Id
-         *
-         * Active operator, when the user works for more than one
-         */
-        'x-operator-id'?: string | null;
-    };
     path: {
         /**
          * Booking Id

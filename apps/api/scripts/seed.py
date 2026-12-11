@@ -450,6 +450,8 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
             rooms = ROOMS_BY_KIND[kind]
             photos = [(rooms[i % len(rooms)], "room"), (BUILDINGS[i % len(BUILDINGS)], "building"),
                       (rooms[(i + 1) % len(rooms)], "room"), (FOOD[i % len(FOOD)], "food")]
+            # Demo listings get 3-4 photos, far below the 20 a property may have (migration 065 refuses the 21st).
+            assert len(photos) <= uploads.LISTING_PHOTO_LIMIT
             for order, (file, label) in enumerate(photos if food else photos[:3]):
                 upload_demo_photo(conn, acting_as(conn, owner["user_id"]), admin, prop, file, label, order)
 

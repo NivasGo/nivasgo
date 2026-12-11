@@ -92,7 +92,9 @@ export function RoomChooser({
                     : r.available_beds > 0
                       ? bedsAvailableText(locale, r.available_beds)
                       : r.next_available_on
-                        ? t(locale, "rooms.fullFrom", { date: formatDayMonth(r.next_available_on) })
+                        ? t(locale, "rooms.fullFrom", {
+                            date: formatDayMonth(locale, r.next_available_on),
+                          })
                         : t(locale, "rooms.full")}
                 </span>
               )}

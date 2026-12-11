@@ -105,13 +105,13 @@ export default async function BookPage({
               detail={
                 s.last_count
                   ? `${t(locale, "book.lastCount", {
-                      date: dayText(s.last_count.counted_on),
+                      date: dayText(locale, s.last_count.counted_on),
                       amount: formatPaise(s.last_count.counted_paise),
                     })} · ${differenceText(locale, s.last_count.difference_paise)}`
                   : s.cash.opening_as_of
                     ? t(locale, "book.openingFrom", {
                         amount: formatPaise(s.cash.opening_paise),
-                        date: dayText(s.cash.opening_as_of),
+                        date: dayText(locale, s.cash.opening_as_of),
                       })
                     : t(locale, "book.noOpening")
               }
@@ -124,7 +124,7 @@ export default async function BookPage({
                 s.bank.opening_as_of
                   ? t(locale, "book.openingFrom", {
                       amount: formatPaise(s.bank.opening_paise),
-                      date: dayText(s.bank.opening_as_of),
+                      date: dayText(locale, s.bank.opening_as_of),
                     })
                   : t(locale, "book.noOpening")
               }
@@ -192,7 +192,7 @@ export default async function BookPage({
               keep={keep}
             />
             <p className="text-small text-ink-muted">
-              {dayText(range.start)} – {dayText(range.end)}
+              {dayText(locale, range.start)} – {dayText(locale, range.end)}
             </p>
             {rows.data.items.length === 0 ? (
               <EmptyState

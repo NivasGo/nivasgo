@@ -115,8 +115,8 @@ export default function MyReviews() {
               <Txt>{st.property}</Txt>
               <Txt size="small" tone="muted">
                 {tr("review.youStayed", {
-                  from: formatDayMonth(st.stayed_from),
-                  to: st.stayed_until ? formatDayMonth(st.stayed_until) : tr("review.now"),
+                  from: formatDayMonth(locale, st.stayed_from),
+                  to: st.stayed_until ? formatDayMonth(locale, st.stayed_until) : tr("review.now"),
                 })}
               </Txt>
               {open?.stay_id === st.stay_id ? (

@@ -191,7 +191,7 @@ export default function OwnerComplaints() {
                   : e.by_role === "resident"
                     ? tr("cp.by.residentOwnerView")
                     : tr(`cp.by.${e.by_role}`)}{" "}
-                · {formatDayMonth(e.at)}, {formatTime(new Date(e.at))}
+                · {formatDayMonth(locale, e.at)}, {formatTime(new Date(e.at))}
               </Txt>
               {e.note ? <Txt size="small">{e.note}</Txt> : null}
             </View>
@@ -253,7 +253,7 @@ export default function OwnerComplaints() {
               key={c.id}
               label={`${tr(`cp.cat.${c.category}`)} · ${where(c)}`}
               detail={`${tr(`cp.status.${c.status}`)} · ${
-                state === "open" ? age(c) : formatDayMonth(c.created_at)
+                state === "open" ? age(c) : formatDayMonth(locale, c.created_at)
               }`}
               onPress={() => void show(c.id)}
             />

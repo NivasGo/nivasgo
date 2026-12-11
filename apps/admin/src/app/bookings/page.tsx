@@ -208,9 +208,9 @@ export default async function BookingsPage({
                 )}
               </p>
               <p className="text-small text-ink-muted">
-                {b.tenant_name} · {t(locale, "admin.bk.moveIn")} {formatDayMonth(b.move_in_date)} ·{" "}
-                {formatPaise(b.rent_paise)} · {t(locale, "admin.bk.amount")}{" "}
-                {formatPaise(b.booking_amount_paise)}
+                {b.tenant_name} · {t(locale, "admin.bk.moveIn")}{" "}
+                {formatDayMonth(locale, b.move_in_date)} · {formatPaise(b.rent_paise)} ·{" "}
+                {t(locale, "admin.bk.amount")} {formatPaise(b.booking_amount_paise)}
                 {b.payment_status
                   ? ` (${t(locale, `admin.pay.${b.payment_status}` as MessageKey)})`
                   : ""}{" "}

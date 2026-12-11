@@ -269,7 +269,7 @@ export default function RequestScreen() {
                 {days.map((d) => (
                   <Chip
                     key={d}
-                    label={formatDate(new Date(`${d}T12:00:00+05:30`))}
+                    label={formatDate(locale, new Date(`${d}T12:00:00+05:30`))}
                     selected={d === activeDay}
                     onPress={() => (setDay(d), setSlot(null))}
                   />
@@ -333,7 +333,7 @@ export default function RequestScreen() {
               {[0, 3, 7, 14, 30].map((d) => (
                 <Chip
                   key={d}
-                  label={formatDate(new Date(now + d * 86_400_000))}
+                  label={formatDate(locale, new Date(now + d * 86_400_000))}
                   selected={moveInOffset === d}
                   onPress={() => setMoveInOffset(d)}
                 />
@@ -439,7 +439,7 @@ export default function RequestScreen() {
               : tab === "visit"
                 ? slot
                   ? tr("visit.submit", {
-                      when: `${formatDate(new Date(slot))}, ${formatTime(new Date(slot))}`,
+                      when: `${formatDate(locale, new Date(slot))}, ${formatTime(new Date(slot))}`,
                     })
                   : tr("visit.pickTime")
                 : tr("requestToBook")

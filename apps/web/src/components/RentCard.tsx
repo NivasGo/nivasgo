@@ -64,7 +64,7 @@ export function RentCard({
                       ? bedsAvailableText(locale, r.available_beds)
                       : r.next_available_on
                         ? t(locale, "rooms.fullFrom", {
-                            date: formatDayMonth(r.next_available_on),
+                            date: formatDayMonth(locale, r.next_available_on),
                           })
                         : t(locale, "rooms.full")}
                   </span>
@@ -77,7 +77,7 @@ export function RentCard({
       {fresh && !anyAvailable && (
         <span className="text-small text-ink-muted">
           {next
-            ? t(locale, "listing.nextAvailable", { date: formatDayMonth(next) })
+            ? t(locale, "listing.nextAvailable", { date: formatDayMonth(locale, next) })
             : t(locale, "listing.noBedsNow")}
         </span>
       )}

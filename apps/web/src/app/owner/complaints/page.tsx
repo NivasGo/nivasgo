@@ -43,7 +43,7 @@ function Row({ c, locale, state }: { c: Complaint; locale: Locale; state: State 
           <span className="text-small text-ink-muted tabular-nums">
             {state === "open"
               ? openFor(locale, c.open_days)
-              : t(locale, "cp.raised", { date: formatDayMonth(c.created_at) })}
+              : t(locale, "cp.raised", { date: formatDayMonth(locale, c.created_at) })}
           </span>
         </span>
       </Link>

@@ -251,7 +251,7 @@ function HomeSearch({ go }: { go: (params: Record<string, string>) => void }) {
       : x.max
         ? tr("budget.under", { max: rupees(x.max) })
         : tr("budget.over", { min: rupees(x.min ?? 0) });
-  const dayLabel = (d: string) => formatDate(new Date(`${d}T12:00:00+05:30`));
+  const dayLabel = (d: string) => formatDate(locale, new Date(`${d}T12:00:00+05:30`));
   const submit = () => {
     const b = BUDGETS[budget];
     go(

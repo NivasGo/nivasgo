@@ -83,7 +83,7 @@ export default async function BookDepositsPage({
             <Kpi
               label={t(locale, "book.cat.deposit_received")}
               value={<span className="tabular-nums">{formatPaise(sum("deposit_received"))}</span>}
-              detail={`${dayText(range.start)} – ${dayText(range.end)}`}
+              detail={`${dayText(locale, range.start)} – ${dayText(locale, range.end)}`}
             />
             <Kpi
               label={t(locale, "book.cat.deposit_refund")}

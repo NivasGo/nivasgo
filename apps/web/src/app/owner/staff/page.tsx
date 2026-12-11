@@ -107,7 +107,9 @@ export default async function StaffPage({
                           {t(locale, `staff.job.${m.job}` as MessageKey)}
                           {all ? ` · ${m.property}` : ""} ·{" "}
                           {m.last_salary_on
-                            ? t(locale, "staff.lastSalary", { date: dayText(m.last_salary_on) })
+                            ? t(locale, "staff.lastSalary", {
+                                date: dayText(locale, m.last_salary_on),
+                              })
                             : t(locale, "staff.noSalary")}
                         </span>
                         {m.user_id && (

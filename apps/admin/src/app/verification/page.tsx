@@ -21,7 +21,7 @@ export default async function VerificationPage({
     query: { state, cursor: sp.cursor, limit: 20 },
   });
   const items = data?.items ?? [];
-  const date = (d: string | null) => (d ? formatDate(new Date(d)) : "—");
+  const date = (d: string | null) => (d ? formatDate(locale, new Date(d)) : "—");
 
   return (
     <AdminShell

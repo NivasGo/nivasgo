@@ -30,8 +30,8 @@ export default async function WriteReviewPage({ params }: { params: Promise<{ st
         <p className="text-ink-muted">
           <b>{s.property}</b> ·{" "}
           {t(locale, "review.youStayed", {
-            from: formatDayMonth(s.stayed_from),
-            to: s.stayed_until ? formatDayMonth(s.stayed_until) : t(locale, "review.now"),
+            from: formatDayMonth(locale, s.stayed_from),
+            to: s.stayed_until ? formatDayMonth(locale, s.stayed_until) : t(locale, "review.now"),
           })}
         </p>
         <ReviewForm

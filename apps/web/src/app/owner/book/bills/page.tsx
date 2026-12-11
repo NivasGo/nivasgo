@@ -92,7 +92,7 @@ export default async function BookBillsPage({
                       <span className="flex min-w-0 flex-col gap-1">
                         <b className="break-words">{dueTitle(locale, d)}</b>
                         <span className="flex flex-wrap items-center gap-2 text-small text-ink-muted">
-                          {t(locale, "book.bills.dueOn", { date: dayText(d.due_on) })} ·{" "}
+                          {t(locale, "book.bills.dueOn", { date: dayText(locale, d.due_on) })} ·{" "}
                           {methodText(locale, d.method)}
                           {d.due_on < today && (
                             <StatusPill tone="pending">
@@ -152,7 +152,7 @@ export default async function BookBillsPage({
                       <span className="flex min-w-0 flex-col">
                         <span className="break-words">{dueTitle(locale, d)}</span>
                         <span className="break-words text-small text-ink-muted">
-                          {dayText(d.due_on)} ·{" "}
+                          {dayText(locale, d.due_on)} ·{" "}
                           {d.status === "paid"
                             ? t(locale, "book.bills.paidAs", { ref: d.paid_ref ?? "" })
                             : t(locale, "book.bills.skippedWhy", { reason: d.skip_reason ?? "" })}
@@ -189,7 +189,7 @@ export default async function BookBillsPage({
                       </span>
                       <span className="text-small">
                         {r.active && r.next_due ? (
-                          t(locale, "book.recurring.next", { date: dayText(r.next_due) })
+                          t(locale, "book.recurring.next", { date: dayText(locale, r.next_due) })
                         ) : (
                           <StatusPill tone="neutral">
                             {t(locale, "book.recurring.paused")}

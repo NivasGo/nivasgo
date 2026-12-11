@@ -113,7 +113,7 @@ export default function Compliance() {
             <View key={doc.doc_type}>
               <Txt>
                 {tr(`check.${doc.doc_type}`)} · {tr(`comp.${doc.status}` as MessageKey)}
-                {doc.expires_on ? ` · ${formatDate(new Date(doc.expires_on))}` : ""}
+                {doc.expires_on ? ` · ${formatDate(locale, new Date(doc.expires_on))}` : ""}
               </Txt>
               {doc.rejection_reason && doc.status === "missing" && (
                 <Txt size="small" tone="danger">
@@ -132,7 +132,7 @@ export default function Compliance() {
         {c?.last_cctv && (
           <Txt size="small" tone="muted">
             {tr("app.cctv.last", {
-              date: formatDate(new Date(c.last_cctv.checked_at)),
+              date: formatDate(locale, new Date(c.last_cctv.checked_at)),
               working: c.last_cctv.cameras_working,
               total: c.last_cctv.cameras_total,
             })}

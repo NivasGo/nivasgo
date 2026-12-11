@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { addDays, dateText, istToday, monthGrid, monthStart, monthTitle } from "../src/date-core";
+import {
+  addDays,
+  dateText,
+  istToday,
+  monthGrid,
+  monthStart,
+  monthTitle,
+  weekdayNames,
+} from "../src/date-core";
 
 describe("date picker helpers", () => {
   it("counts days in India, not UTC", () => {
@@ -14,14 +22,14 @@ describe("date picker helpers", () => {
   });
 
   it("shows the written and the numeric Indian date", () => {
-    expect(dateText("2026-12-02")).toBe("Wed, 2 Dec · 02/12/2026");
+    expect(dateText("en", "2026-12-02")).toBe("Wed, 2 Dec · 02/12/2026");
   });
 
   it("moves between months", () => {
     expect(monthStart("2026-12-08")).toBe("2026-12-01");
     expect(monthStart("2026-12-08", 1)).toBe("2027-01-01");
     expect(monthStart("2026-01-15", -1)).toBe("2025-12-01");
-    expect(monthTitle("2026-12-01")).toBe("December 2026");
+    expect(monthTitle("en", "2026-12-01")).toBe("December 2026");
   });
 
   it("lays a month out Monday first", () => {
@@ -38,5 +46,19 @@ describe("date picker helpers", () => {
     expect(weeks.flat().filter(Boolean)).toHaveLength(31);
     expect(weeks.every((w) => w.length === 7)).toBe(true);
     expect(monthGrid("2027-02-01").flat().filter(Boolean)).toHaveLength(28);
+  });
+});
+
+describe("Telugu screens", () => {
+  const english =
+    /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\b/;
+  it("show no English month or weekday names", () => {
+    expect(weekdayNames("en")).toEqual(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
+    for (const w of weekdayNames("te")) expect(w).not.toMatch(english);
+    for (let m = 1; m <= 12; m++) {
+      const first = `2026-${String(m).padStart(2, "0")}-01`;
+      expect(monthTitle("te", first)).not.toMatch(english);
+      expect(dateText("te", `2026-${String(m).padStart(2, "0")}-15`)).not.toMatch(english);
+    }
   });
 });

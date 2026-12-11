@@ -377,3 +377,48 @@ def test_approved_photos_offer_thumb_and_card_urls_and_old_ones_fall_back_to_ful
 def test_variants_never_enlarge_a_small_photo():
     small = process_image(jpeg_with_gps(200, 100))
     assert {n: v.width for n, v in make_variants(small).items()} == {"thumb": 200, "card": 200}
+
+
+# --- 20 listing photos per property (Srini, 2026-12-11; migration 065_listing_photo_limit) ---------------
+def _add_listing_photos(db, property_id, owner_id, n):
+    for _ in range(n):
+        db.execute("""INSERT INTO photos (property_id, label, status, width, height, uploaded_by)
+                      VALUES (%s, 'room', 'approved', 10, 10, %s)""", (property_id, owner_id))
+
+
+def test_database_refuses_the_21st_listing_photo(db, world, girls_pg):
+    pid, owner = girls_pg["property"]["id"], world["owner"]["id"]
+    _add_listing_photos(db, pid, owner, 19)
+    db.execute("UPDATE photos SET status = 'rejected', rejection_reason = 'Blurry' WHERE id = "
+               "(SELECT id FROM photos WHERE property_id = %s LIMIT 1)", (pid,))
+    _add_listing_photos(db, pid, owner, 1)  # the 20th; a rejected photo still counts
+    with pytest.raises(psycopg.errors.CheckViolation) as e:
+        _add_listing_photos(db, pid, owner, 1)
+    assert e.value.diag.constraint_name == "listing_photo_limit"
+    # Changing a photo already there is fine; moving one in from another property is a new photo for this one.
+    db.execute("UPDATE photos SET label = 'bathroom', sort_order = 3 WHERE property_id = %s", (pid,))
+    other = db.execute(
+        """INSERT INTO properties (operator_id, name, gender_policy, address, locality, city)
+           SELECT operator_id, 'Second PG', gender_policy, 'Plot 3', locality, city FROM properties WHERE id = %s
+           RETURNING id""", (pid,)).fetchone()[0]
+    _add_listing_photos(db, other, owner, 1)
+    with pytest.raises(psycopg.errors.CheckViolation):
+        db.execute("UPDATE photos SET property_id = %s WHERE property_id = %s", (pid, other))
+    # Removing one makes room again.
+    db.execute("DELETE FROM photos WHERE id = (SELECT id FROM photos WHERE property_id = %s LIMIT 1)", (pid,))
+    _add_listing_photos(db, pid, owner, 1)
+
+
+@needs_s3
+def test_api_says_why_a_21st_listing_photo_is_refused(client, db, world, girls_pg):
+    h, pid = world["owner"]["h"], girls_pg["property"]["id"]
+    _add_listing_photos(db, pid, world["owner"]["id"], 19)
+    t = upload(client, h, jpeg_with_gps(), purpose="listing_photo", content_type="image/jpeg", property_id=pid)
+    _add_listing_photos(db, pid, world["owner"]["id"], 1)  # another device took the 20th place meanwhile
+    r = client.post(f"/v1/uploads/{t['upload_id']}/complete", headers=h, json={"label": "room"})
+    assert r.status_code == 409 and r.json()["code"] == "photo_limit_reached", r.text
+    assert db.execute("SELECT status::text FROM uploads WHERE id = %s", (t["upload_id"],)).fetchone()[0] == "rejected"
+    assert db.execute("SELECT count(*) FROM photos WHERE property_id = %s", (pid,)).fetchone()[0] == 20
+    r = client.post("/v1/uploads", headers=h, json={"purpose": "listing_photo", "content_type": "image/jpeg",
+                                                    "size_bytes": 1000, "property_id": pid})
+    assert r.status_code == 409 and r.json()["code"] == "photo_limit_reached", r.text

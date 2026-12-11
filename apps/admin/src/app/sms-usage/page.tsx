@@ -51,7 +51,7 @@ export default async function SmsUsagePage() {
               <Card key={d.day}>
                 <h2 className="font-semibold tabular-nums">
                   {t(locale, "admin.sms.day", {
-                    day: formatDate(new Date(`${d.day}T12:00:00+05:30`)),
+                    day: formatDate(locale, new Date(`${d.day}T12:00:00+05:30`)),
                     count: d.count.toLocaleString("en-IN"),
                     cost: rupees(d.cost_paise),
                   })}

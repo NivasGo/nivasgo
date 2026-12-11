@@ -54,7 +54,7 @@ export default async function ComplaintPage({
       </Link>
       <PageHeader
         title={`${t(locale, `cp.cat.${c.category}`)} · ${whereText(locale, c)}`}
-        sub={`${c.ref} · ${c.property_name} · ${t(locale, "cp.raised", { date: formatDayMonth(c.created_at) })}`}
+        sub={`${c.ref} · ${c.property_name} · ${t(locale, "cp.raised", { date: formatDayMonth(locale, c.created_at) })}`}
       />
       {saved && (
         <Alert tone="ok">{t(locale, saved === "cost" ? "cp.costSaved" : "cp.updated")}</Alert>
@@ -166,7 +166,7 @@ export default async function ComplaintPage({
                   {(c.repair_costs ?? []).map((r) => (
                     <li key={r.ref} className="flex justify-between gap-2 tabular-nums">
                       <span>
-                        {r.ref} · {formatDayMonth(r.entry_date)}
+                        {r.ref} · {formatDayMonth(locale, r.entry_date)}
                         {r.vendor ? ` · ${r.vendor}` : ""}
                       </span>
                       <b>{formatPaise(r.amount_paise)}</b>

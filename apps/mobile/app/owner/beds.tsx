@@ -90,7 +90,9 @@ export default function OwnerBeds() {
                   <Txt size="small">{b.resident_first_name ?? tr(STATUS[b.status])}</Txt>
                   {b.available_from && (
                     <Txt size="small" tone="muted">
-                      {tr("oc.bed.availableFrom", { date: formatDayMonth(b.available_from) })}
+                      {tr("oc.bed.availableFrom", {
+                        date: formatDayMonth(locale, b.available_from),
+                      })}
                     </Txt>
                   )}
                 </Pressable>

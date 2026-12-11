@@ -67,7 +67,7 @@ export default async function CompliancePage() {
                     <span className={`text-small font-semibold ${TONE[d.status]}`}>
                       {t(locale, `comp.${d.status}`)}
                       {d.expires_on && d.status !== "missing"
-                        ? ` · ${t(locale, "check.validTill", { date: formatDayMonth(d.expires_on) })}`
+                        ? ` · ${t(locale, "check.validTill", { date: formatDayMonth(locale, d.expires_on) })}`
                         : ""}
                     </span>
                     {d.rejection_reason && d.status === "missing" && (
@@ -100,7 +100,7 @@ export default async function CompliancePage() {
                 >
                   {data.last_cctv
                     ? t(locale, "oc.comp.lastCheck", {
-                        date: formatDayMonth(data.last_cctv.checked_at.slice(0, 10)),
+                        date: formatDayMonth(locale, data.last_cctv.checked_at.slice(0, 10)),
                         working: data.last_cctv.cameras_working,
                         total: data.last_cctv.cameras_total,
                       })

@@ -120,7 +120,7 @@ export default function Book() {
           <Txt size="small" tone="muted">
             {sum.last_count
               ? `${tr("book.lastCount", {
-                  date: dayText(sum.last_count.counted_on),
+                  date: dayText(locale, sum.last_count.counted_on),
                   amount: formatPaise(sum.last_count.counted_paise),
                 })} · ${differenceText(locale, sum.last_count.difference_paise)}`
               : tr("book.noCount")}
@@ -168,7 +168,7 @@ export default function Book() {
                 <Txt>{categoryText(locale, r.category_key, r.category_name)}</Txt>
                 <Txt size="small" tone="muted">
                   {[
-                    dayText(r.entry_date),
+                    dayText(locale, r.entry_date),
                     tr(r.account === "cash" ? "book.cash" : "book.bank"),
                     r.vendor,
                     r.ref,

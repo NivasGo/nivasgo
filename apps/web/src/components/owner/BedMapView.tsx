@@ -182,7 +182,7 @@ export function BedMapView({
                 <div className="text-small text-ink-muted">
                   {tr(STATUS_KEY[bed.status])}
                   {bed.available_from && bed.status !== "available"
-                    ? ` · ${tr("oc.bed.availableFrom", { date: formatDayMonth(bed.available_from) })}`
+                    ? ` · ${tr("oc.bed.availableFrom", { date: formatDayMonth(locale, bed.available_from) })}`
                     : ""}
                 </div>
               </div>

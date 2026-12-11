@@ -8,9 +8,9 @@ export function todayIst(): string {
 }
 
 /** "5 Dec 2026" for an ISO date (an IST calendar day). */
-export function dayText(iso: string | null | undefined): string {
+export function dayText(locale: Locale, iso: string | null | undefined): string {
   if (!iso) return "—";
-  return new Intl.DateTimeFormat("en-IN", {
+  return new Intl.DateTimeFormat(locale === "te" ? "te-IN" : "en-IN", {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -19,8 +19,8 @@ export function dayText(iso: string | null | undefined): string {
 }
 
 /** "Sat, 5 Dec" for an ISO date. */
-export function shortDay(iso: string): string {
-  return new Intl.DateTimeFormat("en-IN", {
+export function shortDay(locale: Locale, iso: string): string {
+  return new Intl.DateTimeFormat(locale === "te" ? "te-IN" : "en-IN", {
     weekday: "short",
     day: "numeric",
     month: "short",

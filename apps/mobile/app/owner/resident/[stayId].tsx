@@ -162,12 +162,12 @@ export default function ResidentScreen() {
               </Txt>
             )}
             <Txt size="small" tone="secondary">
-              {tr("moveIn")} {formatDate(new Date(res.move_in_date))} · {res.stay_ref}
+              {tr("moveIn")} {formatDate(locale, new Date(res.move_in_date))} · {res.stay_ref}
               {res.expected_move_out_date && !res.move_out_date
-                ? ` · ${tr("oc.notice.date")}: ${formatDate(new Date(res.expected_move_out_date))}`
+                ? ` · ${tr("oc.notice.date")}: ${formatDate(locale, new Date(res.expected_move_out_date))}`
                 : ""}
               {res.move_out_date
-                ? ` · ${tr("oc.set.movedOut", { date: formatDate(new Date(res.move_out_date)) })}`
+                ? ` · ${tr("oc.set.movedOut", { date: formatDate(locale, new Date(res.move_out_date)) })}`
                 : ""}
             </Txt>
           </View>

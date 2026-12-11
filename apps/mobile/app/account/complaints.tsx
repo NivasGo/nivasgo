@@ -157,7 +157,7 @@ export default function MyComplaintsScreen() {
             {tr(`cp.cat.${open.category}`)} · {tr(`cp.status.${open.status}`)}
           </Txt>
           <Txt size="small" tone="muted">
-            {open.ref} · {tr("cp.raised", { date: formatDayMonth(open.created_at) })}
+            {open.ref} · {tr("cp.raised", { date: formatDayMonth(locale, open.created_at) })}
           </Txt>
           <Txt>{open.description}</Txt>
           <Txt weight="semibold">{tr("cp.timeline")}</Txt>
@@ -166,7 +166,7 @@ export default function MyComplaintsScreen() {
               <Txt weight="medium">{tr(`cp.status.${e.status}`)}</Txt>
               <Txt size="small" tone="muted">
                 {e.by_role === "resident" ? tr("cp.by.resident") : tr(`cp.by.${e.by_role}`)} ·{" "}
-                {formatDayMonth(e.at)}, {formatTime(new Date(e.at))}
+                {formatDayMonth(locale, e.at)}, {formatTime(new Date(e.at))}
               </Txt>
               {e.note ? <Txt size="small">{e.note}</Txt> : null}
             </View>
@@ -196,7 +196,7 @@ export default function MyComplaintsScreen() {
             <Row
               key={c.id}
               label={`${tr(`cp.cat.${c.category}`)} · ${tr(`cp.status.${c.status}`)}`}
-              detail={`${c.ref} · ${tr("cp.raised", { date: formatDayMonth(c.created_at) })}`}
+              detail={`${c.ref} · ${tr("cp.raised", { date: formatDayMonth(locale, c.created_at) })}`}
               onPress={() => void show(c.id)}
             />
           ))}

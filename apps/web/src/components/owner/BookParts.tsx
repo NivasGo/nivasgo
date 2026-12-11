@@ -29,7 +29,7 @@ export function BookRowItem({ row, locale, all }: { row: BookRow; locale: Locale
         <b className="break-words">{categoryText(locale, row.category_key, row.category_name)}</b>
         {detail && <span className="break-words text-small text-ink-muted">{detail}</span>}
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-small text-ink-muted">
-          <span>{shortDay(row.entry_date)}</span>
+          <span>{shortDay(locale, row.entry_date)}</span>
           <span className="tabular-nums">{row.ref}</span>
           <span>{methodText(locale, row.method)}</span>
           {all && <span>{row.property}</span>}

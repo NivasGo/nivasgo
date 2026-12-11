@@ -276,9 +276,10 @@ def _tenant_booking(conn, b: dict) -> dict:
 
 
 @router.post("/bookings", status_code=201, response_model=TenantBooking)
-def request_booking(body: BookingIn, user: CurrentUser = Depends(require("bookings.request")),
+def request_booking(body: BookingIn, user: CurrentUser = Depends(require_authenticated),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Request to book. No payment now; the owner has a set time to accept or decline."""
+    """Request to book. No payment now; the owner has a set time to accept or decline. Any signed-in account may
+    ask (Srini, 2026-12-11), except at its own property: 403 own_property_booking."""
     require_flag(conn, "bookings.requests")
     if not body.share_consent:
         raise ApiError(422, "consent_to_share_required")
@@ -292,7 +293,7 @@ def request_booking(body: BookingIn, user: CurrentUser = Depends(require("bookin
 
 
 @router.post("/bookings/{booking_id}/cancel", response_model=TenantBooking)
-def cancel_booking(booking_id: UUID, body: Reason, user: CurrentUser = Depends(require("bookings.request")),
+def cancel_booking(booking_id: UUID, body: Reason, user: CurrentUser = Depends(require_authenticated),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     b = rq.cancel_booking(conn, user.id, rq.booking_for_tenant(conn, user.id, booking_id, lock=True), body.reason,
                           "tenant")
@@ -328,7 +329,7 @@ class OpenRequests(BaseModel):
 
 
 @router.get("/me/open-requests", response_model=OpenRequests)
-def my_open_requests(user: CurrentUser = Depends(require("bookings.request")),
+def my_open_requests(user: CurrentUser = Depends(require_authenticated),
                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
     from app.config import settings
     return {"open": rq._open_count(conn, user.id), "limit": settings.max_open_requests}

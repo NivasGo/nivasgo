@@ -364,7 +364,7 @@ function Carousel({ listing: l }: { listing: ListingDetail }) {
 
 /** The six key facts, two per row (web: a 1/2/3-column grid of icon + title + lines). */
 function KeyFacts({ listing: l }: { listing: ListingDetail }) {
-  const { tr } = useLocale();
+  const { locale, tr } = useLocale();
   const allChecks = l.verification.all_checks ?? [];
   const passed = allChecks.filter((c) => c.status === "valid" || c.status === "expiring").length;
   const cctv = l.verification.cctv;
@@ -386,7 +386,7 @@ function KeyFacts({ listing: l }: { listing: ListingDetail }) {
       title: tr("kf.verified"),
       lines: l.verification.checked_at
         ? [
-            tr("kf.verifiedOn", { date: formatDayMonth(l.verification.checked_at) }),
+            tr("kf.verifiedOn", { date: formatDayMonth(locale, l.verification.checked_at) }),
             tr("kf.checksPassed", {
               passed: passed + (cctv ? 1 : 0),
               total: allChecks.length + 1,
@@ -400,7 +400,7 @@ function KeyFacts({ listing: l }: { listing: ListingDetail }) {
       lines: cctv
         ? [
             tr("kf.cctvWorking", { working: cctv.cameras_working, total: cctv.cameras_total }),
-            tr("kf.verifiedOn", { date: formatDayMonth(cctv.checked_at) }),
+            tr("kf.verifiedOn", { date: formatDayMonth(locale, cctv.checked_at) }),
           ]
         : [tr("kf.noCctv")],
     },
@@ -504,7 +504,7 @@ function RoomCard({
           : r.available_beds > 0
             ? bedsAvailableText(locale, r.available_beds)
             : r.next_available_on
-              ? tr("rooms.fullFrom", { date: formatDayMonth(r.next_available_on) })
+              ? tr("rooms.fullFrom", { date: formatDayMonth(locale, r.next_available_on) })
               : tr("rooms.full")}
       </Txt>
       <Pressable
@@ -584,7 +584,7 @@ function NotifyMe({ propertyId, room }: { propertyId: string; room: RoomType }) 
 
 /** Safety and verification: each check with its state, CCTV, and when NivasGo checked. */
 function Safety({ listing: l }: { listing: ListingDetail }) {
-  const { tr } = useLocale();
+  const { locale, tr } = useLocale();
   const cctv = l.verification.cctv;
   const rows: { key: string; title: string; text: string; state: "ok" | "expired" | "none" }[] = [
     ...(l.verification.all_checks ?? []).map((c) => {
@@ -596,7 +596,7 @@ function Safety({ listing: l }: { listing: ListingDetail }) {
         state: ok ? ("ok" as const) : expired ? ("expired" as const) : ("none" as const),
         text: ok
           ? c.valid_until
-            ? tr("check.validTill2", { date: formatDayMonth(c.valid_until) })
+            ? tr("check.validTill2", { date: formatDayMonth(locale, c.valid_until) })
             : tr("check.noExpiry")
           : expired
             ? tr("check.renewal")
@@ -611,7 +611,7 @@ function Safety({ listing: l }: { listing: ListingDetail }) {
         ? tr("check.cctvResult", {
             working: cctv.cameras_working,
             total: cctv.cameras_total,
-            date: formatDayMonth(cctv.checked_at),
+            date: formatDayMonth(locale, cctv.checked_at),
           })
         : tr("check.notYet"),
     },
@@ -661,7 +661,7 @@ function Safety({ listing: l }: { listing: ListingDetail }) {
           <View style={s.line}>
             <Icon name="shield" size={16} tint={color["ink-muted"]} />
             <Txt size="small" tone="muted" style={{ flexShrink: 1 }}>
-              {tr("safety.checkedBy", { date: formatDayMonth(l.verification.checked_at) })}
+              {tr("safety.checkedBy", { date: formatDayMonth(locale, l.verification.checked_at) })}
             </Txt>
           </View>
         )}

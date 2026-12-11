@@ -19,7 +19,8 @@ import { Countdown } from "@/components/RequestActions";
 import { AcceptButton, bedName } from "@/components/owner/AcceptSheet";
 import { roomTypeText } from "@/components/room-text";
 
-const when = (iso: string) => `${formatDate(new Date(iso))}, ${formatTime(new Date(iso))}`;
+const when = (locale: Locale, iso: string) =>
+  `${formatDate(locale, new Date(iso))}, ${formatTime(new Date(iso))}`;
 const DECLINE = ["decline.bed_taken", "decline.dates", "decline.visit_first"] as const;
 
 /** One request in the owner's inbox (docs/design/screens/ownerapp/Requests.dc.html). */
@@ -152,7 +153,7 @@ export function OwnerRequestCard({
               · {formatPaise(item.rent_paise ?? 0)}
             </dd>
             <dt className="text-ink-muted">{tr("moveIn")}</dt>
-            <dd>{item.move_in_date ? formatDayMonth(item.move_in_date) : ""}</dd>
+            <dd>{item.move_in_date ? formatDayMonth(locale, item.move_in_date) : ""}</dd>
             <dt className="text-ink-muted">{tr("owner.stay")}</dt>
             <dd>{item.stay_months ? tr(`stay.${item.stay_months}` as MessageKey) : ""}</dd>
           </>
@@ -160,9 +161,9 @@ export function OwnerRequestCard({
           <>
             <dt className="text-ink-muted">{tr("owner.visitTime")}</dt>
             <dd>
-              {item.slot_at && when(item.slot_at)} ·{" "}
+              {item.slot_at && when(locale, item.slot_at)} ·{" "}
               {tr(item.mode === "video" ? "visit.video" : "visit.inPerson")}
-              {item.proposed_slot_at && ` → ${when(item.proposed_slot_at)}`}
+              {item.proposed_slot_at && ` → ${when(locale, item.proposed_slot_at)}`}
             </dd>
           </>
         )}
@@ -239,7 +240,7 @@ export function OwnerRequestCard({
                 <option value="">{tr("visit.pickTime")}</option>
                 {slots.map((s) => (
                   <option key={s} value={s}>
-                    {when(s)}
+                    {when(locale, s)}
                   </option>
                 ))}
               </select>

@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 from app import payments as pay
 from app import requests as rq
-from app.auth import CurrentUser, audit, load_property, load_stay, require
+from app.auth import CurrentUser, audit, load_property, load_stay, require, require_authenticated
 from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
@@ -62,7 +62,7 @@ class PaymentStatus(BaseModel):
 # --- tenant: booking amount ----------------------------------------------------------------------
 
 @router.post("/bookings/{booking_id}/pay", response_model=PaymentStart)
-def pay_booking_amount(booking_id: UUID, user: CurrentUser = Depends(require("bookings.request")),
+def pay_booking_amount(booking_id: UUID, user: CurrentUser = Depends(require_authenticated),
                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Pay the booking amount online. Only while the booking is accepted and its bed is held."""
     require_flag(conn, "payments.online")

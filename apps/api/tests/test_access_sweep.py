@@ -94,6 +94,12 @@ SELF_SERVICE = {
     "onboard_owner": "anyone logged in may list a PG; it creates their own operator",
     **{name: "the caller's own list (WHERE tenant_user_id = caller); empty for an account with none, e.g. an "
              "owner-only account (test_bookings.py)" for name in ("my_bookings", "my_visits")},
+    # Request to book: any signed-in account (Srini, 2026-12-11), never at its own property (works_at in
+    # app/requests.py: owner/warden/staff of that operator -> 403 own_property_booking); test_bookings.py.
+    "request_booking": "any signed-in account books as itself; 403 own_property_booking at its own property",
+    "my_open_requests": "the caller's own count (WHERE tenant_user_id = caller)",
+    **{name: "only the caller's own booking (booking_for_tenant: tenant_user_id = caller, else 404)"
+       for name in ("cancel_booking", "pay_booking_amount")},
     # Uploads check a permission per purpose (PurposeRule.permission / read_permission in app/uploads.py) and
     # the uploader / operator of the file; tests/test_uploads.py covers each purpose, other operators included.
     "create_upload": "permission per purpose, checked in app/uploads.py",

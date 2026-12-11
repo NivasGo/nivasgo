@@ -73,7 +73,9 @@ export default async function AccountPage() {
           </a>
           {openErasure ? (
             <p role="status" className="rounded-card bg-warn-bg p-3 text-warn-text">
-              {t(locale, "account.erasePending", { date: formatDayMonth(openErasure.due_by) })}
+              {t(locale, "account.erasePending", {
+                date: formatDayMonth(locale, openErasure.due_by),
+              })}
             </p>
           ) : (
             <ErasureForm locale={locale} phone={user.phone} hasPassword={user.has_password} />
@@ -83,7 +85,7 @@ export default async function AccountPage() {
               {requests.map((r) => (
                 <li key={r.id} className="rounded-card bg-surface-subtle p-3 text-small">
                   <b>{t(locale, `account.req.${r.kind}` as MessageKey)}</b> ·{" "}
-                  {formatDayMonth(r.requested_at)} ·{" "}
+                  {formatDayMonth(locale, r.requested_at)} ·{" "}
                   {t(locale, `account.status.${r.status}` as MessageKey)}
                   {r.outcome && r.kind === "erasure" && <span className="block">{r.outcome}</span>}
                 </li>

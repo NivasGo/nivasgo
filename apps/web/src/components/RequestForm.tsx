@@ -309,7 +309,7 @@ export function RequestForm(p: Props) {
                         }}
                         className={chip(day === d)}
                       >
-                        {formatDate(date)}
+                        {formatDate(locale, date)}
                       </button>
                     );
                   })}
@@ -402,7 +402,7 @@ export function RequestForm(p: Props) {
                   ? tr("login.sendOtp")
                   : slot
                     ? tr("visit.submit", {
-                        when: `${formatDate(new Date(slot))}, ${formatTime(new Date(slot))}`,
+                        when: `${formatDate(locale, new Date(slot))}, ${formatTime(new Date(slot))}`,
                       })
                     : tr("visit.pickTime")}
               </button>
