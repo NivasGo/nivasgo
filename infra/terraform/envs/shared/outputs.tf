@@ -12,5 +12,6 @@ output "ecr_repository_urls" {
 }
 
 output "github_oidc_provider_arn" {
-  value = aws_iam_openid_connect_provider.github.arn
+  description = "The GitHub OIDC provider the deploy roles trust: created here, or the account's existing one."
+  value       = local.github_oidc_provider_arn
 }

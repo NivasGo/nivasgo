@@ -1,2 +1,6 @@
 # Copy to shared.tfvars (git-ignored) and fill in. Never commit the real file.
 budget_email = "billing@example.com"
+
+# false if the account already has the GitHub OIDC provider (another product created it); see
+# docs/deploy/README.md section 1 for how to check.
+create_github_oidc_provider = true

@@ -5,8 +5,10 @@
 #   ECR        nivasgo/api, nivasgo/web, nivasgo/admin, nivasgo/deploy (CONTRACT): immutable SHA tags, scan on
 #              push, last 20 images kept plus the 20 newest release tags (v*)
 #   GitHub     the OIDC identity provider for token.actions.githubusercontent.com (the deploy roles are per
-#              environment, in modules/deploy-role)
-#   Budgets    monthly cost budgets at USD 40 and 60, e-mailed to budget_email
+#              environment, in modules/deploy-role). An AWS account holds one provider per URL, so in an account
+#              shared with other products set create_github_oidc_provider = false: the existing one is looked up.
+#   Budgets    monthly cost budgets at USD 40 and 60, e-mailed to budget_email, counting only costs tagged
+#              Project=nivasgo (the cost allocation tag must be activated in Billing; docs/deploy/README.md)
 #
 # Claude never applies this. Init with the state bucket supplied at init (README):
 #   terraform init -backend-config="bucket=<state bucket>" -backend-config="key=nivasgo/shared/terraform.tfstate" \
@@ -101,10 +103,33 @@ resource "aws_ecr_lifecycle_policy" "this" {
 
 # --- GitHub Actions OIDC ---------------------------------------------------------------------------------------
 
-# AWS trusts GitHub's OIDC certificate chain itself; no thumbprint is needed.
+# AWS trusts GitHub's OIDC certificate chain itself; no thumbprint is needed. One provider per URL per account: if
+# another product in this account already created it, set create_github_oidc_provider = false and it is looked up
+# (it must list the audience sts.amazonaws.com; docs/deploy/README.md section 1 says how to check).
+locals {
+  github_oidc_url = "https://token.actions.githubusercontent.com"
+}
+
 resource "aws_iam_openid_connect_provider" "github" {
-  url            = "https://token.actions.githubusercontent.com"
+  count          = var.create_github_oidc_provider ? 1 : 0
+  url            = local.github_oidc_url
   client_id_list = ["sts.amazonaws.com"]
+}
+
+data "aws_iam_openid_connect_provider" "github" {
+  count = var.create_github_oidc_provider ? 0 : 1
+  url   = local.github_oidc_url
+}
+
+moved {
+  from = aws_iam_openid_connect_provider.github
+  to   = aws_iam_openid_connect_provider.github[0]
+}
+
+locals {
+  github_oidc_provider_arn = (var.create_github_oidc_provider
+    ? aws_iam_openid_connect_provider.github[0].arn
+  : data.aws_iam_openid_connect_provider.github[0].arn)
 }
 
 # --- Budgets ---------------------------------------------------------------------------------------------------
@@ -116,6 +141,14 @@ resource "aws_budgets_budget" "monthly" {
   limit_amount = each.value
   limit_unit   = "USD"
   time_unit    = "MONTHLY"
+
+  # Only NivasGo's costs: the account is shared with other products. Every resource carries Project=nivasgo
+  # (provider default_tags); AWS counts a tag only after it is activated as a cost allocation tag, and costs that
+  # carry no tag (e.g. tax, support) are not counted.
+  cost_filter {
+    name   = "TagKeyValue"
+    values = ["user:Project$nivasgo"]
+  }
 
   notification {
     comparison_operator        = "GREATER_THAN"
