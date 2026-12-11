@@ -85,6 +85,8 @@ jobs:
         run: node scripts/ci/check-design-tokens.mjs --self-test && node scripts/ci/check-design-tokens.mjs
       - name: Test numbers only +91 9000xxxxxx (seed, tests, e2e, Maestro, examples; canary first)
         run: node scripts/ci/check-test-numbers.mjs --self-test && node scripts/ci/check-test-numbers.mjs
+      - name: Phone password guard (typed only into a focused password field; no shot until logged in)
+        run: node scripts/phone.mjs --self-test
       - name: Lint, typecheck, test
         run: >-
           pnpm turbo run lint typecheck test

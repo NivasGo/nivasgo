@@ -77,6 +77,21 @@ create requests.
 The scripts use `http://localhost:8000` (API) and `http://localhost:8125` (Mailpit). With other ports, pass
 `-e API_URL=… -e MAILPIT_URL=…` to `maestro test`.
 
+## Phone runs with a password
+
+Maestro flows log in with a code. When a manual or scripted phone run logs in with a password, use
+`scripts/phone.mjs` (never `adb shell input text` with a password):
+
+1. Put the test password on the last line of `.local/test-passwords.txt` (git-ignored; never argv or env).
+2. Tap the Password field, then `node scripts/phone.mjs type-password`. It fails unless the focused field is a
+   password field, and clears the field and fails if the password then shows as text anywhere on screen.
+3. Tap "Log in", then `node scripts/phone.mjs login-done`. Until it passes (no password field on screen),
+   `node scripts/phone.mjs shot <file.png>` refuses; it also refuses whenever a test password shows as text.
+
+`ANDROID_SERIAL` picks the phone. CI runs `node scripts/phone.mjs --self-test`. Passwords must be generated
+(`Ng-<hex>-Test`: letters, digits, `.`, `_`, `-`); others are refused. The screen check reads the app's window,
+not the keyboard, so turn off keyboard suggestions/clipboard on test phones.
+
 ## Change a flow
 
 - Select elements by the app's real English strings (the wording table in CLAUDE.md), accessibility labels, or a
