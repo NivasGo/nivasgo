@@ -38,9 +38,44 @@ change.
 
 ## 1. One-time AWS setup
 
-1. **Root user:** turn on MFA for the root user, then stop using it.
-2. **Your own user:** in IAM Identity Center, create a user for yourself with AdministratorAccess and MFA. Do
-   everything below as that user (`aws configure sso`).
+The AWS account is Srini's existing one, shared with other products. NivasGo adds its own resources (every name
+starts with `nivasgo`, every resource is tagged `Project=nivasgo`) and touches nothing else in the account.
+
+1. **Sign in with your existing admin login, never the root user.** Use the IAM Identity Center (or IAM) admin
+   user you already have, with MFA on. If that login has no MFA yet, add it first (IAM Identity Center → Users →
+   you → MFA devices, or IAM → Users → you → Security credentials). Root stays locked away with its own MFA.
+2. **Point the CLI at that login.** In PowerShell, using your existing profile (`aws configure list-profiles`
+   shows it; create one with `aws configure sso` if needed):
+
+   ```powershell
+   $env:AWS_PROFILE = "<your admin profile>"
+   aws sso login                       # only for an Identity Center profile
+   aws sts get-caller-identity         # must show your admin user/role, not "root"
+   ```
+
+   Every `aws` and `terraform` command below uses that profile. Set `$env:AWS_PROFILE` again in each new window.
+
+   **Does the account already have a GitHub OIDC provider?** Another product may have created it; an account
+   can hold only one per URL.
+
+   ```powershell
+   aws iam list-open-id-connect-providers --query "OpenIDConnectProviderList[].Arn" --output text
+   ```
+
+   If one ends in `oidc-provider/token.actions.githubusercontent.com`, check that it accepts the audience
+   NivasGo uses:
+   `aws iam get-open-id-connect-provider --open-id-connect-provider-arn <that ARN> --query ClientIDList`
+   must include `sts.amazonaws.com`. If it does not, stop and tell Claude; don't change another product's
+   provider. Then put `create_github_oidc_provider = false` in `shared.tfvars`: Terraform looks the provider up
+   and outputs its ARN instead of creating one. No provider listed: leave it `true`.
+
+   **Activate the `Project` cost allocation tag at least a day before you rely on the budget e-mails.** The two
+   budgets count only costs tagged `Project=nivasgo`. Billing and Cost Management → Cost allocation tags → User-defined
+   → select `Project` → Activate. The tag appears in that list only after the first tagged resource exists (apply
+   `envs/shared` first), and AWS takes up to 24 hours to start counting it. Until then the budgets show 0 and no
+   e-mail is sent. Costs with no tag (tax, support plans, some data transfer) are not in these budgets; look at
+   the account's Bills page once a month for those.
+
 3. **Terraform state bucket:** create one S3 bucket by hand in ap-south-2, e.g. `nivasgo-tfstate-<random>`:
    - versioning on;
    - default encryption on;
@@ -48,8 +83,8 @@ change.
 
    Locking uses a lock file in that bucket; no DynamoDB.
 
-4. **Apply `infra/terraform/envs/shared`.** It creates the Route 53 zone, the ECR repositories, GitHub OIDC and the
-   budgets. Commands: `infra/terraform/README.md`, "Order and commands".
+4. **Apply `infra/terraform/envs/shared`.** It creates the Route 53 zone, the ECR repositories, the budgets and,
+   unless you set `create_github_oidc_provider = false` (step 2), the GitHub OIDC provider. Commands: `infra/terraform/README.md`, "Order and commands".
 5. **Name servers:** at your registrar, set the name servers for `nivasgo.com` to the four from the `name_servers`
    output. Wait until `nslookup -type=NS nivasgo.com` shows them (minutes to a few hours).
 6. **Apply `envs/qa`.** Do PROD later, when you are ready to run it (it starts costing from that day).
