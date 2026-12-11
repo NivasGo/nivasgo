@@ -6,17 +6,18 @@ import { tabIcon } from "@/TabIcon";
 import { color, font, TEXT_SCALING } from "@/theme";
 
 /**
- * Tenant mode: Home · Search · Bookings · Saved · Account, icon over name like the owner bar (current tab on a coral-tint pill). The tab test ids
+ * Tenant mode: Home · Search · Bookings · Shortlist · Account, icon over name like the owner bar (current tab on a coral-tint pill). The tab test ids
  * are for the device tests (apps/mobile/.maestro).
  */
 export default function TabsLayout() {
   const { locale, tr } = useLocale();
   const { bottom } = useSafeAreaInsets();
-  // A name may take two lines (Telugu "సేవ్ చేసినవి"); it is never cut with "…".
+  // Every name stays on one line, in Telugu too (Srini, 2026-12-10): the names are short enough at 360dp,
+  // checked on the emulator (docs/qa/2026-12-10-followups/C-tabbar/).
   const label = ({ focused, children }: { focused: boolean; children: string }) => (
     <Text
       {...TEXT_SCALING}
-      numberOfLines={2}
+      numberOfLines={1}
       style={[
         font(locale, focused ? "semibold" : "medium", "label"),
         {
@@ -40,9 +41,8 @@ export default function TabsLayout() {
         // (ci-largefont screenshots, 2026-12-04). The tab bar keeps its size, as iOS tab bars do; every
         // screen's own text still follows the font setting.
         tabBarAllowFontScaling: false,
-        // Telugu names can take two lines ("సేవ్ చేసినవి"): the bar is taller then, so no name is cut.
         tabBarStyle: {
-          height: (locale === "te" ? 88 : 70) + bottom,
+          height: 70 + bottom,
           paddingBottom: bottom,
           borderTopColor: color.line,
           paddingTop: 6,
@@ -80,9 +80,9 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="shortlist"
         options={{
-          title: tr("nav.saved"),
+          title: tr("nav.shortlist"),
           tabBarLabel: label,
-          tabBarIcon: tabIcon("star"),
+          tabBarIcon: tabIcon("heart"),
           tabBarButtonTestID: "tab-shortlist",
         }}
       />

@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3010 to review
+## UI strings (packages/i18n/src/te.ts): 3009 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -686,7 +686,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `shortlist.addNamed` | Add {name} to shortlist | {name}ను షార్ట్‌లిస్ట్‌లో చేర్చండి | |
 | `shortlist.removeNamed` | Remove {name} from shortlist | {name}ను షార్ట్‌లిస్ట్ నుండి తీసివేయండి | |
 | `shortlist.title` | Your shortlist | మీ షార్ట్‌లిస్ట్ | |
-| `shortlist.empty` | Nothing saved yet. Tap the heart on a listing to keep it here. | ఇంకా ఏమీ సేవ్ చేయలేదు. లిస్టింగ్‌పై గుండె గుర్తు నొక్కి ఇక్కడ ఉంచుకోండి. | |
+| `shortlist.empty` | Nothing shortlisted yet. Tap the heart on a listing to add it here. | ఇంకా ఏమీ షార్ట్‌లిస్ట్ చేయలేదు. లిస్టింగ్‌పై గుండె గుర్తు నొక్కి ఇక్కడ చేర్చండి. | |
 | `shortlist.notListed` | No longer listed | ఇప్పుడు లిస్ట్‌లో లేదు | |
 | `shortlist.loginTitle` | Log in to see your shortlist | మీ షార్ట్‌లిస్ట్ చూడటానికి లాగిన్ అవ్వండి | |
 | `listing.viewAllPhotos` | All {count} photos | మొత్తం {count} ఫోటోలు | |
@@ -887,7 +887,6 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `seo.siteTitle` | NivasGo: verified places to live with real availability | NivasGo: నిజమైన ఖాళీలతో ధృవీకరించిన వసతులు | |
 | `seo.cityDescription` | Compare {count} places to live in {city} with beds available now: rent, food, rules and safety checks. No brokerage. | {city}లో ఇప్పుడు ఖాళీ బెడ్లు ఉన్న {count} వసతులను పోల్చండి: అద్దె, భోజనం, నియమాలు, భద్రతా తనిఖీలు. బ్రోకరేజ్ లేదు. | |
 | `seo.listingDescription` | {name}, {locality}, {city}: {beds} from {price} per bed / month. Rooms, food, rules and verification. No brokerage. | {name}, {locality}, {city}: {price} నుండి {beds}. గదులు, భోజనం, నియమాలు, ధృవీకరణ. బ్రోకరేజ్ లేదు. | |
-| `nav.saved` | Saved | సేవ్ చేసినవి | |
 | `request.back` | Back to listing | లిస్టింగ్‌కు తిరిగి | |
 | `request.type` | Request type | అభ్యర్థన రకం | |
 | `request.loginTitle` | Log in to schedule a visit or request to book | సందర్శన షెడ్యూల్ చేయడానికి లేదా బుక్ చేయడానికి లాగిన్ అవ్వండి | |
@@ -1810,7 +1809,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `account.emailUnverified` | Not verified yet | ఇంకా ధృవీకరించలేదు | |
 | `account.contactSaved` | Saved. We told your old contact about the change. | సేవ్ అయింది. మార్పు గురించి మీ పాత సంప్రదింపుకు తెలియజేశాము. | |
 | `account.cancel` | Cancel | రద్దు చేయండి | |
-| `shortlist.deviceNote` | Saved on this device. Log in to keep them in your account. | ఈ పరికరంలో సేవ్ అయ్యాయి. మీ ఖాతాలో ఉంచుకోవడానికి లాగిన్ అవ్వండి. | |
+| `shortlist.deviceNote` | Shortlisted on this device. Log in to keep them in your account. | ఈ పరికరంలో షార్ట్‌లిస్ట్ అయ్యాయి. మీ ఖాతాలో ఉంచుకోవడానికి లాగిన్ అవ్వండి. | |
 | `oc.le.missing.ownerEmail` | Verify your email first (on the Account page). A listing goes live only when an owner's mobile and email are both verified. | ముందుగా మీ ఇమెయిల్‌ను ధృవీకరించండి (ఖాతా పేజీలో). యజమాని మొబైల్ మరియు ఇమెయిల్ రెండూ ధృవీకరించినప్పుడే జాబితా ప్రచురించబడుతుంది. | |
 | `error.link_invalid` | This link has expired or was already used. Ask for a new code. | ఈ లింక్ గడువు ముగిసింది లేదా ఇప్పటికే వాడబడింది. కొత్త కోడ్ అడగండి. | |
 | `error.signup_expired` | This took too long. Ask for a new code and start again. | దీనికి చాలా సమయం పట్టింది. కొత్త కోడ్ అడిగి మళ్లీ ప్రారంభించండి. | |
