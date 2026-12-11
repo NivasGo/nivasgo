@@ -782,7 +782,7 @@ export const en = {
   "shortlist.addNamed": "Add {name} to shortlist",
   "shortlist.removeNamed": "Remove {name} from shortlist",
   "shortlist.title": "Your shortlist",
-  "shortlist.empty": "Nothing saved yet. Tap the heart on a listing to keep it here.",
+  "shortlist.empty": "Nothing shortlisted yet. Tap the heart on a listing to add it here.",
   "shortlist.notListed": "No longer listed",
   "shortlist.loginTitle": "Log in to see your shortlist",
   "listing.viewAllPhotos": "All {count} photos",
@@ -993,7 +993,6 @@ export const en = {
     "{name}, {locality}, {city}: {beds} from {price} per bed / month. Rooms, food, rules and verification. No brokerage.",
 
   // Phase 4: visits & bookings
-  "nav.saved": "Saved",
   "request.back": "Back to listing",
   "request.type": "Request type",
   "request.loginTitle": "Log in to schedule a visit or request to book",
@@ -1993,7 +1992,7 @@ export const en = {
   "account.emailUnverified": "Not verified yet",
   "account.contactSaved": "Saved. We told your old contact about the change.",
   "account.cancel": "Cancel",
-  "shortlist.deviceNote": "Saved on this device. Log in to keep them in your account.",
+  "shortlist.deviceNote": "Shortlisted on this device. Log in to keep them in your account.",
   "oc.le.missing.ownerEmail":
     "Verify your email first (on the Account page). A listing goes live only when an owner's mobile and email are both verified.",
   "error.link_invalid": "This link has expired or was already used. Ask for a new code.",

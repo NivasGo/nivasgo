@@ -47,7 +47,7 @@ export default async function AccountPage() {
             {t(locale, "review.mine")}
           </Link>
           <Link href="/shortlist" className={link}>
-            {t(locale, "nav.saved")}
+            {t(locale, "nav.shortlist")}
           </Link>
         </nav>
 
