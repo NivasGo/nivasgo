@@ -1,14 +1,14 @@
 import { downscaledSize } from "@nivasgo/photo-edit";
 
-/** A picked photo, ready to upload: the same picture at most 2400 px on the long side, and how dark it is. */
+/** A picked photo, ready to upload: the same picture sized by `downscaledSize` (its 4:3 crop at most 2400 px wide), and how dark it is. */
 export type PreparedPhoto = { blob: Blob; width: number; height: number; dark: boolean };
 
 /** Mean brightness (0..255) below which a photo is "dark" (the server's rule). */
 const DARK_BELOW = 70;
 
 /**
- * Downscales in the browser before upload (the server master is 2400 px anyway; this saves the owner's data).
- * A photo already within 2400 px is sent as it is. `createImageBitmap` applies the camera's rotation, so the
+ * Downscales in the browser before upload (the server master uses the same size rule; this saves the owner's data).
+ * A photo already within that size is sent as it is. `createImageBitmap` applies the camera's rotation, so the
  * size here is the size the server will work with.
  */
 export async function preparePhoto(file: File): Promise<PreparedPhoto> {

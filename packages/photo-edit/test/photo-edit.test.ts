@@ -114,9 +114,14 @@ describe("filter and downscale", () => {
     expect(previewFilter(20, -10, false)).toBe("brightness(1.2) contrast(0.9)");
     expect(previewFilter(0, 0, true)).toContain("brightness");
   });
-  it("downscales to at most 2400 px on the long side, keeping the shape", () => {
+  it("downscales so the 4:3 crop is at most 2400 px wide, keeping the shape", () => {
     expect(downscaledSize({ width: 4800, height: 3600 })).toEqual({ width: 2400, height: 1800 });
-    expect(downscaledSize({ width: 3000, height: 6000 })).toEqual({ width: 1200, height: 2400 });
+    expect(downscaledSize({ width: 3000, height: 6000 })).toEqual({ width: 2400, height: 4800 });
+    // A 20:9 phone portrait keeps its width, so its crop isn't "small" (it was 1080 wide when the long side was capped).
+    expect(downscaledSize({ width: 1836, height: 4080 })).toEqual({ width: 1836, height: 4080 });
+    const phone = downscaledSize({ width: 1836, height: 4080 });
+    expect(isSmallCrop(phone, fullCrop(phone))).toBe(false);
+    expect(downscaledSize({ width: 20000, height: 1000 })).toEqual({ width: 4800, height: 240 });
     expect(downscaledSize({ width: 2400, height: 1000 })).toEqual({ width: 2400, height: 1000 });
     expect(downscaledSize({ width: 800, height: 600 })).toEqual({ width: 800, height: 600 });
   });

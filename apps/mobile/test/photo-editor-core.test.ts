@@ -174,9 +174,10 @@ describe("what is sent on Save", () => {
 });
 
 describe("downscale before upload", () => {
-  it("shrinks a long side over 2400 px, keeping the shape; leaves smaller photos alone", () => {
+  it("shrinks so the 4:3 crop is at most 2400 px wide, keeping the shape; leaves smaller photos alone", () => {
     expect(uploadResize({ width: 4000, height: 3000 })).toEqual({ width: 2400, height: 1800 });
-    expect(uploadResize({ width: 3000, height: 4000 })).toEqual({ width: 1800, height: 2400 });
+    expect(uploadResize({ width: 3000, height: 4000 })).toEqual({ width: 2400, height: 3200 });
+    expect(uploadResize({ width: 1836, height: 4080 })).toBeNull(); // a phone portrait keeps its width
     expect(uploadResize({ width: 2400, height: 1800 })).toBeNull();
     expect(uploadResize({ width: 1200, height: 900 })).toBeNull();
   });

@@ -1,4 +1,5 @@
 import { Redirect, Tabs, useGlobalSearchParams, usePathname } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { View } from "react-native";
 import { VerifyAuthenticator } from "@/Authenticator";
 import { Icon, type IconName } from "@/Icon";
@@ -39,6 +40,7 @@ function tabIcon(name: IconName) {
 function OwnerTabs() {
   const { locale, tr } = useLocale();
   const { role, waiting } = useOwner();
+  const { bottom } = useSafeAreaInsets();
   const ops = canSeeResidents(role);
   // Screens opened from other screens (no tab button). Not `href: null`: expo-router 58 turns that into a hidden
   // route that redirects to the first tab, so router.navigate("/owner/tasks") would land on Today.
@@ -50,7 +52,14 @@ function OwnerTabs() {
         tabBarActiveTintColor: color.ink,
         tabBarInactiveTintColor: color["ink-muted"],
         tabBarLabelStyle: { ...font(locale, "medium", "label"), lineHeight: undefined },
-        tabBarStyle: { minHeight: 64, borderTopColor: color.line, paddingTop: 6 },
+        // Tall enough for Telugu marks below the line, above the phone's gesture bar (moto g31, 2026-12-10: the
+        // bar ran through "నివాసులు" and cut the bottom of డబ్బు). Same as the tenant bar.
+        tabBarStyle: {
+          height: 70 + bottom,
+          paddingBottom: bottom,
+          borderTopColor: color.line,
+          paddingTop: 6,
+        },
         tabBarItemStyle: { justifyContent: "center", gap: 2 },
       }}
     >

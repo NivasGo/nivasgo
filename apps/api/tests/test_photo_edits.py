@@ -12,7 +12,7 @@ from psycopg.rows import dict_row
 
 from app import photo_edits, privacy, storage
 from app.config import settings
-from app.photos import Crop, Edits, make_master, quality, render, smart_crop, variant_key, working_size
+from app.photos import Crop, Edits, make_master, master_size, quality, render, smart_crop, variant_key, working_size
 from tests.conftest import TEST_DSN, make_user, scan_now
 from tests.test_uploads import GPS_IFD, jpeg_with_gps, upload
 
@@ -167,6 +167,19 @@ def test_quality_codes_small_dark_and_blurry_only_warn():
     assert render(webp(dark)).quality == quality(webp(dark))        # render reports the same codes
 
 
+def test_master_size_keeps_the_4_3_crop_wide_enough():
+    # A 20:9 phone portrait keeps its full width: its 4:3 crop is 1836 wide, not 1080 ("small") as when the long
+    # side was capped at 2400.
+    assert master_size(1836, 4080) == (1836, 4080)
+    assert master_size(4000, 3000) == (2400, 1800)
+    assert master_size(3000, 4000) == (2400, 3200)
+    assert master_size(20000, 1000) == (4800, 240)  # the long side is capped too
+    assert master_size(900, 600) == (900, 600)  # never enlarged
+    tall = make_master(jpeg_with_gps(1836, 4080))
+    assert (tall.width, tall.height) == (1836, 4080)
+    assert "small" not in quality(tall.data)
+
+
 # --- API ------------------------------------------------------------------------------------------------
 def upload_listing_photo(client, h, pid, data=None):
     data = data or jpeg_with_gps(3000, 4000)  # a portrait phone photo
@@ -198,9 +211,9 @@ def test_upload_keeps_a_clean_private_master_and_renders_the_smart_crop(client, 
     row = db_photo(db, photo["id"])
     assert row["master_key"] == f"masters/{photo['id']}.webp"  # no personal data in the key
     with Image.open(BytesIO(storage.get_bytes(row["master_key"]))) as master:
-        assert master.format == "WEBP" and max(master.size) <= 2400 and master.size == (1800, 2400)
+        assert master.format == "WEBP" and master.size == (2400, 3200)  # the 4:3 crop is 2400 wide
         assert len(master.getexif()) == 0  # EXIF and GPS gone, orientation applied
-    assert (row["master_width"], row["master_height"]) == (1800, 2400)
+    assert (row["master_width"], row["master_height"]) == (2400, 3200)
     assert (photo["width"], photo["height"]) == (1600, 1200)
     with Image.open(BytesIO(storage.get_bytes(row["storage_key"]))) as full:
         assert full.size == (1600, 1200) and len(full.getexif()) == 0

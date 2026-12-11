@@ -3327,6 +3327,8 @@ export const en = {
   "pe.app.photos": "Photos",
   "pe.app.photosHelp": "Add photos, change how each one is cut and lit, and check the crops.",
   "pe.app.empty": "No photos yet. Tap Add photos to start.",
+  "pe.app.full":
+    "This listing has {max} photos, the most it can have. To add another, remove one in Listing & photos on the web console.",
   "pe.app.preparing": "Getting your photos ready…",
   "error.photo_not_editable": "This photo can't be edited yet.",
 } as const;

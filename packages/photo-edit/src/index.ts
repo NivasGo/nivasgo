@@ -5,8 +5,12 @@
  */
 
 export const PHOTO_RATIO = 4 / 3;
-/** The browser downscales to this long side before uploading (the server master is the same size). */
+/**
+ * Uploads are downscaled so their widest 4:3 crop is at most this wide, and their long side at most
+ * `UPLOAD_LONG_EDGE` (the server master uses the same rule: app/photos.py master_size).
+ */
 export const UPLOAD_EDGE = 2400;
+export const UPLOAD_LONG_EDGE = 4800;
 export const STRAIGHTEN_MAX = 10;
 export const ADJUST_MAX = 50;
 
@@ -149,11 +153,19 @@ export function previewFilter(brightness: number, contrast: number, autoFix: boo
   return parts.join(" ") || "none";
 }
 
-/** Size to draw an upload at: the same picture, long side at most `UPLOAD_EDGE`, never enlarged. */
-export function downscaledSize(size: Size, maxEdge = UPLOAD_EDGE): Size {
-  const long = Math.max(size.width, size.height);
-  if (long <= maxEdge) return { ...size };
-  const k = maxEdge / long;
+/**
+ * Size to draw an upload at: the same picture, never enlarged, its widest 4:3 crop at most `UPLOAD_EDGE` wide and
+ * its long side at most `UPLOAD_LONG_EDGE`. Capping only the long side starved tall phone photos: a 1836x4080
+ * portrait became 1080 wide, under `SMALL_WIDTH`, so every one warned "small".
+ */
+export function downscaledSize(size: Size): Size {
+  const cropWidth = Math.min(size.width, size.height * PHOTO_RATIO);
+  const k = Math.min(
+    1,
+    UPLOAD_EDGE / cropWidth,
+    UPLOAD_LONG_EDGE / Math.max(size.width, size.height),
+  );
+  if (k >= 1) return { ...size };
   return {
     width: Math.max(1, Math.round(size.width * k)),
     height: Math.max(1, Math.round(size.height * k)),

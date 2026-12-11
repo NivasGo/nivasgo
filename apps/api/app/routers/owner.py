@@ -719,7 +719,9 @@ def confirm_photo_crop(photo_id: UUID, user: CurrentUser = Depends(require("prop
 
 
 class PhotoMaster(BaseModel):
-    url: str = Field(description="Presigned GET of the private master (WebP, at most 2400 px), valid 5 minutes")
+    url: str = Field(
+        description="Presigned GET of the private master (WebP, its 4:3 crop at most 2400 px wide), valid 5 minutes"
+    )
     width: int
     height: int
     expires_in: int
