@@ -14,9 +14,9 @@ export const clearPhotoDraft = () => {
 };
 
 /**
- * Lets the owner pick up to `limit` photos from the library and makes each one ready to upload: at most 2400 px on
- * the long side (the server master is the same size), upright, as JPEG, with no location or camera data. Returns
- * `[]` when the owner cancels.
+ * Lets the owner pick up to `limit` photos from the library and makes each one ready to upload: sized by
+ * `downscaledSize` (its 4:3 crop at most 2400 px wide, as the server master), upright, as JPEG, with no location or
+ * camera data. Returns `[]` when the owner cancels.
  */
 export async function pickPhotos(limit: number): Promise<NewSource[]> {
   const r = await ImagePicker.launchImageLibraryAsync({

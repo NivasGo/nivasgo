@@ -7011,7 +7011,7 @@ export type PhotoMaster = {
     /**
      * Url
      *
-     * Presigned GET of the private master (WebP, at most 2400 px), valid 5 minutes
+     * Presigned GET of the private master (WebP, its 4:3 crop at most 2400 px wide), valid 5 minutes
      */
     url: string;
     /**

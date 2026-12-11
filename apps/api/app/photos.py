@@ -7,9 +7,10 @@
 - and make the smaller copies (thumb, card; PHOTO_WIDTHS) from the clean result: `make_variants`.
 
 Listing photos are one platform shape, 4:3 (PHOTO_RATIO). The owner's edits are parameters (`Edits`); the server
-renders them from a clean private master (`make_master`, at most 2400 px): `render(master, edits)` applies rotate,
-straighten, crop, brightness/contrast, auto-fix and outputs 4:3 WebP full, card and thumb. `smart_crop` picks the
-default window, `quality` returns warning codes (small, dark, blurry; never blocks). The same functions serve upload,
+renders them from a clean private master (`make_master`, its 4:3 crop at most 2400 px wide):
+`render(master, edits)` applies rotate, straighten, crop, brightness/contrast, auto-fix and outputs 4:3 WebP full,
+card and thumb. `smart_crop` picks the default window, `quality` returns warning codes (small, dark, blurry; never
+blocks). The same functions serve upload,
 re-edit, backfill and seed/demo photos. No output carries any metadata.
 
 Also sniffs real file types from magic bytes: the declared Content-Type is never trusted.
@@ -25,7 +26,8 @@ from app.config import settings
 MAX_EDGE = 1600            # px, longest side after resize
 WEBP_QUALITY = 80
 MAX_INPUT_PIXELS = 40_000_000  # refuse decompression bombs early
-MASTER_EDGE = 2400         # px, longest side of the private master
+MASTER_EDGE = 2400         # px, the widest 4:3 crop of the private master (see master_size)
+MASTER_LONG_EDGE = 4800    # px, hard cap on the master's long side (very tall or wide photos)
 PHOTO_RATIO = 4 / 3        # width / height of every listing photo (mirrored in @nivasgo/ui-tokens)
 RATIO_TOLERANCE = 0.02     # a crop from a client may be this far from 4:3 (pixel rounding)
 SMALL_WIDTH = 1200         # px wide after the crop: below this a photo is "small"
@@ -84,7 +86,17 @@ def sniff(head: bytes) -> str | None:
     return None
 
 
-def process_image(raw: bytes, *, max_edge: int = MAX_EDGE) -> ProcessedImage:
+def master_size(width: int, height: int) -> tuple[int, int]:
+    """Size of the private master: the widest 4:3 crop at most MASTER_EDGE wide and the long side at most
+    MASTER_LONG_EDGE, never enlarged. Bounding the long side instead would starve tall phone photos: a 1836x4080
+    portrait shrunk to 2400 tall leaves a 4:3 crop only 1080 wide, under SMALL_WIDTH (mirrored in
+    @nivasgo/photo-edit downscaledSize)."""
+    crop_w = min(width, height * PHOTO_RATIO)
+    k = min(1.0, MASTER_EDGE / crop_w, MASTER_LONG_EDGE / max(width, height))
+    return max(1, round(width * k)), max(1, round(height * k))
+
+
+def process_image(raw: bytes, *, max_edge: int = MAX_EDGE, master: bool = False) -> ProcessedImage:
     try:
         with Image.open(BytesIO(raw)) as probe:
             probe.verify()
@@ -93,7 +105,12 @@ def process_image(raw: bytes, *, max_edge: int = MAX_EDGE) -> ProcessedImage:
                 raise InvalidImage("Image is too large")
             im = ImageOps.exif_transpose(im)          # bake in orientation before dropping EXIF
             im = im.convert("RGB")
-            im.thumbnail((max_edge, max_edge), Image.Resampling.LANCZOS)
+            if master:
+                size = master_size(im.width, im.height)
+                if size != im.size:
+                    im = im.resize(size, Image.Resampling.LANCZOS)
+            else:
+                im.thumbnail((max_edge, max_edge), Image.Resampling.LANCZOS)
             out = BytesIO()
             # No exif=/xmp= arguments: Pillow writes none of the source metadata. The ICC colour
             # profile is kept; it carries no personal or location data.
@@ -135,8 +152,8 @@ class Rendered:
 
 
 def make_master(raw: bytes) -> ProcessedImage:
-    """The clean master: orientation applied, metadata stripped, at most 2400 px, WebP. Kept private."""
-    return process_image(raw, max_edge=MASTER_EDGE)
+    """The clean master: orientation applied, metadata stripped, sized by master_size, WebP. Kept private."""
+    return process_image(raw, master=True)
 
 
 def _open(data: bytes) -> Image.Image:

@@ -75,8 +75,16 @@ const TABS: { id: Tab; icon: IconName; label: MessageKey }[] = [
  * switching, and ✕ asks before throwing away unsaved ones. It only previews: the numbers go to the API and the
  * server renders from its private master. `mode=new` edits photos just picked (uploaded on Save); `mode=edit`
  * opens the listing's photos at `start`.
+ *
+ * The editor is a hidden tab, and tabs stay mounted between visits: callers pass a new `open` each time, and the
+ * key below remounts the editor, so it shows the photos just picked (or the one tapped), not the last visit's.
  */
 export default function PhotoEditorScreen() {
+  const { open } = useLocalSearchParams<{ open?: string }>();
+  return <PhotoEditor key={open} />;
+}
+
+function PhotoEditor() {
   const { mode, start, from } = useLocalSearchParams<{
     mode?: string;
     start?: string;

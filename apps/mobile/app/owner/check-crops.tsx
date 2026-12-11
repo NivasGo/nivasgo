@@ -120,7 +120,12 @@ export default function CheckCrops() {
                 onPress={() =>
                   router.push({
                     pathname: "/owner/photo-editor",
-                    params: { mode: "edit", start: p.id, from: "check-crops" },
+                    params: {
+                      mode: "edit",
+                      start: p.id,
+                      from: "check-crops",
+                      open: String(Date.now()),
+                    },
                   })
                 }
               />

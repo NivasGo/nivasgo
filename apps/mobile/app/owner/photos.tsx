@@ -52,7 +52,10 @@ export default function OwnerPhotos() {
     setPreparing(false);
     if (picked.length === 0) return;
     setPhotoDraft(picked);
-    router.push({ pathname: "/owner/photo-editor", params: { mode: "new" } });
+    router.push({
+      pathname: "/owner/photo-editor",
+      params: { mode: "new", open: String(Date.now()) },
+    });
   };
 
   return (
@@ -72,6 +75,12 @@ export default function OwnerPhotos() {
         disabled={preparing || (photos?.length ?? 0) >= MAX_PHOTOS}
         onPress={() => void add()}
       />
+      {/* Always give the reason: why "Add photos" is greyed out. */}
+      {(photos?.length ?? 0) >= MAX_PHOTOS && (
+        <Txt size="small" tone="muted">
+          {tr("pe.app.full", { max: MAX_PHOTOS })}
+        </Txt>
+      )}
       {photos && hasUncheckedCrops(photos) && (
         <View style={s.panel}>
           <Txt weight="semibold">{tr("pe.fit.title")}</Txt>
@@ -130,7 +139,7 @@ export default function OwnerPhotos() {
             onPress={() =>
               router.push({
                 pathname: "/owner/photo-editor",
-                params: { mode: "edit", start: p.id },
+                params: { mode: "edit", start: p.id, open: String(Date.now()) },
               })
             }
           />

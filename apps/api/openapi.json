@@ -51597,7 +51597,7 @@
           "url": {
             "type": "string",
             "title": "Url",
-            "description": "Presigned GET of the private master (WebP, at most 2400 px), valid 5 minutes"
+            "description": "Presigned GET of the private master (WebP, its 4:3 crop at most 2400 px wide), valid 5 minutes"
           },
           "width": {
             "type": "integer",

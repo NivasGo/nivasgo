@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3019 to review
+## UI strings (packages/i18n/src/te.ts): 3020 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -3026,6 +3026,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `pe.app.photos` | Photos | ఫోటోలు | |
 | `pe.app.photosHelp` | Add photos, change how each one is cut and lit, and check the crops. | ఫోటోలు జోడించండి, ప్రతి ఫోటో ఎలా కత్తిరించాలో, వెలుగు ఎలా ఉండాలో మార్చండి, కత్తిరింపులు చూడండి. | |
 | `pe.app.empty` | No photos yet. Tap Add photos to start. | ఇంకా ఫోటోలు లేవు. మొదలుపెట్టడానికి “ఫోటోలు జోడించండి” నొక్కండి. | |
+| `pe.app.full` | This listing has {max} photos, the most it can have. To add another, remove one in Listing & photos on the web console. | ఈ లిస్టింగ్‌లో {max} ఫోటోలు ఉన్నాయి, ఇదే గరిష్ఠం. ఇంకొకటి జోడించడానికి వెబ్ కన్సోల్‌లోని “లిస్టింగ్ & ఫోటోలు”లో ఒకదాన్ని తీసివేయండి. | |
 | `pe.app.preparing` | Getting your photos ready… | మీ ఫోటోలను సిద్ధం చేస్తున్నాం… | |
 | `error.photo_not_editable` | This photo can't be edited yet. | ఈ ఫోటోను ఇప్పుడే సరిచేయలేం. | |
 

@@ -1,0 +1,854 @@
+{
+  "tenant-home": [
+    {
+      "text": "కొత్త నగరంలో మీ నివాసం.",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "మీ కాలేజీ లేదా ఆఫీసు దగ్గర",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "మీకు సరిపోయే వసతిని కనుగొనండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "హైదరాబాద్లో ప్రసిద్ధ ప్రాంతాలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "బెడ్లను త్వరగా నింపండి, మీ ప్రాపర్టీని ఒకే చోట నడపండి.",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "వసతి వెతకండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ప్రాపర్టీ యజమానులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "నగరాలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "tenant-search": [
+    {
+      "text": "హైదరాబాద్లో వసతులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "Indigo Co-living",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "Cyber Heights Executive PG",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "Scholars' Students Hostel",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "Trident Men's PG",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "Lakshmi Residency",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "Orchid House",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "Garden View PG",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "tenant-login": [
+    {
+      "text": "NivasGo లో లాగిన్ అవ్వండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "tenant-signup": [
+    {
+      "text": "మీ NivasGo ఖాతాను సృష్టించండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "tenant-forgot-password": [
+    {
+      "text": "పాస్‌వర్డ్ రీసెట్ చేయండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "tenant-help": [
+    {
+      "text": "మీకు ఎలా సహాయం చేయగలం?",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "బుకింగ్‌లు & సందర్శనలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "చెల్లింపులు & రీఫండ్‌లు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "భద్రత",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "మీ ఖాతా",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "మీ ఆస్తిని లిస్ట్ చేయడం",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "గదులు & బెడ్లు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "అద్దె & నివాసితులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "tenant-safety": [
+    {
+      "text": "మీ భద్రతకే మొదటి ప్రాధాన్యం",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "మేము నివాసాన్ని ఎలా ధృవీకరిస్తాం",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "చెల్లించే ముందు మీకు కనిపించేవి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "సందర్శనకు చిట్కాలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "సమస్యను తెలియజేయండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "అత్యవసర పరిస్థితిలో",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "వసతి వెతకండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ప్రాపర్టీ యజమానులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "tenant-transparency": [
+    {
+      "text": "పారదర్శకత నివేదిక",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "నవంబర్ 2026",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "నియమాలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "వసతి వెతకండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ప్రాపర్టీ యజమానులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "నగరాలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "సహాయం",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "tenant-contact": [
+    {
+      "text": "మమ్మల్ని సంప్రదించండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "మాకు రాయండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "కాల్ లేదా WhatsApp",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ఫిర్యాదుల అధికారి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "వసతి వెతకండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ప్రాపర్టీ యజమానులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "నగరాలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "సహాయం",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "tenant-list-your-pg": [
+    {
+      "text": "మీ ప్రాపర్టీని NivasGoలో లిస్ట్ చేయండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "వసతి వెతకండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ప్రాపర్టీ యజమానులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "నగరాలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "సహాయం",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "tenant-shortlist": [
+    {
+      "text": "మీ షార్ట్‌లిస్ట్",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "వసతి వెతకండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ప్రాపర్టీ యజమానులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "నగరాలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "సహాయం",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "tenant-in-account": [
+    {
+      "text": "వేగంగా లాగిన్ అవ్వడానికి పాస్‌వర్డ్ పెట్టుకోండి",
+      "font": "Hind, \"Hind Guntur\", system-ui, sans-serif"
+    },
+    {
+      "text": "ఖాతా",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "మొబైల్ మరియు ఇమెయిల్",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "పాస్‌వర్డ్",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "మీ డేటా",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "వసతి వెతకండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ప్రాపర్టీ యజమానులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "నగరాలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "tenant-in-bookings": [
+    {
+      "text": "వేగంగా లాగిన్ అవ్వడానికి పాస్‌వర్డ్ పెట్టుకోండి",
+      "font": "Hind, \"Hind Guntur\", system-ui, sans-serif"
+    },
+    {
+      "text": "బుకింగ్‌లు & సందర్శనలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "వసతి వెతకండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ప్రాపర్టీ యజమానులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "నగరాలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "సహాయం",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "tenant-in-shortlist": [
+    {
+      "text": "వేగంగా లాగిన్ అవ్వడానికి పాస్‌వర్డ్ పెట్టుకోండి",
+      "font": "Hind, \"Hind Guntur\", system-ui, sans-serif"
+    },
+    {
+      "text": "మీ షార్ట్‌లిస్ట్",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "Trident Men's PG",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "Scholars' Students Hostel",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "Cyber Heights Executive PG",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "Indigo Co-living",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "Orchid House",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "వసతి వెతకండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "tenant-in-complaints": [
+    {
+      "text": "వేగంగా లాగిన్ అవ్వడానికి పాస్‌వర్డ్ పెట్టుకోండి",
+      "font": "Hind, \"Hind Guntur\", system-ui, sans-serif"
+    },
+    {
+      "text": "ఫిర్యాదులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ఫిర్యాదు చేయండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "వసతి వెతకండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ప్రాపర్టీ యజమానులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "నగరాలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "సహాయం",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "tenant-in-reviews": [
+    {
+      "text": "వేగంగా లాగిన్ అవ్వడానికి పాస్‌వర్డ్ పెట్టుకోండి",
+      "font": "Hind, \"Hind Guntur\", system-ui, sans-serif"
+    },
+    {
+      "text": "మీ సమీక్షలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "మీరు రాసిన సమీక్షలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "వసతి వెతకండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ప్రాపర్టీ యజమానులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "నగరాలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "సహాయం",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner": [
+    {
+      "text": "శుభోదయం, Ramesh గారు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ఇప్పుడు మీరు చూడాల్సినవి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ఈ వారం",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-money": [
+    {
+      "text": "డబ్బు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-residents": [
+    {
+      "text": "నివాసితులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ఎగుమతులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-beds": [
+    {
+      "text": "బెడ్ మ్యాప్",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-tasks": [
+    {
+      "text": "పనులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "కొత్త పని",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-more": [
+    {
+      "text": "మరిన్ని",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "రోజువారీ",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "డబ్బు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "నివాసితులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ప్రాపర్టీ",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "బృందం & ఖాతా",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-account": [
+    {
+      "text": "ఖాతా",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "మొబైల్ మరియు ఇమెయిల్",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "పాస్‌వర్డ్",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ఆథెంటికేటర్ యాప్",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-billing": [
+    {
+      "text": "ప్లాన్ & బిల్లింగ్",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "మీ ప్లాన్",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ప్లాన్ మార్చండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ఎలా చెల్లిస్తారు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "GST ఇన్‌వాయిస్‌లు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-book": [
+    {
+      "text": "ఆదాయం & ఖర్చులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ఎంట్రీలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-book-add": [
+    {
+      "text": "ఖర్చు జోడించండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-book-bills": [
+    {
+      "text": "చెల్లించాల్సిన బిల్లులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "చెల్లించాల్సిన బిల్లులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ఇటీవలివి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "పునరావృత ఖర్చులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "పునరావృత ఖర్చు జోడించండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-book-cash": [
+    {
+      "text": "నగదు & బ్యాంక్",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "నగదు లెక్కించండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "నగదు లెక్కలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ప్రారంభ నిల్వలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-book-categories": [
+    {
+      "text": "విభాగాలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ఖర్చు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ముందే ఉన్నవి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "మీ విభాగాలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ఆదాయం",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ముందే ఉన్నవి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "మీ విభాగాలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "విభాగం జోడించండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-book-claims": [
+    {
+      "text": "ఖర్చు క్లెయిమ్‌లు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ఖర్చు క్లెయిమ్‌లు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-book-deposits": [
+    {
+      "text": "ఉన్న డిపాజిట్లు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "డిపాజిట్ మార్పులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-book-reports": [
+    {
+      "text": "నివేదికలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "విభాగం వారీగా",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-complaints": [
+    {
+      "text": "ఫిర్యాదులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-compliance": [
+    {
+      "text": "నిబంధనల పత్రాలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "లైసెన్సులు మరియు రిజిస్ట్రేషన్లు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "పత్రం అప్‌లోడ్ చేయండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "వారపు CCTV తనిఖీ",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ఎగుమతులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-listing": [
+    {
+      "text": "లిస్టింగ్ · Ashoka Men's PG",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ఫోటోలు (20లో 30)",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "వివరాలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "సౌకర్యాలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "భోజన మెనూ",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "దగ్గరలోని మెట్రో, రైల్వే, బస్",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ఇంటి నియమాలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "సందర్శన సమయాలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-listing-check-crops": [
+    {
+      "text": "కత్తిరింపులు చూడండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-move-in": [
+    {
+      "text": "నివాసిని చేర్చండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-payments": [
+    {
+      "text": "చెల్లింపులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "చెల్లింపు నమోదు చేయండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ఆన్‌లైన్ చెల్లింపులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "బాకీ అద్దె",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ఇటీవలి చెల్లింపులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-reports": [
+    {
+      "text": "నివేదికలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "గత 6 నెలలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "గత 30 రోజుల అభ్యర్థనలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "ఎగుమతులు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-requests": [
+    {
+      "text": "అభ్యర్థనలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-reviews": [
+    {
+      "text": "సమీక్షలు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-rooms": [
+    {
+      "text": "గదులు & అద్దె",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "గది 101",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "బెడ్‌లు (2)",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "గది 102",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "బెడ్‌లు (3)",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "గది 201",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "బెడ్‌లు (3)",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "గది 202",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-staff": [
+    {
+      "text": "సిబ్బంది & లాగిన్‌లు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "సిబ్బంది",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "సిబ్బందిని జోడించండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "లాగిన్‌లు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "వ్యక్తిని జోడించండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ],
+  "owner-owner-team": [
+    {
+      "text": "సిబ్బంది & లాగిన్‌లు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "సిబ్బంది",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "సిబ్బందిని జోడించండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "లాగిన్‌లు",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    },
+    {
+      "text": "వ్యక్తిని జోడించండి",
+      "font": "\"Baloo 2\", \"Baloo Tammudu 2\", system-ui, sans-serif"
+    }
+  ]
+}
