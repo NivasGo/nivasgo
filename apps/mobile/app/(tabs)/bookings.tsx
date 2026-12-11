@@ -4,6 +4,7 @@ import {
   cancelVisit,
   myBookings,
   myVisits,
+  problemCode,
   type TenantBooking,
   type TenantVisit,
 } from "@nivasgo/api-client";
@@ -62,7 +63,8 @@ export default function Bookings() {
       withAuth((client) => myBookings({ client, query: { limit: 50 } })),
     ]).then(([v, b]) => {
       if (!v?.data || !b?.data) {
-        setError("network_error");
+        // The API's own code (e.g. forbidden, not_found) so the message says what happened.
+        setError(problemCode((v?.data ? b : v)?.error));
         return;
       }
       setError(null);

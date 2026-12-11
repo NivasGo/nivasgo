@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   en,
+  errorMessage,
   formatDate,
   formatPaise,
   formatPhone,
@@ -100,6 +101,18 @@ describe("wording table (docs/design/README.md)", () => {
   it("has Telugu for every English key", () => {
     expect(Object.keys(te).sort()).toEqual(Object.keys(en).sort());
     for (const [key, value] of Object.entries(te)) expect(value.trim(), key).not.toBe("");
+  });
+});
+
+describe("errorMessage()", () => {
+  it("gives 403 and 404 their own text, never 'Something went wrong' (Srini, 2026-12-11)", () => {
+    for (const locale of ["en", "te"] as const) {
+      const generic = t(locale, "error.generic");
+      for (const code of ["forbidden", "not_found"]) {
+        expect(errorMessage(locale, code)).not.toBe(generic);
+      }
+    }
+    expect(errorMessage("en", "some_unknown_code")).toBe(t("en", "error.generic"));
   });
 });
 

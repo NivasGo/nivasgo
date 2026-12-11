@@ -85,6 +85,8 @@ export const en = {
   "error.service_busy": "We're busy right now. Try again in a few seconds.",
   "error.terms_not_accepted": "Please accept the Terms of use and Privacy policy to continue.",
   "error.forbidden": "This account does not have access here.",
+  "error.not_found":
+    "We couldn't find this. It may have been removed, or it isn't on this account.",
   "error.totp_invalid": "That authenticator code is wrong.",
   "error.validation_failed": "Please check the details you entered.",
   "error.upload_too_large": "The file is too large.",

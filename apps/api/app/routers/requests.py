@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from app import payments as pay
 from app import requests as rq
-from app.auth import CurrentUser, audit, require
+from app.auth import CurrentUser, audit, require, require_authenticated
 from app.db import get_conn
 from app.errors import ApiError
 from app.flags import require_flag
@@ -175,8 +175,9 @@ class TenantVisitPage(Page[TenantVisit]):
 
 
 @router.get("/me/visits", response_model=TenantVisitPage)
-def my_visits(page: PageParams = Depends(page_params), user: CurrentUser = Depends(require("visits.request")),
+def my_visits(page: PageParams = Depends(page_params), user: CurrentUser = Depends(require_authenticated),
               conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """The caller's own visits. Any signed-in account may ask: an owner-only account gets an empty list."""
     after = decode_cursor(page.cursor, scope="my_visits")
     rows = conn.execute(
         """SELECT * FROM visits WHERE tenant_user_id = %(u)s
@@ -304,8 +305,10 @@ class TenantBookingPage(Page[TenantBooking]):
 
 
 @router.get("/me/bookings", response_model=TenantBookingPage)
-def my_bookings(page: PageParams = Depends(page_params), user: CurrentUser = Depends(require("bookings.request")),
+def my_bookings(page: PageParams = Depends(page_params), user: CurrentUser = Depends(require_authenticated),
                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """The caller's own booking requests. Any signed-in account may ask (Srini, 2026-12-11): an owner-only
+    account gets an empty list, never the bookings at its own properties (those are under /v1/owner)."""
     after = decode_cursor(page.cursor, scope="my_bookings")
     rows = conn.execute(
         """SELECT * FROM bookings WHERE tenant_user_id = %(u)s
