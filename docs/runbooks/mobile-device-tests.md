@@ -92,6 +92,18 @@ Maestro flows log in with a code. When a manual or scripted phone run logs in wi
 (`Ng-<hex>-Test`: letters, digits, `.`, `_`, `-`); others are refused. The screen check reads the app's window,
 not the keyboard, so turn off keyboard suggestions/clipboard on test phones.
 
+## Phone runs with a fresh build
+
+Windows can't build the release APK: React Native's native build paths pass 260 characters (ninja "still
+dirty" loops, then "Filename longer than 260 characters"), even from `C:\ngb`. Build it in Actions instead:
+
+1. `gh workflow run phone-apk.yml --ref main` (or a branch), then
+   `gh run download <run id> -n phone-apk -D C:\ngb\apk`. About 15 Actions minutes; the artifact is kept 3 days.
+2. `pnpm local:up` (no `--phone` needed), then on the phone over USB:
+   `adb reverse tcp:8200 tcp:8200`, `adb reverse tcp:9200 tcp:9200`,
+   `adb install -r C:\ngb\apk\nivasgo-preview-arm64-<sha>.apk`.
+3. Log in as in "Phone runs with a password". Delete `C:\ngb\apk` at the end of the run.
+
 ## Change a flow
 
 - Select elements by the app's real English strings (the wording table in CLAUDE.md), accessibility labels, or a

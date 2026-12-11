@@ -1,0 +1,107 @@
+name: Phone APK (on demand)
+
+# A release APK for a real Android phone (arm64-v8a), preview variant (in.nivasgo.app.preview), for manual phone
+# passes against the local stack. Windows can't build it: React Native's native paths pass 260 characters
+# (2026-12-11). Runbook: docs/runbooks/mobile-device-tests.md "Phone runs with a fresh build".
+#
+# The app talks to http://localhost:8200; on the PC, `adb reverse tcp:8200 tcp:8200` and
+# `adb reverse tcp:9200 tcp:9200` carry the API and photos over USB, so no LAN address is baked in.
+# Runs only when started by hand (Actions → Phone APK → Run workflow, or `gh workflow run phone-apk.yml
+# --ref <branch>`), or when this file changes in a pull request.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [".github/workflows/phone-apk.yml"]
+
+concurrency:
+  group: phone-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  APP_VARIANT: preview
+  EXPO_PUBLIC_API_URL: http://localhost:8200
+
+jobs:
+  apk:
+    name: Build the phone APK (arm64-v8a)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v6.4.1
+        with:
+          cache-read-only: false
+
+      - name: NDK version React Native asks for
+        id: ndk
+        working-directory: apps/mobile
+        run: |
+          v=$(sed -nE 's/^ndkVersion = "([^"]+)"/\1/p' node_modules/react-native/gradle/libs.versions.toml)
+          test -n "$v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Cache the NDK and CMake (same key as the device workflow)
+        id: ndk-cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            /usr/local/lib/android/sdk/ndk/${{ steps.ndk.outputs.version }}
+            /usr/local/lib/android/sdk/cmake/3.22.1
+          key: android-ndk-${{ steps.ndk.outputs.version }}-cmake-3.22.1
+      - name: Install the NDK and CMake (cache miss only)
+        if: steps.ndk-cache.outputs.cache-hit != 'true'
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;${{ steps.ndk.outputs.version }}" "cmake;3.22.1" > /dev/null
+
+      - name: Generate the Android project (expo prebuild)
+        working-directory: apps/mobile
+        run: pnpm exec expo prebuild --platform android --no-install --clean
+
+      - name: Allow plain HTTP to localhost (this test build only; store builds keep Android's default)
+        working-directory: apps/mobile/android/app/src/main
+        run: |
+          if grep -q 'android:usesCleartextTraffic=' AndroidManifest.xml; then
+            sed -i 's/android:usesCleartextTraffic="false"/android:usesCleartextTraffic="true"/' AndroidManifest.xml
+          else
+            sed -i 's/<application /<application android:usesCleartextTraffic="true" /' AndroidManifest.xml
+          fi
+          grep -q 'android:usesCleartextTraffic="true"' AndroidManifest.xml
+
+      - name: Build the release APK (arm64-v8a only)
+        working-directory: apps/mobile/android
+        run: >-
+          ./gradlew assembleRelease --no-daemon --build-cache
+          -PreactNativeArchitectures=arm64-v8a
+          -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
+
+      - name: Name the APK after the commit
+        run: |
+          mkdir -p out
+          cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk "out/nivasgo-preview-arm64-${GITHUB_SHA::7}.apk"
+          echo "APK for commit ${GITHUB_SHA::7}, API ${EXPO_PUBLIC_API_URL}" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: phone-apk
+          path: out/*.apk
+          retention-days: 3
+          if-no-files-found: error
