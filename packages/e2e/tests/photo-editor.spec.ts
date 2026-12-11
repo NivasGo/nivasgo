@@ -136,9 +136,11 @@ test("Check crops and the editor at phone, tablet and desktop, in English and Te
     `UPDATE photos SET edit_rejection_reason = 'Too dark to see the room' WHERE id = (SELECT id FROM photos WHERE master_key IS NOT NULL ORDER BY created_at DESC OFFSET 2 LIMIT 1)`,
   );
 
-  // A photo from before the editor has no master: shown as not editable, with the reason.
+  // A photo from before the editor has no master: shown as not editable, with the reason. It is the property's
+  // oldest (seeded, approved, served from media_key). storage_key = NULL too: otherwise the worker's photo backfill
+  // (a pass a minute, app/photo_backfill.py) gives it a master again during the test, and the reason disappears.
   sql(
-    `UPDATE photos SET master_key = NULL, master_width = NULL, master_height = NULL WHERE id = (SELECT id FROM photos WHERE master_key IS NOT NULL AND purpose = 'listing_photo' AND property_id = (SELECT property_id FROM photos WHERE master_key IS NOT NULL ORDER BY created_at DESC LIMIT 1) ORDER BY created_at ASC LIMIT 1)`,
+    `UPDATE photos SET master_key = NULL, master_width = NULL, master_height = NULL, storage_key = NULL WHERE id = (SELECT id FROM photos WHERE master_key IS NOT NULL AND purpose = 'listing_photo' AND property_id = (SELECT property_id FROM photos WHERE master_key IS NOT NULL ORDER BY created_at DESC LIMIT 1) ORDER BY created_at ASC LIMIT 1)`,
   );
 
   for (const locale of ["en", "te"] as const) {
