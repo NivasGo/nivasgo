@@ -150,8 +150,8 @@ export const tokens = {
       "bold": "Baloo2-Bold"
     },
     "teluguHeading": {
-      "semibold": "BalooTammudu2-SemiBold",
-      "bold": "BalooTammudu2-Bold"
+      "semibold": "HindGuntur-SemiBold",
+      "bold": "HindGuntur-Bold"
     }
   },
   "headingWeight": 600,

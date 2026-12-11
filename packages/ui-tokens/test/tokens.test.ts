@@ -127,6 +127,13 @@ describe("ui-tokens", () => {
     }
   });
 
+  it("web headings fall back to a Telugu font, so Telugu headings never use a Latin-only face", () => {
+    // Baloo 2 has no Telugu glyphs; Baloo Tammudu 2 must follow it in the stack (checked in Chrome).
+    const stack = tokens.fontFamily.heading.split(",").map((f) => f.trim().replace(/'/g, ""));
+    expect(stack.indexOf("Baloo Tammudu 2")).toBe(stack.indexOf("Baloo 2") + 1);
+    expect(read("../src/generated/theme.css")).toMatch(/font-family: "Baloo Tammudu 2"/);
+  });
+
   it("generated files are in sync with tokens.json", () => {
     const before = [read("../src/generated/theme.css"), read("../src/generated/tokens.ts")];
     execFileSync(process.execPath, [

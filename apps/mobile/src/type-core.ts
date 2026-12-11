@@ -4,7 +4,8 @@ import { tokens, type TextRole } from "@nivasgo/ui-tokens";
 export type Weight = "regular" | "medium" | "semibold" | "bold";
 
 // React Native needs one font file per weight (assets/fonts, loaded in app/_layout.tsx). Body text is
-// Hind, headings Baloo 2 (600, display 700); Telugu: Hind Guntur and Baloo Tammudu 2.
+// Hind, headings Baloo 2 (600, display 700); Telugu: Hind Guntur for everything, headings in its bold
+// weights (Android drops the virama in Baloo Tammudu 2, docs/design/README.md "Type").
 const F = tokens.mobileFonts;
 const headingWeight = (t: (typeof tokens.type)[TextRole]) =>
   ("weight" in t ? t.weight : tokens.headingWeight) >= 700 ? "bold" : "semibold";
@@ -51,3 +52,15 @@ export function font(locale: Locale, weight: Weight = "regular", role: TextRole 
   const w = "weight" in t ? "semibold" : weight;
   return { fontFamily: F.body[w], fontSize: size, lineHeight: t.lineHeight };
 }
+
+/**
+ * Fonts checked on Android to draw Telugu correctly: virama (్) kept, conjuncts and vowel signs joined.
+ * Every Telugu text style must use one of these (test/type.test.ts). Add a font here only after an
+ * emulator screenshot of "లాగిన్ అవ్వండి", "పాస్‌వర్డ్" and "మీ షార్ట్‌లిస్ట్" in it.
+ */
+export const ANDROID_TELUGU_FONTS: readonly string[] = [
+  "HindGuntur-Regular",
+  "HindGuntur-Medium",
+  "HindGuntur-SemiBold",
+  "HindGuntur-Bold",
+];
