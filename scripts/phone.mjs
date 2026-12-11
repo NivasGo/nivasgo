@@ -16,7 +16,7 @@
 // Device: ANDROID_SERIAL picks the phone (adb reads it); ADB overrides the adb path.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -141,6 +141,8 @@ function shot(file) {
   // Node on Windows reads a Git Bash path /c/x as C:\c\x: refuse it instead of writing to the wrong folder.
   if (process.platform === "win32" && /^\/[a-z]\//i.test(file))
     fail(`use a Windows path (C:/...), not ${file.slice(0, 3)}...`);
+  if (/^c:\\c(\\|$)/i.test(resolve(file)))
+    fail("refusing a path under C:\\c\\ (a mis-converted /c/ path)");
   if (existsSync(PENDING))
     fail("screenshot refused: a login is pending (run `login-done` after it completes)");
   if (existsSync(PASSWORDS) && leaks(screen(), secrets()))
