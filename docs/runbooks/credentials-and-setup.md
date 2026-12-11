@@ -71,6 +71,12 @@ credentials (Android) and an APNs key (iOS) uploaded to EAS.
 `APP_SECRET`, `JWT_KEYS`, `TOTP_ENCRYPTION_KEY`, `WA_VERIFY_TOKEN`: generate as in
 `apps/api/.env.example`; rotation in `docs/runbooks/secrets-and-keys.md`.
 
+**Test account passwords** (local, QA and PROD): generated per environment (e.g. `Ng-$(openssl rand -hex 6)-Test`),
+never written into the repo, seed data, `.env.example`, Terraform/SSM placeholders or docs. Locally they live
+only in the git-ignored `.local/test-passwords.txt`; on QA/PROD in the team's password manager. Phone runs type
+them only through `node scripts/phone.mjs type-password` ("Phone runs with a password" in
+`docs/runbooks/mobile-device-tests.md`). A password that reached a screenshot, log or commit is changed at once.
+
 ## 7. Production database and app settings
 
 ```sql
