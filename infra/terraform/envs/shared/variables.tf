@@ -35,3 +35,12 @@ variable "budget_email" {
   description = "Receives budget alerts. Set in shared.tfvars (git-ignored); never committed."
   type        = string
 }
+
+variable "create_github_oidc_provider" {
+  description = <<-EOT
+    Create the GitHub Actions OIDC provider (token.actions.githubusercontent.com). Set false when the AWS account
+    already has one (shared with another product): it is then looked up and its ARN is output.
+  EOT
+  type        = bool
+  default     = true
+}
