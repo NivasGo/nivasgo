@@ -24,7 +24,7 @@ async function ownerPage(
   return { page, context };
 }
 
-/** A large PNG made in the browser, to prove the upload is downscaled to 2400 px. */
+/** A large PNG made in the browser, to prove the upload is downscaled (its 4:3 crop to 2400 px wide). */
 async function bigPng(page: Page, width: number, height: number): Promise<Buffer> {
   const b64 = await page.evaluate(
     ([w, h]) => {
@@ -44,7 +44,7 @@ async function bigPng(page: Page, width: number, height: number): Promise<Buffer
   return Buffer.from(b64, "base64");
 }
 
-test("owner picks photos, edits the crop, saves, and they wait for review; the upload is at most 2400 px", async ({
+test("owner picks photos, edits the crop, saves, and they wait for review; the upload's 4:3 crop is at most 2400 px wide", async ({
   browser,
 }) => {
   const { page, context } = await ownerPage(browser);
@@ -93,7 +93,7 @@ test("owner picks photos, edits the crop, saves, and they wait for review; the u
   await expect(dialog).toBeHidden({ timeout: 60_000 });
   await expect.poll(() => waiting.count(), { timeout: 30_000 }).toBeGreaterThanOrEqual(before + 2);
 
-  // The big photo went up at most 2400 px on its long side.
+  // The big 3600x2400 photo went up with its 4:3 crop (3200 wide) shrunk to 2400: 2700x1800.
   const sizes = await page.evaluate(
     async (blobs) => {
       const out: number[][] = [];
@@ -105,8 +105,8 @@ test("owner picks photos, edits the crop, saves, and they wait for review; the u
     },
     puts.map((b) => [...b]),
   );
-  expect(sizes, "uploaded sizes").toContainEqual([2400, 1600]);
-  expect(sizes.every(([w, h]) => Math.max(w!, h!) <= 2400)).toBe(true);
+  expect(sizes, "uploaded sizes").toContainEqual([2700, 1800]);
+  expect(sizes.every(([w, h]) => Math.min(w!, (h! * 4) / 3) <= 2400)).toBe(true);
   await context.close();
 });
 
@@ -182,7 +182,7 @@ test("Check crops and the editor at phone, tablet and desktop, in English and Te
       await expect(editor.getByTestId("crop-stage")).toBeVisible();
       await expect(editor.getByTestId("crop-preview")).toBeVisible();
       await editor.getByLabel(L("pe.zoom")).fill("2.5");
-      // Past 2x the crop is under 1200 px wide (masters are at most 2400): the warning shows at the slider.
+      // Past 2x the crop is under 1200 px wide (a master's 4:3 crop is at most 2400 wide): the warning shows at the slider.
       await expect(editor.getByTestId("pe-zoom-warn")).toBeVisible();
       // 44 px touch targets, and nothing wider than the screen.
       for (const b of await editor.locator("button, input[type=range]").all()) {
