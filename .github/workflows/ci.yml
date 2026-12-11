@@ -379,7 +379,7 @@ jobs:
           uv export --frozen --no-dev --no-hashes --no-emit-project -o "$RUNNER_TEMP/requirements.txt"
           uvx --from pip-audit==2.9.0 pip-audit -r "$RUNNER_TEMP/requirements.txt" --disable-pip --no-deps
       - name: SBOM (CycloneDX JSON for the whole repo; Python and JavaScript lockfiles)
-        uses: anchore/sbom-action@v0.24.3
+        uses: anchore/sbom-action@v0.24.4
         with:
           path: .
           format: cyclonedx-json
