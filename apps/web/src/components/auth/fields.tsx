@@ -384,7 +384,7 @@ export function ChannelChoice({
           aria-selected={value === c}
           onClick={() => onChange(c)}
           className={`h-11 rounded-chip font-medium ${
-            value === c ? "border border-line bg-surface font-semibold text-ink" : "text-ink-muted"
+            value === c ? "bg-ink font-semibold text-surface" : "text-ink-muted hover:text-ink"
           }`}
         >
           {t(locale, c === "phone" ? "auth.mobile" : "auth.email")}

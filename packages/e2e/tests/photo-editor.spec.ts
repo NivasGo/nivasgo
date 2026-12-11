@@ -83,8 +83,10 @@ test("owner picks photos, edits the crop, saves, and they wait for review; the u
     "true",
   );
   // Zoomed in to 2x, the crop is under 1200 px wide: a plain-words warning, no pixel numbers, never blocking.
-  const small = dialog.getByText(en("pe.warn.small"));
+  // It shows twice: under the stage and right under the Zoom slider.
+  const small = dialog.getByText(en("pe.warn.small")).first();
   await expect(small).toBeVisible();
+  await expect(dialog.getByTestId("pe-zoom-warn")).toBeVisible();
   expect(await small.innerText()).not.toMatch(/\d/);
 
   await dialog.getByRole("button", { name: en("pe.save.all", { n: 2 }) }).click();
@@ -180,6 +182,8 @@ test("Check crops and the editor at phone, tablet and desktop, in English and Te
       await expect(editor.getByTestId("crop-stage")).toBeVisible();
       await expect(editor.getByTestId("crop-preview")).toBeVisible();
       await editor.getByLabel(L("pe.zoom")).fill("2.5");
+      // Past 2x the crop is under 1200 px wide (masters are at most 2400): the warning shows at the slider.
+      await expect(editor.getByTestId("pe-zoom-warn")).toBeVisible();
       // 44 px touch targets, and nothing wider than the screen.
       for (const b of await editor.locator("button, input[type=range]").all()) {
         if (!(await b.isVisible())) continue;

@@ -280,6 +280,11 @@ def test_re_editing_an_approved_photo_goes_to_review_while_the_old_copy_stays_pu
     queue = client.get("/v1/admin/photos", headers=admin).json()["items"]
     assert [p["id"] for p in queue] == [photo["id"]]  # before (url) and after (edit.pending_url)
     assert queue[0]["url"] == old_url and queue[0]["edit"]["pending_url"]
+    # the moderator's read of waiting previews is audited (ids only); an owner cannot read the queue at all
+    seen = db.execute("SELECT actor_id, detail FROM audit_log WHERE action = 'photo.queue_view' "
+                      "ORDER BY id DESC LIMIT 1").fetchone()
+    assert seen[1]["photo_ids"] == [photo["id"]] and seen[1]["reedits"] == 1
+    assert client.get("/v1/admin/photos", headers=h).status_code == 403
     assert db.execute("SELECT detail FROM audit_log WHERE action = 'photo.edit' ORDER BY id DESC LIMIT 1"
                       ).fetchone()[0]["sent_to_review"] is True
     # a second save replaces the version that was waiting (one pending render at a time)
