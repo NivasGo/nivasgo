@@ -61,17 +61,24 @@ export function refuseTyping(nodes) {
   return null;
 }
 
-/** True when any secret shows as visible text or description on screen. */
+const PIECE = 8; // a visible run of this many password characters is a leak (focus moved mid-typing)
+
+/** True when any secret, or any 8-character piece of one, shows as visible text or description. */
 export function leaks(nodes, secrets) {
-  const live = secrets.filter((s) => s.length >= 6);
-  return nodes.some((n) => live.some((s) => n.text.includes(s) || n.desc.includes(s)));
+  const pieces = new Set();
+  for (const s of secrets) {
+    if (s.length <= PIECE) pieces.add(s);
+    else for (let i = 0; i + PIECE <= s.length; i++) pieces.add(s.slice(i, i + PIECE));
+  }
+  const live = [...pieces].filter((p) => p.length >= 6);
+  return nodes.some((n) => live.some((p) => n.text.includes(p) || n.desc.includes(p)));
 }
 
 /** A password field is still on screen (the login has not completed). */
 export const loginPending = (nodes) => nodes.some((n) => n.password);
 
-/** Escape for `adb shell input text` (the device shell sees it). */
-export const adbText = (s) => s.replace(/ /g, "%s").replace(/([^\w%.-])/g, "\\$1");
+/** Test passwords are generated as Ng-<hex>-Test: only these characters, so `input text` needs no escaping. */
+export const typeable = (s) => /^[A-Za-z0-9._-]{8,64}$/.test(s);
 
 // --- device ------------------------------------------------------------------------------------------
 
@@ -88,7 +95,7 @@ function screen() {
 
 function secrets() {
   if (!existsSync(PASSWORDS))
-    fail(`no ${PASSWORDS}: pnpm local:up writes demo logins; set a test password there`);
+    fail(`no ${PASSWORDS}: create it with the test password on the last line`);
   return readFileSync(PASSWORDS, "utf8")
     .split(/\r?\n/)
     .map((l) => l.trim())
@@ -104,16 +111,20 @@ function typePassword() {
   const all = secrets();
   const password = all.at(-1);
   if (!password) fail(`no password line in ${PASSWORDS}`);
+  if (!typeable(password))
+    fail("password NOT typed: use a generated Ng-<hex>-Test password (A-Z a-z 0-9 . _ -)");
   const why = refuseTyping(screen());
   if (why) fail(`password NOT typed: ${why}`);
   mkdirSync(dirname(PENDING), { recursive: true });
   writeFileSync(PENDING, new Date().toISOString());
-  adb(["shell", "input", "text", adbText(password)]);
-  if (leaks(screen(), all)) {
-    for (let i = 0; i < password.length + 4; i++)
-      adb(["shell", "input", "keyevent", "KEYCODE_DEL"]);
-    fail("the password showed as visible text: field cleared; no screenshots until fixed");
-  }
+  // Through the device shell's stdin, so the password is not in adb's command line on this PC.
+  adb(["shell"], { input: `input text ${password}\nexit\n`, stdio: ["pipe", "pipe", "pipe"] });
+  // On a failure below the login stays pending, so no screenshot is possible until a person fixes it.
+  const after = screen();
+  if (leaks(after, all))
+    fail("the password (or part of it) shows as visible text: clear it by hand");
+  if (refuseTyping(after))
+    fail("focus left the password field while typing: check and clear by hand");
   console.log("phone: password typed into the focused password field");
 }
 
@@ -171,7 +182,27 @@ function selfTest() {
       "no password field → login done",
       !loginPending(parseNodes(xml(node({ text: "Today", cls: "android.widget.TextView" })))),
     ],
-    ["adb escape", adbText("a b$c-1.x") === "a%sb\\$c-1.x"],
+    [
+      "part of the password visible → leak",
+      leaks(parseNodes(xml(node({ text: "0123456789" }))), [pw]),
+    ],
+    ["short unrelated text → no leak", !leaks(parseNodes(xml(node({ text: "Ng-Test" }))), [pw])],
+    [
+      "focus moved after typing → refuse",
+      refuseTyping(parseNodes(xml(node({ password: true }), node({ focused: true })))) !== null,
+    ],
+    ["generated password is typeable", typeable(pw)],
+    [
+      "%, spaces and shell characters refused",
+      [
+        "Ng-ab%s12-Test",
+        "a b c d e f",
+        "x;rm -rf ab",
+        "pa$$word12",
+        "ab`id`cdef",
+        "a'bcdefgh",
+      ].every((p) => !typeable(p)),
+    ],
   ];
   const failed = checks.filter(([, ok]) => !ok).map(([name]) => name);
   if (failed.length) {
