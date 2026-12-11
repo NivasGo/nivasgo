@@ -271,6 +271,25 @@ def test_operator_isolation_and_roles(client, db, world, pg):
     assert client.get("/v1/me/bookings", headers=t2["h"]).json()["items"] == []
 
 
+def test_any_signed_in_account_reads_only_its_own_bookings_and_visits(client, db, world, pg):
+    """Srini, 2026-12-11: an owner-only account opening Bookings gets its own list (empty), not a 403, and
+    never the requests made at its own property."""
+    t = pg["tenant"]
+    assert client.post("/v1/bookings", headers=t["h"], json=booking_body(pg)).status_code == 201
+    r = client.post("/v1/visits", headers=t["h"], json={"property_id": pg["id"], "slot_at": slots(client, pg)[0]})
+    assert r.status_code == 201, r.text
+    owner = world["owner"]["h"]  # owner of the PG that got both requests; no tenant grant
+    for path in ("/v1/me/bookings", "/v1/me/visits"):
+        r = client.get(path, headers=owner)
+        assert r.status_code == 200, r.text
+        assert r.json()["items"] == [] and r.json()["next_cursor"] is None
+        assert client.get(path, headers=world["staff"]["h"]).json()["items"] == []
+        assert len(client.get(path, headers=t["h"]).json()["items"]) == 1  # the tenant still sees theirs
+        assert client.get(path).status_code == 401
+    # Making requests stays tenant-only.
+    assert client.post("/v1/bookings", headers=owner, json=booking_body(pg)).status_code == 403
+
+
 # --- WhatsApp quick replies -------------------------------------------------------------------------
 
 def tap(client, phone, payload, msg_id):

@@ -9469,6 +9469,7 @@
           "bookings"
         ],
         "summary": "My Visits",
+        "description": "The caller's own visits. Any signed-in account may ask: an owner-only account gets an empty list.",
         "operationId": "my_visits",
         "security": [
           {
@@ -9505,25 +9506,6 @@
               "default": 20,
               "title": "Limit"
             }
-          },
-          {
-            "name": "x-operator-id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Active operator, when the user works for more than one",
-              "title": "X-Operator-Id"
-            },
-            "description": "Active operator, when the user works for more than one"
           }
         ],
         "responses": {
@@ -9881,6 +9863,7 @@
           "bookings"
         ],
         "summary": "My Bookings",
+        "description": "The caller's own booking requests. Any signed-in account may ask (Srini, 2026-12-11): an owner-only\naccount gets an empty list, never the bookings at its own properties (those are under /v1/owner).",
         "operationId": "my_bookings",
         "security": [
           {
@@ -9917,25 +9900,6 @@
               "default": 20,
               "title": "Limit"
             }
-          },
-          {
-            "name": "x-operator-id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Active operator, when the user works for more than one",
-              "title": "X-Operator-Id"
-            },
-            "description": "Active operator, when the user works for more than one"
           }
         ],
         "responses": {

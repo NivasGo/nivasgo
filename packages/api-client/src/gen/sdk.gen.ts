@@ -964,6 +964,8 @@ export const rescheduleVisit = <ThrowOnError extends boolean = false>(options: O
 
 /**
  * My Visits
+ *
+ * The caller's own visits. Any signed-in account may ask: an owner-only account gets an empty list.
  */
 export const myVisits = <ThrowOnError extends boolean = false>(options?: Options<MyVisitsData, ThrowOnError>): RequestResult<MyVisitsResponses, MyVisitsErrors, ThrowOnError> => (options?.client ?? client).get<MyVisitsResponses, MyVisitsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -1001,6 +1003,9 @@ export const cancelBooking = <ThrowOnError extends boolean = false>(options: Opt
 
 /**
  * My Bookings
+ *
+ * The caller's own booking requests. Any signed-in account may ask (Srini, 2026-12-11): an owner-only
+ * account gets an empty list, never the bookings at its own properties (those are under /v1/owner).
  */
 export const myBookings = <ThrowOnError extends boolean = false>(options?: Options<MyBookingsData, ThrowOnError>): RequestResult<MyBookingsResponses, MyBookingsErrors, ThrowOnError> => (options?.client ?? client).get<MyBookingsResponses, MyBookingsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

@@ -16966,14 +16966,6 @@ export type RescheduleVisitResponse = RescheduleVisitResponses[keyof RescheduleV
 
 export type MyVisitsData = {
     body?: never;
-    headers?: {
-        /**
-         * X-Operator-Id
-         *
-         * Active operator, when the user works for more than one
-         */
-        'x-operator-id'?: string | null;
-    };
     path?: never;
     query?: {
         /**
@@ -17153,14 +17145,6 @@ export type CancelBookingResponse = CancelBookingResponses[keyof CancelBookingRe
 
 export type MyBookingsData = {
     body?: never;
-    headers?: {
-        /**
-         * X-Operator-Id
-         *
-         * Active operator, when the user works for more than one
-         */
-        'x-operator-id'?: string | null;
-    };
     path?: never;
     query?: {
         /**

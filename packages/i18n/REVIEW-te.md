@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3020 to review
+## UI strings (packages/i18n/src/te.ts): 3021 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -76,6 +76,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.service_busy` | We're busy right now. Try again in a few seconds. | ప్రస్తుతం రద్దీగా ఉంది. కొన్ని సెకన్ల తర్వాత మళ్ళీ ప్రయత్నించండి. | |
 | `error.terms_not_accepted` | Please accept the Terms of use and Privacy policy to continue. | కొనసాగడానికి వినియోగ నిబంధనలు మరియు గోప్యతా విధానాన్ని అంగీకరించండి. | |
 | `error.forbidden` | This account does not have access here. | ఈ ఖాతాకు ఇక్కడ అనుమతి లేదు. | |
+| `error.not_found` | We couldn't find this. It may have been removed, or it isn't on this account. | ఇది కనిపించలేదు. ఇది తీసివేయబడి ఉండవచ్చు, లేదా ఈ ఖాతాకు చెందినది కాకపోవచ్చు. | |
 | `error.totp_invalid` | That authenticator code is wrong. | ఆ ఆథెంటికేటర్ కోడ్ తప్పు. | |
 | `error.validation_failed` | Please check the details you entered. | మీరు ఇచ్చిన వివరాలను సరిచూసుకోండి. | |
 | `error.upload_too_large` | The file is too large. | ఫైల్ చాలా పెద్దది. | |

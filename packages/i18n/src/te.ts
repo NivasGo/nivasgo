@@ -81,6 +81,7 @@ export const te: Record<MessageKey, string> = {
   "error.service_busy": "ప్రస్తుతం రద్దీగా ఉంది. కొన్ని సెకన్ల తర్వాత మళ్ళీ ప్రయత్నించండి.",
   "error.terms_not_accepted": "కొనసాగడానికి వినియోగ నిబంధనలు మరియు గోప్యతా విధానాన్ని అంగీకరించండి.",
   "error.forbidden": "ఈ ఖాతాకు ఇక్కడ అనుమతి లేదు.",
+  "error.not_found": "ఇది కనిపించలేదు. ఇది తీసివేయబడి ఉండవచ్చు, లేదా ఈ ఖాతాకు చెందినది కాకపోవచ్చు.",
   "error.totp_invalid": "ఆ ఆథెంటికేటర్ కోడ్ తప్పు.",
   "error.validation_failed": "మీరు ఇచ్చిన వివరాలను సరిచూసుకోండి.",
   "error.upload_too_large": "ఫైల్ చాలా పెద్దది.",

@@ -1,5 +1,6 @@
 import {
   getNotificationSettings,
+  problemCode,
   updateNotificationSettings,
   type NotificationSettings,
 } from "@nivasgo/api-client";
@@ -34,7 +35,7 @@ export default function NotificationScreen() {
   const save = async (next: NotificationSettings) => {
     setN(next);
     const r = await withAuth((client) => updateNotificationSettings({ client, body: next }));
-    setMsg(r?.data ? tr("app.saved") : errorMessage(locale, "network_error"));
+    setMsg(r?.data ? tr("app.saved") : errorMessage(locale, problemCode(r?.error)));
   };
   const pushOn = (c: Category) =>
     n?.preferences.find((p) => p.category === c && p.channel === "push_expo")?.enabled ?? true;

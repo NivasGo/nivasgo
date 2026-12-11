@@ -92,6 +92,8 @@ SELF_SERVICE = {
     **{name: "the caller's own shortlist of public listings" for name in (
         "list_shortlist", "shortlist_ids", "add_to_shortlist", "merge_shortlist", "remove_from_shortlist")},
     "onboard_owner": "anyone logged in may list a PG; it creates their own operator",
+    **{name: "the caller's own list (WHERE tenant_user_id = caller); empty for an account with none, e.g. an "
+             "owner-only account (test_bookings.py)" for name in ("my_bookings", "my_visits")},
     # Uploads check a permission per purpose (PurposeRule.permission / read_permission in app/uploads.py) and
     # the uploader / operator of the file; tests/test_uploads.py covers each purpose, other operators included.
     "create_upload": "permission per purpose, checked in app/uploads.py",

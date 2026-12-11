@@ -1,4 +1,4 @@
-import { moveOut, residentDetail, type ResidentDetail } from "@nivasgo/api-client";
+import { moveOut, problemCode, residentDetail, type ResidentDetail } from "@nivasgo/api-client";
 import { errorMessage, formatPaise } from "@nivasgo/i18n";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -29,7 +29,7 @@ export default function MoveOut() {
 
   useEffect(() => {
     withAuth((client) => residentDetail({ client, path: { stay_id: stayId } })).then((r) =>
-      r?.data ? setD(r.data) : setError(errorMessage(locale, "network_error")),
+      r?.data ? setD(r.data) : setError(errorMessage(locale, problemCode(r?.error))),
     );
   }, [stayId, withAuth, locale]);
 
