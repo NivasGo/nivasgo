@@ -1,36 +1,14 @@
 import { Redirect, Tabs, useGlobalSearchParams, usePathname } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { View } from "react-native";
 import { VerifyAuthenticator } from "@/Authenticator";
-import { Icon, type IconName } from "@/Icon";
 import { loginHrefFor } from "@/links";
 import { useLocale } from "@/locale";
 import { OwnerProvider, canSeeResidents, useOwner } from "@/owner";
 import { Screen } from "@/screen";
 import { useSession } from "@/session";
+import { tabIcon } from "@/TabIcon";
 import { ToastProvider } from "@/Toast";
-import { color, font, tokens } from "@/theme";
-
-/** A tab's icon; the current tab's sits on the brand's coral tint (Srini, owner experience pass 2026-12-07, item 5). */
-function tabIcon(name: IconName) {
-  function TabIcon({ focused }: { focused: boolean }) {
-    return (
-      <View
-        style={{
-          width: 56,
-          height: 30,
-          borderRadius: tokens.radius.chip,
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: focused ? color["accent-tint"] : "transparent",
-        }}
-      >
-        <Icon name={name} size={22} tint={focused ? color["accent-text"] : color["ink-muted"]} />
-      </View>
-    );
-  }
-  return TabIcon;
-}
+import { color, font } from "@/theme";
 
 /**
  * Owner mode (Srini, 2026-12-07; docs/design/README.md "Owner console navigation"): Today · Money · Residents ·

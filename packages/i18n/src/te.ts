@@ -746,7 +746,7 @@ export const te: Record<MessageKey, string> = {
   "shortlist.addNamed": "{name}ను షార్ట్‌లిస్ట్‌లో చేర్చండి",
   "shortlist.removeNamed": "{name}ను షార్ట్‌లిస్ట్ నుండి తీసివేయండి",
   "shortlist.title": "మీ షార్ట్‌లిస్ట్",
-  "shortlist.empty": "ఇంకా ఏమీ సేవ్ చేయలేదు. లిస్టింగ్‌పై గుండె గుర్తు నొక్కి ఇక్కడ ఉంచుకోండి.",
+  "shortlist.empty": "ఇంకా ఏమీ షార్ట్‌లిస్ట్ చేయలేదు. లిస్టింగ్‌పై గుండె గుర్తు నొక్కి ఇక్కడ చేర్చండి.",
   "shortlist.notListed": "ఇప్పుడు లిస్ట్‌లో లేదు",
   "shortlist.loginTitle": "మీ షార్ట్‌లిస్ట్ చూడటానికి లాగిన్ అవ్వండి",
   "listing.viewAllPhotos": "మొత్తం {count} ఫోటోలు",
@@ -952,7 +952,6 @@ export const te: Record<MessageKey, string> = {
     "{name}, {locality}, {city}: {price} నుండి {beds}. గదులు, భోజనం, నియమాలు, ధృవీకరణ. బ్రోకరేజ్ లేదు.",
 
   // Phase 4: visits & bookings (drafts; see REVIEW-te.md)
-  "nav.saved": "సేవ్ చేసినవి",
   "request.back": "లిస్టింగ్‌కు తిరిగి",
   "request.type": "అభ్యర్థన రకం",
   "request.loginTitle": "సందర్శన షెడ్యూల్ చేయడానికి లేదా బుక్ చేయడానికి లాగిన్ అవ్వండి",
@@ -1916,7 +1915,7 @@ export const te: Record<MessageKey, string> = {
   "account.emailUnverified": "ఇంకా ధృవీకరించలేదు",
   "account.contactSaved": "సేవ్ అయింది. మార్పు గురించి మీ పాత సంప్రదింపుకు తెలియజేశాము.",
   "account.cancel": "రద్దు చేయండి",
-  "shortlist.deviceNote": "ఈ పరికరంలో సేవ్ అయ్యాయి. మీ ఖాతాలో ఉంచుకోవడానికి లాగిన్ అవ్వండి.",
+  "shortlist.deviceNote": "ఈ పరికరంలో షార్ట్‌లిస్ట్ అయ్యాయి. మీ ఖాతాలో ఉంచుకోవడానికి లాగిన్ అవ్వండి.",
   "oc.le.missing.ownerEmail":
     "ముందుగా మీ ఇమెయిల్‌ను ధృవీకరించండి (ఖాతా పేజీలో). యజమాని మొబైల్ మరియు ఇమెయిల్ రెండూ ధృవీకరించినప్పుడే జాబితా ప్రచురించబడుతుంది.",
   "error.link_invalid": "ఈ లింక్ గడువు ముగిసింది లేదా ఇప్పటికే వాడబడింది. కొత్త కోడ్ అడగండి.",
