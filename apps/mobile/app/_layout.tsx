@@ -13,7 +13,7 @@ import { FONT_FILES } from "@/theme";
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  // Hind and Baloo 2, Hind Guntur and Baloo Tammudu 2 for Telugu (OFL), self-hosted in assets/fonts.
+  // Hind and Baloo 2, Hind Guntur for Telugu (OFL), self-hosted in assets/fonts.
   const [loaded, error] = useFonts(FONT_FILES);
 
   useEffect(() => {

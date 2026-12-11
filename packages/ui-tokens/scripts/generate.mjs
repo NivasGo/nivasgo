@@ -150,7 +150,9 @@ const ts = {
       bold: "HindGuntur-Bold",
     },
     heading: { semibold: "Baloo2-SemiBold", bold: "Baloo2-Bold" },
-    teluguHeading: { semibold: "BalooTammudu2-SemiBold", bold: "BalooTammudu2-Bold" },
+    // Telugu headings on the phone use Hind Guntur: Android drops the virama (్) when it draws Baloo
+    // Tammudu 2 ("లాగిన" for "లాగిన్"); the web draws it correctly and keeps it (--font-heading).
+    teluguHeading: { semibold: "HindGuntur-SemiBold", bold: "HindGuntur-Bold" },
   },
   headingWeight: t.headingWeight,
   headingTracking: parseFloat(t.headingTracking),
