@@ -26,8 +26,10 @@ typechecked and linted but were not run on a phone or emulator).
 | Shot                                                  | What it shows                                                                                                                                                   |
 | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | en-02-today-upi, te-01-today-upi                      | Today: "says the booking amount is paid", PY- reference, UPI reference or none, bed held until; Received and Not received on the row (1 tap)                    |
-| en-03-not-received-form                               | Not received: reason chips (not in my account yet, less than the amount, note missing), the tenant sees the reason                                              |
+| en-03-not-received-form                               | Not received (re-shot 12 Dec, Ashoka Men's PG): the sheet heads with payer, amount and PY- of the card that opened it; ready reasons go as codes                |
 | en-06-upi-list, en-06b-upi-list-lower, te-03-upi-list | Payments to confirm; Received, no booking held (I sent it back); Received by UPI, last 90 days, refunds with RF-                                                |
 | en-07-settings, en-07b-settings-lower, te-04-settings | Payment settings: UPI ID checked by NivasGo, Change, a different UPI ID for one property; ways to pay per purpose (the only way left is locked on); hold length |
 
 Answers given on the phone were checked in the database: Not received kept its reason, Received confirmed the booking.
+On the re-shoot, "Amount is less than ₹2,000" sent from the phone was stored as `amount_less` (PY-YXZ2GW) and showed in
+Telugu on the tenant's phone (PR 4, `moto-g31-te-06b-not-received-ready-reason.png`).

@@ -33,13 +33,16 @@ test.describe.configure({ mode: "serial" });
 test.setTimeout(900_000);
 test.use({ actionTimeout: 30_000, navigationTimeout: 90_000 });
 
+// The local stack's database (`pnpm local:up`), the one the pages here are served from; not the e2e stack's.
+const DB_CONTAINER = process.env.SHOTS_DB_CONTAINER ?? "nivasgo-local-postgres-1";
+
 function psql(sql: string): string {
   return execFileSync(
     "docker",
     [
       "exec",
       "-i",
-      "nivasgo-db-1",
+      DB_CONTAINER,
       "psql",
       "-U",
       "postgres",
