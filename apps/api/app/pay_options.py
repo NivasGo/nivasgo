@@ -67,27 +67,30 @@ def save_type_setting(conn: psycopg.Connection, operator_id: UUID, purpose: Purp
 # --- what exists -----------------------------------------------------------------------------------
 
 def upi_ids(conn: psycopg.Connection, operator_id: UUID) -> list[dict]:
-    """The operator's live UPI IDs (waiting for the check or active): its own and each property's."""
+    """For the owner's Payment settings: per scope (the operator's own, each property's), the active UPI ID, the one
+    waiting for NivasGo's check, and the latest refused one (with the reason) when nothing newer was added since."""
     return conn.execute(
         """SELECT u.*, p.name AS property_name FROM operator_upi_ids u
            LEFT JOIN properties p ON p.id = u.property_id
-           WHERE u.operator_id = %s AND u.status IN ('waiting_check', 'active')
-           ORDER BY u.property_id NULLS FIRST, p.name""", (operator_id,)).fetchall()
+           WHERE u.operator_id = %(o)s AND (u.status IN ('waiting_check', 'active') OR (
+               u.status = 'check_failed' AND NOT EXISTS (
+                   SELECT 1 FROM operator_upi_ids n WHERE n.operator_id = u.operator_id
+                     AND n.property_id IS NOT DISTINCT FROM u.property_id AND n.created_at > u.created_at)))
+           ORDER BY u.property_id NULLS FIRST, p.name, u.created_at""", {"o": operator_id}).fetchall()
 
 
 def payee_upi_id(conn: psycopg.Connection, operator_id: UUID, property_id: UUID | None) -> tuple[dict | None, str]:
     """The UPI ID a payment for this property goes to, or None with the reason. A property's own UPI ID wins once
-    it is active; until then (or without one) the operator's active UPI ID is used."""
-    rows = upi_ids(conn, operator_id)
-    pid = str(property_id) if property_id is not None else None
-    own = next((r for r in rows if pid is not None and str(r["property_id"]) == pid), None)
-    general = next((r for r in rows if r["property_id"] is None), None)
-    for r in (own, general):
-        if r and r["status"] == "active":
-            return r, ""
-    if any(r and r["status"] == "waiting_check" for r in (own, general)):
-        return None, "upi_waiting_check"
-    return None, "upi_not_set_up"
+    it is active; until then (or without one) the operator's active UPI ID is used. A UPI ID waiting for the check
+    is never paid to."""
+    rows = conn.execute(
+        """SELECT * FROM operator_upi_ids WHERE operator_id = %s AND status IN ('waiting_check', 'active')
+             AND (property_id IS NULL OR property_id = %s)
+           ORDER BY property_id NULLS LAST""", (operator_id, property_id)).fetchall()
+    active = [r for r in rows if r["status"] == "active"]
+    if active:
+        return active[0], ""  # the property's own first (NULLS LAST), else the operator's
+    return None, "upi_waiting_check" if rows else "upi_not_set_up"
 
 
 def _online_reason(conn: psycopg.Connection, operator_id: UUID) -> str | None:

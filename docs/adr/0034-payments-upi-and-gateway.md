@@ -67,10 +67,18 @@ fee (0019, off) is unchanged.
   (audit-logged) before tenants are offered Pay by UPI. Until then the owner sees "Waiting for NivasGo to check".
 - Pay by UPI tells the tenant "This should show as <UPI name>"; a different name in their UPI app is their cue to
   stop and use Report a problem.
-- Every change notifies the owner on all channels and needs a new check. Open UPI payments keep the UPI ID they
-  were created with.
-- A UPI ID often contains a phone number, so it is shown only to a signed-in payer with an open payment for that
-  operator, never in public listings, logs or URLs.
+- Every change notifies the operator's owners on all channels and needs a new check. While the new UPI ID waits,
+  tenants keep paying the old, checked one (one active and one waiting row per scope, migration 067). When the
+  check passes, the old one is replaced. Tenants at the affected properties with a booking amount or rent to pay
+  are told by `notify()` (en + te) to check the UPI ID in the app. No message carries the UPI ID itself.
+- UPI ID rows never change and are never deleted (a trigger enforces it). Their status only moves forward, and
+  whoever added a UPI ID can't check it. Each payment points at the row it was sent to (PR 3), so a later
+  change doesn't alter history.
+- The UPI ID and UPI name are personal data (a UPI ID often contains a phone number). They are seen only by
+  the operator's owners, by the finance or platform admin who checks them (`upi_ids.check`, each read
+  audit-logged), and by a tenant with an accepted or confirmed booking or a current stay at that property
+  (`GET /v1/me/upi-payees`). They never appear in public endpoints, logs, analytics, URLs, error messages,
+  audit details or message text (Srini, 2026-12-11; tests in `test_upi_ids.py`).
 - Any UPI ID is accepted, personal or business (Srini, 2026-12-11: no test with real money or real UPI IDs). The
   Add UPI ID screen recommends a business UPI ID (PhonePe Business, Paytm for Business, Google Pay for Business),
   because UPI apps are stricter with payment links to personal IDs. The QR code and Copy UPI ID work either way.

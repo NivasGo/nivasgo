@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3025 to review
+## UI strings (packages/i18n/src/te.ts): 3032 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -3034,6 +3034,13 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.own_property_booking` | You can't book at your own property. | మీ సొంత ప్రాపర్టీలో మీరు బుక్ చేయలేరు. | |
 | `error.own_property_visit` | You can't schedule a visit at your own property. | మీ సొంత ప్రాపర్టీలో మీరు సందర్శన షెడ్యూల్ చేయలేరు. | |
 | `error.payment_method_required` | Keep at least one way to pay on for each payment type. | ప్రతి చెల్లింపు రకానికి కనీసం ఒక చెల్లింపు విధానం ఆన్‌లో ఉంచండి. | |
+| `error.upi_id_invalid` | Enter a UPI ID like name@bank. | name@bank లాంటి UPI IDని నమోదు చేయండి. | |
+| `error.upi_name_invalid` | Enter the name your UPI app shows for this UPI ID. | ఈ UPI IDకి మీ UPI యాప్ చూపించే పేరును నమోదు చేయండి. | |
+| `error.upi_id_unchanged` | This UPI ID and name are already saved. | ఈ UPI ID మరియు పేరు ఇప్పటికే సేవ్ చేయబడ్డాయి. | |
+| `error.upi_id_not_found` | This property has no UPI ID of its own. | ఈ ప్రాపర్టీకి సొంత UPI ID లేదు. | |
+| `error.upi_check_not_found` | This UPI ID check was not found. | ఈ UPI ID తనిఖీ కనబడలేదు. | |
+| `error.upi_check_wrong_state` | This UPI ID was already checked or replaced. | ఈ UPI ID ఇప్పటికే తనిఖీ చేయబడింది లేదా మార్చబడింది. | |
+| `error.upi_check_own` | You added this UPI ID, so someone else must check it. | ఈ UPI IDని మీరు జోడించారు, కాబట్టి వేరొకరు దాన్ని తనిఖీ చేయాలి. | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 13 to review
 
@@ -3053,7 +3060,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_open_decline` | కారణం ఎంచుకుని తిరస్కరించడానికి NivasGoలో తెరవండి: {link} | |
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 110 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 118 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -3101,6 +3108,10 @@ template approved by Meta. Settle the wording here before registering them.
 | `DATA_REQUEST_CLOSED_TE` | NivasGo: మీ డేటా అభ్యర్థన ముగిసింది. {outcome} | |
 | `WAITLIST_OPEN_TE` | NivasGo: {property} ({room})లో బెడ్ ఖాళీ అయింది. అది పోకముందే బుక్ చేయమని అభ్యర్థించండి: {link} | |
 | `PUSH_WAITLIST_OPEN_TE` | మీరు అడిగిన బెడ్ ఖాళీ అయింది. అభ్యర్థించడానికి NivasGo తెరవండి. | |
+| `UPI_ADDED_TE` | NivasGo: {scope} చెల్లింపుల కోసం కొత్త UPI ID జోడించబడింది. NivasGo పేరు తనిఖీ చేసే వరకు అద్దెదారులు ప్రస్తుత UPI IDకే చెల్లిస్తారు. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి. | |
+| `UPI_CHECKED_TE` | NivasGo: {scope} కోసం కొత్త UPI ID తనిఖీ పూర్తయింది. ఇకపై UPI చెల్లింపులు దానికే వెళ్తాయి. | |
+| `UPI_CHECK_FAILED_TE` | NivasGo: {scope} కోసం కొత్త UPI ID ఆమోదించబడలేదు: {reason}. UPI చెల్లింపులు ఇప్పటికీ ప్రస్తుత UPI IDకే వెళ్తాయి. చెల్లింపు సెట్టింగ్‌లలో UPI IDని మళ్లీ జోడించండి. | |
+| `UPI_CHANGED_TE` | NivasGo: {property} మీరు చెల్లించే UPI IDని మార్చారు. చెల్లించే ముందు NivasGo తెరిచి అక్కడ చూపిన UPI IDకి మాత్రమే చెల్లించండి: {link} | |
 | `PUSH_VISIT_REQUESTED_TE` | ఎవరో సందర్శన షెడ్యూల్ చేయాలనుకుంటున్నారు. జవాబు ఇవ్వడానికి NivasGo తెరవండి. | |
 | `PUSH_VISIT_TIME_ACCEPTED_TE` | ఒక సందర్శన సమయం అంగీకరించబడింది. వివరాల కోసం NivasGo తెరవండి. | |
 | `PUSH_VISIT_CANCELLED_TE` | ఒక సందర్శన రద్దయింది. వివరాల కోసం NivasGo తెరవండి. | |
@@ -3124,6 +3135,10 @@ template approved by Meta. Settle the wording here before registering them.
 | `PUSH_DATA_REQUEST_CLOSED_TE` | మీ డేటా అభ్యర్థనకు జవాబు వచ్చింది. వివరాల కోసం NivasGo తెరవండి. | |
 | `PUSH_AUTHORITY_ACCESS_NOTICE_TE` | మీకు ఒక ముఖ్యమైన సూచన ఉంది. చదవడానికి NivasGo తెరవండి. | |
 | `PUSH_PAYMENT_REFUND_TE` | ఒక వాపసుపై అప్‌డేట్ ఉంది. వివరాల కోసం NivasGo తెరవండి. | |
+| `PUSH_UPI_ADDED_TE` | మీ ఖాతాకు కొత్త UPI ID జోడించబడింది. వివరాల కోసం NivasGo తెరవండి. | |
+| `PUSH_UPI_CHECKED_TE` | మీ కొత్త UPI ID తనిఖీ పూర్తయింది. వివరాల కోసం NivasGo తెరవండి. | |
+| `PUSH_UPI_CHECK_FAILED_TE` | మీ కొత్త UPI ID ఆమోదించబడలేదు. కారణం చూడటానికి NivasGo తెరవండి. | |
+| `PUSH_UPI_CHANGED_TE` | మీరు చెల్లించే UPI ID మారింది. చెల్లించే ముందు NivasGo తెరవండి. | |
 | `UPLOAD_QUARANTINED_TE` | NivasGo: మీ ఖాతా నుండి లేదా మీ ప్రాపర్టీ కోసం అప్‌లోడ్ చేసిన ఒక ఫైల్ మా వైరస్ తనిఖీలో విఫలమైంది, కాబట్టి దాన్ని తొలగించాము. దయచేసి సురక్షితమైన కాపీని అప్‌లోడ్ చేయండి. ఇది మళ్లీ జరిగితే, మీ ఫోన్ లేదా కంప్యూటర్‌ను వైరస్‌ల కోసం స్కాన్ చేయండి. | |
 | `NEW_DEVICE_TE` | NivasGo: మీ ఖాతాలోకి ఇప్పుడే కొత్త పరికరం నుండి లాగిన్ అయ్యారు. అది మీరే అయితే ఈ సందేశాన్ని పట్టించుకోవద్దు. కాకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి. | |
 | `PUSH_UPLOAD_QUARANTINED_TE` | ఒక ఫైల్ వైరస్ తనిఖీలో విఫలమై తొలగించబడింది. వివరాల కోసం NivasGo తెరవండి. | |

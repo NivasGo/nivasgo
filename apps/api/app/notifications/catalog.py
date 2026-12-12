@@ -281,6 +281,17 @@ WAITLIST_OPEN_TE = "NivasGo: {property} ({room})లో బెడ్ ఖాళీ
 PUSH_WAITLIST_OPEN_EN = "A bed you asked about is available. Open NivasGo to request it."
 PUSH_WAITLIST_OPEN_TE = "మీరు అడిగిన బెడ్ ఖాళీ అయింది. అభ్యర్థించడానికి NivasGo తెరవండి."
 
+# UPI ID changes (ADR 0034, UPI direct PR 2). No message ever carries the UPI ID itself: people check it in the app,
+# so a forged SMS can't steer a payment. upi.added is a security notice to the operator's owners.
+UPI_ADDED_EN = "NivasGo: A new UPI ID was added for payments to {scope}. Tenants keep paying the current one until NivasGo checks the name. If you did not do this, contact NivasGo support at once."
+UPI_ADDED_TE = "NivasGo: {scope} చెల్లింపుల కోసం కొత్త UPI ID జోడించబడింది. NivasGo పేరు తనిఖీ చేసే వరకు అద్దెదారులు ప్రస్తుత UPI IDకే చెల్లిస్తారు. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి."
+UPI_CHECKED_EN = "NivasGo: The new UPI ID for {scope} is checked. Payments by UPI now go to it."
+UPI_CHECKED_TE = "NivasGo: {scope} కోసం కొత్త UPI ID తనిఖీ పూర్తయింది. ఇకపై UPI చెల్లింపులు దానికే వెళ్తాయి."
+UPI_CHECK_FAILED_EN = "NivasGo: The new UPI ID for {scope} was not accepted: {reason}. Payments by UPI still go to the current one. Add the UPI ID again in Payment settings."
+UPI_CHECK_FAILED_TE = "NivasGo: {scope} కోసం కొత్త UPI ID ఆమోదించబడలేదు: {reason}. UPI చెల్లింపులు ఇప్పటికీ ప్రస్తుత UPI IDకే వెళ్తాయి. చెల్లింపు సెట్టింగ్‌లలో UPI IDని మళ్లీ జోడించండి."
+UPI_CHANGED_EN = "NivasGo: {property} changed the UPI ID you pay to. Before you pay, open NivasGo and pay only to the UPI ID shown there: {link}"
+UPI_CHANGED_TE = "NivasGo: {property} మీరు చెల్లించే UPI IDని మార్చారు. చెల్లించే ముందు NivasGo తెరిచి అక్కడ చూపిన UPI IDకి మాత్రమే చెల్లించండి: {link}"
+
 # Messages that start a clock for the person who gets them: the owner has until the request expires to
 # reply, and the tenant has until the hold ends to pay the booking amount. Quiet hours (default 9 PM-8 AM)
 # must not eat into that time, so these go out at once, day or night. Their priority (and so the retry
@@ -341,6 +352,12 @@ REQUEST_EVENTS = {
                                 "అధికార సంస్థ నివాసితుల వివరాలు చూసింది"),
     "payment.refund": ("payments", ("amount", "property", "reason"), PAYMENT_REFUND_EN, PAYMENT_REFUND_TE,
                        "Refund", "వాపసు"),
+    "upi.added": ("security", ("scope",), UPI_ADDED_EN, UPI_ADDED_TE, "New UPI ID added", "కొత్త UPI ID జోడించబడింది"),
+    "upi.checked": ("payments", ("scope",), UPI_CHECKED_EN, UPI_CHECKED_TE, "UPI ID checked", "UPI ID తనిఖీ పూర్తయింది"),
+    "upi.check_failed": ("payments", ("scope", "reason"), UPI_CHECK_FAILED_EN, UPI_CHECK_FAILED_TE,
+                         "UPI ID not accepted", "UPI ID ఆమోదించబడలేదు"),
+    "upi.changed": ("payments", ("property", "link"), UPI_CHANGED_EN, UPI_CHANGED_TE,
+                    "The UPI ID you pay to changed", "మీరు చెల్లించే UPI ID మారింది"),
 }
 
 
@@ -394,6 +411,14 @@ PUSH_AUTHORITY_ACCESS_NOTICE_EN = "There is an important notice for you. Open Ni
 PUSH_AUTHORITY_ACCESS_NOTICE_TE = "మీకు ఒక ముఖ్యమైన సూచన ఉంది. చదవడానికి NivasGo తెరవండి."
 PUSH_PAYMENT_REFUND_EN = "There is an update on a refund. Open NivasGo for the details."
 PUSH_PAYMENT_REFUND_TE = "ఒక వాపసుపై అప్‌డేట్ ఉంది. వివరాల కోసం NivasGo తెరవండి."
+PUSH_UPI_ADDED_EN = "A new UPI ID was added to your account. Open NivasGo for the details."
+PUSH_UPI_ADDED_TE = "మీ ఖాతాకు కొత్త UPI ID జోడించబడింది. వివరాల కోసం NivasGo తెరవండి."
+PUSH_UPI_CHECKED_EN = "Your new UPI ID is checked. Open NivasGo for the details."
+PUSH_UPI_CHECKED_TE = "మీ కొత్త UPI ID తనిఖీ పూర్తయింది. వివరాల కోసం NivasGo తెరవండి."
+PUSH_UPI_CHECK_FAILED_EN = "Your new UPI ID was not accepted. Open NivasGo to see the reason."
+PUSH_UPI_CHECK_FAILED_TE = "మీ కొత్త UPI ID ఆమోదించబడలేదు. కారణం చూడటానికి NivasGo తెరవండి."
+PUSH_UPI_CHANGED_EN = "The UPI ID you pay to has changed. Open NivasGo before you pay."
+PUSH_UPI_CHANGED_TE = "మీరు చెల్లించే UPI ID మారింది. చెల్లించే ముందు NivasGo తెరవండి."
 PUSH_TEXT = {
     "waitlist.bed_open": (PUSH_WAITLIST_OPEN_EN, PUSH_WAITLIST_OPEN_TE),
     "visit.requested": (PUSH_VISIT_REQUESTED_EN, PUSH_VISIT_REQUESTED_TE),
@@ -419,6 +444,10 @@ PUSH_TEXT = {
     "data_request.closed": (PUSH_DATA_REQUEST_CLOSED_EN, PUSH_DATA_REQUEST_CLOSED_TE),
     "authority.access_notice": (PUSH_AUTHORITY_ACCESS_NOTICE_EN, PUSH_AUTHORITY_ACCESS_NOTICE_TE),
     "payment.refund": (PUSH_PAYMENT_REFUND_EN, PUSH_PAYMENT_REFUND_TE),
+    "upi.added": (PUSH_UPI_ADDED_EN, PUSH_UPI_ADDED_TE),
+    "upi.checked": (PUSH_UPI_CHECKED_EN, PUSH_UPI_CHECKED_TE),
+    "upi.check_failed": (PUSH_UPI_CHECK_FAILED_EN, PUSH_UPI_CHECK_FAILED_TE),
+    "upi.changed": (PUSH_UPI_CHANGED_EN, PUSH_UPI_CHANGED_TE),
 }
 
 

@@ -103,6 +103,8 @@ SELF_SERVICE = {
     **{name: "only the caller's own visit (visit_for_tenant: tenant_user_id = caller, else 404)"
        for name in ("cancel_visit", "accept_visit_time", "reschedule_visit")},
     "my_open_requests": "the caller's own count (WHERE tenant_user_id = caller)",
+    "my_upi_payees": "the caller's own accepted bookings and current stays (tenant_user_id / resident phone = "
+                     "caller); unrelated callers get nothing (test_upi_ids.py)",
     **{name: "only the caller's own booking (booking_for_tenant: tenant_user_id = caller, else 404)"
        for name in ("cancel_booking", "pay_booking_amount")},
     # Uploads check a permission per purpose (PurposeRule.permission / read_permission in app/uploads.py) and

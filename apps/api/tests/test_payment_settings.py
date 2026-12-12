@@ -147,8 +147,9 @@ def test_owner_sets_how_long_an_accepted_booking_holds_the_bed(client, db, world
 def test_database_rules_for_upi_ids(db, world, girls_pg):
     op, owner, admin = world["operator_id"], world["owner"]["id"], world["admin"]["id"]
     add_upi(db, op, owner, checked_by=admin)
-    with pytest.raises(psycopg.errors.UniqueViolation):  # one live UPI ID per operator
-        add_upi(db, op, owner, status="waiting_check", upi="second@ybl")
+    add_upi(db, op, owner, status="waiting_check", upi="second@ybl")  # a change waits beside the active one (067)
+    with pytest.raises(psycopg.errors.UniqueViolation):  # one active and one waiting per operator
+        add_upi(db, op, owner, status="waiting_check", upi="third@ybl")
     other_op = db.execute("SELECT id FROM operators WHERE id <> %s LIMIT 1", (op,)).fetchone()[0]
     with pytest.raises(psycopg.errors.CheckViolation) as e:  # a property belongs to its own operator
         add_upi(db, other_op, owner, status="waiting_check", property_id=girls_pg["property"]["id"])

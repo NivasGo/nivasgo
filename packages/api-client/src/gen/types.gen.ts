@@ -2236,6 +2236,38 @@ export type CctvState = {
 };
 
 /**
+ * CheckDocument
+ */
+export type CheckDocument = {
+    /**
+     * Doc Type
+     */
+    doc_type: string;
+    /**
+     * Property Name
+     */
+    property_name: string;
+    /**
+     * Upload Id
+     *
+     * Open with GET /v1/files/{upload_id} (logged, link valid 5 min)
+     */
+    upload_id: string | null;
+};
+
+/**
+ * CheckReasonIn
+ */
+export type CheckReasonIn = {
+    /**
+     * Reason
+     *
+     * Told to the owner, e.g. the name on the UPI ID is not the owner's or the business's
+     */
+    reason: string;
+};
+
+/**
  * CheckStep
  */
 export type CheckStep = {
@@ -5834,6 +5866,16 @@ export type OutsideRequestIn = {
      * The requester's own words (optional)
      */
     reason?: string | null;
+};
+
+/**
+ * OverrideIn
+ */
+export type OverrideIn = {
+    /**
+     * Property Id
+     */
+    property_id: string;
 };
 
 /**
@@ -12036,6 +12078,120 @@ export type UpdateIn = {
 };
 
 /**
+ * UpiIdCheck
+ */
+export type UpiIdCheck = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Operator Name
+     */
+    operator_name: string;
+    /**
+     * Legal Name
+     *
+     * The operator's legal name (invoices)
+     */
+    legal_name: string | null;
+    /**
+     * Owner Names
+     *
+     * Names on the operator's owner accounts
+     */
+    owner_names: Array<string>;
+    /**
+     * Property Name
+     *
+     * Null: the UPI ID for all the operator's properties
+     */
+    property_name: string | null;
+    /**
+     * Upi Id
+     */
+    upi_id: string;
+    /**
+     * Upi Name
+     */
+    upi_name: string;
+    /**
+     * Current Upi Name
+     *
+     * The checked UPI name it would replace, if any
+     */
+    current_upi_name: string | null;
+    /**
+     * Documents
+     *
+     * Verified documents of the operator's properties
+     */
+    documents: Array<CheckDocument>;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * UpiIdCheckPage
+ */
+export type UpiIdCheckPage = {
+    /**
+     * Items
+     */
+    items: Array<UpiIdCheck>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
+};
+
+/**
+ * UpiIdChecked
+ */
+export type UpiIdChecked = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Status
+     */
+    status: 'active' | 'check_failed';
+    /**
+     * Checked At
+     */
+    checked_at: string;
+};
+
+/**
+ * UpiIdIn
+ */
+export type UpiIdIn = {
+    /**
+     * Property Id
+     *
+     * Null: the UPI ID for all your properties; else this property's own (it wins over the general one)
+     */
+    property_id?: string | null;
+    /**
+     * Upi Id
+     *
+     * Checked by the API (422 upi_id_invalid); stored in lower case
+     */
+    upi_id: string;
+    /**
+     * Upi Name
+     *
+     * The name the UPI app shows for this UPI ID (2–100 letters); NivasGo checks it against your details before tenants pay
+     */
+    upi_name: string;
+};
+
+/**
  * UpiIdOut
  */
 export type UpiIdOut = {
@@ -12063,12 +12219,72 @@ export type UpiIdOut = {
     upi_name: string;
     /**
      * Status
+     *
+     * waiting_check: tenants keep paying the active one until NivasGo checks the name; check_failed: the latest change was refused (see check_note) and nothing newer was added
      */
-    status: 'waiting_check' | 'active';
+    status: 'waiting_check' | 'active' | 'check_failed';
     /**
      * Checked At
      */
     checked_at: string | null;
+    /**
+     * Check Note
+     *
+     * Why NivasGo didn't accept it (check_failed only)
+     */
+    check_note: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * UpiPayee
+ */
+export type UpiPayee = {
+    /**
+     * Property Name
+     */
+    property_name: string;
+    /**
+     * Booking Ref
+     *
+     * BK- reference, for an accepted or confirmed booking
+     */
+    booking_ref: string | null;
+    /**
+     * Stay Ref
+     *
+     * Reference of a current stay as a resident
+     */
+    stay_ref: string | null;
+    /**
+     * Upi Id
+     *
+     * The checked UPI ID to pay to; null when there is none (see reason)
+     */
+    upi_id: string | null;
+    /**
+     * Upi Name
+     *
+     * Show as: This should show as <upi_name>
+     */
+    upi_name: string | null;
+    /**
+     * Reason
+     */
+    reason: 'upi_waiting_check' | 'upi_not_set_up' | null;
+};
+
+/**
+ * UpiPayees
+ */
+export type UpiPayees = {
+    /**
+     * Items
+     */
+    items: Array<UpiPayee>;
 };
 
 /**
@@ -30266,6 +30482,361 @@ export type SetBookingHoldHoursResponses = {
 };
 
 export type SetBookingHoldHoursResponse = SetBookingHoldHoursResponses[keyof SetBookingHoldHoursResponses];
+
+export type AddUpiIdData = {
+    body: UpiIdIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/payment-settings/upi-ids';
+};
+
+export type AddUpiIdErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AddUpiIdError = AddUpiIdErrors[keyof AddUpiIdErrors];
+
+export type AddUpiIdResponses = {
+    /**
+     * Successful Response
+     */
+    201: PaymentSettings;
+};
+
+export type AddUpiIdResponse = AddUpiIdResponses[keyof AddUpiIdResponses];
+
+export type EndPropertyUpiIdData = {
+    body: OverrideIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/payment-settings/upi-ids/end-override';
+};
+
+export type EndPropertyUpiIdErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type EndPropertyUpiIdError = EndPropertyUpiIdErrors[keyof EndPropertyUpiIdErrors];
+
+export type EndPropertyUpiIdResponses = {
+    /**
+     * Successful Response
+     */
+    200: PaymentSettings;
+};
+
+export type EndPropertyUpiIdResponse = EndPropertyUpiIdResponses[keyof EndPropertyUpiIdResponses];
+
+export type UpiIdCheckQueueData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/admin/upi-id-checks';
+};
+
+export type UpiIdCheckQueueErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type UpiIdCheckQueueError = UpiIdCheckQueueErrors[keyof UpiIdCheckQueueErrors];
+
+export type UpiIdCheckQueueResponses = {
+    /**
+     * Successful Response
+     */
+    200: UpiIdCheckPage;
+};
+
+export type UpiIdCheckQueueResponse = UpiIdCheckQueueResponses[keyof UpiIdCheckQueueResponses];
+
+export type UpiIdMatchesData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Upi Id Row
+         */
+        upi_id_row: string;
+    };
+    query?: never;
+    url: '/v1/admin/upi-id-checks/{upi_id_row}/matches';
+};
+
+export type UpiIdMatchesErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type UpiIdMatchesError = UpiIdMatchesErrors[keyof UpiIdMatchesErrors];
+
+export type UpiIdMatchesResponses = {
+    /**
+     * Successful Response
+     */
+    200: UpiIdChecked;
+};
+
+export type UpiIdMatchesResponse = UpiIdMatchesResponses[keyof UpiIdMatchesResponses];
+
+export type UpiIdDoesNotMatchData = {
+    body: CheckReasonIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Upi Id Row
+         */
+        upi_id_row: string;
+    };
+    query?: never;
+    url: '/v1/admin/upi-id-checks/{upi_id_row}/does-not-match';
+};
+
+export type UpiIdDoesNotMatchErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type UpiIdDoesNotMatchError = UpiIdDoesNotMatchErrors[keyof UpiIdDoesNotMatchErrors];
+
+export type UpiIdDoesNotMatchResponses = {
+    /**
+     * Successful Response
+     */
+    200: UpiIdChecked;
+};
+
+export type UpiIdDoesNotMatchResponse = UpiIdDoesNotMatchResponses[keyof UpiIdDoesNotMatchResponses];
+
+export type MyUpiPayeesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/upi-payees';
+};
+
+export type MyUpiPayeesErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type MyUpiPayeesError = MyUpiPayeesErrors[keyof MyUpiPayeesErrors];
+
+export type MyUpiPayeesResponses = {
+    /**
+     * Successful Response
+     */
+    200: UpiPayees;
+};
+
+export type MyUpiPayeesResponse = MyUpiPayeesResponses[keyof MyUpiPayeesResponses];
 
 export type HealthData = {
     body?: never;
