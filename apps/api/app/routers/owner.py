@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app import accounts, book, consent, flags, listings, payments, pdf, photo_edits, plan_limits
 from app import permissions as perm
+from app import requests as rq
 from app.auth import (
     CurrentUser,
     active_operator,
@@ -1120,7 +1121,7 @@ def needs_you_now(conn: psycopg.Connection, user: CurrentUser, operator_id: UUID
         for r in take("confirm_beds", rows):
             items.append({"kind": "confirm_beds", "id": r["id"], "ref": None, "property_id": r["id"],
                           "property_name": r["name"], "actions": ["confirm_beds"]})
-    return {"items": items, "more": more, "hold_hours": settings.booking_hold_hours}
+    return {"items": items, "more": more, "hold_hours": rq.booking_hold_hours(conn, user.operator_id)}
 
 
 class OwnerToday(BaseModel):

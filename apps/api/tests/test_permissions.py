@@ -21,7 +21,8 @@ EXPECTED = {
               "team.manage", "plan.read", "plan.manage",
               "book.read", "book.write", "book.reverse", "book.manage",  # plan.*, book.*: ADR 0031, 0032
               "expenses.submit", "expenses.approve", "staff.manage",  # staff and expense claims: ADR 0032 §2
-              "tasks.read", "tasks.manage", "complaints.manage"},  # tasks: ADR 0032 §3
+              "tasks.read", "tasks.manage", "complaints.manage",  # tasks: ADR 0032 §3
+              "payment_settings.manage"},  # owner only: UPI IDs, ways to pay, hold time (ADR 0034)
     "warden": {"properties.read", "properties.manage", "residents.read", "residents.manage", "ledger.read",
                "ledger.write", "bookings.manage", "compliance.read", "compliance.record", "dashboard.read",
                "reviews.read", "book.read", "book.write", "expenses.submit", "tasks.read", "tasks.manage",

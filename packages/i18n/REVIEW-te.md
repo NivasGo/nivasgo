@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3024 to review
+## UI strings (packages/i18n/src/te.ts): 3025 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -3033,6 +3033,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.photo_limit_reached` | This listing already has 20 photos, the most it can have. Remove one to add another. | ఈ లిస్టింగ్‌లో ఇప్పటికే 20 ఫోటోలు ఉన్నాయి, ఇదే గరిష్ఠం. మరొకటి జోడించాలంటే ఒకదాన్ని తీసివేయండి. | |
 | `error.own_property_booking` | You can't book at your own property. | మీ సొంత ప్రాపర్టీలో మీరు బుక్ చేయలేరు. | |
 | `error.own_property_visit` | You can't schedule a visit at your own property. | మీ సొంత ప్రాపర్టీలో మీరు సందర్శన షెడ్యూల్ చేయలేరు. | |
+| `error.payment_method_required` | Keep at least one way to pay on for each payment type. | ప్రతి చెల్లింపు రకానికి కనీసం ఒక చెల్లింపు విధానం ఆన్‌లో ఉంచండి. | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 13 to review
 

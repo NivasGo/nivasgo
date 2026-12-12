@@ -499,6 +499,16 @@ def _accepted_dedupe(b: dict) -> str:
     return f"booking:{b['id']}:accepted:{b['accepted_at'].timestamp()}"
 
 
+def booking_hold_hours(conn, operator_id: UUID | None) -> int:
+    """How long an accepted booking holds its bed: the owner's choice (12–48 h, Payment settings), else the platform
+    default BOOKING_HOLD_HOURS (ADR 0034 §5)."""
+    if operator_id is not None:
+        row = conn.execute("SELECT booking_hold_hours FROM operators WHERE id = %s", (operator_id,)).fetchone()
+        if row and row["booking_hold_hours"] is not None:
+            return row["booking_hold_hours"]
+    return settings.booking_hold_hours
+
+
 def accept_booking(conn, actor_id: UUID, booking: dict, bed_id: UUID | None) -> dict:
     _require_status(booking, "requested")
     beds = candidate_beds(conn, booking)
@@ -514,7 +524,9 @@ def accept_booking(conn, actor_id: UUID, booking: dict, bed_id: UUID | None) -> 
             conn.execute("INSERT INTO bed_holds (bed_id, booking_id) VALUES (%s, %s)", (bed_id, booking["id"]))
     except (psycopg.errors.ExclusionViolation, psycopg.errors.UniqueViolation) as e:
         raise ApiError(409, "bed_not_available") from e
-    hold_until = now_ist() + timedelta(hours=settings.booking_hold_hours)
+    operator_id = conn.execute("SELECT operator_id FROM properties WHERE id = %s",
+                               (booking["property_id"],)).fetchone()["operator_id"]
+    hold_until = now_ist() + timedelta(hours=booking_hold_hours(conn, operator_id))
     b = conn.execute("""UPDATE bookings SET status = 'accepted', bed_id = %s, accepted_at = now(),
                         hold_expires_at = %s WHERE id = %s RETURNING *""",
                      (bed_id, hold_until, booking["id"])).fetchone()

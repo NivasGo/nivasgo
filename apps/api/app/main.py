@@ -20,6 +20,7 @@ from app.routers import (
     compliance,
     ledger,
     owner,
+    payment_settings,
     payments,
     pricing,
     privacy,
@@ -116,7 +117,7 @@ for r in (auth.router, users.router, properties.router, stays.router, ledger.rou
           authority.router, authority.admin_router, authority.public_router, support.public_router,
           support.admin_router, waitlist.router, pricing.admin_router, pricing.owner_router,
           book.router, staff.router, tasks.router, complaints.router,
-          complaints.me_router):
+          complaints.me_router, payment_settings.router):
     v1.include_router(r)
 
 

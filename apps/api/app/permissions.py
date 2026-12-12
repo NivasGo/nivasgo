@@ -26,6 +26,7 @@ LEDGER_REVERSE = "ledger.reverse"
 BILLING_RUN = "billing.run"
 PLAN_READ = "plan.read"                      # the operator's own NivasGo plan, bills and GST invoices
 PLAN_MANAGE = "plan.manage"                  # choose a plan, pay a bill, AutoPay
+PAYMENT_SETTINGS_MANAGE = "payment_settings.manage"  # UPI IDs, ways to pay per payment type, bed hold time (0034)
 BOOKINGS_MANAGE = "bookings.manage"          # answer visits and booking requests
 BOOKINGS_MARK_PAID = "bookings.mark_paid"
 COMPLIANCE_READ = "compliance.read"
@@ -116,7 +117,8 @@ ROLES: dict[str, Role] = {
     "owner": Role(OPERATOR, frozenset(_OPS | {PROPERTIES_CREATE, ROOMS_CREATE, LISTINGS_PUBLISH, LEDGER_REVERSE,
                                               BILLING_RUN, BOOKINGS_MARK_PAID, COMPLIANCE_MANAGE, REPORTS_READ,
                                               REVIEWS_REPLY, TEAM_MANAGE, PLAN_READ, PLAN_MANAGE,
-                                              BOOK_REVERSE, BOOK_MANAGE, EXPENSES_APPROVE, STAFF_MANAGE})),
+                                              PAYMENT_SETTINGS_MANAGE, BOOK_REVERSE, BOOK_MANAGE, EXPENSES_APPROVE,
+                                              STAFF_MANAGE})),
     "warden": Role(OPERATOR, frozenset(_OPS)),
     # Cooks and cleaners: the bed map with first names only; never resident personal data. They may send an
     # out-of-pocket expense to the owner (their own claims only) and see the tasks assigned to them.

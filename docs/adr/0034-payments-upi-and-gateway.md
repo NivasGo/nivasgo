@@ -37,7 +37,7 @@ tenant and an audit row. Records differ only in `payment_method` (`upi_direct` o
 **2. Which methods a payment offers is decided by rules, in this order:**
 
 1. **Kill switch:** the existing `payments.online` flag turns the gateway off everywhere.
-2. **Admin rules** (`payment_gateway_rules`): allow or stop the gateway by city, by operator and/or by payment
+2. **Admin rules** (`payment_gateway_rules`, built with the gateway work, after UPI): allow or stop the gateway by city, by operator and/or by payment
    type. The most specific active rule wins: operator + type, then operator, city + type, city, type, everything.
    Every rule has a reason, and every change is audit-logged, like pricing rules (0031).
 3. **Owner settings** (`operator_payment_settings`): "Pay by UPI" and "Online payment" can each be turned on or off
@@ -71,7 +71,9 @@ fee (0019, off) is unchanged.
   were created with.
 - A UPI ID often contains a phone number, so it is shown only to a signed-in payer with an open payment for that
   operator, never in public listings, logs or URLs.
-- Which kind of UPI ID to ask for (personal or business) follows the phone test in the plan ("UPI link test").
+- Any UPI ID is accepted, personal or business (Srini, 2026-12-11: no test with real money or real UPI IDs). The
+  Add UPI ID screen recommends a business UPI ID (PhonePe Business, Paytm for Business, Google Pay for Business),
+  because UPI apps are stricter with payment links to personal IDs. The QR code and Copy UPI ID work either way.
 
 **5. Bed hold at acceptance (as 0017).** Accepting holds the chosen bed at once ("Accepted (bed held)") under the
 existing exclusion constraints, unchanged. The hold lasts `BOOKING_HOLD_HOURS` by default (24 h); the owner can
@@ -99,7 +101,7 @@ the bed is still available or records the refund.
   shown in "Needs you now", with reminders at 4 h and before the hold ends. A booking amount by UPI is therefore
   weaker for the tenant, which is why its default is online.
 - The name check is manual and one-off; a paid automatic check can replace it later without changing screens.
-- UPI apps may refuse or warn on a payment link to a personal UPI ID. The phone test (PLAN.md) decides whether
-  owners are asked for a business UPI ID. The QR code and Copy UPI ID work either way.
+- UPI apps may warn on, cap or refuse a payment link to a personal UPI ID; this was not tested. It is a go-live
+  check on a real phone; the QR code and Copy UPI ID always remain on the Pay by UPI screen.
 - Disputes about UPI payments can only be mediated, not settled, by NivasGo.
 - CLAUDE.md's money rule changes from "payments use the gateway's split settlement" to the wording in this PR.

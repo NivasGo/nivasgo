@@ -37603,6 +37603,380 @@
         }
       }
     },
+    "/v1/payment-settings": {
+      "get": {
+        "tags": [
+          "payment settings"
+        ],
+        "summary": "Get Payment Settings",
+        "description": "Ways to pay per payment type (the owner's switches and what tenants actually see, with the reason when a\nway isn't offered), the UPI IDs, the online payment account and the bed hold time.",
+        "operationId": "get_payment_settings",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payment-settings/types": {
+      "put": {
+        "tags": [
+          "payment settings"
+        ],
+        "summary": "Set Payment Type",
+        "description": "Turn Pay by UPI and Online payment on or off for one payment type. At least one stays on\n(422 payment_method_required).",
+        "operationId": "set_payment_type",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TypeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payment-settings/hold-hours": {
+      "put": {
+        "tags": [
+          "payment settings"
+        ],
+        "summary": "Set Booking Hold Hours",
+        "description": "Bookings accepted from now on hold their bed this long; holds already running keep their end time.",
+        "operationId": "set_booking_hold_hours",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HoldHoursIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/health": {
       "get": {
         "tags": [
@@ -45073,6 +45447,22 @@
         ],
         "title": "HelpFeedbackOut"
       },
+      "HoldHoursIn": {
+        "properties": {
+          "hours": {
+            "type": "integer",
+            "maximum": 48.0,
+            "minimum": 12.0,
+            "title": "Hours",
+            "description": "How long an accepted booking holds its bed for the booking amount (12–48)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hours"
+        ],
+        "title": "HoldHoursIn"
+      },
       "HypotheticalOwner": {
         "properties": {
           "state": {
@@ -47219,6 +47609,42 @@
         "type": "object",
         "title": "MealDayIn"
       },
+      "MethodOut": {
+        "properties": {
+          "offered": {
+            "type": "boolean",
+            "title": "Offered",
+            "description": "Tenants see this way to pay for this payment type"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "off_by_owner",
+                  "upi_not_set_up",
+                  "upi_waiting_check",
+                  "online_paused",
+                  "online_not_configured",
+                  "online_account_pending",
+                  "online_no_account"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "Why it isn't offered; null when it is"
+          }
+        },
+        "type": "object",
+        "required": [
+          "offered",
+          "reason"
+        ],
+        "title": "MethodOut"
+      },
       "MfaState": {
         "properties": {
           "required": {
@@ -48725,6 +49151,43 @@
           "locality_slug"
         ],
         "title": "OnboardingProperty"
+      },
+      "OnlineOut": {
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "available",
+          "provider",
+          "reason"
+        ],
+        "title": "OnlineOut"
       },
       "OnlinePayments": {
         "properties": {
@@ -50808,6 +51271,57 @@
         ],
         "title": "PaymentRow",
         "description": "Owner/warden only (resident names). Every listing is audit-logged."
+      },
+      "PaymentSettings": {
+        "properties": {
+          "types": {
+            "items": {
+              "$ref": "#/components/schemas/TypeOut"
+            },
+            "type": "array",
+            "title": "Types"
+          },
+          "upi_ids": {
+            "items": {
+              "$ref": "#/components/schemas/UpiIdOut"
+            },
+            "type": "array",
+            "title": "Upi Ids"
+          },
+          "online": {
+            "$ref": "#/components/schemas/OnlineOut",
+            "description": "The online payment account (set up by NivasGo finance)"
+          },
+          "booking_hold_hours": {
+            "type": "integer",
+            "title": "Booking Hold Hours",
+            "description": "How long an accepted booking holds its bed for the booking amount"
+          },
+          "hold_hours_chosen": {
+            "type": "boolean",
+            "title": "Hold Hours Chosen",
+            "description": "False while the platform default applies"
+          },
+          "hold_hours_min": {
+            "type": "integer",
+            "title": "Hold Hours Min"
+          },
+          "hold_hours_max": {
+            "type": "integer",
+            "title": "Hold Hours Max"
+          }
+        },
+        "type": "object",
+        "required": [
+          "types",
+          "upi_ids",
+          "online",
+          "booking_hold_hours",
+          "hold_hours_chosen",
+          "hold_hours_min",
+          "hold_hours_max"
+        ],
+        "title": "PaymentSettings"
       },
       "PaymentStart": {
         "properties": {
@@ -59950,6 +60464,84 @@
         ],
         "title": "TransparencyReport"
       },
+      "TypeIn": {
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "booking_amount",
+              "rent",
+              "deposit"
+            ],
+            "title": "Purpose"
+          },
+          "upi_enabled": {
+            "type": "boolean",
+            "title": "Upi Enabled"
+          },
+          "online_enabled": {
+            "type": "boolean",
+            "title": "Online Enabled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "purpose",
+          "upi_enabled",
+          "online_enabled"
+        ],
+        "title": "TypeIn"
+      },
+      "TypeOut": {
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "booking_amount",
+              "rent",
+              "deposit"
+            ],
+            "title": "Purpose"
+          },
+          "upi_enabled": {
+            "type": "boolean",
+            "title": "Upi Enabled",
+            "description": "The owner's switch: Pay by UPI"
+          },
+          "online_enabled": {
+            "type": "boolean",
+            "title": "Online Enabled",
+            "description": "The owner's switch: Online payment"
+          },
+          "chosen": {
+            "type": "boolean",
+            "title": "Chosen",
+            "description": "False while the default applies (the screen asks for deposits)"
+          },
+          "upi": {
+            "$ref": "#/components/schemas/MethodOut"
+          },
+          "online": {
+            "$ref": "#/components/schemas/MethodOut"
+          },
+          "upi_fallback": {
+            "type": "boolean",
+            "title": "Upi Fallback",
+            "description": "UPI is offered only because online can't be used now"
+          }
+        },
+        "type": "object",
+        "required": [
+          "purpose",
+          "upi_enabled",
+          "online_enabled",
+          "chosen",
+          "upi",
+          "online",
+          "upi_fallback"
+        ],
+        "title": "TypeOut"
+      },
       "UpdateIn": {
         "properties": {
           "status": {
@@ -59979,6 +60571,78 @@
           "status"
         ],
         "title": "UpdateIn"
+      },
+      "UpiIdOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "property_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Property Id",
+            "description": "Null: used for all the operator's properties"
+          },
+          "property_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Property Name"
+          },
+          "upi_id": {
+            "type": "string",
+            "title": "Upi Id"
+          },
+          "upi_name": {
+            "type": "string",
+            "title": "Upi Name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "waiting_check",
+              "active"
+            ],
+            "title": "Status"
+          },
+          "checked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "property_id",
+          "property_name",
+          "upi_id",
+          "upi_name",
+          "status",
+          "checked_at"
+        ],
+        "title": "UpiIdOut"
       },
       "UploadIn": {
         "properties": {

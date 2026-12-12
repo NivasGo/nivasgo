@@ -3706,6 +3706,18 @@ export type HelpFeedbackOut = {
 };
 
 /**
+ * HoldHoursIn
+ */
+export type HoldHoursIn = {
+    /**
+     * Hours
+     *
+     * How long an accepted booking holds its bed for the booking amount (12–48)
+     */
+    hours: number;
+};
+
+/**
  * HypotheticalOwner
  *
  * An owner who doesn't exist, with one place: what would they pay?
@@ -4748,6 +4760,24 @@ export type MealDayIn = {
 };
 
 /**
+ * MethodOut
+ */
+export type MethodOut = {
+    /**
+     * Offered
+     *
+     * Tenants see this way to pay for this payment type
+     */
+    offered: boolean;
+    /**
+     * Reason
+     *
+     * Why it isn't offered; null when it is
+     */
+    reason: 'off_by_owner' | 'upi_not_set_up' | 'upi_waiting_check' | 'online_paused' | 'online_not_configured' | 'online_account_pending' | 'online_no_account' | null;
+};
+
+/**
  * MfaState
  */
 export type MfaState = {
@@ -5572,6 +5602,24 @@ export type OnboardingProperty = {
      * Food Included
      */
     food_included?: boolean;
+};
+
+/**
+ * OnlineOut
+ */
+export type OnlineOut = {
+    /**
+     * Available
+     */
+    available: boolean;
+    /**
+     * Provider
+     */
+    provider: string | null;
+    /**
+     * Reason
+     */
+    reason: string | null;
 };
 
 /**
@@ -6668,6 +6716,44 @@ export type PaymentRow = {
      * Created At
      */
     created_at: string;
+};
+
+/**
+ * PaymentSettings
+ */
+export type PaymentSettings = {
+    /**
+     * Types
+     */
+    types: Array<TypeOut>;
+    /**
+     * Upi Ids
+     */
+    upi_ids: Array<UpiIdOut>;
+    /**
+     * The online payment account (set up by NivasGo finance)
+     */
+    online: OnlineOut;
+    /**
+     * Booking Hold Hours
+     *
+     * How long an accepted booking holds its bed for the booking amount
+     */
+    booking_hold_hours: number;
+    /**
+     * Hold Hours Chosen
+     *
+     * False while the platform default applies
+     */
+    hold_hours_chosen: boolean;
+    /**
+     * Hold Hours Min
+     */
+    hold_hours_min: number;
+    /**
+     * Hold Hours Max
+     */
+    hold_hours_max: number;
 };
 
 /**
@@ -11882,6 +11968,60 @@ export type TransparencyReport = {
 };
 
 /**
+ * TypeIn
+ */
+export type TypeIn = {
+    /**
+     * Purpose
+     */
+    purpose: 'booking_amount' | 'rent' | 'deposit';
+    /**
+     * Upi Enabled
+     */
+    upi_enabled: boolean;
+    /**
+     * Online Enabled
+     */
+    online_enabled: boolean;
+};
+
+/**
+ * TypeOut
+ */
+export type TypeOut = {
+    /**
+     * Purpose
+     */
+    purpose: 'booking_amount' | 'rent' | 'deposit';
+    /**
+     * Upi Enabled
+     *
+     * The owner's switch: Pay by UPI
+     */
+    upi_enabled: boolean;
+    /**
+     * Online Enabled
+     *
+     * The owner's switch: Online payment
+     */
+    online_enabled: boolean;
+    /**
+     * Chosen
+     *
+     * False while the default applies (the screen asks for deposits)
+     */
+    chosen: boolean;
+    upi: MethodOut;
+    online: MethodOut;
+    /**
+     * Upi Fallback
+     *
+     * UPI is offered only because online can't be used now
+     */
+    upi_fallback: boolean;
+};
+
+/**
  * UpdateIn
  */
 export type UpdateIn = {
@@ -11893,6 +12033,42 @@ export type UpdateIn = {
      * Note
      */
     note?: string | null;
+};
+
+/**
+ * UpiIdOut
+ */
+export type UpiIdOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Property Id
+     *
+     * Null: used for all the operator's properties
+     */
+    property_id: string | null;
+    /**
+     * Property Name
+     */
+    property_name: string | null;
+    /**
+     * Upi Id
+     */
+    upi_id: string;
+    /**
+     * Upi Name
+     */
+    upi_name: string;
+    /**
+     * Status
+     */
+    status: 'waiting_check' | 'active';
+    /**
+     * Checked At
+     */
+    checked_at: string | null;
 };
 
 /**
@@ -29919,6 +30095,177 @@ export type ReopenComplaintResponses = {
 };
 
 export type ReopenComplaintResponse = ReopenComplaintResponses[keyof ReopenComplaintResponses];
+
+export type GetPaymentSettingsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/payment-settings';
+};
+
+export type GetPaymentSettingsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type GetPaymentSettingsError = GetPaymentSettingsErrors[keyof GetPaymentSettingsErrors];
+
+export type GetPaymentSettingsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PaymentSettings;
+};
+
+export type GetPaymentSettingsResponse = GetPaymentSettingsResponses[keyof GetPaymentSettingsResponses];
+
+export type SetPaymentTypeData = {
+    body: TypeIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/payment-settings/types';
+};
+
+export type SetPaymentTypeErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SetPaymentTypeError = SetPaymentTypeErrors[keyof SetPaymentTypeErrors];
+
+export type SetPaymentTypeResponses = {
+    /**
+     * Successful Response
+     */
+    200: PaymentSettings;
+};
+
+export type SetPaymentTypeResponse = SetPaymentTypeResponses[keyof SetPaymentTypeResponses];
+
+export type SetBookingHoldHoursData = {
+    body: HoldHoursIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/payment-settings/hold-hours';
+};
+
+export type SetBookingHoldHoursErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SetBookingHoldHoursError = SetBookingHoldHoursErrors[keyof SetBookingHoldHoursErrors];
+
+export type SetBookingHoldHoursResponses = {
+    /**
+     * Successful Response
+     */
+    200: PaymentSettings;
+};
+
+export type SetBookingHoldHoursResponse = SetBookingHoldHoursResponses[keyof SetBookingHoldHoursResponses];
 
 export type HealthData = {
     body?: never;
