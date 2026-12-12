@@ -8,7 +8,12 @@ import { en, expectNoRawIds, loginWithOtp, openOwnerPage, useEnglish } from "./h
 // are made here with SQL (the tenant's screens are UPI PR 4); the API tests prove the rules behind the buttons.
 
 const PG = "Sri Sai Ladies Hostel";
-const UPI_ID = "e2e.owner@okaxis";
+const UPI_ID = "e2e.owner@okaxis"; // used only when the seed gave the operator none
+
+/** The operator's active UPI ID (the seed's fictional one, or the one this spec added). */
+const activeUpiId = () =>
+  sql(`SELECT u.upi_id FROM operator_upi_ids u JOIN properties p ON p.operator_id = u.operator_id
+       WHERE p.name = '${PG}' AND u.property_id IS NULL AND u.status = 'active' LIMIT 1`);
 const PHONE = { width: 390, height: 844 };
 
 const sql = (q: string) =>
@@ -96,7 +101,8 @@ test("390: Today shows UPI payments; Not received on the second changes only the
   await expect(nyn).toContainText(first.ref);
   await expect(nyn).toContainText(second.ref);
   await expectNoRawIds(page, "Today with UPI payments");
-  expect(await page.locator("body").innerText()).not.toContain(UPI_ID); // the UPI ID shows only in Payment settings
+  // The UPI ID shows only in Payment settings.
+  expect(await page.locator("body").innerText()).not.toContain(activeUpiId());
 
   // Not received: tap, then Send (the first ready reason is chosen), so two taps. The sheet names the payment.
   const row2 = page.getByRole("listitem").filter({ hasText: second.ref });
@@ -148,12 +154,14 @@ test("1366: Payments to confirm, the received list and Payment settings (UPI ID 
   await openOwnerPage(page, "/owner/payments/upi", PG);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(en("uo.title"));
   await expect(page.getByRole("region", { name: en("uo.recv.title") })).toBeVisible();
-  expect(await page.locator("body").innerText()).not.toContain(UPI_ID);
+  const upiId = activeUpiId();
+  expect(upiId).toMatch(/@/);
+  expect(await page.locator("body").innerText()).not.toContain(upiId);
   await expectNoRawIds(page, "Payments to confirm");
 
   await openOwnerPage(page, "/owner/payments/settings", PG);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(en("uo.ps.title"));
-  await expect(page.getByText(UPI_ID)).toBeVisible();
+  await expect(page.getByText(upiId)).toBeVisible();
   // Each payment type keeps one way to pay on: with only UPI on, its switch is disabled.
   const types = page.getByRole("region", { name: en("uo.ps.types") });
   await expect(types).toBeVisible();
