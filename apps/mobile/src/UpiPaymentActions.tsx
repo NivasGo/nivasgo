@@ -33,13 +33,15 @@ export function UpiPaymentActions({
 }) {
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
-  const reasons = [
-    tr("uo.nr.e1"),
-    tr("uo.nr.e2", { amount: formatPaise(amountPaise) }),
-    tr("uo.nr.e3", { ref: payerRef }),
-  ];
+  const amount = formatPaise(amountPaise);
+  // Ready reasons go to the API as codes (the tenant reads them in their own language); edited text goes as typed.
+  const reasons = (["not_in_account", "amount_less", "note_missing"] as const).map((code) => ({
+    code,
+    text: tr(`uo.nr.${code}`, { amount, ref: payerRef }),
+  }));
   const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState(reasons[0] ?? "");
+  const [reason, setReason] = useState(reasons[0]?.text ?? "");
+  const chosen = reasons.find((r) => r.text === reason);
   const [busy, setBusy] = useState(false);
   const valid = reason.trim().length >= 5;
 
@@ -82,7 +84,7 @@ export function UpiPaymentActions({
           label={tr("uo.notReceived")}
           disabled={busy}
           onPress={() => {
-            setReason(reasons[0] ?? "");
+            setReason(reasons[0]?.text ?? "");
             setOpen(true);
           }}
         />
@@ -102,7 +104,9 @@ export function UpiPaymentActions({
                 (client) =>
                   markUpiNotReceived({
                     client,
-                    body: { payment_id: paymentId, reason: reason.trim() },
+                    body: chosen
+                      ? { payment_id: paymentId, reason_code: chosen.code }
+                      : { payment_id: paymentId, reason: reason.trim() },
                   }),
                 tr("uo.done.notReceived", { name: payerName }),
               )
@@ -110,10 +114,19 @@ export function UpiPaymentActions({
           />
         }
       >
+        {/* Whose payment this is, so the sheet can't be read as the card that shows behind it. */}
+        <Txt weight="semibold" testID="upi-nr-payment">
+          {[payerName, amount, payerRef].join(" · ")}
+        </Txt>
         <Txt tone="muted">{tr("uo.nr.ask", { name: payerName })}</Txt>
         <View style={s.rowWrap}>
           {reasons.map((r) => (
-            <Chip key={r} label={r} selected={reason === r} onPress={() => setReason(r)} />
+            <Chip
+              key={r.code}
+              label={r.text}
+              selected={reason === r.text}
+              onPress={() => setReason(r.text)}
+            />
           ))}
         </View>
         <Field label={tr("uo.nr.field")} value={reason} onChange={setReason} maxLength={300} />

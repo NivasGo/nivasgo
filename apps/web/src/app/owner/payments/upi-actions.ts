@@ -10,12 +10,15 @@ import {
   recordUpiRefund,
   setBookingHoldHours,
   setPaymentType,
+  type NotReceivedIn,
 } from "@nivasgo/api-client";
 import { WEB_SESSION, currentUser, sessionClient } from "@nivasgo/web-session";
 import { revalidatePath } from "next/cache";
 
 /** The shape `useReauth` expects: ok, or a code (`reauth_required` opens "Confirm it's you" and retries). */
 export type UpiResult<T = undefined> = { ok: true; data?: T } | { ok: false; code: string };
+
+type NotReceivedCode = NonNullable<NotReceivedIn["reason_code"]>;
 
 const op = (operatorId: string) => ({ "x-operator-id": operatorId });
 
@@ -47,16 +50,15 @@ export async function upiReceivedAction(
 /** Not received, with the reason the payer will see. */
 export async function upiNotReceivedAction(
   paymentId: string,
-  reason: string,
+  why: { reason_code: NotReceivedCode } | { reason: string },
   operatorId: string,
 ): Promise<UpiResult> {
-  return call((client) =>
-    markUpiNotReceived({
-      client,
-      headers: op(operatorId),
-      body: { payment_id: paymentId, reason: reason.trim() },
-    }),
-  );
+  // A ready reason as its code (the tenant reads it in their own language), else the owner's words as typed.
+  const body =
+    "reason_code" in why
+      ? { payment_id: paymentId, reason_code: why.reason_code }
+      : { payment_id: paymentId, reason: why.reason.trim() };
+  return call((client) => markUpiNotReceived({ client, headers: op(operatorId), body }));
 }
 
 /** Accept again: a booking amount that arrived after the hold ended confirms the booking (bed still available). */

@@ -30,12 +30,14 @@ export function UpiPaymentActions({
 }) {
   const [open, setOpen] = useState(false);
   const [done, setDone] = useState(false);
-  const reasons = [
-    t(locale, "uo.nr.e1"),
-    t(locale, "uo.nr.e2", { amount: formatPaise(amountPaise) }),
-    t(locale, "uo.nr.e3", { ref: payerRef }),
-  ];
-  const [reason, setReason] = useState(reasons[0] ?? "");
+  const amount = formatPaise(amountPaise);
+  // Ready reasons go to the API as codes (the tenant reads them in their own language); edited text goes as typed.
+  const reasons = (["not_in_account", "amount_less", "note_missing"] as const).map((code) => ({
+    code,
+    text: t(locale, `uo.nr.${code}`, { amount, ref: payerRef }),
+  }));
+  const [reason, setReason] = useState(reasons[0]?.text ?? "");
+  const chosen = reasons.find((r) => r.text === reason);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
   const fieldId = useId();
@@ -97,23 +99,27 @@ export function UpiPaymentActions({
           className="flex w-full basis-full flex-col gap-2 rounded-card bg-surface p-3"
         >
           <b>{t(locale, "uo.nr.title")}</b>
+          {/* Whose payment this is: name, amount and reference. */}
+          <span data-testid="upi-nr-payment" className="font-semibold">
+            {[payerName, amount, payerRef].join(" · ")}
+          </span>
           <span className="text-small text-ink-muted">
             {t(locale, "uo.nr.ask", { name: payerName })}
           </span>
           <span className="flex flex-wrap gap-2">
             {reasons.map((r) => (
               <button
-                key={r}
+                key={r.code}
                 type="button"
-                aria-pressed={reason === r}
+                aria-pressed={reason === r.text}
                 className={`inline-flex min-h-11 items-center rounded-chip border px-3 text-small ${
-                  reason === r
+                  reason === r.text
                     ? "border-accent-text bg-accent-tint text-ink"
                     : "border-line-input bg-surface text-ink"
                 }`}
-                onClick={() => setReason(r)}
+                onClick={() => setReason(r.text)}
               >
-                {r}
+                {r.text}
               </button>
             ))}
           </span>
@@ -135,7 +141,12 @@ export function UpiPaymentActions({
               disabled={pending || !valid}
               onClick={() =>
                 run(
-                  () => upiNotReceivedAction(paymentId, reason, operatorId),
+                  () =>
+                    upiNotReceivedAction(
+                      paymentId,
+                      chosen ? { reason_code: chosen.code } : { reason },
+                      operatorId,
+                    ),
                   t(locale, "uo.done.notReceived", { name: payerName }),
                 )
               }
