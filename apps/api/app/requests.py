@@ -590,13 +590,37 @@ def confirm_booking(conn, actor_id: UUID | None, booking: dict, reference: str) 
     set_actor(conn, actor_id)
     b = conn.execute("""UPDATE bookings SET status = 'confirmed', confirmed_at = now(), paid_reference = %s,
                         hold_expires_at = NULL WHERE id = %s RETURNING *""", (reference, booking["id"])).fetchone()
+    _tell_confirmed(conn, b)
+    return b
+
+
+def confirm_late_booking(conn, actor_id: UUID | None, booking: dict, reference: str) -> dict:
+    """A booking amount paid by UPI that the owner confirmed after the bed hold ended (ADR 0034 §5): the owner may
+    confirm the booking again if its bed is still available. A new hold is placed under the same exclusion
+    constraints (409 bed_not_available when the bed was taken meanwhile: the owner records a refund instead)."""
+    _require_status(booking, "expired")
+    if booking["bed_id"] is None or booking["accepted_at"] is None or booking["paid_reference"]:
+        raise ApiError(409, "request_wrong_state")  # never accepted, or already confirmed by another payment
+    set_actor(conn, actor_id)
+    try:
+        with conn.transaction():
+            conn.execute("INSERT INTO bed_holds (bed_id, booking_id) VALUES (%s, %s)",
+                         (booking["bed_id"], booking["id"]))
+    except (psycopg.errors.ExclusionViolation, psycopg.errors.UniqueViolation) as e:
+        raise ApiError(409, "bed_not_available") from e
+    b = conn.execute("""UPDATE bookings SET status = 'confirmed', confirmed_at = now(), paid_reference = %s,
+                        hold_expires_at = NULL WHERE id = %s RETURNING *""", (reference, booking["id"])).fetchone()
+    _tell_confirmed(conn, b)
+    return b
+
+
+def _tell_confirmed(conn, b: dict) -> None:
     p = conn.execute("SELECT p.name, p.address, coalesce(p.contact_phone, o.phone) AS phone FROM properties p "
                      "JOIN operators o ON o.id = p.operator_id WHERE p.id = %s", (b["property_id"],)).fetchone()
     _send(conn, b["tenant_user_id"], "booking.confirmed",
           {"property": p["name"], "move_in": fmt_day(b["move_in_date"]), "address": p["address"], "phone": p["phone"],
            "link": request_link(b["ref"])},
           dedupe=f"booking:{b['id']}:confirmed")
-    return b
 
 
 def cancel_booking(conn, actor_id: UUID | None, booking: dict, reason: str, by: str) -> dict:

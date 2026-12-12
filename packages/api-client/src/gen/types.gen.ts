@@ -404,8 +404,10 @@ export type AdminDispute = {
     id: string;
     /**
      * Booking Id
+     *
+     * Null for a problem with a rent or deposit payment
      */
-    booking_id: string;
+    booking_id: string | null;
     /**
      * Property
      */
@@ -413,7 +415,19 @@ export type AdminDispute = {
     /**
      * Kind
      */
-    kind: 'booking_amount' | 'refund' | 'listing_mismatch' | 'conduct' | 'other';
+    kind: 'booking_amount' | 'refund' | 'listing_mismatch' | 'conduct' | 'other' | 'upi_payment';
+    /**
+     * Payment Ref
+     *
+     * PY- reference of the Pay by UPI payment it is about
+     */
+    payment_ref?: string | null;
+    /**
+     * Upi Ref
+     *
+     * The payer's 12-digit UPI reference, if given
+     */
+    upi_ref?: string | null;
     /**
      * Description
      */
@@ -438,12 +452,14 @@ export type AdminDispute = {
     resolved_at: string | null;
     /**
      * Tenant Name
+     *
+     * Null for a problem with a rent or deposit payment
      */
-    tenant_name: string;
+    tenant_name: string | null;
     /**
      * Booking Status
      */
-    booking_status: 'requested' | 'accepted' | 'confirmed' | 'moved_in' | 'moved_out' | 'declined' | 'expired' | 'cancelled';
+    booking_status: 'requested' | 'accepted' | 'confirmed' | 'moved_in' | 'moved_out' | 'declined' | 'expired' | 'cancelled' | null;
 };
 
 /**
@@ -3078,8 +3094,10 @@ export type Dispute = {
     id: string;
     /**
      * Booking Id
+     *
+     * Null for a problem with a rent or deposit payment
      */
-    booking_id: string;
+    booking_id: string | null;
     /**
      * Property
      */
@@ -3087,7 +3105,19 @@ export type Dispute = {
     /**
      * Kind
      */
-    kind: 'booking_amount' | 'refund' | 'listing_mismatch' | 'conduct' | 'other';
+    kind: 'booking_amount' | 'refund' | 'listing_mismatch' | 'conduct' | 'other' | 'upi_payment';
+    /**
+     * Payment Ref
+     *
+     * PY- reference of the Pay by UPI payment it is about
+     */
+    payment_ref?: string | null;
+    /**
+     * Upi Ref
+     *
+     * The payer's 12-digit UPI reference, if given
+     */
+    upi_ref?: string | null;
     /**
      * Description
      */
@@ -3901,6 +3931,74 @@ export type LastCctvCheck = {
      * Cameras Working
      */
     cameras_working: number;
+};
+
+/**
+ * LateConfirmed
+ */
+export type LateConfirmed = {
+    /**
+     * Payment Id
+     */
+    payment_id: string;
+    /**
+     * Booking Ref
+     */
+    booking_ref: string;
+    /**
+     * Booking Status
+     */
+    booking_status: 'confirmed';
+};
+
+/**
+ * LatePayment
+ */
+export type LatePayment = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Ref
+     */
+    ref: string;
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Property Name
+     */
+    property_name: string;
+    /**
+     * Payer First Name
+     */
+    payer_first_name: string;
+    /**
+     * Booking Ref
+     */
+    booking_ref: string;
+    /**
+     * Bed Available
+     *
+     * The booking's bed is free again now (Accept again can work)
+     */
+    bed_available: boolean;
+    /**
+     * Paid At
+     */
+    paid_at: string;
+};
+
+/**
+ * LatePayments
+ */
+export type LatePayments = {
+    /**
+     * Items
+     */
+    items: Array<LatePayment>;
 };
 
 /**
@@ -7978,6 +8076,40 @@ export type Problem = {
     counts?: {
         [key: string]: number;
     } | null;
+};
+
+/**
+ * ProblemIn
+ */
+export type ProblemIn = {
+    /**
+     * Payment Id
+     */
+    payment_id: string;
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Upi Ref
+     *
+     * Your payment's 12-digit UPI reference
+     */
+    upi_ref?: string | null;
+};
+
+/**
+ * ProblemReported
+ */
+export type ProblemReported = {
+    /**
+     * Dispute Id
+     */
+    dispute_id: string;
+    /**
+     * Payment Ref
+     */
+    payment_ref: string;
 };
 
 /**
@@ -12553,6 +12685,52 @@ export type UpiPayments = {
      * Items
      */
     items: Array<UpiPayment>;
+};
+
+/**
+ * UpiRefund
+ */
+export type UpiRefund = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Ref
+     *
+     * RF- reference
+     */
+    ref: string;
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Status
+     */
+    status: 'processed';
+};
+
+/**
+ * UpiRefundIn
+ */
+export type UpiRefundIn = {
+    /**
+     * Payment Id
+     */
+    payment_id: string;
+    /**
+     * Upi Ref
+     *
+     * The refund's UPI reference, if you have it
+     */
+    upi_ref?: string | null;
+    /**
+     * Reason
+     *
+     * Told to the tenant
+     */
+    reason: string;
 };
 
 /**
@@ -31488,6 +31666,283 @@ export type MarkUpiNotReceivedResponses = {
 };
 
 export type MarkUpiNotReceivedResponse = MarkUpiNotReceivedResponses[keyof MarkUpiNotReceivedResponses];
+
+export type LateUpiPaymentsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/upi-payments/late';
+};
+
+export type LateUpiPaymentsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type LateUpiPaymentsError = LateUpiPaymentsErrors[keyof LateUpiPaymentsErrors];
+
+export type LateUpiPaymentsResponses = {
+    /**
+     * Successful Response
+     */
+    200: LatePayments;
+};
+
+export type LateUpiPaymentsResponse = LateUpiPaymentsResponses[keyof LateUpiPaymentsResponses];
+
+export type ConfirmLateUpiBookingData = {
+    body: PaymentIdIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/upi-payments/late/confirm-booking';
+};
+
+export type ConfirmLateUpiBookingErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ConfirmLateUpiBookingError = ConfirmLateUpiBookingErrors[keyof ConfirmLateUpiBookingErrors];
+
+export type ConfirmLateUpiBookingResponses = {
+    /**
+     * Successful Response
+     */
+    200: LateConfirmed;
+};
+
+export type ConfirmLateUpiBookingResponse = ConfirmLateUpiBookingResponses[keyof ConfirmLateUpiBookingResponses];
+
+export type RecordUpiRefundData = {
+    body: UpiRefundIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/upi-payments/record-refund';
+};
+
+export type RecordUpiRefundErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RecordUpiRefundError = RecordUpiRefundErrors[keyof RecordUpiRefundErrors];
+
+export type RecordUpiRefundResponses = {
+    /**
+     * Successful Response
+     */
+    201: UpiRefund;
+};
+
+export type RecordUpiRefundResponse = RecordUpiRefundResponses[keyof RecordUpiRefundResponses];
+
+export type ReportUpiProblemData = {
+    body: ProblemIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/upi-payments/report-problem';
+};
+
+export type ReportUpiProblemErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ReportUpiProblemError = ReportUpiProblemErrors[keyof ReportUpiProblemErrors];
+
+export type ReportUpiProblemResponses = {
+    /**
+     * Successful Response
+     */
+    201: ProblemReported;
+};
+
+export type ReportUpiProblemResponse = ReportUpiProblemResponses[keyof ReportUpiProblemResponses];
+
+export type PayDepositByUpiData = {
+    body: RentIn;
+    path?: never;
+    query?: never;
+    url: '/v1/me/deposit/pay-by-upi';
+};
+
+export type PayDepositByUpiErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type PayDepositByUpiError = PayDepositByUpiErrors[keyof PayDepositByUpiErrors];
+
+export type PayDepositByUpiResponses = {
+    /**
+     * Successful Response
+     */
+    200: UpiPayment;
+};
+
+export type PayDepositByUpiResponse = PayDepositByUpiResponses[keyof PayDepositByUpiResponses];
 
 export type SetBookingUpiData = {
     body: BookingUpiIn;

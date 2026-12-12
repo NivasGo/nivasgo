@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3037 to review
+## UI strings (packages/i18n/src/te.ts): 3040 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1730,6 +1730,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `dispute.kind.listing_mismatch` | Place not as listed | జాబితాలో చెప్పినట్లు వసతి లేదు | |
 | `dispute.kind.conduct` | Behaviour of the owner or staff | యజమాని లేదా సిబ్బంది ప్రవర్తన | |
 | `dispute.kind.other` | Something else | ఇంకేదైనా | |
+| `dispute.kind.upi_payment` | A payment by UPI | UPI ద్వారా చేసిన చెల్లింపు | |
 | `error.feature_paused` | This is paused for a short while. Please try again later. | ఇది కొద్దిసేపు ఆగింది. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి. | |
 | `error.document_wrong_state` | This document was already verified or rejected. | ఈ పత్రాన్ని ఇప్పటికే ధృవీకరించారు లేదా తిరస్కరించారు. | |
 | `error.listing_suspended` | NivasGo has suspended this listing. See the reason, and contact support to reinstate it. | NivasGo ఈ జాబితాను నిలిపివేసింది. కారణం చూడండి; తిరిగి అనుమతికి సహాయాన్ని సంప్రదించండి. | |
@@ -3046,6 +3047,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.payment_wrong_state` | This payment has already been answered. | ఈ చెల్లింపుకు ఇప్పటికే జవాబు ఇచ్చారు. | |
 | `error.upi_payment_superseded` | A newer payment for this was already made or is waiting; answer that one instead. | దీనికి కొత్త చెల్లింపు ఇప్పటికే జరిగింది లేదా వేచి ఉంది; దానికే జవాబు ఇవ్వండి. | |
 | `error.upi_id_changed` | The owner's UPI ID changed. Tap Pay by UPI again to pay the current one. | యజమాని UPI ID మారింది. ప్రస్తుత UPI IDకి చెల్లించడానికి మళ్లీ 'UPI ద్వారా చెల్లించండి' నొక్కండి. | |
+| `error.booking_still_confirmed` | This payment confirmed a booking that still stands. Cancel the booking first, then record the refund. | ఈ చెల్లింపు ఇంకా కొనసాగుతున్న బుకింగ్‌ను నిర్ధారించింది. ముందుగా బుకింగ్‌ను రద్దు చేసి, తర్వాత వాపసును నమోదు చేయండి. | |
+| `error.deposit_not_requested` | Your owner hasn't asked for a deposit payment yet. | మీ యజమాని ఇంకా డిపాజిట్ చెల్లింపు అడగలేదు. | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 13 to review
 

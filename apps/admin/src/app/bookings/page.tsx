@@ -111,9 +111,23 @@ export default async function BookingsPage({
                   {t(locale, `dispute.kind.${d.kind}` as MessageKey)} · {d.property}
                 </p>
                 <p className="text-small text-ink-muted">
-                  {d.tenant_name} · {t(locale, STATUS_KEY[d.booking_status])} ·{" "}
-                  {when(locale, d.created_at)} ·{" "}
-                  <a href={`/bookings?id=${d.booking_id}`}>{t(locale, "admin.bk.openBooking")}</a>
+                  {d.booking_status ? (
+                    <>
+                      {d.tenant_name} · {t(locale, STATUS_KEY[d.booking_status])} ·{" "}
+                    </>
+                  ) : (
+                    <>{d.payment_ref} · </>
+                  )}
+                  {when(locale, d.created_at)}
+                  {d.booking_id && (
+                    <>
+                      {" "}
+                      ·{" "}
+                      <a href={`/bookings?id=${d.booking_id}`}>
+                        {t(locale, "admin.bk.openBooking")}
+                      </a>
+                    </>
+                  )}
                 </p>
                 <p className="whitespace-pre-line">{d.description}</p>
                 {d.resolution && (

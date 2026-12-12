@@ -242,12 +242,21 @@ def test_upi_names_are_removed_only_after_the_retention_period_by_the_one_path(c
         for upi, age in (("old.id@ybl", "9 years"), ("recent.id@ybl", "2 years")))
     with pytest.raises(psycopg.errors.CheckViolation):  # never by hand, not even for an expired row
         db.execute("UPDATE operator_upi_ids SET upi_name = 'Removed', name_removed_at = now() WHERE id = %s", (old,))
+    for sql in ("UPDATE operator_upi_ids SET upi_id = upi_id_mask(upi_id) WHERE id = %s",
+                "UPDATE operator_upi_ids SET upi_name = 'Removed', upi_id = upi_id_mask(upi_id), "
+                "name_removed_at = now() WHERE id = %s"):
+        with pytest.raises(psycopg.errors.CheckViolation):  # the mask too: only through the retention job
+            db.execute(sql, (old,))
     with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
         out = retention.run(c)
         c.commit()
     assert out["upi_names_removed"] == 1
-    rows = dict(db.execute("SELECT id::text, upi_name FROM operator_upi_ids WHERE id IN (%s, %s)", (old, recent)))
-    assert rows == {str(old): "Removed", str(recent): "RAMESH KUMAR"}
+    rows = {r[0]: (r[1], r[2]) for r in db.execute(
+        "SELECT id::text, upi_name, upi_id FROM operator_upi_ids WHERE id IN (%s, %s)", (old, recent))}
+    # "******" + the last 4 characters before the @ ("old.id" -> "d.id") + "@handle" (Srini, 2026-12-12).
+    assert rows == {str(old): ("Removed", "******d.id@ybl"), str(recent): ("RAMESH KUMAR", "recent.id@ybl")}
+    with pytest.raises(psycopg.errors.CheckViolation):  # and it stays masked
+        db.execute("UPDATE operator_upi_ids SET upi_id = 'old.id@ybl' WHERE id = %s", (old,))
     detail = db.execute("SELECT detail::text FROM audit_log WHERE action = 'retention.upi_names_removed'").fetchone()[0]
     assert str(old) in detail and "RAMESH" not in detail
 
