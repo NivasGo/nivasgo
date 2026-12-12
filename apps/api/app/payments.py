@@ -208,8 +208,11 @@ def confirm_payment(conn, order: dict) -> str:
            VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING""",
         (order["stay_id"], entry_type, order["amount_paise"], LEDGER_METHOD[order["method"]],
          payment_proof(order), order["id"]))
-    conn.execute("UPDATE payment_links SET status = 'paid' WHERE payment_order_id = %s AND status = 'active'",
-                 (order["id"],))
+    # The link this order came from is paid; a deposit paid any way (e.g. by UPI) also fulfils the owner's open
+    # deposit request for the stay, so it can't be paid twice.
+    conn.execute("""UPDATE payment_links SET status = 'paid' WHERE status = 'active' AND (payment_order_id = %(o)s
+                      OR (%(p)s = 'deposit' AND purpose = 'deposit' AND stay_id = %(s)s))""",
+                 {"o": order["id"], "p": order["purpose"], "s": order["stay_id"]})
     _send_receipt(conn, order)
     return "applied"
 

@@ -3,6 +3,7 @@ hold ended (accept again, or record the refund), refunds the owner records, prob
 deposits by UPI."""
 from datetime import UTC, datetime, timedelta
 
+import psycopg
 import pytest
 
 from tests.conftest import make_user, resident
@@ -33,6 +34,10 @@ def test_accept_again_confirms_the_late_booking_when_the_bed_is_free(client, db,
     assert client.get(LATE, headers=world["staff"]["h"]).status_code == 403
     assert client.post(f"{LATE}/confirm-booking", headers=world["other_owner"]["h"],
                        json={"payment_id": late["id"]}).status_code == 404
+    # The database allows expired -> confirmed only with a new active hold and the paid UPI booking amount.
+    with pytest.raises(psycopg.errors.CheckViolation):
+        db.execute("UPDATE bookings SET status = 'confirmed', paid_reference = %s WHERE id = %s",
+                   (late["ref"], late["booking"]["id"]))
 
     r = client.post(f"{LATE}/confirm-booking", headers=world["owner"]["h"], json={"payment_id": late["id"]})
     assert r.status_code == 200, r.text
@@ -52,6 +57,14 @@ def test_accept_again_confirms_the_late_booking_when_the_bed_is_free(client, db,
     assert r.status_code == 201, r.text
     assert db.execute("SELECT external_ref, method FROM ledger_entries WHERE payment_order_id = %s",
                       (late["id"],)).fetchone() == (late["ref"], "upi")
+    # Refunding it after move-out also takes it off the ledger (a reversal), so balances stay right.
+    refund = {"payment_id": late["id"], "reason": "Returned the booking amount"}
+    assert client.post("/v1/upi-payments/record-refund", headers=world["owner"]["h"],
+                       json=refund).json()["code"] == "booking_still_confirmed"
+    db.execute("UPDATE bookings SET status = 'moved_out' WHERE id = %s", (late["booking"]["id"],))
+    assert client.post("/v1/upi-payments/record-refund", headers=world["owner"]["h"], json=refund).status_code == 201
+    assert db.execute("""SELECT count(*) FROM ledger_entries r JOIN ledger_entries e ON e.id = r.reverses_entry_id
+                         WHERE e.payment_order_id = %s""", (late["id"],)).fetchone()[0] == 1
 
 
 def test_bed_taken_meanwhile_then_the_owner_records_the_refund(client, db, world, pg, late):  # noqa: F811
@@ -101,12 +114,26 @@ def test_rent_refund_reverses_the_ledger_and_a_standing_booking_needs_cancelling
     r = client.post("/v1/upi-payments/record-refund", headers=world["owner"]["h"],
                     json={"payment_id": b["id"], "reason": "Tenant changed plans"})
     assert r.json()["code"] == "booking_still_confirmed"
+    assert client.get(LATE, headers=world["owner"]["h"]).json()["items"] == []
+    # Once the booking is cancelled, the payment is listed to refund (Accept again can't work for it).
+    r = client.post(f"/v1/bookings/{accepted['id']}/cancel", headers=pg["tenant"]["h"],
+                    json={"reason": "Found a place nearer office"})
+    assert r.status_code == 200, r.text
+    [item] = client.get(LATE, headers=world["owner"]["h"]).json()["items"]
+    assert (item["ref"], item["booking_status"], item["bed_available"]) == (b["ref"], "cancelled", False)
+    r = client.post("/v1/upi-payments/record-refund", headers=world["owner"]["h"],
+                    json={"payment_id": b["id"], "reason": "Tenant changed plans"})
+    assert r.status_code == 201, r.text
 
 
 def test_report_a_problem_with_a_upi_payment_reaches_support(client, db, world, pg):  # noqa: F811
     active_upi(client, world)
     kavya = make_user(db, KAVYA, "Kavya Iyer", [("tenant", None)])
     resident_with_rent(client, db, world, pg, KAVYA)
+    lapsed = client.post("/v1/me/rent/pay-by-upi", headers=kavya["h"], json={}).json()
+    db.execute("UPDATE payment_orders SET status = 'expired' WHERE id = %s", (lapsed["id"],))
+    assert client.post("/v1/upi-payments/report-problem", headers=kavya["h"], json={
+        "payment_id": lapsed["id"], "description": "x" * 30}).json()["code"] == "payment_wrong_state"  # never paid
     o = client.post("/v1/me/rent/pay-by-upi", headers=kavya["h"], json={}).json()
     text = "I paid this rent from PhonePe at 6 PM but it was marked not received."
     problem = {"payment_id": o["id"], "description": text, "upi_ref": "612345678901"}
@@ -146,3 +173,14 @@ def test_deposit_by_upi_for_the_amount_the_owner_asked(client, db, world, pg):  
     assert (o["purpose"], o["amount_paise"]) == ("deposit", 1000000)
     client.post("/v1/upi-payments/received", headers=world["owner"]["h"], json={"payment_id": o["id"]})
     assert db.execute(held, (stay,)).fetchone()[0] - before == 1000000
+    # The owner's deposit request is fulfilled: it can't be paid a second time, by UPI or by its link.
+    assert db.execute("SELECT status::text FROM payment_links WHERE stay_id = %s AND purpose = 'deposit'",
+                      (stay,)).fetchone()[0] == "paid"
+    assert client.post("/v1/me/deposit/pay-by-upi", headers=kavya["h"],
+                       json={}).json()["code"] == "deposit_not_requested"
+    # A deposit already settled at move-out isn't refunded here as well.
+    db.execute("""INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, reason)
+                  VALUES (%s, 'deposit_deduction', 50000, 'Broken window latch')""", (stay,))
+    r = client.post("/v1/upi-payments/record-refund", headers=world["owner"]["h"],
+                    json={"payment_id": o["id"], "reason": "Returning the deposit"})
+    assert r.json()["code"] == "payment_not_refundable"

@@ -3752,8 +3752,8 @@ export const markUpiNotReceived = <ThrowOnError extends boolean = false>(options
 /**
  * Late Upi Payments
  *
- * Booking amounts you confirmed by UPI after the bed hold ended: Accept again (if the bed is still available) or
- * record the refund you made. Owners and wardens; operator-wide.
+ * Booking amounts you confirmed by UPI that hold no booking (the bed hold had ended, or the booking was cancelled
+ * afterwards): Accept again (when bed_available) or record the refund you made. Owners and wardens; operator-wide.
  */
 export const lateUpiPayments = <ThrowOnError extends boolean = false>(options?: Options<LateUpiPaymentsData, ThrowOnError>): RequestResult<LateUpiPaymentsResponses, LateUpiPaymentsErrors, ThrowOnError> => (options?.client ?? client).get<LateUpiPaymentsResponses, LateUpiPaymentsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

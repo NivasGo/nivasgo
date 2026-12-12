@@ -3980,9 +3980,15 @@ export type LatePayment = {
      */
     booking_ref: string;
     /**
+     * Booking Status
+     *
+     * expired, cancelled, declined, ... (the booking this payment doesn't hold)
+     */
+    booking_status: string;
+    /**
      * Bed Available
      *
-     * The booking's bed is free again now (Accept again can work)
+     * Accept again can work: the booking ended unpaid after it was accepted and its bed is available now. False: record the refund you made
      */
     bed_available: boolean;
     /**
@@ -3992,13 +3998,19 @@ export type LatePayment = {
 };
 
 /**
- * LatePayments
+ * LatePaymentsPage
  */
-export type LatePayments = {
+export type LatePaymentsPage = {
     /**
      * Items
      */
     items: Array<LatePayment>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
 };
 
 /**
@@ -31678,7 +31690,18 @@ export type LateUpiPaymentsData = {
         'x-operator-id'?: string | null;
     };
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
     url: '/v1/upi-payments/late';
 };
 
@@ -31719,7 +31742,7 @@ export type LateUpiPaymentsResponses = {
     /**
      * Successful Response
      */
-    200: LatePayments;
+    200: LatePaymentsPage;
 };
 
 export type LateUpiPaymentsResponse = LateUpiPaymentsResponses[keyof LateUpiPaymentsResponses];

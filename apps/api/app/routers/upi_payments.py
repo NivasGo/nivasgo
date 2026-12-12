@@ -222,33 +222,47 @@ class LatePayment(BaseModel):
     property_name: str
     payer_first_name: str
     booking_ref: str
-    bed_available: bool = Field(description="The booking's bed is free again now (Accept again can work)")
+    booking_status: str = Field(description="expired, cancelled, declined, ... (the booking this payment doesn't hold)")
+    bed_available: bool = Field(description="Accept again can work: the booking ended unpaid after it was accepted "
+                                            "and its bed is available now. False: record the refund you made")
     paid_at: datetime
 
 
-class LatePayments(BaseModel):
-    items: list[LatePayment]
+class LatePaymentsPage(Page[LatePayment]):
+    pass
 
 
-@router.get("/upi-payments/late", response_model=LatePayments)
-def late_upi_payments(user: CurrentUser = Depends(require("payments.receive")),
-                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Booking amounts you confirmed by UPI after the bed hold ended: Accept again (if the bed is still available) or
-    record the refund you made. Owners and wardens; operator-wide."""
-    rows = conn.execute(
-        """SELECT o.id, o.ref, o.amount_paise, p.name AS property_name, o.paid_at, b.ref AS booking_ref,
-                  split_part(coalesce(u.name, ''), ' ', 1) AS payer_first_name,
-                  NOT EXISTS (SELECT 1 FROM bed_holds h WHERE h.bed_id = b.bed_id AND h.released_at IS NULL)
-                  AND NOT EXISTS (SELECT 1 FROM stays s WHERE s.bed_id = b.bed_id AND s.move_out_date IS NULL)
+# Booking amounts by UPI the owner confirmed that hold no booking: the hold had ended (late), or the booking this
+# payment confirmed was cancelled afterwards. Each is accepted again or refunded (status becomes 'refunded').
+_LATE = """SELECT o.id, o.ref, o.amount_paise, p.name AS property_name, o.paid_at, b.ref AS booking_ref,
+                  b.status::text AS booking_status, split_part(coalesce(u.name, ''), ' ', 1) AS payer_first_name,
+                  (b.status = 'expired' AND b.paid_reference IS NULL AND b.accepted_at IS NOT NULL
+                   AND EXISTS (SELECT 1 FROM beds bd WHERE bd.id = b.bed_id AND bd.active)
+                   AND NOT EXISTS (SELECT 1 FROM bed_holds h WHERE h.bed_id = b.bed_id AND h.released_at IS NULL)
+                   AND NOT EXISTS (SELECT 1 FROM stays s WHERE s.bed_id = b.bed_id AND s.move_out_date IS NULL))
                       AS bed_available
            FROM payment_orders o JOIN bookings b ON b.id = o.booking_id JOIN properties p ON p.id = o.property_id
            LEFT JOIN users u ON u.id = o.payer_user_id
-           WHERE o.operator_id = %s AND o.payment_method = 'upi_direct' AND o.purpose = 'booking_amount'
-             AND o.status = 'paid' AND b.paid_reference IS DISTINCT FROM o.ref
-           ORDER BY o.paid_at LIMIT 100""", (active_operator(user),)).fetchall()
+           WHERE o.operator_id = %(op)s AND o.payment_method = 'upi_direct' AND o.purpose = 'booking_amount'
+             AND o.status = 'paid'
+             AND NOT (b.paid_reference IS NOT DISTINCT FROM o.ref
+                      AND b.status IN ('confirmed', 'moved_in', 'moved_out'))
+             AND (%(a)s::timestamptz IS NULL OR (o.paid_at, o.id) > (%(a)s, %(i)s::uuid))
+           ORDER BY o.paid_at, o.id LIMIT %(n)s"""
+
+
+@router.get("/upi-payments/late", response_model=LatePaymentsPage)
+def late_upi_payments(page: PageParams = Depends(page_params),
+                      user: CurrentUser = Depends(require("payments.receive")),
+                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Booking amounts you confirmed by UPI that hold no booking (the bed hold had ended, or the booking was cancelled
+    afterwards): Accept again (when bed_available) or record the refund you made. Owners and wardens; operator-wide."""
+    after = decode_cursor(page.cursor, scope="upi_late")
+    rows = conn.execute(_LATE, {"op": active_operator(user), "a": after[0] if after else None,
+                                "i": after[1] if after else None, "n": page.limit + 1}).fetchall()
     for r in rows:
         r["payer_first_name"] = r["payer_first_name"] or "-"
-    return {"items": rows}
+    return make_page(rows, page.limit, scope="upi_late", key=lambda r: [r["paid_at"].isoformat(), str(r["id"])])
 
 
 class LateConfirmed(BaseModel):

@@ -213,7 +213,8 @@ function BookingSteps({ locale, b }: { locale: Locale; b: TenantBooking }) {
 
 function Disputes({ locale, item, disputes }: { locale: Locale; item: Item; disputes: Dispute[] }) {
   if (item.kind !== "booking") return null;
-  const mine = disputes.filter((d) => d.booking_id === item.id);
+  // Reports about a Pay by UPI payment (kind upi_payment) show with the payment, not the booking.
+  const mine = disputes.filter((d) => d.booking_id === item.id && d.kind !== "upi_payment");
   return (
     <div className="flex flex-col gap-2">
       {mine.map((d) => (

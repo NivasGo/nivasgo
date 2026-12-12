@@ -601,6 +601,8 @@ def confirm_late_booking(conn, actor_id: UUID | None, booking: dict, reference: 
     _require_status(booking, "expired")
     if booking["bed_id"] is None or booking["accepted_at"] is None or booking["paid_reference"]:
         raise ApiError(409, "request_wrong_state")  # never accepted, or already confirmed by another payment
+    if not conn.execute("SELECT active FROM beds WHERE id = %s", (booking["bed_id"],)).fetchone()["active"]:
+        raise ApiError(409, "bed_not_available")  # under repair / not rentable now
     set_actor(conn, actor_id)
     try:
         with conn.transaction():

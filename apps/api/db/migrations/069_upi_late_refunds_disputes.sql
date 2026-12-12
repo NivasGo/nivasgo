@@ -3,8 +3,25 @@
 -- end of the retention period.
 
 -- 1. A late booking amount: the owner may confirm the booking again if its bed is still available (a new hold under
---    the same exclusion constraints decides). Only the app's confirm_late_booking() makes this move.
+--    the same exclusion constraints decides). The move needs the booking's new active hold (placed first) and a
+--    paid Pay by UPI booking amount for this booking whose PY- reference becomes paid_reference.
 INSERT INTO request_transitions VALUES ('booking', 'expired', 'confirmed');
+
+CREATE FUNCTION booking_late_confirm_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM bed_holds h WHERE h.booking_id = NEW.id AND h.bed_id = NEW.bed_id
+                     AND h.released_at IS NULL)
+       OR NOT EXISTS (SELECT 1 FROM payment_orders o WHERE o.booking_id = NEW.id AND o.ref = NEW.paid_reference
+                        AND o.payment_method = 'upi_direct' AND o.purpose = 'booking_amount' AND o.status = 'paid') THEN
+        RAISE EXCEPTION 'an expired booking is confirmed again only with an active hold and a paid UPI booking amount'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+END $$;
+
+CREATE TRIGGER booking_late_confirm_guard BEFORE UPDATE OF status ON bookings
+    FOR EACH ROW WHEN (OLD.status = 'expired' AND NEW.status = 'confirmed')
+    EXECUTE FUNCTION booking_late_confirm_guard();
 
 -- 2. Refunds recorded by the owner for money paid straight to them by UPI. NivasGo moves nothing: the owner paid it
 --    back from their UPI app and records it (amount = the payment, optional UPI reference, reason).

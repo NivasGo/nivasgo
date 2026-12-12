@@ -39574,7 +39574,7 @@
           "pay by upi"
         ],
         "summary": "Late Upi Payments",
-        "description": "Booking amounts you confirmed by UPI after the bed hold ended: Accept again (if the bed is still available) or\nrecord the refund you made. Owners and wardens; operator-wide.",
+        "description": "Booking amounts you confirmed by UPI that hold no booking (the bed hold had ended, or the booking was cancelled\nafterwards): Accept again (when bed_available) or record the refund you made. Owners and wardens; operator-wide.",
         "operationId": "late_upi_payments",
         "security": [
           {
@@ -39582,6 +39582,36 @@
           }
         ],
         "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque cursor from a previous page",
+              "title": "Cursor"
+            },
+            "description": "Opaque cursor from a previous page"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
           {
             "name": "x-operator-id",
             "in": "header",
@@ -39608,7 +39638,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LatePayments"
+                  "$ref": "#/components/schemas/LatePaymentsPage"
                 }
               }
             }
@@ -48246,10 +48276,15 @@
             "type": "string",
             "title": "Booking Ref"
           },
+          "booking_status": {
+            "type": "string",
+            "title": "Booking Status",
+            "description": "expired, cancelled, declined, ... (the booking this payment doesn't hold)"
+          },
           "bed_available": {
             "type": "boolean",
             "title": "Bed Available",
-            "description": "The booking's bed is free again now (Accept again can work)"
+            "description": "Accept again can work: the booking ended unpaid after it was accepted and its bed is available now. False: record the refund you made"
           },
           "paid_at": {
             "type": "string",
@@ -48265,12 +48300,13 @@
           "property_name",
           "payer_first_name",
           "booking_ref",
+          "booking_status",
           "bed_available",
           "paid_at"
         ],
         "title": "LatePayment"
       },
-      "LatePayments": {
+      "LatePaymentsPage": {
         "properties": {
           "items": {
             "items": {
@@ -48278,13 +48314,26 @@
             },
             "type": "array",
             "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor",
+            "description": "Pass as `cursor` to get the next page; null on the last page"
           }
         },
         "type": "object",
         "required": [
-          "items"
+          "items",
+          "next_cursor"
         ],
-        "title": "LatePayments"
+        "title": "LatePaymentsPage"
       },
       "LedgerEntry": {
         "properties": {
