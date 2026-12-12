@@ -218,7 +218,9 @@ How to obtain and set up:
   **VERIFY** in sandbox: `order_splits` amounts in rupees; `refund_splits` recovers the vendor share;
   webhook signature = base64 HMAC-SHA256(timestamp + raw body, secret key).
 - **Messages**: `rent.payment_link`, `payment.receipt` and `payment.refund` need DLT and WhatsApp
-  template registration (en, te), like every other template (`NOTIFICATION_PROVIDER_IDS`).
+  template registration (en, te), like every other template (`NOTIFICATION_PROVIDER_IDS`). Pay by UPI adds
+  `upi.added`, `upi.checked`, `upi.check_failed` and `upi.changed` (SMS `PLACEHOLDER-DLT-UPI_*`, WhatsApp
+  `PLACEHOLDER_upi_*_v1`); none of them carries a UPI ID.
 
 The worker reconciles every 5 minutes: it asks the gateway about orders still open after 5 minutes
 (missed webhooks), expires stale orders and links, and retries refunds that did not reach the gateway.

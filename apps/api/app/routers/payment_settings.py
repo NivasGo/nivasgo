@@ -1,20 +1,28 @@
 """Owner Payment settings (ADR 0034): which ways to pay each payment type offers, the UPI IDs payments go to, and how
-long an accepted booking holds its bed. Owner only; operator-wide (X-Operator-Id when you work for more than one)."""
+long an accepted booking holds its bed. Owner only; operator-wide (X-Operator-Id when you work for more than one).
+
+Also here: NivasGo's check of a new UPI ID's name (admin, finance) and the UPI IDs a tenant may pay to (app/upi_ids.py).
+The UPI ID and UPI name are personal data: never in a URL, a log line, an error or an audit detail."""
 from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
 import psycopg
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app import pay_options as po
 from app import payments as pay
-from app.auth import CurrentUser, active_operator, audit, require
+from app import upi_ids
+from app.auth import CurrentUser, active_operator, audit, load_property, require, require_authenticated
 from app.db import get_conn
 from app.errors import ApiError
+from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
+from app.security import reauth
 
 router = APIRouter(prefix="/payment-settings", tags=["payment settings"])
+admin_router = APIRouter(prefix="/admin/upi-id-checks", tags=["admin"])
+me_router = APIRouter(prefix="/me", tags=["payment settings"])
 
 Purpose = Literal["booking_amount", "rent", "deposit"]
 MethodReason = Literal["off_by_owner", "upi_not_set_up", "upi_waiting_check", "online_paused",
@@ -42,8 +50,12 @@ class UpiIdOut(BaseModel):
     property_name: str | None
     upi_id: str
     upi_name: str
-    status: Literal["waiting_check", "active"]
+    status: Literal["waiting_check", "active", "check_failed"] = Field(
+        description="waiting_check: tenants keep paying the active one until NivasGo checks the name; check_failed: "
+                    "the latest change was refused (see check_note) and nothing newer was added")
     checked_at: datetime | None
+    check_note: str | None = Field(description="Why NivasGo didn't accept it (check_failed only)")
+    created_at: datetime
 
 
 class OnlineOut(BaseModel):
@@ -122,3 +134,175 @@ def set_booking_hold_hours(body: HoldHoursIn, user: CurrentUser = Depends(requir
     conn.execute("UPDATE operators SET booking_hold_hours = %s WHERE id = %s", (body.hours, op))
     audit(conn, user.id, "payment_settings.hold_hours", "operator", str(op), {"hours": body.hours, "was": was})
     return _settings(conn, op)
+
+
+# --- adding or changing a UPI ID (owner, after "Confirm it's you") ------------------------------------------
+
+class UpiIdIn(BaseModel):
+    property_id: UUID | None = Field(None, description="Null: the UPI ID for all your properties; else this "
+                                                       "property's own (it wins over the general one)")
+    upi_id: str = Field(max_length=320, description="Checked by the API (422 upi_id_invalid); stored in lower case")
+    upi_name: str = Field(max_length=200, description="The name the UPI app shows for this UPI ID (2–100 letters); "
+                                                      "NivasGo checks it against your details before tenants pay")
+
+
+@router.post("/upi-ids", status_code=201, response_model=PaymentSettings)
+def add_upi_id(body: UpiIdIn, user: CurrentUser = Depends(require("payment_settings.manage")),
+               conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Add or change a UPI ID. Needs a recent "Confirm it's you" (403 reauth_required). It waits for NivasGo's check
+    of the UPI name; tenants keep paying the current checked UPI ID until then. Your owners are told."""
+    op = active_operator(user)
+    if body.property_id is not None and str(load_property(conn, user, body.property_id)["operator_id"]) != str(op):
+        raise ApiError(404, "property_not_found")
+    reauth.require_recent(conn, user)
+    row = upi_ids.add(conn, op, body.property_id, body.upi_id, body.upi_name, user.id)
+    audit(conn, user.id, "upi_id.add", "operator", str(op),
+          {"upi_id_row": str(row["id"]), "property_id": str(body.property_id) if body.property_id else None})
+    return _settings(conn, op)
+
+
+class OverrideIn(BaseModel):
+    property_id: UUID
+
+
+@router.post("/upi-ids/end-override", response_model=PaymentSettings)
+def end_property_upi_id(body: OverrideIn, user: CurrentUser = Depends(require("payment_settings.manage")),
+                        conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """This property goes back to your general UPI ID (its own active and waiting UPI IDs end). Needs a recent
+    "Confirm it's you". 404 upi_id_not_found when the property has none of its own."""
+    op = active_operator(user)
+    if str(load_property(conn, user, body.property_id)["operator_id"]) != str(op):
+        raise ApiError(404, "property_not_found")
+    reauth.require_recent(conn, user)
+    if upi_ids.end_override(conn, op, body.property_id) == 0:
+        raise ApiError(404, "upi_id_not_found")
+    audit(conn, user.id, "upi_id.end_override", "property", str(body.property_id))
+    return _settings(conn, op)
+
+
+# --- NivasGo's check of the UPI name (finance, platform admin) ---------------------------------------------
+
+class CheckDocument(BaseModel):
+    doc_type: str
+    property_name: str
+    upload_id: UUID | None = Field(description="Open with GET /v1/files/{upload_id} (logged, link valid 5 min)")
+
+
+class UpiIdCheck(BaseModel):
+    id: UUID
+    operator_name: str
+    legal_name: str | None = Field(description="The operator's legal name (invoices)")
+    owner_names: list[str] = Field(description="Names on the operator's owner accounts")
+    property_name: str | None = Field(description="Null: the UPI ID for all the operator's properties")
+    upi_id: str
+    upi_name: str
+    current_upi_name: str | None = Field(description="The checked UPI name it would replace, if any")
+    documents: list[CheckDocument] = Field(description="Verified documents of the operator's properties")
+    created_at: datetime
+
+
+class UpiIdCheckPage(Page[UpiIdCheck]):
+    pass
+
+
+def _check_row(conn: psycopg.Connection, r: dict) -> dict:
+    owners = conn.execute(
+        """SELECT DISTINCT u.name FROM role_grants g JOIN users u ON u.id = g.user_id
+           WHERE g.operator_id = %s AND g.role = 'owner' AND g.revoked_at IS NULL AND u.name IS NOT NULL
+           ORDER BY u.name""", (r["operator_id"],)).fetchall()
+    current = conn.execute(
+        """SELECT upi_name FROM operator_upi_ids WHERE operator_id = %s AND status = 'active'
+             AND property_id IS NOT DISTINCT FROM %s""", (r["operator_id"], r["property_id"])).fetchone()
+    docs = conn.execute(
+        """SELECT d.doc_type::text AS doc_type, p.name AS property_name, d.upload_id
+           FROM compliance_documents d JOIN properties p ON p.id = d.property_id
+           WHERE p.operator_id = %s AND d.verified_at IS NOT NULL ORDER BY p.name, d.doc_type""",
+        (r["operator_id"],)).fetchall()
+    return r | {"owner_names": [o["name"] for o in owners], "documents": docs,
+                "current_upi_name": current["upi_name"] if current else None}
+
+
+_CHECK_SQL = """SELECT u.*, o.name AS operator_name, o.legal_name, p.name AS property_name
+                FROM operator_upi_ids u JOIN operators o ON o.id = u.operator_id
+                LEFT JOIN properties p ON p.id = u.property_id"""
+
+
+@admin_router.get("", response_model=UpiIdCheckPage)
+def upi_id_check_queue(page: PageParams = Depends(page_params), user: CurrentUser = Depends(require("upi_ids.check")),
+                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """UPI IDs waiting for the check (oldest first), with the owner's details to compare the UPI name against.
+    Each read is audit-logged (owners' personal data)."""
+    after = decode_cursor(page.cursor, scope="upi_checks")
+    rows = conn.execute(
+        _CHECK_SQL + """ WHERE u.status = 'waiting_check'
+              AND (%(a)s::timestamptz IS NULL OR (u.created_at, u.id) > (%(a)s, %(i)s::uuid))
+            ORDER BY u.created_at, u.id LIMIT %(n)s""",
+        {"a": after[0] if after else None, "i": after[1] if after else None, "n": page.limit + 1}).fetchall()
+    result = make_page(rows, page.limit, scope="upi_checks", key=lambda r: [r["created_at"].isoformat(), str(r["id"])])
+    result["items"] = [_check_row(conn, r) for r in result["items"]]
+    audit(conn, user.id, "upi_id.check_queue_read", "operator_upi_ids", None,
+          {"rows": [str(r["id"]) for r in result["items"]]})
+    return result
+
+
+class CheckReasonIn(BaseModel):
+    reason: str = Field(min_length=5, max_length=300, description="Told to the owner, e.g. the name on the UPI "
+                                                                  "ID is not the owner's or the business's")
+
+    @field_validator("reason")
+    @classmethod
+    def _trimmed(cls, v: str) -> str:
+        v = v.strip()
+        if len(v) < 5:
+            raise ValueError("at least 5 characters")
+        return v
+
+
+class UpiIdChecked(BaseModel):
+    id: UUID
+    status: Literal["active", "check_failed"]
+    checked_at: datetime
+
+
+@admin_router.post("/{upi_id_row}/matches", response_model=UpiIdChecked)
+def upi_id_matches(upi_id_row: UUID, user: CurrentUser = Depends(require("upi_ids.check")),
+                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """The UPI name matches the owner's details: tenants pay to this UPI ID from now on (the old one ends). The
+    owners are told, and tenants with a booking amount or rent to pay at the affected properties too."""
+    row = upi_ids.mark_matches(conn, upi_id_row, user.id)
+    audit(conn, user.id, "upi_id.check_matches", "operator_upi_ids", str(upi_id_row),
+          {"operator_id": str(row["operator_id"])})
+    return row
+
+
+@admin_router.post("/{upi_id_row}/does-not-match", response_model=UpiIdChecked)
+def upi_id_does_not_match(upi_id_row: UUID, body: CheckReasonIn, user: CurrentUser = Depends(require("upi_ids.check")),
+                          conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """The UPI name doesn't match: the owner is told why; payments keep going to the current UPI ID."""
+    row = upi_ids.mark_not_matching(conn, upi_id_row, user.id, body.reason)
+    audit(conn, user.id, "upi_id.check_does_not_match", "operator_upi_ids", str(upi_id_row),
+          {"operator_id": str(row["operator_id"]), "reason": body.reason.strip()})
+    return row
+
+
+# --- the UPI IDs a tenant may pay to -------------------------------------------------------------------------
+
+class UpiPayee(BaseModel):
+    property_name: str
+    booking_ref: str | None = Field(description="BK- reference, for an accepted or confirmed booking")
+    stay_ref: str | None = Field(description="Reference of a current stay as a resident")
+    upi_id: str | None = Field(description="The checked UPI ID to pay to; null when there is none (see reason)")
+    upi_name: str | None = Field(description="Show as: This should show as <upi_name>")
+    reason: Literal["upi_waiting_check", "upi_not_set_up", "upi_not_offered"] | None
+
+
+class UpiPayees(BaseModel):
+    items: list[UpiPayee]
+
+
+@me_router.get("/upi-payees", response_model=UpiPayees)
+def my_upi_payees(user: CurrentUser = Depends(require_authenticated),
+                  conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Where you pay by UPI: one item per booking of yours that was accepted (or confirmed) and per current stay at a
+    property as its resident. Only then do you see the owner's UPI ID and UPI name; never for any other property."""
+    return {"items": upi_ids.payees_for_tenant(conn, user.id, user.phone)}

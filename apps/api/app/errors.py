@@ -154,6 +154,13 @@ ERROR_CODES: dict[str, str] = {
     "own_property_booking": "You can't book at your own property.",
     "own_property_visit": "You can't schedule a visit at your own property.",
     "payment_method_required": "Keep at least one way to pay on for each payment type.",
+    "upi_id_invalid": "Enter a UPI ID like name@bank.",
+    "upi_name_invalid": "Enter the name your UPI app shows for this UPI ID.",
+    "upi_id_unchanged": "This UPI ID and name are already saved.",
+    "upi_id_not_found": "This property has no UPI ID of its own.",
+    "upi_check_not_found": "This UPI ID check was not found.",
+    "upi_check_wrong_state": "This UPI ID was already checked or replaced.",
+    "upi_check_own": "You added this UPI ID, so someone else must check it.",
     "file_not_found": "File not found.",
     # notifications
     "template_missing": "No active template is registered for this event, channel and language.",

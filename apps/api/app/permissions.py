@@ -27,6 +27,7 @@ BILLING_RUN = "billing.run"
 PLAN_READ = "plan.read"                      # the operator's own NivasGo plan, bills and GST invoices
 PLAN_MANAGE = "plan.manage"                  # choose a plan, pay a bill, AutoPay
 PAYMENT_SETTINGS_MANAGE = "payment_settings.manage"  # UPI IDs, ways to pay per payment type, bed hold time (0034)
+UPI_IDS_CHECK = "upi_ids.check"  # NivasGo checks a new UPI ID's name against the owner's details (0034)
 BOOKINGS_MANAGE = "bookings.manage"          # answer visits and booking requests
 BOOKINGS_MARK_PAID = "bookings.mark_paid"
 COMPLIANCE_READ = "compliance.read"
@@ -107,7 +108,7 @@ _OPS = {PROPERTIES_READ, PROPERTIES_MANAGE, RESIDENTS_READ, RESIDENTS_MANAGE, LE
 _SUPPORT_AND_ADMIN = {PLATFORM_OVERVIEW, BOOKINGS_SUPPORT, BOOKINGS_CANCEL, DISPUTES_RESOLVE, TEMPLATES_READ,
                       USERS_READ, DATA_REQUESTS_MANAGE, FILES_REVIEW, SUPPORT_TICKETS}
 _FINANCE_AND_ADMIN = {PLATFORM_OVERVIEW, BOOKINGS_SUPPORT, FINANCE_READ, FINANCE_RECONCILE, PAYMENTS_REFUND,
-                      PAYOUTS_CONFIGURE, PRICING_READ}
+                      PAYOUTS_CONFIGURE, PRICING_READ, UPI_IDS_CHECK}
 _MODERATION_AND_ADMIN = {PLATFORM_OVERVIEW, PHOTOS_MODERATE, REVIEWS_MODERATE, LISTINGS_MODERATE, FILES_REVIEW}
 
 ROLES: dict[str, Role] = {

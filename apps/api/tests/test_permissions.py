@@ -35,12 +35,14 @@ EXPECTED = {
                        "payments.refund", "payouts.configure", "photos.moderate", "reviews.moderate",
                        "listings.moderate", "compliance.verify", "platform_fee.set", "integrations.manage",
                        "flags.set", "audit.read", "users.manage", "users.export", "data_requests.close",
-                       "authority.admin", "authority.approve", "team.manage", "pricing.read", "pricing.manage"},
+                       "authority.admin", "authority.approve", "team.manage", "pricing.read", "pricing.manage",
+                       "upi_ids.check"},
     "support": {"platform.overview", "bookings.support", "bookings.cancel", "disputes.resolve", "templates.read",
                 "users.read",
                 "data_requests.manage", "files.review", "support_tickets.manage"},
     "finance": {"platform.overview", "bookings.support", "finance.read", "finance.reconcile", "payments.refund",
-                "payouts.configure", "pricing.read"},  # finance sees pricing; only platform_admin changes it
+                "payouts.configure", "pricing.read",
+                "upi_ids.check"},  # finance sees pricing; only platform_admin changes it
     "moderator": {"platform.overview", "photos.moderate", "reviews.moderate", "listings.moderate", "files.review"},
     "authority_user": {"authority.read", "authority.request", "authority.residents"},
 }

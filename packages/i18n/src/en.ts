@@ -3337,6 +3337,13 @@ export const en = {
   "error.own_property_booking": "You can't book at your own property.",
   "error.own_property_visit": "You can't schedule a visit at your own property.",
   "error.payment_method_required": "Keep at least one way to pay on for each payment type.",
+  "error.upi_id_invalid": "Enter a UPI ID like name@bank.",
+  "error.upi_name_invalid": "Enter the name your UPI app shows for this UPI ID.",
+  "error.upi_id_unchanged": "This UPI ID and name are already saved.",
+  "error.upi_id_not_found": "This property has no UPI ID of its own.",
+  "error.upi_check_not_found": "This UPI ID check was not found.",
+  "error.upi_check_wrong_state": "This UPI ID was already checked or replaced.",
+  "error.upi_check_own": "You added this UPI ID, so someone else must check it.",
 } as const;
 
 export type MessageKey = keyof typeof en;

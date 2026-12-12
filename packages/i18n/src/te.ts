@@ -3201,6 +3201,13 @@ export const te: Record<MessageKey, string> = {
   "error.own_property_booking": "మీ సొంత ప్రాపర్టీలో మీరు బుక్ చేయలేరు.",
   "error.own_property_visit": "మీ సొంత ప్రాపర్టీలో మీరు సందర్శన షెడ్యూల్ చేయలేరు.",
   "error.payment_method_required": "ప్రతి చెల్లింపు రకానికి కనీసం ఒక చెల్లింపు విధానం ఆన్‌లో ఉంచండి.",
+  "error.upi_id_invalid": "name@bank లాంటి UPI IDని నమోదు చేయండి.",
+  "error.upi_name_invalid": "ఈ UPI IDకి మీ UPI యాప్ చూపించే పేరును నమోదు చేయండి.",
+  "error.upi_id_unchanged": "ఈ UPI ID మరియు పేరు ఇప్పటికే సేవ్ చేయబడ్డాయి.",
+  "error.upi_id_not_found": "ఈ ప్రాపర్టీకి సొంత UPI ID లేదు.",
+  "error.upi_check_not_found": "ఈ UPI ID తనిఖీ కనబడలేదు.",
+  "error.upi_check_wrong_state": "ఈ UPI ID ఇప్పటికే తనిఖీ చేయబడింది లేదా మార్చబడింది.",
+  "error.upi_check_own": "ఈ UPI IDని మీరు జోడించారు, కాబట్టి వేరొకరు దాన్ని తనిఖీ చేయాలి.",
 };
 
 /** Telugu strings taken verbatim from a reviewed source (docs/design/README.md wording table). */
