@@ -306,10 +306,20 @@ export function UpiStateCard({
           })}
         </Txt>
       )}
+      {state === "late" && order.refund_escalated && (
+        <Txt weight="semibold">{tr("upay.refundEscalated")}</Txt>
+      )}
       {state === "refunded" && (
         <Txt>
           {order.refund_ref ? `${tr("ref.refund", { ref: order.refund_ref })} · ` : ""}
-          {order.refund_reason ? tr("upay.refunded.reason", { reason: order.refund_reason }) : ""}
+          {/* A ready reason is a code: shown in the reader's language; the owner's own words as typed. */}
+          {order.refund_reason_code
+            ? tr("upay.refunded.reason", {
+                reason: tr(`uo.refund.why.${order.refund_reason_code}`),
+              })
+            : order.refund_reason
+              ? tr("upay.refunded.reason", { reason: order.refund_reason })
+              : ""}
         </Txt>
       )}
       {state === "confirmed" && order.receipt_number && (

@@ -11,6 +11,7 @@ import {
   setBookingHoldHours,
   setPaymentType,
   type NotReceivedIn,
+  type UpiRefundIn,
 } from "@nivasgo/api-client";
 import { WEB_SESSION, currentUser, sessionClient } from "@nivasgo/web-session";
 import { revalidatePath } from "next/cache";
@@ -19,6 +20,7 @@ import { revalidatePath } from "next/cache";
 export type UpiResult<T = undefined> = { ok: true; data?: T } | { ok: false; code: string };
 
 type NotReceivedCode = NonNullable<NotReceivedIn["reason_code"]>;
+export type RefundCode = NonNullable<UpiRefundIn["reason_code"]>;
 
 const op = (operatorId: string) => ({ "x-operator-id": operatorId });
 
@@ -84,16 +86,20 @@ export async function upiConfirmLateAction(
 /** Record a refund the owner sent from their own UPI app (owners only). */
 export async function upiRecordRefundAction(
   paymentId: string,
-  reason: string,
+  why: { reason_code: RefundCode } | { reason: string },
   upiRef: string,
   operatorId: string,
 ): Promise<UpiResult<string>> {
+  const upi_ref = upiRef.trim() || null;
   return call(
     (client) =>
       recordUpiRefund({
         client,
         headers: op(operatorId),
-        body: { payment_id: paymentId, reason: reason.trim(), upi_ref: upiRef.trim() || null },
+        body:
+          "reason_code" in why
+            ? { payment_id: paymentId, reason_code: why.reason_code, upi_ref }
+            : { payment_id: paymentId, reason: why.reason.trim(), upi_ref },
       }),
     (d: { ref: string }) => d.ref,
   );

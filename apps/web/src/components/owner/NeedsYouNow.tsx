@@ -18,6 +18,7 @@ import { Countdown } from "@/components/RequestActions";
 import { OpButton } from "@/components/owner/OpButton";
 import { RemindButton } from "@/components/owner/RemindButton";
 import { RequestReply } from "@/components/owner/RequestReply";
+import { RefundForm } from "@/components/owner/upi/RefundForm";
 import { UpiPaymentActions } from "@/components/owner/upi/UpiPaymentActions";
 import { upiSaysPaid } from "@/components/owner/upi/format";
 import { IconTile, btn, panel } from "@/components/owner/ui";
@@ -25,6 +26,7 @@ import { IconTile, btn, panel } from "@/components/owner/ui";
 const PAGE: Record<NeedsItem["kind"], string> = {
   request: "/owner/requests",
   upi_payment: "/owner/payments/upi",
+  upi_refund: "/owner/payments/upi#late",
   unpaid_rent: "/owner/payments",
   task: "/owner/tasks",
   complaint: "/owner/complaints",
@@ -104,6 +106,7 @@ export function NeedsYouNow({
 const MORE_LABEL: Record<NeedsItem["kind"], MessageKey> = {
   request: "owner.requestsTitle",
   upi_payment: "uo.title",
+  upi_refund: "uo.late.title",
   unpaid_rent: "oc.kpi.pending",
   task: "oc.nav.tasks",
   complaint: "cp.dash.title",
@@ -262,6 +265,42 @@ function Item({
               payerName={item.first_name ?? ""}
               payerRef={item.ref ?? ""}
               amountPaise={item.amount_paise ?? 0}
+            />
+          )}
+        </Row>
+      );
+    }
+    case "upi_refund": {
+      // Refund due (UPI booking amount holding no booking): on Today until recorded; owners only (the API decides).
+      const days = item.days ?? 0;
+      return (
+        <Row
+          title={tr("uo.due.title", {
+            amount: formatPaise(item.amount_paise ?? 0),
+            name: item.first_name ?? "",
+          })}
+          urgent={days >= 2}
+          detail={[
+            days <= 0
+              ? tr("uo.due.today")
+              : days === 1
+                ? tr("uo.due.oneDay")
+                : tr("uo.due.days", { days }),
+            item.ref,
+            item.escalated && tr("uo.due.escalated"),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        >
+          {item.actions.includes("record_refund") && (
+            <RefundForm
+              locale={locale}
+              paymentId={item.id}
+              operatorId={operatorId}
+              payerName={item.first_name ?? ""}
+              amountPaise={item.amount_paise ?? 0}
+              ready={["booking_cancelled", "no_bed_held"]}
+              preset={item.refund_reason ?? undefined}
             />
           )}
         </Row>

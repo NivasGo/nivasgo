@@ -3,6 +3,7 @@
 import {
   closeSupportTicket,
   adminCancelBooking,
+  clearRefundEscalation,
   approvePhoto,
   closeDataRequest,
   problemCode,
@@ -135,6 +136,17 @@ export async function resolveDisputeAction(id: string, f: FormData): Promise<voi
       client: await client(),
       path: { dispute_id: id },
       body: { resolution: text(f, "resolution") },
+    }),
+  );
+}
+
+/** Support clears an overdue UPI refund (checked with the owner and the tenant): booking amounts by UPI may return. */
+export async function clearRefundEscalationAction(id: string, f: FormData): Promise<void> {
+  await run("/bookings?view=refunds", async () =>
+    clearRefundEscalation({
+      client: await client(),
+      path: { escalation_id: id },
+      body: { reason: text(f) },
     }),
   );
 }
