@@ -367,9 +367,14 @@ def resolve_dispute(dispute_id: UUID, body: ResolutionIn, user: CurrentUser = De
         raise ApiError(404, "dispute_not_found")
     out = conn.execute(
         _ADMIN_DISPUTE + " WHERE d.id = %s", (dispute_id,)).fetchone()
-    rq._send(conn, row["raised_by"], "dispute.resolved", {"property": out["property"],
-                                                          "resolution": body.resolution.strip()[:300]},
-             dedupe=f"dispute:{dispute_id}:resolved")
+    resolution = body.resolution.strip()[:300]
+    if out["kind"] == "upi_payment":  # names the PY-; the app shows these answers from UPI PR 4
+        rq._send(conn, row["raised_by"], "upi.problem_resolved",
+                 {"property": out["property"], "ref": out["payment_ref"], "resolution": resolution},
+                 dedupe=f"dispute:{dispute_id}:resolved")
+    else:
+        rq._send(conn, row["raised_by"], "dispute.resolved", {"property": out["property"], "resolution": resolution},
+                 dedupe=f"dispute:{dispute_id}:resolved")
     audit(conn, user.id, "dispute.resolve", "dispute", str(dispute_id))
     return out
 

@@ -156,6 +156,11 @@ def test_report_a_problem_with_a_upi_payment_reaches_support(client, db, world, 
     r = client.post(f"/v1/admin/disputes/{d['id']}/resolve", headers=world["admin"]["h"],
                     json={"resolution": "The owner found it and marked it received."})
     assert r.status_code == 200 and r.json()["status"] == "resolved"
+    # Until the app shows these answers (UPI PR 4), the tenant gets support's answer in full by message, with the PY-.
+    [(_, variables, to_user)] = outbox(db, "upi.problem_resolved")
+    assert str(to_user) == str(kavya["id"])
+    assert o["ref"] in variables and "The owner found it and marked it received." in variables
+    assert outbox(db, "dispute.resolved") == []
 
 
 def test_deposit_by_upi_for_the_amount_the_owner_asked(client, db, world, pg):  # noqa: F811

@@ -299,6 +299,9 @@ UPI_PAYMENT_CLAIMED_EN = "NivasGo: {name} says they paid {amount} for {property}
 UPI_PAYMENT_CLAIMED_TE = "NivasGo: {property} కోసం {amount} UPI ద్వారా చెల్లించినట్లు {name} చెప్పారు ({ref}). మీ UPI లేదా బ్యాంక్ యాప్‌లో చూసి, NivasGoలో 'అందింది' లేదా 'అందలేదు' నొక్కండి: {link}"
 UPI_NOT_RECEIVED_EN = "NivasGo: {property} has not received your UPI payment of {amount} ({ref}): {reason}. If you paid, open NivasGo and report a problem with your UPI reference: {link}"
 UPI_NOT_RECEIVED_TE = "NivasGo: మీ {amount} UPI చెల్లింపు ({ref}) {property}కి అందలేదు: {reason}. మీరు చెల్లించి ఉంటే, NivasGo తెరిచి మీ UPI రిఫరెన్స్‌తో సమస్యను తెలియజేయండి: {link}"
+# Support's answer to a problem reported with a Pay by UPI payment, in full (the app shows these answers from PR 4).
+UPI_PROBLEM_RESOLVED_EN = "NivasGo: About the problem you reported with your UPI payment {ref} to {property}: {resolution}"
+UPI_PROBLEM_RESOLVED_TE = "NivasGo: {property}కి మీరు చేసిన UPI చెల్లింపు {ref} గురించి మీరు చెప్పిన సమస్యపై: {resolution}"
 
 # Messages that start a clock for the person who gets them: the owner has until the request expires to
 # reply, and the tenant has until the hold ends to pay the booking amount. Quiet hours (default 9 PM-8 AM)
@@ -372,6 +375,9 @@ REQUEST_EVENTS = {
                             UPI_PAYMENT_CLAIMED_TE, "Check a UPI payment", "UPI చెల్లింపును చూడండి"),
     "upi.not_received": ("payments", ("property", "amount", "ref", "reason", "link"), UPI_NOT_RECEIVED_EN,
                          UPI_NOT_RECEIVED_TE, "UPI payment not received", "UPI చెల్లింపు అందలేదు"),
+    "upi.problem_resolved": ("payments", ("property", "ref", "resolution"), UPI_PROBLEM_RESOLVED_EN,
+                             UPI_PROBLEM_RESOLVED_TE, "Reply about your UPI payment",
+                             "మీ UPI చెల్లింపు గురించి జవాబు"),
     "upi.changed": ("payments", ("property", "link"), UPI_CHANGED_EN, UPI_CHANGED_TE,
                     "The UPI ID you pay to changed", "మీరు చెల్లించే UPI ID మారింది"),
 }
@@ -441,6 +447,8 @@ PUSH_UPI_PAYMENT_CLAIMED_EN = "Someone says they paid you by UPI. Open NivasGo t
 PUSH_UPI_PAYMENT_CLAIMED_TE = "UPI ద్వారా చెల్లించినట్లు ఒకరు చెప్పారు. నిర్ధారించడానికి NivasGo తెరవండి."
 PUSH_UPI_NOT_RECEIVED_EN = "A UPI payment of yours was not received. Open NivasGo to see the reason."
 PUSH_UPI_NOT_RECEIVED_TE = "మీ ఒక UPI చెల్లింపు అందలేదు. కారణం చూడటానికి NivasGo తెరవండి."
+PUSH_UPI_PROBLEM_RESOLVED_EN = "NivasGo support answered the problem you reported with a UPI payment. We sent you the answer by message."
+PUSH_UPI_PROBLEM_RESOLVED_TE = "UPI చెల్లింపుపై మీరు చెప్పిన సమస్యకు NivasGo సహాయ బృందం జవాబు ఇచ్చింది. జవాబును మీకు సందేశంగా పంపాము."
 PUSH_TEXT = {
     "waitlist.bed_open": (PUSH_WAITLIST_OPEN_EN, PUSH_WAITLIST_OPEN_TE),
     "visit.requested": (PUSH_VISIT_REQUESTED_EN, PUSH_VISIT_REQUESTED_TE),
@@ -473,6 +481,7 @@ PUSH_TEXT = {
     "upi.changed": (PUSH_UPI_CHANGED_EN, PUSH_UPI_CHANGED_TE),
     "upi.payment_claimed": (PUSH_UPI_PAYMENT_CLAIMED_EN, PUSH_UPI_PAYMENT_CLAIMED_TE),
     "upi.not_received": (PUSH_UPI_NOT_RECEIVED_EN, PUSH_UPI_NOT_RECEIVED_TE),
+    "upi.problem_resolved": (PUSH_UPI_PROBLEM_RESOLVED_EN, PUSH_UPI_PROBLEM_RESOLVED_TE),
 }
 
 
