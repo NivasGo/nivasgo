@@ -85,31 +85,35 @@ export default async function VerificationPage({
                     {t(locale, "admin.upi.replaces", { name: u.current_upi_name })}
                   </p>
                 )}
-                <p className="font-semibold">{t(locale, "admin.upi.docs")}</p>
-                {u.documents.length === 0 ? (
-                  <p className="text-small text-ink-muted">{t(locale, "admin.upi.noDocs")}</p>
-                ) : (
-                  <ul className="flex flex-col">
-                    {u.documents.map((d, i) => (
-                      <li key={`${d.doc_type}-${i}`} className="flex flex-wrap gap-x-3">
-                        <span>
-                          {t(locale, `check.${d.doc_type}` as Parameters<typeof t>[1])} ·{" "}
-                          {d.property_name}
-                        </span>
-                        {d.upload_id && (
-                          <a
-                            href={`/files/${d.upload_id}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="flex min-h-11 items-center font-semibold"
-                          >
-                            {t(locale, "admin.ver.open")} ↗
-                          </a>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                <details className="flex flex-col gap-1">
+                  <summary className="flex min-h-11 cursor-pointer items-center font-semibold">
+                    {t(locale, "admin.upi.docs")} ({u.documents.length})
+                  </summary>
+                  {u.documents.length === 0 ? (
+                    <p className="text-small text-ink-muted">{t(locale, "admin.upi.noDocs")}</p>
+                  ) : (
+                    <ul className="flex flex-col">
+                      {u.documents.map((d, i) => (
+                        <li key={`${d.doc_type}-${i}`} className="flex flex-wrap gap-x-3">
+                          <span>
+                            {t(locale, `check.${d.doc_type}` as Parameters<typeof t>[1])} ·{" "}
+                            {d.property_name}
+                          </span>
+                          {d.upload_id && (
+                            <a
+                              href={`/files/${d.upload_id}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="flex min-h-11 items-center font-semibold"
+                            >
+                              {t(locale, "admin.ver.open")} ↗
+                            </a>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </details>
                 <div className="flex flex-wrap items-start gap-2">
                   <form action={upiMatchesAction.bind(null, u.id)}>
                     <button type="submit" className={btn.primary}>

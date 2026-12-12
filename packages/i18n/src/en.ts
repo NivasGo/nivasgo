@@ -3355,6 +3355,10 @@ export const en = {
     "We check that {name} matches your KYC documents, and tell you when it is done.",
   "uo.add.allProperties": "All properties",
   "uo.add.for": "For",
+  "admin.upi.state": "Now: {state} · {moveIns} of 3 move-ins · {days} of 60 days",
+  "admin.upi.stateOn": "allowed",
+  "admin.upi.stateOff": "not allowed yet",
+  "admin.upi.stateAdmin": "allowed early by NivasGo",
   "admin.upi.tab": "UPI IDs",
   "admin.upi.help":
     "Compare the UPI name with the owner's names and verified documents. Opening this list is logged.",

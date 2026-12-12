@@ -53,6 +53,8 @@ export function PaymentSettingsView({
     null,
     ...new Set(settings.upi_ids.flatMap((u) => (u.property_id ? [u.property_id] : []))),
   ];
+  // A property's own UPI ID falls back to the general one while its own waits for the check.
+  const generalActive = settings.upi_ids.some((u) => !u.property_id && u.status === "active");
   const date = (iso: string) => formatDate(locale, new Date(iso));
 
   const scopeRows = (scope: string | null) => {
@@ -83,6 +85,7 @@ export function PaymentSettingsView({
               key={scope ?? "all"}
               className="flex flex-col gap-2 border-t border-line pt-3 first:border-0 first:pt-0"
             >
+              {scope && <b className="type-h3">{name}</b>}
               {active
                 ? upiRow(
                     active,
@@ -104,7 +107,14 @@ export function PaymentSettingsView({
                   <span className="break-all">
                     {t(locale, "uo.ps.waitingFor", { id: latest.upi_id, name: latest.upi_name })}
                   </span>
-                  <span>{t(locale, active ? "uo.ps.waitingKeep" : "uo.ps.waitingNone")}</span>
+                  <span>
+                    {t(
+                      locale,
+                      active || (scope && generalActive)
+                        ? "uo.ps.waitingKeep"
+                        : "uo.ps.waitingNone",
+                    )}
+                  </span>
                 </div>
               )}
               {latest?.status === "check_failed" && (

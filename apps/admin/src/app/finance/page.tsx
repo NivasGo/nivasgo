@@ -1,6 +1,7 @@
 import {
   adminPayments,
   financeSummary,
+  getBookingUpi,
   getPlatformFee,
   paymentAccounts,
 } from "@nivasgo/api-client";
@@ -73,6 +74,18 @@ export default async function FinancePage({
   if (view === "accounts") {
     const q = (sp.q ?? "").slice(0, 60);
     const { data } = await paymentAccounts({ client, query: { q: q || undefined } });
+    // Where each operator stands on booking amounts by UPI (track record, or allowed early by NivasGo).
+    const track = new Map(
+      await Promise.all(
+        (data ?? []).map(
+          async (a) =>
+            [
+              a.operator_id,
+              (await getBookingUpi({ client, path: { operator_id: a.operator_id } })).data,
+            ] as const,
+        ),
+      ),
+    );
     return shell(
       <>
         <p className="text-small text-ink-muted">{t(locale, "admin.fin.accountsHelp")}</p>
@@ -153,7 +166,23 @@ export default async function FinancePage({
                 <div className="flex flex-col gap-2">
                   <p className="font-semibold">{t(locale, "admin.upi.early")}</p>
                   <p className="text-small text-ink-muted">{t(locale, "admin.upi.earlyHelp")}</p>
-                  <div className="flex flex-wrap items-start gap-2">
+                  {track.get(a.operator_id) && (
+                    <p role="status" className="font-medium">
+                      {t(locale, "admin.upi.state", {
+                        state: t(
+                          locale,
+                          track.get(a.operator_id)?.allowed_by_admin
+                            ? "admin.upi.stateAdmin"
+                            : track.get(a.operator_id)?.allowed
+                              ? "admin.upi.stateOn"
+                              : "admin.upi.stateOff",
+                        ),
+                        moveIns: track.get(a.operator_id)?.move_ins ?? 0,
+                        days: track.get(a.operator_id)?.days_since_verified ?? 0,
+                      })}
+                    </p>
+                  )}
+                  <div className="flex flex-col gap-2">
                     <ReasonForm
                       action={bookingUpiAction.bind(null, a.operator_id, true)}
                       locale={locale}

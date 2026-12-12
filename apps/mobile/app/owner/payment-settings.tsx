@@ -140,6 +140,7 @@ export default function OwnerPaymentSettings() {
                 .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
               return (
                 <View key={scope ?? "all"} style={{ gap: 6 }}>
+                  {scope ? <Txt weight="bold">{propertyName(scope)}</Txt> : null}
                   {active ? (
                     <View>
                       <Txt weight="semibold">{active.upi_id}</Txt>
@@ -161,7 +162,7 @@ export default function OwnerPaymentSettings() {
                       {[
                         tr("uo.ps.waiting"),
                         tr("uo.ps.waitingFor", { id: latest.upi_id, name: latest.upi_name }),
-                        tr(active ? "uo.ps.waitingKeep" : "uo.ps.waitingNone"),
+                        tr(active || hasActive(scope) ? "uo.ps.waitingKeep" : "uo.ps.waitingNone"),
                       ].join("\n")}
                     </Note>
                   )}

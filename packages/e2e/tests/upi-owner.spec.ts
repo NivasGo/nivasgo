@@ -21,8 +21,9 @@ const sql = (q: string) =>
 function seedPayments(): [string, string] {
   sql(`
     INSERT INTO operator_upi_ids (operator_id, upi_id, upi_name, status, checked_by, checked_at, created_by)
-    SELECT p.operator_id, '${UPI_ID}', 'Sri Sai Hostels', 'active', u.id, now(), u.id
-    FROM properties p, users u WHERE p.name = '${PG}' AND u.phone = '${SEED_OWNER_PHONE}'
+    SELECT p.operator_id, '${UPI_ID}', 'Sri Sai Hostels', 'active', a.id, now(), u.id
+    FROM properties p, users u, users a WHERE p.name = '${PG}' AND u.phone = '${SEED_OWNER_PHONE}'
+      AND a.phone = '+919000019999'
       AND NOT EXISTS (SELECT 1 FROM operator_upi_ids x WHERE x.operator_id = p.operator_id
                       AND x.property_id IS NULL AND x.status IN ('waiting_check', 'active'))`);
   const refs: string[] = [];
@@ -86,7 +87,7 @@ test("390: Today shows UPI payments; Received is one tap, Not received two; no U
 
   // Received: one tap.
   const row1 = page.getByRole("listitem").filter({ hasText: first });
-  await row1.getByRole("button", { name: en("uo.received") }).click();
+  await row1.getByRole("button", { name: en("uo.received"), exact: true }).click();
   await expect(page.getByRole("listitem").filter({ hasText: first })).toHaveCount(0);
 
   // Not received: tap, then Send (the first reason is chosen), so two taps.

@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3170 to review
+## UI strings (packages/i18n/src/te.ts): 3174 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -3051,6 +3051,10 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `uo.add.waitText` | We check that {name} matches your KYC documents, and tell you when it is done. | {name} మీ KYC పత్రాలతో సరిపోతుందో మేము తనిఖీ చేసి, పూర్తయ్యాక మీకు తెలియజేస్తాం. | |
 | `uo.add.allProperties` | All properties | అన్ని ప్రాపర్టీలు | |
 | `uo.add.for` | For | దేనికి | |
+| `admin.upi.state` | Now: {state} · {moveIns} of 3 move-ins · {days} of 60 days | ఇప్పుడు: {state} · {moveIns} / 3 చేరికలు · {days} / 60 రోజులు | |
+| `admin.upi.stateOn` | allowed | అనుమతి ఉంది | |
+| `admin.upi.stateOff` | not allowed yet | ఇంకా అనుమతి లేదు | |
+| `admin.upi.stateAdmin` | allowed early by NivasGo | NivasGo ముందుగానే అనుమతించింది | |
 | `admin.upi.tab` | UPI IDs | UPI IDలు | |
 | `admin.upi.help` | Compare the UPI name with the owner's names and verified documents. Opening this list is logged. | UPI పేరును యజమాని పేర్లు, ధృవీకరించిన పత్రాలతో పోల్చండి. ఈ జాబితా తెరవడం నమోదు చేయబడుతుంది. | |
 | `admin.upi.for` | For {property} | {property} కోసం | |
