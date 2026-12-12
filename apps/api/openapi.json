@@ -51928,20 +51928,44 @@
             "format": "uuid",
             "title": "Payment Id"
           },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "not_in_account",
+                  "amount_less",
+                  "note_missing"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code",
+            "description": "Told to the tenant in their own language"
+          },
           "reason": {
-            "type": "string",
-            "maxLength": 300,
-            "minLength": 5,
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 5
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Reason",
-            "description": "Told to the tenant"
+            "description": "Told to the tenant as typed"
           }
         },
         "type": "object",
         "required": [
-          "payment_id",
-          "reason"
+          "payment_id"
         ],
-        "title": "NotReceivedIn"
+        "title": "NotReceivedIn",
+        "description": "A ready reason (reason_code) or the owner's own words (reason, 5 to 300 characters): exactly one."
       },
       "NoticeIn": {
         "properties": {
@@ -64439,7 +64463,25 @@
                 "type": "null"
               }
             ],
-            "title": "Not Received Reason"
+            "title": "Not Received Reason",
+            "description": "The owner's own words, shown as typed (None with a code)"
+          },
+          "not_received_reason_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "not_in_account",
+                  "amount_less",
+                  "note_missing"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Not Received Reason Code",
+            "description": "A ready reason: show uo.nr.<code> in the reader's language with this payment's amount and ref"
           }
         },
         "type": "object",
@@ -64455,7 +64497,8 @@
           "upi_link",
           "expires_at",
           "tenant_says_paid_at",
-          "not_received_reason"
+          "not_received_reason",
+          "not_received_reason_code"
         ],
         "title": "UpiPayment",
         "description": "The payer's own Pay by UPI order: what their UPI app needs (link, or a QR code of it) and where it stands."

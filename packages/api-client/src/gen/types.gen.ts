@@ -5671,6 +5671,8 @@ export type NextBill = {
 
 /**
  * NotReceivedIn
+ *
+ * A ready reason (reason_code) or the owner's own words (reason, 5 to 300 characters): exactly one.
  */
 export type NotReceivedIn = {
     /**
@@ -5678,11 +5680,17 @@ export type NotReceivedIn = {
      */
     payment_id: string;
     /**
+     * Reason Code
+     *
+     * Told to the tenant in their own language
+     */
+    reason_code?: 'not_in_account' | 'amount_less' | 'note_missing' | null;
+    /**
      * Reason
      *
-     * Told to the tenant
+     * Told to the tenant as typed
      */
-    reason: string;
+    reason?: string | null;
 };
 
 /**
@@ -12769,8 +12777,16 @@ export type UpiPayment = {
     tenant_says_paid_at: string | null;
     /**
      * Not Received Reason
+     *
+     * The owner's own words, shown as typed (None with a code)
      */
     not_received_reason: string | null;
+    /**
+     * Not Received Reason Code
+     *
+     * A ready reason: show uo.nr.<code> in the reader's language with this payment's amount and ref
+     */
+    not_received_reason_code: 'not_in_account' | 'amount_less' | 'note_missing' | null;
 };
 
 /**

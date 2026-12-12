@@ -2968,9 +2968,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `uo.done.notReceived` | {name} was told it did not arrive | చెల్లింపు అందలేదని {name}కు తెలియజేశాం | |
 | `uo.nr.title` | Payment not received | చెల్లింపు రాలేదు | |
 | `uo.nr.ask` | Why? {name} will see this. | ఎందుకు? ఇది {name}కు కనిపిస్తుంది. | |
-| `uo.nr.e1` | Amount is not in my account yet | నా ఖాతాలో మొత్తం ఇంకా కనిపించలేదు | |
-| `uo.nr.e2` | Amount is less than {amount} | మొత్తం {amount} కంటే తక్కువ ఉంది | |
-| `uo.nr.e3` | Note {ref} is missing | {ref} నోట్ లేదు | |
+| `uo.nr.not_in_account` | Amount is not in my account yet | నా ఖాతాలో మొత్తం ఇంకా కనిపించలేదు | |
+| `uo.nr.amount_less` | Amount is less than {amount} | మొత్తం {amount} కంటే తక్కువ ఉంది | |
+| `uo.nr.note_missing` | Note {ref} is missing | {ref} నోట్ లేదు | |
 | `uo.nr.req` | A reason is required (at least 5 characters). | కారణం తప్పనిసరి (కనీసం 5 అక్షరాలు). | |
 | `uo.nr.send` | Send to {name} | {name}కు పంపండి | |
 | `uo.nr.field` | Reason | కారణం | |
