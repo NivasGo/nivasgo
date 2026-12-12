@@ -63,7 +63,12 @@ def test_new_owner_guard_booking_amount_by_gateway_until_a_track_record(client, 
     for who in ("owner", "warden"):
         assert client.put(f"/v1/admin/operators/{world['operator_id']}/booking-upi", headers=world[who]["h"],
                           json={"allowed": True, "reason": "please allow"}).status_code == 403
+    url = f"/v1/admin/operators/{world['operator_id']}/booking-upi"
+    assert client.get(url, headers=world["owner"]["h"]).status_code == 403
+    assert client.get(url, headers=world["admin"]["h"]).json()["allowed"] is False
     assert allow_booking_upi(client, world)["allowed"] is True
+    seen = client.get(url, headers=world["admin"]["h"]).json()
+    assert seen["allowed"] is True and seen["allowed_by_admin"] is True
     assert booking_type(client, world)["upi"]["offered"] is True
     assert allow_booking_upi(client, world, False)["allowed"] is False
     assert db.execute("SELECT count(*) FROM audit_log WHERE action = 'operator.booking_upi'").fetchone()[0] == 2

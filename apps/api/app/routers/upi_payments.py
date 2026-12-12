@@ -430,6 +430,15 @@ class BookingUpiIn(BaseModel):
     reason: str = Field(min_length=5, max_length=300)
 
 
+@router.get("/admin/operators/{operator_id}/booking-upi", response_model=TrackRecord)
+def get_booking_upi(operator_id: UUID, user: CurrentUser = Depends(require("payouts.configure")),
+                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Whether booking amounts may go by UPI to this operator now: their track record and any early allowance."""
+    if not conn.execute("SELECT 1 FROM operators WHERE id = %s", (operator_id,)).fetchone():
+        raise ApiError(404, "not_found")
+    return po.booking_upi_track_record(conn, operator_id)
+
+
 @router.put("/admin/operators/{operator_id}/booking-upi", response_model=TrackRecord)
 def set_booking_upi(operator_id: UUID, body: BookingUpiIn, user: CurrentUser = Depends(require("payouts.configure")),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):

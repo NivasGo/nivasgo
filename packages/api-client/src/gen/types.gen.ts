@@ -32119,6 +32119,68 @@ export type PayDepositByUpiResponses = {
 
 export type PayDepositByUpiResponse = PayDepositByUpiResponses[keyof PayDepositByUpiResponses];
 
+export type GetBookingUpiData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Operator Id
+         */
+        operator_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/operators/{operator_id}/booking-upi';
+};
+
+export type GetBookingUpiErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type GetBookingUpiError = GetBookingUpiErrors[keyof GetBookingUpiErrors];
+
+export type GetBookingUpiResponses = {
+    /**
+     * Successful Response
+     */
+    200: TrackRecord;
+};
+
+export type GetBookingUpiResponse = GetBookingUpiResponses[keyof GetBookingUpiResponses];
+
 export type SetBookingUpiData = {
     body: BookingUpiIn;
     headers?: {
