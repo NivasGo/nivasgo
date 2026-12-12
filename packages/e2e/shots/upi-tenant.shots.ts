@@ -6,7 +6,6 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { WEB_URL } from "../stack";
 import { loginWithOtp, useEnglish } from "../tests/helpers";
 import {
-  PG,
   acceptedBooking,
   api,
   apiLogin,
@@ -124,7 +123,7 @@ for (const { width, lang } of COMBOS) {
   }) => {
     const s = await acceptedBooking("Priya");
     const { page, context } = await tenantPage(browser, s, width, lang);
-    const detail = () => page.getByRole("region", { name: PG }).first();
+    const detail = () => page.getByRole("region", { name: s.property }).first();
     try {
       await page.goto(`${WEB_URL}/bookings?ref=${s.bookingRef}`, { waitUntil: "networkidle" });
       await capture(page, "0-bookings-pay", lang);
