@@ -91,6 +91,8 @@ def my_data_requests(user: CurrentUser = Depends(require("my_data.request")),
 # --- disputes ------------------------------------------------------------------------------------
 
 DisputeKind = Literal["booking_amount", "refund", "listing_mismatch", "conduct", "other"]
+# upi_payment: reported on a Pay by UPI payment (POST /v1/upi-payments/report-problem), not chosen here.
+DisputeKindOut = Literal["booking_amount", "refund", "listing_mismatch", "conduct", "other", "upi_payment"]
 
 
 class DisputeIn(BaseModel):
@@ -100,9 +102,11 @@ class DisputeIn(BaseModel):
 
 class Dispute(BaseModel):
     id: UUID
-    booking_id: UUID
+    booking_id: UUID | None = Field(description="Null for a problem with a rent or deposit payment")
     property: str
-    kind: DisputeKind
+    kind: DisputeKindOut
+    payment_ref: str | None = Field(None, description="PY- reference of the Pay by UPI payment it is about")
+    upi_ref: str | None = Field(None, description="The payer's 12-digit UPI reference, if given")
     description: str
     status: Literal["open", "resolved"]
     resolution: str | None = Field(description="Support's answer (shown to the tenant)")
@@ -110,9 +114,11 @@ class Dispute(BaseModel):
     resolved_at: datetime | None
 
 
+DISPUTE_FROM = """FROM disputes d LEFT JOIN bookings b ON b.id = d.booking_id
+                  LEFT JOIN payment_orders o ON o.id = d.payment_order_id
+                  JOIN properties p ON p.id = coalesce(o.property_id, b.property_id)"""
 DISPUTE_SELECT = """SELECT d.id, d.booking_id, p.name AS property, d.kind, d.description, d.status, d.resolution,
-                           d.created_at, d.resolved_at
-                    FROM disputes d JOIN bookings b ON b.id = d.booking_id JOIN properties p ON p.id = b.property_id"""
+                           d.created_at, d.resolved_at, o.ref AS payment_ref, d.upi_ref """ + DISPUTE_FROM
 
 
 @router.post("/bookings/{booking_id}/disputes", status_code=201, response_model=Dispute)

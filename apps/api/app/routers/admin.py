@@ -30,7 +30,7 @@ from app.errors import ApiError
 from app.notifications.service import notify
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
 from app.privacy import KEPT_NOTE, build_export, erase_user, erasure_blockers
-from app.routers.privacy import DATA_REQUEST_COLUMNS, Dispute
+from app.routers.privacy import DATA_REQUEST_COLUMNS, DISPUTE_FROM, Dispute
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -325,8 +325,13 @@ def admin_cancel_booking(booking_id: UUID, body: ReasonIn, user: CurrentUser = D
 
 
 class AdminDispute(Dispute):
-    tenant_name: str
-    booking_status: BookingStatus
+    tenant_name: str | None = Field(description="Null for a problem with a rent or deposit payment")
+    booking_status: BookingStatus | None
+
+
+_ADMIN_DISPUTE = """SELECT d.id, d.booking_id, p.name AS property, d.kind, d.description, d.status, d.resolution,
+                           d.created_at, d.resolved_at, o.ref AS payment_ref, d.upi_ref, b.tenant_name,
+                           b.status::text AS booking_status """ + DISPUTE_FROM
 
 
 class AdminDisputePage(Page[AdminDispute]):
@@ -340,9 +345,7 @@ def admin_disputes(state: Literal["open", "resolved"] = "open", page: PageParams
     scope = f"disputes:{state}"
     after = decode_cursor(page.cursor, scope=scope)
     rows = conn.execute(
-        """SELECT d.id, d.booking_id, p.name AS property, d.kind, d.description, d.status, d.resolution,
-                  d.created_at, d.resolved_at, b.tenant_name, b.status::text AS booking_status
-           FROM disputes d JOIN bookings b ON b.id = d.booking_id JOIN properties p ON p.id = b.property_id
+        _ADMIN_DISPUTE + """
            WHERE d.status = %(st)s AND (%(a)s::timestamptz IS NULL OR (d.created_at, d.id) > (%(a)s, %(i)s::uuid))
            ORDER BY d.created_at, d.id LIMIT %(n)s""", _keyset(after) | {"st": state, "n": page.limit + 1}).fetchall()
     audit(conn, user.id, "admin.disputes.list", "dispute", None, {"state": state})
@@ -363,13 +366,15 @@ def resolve_dispute(dispute_id: UUID, body: ResolutionIn, user: CurrentUser = De
     if row is None:
         raise ApiError(404, "dispute_not_found")
     out = conn.execute(
-        """SELECT d.id, d.booking_id, p.name AS property, d.kind, d.description, d.status, d.resolution,
-                  d.created_at, d.resolved_at, b.tenant_name, b.status::text AS booking_status
-           FROM disputes d JOIN bookings b ON b.id = d.booking_id JOIN properties p ON p.id = b.property_id
-           WHERE d.id = %s""", (dispute_id,)).fetchone()
-    rq._send(conn, row["raised_by"], "dispute.resolved", {"property": out["property"],
-                                                          "resolution": body.resolution.strip()[:300]},
-             dedupe=f"dispute:{dispute_id}:resolved")
+        _ADMIN_DISPUTE + " WHERE d.id = %s", (dispute_id,)).fetchone()
+    resolution = body.resolution.strip()[:300]
+    if out["kind"] == "upi_payment":  # names the PY-; the app shows these answers from UPI PR 4
+        rq._send(conn, row["raised_by"], "upi.problem_resolved",
+                 {"property": out["property"], "ref": out["payment_ref"], "resolution": resolution},
+                 dedupe=f"dispute:{dispute_id}:resolved")
+    else:
+        rq._send(conn, row["raised_by"], "dispute.resolved", {"property": out["property"], "resolution": resolution},
+                 dedupe=f"dispute:{dispute_id}:resolved")
     audit(conn, user.id, "dispute.resolve", "dispute", str(dispute_id))
     return out
 

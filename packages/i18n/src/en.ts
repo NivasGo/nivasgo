@@ -1898,6 +1898,7 @@ export const en = {
   "dispute.kind.listing_mismatch": "Place not as listed",
   "dispute.kind.conduct": "Behaviour of the owner or staff",
   "dispute.kind.other": "Something else",
+  "dispute.kind.upi_payment": "A payment by UPI",
   "error.feature_paused": "This is paused for a short while. Please try again later.",
   "error.document_wrong_state": "This document was already verified or rejected.",
   "error.listing_suspended":
@@ -3352,6 +3353,9 @@ export const en = {
     "A newer payment for this was already made or is waiting; answer that one instead.",
   "error.upi_id_changed":
     "The owner's UPI ID changed. Tap Pay by UPI again to pay the current one.",
+  "error.booking_still_confirmed":
+    "This payment confirmed a booking that still stands. Cancel the booking first, then record the refund.",
+  "error.deposit_not_requested": "Your owner hasn't asked for a deposit payment yet.",
 } as const;
 
 export type MessageKey = keyof typeof en;

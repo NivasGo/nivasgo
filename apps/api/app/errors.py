@@ -166,6 +166,9 @@ ERROR_CODES: dict[str, str] = {
     "payment_wrong_state": "This payment has already been answered.",
     "upi_payment_superseded": "A newer payment for this was already made or is waiting; answer that one instead.",
     "upi_id_changed": "The owner's UPI ID changed. Tap Pay by UPI again to pay the current one.",
+    "booking_still_confirmed": ("This payment confirmed a booking that still stands. Cancel the booking first, "
+                                "then record the refund."),
+    "deposit_not_requested": "Your owner hasn't asked for a deposit payment yet.",
     "file_not_found": "File not found.",
     # notifications
     "template_missing": "No active template is registered for this event, channel and language.",

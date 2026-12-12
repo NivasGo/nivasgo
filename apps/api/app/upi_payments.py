@@ -161,3 +161,67 @@ def mark_not_received(conn: psycopg.Connection, order: dict, actor_id: UUID, rea
                     {"property": prop["name"], "amount": rupees(order["amount_paise"]), "ref": order["ref"],
                      "reason": reason, "link": link}, dedupe=f"upi-not-received:{order['id']}")
     return order
+
+
+# --- after the fact (UPI direct PR 3b) --------------------------------------------------------------------------
+
+def late_booking_order(conn: psycopg.Connection, order: dict) -> dict:
+    """The booking a late, confirmed Pay by UPI booking amount belongs to (expired, never confirmed by a payment)."""
+    if order["purpose"] != "booking_amount" or order["status"] != "paid":
+        raise ApiError(409, "payment_wrong_state")
+    booking = conn.execute("SELECT * FROM bookings WHERE id = %s FOR UPDATE", (order["booking_id"],)).fetchone()
+    if booking["paid_reference"] == pay.payment_proof(order):
+        raise ApiError(409, "payment_wrong_state")  # this payment already confirmed the booking: not late
+    return booking
+
+
+def confirm_late(conn: psycopg.Connection, order: dict, actor_id: UUID) -> dict:
+    """Accept again: the late booking amount confirms the booking if its bed is still available."""
+    return rq.confirm_late_booking(conn, actor_id, late_booking_order(conn, order), pay.payment_proof(order))
+
+
+def record_refund(conn: psycopg.Connection, order: dict, actor_id: UUID, upi_ref: str | None, reason: str) -> dict:
+    """The owner paid a Pay by UPI payment back from their own UPI app and records it (the full amount; a deposit
+    returned at move-out goes through the move-out settlement instead). Rent and deposit payments get a ledger
+    reversal; a booking amount may be refunded only when it didn't confirm a booking that still stands. The payer is
+    told. NivasGo moves no money."""
+    if order["status"] != "paid":
+        raise ApiError(409, "payment_not_refundable")
+    if order["purpose"] == "booking_amount":
+        booking = conn.execute("SELECT * FROM bookings WHERE id = %s FOR UPDATE", (order["booking_id"],)).fetchone()
+        if booking["paid_reference"] == pay.payment_proof(order) and booking["status"] in ("confirmed", "moved_in"):
+            raise ApiError(409, "booking_still_confirmed")  # cancel the booking first; then record the refund
+    if order["purpose"] == "deposit" and conn.execute(
+            """SELECT 1 FROM stays s WHERE s.id = %(s)s AND (s.move_out_date IS NOT NULL OR EXISTS (
+                   SELECT 1 FROM ledger_entries le WHERE le.stay_id = s.id
+                     AND le.entry_type IN ('deposit_refund', 'deposit_deduction')))""",
+            {"s": order["stay_id"]}).fetchone():
+        raise ApiError(409, "payment_not_refundable", "the deposit is settled at move-out")
+    refund = conn.execute(
+        """INSERT INTO refunds (payment_order_id, amount_paise, reason, status, created_by, payment_method, upi_ref)
+           VALUES (%s, %s, %s, 'processed', %s, 'upi_direct', %s) RETURNING *""",
+        (order["id"], order["amount_paise"], reason, actor_id, upi_ref)).fetchone()
+    conn.execute("UPDATE payment_orders SET status = 'refunded' WHERE id = %s", (order["id"],))
+    # Rent and deposit always have a ledger row; a booking amount has one once the resident moved in.
+    pay.reverse_ledger_payment(conn, order, reason, actor_id)
+    prop = conn.execute("SELECT name FROM properties WHERE id = %s", (order["property_id"],)).fetchone()
+    rq.send_to_user(conn, order["payer_user_id"], "payment.refund",
+                    {"amount": rupees(order["amount_paise"]), "property": prop["name"], "reason": reason},
+                    dedupe=f"upi-refund:{refund['id']}")
+    return refund
+
+
+def report_problem(conn: psycopg.Connection, order: dict, user_id: UUID, description: str,
+                   upi_ref: str | None) -> dict:
+    """The payer reports a problem with their Pay by UPI payment (e.g. paid but marked Not received). Support
+    mediates and records an outcome; NivasGo can't see UPI transfers and never moves money. One open report per
+    payment."""
+    if order["tenant_says_paid_at"] is None:
+        raise ApiError(409, "payment_wrong_state")  # say I've paid first
+    row = conn.execute(
+        """INSERT INTO disputes (booking_id, payment_order_id, raised_by, kind, description, upi_ref)
+           VALUES (%s, %s, %s, 'upi_payment', %s, %s) ON CONFLICT DO NOTHING RETURNING id""",
+        (order["booking_id"], order["id"], user_id, description, upi_ref or order["tenant_upi_ref"])).fetchone()
+    if row is None:
+        raise ApiError(409, "dispute_exists")
+    return row

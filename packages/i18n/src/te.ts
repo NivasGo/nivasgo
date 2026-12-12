@@ -1822,6 +1822,7 @@ export const te: Record<MessageKey, string> = {
   "dispute.kind.listing_mismatch": "జాబితాలో చెప్పినట్లు వసతి లేదు",
   "dispute.kind.conduct": "యజమాని లేదా సిబ్బంది ప్రవర్తన",
   "dispute.kind.other": "ఇంకేదైనా",
+  "dispute.kind.upi_payment": "UPI ద్వారా చేసిన చెల్లింపు",
   "error.feature_paused": "ఇది కొద్దిసేపు ఆగింది. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి.",
   "error.document_wrong_state": "ఈ పత్రాన్ని ఇప్పటికే ధృవీకరించారు లేదా తిరస్కరించారు.",
   "error.listing_suspended": "NivasGo ఈ జాబితాను నిలిపివేసింది. కారణం చూడండి; తిరిగి అనుమతికి సహాయాన్ని సంప్రదించండి.",
@@ -3213,6 +3214,9 @@ export const te: Record<MessageKey, string> = {
   "error.payment_wrong_state": "ఈ చెల్లింపుకు ఇప్పటికే జవాబు ఇచ్చారు.",
   "error.upi_payment_superseded": "దీనికి కొత్త చెల్లింపు ఇప్పటికే జరిగింది లేదా వేచి ఉంది; దానికే జవాబు ఇవ్వండి.",
   "error.upi_id_changed": "యజమాని UPI ID మారింది. ప్రస్తుత UPI IDకి చెల్లించడానికి మళ్లీ 'UPI ద్వారా చెల్లించండి' నొక్కండి.",
+  "error.booking_still_confirmed":
+    "ఈ చెల్లింపు ఇంకా కొనసాగుతున్న బుకింగ్‌ను నిర్ధారించింది. ముందుగా బుకింగ్‌ను రద్దు చేసి, తర్వాత వాపసును నమోదు చేయండి.",
+  "error.deposit_not_requested": "మీ యజమాని ఇంకా డిపాజిట్ చెల్లింపు అడగలేదు.",
 };
 
 /** Telugu strings taken verbatim from a reviewed source (docs/design/README.md wording table). */

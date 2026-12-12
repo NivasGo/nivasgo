@@ -84,11 +84,13 @@ fee (0019, off) is unchanged.
   because UPI apps are stricter with payment links to personal IDs. The QR code and Copy UPI ID work either way.
 - **Retention** (Srini, 2026-12-11). A UPI ID row is kept for 8 years after it stopped being used (replaced or
   refused, and the last payment sent to it). That is the longest record period for payment records: Income Tax
-  Act s.44AA / Rule 6F, and CGST Act s.36. After that, the retention job removes the UPI name through the one
-  database path that allows it (`remove_expired_upi_names()`, migration 068). The name becomes "Removed" and
-  one audit row lists the rows. The UPI ID itself stays with the payment records it explains. A data erasure
-  request before then keeps the row as a payment record (docs/runbooks/admin-console.md). Go-live check: confirm
-  the 8 years with the CA.
+  Act s.44AA / Rule 6F, and CGST Act s.36. **The 8-year period awaits confirmation by the CA** (go-live check);
+  it is one interval in `upi_id_retention_ended()` (migration 068). After that, the retention job removes the UPI
+  name and masks the UPI ID in one step, through the one database path that allows it
+  (`remove_expired_upi_names()`, migrations 068 and 069). The name becomes "Removed". The UPI ID becomes
+  "******" + the last 4 characters before the @ + "@handle", for example `******5678@ybl` (Srini, 2026-12-12).
+  One audit row lists the rows; any other change is refused. A data erasure request before then keeps the row
+  as a payment record (docs/runbooks/admin-console.md).
 
 **4a. New-owner guard for booking amounts by UPI** (Srini, 2026-12-11). A booking amount comes from a stranger
 before move-in, so by UPI it goes straight to the owner only once the operator has a track record: 3 completed

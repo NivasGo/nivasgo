@@ -7,9 +7,10 @@
    keeping the register longer: check before lowering it. Stays and the ledger keep their rows; they
    reference the resident id, not personal data.
 3. Uploads never completed within a day: object removed, status 'expired'.
-4. Owners' UPI names (operator_upi_ids.upi_name): removed 8 years after the UPI ID stopped being used (replaced or
-   refused, and the last payment sent to it), through the one database path that allows it,
-   remove_expired_upi_names() (migration 068, ADR 0034). The UPI ID stays with the payment records it explains.
+4. Owners' UPI names and UPI IDs (operator_upi_ids): 8 years after the UPI ID stopped being used (replaced or
+   refused, and the last payment sent to it; period awaiting CA confirmation), the name becomes "Removed" and the
+   UPI ID is masked to "******" + last 4 before the @ + "@handle", through the one database path that allows it,
+   remove_expired_upi_names() (migrations 068, 069; ADR 0034).
 
 Every deletion/anonymisation is written to audit_log (actor NULL = system).
 """

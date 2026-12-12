@@ -213,6 +213,155 @@ def mark_upi_not_received(body: NotReceivedIn, user: CurrentUser = Depends(requi
     return {"id": order["id"], "ref": order["ref"], "status": "failed", "late": False}
 
 
+# --- after the fact: late booking amounts, refunds, problems, deposits (UPI direct PR 3b) ------------------------
+
+class LatePayment(BaseModel):
+    id: UUID
+    ref: str
+    amount_paise: int
+    property_name: str
+    payer_first_name: str
+    booking_ref: str
+    booking_status: str = Field(description="expired, cancelled, declined, ... (the booking this payment doesn't hold)")
+    bed_available: bool = Field(description="Accept again can work: the booking ended unpaid after it was accepted "
+                                            "and its bed is available now. False: record the refund you made")
+    paid_at: datetime
+
+
+class LatePaymentsPage(Page[LatePayment]):
+    pass
+
+
+# Booking amounts by UPI the owner confirmed that hold no booking: the hold had ended (late), or the booking this
+# payment confirmed was cancelled afterwards. Each is accepted again or refunded (status becomes 'refunded').
+_LATE = """SELECT o.id, o.ref, o.amount_paise, p.name AS property_name, o.paid_at, b.ref AS booking_ref,
+                  b.status::text AS booking_status, split_part(coalesce(u.name, ''), ' ', 1) AS payer_first_name,
+                  (b.status = 'expired' AND b.paid_reference IS NULL AND b.accepted_at IS NOT NULL
+                   AND EXISTS (SELECT 1 FROM beds bd WHERE bd.id = b.bed_id AND bd.active)
+                   AND NOT EXISTS (SELECT 1 FROM bed_holds h WHERE h.bed_id = b.bed_id AND h.released_at IS NULL)
+                   AND NOT EXISTS (SELECT 1 FROM stays s WHERE s.bed_id = b.bed_id AND s.move_out_date IS NULL))
+                      AS bed_available
+           FROM payment_orders o JOIN bookings b ON b.id = o.booking_id JOIN properties p ON p.id = o.property_id
+           LEFT JOIN users u ON u.id = o.payer_user_id
+           WHERE o.operator_id = %(op)s AND o.payment_method = 'upi_direct' AND o.purpose = 'booking_amount'
+             AND o.status = 'paid'
+             AND NOT (b.paid_reference IS NOT DISTINCT FROM o.ref
+                      AND b.status IN ('confirmed', 'moved_in', 'moved_out'))
+             AND (%(a)s::timestamptz IS NULL OR (o.paid_at, o.id) > (%(a)s, %(i)s::uuid))
+           ORDER BY o.paid_at, o.id LIMIT %(n)s"""
+
+
+@router.get("/upi-payments/late", response_model=LatePaymentsPage)
+def late_upi_payments(page: PageParams = Depends(page_params),
+                      user: CurrentUser = Depends(require("payments.receive")),
+                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Booking amounts you confirmed by UPI that hold no booking (the bed hold had ended, or the booking was cancelled
+    afterwards): Accept again (when bed_available) or record the refund you made. Owners and wardens; operator-wide."""
+    after = decode_cursor(page.cursor, scope="upi_late")
+    rows = conn.execute(_LATE, {"op": active_operator(user), "a": after[0] if after else None,
+                                "i": after[1] if after else None, "n": page.limit + 1}).fetchall()
+    for r in rows:
+        r["payer_first_name"] = r["payer_first_name"] or "-"
+    return make_page(rows, page.limit, scope="upi_late", key=lambda r: [r["paid_at"].isoformat(), str(r["id"])])
+
+
+class LateConfirmed(BaseModel):
+    payment_id: UUID
+    booking_ref: str
+    booking_status: Literal["confirmed"]
+
+
+@router.post("/upi-payments/late/confirm-booking", response_model=LateConfirmed)
+def confirm_late_upi_booking(body: PaymentIdIn, user: CurrentUser = Depends(require("payments.receive")),
+                             conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Accept again: a booking amount that arrived after the hold ended confirms the booking, if its bed is still
+    available (409 bed_not_available: record the refund instead). Audit-logged."""
+    order = _operator_order(conn, user, body.payment_id)
+    b = upi.confirm_late(conn, order, user.id)
+    audit(conn, user.id, "upi_payment.late_confirmed", "payment_order", str(order["id"]),
+          {"ref": order["ref"], "booking_ref": b["ref"]})
+    return {"payment_id": order["id"], "booking_ref": b["ref"], "booking_status": "confirmed"}
+
+
+class UpiRefundIn(BaseModel):
+    payment_id: UUID
+    upi_ref: str | None = Field(None, pattern=r"^[0-9]{12}$", description="The refund's UPI reference, if you have it")
+    reason: str = Field(min_length=5, max_length=300, description="Told to the tenant")
+
+    @field_validator("reason")
+    @classmethod
+    def _trimmed(cls, v: str) -> str:
+        v = v.strip()
+        if len(v) < 5:
+            raise ValueError("at least 5 characters")
+        return v
+
+
+class UpiRefund(BaseModel):
+    id: UUID
+    ref: str = Field(description="RF- reference")
+    amount_paise: int
+    status: Literal["processed"]
+
+
+@router.post("/upi-payments/record-refund", status_code=201, response_model=UpiRefund)
+def record_upi_refund(body: UpiRefundIn, user: CurrentUser = Depends(require("ledger.reverse")),
+                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Refunded by UPI: you paid this payment back from your own UPI app (the full amount). Rent or deposit gets a
+    ledger reversal; the tenant is told. Owners only; audit-logged. NivasGo moves no money."""
+    order = _operator_order(conn, user, body.payment_id)
+    refund = upi.record_refund(conn, order, user.id, body.upi_ref, body.reason)
+    audit(conn, user.id, "upi_payment.refund_recorded", "payment_order", str(order["id"]),
+          {"ref": order["ref"], "refund_ref": refund["ref"], "amount_paise": refund["amount_paise"],
+           "reason": body.reason})
+    return refund
+
+
+class ProblemIn(BaseModel):
+    payment_id: UUID
+    description: str = Field(min_length=20, max_length=1000)
+    upi_ref: str | None = Field(None, pattern=r"^[0-9]{12}$", description="Your payment's 12-digit UPI reference")
+
+
+class ProblemReported(BaseModel):
+    dispute_id: UUID
+    payment_ref: str
+
+
+@router.post("/upi-payments/report-problem", status_code=201, response_model=ProblemReported)
+def report_upi_problem(body: ProblemIn, user: CurrentUser = Depends(require("disputes.report")),
+                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Report a problem with your Pay by UPI payment (for example: you paid, but it was marked Not received). NivasGo
+    support looks into it with the owner and records the outcome; one open report per payment."""
+    order = upi.payer_order(conn, user.id, body.payment_id)
+    row = upi.report_problem(conn, order, user.id, body.description.strip(), body.upi_ref)
+    audit(conn, user.id, "dispute.open", "dispute", str(row["id"]), {"kind": "upi_payment", "ref": order["ref"]})
+    return {"dispute_id": row["id"], "payment_ref": order["ref"]}
+
+
+@router.post("/me/deposit/pay-by-upi", response_model=UpiPayment)
+def pay_deposit_by_upi(body: RentIn, user: CurrentUser = Depends(require_authenticated),
+                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Pay the deposit your owner asked for (their deposit payment link for your current stay) by UPI to the owner.
+    404 deposit_not_requested when there is no open deposit request."""
+    stays = conn.execute(
+        """SELECT s.id, s.ref, rm.property_id, l.amount_paise
+           FROM stays s JOIN residents res ON res.id = s.resident_id JOIN beds b ON b.id = s.bed_id
+           JOIN rooms rm ON rm.id = b.room_id
+           JOIN LATERAL (SELECT amount_paise FROM payment_links WHERE stay_id = s.id AND purpose = 'deposit'
+                         AND status = 'active' AND expires_at > now() ORDER BY created_at DESC LIMIT 1) l ON true
+           WHERE res.phone = %s AND res.anonymized_at IS NULL AND s.move_out_date IS NULL
+             AND (%s::text IS NULL OR s.ref = %s)""", (user.phone, body.stay_ref, body.stay_ref)).fetchall()
+    if not stays:
+        raise ApiError(404, "deposit_not_requested")
+    if len(stays) > 1:
+        raise ApiError(422, "validation_failed", "stay_ref: you live at more than one property; say which")
+    s = stays[0]
+    order = upi.open_order(conn, purpose="deposit", property_id=s["property_id"], amount_paise=int(s["amount_paise"]),
+                           expires_at=upi.rent_expiry(), payer_user_id=user.id, stay_id=s["id"])
+    return upi.view(conn, order)
+
+
 # --- admin: booking amounts by UPI for a new owner -------------------------------------------------------
 
 class TrackRecord(BaseModel):
