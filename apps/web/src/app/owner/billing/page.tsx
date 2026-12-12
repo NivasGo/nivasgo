@@ -1,6 +1,7 @@
 import { getMyPlan, type PlanOption } from "@nivasgo/api-client";
 import {
   errorMessage,
+  formatFullDate,
   formatPaise,
   planFeatureText,
   planLimitLines,
@@ -30,17 +31,6 @@ function money(paise: number): string {
     currency: "INR",
     minimumFractionDigits: 2,
   }).format(paise / 100);
-}
-
-/** "2 Dec 2026" for an ISO date, as an IST calendar day. */
-function day(iso: string | null | undefined): string {
-  if (!iso) return "—";
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "Asia/Kolkata",
-  }).format(new Date(`${iso.slice(0, 10)}T12:00:00+05:30`));
 }
 
 const DONE = ["now", "next_bill", "cancelled_change", "same", "paid", "autopay"] as const;
@@ -95,7 +85,7 @@ export default async function BillingPage({
           {plan.status === "grace" && (
             <Alert tone="warn">
               {t(locale, "billing.grace", {
-                date: day(plan.grace_until),
+                date: formatFullDate(locale, plan.grace_until),
                 plan: nameOf(plan.plan_key),
                 fallback: nameOf("free"),
               })}
@@ -106,7 +96,7 @@ export default async function BillingPage({
             <Alert tone="info">
               {t(locale, "billing.increase", {
                 amount: money(plan.increase.price_paise ?? 0),
-                date: day(plan.increase.from),
+                date: formatFullDate(locale, plan.increase.from),
               })}
             </Alert>
           )}
@@ -120,12 +110,16 @@ export default async function BillingPage({
             </p>
             <p className="type-h3 tabular-nums">{priceText(plan.price_paise, plan.cycle)}</p>
             {plan.free_until && (
-              <p>{t(locale, "billing.noChargeUntil", { date: day(plan.free_until) })}</p>
+              <p>
+                {t(locale, "billing.noChargeUntil", {
+                  date: formatFullDate(locale, plan.free_until),
+                })}
+              </p>
             )}
             {plan.next_bill ? (
               <p className="tabular-nums">
                 {t(locale, "billing.nextBill", {
-                  date: day(plan.next_bill.on),
+                  date: formatFullDate(locale, plan.next_bill.on),
                   amount: money(plan.next_bill.total_paise),
                 })}
               </p>
@@ -134,7 +128,7 @@ export default async function BillingPage({
             )}
             {plan.period_end && plan.plan_key !== "free" && (
               <p className="text-small text-ink-muted">
-                {t(locale, "billing.periodEnds", { date: day(plan.period_end) })}
+                {t(locale, "billing.periodEnds", { date: formatFullDate(locale, plan.period_end) })}
               </p>
             )}
             {plan.pending_plan_key && (
@@ -143,7 +137,7 @@ export default async function BillingPage({
                   {t(locale, "billing.pending", {
                     plan: nameOf(plan.pending_plan_key),
                     cycle: cycleText(plan.pending_cycle ?? plan.cycle),
-                    date: day(plan.period_end),
+                    date: formatFullDate(locale, plan.period_end),
                   })}
                 </p>
                 <form action={choosePlanAction.bind(null, operatorId)}>
@@ -217,7 +211,7 @@ export default async function BillingPage({
                                 {o.free_until && (
                                   <span className="text-small">
                                     {t(locale, "billing.noChargeUntil", {
-                                      date: day(o.free_until),
+                                      date: formatFullDate(locale, o.free_until),
                                     })}
                                   </span>
                                 )}
@@ -337,14 +331,14 @@ export default async function BillingPage({
                       </p>
                       <p className="text-small tabular-nums">
                         {t(locale, "billing.invoiceLine", {
-                          period: `${day(inv.period_start)} – ${day(inv.period_end)}`,
+                          period: `${formatFullDate(locale, inv.period_start)} – ${formatFullDate(locale, inv.period_end)}`,
                           plan: `${nameOf(inv.plan_key)} (${cycleText(inv.cycle)})`,
                           amount: money(inv.total_paise),
                         })}
                       </p>
                       {inv.status === "due" && (
                         <p className="text-small text-warn-text">
-                          {t(locale, "billing.dueOn", { date: day(inv.due_on) })}
+                          {t(locale, "billing.dueOn", { date: formatFullDate(locale, inv.due_on) })}
                         </p>
                       )}
                       {inv.status === "void" && (

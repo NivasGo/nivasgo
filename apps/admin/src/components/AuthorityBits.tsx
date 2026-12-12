@@ -9,12 +9,12 @@ export function RequestStatus({ locale, r }: { locale: Locale; r: AuthorityReque
       ? [t(locale, "authp.status.waiting", { n: r.approvals }), "bg-warn-bg text-warn-text"]
       : r.access_open
         ? [
-            t(locale, "authp.status.open", { until: when(r.access_expires_at) }),
+            t(locale, "authp.status.open", { until: when(locale, r.access_expires_at) }),
             "bg-surface-subtle text-ink-hover",
           ]
         : [
             t(locale, `authp.status.${r.status === "approved" ? "expired" : r.status}`, {
-              when: when(r.closed_at ?? r.access_expires_at),
+              when: when(locale, r.closed_at ?? r.access_expires_at),
             }),
             "bg-surface-subtle text-ink-muted",
           ];

@@ -16723,14 +16723,6 @@ export type VisitSlotsResponse = VisitSlotsResponses[keyof VisitSlotsResponses];
 
 export type RequestVisitData = {
     body: VisitIn;
-    headers?: {
-        /**
-         * X-Operator-Id
-         *
-         * Active operator, when the user works for more than one
-         */
-        'x-operator-id'?: string | null;
-    };
     path?: never;
     query?: never;
     url: '/v1/visits';
@@ -16780,14 +16772,6 @@ export type RequestVisitResponse = RequestVisitResponses[keyof RequestVisitRespo
 
 export type CancelVisitData = {
     body: Reason;
-    headers?: {
-        /**
-         * X-Operator-Id
-         *
-         * Active operator, when the user works for more than one
-         */
-        'x-operator-id'?: string | null;
-    };
     path: {
         /**
          * Visit Id
@@ -16842,14 +16826,6 @@ export type CancelVisitResponse = CancelVisitResponses[keyof CancelVisitResponse
 
 export type AcceptVisitTimeData = {
     body?: never;
-    headers?: {
-        /**
-         * X-Operator-Id
-         *
-         * Active operator, when the user works for more than one
-         */
-        'x-operator-id'?: string | null;
-    };
     path: {
         /**
          * Visit Id
@@ -16904,14 +16880,6 @@ export type AcceptVisitTimeResponse = AcceptVisitTimeResponses[keyof AcceptVisit
 
 export type RescheduleVisitData = {
     body: SlotBody;
-    headers?: {
-        /**
-         * X-Operator-Id
-         *
-         * Active operator, when the user works for more than one
-         */
-        'x-operator-id'?: string | null;
-    };
     path: {
         /**
          * Visit Id

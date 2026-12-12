@@ -1,5 +1,5 @@
 import type { PricingRule } from "@nivasgo/api-client";
-import { formatPaise, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { formatFullDate, formatPaise, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { Tabs } from "@/components/ui";
 
 /** Owner pricing (docs/adr/0031): one tab bar across Plans, Size categories, Rules and Price check. */
@@ -29,15 +29,9 @@ export function money(paise: number): string {
   }).format(paise / 100);
 }
 
-/** "2 Dec 2026" for an ISO date (YYYY-MM-DD), read as an IST calendar day. */
-export function day(iso: string | null | undefined): string {
-  if (!iso) return "—";
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "Asia/Kolkata",
-  }).format(new Date(`${iso.slice(0, 10)}T12:00:00+05:30`));
+/** "2 Dec 2026" (Telugu: "2 డిసెం 2026") for an ISO date, read as an IST calendar day. */
+export function day(locale: Locale, iso: string | null | undefined): string {
+  return formatFullDate(locale, iso);
 }
 
 export const BANDS = ["small", "medium", "large"] as const;
@@ -81,11 +75,11 @@ export function ruleLines(
   ];
   const when =
     r.starts_on && r.ends_on
-      ? t(locale, "admin.pr.dates", { from: day(r.starts_on), to: day(r.ends_on) })
+      ? t(locale, "admin.pr.dates", { from: day(locale, r.starts_on), to: day(locale, r.ends_on) })
       : r.starts_on
-        ? t(locale, "admin.pr.fromDate", { from: day(r.starts_on) })
+        ? t(locale, "admin.pr.fromDate", { from: day(locale, r.starts_on) })
         : r.ends_on
-          ? t(locale, "admin.pr.untilDate", { to: day(r.ends_on) })
+          ? t(locale, "admin.pr.untilDate", { to: day(locale, r.ends_on) })
           : null;
   const limits = [
     when,

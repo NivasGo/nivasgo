@@ -152,6 +152,7 @@ ERROR_CODES: dict[str, str] = {
     "photo_crop_invalid": "The crop must be a 4:3 window inside the photo.",
     "photo_limit_reached": "This listing already has 20 photos, the most it can have. Remove one to add another.",
     "own_property_booking": "You can't book at your own property.",
+    "own_property_visit": "You can't schedule a visit at your own property.",
     "file_not_found": "File not found.",
     # notifications
     "template_missing": "No active template is registered for this event, channel and language.",

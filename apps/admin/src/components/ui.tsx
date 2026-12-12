@@ -1,4 +1,4 @@
-import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { formatDateTime, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -116,17 +116,9 @@ export function Pager({ locale, href }: { locale: Locale; href: string | null })
   ) : null;
 }
 
-/** "Wed, 2 Dec, 6:00 PM" in IST. */
-export function when(iso: string | null | undefined): string {
-  if (!iso) return "—";
-  return new Intl.DateTimeFormat("en-IN", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: "Asia/Kolkata",
-  }).format(new Date(iso));
+/** "Wed, 2 Dec, 6:00 PM" in IST, with the day and month in the screen language. */
+export function when(locale: Locale, iso: string | null | undefined): string {
+  return formatDateTime(locale, iso);
 }
 
 /** Adds query params to a path (skipping empty values). */

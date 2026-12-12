@@ -8938,43 +8938,17 @@
           "bookings"
         ],
         "summary": "Request Visit",
-        "description": "Schedule visit. At most 5 open requests per person; one open visit per PG.",
+        "description": "Schedule visit. At most 5 open requests per person; one open visit per PG. Any signed-in account may ask,\nthe same rule as request to book (Srini, 2026-12-11), except at its own property: 403 own_property_visit.",
         "operationId": "request_visit",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "x-operator-id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Active operator, when the user works for more than one",
-              "title": "X-Operator-Id"
-            },
-            "description": "Active operator, when the user works for more than one"
-          }
-        ],
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/VisitIn"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "201": {
@@ -9057,7 +9031,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/v1/visits/{visit_id}/cancel": {
@@ -9082,25 +9061,6 @@
               "format": "uuid",
               "title": "Visit Id"
             }
-          },
-          {
-            "name": "x-operator-id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Active operator, when the user works for more than one",
-              "title": "X-Operator-Id"
-            },
-            "description": "Active operator, when the user works for more than one"
           }
         ],
         "requestBody": {
@@ -9220,25 +9180,6 @@
               "format": "uuid",
               "title": "Visit Id"
             }
-          },
-          {
-            "name": "x-operator-id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Active operator, when the user works for more than one",
-              "title": "X-Operator-Id"
-            },
-            "description": "Active operator, when the user works for more than one"
           }
         ],
         "responses": {
@@ -9348,25 +9289,6 @@
               "format": "uuid",
               "title": "Visit Id"
             }
-          },
-          {
-            "name": "x-operator-id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Active operator, when the user works for more than one",
-              "title": "X-Operator-Id"
-            },
-            "description": "Active operator, when the user works for more than one"
           }
         ],
         "requestBody": {

@@ -48,9 +48,8 @@ STAFF_MANAGE = "staff.manage"                # staff members, their salary and a
 COMPLAINTS_MANAGE = "complaints.manage"      # complaints: owners/wardens all; staff only those assigned (0032 §4)
 
 # Self scope: the tenant's own records.
-VISITS_REQUEST = "visits.request"
-# Request to book needs no permission: any signed-in account, never at its own property (Srini, 2026-12-11;
-# app/requests.py works_at).
+# Schedule visit and request to book need no permission: any signed-in account, never at its own property
+# (Srini, 2026-12-11; app/requests.py works_at).
 REVIEWS_WRITE = "reviews.write"
 DISPUTES_REPORT = "disputes.report"
 MY_DATA_REQUEST = "my_data.request"
@@ -111,7 +110,7 @@ _FINANCE_AND_ADMIN = {PLATFORM_OVERVIEW, BOOKINGS_SUPPORT, FINANCE_READ, FINANCE
 _MODERATION_AND_ADMIN = {PLATFORM_OVERVIEW, PHOTOS_MODERATE, REVIEWS_MODERATE, LISTINGS_MODERATE, FILES_REVIEW}
 
 ROLES: dict[str, Role] = {
-    "tenant": Role(SELF, frozenset({VISITS_REQUEST, REVIEWS_WRITE, DISPUTES_REPORT,
+    "tenant": Role(SELF, frozenset({REVIEWS_WRITE, DISPUTES_REPORT,
                                     MY_DATA_REQUEST, WAITLIST_JOIN, SAVED_PLACES_MANAGE,
                                     COMPLAINTS_RAISE})),
     "owner": Role(OPERATOR, frozenset(_OPS | {PROPERTIES_CREATE, ROOMS_CREATE, LISTINGS_PUBLISH, LEDGER_REVERSE,

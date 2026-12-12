@@ -11,7 +11,8 @@ APP_DIR = pathlib.Path(__file__).resolve().parent.parent / "app"
 
 # Changing who can do what is a reviewed change: update this table in the same PR, with the reason.
 EXPECTED = {
-    "tenant": {"visits.request", "reviews.write", "disputes.report", "my_data.request",
+    # visits.request removed (Srini, 2026-12-11): schedule visit is open to any signed-in account, as booking is.
+    "tenant": {"reviews.write", "disputes.report", "my_data.request",
                "waitlist.join", "saved_places.manage", "complaints.raise"},
     "owner": {"properties.create", "properties.read", "properties.manage", "rooms.create", "listings.publish",
               "residents.read", "residents.manage", "ledger.read", "ledger.write", "ledger.reverse",

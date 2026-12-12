@@ -38,7 +38,7 @@ export default async function FlagsPage({
               </p>
               <p>{f.description}</p>
               <p className="text-small text-ink-muted">
-                {t(locale, "admin.flags.changed", { when: when(f.updated_at) })}
+                {t(locale, "admin.flags.changed", { when: when(locale, f.updated_at) })}
               </p>
               {canChange && (
                 <ReasonForm

@@ -64,7 +64,7 @@ export default async function AuthorityQueuePage({
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
                 <dt className="text-ink-muted">{t(locale, "authp.officer")}</dt>
                 <dd>
-                  {r.requested_by} · {when(r.requested_at)}
+                  {r.requested_by} · {when(locale, r.requested_at)}
                 </dd>
                 <dt className="text-ink-muted">{t(locale, "authp.purpose")}</dt>
                 <dd>{t(locale, `authp.purpose.${r.purpose}`)}</dd>
@@ -119,7 +119,7 @@ export default async function AuthorityQueuePage({
                     : r.approvers
                         .map(
                           (a) =>
-                            `${a.approver} (${when(a.approved_at)})${a.note ? `: ${a.note}` : ""}`,
+                            `${a.approver} (${when(locale, a.approved_at)})${a.note ? `: ${a.note}` : ""}`,
                         )
                         .join(" · ")}
                 </dd>

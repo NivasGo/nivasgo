@@ -83,7 +83,7 @@ export default async function AuditPage({
               )}
             </p>
             <p className="text-ink-muted">
-              {when(e.at)} ·{" "}
+              {when(locale, e.at)} ·{" "}
               {e.actor_id ? (
                 <a href={withQuery("/audit", { actor: e.actor_id })}>{e.actor}</a>
               ) : (

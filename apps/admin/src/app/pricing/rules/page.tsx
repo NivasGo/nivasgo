@@ -90,16 +90,16 @@ export default async function PricingRulesPage({
                 {r.status === "active" && r.activated_at
                   ? t(locale, "admin.pr.activatedBy", {
                       name: r.activated_by_name ?? t(locale, "admin.pr.setup"),
-                      when: when(r.activated_at),
+                      when: when(locale, r.activated_at),
                     })
                   : r.status === "ended" && r.ended_at
                     ? t(locale, "admin.pr.endedBy", {
                         name: r.ended_by_name ?? t(locale, "admin.pr.setup"),
-                        when: when(r.ended_at),
+                        when: when(locale, r.ended_at),
                       })
                     : t(locale, "admin.pr.madeBy", {
                         name: r.created_by_name ?? t(locale, "admin.pr.setup"),
-                        when: when(r.created_at),
+                        when: when(locale, r.created_at),
                       })}
               </p>
             </Card>

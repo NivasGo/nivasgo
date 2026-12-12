@@ -4,7 +4,9 @@ import {
   en,
   errorMessage,
   formatDate,
+  formatDateTime,
   formatDayMonth,
+  formatFullDate,
   formatMonth,
   formatMonthName,
   formatPaise,
@@ -356,6 +358,8 @@ describe("written dates follow the screen language", () => {
       );
       expect(formatMonth("te", iso)).not.toMatch(ENGLISH_NAMES);
       expect(formatMonthName("te", iso)).not.toMatch(ENGLISH_NAMES);
+      expect(formatFullDate("te", iso)).not.toMatch(ENGLISH_NAMES);
+      expect(formatDateTime("te", `${iso}T12:30:00Z`)).not.toMatch(ENGLISH_NAMES);
     }
   });
 
@@ -364,6 +368,10 @@ describe("written dates follow the screen language", () => {
     expect(formatDayMonth("en", "2026-12-15", NOW)).toBe("15 Dec");
     expect(formatDayMonth("en", "2027-12-15", NOW)).toBe("15 Dec 2027");
     expect(formatMonth("en", "2026-11-01")).toBe("Nov 2026");
+    expect(formatFullDate("en", "2026-12-02")).toBe("2 Dec 2026");
+    expect(formatFullDate("en", null)).toBe("—");
+    expect(formatDateTime("en", "2026-12-02T12:30:00Z")).toBe("Wed, 2 Dec, 6:00 PM");
+    expect(formatDateTime("en", undefined)).toBe("—");
   });
 
   it("Telugu differs from English", () => {
