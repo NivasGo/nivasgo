@@ -76,10 +76,12 @@ test("booking amount: the tenant pays online and the booking is confirmed by the
 
   await tenant.reload({ waitUntil: "networkidle" });
   const detail = tenant.getByRole("region", { name: PG }).first();
-  const pay = detail.getByRole("button", { name: /^Pay ₹[\d,]+ booking amount$/ });
+  // Sri Sai Hostels takes both ways (seed): Pay opens the choice, and Pay online goes to the gateway.
+  const pay = detail.getByTestId("pay-booking");
   await expect(pay).toBeVisible();
   await shot(tenant, "booking-pay-phone");
   await pay.click();
+  await tenant.getByRole("button", { name: en("upay.online") }).click();
 
   // Simulated gateway page -> Pay -> back on NivasGo, confirmed by the signed webhook.
   await expect(tenant).toHaveURL(/\/pay\/simulated\/ng_[0-9a-f]{24}$/);
@@ -130,17 +132,13 @@ test("a failed payment takes nothing and can be tried again", async ({ browser }
   await expect(card.getByText(en("booking.accepted"))).toBeVisible();
 
   await tenant.reload({ waitUntil: "networkidle" });
-  await tenant
-    .getByRole("button", { name: /^Pay ₹[\d,]+ booking amount$/ })
-    .first()
-    .click();
+  await tenant.getByTestId("pay-booking").click();
+  await tenant.getByRole("button", { name: en("upay.online") }).click();
   await tenant.getByRole("button", { name: en("sim.fail") }).click();
   await expect(tenant.locator("main").getByRole("alert")).toContainText(en("payment.failed"));
   await expect(tenant.locator("main").getByRole("alert")).toContainText(en("payment.noMoneyTaken"));
   await tenant.getByRole("link", { name: en("payment.tryAgain") }).click();
-  await expect(
-    tenant.getByRole("button", { name: /^Pay ₹[\d,]+ booking amount$/ }).first(),
-  ).toBeVisible();
+  await expect(tenant.getByTestId("pay-booking")).toBeVisible();
 
   // Clean up: the tenant cancels (an accepted booking says "Cancel booking"), which releases the held bed.
   await tenant
@@ -151,7 +149,7 @@ test("a failed payment takes nothing and can be tried again", async ({ browser }
     .getByRole("dialog")
     .getByRole("button", { name: en("request.cancelBooking") })
     .click();
-  await expect(tenant.getByRole("button", { name: /^Pay ₹[\d,]+ booking amount$/ })).toHaveCount(0);
+  await expect(tenant.getByTestId("pay-booking")).toHaveCount(0);
 });
 
 test("rent: the owner sends a pay link, the resident pays without logging in, receipt and owner view", async ({
@@ -200,7 +198,7 @@ test("rent: the owner sends a pay link, the resident pays without logging in, re
   await expect(resident.getByRole("heading", { level: 1, name: en("pay.title") })).toBeVisible();
   await expect(resident.getByText(PG)).toBeVisible();
   await shot(resident, "pay-link-phone");
-  await resident.getByRole("button", { name: /^Pay ₹[\d,]+$/ }).click();
+  await resident.getByRole("button", { name: en("upay.online") }).click();
   await resident.getByRole("button", { name: en("sim.pay") }).click();
   await expect(resident.getByRole("status")).toContainText(en("payment.paidRent"));
 
