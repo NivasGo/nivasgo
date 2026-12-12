@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Payments to confirm (Srini, #192, design screens 4 and 5): Pay by UPI payments waiting for Received / Not
+ * Payments to confirm (Srini, PR 192, design screens 4 and 5): Pay by UPI payments waiting for Received / Not
  * received, bookings paid after the hold ended, and what was received in the last 90 days (Record a refund, owners
  * only). Owners and wardens; operator-wide. The UPI ID is never shown here.
  */
