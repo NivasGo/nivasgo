@@ -89,7 +89,11 @@ docs/adr/           Decision records. docs/runbooks/ how-tos. docs/design/ the U
 - Money is integer paise, end to end. No floats, no rupee decimals in storage or APIs.
 - The ledger is append-only; corrections are reversal entries. Never UPDATE/DELETE ledger rows.
 - Every payment webhook is signature-verified and idempotent (provider id unique).
-- NivasGo never holds tenant money in its own account; payments use the gateway's split settlement.
+- NivasGo never holds tenant money. Tenants pay the owner directly: **Pay by UPI** to the owner's verified UPI ID
+  (the owner confirms Received) or **Pay online** through the gateway's split settlement to the owner's linked
+  account. Which methods a payment offers comes from owner Payment settings and admin rules (ADR 0034). The owner
+  pays any gateway fee; tenants never pay a convenience fee. Both methods confirm through one function: one ledger
+  row, receipt and notify() per payment.
 
 **Privacy (DPDP Act)**
 
@@ -162,7 +166,7 @@ OpenAPI spec contains `check_in`, `check_out`, `free_beds` or `dues`; `packages/
 
 Status words: Bed — Available · Held for booking · Occupied · On notice · Repair.
 Visit — Requested · Confirmed · New time proposed · Completed · Declined · Expired.
-Booking — Requested · Accepted (bed held) · Confirmed (paid) · Moved in · Moved out · Declined · Expired.
+Booking — Requested · Accepted (waiting for payment) · Confirmed (paid, bed held) · Moved in · Moved out · Declined · Expired.
 Formats: ₹1,38,500 (Indian grouping; `formatPaise`) · "per bed / month" · "Wed, 2 Dec" · "6:00 PM" · IST.
 
 ## Commands (PowerShell, from the repo root)
