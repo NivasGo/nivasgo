@@ -1,0 +1,136 @@
+"use server";
+
+import {
+  addUpiId,
+  confirmLateUpiBooking,
+  endPropertyUpiId,
+  markUpiNotReceived,
+  markUpiReceived,
+  problemCode,
+  recordUpiRefund,
+  setBookingHoldHours,
+  setPaymentType,
+} from "@nivasgo/api-client";
+import { WEB_SESSION, currentUser, sessionClient } from "@nivasgo/web-session";
+import { revalidatePath } from "next/cache";
+
+/** The shape `useReauth` expects: ok, or a code (`reauth_required` opens "Confirm it's you" and retries). */
+export type UpiResult<T = undefined> = { ok: true; data?: T } | { ok: false; code: string };
+
+const op = (operatorId: string) => ({ "x-operator-id": operatorId });
+
+async function call<T = undefined>(
+  fn: (
+    client: Awaited<ReturnType<typeof sessionClient>>,
+  ) => Promise<{ data?: unknown; error?: unknown }>,
+  pick?: (data: never) => T,
+): Promise<UpiResult<T>> {
+  if (!(await currentUser(WEB_SESSION))) return { ok: false, code: "unauthenticated" };
+  const r = await fn(await sessionClient(WEB_SESSION));
+  if (!r.data) return { ok: false, code: problemCode(r.error) };
+  revalidatePath("/owner", "layout");
+  return { ok: true, data: pick ? pick(r.data as never) : undefined };
+}
+
+/** Received: the money is in the owner's UPI app. Owners and wardens; the API audits it. */
+export async function upiReceivedAction(
+  paymentId: string,
+  operatorId: string,
+): Promise<UpiResult<string>> {
+  return call(
+    (client) =>
+      markUpiReceived({ client, headers: op(operatorId), body: { payment_id: paymentId } }),
+    (d: { ref: string }) => d.ref,
+  );
+}
+
+/** Not received, with the reason the payer will see. */
+export async function upiNotReceivedAction(
+  paymentId: string,
+  reason: string,
+  operatorId: string,
+): Promise<UpiResult> {
+  return call((client) =>
+    markUpiNotReceived({
+      client,
+      headers: op(operatorId),
+      body: { payment_id: paymentId, reason: reason.trim() },
+    }),
+  );
+}
+
+/** Accept again: a booking amount that arrived after the hold ended confirms the booking (bed still available). */
+export async function upiConfirmLateAction(
+  paymentId: string,
+  operatorId: string,
+): Promise<UpiResult<string>> {
+  return call(
+    (client) =>
+      confirmLateUpiBooking({ client, headers: op(operatorId), body: { payment_id: paymentId } }),
+    (d: { booking_ref: string }) => d.booking_ref,
+  );
+}
+
+/** Record a refund the owner sent from their own UPI app (owners only). */
+export async function upiRecordRefundAction(
+  paymentId: string,
+  reason: string,
+  upiRef: string,
+  operatorId: string,
+): Promise<UpiResult<string>> {
+  return call(
+    (client) =>
+      recordUpiRefund({
+        client,
+        headers: op(operatorId),
+        body: { payment_id: paymentId, reason: reason.trim(), upi_ref: upiRef.trim() || null },
+      }),
+    (d: { ref: string }) => d.ref,
+  );
+}
+
+export async function paymentTypeAction(
+  purpose: "booking_amount" | "rent" | "deposit",
+  upiEnabled: boolean,
+  onlineEnabled: boolean,
+  operatorId: string,
+): Promise<UpiResult> {
+  return call((client) =>
+    setPaymentType({
+      client,
+      headers: op(operatorId),
+      body: { purpose, upi_enabled: upiEnabled, online_enabled: onlineEnabled },
+    }),
+  );
+}
+
+export async function holdHoursAction(hours: number, operatorId: string): Promise<UpiResult> {
+  return call((client) =>
+    setBookingHoldHours({ client, headers: op(operatorId), body: { hours } }),
+  );
+}
+
+/** Needs a recent "Confirm it's you": 403 `reauth_required`, which the form's `useReauth` handles and retries. */
+export async function addUpiIdAction(
+  propertyId: string | null,
+  upiId: string,
+  upiName: string,
+  operatorId: string,
+): Promise<UpiResult> {
+  return call((client) =>
+    addUpiId({
+      client,
+      headers: op(operatorId),
+      body: { property_id: propertyId, upi_id: upiId.trim(), upi_name: upiName.trim() },
+    }),
+  );
+}
+
+export async function endUpiOverrideAction(
+  propertyId: string,
+  operatorId: string,
+): Promise<UpiResult> {
+  return call((client) =>
+    endPropertyUpiId({ client, headers: op(operatorId), body: { property_id: propertyId } }),
+  );
+}

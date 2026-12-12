@@ -17,8 +17,11 @@ import {
   setFeatureFlag,
   setPaymentAccount,
   setPlatformFee,
+  setBookingUpi,
   setUserActive,
   suspendListing,
+  upiIdDoesNotMatch,
+  upiIdMatches,
   verifyDocument,
 } from "@nivasgo/api-client";
 import { ADMIN_SESSION, sessionClient } from "@nivasgo/web-session";
@@ -51,6 +54,39 @@ export async function rejectDocumentAction(id: string, f: FormData): Promise<voi
       client: await client(),
       path: { document_id: id },
       body: { reason: text(f) },
+    }),
+  );
+}
+
+/** NivasGo's check of an owner's UPI ID: the UPI name matches their details (the API audits it). */
+export async function upiMatchesAction(id: string): Promise<void> {
+  await run("/verification?state=upi", async () =>
+    upiIdMatches({ client: await client(), path: { upi_id_row: id } }),
+  );
+}
+
+/** The UPI name does not match: the owner is told why (the reason is required). */
+export async function upiDoesNotMatchAction(id: string, f: FormData): Promise<void> {
+  await run("/verification?state=upi", async () =>
+    upiIdDoesNotMatch({
+      client: await client(),
+      path: { upi_id_row: id },
+      body: { reason: text(f) },
+    }),
+  );
+}
+
+/** Allow booking amounts by UPI for an operator before the track record (or take the allowance back). */
+export async function bookingUpiAction(
+  operatorId: string,
+  allowed: boolean,
+  f: FormData,
+): Promise<void> {
+  await run("/finance?view=accounts", async () =>
+    setBookingUpi({
+      client: await client(),
+      path: { operator_id: operatorId },
+      body: { allowed, reason: text(f) },
     }),
   );
 }

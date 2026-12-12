@@ -9,6 +9,7 @@ import {
 } from "@nivasgo/api-client";
 import {
   errorMessage,
+  formatDateTime,
   formatDayMonth,
   formatPaise,
   t,
@@ -23,6 +24,7 @@ import { View } from "react-native";
 import { AcceptButton } from "@/AcceptSheet";
 import { IconTile } from "@/Icon";
 import { RemindButton } from "@/RemindButton";
+import { UpiPaymentActions } from "@/UpiPaymentActions";
 import { useLocale } from "@/locale";
 import { s } from "@/screen";
 import { useSession } from "@/session";
@@ -32,6 +34,7 @@ import { Button, Chip, Txt } from "@/ui";
 const DECLINE = ["decline.bed_taken", "decline.dates", "decline.visit_first"] as const;
 const MORE: Record<NeedsItem["kind"], MessageKey> = {
   request: "owner.requestsTitle",
+  upi_payment: "uo.title",
   unpaid_rent: "oc.kpi.pending",
   task: "oc.nav.tasks",
   complaint: "cp.dash.title",
@@ -233,6 +236,41 @@ export function NeedsYouNow({
                 />
               </View>
             ) : null,
+        };
+      }
+      case "upi_payment": {
+        // The UPI ID is never shown here; the reference and the payer's UPI reference help find it in a UPI app.
+        const amount = formatPaise(item.amount_paise ?? 0);
+        const says = item.says_paid_at
+          ? tr("uo.says", { when: formatDateTime(locale, item.says_paid_at) })
+          : tr("uo.notPaidYet");
+        return {
+          title: tr("uo.nyn.title", {
+            name: item.first_name ?? "",
+            what: tr(`uo.what.${item.purpose ?? "rent"}` as MessageKey),
+            amount,
+          }),
+          detail: [
+            item.ref,
+            says,
+            item.upi_ref ? tr("uo.upiRef", { ref: item.upi_ref }) : tr("uo.noRef"),
+            item.deadline
+              ? tr("uo.holdUntil", { when: formatDateTime(locale, item.deadline) })
+              : "",
+          ]
+            .filter(Boolean)
+            .join(" · "),
+          urgent: false,
+          actions: item.actions.includes("received") ? (
+            <UpiPaymentActions
+              paymentId={item.id}
+              payerName={item.first_name ?? ""}
+              payerRef={item.ref ?? ""}
+              amountPaise={item.amount_paise ?? 0}
+              onChanged={onChanged}
+              onMessage={setMsg}
+            />
+          ) : null,
         };
       }
       case "unpaid_rent":

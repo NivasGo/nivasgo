@@ -1,0 +1,446 @@
+import {
+  addUpiId,
+  endPropertyUpiId,
+  getPaymentSettings,
+  problemCode,
+  setBookingHoldHours,
+  setPaymentType,
+  type Client,
+  type PaymentSettings,
+  type UpiIdOut,
+} from "@nivasgo/api-client";
+import { errorMessage, formatDate, type MessageKey } from "@nivasgo/i18n";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import { Pressable, View } from "react-native";
+import { useReauth } from "@/ConfirmItsYou";
+import { useLocale } from "@/locale";
+import { useOwner } from "@/owner";
+import { Field, Note, Screen, s } from "@/screen";
+import { useSession } from "@/session";
+import { Button, Chip, StateView, Txt } from "@/ui";
+
+type Purpose = "booking_amount" | "rent" | "deposit";
+type Adding = { propertyId: string | null; choose?: boolean };
+const HOLD_STEP = 6;
+
+/**
+ * Payment settings (design screens 6 and 7), owners only: the UPI ID (add or change after "Confirm it's you";
+ * "Waiting for NivasGo to check", a refused check with its reason), how people can pay for each payment type (at least
+ * one stays on) and how long an accepted booking holds its bed. The UPI ID is shown here and nowhere else.
+ */
+export default function OwnerPaymentSettings() {
+  const { locale, tr } = useLocale();
+  const { withAuth } = useSession();
+  const { role, properties } = useOwner();
+  const reauth = useReauth();
+  const [data, setData] = useState<PaymentSettings | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [adding, setAdding] = useState<Adding | null>(null);
+  const [upiId, setUpiId] = useState("");
+  const [upiName, setUpiName] = useState("");
+  const [property, setProperty] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const load = useCallback(() => {
+    void withAuth((client) => getPaymentSettings({ client })).then((r) => {
+      if (r?.data) {
+        setData(r.data);
+        setError(null);
+      } else setError((r?.error as { code?: string } | undefined)?.code ?? "network_error");
+    });
+  }, [withAuth]);
+  useFocusEffect(load);
+
+  const save = async (
+    call: (client: Client) => Promise<{ data?: PaymentSettings; error?: unknown }>,
+  ) => {
+    setBusy(true);
+    const r = await reauth.run(call);
+    setBusy(false);
+    if (!r) return; // closed "Confirm it's you"
+    if (r.data) {
+      setData(r.data);
+      setMsg(tr("uo.ps.saved"));
+    } else setMsg(errorMessage(locale, problemCode(r.error) || "network_error"));
+  };
+
+  const submit = async () => {
+    if (!adding) return;
+    setBusy(true);
+    setFormError(null);
+    const target = adding.choose ? property : adding.propertyId;
+    const r = await reauth.run((client) =>
+      addUpiId({
+        client,
+        body: { property_id: target, upi_id: upiId.trim(), upi_name: upiName.trim() },
+      }),
+    );
+    setBusy(false);
+    if (!r) return; // closed "Confirm it's you"
+    if (r.error) return setFormError(errorMessage(locale, problemCode(r.error)));
+    if (r.data) setData(r.data);
+    setSent(true);
+  };
+
+  const open = (a: Adding) => {
+    setAdding(a);
+    setSent(false);
+    setUpiId("");
+    setUpiName("");
+    setFormError(null);
+    setProperty(a.propertyId ?? properties?.[0]?.id ?? null);
+  };
+
+  if (role !== "owner") {
+    return (
+      <Screen title={tr("uo.ps.title")}>
+        <StateView state="empty" message={tr("error.forbidden")} />
+      </Screen>
+    );
+  }
+
+  const scopes: (string | null)[] = data
+    ? [null, ...new Set(data.upi_ids.flatMap((u) => (u.property_id ? [u.property_id] : [])))]
+    : [];
+  const rows = (scope: string | null): UpiIdOut[] =>
+    (data?.upi_ids ?? []).filter((u) => (u.property_id ?? null) === scope);
+  const hasActive = (scope: string | null) =>
+    (data?.upi_ids ?? []).some(
+      (u) => u.status === "active" && (!u.property_id || u.property_id === scope),
+    );
+  const hours = (d: PaymentSettings) => {
+    const set = new Set<number>([d.booking_hold_hours, d.hold_hours_max]);
+    for (let h = d.hold_hours_min; h <= d.hold_hours_max; h += HOLD_STEP) set.add(h);
+    return [...set].sort((a, b) => a - b);
+  };
+  const propertyName = (id: string | null) => properties?.find((p) => p.id === id)?.name ?? "";
+
+  return (
+    <Screen title={tr("uo.ps.title")} onRefresh={load}>
+      {error && !data && (
+        <StateView state="error" message={errorMessage(locale, error)} onRetry={load} />
+      )}
+      {!data && !error && <StateView state="loading" />}
+      {msg && <Note>{msg}</Note>}
+      {data && (
+        <>
+          <View style={s.panel} testID="ps-upi">
+            <Txt weight="bold" size="h3" accessibilityRole="header">
+              {tr("uo.ps.upiCard")}
+            </Txt>
+            {scopes.map((scope) => {
+              const all = rows(scope);
+              const active = all.find((u) => u.status === "active");
+              const latest = all
+                .filter((u) => u.status !== "active")
+                .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+              return (
+                <View key={scope ?? "all"} style={{ gap: 6 }}>
+                  {active ? (
+                    <View>
+                      <Txt weight="semibold">{active.upi_id}</Txt>
+                      <Txt tone="muted">{active.upi_name}</Txt>
+                      <Txt size="small" tone="muted">
+                        {active.checked_at
+                          ? `${tr("uo.ps.checkedOn", { date: formatDate(locale, new Date(active.checked_at)) })} · `
+                          : ""}
+                        {scope
+                          ? tr("uo.ps.forProperty", { property: propertyName(scope) })
+                          : tr("uo.ps.forAll")}
+                      </Txt>
+                    </View>
+                  ) : (
+                    !latest && <Txt tone="muted">{tr("uo.ps.none")}</Txt>
+                  )}
+                  {latest?.status === "waiting_check" && (
+                    <Note tone="warn">
+                      {[
+                        tr("uo.ps.waiting"),
+                        tr("uo.ps.waitingFor", { id: latest.upi_id, name: latest.upi_name }),
+                        tr(active ? "uo.ps.waitingKeep" : "uo.ps.waitingNone"),
+                      ].join("\n")}
+                    </Note>
+                  )}
+                  {latest?.status === "check_failed" && (
+                    <Note tone="danger">
+                      {[
+                        tr("uo.ps.failed"),
+                        latest.upi_id,
+                        latest.check_note
+                          ? tr("uo.ps.failedReason", { reason: latest.check_note })
+                          : "",
+                      ]
+                        .filter(Boolean)
+                        .join("\n")}
+                    </Note>
+                  )}
+                  <View style={s.rowWrap}>
+                    <Button
+                      kind="secondary"
+                      testID={scope ? undefined : "ps-change-upi"}
+                      label={tr(active || latest ? "uo.ps.change" : "uo.ps.add")}
+                      onPress={() => open({ propertyId: scope })}
+                    />
+                    {scope && (
+                      <Button
+                        kind="secondary"
+                        label={tr("uo.ps.endOverride")}
+                        disabled={busy}
+                        onPress={() =>
+                          void save((client) =>
+                            endPropertyUpiId({ client, body: { property_id: scope } }),
+                          )
+                        }
+                      />
+                    )}
+                  </View>
+                </View>
+              );
+            })}
+            {(properties?.length ?? 0) > 0 && (
+              <Button
+                kind="secondary"
+                label={tr("uo.ps.addOverride")}
+                onPress={() => open({ propertyId: null, choose: true })}
+              />
+            )}
+            {adding && (
+              <View style={{ gap: 10 }} testID="add-upi-form">
+                <Txt weight="bold" accessibilityRole="header">
+                  {tr("uo.add.title")}
+                </Txt>
+                <Txt size="small" tone="muted">
+                  {tr("uo.add.step", { n: sent ? 3 : 1 })}
+                </Txt>
+                {sent ? (
+                  <>
+                    <Note tone="warn">
+                      {[
+                        tr("uo.add.waitTitle"),
+                        tr("uo.add.waitText", { name: upiName.trim() }),
+                        tr(
+                          hasActive(adding.choose ? property : adding.propertyId)
+                            ? "uo.ps.waitingKeep"
+                            : "uo.ps.waitingNone",
+                        ),
+                      ].join("\n")}
+                    </Note>
+                    <Button
+                      kind="secondary"
+                      label={tr("uo.add.cancel")}
+                      onPress={() => setAdding(null)}
+                    />
+                  </>
+                ) : (
+                  <>
+                    {adding.choose && (
+                      <View style={{ gap: 4 }}>
+                        <Txt size="small" weight="medium" tone="secondary">
+                          {tr("uo.add.for")}
+                        </Txt>
+                        <View style={s.rowWrap}>
+                          {(properties ?? []).map((p) => (
+                            <Chip
+                              key={p.id}
+                              label={p.name}
+                              selected={property === p.id}
+                              onPress={() => setProperty(p.id)}
+                            />
+                          ))}
+                        </View>
+                      </View>
+                    )}
+                    <Field
+                      testID="add-upi-id"
+                      label={tr("uo.add.id")}
+                      value={upiId}
+                      onChange={setUpiId}
+                      placeholder="name@bank"
+                      maxLength={320}
+                    />
+                    <Field
+                      testID="add-upi-name"
+                      label={tr("uo.add.name")}
+                      help={tr("uo.add.nameHelp")}
+                      value={upiName}
+                      onChange={setUpiName}
+                      maxLength={100}
+                    />
+                    <Txt size="small" tone="muted">
+                      {tr("uo.add.next")}
+                    </Txt>
+                    {formError && <Note tone="danger">{formError}</Note>}
+                    <View style={s.rowWrap}>
+                      <Button
+                        testID="add-upi-continue"
+                        label={tr("uo.add.continue")}
+                        disabled={busy || !upiId.includes("@") || upiName.trim().length < 2}
+                        onPress={() => void submit()}
+                      />
+                      <Button
+                        kind="secondary"
+                        label={tr("uo.add.cancel")}
+                        onPress={() => setAdding(null)}
+                      />
+                    </View>
+                  </>
+                )}
+              </View>
+            )}
+          </View>
+
+          <View style={s.panel}>
+            <Txt weight="bold" size="h3" accessibilityRole="header">
+              {tr("uo.ps.onlineCard")}
+            </Txt>
+            <Txt weight="semibold">
+              {data.online.available
+                ? `${tr("uo.ps.linked")}${data.online.provider ? ` · ${data.online.provider}` : ""}`
+                : tr("uo.ps.notLinked")}
+            </Txt>
+          </View>
+
+          <View style={s.panel} testID="ps-types">
+            <Txt weight="bold" size="h3" accessibilityRole="header">
+              {tr("uo.ps.types")}
+            </Txt>
+            {data.types.map((ty) => {
+              const lastUpi = ty.upi_enabled && !ty.online_enabled;
+              const lastOnline = ty.online_enabled && !ty.upi_enabled;
+              const note = (m: { offered: boolean; reason: string | null }, on: boolean) =>
+                on && !m.offered && m.reason ? tr(`uo.reason.${m.reason}` as MessageKey) : null;
+              return (
+                <View key={ty.purpose} style={{ gap: 6 }}>
+                  <Txt weight="semibold">{tr(`uo.purpose.${ty.purpose}` as MessageKey)}</Txt>
+                  <Toggle
+                    label={tr("uo.ps.byUpi")}
+                    on={ty.upi_enabled}
+                    disabled={busy || lastUpi}
+                    note={note(ty.upi, ty.upi_enabled)}
+                    onPress={() =>
+                      void save((client) =>
+                        setPaymentType({
+                          client,
+                          body: {
+                            purpose: ty.purpose as Purpose,
+                            upi_enabled: !ty.upi_enabled,
+                            online_enabled: ty.online_enabled,
+                          },
+                        }),
+                      )
+                    }
+                  />
+                  {ty.purpose === "booking_amount" && ty.upi.reason === "upi_new_owner" && (
+                    <Txt size="small" tone="muted">
+                      {tr("uo.ps.progress", {
+                        moveIns: data.booking_upi.move_ins,
+                        days: data.booking_upi.days_since_verified ?? 0,
+                      })}
+                    </Txt>
+                  )}
+                  <Toggle
+                    label={tr("uo.ps.online")}
+                    on={ty.online_enabled}
+                    disabled={busy || lastOnline}
+                    note={note(ty.online, ty.online_enabled)}
+                    onPress={() =>
+                      void save((client) =>
+                        setPaymentType({
+                          client,
+                          body: {
+                            purpose: ty.purpose as Purpose,
+                            upi_enabled: ty.upi_enabled,
+                            online_enabled: !ty.online_enabled,
+                          },
+                        }),
+                      )
+                    }
+                  />
+                  {(lastUpi || lastOnline) && (
+                    <Txt size="small" tone="muted">
+                      {tr("uo.ps.lastOn")}
+                    </Txt>
+                  )}
+                </View>
+              );
+            })}
+            <Txt size="small" tone="muted">
+              {tr("uo.ps.fee")}
+            </Txt>
+          </View>
+
+          <View style={s.panel}>
+            <Txt weight="bold" size="h3" accessibilityRole="header">
+              {tr("uo.ps.holdTitle")}
+            </Txt>
+            <View style={s.rowWrap}>
+              {hours(data).map((h) => (
+                <Chip
+                  key={h}
+                  label={tr("uo.ps.hours", { n: h })}
+                  selected={data.booking_hold_hours === h}
+                  onPress={() =>
+                    void save((client) => setBookingHoldHours({ client, body: { hours: h } }))
+                  }
+                />
+              ))}
+            </View>
+            <Txt size="small" tone="muted">
+              {tr("uo.ps.holdHelp")}
+            </Txt>
+          </View>
+        </>
+      )}
+      {reauth.modal}
+    </Screen>
+  );
+}
+
+/** A labelled On / Off switch row (44px+); "On" and "Off" are words as well as colour. */
+function Toggle({
+  label,
+  on,
+  disabled,
+  note,
+  onPress,
+}: {
+  label: string;
+  on: boolean;
+  disabled: boolean;
+  note: string | null;
+  onPress: () => void;
+}) {
+  const { tr } = useLocale();
+  return (
+    <View>
+      <Pressable
+        accessibilityRole="switch"
+        accessibilityState={{ checked: on, disabled }}
+        disabled={disabled}
+        onPress={onPress}
+        style={{
+          minHeight: 44,
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 12,
+          opacity: disabled ? 0.6 : 1,
+        }}
+      >
+        <Txt>{label}</Txt>
+        <Txt weight="semibold" tone={on ? "available" : "muted"}>
+          {tr(on ? "uo.ps.on" : "uo.ps.off")}
+        </Txt>
+      </Pressable>
+      {note && (
+        <Txt size="small" tone="warn">
+          {note}
+        </Txt>
+      )}
+    </View>
+  );
+}

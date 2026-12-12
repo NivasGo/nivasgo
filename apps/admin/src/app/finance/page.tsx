@@ -6,7 +6,13 @@ import {
 } from "@nivasgo/api-client";
 import { formatPaise, t, type MessageKey } from "@nivasgo/i18n";
 import { hasRole } from "@nivasgo/web-session";
-import { reconcileAction, refundAction, setAccountAction, setFeeAction } from "@/app/actions";
+import {
+  bookingUpiAction,
+  reconcileAction,
+  refundAction,
+  setAccountAction,
+  setFeeAction,
+} from "@/app/actions";
 import { AdminShell } from "@/components/AdminShell";
 import {
   Card,
@@ -143,6 +149,27 @@ export default async function FinancePage({
                     {t(locale, "admin.save")}
                   </button>
                 </form>
+                {/* Booking amounts by UPI for a new owner (ADR 0034): allow early, with a reason; audit-logged. */}
+                <div className="flex flex-col gap-2">
+                  <p className="font-semibold">{t(locale, "admin.upi.early")}</p>
+                  <p className="text-small text-ink-muted">{t(locale, "admin.upi.earlyHelp")}</p>
+                  <div className="flex flex-wrap items-start gap-2">
+                    <ReasonForm
+                      action={bookingUpiAction.bind(null, a.operator_id, true)}
+                      locale={locale}
+                      label="admin.upi.reason"
+                      button="admin.upi.allow"
+                      danger={false}
+                    />
+                    <ReasonForm
+                      action={bookingUpiAction.bind(null, a.operator_id, false)}
+                      locale={locale}
+                      label="admin.upi.reason"
+                      button="admin.upi.undo"
+                      danger={false}
+                    />
+                  </div>
+                </div>
               </Card>
             </li>
           ))}
