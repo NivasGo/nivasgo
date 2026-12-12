@@ -27,11 +27,14 @@ async function call<T = undefined>(
     client: Awaited<ReturnType<typeof sessionClient>>,
   ) => Promise<{ data?: unknown; error?: unknown }>,
   pick?: (data: never) => T,
+  refresh = true,
 ): Promise<UpiResult<T>> {
   if (!(await currentUser(WEB_SESSION))) return { ok: false, code: "unauthenticated" };
   const r = await fn(await sessionClient(WEB_SESSION));
   if (!r.data) return { ok: false, code: problemCode(r.error) };
-  revalidatePath("/owner", "layout");
+  // Received / Not received keep the row with its message on screen; re-rendering the page now would drop the row
+  // (and the message) at once. Today and the lists are fresh on the next visit.
+  if (refresh) revalidatePath("/owner", "layout");
   return { ok: true, data: pick ? pick(r.data as never) : undefined };
 }
 
@@ -44,6 +47,7 @@ export async function upiReceivedAction(
     (client) =>
       markUpiReceived({ client, headers: op(operatorId), body: { payment_id: paymentId } }),
     (d: { ref: string; late: boolean }) => ({ ref: d.ref, late: d.late }),
+    false,
   );
 }
 
@@ -58,7 +62,11 @@ export async function upiNotReceivedAction(
     "reason_code" in why
       ? { payment_id: paymentId, reason_code: why.reason_code }
       : { payment_id: paymentId, reason: why.reason.trim() };
-  return call((client) => markUpiNotReceived({ client, headers: op(operatorId), body }));
+  return call(
+    (client) => markUpiNotReceived({ client, headers: op(operatorId), body }),
+    undefined,
+    false,
+  );
 }
 
 /** Accept again: a booking amount that arrived after the hold ended confirms the booking (bed still available). */
