@@ -55,17 +55,17 @@ export default async function RulePage({
         {[
           t(locale, "admin.pr.madeBy", {
             name: rule.created_by_name ?? t(locale, "admin.pr.setup"),
-            when: when(rule.created_at),
+            when: when(locale, rule.created_at),
           }),
           rule.activated_at &&
             t(locale, "admin.pr.activatedBy", {
               name: rule.activated_by_name ?? t(locale, "admin.pr.setup"),
-              when: when(rule.activated_at),
+              when: when(locale, rule.activated_at),
             }),
           rule.ended_at &&
             t(locale, "admin.pr.endedBy", {
               name: rule.ended_by_name ?? t(locale, "admin.pr.setup"),
-              when: when(rule.ended_at),
+              when: when(locale, rule.ended_at),
             }),
         ]
           .filter(Boolean)

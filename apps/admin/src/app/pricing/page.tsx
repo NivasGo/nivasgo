@@ -266,7 +266,7 @@ export default async function PricingPage({
                 {t(locale, "admin.pr.ownerLine", {
                   beds: o.beds,
                   plan: planName[o.plan_key] ?? o.plan_key,
-                  date: day(o.joined_on),
+                  date: day(locale, o.joined_on),
                 })}
                 {o.cities.length > 0 && ` · ${o.cities.join(", ")}`}
               </p>
@@ -277,7 +277,7 @@ export default async function PricingPage({
               )}
               {o.over_limit_since && (
                 <p className="text-small text-warn-text">
-                  {t(locale, "admin.pr.overSince", { date: day(o.over_limit_since) })}
+                  {t(locale, "admin.pr.overSince", { date: day(locale, o.over_limit_since) })}
                 </p>
               )}
               {canChange && (

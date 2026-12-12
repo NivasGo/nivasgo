@@ -180,7 +180,7 @@ export default async function AuthorityRequestsPage({
               <span>
                 <b>{r.reference}</b> · {t(locale, `authp.scope.${r.scope}`)}
                 {r.locality ? ` · ${r.locality}` : ""} ·{" "}
-                <span className="text-ink-muted">{when(r.requested_at)}</span>
+                <span className="text-ink-muted">{when(locale, r.requested_at)}</span>
               </span>
               <RequestStatus locale={locale} r={r} />
             </Link>

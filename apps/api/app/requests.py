@@ -293,6 +293,8 @@ def request_visit(conn, tenant, body: VisitRequest) -> dict:
     if not (tenant.name or "").strip():
         raise ApiError(422, "validation_failed", "Add your name to your profile first")
     p = listed_property(conn, body.property_id)
+    if works_at(conn, tenant.id, p["id"]):
+        raise ApiError(403, "own_property_visit")
     if body.mode == "video" and not p["video_visits"]:
         raise ApiError(422, "video_visit_unavailable")
     slot = check_slot(conn, p["id"], body.slot_at)

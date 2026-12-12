@@ -251,6 +251,24 @@ export function whatsAppUrl(phone: string, text?: string): string {
     : `https://wa.me/${number}`;
 }
 
+/** "2 Dec 2026" for an ISO date (or longer ISO string), read as an IST calendar day; "—" when missing. */
+export function formatFullDate(locale: Locale, iso: string | null | undefined): string {
+  if (!iso) return "—";
+  return new Intl.DateTimeFormat(intlLocale(locale), {
+    timeZone: IST,
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(new Date(`${iso.slice(0, 10)}T12:00:00+05:30`));
+}
+
+/** "Wed, 2 Dec, 6:00 PM" in IST for an ISO timestamp; "—" when missing. The time stays "6:00 PM" in Telugu. */
+export function formatDateTime(locale: Locale, iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  return `${formatDate(locale, d)}, ${formatTime(d)}`;
+}
+
 /** "Nov 2026" from a "YYYY-MM-DD" month start (same en-IN style as formatDayMonth). */
 export function formatMonth(locale: Locale, d: string): string {
   return new Intl.DateTimeFormat(intlLocale(locale), {

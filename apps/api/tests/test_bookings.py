@@ -326,6 +326,44 @@ def test_any_account_may_request_to_book_except_at_its_own_property(client, db, 
     assert client.post("/v1/bookings", json=booking_body(pg)).status_code == 401
 
 
+
+def test_any_account_may_schedule_a_visit_except_at_its_own_property(client, db, world, pg):
+    """Srini, 2026-12-11: schedule visit follows the request-to-book rule. Owner, warden and staff of the PG's
+    operator are refused with the reason; any other signed-in account asks as itself and manages only its own
+    visit; a revoked grant no longer counts; the tenant flow is unchanged."""
+    s = slots(client, pg)
+    body = {"property_id": pg["id"], "slot_at": s[0]}
+    for who in ("owner", "warden", "staff"):
+        r = client.post("/v1/visits", headers=world[who]["h"], json=body)
+        assert r.status_code == 403, (who, r.text)
+        assert r.json()["code"] == "own_property_visit", who
+    assert db.execute("SELECT count(*) FROM visits").fetchone()[0] == 0
+
+    other = world["other_owner"]["h"]  # owner of another operator, no tenant grant
+    r = client.post("/v1/visits", headers=other, json=body)
+    assert r.status_code == 201, r.text
+    v = r.json()
+    assert [x["id"] for x in client.get("/v1/me/visits", headers=other).json()["items"]] == [v["id"]]
+    # The owner proposes a new time; only the account that asked can accept it, reschedule or cancel (else 404).
+    r = client.post(f"/v1/owner/visits/{v['id']}/propose", headers=world["owner"]["h"], json={"slot_at": s[1]})
+    assert r.status_code == 200, r.text
+    t = pg["tenant"]
+    assert client.post(f"/v1/visits/{v['id']}/accept-time", headers=t["h"]).status_code == 404
+    assert client.post(f"/v1/visits/{v['id']}/reschedule", headers=t["h"], json={"slot_at": s[2]}).status_code == 404
+    assert client.post(f"/v1/visits/{v['id']}/cancel", headers=t["h"], json={"reason": "Not mine"}).status_code == 404
+    r = client.post(f"/v1/visits/{v['id']}/accept-time", headers=other)
+    assert r.status_code == 200 and r.json()["status"] == "confirmed", r.text
+    r = client.post(f"/v1/visits/{v['id']}/cancel", headers=other, json={"reason": "Found another place"})
+    assert r.status_code == 200 and r.json()["status"] == "cancelled", r.text
+
+    db.execute("UPDATE role_grants SET revoked_at = now(), revoked_by = user_id, revoke_reason = 'left' "
+               "WHERE user_id = (SELECT id FROM users WHERE phone = %s) AND role = 'staff'",
+               (world["staff"]["phone"],))
+    assert client.post("/v1/visits", headers=world["staff"]["h"], json=body).status_code == 201
+
+    assert client.post("/v1/visits", headers=t["h"], json=body).status_code == 201
+    assert client.post("/v1/visits", json=body).status_code == 401
+
 # --- WhatsApp quick replies -------------------------------------------------------------------------
 
 def tap(client, phone, payload, msg_id):

@@ -53,7 +53,7 @@ export default async function VerificationPage({
               </p>
               <p className="text-small text-ink-muted">
                 {t(locale, "admin.ver.operator", { operator: d.operator })} ·{" "}
-                {t(locale, "admin.ver.uploaded", { when: when(d.created_at) })}
+                {t(locale, "admin.ver.uploaded", { when: when(locale, d.created_at) })}
               </p>
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
                 <dt className="text-ink-muted">{t(locale, "admin.ver.number")}</dt>

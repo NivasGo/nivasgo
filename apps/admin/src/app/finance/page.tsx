@@ -289,7 +289,7 @@ export default async function FinancePage({
               </p>
               <p className="text-small text-ink-muted">
                 {t(locale, `admin.fin.purpose.${p.purpose}` as MessageKey)} · {p.property} ·{" "}
-                {p.operator} · {p.provider} · {when(p.created_at)}
+                {p.operator} · {p.provider} · {when(locale, p.created_at)}
                 {p.platform_fee_paise > 0 &&
                   ` · ${t(locale, "admin.fin.feeTaken", { fee: formatPaise(p.platform_fee_paise) })}`}
               </p>

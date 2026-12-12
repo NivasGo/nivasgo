@@ -69,6 +69,11 @@ property." Checked from `role_grants` at request time (`app/requests.py: works_a
 the booking amount and the open-request count need only a session (the `bookings.request` permission is gone);
 each acts only on the caller's own bookings (`tenant_user_id = caller`, else 404). Visits still need a tenant grant.
 
+_Changed 2026-12-11 (Srini): visits follow the same rule._ Any signed-in account may schedule a visit, except at its
+own property: 403 `own_property_visit`, "You can't schedule a visit at your own property." Scheduling, cancelling,
+accepting a proposed time and rescheduling need only a session (the `visits.request` permission is gone); each acts
+only on the caller's own visits (`tenant_user_id = caller`, else 404).
+
 ## Consequences
 
 - Rules hold even for scripts and future code paths (the database refuses illegal moves).

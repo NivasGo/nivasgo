@@ -97,7 +97,7 @@ export default async function UsersPage({
                   )}
                 </p>
                 <p className="text-small text-ink-muted">
-                  {when(r.requested_at)} ·{" "}
+                  {when(locale, r.requested_at)} ·{" "}
                   <a href={withQuery("/audit", { entity: "user", entity_id: r.user_id })}>
                     {t(locale, "admin.usr.history")}
                   </a>
@@ -220,7 +220,7 @@ export default async function UsersPage({
               reviews: u.reviews,
               sessions: u.open_sessions,
             })}{" "}
-            · {t(locale, "admin.usr.lastLogin", { when: when(u.last_login_at) })}
+            · {t(locale, "admin.usr.lastLogin", { when: when(locale, u.last_login_at) })}
           </p>
           {!u.erased_at && (
             <form

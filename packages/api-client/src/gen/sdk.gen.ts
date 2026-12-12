@@ -911,7 +911,8 @@ export const visitSlots = <ThrowOnError extends boolean = false>(options: Option
 /**
  * Request Visit
  *
- * Schedule visit. At most 5 open requests per person; one open visit per PG.
+ * Schedule visit. At most 5 open requests per person; one open visit per PG. Any signed-in account may ask,
+ * the same rule as request to book (Srini, 2026-12-11), except at its own property: 403 own_property_visit.
  */
 export const requestVisit = <ThrowOnError extends boolean = false>(options: Options<RequestVisitData, ThrowOnError>): RequestResult<RequestVisitResponses, RequestVisitErrors, ThrowOnError> => (options.client ?? client).post<RequestVisitResponses, RequestVisitErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

@@ -151,7 +151,7 @@ export default async function AuthorityRequestPage({
           <dt className="text-ink-muted">{t(locale, "authp.accessFor")}</dt>
           <dd>{t(locale, "authp.hours", { hours: r.access_hours })}</dd>
           <dt className="text-ink-muted">{t(locale, "authp.requestedAt")}</dt>
-          <dd>{when(r.requested_at)}</dd>
+          <dd>{when(locale, r.requested_at)}</dd>
           {r.confidential && (
             <>
               <dt className="text-ink-muted">{t(locale, "authp.confidentialShort")}</dt>

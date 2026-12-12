@@ -56,10 +56,10 @@ export default async function IntegrationsPage({
               </p>
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-small">
                 <dt className="text-ink-muted">{t(locale, "admin.int.lastSuccess")}</dt>
-                <dd>{when(s.last_success_at)}</dd>
+                <dd>{when(locale, s.last_success_at)}</dd>
                 <dt className="text-ink-muted">{t(locale, "admin.int.lastFailure")}</dt>
                 <dd>
-                  {when(s.last_failure_at)}
+                  {when(locale, s.last_failure_at)}
                   {s.last_failure_code && (
                     <span className="font-mono"> · {s.last_failure_code}</span>
                   )}

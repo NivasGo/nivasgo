@@ -349,14 +349,14 @@ export default async function PriceCheckPage({
             {check.owner.hypothetical
               ? t(locale, "admin.pr.factsHypo", {
                   band: bandText(locale, check.owner.band),
-                  date: day(check.owner.joined_on),
+                  date: day(locale, check.owner.joined_on),
                 })
               : t(locale, "admin.pr.facts", {
                   name: check.owner.name ?? "",
                   beds: check.owner.beds ?? 0,
                   band: bandText(locale, check.owner.band),
                   overridden: check.owner.band_overridden ? t(locale, "admin.pr.factsByHand") : "",
-                  date: day(check.owner.joined_on),
+                  date: day(locale, check.owner.joined_on),
                 })}
           </p>
           <p className="text-small text-ink-muted">
@@ -393,10 +393,10 @@ export default async function PriceCheckPage({
           <p className="tabular-nums">
             {t(locale, "admin.pr.gstLine", { amount: money(check.gst_paise) })} ·{" "}
             <b>{t(locale, "admin.pr.totalLine", { amount: money(check.total_paise) })}</b> ·{" "}
-            {planName(check.plan_key)} ({cycleText(locale, check.cycle)}) · {day(check.on)}
+            {planName(check.plan_key)} ({cycleText(locale, check.cycle)}) · {day(locale, check.on)}
           </p>
           {check.free_until && (
-            <p>{t(locale, "admin.pr.noChargeUntil", { date: day(check.free_until) })}</p>
+            <p>{t(locale, "admin.pr.noChargeUntil", { date: day(locale, check.free_until) })}</p>
           )}
         </Card>
       )}

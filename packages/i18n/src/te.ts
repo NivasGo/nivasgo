@@ -3199,6 +3199,7 @@ export const te: Record<MessageKey, string> = {
   "error.photo_not_editable": "ఈ ఫోటోను ఇప్పుడే సరిచేయలేం.",
   "error.photo_limit_reached": "ఈ లిస్టింగ్‌లో ఇప్పటికే 20 ఫోటోలు ఉన్నాయి, ఇదే గరిష్ఠం. మరొకటి జోడించాలంటే ఒకదాన్ని తీసివేయండి.",
   "error.own_property_booking": "మీ సొంత ప్రాపర్టీలో మీరు బుక్ చేయలేరు.",
+  "error.own_property_visit": "మీ సొంత ప్రాపర్టీలో మీరు సందర్శన షెడ్యూల్ చేయలేరు.",
 };
 
 /** Telugu strings taken verbatim from a reviewed source (docs/design/README.md wording table). */

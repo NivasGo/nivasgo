@@ -97,6 +97,11 @@ SELF_SERVICE = {
     # Request to book: any signed-in account (Srini, 2026-12-11), never at its own property (works_at in
     # app/requests.py: owner/warden/staff of that operator -> 403 own_property_booking); test_bookings.py.
     "request_booking": "any signed-in account books as itself; 403 own_property_booking at its own property",
+    # Schedule visit follows the same rule (Srini, 2026-12-11): 403 own_property_visit at its own property;
+    # cancel / accept time / reschedule act only on the caller's own visit (visit_for_tenant, else 404).
+    "request_visit": "any signed-in account asks as itself; 403 own_property_visit at its own property",
+    **{name: "only the caller's own visit (visit_for_tenant: tenant_user_id = caller, else 404)"
+       for name in ("cancel_visit", "accept_visit_time", "reschedule_visit")},
     "my_open_requests": "the caller's own count (WHERE tenant_user_id = caller)",
     **{name: "only the caller's own booking (booking_for_tenant: tenant_user_id = caller, else 404)"
        for name in ("cancel_booking", "pay_booking_amount")},

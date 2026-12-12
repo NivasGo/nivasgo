@@ -422,3 +422,43 @@ def test_api_says_why_a_21st_listing_photo_is_refused(client, db, world, girls_p
     r = client.post("/v1/uploads", headers=h, json={"purpose": "listing_photo", "content_type": "image/jpeg",
                                                     "size_bytes": 1000, "property_id": pid})
     assert r.status_code == 409 and r.json()["code"] == "photo_limit_reached", r.text
+
+
+@needs_s3
+def test_a_property_already_over_20_photos_can_still_reorder_edit_approve_and_delete(client, db, world, girls_pg):
+    """Properties that had more than 20 photos before migration 065 (Ashoka had 30 locally) keep working: the limit
+    stops only new photos. Pending and rejected photos count toward the 20, like approved ones."""
+    h, pid, owner = world["owner"]["h"], girls_pg["property"]["id"], world["owner"]["id"]
+    t = upload(client, h, jpeg_with_gps(), purpose="listing_photo", content_type="image/jpeg", property_id=pid)
+    r = client.post(f"/v1/uploads/{t['upload_id']}/complete", headers=h, json={"label": "room"})
+    assert r.status_code in (200, 201), r.text
+    pending = r.json()["photo"]["id"]
+    db.execute("ALTER TABLE photos DISABLE TRIGGER listing_photo_limit")  # data from before the limit existed
+    try:
+        _add_listing_photos(db, pid, owner, 29)
+    finally:
+        db.execute("ALTER TABLE photos ENABLE TRIGGER listing_photo_limit")
+    db.execute("UPDATE photos SET status = 'rejected', rejection_reason = 'Blurry' WHERE id = "
+               "(SELECT id FROM photos WHERE property_id = %s AND id <> %s LIMIT 1)", (pid, pending))
+    count = "SELECT count(*) FROM photos WHERE property_id = %s AND purpose = 'listing_photo'"
+    assert db.execute(count, (pid,)).fetchone()[0] == 30
+
+    # Reorder (make it the cover) and relabel.
+    r = client.patch(f"/v1/photos/{pending}", headers=h, json={"sort_order": 0, "label": "building"})
+    assert r.status_code == 200 and r.json()["sort_order"] == 0 and r.json()["label"] == "building", r.text
+    # Approve the photo waiting for review (once the malware scan is clean).
+    assert scan_now()["clean"] == 1
+    r = client.post(f"/v1/admin/photos/{pending}/approve", headers=world["admin"]["h"])
+    assert r.status_code == 200 and r.json()["status"] == "approved", r.text
+    # Delete one.
+    other = db.execute("SELECT id FROM photos WHERE property_id = %s AND id <> %s LIMIT 1",
+                       (pid, pending)).fetchone()[0]
+    assert client.delete(f"/v1/photos/{other}", headers=h).status_code == 200
+    assert db.execute(count, (pid,)).fetchone()[0] == 29
+
+    # Still over 20 (pending and rejected count too): no new photo until the owner is below 20.
+    r = client.post("/v1/uploads", headers=h, json={"purpose": "listing_photo", "content_type": "image/jpeg",
+                                                    "size_bytes": 1000, "property_id": pid})
+    assert r.status_code == 409 and r.json()["code"] == "photo_limit_reached", r.text
+    with pytest.raises(psycopg.errors.CheckViolation):
+        _add_listing_photos(db, pid, owner, 1)

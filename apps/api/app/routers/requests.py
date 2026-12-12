@@ -139,23 +139,24 @@ def _tenant_visit(conn, v: dict) -> dict:
 
 
 @router.post("/visits", status_code=201, response_model=TenantVisit)
-def request_visit(body: VisitIn, user: CurrentUser = Depends(require("visits.request")),
+def request_visit(body: VisitIn, user: CurrentUser = Depends(require_authenticated),
                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Schedule visit. At most 5 open requests per person; one open visit per PG."""
+    """Schedule visit. At most 5 open requests per person; one open visit per PG. Any signed-in account may ask,
+    the same rule as request to book (Srini, 2026-12-11), except at its own property: 403 own_property_visit."""
     require_flag(conn, "bookings.requests")
     v = rq.request_visit(conn, user, rq.VisitRequest(body.property_id, body.slot_at, body.mode, body.note))
     return _tenant_visit(conn, v)
 
 
 @router.post("/visits/{visit_id}/cancel", response_model=TenantVisit)
-def cancel_visit(visit_id: UUID, body: Reason, user: CurrentUser = Depends(require("visits.request")),
+def cancel_visit(visit_id: UUID, body: Reason, user: CurrentUser = Depends(require_authenticated),
                  conn: psycopg.Connection = Depends(get_conn, scope="function")):
     v = rq.cancel_visit(conn, user, rq.visit_for_tenant(conn, user.id, visit_id, lock=True), body.reason)
     return _tenant_visit(conn, v)
 
 
 @router.post("/visits/{visit_id}/accept-time", response_model=TenantVisit)
-def accept_visit_time(visit_id: UUID, user: CurrentUser = Depends(require("visits.request")),
+def accept_visit_time(visit_id: UUID, user: CurrentUser = Depends(require_authenticated),
                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Accept the time the owner proposed."""
     v = rq.accept_proposed_time(conn, user, rq.visit_for_tenant(conn, user.id, visit_id, lock=True))
@@ -163,7 +164,7 @@ def accept_visit_time(visit_id: UUID, user: CurrentUser = Depends(require("visit
 
 
 @router.post("/visits/{visit_id}/reschedule", response_model=TenantVisit)
-def reschedule_visit(visit_id: UUID, body: SlotBody, user: CurrentUser = Depends(require("visits.request")),
+def reschedule_visit(visit_id: UUID, body: SlotBody, user: CurrentUser = Depends(require_authenticated),
                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Pick another time after the owner proposed one (back to Requested)."""
     v = rq.reschedule_visit(conn, user, rq.visit_for_tenant(conn, user.id, visit_id, lock=True), body.slot_at)

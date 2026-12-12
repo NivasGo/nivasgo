@@ -4,7 +4,7 @@ import {
   type AuthorityProperty,
   type DocumentState,
 } from "@nivasgo/api-client";
-import { formatDate, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { formatDate, formatMonth, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import Link from "next/link";
 import { AdminShell } from "@/components/AdminShell";
 import { Empty, Pager, Stat, Tabs, btn, withQuery, StatusPill } from "@/components/ui";
@@ -128,9 +128,7 @@ export default async function AuthorityHome({
 
 function docText(locale: Locale, d: DocumentState): { text: string; ok: boolean } {
   const label = t(locale, `authp.doc.${d.status}` as MessageKey);
-  const until = d.expires_on
-    ? ` · ${new Intl.DateTimeFormat("en-IN", { month: "short", year: "numeric" }).format(new Date(d.expires_on))}`
-    : "";
+  const until = d.expires_on ? ` · ${formatMonth(locale, d.expires_on)}` : "";
   return { text: label + until, ok: d.status === "valid" || d.status === "expiring" };
 }
 
