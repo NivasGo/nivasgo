@@ -294,6 +294,12 @@ UPI_CHECK_FAILED_TE = "NivasGo: {scope} కోసం కొత్త UPI ID ఆ�
 UPI_CHANGED_EN = "NivasGo: {property} changed the UPI ID you pay to. Before you pay, open NivasGo and pay only to the UPI ID shown there: {link}"
 UPI_CHANGED_TE = "NivasGo: {property} మీరు చెల్లించే UPI IDని మార్చారు. చెల్లించే ముందు NivasGo తెరిచి అక్కడ చూపిన UPI IDకి మాత్రమే చెల్లించండి: {link}"
 
+# Pay by UPI (ADR 0034): the tenant says they paid; the owner answers. Never the UPI ID in the text.
+UPI_PAYMENT_CLAIMED_EN = "NivasGo: {name} says they paid {amount} for {property} by UPI ({ref}). Check your UPI or bank app, then tap Received or Not received in NivasGo: {link}"
+UPI_PAYMENT_CLAIMED_TE = "NivasGo: {property} కోసం {amount} UPI ద్వారా చెల్లించినట్లు {name} చెప్పారు ({ref}). మీ UPI లేదా బ్యాంక్ యాప్‌లో చూసి, NivasGoలో 'అందింది' లేదా 'అందలేదు' నొక్కండి: {link}"
+UPI_NOT_RECEIVED_EN = "NivasGo: {property} has not received your UPI payment of {amount} ({ref}): {reason}. If you paid, open NivasGo and report a problem with your UPI reference: {link}"
+UPI_NOT_RECEIVED_TE = "NivasGo: మీ {amount} UPI చెల్లింపు ({ref}) {property}కి అందలేదు: {reason}. మీరు చెల్లించి ఉంటే, NivasGo తెరిచి మీ UPI రిఫరెన్స్‌తో సమస్యను తెలియజేయండి: {link}"
+
 # Messages that start a clock for the person who gets them: the owner has until the request expires to
 # reply, and the tenant has until the hold ends to pay the booking amount. Quiet hours (default 9 PM-8 AM)
 # must not eat into that time, so these go out at once, day or night. Their priority (and so the retry
@@ -362,6 +368,10 @@ REQUEST_EVENTS = {
     "upi.checked": ("payments", ("scope",), UPI_CHECKED_EN, UPI_CHECKED_TE, "UPI ID checked", "UPI ID తనిఖీ పూర్తయింది"),
     "upi.check_failed": ("payments", ("scope", "reason"), UPI_CHECK_FAILED_EN, UPI_CHECK_FAILED_TE,
                          "UPI ID not accepted", "UPI ID ఆమోదించబడలేదు"),
+    "upi.payment_claimed": ("owner_ops", ("property", "name", "amount", "ref", "link"), UPI_PAYMENT_CLAIMED_EN,
+                            UPI_PAYMENT_CLAIMED_TE, "Check a UPI payment", "UPI చెల్లింపును చూడండి"),
+    "upi.not_received": ("payments", ("property", "amount", "ref", "reason", "link"), UPI_NOT_RECEIVED_EN,
+                         UPI_NOT_RECEIVED_TE, "UPI payment not received", "UPI చెల్లింపు అందలేదు"),
     "upi.changed": ("payments", ("property", "link"), UPI_CHANGED_EN, UPI_CHANGED_TE,
                     "The UPI ID you pay to changed", "మీరు చెల్లించే UPI ID మారింది"),
 }
@@ -427,6 +437,10 @@ PUSH_UPI_CHECK_FAILED_EN = "Your new UPI ID was not accepted. Open NivasGo to se
 PUSH_UPI_CHECK_FAILED_TE = "మీ కొత్త UPI ID ఆమోదించబడలేదు. కారణం చూడటానికి NivasGo తెరవండి."
 PUSH_UPI_CHANGED_EN = "The UPI ID you pay to has changed. Open NivasGo before you pay."
 PUSH_UPI_CHANGED_TE = "మీరు చెల్లించే UPI ID మారింది. చెల్లించే ముందు NivasGo తెరవండి."
+PUSH_UPI_PAYMENT_CLAIMED_EN = "Someone says they paid you by UPI. Open NivasGo to confirm."
+PUSH_UPI_PAYMENT_CLAIMED_TE = "UPI ద్వారా చెల్లించినట్లు ఒకరు చెప్పారు. నిర్ధారించడానికి NivasGo తెరవండి."
+PUSH_UPI_NOT_RECEIVED_EN = "A UPI payment of yours was not received. Open NivasGo to see the reason."
+PUSH_UPI_NOT_RECEIVED_TE = "మీ ఒక UPI చెల్లింపు అందలేదు. కారణం చూడటానికి NivasGo తెరవండి."
 PUSH_TEXT = {
     "waitlist.bed_open": (PUSH_WAITLIST_OPEN_EN, PUSH_WAITLIST_OPEN_TE),
     "visit.requested": (PUSH_VISIT_REQUESTED_EN, PUSH_VISIT_REQUESTED_TE),
@@ -457,6 +471,8 @@ PUSH_TEXT = {
     "upi.checked": (PUSH_UPI_CHECKED_EN, PUSH_UPI_CHECKED_TE),
     "upi.check_failed": (PUSH_UPI_CHECK_FAILED_EN, PUSH_UPI_CHECK_FAILED_TE),
     "upi.changed": (PUSH_UPI_CHANGED_EN, PUSH_UPI_CHANGED_TE),
+    "upi.payment_claimed": (PUSH_UPI_PAYMENT_CLAIMED_EN, PUSH_UPI_PAYMENT_CLAIMED_TE),
+    "upi.not_received": (PUSH_UPI_NOT_RECEIVED_EN, PUSH_UPI_NOT_RECEIVED_TE),
 }
 
 

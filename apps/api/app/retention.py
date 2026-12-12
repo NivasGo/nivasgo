@@ -7,6 +7,9 @@
    keeping the register longer: check before lowering it. Stays and the ledger keep their rows; they
    reference the resident id, not personal data.
 3. Uploads never completed within a day: object removed, status 'expired'.
+4. Owners' UPI names (operator_upi_ids.upi_name): removed 8 years after the UPI ID stopped being used (replaced or
+   refused, and the last payment sent to it), through the one database path that allows it,
+   remove_expired_upi_names() (migration 068, ADR 0034). The UPI ID stays with the payment records it explains.
 
 Every deletion/anonymisation is written to audit_log (actor NULL = system).
 """
@@ -78,8 +81,16 @@ def expire_abandoned_uploads(conn: psycopg.Connection) -> int:
     return len(rows)
 
 
+def remove_expired_upi_names(conn: psycopg.Connection) -> int:
+    ids = [str(r["remove_expired_upi_names"]) for r in conn.execute("SELECT remove_expired_upi_names()").fetchall()]
+    if ids:
+        audit(conn, None, "retention.upi_names_removed", "operator_upi_ids", None, {"rows": ids})
+    return len(ids)
+
+
 def run(conn: psycopg.Connection) -> dict[str, int]:
     return {"id_documents_deleted": delete_expired_id_documents(conn),
+            "upi_names_removed": remove_expired_upi_names(conn),
             "residents_anonymized": anonymize_expired_residents(conn),
             "uploads_expired": expire_abandoned_uploads(conn),
             **support.purge_expired(conn)}

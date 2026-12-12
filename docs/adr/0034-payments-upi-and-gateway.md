@@ -82,6 +82,20 @@ fee (0019, off) is unchanged.
 - Any UPI ID is accepted, personal or business (Srini, 2026-12-11: no test with real money or real UPI IDs). The
   Add UPI ID screen recommends a business UPI ID (PhonePe Business, Paytm for Business, Google Pay for Business),
   because UPI apps are stricter with payment links to personal IDs. The QR code and Copy UPI ID work either way.
+- **Retention** (Srini, 2026-12-11). A UPI ID row is kept for 8 years after it stopped being used (replaced or
+  refused, and the last payment sent to it). That is the longest record period for payment records: Income Tax
+  Act s.44AA / Rule 6F, and CGST Act s.36. After that, the retention job removes the UPI name through the one
+  database path that allows it (`remove_expired_upi_names()`, migration 068). The name becomes "Removed" and
+  one audit row lists the rows. The UPI ID itself stays with the payment records it explains. A data erasure
+  request before then keeps the row as a payment record (docs/runbooks/admin-console.md). Go-live check: confirm
+  the 8 years with the CA.
+
+**4a. New-owner guard for booking amounts by UPI** (Srini, 2026-12-11). A booking amount comes from a stranger
+before move-in, so by UPI it goes straight to the owner only once the operator has a track record: 3 completed
+move-ins, or 60 days since NivasGo first accepted one of their UPI IDs (the identity check in this flow). Until
+then, booking amounts use the gateway only, whatever the owner's switches say (`upi_new_owner`). Rent and
+deposits by UPI are not affected. A finance or platform admin can allow it earlier for one operator, or take that
+back. Each change is audit-logged with the reason (`PUT /v1/admin/operators/{id}/booking-upi`).
 
 **5. Bed hold at acceptance (as 0017).** Accepting holds the chosen bed at once ("Accepted (bed held)") under the
 existing exclusion constraints, unchanged. The hold lasts `BOOKING_HOLD_HOURS` by default (24 h); the owner can

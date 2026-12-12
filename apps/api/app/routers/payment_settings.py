@@ -18,6 +18,7 @@ from app.auth import CurrentUser, active_operator, audit, load_property, require
 from app.db import get_conn
 from app.errors import ApiError
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
+from app.routers.upi_payments import TrackRecord
 from app.security import reauth
 
 router = APIRouter(prefix="/payment-settings", tags=["payment settings"])
@@ -25,7 +26,7 @@ admin_router = APIRouter(prefix="/admin/upi-id-checks", tags=["admin"])
 me_router = APIRouter(prefix="/me", tags=["payment settings"])
 
 Purpose = Literal["booking_amount", "rent", "deposit"]
-MethodReason = Literal["off_by_owner", "upi_not_set_up", "upi_waiting_check", "online_paused",
+MethodReason = Literal["off_by_owner", "upi_not_set_up", "upi_waiting_check", "upi_new_owner", "online_paused",
                        "online_not_configured", "online_account_pending", "online_no_account"]
 
 
@@ -72,6 +73,8 @@ class PaymentSettings(BaseModel):
     hold_hours_chosen: bool = Field(description="False while the platform default applies")
     hold_hours_min: int
     hold_hours_max: int
+    booking_upi: TrackRecord = Field(description="Booking amounts by UPI need a track record (3 move-ins or 60 days "
+                                                 "since NivasGo first checked a UPI ID); until then online only")
 
 
 def _settings(conn: psycopg.Connection, operator_id: UUID) -> dict:
@@ -86,7 +89,8 @@ def _settings(conn: psycopg.Connection, operator_id: UUID) -> dict:
                           (operator_id,)).fetchone()["booking_hold_hours"]
     return {"types": types, "upi_ids": po.upi_ids(conn, operator_id), "online": pay.online_status(conn, operator_id),
             "booking_hold_hours": po.hold_hours(conn, operator_id), "hold_hours_chosen": chosen is not None,
-            "hold_hours_min": po.HOLD_HOURS_MIN, "hold_hours_max": po.HOLD_HOURS_MAX}
+            "hold_hours_min": po.HOLD_HOURS_MIN, "hold_hours_max": po.HOLD_HOURS_MAX,
+            "booking_upi": po.booking_upi_track_record(conn, operator_id)}
 
 
 @router.get("", response_model=PaymentSettings)

@@ -161,6 +161,9 @@ ERROR_CODES: dict[str, str] = {
     "upi_check_not_found": "This UPI ID check was not found.",
     "upi_check_wrong_state": "This UPI ID was already checked or replaced.",
     "upi_check_own": "You added this UPI ID, so someone else must check it.",
+    "upi_not_offered": "Pay by UPI isn't available for this payment right now.",
+    "upi_refund_by_owner": "This was paid by UPI to the owner, so the owner records the refund.",
+    "payment_wrong_state": "This payment has already been answered.",
     "file_not_found": "File not found.",
     # notifications
     "template_missing": "No active template is registered for this event, channel and language.",

@@ -3344,6 +3344,9 @@ export const en = {
   "error.upi_check_not_found": "This UPI ID check was not found.",
   "error.upi_check_wrong_state": "This UPI ID was already checked or replaced.",
   "error.upi_check_own": "You added this UPI ID, so someone else must check it.",
+  "error.upi_not_offered": "Pay by UPI isn't available for this payment right now.",
+  "error.upi_refund_by_owner": "This was paid by UPI to the owner, so the owner records the refund.",
+  "error.payment_wrong_state": "This payment has already been answered.",
 } as const;
 
 export type MessageKey = keyof typeof en;

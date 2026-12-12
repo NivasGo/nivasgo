@@ -34,7 +34,9 @@ the reasons behind them are in [ADR 0021](../adr/0021-admin-console-and-data-rig
 2. Press **Erase now**. The person gets the outcome message. Their name, phone, email, review text
    and the details they shared with owners are removed.
 3. Payment records, the audit log and the PG's resident register stay, as the law requires. The
-   outcome message says so.
+   outcome message says so. An owner's UPI ID and UPI name are payment records too. They stay for 8 years
+   after the UPI ID stopped being used, then the retention job removes the UPI name and logs it (ADR 0034).
+   No one removes it by hand: the database allows only that job.
 4. To reject a request (for example, you cannot confirm who sent a request that came by email),
    give the reason. The requester sees it.
 

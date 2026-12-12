@@ -167,22 +167,37 @@ def _apply_paid(conn, order: dict, u: gw.PaymentUpdate) -> str:
         """UPDATE payment_orders SET status = 'paid', provider_payment_id = %s, method = %s, paid_at = now(),
                failure_code = NULL WHERE id = %s RETURNING *""",
         (u.provider_payment_id, u.method or "other", order["id"])).fetchone()
-
-    if order["purpose"] == "booking_amount":
-        booking = conn.execute("SELECT * FROM bookings WHERE id = %s FOR UPDATE", (order["booking_id"],)).fetchone()
-        if booking["status"] == "accepted":
-            rq.confirm_booking(conn, order["payer_user_id"], booking, order["provider_payment_id"])
-            return "applied"
+    if confirm_payment(conn, order) == "late":
         # Expired, cancelled, or already paid by another order: the money goes straight back.
         start_refund(conn, order, "The bed was no longer held for you when this payment arrived.", None)
         return "refund_started"
+    return "applied"
+
+
+def payment_proof(order: dict) -> str:
+    """What the ledger and the booking record as proof: the gateway's payment id, or the PY- reference of a Pay by
+    UPI order the owner confirmed (unique either way)."""
+    return order["provider_payment_id"] if order["payment_method"] == "gateway" else order["ref"]
+
+
+def confirm_payment(conn, order: dict) -> str:
+    """The one confirmation for both ways to pay (ADR 0034 §1), on an order just marked paid: the booking is
+    confirmed, or the rent/deposit gets its single ledger row (unique per order) and numbered receipt, and the payer
+    is told. Returns 'applied', or 'late' for a booking amount whose bed is no longer held (the caller decides: the
+    gateway refunds at once; for Pay by UPI the owner accepts again or records a refund)."""
+    if order["purpose"] == "booking_amount":
+        booking = conn.execute("SELECT * FROM bookings WHERE id = %s FOR UPDATE", (order["booking_id"],)).fetchone()
+        if booking["status"] != "accepted":
+            return "late"
+        rq.confirm_booking(conn, order["payer_user_id"], booking, payment_proof(order))
+        return "applied"
 
     entry_type = "payment" if order["purpose"] == "rent" else "deposit_received"
     conn.execute(
         """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, method, external_ref, payment_order_id)
            VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING""",
         (order["stay_id"], entry_type, order["amount_paise"], LEDGER_METHOD[order["method"]],
-         order["provider_payment_id"], order["id"]))
+         payment_proof(order), order["id"]))
     conn.execute("UPDATE payment_links SET status = 'paid' WHERE payment_order_id = %s AND status = 'active'",
                  (order["id"],))
     _send_receipt(conn, order)
@@ -211,6 +226,8 @@ def start_refund(conn: psycopg.Connection, order: dict, reason: str, actor_id: U
     'requested' and the reconciliation job retries it."""
     if order["status"] != "paid":
         raise ApiError(409, "payment_not_refundable")
+    if order["payment_method"] != "gateway":
+        raise ApiError(409, "upi_refund_by_owner")  # the owner paid back from their own UPI app; never the gateway
     refund = conn.execute(
         """INSERT INTO refunds (payment_order_id, amount_paise, reason, created_by)
            VALUES (%s, %s, %s, %s) ON CONFLICT DO NOTHING RETURNING *""",
@@ -350,6 +367,8 @@ def on_booking_closed(conn: psycopg.Connection, booking_id: UUID, by: Literal["o
                          (booking_id,)).fetchone()
     if order is None or (by == "tenant" and settings.booking_refund_on_tenant_cancel == "none"):
         return
+    if order["payment_method"] != "gateway":
+        return  # paid by UPI to the owner: the owner records the refund they make (UPI PR 3b)
     reason = ("The owner cancelled your booking." if by == "owner" else "You cancelled your booking.")
     start_refund(conn, order, reason, actor_id)
 
@@ -435,8 +454,10 @@ def reconcile(conn: psycopg.Connection, *, older_than: timedelta = timedelta(min
             if apply_update(conn, order["provider"], u) in ("applied", "refund_started"):
                 counts["applied"] += 1
         conn.commit()
+    # A Pay by UPI order the tenant says they paid waits for the owner's Received / Not received; it never expires.
     cur = conn.execute("""UPDATE payment_orders SET status = 'expired'
-                          WHERE status IN ('created', 'pending') AND expires_at < now() - interval '30 minutes'""")
+                          WHERE status IN ('created', 'pending') AND expires_at < now() - interval '30 minutes'
+                            AND (payment_method = 'gateway' OR status = 'created')""")
     counts["expired"] = cur.rowcount
     conn.execute("UPDATE payment_links SET status = 'expired' WHERE status = 'active' AND expires_at < now()")
     # Refund attempts whose outcome was never recorded (our transaction rolled back after the

@@ -681,6 +681,30 @@ export type AdminUser = {
 };
 
 /**
+ * Answered
+ */
+export type Answered = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Ref
+     */
+    ref: string;
+    /**
+     * Status
+     */
+    status: 'paid' | 'failed';
+    /**
+     * Late
+     *
+     * A booking amount that arrived after the bed hold ended: accept the request again (if the bed is still available) or record a refund
+     */
+    late: boolean;
+};
+
+/**
  * Approval
  */
 export type Approval = {
@@ -2061,6 +2085,22 @@ export type BookingIn = {
      * Tenant agrees to share name, phone and occupation with this owner
      */
     share_consent: boolean;
+};
+
+/**
+ * BookingUpiIn
+ */
+export type BookingUpiIn = {
+    /**
+     * Allowed
+     *
+     * True: allow booking amounts by UPI now; false: back to the track-record rule
+     */
+    allowed: boolean;
+    /**
+     * Reason
+     */
+    reason: string;
 };
 
 /**
@@ -4806,7 +4846,7 @@ export type MethodOut = {
      *
      * Why it isn't offered; null when it is
      */
-    reason: 'off_by_owner' | 'upi_not_set_up' | 'upi_waiting_check' | 'online_paused' | 'online_not_configured' | 'online_account_pending' | 'online_no_account' | null;
+    reason: 'off_by_owner' | 'upi_not_set_up' | 'upi_waiting_check' | 'upi_new_owner' | 'online_paused' | 'online_not_configured' | 'online_account_pending' | 'online_no_account' | null;
 };
 
 /**
@@ -5499,6 +5539,22 @@ export type NextBill = {
      * Total Paise
      */
     total_paise: number;
+};
+
+/**
+ * NotReceivedIn
+ */
+export type NotReceivedIn = {
+    /**
+     * Payment Id
+     */
+    payment_id: string;
+    /**
+     * Reason
+     *
+     * Told to the tenant
+     */
+    reason: string;
 };
 
 /**
@@ -6391,6 +6447,22 @@ export type PaidBody = {
 };
 
 /**
+ * PaidIn
+ */
+export type PaidIn = {
+    /**
+     * Payment Id
+     */
+    payment_id: string;
+    /**
+     * Upi Ref
+     *
+     * The 12-digit UPI reference (UTR) from your UPI app, if you like
+     */
+    upi_ref?: string | null;
+};
+
+/**
  * PasswordIn
  */
 export type PasswordIn = {
@@ -6599,6 +6671,16 @@ export type PaymentAccountIn = {
 };
 
 /**
+ * PaymentIdIn
+ */
+export type PaymentIdIn = {
+    /**
+     * Payment Id
+     */
+    payment_id: string;
+};
+
+/**
  * PaymentIn
  */
 export type PaymentIn = {
@@ -6796,6 +6878,10 @@ export type PaymentSettings = {
      * Hold Hours Max
      */
     hold_hours_max: number;
+    /**
+     * Booking amounts by UPI need a track record (3 move-ins or 60 days since NivasGo first checked a UPI ID); until then online only
+     */
+    booking_upi: TrackRecord;
 };
 
 /**
@@ -8755,6 +8841,18 @@ export type Reminded = {
      * Each reminder carried a pay link (online payment is set up)
      */
     with_pay_link: boolean;
+};
+
+/**
+ * RentIn
+ */
+export type RentIn = {
+    /**
+     * Stay Ref
+     *
+     * Only when you live at more than one property now
+     */
+    stay_ref?: string | null;
 };
 
 /**
@@ -11576,6 +11674,72 @@ export type TicketIn = {
 };
 
 /**
+ * ToConfirm
+ */
+export type ToConfirm = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Ref
+     */
+    ref: string;
+    /**
+     * Purpose
+     */
+    purpose: 'booking_amount' | 'rent' | 'deposit';
+    /**
+     * Status
+     */
+    status: 'created' | 'pending';
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Property Name
+     */
+    property_name: string;
+    /**
+     * Payer First Name
+     */
+    payer_first_name: string;
+    /**
+     * Tenant Says Paid At
+     *
+     * When the tenant tapped I've paid; null: not yet
+     */
+    tenant_says_paid_at: string | null;
+    /**
+     * Tenant Upi Ref
+     *
+     * The UPI reference the tenant gave, to match in your UPI app
+     */
+    tenant_upi_ref: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * ToConfirmPage
+ */
+export type ToConfirmPage = {
+    /**
+     * Items
+     */
+    items: Array<ToConfirm>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
+};
+
+/**
  * TodayBeds
  */
 export type TodayBeds = {
@@ -11872,6 +12036,34 @@ export type TotpVerifyIn = {
      * Recovery Code
      */
     recovery_code?: string | null;
+};
+
+/**
+ * TrackRecord
+ */
+export type TrackRecord = {
+    /**
+     * Allowed
+     *
+     * Booking amounts may go by UPI to this operator
+     */
+    allowed: boolean;
+    /**
+     * Move Ins
+     *
+     * Completed move-ins (allowed from 3)
+     */
+    move_ins: number;
+    /**
+     * Days Since Verified
+     *
+     * Days since NivasGo first accepted one of their UPI IDs (allowed from 60)
+     */
+    days_since_verified: number | null;
+    /**
+     * Allowed By Admin
+     */
+    allowed_by_admin: boolean;
 };
 
 /**
@@ -12285,6 +12477,82 @@ export type UpiPayees = {
      * Items
      */
     items: Array<UpiPayee>;
+};
+
+/**
+ * UpiPayment
+ *
+ * The payer's own Pay by UPI order: what their UPI app needs (link, or a QR code of it) and where it stands.
+ */
+export type UpiPayment = {
+    /**
+     * Id
+     *
+     * Names this order in I've paid; never shown
+     */
+    id: string;
+    /**
+     * Ref
+     *
+     * PY- reference: shown, and sent as the UPI note; opens nothing
+     */
+    ref: string;
+    /**
+     * Purpose
+     */
+    purpose: 'booking_amount' | 'rent' | 'deposit';
+    /**
+     * Status
+     *
+     * created → pending (you said paid) → paid (the owner confirmed) | failed (not received, see not_received_reason) | expired
+     */
+    status: 'created' | 'pending' | 'paid' | 'failed' | 'expired' | 'refunded';
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Property
+     */
+    property: string;
+    /**
+     * Upi Id
+     */
+    upi_id: string;
+    /**
+     * Upi Name
+     *
+     * Show as: This should show as <upi_name>
+     */
+    upi_name: string;
+    /**
+     * Upi Link
+     *
+     * upi://pay link (also the QR code's content)
+     */
+    upi_link: string;
+    /**
+     * Expires At
+     */
+    expires_at: string;
+    /**
+     * Tenant Says Paid At
+     */
+    tenant_says_paid_at: string | null;
+    /**
+     * Not Received Reason
+     */
+    not_received_reason: string | null;
+};
+
+/**
+ * UpiPayments
+ */
+export type UpiPayments = {
+    /**
+     * Items
+     */
+    items: Array<UpiPayment>;
 };
 
 /**
@@ -30837,6 +31105,451 @@ export type MyUpiPayeesResponses = {
 };
 
 export type MyUpiPayeesResponse = MyUpiPayeesResponses[keyof MyUpiPayeesResponses];
+
+export type PayBookingAmountByUpiData = {
+    body?: never;
+    path: {
+        /**
+         * Booking Id
+         */
+        booking_id: string;
+    };
+    query?: never;
+    url: '/v1/bookings/{booking_id}/pay-by-upi';
+};
+
+export type PayBookingAmountByUpiErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type PayBookingAmountByUpiError = PayBookingAmountByUpiErrors[keyof PayBookingAmountByUpiErrors];
+
+export type PayBookingAmountByUpiResponses = {
+    /**
+     * Successful Response
+     */
+    200: UpiPayment;
+};
+
+export type PayBookingAmountByUpiResponse = PayBookingAmountByUpiResponses[keyof PayBookingAmountByUpiResponses];
+
+export type PayRentByUpiData = {
+    body: RentIn;
+    path?: never;
+    query?: never;
+    url: '/v1/me/rent/pay-by-upi';
+};
+
+export type PayRentByUpiErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type PayRentByUpiError = PayRentByUpiErrors[keyof PayRentByUpiErrors];
+
+export type PayRentByUpiResponses = {
+    /**
+     * Successful Response
+     */
+    200: UpiPayment;
+};
+
+export type PayRentByUpiResponse = PayRentByUpiResponses[keyof PayRentByUpiResponses];
+
+export type SayUpiPaidData = {
+    body: PaidIn;
+    path?: never;
+    query?: never;
+    url: '/v1/upi-payments/i-have-paid';
+};
+
+export type SayUpiPaidErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SayUpiPaidError = SayUpiPaidErrors[keyof SayUpiPaidErrors];
+
+export type SayUpiPaidResponses = {
+    /**
+     * Successful Response
+     */
+    200: UpiPayment;
+};
+
+export type SayUpiPaidResponse = SayUpiPaidResponses[keyof SayUpiPaidResponses];
+
+export type MyUpiPaymentsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/upi-payments';
+};
+
+export type MyUpiPaymentsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type MyUpiPaymentsError = MyUpiPaymentsErrors[keyof MyUpiPaymentsErrors];
+
+export type MyUpiPaymentsResponses = {
+    /**
+     * Successful Response
+     */
+    200: UpiPayments;
+};
+
+export type MyUpiPaymentsResponse = MyUpiPaymentsResponses[keyof MyUpiPaymentsResponses];
+
+export type UpiPaymentsToConfirmData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/upi-payments/to-confirm';
+};
+
+export type UpiPaymentsToConfirmErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type UpiPaymentsToConfirmError = UpiPaymentsToConfirmErrors[keyof UpiPaymentsToConfirmErrors];
+
+export type UpiPaymentsToConfirmResponses = {
+    /**
+     * Successful Response
+     */
+    200: ToConfirmPage;
+};
+
+export type UpiPaymentsToConfirmResponse = UpiPaymentsToConfirmResponses[keyof UpiPaymentsToConfirmResponses];
+
+export type MarkUpiReceivedData = {
+    body: PaymentIdIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/upi-payments/received';
+};
+
+export type MarkUpiReceivedErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type MarkUpiReceivedError = MarkUpiReceivedErrors[keyof MarkUpiReceivedErrors];
+
+export type MarkUpiReceivedResponses = {
+    /**
+     * Successful Response
+     */
+    200: Answered;
+};
+
+export type MarkUpiReceivedResponse = MarkUpiReceivedResponses[keyof MarkUpiReceivedResponses];
+
+export type MarkUpiNotReceivedData = {
+    body: NotReceivedIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/upi-payments/not-received';
+};
+
+export type MarkUpiNotReceivedErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type MarkUpiNotReceivedError = MarkUpiNotReceivedErrors[keyof MarkUpiNotReceivedErrors];
+
+export type MarkUpiNotReceivedResponses = {
+    /**
+     * Successful Response
+     */
+    200: Answered;
+};
+
+export type MarkUpiNotReceivedResponse = MarkUpiNotReceivedResponses[keyof MarkUpiNotReceivedResponses];
+
+export type SetBookingUpiData = {
+    body: BookingUpiIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Operator Id
+         */
+        operator_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/operators/{operator_id}/booking-upi';
+};
+
+export type SetBookingUpiErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SetBookingUpiError = SetBookingUpiErrors[keyof SetBookingUpiErrors];
+
+export type SetBookingUpiResponses = {
+    /**
+     * Successful Response
+     */
+    200: TrackRecord;
+};
+
+export type SetBookingUpiResponse = SetBookingUpiResponses[keyof SetBookingUpiResponses];
 
 export type HealthData = {
     body?: never;

@@ -1,0 +1,139 @@
+"""Pay by UPI (ADR 0034 §1): the tenant pays the owner's checked UPI ID from their own UPI app; the owner or a warden
+confirms Received. NivasGo never touches the money and never calls a gateway here.
+
+- open_order(): one open order per booking (booking amount) or per stay and payment type (rent, deposit), sent to the
+  UPI ID that is active for that property now. The order points at that UPI ID row (a snapshot, migration 067), so a
+  later change of UPI ID never changes where an existing payment was directed.
+- say_paid(): the tenant's "I've paid" (optional 12-digit UPI reference). Nothing counts as paid yet; the owner and
+  wardens are asked to check their UPI or bank app.
+- mark_received(): the confirmation. The order becomes paid and goes through payments.confirm_payment(), the same
+  function the gateway uses: one ledger row, receipt and notify() per payment.
+- mark_not_received(): with a reason the payer is told.
+
+The UPI ID and name appear only in the payer's own view of their order (to open their UPI app or show the QR code);
+never in messages, logs, URLs, errors or audit details.
+"""
+from datetime import UTC, datetime, timedelta
+from urllib.parse import quote
+from uuid import UUID
+
+import psycopg
+
+from app import pay_options as po
+from app import payments as pay
+from app import requests as rq
+from app.config import settings
+from app.errors import ApiError
+from app.money import rupees
+
+RENT_ORDER_DAYS = 7  # an unpaid rent/deposit order lapses after this (the tenant taps Pay again for a fresh one)
+OWNER_PAYMENTS_LINK = "/owner/payments"
+
+
+def upi_link(upi_id: str, upi_name: str, amount_paise: int, ref: str) -> str:
+    """upi://pay link for the payer's UPI app. The amount is written from integer paise (never a float)."""
+    amount = f"{amount_paise // 100}.{amount_paise % 100:02d}"
+    return (f"upi://pay?pa={quote(upi_id, safe='@.-_')}&pn={quote(upi_name, safe='')}&am={amount}&cu=INR"
+            f"&tn={quote(ref, safe='-')}")
+
+
+def view(conn: psycopg.Connection, order: dict) -> dict:
+    """The payer's own view of their Pay by UPI order."""
+    upi = conn.execute("SELECT upi_id, upi_name FROM operator_upi_ids WHERE id = %s", (order["upi_id_id"],)).fetchone()
+    prop = conn.execute("SELECT name FROM properties WHERE id = %s", (order["property_id"],)).fetchone()
+    return {"id": order["id"], "ref": order["ref"], "purpose": str(order["purpose"]),
+            "status": str(order["status"]), "amount_paise": order["amount_paise"], "property": prop["name"],
+            "upi_id": upi["upi_id"], "upi_name": upi["upi_name"],
+            "upi_link": upi_link(upi["upi_id"], upi["upi_name"], order["amount_paise"], order["ref"]),
+            "expires_at": order["expires_at"], "tenant_says_paid_at": order["tenant_says_paid_at"],
+            "not_received_reason": order["not_received_reason"]}
+
+
+def open_order(conn: psycopg.Connection, *, purpose: po.Purpose, property_id: UUID, amount_paise: int,
+               expires_at: datetime, payer_user_id: UUID, booking_id: UUID | None = None,
+               stay_id: UUID | None = None) -> dict:
+    """The payer's open Pay by UPI order for this booking (or stay and payment type), or a new one. 409
+    upi_not_offered (with the reason in detail) when Pay by UPI isn't offered for it now."""
+    prop = conn.execute("SELECT id, operator_id FROM properties WHERE id = %s", (property_id,)).fetchone()
+    opts = po.options(conn, prop["operator_id"], property_id, purpose)
+    if not opts.upi.offered:
+        raise ApiError(409, "upi_not_offered", opts.upi.reason)
+    if amount_paise < 100:
+        raise ApiError(409, "nothing_to_pay")
+    key_sql, key = ("booking_id = %s", booking_id) if booking_id else ("stay_id = %s AND purpose = %s", stay_id)
+    params = (key,) if booking_id else (stay_id, purpose)
+    current = conn.execute(
+        f"""SELECT * FROM payment_orders WHERE {key_sql} AND payment_method = 'upi_direct'
+              AND status IN ('created', 'pending') FOR UPDATE""", params).fetchone()
+    if current:
+        same = (current["amount_paise"] == amount_paise and str(current["upi_id_id"]) == str(opts.upi_id["id"]))
+        if same or current["status"] == "pending":
+            return current  # the same PY-; once the tenant says paid, it waits for the owner whatever changed
+        # The amount or the UPI ID changed before anything was paid: this order lapses and a fresh one is made.
+        conn.execute("UPDATE payment_orders SET status = 'expired' WHERE id = %s", (current["id"],))
+    return conn.execute(
+        """INSERT INTO payment_orders (reference, operator_id, property_id, purpose, booking_id, stay_id, payer_user_id,
+               amount_paise, payment_method, upi_id_id, expires_at)
+           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 'upi_direct', %s, %s) RETURNING *""",
+        (pay.new_reference(), prop["operator_id"], property_id, purpose, booking_id, stay_id, payer_user_id,
+         amount_paise, opts.upi_id["id"], expires_at)).fetchone()
+
+
+def rent_expiry() -> datetime:
+    return datetime.now(UTC) + timedelta(days=RENT_ORDER_DAYS)
+
+
+def payer_order(conn: psycopg.Connection, payer_user_id: UUID, order_id: UUID) -> dict:
+    """The caller's own Pay by UPI order, locked; anyone else's is 404."""
+    row = conn.execute("""SELECT * FROM payment_orders WHERE id = %s AND payer_user_id = %s
+                          AND payment_method = 'upi_direct' FOR UPDATE""", (order_id, payer_user_id)).fetchone()
+    if row is None:
+        raise ApiError(404, "payment_not_found")
+    return row
+
+
+def say_paid(conn: psycopg.Connection, order: dict, payer_name: str | None, upi_ref: str | None) -> dict:
+    """The tenant's "I've paid". Asks the owner and wardens to check; nothing counts as paid yet."""
+    if order["status"] not in ("created", "pending"):
+        raise ApiError(409, "payment_wrong_state")
+    order = conn.execute(
+        """UPDATE payment_orders SET status = 'pending', tenant_says_paid_at = coalesce(tenant_says_paid_at, now()),
+               tenant_upi_ref = coalesce(%s, tenant_upi_ref) WHERE id = %s RETURNING *""",
+        (upi_ref, order["id"])).fetchone()
+    prop = conn.execute("SELECT name FROM properties WHERE id = %s", (order["property_id"],)).fetchone()
+    rq.tell_owners(conn, order["property_id"], "upi.payment_claimed",
+                   {"property": prop["name"], "name": rq.first_name(payer_name),
+                    "amount": rupees(order["amount_paise"]), "ref": order["ref"],
+                    "link": settings.web_base_url + OWNER_PAYMENTS_LINK},
+                   dedupe=f"upi-claimed:{order['id']}")
+    return order
+
+
+def mark_received(conn: psycopg.Connection, order: dict, actor_id: UUID) -> tuple[dict, str]:
+    """Received: the order is paid and confirmed through payments.confirm_payment(). Returns the order and the
+    outcome: 'applied', or 'late' (a booking amount whose bed is no longer held: accept again or record a refund)."""
+    if order["status"] not in ("created", "pending", "failed", "expired"):
+        raise ApiError(409, "payment_wrong_state")
+    order = conn.execute(
+        """UPDATE payment_orders SET status = 'paid', paid_at = now(), method = 'upi', confirmed_by = %s,
+               not_received_by = NULL, not_received_reason = NULL, failure_code = NULL WHERE id = %s RETURNING *""",
+        (actor_id, order["id"])).fetchone()
+    return order, pay.confirm_payment(conn, order)
+
+
+def mark_not_received(conn: psycopg.Connection, order: dict, actor_id: UUID, reason: str) -> dict:
+    """Not received, with the reason; the payer is told and can report a problem with their UPI reference."""
+    if order["status"] not in ("created", "pending"):
+        raise ApiError(409, "payment_wrong_state")
+    order = conn.execute(
+        """UPDATE payment_orders SET status = 'failed', failure_code = 'not_received', not_received_by = %s,
+               not_received_reason = %s WHERE id = %s RETURNING *""", (actor_id, reason, order["id"])).fetchone()
+    prop = conn.execute("SELECT name FROM properties WHERE id = %s", (order["property_id"],)).fetchone()
+    link = settings.web_base_url
+    if order["booking_id"]:
+        booking = conn.execute("SELECT ref FROM bookings WHERE id = %s", (order["booking_id"],)).fetchone()
+        link = rq.request_link(booking["ref"])
+    rq.send_to_user(conn, order["payer_user_id"], "upi.not_received",
+                    {"property": prop["name"], "amount": rupees(order["amount_paise"]), "ref": order["ref"],
+                     "reason": reason, "link": link}, dedupe=f"upi-not-received:{order['id']}")
+    return order
