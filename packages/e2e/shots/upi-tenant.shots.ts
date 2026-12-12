@@ -11,7 +11,7 @@ import {
   api,
   apiLogin,
   newestOrder,
-  ownerNotReceived,
+  ownerNotReceivedReady,
   ownerReceived,
   ownerRefund,
   resolveReportSql,
@@ -158,7 +158,8 @@ for (const { width, lang } of COMBOS) {
       await expect(page.getByTestId("upi-state")).toHaveAttribute("data-state", "waiting");
       await capture(page, "3-waiting", lang);
 
-      await ownerNotReceived(s, order1.id, "Amount is not in my account yet.");
+      // A ready reason (stored as a code): the Telugu tenant reads it in Telugu.
+      await ownerNotReceivedReady(s, order1.id, "amount_less");
       await page.reload({ waitUntil: "networkidle" });
       await expect(page.getByTestId("upi-state")).toHaveAttribute("data-state", "not_received");
       await capture(page, "4-not-received", lang);

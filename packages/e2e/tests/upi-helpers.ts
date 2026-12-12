@@ -123,6 +123,9 @@ export const ownerReceived = (s: Setup, id: string) =>
   api("POST", "/v1/upi-payments/received", s.owner, { payment_id: id });
 export const ownerNotReceived = (s: Setup, id: string, reason: string) =>
   api("POST", "/v1/upi-payments/not-received", s.owner, { payment_id: id, reason });
+/** Not received with one of the owner's ready reasons (stored as a code; each reader sees it in their language). */
+export const ownerNotReceivedReady = (s: Setup, id: string, reason_code: string) =>
+  api("POST", "/v1/upi-payments/not-received", s.owner, { payment_id: id, reason_code });
 export const ownerRefund = (s: Setup, id: string, reason: string) =>
   api("POST", "/v1/upi-payments/record-refund", s.owner, { payment_id: id, reason });
 export const tenantCancels = (s: Setup, reason: string) =>

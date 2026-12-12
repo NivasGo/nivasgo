@@ -228,6 +228,10 @@ export function UpiStateCard({
   const state = upiStateOf(order);
   const name = ownerFirstName(order.upi_name);
   const amount = formatPaise(order.amount_paise);
+  // A ready reason comes as a code, shown in this reader's language; the owner's own words show as typed.
+  const reason = order.not_received_reason_code
+    ? tr(`uo.nr.${order.not_received_reason_code}`, { amount, ref: order.ref })
+    : (order.not_received_reason ?? "");
   const booking = order.purpose === "booking_amount";
   const open = disputes.some(
     (d) => d.kind === "upi_payment" && d.payment_ref === order.ref && d.status === "open",
@@ -240,7 +244,7 @@ export function UpiStateCard({
           ? tr("booking.confirmed")
           : tr("upay.confirmed.other", { name, amount })
         : state === "not_received"
-          ? tr("upay.nr.title", { name, reason: order.not_received_reason ?? "" })
+          ? tr("upay.nr.title", { name, reason })
           : state === "expired"
             ? tr(booking ? "upay.expired.booking" : "upay.expired.other")
             : state === "late"

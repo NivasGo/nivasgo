@@ -1,12 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
+import { formatPaise, t } from "@nivasgo/i18n";
 import { WEB_URL, compose } from "../stack";
 import { en, expectNoRawIds, loginWithOtp, screenshot, useEnglish } from "./helpers";
 import {
   UPI_ID,
   UPI_NAME,
   acceptedBooking,
+  api,
   newestOrder,
   ownerNotReceived,
+  ownerNotReceivedReady,
   ownerReceived,
   ownerRefund,
   resolveReportSql,
@@ -127,6 +130,34 @@ test("the tenant pays a booking amount by UPI: waiting, not received, pay again,
     await expect(refunded).toContainText("Booking cancelled, refunded to your UPI app");
     await shot(page, "8-refunded");
     await expectNoRawIds(page, "refunded payment");
+  } finally {
+    await context.close();
+  }
+});
+
+test("a ready Not received reason reaches a Telugu tenant in Telugu", async ({ browser }) => {
+  const s = await acceptedBooking("Lahari");
+  const order = await api<{ id: string; ref: string; amount_paise: number }>(
+    "POST",
+    `/v1/bookings/${s.bookingId}/pay-by-upi`,
+    s.tenant,
+  );
+  await api("POST", "/v1/upi-payments/i-have-paid", s.tenant, { payment_id: order.id });
+  await ownerNotReceivedReady(s, order.id, "amount_less");
+
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await useEnglish(context); // the login helper reads English labels
+  const page = await context.newPage();
+  try {
+    await loginWithOtp(page, WEB_URL, s.phone);
+    await context.addCookies([{ name: "nivasgo-locale", value: "te", url: WEB_URL }]);
+    await page.goto(`${WEB_URL}/bookings?ref=${s.bookingRef}`, { waitUntil: "networkidle" });
+    const state = page.getByRole("region", { name: s.property }).first().getByTestId("upi-state");
+    await expect(state).toHaveAttribute("data-state", "not_received");
+    const amount = formatPaise(order.amount_paise);
+    await expect(state).toContainText(t("te", "uo.nr.amount_less", { amount, ref: order.ref }));
+    await expect(state).not.toContainText(en("uo.nr.amount_less", { amount, ref: order.ref }));
+    await shot(page, "te-4b-not-received-ready-reason");
   } finally {
     await context.close();
   }
