@@ -13,3 +13,11 @@ worker's job ran once (escalated 1 each time).
 | 5-tenant-refunded                | Tenant card after the refund: the reason in the tenant's language                |
 | 6-admin-overdue (360/390, en/te) | Admin Bookings & disputes → Overdue refunds, with Clear                          |
 | 7-admin-cleared-390-en           | Cleared tab with what support checked                                            |
+
+## moto g31 (preview APK e1128b7, Telugu)
+
+| Shot                                | What it shows                                                          |
+| ----------------------------------- | ---------------------------------------------------------------------- |
+| phone/1-tenant-support-following-te | Tenant card: refund due, "NivasGo support is following up this refund" |
+| phone/3-owner-refund-sheet-te       | Tap 1 from Today: sheet with "The booking was cancelled …" chosen      |
+| phone/4-owner-recorded-te           | Tap 2: recorded (RF-, `booking_cancelled`); the row is gone from Today |
