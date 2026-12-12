@@ -3064,7 +3064,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `uo.reason.upi_waiting_check` | Waiting for NivasGo to check your UPI ID | మీ UPI ID తనిఖీ కోసం NivasGo కోసం వేచి ఉంది | |
 | `uo.reason.upi_new_owner` | Starts after 3 move-ins or 60 days since NivasGo first checked your UPI ID | 3 చేరికలు లేదా NivasGo మీ UPI IDని మొదట తనిఖీ చేసి 60 రోజుల తర్వాత మొదలవుతుంది | |
 | `uo.reason.online_paused` | Paused by NivasGo | NivasGo నిలిపివేసింది | |
-| `uo.reason.upi_refund_overdue` | Off until NivasGo support clears a refund that was due for 7 days | 7 రోజులుగా బాకీ ఉన్న వాపసును NivasGo సపోర్ట్ క్లియర్ చేసే వరకు ఆఫ్ | |
+| `uo.reason.upi_refund_overdue` | Paused until NivasGo support clears a refund that was due for 7 days | 7 రోజులుగా బాకీ ఉన్న వాపసును NivasGo సపోర్ట్ క్లియర్ చేసే వరకు నిలిపివేయబడింది | |
 | `uo.reason.online_not_configured` | Not available yet | ఇంకా అందుబాటులో లేదు | |
 | `uo.reason.online_account_pending` | Your online payment account is being set up | మీ ఆన్‌లైన్ చెల్లింపుల ఖాతా సెటప్ అవుతోంది | |
 | `uo.reason.online_no_account` | No online payment account yet | ఇంకా ఆన్‌లైన్ చెల్లింపుల ఖాతా లేదు | |

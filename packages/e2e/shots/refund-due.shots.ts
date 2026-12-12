@@ -144,7 +144,7 @@ for (const { width, lang } of COMBOS) {
       await settle(page);
       await shoot(row, "2-record-refund-sheet", width, lang);
       // The second tap, scrolled to as a person would: above the bottom bar.
-      const save = row.getByRole("button", { name: t(lang, "uo.refund.save") });
+      const save = row.locator("button[type=submit]");
       await save.evaluate((el) => el.scrollIntoView({ block: "center" }));
       await settle(page);
       mkdirSync(outDir, { recursive: true });

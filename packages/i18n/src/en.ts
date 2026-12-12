@@ -3376,7 +3376,7 @@ export const en = {
     "Starts after 3 move-ins or 60 days since NivasGo first checked your UPI ID",
   "uo.reason.online_paused": "Paused by NivasGo",
   "uo.reason.upi_refund_overdue":
-    "Off until NivasGo support clears a refund that was due for 7 days",
+    "Paused until NivasGo support clears a refund that was due for 7 days",
   "uo.reason.online_not_configured": "Not available yet",
   "uo.reason.online_account_pending": "Your online payment account is being set up",
   "uo.reason.online_no_account": "No online payment account yet",
