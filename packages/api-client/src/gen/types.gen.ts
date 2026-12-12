@@ -12708,6 +12708,24 @@ export type UpiPayment = {
      * Why it was refunded (the owner's words)
      */
     refund_reason: string | null;
+    /**
+     * Tenant Upi Ref
+     *
+     * The UPI reference you gave with I've paid
+     */
+    tenant_upi_ref: string | null;
+    /**
+     * Booking Ref
+     *
+     * BK- of the booking a booking amount is for
+     */
+    booking_ref: string | null;
+    /**
+     * Receipt Number
+     *
+     * Receipt number once rent or a deposit was received
+     */
+    receipt_number: string | null;
 };
 
 /**

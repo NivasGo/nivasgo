@@ -78,7 +78,8 @@ def test_bed_taken_meanwhile_then_the_owner_records_the_refund(client, db, world
 
     body = {"payment_id": late["id"], "upi_ref": "512345678901", "reason": "The bed was taken; paid back by UPI"}
     [mine] = client.get("/v1/me/upi-payments", headers=pg["tenant"]["h"]).json()["items"]
-    assert (mine["status"], mine["late"], mine["refund_ref"]) == ("paid", True, None)  # the tenant sees it's late
+    assert (mine["status"], mine["late"], mine["refund_ref"], mine["booking_ref"]) == \
+        ("paid", True, None, late["booking"]["ref"])  # the tenant sees it's late, and for which booking
     assert client.post("/v1/upi-payments/record-refund", headers=world["warden"]["h"], json=body).status_code == 403
     r = client.post("/v1/upi-payments/record-refund", headers=world["owner"]["h"], json=body)
     assert r.status_code == 201, r.text
@@ -142,8 +143,6 @@ def test_report_a_problem_with_a_upi_payment_reaches_support(client, db, world, 
     o = client.post("/v1/me/rent/pay-by-upi", headers=kavya["h"], json={}).json()
     text = "I paid this rent from PhonePe at 6 PM but it was marked not received."
     problem = {"payment_id": o["id"], "description": text, "upi_ref": "612345678901"}
-    assert client.post("/v1/upi-payments/report-problem", headers=kavya["h"],
-                       json=problem).json()["code"] == "payment_wrong_state"  # say I've paid first
     client.post("/v1/upi-payments/i-have-paid", headers=kavya["h"], json={"payment_id": o["id"]})
     client.post("/v1/upi-payments/not-received", headers=world["owner"]["h"],
                 json={"payment_id": o["id"], "reason": "Nothing in my bank"})
@@ -222,3 +221,21 @@ def test_pay_options_say_which_ways_to_pay_and_why_not(client, db, world, pg, ac
     token = link["url"].rstrip("/").split("/")[-1]
     page = client.get(f"/v1/pay/{token}")
     assert page.status_code == 200 and page.json()["upi_offered"] is True and "@" not in page.text
+
+
+def test_a_wrong_payee_name_can_be_reported_before_paying(client, db, world, pg):  # noqa: F811
+    """Design 2: "A different name? Don't pay: use Report a problem" works on the open order."""
+    active_upi(client, world)
+    kavya = make_user(db, KAVYA, "Kavya Iyer", [("tenant", None)])
+    resident_with_rent(client, db, world, pg, KAVYA)
+    o = client.post("/v1/me/rent/pay-by-upi", headers=kavya["h"], json={}).json()
+    assert (o["status"], o["tenant_upi_ref"], o["booking_ref"], o["receipt_number"]) == ("created", None, None, None)
+    r = client.post("/v1/upi-payments/report-problem", headers=kavya["h"], json={
+        "payment_id": o["id"], "description": "My UPI app shows a different name for this UPI ID."})
+    assert r.status_code == 201, r.text
+    # Once received, the tenant's view carries the UPI reference they gave and the receipt number.
+    client.post("/v1/upi-payments/i-have-paid", headers=kavya["h"],
+                json={"payment_id": o["id"], "upi_ref": "712345678901"})
+    client.post("/v1/upi-payments/received", headers=world["owner"]["h"], json={"payment_id": o["id"]})
+    [mine] = client.get("/v1/me/upi-payments", headers=kavya["h"]).json()["items"]
+    assert mine["tenant_upi_ref"] == "712345678901" and mine["receipt_number"]

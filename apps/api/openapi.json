@@ -64173,6 +64173,42 @@
             ],
             "title": "Refund Reason",
             "description": "Why it was refunded (the owner's words)"
+          },
+          "tenant_upi_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tenant Upi Ref",
+            "description": "The UPI reference you gave with I've paid"
+          },
+          "booking_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking Ref",
+            "description": "BK- of the booking a booking amount is for"
+          },
+          "receipt_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Number",
+            "description": "Receipt number once rent or a deposit was received"
           }
         },
         "type": "object",
@@ -64191,7 +64227,10 @@
           "not_received_reason",
           "late",
           "refund_ref",
-          "refund_reason"
+          "refund_reason",
+          "tenant_upi_ref",
+          "booking_ref",
+          "receipt_number"
         ],
         "title": "UpiPayment",
         "description": "The payer's own Pay by UPI order: what their UPI app needs (link, or a QR code of it) and where it stands."

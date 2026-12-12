@@ -45,6 +45,9 @@ class UpiPayment(BaseModel):
                                    "the booking again (bed still available) or refunds it")
     refund_ref: str | None = Field(description="RF- reference when refunded")
     refund_reason: str | None = Field(description="Why it was refunded (the owner's words)")
+    tenant_upi_ref: str | None = Field(description="The UPI reference you gave with I've paid")
+    booking_ref: str | None = Field(description="BK- of the booking a booking amount is for")
+    receipt_number: str | None = Field(description="Receipt number once rent or a deposit was received")
 
 
 # --- the payer ---------------------------------------------------------------------------------------
