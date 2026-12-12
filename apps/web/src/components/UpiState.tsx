@@ -126,7 +126,13 @@ export function UpiStateCard({
           : state === "expired"
             ? t(locale, booking ? "upay.expired.booking" : "upay.expired.other")
             : state === "late"
-              ? t(locale, "upay.late.title")
+              ? t(
+                  locale,
+                  order.late_because === "cancelled"
+                    ? "upay.lateCancelled.title"
+                    : "upay.late.title",
+                  { amount },
+                )
               : state === "refunded"
                 ? t(locale, "upay.refunded.title", { amount })
                 : t(locale, "upay.upi");
@@ -141,7 +147,12 @@ export function UpiStateCard({
         className={`flex w-fit items-center gap-1.5 rounded-chip px-3 py-1 text-label ${TONE[state]}`}
       >
         <Icon name={ICON[state]} size={16} />
-        {t(locale, BADGE[state])}
+        {t(
+          locale,
+          state === "late" && order.late_because === "cancelled"
+            ? "upay.state.refundDue"
+            : BADGE[state],
+        )}
       </span>
       <b className="text-lead">{title}</b>
 
@@ -171,7 +182,15 @@ export function UpiStateCard({
           </div>
         </>
       )}
-      {state === "late" && <p>{t(locale, "upay.late.body", { name })}</p>}
+      {state === "late" && (
+        <p>
+          {t(
+            locale,
+            order.late_because === "cancelled" ? "upay.lateCancelled.body" : "upay.late.body",
+            { name, amount },
+          )}
+        </p>
+      )}
       {state === "refunded" && (
         <p>
           {order.refund_ref && (

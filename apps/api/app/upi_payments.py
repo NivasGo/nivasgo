@@ -55,7 +55,7 @@ def view(conn: psycopg.Connection, order: dict) -> dict:
     refund = conn.execute("SELECT ref, reason FROM refunds WHERE payment_order_id = %s ORDER BY created_at DESC "
                           "LIMIT 1",
                           (order["id"],)).fetchone() if str(order["status"]) == "refunded" else None
-    late, booking_ref, stay_ref = False, None, None
+    late, late_because, booking_ref, stay_ref = False, None, None, None
     if order["booking_id"]:
         b = conn.execute("SELECT ref, status::text AS status, paid_reference FROM bookings WHERE id = %s",
                          (order["booking_id"],)).fetchone()
@@ -64,6 +64,8 @@ def view(conn: psycopg.Connection, order: dict) -> dict:
         # payment confirmed was cancelled since): the owner accepts again or refunds.
         late = str(order["status"]) == "paid" and not (
             b["paid_reference"] == order["ref"] and b["status"] in ("confirmed", "moved_in", "moved_out"))
+        # Why: the booking was cancelled (the owner only sends it back) or the hold had ended (accept again or refund).
+        late_because = ("cancelled" if b["status"] == "cancelled" else "hold_ended") if late else None
     if order["stay_id"]:
         stay_ref = conn.execute("SELECT ref FROM stays WHERE id = %s", (order["stay_id"],)).fetchone()["ref"]
     receipt = conn.execute(
@@ -71,6 +73,7 @@ def view(conn: psycopg.Connection, order: dict) -> dict:
            WHERE le.payment_order_id = %s AND le.entry_type <> 'reversal'""", (order["id"],)).fetchone() \
         if str(order["status"]) == "paid" else None
     return {"id": order["id"], "ref": order["ref"], "purpose": str(order["purpose"]), "late": late,
+            "late_because": late_because,
             "refund_ref": refund["ref"] if refund else None, "refund_reason": refund["reason"] if refund else None,
             "status": str(order["status"]), "amount_paise": order["amount_paise"], "property": prop["name"],
             "upi_id": upi["upi_id"], "upi_name": upi["upi_name"],

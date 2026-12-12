@@ -1066,6 +1066,22 @@ export const en = {
   "cancel.found_other": "Found another place",
   "cancel.plans_changed": "Plans changed",
   "cancel.too_far": "Too far from office or college",
+  "cancel.other": "Something else",
+  "cancel.otherLabel": "Your reason",
+  "cancel.continue": "Continue",
+  "cancel.back": "Back",
+  "cancel.keepBooking": "Keep booking",
+  "cancel.confirmTitle": "Cancel this booking?",
+  "cancel.paid": "You paid a booking amount of {amount} for {property}.",
+  "cancel.money.refund_online":
+    "We refund {amount} to the account you paid from. Banks usually take {refundDays} to show it.",
+  "cancel.money.owner_refunds_upi":
+    "You paid the owner by UPI, so the owner sends {amount} back to you by UPI. We tell you when they record the refund.",
+  "cancel.money.owner_refunds_direct":
+    "You paid the owner directly, so ask the owner to return {amount}. NivasGo never holds this amount.",
+  "cancel.money.not_refunded": "The booking amount of {amount} is not refunded when you cancel.",
+  "cancel.bedReleased": "The bed held for you ({bed}) goes back to Available for others.",
+  "cancel.reasonLine": "Your reason: {reason}",
   "contact.title": "Contact us",
   "contact.directions": "Directions",
   "contact.call": "Call",
@@ -3555,6 +3571,10 @@ export const en = {
   "upay.state.notReceived": "Not received",
   "upay.state.expired": "Time ran out",
   "upay.state.late": "Arrived late",
+  "upay.state.refundDue": "Refund due",
+  "upay.lateCancelled.title": "Booking cancelled: {amount} comes back to you",
+  "upay.lateCancelled.body":
+    "{name} sends {amount} back to you by UPI. You get a message when they record the refund.",
   "upay.state.refunded": "Refunded",
   "upay.state.confirmed": "Received",
   "upay.wait.title": "Waiting for {name} to confirm",

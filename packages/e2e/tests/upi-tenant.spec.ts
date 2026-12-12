@@ -13,7 +13,6 @@ import {
   ownerReceived,
   ownerRefund,
   resolveReportSql,
-  tenantCancels,
 } from "./upi-helpers";
 
 // UPI PR 4: the tenant's Pay by UPI on the web. A tenant whose booking was accepted at Sri Sai Ladies Hostel (the seed
@@ -79,6 +78,14 @@ test("the tenant pays a booking amount by UPI: waiting, not received, pay again,
     await expect(waiting).toContainText("Amount is not in my account yet.");
     await expect(page.getByTestId("upi-report-open")).toBeVisible();
     await shot(page, "4-not-received");
+    // On Bookings & visits only the card's Pay again is offered: the booking's own Pay button is hidden.
+    await page.goto(`${WEB_URL}/bookings?ref=${s.bookingRef}`, { waitUntil: "networkidle" });
+    const booking = page.getByRole("region", { name: s.property }).first();
+    await expect(booking.getByTestId("upi-state")).toHaveAttribute("data-state", "not_received");
+    await expect(booking.getByTestId("upi-start-again")).toHaveText(en("upay.nr.pay"));
+    await expect(booking.getByTestId("pay-booking")).toHaveCount(0);
+    await shot(page, "4b-not-received-booking");
+    await page.goto(`${WEB_URL}/payment/upi/${order1.ref}`, { waitUntil: "networkidle" });
 
     // Pay again: a fresh order (a new PY-), paid and received.
     await page.getByTestId("upi-start-again").click();
@@ -120,8 +127,24 @@ test("the tenant pays a booking amount by UPI: waiting, not received, pay again,
     await expect(detail.getByTestId("upi-report")).toContainText("one payment is refunded to you.");
     await shot(page, "7-problem-answered");
 
-    // The booking ends and the owner records the refund: RF- and the owner's reason.
-    await tenantCancels(s, "Plans changed");
+    // The tenant cancels the paid booking: a reason they pick (none is chosen for them), then a confirm step with
+    // the amount and what happens to it (paid by UPI: the owner sends it back).
+    await page.goto(`${WEB_URL}/bookings?ref=${s.bookingRef}`, { waitUntil: "networkidle" });
+    await detail.getByRole("button", { name: en("request.cancelBooking") }).click();
+    const dialog = page.getByTestId("cancel-dialog");
+    await expect(dialog.getByRole("radio", { checked: true })).toHaveCount(0);
+    await expect(dialog.getByRole("button", { name: en("cancel.continue") })).toBeDisabled();
+    await dialog.getByLabel(en("cancel.plans_changed")).check();
+    await dialog.getByRole("button", { name: en("cancel.continue") }).click();
+    const amount = formatPaise(order2.amount_paise);
+    await expect(dialog.getByTestId("cancel-confirm")).toContainText(amount);
+    await expect(dialog.getByTestId("cancel-money")).toHaveText(
+      en("cancel.money.owner_refunds_upi", { amount }),
+    );
+    await shot(page, "7b-cancel-confirm");
+    await dialog.getByRole("button", { name: en("request.cancelBooking") }).click();
+    await expect(detail.getByText(`Cancelled · ${en("cancel.plans_changed")}`)).toBeVisible();
+    // The owner records the refund: RF- and the owner's reason.
     await ownerRefund(s, order2.id, "Booking cancelled, refunded to your UPI app");
     await page.goto(`${WEB_URL}/payment/upi/${order2.ref}`, { waitUntil: "networkidle" });
     const refunded = page.getByTestId("upi-state");

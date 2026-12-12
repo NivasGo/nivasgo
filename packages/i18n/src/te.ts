@@ -1018,6 +1018,22 @@ export const te: Record<MessageKey, string> = {
   "cancel.found_other": "వేరే చోటు దొరికింది",
   "cancel.plans_changed": "ప్లాన్లు మారాయి",
   "cancel.too_far": "ఆఫీసు లేదా కళాశాలకు చాలా దూరం",
+  "cancel.other": "ఇంకేదో కారణం",
+  "cancel.otherLabel": "మీ కారణం",
+  "cancel.continue": "కొనసాగించండి",
+  "cancel.back": "వెనక్కి",
+  "cancel.keepBooking": "బుకింగ్ ఉంచండి",
+  "cancel.confirmTitle": "ఈ బుకింగ్ రద్దు చేయాలా?",
+  "cancel.paid": "{property} కోసం మీరు {amount} బుకింగ్ మొత్తం చెల్లించారు.",
+  "cancel.money.refund_online":
+    "{amount} మీరు చెల్లించిన ఖాతాకు వాపసు చేస్తాం. అది కనిపించడానికి బ్యాంకులు సాధారణంగా {refundDays} తీసుకుంటాయి.",
+  "cancel.money.owner_refunds_upi":
+    "మీరు యజమానికి UPI ద్వారా చెల్లించారు, కాబట్టి యజమాని {amount} UPI ద్వారా మీకు తిరిగి పంపుతారు. వారు వాపసు నమోదు చేసినప్పుడు మీకు తెలియజేస్తాం.",
+  "cancel.money.owner_refunds_direct":
+    "మీరు యజమానికి నేరుగా చెల్లించారు, కాబట్టి {amount} తిరిగి ఇవ్వమని యజమానిని అడగండి. ఈ డబ్బు NivasGo దగ్గర ఎప్పుడూ ఉండదు.",
+  "cancel.money.not_refunded": "మీరు రద్దు చేస్తే {amount} బుకింగ్ మొత్తం వాపసు రాదు.",
+  "cancel.bedReleased": "మీ కోసం ఉంచిన బెడ్ ({bed}) మళ్లీ ఇతరులకు ఖాళీగా చూపిస్తుంది.",
+  "cancel.reasonLine": "మీ కారణం: {reason}",
   "contact.title": "మమ్మల్ని సంప్రదించండి",
   "contact.directions": "దారి",
   "contact.call": "కాల్ చేయండి",
@@ -3410,6 +3426,10 @@ export const te: Record<MessageKey, string> = {
   "upay.state.notReceived": "రాలేదు",
   "upay.state.expired": "సమయం ముగిసింది",
   "upay.state.late": "ఆలస్యంగా వచ్చింది",
+  "upay.state.refundDue": "వాపసు రావాలి",
+  "upay.lateCancelled.title": "బుకింగ్ రద్దయింది: {amount} మీకు తిరిగి వస్తుంది",
+  "upay.lateCancelled.body":
+    "{name} {amount} UPI ద్వారా మీకు తిరిగి పంపుతారు. వారు వాపసు నమోదు చేసినప్పుడు మీకు సందేశం వస్తుంది.",
   "upay.state.refunded": "వాపసు చేశారు",
   "upay.state.confirmed": "అందింది",
   "upay.wait.title": "{name} నిర్ధారించే వరకు వేచి ఉంది",
@@ -3448,4 +3468,4 @@ export const te: Record<MessageKey, string> = {
 };
 
 /** Telugu strings taken verbatim from a reviewed source (docs/design/README.md wording table). */
-export const reviewedTe: ReadonlySet<MessageKey> = new Set<MessageKey>(["moveIn", "moveOut"]);
+export const reviewedTe: ReadonlySet<MessageKey> = new Set(["moveIn", "moveOut"] as const);

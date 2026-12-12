@@ -11,6 +11,7 @@ import {
   type Dispute,
   type PayOptions,
   type TenantBooking,
+  type TenantCancelIn,
   type TenantVisit,
   type UpiPayment,
 } from "@nivasgo/api-client";
@@ -32,10 +33,13 @@ import { payBooking } from "@/pay";
 import { useSession } from "@/session";
 import { color, tokens } from "@/theme";
 import { Button, StateView, Txt, styles as ui } from "@/ui";
-import { UpiStateCard, reasonKey, upiStateOf } from "@/upi";
+import { CancelSheet, cancelReasonText } from "@/CancelSheet";
+import { UpiStateCard, reasonKey, upiStateOf, type UpiState } from "@/upi";
 
 type Item = ({ kind: "visit" } & TenantVisit) | ({ kind: "booking" } & TenantBooking);
 const OPEN = ["requested", "confirmed", "new_time_proposed", "accepted"];
+/** UPI order states whose card has its own Pay / Pay again / Start again: the booking's top button stays hidden. */
+const CARD_PAYS: UpiState[] = ["pay", "not_received", "expired"];
 const when = (locale: Locale, iso: string) =>
   `${formatDate(locale, new Date(iso))}, ${formatTime(new Date(iso))}`;
 
@@ -117,14 +121,22 @@ export default function Bookings() {
     if (!r?.data) setError((r?.error as { code?: string } | undefined)?.code ?? "network_error");
     load();
   };
-  const cancel = (item: Item) => {
-    const body = { reason: tr("cancel.plans_changed") };
-    return act(() =>
+  // The item whose Cancel sheet is open (the tenant picks the reason there; nothing is sent for them).
+  const [cancelling, setCancelling] = useState<Item | null>(null);
+  const cancel = async (item: Item, body: TenantCancelIn) => {
+    await act(() =>
       item.kind === "visit"
         ? withAuth((client) => cancelVisit({ client, path: { visit_id: item.id }, body }))
         : withAuth((client) => cancelBooking({ client, path: { booking_id: item.id }, body })),
     );
+    setCancelling(null);
   };
+  const cancelLabel = (item: Item) =>
+    tr(
+      item.kind === "booking" && item.status !== "requested"
+        ? "request.cancelBooking"
+        : "request.cancel",
+    );
 
   const render = ({ item }: { item: Item }) => {
     const status = tr(STATUS[`${item.kind}:${item.status}`] ?? "visit.requested");
@@ -137,7 +149,7 @@ export default function Bookings() {
               mode: tr(item.mode === "video" ? "visit.video" : "visit.inPerson"),
             })
         : `${item.bed ? `${item.bed.room_label} ${item.bed.bed_label} · ` : ""}${tr("moveIn")} ${formatDayMonth(locale, item.move_in_date)}`;
-    const reason = item.decline_reason ?? item.cancel_reason;
+    const reason = item.decline_reason ?? cancelReasonText(tr, item);
     const payOpts = item.kind === "booking" ? opts[item.id] : undefined;
     const upiOffered = !!payOpts?.upi.offered;
     // The newest Pay by UPI order of this booking's booking amount (the list is newest first).
@@ -179,7 +191,7 @@ export default function Bookings() {
             )}
             {order && upiStateOf(order) === "waiting" ? null : upiOffered ? (
               // Said paid by UPI: no second way to pay while the owner checks. An open order's card has its own Pay.
-              !order || upiStateOf(order) !== "pay" ? (
+              !order || !CARD_PAYS.includes(upiStateOf(order)) ? (
                 <Button
                   label={tr("upay.payButton", { amount: formatPaise(item.booking_amount_paise) })}
                   disabled={busy}
@@ -268,9 +280,10 @@ export default function Bookings() {
         {OPEN.includes(item.status) && (
           <Button
             kind="secondary"
-            label={tr("request.cancel")}
+            label={cancelLabel(item)}
             disabled={busy}
-            onPress={() => cancel(item)}
+            testID="cancel-open"
+            onPress={() => setCancelling(item)}
           />
         )}
       </View>
@@ -304,6 +317,31 @@ export default function Bookings() {
           ListHeaderComponent={
             error ? <Txt tone="danger">{errorMessage(locale, error)}</Txt> : undefined
           }
+        />
+      )}
+      {cancelling && (
+        <CancelSheet
+          open
+          onClose={() => setCancelling(null)}
+          label={cancelLabel(cancelling)}
+          booking={cancelling.kind === "booking"}
+          busy={busy}
+          money={
+            cancelling.kind === "booking" && cancelling.if_cancelled
+              ? {
+                  outcome: cancelling.if_cancelled,
+                  amountPaise: cancelling.booking_amount_paise,
+                  property: cancelling.listing.name,
+                  bed: cancelling.bed
+                    ? tr("owner.bedOption", {
+                        room: cancelling.bed.room_label,
+                        bed: cancelling.bed.bed_label,
+                      })
+                    : null,
+                }
+              : undefined
+          }
+          onCancel={(why) => void cancel(cancelling, why)}
         />
       )}
     </SafeAreaView>

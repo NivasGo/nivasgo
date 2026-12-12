@@ -9045,6 +9045,7 @@
           "bookings"
         ],
         "summary": "Cancel Visit",
+        "description": "Cancel the visit, with the reason the tenant chose (a ready reason or their own words).",
         "operationId": "cancel_visit",
         "security": [
           {
@@ -9068,7 +9069,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Reason"
+                "$ref": "#/components/schemas/TenantCancelIn"
               }
             }
           }
@@ -9627,6 +9628,7 @@
           "bookings"
         ],
         "summary": "Cancel Booking",
+        "description": "Cancel the booking, with the reason the tenant chose. A paid booking's amount goes as if_cancelled said.",
         "operationId": "cancel_booking",
         "security": [
           {
@@ -9650,7 +9652,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Reason"
+                "$ref": "#/components/schemas/TenantCancelIn"
               }
             }
           }
@@ -53303,6 +53305,23 @@
             ],
             "title": "Cancel Reason"
           },
+          "cancel_reason_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "found_other",
+                  "plans_changed",
+                  "too_far"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason Code",
+            "description": "The ready reason the tenant picked; show i18n cancel.<code> in your language"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -62961,7 +62980,25 @@
                 "type": "null"
               }
             ],
-            "title": "Cancel Reason"
+            "title": "Cancel Reason",
+            "description": "Why it was cancelled, in the canceller's words (else see the code)"
+          },
+          "cancel_reason_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "found_other",
+                  "plans_changed",
+                  "too_far"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason Code",
+            "description": "The ready reason the tenant picked; show i18n cancel.<code>"
           },
           "created_at": {
             "type": "string",
@@ -63045,6 +63082,24 @@
             ],
             "title": "Refund Ref",
             "description": "The latest refund's readable reference (RF-)"
+          },
+          "if_cancelled": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "refund_online",
+                  "owner_refunds_upi",
+                  "owner_refunds_direct",
+                  "not_refunded"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "If Cancelled",
+            "description": "What happens to the booking amount if the tenant cancels now (shown before they confirm): refund_online | owner_refunds_upi | owner_refunds_direct | not_refunded; null when nothing was paid"
           }
         },
         "type": "object",
@@ -63101,6 +63156,41 @@
           "next_cursor"
         ],
         "title": "TenantBookingPage"
+      },
+      "TenantCancelIn": {
+        "properties": {
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "found_other",
+                  "plans_changed",
+                  "too_far"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "title": "TenantCancelIn",
+        "description": "Why the tenant cancels: a ready reason they picked (shown to each reader in their language) or their own\nwords. Exactly one; there is no default."
       },
       "TenantVisit": {
         "properties": {
@@ -63186,7 +63276,25 @@
                 "type": "null"
               }
             ],
-            "title": "Cancel Reason"
+            "title": "Cancel Reason",
+            "description": "Why it was cancelled, in the canceller's words (else see the code)"
+          },
+          "cancel_reason_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "found_other",
+                  "plans_changed",
+                  "too_far"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason Code",
+            "description": "The ready reason the tenant picked; show i18n cancel.<code>"
           },
           "respond_by": {
             "type": "string",
@@ -64737,6 +64845,22 @@
             "type": "boolean",
             "title": "Late",
             "description": "A booking amount the owner received after the bed hold ended: the owner accepts the booking again (bed still available) or refunds it"
+          },
+          "late_because": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "hold_ended",
+                  "cancelled"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late Because",
+            "description": "Why a late payment holds no booking: the hold ended (accept again or refund), or the booking was cancelled (the owner sends it back and records the refund)"
           },
           "refund_ref": {
             "anyOf": [

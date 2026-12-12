@@ -63,14 +63,14 @@ def build_export(conn: psycopg.Connection, user_id: UUID) -> dict:
         "saved_places": _rows(conn, """SELECT label, city_slug, locality_slug, landmark_slug, lat, lng, created_at
                                        FROM saved_places WHERE user_id = %s ORDER BY created_at""", (user_id,)),
         "visits": _rows(conn, """SELECT p.name AS property, v.status::text AS status, v.mode::text AS mode, v.slot_at,
-                                        v.note, v.decline_reason, v.cancel_reason, v.created_at
+                                        v.note, v.decline_reason, v.cancel_reason, v.cancel_reason_code, v.created_at
                                  FROM visits v JOIN properties p ON p.id = v.property_id
                                  WHERE v.tenant_user_id = %s ORDER BY v.created_at""", (user_id,)),
         "bookings": _rows(conn, """SELECT p.name AS property, b.status::text AS status, b.sharing, b.ac,
                                           b.attached_bath, b.rent_paise, b.deposit_paise, b.booking_amount_paise,
                                           b.move_in_date, b.stay_months, b.tenant_name, b.occupation,
                                           b.employer_or_institute, b.note, b.consent_shared_at, b.decline_reason,
-                                          b.cancel_reason, b.created_at
+                                          b.cancel_reason, b.cancel_reason_code, b.created_at
                                    FROM bookings b JOIN properties p ON p.id = b.property_id
                                    WHERE b.tenant_user_id = %s ORDER BY b.created_at""", (user_id,)),
         "reviews": _rows(conn, """SELECT p.name AS property, r.safety, r.cleanliness, r.food, r.owner_warden,

@@ -10,7 +10,7 @@ from uuid import UUID
 
 import psycopg
 from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app import payments as pay
 from app import requests as rq
@@ -59,6 +59,29 @@ class Reason(BaseModel):
     reason: str = Field(min_length=3, max_length=200)
 
 
+CancelReasonCode = Literal["found_other", "plans_changed", "too_far"]
+
+
+class TenantCancelIn(BaseModel):
+    """Why the tenant cancels: a ready reason they picked (shown to each reader in their language) or their own
+    words. Exactly one; there is no default."""
+    reason_code: CancelReasonCode | None = None
+    reason: str | None = Field(default=None, max_length=200)
+
+    @field_validator("reason")
+    @classmethod
+    def trimmed(cls, v: str | None) -> str | None:
+        return v.strip() or None if v else None
+
+    @model_validator(mode="after")
+    def exactly_one(self) -> "TenantCancelIn":
+        if (self.reason_code is None) == (self.reason is None):
+            raise ValueError("give reason_code or reason, not both")
+        if self.reason is not None and len(self.reason) < 3:
+            raise ValueError("reason is too short")
+        return self
+
+
 class SlotBody(BaseModel):
     slot_at: datetime
 
@@ -103,7 +126,9 @@ class TenantVisit(BaseModel):
     proposed_slot_at: datetime | None
     note: str | None
     decline_reason: str | None
-    cancel_reason: str | None
+    cancel_reason: str | None = Field(description="Why it was cancelled, in the canceller's words (else see the code)")
+    cancel_reason_code: CancelReasonCode | None = Field(
+        default=None, description="The ready reason the tenant picked; show i18n cancel.<code>")
     respond_by: datetime
     created_at: datetime
     listing: ListingRef
@@ -151,9 +176,11 @@ def request_visit(body: VisitIn, user: CurrentUser = Depends(require_authenticat
 
 
 @router.post("/visits/{visit_id}/cancel", response_model=TenantVisit)
-def cancel_visit(visit_id: UUID, body: Reason, user: CurrentUser = Depends(require_authenticated),
+def cancel_visit(visit_id: UUID, body: TenantCancelIn, user: CurrentUser = Depends(require_authenticated),
                  conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    v = rq.cancel_visit(conn, user, rq.visit_for_tenant(conn, user.id, visit_id, lock=True), body.reason)
+    """Cancel the visit, with the reason the tenant chose (a ready reason or their own words)."""
+    v = rq.cancel_visit(conn, user, rq.visit_for_tenant(conn, user.id, visit_id, lock=True), body.reason,
+                        body.reason_code)
     return _tenant_visit(conn, v)
 
 
@@ -234,7 +261,9 @@ class TenantBooking(BaseModel):
     respond_by: datetime
     hold_expires_at: datetime | None = Field(description="Pay the booking amount before this, or the hold ends")
     decline_reason: str | None
-    cancel_reason: str | None
+    cancel_reason: str | None = Field(description="Why it was cancelled, in the canceller's words (else see the code)")
+    cancel_reason_code: CancelReasonCode | None = Field(
+        default=None, description="The ready reason the tenant picked; show i18n cancel.<code>")
     created_at: datetime
     bed: BedRef | None
     listing: ListingRef
@@ -245,6 +274,10 @@ class TenantBooking(BaseModel):
         default=None, description="Online payment of the booking amount, if any")
     payment_ref: str | None = Field(default=None, description="The online payment's readable reference (PY-)")
     refund_ref: str | None = Field(default=None, description="The latest refund's readable reference (RF-)")
+    if_cancelled: pay.TenantCancelMoney | None = Field(
+        default=None, description="What happens to the booking amount if the tenant cancels now (shown before "
+                                  "they confirm): refund_online | owner_refunds_upi | owner_refunds_direct | "
+                                  "not_refunded; null when nothing was paid")
 
 
 def _bed_ref(conn, bed_id: UUID | None) -> dict | None:
@@ -261,8 +294,8 @@ def _tenant_booking(conn, b: dict) -> dict:
         """SELECT o.status::text AS status, o.ref, r.status AS refund, r.ref AS refund_ref
            FROM payment_orders o LEFT JOIN LATERAL (
                SELECT status, ref FROM refunds WHERE payment_order_id = o.id ORDER BY created_at DESC LIMIT 1) r ON true
-           WHERE o.booking_id = %s AND o.status IN ('paid', 'refunded')
-           ORDER BY o.paid_at DESC LIMIT 1""", (b["id"],)).fetchone()
+           WHERE o.booking_id = %s AND o.payment_method = 'gateway' AND o.status IN ('paid', 'refunded')
+           ORDER BY o.paid_at DESC LIMIT 1""", (b["id"],)).fetchone()  # Pay by UPI shows on its own card
     payment_status = None
     if paid:
         refunding = paid["refund"] in ("requested", "processing")
@@ -275,7 +308,7 @@ def _tenant_booking(conn, b: dict) -> dict:
                 "contact": {"address": ref["address"], "phone": ref["phone"]} if reveal else None,
                 "events": _events(conn, "booking_id", b["id"]), "pay_online": pay_online,
                 "payment_status": payment_status, "payment_ref": paid["ref"] if paid else None,
-                "refund_ref": paid["refund_ref"] if paid else None}
+                "refund_ref": paid["refund_ref"] if paid else None, "if_cancelled": pay.if_tenant_cancels(conn, b)}
 
 
 @router.post("/bookings", status_code=201, response_model=TenantBooking)
@@ -296,10 +329,11 @@ def request_booking(body: BookingIn, user: CurrentUser = Depends(require_authent
 
 
 @router.post("/bookings/{booking_id}/cancel", response_model=TenantBooking)
-def cancel_booking(booking_id: UUID, body: Reason, user: CurrentUser = Depends(require_authenticated),
+def cancel_booking(booking_id: UUID, body: TenantCancelIn, user: CurrentUser = Depends(require_authenticated),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Cancel the booking, with the reason the tenant chose. A paid booking's amount goes as if_cancelled said."""
     b = rq.cancel_booking(conn, user.id, rq.booking_for_tenant(conn, user.id, booking_id, lock=True), body.reason,
-                          "tenant")
+                          "tenant", body.reason_code)
     pay.on_booking_closed(conn, b["id"], "tenant", user.id)
     return _tenant_booking(conn, b)
 
@@ -372,6 +406,8 @@ class OwnerRequest(BaseModel):
     hold_expires_at: datetime | None
     decline_reason: str | None
     cancel_reason: str | None
+    cancel_reason_code: CancelReasonCode | None = Field(
+        default=None, description="The ready reason the tenant picked; show i18n cancel.<code> in your language")
     created_at: datetime
 
 
@@ -389,7 +425,8 @@ _OWNER_ROWS = """
              NULL::bigint AS deposit_paise, NULL::bigint AS booking_amount_paise, NULL::date AS move_in_date,
              NULL::int AS stay_months,
              NULL::uuid AS bed_id, v.respond_by, NULL::timestamptz AS hold_expires_at, v.decline_reason,
-             v.cancel_reason, v.created_at, v.status::text IN ('confirmed', 'completed') AS reveal
+             v.cancel_reason, v.cancel_reason_code, v.created_at,
+             v.status::text IN ('confirmed', 'completed') AS reveal
       FROM visits v JOIN properties p ON p.id = v.property_id JOIN users u ON u.id = v.tenant_user_id
       WHERE p.operator_id = ANY(%(ops)s)
       UNION ALL
@@ -397,7 +434,7 @@ _OWNER_ROWS = """
              b.occupation, b.employer_or_institute, b.note, NULL, NULL, NULL, b.sharing, b.ac, b.attached_bath,
              b.rent_paise, b.deposit_paise,
              b.booking_amount_paise, b.move_in_date, b.stay_months, b.bed_id, b.respond_by, b.hold_expires_at,
-             b.decline_reason, b.cancel_reason, b.created_at,
+             b.decline_reason, b.cancel_reason, b.cancel_reason_code, b.created_at,
              b.status::text IN ('accepted', 'confirmed', 'moved_in')
       FROM bookings b JOIN properties p ON p.id = b.property_id JOIN users u ON u.id = b.tenant_user_id
       WHERE p.operator_id = ANY(%(ops)s)
