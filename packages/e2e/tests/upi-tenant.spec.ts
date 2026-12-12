@@ -2,7 +2,6 @@ import { expect, test, type Page } from "@playwright/test";
 import { WEB_URL, compose } from "../stack";
 import { en, expectNoRawIds, loginWithOtp, screenshot, useEnglish } from "./helpers";
 import {
-  PG,
   UPI_ID,
   UPI_NAME,
   acceptedBooking,
@@ -89,7 +88,7 @@ test("the tenant pays a booking amount by UPI: waiting, not received, pay again,
 
     // Bookings & visits: Confirmed (paid), and the payment's card.
     await page.goto(`${WEB_URL}/bookings?ref=${s.bookingRef}`, { waitUntil: "networkidle" });
-    const detail = page.getByRole("region", { name: PG }).first();
+    const detail = page.getByRole("region", { name: s.property }).first();
     await expect(detail.getByTestId("upi-state")).toHaveAttribute("data-state", "confirmed");
     await expect(detail.getByTestId("upi-state")).toContainText(en("booking.confirmed"));
     await shot(page, "5-confirmed");

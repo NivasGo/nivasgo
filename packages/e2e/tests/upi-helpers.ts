@@ -71,16 +71,29 @@ export type Setup = {
   owner: string;
   bookingId: string;
   bookingRef: string;
+  property: string;
 };
 
 /** A new tenant with a request to book at Sri Sai Ladies Hostel that the owner accepted (the bed is held). */
 export async function acceptedBooking(first: string): Promise<Setup> {
   const owner = await apiLogin(SEED_OWNER_PHONE);
   const props = await api<{ id: string; name: string }[]>("GET", "/v1/properties", owner);
-  const pid = props.find((p) => p.name === PG)!.id;
-  const map = await api<{ rooms: MapRoom[] }>("GET", `/v1/properties/${pid}/bed-map`, owner);
-  const room = map.rooms.find((r) => r.beds.some((b) => b.status === "available"));
-  if (!room) throw new Error(`no available bed at ${PG}`);
+  // Sri Sai first; when other specs on this stack hold its beds, another property of the same owner (the UPI ID is
+  // the operator's).
+  props.sort((a, b) => Number(b.name === PG) - Number(a.name === PG));
+  let pid = "";
+  let property = PG;
+  let room: MapRoom | undefined;
+  for (const p of props) {
+    const map = await api<{ rooms: MapRoom[] }>("GET", `/v1/properties/${p.id}/bed-map`, owner);
+    room = map.rooms.find((r) => r.beds.some((b) => b.status === "available"));
+    if (room) {
+      pid = p.id;
+      property = p.name;
+      break;
+    }
+  }
+  if (!room) throw new Error("no available bed at the seed owner's properties");
   const phone = randomPhone();
   const name = `${first}${Date.now() % 100000} E2E`;
   const tenant = await apiLogin(phone, name);
@@ -97,7 +110,7 @@ export async function acceptedBooking(first: string): Promise<Setup> {
     share_consent: true,
   });
   await api("POST", `/v1/owner/bookings/${b.id}/accept`, owner, {});
-  return { phone, name, tenant, owner, bookingId: b.id, bookingRef: b.ref };
+  return { phone, name, tenant, owner, bookingId: b.id, bookingRef: b.ref, property };
 }
 
 /** The tenant's newest Pay by UPI order (what the tenant's own list says). */
