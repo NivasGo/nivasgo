@@ -105,8 +105,11 @@ def erasure_blockers(conn: psycopg.Connection, user_id: UUID) -> list[str]:
     if conn.execute("""SELECT 1 FROM role_grants WHERE user_id = %s AND revoked_at IS NULL
                        AND role <> 'tenant'""", (user_id,)).fetchone():
         blockers.append("active_role")
-    if conn.execute("""SELECT 1 FROM payment_orders WHERE payer_user_id = %s
-                       AND status IN ('created', 'pending')""", (user_id,)).fetchone():
+    # A Pay by UPI order the owner hasn't answered in 30 days no longer holds up erasure (the order is kept as a
+    # payment record either way; support follows up with the owner, ADR 0034).
+    if conn.execute("""SELECT 1 FROM payment_orders WHERE payer_user_id = %s AND status IN ('created', 'pending')
+                       AND (payment_method = 'gateway' OR created_at > now() - interval '30 days')""",
+                    (user_id,)).fetchone():
         blockers.append("payment_in_progress")
     if conn.execute("SELECT 1 FROM disputes WHERE raised_by = %s AND status = 'open'", (user_id,)).fetchone():
         blockers.append("open_dispute")

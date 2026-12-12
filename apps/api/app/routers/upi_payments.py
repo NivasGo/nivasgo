@@ -1,0 +1,245 @@
+"""Pay by UPI (ADR 0034 §1, app/upi_payments.py): the tenant's Pay by UPI and "I've paid"; the owner's or a warden's
+Received / Not received; the admin's early allowance of booking amounts by UPI for a new owner.
+
+The UPI ID and name are returned only to the payer, in their own order. References (PY-) are shown, never used to
+open or pay anything: every call names the order by its id, and only its payer or its operator's owner/warden gets it.
+"""
+from datetime import UTC, datetime
+from typing import Literal
+from uuid import UUID
+
+import psycopg
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel, Field, field_validator
+
+from app import pay_options as po
+from app import requests as rq
+from app import upi_payments as upi
+from app.auth import CurrentUser, active_operator, audit, load_property, require, require_authenticated
+from app.db import get_conn
+from app.errors import ApiError
+from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
+
+router = APIRouter(tags=["pay by upi"])
+
+Purpose = Literal["booking_amount", "rent", "deposit"]
+Status = Literal["created", "pending", "paid", "failed", "expired", "refunded"]
+
+
+class UpiPayment(BaseModel):
+    """The payer's own Pay by UPI order: what their UPI app needs (link, or a QR code of it) and where it stands."""
+    id: UUID = Field(description="Names this order in I've paid; never shown")
+    ref: str = Field(description="PY- reference: shown, and sent as the UPI note; opens nothing")
+    purpose: Purpose
+    status: Status = Field(description="created → pending (you said paid) → paid (the owner confirmed) | failed "
+                                       "(not received, see not_received_reason) | expired")
+    amount_paise: int
+    property: str
+    upi_id: str
+    upi_name: str = Field(description="Show as: This should show as <upi_name>")
+    upi_link: str = Field(description="upi://pay link (also the QR code's content)")
+    expires_at: datetime
+    tenant_says_paid_at: datetime | None
+    not_received_reason: str | None
+
+
+# --- the payer ---------------------------------------------------------------------------------------
+
+@router.post("/bookings/{booking_id}/pay-by-upi", response_model=UpiPayment)
+def pay_booking_amount_by_upi(booking_id: UUID, user: CurrentUser = Depends(require_authenticated),
+                              conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Pay the booking amount by UPI to the owner, while the booking is accepted and its bed is held. Tapping it
+    again returns the same order (PY-). 409 upi_not_offered (detail: why) when the owner takes it online only, or
+    is new on NivasGo (booking amounts go through the gateway until the owner has a track record)."""
+    b = rq.booking_for_tenant(conn, user.id, booking_id, lock=True)
+    if b["status"] != "accepted" or not b["hold_expires_at"] or b["hold_expires_at"] <= datetime.now(UTC):
+        raise ApiError(409, "booking_not_payable")
+    order = upi.open_order(conn, purpose="booking_amount", property_id=b["property_id"],
+                           amount_paise=b["booking_amount_paise"], expires_at=b["hold_expires_at"],
+                           payer_user_id=user.id, booking_id=b["id"])
+    return upi.view(conn, order)
+
+
+class RentIn(BaseModel):
+    stay_ref: str | None = Field(None, description="Only when you live at more than one property now")
+
+
+@router.post("/me/rent/pay-by-upi", response_model=UpiPayment)
+def pay_rent_by_upi(body: RentIn, user: CurrentUser = Depends(require_authenticated),
+                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Pay your pending rent by UPI to the owner. You are the resident whose mobile is your account's (current stay
+    only); the amount is your pending rent now. 404 stay_not_found when you have no current stay."""
+    stays = conn.execute(
+        """SELECT s.id, s.ref, rm.property_id, coalesce(sb.rent_outstanding_paise, 0) AS pending
+           FROM stays s JOIN residents res ON res.id = s.resident_id JOIN beds b ON b.id = s.bed_id
+           JOIN rooms rm ON rm.id = b.room_id LEFT JOIN stay_balances sb ON sb.stay_id = s.id
+           WHERE res.phone = %s AND res.anonymized_at IS NULL AND s.move_out_date IS NULL
+             AND (%s::text IS NULL OR s.ref = %s)""", (user.phone, body.stay_ref, body.stay_ref)).fetchall()
+    if not stays:
+        raise ApiError(404, "stay_not_found")
+    if len(stays) > 1:
+        raise ApiError(422, "validation_failed", "stay_ref: you live at more than one property; say which")
+    s = stays[0]
+    order = upi.open_order(conn, purpose="rent", property_id=s["property_id"], amount_paise=int(s["pending"]),
+                           expires_at=upi.rent_expiry(), payer_user_id=user.id, stay_id=s["id"])
+    return upi.view(conn, order)
+
+
+class PaidIn(BaseModel):
+    payment_id: UUID
+    upi_ref: str | None = Field(None, pattern=r"^[0-9]{12}$",
+                                description="The 12-digit UPI reference (UTR) from your UPI app, if you like")
+
+
+@router.post("/upi-payments/i-have-paid", response_model=UpiPayment)
+def say_upi_paid(body: PaidIn, user: CurrentUser = Depends(require_authenticated),
+                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """You paid in your UPI app. The owner is asked to check and confirm; until then it isn't counted as paid."""
+    order = upi.say_paid(conn, upi.payer_order(conn, user.id, body.payment_id), user.name, body.upi_ref)
+    return upi.view(conn, order)
+
+
+class UpiPayments(BaseModel):
+    items: list[UpiPayment]
+
+
+@router.get("/me/upi-payments", response_model=UpiPayments)
+def my_upi_payments(user: CurrentUser = Depends(require_authenticated),
+                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Your Pay by UPI orders: open ones, and those answered in the last 30 days."""
+    rows = conn.execute(
+        """SELECT * FROM payment_orders WHERE payer_user_id = %s AND payment_method = 'upi_direct'
+             AND (status IN ('created', 'pending') OR updated_at > now() - interval '30 days')
+           ORDER BY created_at DESC LIMIT 50""", (user.id,)).fetchall()
+    return {"items": [upi.view(conn, r) for r in rows]}
+
+
+# --- the owner and wardens -------------------------------------------------------------------------------
+
+class ToConfirm(BaseModel):
+    id: UUID
+    ref: str
+    purpose: Purpose
+    status: Literal["created", "pending"]
+    amount_paise: int
+    property_name: str
+    payer_first_name: str
+    tenant_says_paid_at: datetime | None = Field(description="When the tenant tapped I've paid; null: not yet")
+    tenant_upi_ref: str | None = Field(description="The UPI reference the tenant gave, to match in your UPI app")
+    created_at: datetime
+
+
+class ToConfirmPage(Page[ToConfirm]):
+    pass
+
+
+@router.get("/upi-payments/to-confirm", response_model=ToConfirmPage)
+def upi_payments_to_confirm(page: PageParams = Depends(page_params),
+                            user: CurrentUser = Depends(require("payments.receive")),
+                            conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Pay by UPI orders waiting for Received / Not received: those the tenant says are paid first, then the rest
+    (oldest first). Owners and wardens only; operator-wide."""
+    op = active_operator(user)
+    after = decode_cursor(page.cursor, scope="upi_to_confirm")
+    rows = conn.execute(
+        """SELECT o.id, o.ref, o.purpose::text AS purpose, o.status::text AS status, o.amount_paise,
+                  p.name AS property_name, split_part(coalesce(u.name, ''), ' ', 1) AS payer_first_name,
+                  o.tenant_says_paid_at, o.tenant_upi_ref, o.created_at, (o.status = 'created')::int AS later
+           FROM payment_orders o JOIN properties p ON p.id = o.property_id LEFT JOIN users u ON u.id = o.payer_user_id
+           WHERE o.operator_id = %(op)s AND o.payment_method = 'upi_direct' AND o.status IN ('created', 'pending')
+             AND (%(l)s::int IS NULL OR ((o.status = 'created')::int, o.created_at, o.id) > (%(l)s, %(a)s, %(i)s::uuid))
+           ORDER BY later, o.created_at, o.id LIMIT %(n)s""",
+        {"op": op, "l": after[0] if after else None, "a": after[1] if after else None,
+         "i": after[2] if after else None, "n": page.limit + 1}).fetchall()
+    for r in rows:
+        r["payer_first_name"] = r["payer_first_name"] or "-"
+    return make_page(rows, page.limit, scope="upi_to_confirm",
+                     key=lambda r: [r["later"], r["created_at"].isoformat(), str(r["id"])])
+
+
+def _operator_order(conn: psycopg.Connection, user: CurrentUser, payment_id: UUID) -> dict:
+    """A Pay by UPI order of one of the caller's operators, locked; another operator's is 404."""
+    order = conn.execute("SELECT * FROM payment_orders WHERE id = %s AND payment_method = 'upi_direct' FOR UPDATE",
+                         (payment_id,)).fetchone()
+    if order is None:
+        raise ApiError(404, "payment_not_found")
+    load_property(conn, user, order["property_id"])  # 404 for another operator's
+    return order
+
+
+class PaymentIdIn(BaseModel):
+    payment_id: UUID
+
+
+class Answered(BaseModel):
+    id: UUID
+    ref: str
+    status: Literal["paid", "failed"]
+    late: bool = Field(description="A booking amount that arrived after the bed hold ended: accept the request again "
+                                   "(if the bed is still available) or record a refund")
+
+
+@router.post("/upi-payments/received", response_model=Answered)
+def mark_upi_received(body: PaymentIdIn, user: CurrentUser = Depends(require("payments.receive")),
+                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """You see the money in your UPI or bank app: confirms the payment (booking confirmed, or rent recorded with a
+    receipt), the same way an online payment is. Owners and wardens only; audit-logged."""
+    order, outcome = upi.mark_received(conn, _operator_order(conn, user, body.payment_id), user.id)
+    audit(conn, user.id, "upi_payment.received", "payment_order", str(order["id"]),
+          {"ref": order["ref"], "amount_paise": order["amount_paise"], "late": outcome == "late"})
+    return {"id": order["id"], "ref": order["ref"], "status": "paid", "late": outcome == "late"}
+
+
+class NotReceivedIn(BaseModel):
+    payment_id: UUID
+    reason: str = Field(min_length=5, max_length=300, description="Told to the tenant")
+
+    @field_validator("reason")
+    @classmethod
+    def _trimmed(cls, v: str) -> str:
+        v = v.strip()
+        if len(v) < 5:
+            raise ValueError("at least 5 characters")
+        return v
+
+
+@router.post("/upi-payments/not-received", response_model=Answered)
+def mark_upi_not_received(body: NotReceivedIn, user: CurrentUser = Depends(require("payments.receive")),
+                          conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """The money isn't in your UPI or bank app. The tenant is told why. Owners and wardens only; audit-logged."""
+    order = upi.mark_not_received(conn, _operator_order(conn, user, body.payment_id), user.id, body.reason)
+    audit(conn, user.id, "upi_payment.not_received", "payment_order", str(order["id"]),
+          {"ref": order["ref"], "reason": body.reason})
+    return {"id": order["id"], "ref": order["ref"], "status": "failed", "late": False}
+
+
+# --- admin: booking amounts by UPI for a new owner -------------------------------------------------------
+
+class TrackRecord(BaseModel):
+    allowed: bool = Field(description="Booking amounts may go by UPI to this operator")
+    move_ins: int = Field(description=f"Completed move-ins (allowed from {po.TRACK_RECORD_MOVE_INS})")
+    days_since_verified: int | None = Field(
+        description=f"Days since NivasGo first accepted one of their UPI IDs (allowed from {po.TRACK_RECORD_DAYS})")
+    allowed_by_admin: bool
+
+
+class BookingUpiIn(BaseModel):
+    allowed: bool = Field(description="True: allow booking amounts by UPI now; false: back to the track-record rule")
+    reason: str = Field(min_length=5, max_length=300)
+
+
+@router.put("/admin/operators/{operator_id}/booking-upi", response_model=TrackRecord)
+def set_booking_upi(operator_id: UUID, body: BookingUpiIn, user: CurrentUser = Depends(require("payouts.configure")),
+                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Allow booking amounts by UPI for an operator before they have 3 move-ins or 60 days since their first UPI ID
+    check (or take the allowance back). Audit-logged with the reason."""
+    if not conn.execute("SELECT 1 FROM operators WHERE id = %s", (operator_id,)).fetchone():
+        raise ApiError(404, "not_found")
+    reason = body.reason.strip()
+    conn.execute(
+        """UPDATE operators SET booking_upi_allowed_by = %s, booking_upi_allowed_at = %s,
+               booking_upi_allowed_reason = %s WHERE id = %s""",
+        (user.id, datetime.now(UTC), reason, operator_id) if body.allowed else (None, None, None, operator_id))
+    audit(conn, user.id, "operator.booking_upi", "operator", str(operator_id),
+          {"allowed": body.allowed, "reason": reason})
+    return po.booking_upi_track_record(conn, operator_id)

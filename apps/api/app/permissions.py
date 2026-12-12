@@ -27,6 +27,7 @@ BILLING_RUN = "billing.run"
 PLAN_READ = "plan.read"                      # the operator's own NivasGo plan, bills and GST invoices
 PLAN_MANAGE = "plan.manage"                  # choose a plan, pay a bill, AutoPay
 PAYMENT_SETTINGS_MANAGE = "payment_settings.manage"  # UPI IDs, ways to pay per payment type, bed hold time (0034)
+PAYMENTS_RECEIVE = "payments.receive"  # Pay by UPI: Received / Not received (owner + warden, never staff)
 UPI_IDS_CHECK = "upi_ids.check"  # NivasGo checks a new UPI ID's name against the owner's details (0034)
 BOOKINGS_MANAGE = "bookings.manage"          # answer visits and booking requests
 BOOKINGS_MARK_PAID = "bookings.mark_paid"
@@ -104,7 +105,7 @@ class Role:
 
 _OPS = {PROPERTIES_READ, PROPERTIES_MANAGE, RESIDENTS_READ, RESIDENTS_MANAGE, LEDGER_READ, LEDGER_WRITE,
         BOOKINGS_MANAGE, COMPLIANCE_READ, COMPLIANCE_RECORD, DASHBOARD_READ, REVIEWS_READ, BOOK_READ, BOOK_WRITE,
-        EXPENSES_SUBMIT, TASKS_READ, TASKS_MANAGE, COMPLAINTS_MANAGE}
+        EXPENSES_SUBMIT, TASKS_READ, TASKS_MANAGE, COMPLAINTS_MANAGE, PAYMENTS_RECEIVE}
 _SUPPORT_AND_ADMIN = {PLATFORM_OVERVIEW, BOOKINGS_SUPPORT, BOOKINGS_CANCEL, DISPUTES_RESOLVE, TEMPLATES_READ,
                       USERS_READ, DATA_REQUESTS_MANAGE, FILES_REVIEW, SUPPORT_TICKETS}
 _FINANCE_AND_ADMIN = {PLATFORM_OVERVIEW, BOOKINGS_SUPPORT, FINANCE_READ, FINANCE_RECONCILE, PAYMENTS_REFUND,

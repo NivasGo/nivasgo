@@ -170,7 +170,8 @@ UPI direct first; nothing starts before the UPI link test.
 | -- | ---- | --- | -------- |
 | 1 | Migration (payment_method, operator_upi_ids with property override, settings with the at-least-one CHECK, hold hours, admin rules), pay-options resolver, owner settings API, tests | top model (money) | 6 h |
 | 2 | UPI ID add/change (confirm-it's-you code, notify on change), admin UPI ID check against KYC, audit, tests | top model | 4 h |
-| 3 | UPI direct pay API: create PY-, I've paid, Received / Not received (owner + warden, audited), `confirm_payment()`, owner hold time 12–48 h, late payment and refund recording, disputes extended, notify templates en + te, tests | top model | 8 h |
+| 3 | UPI direct pay API: create PY- (booking amount; rent for signed-in residents), I've paid, Received / Not received (owner + warden, audited), `confirm_payment()` shared with the gateway, new-owner guard for booking amounts (3 move-ins or 60 days; admin override), UPI name retention (8 years, one purge path), notify templates en + te, tests | top model | 6 h |
+| 3b | Late UPI booking payments (accept again or record a refund), "Refunded by UPI" recording, disputes extended to rent/deposit, deposit by UPI via the pay link page | top model | 4 h |
 | 4 | Tenant Pay by UPI (app + web + pay link page; "Show QR" on phones) | builder (Sonnet), reviewed | 6 h |
 | 5 | Owner Payments to confirm, Payment settings, Add UPI ID, refunds; admin UPI ID check (web + app) | builder, reviewed | 8 h |
 | 6 | Gateway: admin rules UI, post-capture split minus actual fee, fee to money book, dispute webhooks, partial deposit refunds; test-mode run with real keys needs Srini | top model + builder for UI | 10 h |

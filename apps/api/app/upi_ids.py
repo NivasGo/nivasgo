@@ -19,6 +19,7 @@ import psycopg
 
 from app import pay_options as po
 from app import requests as rq
+from app import upi_payments
 from app.config import settings
 from app.errors import ApiError
 from app.notifications import notify
@@ -63,6 +64,10 @@ def _changed(before: dict[str, str | None], after: dict[str, str | None]) -> lis
 def _upi_offered(conn: psycopg.Connection, operator_id: UUID, property_id, purposes=po.PURPOSES) -> bool:
     """Pay by UPI is offered for at least one of these payment types here (the owner's switch or the fallback)."""
     return any(po.options(conn, operator_id, property_id, p).upi.offered for p in purposes)
+
+
+def _expire_orders(conn: psycopg.Connection, upi_id_ids: list) -> None:
+    upi_payments.expire_unpaid_orders_to(conn, upi_id_ids)
 
 
 # --- owners -----------------------------------------------------------------------------------------
@@ -124,6 +129,7 @@ def end_override(conn: psycopg.Connection, operator_id: UUID, property_id: UUID)
         (operator_id, property_id)).fetchall()
     if ended:
         _tell_owners(conn, ended[0], "upi.removed")
+        _expire_orders(conn, [r["id"] for r in ended])
     _tell_tenants(conn, operator_id, _changed(before, _effective(conn, operator_id)), tag=f"end:{property_id}")
     return len(ended)
 
@@ -146,9 +152,11 @@ def mark_matches(conn: psycopg.Connection, row_id: UUID, admin_id: UUID) -> dict
     row = _waiting(conn, row_id, admin_id)
     before = _effective(conn, row["operator_id"])
     scope_sql = "property_id = %s" if row["property_id"] is not None else "property_id IS NULL AND %s::uuid IS NULL"
-    conn.execute(
+    replaced = conn.execute(
         f"""UPDATE operator_upi_ids SET status = 'replaced', replaced_at = now()
-            WHERE operator_id = %s AND {scope_sql} AND status = 'active'""", (row["operator_id"], row["property_id"]))
+            WHERE operator_id = %s AND {scope_sql} AND status = 'active' RETURNING id""",
+        (row["operator_id"], row["property_id"])).fetchall()
+    _expire_orders(conn, [r["id"] for r in replaced])
     row = conn.execute(
         """UPDATE operator_upi_ids SET status = 'active', checked_by = %s, checked_at = now()
            WHERE id = %s RETURNING *""", (admin_id, row_id)).fetchone()

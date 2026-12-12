@@ -52,6 +52,9 @@ def test_defaults_and_what_tenants_see(client, db, world):
 
 def test_online_unavailable_falls_back_to_upi(client, db, world, monkeypatch):
     h, op = world["owner"]["h"], world["operator_id"]
+    # Booking amounts by UPI need a track record (068); this operator is allowed early, as an admin can.
+    db.execute("""UPDATE operators SET booking_upi_allowed_by = %s, booking_upi_allowed_at = now(),
+                  booking_upi_allowed_reason = 'test: allowed early' WHERE id = %s""", (world["admin"]["id"], op))
     monkeypatch.setattr(settings, "payments_provider", "none")
     b = types(client.get(URL, headers=h).json())["booking_amount"]
     assert b["online"] == {"offered": False, "reason": "online_not_configured"}

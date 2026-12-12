@@ -3208,6 +3208,11 @@ export const te: Record<MessageKey, string> = {
   "error.upi_check_not_found": "ఈ UPI ID తనిఖీ కనబడలేదు.",
   "error.upi_check_wrong_state": "ఈ UPI ID ఇప్పటికే తనిఖీ చేయబడింది లేదా మార్చబడింది.",
   "error.upi_check_own": "ఈ UPI IDని మీరు జోడించారు, కాబట్టి వేరొకరు దాన్ని తనిఖీ చేయాలి.",
+  "error.upi_not_offered": "ఈ చెల్లింపుకు ప్రస్తుతం UPI ద్వారా చెల్లించడం అందుబాటులో లేదు.",
+  "error.upi_refund_by_owner": "ఇది యజమానికి UPI ద్వారా చెల్లించారు, కాబట్టి వాపసును యజమాని నమోదు చేస్తారు.",
+  "error.payment_wrong_state": "ఈ చెల్లింపుకు ఇప్పటికే జవాబు ఇచ్చారు.",
+  "error.upi_payment_superseded": "దీనికి కొత్త చెల్లింపు ఇప్పటికే జరిగింది లేదా వేచి ఉంది; దానికే జవాబు ఇవ్వండి.",
+  "error.upi_id_changed": "యజమాని UPI ID మారింది. ప్రస్తుత UPI IDకి చెల్లించడానికి మళ్లీ 'UPI ద్వారా చెల్లించండి' నొక్కండి.",
 };
 
 /** Telugu strings taken verbatim from a reviewed source (docs/design/README.md wording table). */

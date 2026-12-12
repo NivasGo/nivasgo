@@ -33,6 +33,7 @@ from app.routers import (
     stays,
     support,
     tasks,
+    upi_payments,
     uploads,
     users,
     waitlist,
@@ -118,7 +119,7 @@ for r in (auth.router, users.router, properties.router, stays.router, ledger.rou
           support.admin_router, waitlist.router, pricing.admin_router, pricing.owner_router,
           book.router, staff.router, tasks.router, complaints.router,
           complaints.me_router, payment_settings.router,
-          payment_settings.admin_router, payment_settings.me_router):
+          payment_settings.admin_router, payment_settings.me_router, upi_payments.router):
     v1.include_router(r)
 
 

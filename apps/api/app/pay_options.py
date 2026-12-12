@@ -27,6 +27,14 @@ DEFAULTS: dict[Purpose, tuple[bool, bool]] = {
 
 HOLD_HOURS_MIN, HOLD_HOURS_MAX = 12, 48
 
+# New-owner guard (Srini, 2026-12-11): a booking amount comes from a stranger, so it goes by UPI straight to the owner
+# only once the owner has a track record: this many completed move-ins (bookings made on NivasGo by someone outside
+# the operator, paid through the gateway, then Moved in; residents added by hand or bookings marked paid by the owner
+# don't count, so the rule can't be self-served), or this long since NivasGo first accepted one
+# of their UPI IDs. A finance/platform admin can allow it earlier. Until then booking amounts use the gateway only.
+# Rent and deposits by UPI are not affected.
+TRACK_RECORD_MOVE_INS, TRACK_RECORD_DAYS = 3, 60
+
 
 @dataclass(frozen=True)
 class Method:
@@ -103,6 +111,29 @@ def _online_reason(conn: psycopg.Connection, operator_id: UUID) -> str | None:
         status["reason"], "online_no_account")
 
 
+def booking_upi_track_record(conn: psycopg.Connection, operator_id: UUID) -> dict:
+    """Whether booking amounts may go by UPI to this operator, and why (shown to the owner and to admins)."""
+    row = conn.execute(
+        """SELECT (SELECT count(*) FROM bookings bk JOIN properties p ON p.id = bk.property_id
+                   WHERE p.operator_id = o.id AND bk.status IN ('moved_in', 'moved_out')
+                     AND EXISTS (SELECT 1 FROM payment_orders po WHERE po.booking_id = bk.id
+                                 AND po.payment_method = 'gateway' AND po.status = 'paid')
+                     AND NOT EXISTS (SELECT 1 FROM role_grants g WHERE g.user_id = bk.tenant_user_id
+                                     AND g.operator_id = o.id)) AS move_ins,
+                  (SELECT min(checked_at) FROM operator_upi_ids
+                   WHERE operator_id = o.id AND checked_at IS NOT NULL
+                     AND status IN ('active', 'replaced') ) AS verified_at,
+                  o.booking_upi_allowed_at
+           FROM operators o WHERE o.id = %s""", (operator_id,)).fetchone()
+    days = None
+    if row["verified_at"] is not None:
+        days = conn.execute("SELECT (now()::date - %s::date) AS d", (row["verified_at"],)).fetchone()["d"]
+    allowed = (row["booking_upi_allowed_at"] is not None or row["move_ins"] >= TRACK_RECORD_MOVE_INS
+               or (days is not None and days >= TRACK_RECORD_DAYS))
+    return {"allowed": allowed, "move_ins": row["move_ins"], "days_since_verified": days,
+            "allowed_by_admin": row["booking_upi_allowed_at"] is not None}
+
+
 # --- the answer ------------------------------------------------------------------------------------
 
 def options(conn: psycopg.Connection, operator_id: UUID, property_id: UUID | None, purpose: Purpose) -> Options:
@@ -119,4 +150,9 @@ def options(conn: psycopg.Connection, operator_id: UUID, property_id: UUID | Non
         upi, fallback = Method(True, None), True  # online was the choice but can't be used now
     else:
         upi = Method(False, "off_by_owner" if not s["upi_enabled"] else upi_missing)
+    if purpose == "booking_amount" and upi.offered and not booking_upi_track_record(conn, operator_id)["allowed"]:
+        # New owner: booking amounts go through the gateway only (whatever the switches say) until the track record.
+        upi, fallback = Method(False, "upi_new_owner"), False
+        if not online.offered and online_missing is None:
+            online = Method(True, None)
     return Options(upi=upi, online=online, upi_fallback=fallback, upi_id=upi_id if upi.offered else None)
