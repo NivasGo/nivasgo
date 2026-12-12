@@ -75,14 +75,46 @@ const menu = (page: Page) => page.getByRole("navigation", { name: en("oc.menu") 
 const more = (page: Page) => page.getByRole("navigation", { name: en("oc.nav.more") });
 const shown = (l: Locator) => l.filter({ visible: true }).first();
 
+/** One more Pay by UPI payment waiting for Received on Today (the resident said they paid; fictional demo data). */
+function seedUpiPayment(): void {
+  execSync("docker exec -i nivasgo-db-1 psql -U postgres -d nivasgo -v ON_ERROR_STOP=1 -q", {
+    input: `INSERT INTO payment_orders (reference, operator_id, property_id, purpose, stay_id, payer_user_id,
+           amount_paise, payment_method, upi_id_id, status, expires_at, tenant_says_paid_at, tenant_upi_ref)
+      SELECT 'ng_' || encode(gen_random_bytes(12), 'hex'), p.operator_id, p.id, 'rent', s.id,
+             (SELECT id FROM users WHERE phone = '+919000010005'), 650000, 'upi_direct',
+             (SELECT id FROM operator_upi_ids WHERE operator_id = p.operator_id AND status = 'active' AND property_id IS NULL),
+             'pending', now() + interval '7 days', now(), '412345678' || lpad((random() * 999)::int::text, 3, '0')
+      FROM properties p, stays s JOIN beds b ON b.id = s.bed_id JOIN rooms r ON r.id = b.room_id
+      WHERE p.name = '${PROPERTY.replace("'", "''")}' AND r.property_id = p.id AND s.move_out_date IS NULL
+        AND NOT EXISTS (SELECT 1 FROM payment_orders o WHERE o.stay_id = s.id AND o.payment_method = 'upi_direct'
+                        AND o.status IN ('created', 'pending'))
+      ORDER BY s.id DESC LIMIT 1;`,
+  });
+}
+
 type Task = {
   name: string;
+  before?: () => void;
   daily: boolean;
   steps: (page: Page, phone: boolean) => Locator[];
   goal: (page: Page) => Locator;
 };
 
 const TASKS: Task[] = [
+  {
+    // UPI PR 5: Received on a Pay by UPI payment is one tap from Today.
+    name: "Received from Today",
+    daily: true,
+    before: seedUpiPayment,
+    steps: (page) => [
+      shown(
+        page
+          .locator('section[aria-labelledby="needs-you-now"]')
+          .getByRole("button", { name: en("uo.received"), exact: true }),
+      ),
+    ],
+    goal: (page) => page.locator("#needs-you-now"),
+  },
   {
     name: "Record rent",
     daily: true,
@@ -153,6 +185,7 @@ async function ownerLogin(browser: Browser): Promise<Page> {
 }
 
 async function run(page: Page, task: Task, phone: boolean): Promise<Result> {
+  task.before?.();
   await page.goto(`${WEB_URL}/owner`);
   await settle(page);
   let taps = 0;

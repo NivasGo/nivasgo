@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3040 to review
+## UI strings (packages/i18n/src/te.ts): 3176 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2941,6 +2941,142 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.addProperty.intro` | It stays hidden from search until it has rooms and an approved photo. Next you add its rooms and rent. | రూమ్‌లు, ఆమోదించిన ఫోటో వచ్చే వరకు ఇది సెర్చ్‌లో కనిపించదు. తర్వాత దాని రూమ్‌లు, అద్దె జోడిస్తారు. | |
 | `oc.addProperty.submit` | Add property | ప్రాపర్టీ జోడించండి | |
 | `oc.addProperty.limitTitle` | Your plan has no room for another property | మీ ప్లాన్‌లో మరో ప్రాపర్టీకి అవకాశం లేదు | |
+| `uo.what.rent` | rent | అద్దె | |
+| `uo.what.booking_amount` | the booking amount | బుకింగ్ మొత్తం | |
+| `uo.what.deposit` | the deposit | డిపాజిట్ | |
+| `uo.purpose.rent` | Rent | అద్దె | |
+| `uo.purpose.booking_amount` | Booking amount | బుకింగ్ మొత్తం | |
+| `uo.purpose.deposit` | Deposit | డిపాజిట్ | |
+| `uo.nyn.title` | {name} says {what} {amount} is paid | {name} {what} {amount} చెల్లించినట్లు చెప్పారు | |
+| `uo.nyn.check` | Check and confirm. | చూసి నిర్ధారించండి. | |
+| `uo.received` | Received | వచ్చింది | |
+| `uo.notReceived` | Not received | రాలేదు | |
+| `uo.says` | says paid {when} | {when} చెల్లించినట్లు చెప్పారు | |
+| `uo.notPaidYet` | Not marked as paid yet | ఇంకా చెల్లించినట్లు తెలియజేయలేదు | |
+| `uo.upiRef` | UPI ref {ref} | UPI రిఫ్ {ref} | |
+| `uo.noRef` | No UPI reference given | UPI రిఫరెన్స్ ఇవ్వలేదు | |
+| `uo.hint` | Check your UPI app for {amount} with the note {ref} | మీ UPI యాప్‌లో {ref} నోట్‌తో {amount} వచ్చిందో చూడండి | |
+| `uo.holdUntil` | Bed held until {when} | {when} వరకు బెడ్ హోల్డ్‌లో ఉంది | |
+| `uo.title` | Payments to confirm | నిర్ధారించాల్సిన చెల్లింపులు | |
+| `uo.sub` | These payments went straight to your UPI ID. Confirm each one after you see it in your UPI app. | ఈ చెల్లింపులు నేరుగా మీ UPI IDకి వచ్చాయి. మీ UPI యాప్‌లో చూశాక ఒక్కొక్కటి నిర్ధారించండి. | |
+| `uo.empty` | Nothing to confirm right now. | ఇప్పుడు నిర్ధారించాల్సినవి ఏవీ లేవు. | |
+| `uo.open` | Payments to confirm ({count}) | నిర్ధారించాల్సిన చెల్లింపులు ({count}) | |
+| `uo.all` | All payments by UPI | UPI చెల్లింపులన్నీ | |
+| `uo.more` | Show more | ఇంకా చూపించండి | |
+| `uo.done.received` | Payment {ref} confirmed | చెల్లింపు {ref} నిర్ధారించబడింది | |
+| `uo.done.late` | {ref} received, but the bed hold had ended, so the booking isn't confirmed. Accept it again or record a refund under Received, no booking held. | {ref} అందింది, కానీ బెడ్ హోల్డ్ ముగిసింది కాబట్టి బుకింగ్ నిర్ధారించబడలేదు. "అందింది, కానీ ఏ బుకింగ్ హోల్డ్‌లో లేదు" కింద మళ్లీ అంగీకరించండి లేదా రీఫండ్ నమోదు చేయండి. | |
+| `uo.done.notReceived` | {name} was told it did not arrive | చెల్లింపు అందలేదని {name}కు తెలియజేశాం | |
+| `uo.nr.title` | Payment not received | చెల్లింపు రాలేదు | |
+| `uo.nr.ask` | Why? {name} will see this. | ఎందుకు? ఇది {name}కు కనిపిస్తుంది. | |
+| `uo.nr.e1` | Amount is not in my account yet | నా ఖాతాలో మొత్తం ఇంకా కనిపించలేదు | |
+| `uo.nr.e2` | Amount is less than {amount} | మొత్తం {amount} కంటే తక్కువ ఉంది | |
+| `uo.nr.e3` | Note {ref} is missing | {ref} నోట్ లేదు | |
+| `uo.nr.req` | A reason is required (at least 5 characters). | కారణం తప్పనిసరి (కనీసం 5 అక్షరాలు). | |
+| `uo.nr.send` | Send to {name} | {name}కు పంపండి | |
+| `uo.nr.field` | Reason | కారణం | |
+| `uo.late.title` | Received, no booking held | అందింది, కానీ ఏ బుకింగ్ హోల్డ్‌లో లేదు | |
+| `uo.late.text` | You confirmed {amount} from {name} after the hold on the bed ended ({ref}). The bed is still available. | బెడ్ హోల్డ్ ముగిసిన తర్వాత {name} నుండి {amount} అందినట్లు మీరు నిర్ధారించారు ({ref}). బెడ్ ఇంకా అందుబాటులో ఉంది. | |
+| `uo.late.cancelledText` | {name}'s booking ({ref}) was cancelled after you confirmed {amount}. Send it back from your UPI app, then record it here. | మీరు {amount} నిర్ధారించిన తర్వాత {name} బుకింగ్ ({ref}) రద్దయింది. మీ UPI యాప్ నుండి తిరిగి పంపి, ఇక్కడ నమోదు చేయండి. | |
+| `uo.late.accept` | Accept again | మళ్లీ అంగీకరించండి | |
+| `uo.late.refund` | I sent it back | నేను తిరిగి పంపాను | |
+| `uo.late.refundHelp` | Send the amount back from your UPI app first, then record it here. | ముందుగా మీ UPI యాప్ నుండి మొత్తాన్ని తిరిగి పంపండి, తర్వాత ఇక్కడ నమోదు చేయండి. | |
+| `uo.late.goneTitle` | The bed was taken | బెడ్ వేరే వారికి కేటాయించారు | |
+| `uo.late.goneText` | The bed for {name} ({ref}) is no longer available. Send the {amount} back from your UPI app, then record it here. | {name} ({ref}) కోసం బెడ్ ఇప్పుడు అందుబాటులో లేదు. మీ UPI యాప్ నుండి {amount} తిరిగి పంపి, ఇక్కడ నమోదు చేయండి. | |
+| `uo.late.confirmed` | Booking {ref} confirmed | బుకింగ్ {ref} నిర్ధారించబడింది | |
+| `uo.recv.title` | Received by UPI | UPI ద్వారా అందినవి | |
+| `uo.recv.sub` | The last 90 days. If you send a payment back, record it here. | గత 90 రోజులు. మీరు ఏదైనా చెల్లింపును తిరిగి పంపితే ఇక్కడ నమోదు చేయండి. | |
+| `uo.recv.paid` | Paid {date} | {date} చెల్లించారు | |
+| `uo.recv.refunded` | Refunded · {ref} | వాపసు చేశారు · {ref} | |
+| `uo.recv.empty` | No payments by UPI in the last 90 days. | గత 90 రోజుల్లో UPI చెల్లింపులు లేవు. | |
+| `uo.recv.blocked.booking_still_confirmed` | Cancel the booking first, then record the refund. | ముందుగా బుకింగ్‌ను రద్దు చేసి, తర్వాత వాపసును నమోదు చేయండి. | |
+| `uo.recv.blocked.deposit_settled` | This deposit was settled at move-out. | ఈ డిపాజిట్ వెళ్లిపోయే సమయంలో పరిష్కరించబడింది. | |
+| `uo.refund.button` | Record a refund | వాపసును నమోదు చేయండి | |
+| `uo.refund.title` | Record a refund | వాపసును నమోదు చేయండి | |
+| `uo.refund.help` | Send {amount} back from your UPI app first, then record it here. The full amount is refunded. | ముందుగా మీ UPI యాప్ నుండి {amount} తిరిగి పంపి, ఇక్కడ నమోదు చేయండి. పూర్తి మొత్తం వాపసు అవుతుంది. | |
+| `uo.refund.upiRef` | UPI reference of the refund (12 digits, optional) | వాపసు UPI రిఫరెన్స్ (12 అంకెలు, ఐచ్ఛికం) | |
+| `uo.refund.reason` | Reason ({name} will see this) | కారణం ({name}కు ఇది కనిపిస్తుంది) | |
+| `uo.refund.save` | Record refund | వాపసును నమోదు చేయండి | |
+| `uo.refund.done` | Refund {ref} recorded | వాపసు {ref} నమోదు చేశాం | |
+| `uo.ps.title` | Payment settings | చెల్లింపు సెట్టింగ్‌లు | |
+| `uo.ps.upiCard` | Your UPI ID | మీ UPI ID | |
+| `uo.ps.forAll` | Used for all your properties. | మీ అన్ని ప్రాపర్టీలకు ఇదే వాడతారు. | |
+| `uo.ps.forProperty` | Used only for {property}. | {property}కు మాత్రమే వాడతారు. | |
+| `uo.ps.checkedOn` | Checked by NivasGo, {date} | NivasGo తనిఖీ చేసింది, {date} | |
+| `uo.ps.waiting` | Waiting for NivasGo to check | NivasGo తనిఖీ కోసం వేచి ఉంది | |
+| `uo.ps.waitingFor` | {id} · {name} | {id} · {name} | |
+| `uo.ps.waitingKeep` | People keep paying your current UPI ID until then. | అప్పటివరకు మీ ప్రస్తుత UPI IDకే చెల్లిస్తారు. | |
+| `uo.ps.waitingNone` | Until then, people can't pay you by UPI in the app. | అప్పటివరకు యాప్‌లో మీకు UPI తో చెల్లించలేరు. | |
+| `uo.ps.failed` | NivasGo could not accept this UPI ID | ఈ UPI IDని NivasGo అంగీకరించలేదు | |
+| `uo.ps.failedReason` | Reason: {reason} | కారణం: {reason} | |
+| `uo.ps.none` | No UPI ID yet. Add one so people can pay you by UPI. | ఇంకా UPI ID లేదు. UPI తో చెల్లించడానికి ఒకటి జోడించండి. | |
+| `uo.ps.add` | Add UPI ID | UPI ID జోడించండి | |
+| `uo.ps.change` | Change | మార్చండి | |
+| `uo.ps.addOverride` | Use a different UPI ID for one property | ఒక ప్రాపర్టీకి వేరే UPI ID వాడండి | |
+| `uo.ps.endOverride` | Use the general UPI ID again | మళ్లీ సాధారణ UPI IDని వాడండి | |
+| `uo.ps.onlineCard` | Online payment account | ఆన్‌లైన్ చెల్లింపుల ఖాతా | |
+| `uo.ps.linked` | Linked | లింక్ అయింది | |
+| `uo.ps.notLinked` | Not set up yet. NivasGo sets this up with you. | ఇంకా సెటప్ కాలేదు. NivasGo మీతో కలిసి దీన్ని సెటప్ చేస్తుంది. | |
+| `uo.ps.types` | How people can pay you | మీకు ఎలా చెల్లించవచ్చు | |
+| `uo.ps.byUpi` | Pay by UPI | UPI తో చెల్లింపు | |
+| `uo.ps.online` | Online payment | ఆన్‌లైన్ చెల్లింపు | |
+| `uo.ps.on` | On | ఆన్ | |
+| `uo.ps.off` | Off | ఆఫ్ | |
+| `uo.ps.lastOn` | At least one way to pay stays on. | కనీసం ఒక చెల్లింపు విధానం ఆన్‌లో ఉండాలి. | |
+| `uo.ps.fee` | You pay the gateway's fee, taken from what reaches your bank. The person paying never pays a fee. | గేట్‌వే ఫీజును మీరే చెల్లిస్తారు, మీ బ్యాంకుకు చేరే మొత్తం నుండి తీసుకుంటారు. చెల్లించేవారు ఎప్పుడూ ఫీజు చెల్లించరు. | |
+| `uo.ps.holdTitle` | How long a bed stays held after you accept | అంగీకరించిన తర్వాత బెడ్ ఎంతసేపు హోల్డ్‌లో ఉంటుంది | |
+| `uo.ps.holdHelp` | If the booking amount isn't paid in time, the bed becomes available again. | సమయంలోగా బుకింగ్ మొత్తం చెల్లించకపోతే, బెడ్ మళ్లీ అందుబాటులోకి వస్తుంది. | |
+| `uo.ps.hours` | {n} hours | {n} గంటలు | |
+| `uo.ps.saved` | Saved | సేవ్ అయింది | |
+| `uo.ps.progress` | {moveIns} of 3 move-ins · {days} of 60 days | {moveIns} / 3 చేరికలు · {days} / 60 రోజులు | |
+| `uo.reason.off_by_owner` | Turned off by you | మీరు ఆఫ్ చేశారు | |
+| `uo.reason.upi_not_set_up` | Add a UPI ID first | ముందుగా UPI ID జోడించండి | |
+| `uo.reason.upi_waiting_check` | Waiting for NivasGo to check your UPI ID | మీ UPI ID తనిఖీ కోసం NivasGo కోసం వేచి ఉంది | |
+| `uo.reason.upi_new_owner` | Starts after 3 move-ins or 60 days since NivasGo first checked your UPI ID | 3 చేరికలు లేదా NivasGo మీ UPI IDని మొదట తనిఖీ చేసి 60 రోజుల తర్వాత మొదలవుతుంది | |
+| `uo.reason.online_paused` | Paused by NivasGo | NivasGo నిలిపివేసింది | |
+| `uo.reason.online_not_configured` | Not available yet | ఇంకా అందుబాటులో లేదు | |
+| `uo.reason.online_account_pending` | Your online payment account is being set up | మీ ఆన్‌లైన్ చెల్లింపుల ఖాతా సెటప్ అవుతోంది | |
+| `uo.reason.online_no_account` | No online payment account yet | ఇంకా ఆన్‌లైన్ చెల్లింపుల ఖాతా లేదు | |
+| `uo.offered` | Offered to people paying you | చెల్లించేవారికి చూపిస్తున్నాం | |
+| `uo.add.title` | Add UPI ID | UPI ID జోడించండి | |
+| `uo.add.titleFor` | Add UPI ID for {property} | {property} కోసం UPI ID జోడించండి | |
+| `uo.add.step` | Step {n} of 3 | {n}వ దశ / 3 | |
+| `uo.add.s1` | UPI ID | UPI ID | |
+| `uo.add.s2` | Code | కోడ్ | |
+| `uo.add.s3` | NivasGo check | NivasGo తనిఖీ | |
+| `uo.add.id` | UPI ID | UPI ID | |
+| `uo.add.name` | UPI name | UPI పేరు | |
+| `uo.add.nameHelp` | The name your UPI app shows when someone pays you. People paying you see it before they pay. | మీకు ఎవరైనా చెల్లించినప్పుడు UPI యాప్‌లో కనిపించే పేరు. చెల్లించేవారు చెల్లించే ముందు దీన్ని చూస్తారు. | |
+| `uo.add.next` | Next, we ask you to confirm it's you with a 6-digit code sent to your mobile. | తర్వాత, మీ మొబైల్‌కు వచ్చే 6 అంకెల కోడ్‌తో మీరేనని నిర్ధారించమని అడుగుతాం. | |
+| `uo.add.continue` | Continue | కొనసాగించండి | |
+| `uo.add.cancel` | Cancel | రద్దు చేయండి | |
+| `uo.add.waitTitle` | Waiting for NivasGo to check | NivasGo తనిఖీ కోసం వేచి ఉంది | |
+| `uo.add.waitText` | We check that {name} matches your KYC documents, and tell you when it is done. | {name} మీ KYC పత్రాలతో సరిపోతుందో మేము తనిఖీ చేసి, పూర్తయ్యాక మీకు తెలియజేస్తాం. | |
+| `uo.add.allProperties` | All properties | అన్ని ప్రాపర్టీలు | |
+| `uo.add.for` | For | దేనికి | |
+| `admin.upi.state` | Now: {state} · {moveIns} of 3 move-ins · {days} of 60 days | ఇప్పుడు: {state} · {moveIns} / 3 చేరికలు · {days} / 60 రోజులు | |
+| `admin.upi.stateOn` | allowed | అనుమతి ఉంది | |
+| `admin.upi.stateOff` | not allowed yet | ఇంకా అనుమతి లేదు | |
+| `admin.upi.stateAdmin` | allowed early by NivasGo | NivasGo ముందుగానే అనుమతించింది | |
+| `admin.upi.tab` | UPI IDs | UPI IDలు | |
+| `admin.upi.help` | Compare the UPI name with the owner's names and verified documents. Opening this list is logged. | UPI పేరును యజమాని పేర్లు, ధృవీకరించిన పత్రాలతో పోల్చండి. ఈ జాబితా తెరవడం నమోదు చేయబడుతుంది. | |
+| `admin.upi.for` | For {property} | {property} కోసం | |
+| `admin.upi.forAll` | For all the operator's properties | ఆపరేటర్ అన్ని ప్రాపర్టీల కోసం | |
+| `admin.upi.id` | UPI ID | UPI ID | |
+| `admin.upi.name` | UPI name | UPI పేరు | |
+| `admin.upi.legal` | Legal name | చట్టబద్ధ పేరు | |
+| `admin.upi.owners` | Owners | యజమానులు | |
+| `admin.upi.replaces` | Replaces the checked UPI name: {name} | తనిఖీ చేసిన UPI పేరును మారుస్తుంది: {name} | |
+| `admin.upi.docs` | Verified documents | ధృవీకరించిన పత్రాలు | |
+| `admin.upi.noDocs` | No verified documents yet | ధృవీకరించిన పత్రాలు ఇంకా లేవు | |
+| `admin.upi.matches` | Matches | సరిపోతుంది | |
+| `admin.upi.noMatch` | Doesn't match | సరిపోలేదు | |
+| `admin.upi.early` | Booking amounts by UPI | UPI ద్వారా బుకింగ్ మొత్తాలు | |
+| `admin.upi.earlyHelp` | A new owner can take booking amounts by UPI after 3 move-ins or 60 days since their first UPI ID check. Allow it earlier here. | కొత్త యజమాని 3 చేరికల తర్వాత లేదా మొదటి UPI ID తనిఖీ నుండి 60 రోజుల తర్వాత UPI ద్వారా బుకింగ్ మొత్తాలు తీసుకోవచ్చు. ఇక్కడ ముందుగానే అనుమతించవచ్చు. | |
+| `admin.upi.reason` | Reason (kept in the audit log) | కారణం (ఆడిట్ లాగ్‌లో ఉంటుంది) | |
+| `admin.upi.allow` | Allow now | ఇప్పుడే అనుమతించండి | |
+| `admin.upi.undo` | Back to the track-record rule | ట్రాక్ రికార్డ్ నియమానికి తిరిగి | |
+| `uo.nav.confirm` | Payments to confirm | నిర్ధారించాల్సిన చెల్లింపులు | |
+| `uo.nav.settings` | Payment settings | చెల్లింపు సెట్టింగ్‌లు | |
 | `nyn.title` | Needs you now | ఇప్పుడు మీరు చూడాల్సినవి | |
 | `nyn.empty` | Nothing needs you right now. | ఇప్పుడు మీరు చూడాల్సినది ఏమీ లేదు. | |
 | `nyn.request.booking` | {name} · Request to book | {name} · బుక్ చేయడానికి అభ్యర్థన | |

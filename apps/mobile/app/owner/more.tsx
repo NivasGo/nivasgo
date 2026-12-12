@@ -42,6 +42,16 @@ export default function OwnerMore() {
       </Group>
       <Group title={tr("oc.group.money")}>
         {ops && (
+          <Row icon="rupee" label={tr("uo.title")} onPress={() => router.push("/owner/upi")} />
+        )}
+        {role === "owner" && (
+          <Row
+            icon="card"
+            label={tr("uo.ps.title")}
+            onPress={() => router.push("/owner/payment-settings")}
+          />
+        )}
+        {ops && (
           <Row
             icon="book"
             label={tr("book.app.title")}

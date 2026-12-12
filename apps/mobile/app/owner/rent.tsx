@@ -1,4 +1,9 @@
-import { pendingRent, remindPendingRent, type PendingRentRow } from "@nivasgo/api-client";
+import {
+  pendingRent,
+  remindPendingRent,
+  upiPaymentsToConfirm,
+  type PendingRentRow,
+} from "@nivasgo/api-client";
 import { errorMessage, formatPaise } from "@nivasgo/i18n";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
@@ -23,6 +28,8 @@ export default function OwnerRent() {
   const { stay } = useLocalSearchParams<{ stay?: string }>();
   const [open, setOpen] = useState<string | null>(stay ?? null);
   const [busy, setBusy] = useState(false);
+  // Pay by UPI payments waiting for Received / Not received (their list sits above Record rent).
+  const [toConfirm, setToConfirm] = useState(0);
 
   const load = useCallback(() => {
     withAuth((client) =>
@@ -34,6 +41,10 @@ export default function OwnerRent() {
         setError(null);
       } else setError((r?.error as { code?: string } | undefined)?.code ?? "network_error");
     });
+    void withAuth((client) => upiPaymentsToConfirm({ client, query: { limit: 50 } })).then((r) =>
+      // Only those the tenant says are paid need checking (an opened Pay by UPI isn't a payment yet).
+      setToConfirm(r?.data ? r.data.items.filter((i) => i.tenant_says_paid_at != null).length : 0),
+    );
   }, [withAuth, property]);
   useFocusEffect(load);
 
@@ -57,6 +68,14 @@ export default function OwnerRent() {
   return (
     <Screen title={tr("oc.kpi.pending")} onRefresh={load}>
       <QueueBanner />
+      {toConfirm > 0 && (
+        <Row
+          testID="rent-upi-to-confirm"
+          icon="rupee"
+          label={tr("uo.open", { count: toConfirm })}
+          onPress={() => router.push("/owner/upi")}
+        />
+      )}
       {error && !rows && (
         <StateView state="error" message={errorMessage(locale, error)} onRetry={load} />
       )}

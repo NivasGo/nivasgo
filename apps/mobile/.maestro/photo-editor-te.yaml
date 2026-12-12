@@ -72,6 +72,10 @@ env:
 - waitForAnimationToEnd
 - tapOn:
     id: tab-owner-more
+- scrollUntilVisible: # More grew (Payments rows, UPI PR 5): Photos may sit below the fold
+    element:
+      id: more-photos
+    direction: DOWN
 - tapOn:
     id: more-photos
 - extendedWaitUntil:

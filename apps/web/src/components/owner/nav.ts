@@ -10,6 +10,8 @@ export type OwnerSection =
   | "requests"
   | "residents"
   | "payments"
+  | "upiConfirm"
+  | "paymentSettings"
   | "book"
   | "staff"
   | "listing"
@@ -76,6 +78,21 @@ export const NAV_GROUPS: NavGroup[] = [
         label: "payments",
         icon: "wallet",
         access: "manage",
+      },
+      // Pay by UPI (ADR 0034): payments to confirm for owners and wardens; the settings for owners only.
+      {
+        id: "upiConfirm",
+        href: "/owner/payments/upi",
+        label: "uo.nav.confirm",
+        icon: "rupee",
+        access: "manage",
+      },
+      {
+        id: "paymentSettings",
+        href: "/owner/payments/settings",
+        label: "uo.nav.settings",
+        icon: "card",
+        access: "owner",
       },
       { id: "book", href: "/owner/book", label: "oc.nav.book", icon: "book", access: "manage" },
       {

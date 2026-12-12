@@ -1,6 +1,7 @@
 import type { NeedsItem, NeedsYouNow as Needs } from "@nivasgo/api-client";
 import {
   formatDate,
+  formatDateTime,
   formatDayMonth,
   formatPaise,
   formatTime,
@@ -17,10 +18,13 @@ import { Countdown } from "@/components/RequestActions";
 import { OpButton } from "@/components/owner/OpButton";
 import { RemindButton } from "@/components/owner/RemindButton";
 import { RequestReply } from "@/components/owner/RequestReply";
+import { UpiPaymentActions } from "@/components/owner/upi/UpiPaymentActions";
+import { upiSaysPaid } from "@/components/owner/upi/format";
 import { IconTile, btn, panel } from "@/components/owner/ui";
 
 const PAGE: Record<NeedsItem["kind"], string> = {
   request: "/owner/requests",
+  upi_payment: "/owner/payments/upi",
   unpaid_rent: "/owner/payments",
   task: "/owner/tasks",
   complaint: "/owner/complaints",
@@ -35,11 +39,13 @@ export function NeedsYouNow({
   locale,
   needs,
   propertyId,
+  operatorId,
   freshness,
 }: {
   locale: Locale;
   needs: Needs;
   propertyId: string;
+  operatorId: string;
   /** "Beds last confirmed on …": the detail of the daily check. */
   freshness?: string;
 }) {
@@ -67,6 +73,7 @@ export function NeedsYouNow({
               locale={locale}
               item={item}
               freshness={freshness}
+              operatorId={operatorId}
               holdHours={needs.hold_hours}
             />
           ))}
@@ -96,6 +103,7 @@ export function NeedsYouNow({
 
 const MORE_LABEL: Record<NeedsItem["kind"], MessageKey> = {
   request: "owner.requestsTitle",
+  upi_payment: "uo.title",
   unpaid_rent: "oc.kpi.pending",
   task: "oc.nav.tasks",
   complaint: "cp.dash.title",
@@ -163,10 +171,12 @@ function Item({
   locale,
   item,
   freshness,
+  operatorId,
   holdHours,
 }: {
   locale: Locale;
   item: NeedsItem;
+  operatorId: string;
   freshness?: string;
   holdHours: number;
 }) {
@@ -225,6 +235,35 @@ function Item({
               bookingAmountPaise: item.booking_amount_paise,
             }}
           />
+        </Row>
+      );
+    }
+    case "upi_payment": {
+      // The UPI ID is never shown here; the UPI reference helps the owner find the payment in their UPI app.
+      const amount = formatPaise(item.amount_paise ?? 0);
+      const what = tr(`uo.what.${item.purpose ?? "rent"}` as MessageKey);
+      return (
+        <Row
+          title={tr("uo.nyn.title", { name: item.first_name ?? "", what, amount })}
+          detail={[
+            item.ref,
+            upiSaysPaid(locale, item.says_paid_at),
+            item.upi_ref ? tr("uo.upiRef", { ref: item.upi_ref }) : tr("uo.noRef"),
+            item.deadline && tr("uo.holdUntil", { when: formatDateTime(locale, item.deadline) }),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        >
+          {item.actions.includes("received") && (
+            <UpiPaymentActions
+              locale={locale}
+              paymentId={item.id}
+              operatorId={operatorId}
+              payerName={item.first_name ?? ""}
+              payerRef={item.ref ?? ""}
+              amountPaise={item.amount_paise ?? 0}
+            />
+          )}
         </Row>
       );
     }
