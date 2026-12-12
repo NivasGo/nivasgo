@@ -26,7 +26,8 @@ admin_router = APIRouter(prefix="/admin/upi-id-checks", tags=["admin"])
 me_router = APIRouter(prefix="/me", tags=["payment settings"])
 
 Purpose = Literal["booking_amount", "rent", "deposit"]
-MethodReason = Literal["off_by_owner", "upi_not_set_up", "upi_waiting_check", "upi_new_owner", "online_paused",
+MethodReason = Literal["off_by_owner", "upi_not_set_up", "upi_waiting_check", "upi_new_owner", "upi_refund_overdue",
+                       "online_paused",
                        "online_not_configured", "online_account_pending", "online_no_account"]
 
 

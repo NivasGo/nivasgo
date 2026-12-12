@@ -14,7 +14,7 @@ from collections.abc import Callable
 import psycopg
 from psycopg.rows import dict_row
 
-from app import authority, billing, book, ops, photo_backfill, tasks
+from app import authority, billing, book, ops, photo_backfill, tasks, upi_payments
 from app.config import require_startup_settings, settings
 from app.logging_setup import configure_logging
 from app.notifications.adapters import build_adapters
@@ -57,6 +57,12 @@ def _reconcile(conn: psycopg.Connection) -> None:
         log.info("payments reconciled: %s", counts)
 
 
+def _upi_refunds(conn: psycopg.Connection) -> None:
+    counts = upi_payments.refund_followups(conn)  # UPI refunds due: owner reminders at 2/4 days, support at 7
+    if any(counts.values()):
+        log.info("upi refunds: %s", counts)
+
+
 # Everything the worker consumes besides the outbox, in the order it runs: (name, every N seconds, job).
 # tests/test_worker_queues.py lists these; a job that exists but is not here would never run.
 PERIODIC: list[tuple[str, int, Callable[[psycopg.Connection], object]]] = [
@@ -72,6 +78,7 @@ PERIODIC: list[tuple[str, int, Callable[[psycopg.Connection], object]]] = [
     ("owner_billing", 3600, _billing),  # owner plans (docs/adr/0031); idempotent per day
     ("system_tasks", 3600, _system_tasks),  # idempotent: one open task per cause
     ("money_book", 3600, _book),  # bills to pay and the monthly summary (docs/adr/0032); idempotent per day
+    ("upi_refund_followups", 3600, _upi_refunds),  # idempotent: deduped per payment, step and owner
     ("photo_backfill", 60, photo_backfill.worker_pass),  # photos from before the editor: a few a minute; idempotent
 ]
 

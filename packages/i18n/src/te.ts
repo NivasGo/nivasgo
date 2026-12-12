@@ -1844,6 +1844,7 @@ export const te: Record<MessageKey, string> = {
   "error.listing_suspended": "NivasGo ఈ జాబితాను నిలిపివేసింది. కారణం చూడండి; తిరిగి అనుమతికి సహాయాన్ని సంప్రదించండి.",
   "error.dispute_exists": "ఈ బుకింగ్‌పై మీరు ఇప్పటికే సమస్య చెప్పారు. సహాయ బృందం జవాబిస్తుంది.",
   "error.dispute_not_found": "ఈ నివేదిక కనబడలేదు లేదా ఇప్పటికే పరిష్కరించారు.",
+  "error.escalation_not_found": "ఈ ఆలస్యమైన వాపసు కనబడలేదు లేదా ఇప్పటికే క్లియర్ చేశారు.",
   "error.data_request_exists": "మీరు ఇప్పటికే తొలగింపు కోరారు. 30 రోజుల్లో జవాబిస్తాము.",
   "error.data_request_not_found": "ఈ డేటా అభ్యర్థన కనబడలేదు లేదా ఇప్పటికే ముగిసింది.",
   "error.erasure_blocked":

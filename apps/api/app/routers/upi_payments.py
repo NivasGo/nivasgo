@@ -24,6 +24,7 @@ from app.pagination import Page, PageParams, decode_cursor, make_page, page_para
 router = APIRouter(tags=["pay by upi"])
 
 Purpose = Literal["booking_amount", "rent", "deposit"]
+RefundReasonCode = Literal["booking_cancelled", "no_bed_held"]
 NotReceivedCode = Literal["not_in_account", "amount_less", "note_missing"]
 Status = Literal["created", "pending", "paid", "failed", "expired", "refunded"]
 
@@ -51,7 +52,11 @@ class UpiPayment(BaseModel):
         default=None, description="Why a late payment holds no booking: the hold ended (accept again or refund), or "
                                   "the booking was cancelled (the owner sends it back and records the refund)")
     refund_ref: str | None = Field(description="RF- reference when refunded")
-    refund_reason: str | None = Field(description="Why it was refunded (the owner's words)")
+    refund_reason: str | None = Field(description="Why it was refunded (owner's words; with a code, its English text)")
+    refund_reason_code: RefundReasonCode | None = Field(
+        default=None, description="A ready refund reason: show uo.refund.why.<code> in the reader's language")
+    refund_escalated: bool = Field(
+        default=False, description="A refund due went 7 days unrecorded: NivasGo support is following it up")
     tenant_upi_ref: str | None = Field(description="The UPI reference you gave with I've paid")
     booking_ref: str | None = Field(description="BK- of the booking a booking amount is for")
     stay_ref: str | None = Field(description="The stay rent or a deposit is for (pass it back as stay_ref to pay "
@@ -61,7 +66,8 @@ class UpiPayment(BaseModel):
 
 # --- the payer ---------------------------------------------------------------------------------------
 
-MethodReason = Literal["off_by_owner", "upi_not_set_up", "upi_waiting_check", "upi_new_owner", "online_paused",
+MethodReason = Literal["off_by_owner", "upi_not_set_up", "upi_waiting_check", "upi_new_owner", "upi_refund_overdue",
+                       "online_paused",
                        "online_not_configured", "online_account_pending", "online_no_account"]
 
 
@@ -424,15 +430,22 @@ def confirm_late_upi_booking(body: PaymentIdIn, user: CurrentUser = Depends(requ
 class UpiRefundIn(BaseModel):
     payment_id: UUID
     upi_ref: str | None = Field(None, pattern=r"^[0-9]{12}$", description="The refund's UPI reference, if you have it")
-    reason: str = Field(min_length=5, max_length=300, description="Told to the tenant")
+    reason_code: RefundReasonCode | None = Field(
+        None, description="A ready reason (booking amounts), told to the tenant in their language")
+    reason: str | None = Field(None, max_length=300, description="Your own words, told to the tenant as typed")
 
     @field_validator("reason")
     @classmethod
-    def _trimmed(cls, v: str) -> str:
-        v = v.strip()
-        if len(v) < 5:
-            raise ValueError("at least 5 characters")
-        return v
+    def _trimmed(cls, v: str | None) -> str | None:
+        return v.strip() or None if v else None
+
+    @model_validator(mode="after")
+    def _one_reason(self) -> "UpiRefundIn":
+        if (self.reason_code is None) == (self.reason is None):
+            raise ValueError("give reason_code or reason, not both")
+        if self.reason is not None and len(self.reason) < 5:
+            raise ValueError("reason: at least 5 characters")
+        return self
 
 
 class UpiRefund(BaseModel):
@@ -448,10 +461,12 @@ def record_upi_refund(body: UpiRefundIn, user: CurrentUser = Depends(require("le
     """Refunded by UPI: you paid this payment back from your own UPI app (the full amount). Rent or deposit gets a
     ledger reversal; the tenant is told. Owners only; audit-logged. NivasGo moves no money."""
     order = _operator_order(conn, user, body.payment_id)
-    refund = upi.record_refund(conn, order, user.id, body.upi_ref, body.reason)
+    if body.reason_code and order["purpose"] != "booking_amount":
+        raise ApiError(422, "validation_failed", "ready reasons are for booking amounts")
+    refund = upi.record_refund(conn, order, user.id, body.upi_ref, body.reason, body.reason_code)
     audit(conn, user.id, "upi_payment.refund_recorded", "payment_order", str(order["id"]),
           {"ref": order["ref"], "refund_ref": refund["ref"], "amount_paise": refund["amount_paise"],
-           "reason": body.reason})
+           "reason": refund["reason"], "reason_code": body.reason_code})
     return refund
 
 
@@ -558,3 +573,80 @@ def set_booking_upi(operator_id: UUID, body: BookingUpiIn, user: CurrentUser = D
     audit(conn, user.id, "operator.booking_upi", "operator", str(operator_id),
           {"allowed": body.allowed, "reason": reason})
     return po.booking_upi_track_record(conn, operator_id)
+
+
+# --- escalated refunds (migration 072): support clears them -----------------------------------------------------------
+
+class RefundEscalation(BaseModel):
+    id: UUID
+    payment_ref: str = Field(description="PY- of the booking amount")
+    booking_ref: str
+    amount_paise: int
+    operator_name: str
+    property_name: str
+    payer_first_name: str | None
+    due_since: datetime
+    escalated_at: datetime
+    refunded: bool = Field(description="The owner has recorded the refund since")
+    refund_ref: str | None
+    cleared_at: datetime | None
+    clear_reason: str | None
+
+
+class RefundEscalationPage(Page[RefundEscalation]):
+    pass
+
+
+_ESCALATIONS = """
+    SELECT x.id, o.ref AS payment_ref, b.ref AS booking_ref, o.amount_paise, op.name AS operator_name,
+           p.name AS property_name, nullif(split_part(coalesce(u.name, ''), ' ', 1), '') AS payer_first_name,
+           x.due_since, x.escalated_at, o.status = 'refunded' AS refunded,
+           (SELECT f.ref FROM refunds f WHERE f.payment_order_id = o.id ORDER BY f.created_at DESC LIMIT 1)
+               AS refund_ref,
+           x.cleared_at, x.clear_reason
+    FROM upi_refund_escalations x JOIN payment_orders o ON o.id = x.payment_order_id
+    JOIN bookings b ON b.id = o.booking_id JOIN properties p ON p.id = o.property_id
+    JOIN operators op ON op.id = x.operator_id LEFT JOIN users u ON u.id = o.payer_user_id"""
+
+
+@router.get("/admin/upi-refund-escalations", response_model=RefundEscalationPage)
+def admin_refund_escalations(state: Literal["open", "cleared"] = "open", page: PageParams = Depends(page_params),
+                             user: CurrentUser = Depends(require("disputes.resolve")),
+                             conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Pay by UPI refunds that went 7 days unrecorded (oldest first). While one of an operator's is open, its
+    booking amounts go through the gateway only. Support and platform admins; audit-logged."""
+    scope = f"refund_escalations:{state}"
+    after = decode_cursor(page.cursor, scope=scope)
+    rows = conn.execute(
+        _ESCALATIONS + """
+        WHERE (x.cleared_at IS NULL) = (%(st)s = 'open')
+          AND (%(a)s::timestamptz IS NULL OR (x.escalated_at, x.id) > (%(a)s, %(i)s::uuid))
+        ORDER BY x.escalated_at, x.id LIMIT %(n)s""",
+        {"st": state, "a": after[0] if after else None, "i": after[1] if after else None,
+         "n": page.limit + 1}).fetchall()
+    audit(conn, user.id, "admin.upi_refund_escalations.list", "upi_refund_escalation", None, {"state": state})
+    return make_page(rows, page.limit, scope=scope, key=lambda r: [r["escalated_at"].isoformat(), str(r["id"])])
+
+
+class ClearEscalationIn(BaseModel):
+    reason: str = Field(min_length=5, max_length=500, description="What support checked (kept with the record)")
+
+    @field_validator("reason")
+    @classmethod
+    def _trimmed(cls, v: str) -> str:
+        v = v.strip()
+        if len(v) < 5:
+            raise ValueError("at least 5 characters")
+        return v
+
+
+@router.post("/admin/upi-refund-escalations/{escalation_id}/clear", response_model=RefundEscalation)
+def clear_refund_escalation(escalation_id: UUID, body: ClearEscalationIn,
+                            user: CurrentUser = Depends(require("disputes.resolve")),
+                            conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Support checked the refund with the owner and the tenant and clears it: the operator's booking amounts may go by
+    UPI again once none of its escalations is open. Audit-logged with the reason."""
+    row = upi.clear_escalation(conn, escalation_id, user.id, body.reason)
+    audit(conn, user.id, "upi_refund.escalation_cleared", "payment_order", str(row["payment_order_id"]),
+          {"operator_id": str(row["operator_id"]), "reason": body.reason})
+    return conn.execute(_ESCALATIONS + " WHERE x.id = %s", (escalation_id,)).fetchone()

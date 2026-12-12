@@ -243,6 +243,7 @@ ERROR_CODES: dict[str, str] = {
     "listing_suspended": "NivasGo has suspended this listing. See the reason; contact support to reinstate it.",
     "dispute_exists": "You already reported a problem with this booking; support will reply.",
     "dispute_not_found": "This report was not found or is already resolved.",
+    "escalation_not_found": "This overdue refund was not found or is already cleared.",
     "data_request_exists": "You already asked for erasure; we will reply within 30 days.",
     "data_request_not_found": "This data request was not found or is already closed.",
     "data_request_closed": "This data request is already closed; record a new one.",
