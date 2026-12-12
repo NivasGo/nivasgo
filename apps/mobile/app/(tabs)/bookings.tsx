@@ -3,10 +3,16 @@ import {
   cancelBooking,
   cancelVisit,
   myBookings,
+  myDisputes,
+  myUpiPayments,
   myVisits,
+  payOptions,
   problemCode,
+  type Dispute,
+  type PayOptions,
   type TenantBooking,
   type TenantVisit,
+  type UpiPayment,
 } from "@nivasgo/api-client";
 import {
   errorMessage,
@@ -26,6 +32,7 @@ import { payBooking } from "@/pay";
 import { useSession } from "@/session";
 import { color, tokens } from "@/theme";
 import { Button, StateView, Txt, styles as ui } from "@/ui";
+import { UpiStateCard, reasonKey, upiStateOf } from "@/upi";
 
 type Item = ({ kind: "visit" } & TenantVisit) | ({ kind: "booking" } & TenantBooking);
 const OPEN = ["requested", "confirmed", "new_time_proposed", "accepted"];
@@ -57,19 +64,42 @@ export default function Bookings() {
   const [items, setItems] = useState<Item[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [orders, setOrders] = useState<UpiPayment[]>([]);
+  const [disputes, setDisputes] = useState<Dispute[]>([]);
+  const [opts, setOpts] = useState<Record<string, PayOptions>>({});
 
   const load = useCallback(() => {
     if (!user) return;
     Promise.all([
       withAuth((client) => myVisits({ client, query: { limit: 50 } })),
       withAuth((client) => myBookings({ client, query: { limit: 50 } })),
-    ]).then(([v, b]) => {
+      withAuth((client) => myUpiPayments({ client })),
+      withAuth((client) => myDisputes({ client })),
+    ]).then(async ([v, b, u, d]) => {
       if (!v?.data || !b?.data) {
         // The API's own code (e.g. forbidden, not_found) so the message says what happened.
         setError(problemCode((v?.data ? b : v)?.error));
         return;
       }
       setError(null);
+      setOrders(u?.data?.items ?? []);
+      setDisputes(d?.data ?? []);
+      // Which ways to pay each accepted booking offers now (Pay by UPI, Pay online) and why one is left out.
+      const found: Record<string, PayOptions> = {};
+      await Promise.all(
+        b.data.items
+          .filter((x) => x.status === "accepted")
+          .map(async (x) => {
+            const o = await withAuth((client) =>
+              payOptions({
+                client,
+                query: { purpose: "booking_amount", booking_id: x.id },
+              }),
+            );
+            if (o?.data) found[x.id] = o.data;
+          }),
+      );
+      setOpts(found);
       setItems(
         [
           ...v.data.items.map((x) => ({ kind: "visit" as const, ...x })),
@@ -108,6 +138,13 @@ export default function Bookings() {
             })
         : `${item.bed ? `${item.bed.room_label} ${item.bed.bed_label} · ` : ""}${tr("moveIn")} ${formatDayMonth(locale, item.move_in_date)}`;
     const reason = item.decline_reason ?? item.cancel_reason;
+    const payOpts = item.kind === "booking" ? opts[item.id] : undefined;
+    const upiOffered = !!payOpts?.upi.offered;
+    // The newest Pay by UPI order of this booking's booking amount (the list is newest first).
+    const order =
+      item.kind === "booking"
+        ? orders.find((o) => o.purpose === "booking_amount" && o.booking_ref === item.ref)
+        : undefined;
     return (
       <View style={[ui.card, s.card]}>
         <View style={s.row}>
@@ -135,20 +172,52 @@ export default function Bookings() {
               {tr("step.pay", { amount: formatPaise(item.booking_amount_paise) })} ·{" "}
               {tr("step.payBy", { when: when(locale, item.hold_expires_at) })}
             </Txt>
-            <Txt size="small" tone="warn">
-              {tr("bookings.payOwner", { amount: formatPaise(item.booking_amount_paise) })}
-            </Txt>
-            <Button
-              label={tr("pay.button", { amount: formatPaise(item.booking_amount_paise) })}
-              disabled={busy}
-              onPress={async () => {
-                setBusy(true);
-                const code = await payBooking(withAuth, item.id);
-                setBusy(false);
-                if (code) setError(code);
-              }}
-            />
+            {!upiOffered && (
+              <Txt size="small" tone="warn">
+                {tr("bookings.payOwner", { amount: formatPaise(item.booking_amount_paise) })}
+              </Txt>
+            )}
+            {order && upiStateOf(order) === "waiting" ? null : upiOffered ? (
+              // Said paid by UPI: no second way to pay while the owner checks. An open order's card has its own Pay.
+              !order || upiStateOf(order) !== "pay" ? (
+                <Button
+                  label={tr("upay.payButton", { amount: formatPaise(item.booking_amount_paise) })}
+                  disabled={busy}
+                  testID="pay-booking"
+                  onPress={() => router.push(`/payment/choose?booking=${item.ref}`)}
+                />
+              ) : null
+            ) : (
+              <>
+                <Button
+                  label={tr("pay.button", { amount: formatPaise(item.booking_amount_paise) })}
+                  disabled={busy}
+                  onPress={async () => {
+                    setBusy(true);
+                    const code = await payBooking(withAuth, item.id);
+                    setBusy(false);
+                    if (code) setError(code);
+                  }}
+                />
+                {payOpts && reasonKey(payOpts.upi.reason) && (
+                  <Txt size="small" tone="warn">
+                    {tr("upay.notOffered", {
+                      method: tr("upay.upi"),
+                      reason: tr(reasonKey(payOpts.upi.reason)!),
+                    })}
+                  </Txt>
+                )}
+              </>
+            )}
           </View>
+        )}
+        {order && (
+          <UpiStateCard
+            order={order}
+            disputes={disputes}
+            onOpen={() => router.push(`/payment/upi/${order.ref}`)}
+            onReport={() => router.push(`/payment/upi/${order.ref}?report=1`)}
+          />
         )}
         {item.kind === "booking" && item.status !== "requested" && (
           <Button

@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3040 to review
+## UI strings (packages/i18n/src/te.ts): 3124 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -3049,6 +3049,90 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.upi_id_changed` | The owner's UPI ID changed. Tap Pay by UPI again to pay the current one. | యజమాని UPI ID మారింది. ప్రస్తుత UPI IDకి చెల్లించడానికి మళ్లీ 'UPI ద్వారా చెల్లించండి' నొక్కండి. | |
 | `error.booking_still_confirmed` | This payment confirmed a booking that still stands. Cancel the booking first, then record the refund. | ఈ చెల్లింపు ఇంకా కొనసాగుతున్న బుకింగ్‌ను నిర్ధారించింది. ముందుగా బుకింగ్‌ను రద్దు చేసి, తర్వాత వాపసును నమోదు చేయండి. | |
 | `error.deposit_not_requested` | Your owner hasn't asked for a deposit payment yet. | మీ యజమాని ఇంకా డిపాజిట్ చెల్లింపు అడగలేదు. | |
+| `upay.title` | Pay {amount} | {amount} చెల్లించండి | |
+| `upay.titleUpi` | Pay {amount} · Pay by UPI | {amount} · UPI తో చెల్లించండి | |
+| `upay.for.booking` | Booking amount for {place} · {ref} | {place} కోసం బుకింగ్ మొత్తం · {ref} | |
+| `upay.for.rent` | Pending rent at {place} | {place} లో పెండింగ్ అద్దె | |
+| `upay.for.deposit` | Deposit at {place} | {place} లో డిపాజిట్ | |
+| `upay.for` | For | దేనికి | |
+| `upay.amount` | Amount | మొత్తం | |
+| `upay.adjusted` | Adjusted against your first month's rent. | మొదటి నెల అద్దెలో సర్దుబాటు అవుతుంది. | |
+| `upay.choose` | How do you want to pay? | ఎలా చెల్లించాలనుకుంటున్నారు? | |
+| `upay.upi` | Pay by UPI | UPI తో చెల్లించండి | |
+| `upay.upi.sub` | No fee · goes straight to the owner's UPI ID | ఫీజు లేదు · నేరుగా యజమాని UPI IDకి వెళ్తుంది | |
+| `upay.online` | Pay online | ఆన్‌లైన్‌లో చెల్లించండి | |
+| `upay.online.sub` | UPI, card or net banking | UPI, కార్డ్ లేదా నెట్ బ్యాంకింగ్ | |
+| `upay.nofee` | You never pay a fee | మీరు ఎప్పుడూ ఫీజు చెల్లించరు | |
+| `upay.refPlaceholder` | 6321 4589 0123 | 6321 4589 0123 | |
+| `upay.notOffered` | {method} isn't available here: {reason} | {method} ఇక్కడ అందుబాటులో లేదు: {reason} | |
+| `upay.neither.title` | You can't pay here right now | ఇప్పుడు ఇక్కడ చెల్లించలేరు | |
+| `upay.neither.body` | Ask the owner how to pay. Nothing is lost: your request stays as it is. | ఎలా చెల్లించాలో యజమానిని అడగండి. మీ అభ్యర్థన అలాగే ఉంటుంది. | |
+| `upay.reason.off_by_owner` | The owner has turned this way of paying off for now. | యజమాని ప్రస్తుతం ఈ చెల్లింపు పద్ధతిని ఆపివేశారు. | |
+| `upay.reason.upi_not_set_up` | The owner hasn't added a UPI ID yet. | యజమాని ఇంకా UPI IDని జోడించలేదు. | |
+| `upay.reason.upi_waiting_check` | NivasGo is still checking the owner's UPI ID. | యజమాని UPI IDని నివాస్‌గో ఇంకా తనిఖీ చేస్తోంది. | |
+| `upay.reason.upi_new_owner` | Booking amounts for this owner go through Pay online for now. | ఈ యజమానికి బుకింగ్ మొత్తాలు ప్రస్తుతం ఆన్‌లైన్‌లో చెల్లించాలి. | |
+| `upay.reason.online_paused` | NivasGo has paused online payments here for now. | ఇక్కడ ఆన్‌లైన్ చెల్లింపులను నివాస్‌గో ప్రస్తుతం ఆపింది. | |
+| `upay.reason.online_not_configured` | Online payments aren't available here yet. | ఇక్కడ ఆన్‌లైన్ చెల్లింపులు ఇంకా అందుబాటులో లేవు. | |
+| `upay.reason.online_account_pending` | The owner's online payment account is still being set up. | యజమాని ఆన్‌లైన్ చెల్లింపు ఖాతా ఇంకా సిద్ధం అవుతోంది. | |
+| `upay.reason.online_no_account` | The owner hasn't linked an online payment account yet. | యజమాని ఇంకా ఆన్‌లైన్ చెల్లింపు ఖాతాను జోడించలేదు. | |
+| `upay.payTo` | Pay to | చెల్లించాల్సినది | |
+| `upay.shouldShow` | This should show as {name} in your UPI app. A different name? Don't pay: use Report a problem. | మీ UPI యాప్‌లో ఇది {name} అని కనిపించాలి. వేరే పేరు కనిపిస్తే చెల్లించకండి, సమస్యను తెలియజేయండి. | |
+| `upay.note` | Add this note: {ref} | ఈ నోట్ జోడించండి: {ref} | |
+| `upay.noteWhy` | The note helps {name} find your payment. | ఈ నోట్ వల్ల {name} మీ చెల్లింపును సులభంగా గుర్తిస్తారు. | |
+| `upay.copy` | Copy | కాపీ చేయండి | |
+| `upay.copied` | Copied | కాపీ అయింది | |
+| `upay.open` | Open UPI app | UPI యాప్ తెరవండి | |
+| `upay.showQr` | Show QR | QR చూపించండి | |
+| `upay.hideQr` | Hide QR | QR దాచండి | |
+| `upay.qrWhy` | To pay from another phone | మరో ఫోన్ నుండి చెల్లించడానికి | |
+| `upay.scan` | Scan with any UPI app | ఏదైనా UPI యాప్‌తో స్కాన్ చేయండి | |
+| `upay.qrLabel` | QR code to pay {amount} to {name} | {name} కు {amount} చెల్లించడానికి QR కోడ్ | |
+| `upay.copyId` | Copy UPI ID | UPI ID కాపీ చేయండి | |
+| `upay.validTill` | Pay by {when} | {when} లోపు చెల్లించండి | |
+| `upay.after` | After paying | చెల్లించిన తర్వాత | |
+| `upay.paid` | I've paid | నేను చెల్లించాను | |
+| `upay.ref` | UPI reference (12 digits) | UPI రిఫరెన్స్ (12 అంకెలు) | |
+| `upay.refHelp` | Optional. It helps {name} match your payment. | ఐచ్ఛికం. {name} మీ చెల్లింపును సరిపోల్చుకోవడానికి ఉపయోగపడుతుంది. | |
+| `upay.refInvalid` | The UPI reference is 12 digits. | UPI రిఫరెన్స్ 12 అంకెలు. | |
+| `upay.state.waiting` | Waiting | వేచి ఉంది | |
+| `upay.state.notReceived` | Not received | రాలేదు | |
+| `upay.state.expired` | Time ran out | సమయం ముగిసింది | |
+| `upay.state.late` | Arrived late | ఆలస్యంగా వచ్చింది | |
+| `upay.state.refunded` | Refunded | వాపసు చేశారు | |
+| `upay.state.confirmed` | Received | అందింది | |
+| `upay.wait.title` | Waiting for {name} to confirm | {name} నిర్ధారించే వరకు వేచి ఉంది | |
+| `upay.wait.said` | You said you paid {amount} {when} | మీరు {amount} {when} చెల్లించినట్లు చెప్పారు | |
+| `upay.wait.next` | What happens next | తర్వాత ఏమవుతుంది | |
+| `upay.wait.n1.booking` | Your bed is booked once {name} confirms. | {name} నిర్ధారించగానే మీ బెడ్ బుక్ అవుతుంది. | |
+| `upay.wait.n1.other` | You get a receipt once {name} confirms. | {name} నిర్ధారించగానే మీకు రసీదు వస్తుంది. | |
+| `upay.receipt` | Receipt {number} | రసీదు {number} | |
+| `upay.noApp` | No UPI app opened. Use Show QR or Copy UPI ID. | UPI యాప్ తెరుచుకోలేదు. QR చూపించండి లేదా UPI ID కాపీ చేయండి. | |
+| `upay.wait.n2` | You get a message here and on WhatsApp. | మీకు ఇక్కడ, వాట్సాప్‌లో సందేశం వస్తుంది. | |
+| `upay.wait.ref` | UPI reference {ref} | UPI రిఫరెన్స్ {ref} | |
+| `upay.confirmed.booking` | {name} confirmed your payment. Your booking is confirmed. | {name} మీ చెల్లింపును నిర్ధారించారు. మీ బుకింగ్ నిర్ధారణ అయింది. | |
+| `upay.confirmed.other` | {name} confirmed your payment of {amount}. | {name} మీ {amount} చెల్లింపును నిర్ధారించారు. | |
+| `upay.nr.title` | {name} says the payment didn't reach them: {reason} | చెల్లింపు తమకు అందలేదని {name} చెబుతున్నారు: {reason} | |
+| `upay.nr.pay` | Pay again | మళ్లీ చెల్లించండి | |
+| `upay.expired.booking` | The bed hold ended before this payment was made. Start again if you still want the bed. | ఈ చెల్లింపు జరగకముందే బెడ్ హోల్డ్ ముగిసింది. ఇంకా బెడ్ కావాలంటే మళ్లీ మొదలుపెట్టండి. | |
+| `upay.expired.other` | The time to pay this ran out. Start again to pay. | దీన్ని చెల్లించే సమయం ముగిసింది. చెల్లించడానికి మళ్లీ మొదలుపెట్టండి. | |
+| `upay.startAgain` | Start again | మళ్లీ మొదలుపెట్టండి | |
+| `upay.late.title` | Your payment arrived, but no bed is held for it | మీ చెల్లింపు అందింది, కానీ దానికి ఏ బెడ్ హోల్డ్‌లో లేదు | |
+| `upay.late.body` | {name} can accept your booking again or refund you. You get a message either way. | {name} మీ బుకింగ్‌ను మళ్లీ అంగీకరించవచ్చు లేదా వాపసు ఇవ్వవచ్చు. ఏదైనా సరే మీకు సందేశం వస్తుంది. | |
+| `upay.refunded.title` | Refunded {amount} | {amount} వాపసు చేశారు | |
+| `upay.refunded.reason` | Why: {reason} | కారణం: {reason} | |
+| `upay.report` | Report a problem | సమస్యను తెలియజేయండి | |
+| `upay.report.what` | What happened? | ఏమైంది? | |
+| `upay.report.help` | At least 20 characters. NivasGo support replies here and by SMS. | కనీసం 20 అక్షరాలు. నివాస్‌గో సపోర్ట్ ఇక్కడ, SMS లో సమాధానం ఇస్తుంది. | |
+| `upay.report.send` | Send to NivasGo | నివాస్‌గోకు పంపండి | |
+| `upay.report.reported` | You reported a problem with {ref} | మీరు {ref} తో సమస్యను తెలియజేశారు | |
+| `upay.report.answer` | NivasGo: {answer} | నివాస్‌గో: {answer} | |
+| `upay.report.waiting` | NivasGo support will reply soon. | నివాస్‌గో సపోర్ట్ త్వరలో సమాధానం ఇస్తుంది. | |
+| `upay.paymentsTitle` | Payments by UPI | UPI చెల్లింపులు | |
+| `upay.payButton` | Pay {amount} | {amount} చెల్లించండి | |
+| `upay.loginUpi` | Log in to Pay by UPI | UPI తో చెల్లించడానికి లాగిన్ అవ్వండి | |
+| `upay.loginUpi.note` | No fee. The UPI ID shows after you log in. | ఫీజు లేదు. లాగిన్ అయిన తర్వాత UPI ID కనిపిస్తుంది. | |
+| `upay.or` | or | లేదా | |
+| `upay.starting` | One moment… | ఒక్క క్షణం… | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 13 to review
 

@@ -1,11 +1,15 @@
 import {
   myBookings,
   myDisputes,
+  myUpiPayments,
   myVisits,
+  payOptions,
   visitSlots,
+  type AppRoutersUpiPaymentsMethodOut,
   type Dispute,
   type TenantBooking,
   type TenantVisit,
+  type UpiPayment,
 } from "@nivasgo/api-client";
 import {
   errorMessage,
@@ -25,11 +29,13 @@ import { payBookingAction } from "@/app/payment/actions";
 import { PayButton } from "@/components/PayButton";
 import { PublicShell } from "@/components/PublicShell";
 import { ReportProblem } from "@/components/ReportProblem";
+import { UpiStateCard, upiStateOf } from "@/components/UpiState";
 import { AcceptTimeButton, CancelRequestButton, Countdown } from "@/components/RequestActions";
 import { SetPasswordInline } from "@/components/auth/SetPasswordInline";
 import { roomTypeText } from "@/components/room-text";
 import { getLocale } from "@/lib/locale";
 import { getCity } from "@/lib/site";
+import { reasonText } from "@/lib/upi";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -213,7 +219,7 @@ function BookingSteps({ locale, b }: { locale: Locale; b: TenantBooking }) {
 
 function Disputes({ locale, item, disputes }: { locale: Locale; item: Item; disputes: Dispute[] }) {
   if (item.kind !== "booking") return null;
-  // Reports about a Pay by UPI payment (kind upi_payment) show with the payment, not the booking.
+  // Reports about a Pay by UPI payment (kind upi_payment) show with that payment (UpiStateCard), not here.
   const mine = disputes.filter((d) => d.booking_id === item.id && d.kind !== "upi_payment");
   return (
     <div className="flex flex-col gap-2">
@@ -239,7 +245,27 @@ function Disputes({ locale, item, disputes }: { locale: Locale; item: Item; disp
   );
 }
 
-function Detail({ locale, item, disputes }: { locale: Locale; item: Item; disputes: Dispute[] }) {
+type PayOpts = { upi: AppRoutersUpiPaymentsMethodOut; online: AppRoutersUpiPaymentsMethodOut };
+
+/** The newest Pay by UPI order of this booking's booking amount. */
+function orderFor(item: Item, orders: UpiPayment[]): UpiPayment | undefined {
+  if (item.kind !== "booking") return undefined;
+  return orders.find((o) => o.purpose === "booking_amount" && o.booking_ref === item.ref);
+}
+
+function Detail({
+  locale,
+  item,
+  disputes,
+  order,
+  payOpts,
+}: {
+  locale: Locale;
+  item: Item;
+  disputes: Dispute[];
+  order?: UpiPayment;
+  payOpts?: PayOpts;
+}) {
   const open = OPEN.includes(item.status);
   return (
     <section
@@ -289,7 +315,21 @@ function Detail({ locale, item, disputes }: { locale: Locale; item: Item; disput
           <b>
             <Countdown until={item.hold_expires_at} locale={locale} labelKey="bookings.heldLeft" />
           </b>
-          {item.pay_online ? (
+          {order && upiStateOf(order) === "waiting" ? null : payOpts?.upi.offered ? (
+            // Said paid by UPI: no second way to pay while the owner checks (whatever the options say now).
+            <>
+              {order && upiStateOf(order) === "pay" ? null : ( // the order's card below has its Pay button
+                <Link
+                  href={`/payment/choose?booking=${item.ref}`}
+                  data-testid="pay-booking"
+                  className="flex h-11 items-center justify-center self-start rounded-chip bg-ink px-5 font-semibold text-surface no-underline hover:bg-ink-hover"
+                >
+                  {t(locale, "upay.payButton", { amount: formatPaise(item.booking_amount_paise) })}
+                </Link>
+              )}
+              <span className="text-small">{t(locale, "upay.nofee")}</span>
+            </>
+          ) : item.pay_online ? (
             <>
               <PayButton
                 label={t(locale, "bookings.payOnline", {
@@ -300,6 +340,14 @@ function Detail({ locale, item, disputes }: { locale: Locale; item: Item; disput
                 className="flex h-11 items-center justify-center self-start rounded-chip bg-ink px-5 font-semibold text-surface hover:bg-ink-hover"
               />
               <span className="text-small">{t(locale, "bookings.payOnlineNote")}</span>
+              {payOpts && (
+                <span className="text-small" data-testid="upi-reason">
+                  {t(locale, "upay.notOffered", {
+                    method: t(locale, "upay.upi"),
+                    reason: reasonText(locale, payOpts.upi.reason),
+                  })}
+                </span>
+              )}
             </>
           ) : (
             <span>
@@ -345,6 +393,7 @@ function Detail({ locale, item, disputes }: { locale: Locale; item: Item; disput
         </div>
       )}
 
+      {order && <UpiStateCard order={order} disputes={disputes} locale={locale} link />}
       <ContactBlock locale={locale} item={item} />
       <Disputes locale={locale} item={item} disputes={disputes} />
       {open && (
@@ -499,10 +548,11 @@ export default async function BookingsPage({
     redirect(`/login?next=${encodeURIComponent(back)}`);
   }
   const client = await sessionClient(WEB_SESSION);
-  const [visits, bookings, disputes] = await Promise.all([
+  const [visits, bookings, disputes, upiOrders] = await Promise.all([
     myVisits({ client, query: { limit: 50 } }),
     myBookings({ client, query: { limit: 50 } }),
     myDisputes({ client }),
+    myUpiPayments({ client }),
   ]);
   const failed = !visits.data || !bookings.data;
   const items: Item[] = [
@@ -510,6 +560,16 @@ export default async function BookingsPage({
     ...(bookings.data?.items ?? []).map((b) => ({ kind: "booking" as const, ...b })),
   ].sort((a, b) => b.created_at.localeCompare(a.created_at));
   const selected = items.find((i) => (ref ? i.ref === ref : i.id === id)) ?? items[0];
+  const order = selected ? orderFor(selected, upiOrders.data?.items ?? []) : undefined;
+  const payOpts =
+    selected?.kind === "booking" && selected.status === "accepted"
+      ? (
+          await payOptions({
+            client,
+            query: { purpose: "booking_amount", booking_id: selected.id },
+          })
+        ).data
+      : undefined;
   // Only while the request just sent is still waiting: after the owner replies it is stale.
   const justSent = sent && selected?.status === "requested" ? selected : undefined;
   const holdHours = justSent
@@ -571,7 +631,13 @@ export default async function BookingsPage({
             </nav>
             <div className="min-w-0 flex-1">
               {selected && (
-                <Detail locale={locale} item={selected} disputes={disputes.data ?? []} />
+                <Detail
+                  locale={locale}
+                  item={selected}
+                  disputes={disputes.data ?? []}
+                  order={order}
+                  payOpts={payOpts}
+                />
               )}
             </div>
           </div>
