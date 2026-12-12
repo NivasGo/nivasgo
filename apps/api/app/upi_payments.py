@@ -26,6 +26,9 @@ from app.config import settings
 from app.errors import ApiError
 from app.money import rupees
 
+# The same thing to pay: the booking (booking amount), else the stay and payment type. Fixed text, values as parameters.
+_SAME_THING = """((%(b)s::uuid IS NOT NULL AND booking_id = %(b)s)
+                  OR (%(b)s::uuid IS NULL AND stay_id = %(s)s AND purpose = %(p)s::payment_purpose))"""
 RENT_ORDER_DAYS = 7  # an unpaid rent/deposit order lapses after this (the tenant taps Pay again for a fresh one)
 OWNER_PAYMENTS_LINK = "/owner/payments"
 
@@ -68,11 +71,10 @@ def open_order(conn: psycopg.Connection, *, purpose: po.Purpose, property_id: UU
         raise ApiError(409, "upi_not_offered", opts.upi.reason)
     if amount_paise < 100:
         raise ApiError(409, "nothing_to_pay")
-    key_sql, key = ("booking_id = %s", booking_id) if booking_id else ("stay_id = %s AND purpose = %s", stay_id)
-    params = (key,) if booking_id else (stay_id, purpose)
     current = conn.execute(
-        f"""SELECT * FROM payment_orders WHERE {key_sql} AND payment_method = 'upi_direct'
-              AND status IN ('created', 'pending') FOR UPDATE""", params).fetchone()
+        """SELECT * FROM payment_orders WHERE payment_method = 'upi_direct' AND status IN ('created', 'pending')
+             AND """ + _SAME_THING + " FOR UPDATE",
+        {"b": booking_id, "s": stay_id, "p": purpose, "id": None, "after": None}).fetchone()
     if current:
         same = (current["amount_paise"] == amount_paise and str(current["upi_id_id"]) == str(opts.upi_id["id"]))
         if same or current["status"] == "pending":
@@ -129,11 +131,11 @@ def mark_received(conn: psycopg.Connection, order: dict, actor_id: UUID) -> tupl
     if order["status"] in ("failed", "expired"):
         # Found later: only if no newer order for the same booking (or stay and payment type) is open or paid, so
         # one payment is never recorded twice.
-        key_sql, params = (("booking_id = %s", (order["booking_id"],)) if order["booking_id"]
-                           else ("stay_id = %s AND purpose = %s", (order["stay_id"], order["purpose"])))
-        if conn.execute(f"""SELECT 1 FROM payment_orders WHERE {key_sql} AND id <> %s AND created_at > %s
-                              AND status IN ('created', 'pending', 'paid', 'refunded')""",
-                        (*params, order["id"], order["created_at"])).fetchone():
+        if conn.execute(
+                """SELECT 1 FROM payment_orders WHERE id <> %(id)s AND created_at > %(after)s
+                     AND status IN ('created', 'pending', 'paid', 'refunded') AND """ + _SAME_THING,
+                {"b": order["booking_id"], "s": order["stay_id"], "p": order["purpose"], "id": order["id"],
+                 "after": order["created_at"]}).fetchone():
             raise ApiError(409, "upi_payment_superseded")
     order = conn.execute(
         """UPDATE payment_orders SET status = 'paid', paid_at = now(), method = 'upi', confirmed_by = %s,
