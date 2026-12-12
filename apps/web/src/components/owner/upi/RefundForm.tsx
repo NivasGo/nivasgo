@@ -104,7 +104,7 @@ export function RefundForm({
                     key={r.code}
                     type="button"
                     aria-pressed={reason === r.text}
-                    className={`inline-flex min-h-11 items-center rounded-chip border px-3 text-left text-small ${
+                    className={`inline-flex min-h-11 items-center rounded-card border px-3 py-2 text-left text-small ${
                       reason === r.text
                         ? "border-accent-text bg-accent-tint text-ink"
                         : "border-line-input bg-surface text-ink"
