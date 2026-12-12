@@ -76,7 +76,8 @@ def view(conn: psycopg.Connection, order: dict) -> dict:
             "upi_id": upi["upi_id"], "upi_name": upi["upi_name"],
             "upi_link": upi_link(upi["upi_id"], upi["upi_name"], order["amount_paise"], order["ref"]),
             "expires_at": order["expires_at"], "tenant_says_paid_at": order["tenant_says_paid_at"],
-            "not_received_reason": order["not_received_reason"], "tenant_upi_ref": order["tenant_upi_ref"],
+            "not_received_reason": order["not_received_reason"],
+            "not_received_reason_code": order["not_received_reason_code"], "tenant_upi_ref": order["tenant_upi_ref"],
             "booking_ref": booking_ref, "stay_ref": stay_ref, "receipt_number": receipt["number"] if receipt else None}
 
 
@@ -159,28 +160,51 @@ def mark_received(conn: psycopg.Connection, order: dict, actor_id: UUID) -> tupl
             raise ApiError(409, "upi_payment_superseded")
     order = conn.execute(
         """UPDATE payment_orders SET status = 'paid', paid_at = now(), method = 'upi', confirmed_by = %s,
-               not_received_by = NULL, not_received_reason = NULL, failure_code = NULL WHERE id = %s RETURNING *""",
+               not_received_by = NULL, not_received_reason = NULL, not_received_reason_code = NULL,
+               failure_code = NULL WHERE id = %s RETURNING *""",
         (actor_id, order["id"])).fetchone()
     return order, pay.confirm_payment(conn, order)
 
 
-def mark_not_received(conn: psycopg.Connection, order: dict, actor_id: UUID, reason: str) -> dict:
-    """Not received, with the reason; the payer is told and can report a problem with their UPI reference. Only once
-    the tenant has said they paid (an order they merely opened just lapses)."""
+def mark_not_received(conn: psycopg.Connection, order: dict, actor_id: UUID, *, reason: str | None = None,
+                      reason_code: str | None = None) -> dict:
+    """Not received, with a ready reason (stored as a code, so each reader sees it in their own language) or the
+    owner's own words (stored as typed); the payer is told in their language and can report a problem with their UPI
+    reference. Only once the tenant has said they paid (an order they merely opened just lapses)."""
     if order["status"] != "pending":
         raise ApiError(409, "payment_wrong_state")
     order = conn.execute(
         """UPDATE payment_orders SET status = 'failed', failure_code = 'not_received', not_received_by = %s,
-               not_received_reason = %s WHERE id = %s RETURNING *""", (actor_id, reason, order["id"])).fetchone()
+               not_received_reason = %s, not_received_reason_code = %s WHERE id = %s RETURNING *""",
+        (actor_id, reason, reason_code, order["id"])).fetchone()
     prop = conn.execute("SELECT name FROM properties WHERE id = %s", (order["property_id"],)).fetchone()
     link = settings.web_base_url
     if order["booking_id"]:
         booking = conn.execute("SELECT ref FROM bookings WHERE id = %s", (order["booking_id"],)).fetchone()
         link = rq.request_link(booking["ref"])
+    payer = conn.execute("SELECT language FROM users WHERE id = %s", (order["payer_user_id"],)).fetchone()
     rq.send_to_user(conn, order["payer_user_id"], "upi.not_received",
                     {"property": prop["name"], "amount": rupees(order["amount_paise"]), "ref": order["ref"],
-                     "reason": reason, "link": link}, dedupe=f"upi-not-received:{order['id']}")
+                     "reason": not_received_text(order, payer["language"] if payer else "en"), "link": link},
+                    dedupe=f"upi-not-received:{order['id']}")
     return order
+
+
+# The ready Not received reasons, as the owner's sheet offers them (@nivasgo/i18n uo.nr.<code>; keep the two the same).
+NOT_RECEIVED_REASONS = {
+    "not_in_account": ("Amount is not in my account yet", "నా ఖాతాలో మొత్తం ఇంకా కనిపించలేదు"),
+    "amount_less": ("Amount is less than {amount}", "మొత్తం {amount} కంటే తక్కువ ఉంది"),
+    "note_missing": ("Note {ref} is missing", "{ref} నోట్ లేదు"),
+}
+
+
+def not_received_text(order: dict, language: str) -> str:
+    """Why the owner said Not received, in this reader's language: the ready reason for its code, else as typed."""
+    code = order["not_received_reason_code"]
+    if not code:
+        return order["not_received_reason"]
+    en, te = NOT_RECEIVED_REASONS[code]
+    return (te if language == "te" else en).format(amount=rupees(order["amount_paise"]), ref=order["ref"])
 
 
 # --- after the fact (UPI direct PR 3b) --------------------------------------------------------------------------

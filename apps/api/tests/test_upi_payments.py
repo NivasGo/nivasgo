@@ -63,7 +63,12 @@ def test_new_owner_guard_booking_amount_by_gateway_until_a_track_record(client, 
     for who in ("owner", "warden"):
         assert client.put(f"/v1/admin/operators/{world['operator_id']}/booking-upi", headers=world[who]["h"],
                           json={"allowed": True, "reason": "please allow"}).status_code == 403
+    url = f"/v1/admin/operators/{world['operator_id']}/booking-upi"
+    assert client.get(url, headers=world["owner"]["h"]).status_code == 403
+    assert client.get(url, headers=world["admin"]["h"]).json()["allowed"] is False
     assert allow_booking_upi(client, world)["allowed"] is True
+    seen = client.get(url, headers=world["admin"]["h"]).json()
+    assert seen["allowed"] is True and seen["allowed_by_admin"] is True
     assert booking_type(client, world)["upi"]["offered"] is True
     assert allow_booking_upi(client, world, False)["allowed"] is False
     assert db.execute("SELECT count(*) FROM audit_log WHERE action = 'operator.booking_upi'").fetchone()[0] == 2
@@ -190,6 +195,53 @@ def test_rent_by_upi_not_received_then_found_one_ledger_row_and_receipt(client, 
     assert db.execute("SELECT rent_outstanding_paise FROM stay_balances WHERE stay_id = %s", (stay,)).fetchone()[0] == 0
     assert outbox(db, "payment.receipt")
     assert client.post("/v1/me/rent/pay-by-upi", headers=kavya["h"], json={}).json()["code"] == "nothing_to_pay"
+
+
+def test_a_ready_not_received_reason_is_a_code_each_reader_sees_in_their_language(client, db, world, pg):  # noqa: F811
+    active_upi(client, world)
+    kavya = make_user(db, KAVYA, "Kavya Iyer", [("tenant", None)])
+    resident_with_rent(client, db, world, pg, KAVYA)
+    db.execute("UPDATE users SET language = 'te' WHERE id = %s", (kavya["id"],))
+    o = client.post("/v1/me/rent/pay-by-upi", headers=kavya["h"], json={}).json()
+    client.post("/v1/upi-payments/i-have-paid", headers=kavya["h"], json={"payment_id": o["id"]})
+
+    url, h = "/v1/upi-payments/not-received", world["owner"]["h"]
+    # Exactly one of a ready reason and the owner's own words; only the ready codes.
+    for body in ({}, {"reason_code": "amount_less", "reason": "Amount is less"}, {"reason_code": "made_up"}):
+        assert client.post(url, headers=h, json={"payment_id": o["id"], **body}).status_code == 422
+    r = client.post(url, headers=h, json={"payment_id": o["id"], "reason_code": "amount_less"})
+    assert r.json()["status"] == "failed", r.text
+    row = db.execute("""SELECT not_received_reason, not_received_reason_code FROM payment_orders
+                        WHERE id = %s""", (o["id"],)).fetchone()
+    assert row == (None, "amount_less")
+
+    # The tenant (Telugu) is told in Telugu, with this payment's amount; their app gets the code to show in theirs.
+    msgs = db.execute("""SELECT language, variables->>'reason', recipient_user_id FROM notifications_outbox
+                         WHERE event_key = 'upi.not_received' AND channel <> 'push_expo'""").fetchall()
+    assert msgs and {m[0] for m in msgs} == {"te"} and {str(m[2]) for m in msgs} == {str(kavya["id"])}
+    assert {m[1] for m in msgs} == {"మొత్తం ₹9,000 కంటే తక్కువ ఉంది"}
+    mine = client.get("/v1/me/upi-payments", headers=kavya["h"]).json()["items"]
+    assert [(m["not_received_reason"], m["not_received_reason_code"]) for m in mine] == [(None, "amount_less")]
+    audited = db.execute("""SELECT detail->>'reason_code' FROM audit_log
+                            WHERE action = 'upi_payment.not_received'""").fetchone()
+    assert audited[0] == "amount_less"
+
+    # Found later: Received clears the reason and its code.
+    assert client.post("/v1/upi-payments/received", headers=h, json={"payment_id": o["id"]}).json()["status"] == "paid"
+    row = db.execute("""SELECT not_received_reason, not_received_reason_code FROM payment_orders
+                        WHERE id = %s""", (o["id"],)).fetchone()
+    assert row == (None, None)
+
+
+def test_the_database_keeps_one_not_received_reason(client, db, world, pg):  # noqa: F811
+    active_upi(client, world)
+    kavya = make_user(db, KAVYA, "Kavya Iyer", [("tenant", None)])
+    resident_with_rent(client, db, world, pg, KAVYA)
+    o = client.post("/v1/me/rent/pay-by-upi", headers=kavya["h"], json={}).json()
+    for reason, code in (("Typed reason", "amount_less"), (None, None), (None, "made_up")):
+        with pytest.raises(psycopg.errors.CheckViolation):
+            db.execute("""UPDATE payment_orders SET not_received_by = %s, not_received_reason = %s,
+                          not_received_reason_code = %s WHERE id = %s""", (world["owner"]["id"], reason, code, o["id"]))
 
 
 def test_an_order_keeps_the_upi_id_it_was_sent_to(client, db, world, pg, accepted):  # noqa: F811

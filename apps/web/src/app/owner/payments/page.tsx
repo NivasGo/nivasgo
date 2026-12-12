@@ -1,4 +1,10 @@
-import { dashboard, listResidents, onlinePayments, propertyPayments } from "@nivasgo/api-client";
+import {
+  dashboard,
+  listResidents,
+  onlinePayments,
+  propertyPayments,
+  upiPaymentsToConfirm,
+} from "@nivasgo/api-client";
 import { t } from "@nivasgo/i18n";
 import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
@@ -7,6 +13,7 @@ import { BillRunButton } from "@/components/owner/BillRunButton";
 import { OpButton } from "@/components/owner/OpButton";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { PaymentsBoard } from "@/components/owner/PaymentsBoard";
+import { ToConfirmList } from "@/components/owner/upi/UpiLists";
 import { Alert, PageHeader } from "@/components/owner/ui";
 import { getLocale } from "@/lib/locale";
 import { ownerContext } from "@/lib/owner";
@@ -28,14 +35,25 @@ export default async function PaymentsPage({
   if (!ctx.canManage) redirect("/owner/beds");
   const p = ctx.property;
   const client = await sessionClient(WEB_SESSION);
-  const [residents, payments, online, dash] = p
+  const [residents, payments, online, dash, toConfirm] = p
     ? await Promise.all([
         listResidents({ client, path: { property_id: p.id }, query: { limit: 100 } }),
         propertyPayments({ client, path: { property_id: p.id }, query: { limit: 30 } }),
         onlinePayments({ client, path: { property_id: p.id } }),
         dashboard({ client, path: { property_id: p.id } }),
+        upiPaymentsToConfirm({
+          client,
+          headers: { "x-operator-id": p.operator_id },
+          query: { limit: 20 },
+        }),
       ])
-    : [{ data: undefined }, { data: undefined }, { data: undefined }, { data: undefined }];
+    : [
+        { data: undefined },
+        { data: undefined },
+        { data: undefined },
+        { data: undefined },
+        { data: undefined },
+      ];
   const period = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Kolkata",
     year: "numeric",
@@ -71,15 +89,25 @@ export default async function PaymentsPage({
       {!residents.data || !payments.data || !online.data || !dash.data ? (
         <Alert tone="error">{t(locale, "search.error")}</Alert>
       ) : (
-        <PaymentsBoard
-          locale={locale}
-          online={online.data}
-          residents={residents.data.items}
-          payments={payments.data.items}
-          isOwner={ctx.isOwner}
-          total={dash.data.pending_rent_paise}
-          stay={stay}
-        />
+        <>
+          {/* Payments to confirm sit above Record rent: money that already reached the owner's UPI app. */}
+          {p && toConfirm.data && toConfirm.data.items.length > 0 && (
+            <ToConfirmList
+              locale={locale}
+              items={toConfirm.data.items}
+              operatorId={p.operator_id}
+            />
+          )}
+          <PaymentsBoard
+            locale={locale}
+            online={online.data}
+            residents={residents.data.items}
+            payments={payments.data.items}
+            isOwner={ctx.isOwner}
+            total={dash.data.pending_rent_paise}
+            stay={stay}
+          />
+        </>
       )}
     </OwnerShell>
   );
