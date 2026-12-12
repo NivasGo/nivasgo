@@ -155,7 +155,7 @@ export function PaymentSettingsView({
           <div>
             <button
               type="button"
-              className={btn.secondary}
+              className={`${btn.secondary.replace("h-11", "min-h-11")} py-2 text-center`}
               onClick={() => setAdding({ propertyId: null, choose: true })}
             >
               {t(locale, "uo.ps.addOverride")}
