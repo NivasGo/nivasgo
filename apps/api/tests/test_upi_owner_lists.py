@@ -63,3 +63,16 @@ def test_received_list_is_where_refunds_are_recorded(client, db, world, pg, acce
     assert r.status_code == 201, r.text
     item = next(i for i in client.get(RECEIVED, headers=world["owner"]["h"]).json()["items"] if i["ref"] == rent["ref"])
     assert (item["status"], item["refund_ref"], item["refund_blocked"]) == ("refunded", r.json()["ref"], None)
+
+
+def test_today_shows_the_hold_end_only_while_it_lasts(client, db, world, pg, accepted):  # noqa: F811
+    active_upi(client, world)
+    booking_upi_on(client, world)
+    allow_booking_upi(client, world)
+    o = client.post(f"/v1/bookings/{accepted['id']}/pay-by-upi", headers=pg["tenant"]["h"]).json()
+    client.post("/v1/upi-payments/i-have-paid", headers=pg["tenant"]["h"], json={"payment_id": o["id"]})
+    [item] = _upi_items(client, world["owner"]["h"])
+    assert item["purpose"] == "booking_amount" and item["deadline"]
+    db.execute("UPDATE payment_orders SET expires_at = now() - interval '1 hour' WHERE id = %s", (o["id"],))
+    [item] = _upi_items(client, world["owner"]["h"])
+    assert item["deadline"] is None  # never "held until" a time already past

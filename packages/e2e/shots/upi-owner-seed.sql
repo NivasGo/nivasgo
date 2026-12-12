@@ -3,7 +3,7 @@
 -- says paid); Received / Not received are then done on screen. Nothing here is for production.
 DO $$
 DECLARE
-    prop uuid; op uuid; upi uuid; owner_id uuid; stay_ids uuid[]; users_ids uuid[]; free_beds uuid[];
+    prop uuid; op uuid; upi uuid; owner_id uuid; stay_ids uuid[]; users_ids uuid[]; available_beds uuid[];
     bk_d uuid; bk_e uuid; n int := 0; s uuid;
 BEGIN
     SELECT id, operator_id INTO prop, op FROM properties WHERE name = 'Ashoka Men''s PG';
@@ -31,8 +31,8 @@ BEGIN
                 'upi_direct', upi, 'pending', now() + interval '7 days', now() - (n || ' hours')::interval,
                 '41234567890' || n, now() - (n || ' hours')::interval);
     END LOOP;
-    -- Two free beds: one for a booking amount still on hold (D), one for a booking whose hold ended (E).
-    SELECT array_agg(x.id) INTO free_beds FROM (
+    -- Two available beds: one for a booking amount still on hold (D), one for a booking whose hold ended (E).
+    SELECT array_agg(x.id) INTO available_beds FROM (
         SELECT b.id FROM beds b JOIN rooms r ON r.id = b.room_id
         WHERE r.property_id = prop AND b.active
           AND NOT EXISTS (SELECT 1 FROM stays s WHERE s.bed_id = b.id AND s.move_out_date IS NULL)
@@ -47,10 +47,10 @@ BEGIN
            booking_amount_paise, move_in_date, stay_months, tenant_name, occupation, consent_shared_at, respond_by)
     VALUES (prop, users_ids[2], 'requested', 3, false, false, 700000, 1400000, 200000, current_date + 5, 6, 'Meena S.',
             'Student', now(), now() + interval '1 day') RETURNING id INTO bk_e;
-    INSERT INTO bed_holds (bed_id, booking_id) VALUES (free_beds[1], bk_d), (free_beds[2], bk_e);
-    UPDATE bookings SET status = 'accepted', bed_id = free_beds[1], accepted_at = now() - interval '3 hours',
+    INSERT INTO bed_holds (bed_id, booking_id) VALUES (available_beds[1], bk_d), (available_beds[2], bk_e);
+    UPDATE bookings SET status = 'accepted', bed_id = available_beds[1], accepted_at = now() - interval '3 hours',
            hold_expires_at = now() + interval '21 hours' WHERE id = bk_d;
-    UPDATE bookings SET status = 'accepted', bed_id = free_beds[2], accepted_at = now() - interval '2 days',
+    UPDATE bookings SET status = 'accepted', bed_id = available_beds[2], accepted_at = now() - interval '2 days',
            hold_expires_at = now() - interval '1 day' WHERE id = bk_e;
     UPDATE bed_holds SET released_at = now() - interval '1 day', release_reason = 'expired' WHERE booking_id = bk_e;
     UPDATE bookings SET status = 'expired' WHERE id = bk_e;

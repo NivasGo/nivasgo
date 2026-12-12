@@ -42,7 +42,8 @@ export default function OwnerRent() {
       } else setError((r?.error as { code?: string } | undefined)?.code ?? "network_error");
     });
     void withAuth((client) => upiPaymentsToConfirm({ client, query: { limit: 50 } })).then((r) =>
-      setToConfirm(r?.data ? r.data.items.length : 0),
+      // Only those the tenant says are paid need checking (an opened Pay by UPI isn't a payment yet).
+      setToConfirm(r?.data ? r.data.items.filter((i) => i.tenant_says_paid_at != null).length : 0),
     );
   }, [withAuth, property]);
   useFocusEffect(load);

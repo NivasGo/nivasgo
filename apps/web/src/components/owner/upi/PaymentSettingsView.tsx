@@ -172,10 +172,11 @@ export function PaymentSettingsView({
             properties={properties}
             propertyId={adding.propertyId}
             chooseProperty={adding.choose}
-            hasActive={settings.upi_ids.some(
-              (u) =>
-                u.status === "active" && (!u.property_id || u.property_id === adding.propertyId),
-            )}
+            activeFor={(pid) =>
+              settings.upi_ids.some(
+                (u) => u.status === "active" && (!u.property_id || u.property_id === pid),
+              )
+            }
             onClose={() => setAdding(null)}
           />
         )}

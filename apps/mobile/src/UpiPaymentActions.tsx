@@ -20,6 +20,7 @@ export function UpiPaymentActions({
   amountPaise,
   onChanged,
   onMessage,
+  saysPaid = true,
 }: {
   paymentId: string;
   payerName: string;
@@ -27,6 +28,8 @@ export function UpiPaymentActions({
   amountPaise: number;
   onChanged: () => void;
   onMessage: (text: string) => void;
+  /** Not received only once the payer said they paid (the API refuses it before). */
+  saysPaid?: boolean;
 }) {
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
@@ -49,7 +52,8 @@ export function UpiPaymentActions({
     setBusy(false);
     if (r?.data) {
       setOpen(false);
-      onMessage(done);
+      // A booking amount received after the hold ended confirms nothing: say so, and where to act on it.
+      onMessage((r.data as { late?: boolean }).late ? tr("uo.done.late", { ref: payerRef }) : done);
       onChanged();
     } else {
       onMessage(
@@ -71,16 +75,18 @@ export function UpiPaymentActions({
           )
         }
       />
-      <Button
-        testID={`upi-not-received-${payerRef}`}
-        kind="secondary"
-        label={tr("uo.notReceived")}
-        disabled={busy}
-        onPress={() => {
-          setReason(reasons[0] ?? "");
-          setOpen(true);
-        }}
-      />
+      {saysPaid && (
+        <Button
+          testID={`upi-not-received-${payerRef}`}
+          kind="secondary"
+          label={tr("uo.notReceived")}
+          disabled={busy}
+          onPress={() => {
+            setReason(reasons[0] ?? "");
+            setOpen(true);
+          }}
+        />
+      )}
       <Sheet
         open={open}
         onClose={() => setOpen(false)}

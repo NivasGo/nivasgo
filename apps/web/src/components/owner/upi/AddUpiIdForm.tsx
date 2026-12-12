@@ -22,7 +22,7 @@ export function AddUpiIdForm({
   properties,
   propertyId,
   chooseProperty,
-  hasActive,
+  activeFor,
   onClose,
 }: {
   locale: Locale;
@@ -33,8 +33,9 @@ export function AddUpiIdForm({
   propertyId: string | null;
   /** Let the owner pick the property (the "different UPI ID for one property" entry). */
   chooseProperty?: boolean;
-  /** A checked UPI ID is in use now: people keep paying it while NivasGo checks the new one. */
-  hasActive: boolean;
+  /** A checked UPI ID is in use now for this target (a property, or null for the general one): people keep paying
+   * it while NivasGo checks the new one. */
+  activeFor: (propertyId: string | null) => boolean;
   onClose: () => void;
 }) {
   const router = useRouter();
@@ -48,6 +49,7 @@ export function AddUpiIdForm({
   const id = useId();
   const target = chooseProperty ? property : propertyId;
   const propertyName = properties.find((p) => p.id === target)?.name;
+  const hasActive = activeFor(target);
   const valid = upiId.includes("@") && upiName.trim().length >= 2;
 
   const submit = () =>

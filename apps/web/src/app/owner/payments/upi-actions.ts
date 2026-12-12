@@ -36,11 +36,11 @@ async function call<T = undefined>(
 export async function upiReceivedAction(
   paymentId: string,
   operatorId: string,
-): Promise<UpiResult<string>> {
+): Promise<UpiResult<{ ref: string; late: boolean }>> {
   return call(
     (client) =>
       markUpiReceived({ client, headers: op(operatorId), body: { payment_id: paymentId } }),
-    (d: { ref: string }) => d.ref,
+    (d: { ref: string; late: boolean }) => ({ ref: d.ref, late: d.late }),
   );
 }
 

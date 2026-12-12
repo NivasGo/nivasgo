@@ -6,6 +6,12 @@ import { UpiPaymentActions } from "@/components/owner/upi/UpiPaymentActions";
 import { upiSaysPaid, whenText } from "@/components/owner/upi/format";
 import { Card } from "@/components/owner/ui";
 
+/** Why a received booking amount holds no booking, and what the owner can do about it. */
+function lateKey(p: LatePayment): MessageKey {
+  if (p.bed_available) return "uo.late.text";
+  return p.booking_status === "cancelled" ? "uo.late.cancelledText" : "uo.late.goneText";
+}
+
 function Line({
   title,
   detail,
@@ -69,6 +75,7 @@ export function ToConfirmList({
                 payerName={p.payer_first_name}
                 payerRef={p.ref}
                 amountPaise={p.amount_paise}
+                saysPaid={p.tenant_says_paid_at != null}
               />
             </Line>
           ))}
@@ -99,7 +106,7 @@ export function LateList({
             key={p.id}
             title={`${p.payer_first_name} · ${formatPaise(p.amount_paise)}`}
             detail={`${p.ref} · ${p.booking_ref} · ${whenText(locale, p.paid_at)}`}
-            note={t(locale, p.bed_available ? "uo.late.text" : "uo.late.goneText", {
+            note={t(locale, lateKey(p), {
               name: p.payer_first_name,
               amount: formatPaise(p.amount_paise),
               ref: p.booking_ref,

@@ -88,12 +88,16 @@ test("390: Today shows UPI payments; Received is one tap, Not received two; no U
   // Received: one tap.
   const row1 = page.getByRole("listitem").filter({ hasText: first });
   await row1.getByRole("button", { name: en("uo.received"), exact: true }).click();
-  await expect(page.getByRole("listitem").filter({ hasText: first })).toHaveCount(0);
+  // The row says it worked (it leaves Today on the next visit).
+  await expect(row1.getByRole("status")).toHaveText(/^Payment PY-[2-9A-HJ-NP-Z]{6} confirmed$/);
 
   // Not received: tap, then Send (the first reason is chosen), so two taps.
   const row2 = page.getByRole("listitem").filter({ hasText: second });
   await row2.getByRole("button", { name: en("uo.notReceived") }).click();
   await page.getByRole("button", { name: /^Send to / }).click();
+  await expect(row2.getByRole("status")).toBeVisible();
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(page.getByRole("listitem").filter({ hasText: first })).toHaveCount(0);
   await expect(page.getByRole("listitem").filter({ hasText: second })).toHaveCount(0);
 });
 

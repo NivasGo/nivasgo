@@ -1,7 +1,6 @@
 "use client";
 
 import { errorMessage, formatPaise, t, type Locale } from "@nivasgo/i18n";
-import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { upiNotReceivedAction, upiReceivedAction } from "@/app/owner/payments/upi-actions";
 import { btn, input } from "@/components/owner/ui";
@@ -9,7 +8,8 @@ import { btn, input } from "@/components/owner/ui";
 /**
  * Received / Not received for one Pay by UPI payment (Today, Payments to confirm). Received is one tap. Not received
  * opens the reason sheet (design screen 5: three ready reasons, the first one chosen, a reason of at least 5
- * characters is required), so it takes two taps from Today. Owners and wardens only; the API checks.
+ * characters is required), so it takes two taps from Today. Not received only once the payer said they paid. After
+ * an answer the row keeps its message (the lists are fresh on the next visit). Owners and wardens only; the API checks.
  */
 export function UpiPaymentActions({
   locale,
@@ -18,6 +18,7 @@ export function UpiPaymentActions({
   payerName,
   payerRef,
   amountPaise,
+  saysPaid = true,
 }: {
   locale: Locale;
   paymentId: string;
@@ -25,9 +26,10 @@ export function UpiPaymentActions({
   payerName: string;
   payerRef: string;
   amountPaise: number;
+  saysPaid?: boolean;
 }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [done, setDone] = useState(false);
   const reasons = [
     t(locale, "uo.nr.e1"),
     t(locale, "uo.nr.e2", { amount: formatPaise(amountPaise) }),
@@ -39,16 +41,29 @@ export function UpiPaymentActions({
   const fieldId = useId();
   const valid = reason.trim().length >= 5;
 
-  const run = (fn: () => ReturnType<typeof upiReceivedAction>, done: string) =>
+  const run = (
+    fn: () => Promise<{ ok: true; data?: { late: boolean } } | { ok: false; code: string }>,
+    doneText: string,
+  ) =>
     start(async () => {
       const r = await fn();
       if (r.ok) {
-        setMsg({ ok: true, text: done });
+        // A booking amount received after the hold ended confirms nothing: say so, and where to act on it.
+        setMsg({
+          ok: true,
+          text: r.data?.late ? t(locale, "uo.done.late", { ref: payerRef }) : doneText,
+        });
         setOpen(false);
-        router.refresh();
+        setDone(true);
       } else setMsg({ ok: false, text: errorMessage(locale, r.code) });
     });
 
+  if (done && msg)
+    return (
+      <span role="status" className="w-full basis-full text-small text-available">
+        {msg.text}
+      </span>
+    );
   return (
     <>
       <button
@@ -64,16 +79,18 @@ export function UpiPaymentActions({
       >
         {t(locale, "uo.received")}
       </button>
-      <button
-        type="button"
-        className={btn.secondary}
-        aria-expanded={open}
-        disabled={pending}
-        onClick={() => setOpen(!open)}
-      >
-        {t(locale, "uo.notReceived")}
-      </button>
-      {open && (
+      {saysPaid && (
+        <button
+          type="button"
+          className={btn.secondary}
+          aria-expanded={open}
+          disabled={pending}
+          onClick={() => setOpen(!open)}
+        >
+          {t(locale, "uo.notReceived")}
+        </button>
+      )}
+      {open && saysPaid && (
         <div
           role="group"
           aria-label={t(locale, "uo.nr.title")}

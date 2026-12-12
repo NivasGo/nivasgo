@@ -3261,6 +3261,8 @@ export const en = {
   "uo.all": "All payments by UPI",
   "uo.more": "Show more",
   "uo.done.received": "Payment {ref} confirmed",
+  "uo.done.late":
+    "{ref} received, but the bed hold had ended, so the booking isn't confirmed. Accept it again or record a refund under Received, no booking held.",
   "uo.done.notReceived": "{name} was told it did not arrive",
   "uo.nr.title": "Payment not received",
   "uo.nr.ask": "Why? {name} will see this.",
@@ -3270,10 +3272,12 @@ export const en = {
   "uo.nr.req": "A reason is required (at least 5 characters).",
   "uo.nr.send": "Send to {name}",
   "uo.nr.field": "Reason",
-  "uo.late.title": "Paid after the hold ended",
+  "uo.late.title": "Received, no booking held",
   "uo.late.text":
-    "{name} says they paid {amount} by UPI after the hold on the bed ended ({ref}). The bed is still available.",
-  "uo.late.accept": "Received · accept and hold the bed",
+    "You confirmed {amount} from {name} after the hold on the bed ended ({ref}). The bed is still available.",
+  "uo.late.cancelledText":
+    "{name}'s booking ({ref}) was cancelled after you confirmed {amount}. Send it back from your UPI app, then record it here.",
+  "uo.late.accept": "Accept again",
   "uo.late.refund": "I sent it back",
   "uo.late.refundHelp": "Send the amount back from your UPI app first, then record it here.",
   "uo.late.goneTitle": "The bed was taken",

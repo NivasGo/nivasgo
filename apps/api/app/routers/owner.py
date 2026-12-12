@@ -4,7 +4,7 @@ reports, exports, reminders and onboarding. Scoping: load_property / operator ch
 data and every export is written to audit_log."""
 import csv
 import io
-from datetime import date, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Literal
 from uuid import UUID
 
@@ -1083,7 +1083,9 @@ def needs_you_now(conn: psycopg.Connection, user: CurrentUser, operator_id: UUID
                           "property_name": r["property_name"], "first_name": r["first_name"],
                           "purpose": r["purpose"], "amount_paise": r["amount_paise"],
                           "says_paid_at": r["tenant_says_paid_at"], "upi_ref": r["tenant_upi_ref"],
-                          "deadline": r["expires_at"] if r["purpose"] == "booking_amount" else None,
+                          # the hold's end, while it lasts (after it, Received leads to accept again or a refund)
+                          "deadline": r["expires_at"] if r["purpose"] == "booking_amount"
+                          and r["expires_at"] > datetime.now(UTC) else None,
                           "actions": ["received", "not_received"]})
     if can(perm.LEDGER_READ) and can(perm.RESIDENTS_READ):
         rows = conn.execute(

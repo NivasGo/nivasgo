@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3174 to review
+## UI strings (packages/i18n/src/te.ts): 3176 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2964,6 +2964,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `uo.all` | All payments by UPI | UPI చెల్లింపులన్నీ | |
 | `uo.more` | Show more | ఇంకా చూపించండి | |
 | `uo.done.received` | Payment {ref} confirmed | చెల్లింపు {ref} నిర్ధారించబడింది | |
+| `uo.done.late` | {ref} received, but the bed hold had ended, so the booking isn't confirmed. Accept it again or record a refund under Received, no booking held. | {ref} అందింది, కానీ బెడ్ హోల్డ్ ముగిసింది కాబట్టి బుకింగ్ నిర్ధారించబడలేదు. "అందింది, కానీ ఏ బుకింగ్ హోల్డ్‌లో లేదు" కింద మళ్లీ అంగీకరించండి లేదా రీఫండ్ నమోదు చేయండి. | |
 | `uo.done.notReceived` | {name} was told it did not arrive | చెల్లింపు అందలేదని {name}కు తెలియజేశాం | |
 | `uo.nr.title` | Payment not received | చెల్లింపు రాలేదు | |
 | `uo.nr.ask` | Why? {name} will see this. | ఎందుకు? ఇది {name}కు కనిపిస్తుంది. | |
@@ -2973,9 +2974,10 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `uo.nr.req` | A reason is required (at least 5 characters). | కారణం తప్పనిసరి (కనీసం 5 అక్షరాలు). | |
 | `uo.nr.send` | Send to {name} | {name}కు పంపండి | |
 | `uo.nr.field` | Reason | కారణం | |
-| `uo.late.title` | Paid after the hold ended | హోల్డ్ ముగిసిన తర్వాత చెల్లించారు | |
-| `uo.late.text` | {name} says they paid {amount} by UPI after the hold on the bed ended ({ref}). The bed is still available. | బెడ్ హోల్డ్ ముగిసిన తర్వాత {amount} UPI తో చెల్లించానని {name} చెబుతున్నారు ({ref}). బెడ్ ఇంకా అందుబాటులో ఉంది. | |
-| `uo.late.accept` | Received · accept and hold the bed | అందింది · అంగీకరించి బెడ్ హోల్డ్ చేయండి | |
+| `uo.late.title` | Received, no booking held | అందింది, కానీ ఏ బుకింగ్ హోల్డ్‌లో లేదు | |
+| `uo.late.text` | You confirmed {amount} from {name} after the hold on the bed ended ({ref}). The bed is still available. | బెడ్ హోల్డ్ ముగిసిన తర్వాత {name} నుండి {amount} అందినట్లు మీరు నిర్ధారించారు ({ref}). బెడ్ ఇంకా అందుబాటులో ఉంది. | |
+| `uo.late.cancelledText` | {name}'s booking ({ref}) was cancelled after you confirmed {amount}. Send it back from your UPI app, then record it here. | మీరు {amount} నిర్ధారించిన తర్వాత {name} బుకింగ్ ({ref}) రద్దయింది. మీ UPI యాప్ నుండి తిరిగి పంపి, ఇక్కడ నమోదు చేయండి. | |
+| `uo.late.accept` | Accept again | మళ్లీ అంగీకరించండి | |
 | `uo.late.refund` | I sent it back | నేను తిరిగి పంపాను | |
 | `uo.late.refundHelp` | Send the amount back from your UPI app first, then record it here. | ముందుగా మీ UPI యాప్ నుండి మొత్తాన్ని తిరిగి పంపండి, తర్వాత ఇక్కడ నమోదు చేయండి. | |
 | `uo.late.goneTitle` | The bed was taken | బెడ్ వేరే వారికి కేటాయించారు | |
