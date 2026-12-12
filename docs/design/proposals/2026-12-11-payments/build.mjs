@@ -34,12 +34,12 @@ const page = (l, title, body) =>
   `<!doctype html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="mock.css"></head><body>${body}</body></html>`;
 const SCREENS = [
   [1, "pay-choose", s1, "Tenant Pay: two big choices, Pay by UPI and Pay online, with the amount and what it is for"],
-  [2, "pay-upi", s2, "Tenant Pay by UPI: payee with verified tick, amount, note to copy, Open UPI app (QR is primary on 1440), Copy UPI ID, I've paid with optional UPI reference"],
+  [2, "pay-upi", s2, "Tenant Pay by UPI: payee and 'This should show as <UPI name>', amount, note to copy, Open UPI app, Show QR on phones (QR shown at once on 1440), Copy UPI ID, I've paid with optional UPI reference"],
   [3, "waiting", s3, "Tenant waiting for the owner to confirm (what happens next), and the Not received state with the reason, Pay again, Report a problem"],
   [4, "confirm-list", s4, "Owner Payments to confirm with Received / Not received and the check hint (phones also show the Needs you now item on Today)"],
-  [5, "not-received-bed", s5, "Owner Not received reason sheet (reason required, examples) and the bed-taken state with a bed picker"],
-  [6, "settings", s6, "Owner Payment settings: UPI ID card, online account card, per-type switches, fee line, and a type paused by NivasGo with its reason"],
-  [7, "add-upi", s7, "Owner Add UPI ID, step 2 of 3 (Is this your account?) with the stepper"],
+  [5, "not-received-bed", s5, "Owner Not received reason sheet (reason required, examples) and a payment that arrived after the hold ended (accept again or record the refund)"],
+  [6, "settings", s6, "Owner Payment settings: UPI ID card (checked by NivasGo, per-property option), bed hold time 12–48 h, online account card, per-type switches (one always on), fee line, and a type paused by NivasGo with its reason"],
+  [7, "add-upi", s7, "Owner Add UPI ID: step 1 (UPI ID + UPI name) and the last state, Waiting for NivasGo to check"],
   [8, "admin-controls", s8, "Admin Online payment controls: active rules, Add rule form, What applies checker, recent changes"],
 ];
 const out = []; // {name, w, desc}

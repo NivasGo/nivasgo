@@ -1,10 +1,9 @@
 # 0034 — Two ways to pay: direct UPI and the gateway, chosen by rules
 
-- Status: Proposed (2026-12-11), waiting for Srini's approval. Nothing is built.
+- Status: Accepted with changes (Srini, 2026-12-11). Build PRs change money and need Srini's OK to merge.
 - Replaces the "gateway split settlement only" part of [0019](0019-payments-split-settlement.md). The rest of
   0019 still applies: the adapter, signed idempotent webhooks, pay links, receipts and reconciliation.
-- Changes [0017](0017-visits-bookings-holds.md): a bed hold now starts when the booking amount is confirmed, not
-  when the request is accepted.
+- Keeps [0017](0017-visits-bookings-holds.md)'s hold at acceptance; the owner now sets its length (12–48 h).
 - Plan, data model, estimates and designs: `docs/design/proposals/2026-12-11-payments/`.
 
 ## Context
@@ -19,13 +18,14 @@ the gateway where proof matters: the booking amount from a stranger, and refunds
 
 **1. Two methods behind one "Pay" entry point. NivasGo never holds tenant money in either.**
 
-- **Pay by UPI (direct).** The tenant pays the owner's verified UPI ID from their own UPI app. They can open the
-  app with a `upi://pay` link (`pa` = UPI ID, `pn` = verified payee name, `am` = amount written from integer
+- **Pay by UPI (direct).** The tenant pays the owner's UPI ID (the property's, if it has its own) from their own UPI app. They can open the
+  app with a `upi://pay` link (`pa` = UPI ID, `pn` = the UPI name the owner gave, `am` = amount written from integer
   paise as rupees with two decimals, never a float; `cu=INR`; `tn` = the readable reference `PY-…` or `BK-…`),
-  scan a QR code of the same link, or copy the UPI ID. The money never passes through NivasGo. The tenant can
-  tap **I've paid** and add the 12-digit UPI reference if they like. The owner taps **Received** after seeing
+  scan a QR code of the same link (behind "Show QR" on phones, shown at once on desktop), or copy the UPI ID. The
+  screen says "This should show as <UPI name>", so the tenant can check the name their UPI app shows before paying. The money never passes through NivasGo. The tenant can
+  tap **I've paid** and add the 12-digit UPI reference if they like. The owner or a warden (never staff) taps **Received** after seeing
   the amount and reference in their UPI or bank app, or **Not received**, which needs a reason. Received is the
-  confirmation: until then nothing counts as paid.
+  confirmation: until then nothing counts as paid. Received and Not received are audit-logged with who tapped them.
 - **Pay online (gateway).** The 0019 adapter (Razorpay or Cashfree, set by `PAYMENTS_PROVIDER`), split
   settlement to the owner's linked account, signature-verified idempotent webhooks, and refunds through the
   gateway.
@@ -41,14 +41,14 @@ tenant and an audit row. Records differ only in `payment_method` (`upi_direct` o
    type. The most specific active rule wins: operator + type, then operator, city + type, city, type, everything.
    Every rule has a reason, and every change is audit-logged, like pricing rules (0031).
 3. **Owner settings** (`operator_payment_settings`): "Pay by UPI" and "Online payment" can each be turned on or off
-   per payment type. With no saved choice the defaults are: rent → UPI; deposit → the owner's choice (asked the
+   per payment type, but each type keeps at least one on (a CHECK in the database). With no saved choice the defaults are: rent → UPI; deposit → the owner's choice (asked the
    first time, UPI until then); booking amount → online. The owner subscription stays on the gateway's UPI
    AutoPay (0031).
-4. **What exists:** UPI needs a verified, active UPI ID. Online needs an active gateway account (`payment_accounts`).
+4. **What exists:** UPI needs an active UPI ID that NivasGo has checked. Online needs an active gateway account (`payment_accounts`).
 
 The tenant sees **Pay by UPI** and/or **Pay online** for what remains. If neither remains, the screen says "Pay
 the property directly" and the owner records the payment as today. If online was chosen but isn't available
-(account not active, admin rule, kill switch), the payment falls back to UPI when the owner has a verified UPI ID.
+(account not active, admin rule, kill switch), the payment falls back to UPI when the owner has a checked UPI ID.
 
 **3. The owner pays the gateway fee, never the tenant.** There is no convenience fee and no surcharge. The tenant
 pays the amount due and the ledger credits all of it. The split to the owner is made after capture, for the amount
@@ -58,29 +58,27 @@ Before switching Online payment on, Payment settings shows the expected fee from
 (`GATEWAY_FEE_BPS`, `GATEWAY_TRANSFER_FEE_BPS`, GST), for example "about ₹53 on ₹2,000". The existing platform
 fee (0019, off) is unchanged.
 
-**4. The owner's UPI ID is verified before tenants see it.**
+**4. The owner's UPI ID: one per operator, optionally one per property, checked once by NivasGo.**
 
-- Only an owner can add or change it, after "confirm it's you" with a code to their mobile (allowed use under
-  0022).
-- NivasGo looks up the account holder's name through the gateway adapter's UPI ID check (Razorpay
-  `POST /payments/validate/vpa` returns `customer_name` once Support enables it; VERIFY cost and whether it
-  survives the February 2026 end of UPI Collect; Cashfree has an equivalent paid check). The owner confirms "This
-  is my account: <name>".
-- If no lookup is available, support can verify by hand from the owner's UPI app profile screen. The upload is
-  private, audit-logged and deleted after 30 days.
-- Every change notifies the owner on all channels. Open UPI payments keep the UPI ID they were created with.
+- The owner adds the UPI ID and the name it shows as in UPI apps ("UPI name"), after "confirm it's you" with a code
+  to their mobile (allowed use under 0022). A property can have its own UPI ID; otherwise the operator's is used.
+  Only an owner can add or change one.
+- No paid name check at launch. An admin checks the UPI name against the owner's KYC documents once per UPI ID
+  (audit-logged) before tenants are offered Pay by UPI. Until then the owner sees "Waiting for NivasGo to check".
+- Pay by UPI tells the tenant "This should show as <UPI name>"; a different name in their UPI app is their cue to
+  stop and use Report a problem.
+- Every change notifies the owner on all channels and needs a new check. Open UPI payments keep the UPI ID they
+  were created with.
 - A UPI ID often contains a phone number, so it is shown only to a signed-in payer with an open payment for that
   operator, never in public listings, logs or URLs.
+- Which kind of UPI ID to ask for (personal or business) follows the phone test in the plan ("UPI link test").
 
-**5. Bed hold starts when the booking amount is confirmed (changes 0017).** Accepting offers a chosen bed and gives
-the tenant `BOOKING_HOLD_HOURS` (24) to pay. The bed is not held yet. Confirmation (gateway webhook or owner
-Received) places the hold in the same transaction, under the same exclusion constraint. If someone else took the
-bed in the meantime:
-
-- **Gateway:** the payment is refunded automatically with the reason (the existing "after the hold ended" path).
-- **UPI:** Received asks the owner to pick another available bed, or to record that they refunded the payment.
-
-Status words change: Booking — Requested · Accepted (waiting for payment) · Confirmed (paid, bed held) · …
+**5. Bed hold at acceptance (as 0017).** Accepting holds the chosen bed at once ("Accepted (bed held)") under the
+existing exclusion constraints, unchanged. The hold lasts `BOOKING_HOLD_HOURS` by default (24 h); the owner can
+set 12–48 h for their operator. Unpaid when it ends: the hold lapses, the booking expires and the owner can accept
+the next request. A payment confirmed after that (gateway webhook, or Received on a late UPI payment) does not
+re-hold the bed: online payments are refunded automatically (0019), and for UPI the owner either accepts again if
+the bed is still available or records the refund.
 
 **6. Refunds and disputes are recorded for both methods.**
 
@@ -95,12 +93,13 @@ Status words change: Booking — Requested · Accepted (waiting for payment) · 
 
 ## Consequences
 
-- Owners can take payments in the app from day one with only a verified UPI ID. The gateway becomes optional per
+- Owners can take payments in the app from day one with only a UPI ID checked by NivasGo. The gateway becomes optional per
   payment type.
 - With UPI, "paid" depends on the owner's honesty and attention: there is no proof from a bank. Received waits are
-  shown to the owner in "Needs you now", and reminders follow at 4 h and 24 h. A booking amount by UPI is therefore
+  shown in "Needs you now", with reminders at 4 h and before the hold ends. A booking amount by UPI is therefore
   weaker for the tenant, which is why its default is online.
-- UPI apps may refuse a payment link to a personal UPI ID (P2P), or cap it. VERIFY on GPay, PhonePe and Paytm
-  before building. The QR code and Copy UPI ID always work, and owners with a merchant UPI ID avoid most limits.
+- The name check is manual and one-off; a paid automatic check can replace it later without changing screens.
+- UPI apps may refuse or warn on a payment link to a personal UPI ID. The phone test (PLAN.md) decides whether
+  owners are asked for a business UPI ID. The QR code and Copy UPI ID work either way.
 - Disputes about UPI payments can only be mediated, not settled, by NivasGo.
 - CLAUDE.md's money rule changes from "payments use the gateway's split settlement" to the wording in this PR.

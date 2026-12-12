@@ -10,7 +10,7 @@ set `PW` to Playwright's `index.mjs` if it is not found).
 Surfaces: screens 1 to 3 look like the tenant app at 360 and 390 and the tenant website at 1440. Screens 4 to 7
 look like the owner console (phone: header and bottom bar; 1440: grouped sidebar, trimmed to a few rows). Screen 8
 is the admin console (Menu button on phones, sidebar at 1440). Each screen shows two states where the plan asks
-for them (3: waiting and not received; 5: reason sheet and bed taken).
+for them (3: waiting and not received; 5: reason sheet and late payment; 7: step 1 and waiting for the check).
 
 ## Images
 
@@ -20,12 +20,12 @@ for them (3: waiting and not received; 5: reason sheet and bed taken).
 - `png/1-pay-choose-390-te.png`: Tenant Pay: two big choices, Pay by UPI and Pay online, with the amount and what it is for (390px, Telugu)
 - `png/1-pay-choose-1440-en.png`: Tenant Pay: two big choices, Pay by UPI and Pay online, with the amount and what it is for (1440px, English)
 - `png/1-pay-choose-1440-te.png`: Tenant Pay: two big choices, Pay by UPI and Pay online, with the amount and what it is for (1440px, Telugu)
-- `png/2-pay-upi-360-en.png`: Tenant Pay by UPI: payee with verified tick, amount, note to copy, Open UPI app (QR is primary on 1440), Copy UPI ID, I've paid with optional UPI reference (360px, English)
-- `png/2-pay-upi-360-te.png`: Tenant Pay by UPI: payee with verified tick, amount, note to copy, Open UPI app (QR is primary on 1440), Copy UPI ID, I've paid with optional UPI reference (360px, Telugu)
-- `png/2-pay-upi-390-en.png`: Tenant Pay by UPI: payee with verified tick, amount, note to copy, Open UPI app (QR is primary on 1440), Copy UPI ID, I've paid with optional UPI reference (390px, English)
-- `png/2-pay-upi-390-te.png`: Tenant Pay by UPI: payee with verified tick, amount, note to copy, Open UPI app (QR is primary on 1440), Copy UPI ID, I've paid with optional UPI reference (390px, Telugu)
-- `png/2-pay-upi-1440-en.png`: Tenant Pay by UPI: payee with verified tick, amount, note to copy, Open UPI app (QR is primary on 1440), Copy UPI ID, I've paid with optional UPI reference (1440px, English)
-- `png/2-pay-upi-1440-te.png`: Tenant Pay by UPI: payee with verified tick, amount, note to copy, Open UPI app (QR is primary on 1440), Copy UPI ID, I've paid with optional UPI reference (1440px, Telugu)
+- `png/2-pay-upi-360-en.png`: Tenant Pay by UPI: payee and 'This should show as <UPI name>', amount, note to copy, Open UPI app, Show QR on phones (QR shown at once on 1440), Copy UPI ID, I've paid with optional UPI reference (360px, English)
+- `png/2-pay-upi-360-te.png`: Tenant Pay by UPI: payee and 'This should show as <UPI name>', amount, note to copy, Open UPI app, Show QR on phones (QR shown at once on 1440), Copy UPI ID, I've paid with optional UPI reference (360px, Telugu)
+- `png/2-pay-upi-390-en.png`: Tenant Pay by UPI: payee and 'This should show as <UPI name>', amount, note to copy, Open UPI app, Show QR on phones (QR shown at once on 1440), Copy UPI ID, I've paid with optional UPI reference (390px, English)
+- `png/2-pay-upi-390-te.png`: Tenant Pay by UPI: payee and 'This should show as <UPI name>', amount, note to copy, Open UPI app, Show QR on phones (QR shown at once on 1440), Copy UPI ID, I've paid with optional UPI reference (390px, Telugu)
+- `png/2-pay-upi-1440-en.png`: Tenant Pay by UPI: payee and 'This should show as <UPI name>', amount, note to copy, Open UPI app, Show QR on phones (QR shown at once on 1440), Copy UPI ID, I've paid with optional UPI reference (1440px, English)
+- `png/2-pay-upi-1440-te.png`: Tenant Pay by UPI: payee and 'This should show as <UPI name>', amount, note to copy, Open UPI app, Show QR on phones (QR shown at once on 1440), Copy UPI ID, I've paid with optional UPI reference (1440px, Telugu)
 - `png/3-waiting-360-en.png`: Tenant waiting for the owner to confirm (what happens next), and the Not received state with the reason, Pay again, Report a problem (360px, English)
 - `png/3-waiting-360-te.png`: Tenant waiting for the owner to confirm (what happens next), and the Not received state with the reason, Pay again, Report a problem (360px, Telugu)
 - `png/3-waiting-390-en.png`: Tenant waiting for the owner to confirm (what happens next), and the Not received state with the reason, Pay again, Report a problem (390px, English)
@@ -38,24 +38,24 @@ for them (3: waiting and not received; 5: reason sheet and bed taken).
 - `png/4-confirm-list-390-te.png`: Owner Payments to confirm with Received / Not received and the check hint (phones also show the Needs you now item on Today) (390px, Telugu)
 - `png/4-confirm-list-1440-en.png`: Owner Payments to confirm with Received / Not received and the check hint (phones also show the Needs you now item on Today) (1440px, English)
 - `png/4-confirm-list-1440-te.png`: Owner Payments to confirm with Received / Not received and the check hint (phones also show the Needs you now item on Today) (1440px, Telugu)
-- `png/5-not-received-bed-360-en.png`: Owner Not received reason sheet (reason required, examples) and the bed-taken state with a bed picker (360px, English)
-- `png/5-not-received-bed-360-te.png`: Owner Not received reason sheet (reason required, examples) and the bed-taken state with a bed picker (360px, Telugu)
-- `png/5-not-received-bed-390-en.png`: Owner Not received reason sheet (reason required, examples) and the bed-taken state with a bed picker (390px, English)
-- `png/5-not-received-bed-390-te.png`: Owner Not received reason sheet (reason required, examples) and the bed-taken state with a bed picker (390px, Telugu)
-- `png/5-not-received-bed-1440-en.png`: Owner Not received reason sheet (reason required, examples) and the bed-taken state with a bed picker (1440px, English)
-- `png/5-not-received-bed-1440-te.png`: Owner Not received reason sheet (reason required, examples) and the bed-taken state with a bed picker (1440px, Telugu)
-- `png/6-settings-360-en.png`: Owner Payment settings: UPI ID card, online account card, per-type switches, fee line, and a type paused by NivasGo with its reason (360px, English)
-- `png/6-settings-360-te.png`: Owner Payment settings: UPI ID card, online account card, per-type switches, fee line, and a type paused by NivasGo with its reason (360px, Telugu)
-- `png/6-settings-390-en.png`: Owner Payment settings: UPI ID card, online account card, per-type switches, fee line, and a type paused by NivasGo with its reason (390px, English)
-- `png/6-settings-390-te.png`: Owner Payment settings: UPI ID card, online account card, per-type switches, fee line, and a type paused by NivasGo with its reason (390px, Telugu)
-- `png/6-settings-1440-en.png`: Owner Payment settings: UPI ID card, online account card, per-type switches, fee line, and a type paused by NivasGo with its reason (1440px, English)
-- `png/6-settings-1440-te.png`: Owner Payment settings: UPI ID card, online account card, per-type switches, fee line, and a type paused by NivasGo with its reason (1440px, Telugu)
-- `png/7-add-upi-360-en.png`: Owner Add UPI ID, step 2 of 3 (Is this your account?) with the stepper (360px, English)
-- `png/7-add-upi-360-te.png`: Owner Add UPI ID, step 2 of 3 (Is this your account?) with the stepper (360px, Telugu)
-- `png/7-add-upi-390-en.png`: Owner Add UPI ID, step 2 of 3 (Is this your account?) with the stepper (390px, English)
-- `png/7-add-upi-390-te.png`: Owner Add UPI ID, step 2 of 3 (Is this your account?) with the stepper (390px, Telugu)
-- `png/7-add-upi-1440-en.png`: Owner Add UPI ID, step 2 of 3 (Is this your account?) with the stepper (1440px, English)
-- `png/7-add-upi-1440-te.png`: Owner Add UPI ID, step 2 of 3 (Is this your account?) with the stepper (1440px, Telugu)
+- `png/5-not-received-bed-360-en.png`: Owner Not received reason sheet (reason required, examples) and a payment that arrived after the hold ended (accept again or record the refund) (360px, English)
+- `png/5-not-received-bed-360-te.png`: Owner Not received reason sheet (reason required, examples) and a payment that arrived after the hold ended (accept again or record the refund) (360px, Telugu)
+- `png/5-not-received-bed-390-en.png`: Owner Not received reason sheet (reason required, examples) and a payment that arrived after the hold ended (accept again or record the refund) (390px, English)
+- `png/5-not-received-bed-390-te.png`: Owner Not received reason sheet (reason required, examples) and a payment that arrived after the hold ended (accept again or record the refund) (390px, Telugu)
+- `png/5-not-received-bed-1440-en.png`: Owner Not received reason sheet (reason required, examples) and a payment that arrived after the hold ended (accept again or record the refund) (1440px, English)
+- `png/5-not-received-bed-1440-te.png`: Owner Not received reason sheet (reason required, examples) and a payment that arrived after the hold ended (accept again or record the refund) (1440px, Telugu)
+- `png/6-settings-360-en.png`: Owner Payment settings: UPI ID card (checked by NivasGo, per-property option), bed hold time 12–48 h, online account card, per-type switches (one always on), fee line, and a type paused by NivasGo with its reason (360px, English)
+- `png/6-settings-360-te.png`: Owner Payment settings: UPI ID card (checked by NivasGo, per-property option), bed hold time 12–48 h, online account card, per-type switches (one always on), fee line, and a type paused by NivasGo with its reason (360px, Telugu)
+- `png/6-settings-390-en.png`: Owner Payment settings: UPI ID card (checked by NivasGo, per-property option), bed hold time 12–48 h, online account card, per-type switches (one always on), fee line, and a type paused by NivasGo with its reason (390px, English)
+- `png/6-settings-390-te.png`: Owner Payment settings: UPI ID card (checked by NivasGo, per-property option), bed hold time 12–48 h, online account card, per-type switches (one always on), fee line, and a type paused by NivasGo with its reason (390px, Telugu)
+- `png/6-settings-1440-en.png`: Owner Payment settings: UPI ID card (checked by NivasGo, per-property option), bed hold time 12–48 h, online account card, per-type switches (one always on), fee line, and a type paused by NivasGo with its reason (1440px, English)
+- `png/6-settings-1440-te.png`: Owner Payment settings: UPI ID card (checked by NivasGo, per-property option), bed hold time 12–48 h, online account card, per-type switches (one always on), fee line, and a type paused by NivasGo with its reason (1440px, Telugu)
+- `png/7-add-upi-360-en.png`: Owner Add UPI ID: step 1 (UPI ID + UPI name) and the last state, Waiting for NivasGo to check (360px, English)
+- `png/7-add-upi-360-te.png`: Owner Add UPI ID: step 1 (UPI ID + UPI name) and the last state, Waiting for NivasGo to check (360px, Telugu)
+- `png/7-add-upi-390-en.png`: Owner Add UPI ID: step 1 (UPI ID + UPI name) and the last state, Waiting for NivasGo to check (390px, English)
+- `png/7-add-upi-390-te.png`: Owner Add UPI ID: step 1 (UPI ID + UPI name) and the last state, Waiting for NivasGo to check (390px, Telugu)
+- `png/7-add-upi-1440-en.png`: Owner Add UPI ID: step 1 (UPI ID + UPI name) and the last state, Waiting for NivasGo to check (1440px, English)
+- `png/7-add-upi-1440-te.png`: Owner Add UPI ID: step 1 (UPI ID + UPI name) and the last state, Waiting for NivasGo to check (1440px, Telugu)
 - `png/8-admin-controls-360-en.png`: Admin Online payment controls: active rules, Add rule form, What applies checker, recent changes (360px, English)
 - `png/8-admin-controls-360-te.png`: Admin Online payment controls: active rules, Add rule form, What applies checker, recent changes (360px, Telugu)
 - `png/8-admin-controls-390-en.png`: Admin Online payment controls: active rules, Add rule form, What applies checker, recent changes (390px, English)
@@ -202,3 +202,27 @@ Words already in `@nivasgo/i18n` are reused as they are and are not listed. Ever
 | `nav.payouts` | Payouts | పేఅవుట్లు |
 | `tn.search` | Search | వెతకండి |
 | `tn.bookings` | Bookings & visits | బుకింగ్‌లు & సందర్శనలు |
+| `upi.shouldShow` | This should show as {name} in your UPI app. A different name? Don't pay: use Report a problem. | మీ UPI యాప్‌లో ఇది {name} అని కనిపించాలి. వేరే పేరు కనిపిస్తే చెల్లించకండి, సమస్యను తెలియజేయండి. |
+| `upi.showQr` | Show QR | QR చూపించండి |
+| `upi.qrWhy` | To pay from another phone | మరో ఫోన్ నుండి చెల్లించడానికి |
+| `ps.checkedOn` | Checked by NivasGo, {date} | {date}న NivasGo తనిఖీ చేసింది |
+| `ps.forAll` | Used for all your properties. | మీ అన్ని ప్రాపర్టీలకు ఇదే వాడతారు. |
+| `ps.addOverride` | Use a different UPI ID for one property | ఒక ప్రాపర్టీకి వేరే UPI ID వాడండి |
+| `ps.holdTitle` | How long a bed stays held after you accept | అంగీకరించిన తర్వాత బెడ్ ఎంతసేపు హోల్డ్‌లో ఉంటుంది |
+| `ps.holdHelp` | If the booking amount isn't paid in time, the bed becomes available again. | సమయంలోగా బుకింగ్ మొత్తం చెల్లించకపోతే, బెడ్ మళ్లీ అందుబాటులోకి వస్తుంది. |
+| `ps.hours` | {n} hours | {n} గంటలు |
+| `ps.lastOn` | At least one way to pay stays on. | కనీసం ఒక చెల్లింపు విధానం ఆన్‌లో ఉండాలి. |
+| `late.title` | Paid after the hold ended | హోల్డ్ ముగిసిన తర్వాత చెల్లించారు |
+| `late.text` | {name} says they paid ₹2,000 by UPI after the 24-hour hold on bed 103 B ended. The bed is still available. | బెడ్ 103 B పై 24 గంటల హోల్డ్ ముగిసిన తర్వాత ₹2,000 UPI తో చెల్లించానని {name} చెబుతున్నారు. బెడ్ ఇంకా అందుబాటులో ఉంది. |
+| `late.accept` | Received · accept and hold 103 B | అందింది · అంగీకరించి 103 B హోల్డ్ చేయండి |
+| `late.refund` | I sent it back | నేను తిరిగి పంపాను |
+| `late.refundHelp` | Send the money back from your UPI app first, then record it here. | ముందుగా మీ UPI యాప్ నుండి డబ్బు తిరిగి పంపండి, తర్వాత ఇక్కడ నమోదు చేయండి. |
+| `add2.s1` | UPI ID | UPI ID |
+| `add2.s2` | Code | కోడ్ |
+| `add2.s3` | NivasGo check | NivasGo తనిఖీ |
+| `add2.id` | UPI ID | UPI ID |
+| `add2.name` | UPI name | UPI పేరు |
+| `add2.nameHelp` | The name your UPI app shows when someone pays you. People paying you see it before they pay. | మీకు ఎవరైనా చెల్లించినప్పుడు UPI యాప్‌లో కనిపించే పేరు. చెల్లించేవారు చెల్లించే ముందు దీన్ని చూస్తారు. |
+| `add2.continue` | Continue | కొనసాగించండి |
+| `add2.waitTitle` | Waiting for NivasGo to check | NivasGo తనిఖీ కోసం వేచి ఉంది |
+| `add2.waitText` | We check that {name} matches your KYC documents, usually within a working day. Until then, people can't pay you by UPI in the app. | {name} మీ KYC పత్రాలతో సరిపోతుందో మేము తనిఖీ చేస్తాం, సాధారణంగా ఒక పని దినంలో. అప్పటివరకు యాప్‌లో మీకు UPI తో చెల్లించలేరు. |

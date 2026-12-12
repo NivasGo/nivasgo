@@ -15,11 +15,11 @@ export function s1(l, w) {
 export function s2(l, w) {
   const t = mk(l);
   const web = w >= 1440;
-  const payee = `<section class="card pad"><span class="help">${t("upi.payTo")}</span><b class="payee">${D.payee}</b><span class="upiid">${D.upiId}<span class="badge ok">${tick(16)}${t("upi.verified")}</span></span><span class="help">${t("pay.amount")}</span><b class="amt">₹2,000</b></section>`;
+  const payee = `<section class="card pad"><span class="help">${t("upi.payTo")}</span><b class="payee">${D.payee}</b><span class="upiid">${D.upiId}</span><p class="note">${t("upi.shouldShow", { name: D.payee })}</p><span class="help">${t("pay.amount")}</span><b class="amt">₹2,000</b></section>`;
   const note = `<section class="card pad notebox"><b>${t("upi.note", { ref: D.bk })}</b><button class="btn sec sm">${ic("copy", 20)}${t("upi.copy")}</button><p class="help">${t("upi.noteWhy", { name: D.first })}</p></section>`;
   const pay = web
     ? `<section class="card pad qrbox"><b class="h3">${t("upi.scan")}</b>${qr(220)}<button class="btn sec">${ic("copy", 20)}${t("upi.copyId")}</button></section>`
-    : `<button class="btn pri wide">${ic("phone", 20)}${t("upi.open")}</button><section class="card pad qrbox">${qr(168)}<span class="help">${t("upi.scan")}</span></section><button class="btn sec wide">${ic("copy", 20)}${t("upi.copyId")}</button>`;
+    : `<button class="btn pri wide">${ic("phone", 20)}${t("upi.open")}</button><button class="btn sec wide">${t("upi.showQr")}</button><p class="help center">${t("upi.qrWhy")}</p><button class="btn sec wide">${ic("copy", 20)}${t("upi.copyId")}</button>`;
   const after = `<section class="card pad"><h2 class="h3">${t("upi.after")}</h2><label class="fld"><span>${t("upi.ref")}</span><span class="input">${D.ref}</span><span class="help">${t("upi.refHelp", { name: D.first })}</span></label><button class="btn pri wide">${tick(20)}${t("upi.paid")}</button></section>`;
   const body = web ? `<div class="cols two"><div class="stack">${payee}${note}${after}</div><div class="stack">${pay}</div></div>` : `<div class="stack">${payee}${note}${pay}${after}</div>`;
   return tenantShell(l, w, `${t("pay.title", { amount: "₹2,000" })} · ${t("pay.upi")}`, body);
@@ -54,10 +54,8 @@ export function s5(l, w) {
     <div class="chips"><span class="chip">${t("nr5.e1")}</span><span class="chip">${t("nr5.e2", { amount: "₹2,000" })}</span><span class="chip">${t("nr5.e3", { ref: D.bk })}</span></div>
     <label class="fld"><span>${t("reason")}</span><span class="input area err"></span><span class="help err-t">${t("nr5.req")}</span></label>
     <div class="row2"><button class="btn sec">${t("cancel")}</button><button class="btn pri">${t("nr5.send", { name: D.tenant })}</button></div></section>`;
-  const bed = (n, ok, sel) => `<span class="bedo ${sel ? "sel" : ""} ${ok ? "" : "off"}">${ic("bed", 20)}<b>${n}</b><span>${ok ? t("bed.avail") : t("bed.occ")}</span></span>`;
-  const taken = `<section class="sheet"><i class="grab"></i><span class="badge warn">${ic("alert", 16)}${t("bed.title")}</span><p>${t("bed.text", { name: D.tenant })}</p>
-    <div class="beds">${bed("102 A", true)}${bed("103 B", true, true)}${bed("105 A", true)}${bed("104 C", false)}</div>
-    <button class="btn pri wide">${t("bed.confirm")}</button><button class="btn ghost wide">${t("bed.refund")}</button></section>`;
+  const taken = `<section class="sheet"><i class="grab"></i><span class="badge warn">${ic("clock", 16)}${t("late.title")}</span><p>${t("late.text", { name: D.tenant })}</p>
+    <button class="btn pri wide">${tick(20)}${t("late.accept")}</button><button class="btn sec wide">${t("late.refund")}</button><p class="help">${t("late.refundHelp")}</p></section>`;
   return ownerShell(l, w, w < 768 ? "money" : "confirm", t("pc.title"), `<div class="scrimbox ${w >= 1440 ? "cols two" : "stack"}">${sheet}${taken}</div>`);
 }
 
@@ -66,16 +64,17 @@ export function s6(l, w) {
   const t = mk(l);
   const feeLine = t("ps.fee", { fee: "₹53", amount: "₹2,000", pct: "2.6%" });
   const pausedBox = `<p class="warnbox">${ic("alert", 22)}<span>${t("ps.paused", { city: "Vijayawada", reason: t("ps.pausedReason") })}</span></p>`;
-  const cards = `<section class="card pad"><div class="card-h"><b class="h3">${ic("phone", 22)} ${t("ps.upiCard")}</b><span class="btn sec sm">${ic("edit", 18)}${t("ps.change")}</span></div><b class="upiid">${D.upiId}</b><span>${D.payee}</span><span class="badge ok">${tick(16)}${t("ps.verifiedOn", { date: t("ps.date") })}</span></section>
+  const cards = `<section class="card pad"><div class="card-h"><b class="h3">${ic("phone", 22)} ${t("ps.upiCard")}</b><span class="btn sec sm">${ic("edit", 18)}${t("ps.change")}</span></div><b class="upiid">${D.upiId}</b><span>${D.payee}</span><span class="badge ok">${tick(16)}${t("ps.checkedOn", { date: t("ps.date") })}</span><p class="help">${t("ps.forAll")}</p><span class="btn ghost sm">+ ${t("ps.addOverride")}</span></section>
+    <section class="card pad"><b class="h3">${ic("clock", 22)} ${t("ps.holdTitle")}</b><div class="chips">${[12, 24, 36, 48].map((n) => `<span class="chip ${n === 24 ? "sel" : ""}">${t("ps.hours", { n })}</span>`).join("")}</div><p class="help">${t("ps.holdHelp")}</p></section>
     <section class="card pad"><div class="card-h"><b class="h3">${ic("bank", 22)} ${t("ps.onlineCard")}</b></div><b>Razorpay</b><span class="badge ok">${tick(16)}${t("ps.linked")}</span><span>${t("ps.bank", { mask: "••1234" })}</span></section>`;
   // [label key, UPI on, online on, online paused by NivasGo]
   const types = [["bookingAmount", true, true, false], ["pc.rent", true, false, true], ["deposit", true, false, false]];
   let list;
   if (w >= 1440) {
-    const row = ([k, u, o, pz]) => `<tr><td><b>${t(k)}</b></td><td>${sw(u, t(u ? "ps.on" : "ps.off"))}</td><td>${sw(o, t(o ? "ps.on" : "ps.off"))}${k === "bookingAmount" ? `<p class="help">${feeLine}</p>` : ""}${pz ? `<p class="help paused-s">${ic("alert", 16)} ${t("ps.paused.short")}</p>` : ""}</td></tr>`;
+    const row = ([k, u, o, pz]) => `<tr><td><b>${t(k)}</b></td><td>${sw(u, t(u ? "ps.on" : "ps.off"))}</td><td>${sw(o, t(o ? "ps.on" : "ps.off"))}${k === "bookingAmount" ? `<p class="help">${feeLine}</p>` : ""}${pz ? `<p class="help paused-s">${ic("alert", 16)} ${t("ps.paused.short")}</p>` : ""}${u && !o ? `<p class="help">${t("ps.lastOn")}</p>` : ""}</td></tr>`;
     list = `<table class="tbl"><thead><tr><th>${t("ps.type")}</th><th>${t("ps.byUpi")}</th><th>${t("ps.online")}</th></tr></thead><tbody>${types.map(row).join("")}</tbody></table>${pausedBox}`;
   } else {
-    list = types.map(([k, u, o, pz]) => `<article class="card pad"><b class="h3">${t(k)}</b>${sw(u, t("ps.byUpi"))}${sw(o, t("ps.online"))}${k === "bookingAmount" ? `<p class="help">${feeLine}</p>` : ""}${pz ? pausedBox : ""}</article>`).join("");
+    list = types.map(([k, u, o, pz]) => `<article class="card pad"><b class="h3">${t(k)}</b>${sw(u, t("ps.byUpi"))}${sw(o, t("ps.online"))}${k === "bookingAmount" ? `<p class="help">${feeLine}</p>` : ""}${pz ? pausedBox : ""}${u && !o ? `<p class="help">${t("ps.lastOn")}</p>` : ""}</article>`).join("");
   }
   const body = w >= 1440
     ? `<div class="cols two wide2"><div class="stack">${cards}</div><section class="card pad"><h2 class="h3">${t("ps.types")}</h2>${list}</section></div>`
@@ -83,12 +82,13 @@ export function s6(l, w) {
   return ownerShell(l, w, w < 768 ? "more" : "settings", t("ps.title"), body);
 }
 
-// ---------- 7. Owner: add UPI ID, step 2 of 3 ----------
+// ---------- 7. Owner: add UPI ID (UPI ID + UPI name -> code -> NivasGo checks it against KYC) ----------
 export function s7(l, w) {
   const t = mk(l);
-  const steps = ["add.s1", "add.s2", "add.s3"].map((k, i) => `<li class="${i === 1 ? "cur" : i < 1 ? "done" : ""}"><span class="num">${i < 1 ? tick(16) : i + 1}</span><span>${t(k)}</span></li>`).join("");
-  const body = `<section class="card pad wizard"><ol class="stepper">${steps}</ol><p class="help">${t("add.step", { n: 2 })}</p><h2 class="h3">${t("add.q")}</h2><div class="idcard"><b class="upiid">${D.upiId}</b><b class="payee">${D.payee}</b></div><p class="help">${t("add.help", { id: D.upiId })}</p><div class="row2"><button class="btn pri">${tick(20)}${t("yes")}</button><button class="btn sec">${t("add.no")}</button></div><p class="note">${t("add.next")}</p></section>`;
-  return ownerShell(l, w, w < 768 ? "more" : "settings", t("add.title"), body);
+  const stepper = (cur) => `<ol class="stepper">${["add2.s1", "add2.s2", "add2.s3"].map((k, i) => `<li class="${i === cur ? "cur" : i < cur ? "done" : ""}"><span class="num">${i < cur ? tick(16) : i + 1}</span><span>${t(k)}</span></li>`).join("")}</ol>`;
+  const form = `<section class="card pad wizard">${stepper(0)}<p class="help">${t("add.step", { n: 1 })}</p><label class="fld"><span>${t("add2.id")}</span><span class="input">${D.upiId}</span></label><label class="fld"><span>${t("add2.name")}</span><span class="input">${D.payee}</span><span class="help">${t("add2.nameHelp")}</span></label><button class="btn pri wide">${t("add2.continue")}</button><p class="note">${t("add.next")}</p></section>`;
+  const wait = `<section class="card pad wizard">${stepper(2)}<span class="badge warn">${ic("clock", 16)}${t("add2.waitTitle")}</span><div class="idcard"><b class="upiid">${D.upiId}</b><b class="payee">${D.payee}</b></div><p>${t("add2.waitText", { name: D.payee })}</p></section>`;
+  return ownerShell(l, w, w < 768 ? "more" : "settings", t("add.title"), w >= 1440 ? `<div class="cols two">${form}${wait}</div>` : `<div class="stack">${form}${wait}</div>`);
 }
 
 // ---------- 8. Admin: online payment controls ----------

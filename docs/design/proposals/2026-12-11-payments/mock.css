@@ -68,3 +68,4 @@ h1,h2,h3{font-family:var(--font-heading);font-weight:600;margin:0;letter-spacing
 .hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}.hist li{display:flex;flex-direction:column;gap:2px}.rule p{font-size:var(--nv-small-size)}
 .cols.two.wide2{grid-template-columns:1fr 1.5fr}.tbl{overflow-wrap:normal}.tbl td:first-child{min-width:120px}.sw-row span:last-child{white-space:nowrap}
 .nw{white-space:nowrap}
+.chip.sel{background:var(--color-ink);color:var(--color-surface)}.center{text-align:center}
