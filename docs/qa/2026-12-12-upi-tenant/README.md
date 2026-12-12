@@ -21,3 +21,24 @@ database (the admin console needs TOTP). The UPI ID `ramesh.demo@nivasgo` is fic
 | 10-pay-link-logged-out                                   | Rent pay link: Pay online and "Log in to Pay by UPI" (no UPI ID on the page)                                  |
 | 11-rent-pay-by-upi                                       | After login: the rent's Pay by UPI                                                                            |
 | 12-pay-link-logged-in                                    | The pay link page when logged in                                                                              |
+
+## On the phone (moto g31, Android, preview APK from this branch merged with PR 5, 12 Dec 2026)
+
+`phone/moto-g31-<te|en>-*.png`, 1080×2400. The tenant path end to end, with the owner's answers given from the owner app or the API:
+
+| Shot                                                    | What it shows                                                                                           |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| te-02-choose, en-04-choose                              | Pay: Pay by UPI or Pay online                                                                           |
+| te-03-pay, en-05-pay                                    | Pay by UPI: payee, "This should show as", note to copy, Open UPI app, Show QR, Copy UPI ID              |
+| te-04-qr                                                | Show QR on the phone                                                                                    |
+| te-04b-ref-invalid                                      | A 13-digit UPI reference: "UPI reference 12 digits", I've paid disabled                                 |
+| te-05-waiting, en-01-bookings-waiting                   | Waiting for Ramesh to confirm, the UPI reference given, what happens next                               |
+| te-06-not-received                                      | Not received: the owner's reason, Pay again, Report a problem                                           |
+| te-07-confirmed                                         | Received: Confirmed (paid). The booking amount's receipt comes at move-in, as for Pay online            |
+| te-09-late                                              | The booking was cancelled after paying: received, no bed held (shows the earlier title; reworded since) |
+| te-10-refunded                                          | Refunded: RF- reference and the owner's reason                                                          |
+| te-12-reported, te-13-answered, en-02-refunded-answered | Report a problem; support's answer next to the payment (also sent by SMS)                               |
+| en-06-open-upi                                          | Open UPI app hands over to the phone's UPI apps (no payment made)                                       |
+
+`9-late` above and `te-09-late` show the earlier title "Your payment arrived after the hold ended"; it now reads
+"Your payment arrived, but no bed is held for it", which is also true when the booking was cancelled.
