@@ -76,3 +76,8 @@ def test_today_shows_the_hold_end_only_while_it_lasts(client, db, world, pg, acc
     db.execute("UPDATE payment_orders SET expires_at = now() - interval '1 hour' WHERE id = %s", (o["id"],))
     [item] = _upi_items(client, world["owner"]["h"])
     assert item["deadline"] is None  # never "held until" a time already past
+    db.execute("UPDATE payment_orders SET expires_at = now() + interval '1 hour' WHERE id = %s", (o["id"],))
+    r = client.post(f"/v1/bookings/{accepted['id']}/cancel", headers=pg["tenant"]["h"], json={"reason": "Plans moved"})
+    assert r.status_code == 200, r.text
+    [item] = _upi_items(client, world["owner"]["h"])
+    assert item["deadline"] is None  # nor once the booking is cancelled: no bed is held for it

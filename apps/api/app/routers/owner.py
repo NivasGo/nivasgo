@@ -1073,9 +1073,11 @@ def needs_you_now(conn: psycopg.Connection, user: CurrentUser, operator_id: UUID
         rows = conn.execute(
             """SELECT o.id, o.ref, o.property_id, p.name AS property_name, o.purpose::text AS purpose,
                       o.amount_paise, o.tenant_says_paid_at, o.tenant_upi_ref, o.expires_at,
+                      b.status::text AS booking_status,
                       nullif(split_part(coalesce(u.name, ''), ' ', 1), '') AS first_name
                FROM payment_orders o JOIN properties p ON p.id = o.property_id
                LEFT JOIN users u ON u.id = o.payer_user_id
+               LEFT JOIN bookings b ON b.id = o.booking_id
                WHERE o.property_id = ANY(%s) AND o.payment_method = 'upi_direct' AND o.status = 'pending'
                ORDER BY o.tenant_says_paid_at, o.id""", (props,)).fetchall()
         for r in take("upi_payment", rows):
@@ -1083,9 +1085,10 @@ def needs_you_now(conn: psycopg.Connection, user: CurrentUser, operator_id: UUID
                           "property_name": r["property_name"], "first_name": r["first_name"],
                           "purpose": r["purpose"], "amount_paise": r["amount_paise"],
                           "says_paid_at": r["tenant_says_paid_at"], "upi_ref": r["tenant_upi_ref"],
-                          # the hold's end, while it lasts (after it, Received leads to accept again or a refund)
+                          # the hold's end, while the bed is still held for this booking (after it, or once the
+                          # booking is cancelled, Received leads to accept again or a refund)
                           "deadline": r["expires_at"] if r["purpose"] == "booking_amount"
-                          and r["expires_at"] > datetime.now(UTC) else None,
+                          and r["booking_status"] == "accepted" and r["expires_at"] > datetime.now(UTC) else None,
                           "actions": ["received", "not_received"]})
     if can(perm.LEDGER_READ) and can(perm.RESIDENTS_READ):
         rows = conn.execute(

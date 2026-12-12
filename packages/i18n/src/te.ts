@@ -3173,7 +3173,7 @@ export const te: Record<MessageKey, string> = {
   "uo.ps.upiCard": "మీ UPI ID",
   "uo.ps.forAll": "మీ అన్ని ప్రాపర్టీలకు ఇదే వాడతారు.",
   "uo.ps.forProperty": "{property}కు మాత్రమే వాడతారు.",
-  "uo.ps.checkedOn": "{date}న NivasGo తనిఖీ చేసింది",
+  "uo.ps.checkedOn": "NivasGo తనిఖీ చేసింది, {date}",
   "uo.ps.waiting": "NivasGo తనిఖీ కోసం వేచి ఉంది",
   "uo.ps.waitingFor": "{id} · {name}",
   "uo.ps.waitingKeep": "అప్పటివరకు మీ ప్రస్తుత UPI IDకే చెల్లిస్తారు.",

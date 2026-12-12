@@ -3001,7 +3001,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `uo.ps.upiCard` | Your UPI ID | మీ UPI ID | |
 | `uo.ps.forAll` | Used for all your properties. | మీ అన్ని ప్రాపర్టీలకు ఇదే వాడతారు. | |
 | `uo.ps.forProperty` | Used only for {property}. | {property}కు మాత్రమే వాడతారు. | |
-| `uo.ps.checkedOn` | Checked by NivasGo, {date} | {date}న NivasGo తనిఖీ చేసింది | |
+| `uo.ps.checkedOn` | Checked by NivasGo, {date} | NivasGo తనిఖీ చేసింది, {date} | |
 | `uo.ps.waiting` | Waiting for NivasGo to check | NivasGo తనిఖీ కోసం వేచి ఉంది | |
 | `uo.ps.waitingFor` | {id} · {name} | {id} · {name} | |
 | `uo.ps.waitingKeep` | People keep paying your current UPI ID until then. | అప్పటివరకు మీ ప్రస్తుత UPI IDకే చెల్లిస్తారు. | |
