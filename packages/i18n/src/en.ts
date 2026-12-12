@@ -3336,6 +3336,7 @@ export const en = {
     "This listing already has 20 photos, the most it can have. Remove one to add another.",
   "error.own_property_booking": "You can't book at your own property.",
   "error.own_property_visit": "You can't schedule a visit at your own property.",
+  "error.payment_method_required": "Keep at least one way to pay on for each payment type.",
 } as const;
 
 export type MessageKey = keyof typeof en;

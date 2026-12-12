@@ -74,12 +74,14 @@ class VisitSlots(BaseModel):
 
 @router.get("/public/listings/{slug}/visit-slots", response_model=VisitSlots, tags=["public"])
 def visit_slots(slug: str, conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    p = conn.execute("SELECT id, video_visits FROM properties WHERE slug = %s AND listed", (slug,)).fetchone()
+    p = conn.execute("SELECT id, operator_id, video_visits FROM properties WHERE slug = %s AND listed",
+                     (slug,)).fetchone()
     if not p:
         raise ApiError(404, "listing_not_found")
     from app.config import settings
     return {"slots": rq.visit_slots(conn, p["id"]), "video_visits": p["video_visits"],
-            "respond_hours": settings.request_respond_hours, "hold_hours": settings.booking_hold_hours}
+            "respond_hours": settings.request_respond_hours,
+            "hold_hours": rq.booking_hold_hours(conn, p["operator_id"])}
 
 
 # --- tenant: visits --------------------------------------------------------------------------------
@@ -432,8 +434,7 @@ def owner_requests(
                        key=lambda r: [r["created_at"].isoformat(), str(r["id"])])
     result["items"] = [_owner_item(conn, r) for r in result["items"]]
     audit(conn, user.id, "requests.list", "operator", None, {"count": len(result["items"]), "state": state})
-    from app.config import settings
-    return result | {"hold_hours": settings.booking_hold_hours}
+    return result | {"hold_hours": rq.booking_hold_hours(conn, user.operator_id)}
 
 
 class RequestsWaiting(BaseModel):

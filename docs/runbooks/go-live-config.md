@@ -87,11 +87,11 @@ Terraform sets all of these on AWS (`infra/terraform/modules/app/config.tf`); no
 
 ### Visits & bookings (phase 4, `app/requests.py`)
 
-| Variable                | Kind | Default | Notes                                                                            |
-| ----------------------- | ---- | ------- | -------------------------------------------------------------------------------- |
-| `MAX_OPEN_REQUESTS`     | P    | `5`     | Open visits + bookings per tenant                                                |
-| `REQUEST_RESPOND_HOURS` | P    | `12`    | Owner must reply; then the request expires (visits: also 30 min before the slot) |
-| `BOOKING_HOLD_HOURS`    | P    | `24`    | A held bed waits this long for the booking amount, then is released              |
+| Variable                | Kind | Default | Notes                                                                               |
+| ----------------------- | ---- | ------- | ----------------------------------------------------------------------------------- |
+| `MAX_OPEN_REQUESTS`     | P    | `5`     | Open visits + bookings per tenant                                                   |
+| `REQUEST_RESPOND_HOURS` | P    | `12`    | Owner must reply; then the request expires (visits: also 30 min before the slot)    |
+| `BOOKING_HOLD_HOURS`    | P    | `24`    | Default hold for the booking amount; an owner can choose 12–48 h (Payment settings) |
 
 Message templates to register (all in English and Telugu, text in `app/notifications/catalog.py`):
 SMS DLT templates and WhatsApp templates for `visit.requested`, `visit.time_accepted`,
