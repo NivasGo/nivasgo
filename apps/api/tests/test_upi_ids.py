@@ -6,7 +6,7 @@ the UPI ID it was sent to (rows are snapshots); a change tells tenants with a bo
 """
 import json
 import logging
-from datetime import date
+from datetime import date, timedelta
 
 import psycopg
 import pytest
@@ -292,3 +292,47 @@ def test_upi_notices_are_in_the_catalog_in_both_languages_without_a_upi_id():
                 ("push_expo", "en"), ("push_expo", "te")} <= langs
         assert all("upi_id" not in t.variables for t in CATALOG if t.event_key == event)
 
+
+
+def test_review_fixes_offered_rules_owner_notice_files_and_reason(client, db, world, pg, accepted, monkeypatch):  # noqa: F811
+    from app.config import settings
+    h = world["owner"]["h"]
+    active_upi(client, world)
+    # Online only for every payment type (online working): the tenant has no use for the UPI ID, so it isn't shown.
+    for purpose in ("booking_amount", "rent", "deposit"):
+        client.put(f"{URL}/types", headers=h, json={"purpose": purpose, "upi_enabled": False, "online_enabled": True})
+    [p] = client.get("/v1/me/upi-payees", headers=pg["tenant"]["h"]).json()["items"]
+    assert (p["upi_id"], p["upi_name"], p["reason"]) == (None, None, "upi_not_offered")
+    # Online can't be used now: UPI is the fallback, so the tenant sees it and is told when it changes.
+    monkeypatch.setattr(settings, "payments_provider", "none")
+    assert client.get("/v1/me/upi-payees", headers=pg["tenant"]["h"]).json()["items"][0]["upi_id"] == OLD
+    client.post(f"{CHECKS}/{waiting_id(client, world, NEW)}/matches", headers=world["admin"]["h"])
+    assert pg["tenant"]["phone"] in {x[0] for x in outbox(db, "upi.changed")}
+
+    # Ending a property's own UPI ID tells the owners (security notice, at once).
+    own = next(u["id"] for u in add(client, world, "ladies.hostel@ybl", "SRI SAI", pg["id"]).json()["upi_ids"]
+               if u["property_id"] == pg["id"])
+    client.post(f"{CHECKS}/{own}/matches", headers=world["admin"]["h"])
+    client.post(f"{URL}/upi-ids/end-override", headers=h, json={"property_id": pg["id"]})
+    removed = outbox(db, "upi.removed")
+    assert removed and json.loads(removed[0][1]) == {"scope": "Sri Sai Ladies Hostel"}
+
+    # A reason that is only spaces around a short word is a clean 422, not a database error.
+    waiting = waiting_id(client, world, "third.id@ybl")
+    r = client.post(f"{CHECKS}/{waiting}/does-not-match", headers=world["admin"]["h"], json={"reason": "     no"})
+    assert (r.status_code, r.json()["code"]) == (422, "validation_failed")
+
+    # The checker may open the owner's verified documents listed beside the UPI ID.
+    from tests.conftest import completed_upload
+    upload = completed_upload(db, world["owner"]["id"], pg["id"])
+    d = client.post(f"/v1/properties/{pg['id']}/compliance-documents", headers=h, json={
+        "doc_type": "fire_noc", "doc_number": "F-1", "issued_on": "2025-01-01",
+        "expires_on": str(date.today() + timedelta(days=365)), "upload_id": upload}).json()
+    assert client.post(f"/v1/admin/compliance-documents/{d['id']}/verify",
+                       headers=world["admin"]["h"]).status_code == 200
+    finance = make_user(db, "+919000200072", "Finance Kiran", [("finance", None)], mfa=True)
+    [c] = client.get(CHECKS, headers=finance["h"]).json()["items"]
+    assert [d["upload_id"] for d in c["documents"]] == [upload]
+    assert client.get(f"/v1/files/{upload}", headers=finance["h"]).status_code != 404  # allowed (scan state aside)
+    stranger = make_user(db, "+919000300099", "Anil Stranger", [("tenant", None)])
+    assert client.get(f"/v1/files/{upload}", headers=stranger["h"]).status_code == 404

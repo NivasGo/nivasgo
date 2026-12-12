@@ -3060,7 +3060,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_open_decline` | కారణం ఎంచుకుని తిరస్కరించడానికి NivasGoలో తెరవండి: {link} | |
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 118 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 120 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -3108,7 +3108,8 @@ template approved by Meta. Settle the wording here before registering them.
 | `DATA_REQUEST_CLOSED_TE` | NivasGo: మీ డేటా అభ్యర్థన ముగిసింది. {outcome} | |
 | `WAITLIST_OPEN_TE` | NivasGo: {property} ({room})లో బెడ్ ఖాళీ అయింది. అది పోకముందే బుక్ చేయమని అభ్యర్థించండి: {link} | |
 | `PUSH_WAITLIST_OPEN_TE` | మీరు అడిగిన బెడ్ ఖాళీ అయింది. అభ్యర్థించడానికి NivasGo తెరవండి. | |
-| `UPI_ADDED_TE` | NivasGo: {scope} చెల్లింపుల కోసం కొత్త UPI ID జోడించబడింది. NivasGo పేరు తనిఖీ చేసే వరకు అద్దెదారులు ప్రస్తుత UPI IDకే చెల్లిస్తారు. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి. | |
+| `UPI_ADDED_TE` | NivasGo: {scope} చెల్లింపుల కోసం కొత్త UPI ID జోడించబడింది. NivasGo పేరు తనిఖీ చేసే వరకు నివాసితులు ప్రస్తుత UPI IDకే చెల్లిస్తారు. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి. | |
+| `UPI_REMOVED_TE` | NivasGo: {scope}కి ఇకపై సొంత UPI ID లేదు; అక్కడి UPI చెల్లింపులు ఇప్పుడు మీ సాధారణ UPI IDకి వెళ్తాయి. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి. | |
 | `UPI_CHECKED_TE` | NivasGo: {scope} కోసం కొత్త UPI ID తనిఖీ పూర్తయింది. ఇకపై UPI చెల్లింపులు దానికే వెళ్తాయి. | |
 | `UPI_CHECK_FAILED_TE` | NivasGo: {scope} కోసం కొత్త UPI ID ఆమోదించబడలేదు: {reason}. UPI చెల్లింపులు ఇప్పటికీ ప్రస్తుత UPI IDకే వెళ్తాయి. చెల్లింపు సెట్టింగ్‌లలో UPI IDని మళ్లీ జోడించండి. | |
 | `UPI_CHANGED_TE` | NivasGo: {property} మీరు చెల్లించే UPI IDని మార్చారు. చెల్లించే ముందు NivasGo తెరిచి అక్కడ చూపిన UPI IDకి మాత్రమే చెల్లించండి: {link} | |
@@ -3136,6 +3137,7 @@ template approved by Meta. Settle the wording here before registering them.
 | `PUSH_AUTHORITY_ACCESS_NOTICE_TE` | మీకు ఒక ముఖ్యమైన సూచన ఉంది. చదవడానికి NivasGo తెరవండి. | |
 | `PUSH_PAYMENT_REFUND_TE` | ఒక వాపసుపై అప్‌డేట్ ఉంది. వివరాల కోసం NivasGo తెరవండి. | |
 | `PUSH_UPI_ADDED_TE` | మీ ఖాతాకు కొత్త UPI ID జోడించబడింది. వివరాల కోసం NivasGo తెరవండి. | |
+| `PUSH_UPI_REMOVED_TE` | ఒక ప్రాపర్టీ సొంత UPI ID తొలగించబడింది. వివరాల కోసం NivasGo తెరవండి. | |
 | `PUSH_UPI_CHECKED_TE` | మీ కొత్త UPI ID తనిఖీ పూర్తయింది. వివరాల కోసం NivasGo తెరవండి. | |
 | `PUSH_UPI_CHECK_FAILED_TE` | మీ కొత్త UPI ID ఆమోదించబడలేదు. కారణం చూడటానికి NivasGo తెరవండి. | |
 | `PUSH_UPI_CHANGED_TE` | మీరు చెల్లించే UPI ID మారింది. చెల్లించే ముందు NivasGo తెరవండి. | |

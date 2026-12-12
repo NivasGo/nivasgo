@@ -357,8 +357,10 @@ def read_private_file(conn: psycopg.Connection, user: CurrentUser, upload_id: UU
         raise ApiError(404, "file_not_found")  # public photos are served by the CDN, not here
     rule = PURPOSES[purpose]
     allowed = False
-    # The operator's people with the read permission; platform reviewers (TOTP) for everything but ID documents.
-    for permission in (rule.read_permission, perm.FILES_REVIEW if purpose != "id_document" else None):
+    # The operator's people with the read permission; platform reviewers (TOTP) for everything but ID documents; the
+    # finance/platform admins who check a UPI name against an owner's documents (ADR 0034), compliance documents only.
+    for permission in (rule.read_permission, perm.FILES_REVIEW if purpose != "id_document" else None,
+                       perm.UPI_IDS_CHECK if purpose == "compliance_doc" else None):
         if not permission:
             continue
         try:

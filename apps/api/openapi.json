@@ -61739,7 +61739,8 @@
                 "type": "string",
                 "enum": [
                   "upi_waiting_check",
-                  "upi_not_set_up"
+                  "upi_not_set_up",
+                  "upi_not_offered"
                 ]
               },
               {

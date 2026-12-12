@@ -9,7 +9,7 @@ from uuid import UUID
 
 import psycopg
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app import pay_options as po
 from app import payments as pay
@@ -249,6 +249,14 @@ class CheckReasonIn(BaseModel):
     reason: str = Field(min_length=5, max_length=300, description="Told to the owner, e.g. the name on the UPI "
                                                                   "ID is not the owner's or the business's")
 
+    @field_validator("reason")
+    @classmethod
+    def _trimmed(cls, v: str) -> str:
+        v = v.strip()
+        if len(v) < 5:
+            raise ValueError("at least 5 characters")
+        return v
+
 
 class UpiIdChecked(BaseModel):
     id: UUID
@@ -285,7 +293,7 @@ class UpiPayee(BaseModel):
     stay_ref: str | None = Field(description="Reference of a current stay as a resident")
     upi_id: str | None = Field(description="The checked UPI ID to pay to; null when there is none (see reason)")
     upi_name: str | None = Field(description="Show as: This should show as <upi_name>")
-    reason: Literal["upi_waiting_check", "upi_not_set_up"] | None
+    reason: Literal["upi_waiting_check", "upi_not_set_up", "upi_not_offered"] | None
 
 
 class UpiPayees(BaseModel):

@@ -12274,7 +12274,7 @@ export type UpiPayee = {
     /**
      * Reason
      */
-    reason: 'upi_waiting_check' | 'upi_not_set_up' | null;
+    reason: 'upi_waiting_check' | 'upi_not_set_up' | 'upi_not_offered' | null;
 };
 
 /**

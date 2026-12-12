@@ -55,8 +55,14 @@ def _effective(conn: psycopg.Connection, operator_id: UUID) -> dict[str, str | N
 
 
 def _changed(before: dict[str, str | None], after: dict[str, str | None]) -> list[str]:
-    """Properties whose payments went to a checked UPI ID and now go elsewhere (a first UPI ID is not a change)."""
-    return [pid for pid, was in before.items() if was is not None and after.get(pid) != was]
+    """Properties whose payments went to a checked UPI ID and now go to another checked one (a first UPI ID is not
+    a change; with none left, Pay by UPI simply isn't offered and the Pay screen says why)."""
+    return [pid for pid, was in before.items() if was is not None and after.get(pid) not in (None, was)]
+
+
+def _upi_offered(conn: psycopg.Connection, operator_id: UUID, property_id, purposes=po.PURPOSES) -> bool:
+    """Pay by UPI is offered for at least one of these payment types here (the owner's switch or the fallback)."""
+    return any(po.options(conn, operator_id, property_id, p).upi.offered for p in purposes)
 
 
 # --- owners -----------------------------------------------------------------------------------------
@@ -86,6 +92,8 @@ def add(conn: psycopg.Connection, operator_id: UUID, property_id: UUID | None, u
     already waiting in that scope is replaced by this one. 409 upi_id_unchanged when it is the same UPI ID and
     name as the active or waiting one."""
     upi_id, upi_name = clean_upi_id(upi_id), clean_upi_name(upi_name)
+    # One change at a time per operator: two adds at once would both miss the other's waiting row.
+    conn.execute("SELECT 1 FROM operators WHERE id = %s FOR UPDATE", (operator_id,))
     scope_sql = "property_id = %s" if property_id is not None else "property_id IS NULL AND %s::uuid IS NULL"
     live = conn.execute(
         f"""SELECT id, status, upi_id, upi_name FROM operator_upi_ids
@@ -108,11 +116,14 @@ def add(conn: psycopg.Connection, operator_id: UUID, property_id: UUID | None, u
 def end_override(conn: psycopg.Connection, operator_id: UUID, property_id: UUID) -> int:
     """The property goes back to the operator's UPI ID: its own active and waiting rows are replaced. Tenants
     there are told if the UPI ID they pay to changes. Returns how many rows ended (0: there was no override)."""
+    conn.execute("SELECT 1 FROM operators WHERE id = %s FOR UPDATE", (operator_id,))
     before = _effective(conn, operator_id)
     ended = conn.execute(
         """UPDATE operator_upi_ids SET status = 'replaced', replaced_at = now()
-           WHERE operator_id = %s AND property_id = %s AND status IN ('waiting_check', 'active') RETURNING id""",
+           WHERE operator_id = %s AND property_id = %s AND status IN ('waiting_check', 'active') RETURNING *""",
         (operator_id, property_id)).fetchall()
+    if ended:
+        _tell_owners(conn, ended[0], "upi.removed")
     _tell_tenants(conn, operator_id, _changed(before, _effective(conn, operator_id)), tag=f"end:{property_id}")
     return len(ended)
 
@@ -161,14 +172,13 @@ def mark_not_matching(conn: psycopg.Connection, row_id: UUID, admin_id: UUID, re
 
 def _tell_tenants(conn: psycopg.Connection, operator_id: UUID, property_ids: list[str], *, tag: str) -> None:
     """Tell tenants at these properties who have something to pay by UPI: an accepted booking (booking amount)
-    or a current stay with pending rent, each only while Pay by UPI is on for that payment type."""
-    if not property_ids:
-        return
-    booking_upi = po.type_setting(conn, operator_id, "booking_amount")["upi_enabled"]
-    rent_upi = po.type_setting(conn, operator_id, "rent")["upi_enabled"]
+    or a current stay with pending rent, each only while Pay by UPI is offered for that payment type."""
     told: set[str] = set()
     for pid in property_ids:
         prop = conn.execute("SELECT name FROM properties WHERE id = %s", (pid,)).fetchone()["name"]
+        # As the Pay screen decides it (the owner's switch, or UPI as the fallback when online can't be used).
+        booking_upi = _upi_offered(conn, operator_id, pid, ("booking_amount", "deposit"))
+        rent_upi = _upi_offered(conn, operator_id, pid, ("rent",))
         if booking_upi:
             for b in conn.execute(
                     """SELECT b.id, b.ref, b.tenant_user_id, u.phone
@@ -211,6 +221,8 @@ def payees_for_tenant(conn: psycopg.Connection, user_id: UUID, phone: str) -> li
     out = []
     for pl in places:
         row, reason = po.payee_upi_id(conn, pl["operator_id"], pl["property_id"])
+        if row and not _upi_offered(conn, pl["operator_id"], pl["property_id"]):
+            row, reason = None, "upi_not_offered"  # online only here: the owner's UPI ID isn't needed, so not shown
         out.append({"property_name": pl["property_name"], "booking_ref": pl["booking_ref"],
                     "stay_ref": pl["stay_ref"], "upi_id": row["upi_id"] if row else None,
                     "upi_name": row["upi_name"] if row else None, "reason": reason or None})

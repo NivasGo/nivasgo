@@ -283,8 +283,10 @@ PUSH_WAITLIST_OPEN_TE = "మీరు అడిగిన బెడ్ ఖాళ�
 
 # UPI ID changes (ADR 0034, UPI direct PR 2). No message ever carries the UPI ID itself: people check it in the app,
 # so a forged SMS can't steer a payment. upi.added is a security notice to the operator's owners.
-UPI_ADDED_EN = "NivasGo: A new UPI ID was added for payments to {scope}. Tenants keep paying the current one until NivasGo checks the name. If you did not do this, contact NivasGo support at once."
-UPI_ADDED_TE = "NivasGo: {scope} చెల్లింపుల కోసం కొత్త UPI ID జోడించబడింది. NivasGo పేరు తనిఖీ చేసే వరకు అద్దెదారులు ప్రస్తుత UPI IDకే చెల్లిస్తారు. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి."
+UPI_ADDED_EN = "NivasGo: A new UPI ID was added for payments to {scope}. Residents keep paying the current one until NivasGo checks the name. If you did not do this, contact NivasGo support at once."
+UPI_ADDED_TE = "NivasGo: {scope} చెల్లింపుల కోసం కొత్త UPI ID జోడించబడింది. NivasGo పేరు తనిఖీ చేసే వరకు నివాసితులు ప్రస్తుత UPI IDకే చెల్లిస్తారు. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి."
+UPI_REMOVED_EN = "NivasGo: {scope} no longer has its own UPI ID; payments by UPI there now go to your general UPI ID. If you did not do this, contact NivasGo support at once."
+UPI_REMOVED_TE = "NivasGo: {scope}కి ఇకపై సొంత UPI ID లేదు; అక్కడి UPI చెల్లింపులు ఇప్పుడు మీ సాధారణ UPI IDకి వెళ్తాయి. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి."
 UPI_CHECKED_EN = "NivasGo: The new UPI ID for {scope} is checked. Payments by UPI now go to it."
 UPI_CHECKED_TE = "NivasGo: {scope} కోసం కొత్త UPI ID తనిఖీ పూర్తయింది. ఇకపై UPI చెల్లింపులు దానికే వెళ్తాయి."
 UPI_CHECK_FAILED_EN = "NivasGo: The new UPI ID for {scope} was not accepted: {reason}. Payments by UPI still go to the current one. Add the UPI ID again in Payment settings."
@@ -301,6 +303,8 @@ DEADLINE_EVENTS = frozenset({
     "visit.new_time_proposed",  # tenant: accept the new time before the visit expires
     "booking.requested",        # owner: accept or decline before the request to book expires
     "booking.accepted",         # tenant: pay the booking amount before the bed hold ends
+    "upi.added",                # owners: a UPI ID change they didn't make must reach them before NivasGo checks it
+    "upi.removed",              # owners: the same for a property's own UPI ID ended
 })
 
 REQUEST_EVENTS = {
@@ -353,6 +357,8 @@ REQUEST_EVENTS = {
     "payment.refund": ("payments", ("amount", "property", "reason"), PAYMENT_REFUND_EN, PAYMENT_REFUND_TE,
                        "Refund", "వాపసు"),
     "upi.added": ("security", ("scope",), UPI_ADDED_EN, UPI_ADDED_TE, "New UPI ID added", "కొత్త UPI ID జోడించబడింది"),
+    "upi.removed": ("security", ("scope",), UPI_REMOVED_EN, UPI_REMOVED_TE, "Property UPI ID removed",
+                    "ప్రాపర్టీ UPI ID తొలగించబడింది"),
     "upi.checked": ("payments", ("scope",), UPI_CHECKED_EN, UPI_CHECKED_TE, "UPI ID checked", "UPI ID తనిఖీ పూర్తయింది"),
     "upi.check_failed": ("payments", ("scope", "reason"), UPI_CHECK_FAILED_EN, UPI_CHECK_FAILED_TE,
                          "UPI ID not accepted", "UPI ID ఆమోదించబడలేదు"),
@@ -413,6 +419,8 @@ PUSH_PAYMENT_REFUND_EN = "There is an update on a refund. Open NivasGo for the d
 PUSH_PAYMENT_REFUND_TE = "ఒక వాపసుపై అప్‌డేట్ ఉంది. వివరాల కోసం NivasGo తెరవండి."
 PUSH_UPI_ADDED_EN = "A new UPI ID was added to your account. Open NivasGo for the details."
 PUSH_UPI_ADDED_TE = "మీ ఖాతాకు కొత్త UPI ID జోడించబడింది. వివరాల కోసం NivasGo తెరవండి."
+PUSH_UPI_REMOVED_EN = "A property's own UPI ID was removed. Open NivasGo for the details."
+PUSH_UPI_REMOVED_TE = "ఒక ప్రాపర్టీ సొంత UPI ID తొలగించబడింది. వివరాల కోసం NivasGo తెరవండి."
 PUSH_UPI_CHECKED_EN = "Your new UPI ID is checked. Open NivasGo for the details."
 PUSH_UPI_CHECKED_TE = "మీ కొత్త UPI ID తనిఖీ పూర్తయింది. వివరాల కోసం NivasGo తెరవండి."
 PUSH_UPI_CHECK_FAILED_EN = "Your new UPI ID was not accepted. Open NivasGo to see the reason."
@@ -445,6 +453,7 @@ PUSH_TEXT = {
     "authority.access_notice": (PUSH_AUTHORITY_ACCESS_NOTICE_EN, PUSH_AUTHORITY_ACCESS_NOTICE_TE),
     "payment.refund": (PUSH_PAYMENT_REFUND_EN, PUSH_PAYMENT_REFUND_TE),
     "upi.added": (PUSH_UPI_ADDED_EN, PUSH_UPI_ADDED_TE),
+    "upi.removed": (PUSH_UPI_REMOVED_EN, PUSH_UPI_REMOVED_TE),
     "upi.checked": (PUSH_UPI_CHECKED_EN, PUSH_UPI_CHECKED_TE),
     "upi.check_failed": (PUSH_UPI_CHECK_FAILED_EN, PUSH_UPI_CHECK_FAILED_TE),
     "upi.changed": (PUSH_UPI_CHANGED_EN, PUSH_UPI_CHANGED_TE),
