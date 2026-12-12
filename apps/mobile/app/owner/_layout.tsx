@@ -112,6 +112,8 @@ function OwnerTabs() {
       />
       <Tabs.Screen name="requests" options={hidden} />
       <Tabs.Screen name="rent" options={hidden} />
+      <Tabs.Screen name="upi" options={hidden} />
+      <Tabs.Screen name="payment-settings" options={hidden} />
       <Tabs.Screen name="resident/[stayId]" options={hidden} />
       <Tabs.Screen name="move-in" options={hidden} />
       <Tabs.Screen name="move-out/[stayId]" options={hidden} />

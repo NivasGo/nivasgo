@@ -98,7 +98,21 @@ export default function OwnerMoney() {
           label={tr("oc.kpi.pending")}
           onPress={() => router.navigate("/owner/rent")}
         />
+        <Row
+          testID="money-upi"
+          icon="rupee"
+          label={tr("uo.title")}
+          onPress={() => router.push("/owner/upi")}
+        />
         <Row icon="book" label={tr("book.app.title")} onPress={() => router.push("/owner/book")} />
+        {role === "owner" && (
+          <Row
+            testID="money-payment-settings"
+            icon="card"
+            label={tr("uo.ps.title")}
+            onPress={() => router.push("/owner/payment-settings")}
+          />
+        )}
         {role === "owner" && (
           <Row
             testID="money-claims"

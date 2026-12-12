@@ -142,6 +142,7 @@ export default async function OwnerDashboard() {
             locale={locale}
             needs={day.needs_you_now}
             propertyId={p.id}
+            operatorId={p.operator_id}
             freshness={availabilityText(locale, d)}
           />
           <TodayFigures locale={locale} day={day} />

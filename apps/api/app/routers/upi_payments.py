@@ -10,7 +10,7 @@ from uuid import UUID
 
 import psycopg
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app import pay_options as po
 from app import requests as rq
@@ -23,6 +23,7 @@ from app.pagination import Page, PageParams, decode_cursor, make_page, page_para
 router = APIRouter(tags=["pay by upi"])
 
 Purpose = Literal["booking_amount", "rent", "deposit"]
+NotReceivedCode = Literal["not_in_account", "amount_less", "note_missing"]
 Status = Literal["created", "pending", "paid", "failed", "expired", "refunded"]
 
 
@@ -40,7 +41,9 @@ class UpiPayment(BaseModel):
     upi_link: str = Field(description="upi://pay link (also the QR code's content)")
     expires_at: datetime
     tenant_says_paid_at: datetime | None
-    not_received_reason: str | None
+    not_received_reason: str | None = Field(description="The owner's own words, shown as typed (None with a code)")
+    not_received_reason_code: NotReceivedCode | None = Field(
+        description="A ready reason: show uo.nr.<code> in the reader's language with this payment's amount and ref")
 
 
 # --- the payer ---------------------------------------------------------------------------------------
@@ -191,25 +194,36 @@ def mark_upi_received(body: PaymentIdIn, user: CurrentUser = Depends(require("pa
 
 
 class NotReceivedIn(BaseModel):
+    """A ready reason (reason_code) or the owner's own words (reason, 5 to 300 characters): exactly one."""
     payment_id: UUID
-    reason: str = Field(min_length=5, max_length=300, description="Told to the tenant")
+    reason_code: NotReceivedCode | None = Field(None, description="Told to the tenant in their own language")
+    reason: str | None = Field(None, min_length=5, max_length=300, description="Told to the tenant as typed")
 
     @field_validator("reason")
     @classmethod
-    def _trimmed(cls, v: str) -> str:
+    def _trimmed(cls, v: str | None) -> str | None:
+        if v is None:
+            return v
         v = v.strip()
         if len(v) < 5:
             raise ValueError("at least 5 characters")
         return v
+
+    @model_validator(mode="after")
+    def _one_reason(self) -> "NotReceivedIn":
+        if (self.reason is None) == (self.reason_code is None):
+            raise ValueError("give reason_code or reason, not both")
+        return self
 
 
 @router.post("/upi-payments/not-received", response_model=Answered)
 def mark_upi_not_received(body: NotReceivedIn, user: CurrentUser = Depends(require("payments.receive")),
                           conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """The money isn't in your UPI or bank app. The tenant is told why. Owners and wardens only; audit-logged."""
-    order = upi.mark_not_received(conn, _operator_order(conn, user, body.payment_id), user.id, body.reason)
+    order = upi.mark_not_received(conn, _operator_order(conn, user, body.payment_id), user.id,
+                                  reason=body.reason, reason_code=body.reason_code)
     audit(conn, user.id, "upi_payment.not_received", "payment_order", str(order["id"]),
-          {"ref": order["ref"], "reason": body.reason})
+          {"ref": order["ref"], "reason": body.reason, "reason_code": body.reason_code})
     return {"id": order["id"], "ref": order["ref"], "status": "failed", "late": False}
 
 
@@ -263,6 +277,59 @@ def late_upi_payments(page: PageParams = Depends(page_params),
     for r in rows:
         r["payer_first_name"] = r["payer_first_name"] or "-"
     return make_page(rows, page.limit, scope="upi_late", key=lambda r: [r["paid_at"].isoformat(), str(r["id"])])
+
+
+class ReceivedPayment(BaseModel):
+    id: UUID
+    ref: str
+    purpose: Purpose
+    status: Literal["paid", "refunded"]
+    amount_paise: int
+    property_name: str
+    payer_first_name: str
+    paid_at: datetime
+    refund_ref: str | None = Field(description="RF- when refunded")
+    refund_blocked: Literal["booking_still_confirmed", "deposit_settled"] | None = Field(
+        description="Why Record a refund isn't possible now (cancel the booking first; a deposit settled at "
+                    "move-out); null when it is (owners only record refunds)")
+
+
+class ReceivedPaymentsPage(Page[ReceivedPayment]):
+    pass
+
+
+_RECEIVED = """SELECT o.id, o.ref, o.purpose::text AS purpose, o.status::text AS status, o.amount_paise, o.paid_at,
+                      p.name AS property_name, split_part(coalesce(u.name, ''), ' ', 1) AS payer_first_name,
+                      (SELECT f.ref FROM refunds f WHERE f.payment_order_id = o.id ORDER BY f.created_at DESC LIMIT 1)
+                          AS refund_ref,
+                      CASE WHEN o.status <> 'paid' THEN NULL
+                           WHEN o.purpose = 'booking_amount' AND b.paid_reference = o.ref
+                                AND b.status IN ('confirmed', 'moved_in') THEN 'booking_still_confirmed'
+                           WHEN o.purpose = 'deposit' AND (s.move_out_date IS NOT NULL OR EXISTS (
+                                SELECT 1 FROM ledger_entries le WHERE le.stay_id = s.id
+                                  AND le.entry_type IN ('deposit_refund', 'deposit_deduction')))
+                                THEN 'deposit_settled' END AS refund_blocked
+               FROM payment_orders o JOIN properties p ON p.id = o.property_id
+               LEFT JOIN users u ON u.id = o.payer_user_id LEFT JOIN bookings b ON b.id = o.booking_id
+               LEFT JOIN stays s ON s.id = o.stay_id
+               WHERE o.operator_id = %(op)s AND o.payment_method = 'upi_direct' AND o.status IN ('paid', 'refunded')
+                 AND o.paid_at > now() - interval '90 days'
+                 AND (%(a)s::timestamptz IS NULL OR (o.paid_at, o.id) < (%(a)s, %(i)s::uuid))
+               ORDER BY o.paid_at DESC, o.id DESC LIMIT %(n)s"""
+
+
+@router.get("/upi-payments/received-list", response_model=ReceivedPaymentsPage)
+def received_upi_payments(page: PageParams = Depends(page_params),
+                          user: CurrentUser = Depends(require("payments.receive")),
+                          conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Pay by UPI payments you confirmed in the last 90 days (newest first), with any refund. Record a refund from
+    here (owners only). Owners and wardens; operator-wide."""
+    after = decode_cursor(page.cursor, scope="upi_received")
+    rows = conn.execute(_RECEIVED, {"op": active_operator(user), "a": after[0] if after else None,
+                                    "i": after[1] if after else None, "n": page.limit + 1}).fetchall()
+    for r in rows:
+        r["payer_first_name"] = r["payer_first_name"] or "-"
+    return make_page(rows, page.limit, scope="upi_received", key=lambda r: [r["paid_at"].isoformat(), str(r["id"])])
 
 
 class LateConfirmed(BaseModel):
@@ -375,6 +442,15 @@ class TrackRecord(BaseModel):
 class BookingUpiIn(BaseModel):
     allowed: bool = Field(description="True: allow booking amounts by UPI now; false: back to the track-record rule")
     reason: str = Field(min_length=5, max_length=300)
+
+
+@router.get("/admin/operators/{operator_id}/booking-upi", response_model=TrackRecord)
+def get_booking_upi(operator_id: UUID, user: CurrentUser = Depends(require("payouts.configure")),
+                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Whether booking amounts may go by UPI to this operator now: their track record and any early allowance."""
+    if not conn.execute("SELECT 1 FROM operators WHERE id = %s", (operator_id,)).fetchone():
+        raise ApiError(404, "not_found")
+    return po.booking_upi_track_record(conn, operator_id)
 
 
 @router.put("/admin/operators/{operator_id}/booking-upi", response_model=TrackRecord)
