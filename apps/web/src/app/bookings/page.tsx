@@ -29,12 +29,13 @@ import { payBookingAction } from "@/app/payment/actions";
 import { PayButton } from "@/components/PayButton";
 import { PublicShell } from "@/components/PublicShell";
 import { ReportProblem } from "@/components/ReportProblem";
-import { UpiStateCard, upiStateOf } from "@/components/UpiState";
+import { UpiStateCard, upiStateOf, type UpiState } from "@/components/UpiState";
 import { AcceptTimeButton, CancelRequestButton, Countdown } from "@/components/RequestActions";
 import { SetPasswordInline } from "@/components/auth/SetPasswordInline";
 import { roomTypeText } from "@/components/room-text";
 import { getLocale } from "@/lib/locale";
 import { getCity } from "@/lib/site";
+import { cancelReasonText } from "@/lib/cancel";
 import { reasonText } from "@/lib/upi";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -47,6 +48,8 @@ type Item = ({ kind: "visit" } & TenantVisit) | ({ kind: "booking" } & TenantBoo
 const when = (locale: Locale, iso: string) =>
   `${formatDate(locale, new Date(iso))}, ${formatTime(new Date(iso))}`;
 const OPEN = ["requested", "confirmed", "new_time_proposed", "accepted"];
+/** UPI order states whose card has its own Pay / Pay again / Start again: the booking's top button stays hidden. */
+const CARD_PAYS: UpiState[] = ["pay", "not_received", "expired"];
 
 function statusLabel(locale: Locale, item: Item): string {
   const key =
@@ -96,10 +99,10 @@ function Outcome({ locale, item }: { locale: Locale; item: Item }) {
         {t(locale, "request.declined", { reason: item.decline_reason })}
       </p>
     );
-  if (item.status === "cancelled" && item.cancel_reason)
+  if (item.status === "cancelled" && (item.cancel_reason_code || item.cancel_reason))
     return (
       <p className="text-ink-muted">
-        {t(locale, "request.cancelled", { reason: item.cancel_reason })}
+        {t(locale, "request.cancelled", { reason: cancelReasonText(locale, item) })}
       </p>
     );
   if (item.status === "expired")
@@ -318,7 +321,7 @@ function Detail({
           {order && upiStateOf(order) === "waiting" ? null : payOpts?.upi.offered ? (
             // Said paid by UPI: no second way to pay while the owner checks (whatever the options say now).
             <>
-              {order && upiStateOf(order) === "pay" ? null : ( // the order's card below has its Pay button
+              {order && CARD_PAYS.includes(upiStateOf(order)) ? null : ( // the order's card below has its Pay button
                 <Link
                   href={`/payment/choose?booking=${item.ref}`}
                   data-testid="pay-booking"
@@ -406,6 +409,21 @@ function Detail({
               item.kind === "booking" && item.status !== "requested"
                 ? "request.cancelBooking"
                 : "request.cancel"
+            }
+            money={
+              item.kind === "booking" && item.if_cancelled
+                ? {
+                    outcome: item.if_cancelled,
+                    amountPaise: item.booking_amount_paise,
+                    property: item.listing.name,
+                    bed: item.bed
+                      ? t(locale, "owner.bedOption", {
+                          room: item.bed.room_label,
+                          bed: item.bed.bed_label,
+                        })
+                      : null,
+                  }
+                : undefined
             }
           />
         </div>

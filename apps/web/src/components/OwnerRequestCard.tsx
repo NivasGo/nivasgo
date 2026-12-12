@@ -18,6 +18,7 @@ import { loadSlots, ownerAction } from "@/app/owner/requests/actions";
 import { Countdown } from "@/components/RequestActions";
 import { AcceptButton, bedName } from "@/components/owner/AcceptSheet";
 import { roomTypeText } from "@/components/room-text";
+import { cancelReasonText } from "@/lib/cancel";
 
 const when = (locale: Locale, iso: string) =>
   `${formatDate(locale, new Date(iso))}, ${formatTime(new Date(iso))}`;
@@ -187,8 +188,10 @@ export function OwnerRequestCard({
           tr("owner.phoneAfter")
         )}
       </p>
-      {(item.decline_reason || item.cancel_reason) && (
-        <p className="text-small text-ink-muted">{item.decline_reason ?? item.cancel_reason}</p>
+      {(item.decline_reason || item.cancel_reason || item.cancel_reason_code) && (
+        <p className="text-small text-ink-muted">
+          {item.decline_reason ?? cancelReasonText(locale, item)}
+        </p>
       )}
 
       {waiting && (

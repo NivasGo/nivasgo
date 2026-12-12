@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3260 to review
+## UI strings (packages/i18n/src/te.ts): 3276 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -955,6 +955,19 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `cancel.found_other` | Found another place | వేరే చోటు దొరికింది | |
 | `cancel.plans_changed` | Plans changed | ప్లాన్లు మారాయి | |
 | `cancel.too_far` | Too far from office or college | ఆఫీసు లేదా కళాశాలకు చాలా దూరం | |
+| `cancel.other` | Something else | ఇంకేదో కారణం | |
+| `cancel.otherLabel` | Your reason | మీ కారణం | |
+| `cancel.continue` | Continue | కొనసాగించండి | |
+| `cancel.back` | Back | వెనక్కి | |
+| `cancel.keepBooking` | Keep booking | బుకింగ్ ఉంచండి | |
+| `cancel.confirmTitle` | Cancel this booking? | ఈ బుకింగ్ రద్దు చేయాలా? | |
+| `cancel.paid` | You paid a booking amount of {amount} for {property}. | {property} కోసం మీరు {amount} బుకింగ్ మొత్తం చెల్లించారు. | |
+| `cancel.money.refund_online` | We refund {amount} to the account you paid from. Banks usually take {refundDays} to show it. | {amount} మీరు చెల్లించిన ఖాతాకు వాపసు చేస్తాం. అది కనిపించడానికి బ్యాంకులు సాధారణంగా {refundDays} తీసుకుంటాయి. | |
+| `cancel.money.owner_refunds_upi` | You paid the owner by UPI, so the owner sends {amount} back to you by UPI. We tell you when they record the refund. | మీరు యజమానికి UPI ద్వారా చెల్లించారు, కాబట్టి యజమాని {amount} UPI ద్వారా మీకు తిరిగి పంపుతారు. వారు వాపసు నమోదు చేసినప్పుడు మీకు తెలియజేస్తాం. | |
+| `cancel.money.owner_refunds_direct` | You paid the owner directly, so ask the owner to return {amount}. NivasGo never holds this amount. | మీరు యజమానికి నేరుగా చెల్లించారు, కాబట్టి {amount} తిరిగి ఇవ్వమని యజమానిని అడగండి. ఈ డబ్బు NivasGo దగ్గర ఎప్పుడూ ఉండదు. | |
+| `cancel.money.not_refunded` | The booking amount of {amount} is not refunded when you cancel. | మీరు రద్దు చేస్తే {amount} బుకింగ్ మొత్తం వాపసు రాదు. | |
+| `cancel.bedReleased` | The bed held for you ({bed}) goes back to Available for others. | మీ కోసం ఉంచిన బెడ్ ({bed}) మళ్లీ ఇతరులకు ఖాళీగా చూపిస్తుంది. | |
+| `cancel.reasonLine` | Your reason: {reason} | మీ కారణం: {reason} | |
 | `contact.title` | Contact us | మమ్మల్ని సంప్రదించండి | |
 | `contact.directions` | Directions | దారి | |
 | `contact.call` | Call | కాల్ చేయండి | |
@@ -3234,6 +3247,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `upay.state.notReceived` | Not received | రాలేదు | |
 | `upay.state.expired` | Time ran out | సమయం ముగిసింది | |
 | `upay.state.late` | Arrived late | ఆలస్యంగా వచ్చింది | |
+| `upay.state.refundDue` | Refund due | వాపసు రావాలి | |
+| `upay.lateCancelled.title` | Booking cancelled: {amount} comes back to you | బుకింగ్ రద్దయింది: {amount} మీకు తిరిగి వస్తుంది | |
+| `upay.lateCancelled.body` | {name} sends {amount} back to you by UPI. You get a message when they record the refund. | {name} {amount} UPI ద్వారా మీకు తిరిగి పంపుతారు. వారు వాపసు నమోదు చేసినప్పుడు మీకు సందేశం వస్తుంది. | |
 | `upay.state.refunded` | Refunded | వాపసు చేశారు | |
 | `upay.state.confirmed` | Received | అందింది | |
 | `upay.wait.title` | Waiting for {name} to confirm | {name} నిర్ధారించే వరకు వేచి ఉంది | |

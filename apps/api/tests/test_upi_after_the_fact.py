@@ -25,6 +25,8 @@ def late(client, db, world, pg, accepted):  # noqa: F811
     run_expiry(datetime.now(UTC) + timedelta(days=3))
     r = client.post("/v1/upi-payments/received", headers=world["owner"]["h"], json={"payment_id": o["id"]})
     assert r.json()["late"] is True
+    mine = client.get("/v1/me/upi-payments", headers=pg["tenant"]["h"]).json()["items"][0]
+    assert mine["late_because"] == "hold_ended"  # not cancelled: the owner may accept again
     return o | {"booking": accepted}
 
 

@@ -6298,6 +6298,12 @@ export type OwnerRequest = {
      */
     cancel_reason: string | null;
     /**
+     * Cancel Reason Code
+     *
+     * The ready reason the tenant picked; show i18n cancel.<code> in your language
+     */
+    cancel_reason_code?: 'found_other' | 'plans_changed' | 'too_far' | null;
+    /**
      * Created At
      */
     created_at: string;
@@ -11695,8 +11701,16 @@ export type TenantBooking = {
     decline_reason: string | null;
     /**
      * Cancel Reason
+     *
+     * Why it was cancelled, in the canceller's words (else see the code)
      */
     cancel_reason: string | null;
+    /**
+     * Cancel Reason Code
+     *
+     * The ready reason the tenant picked; show i18n cancel.<code>
+     */
+    cancel_reason_code?: 'found_other' | 'plans_changed' | 'too_far' | null;
     /**
      * Created At
      */
@@ -11735,6 +11749,12 @@ export type TenantBooking = {
      * The latest refund's readable reference (RF-)
      */
     refund_ref?: string | null;
+    /**
+     * If Cancelled
+     *
+     * What happens to the booking amount if the tenant cancels now (shown before they confirm): refund_online | owner_refunds_upi | owner_refunds_direct | not_refunded; null when nothing was paid
+     */
+    if_cancelled?: 'refund_online' | 'owner_refunds_upi' | 'owner_refunds_direct' | 'not_refunded' | null;
 };
 
 /**
@@ -11751,6 +11771,23 @@ export type TenantBookingPage = {
      * Pass as `cursor` to get the next page; null on the last page
      */
     next_cursor: string | null;
+};
+
+/**
+ * TenantCancelIn
+ *
+ * Why the tenant cancels: a ready reason they picked (shown to each reader in their language) or their own
+ * words. Exactly one; there is no default.
+ */
+export type TenantCancelIn = {
+    /**
+     * Reason Code
+     */
+    reason_code?: 'found_other' | 'plans_changed' | 'too_far' | null;
+    /**
+     * Reason
+     */
+    reason?: string | null;
 };
 
 /**
@@ -11793,8 +11830,16 @@ export type TenantVisit = {
     decline_reason: string | null;
     /**
      * Cancel Reason
+     *
+     * Why it was cancelled, in the canceller's words (else see the code)
      */
     cancel_reason: string | null;
+    /**
+     * Cancel Reason Code
+     *
+     * The ready reason the tenant picked; show i18n cancel.<code>
+     */
+    cancel_reason_code?: 'found_other' | 'plans_changed' | 'too_far' | null;
     /**
      * Respond By
      */
@@ -12796,6 +12841,12 @@ export type UpiPayment = {
      * A booking amount the owner received after the bed hold ended: the owner accepts the booking again (bed still available) or refunds it
      */
     late: boolean;
+    /**
+     * Late Because
+     *
+     * Why a late payment holds no booking: the hold ended (accept again or refund), or the booking was cancelled (the owner sends it back and records the refund)
+     */
+    late_because?: 'hold_ended' | 'cancelled' | null;
     /**
      * Refund Ref
      *
@@ -17800,7 +17851,7 @@ export type RequestVisitResponses = {
 export type RequestVisitResponse = RequestVisitResponses[keyof RequestVisitResponses];
 
 export type CancelVisitData = {
-    body: Reason;
+    body: TenantCancelIn;
     path: {
         /**
          * Visit Id
@@ -18071,7 +18122,7 @@ export type RequestBookingResponses = {
 export type RequestBookingResponse = RequestBookingResponses[keyof RequestBookingResponses];
 
 export type CancelBookingData = {
-    body: Reason;
+    body: TenantCancelIn;
     path: {
         /**
          * Booking Id

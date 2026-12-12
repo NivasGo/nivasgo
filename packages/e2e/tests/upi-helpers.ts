@@ -62,7 +62,13 @@ type MapRoom = {
   beds: { status: string }[];
 };
 
-export type UpiPayment = { id: string; ref: string; status: string; late: boolean };
+export type UpiPayment = {
+  id: string;
+  ref: string;
+  status: string;
+  late: boolean;
+  amount_paise: number;
+};
 
 export type Setup = {
   phone: string;

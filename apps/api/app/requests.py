@@ -10,6 +10,7 @@ the expiry job.
 """
 import logging
 import secrets
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from uuid import UUID
@@ -169,14 +170,20 @@ def fmt_paise(p: int) -> str:
     return f"₹{s}"
 
 
-def _send(conn, user_id: UUID, event_key: str, variables: dict, *, dedupe: str,
+Variables = dict | Callable[[str], dict]
+
+
+def _send(conn, user_id: UUID, event_key: str, variables: Variables, *, dedupe: str,
           not_before: datetime | None = None) -> None:
     """One message to one person, in their language, SMS -> WhatsApp -> email (only a verified one: an
-    address someone typed but never confirmed may not be theirs). `not_before` holds it back (Undo window)."""
+    address someone typed but never confirmed may not be theirs). `not_before` holds it back (Undo window).
+    `variables` may be a function of the reader's language (a ready reason written in their language)."""
     u = conn.execute("""SELECT id, phone, CASE WHEN email_verified_at IS NOT NULL THEN email END AS email, language
                         FROM users WHERE id = %s AND active""", (user_id,)).fetchone()
     if not u:
         return
+    if callable(variables):
+        variables = variables(u["language"])
     channels = ["sms_dlt", "whatsapp"] + (["email_ses"] if u["email"] else [])
     notify(conn, event_key=event_key, channels=channels, language=u["language"], variables=variables,
            to_phone=u["phone"], to_email=u["email"], user_id=u["id"], dedupe_key=dedupe, not_before=not_before)
@@ -262,7 +269,7 @@ def _send_owner_request(conn, user_id: UUID, event_key: str, variables: dict, *,
         notify(conn, channels=["push_expo"], dedupe_key=f"{dedupe}:push", **push)
 
 
-def tell_owners(conn, property_id: UUID, event_key: str, variables: dict, *, dedupe: str,
+def tell_owners(conn, property_id: UUID, event_key: str, variables: Variables, *, dedupe: str,
                 request: tuple[str, UUID] | None = None) -> None:
     for uid in _operator_people(conn, property_id):
         if event_key in OWNER_ALERT_EVENTS and request:
@@ -384,11 +391,28 @@ def reschedule_visit(conn, tenant, visit: dict, slot_at: datetime) -> dict:
     return v
 
 
-def cancel_visit(conn, tenant, visit: dict, reason: str) -> dict:
+# Ready reasons a tenant picks when cancelling (stored as a code; i18n cancel.<code> holds the same texts).
+CANCEL_REASONS = {
+    "found_other": ("Found another place", "వేరే చోటు దొరికింది"),
+    "plans_changed": ("Plans changed", "ప్లాన్లు మారాయి"),
+    "too_far": ("Too far from office or college", "ఆఫీసు లేదా కళాశాలకు చాలా దూరం"),
+}
+
+
+def cancel_reason_text(row: dict, language: str) -> str | None:
+    """Why it was cancelled, in this reader's language: the ready reason for its code, else as typed."""
+    code = row.get("cancel_reason_code")
+    if not code:
+        return row["cancel_reason"]
+    en, te = CANCEL_REASONS[code]
+    return te if language == "te" else en
+
+
+def cancel_visit(conn, tenant, visit: dict, reason: str | None, reason_code: str | None = None) -> dict:
     _require_status(visit, *OPEN_VISIT)
     set_actor(conn, tenant.id)
-    v = conn.execute("UPDATE visits SET status = 'cancelled', cancel_reason = %s WHERE id = %s RETURNING *",
-                     (reason, visit["id"])).fetchone()
+    v = conn.execute("""UPDATE visits SET status = 'cancelled', cancel_reason = %s, cancel_reason_code = %s
+                        WHERE id = %s RETURNING *""", (reason, reason_code, visit["id"])).fetchone()
     p = conn.execute("SELECT name FROM properties WHERE id = %s", (v["property_id"],)).fetchone()
     tell_owners(conn, v["property_id"], "visit.cancelled",
                 {"property": p["name"], "name": first_name(tenant.name), "when": fmt_when(v["slot_at"])},
@@ -625,20 +649,25 @@ def _tell_confirmed(conn, b: dict) -> None:
           dedupe=f"booking:{b['id']}:confirmed")
 
 
-def cancel_booking(conn, actor_id: UUID | None, booking: dict, reason: str, by: str) -> dict:
+def cancel_booking(conn, actor_id: UUID | None, booking: dict, reason: str | None, by: str,
+                   reason_code: str | None = None) -> dict:
+    """Cancel an open booking with a reason: words, or (a tenant's) ready reason code. Each reader gets the reason in
+    their own language when it is a code."""
     _require_status(booking, *OPEN_BOOKING)
     set_actor(conn, actor_id)
     _release_hold(conn, booking["id"], "cancelled")
-    b = conn.execute("""UPDATE bookings SET status = 'cancelled', cancel_reason = %s, cancelled_by = %s
-                        WHERE id = %s RETURNING *""", (reason, by, booking["id"])).fetchone()
+    b = conn.execute("""UPDATE bookings SET status = 'cancelled', cancel_reason = %s, cancel_reason_code = %s,
+                               cancelled_by = %s
+                        WHERE id = %s RETURNING *""", (reason, reason_code, by, booking["id"])).fetchone()
     p = conn.execute("SELECT name FROM properties WHERE id = %s", (b["property_id"],)).fetchone()
-    variables = {"property": p["name"], "reason": reason}
+
+    def variables(link: str) -> Callable[[str], dict]:
+        return lambda language: {"property": p["name"], "reason": cancel_reason_text(b, language), "link": link}
     if by == "tenant":
-        tell_owners(conn, b["property_id"], "booking.cancelled",
-                    variables | {"link": settings.web_base_url + OWNER_REQUESTS_LINK},
+        tell_owners(conn, b["property_id"], "booking.cancelled", variables(settings.web_base_url + OWNER_REQUESTS_LINK),
                     dedupe=f"booking:{b['id']}:cancelled")
     else:
-        _send(conn, b["tenant_user_id"], "booking.cancelled", variables | {"link": request_link(b["ref"])},
+        _send(conn, b["tenant_user_id"], "booking.cancelled", variables(request_link(b["ref"])),
               dedupe=f"booking:{b['id']}:cancelled")
     return b
 

@@ -248,7 +248,12 @@ export function UpiStateCard({
           : state === "expired"
             ? tr(booking ? "upay.expired.booking" : "upay.expired.other")
             : state === "late"
-              ? tr("upay.late.title")
+              ? tr(
+                  order.late_because === "cancelled"
+                    ? "upay.lateCancelled.title"
+                    : "upay.late.title",
+                  { amount },
+                )
               : state === "refunded"
                 ? tr("upay.refunded.title", { amount })
                 : tr("upay.upi");
@@ -263,7 +268,11 @@ export function UpiStateCard({
       <View style={[s.badge, { backgroundColor: TONE[state].bg }]}>
         <Icon name={ICON[state]} size={16} tint={TONE[state].fg} />
         <Txt size="label" weight="semibold" style={{ color: TONE[state].fg }}>
-          {tr(BADGE[state])}
+          {tr(
+            state === "late" && order.late_because === "cancelled"
+              ? "upay.state.refundDue"
+              : BADGE[state],
+          )}
         </Txt>
       </View>
       <Txt weight="semibold" size="body">
@@ -289,7 +298,14 @@ export function UpiStateCard({
           </View>
         </>
       )}
-      {state === "late" && <Txt>{tr("upay.late.body", { name })}</Txt>}
+      {state === "late" && (
+        <Txt>
+          {tr(order.late_because === "cancelled" ? "upay.lateCancelled.body" : "upay.late.body", {
+            name,
+            amount,
+          })}
+        </Txt>
+      )}
       {state === "refunded" && (
         <Txt>
           {order.refund_ref ? `${tr("ref.refund", { ref: order.refund_ref })} · ` : ""}

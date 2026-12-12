@@ -926,6 +926,8 @@ export const requestVisit = <ThrowOnError extends boolean = false>(options: Opti
 
 /**
  * Cancel Visit
+ *
+ * Cancel the visit, with the reason the tenant chose (a ready reason or their own words).
  */
 export const cancelVisit = <ThrowOnError extends boolean = false>(options: Options<CancelVisitData, ThrowOnError>): RequestResult<CancelVisitResponses, CancelVisitErrors, ThrowOnError> => (options.client ?? client).post<CancelVisitResponses, CancelVisitErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -992,6 +994,8 @@ export const requestBooking = <ThrowOnError extends boolean = false>(options: Op
 
 /**
  * Cancel Booking
+ *
+ * Cancel the booking, with the reason the tenant chose. A paid booking's amount goes as if_cancelled said.
  */
 export const cancelBooking = <ThrowOnError extends boolean = false>(options: Options<CancelBookingData, ThrowOnError>): RequestResult<CancelBookingResponses, CancelBookingErrors, ThrowOnError> => (options.client ?? client).post<CancelBookingResponses, CancelBookingErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

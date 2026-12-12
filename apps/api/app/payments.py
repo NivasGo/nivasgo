@@ -386,6 +386,28 @@ def on_booking_closed(conn: psycopg.Connection, booking_id: UUID, by: Literal["o
     start_refund(conn, order, reason, actor_id)
 
 
+TenantCancelMoney = Literal["refund_online", "owner_refunds_upi", "owner_refunds_direct", "not_refunded"]
+
+
+def if_tenant_cancels(conn: psycopg.Connection, booking: dict) -> TenantCancelMoney | None:
+    """What happens to money paid for this open booking if its tenant cancels now (the same rules as
+    on_booking_closed): refund_online (gateway, refunded automatically), owner_refunds_upi (paid, or said paid, by
+    UPI to the owner: the owner sends it back and records the refund), owner_refunds_direct (the owner marked it
+    received: settle with the owner), not_refunded (BOOKING_REFUND_ON_TENANT_CANCEL=none). None: nothing paid."""
+    if str(booking["status"]) not in ("requested", "accepted", "confirmed"):
+        return None
+    kept = settings.booking_refund_on_tenant_cancel == "none"
+    order = confirming_order(conn, booking)
+    if order:
+        return "not_refunded" if kept else "refund_online" if order["payment_method"] == "gateway" \
+            else "owner_refunds_upi"
+    if booking.get("paid_reference"):
+        return "not_refunded" if kept else "owner_refunds_direct"
+    said_paid = conn.execute("SELECT 1 FROM payment_orders WHERE booking_id = %s AND payment_method = 'upi_direct' "
+                             "AND status = 'pending'", (booking["id"],)).fetchone()
+    return "owner_refunds_upi" if said_paid else None  # if it reaches the owner, it is late: they send it back
+
+
 # --- booking amount at move-in -------------------------------------------------------------------
 
 def credit_booking_amount(conn: psycopg.Connection, booking: dict, stay_id: UUID, actor_id: UUID) -> None:

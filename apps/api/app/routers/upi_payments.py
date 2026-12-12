@@ -47,6 +47,9 @@ class UpiPayment(BaseModel):
         description="A ready reason: show uo.nr.<code> in the reader's language with this payment's amount and ref")
     late: bool = Field(description="A booking amount the owner received after the bed hold ended: the owner accepts "
                                    "the booking again (bed still available) or refunds it")
+    late_because: Literal["hold_ended", "cancelled"] | None = Field(
+        default=None, description="Why a late payment holds no booking: the hold ended (accept again or refund), or "
+                                  "the booking was cancelled (the owner sends it back and records the refund)")
     refund_ref: str | None = Field(description="RF- reference when refunded")
     refund_reason: str | None = Field(description="Why it was refunded (the owner's words)")
     tenant_upi_ref: str | None = Field(description="The UPI reference you gave with I've paid")

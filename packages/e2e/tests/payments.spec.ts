@@ -108,6 +108,70 @@ test("booking amount: the tenant pays online and the booking is confirmed by the
   await shot(tenant, "booking-refunded-phone");
 });
 
+test("the tenant cancels a paid booking: a reason they pick, then the amount and the refund before it goes", async ({
+  browser,
+}) => {
+  const name = `Kavya${Date.now() % 100000} E2E`;
+  const tenant = await personPage(browser, randomPhone(), { width: 390, height: 844 }, name);
+  await tenant.goto(`${WEB_URL}/search?city=hyderabad&q=sri%20sai%20ladies`);
+  await tenant.locator("main article h2 a", { hasText: PG }).first().click();
+  await tenant
+    .getByRole("link", { name: en("requestToBook") })
+    .first()
+    .click();
+  await tenant.getByLabel(en("book.consent")).check();
+  await tenant
+    .locator("form")
+    .getByRole("button", { name: en("requestToBook") })
+    .click();
+  await expect(tenant).toHaveURL(/\/bookings\?sent=1/);
+  const owner = await personPage(browser, SEED_OWNER_PHONE);
+  await openOwnerPage(owner, "/owner/requests", PG);
+  const card = owner.locator("article", {
+    hasText: `${name.split(" ")[0]} · ${en("request.kind.booking")}`,
+  });
+  await acceptRequestToBook(card);
+  await expect(card.getByText(en("booking.accepted"))).toBeVisible();
+
+  await tenant.reload({ waitUntil: "networkidle" });
+  await tenant.getByTestId("pay-booking").click();
+  await tenant.getByRole("button", { name: en("upay.online") }).click();
+  await tenant.getByRole("button", { name: en("sim.pay") }).click();
+  await expect(tenant.getByRole("status")).toContainText(en("payment.paidBooking"));
+  await tenant.goto(`${WEB_URL}/bookings`, { waitUntil: "networkidle" });
+  const detail = tenant.getByRole("region", { name: PG }).first();
+  const paid = await detail.getByText(/Booking amount ₹[\d,]+ paid online\./).textContent();
+  const amount = paid!.match(/₹[\d,]+/)![0];
+
+  await detail.getByRole("button", { name: en("request.cancelBooking") }).click();
+  const dialog = tenant.getByTestId("cancel-dialog");
+  // No reason is picked for the tenant: Continue waits for one; own words need a few letters.
+  await expect(dialog.getByRole("radio", { checked: true })).toHaveCount(0);
+  const go = dialog.getByRole("button", { name: en("cancel.continue") });
+  await expect(go).toBeDisabled();
+  await dialog.getByLabel(en("cancel.other")).check();
+  await dialog.getByLabel(en("cancel.otherLabel")).fill("ok");
+  await expect(go).toBeDisabled();
+  await dialog.getByLabel(en("cancel.too_far")).check();
+  await go.click();
+  // The confirm step: the amount, where it goes, the bed released, the reason.
+  const confirm = dialog.getByTestId("cancel-confirm");
+  await expect(confirm).toContainText(en("cancel.paid", { amount, property: PG }));
+  await expect(dialog.getByTestId("cancel-money")).toHaveText(
+    en("cancel.money.refund_online", { amount }),
+  );
+  await expect(confirm).toContainText(en("cancel.reasonLine", { reason: en("cancel.too_far") }));
+  await shot(tenant, "cancel-paid-confirm-phone");
+  // Back keeps the choice; Keep booking leaves everything as it was.
+  await dialog.getByRole("button", { name: en("cancel.back") }).click();
+  await expect(dialog.getByLabel(en("cancel.too_far"))).toBeChecked();
+  await go.click();
+  await dialog.getByRole("button", { name: en("request.cancelBooking") }).click();
+  await expect(detail.getByText(`Cancelled · ${en("cancel.too_far")}`)).toBeVisible();
+  await expect(detail.getByText(/₹[\d,]+ refunded to the account you paid from\./)).toBeVisible();
+  await expectNoRawIds(tenant, "cancelled paid booking");
+});
+
 test("a failed payment takes nothing and can be tried again", async ({ browser }) => {
   const name = `Nisha${Date.now() % 100000} E2E`;
   const tenant = await personPage(browser, randomPhone(), undefined, name);
@@ -141,14 +205,14 @@ test("a failed payment takes nothing and can be tried again", async ({ browser }
   await expect(tenant.getByTestId("pay-booking")).toBeVisible();
 
   // Clean up: the tenant cancels (an accepted booking says "Cancel booking"), which releases the held bed.
+  // Nothing was paid, so the reason is the only step.
   await tenant
     .getByRole("button", { name: en("request.cancelBooking") })
     .first()
     .click();
-  await tenant
-    .getByRole("dialog")
-    .getByRole("button", { name: en("request.cancelBooking") })
-    .click();
+  const dialog = tenant.getByRole("dialog");
+  await dialog.getByLabel(en("cancel.found_other")).check();
+  await dialog.getByRole("button", { name: en("request.cancelBooking") }).click();
   await expect(tenant.getByTestId("pay-booking")).toHaveCount(0);
 });
 
