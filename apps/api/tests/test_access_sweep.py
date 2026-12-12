@@ -108,7 +108,8 @@ SELF_SERVICE = {
     # Pay by UPI (ADR 0034): the payer's own orders only (payer_user_id = caller, else 404); rent only for the
     # caller's own current stay (resident phone = caller's); test_upi_payments.py.
     **{name: "only the caller's own Pay by UPI orders / own current stay (payer_user_id or resident phone = caller)"
-       for name in ("pay_rent_by_upi", "pay_deposit_by_upi", "say_upi_paid", "my_upi_payees", "my_upi_payments")},
+       for name in ("pay_rent_by_upi", "pay_deposit_by_upi", "pay_options", "say_upi_paid", "my_upi_payees",
+                    "my_upi_payments")},
     # Uploads check a permission per purpose (PurposeRule.permission / read_permission in app/uploads.py) and
     # the uploader / operator of the file; tests/test_uploads.py covers each purpose, other operators included.
     "create_upload": "permission per purpose, checked in app/uploads.py",

@@ -4942,24 +4942,6 @@ export type MealDayIn = {
 };
 
 /**
- * MethodOut
- */
-export type MethodOut = {
-    /**
-     * Offered
-     *
-     * Tenants see this way to pay for this payment type
-     */
-    offered: boolean;
-    /**
-     * Reason
-     *
-     * Why it isn't offered; null when it is
-     */
-    reason: 'off_by_owner' | 'upi_not_set_up' | 'upi_waiting_check' | 'upi_new_owner' | 'online_paused' | 'online_not_configured' | 'online_account_pending' | 'online_no_account' | null;
-};
-
-/**
  * MfaState
  */
 export type MfaState = {
@@ -6667,6 +6649,12 @@ export type PayLink = {
      */
     online_available: boolean;
     /**
+     * Upi Offered
+     *
+     * Pay by UPI is offered: the resident logs in to see the owner's UPI ID (never shown on this page)
+     */
+    upi_offered: boolean;
+    /**
      * Order Status
      */
     order_status: 'created' | 'pending' | 'paid' | 'failed' | 'expired' | 'refunded' | null;
@@ -6720,6 +6708,21 @@ export type PayLinkOut = {
      * Sent
      */
     sent: boolean;
+};
+
+/**
+ * PayOptions
+ *
+ * Which ways to pay this payment offers now, and why one is left out (ADR 0034 §2). No UPI ID here: it comes
+ * with the Pay by UPI order.
+ */
+export type PayOptions = {
+    /**
+     * Purpose
+     */
+    purpose: 'booking_amount' | 'rent' | 'deposit';
+    upi: AppRoutersUpiPaymentsMethodOut;
+    online: AppRoutersUpiPaymentsMethodOut;
 };
 
 /**
@@ -12389,8 +12392,8 @@ export type TypeOut = {
      * False while the default applies (the screen asks for deposits)
      */
     chosen: boolean;
-    upi: MethodOut;
-    online: MethodOut;
+    upi: AppRoutersPaymentSettingsMethodOut;
+    online: AppRoutersPaymentSettingsMethodOut;
     /**
      * Upi Fallback
      *
@@ -13306,6 +13309,24 @@ export type AppRoutersLedgerReverseIn = {
 };
 
 /**
+ * MethodOut
+ */
+export type AppRoutersPaymentSettingsMethodOut = {
+    /**
+     * Offered
+     *
+     * Tenants see this way to pay for this payment type
+     */
+    offered: boolean;
+    /**
+     * Reason
+     *
+     * Why it isn't offered; null when it is
+     */
+    reason: 'off_by_owner' | 'upi_not_set_up' | 'upi_waiting_check' | 'upi_new_owner' | 'online_paused' | 'online_not_configured' | 'online_account_pending' | 'online_no_account' | null;
+};
+
+/**
  * WebhookAck
  */
 export type AppRoutersPaymentsWebhookAck = {
@@ -13403,6 +13424,22 @@ export type AppRoutersSupportWaitlistIn = {
      * Turnstile Token
      */
     turnstile_token?: string | null;
+};
+
+/**
+ * MethodOut
+ */
+export type AppRoutersUpiPaymentsMethodOut = {
+    /**
+     * Offered
+     */
+    offered: boolean;
+    /**
+     * Reason
+     *
+     * Why it isn't offered; null when offered
+     */
+    reason: 'off_by_owner' | 'upi_not_set_up' | 'upi_waiting_check' | 'upi_new_owner' | 'online_paused' | 'online_not_configured' | 'online_account_pending' | 'online_no_account' | null;
 };
 
 /**
@@ -31313,6 +31350,68 @@ export type MyUpiPayeesResponses = {
 };
 
 export type MyUpiPayeesResponse = MyUpiPayeesResponses[keyof MyUpiPayeesResponses];
+
+export type PayOptionsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Purpose
+         */
+        purpose: 'booking_amount' | 'rent' | 'deposit';
+        /**
+         * Booking Id
+         */
+        booking_id?: string | null;
+        /**
+         * Stay Ref
+         */
+        stay_ref?: string | null;
+    };
+    url: '/v1/me/pay-options';
+};
+
+export type PayOptionsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type PayOptionsError = PayOptionsErrors[keyof PayOptionsErrors];
+
+export type PayOptionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PayOptions;
+};
+
+export type PayOptionsResponse = PayOptionsResponses[keyof PayOptionsResponses];
 
 export type PayBookingAmountByUpiData = {
     body?: never;

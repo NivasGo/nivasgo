@@ -49,6 +49,60 @@ class UpiPayment(BaseModel):
 
 # --- the payer ---------------------------------------------------------------------------------------
 
+MethodReason = Literal["off_by_owner", "upi_not_set_up", "upi_waiting_check", "upi_new_owner", "online_paused",
+                       "online_not_configured", "online_account_pending", "online_no_account"]
+
+
+class MethodOut(BaseModel):
+    offered: bool
+    reason: MethodReason | None = Field(description="Why it isn't offered; null when offered")
+
+
+class PayOptions(BaseModel):
+    """Which ways to pay this payment offers now, and why one is left out (ADR 0034 §2). No UPI ID here: it comes
+    with the Pay by UPI order."""
+    purpose: Purpose
+    upi: MethodOut
+    online: MethodOut
+
+
+def _my_stay(conn: psycopg.Connection, user: CurrentUser, stay_ref: str | None) -> dict:
+    """The caller's current stay as a resident (their account's mobile), or 404 stay_not_found."""
+    stays = conn.execute(
+        """SELECT s.id, s.ref, rm.property_id, p.operator_id
+           FROM stays s JOIN residents res ON res.id = s.resident_id JOIN beds b ON b.id = s.bed_id
+           JOIN rooms rm ON rm.id = b.room_id JOIN properties p ON p.id = rm.property_id
+           WHERE res.phone = %s AND res.anonymized_at IS NULL AND s.move_out_date IS NULL
+             AND (%s::text IS NULL OR s.ref = %s)""", (user.phone, stay_ref, stay_ref)).fetchall()
+    if not stays:
+        raise ApiError(404, "stay_not_found")
+    if len(stays) > 1:
+        raise ApiError(422, "validation_failed", "stay_ref: you live at more than one property; say which")
+    return stays[0]
+
+
+@router.get("/me/pay-options", response_model=PayOptions)
+def pay_options(purpose: Purpose, booking_id: UUID | None = None, stay_ref: str | None = None,
+                user: CurrentUser = Depends(require_authenticated),
+                conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Ways to pay your booking amount (booking_id; your own accepted booking) or your rent or deposit (your current
+    stay; stay_ref only when you live at more than one property)."""
+    if purpose == "booking_amount":
+        if booking_id is None:
+            raise ApiError(422, "validation_failed", "booking_id: required for a booking amount")
+        b = rq.booking_for_tenant(conn, user.id, booking_id)
+        if b["status"] != "accepted":
+            raise ApiError(409, "booking_not_payable")
+        operator_id = conn.execute("SELECT operator_id FROM properties WHERE id = %s",
+                                   (b["property_id"],)).fetchone()["operator_id"]
+        property_id = b["property_id"]
+    else:
+        s = _my_stay(conn, user, stay_ref)
+        operator_id, property_id = s["operator_id"], s["property_id"]
+    o = po.options(conn, operator_id, property_id, purpose)
+    return {"purpose": purpose, "upi": {"offered": o.upi.offered, "reason": o.upi.reason},
+            "online": {"offered": o.online.offered, "reason": o.online.reason}}
+
 @router.post("/bookings/{booking_id}/pay-by-upi", response_model=UpiPayment)
 def pay_booking_amount_by_upi(booking_id: UUID, user: CurrentUser = Depends(require_authenticated),
                               conn: psycopg.Connection = Depends(get_conn, scope="function")):

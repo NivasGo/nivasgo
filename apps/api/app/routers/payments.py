@@ -8,6 +8,7 @@ import psycopg
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, Field
 
+from app import pay_options as po
 from app import payments as pay
 from app import requests as rq
 from app.auth import CurrentUser, audit, load_property, load_stay, require, require_authenticated
@@ -109,6 +110,8 @@ class PayLink(BaseModel):
     status: Literal["active", "paid", "expired", "cancelled"]
     expires_at: datetime
     online_available: bool
+    upi_offered: bool = Field(description="Pay by UPI is offered: the resident logs in to see the owner's UPI ID "
+                                          "(never shown on this page)")
     order_status: OrderStatus | None
     receipt_number: str | None
 
@@ -123,6 +126,7 @@ def _link_out(conn, link: dict) -> dict:
     return {"property": link["property"], "purpose": str(link["purpose"]), "amount_paise": link["amount_paise"],
             "status": link["status"], "expires_at": link["expires_at"],
             "online_available": pay.online_status(conn, link["operator_id"])["available"],
+            "upi_offered": po.options(conn, link["operator_id"], link["property_id"], str(link["purpose"])).upi.offered,
             "order_status": str(order["status"]) if order else None,
             "receipt_number": receipt["number"] if receipt else None}
 

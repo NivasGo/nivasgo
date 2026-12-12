@@ -194,3 +194,31 @@ def test_deposit_by_upi_for_the_amount_the_owner_asked(client, db, world, pg):  
     r = client.post("/v1/upi-payments/record-refund", headers=world["owner"]["h"],
                     json={"payment_id": o["id"], "reason": "Returning the deposit"})
     assert r.json()["code"] == "payment_not_refundable"
+
+
+def test_pay_options_say_which_ways_to_pay_and_why_not(client, db, world, pg, accepted):  # noqa: F811
+    opts = "/v1/me/pay-options"
+    q = {"purpose": "booking_amount", "booking_id": accepted["id"]}
+    stranger = make_user(db, "+919000300098", "Anil Stranger", [("tenant", None)])
+    assert client.get(opts, headers=stranger["h"], params=q).status_code == 404
+    r = client.get(opts, headers=pg["tenant"]["h"], params=q)
+    assert r.status_code == 200, r.text
+    assert r.json()["upi"] == {"offered": False, "reason": "off_by_owner"}  # booking amounts: UPI off by default
+    assert "upi_id" not in r.text
+    active_upi(client, world)
+    booking_upi_on(client, world)
+    assert client.get(opts, headers=pg["tenant"]["h"], params=q).json()["upi"]["reason"] == "upi_new_owner"
+    allow_booking_upi(client, world)
+    assert client.get(opts, headers=pg["tenant"]["h"], params=q).json()["upi"] == {"offered": True, "reason": None}
+
+    # Rent: the caller's current stay; someone with none gets 404.
+    assert client.get(opts, headers=stranger["h"], params={"purpose": "rent"}).json()["code"] == "stay_not_found"
+    kavya = make_user(db, KAVYA, "Kavya Iyer", [("tenant", None)])
+    stay = resident_with_rent(client, db, world, pg, KAVYA)
+    assert client.get(opts, headers=kavya["h"], params={"purpose": "rent"}).json()["upi"]["offered"] is True
+    # The public pay link page says whether Pay by UPI is offered, never the UPI ID itself.
+    link = client.post(f"/v1/stays/{stay}/payment-link", headers=world["owner"]["h"],
+                       json={"purpose": "rent", "amount_paise": 900000}).json()
+    token = link["url"].rstrip("/").split("/")[-1]
+    page = client.get(f"/v1/pay/{token}")
+    assert page.status_code == 200 and page.json()["upi_offered"] is True and "@" not in page.text

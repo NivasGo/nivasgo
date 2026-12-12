@@ -38744,6 +38744,152 @@
         ]
       }
     },
+    "/v1/me/pay-options": {
+      "get": {
+        "tags": [
+          "pay by upi"
+        ],
+        "summary": "Pay Options",
+        "description": "Ways to pay your booking amount (booking_id; your own accepted booking) or your rent or deposit (your current\nstay; stay_ref only when you live at more than one property).",
+        "operationId": "pay_options",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "purpose",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "booking_amount",
+                "rent",
+                "deposit"
+              ],
+              "type": "string",
+              "title": "Purpose"
+            }
+          },
+          {
+            "name": "booking_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Booking Id"
+            }
+          },
+          {
+            "name": "stay_ref",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stay Ref"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayOptions"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/bookings/{booking_id}/pay-by-upi": {
       "post": {
         "tags": [
@@ -50272,43 +50418,6 @@
         "type": "object",
         "title": "MealDayIn"
       },
-      "MethodOut": {
-        "properties": {
-          "offered": {
-            "type": "boolean",
-            "title": "Offered",
-            "description": "Tenants see this way to pay for this payment type"
-          },
-          "reason": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "off_by_owner",
-                  "upi_not_set_up",
-                  "upi_waiting_check",
-                  "upi_new_owner",
-                  "online_paused",
-                  "online_not_configured",
-                  "online_account_pending",
-                  "online_no_account"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason",
-            "description": "Why it isn't offered; null when it is"
-          }
-        },
-        "type": "object",
-        "required": [
-          "offered",
-          "reason"
-        ],
-        "title": "MethodOut"
-      },
       "MfaState": {
         "properties": {
           "required": {
@@ -53454,6 +53563,11 @@
             "type": "boolean",
             "title": "Online Available"
           },
+          "upi_offered": {
+            "type": "boolean",
+            "title": "Upi Offered",
+            "description": "Pay by UPI is offered: the resident logs in to see the owner's UPI ID (never shown on this page)"
+          },
           "order_status": {
             "anyOf": [
               {
@@ -53493,6 +53607,7 @@
           "status",
           "expires_at",
           "online_available",
+          "upi_offered",
           "order_status",
           "receipt_number"
         ],
@@ -53563,6 +53678,33 @@
           "sent"
         ],
         "title": "PayLinkOut"
+      },
+      "PayOptions": {
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "booking_amount",
+              "rent",
+              "deposit"
+            ],
+            "title": "Purpose"
+          },
+          "upi": {
+            "$ref": "#/components/schemas/app__routers__upi_payments__MethodOut"
+          },
+          "online": {
+            "$ref": "#/components/schemas/app__routers__upi_payments__MethodOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "purpose",
+          "upi",
+          "online"
+        ],
+        "title": "PayOptions",
+        "description": "Which ways to pay this payment offers now, and why one is left out (ADR 0034 §2). No UPI ID here: it comes\nwith the Pay by UPI order."
       },
       "PaymentAccount": {
         "properties": {
@@ -63489,10 +63631,10 @@
             "description": "False while the default applies (the screen asks for deposits)"
           },
           "upi": {
-            "$ref": "#/components/schemas/MethodOut"
+            "$ref": "#/components/schemas/app__routers__payment_settings__MethodOut"
           },
           "online": {
-            "$ref": "#/components/schemas/MethodOut"
+            "$ref": "#/components/schemas/app__routers__payment_settings__MethodOut"
           },
           "upi_fallback": {
             "type": "boolean",
@@ -65062,6 +65204,43 @@
         ],
         "title": "ReverseIn"
       },
+      "app__routers__payment_settings__MethodOut": {
+        "properties": {
+          "offered": {
+            "type": "boolean",
+            "title": "Offered",
+            "description": "Tenants see this way to pay for this payment type"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "off_by_owner",
+                  "upi_not_set_up",
+                  "upi_waiting_check",
+                  "upi_new_owner",
+                  "online_paused",
+                  "online_not_configured",
+                  "online_account_pending",
+                  "online_no_account"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "Why it isn't offered; null when it is"
+          }
+        },
+        "type": "object",
+        "required": [
+          "offered",
+          "reason"
+        ],
+        "title": "MethodOut"
+      },
       "app__routers__payments__WebhookAck": {
         "properties": {
           "outcome": {
@@ -65226,6 +65405,42 @@
         },
         "type": "object",
         "title": "WaitlistIn"
+      },
+      "app__routers__upi_payments__MethodOut": {
+        "properties": {
+          "offered": {
+            "type": "boolean",
+            "title": "Offered"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "off_by_owner",
+                  "upi_not_set_up",
+                  "upi_waiting_check",
+                  "upi_new_owner",
+                  "online_paused",
+                  "online_not_configured",
+                  "online_account_pending",
+                  "online_no_account"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "Why it isn't offered; null when offered"
+          }
+        },
+        "type": "object",
+        "required": [
+          "offered",
+          "reason"
+        ],
+        "title": "MethodOut"
       },
       "app__routers__waitlist__WaitlistIn": {
         "properties": {
