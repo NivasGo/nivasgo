@@ -55,16 +55,21 @@ def view(conn: psycopg.Connection, order: dict) -> dict:
     refund = conn.execute("SELECT ref, reason FROM refunds WHERE payment_order_id = %s ORDER BY created_at DESC "
                           "LIMIT 1",
                           (order["id"],)).fetchone() if str(order["status"]) == "refunded" else None
-    late, booking_ref = False, None
+    late, booking_ref, stay_ref = False, None, None
     if order["booking_id"]:
-        booking_ref = conn.execute("SELECT ref FROM bookings WHERE id = %s", (order["booking_id"],)).fetchone()["ref"]
+        b = conn.execute("SELECT ref, status::text AS status, paid_reference FROM bookings WHERE id = %s",
+                         (order["booking_id"],)).fetchone()
+        booking_ref = b["ref"]
+        # The owner's late list's rule: received, but holding no booking (the hold had ended, or the booking this
+        # payment confirmed was cancelled since): the owner accepts again or refunds.
+        late = str(order["status"]) == "paid" and not (
+            b["paid_reference"] == order["ref"] and b["status"] in ("confirmed", "moved_in", "moved_out"))
+    if order["stay_id"]:
+        stay_ref = conn.execute("SELECT ref FROM stays WHERE id = %s", (order["stay_id"],)).fetchone()["ref"]
     receipt = conn.execute(
         """SELECT d.number FROM ledger_entries le JOIN ledger_documents d ON d.ledger_entry_id = le.id
            WHERE le.payment_order_id = %s AND le.entry_type <> 'reversal'""", (order["id"],)).fetchone() \
         if str(order["status"]) == "paid" else None
-    if str(order["purpose"]) == "booking_amount" and str(order["status"]) == "paid":
-        b = conn.execute("SELECT paid_reference FROM bookings WHERE id = %s", (order["booking_id"],)).fetchone()
-        late = b["paid_reference"] != order["ref"]  # received after the hold ended: accept again or refund
     return {"id": order["id"], "ref": order["ref"], "purpose": str(order["purpose"]), "late": late,
             "refund_ref": refund["ref"] if refund else None, "refund_reason": refund["reason"] if refund else None,
             "status": str(order["status"]), "amount_paise": order["amount_paise"], "property": prop["name"],
@@ -72,7 +77,7 @@ def view(conn: psycopg.Connection, order: dict) -> dict:
             "upi_link": upi_link(upi["upi_id"], upi["upi_name"], order["amount_paise"], order["ref"]),
             "expires_at": order["expires_at"], "tenant_says_paid_at": order["tenant_says_paid_at"],
             "not_received_reason": order["not_received_reason"], "tenant_upi_ref": order["tenant_upi_ref"],
-            "booking_ref": booking_ref, "receipt_number": receipt["number"] if receipt else None}
+            "booking_ref": booking_ref, "stay_ref": stay_ref, "receipt_number": receipt["number"] if receipt else None}
 
 
 def open_order(conn: psycopg.Connection, *, purpose: po.Purpose, property_id: UUID, amount_paise: int,
@@ -231,7 +236,8 @@ def report_problem(conn: psycopg.Connection, order: dict, user_id: UUID, descrip
     """The payer reports a problem with their Pay by UPI payment (e.g. paid but marked Not received). Support
     mediates and records an outcome; NivasGo can't see UPI transfers and never moves money. One open report per
     payment."""
-    if order["tenant_says_paid_at"] is None and str(order["status"]) != "created":
+    unpaid_open = str(order["status"]) == "created" and order["expires_at"] > datetime.now(UTC)
+    if order["tenant_says_paid_at"] is None and not unpaid_open:
         raise ApiError(409, "payment_wrong_state")  # lapsed without ever being paid: nothing to look into
     row = conn.execute(
         """INSERT INTO disputes (booking_id, payment_order_id, raised_by, kind, description, upi_ref)

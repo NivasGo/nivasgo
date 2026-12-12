@@ -1,4 +1,4 @@
-import { getPayLink, payDepositByUpi, payRentByUpi, problemCode } from "@nivasgo/api-client";
+import { getPayLink, payLinkByUpi, problemCode } from "@nivasgo/api-client";
 import { errorMessage, t } from "@nivasgo/i18n";
 import { WEB_SESSION, currentUser, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * "Pay by UPI" from a pay link. The owner's UPI ID is shown only to a logged-in resident, so this page sends a
- * visitor to log in first and then opens their rent or deposit payment by UPI (the same order every time).
+ * visitor to log in first and then opens this link's payment by UPI (its amount; only the link's resident).
  */
 export default async function PayLinkUpiPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -31,10 +31,7 @@ export default async function PayLinkUpiPage({ params }: { params: Promise<{ tok
   const link = (await getPayLink({ client: await liveClient(), path: { token } })).data;
   if (!link) notFound();
   const client = await sessionClient(WEB_SESSION);
-  const { data, error } =
-    link.purpose === "deposit"
-      ? await payDepositByUpi({ client, body: {} })
-      : await payRentByUpi({ client, body: {} });
+  const { data, error } = await payLinkByUpi({ client, path: { token } });
   if (data) redirect(`/payment/upi/${data.ref}`);
   return (
     <PublicShell locale={locale} city={await getCity()}>

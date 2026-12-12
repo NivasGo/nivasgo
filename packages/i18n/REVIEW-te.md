@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3123 to review
+## UI strings (packages/i18n/src/te.ts): 3124 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -3063,6 +3063,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `upay.online` | Pay online | ఆన్‌లైన్‌లో చెల్లించండి | |
 | `upay.online.sub` | UPI, card or net banking | UPI, కార్డ్ లేదా నెట్ బ్యాంకింగ్ | |
 | `upay.nofee` | You never pay a fee | మీరు ఎప్పుడూ ఫీజు చెల్లించరు | |
+| `upay.refPlaceholder` | 6321 4589 0123 | 6321 4589 0123 | |
 | `upay.notOffered` | {method} isn't available here: {reason} | {method} ఇక్కడ అందుబాటులో లేదు: {reason} | |
 | `upay.neither.title` | You can't pay here right now | ఇప్పుడు ఇక్కడ చెల్లించలేరు | |
 | `upay.neither.body` | Ask the owner how to pay. Nothing is lost: your request stays as it is. | ఎలా చెల్లించాలో యజమానిని అడగండి. మీ అభ్యర్థన అలాగే ఉంటుంది. | |

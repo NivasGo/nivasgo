@@ -12721,6 +12721,12 @@ export type UpiPayment = {
      */
     booking_ref: string | null;
     /**
+     * Stay Ref
+     *
+     * The stay rent or a deposit is for (pass it back as stay_ref to pay again when you live at more than one property)
+     */
+    stay_ref: string | null;
+    /**
      * Receipt Number
      *
      * Receipt number once rent or a deposit was received
@@ -32052,6 +32058,60 @@ export type ReportUpiProblemResponses = {
 };
 
 export type ReportUpiProblemResponse = ReportUpiProblemResponses[keyof ReportUpiProblemResponses];
+
+export type PayLinkByUpiData = {
+    body?: never;
+    path: {
+        /**
+         * Token
+         */
+        token: string;
+    };
+    query?: never;
+    url: '/v1/pay/{token}/pay-by-upi';
+};
+
+export type PayLinkByUpiErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type PayLinkByUpiError = PayLinkByUpiErrors[keyof PayLinkByUpiErrors];
+
+export type PayLinkByUpiResponses = {
+    /**
+     * Successful Response
+     */
+    200: UpiPayment;
+};
+
+export type PayLinkByUpiResponse = PayLinkByUpiResponses[keyof PayLinkByUpiResponses];
 
 export type PayDepositByUpiData = {
     body: RentIn;

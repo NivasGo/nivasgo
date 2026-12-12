@@ -80,9 +80,11 @@ export function useStartAgain() {
         payBookingAmountByUpi({ client, path: { booking_id: booking.id } }),
       );
     } else if (order.purpose === "rent") {
-      r = await withAuth((client) => payRentByUpi({ client, body: {} }));
+      r = await withAuth((client) => payRentByUpi({ client, body: { stay_ref: order.stay_ref } }));
     } else {
-      r = await withAuth((client) => payDepositByUpi({ client, body: {} }));
+      r = await withAuth((client) =>
+        payDepositByUpi({ client, body: { stay_ref: order.stay_ref } }),
+      );
     }
     if (r?.data) return { ref: r.data.ref };
     return { code: r ? problemCode(r.error) : "network_error" };

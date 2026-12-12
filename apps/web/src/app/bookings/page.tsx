@@ -315,9 +315,10 @@ function Detail({
           <b>
             <Countdown until={item.hold_expires_at} locale={locale} labelKey="bookings.heldLeft" />
           </b>
-          {payOpts?.upi.offered ? (
+          {order && upiStateOf(order) === "waiting" ? null : payOpts?.upi.offered ? (
+            // Said paid by UPI: no second way to pay while the owner checks (whatever the options say now).
             <>
-              {order && upiStateOf(order) === "waiting" ? null : (
+              {order && upiStateOf(order) === "pay" ? null : ( // the order's card below has its Pay button
                 <Link
                   href={`/payment/choose?booking=${item.ref}`}
                   data-testid="pay-booking"

@@ -3231,6 +3231,7 @@ export const te: Record<MessageKey, string> = {
   "upay.online": "ఆన్‌లైన్‌లో చెల్లించండి",
   "upay.online.sub": "UPI, కార్డ్ లేదా నెట్ బ్యాంకింగ్",
   "upay.nofee": "మీరు ఎప్పుడూ ఫీజు చెల్లించరు",
+  "upay.refPlaceholder": "6321 4589 0123",
   "upay.notOffered": "{method} ఇక్కడ అందుబాటులో లేదు: {reason}",
   "upay.neither.title": "ఇప్పుడు ఇక్కడ చెల్లించలేరు",
   "upay.neither.body": "ఎలా చెల్లించాలో యజమానిని అడగండి. మీ అభ్యర్థన అలాగే ఉంటుంది.",

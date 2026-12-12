@@ -366,7 +366,7 @@ export function UpiPayPanel({
               value={upiRef}
               onChange={(e) => setUpiRef(e.target.value)}
               data-testid="upi-ref"
-              placeholder="6321 4589 0123"
+              placeholder={t(locale, "upay.refPlaceholder")}
               className="h-11 rounded-control border border-line-input px-3"
             />
           </label>

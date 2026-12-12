@@ -3,7 +3,7 @@ import { errorMessage, formatPaise, type MessageKey } from "@nivasgo/i18n";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import { IconTile } from "@/Icon";
+import { Icon, IconTile } from "@/Icon";
 import { useLocale } from "@/locale";
 import { payBooking } from "@/pay";
 import { Note, Screen } from "@/screen";
@@ -138,9 +138,12 @@ export default function Choose() {
                   })}
                 </Txt>
               )}
-              <Txt weight="semibold" tone="available">
-                ✓ {tr("upay.nofee")}
-              </Txt>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <Icon name="check" size={18} tint={color.available} />
+                <Txt weight="semibold" tone="available">
+                  {tr("upay.nofee")}
+                </Txt>
+              </View>
             </>
           )}
           <Button
@@ -185,7 +188,7 @@ function Method({
           {sub}
         </Txt>
       </View>
-      <Txt tone="muted">›</Txt>
+      <Icon name="chevron-right" />
     </Pressable>
   );
 }

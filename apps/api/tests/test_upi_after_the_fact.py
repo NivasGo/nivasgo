@@ -127,6 +127,9 @@ def test_rent_refund_reverses_the_ledger_and_a_standing_booking_needs_cancelling
     assert r.status_code == 200, r.text
     [item] = client.get(LATE, headers=world["owner"]["h"]).json()["items"]
     assert (item["ref"], item["booking_status"], item["bed_available"]) == (b["ref"], "cancelled", False)
+    [mine] = [o for o in client.get("/v1/me/upi-payments", headers=pg["tenant"]["h"]).json()["items"]
+              if o["ref"] == b["ref"]]
+    assert mine["late"] is True  # the tenant sees the same: received, holding no booking, a refund to come
     r = client.post("/v1/upi-payments/record-refund", headers=world["owner"]["h"],
                     json={"payment_id": b["id"], "reason": "Tenant changed plans"})
     assert r.status_code == 201, r.text
@@ -239,3 +242,24 @@ def test_a_wrong_payee_name_can_be_reported_before_paying(client, db, world, pg)
     client.post("/v1/upi-payments/received", headers=world["owner"]["h"], json={"payment_id": o["id"]})
     [mine] = client.get("/v1/me/upi-payments", headers=kavya["h"]).json()["items"]
     assert mine["tenant_upi_ref"] == "712345678901" and mine["receipt_number"]
+
+
+def test_pay_link_by_upi_is_for_the_links_resident_and_amount(client, db, world, pg):  # noqa: F811
+    active_upi(client, world)
+    kavya = make_user(db, KAVYA, "Kavya Iyer", [("tenant", None)])
+    stay = resident_with_rent(client, db, world, pg, KAVYA)  # pending rent 9,000
+    assert client.get("/v1/me/pay-options", headers=kavya["h"],
+                      params={"purpose": "deposit"}).json()["code"] == "deposit_not_requested"
+    link = client.post(f"/v1/stays/{stay}/payment-link", headers=world["owner"]["h"],
+                       json={"purpose": "rent", "amount_paise": 400000}).json()
+    token = link["url"].rstrip("/").split("/")[-1]
+    other = make_user(db, "+919000300097", "Ravi Parent", [("tenant", None)])
+    assert client.post(f"/v1/pay/{token}/pay-by-upi", headers=other["h"]).json()["code"] == "pay_link_not_found"
+    r = client.post(f"/v1/pay/{token}/pay-by-upi", headers=kavya["h"])
+    assert r.status_code == 200, r.text
+    o = r.json()
+    assert (o["purpose"], o["amount_paise"], o["stay_ref"]) == ("rent", 400000, db.execute(
+        "SELECT ref FROM stays WHERE id = %s", (stay,)).fetchone()[0])  # the link's amount, not the pending rent
+    client.post("/v1/upi-payments/received", headers=world["owner"]["h"], json={"payment_id": o["id"]})
+    assert client.get(f"/v1/pay/{token}").json()["status"] == "paid"
+    assert client.post(f"/v1/pay/{token}/pay-by-upi", headers=kavya["h"]).json()["code"] == "pay_link_inactive"

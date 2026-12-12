@@ -40246,6 +40246,114 @@
         }
       }
     },
+    "/v1/pay/{token}/pay-by-upi": {
+      "post": {
+        "tags": [
+          "pay by upi"
+        ],
+        "summary": "Pay Link By Upi",
+        "description": "Pay the owner's payment link (rent or deposit, the link's amount) by UPI. Only the link's resident, logged in\nwith the mobile the owner recorded (404 pay_link_not_found for anyone else); 409 pay_link_inactive when it was\npaid, expired or replaced.",
+        "operationId": "pay_link_by_upi",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpiPayment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me/deposit/pay-by-upi": {
       "post": {
         "tags": [
@@ -64198,6 +64306,18 @@
             "title": "Booking Ref",
             "description": "BK- of the booking a booking amount is for"
           },
+          "stay_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stay Ref",
+            "description": "The stay rent or a deposit is for (pass it back as stay_ref to pay again when you live at more than one property)"
+          },
           "receipt_number": {
             "anyOf": [
               {
@@ -64230,6 +64350,7 @@
           "refund_reason",
           "tenant_upi_ref",
           "booking_ref",
+          "stay_ref",
           "receipt_number"
         ],
         "title": "UpiPayment",

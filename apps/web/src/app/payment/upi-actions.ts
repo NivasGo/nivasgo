@@ -46,17 +46,14 @@ export async function startAgainAction(orderRef: string): Promise<Result<Started
     if (!order) return { ok: false as const, code: "payment_not_found" };
     let result;
     if (order.purpose === "booking_amount") {
-      // The order names its property, not its booking: the accepted booking at that property is the one.
       const list = await myBookings({ client, query: { limit: 50 } });
-      const booking = list.data?.items.find(
-        (b) => b.status === "accepted" && b.listing.name === order.property,
-      );
+      const booking = list.data?.items.find((b) => b.ref === order.booking_ref);
       if (!booking) return { ok: false as const, code: "booking_not_payable" };
       result = await payBookingAmountByUpi({ client, path: { booking_id: booking.id } });
     } else if (order.purpose === "rent") {
-      result = await payRentByUpi({ client, body: {} });
+      result = await payRentByUpi({ client, body: { stay_ref: order.stay_ref } });
     } else {
-      result = await payDepositByUpi({ client, body: {} });
+      result = await payDepositByUpi({ client, body: { stay_ref: order.stay_ref } });
     }
     return result.data
       ? { ok: true as const, data: { ref: result.data.ref } }

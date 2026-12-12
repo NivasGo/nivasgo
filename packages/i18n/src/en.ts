@@ -3370,6 +3370,7 @@ export const en = {
   "upay.online": "Pay online",
   "upay.online.sub": "UPI, card or net banking",
   "upay.nofee": "You never pay a fee",
+  "upay.refPlaceholder": "6321 4589 0123",
   "upay.notOffered": "{method} isn't available here: {reason}",
   "upay.neither.title": "You can't pay here right now",
   "upay.neither.body": "Ask the owner how to pay. Nothing is lost: your request stays as it is.",

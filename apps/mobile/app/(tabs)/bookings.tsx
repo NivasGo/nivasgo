@@ -177,8 +177,9 @@ export default function Bookings() {
                 {tr("bookings.payOwner", { amount: formatPaise(item.booking_amount_paise) })}
               </Txt>
             )}
-            {upiOffered ? (
-              !order || upiStateOf(order) !== "waiting" ? (
+            {order && upiStateOf(order) === "waiting" ? null : upiOffered ? (
+              // Said paid by UPI: no second way to pay while the owner checks. An open order's card has its own Pay.
+              !order || upiStateOf(order) !== "pay" ? (
                 <Button
                   label={tr("upay.payButton", { amount: formatPaise(item.booking_amount_paise) })}
                   disabled={busy}

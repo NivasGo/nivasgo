@@ -222,7 +222,7 @@ function PayPanel({ order, onPaid }: { order: UpiPayment; onPaid: () => void }) 
           onChange={setUpiRef}
           keyboardType="number-pad"
           maxLength={14}
-          placeholder="6321 4589 0123"
+          placeholder={tr("upay.refPlaceholder")}
           help={refBad ? tr("upay.refInvalid") : tr("upay.refHelp", { name })}
           testID="upi-ref"
         />

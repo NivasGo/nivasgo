@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field, field_validator
 
 from app import pay_options as po
+from app import payments as pay
 from app import requests as rq
 from app import upi_payments as upi
 from app.auth import CurrentUser, active_operator, audit, load_property, require, require_authenticated
@@ -47,6 +48,8 @@ class UpiPayment(BaseModel):
     refund_reason: str | None = Field(description="Why it was refunded (the owner's words)")
     tenant_upi_ref: str | None = Field(description="The UPI reference you gave with I've paid")
     booking_ref: str | None = Field(description="BK- of the booking a booking amount is for")
+    stay_ref: str | None = Field(description="The stay rent or a deposit is for (pass it back as stay_ref to pay "
+                                             "again when you live at more than one property)")
     receipt_number: str | None = Field(description="Receipt number once rent or a deposit was received")
 
 
@@ -102,6 +105,10 @@ def pay_options(purpose: Purpose, booking_id: UUID | None = None, stay_ref: str 
     else:
         s = _my_stay(conn, user, stay_ref)
         operator_id, property_id = s["operator_id"], s["property_id"]
+        if purpose == "deposit" and not conn.execute(
+                """SELECT 1 FROM payment_links WHERE stay_id = %s AND purpose = 'deposit' AND status = 'active'
+                     AND expires_at > now()""", (s["id"],)).fetchone():
+            raise ApiError(404, "deposit_not_requested")
     o = po.options(conn, operator_id, property_id, purpose)
     return {"purpose": purpose, "upi": {"offered": o.upi.offered, "reason": o.upi.reason},
             "online": {"offered": o.online.offered, "reason": o.online.reason}}
@@ -398,6 +405,25 @@ def report_upi_problem(body: ProblemIn, user: CurrentUser = Depends(require("dis
     row = upi.report_problem(conn, order, user.id, body.description.strip(), body.upi_ref)
     audit(conn, user.id, "dispute.open", "dispute", str(row["id"]), {"kind": "upi_payment", "ref": order["ref"]})
     return {"dispute_id": row["id"], "payment_ref": order["ref"]}
+
+
+@router.post("/pay/{token}/pay-by-upi", response_model=UpiPayment)
+def pay_link_by_upi(token: str, user: CurrentUser = Depends(require_authenticated),
+                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Pay the owner's payment link (rent or deposit, the link's amount) by UPI. Only the link's resident, logged in
+    with the mobile the owner recorded (404 pay_link_not_found for anyone else); 409 pay_link_inactive when it was
+    paid, expired or replaced."""
+    link = pay.link_by_token(conn, token, lock=True)
+    if link["resident_phone"] != user.phone:
+        raise ApiError(404, "pay_link_not_found")
+    if link["status"] != "active" or link["move_out_date"] is not None:
+        raise ApiError(409, "pay_link_inactive")
+    order = upi.open_order(conn, purpose=str(link["purpose"]), property_id=link["property_id"],
+                           amount_paise=link["amount_paise"], expires_at=link["expires_at"], payer_user_id=user.id,
+                           stay_id=link["stay_id"])
+    # The link's latest attempt: Received marks the link paid, so it can't be paid again.
+    conn.execute("UPDATE payment_links SET payment_order_id = %s WHERE id = %s", (order["id"], link["id"]))
+    return upi.view(conn, order)
 
 
 @router.post("/me/deposit/pay-by-upi", response_model=UpiPayment)
