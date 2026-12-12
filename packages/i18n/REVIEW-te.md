@@ -3116,7 +3116,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `upay.expired.booking` | The bed hold ended before this payment was made. Start again if you still want the bed. | ఈ చెల్లింపు జరగకముందే బెడ్ హోల్డ్ ముగిసింది. ఇంకా బెడ్ కావాలంటే మళ్లీ మొదలుపెట్టండి. | |
 | `upay.expired.other` | The time to pay this ran out. Start again to pay. | దీన్ని చెల్లించే సమయం ముగిసింది. చెల్లించడానికి మళ్లీ మొదలుపెట్టండి. | |
 | `upay.startAgain` | Start again | మళ్లీ మొదలుపెట్టండి | |
-| `upay.late.title` | Your payment arrived after the hold ended | మీ చెల్లింపు హోల్డ్ ముగిసిన తర్వాత వచ్చింది | |
+| `upay.late.title` | Your payment arrived, but no bed is held for it | మీ చెల్లింపు అందింది, కానీ దానికి ఏ బెడ్ హోల్డ్‌లో లేదు | |
 | `upay.late.body` | {name} can accept your booking again or refund you. You get a message either way. | {name} మీ బుకింగ్‌ను మళ్లీ అంగీకరించవచ్చు లేదా వాపసు ఇవ్వవచ్చు. ఏదైనా సరే మీకు సందేశం వస్తుంది. | |
 | `upay.refunded.title` | Refunded {amount} | {amount} వాపసు చేశారు | |
 | `upay.refunded.reason` | Why: {reason} | కారణం: {reason} | |

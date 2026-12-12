@@ -3425,7 +3425,7 @@ export const en = {
     "The bed hold ended before this payment was made. Start again if you still want the bed.",
   "upay.expired.other": "The time to pay this ran out. Start again to pay.",
   "upay.startAgain": "Start again",
-  "upay.late.title": "Your payment arrived after the hold ended",
+  "upay.late.title": "Your payment arrived, but no bed is held for it",
   "upay.late.body":
     "{name} can accept your booking again or refund you. You get a message either way.",
   "upay.refunded.title": "Refunded {amount}",
