@@ -265,6 +265,59 @@ def late_upi_payments(page: PageParams = Depends(page_params),
     return make_page(rows, page.limit, scope="upi_late", key=lambda r: [r["paid_at"].isoformat(), str(r["id"])])
 
 
+class ReceivedPayment(BaseModel):
+    id: UUID
+    ref: str
+    purpose: Purpose
+    status: Literal["paid", "refunded"]
+    amount_paise: int
+    property_name: str
+    payer_first_name: str
+    paid_at: datetime
+    refund_ref: str | None = Field(description="RF- when refunded")
+    refund_blocked: Literal["booking_still_confirmed", "deposit_settled"] | None = Field(
+        description="Why Record a refund isn't possible now (cancel the booking first; a deposit settled at "
+                    "move-out); null when it is (owners only record refunds)")
+
+
+class ReceivedPaymentsPage(Page[ReceivedPayment]):
+    pass
+
+
+_RECEIVED = """SELECT o.id, o.ref, o.purpose::text AS purpose, o.status::text AS status, o.amount_paise, o.paid_at,
+                      p.name AS property_name, split_part(coalesce(u.name, ''), ' ', 1) AS payer_first_name,
+                      (SELECT f.ref FROM refunds f WHERE f.payment_order_id = o.id ORDER BY f.created_at DESC LIMIT 1)
+                          AS refund_ref,
+                      CASE WHEN o.status <> 'paid' THEN NULL
+                           WHEN o.purpose = 'booking_amount' AND b.paid_reference = o.ref
+                                AND b.status IN ('confirmed', 'moved_in') THEN 'booking_still_confirmed'
+                           WHEN o.purpose = 'deposit' AND (s.move_out_date IS NOT NULL OR EXISTS (
+                                SELECT 1 FROM ledger_entries le WHERE le.stay_id = s.id
+                                  AND le.entry_type IN ('deposit_refund', 'deposit_deduction')))
+                                THEN 'deposit_settled' END AS refund_blocked
+               FROM payment_orders o JOIN properties p ON p.id = o.property_id
+               LEFT JOIN users u ON u.id = o.payer_user_id LEFT JOIN bookings b ON b.id = o.booking_id
+               LEFT JOIN stays s ON s.id = o.stay_id
+               WHERE o.operator_id = %(op)s AND o.payment_method = 'upi_direct' AND o.status IN ('paid', 'refunded')
+                 AND o.paid_at > now() - interval '90 days'
+                 AND (%(a)s::timestamptz IS NULL OR (o.paid_at, o.id) < (%(a)s, %(i)s::uuid))
+               ORDER BY o.paid_at DESC, o.id DESC LIMIT %(n)s"""
+
+
+@router.get("/upi-payments/received-list", response_model=ReceivedPaymentsPage)
+def received_upi_payments(page: PageParams = Depends(page_params),
+                          user: CurrentUser = Depends(require("payments.receive")),
+                          conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Pay by UPI payments you confirmed in the last 90 days (newest first), with any refund. Record a refund from
+    here (owners only). Owners and wardens; operator-wide."""
+    after = decode_cursor(page.cursor, scope="upi_received")
+    rows = conn.execute(_RECEIVED, {"op": active_operator(user), "a": after[0] if after else None,
+                                    "i": after[1] if after else None, "n": page.limit + 1}).fetchall()
+    for r in rows:
+        r["payer_first_name"] = r["payer_first_name"] or "-"
+    return make_page(rows, page.limit, scope="upi_received", key=lambda r: [r["paid_at"].isoformat(), str(r["id"])])
+
+
 class LateConfirmed(BaseModel):
     payment_id: UUID
     booking_ref: str

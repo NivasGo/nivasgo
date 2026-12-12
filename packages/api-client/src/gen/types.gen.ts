@@ -5477,17 +5477,17 @@ export type NeedsItem = {
     /**
      * Kind
      */
-    kind: 'request' | 'unpaid_rent' | 'task' | 'complaint' | 'confirm_beds';
+    kind: 'request' | 'upi_payment' | 'unpaid_rent' | 'task' | 'complaint' | 'confirm_beds';
     /**
      * Id
      *
-     * What the actions work on: the visit or booking, the stay, the task, the complaint or the property (for links and actions only; never shown)
+     * What the actions work on: the visit or booking, the Pay by UPI payment, the stay, the task, the complaint or the property (for links and actions only; never shown)
      */
     id: string;
     /**
      * Ref
      *
-     * Readable reference shown to people (VS-, BK-, complaint ref)
+     * Readable reference shown to people (VS-, BK-, PY-, complaint ref)
      */
     ref: string | null;
     /**
@@ -5505,9 +5505,27 @@ export type NeedsItem = {
     /**
      * First Name
      *
-     * Requests: the tenant's first name; unpaid rent: the resident's first name. Never a phone or full name
+     * Requests: the tenant's first name; UPI payments: the payer's; unpaid rent: the resident's. Never a phone or full name
      */
     first_name?: string | null;
+    /**
+     * Purpose
+     *
+     * UPI payments
+     */
+    purpose?: 'booking_amount' | 'rent' | 'deposit' | null;
+    /**
+     * Says Paid At
+     *
+     * UPI payments: when the tenant tapped I've paid
+     */
+    says_paid_at?: string | null;
+    /**
+     * Upi Ref
+     *
+     * UPI payments: the UPI reference the tenant gave, to match in your UPI or bank app
+     */
+    upi_ref?: string | null;
     /**
      * Room
      *
@@ -5559,13 +5577,13 @@ export type NeedsItem = {
     /**
      * Deadline
      *
-     * Requests: reply by this time (the countdown)
+     * Requests: reply by this time (the countdown); UPI booking amounts: the bed hold ends
      */
     deadline?: string | null;
     /**
      * Amount Paise
      *
-     * Unpaid rent: still to pay
+     * UPI payments: the amount; unpaid rent: still to pay
      */
     amount_paise?: number | null;
     /**
@@ -5596,7 +5614,7 @@ export type NeedsItem = {
      *
      * What the owner can do here, the main one first
      */
-    actions: Array<'accept' | 'confirm_visit' | 'decline' | 'record_rent' | 'remind_all' | 'mark_done' | 'assign' | 'open' | 'confirm_beds'>;
+    actions: Array<'accept' | 'confirm_visit' | 'decline' | 'received' | 'not_received' | 'record_rent' | 'remind_all' | 'mark_done' | 'assign' | 'open' | 'confirm_beds'>;
 };
 
 /**
@@ -5606,7 +5624,7 @@ export type NeedsYouNow = {
     /**
      * Items
      *
-     * Ordered by urgency: requests by reply deadline, unpaid rent (longest unpaid first), overdue tasks then tasks due today, open complaints (oldest first), then 'Confirm beds are up to date' until confirmed today (IST). At most 5 of each kind
+     * Ordered by urgency: requests by reply deadline, UPI payments the tenant says are paid (oldest first), unpaid rent (longest unpaid first), overdue tasks then tasks due today, open complaints (oldest first), then 'Confirm beds are up to date' until confirmed today (IST). At most 5 of each kind
      */
     items: Array<NeedsItem>;
     /**
@@ -8791,6 +8809,72 @@ export type ReauthResult = {
      * Sensitive changes are allowed from this session until then
      */
     reauth_until: string;
+};
+
+/**
+ * ReceivedPayment
+ */
+export type ReceivedPayment = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Ref
+     */
+    ref: string;
+    /**
+     * Purpose
+     */
+    purpose: 'booking_amount' | 'rent' | 'deposit';
+    /**
+     * Status
+     */
+    status: 'paid' | 'refunded';
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Property Name
+     */
+    property_name: string;
+    /**
+     * Payer First Name
+     */
+    payer_first_name: string;
+    /**
+     * Paid At
+     */
+    paid_at: string;
+    /**
+     * Refund Ref
+     *
+     * RF- when refunded
+     */
+    refund_ref: string | null;
+    /**
+     * Refund Blocked
+     *
+     * Why Record a refund isn't possible now (cancel the booking first; a deposit settled at move-out); null when it is (owners only record refunds)
+     */
+    refund_blocked: 'booking_still_confirmed' | 'deposit_settled' | null;
+};
+
+/**
+ * ReceivedPaymentsPage
+ */
+export type ReceivedPaymentsPage = {
+    /**
+     * Items
+     */
+    items: Array<ReceivedPayment>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
 };
 
 /**
@@ -31746,6 +31830,74 @@ export type LateUpiPaymentsResponses = {
 };
 
 export type LateUpiPaymentsResponse = LateUpiPaymentsResponses[keyof LateUpiPaymentsResponses];
+
+export type ReceivedUpiPaymentsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/upi-payments/received-list';
+};
+
+export type ReceivedUpiPaymentsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ReceivedUpiPaymentsError = ReceivedUpiPaymentsErrors[keyof ReceivedUpiPaymentsErrors];
+
+export type ReceivedUpiPaymentsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ReceivedPaymentsPage;
+};
+
+export type ReceivedUpiPaymentsResponse = ReceivedUpiPaymentsResponses[keyof ReceivedUpiPaymentsResponses];
 
 export type ConfirmLateUpiBookingData = {
     body: PaymentIdIn;

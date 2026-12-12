@@ -974,23 +974,28 @@ class TodayComplaints(BaseModel):
     items: list[TodayComplaint] = Field(description="Up to 3 open complaints, oldest first")
 
 
-NeedsKind = Literal["request", "unpaid_rent", "task", "complaint", "confirm_beds"]
-NeedsAction = Literal["accept", "confirm_visit", "decline", "record_rent", "remind_all", "mark_done", "assign",
-                      "open", "confirm_beds"]
+NeedsKind = Literal["request", "upi_payment", "unpaid_rent", "task", "complaint", "confirm_beds"]
+NeedsAction = Literal["accept", "confirm_visit", "decline", "received", "not_received", "record_rent", "remind_all",
+                      "mark_done", "assign", "open", "confirm_beds"]
 NEEDS_PER_KIND = 5
 
 
 class NeedsItem(BaseModel):
     """One thing that needs the owner now, with what they can do about it. Fields not about this kind are null."""
     kind: NeedsKind
-    id: UUID = Field(description="What the actions work on: the visit or booking, the stay, the task, the complaint "
-                                 "or the property (for links and actions only; never shown)")
-    ref: str | None = Field(description="Readable reference shown to people (VS-, BK-, complaint ref)")
+    id: UUID = Field(description="What the actions work on: the visit or booking, the Pay by UPI payment, the stay, "
+                                 "the task, the complaint or the property (for links and actions only; never shown)")
+    ref: str | None = Field(description="Readable reference shown to people (VS-, BK-, PY-, complaint ref)")
     property_id: UUID
     property_name: str
     request_kind: Literal["visit", "booking"] | None = None
-    first_name: str | None = Field(default=None, description="Requests: the tenant's first name; unpaid rent: the "
-                                                             "resident's first name. Never a phone or full name")
+    first_name: str | None = Field(default=None, description="Requests: the tenant's first name; UPI payments: the "
+                                                             "payer's; unpaid rent: the resident's. Never a phone "
+                                                             "or full name")
+    purpose: Literal["booking_amount", "rent", "deposit"] | None = Field(default=None, description="UPI payments")
+    says_paid_at: datetime | None = Field(default=None, description="UPI payments: when the tenant tapped I've paid")
+    upi_ref: str | None = Field(default=None, description="UPI payments: the UPI reference the tenant gave, to match "
+                                                          "in your UPI or bank app")
     room: str | None = Field(default=None, description="Room (and bed) label")
     occupation: str | None = Field(default=None, description="Requests to book: the occupation the tenant shared "
                                                              "with the owner (owners and wardens only; never staff)")
@@ -1001,8 +1006,9 @@ class NeedsItem(BaseModel):
     booking_amount_paise: int | None = Field(default=None, description="Requests to book: asked for once accepted")
     slot_at: datetime | None = Field(default=None, description="Visits: the time asked for")
     move_in_date: date | None = None
-    deadline: datetime | None = Field(default=None, description="Requests: reply by this time (the countdown)")
-    amount_paise: int | None = Field(default=None, description="Unpaid rent: still to pay")
+    deadline: datetime | None = Field(default=None, description="Requests: reply by this time (the countdown); UPI "
+                                                                "booking amounts: the bed hold ends")
+    amount_paise: int | None = Field(default=None, description="UPI payments: the amount; unpaid rent: still to pay")
     unpaid_since: date | None = Field(default=None, description="Unpaid rent: the oldest month not fully paid")
     days: int | None = Field(default=None, description="Unpaid rent: days since that month began; tasks: days "
                                                        "overdue; complaints: days open (IST)")
@@ -1014,7 +1020,8 @@ class NeedsItem(BaseModel):
 
 class NeedsYouNow(BaseModel):
     items: list[NeedsItem] = Field(
-        description="Ordered by urgency: requests by reply deadline, unpaid rent (longest unpaid first), overdue "
+        description="Ordered by urgency: requests by reply deadline, UPI payments the tenant says are paid (oldest "
+                    "first), unpaid rent (longest unpaid first), overdue "
                     "tasks then tasks due today, open complaints (oldest first), then 'Confirm beds are up to "
                     f"date' until confirmed today (IST). At most {NEEDS_PER_KIND} of each kind")
     more: dict[NeedsKind, int] = Field(description="Of each kind, how many more there are than the items show")
@@ -1062,6 +1069,22 @@ def needs_you_now(conn: psycopg.Connection, user: CurrentUser, operator_id: UUID
         if any(r["occupation"] for r in shown):  # a requester's occupation is their personal data: the read is logged
             audit(conn, user.id, "requests.today", "operator", str(operator_id),
                   {"count": sum(1 for r in shown if r["occupation"])})
+    if can(perm.PAYMENTS_RECEIVE):
+        rows = conn.execute(
+            """SELECT o.id, o.ref, o.property_id, p.name AS property_name, o.purpose::text AS purpose,
+                      o.amount_paise, o.tenant_says_paid_at, o.tenant_upi_ref, o.expires_at,
+                      nullif(split_part(coalesce(u.name, ''), ' ', 1), '') AS first_name
+               FROM payment_orders o JOIN properties p ON p.id = o.property_id
+               LEFT JOIN users u ON u.id = o.payer_user_id
+               WHERE o.property_id = ANY(%s) AND o.payment_method = 'upi_direct' AND o.status = 'pending'
+               ORDER BY o.tenant_says_paid_at, o.id""", (props,)).fetchall()
+        for r in take("upi_payment", rows):
+            items.append({"kind": "upi_payment", "id": r["id"], "ref": r["ref"], "property_id": r["property_id"],
+                          "property_name": r["property_name"], "first_name": r["first_name"],
+                          "purpose": r["purpose"], "amount_paise": r["amount_paise"],
+                          "says_paid_at": r["tenant_says_paid_at"], "upi_ref": r["tenant_upi_ref"],
+                          "deadline": r["expires_at"] if r["purpose"] == "booking_amount" else None,
+                          "actions": ["received", "not_received"]})
     if can(perm.LEDGER_READ) and can(perm.RESIDENTS_READ):
         rows = conn.execute(
             """WITH owed AS (
