@@ -105,7 +105,9 @@ test("people see readable references, never raw ids, from request to refund", as
 
   // Pay online: the payment page shows PY-, never the ng_ reference in its address.
   await tenant.goto(`${WEB_URL}/bookings?ref=${bookingRef}`, { waitUntil: "networkidle" });
-  await detail.getByRole("button", { name: /^Pay ₹[\d,]+ booking amount$/ }).click();
+  // The owner takes Pay by UPI too (UPI PR 4), so Pay opens the choice first.
+  await detail.getByTestId("pay-booking").click();
+  await tenant.getByRole("button", { name: en("upay.online") }).click();
   await expect(tenant).toHaveURL(/\/pay\/simulated\/ng_[0-9a-f]{24}$/);
   await expectNoRawIds(tenant, "simulated gateway");
   await tenant.getByRole("button", { name: en("sim.pay") }).click();

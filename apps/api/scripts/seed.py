@@ -24,7 +24,7 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from app import plan_limits, requests, scanning, storage, tasks, uploads
+from app import plan_limits, requests, scanning, storage, tasks, upi_ids, uploads
 from app.auth import CurrentUser, load_grants
 from app.config import require_startup_settings, settings
 from app.flags import ensure_defaults as ensure_flag_defaults
@@ -343,6 +343,23 @@ def make_user(conn, phone: str, name: str, language: str, grants: list[tuple[str
     return uid
 
 
+def seed_upi_id(conn: psycopg.Connection, owner: dict, admin_id) -> None:
+    """Sri Sai Hostels (Ramesh K.) takes Pay by UPI: an active UPI ID that is obviously fake (no real UPI app has the
+    handle @nivasgo), checked by the demo admin, and booking amounts by UPI allowed (a new owner has no track record),
+    with both ways to pay switched on."""
+    row = upi_ids.add(conn, owner["operator_id"], None, "ramesh.demo@nivasgo", "Ramesh Kumar", owner["user_id"])
+    upi_ids.mark_matches(conn, row["id"], admin_id)
+    conn.execute(
+        """UPDATE operators SET booking_upi_allowed_by = %s, booking_upi_allowed_at = now(),
+               booking_upi_allowed_reason = 'Demo data: booking amounts by UPI allowed' WHERE id = %s""",
+        (admin_id, owner["operator_id"]))
+    # The owner's own switch: Pay by UPI and Pay online both on for booking amounts and rent.
+    for purpose in ("booking_amount", "rent"):
+        conn.execute(
+            """INSERT INTO operator_payment_settings (operator_id, purpose, upi_enabled, online_enabled, updated_by)
+               VALUES (%s, %s, true, true, %s)""", (owner["operator_id"], purpose, owner["user_id"]))
+
+
 def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
     logins: list[str] = []
     owners = []
@@ -357,6 +374,7 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
                   [(role, owners[i]["operator_id"] if i is not None else None) for role, i in grants])
         logins.append(f"{phone}  {name}: {where}")
     admin = acting_as(conn, conn.execute("SELECT id FROM users WHERE phone = '+919000019999'").fetchone()["id"])
+    seed_upi_id(conn, owners[0], admin.id)
 
     phone_seq = 20000
     for i, (oi, name, kind, policy, locality, city, lat, lng, food, base) in enumerate(PROPERTIES):

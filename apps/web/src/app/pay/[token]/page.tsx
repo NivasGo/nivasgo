@@ -1,8 +1,11 @@
 import { getPayLink } from "@nivasgo/api-client";
 import { formatDayMonth, formatPaise, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { WEB_SESSION, currentUser } from "@nivasgo/web-session";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { startLinkAction } from "@/app/payment/actions";
 import { PayButton } from "@/components/PayButton";
+import { MethodLabel, methodCard } from "@/components/UpiPay";
 import { PublicShell } from "@/components/PublicShell";
 import { liveClient } from "@/lib/api";
 import { getLocale } from "@/lib/locale";
@@ -77,6 +80,7 @@ export default async function PayLinkPage({ params }: { params: Promise<{ token:
     );
   }
   const amount = formatPaise(link.amount_paise);
+  const loggedIn = !!(await currentUser(WEB_SESSION));
   const start = async () => {
     "use server";
     return startLinkAction(token);
@@ -112,7 +116,7 @@ export default async function PayLinkPage({ params }: { params: Promise<{ token:
           </div>
         ) : link.status === "expired" ? (
           <LinkGone locale={locale} kind="expired" property={link.property} />
-        ) : !link.online_available ? (
+        ) : !link.online_available && !link.upi_offered ? (
           <p role="alert" className="rounded-card bg-warn-bg p-5 text-warn-text">
             {t(locale, "pay.unavailable")}
           </p>
@@ -121,13 +125,41 @@ export default async function PayLinkPage({ params }: { params: Promise<{ token:
             {link.order_status === "pending" && (
               <p className="rounded-card bg-surface-subtle p-4">{t(locale, "pay.inProgress")}</p>
             )}
-            <PayButton
-              label={t(locale, "pay.button", { amount })}
-              start={start}
-              locale={locale}
-              className={primary}
-            />
-            <p className="text-small text-ink-muted">{t(locale, "pay.secure")}</p>
+            {link.upi_offered ? (
+              <>
+                {link.online_available && (
+                  <PayButton
+                    label={
+                      <MethodLabel
+                        icon="card"
+                        title={t(locale, "upay.online")}
+                        sub={t(locale, "upay.online.sub")}
+                      />
+                    }
+                    start={start}
+                    locale={locale}
+                    className={methodCard}
+                  />
+                )}
+                <Link href={`/pay/${token}/upi`} data-testid="pay-link-upi" className={methodCard}>
+                  <MethodLabel
+                    icon="mobile"
+                    title={loggedIn ? t(locale, "upay.upi") : t(locale, "upay.loginUpi")}
+                    sub={loggedIn ? t(locale, "upay.upi.sub") : t(locale, "upay.loginUpi.note")}
+                  />
+                </Link>
+              </>
+            ) : (
+              <>
+                <PayButton
+                  label={t(locale, "pay.button", { amount })}
+                  start={start}
+                  locale={locale}
+                  className={primary}
+                />
+                <p className="text-small text-ink-muted">{t(locale, "pay.secure")}</p>
+              </>
+            )}
           </>
         )}
       </div>

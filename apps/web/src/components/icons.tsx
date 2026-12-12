@@ -53,7 +53,10 @@ export type IconName =
   | "card"
   | "inbox"
   | "book"
-  | "sidebar";
+  | "sidebar"
+  | "copy"
+  | "mobile"
+  | "chevron-left";
 
 const PATHS: Record<IconName, ReactNode> = {
   all: <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />,
@@ -192,6 +195,19 @@ const PATHS: Record<IconName, ReactNode> = {
   ),
   inbox: <path d="M3 13h5l1.5 3h5l1.5-3h5M5 5h14l2 8v6H3v-6l2-8Z" />,
   book: <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Zm0 13a3 3 0 0 1 3-3h11M9 8h6" />,
+  mobile: (
+    <>
+      <rect x="7" y="2" width="10" height="20" rx="2" />
+      <path d="M11 18h2" />
+    </>
+  ),
+  "chevron-left": <path d="m15 6-6 6 6 6" />,
+  copy: (
+    <>
+      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <path d="M5 15V6a2 2 0 0 1 2-2h9" />
+    </>
+  ),
   sidebar: (
     <>
       <rect x="3" y="4" width="18" height="16" rx="2" />

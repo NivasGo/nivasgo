@@ -56,7 +56,9 @@ export type IconName =
   | "crop"
   | "sliders"
   | "tag"
-  | "chevron-right";
+  | "chevron-right"
+  | "mobile"
+  | "copy";
 
 const PATHS: Record<IconName, ReactNode> = {
   all: <Path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />,
@@ -201,6 +203,18 @@ const PATHS: Record<IconName, ReactNode> = {
     </>
   ),
   "chevron-right": <Path d="m9 6 6 6-6 6" />,
+  mobile: (
+    <>
+      <Rect x="7" y="2" width="10" height="20" rx="2" />
+      <Path d="M11 18h2" />
+    </>
+  ),
+  copy: (
+    <>
+      <Rect x="9" y="9" width="11" height="11" rx="2" />
+      <Path d="M5 15V6a2 2 0 0 1 2-2h9" />
+    </>
+  ),
 };
 
 /** A line icon on the brand's coral tile (owner screens; the web console's IconTile). */
