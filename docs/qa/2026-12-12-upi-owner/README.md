@@ -18,3 +18,16 @@ typechecked and linted but were not run on a phone or emulator).
 | `admin-booking-upi-*`                                      | Finance, Payout accounts: booking amounts by UPI, current state, Allow now (with a reason)                 |
 
 `NAV-CHECK.md`: owner navigation check at 390, 768 and 1366 with the new task "Received from Today" (1 tap at every size).
+
+## On the phone (moto g31, Android, preview APK from this branch merged with PR 4, 12 Dec 2026)
+
+`phone/moto-g31-<en|te>-*.png`, 1080×2400, owner +919000010001 at Sri Sai Ladies Hostel.
+
+| Shot                                                  | What it shows                                                                                                                                                   |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| en-02-today-upi, te-01-today-upi                      | Today: "says the booking amount is paid", PY- reference, UPI reference or none, bed held until; Received and Not received on the row (1 tap)                    |
+| en-03-not-received-form                               | Not received: reason chips (not in my account yet, less than the amount, note missing), the tenant sees the reason                                              |
+| en-06-upi-list, en-06b-upi-list-lower, te-03-upi-list | Payments to confirm; Received, no booking held (I sent it back); Received by UPI, last 90 days, refunds with RF-                                                |
+| en-07-settings, en-07b-settings-lower, te-04-settings | Payment settings: UPI ID checked by NivasGo, Change, a different UPI ID for one property; ways to pay per purpose (the only way left is locked on); hold length |
+
+Answers given on the phone were checked in the database: Not received kept its reason, Received confirmed the booking.
