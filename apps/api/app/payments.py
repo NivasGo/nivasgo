@@ -174,6 +174,16 @@ def _apply_paid(conn, order: dict, u: gw.PaymentUpdate) -> str:
     return "applied"
 
 
+def confirming_order(conn, booking: dict, *, lock: bool = False) -> dict | None:
+    """The paid order that confirmed this booking (its proof is bookings.paid_reference). A booking can have another
+    paid order, e.g. a late Pay by UPI payment the owner confirmed after the hold ended; that one isn't it."""
+    for order in conn.execute("SELECT * FROM payment_orders WHERE booking_id = %s AND status = 'paid' ORDER BY paid_at"
+                              + (" FOR UPDATE" if lock else ""), (booking["id"],)).fetchall():
+        if booking.get("paid_reference") and payment_proof(order) == booking["paid_reference"]:
+            return order
+    return None
+
+
 def payment_proof(order: dict) -> str:
     """What the ledger and the booking record as proof: the gateway's payment id, or the PY- reference of a Pay by
     UPI order the owner confirmed (unique either way)."""
@@ -363,8 +373,8 @@ def on_booking_closed(conn: psycopg.Connection, booking_id: UUID, by: Literal["o
                       actor_id: UUID | None) -> None:
     """A confirmed (paid) booking was cancelled: refund the booking amount, unless the tenant cancelled
     and BOOKING_REFUND_ON_TENANT_CANCEL=none."""
-    order = conn.execute("SELECT * FROM payment_orders WHERE booking_id = %s AND status = 'paid' FOR UPDATE",
-                         (booking_id,)).fetchone()
+    booking = conn.execute("SELECT * FROM bookings WHERE id = %s", (booking_id,)).fetchone()
+    order = confirming_order(conn, booking, lock=True)
     if order is None or (by == "tenant" and settings.booking_refund_on_tenant_cancel == "none"):
         return
     if order["payment_method"] != "gateway":
@@ -379,14 +389,13 @@ def credit_booking_amount(conn: psycopg.Connection, booking: dict, stay_id: UUID
     """The booking amount counts as rent already paid (it is adjusted against the first month)."""
     if booking["booking_amount_paise"] <= 0:
         return
-    order = conn.execute("SELECT * FROM payment_orders WHERE booking_id = %s AND status = 'paid'",
-                         (booking["id"],)).fetchone()
+    order = confirming_order(conn, booking)
     if order:
         conn.execute(
             """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, method, external_ref, payment_order_id,
                    reason, created_by)
                VALUES (%s, 'payment', %s, %s, %s, %s, 'Booking amount', %s)""",
-            (stay_id, order["amount_paise"], LEDGER_METHOD[order["method"]], order["provider_payment_id"],
+            (stay_id, order["amount_paise"], LEDGER_METHOD[order["method"]], payment_proof(order),
              order["id"], actor_id))
     elif booking.get("paid_reference"):  # marked received by the owner (paid to the PG directly)
         conn.execute(

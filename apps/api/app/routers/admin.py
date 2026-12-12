@@ -397,12 +397,14 @@ def finance_summary(user: CurrentUser = Depends(require("finance.read")),
     row = conn.execute(
         """SELECT
              coalesce((SELECT sum(amount_paise) FROM payment_orders WHERE status IN ('paid', 'refunded')
+                       AND payment_method = 'gateway'
                        AND paid_at > now() - interval '30 days'), 0)::bigint AS paid_30d_paise,
-             (SELECT count(*) FROM payment_orders WHERE status IN ('paid', 'refunded')
+             (SELECT count(*) FROM payment_orders WHERE status IN ('paid', 'refunded') AND payment_method = 'gateway'
                   AND paid_at > now() - interval '30 days') AS paid_30d_count,
              coalesce((SELECT sum(amount_paise) FROM refunds WHERE status = 'processed'
                        AND updated_at > now() - interval '30 days'), 0)::bigint AS refunded_30d_paise,
-             (SELECT count(*) FROM payment_orders WHERE status IN ('created', 'pending')) AS orders_open,
+             (SELECT count(*) FROM payment_orders WHERE status IN ('created', 'pending')
+                  AND payment_method = 'gateway') AS orders_open,
              (SELECT count(*) FROM payment_orders WHERE status IN ('created', 'pending')
                   AND provider_order_id IS NOT NULL AND created_at < now() - interval '1 hour'
                   AND created_at > now() - interval '3 days') AS orders_stuck,
@@ -468,7 +470,8 @@ def admin_payments(status: Literal["created", "pending", "paid", "failed", "expi
            FROM payment_orders o JOIN properties p ON p.id = o.property_id JOIN operators op ON op.id = o.operator_id
            LEFT JOIN LATERAL (SELECT status, ref FROM refunds WHERE payment_order_id = o.id
                               ORDER BY created_at DESC LIMIT 1) rf ON true
-           WHERE (%(s)s::text IS NULL OR o.status::text = %(s)s) AND (%(r)s::text IS NULL OR o.reference = %(r)s)
+           WHERE o.payment_method = 'gateway'  -- Pay by UPI went straight to the owner (ADR 0034)
+             AND (%(s)s::text IS NULL OR o.status::text = %(s)s) AND (%(r)s::text IS NULL OR o.reference = %(r)s)
              AND (%(ref)s::text IS NULL OR o.ref = %(ref)s)
              AND (%(a)s::timestamptz IS NULL OR (o.created_at, o.id) < (%(a)s, %(i)s::uuid))
            ORDER BY o.created_at DESC, o.id DESC LIMIT %(n)s""",

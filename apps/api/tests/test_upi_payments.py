@@ -77,15 +77,31 @@ def test_new_owner_guard_booking_amount_by_gateway_until_a_track_record(client, 
     assert booking_type(client, world)["upi"]["offered"] is True
 
 
-def test_three_completed_move_ins_are_a_track_record(client, db, world, pg):  # noqa: F811
+def _gateway_booking_moved_in(client, db, world, pg, phone, bed_id):  # noqa: F811
+    from tests.conftest import resident
+    tenant = make_user(db, phone, "Guest Tenant", [("tenant", None)])
+    sharing = 2 if bed_id in {b["id"] for b in pg["r101"]["beds"]} else 3
+    b = client.post("/v1/bookings", headers=tenant["h"], json=booking_body(pg, sharing=sharing)).json()
+    client.post(f"/v1/owner/bookings/{b['id']}/accept", headers=world["owner"]["h"], json={"bed_id": bed_id})
+    ref = client.post(f"/v1/bookings/{b['id']}/pay", headers=tenant["h"]).json()["reference"]
+    assert client.post(f"/v1/payments/simulated/{ref}/complete", json={"outcome": "success"}).status_code == 200
+    r = client.post("/v1/stays/move-in", headers=world["owner"]["h"],
+                    json={"bed_id": bed_id, "resident": resident(phone=phone), "booking_id": b["id"]})
+    assert r.status_code == 201, r.text
+
+
+def test_three_gateway_paid_move_ins_are_a_track_record_hand_added_ones_are_not(client, db, world, pg):  # noqa: F811
     active_upi(client, world)
     booking_upi_on(client, world)
-    beds = pg["r101"]["beds"] + pg["r102"]["beds"]
-    for i in range(2):
-        resident_with_rent(client, db, world, pg | {"r102": {"beds": [beds[i]]}}, f"+91900040002{i}")
+    beds = [b["id"] for b in pg["r101"]["beds"] + pg["r102"]["beds"]]
+    # Residents the owner adds by hand don't count; bookings paid through the gateway and moved in do.
+    resident_with_rent(client, db, world, pg | {"r102": {"beds": [{"id": beds[0]}]}}, "+919000400021")
     assert booking_type(client, world)["upi"]["reason"] == "upi_new_owner"
-    resident_with_rent(client, db, world, pg | {"r102": {"beds": [beds[2]]}}, "+919000400029")
-    assert booking_type(client, world)["upi"] == {"offered": True, "reason": None}
+    for i, bed in enumerate(beds[1:4]):
+        _gateway_booking_moved_in(client, db, world, pg, f"+91900030005{i}", bed)
+        expected = "upi_new_owner" if i < 2 else None
+        assert booking_type(client, world)["upi"]["reason"] == expected
+    assert client.get(URL, headers=world["owner"]["h"]).json()["booking_upi"]["move_ins"] == 3
 
 
 def test_booking_amount_by_upi_i_have_paid_then_received(client, db, world, pg, accepted):  # noqa: F811
@@ -234,3 +250,49 @@ def test_upi_names_are_removed_only_after_the_retention_period_by_the_one_path(c
     assert rows == {str(old): "Removed", str(recent): "RAMESH KUMAR"}
     detail = db.execute("SELECT detail::text FROM audit_log WHERE action = 'retention.upi_names_removed'").fetchone()[0]
     assert str(old) in detail and "RAMESH" not in detail
+
+
+def test_review_fixes_lapsed_links_double_record_not_received_admin_lists_erasure(client, db, world, pg):  # noqa: F811
+    active_upi(client, world)
+    kavya = make_user(db, KAVYA, "Kavya Iyer", [("tenant", None)])
+    resident_with_rent(client, db, world, pg, KAVYA)
+    o = client.post("/v1/me/rent/pay-by-upi", headers=kavya["h"], json={}).json()
+    # Not received only after I've paid.
+    r = client.post("/v1/upi-payments/not-received", headers=world["owner"]["h"],
+                    json={"payment_id": o["id"], "reason": "Nothing in my bank yet"})
+    assert r.json()["code"] == "payment_wrong_state"
+    # An unpaid order lapses when its UPI ID is replaced: no old upi:// link stays usable.
+    client.post(f"{CHECKS}/{waiting_id(client, world, NEW)}/matches", headers=world["admin"]["h"])
+    assert db.execute("SELECT status FROM payment_orders WHERE id = %s", (o["id"],)).fetchone()[0] == "expired"
+    r = client.post("/v1/upi-payments/i-have-paid", headers=kavya["h"], json={"payment_id": o["id"]})
+    assert r.json()["code"] == "payment_wrong_state"
+    fresh = client.post("/v1/me/rent/pay-by-upi", headers=kavya["h"], json={}).json()
+    assert fresh["upi_id"] == NEW and fresh["id"] != o["id"]
+
+    # Not received, a new order, then the owner finds the first one: refused, so the rent isn't recorded twice.
+    client.post("/v1/upi-payments/i-have-paid", headers=kavya["h"], json={"payment_id": fresh["id"]})
+    client.post("/v1/upi-payments/not-received", headers=world["owner"]["h"],
+                json={"payment_id": fresh["id"], "reason": "Nothing in my bank yet"})
+    newer = client.post("/v1/me/rent/pay-by-upi", headers=kavya["h"], json={}).json()
+    r = client.post("/v1/upi-payments/received", headers=world["owner"]["h"], json={"payment_id": fresh["id"]})
+    assert r.json()["code"] == "upi_payment_superseded"
+    assert client.post("/v1/upi-payments/received", headers=world["owner"]["h"],
+                       json={"payment_id": newer["id"]}).json()["status"] == "paid"
+    assert db.execute("SELECT count(*) FROM ledger_entries le JOIN payment_orders o ON o.id = le.payment_order_id "
+                      "WHERE o.payment_method = 'upi_direct'").fetchone()[0] == 1
+
+    # Admin finance views list gateway payments only (UPI went straight to the owner) and don't break on them.
+    r = client.get("/v1/admin/payments", headers=world["admin"]["h"])
+    assert r.status_code == 200 and all(i["ref"] != newer["ref"] for i in r.json()["items"])
+    summary = client.get("/v1/admin/finance/summary", headers=world["admin"]["h"]).json()
+    assert (summary["paid_30d_paise"], summary["orders_open"]) == (0, 0)  # the ₹9,000 UPI rent isn't gateway money
+
+    # An order the owner never answers stops holding up the payer's erasure after 30 days.
+    from app.privacy import erasure_blockers
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        db.execute("""INSERT INTO payment_orders (reference, operator_id, property_id, purpose, stay_id, payer_user_id,
+                          amount_paise, payment_method, upi_id_id, expires_at, status, created_at)
+                      SELECT 'ng_' || substr(md5(random()::text), 1, 24), operator_id, property_id, 'rent', stay_id,
+                             payer_user_id, 50000, 'upi_direct', upi_id_id, now(), 'pending', now() - interval '31 days'
+                      FROM payment_orders WHERE id = %s""", (newer["id"],))
+        assert "payment_in_progress" not in erasure_blockers(c, kavya["id"])

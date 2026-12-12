@@ -164,6 +164,8 @@ ERROR_CODES: dict[str, str] = {
     "upi_not_offered": "Pay by UPI isn't available for this payment right now.",
     "upi_refund_by_owner": "This was paid by UPI to the owner, so the owner records the refund.",
     "payment_wrong_state": "This payment has already been answered.",
+    "upi_payment_superseded": "A newer payment for this was already made or is waiting; answer that one instead.",
+    "upi_id_changed": "The owner's UPI ID changed. Tap Pay by UPI again to pay the current one.",
     "file_not_found": "File not found.",
     # notifications
     "template_missing": "No active template is registered for this event, channel and language.",

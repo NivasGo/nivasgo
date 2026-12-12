@@ -28,7 +28,9 @@ DEFAULTS: dict[Purpose, tuple[bool, bool]] = {
 HOLD_HOURS_MIN, HOLD_HOURS_MAX = 12, 48
 
 # New-owner guard (Srini, 2026-12-11): a booking amount comes from a stranger, so it goes by UPI straight to the owner
-# only once the owner has a track record: this many completed move-ins, or this long since NivasGo first accepted one
+# only once the owner has a track record: this many completed move-ins (bookings made on NivasGo by someone outside
+# the operator, paid through the gateway, then Moved in; residents added by hand or bookings marked paid by the owner
+# don't count, so the rule can't be self-served), or this long since NivasGo first accepted one
 # of their UPI IDs. A finance/platform admin can allow it earlier. Until then booking amounts use the gateway only.
 # Rent and deposits by UPI are not affected.
 TRACK_RECORD_MOVE_INS, TRACK_RECORD_DAYS = 3, 60
@@ -112,9 +114,12 @@ def _online_reason(conn: psycopg.Connection, operator_id: UUID) -> str | None:
 def booking_upi_track_record(conn: psycopg.Connection, operator_id: UUID) -> dict:
     """Whether booking amounts may go by UPI to this operator, and why (shown to the owner and to admins)."""
     row = conn.execute(
-        """SELECT (SELECT count(*) FROM stays s JOIN beds b ON b.id = s.bed_id JOIN rooms r ON r.id = b.room_id
-                   JOIN properties p ON p.id = r.property_id
-                   WHERE p.operator_id = o.id AND s.move_in_date <= current_date) AS move_ins,
+        """SELECT (SELECT count(*) FROM bookings bk JOIN properties p ON p.id = bk.property_id
+                   WHERE p.operator_id = o.id AND bk.status IN ('moved_in', 'moved_out')
+                     AND EXISTS (SELECT 1 FROM payment_orders po WHERE po.booking_id = bk.id
+                                 AND po.payment_method = 'gateway' AND po.status = 'paid')
+                     AND NOT EXISTS (SELECT 1 FROM role_grants g WHERE g.user_id = bk.tenant_user_id
+                                     AND g.operator_id = o.id)) AS move_ins,
                   (SELECT min(checked_at) FROM operator_upi_ids
                    WHERE operator_id = o.id AND checked_at IS NOT NULL
                      AND status IN ('active', 'replaced') ) AS verified_at,
@@ -135,10 +140,6 @@ def options(conn: psycopg.Connection, operator_id: UUID, property_id: UUID | Non
     s = type_setting(conn, operator_id, purpose)
     upi_id, upi_missing = payee_upi_id(conn, operator_id, property_id)
     online_missing = _online_reason(conn, operator_id)
-    if purpose == "booking_amount" and not booking_upi_track_record(conn, operator_id)["allowed"]:
-        # New owner: the gateway only, whatever the switches say (Pay by UPI waits for the track record).
-        online = Method(True, None) if online_missing is None else Method(False, online_missing)
-        return Options(upi=Method(False, "upi_new_owner"), online=online, upi_fallback=False, upi_id=None)
 
     online = Method(True, None) if s["online_enabled"] and online_missing is None else Method(
         False, "off_by_owner" if not s["online_enabled"] else online_missing)
@@ -149,4 +150,9 @@ def options(conn: psycopg.Connection, operator_id: UUID, property_id: UUID | Non
         upi, fallback = Method(True, None), True  # online was the choice but can't be used now
     else:
         upi = Method(False, "off_by_owner" if not s["upi_enabled"] else upi_missing)
+    if purpose == "booking_amount" and upi.offered and not booking_upi_track_record(conn, operator_id)["allowed"]:
+        # New owner: booking amounts go through the gateway only (whatever the switches say) until the track record.
+        upi, fallback = Method(False, "upi_new_owner"), False
+        if not online.offered and online_missing is None:
+            online = Method(True, None)
     return Options(upi=upi, online=online, upi_fallback=fallback, upi_id=upi_id if upi.offered else None)

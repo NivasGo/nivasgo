@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3035 to review
+## UI strings (packages/i18n/src/te.ts): 3037 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -3044,6 +3044,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.upi_not_offered` | Pay by UPI isn't available for this payment right now. | ఈ చెల్లింపుకు ప్రస్తుతం UPI ద్వారా చెల్లించడం అందుబాటులో లేదు. | |
 | `error.upi_refund_by_owner` | This was paid by UPI to the owner, so the owner records the refund. | ఇది యజమానికి UPI ద్వారా చెల్లించారు, కాబట్టి వాపసును యజమాని నమోదు చేస్తారు. | |
 | `error.payment_wrong_state` | This payment has already been answered. | ఈ చెల్లింపుకు ఇప్పటికే జవాబు ఇచ్చారు. | |
+| `error.upi_payment_superseded` | A newer payment for this was already made or is waiting; answer that one instead. | దీనికి కొత్త చెల్లింపు ఇప్పటికే జరిగింది లేదా వేచి ఉంది; దానికే జవాబు ఇవ్వండి. | |
+| `error.upi_id_changed` | The owner's UPI ID changed. Tap Pay by UPI again to pay the current one. | యజమాని UPI ID మారింది. ప్రస్తుత UPI IDకి చెల్లించడానికి మళ్లీ 'UPI ద్వారా చెల్లించండి' నొక్కండి. | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 13 to review
 

@@ -3347,6 +3347,8 @@ export const en = {
   "error.upi_not_offered": "Pay by UPI isn't available for this payment right now.",
   "error.upi_refund_by_owner": "This was paid by UPI to the owner, so the owner records the refund.",
   "error.payment_wrong_state": "This payment has already been answered.",
+  "error.upi_payment_superseded": "A newer payment for this was already made or is waiting; answer that one instead.",
+  "error.upi_id_changed": "The owner's UPI ID changed. Tap Pay by UPI again to pay the current one.",
 } as const;
 
 export type MessageKey = keyof typeof en;

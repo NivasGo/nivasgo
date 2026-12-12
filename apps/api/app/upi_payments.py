@@ -37,6 +37,14 @@ def upi_link(upi_id: str, upi_name: str, amount_paise: int, ref: str) -> str:
             f"&tn={quote(ref, safe='-')}")
 
 
+def expire_unpaid_orders_to(conn: psycopg.Connection, upi_id_ids: list) -> None:
+    """Orders nobody has said they paid lapse when their UPI ID is replaced: the tenant gets a fresh one for the
+    current UPI ID, never an old upi:// link. Orders the tenant says are paid keep theirs (the owner checks it)."""
+    if upi_id_ids:
+        conn.execute("""UPDATE payment_orders SET status = 'expired' WHERE payment_method = 'upi_direct'
+                        AND status = 'created' AND upi_id_id = ANY(%s::uuid[])""", ([str(i) for i in upi_id_ids],))
+
+
 def view(conn: psycopg.Connection, order: dict) -> dict:
     """The payer's own view of their Pay by UPI order."""
     upi = conn.execute("SELECT upi_id, upi_name FROM operator_upi_ids WHERE id = %s", (order["upi_id_id"],)).fetchone()
@@ -96,6 +104,10 @@ def say_paid(conn: psycopg.Connection, order: dict, payer_name: str | None, upi_
     """The tenant's "I've paid". Asks the owner and wardens to check; nothing counts as paid yet."""
     if order["status"] not in ("created", "pending"):
         raise ApiError(409, "payment_wrong_state")
+    live = conn.execute("SELECT status FROM operator_upi_ids WHERE id = %s", (order["upi_id_id"],)).fetchone()
+    if order["status"] == "created" and live["status"] != "active":
+        conn.execute("UPDATE payment_orders SET status = 'expired' WHERE id = %s", (order["id"],))
+        raise ApiError(409, "upi_id_changed")  # tap Pay by UPI again for the owner's current UPI ID
     order = conn.execute(
         """UPDATE payment_orders SET status = 'pending', tenant_says_paid_at = coalesce(tenant_says_paid_at, now()),
                tenant_upi_ref = coalesce(%s, tenant_upi_ref) WHERE id = %s RETURNING *""",
@@ -114,6 +126,15 @@ def mark_received(conn: psycopg.Connection, order: dict, actor_id: UUID) -> tupl
     outcome: 'applied', or 'late' (a booking amount whose bed is no longer held: accept again or record a refund)."""
     if order["status"] not in ("created", "pending", "failed", "expired"):
         raise ApiError(409, "payment_wrong_state")
+    if order["status"] in ("failed", "expired"):
+        # Found later: only if no newer order for the same booking (or stay and payment type) is open or paid, so
+        # one payment is never recorded twice.
+        key_sql, params = (("booking_id = %s", (order["booking_id"],)) if order["booking_id"]
+                           else ("stay_id = %s AND purpose = %s", (order["stay_id"], order["purpose"])))
+        if conn.execute(f"""SELECT 1 FROM payment_orders WHERE {key_sql} AND id <> %s AND created_at > %s
+                              AND status IN ('created', 'pending', 'paid', 'refunded')""",
+                        (*params, order["id"], order["created_at"])).fetchone():
+            raise ApiError(409, "upi_payment_superseded")
     order = conn.execute(
         """UPDATE payment_orders SET status = 'paid', paid_at = now(), method = 'upi', confirmed_by = %s,
                not_received_by = NULL, not_received_reason = NULL, failure_code = NULL WHERE id = %s RETURNING *""",
@@ -122,8 +143,9 @@ def mark_received(conn: psycopg.Connection, order: dict, actor_id: UUID) -> tupl
 
 
 def mark_not_received(conn: psycopg.Connection, order: dict, actor_id: UUID, reason: str) -> dict:
-    """Not received, with the reason; the payer is told and can report a problem with their UPI reference."""
-    if order["status"] not in ("created", "pending"):
+    """Not received, with the reason; the payer is told and can report a problem with their UPI reference. Only once
+    the tenant has said they paid (an order they merely opened just lapses)."""
+    if order["status"] != "pending":
         raise ApiError(409, "payment_wrong_state")
     order = conn.execute(
         """UPDATE payment_orders SET status = 'failed', failure_code = 'not_received', not_received_by = %s,
