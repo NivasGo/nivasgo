@@ -55,7 +55,7 @@ const ICON = {
 } as const;
 
 /** The problems the tenant reported about this payment, with support's answer next to it. */
-function Reports({
+export function Reports({
   locale,
   order,
   disputes,
@@ -149,6 +149,13 @@ export function UpiStateCard({
               when: whenText(locale, order.tenant_says_paid_at),
             })}
           </p>
+          {order.tenant_upi_ref && (
+            <span className="text-ink-muted tabular-nums">
+              {t(locale, "upay.wait.ref", {
+                ref: order.tenant_upi_ref.replace(/(\d{4})(?=\d)/g, "$1 "),
+              })}
+            </span>
+          )}
           <div className="flex flex-col gap-1 rounded-card bg-surface-subtle p-4">
             <b>{t(locale, "upay.wait.next")}</b>
             <ul className="ml-5 list-disc">
@@ -173,8 +180,14 @@ export function UpiStateCard({
             t(locale, "upay.refunded.reason", { reason: order.refund_reason })}
         </p>
       )}
+      {state === "confirmed" && order.receipt_number && (
+        <span className="font-semibold tabular-nums">
+          {t(locale, "upay.receipt", { number: order.receipt_number })}
+        </span>
+      )}
       <span className="text-small text-ink-muted tabular-nums">
         {t(locale, "ref.payment", { ref: order.ref })} · {amount}
+        {order.booking_ref && ` · ${order.booking_ref}`}
       </span>
 
       <div className="flex flex-wrap gap-2">

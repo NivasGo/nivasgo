@@ -190,6 +190,33 @@ export function StartAgainButton({
   );
 }
 
+export const methodCard =
+  "flex min-h-[4.5rem] w-full items-center gap-4 rounded-card border border-line-input bg-surface p-4 text-left text-ink no-underline hover:bg-surface-subtle disabled:opacity-60";
+
+/** Inside a payment-method card: icon, title, one line of what it is, chevron. */
+export function MethodLabel({
+  icon,
+  title,
+  sub,
+}: {
+  icon: "mobile" | "card";
+  title: string;
+  sub: string;
+}) {
+  return (
+    <>
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-accent-tint text-accent">
+        <Icon name={icon} size={22} />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <b>{title}</b>
+        <span className="text-small text-ink-muted">{sub}</span>
+      </span>
+      <Icon name="chevron-right" size={20} />
+    </>
+  );
+}
+
 /** The Pay by UPI card on the choose screen: opens the order for this booking and goes to it. */
 export function ChooseUpiButton({ bookingRef, locale }: { bookingRef: string; locale: Locale }) {
   const router = useRouter();
@@ -209,16 +236,9 @@ export function ChooseUpiButton({ bookingRef, locale }: { bookingRef: string; lo
             else setError(errorMessage(locale, r.code));
           })
         }
-        className="flex min-h-[4.5rem] w-full items-center gap-4 rounded-card border border-line-input bg-surface p-4 text-left text-ink hover:bg-surface-subtle disabled:opacity-60"
+        className={methodCard}
       >
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-accent-tint text-accent">
-          <Icon name="phone" size={22} />
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <b>{t(locale, "upay.upi")}</b>
-          <span className="text-small text-ink-muted">{t(locale, "upay.upi.sub")}</span>
-        </span>
-        <Icon name="chevron-right" size={20} />
+        <MethodLabel icon="mobile" title={t(locale, "upay.upi")} sub={t(locale, "upay.upi.sub")} />
       </button>
       {error && (
         <span role="alert" className="text-small text-danger">
@@ -297,7 +317,7 @@ export function UpiPayPanel({
 
         <div className="flex flex-col gap-2 md:hidden">
           <a href={order.upi_link} data-testid="upi-open" className={primary}>
-            <Icon name="phone" size={18} />
+            <Icon name="mobile" size={18} />
             {t(locale, "upay.open")}
           </a>
           <button

@@ -139,6 +139,19 @@ for (const { width, lang } of COMBOS) {
       await expect(page.getByTestId("upi-qr")).toBeVisible();
       await capture(page, "2b-pay-by-upi-qr", lang);
 
+      await page.getByTestId("upi-report-open").click();
+      await page
+        .getByLabel(t(lang, "upay.report.what"))
+        .fill("My UPI app shows a different name than the one on this page, so I did not pay.");
+      await capture(page, "2c-wrong-name-report", lang);
+      await page.getByRole("button", { name: t(lang, "upay.report.send") }).click();
+      await expect(page.getByTestId("upi-report")).toHaveAttribute("data-status", "open");
+      await capture(page, "2d-wrong-name-reported", lang);
+      sql(
+        `UPDATE disputes SET status = 'resolved', resolution = 'We checked: the name is right. Please pay.',
+           resolved_by = (SELECT id FROM users WHERE phone = '+919000019994'), resolved_at = now()
+         WHERE payment_order_id = (SELECT id FROM payment_orders WHERE ref = '${(await newestOrder(s)).ref}')`,
+      );
       const order1 = await newestOrder(s);
       await page.getByTestId("upi-ref").fill("632145890123");
       await page.getByTestId("upi-paid").click();

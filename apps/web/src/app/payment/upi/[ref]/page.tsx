@@ -6,9 +6,10 @@ import { notFound, redirect } from "next/navigation";
 import QRCode from "qrcode";
 import { PublicShell } from "@/components/PublicShell";
 import { PollRefresh, ReportUpiProblem, UpiPayPanel } from "@/components/UpiPay";
-import { UpiStateCard, upiStateOf } from "@/components/UpiState";
+import { Reports, UpiStateCard, upiStateOf } from "@/components/UpiState";
 import { getLocale } from "@/lib/locale";
 import { getCity } from "@/lib/site";
+import { whenText } from "@/lib/upi";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -50,21 +51,18 @@ export default async function UpiPaymentPage({ params }: { params: Promise<{ ref
               <>
                 <p className="text-small text-ink-muted">
                   {t(locale, "upay.validTill", {
-                    when: new Date(order.expires_at).toLocaleString(
-                      locale === "te" ? "te-IN" : "en-IN",
-                      {
-                        day: "numeric",
-                        month: "short",
-                        hour: "numeric",
-                        minute: "2-digit",
-                        timeZone: "Asia/Kolkata",
-                      },
-                    ),
+                    when: whenText(locale, order.expires_at),
                   })}
                 </p>
                 <UpiPayPanel order={order} locale={locale} qr={qr} />
                 <div className="flex max-w-[35rem] flex-col gap-2">
-                  <ReportUpiProblem paymentId={order.id} locale={locale} />
+                  {!(disputes.data ?? []).some(
+                    (d) =>
+                      d.kind === "upi_payment" &&
+                      d.payment_ref === order.ref &&
+                      d.status === "open",
+                  ) && <ReportUpiProblem paymentId={order.id} locale={locale} />}
+                  <Reports locale={locale} order={order} disputes={disputes.data ?? []} />
                 </div>
               </>
             ) : (

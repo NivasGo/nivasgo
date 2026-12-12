@@ -247,15 +247,10 @@ function Disputes({ locale, item, disputes }: { locale: Locale; item: Item; disp
 
 type PayOpts = { upi: AppRoutersUpiPaymentsMethodOut; online: AppRoutersUpiPaymentsMethodOut };
 
-/**
- * The Pay by UPI order of a booking's booking amount. The order names its property, not its booking, so a booking
- * owns the newest order at its property when it is the newest booking of that property.
- */
-function orderFor(item: Item, items: Item[], orders: UpiPayment[]): UpiPayment | undefined {
+/** The newest Pay by UPI order of this booking's booking amount. */
+function orderFor(item: Item, orders: UpiPayment[]): UpiPayment | undefined {
   if (item.kind !== "booking") return undefined;
-  const newest = items.find((i) => i.kind === "booking" && i.listing.name === item.listing.name);
-  if (newest?.id !== item.id) return undefined;
-  return orders.find((o) => o.purpose === "booking_amount" && o.property === item.listing.name);
+  return orders.find((o) => o.purpose === "booking_amount" && o.booking_ref === item.ref);
 }
 
 function Detail({
@@ -564,7 +559,7 @@ export default async function BookingsPage({
     ...(bookings.data?.items ?? []).map((b) => ({ kind: "booking" as const, ...b })),
   ].sort((a, b) => b.created_at.localeCompare(a.created_at));
   const selected = items.find((i) => (ref ? i.ref === ref : i.id === id)) ?? items[0];
-  const order = selected ? orderFor(selected, items, upiOrders.data?.items ?? []) : undefined;
+  const order = selected ? orderFor(selected, upiOrders.data?.items ?? []) : undefined;
   const payOpts =
     selected?.kind === "booking" && selected.status === "accepted"
       ? (

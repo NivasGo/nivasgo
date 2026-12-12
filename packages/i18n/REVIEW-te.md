@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3121 to review
+## UI strings (packages/i18n/src/te.ts): 3123 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -3103,7 +3103,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `upay.wait.said` | You said you paid {amount} {when} | మీరు {amount} {when} చెల్లించినట్లు చెప్పారు | |
 | `upay.wait.next` | What happens next | తర్వాత ఏమవుతుంది | |
 | `upay.wait.n1.booking` | Your bed is booked once {name} confirms. | {name} నిర్ధారించగానే మీ బెడ్ బుక్ అవుతుంది. | |
-| `upay.wait.n1.other` | Your payment is recorded once {name} confirms. | {name} నిర్ధారించగానే మీ చెల్లింపు నమోదు అవుతుంది. | |
+| `upay.wait.n1.other` | You get a receipt once {name} confirms. | {name} నిర్ధారించగానే మీకు రసీదు వస్తుంది. | |
+| `upay.receipt` | Receipt {number} | రసీదు {number} | |
+| `upay.noApp` | No UPI app opened. Use Show QR or Copy UPI ID. | UPI యాప్ తెరుచుకోలేదు. QR చూపించండి లేదా UPI ID కాపీ చేయండి. | |
 | `upay.wait.n2` | You get a message here and on WhatsApp. | మీకు ఇక్కడ, వాట్సాప్‌లో సందేశం వస్తుంది. | |
 | `upay.wait.ref` | UPI reference {ref} | UPI రిఫరెన్స్ {ref} | |
 | `upay.confirmed.booking` | {name} confirmed your payment. Your booking is confirmed. | {name} మీ చెల్లింపును నిర్ధారించారు. మీ బుకింగ్ నిర్ధారణ అయింది. | |

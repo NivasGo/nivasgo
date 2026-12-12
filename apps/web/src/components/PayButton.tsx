@@ -18,7 +18,7 @@ export function PayButton({
   locale,
   className,
 }: {
-  label: string;
+  label: React.ReactNode;
   start: () => Promise<Result<PaymentStart>>;
   locale: Locale;
   className: string;

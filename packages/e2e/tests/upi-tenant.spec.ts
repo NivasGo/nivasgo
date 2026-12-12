@@ -67,6 +67,7 @@ test("the tenant pays a booking amount by UPI: waiting, not received, pay again,
     const waiting = page.getByTestId("upi-state");
     await expect(waiting).toHaveAttribute("data-state", "waiting");
     await expect(waiting).toContainText("Waiting for Ramesh to confirm");
+    await expect(waiting).toContainText("6321 4589 0123"); // the UPI reference she gave
     await shot(page, "3-waiting");
 
     // The owner did not get it: the tenant sees the owner's reason, Pay again, Report a problem.

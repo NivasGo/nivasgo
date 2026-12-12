@@ -11,7 +11,7 @@ database (the admin console needs TOTP). The UPI ID `ramesh.demo@nivasgo` is fic
 | 1-choose                                                 | Pay: Pay by UPI or Pay online, amount, what it is for                                                         |
 | 2-pay-by-upi                                             | Pay by UPI: payee, "This should show as", amount, note to copy, Open UPI app, Show QR, Copy UPI ID, I've paid |
 | 2b-pay-by-upi-qr                                         | The same with the QR shown (phones: behind Show QR)                                                           |
-| 3-waiting                                                | Waiting for Ramesh to confirm, what happens next                                                              |
+| 3-waiting                                                | Waiting for Ramesh to confirm, the UPI reference she gave, what happens next                                  |
 | 4-not-received                                           | Not received: the owner's reason, Pay again, Report a problem                                                 |
 | 5-confirmed                                              | Bookings & visits after Received: Confirmed (paid)                                                            |
 | 6a-report-form, 6b-problem-reported, 6c-problem-answered | Report a problem; the open report; support's answer, next to the payment                                      |

@@ -9,7 +9,7 @@ import { payBookingAction } from "@/app/payment/actions";
 import { Icon } from "@/components/icons";
 import { PayButton } from "@/components/PayButton";
 import { PublicShell } from "@/components/PublicShell";
-import { ChooseUpiButton } from "@/components/UpiPay";
+import { ChooseUpiButton, MethodLabel, methodCard } from "@/components/UpiPay";
 import { getLocale } from "@/lib/locale";
 import { getCity } from "@/lib/site";
 import { reasonText } from "@/lib/upi";
@@ -51,6 +51,13 @@ export default async function ChoosePage({
   return (
     <PublicShell locale={locale} city={await getCity()} tab="bookings" muted>
       <div className="mx-auto flex max-w-[35rem] flex-col gap-4 px-4 py-6">
+        <Link
+          href={`/bookings?ref=${booking.ref}`}
+          className="flex min-h-11 w-fit items-center gap-1 font-semibold no-underline"
+        >
+          <Icon name="chevron-left" size={20} />
+          {t(locale, "bookingsAndVisits")}
+        </Link>
         <h1 className="type-h1">{t(locale, "upay.title", { amount })}</h1>
         {!opts.data ? (
           <p role="alert" className="text-danger">
@@ -89,10 +96,16 @@ export default async function ChoosePage({
                 {upi?.offered && <ChooseUpiButton bookingRef={ref} locale={locale} />}
                 {online?.offered && (
                   <PayButton
-                    label={t(locale, "upay.online")}
+                    label={
+                      <MethodLabel
+                        icon="card"
+                        title={t(locale, "upay.online")}
+                        sub={t(locale, "upay.online.sub")}
+                      />
+                    }
                     start={payBookingAction.bind(null, booking.id)}
                     locale={locale}
-                    className="flex min-h-[4.5rem] w-full items-center gap-4 rounded-card border border-line-input bg-surface p-4 text-left font-semibold text-ink hover:bg-surface-subtle"
+                    className={methodCard}
                   />
                 )}
                 {!upi?.offered && (
@@ -119,9 +132,6 @@ export default async function ChoosePage({
             )}
           </>
         )}
-        <Link href={`/bookings?ref=${booking.ref}`} className="flex min-h-11 items-center">
-          {t(locale, "bookingsAndVisits")}
-        </Link>
       </div>
     </PublicShell>
   );

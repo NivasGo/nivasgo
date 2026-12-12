@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { startLinkAction } from "@/app/payment/actions";
 import { PayButton } from "@/components/PayButton";
+import { MethodLabel, methodCard } from "@/components/UpiPay";
 import { PublicShell } from "@/components/PublicShell";
 import { liveClient } from "@/lib/api";
 import { getLocale } from "@/lib/locale";
@@ -20,8 +21,6 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const secondary =
-  "flex h-12 w-full items-center justify-center rounded-chip border border-line-input bg-surface px-5 text-body font-semibold text-ink hover:bg-surface-subtle";
 const primary =
   "flex h-12 w-full items-center justify-center rounded-chip bg-ink px-5 text-body font-semibold text-surface disabled:opacity-60 hover:bg-ink-hover";
 
@@ -126,30 +125,40 @@ export default async function PayLinkPage({ params }: { params: Promise<{ token:
             {link.order_status === "pending" && (
               <p className="rounded-card bg-surface-subtle p-4">{t(locale, "pay.inProgress")}</p>
             )}
-            {link.online_available && (
-              <PayButton
-                label={t(locale, link.upi_offered ? "upay.online" : "pay.button", { amount })}
-                start={start}
-                locale={locale}
-                className={link.upi_offered ? secondary : primary}
-              />
-            )}
-            {link.upi_offered && (
-              <div className="flex flex-col gap-1">
-                <Link
-                  href={`/pay/${token}/upi`}
-                  data-testid="pay-link-upi"
-                  className={`${primary} no-underline`}
-                >
-                  {loggedIn ? t(locale, "upay.upi") : t(locale, "upay.loginUpi")}
+            {link.upi_offered ? (
+              <>
+                {link.online_available && (
+                  <PayButton
+                    label={
+                      <MethodLabel
+                        icon="card"
+                        title={t(locale, "upay.online")}
+                        sub={t(locale, "upay.online.sub")}
+                      />
+                    }
+                    start={start}
+                    locale={locale}
+                    className={methodCard}
+                  />
+                )}
+                <Link href={`/pay/${token}/upi`} data-testid="pay-link-upi" className={methodCard}>
+                  <MethodLabel
+                    icon="mobile"
+                    title={loggedIn ? t(locale, "upay.upi") : t(locale, "upay.loginUpi")}
+                    sub={loggedIn ? t(locale, "upay.upi.sub") : t(locale, "upay.loginUpi.note")}
+                  />
                 </Link>
-                <span className="text-small text-ink-muted">
-                  {loggedIn ? t(locale, "upay.upi.sub") : t(locale, "upay.loginUpi.note")}
-                </span>
-              </div>
-            )}
-            {link.online_available && (
-              <p className="text-small text-ink-muted">{t(locale, "pay.secure")}</p>
+              </>
+            ) : (
+              <>
+                <PayButton
+                  label={t(locale, "pay.button", { amount })}
+                  start={start}
+                  locale={locale}
+                  className={primary}
+                />
+                <p className="text-small text-ink-muted">{t(locale, "pay.secure")}</p>
+              </>
             )}
           </>
         )}
