@@ -77,9 +77,14 @@ def test_bed_taken_meanwhile_then_the_owner_records_the_refund(client, db, world
     assert r.json()["code"] == "bed_not_available"
 
     body = {"payment_id": late["id"], "upi_ref": "512345678901", "reason": "The bed was taken; paid back by UPI"}
+    [mine] = client.get("/v1/me/upi-payments", headers=pg["tenant"]["h"]).json()["items"]
+    assert (mine["status"], mine["late"], mine["refund_ref"]) == ("paid", True, None)  # the tenant sees it's late
     assert client.post("/v1/upi-payments/record-refund", headers=world["warden"]["h"], json=body).status_code == 403
     r = client.post("/v1/upi-payments/record-refund", headers=world["owner"]["h"], json=body)
     assert r.status_code == 201, r.text
+    [mine] = client.get("/v1/me/upi-payments", headers=pg["tenant"]["h"]).json()["items"]
+    assert (mine["status"], mine["late"], mine["refund_ref"], mine["refund_reason"]) == \
+        ("refunded", False, r.json()["ref"], body["reason"])
     assert r.json()["ref"].startswith("RF-") and r.json()["amount_paise"] == 200000
     assert db.execute("SELECT status FROM payment_orders WHERE id = %s", (late["id"],)).fetchone()[0] == "refunded"
     assert db.execute("SELECT payment_method::text, upi_ref, status FROM refunds").fetchone() == \

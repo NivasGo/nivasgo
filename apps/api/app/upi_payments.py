@@ -52,7 +52,15 @@ def view(conn: psycopg.Connection, order: dict) -> dict:
     """The payer's own view of their Pay by UPI order."""
     upi = conn.execute("SELECT upi_id, upi_name FROM operator_upi_ids WHERE id = %s", (order["upi_id_id"],)).fetchone()
     prop = conn.execute("SELECT name FROM properties WHERE id = %s", (order["property_id"],)).fetchone()
-    return {"id": order["id"], "ref": order["ref"], "purpose": str(order["purpose"]),
+    refund = conn.execute("SELECT ref, reason FROM refunds WHERE payment_order_id = %s ORDER BY created_at DESC "
+                          "LIMIT 1",
+                          (order["id"],)).fetchone() if str(order["status"]) == "refunded" else None
+    late = False
+    if str(order["purpose"]) == "booking_amount" and str(order["status"]) == "paid":
+        b = conn.execute("SELECT paid_reference FROM bookings WHERE id = %s", (order["booking_id"],)).fetchone()
+        late = b["paid_reference"] != order["ref"]  # received after the hold ended: accept again or refund
+    return {"id": order["id"], "ref": order["ref"], "purpose": str(order["purpose"]), "late": late,
+            "refund_ref": refund["ref"] if refund else None, "refund_reason": refund["reason"] if refund else None,
             "status": str(order["status"]), "amount_paise": order["amount_paise"], "property": prop["name"],
             "upi_id": upi["upi_id"], "upi_name": upi["upi_name"],
             "upi_link": upi_link(upi["upi_id"], upi["upi_name"], order["amount_paise"], order["ref"]),

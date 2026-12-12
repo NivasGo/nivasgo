@@ -32,7 +32,7 @@ class UpiPayment(BaseModel):
     ref: str = Field(description="PY- reference: shown, and sent as the UPI note; opens nothing")
     purpose: Purpose
     status: Status = Field(description="created → pending (you said paid) → paid (the owner confirmed) | failed "
-                                       "(not received, see not_received_reason) | expired")
+                                       "(not received, see not_received_reason) | expired | refunded")
     amount_paise: int
     property: str
     upi_id: str
@@ -41,6 +41,10 @@ class UpiPayment(BaseModel):
     expires_at: datetime
     tenant_says_paid_at: datetime | None
     not_received_reason: str | None
+    late: bool = Field(description="A booking amount the owner received after the bed hold ended: the owner accepts "
+                                   "the booking again (bed still available) or refunds it")
+    refund_ref: str | None = Field(description="RF- reference when refunded")
+    refund_reason: str | None = Field(description="Why it was refunded (the owner's words)")
 
 
 # --- the payer ---------------------------------------------------------------------------------------

@@ -63951,7 +63951,7 @@
               "refunded"
             ],
             "title": "Status",
-            "description": "created → pending (you said paid) → paid (the owner confirmed) | failed (not received, see not_received_reason) | expired"
+            "description": "created → pending (you said paid) → paid (the owner confirmed) | failed (not received, see not_received_reason) | expired | refunded"
           },
           "amount_paise": {
             "type": "integer",
@@ -64002,6 +64002,35 @@
               }
             ],
             "title": "Not Received Reason"
+          },
+          "late": {
+            "type": "boolean",
+            "title": "Late",
+            "description": "A booking amount the owner received after the bed hold ended: the owner accepts the booking again (bed still available) or refunds it"
+          },
+          "refund_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refund Ref",
+            "description": "RF- reference when refunded"
+          },
+          "refund_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refund Reason",
+            "description": "Why it was refunded (the owner's words)"
           }
         },
         "type": "object",
@@ -64017,7 +64046,10 @@
           "upi_link",
           "expires_at",
           "tenant_says_paid_at",
-          "not_received_reason"
+          "not_received_reason",
+          "late",
+          "refund_ref",
+          "refund_reason"
         ],
         "title": "UpiPayment",
         "description": "The payer's own Pay by UPI order: what their UPI app needs (link, or a QR code of it) and where it stands."

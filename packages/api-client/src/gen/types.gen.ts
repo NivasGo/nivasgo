@@ -12648,7 +12648,7 @@ export type UpiPayment = {
     /**
      * Status
      *
-     * created → pending (you said paid) → paid (the owner confirmed) | failed (not received, see not_received_reason) | expired
+     * created → pending (you said paid) → paid (the owner confirmed) | failed (not received, see not_received_reason) | expired | refunded
      */
     status: 'created' | 'pending' | 'paid' | 'failed' | 'expired' | 'refunded';
     /**
@@ -12687,6 +12687,24 @@ export type UpiPayment = {
      * Not Received Reason
      */
     not_received_reason: string | null;
+    /**
+     * Late
+     *
+     * A booking amount the owner received after the bed hold ended: the owner accepts the booking again (bed still available) or refunds it
+     */
+    late: boolean;
+    /**
+     * Refund Ref
+     *
+     * RF- reference when refunded
+     */
+    refund_ref: string | null;
+    /**
+     * Refund Reason
+     *
+     * Why it was refunded (the owner's words)
+     */
+    refund_reason: string | null;
 };
 
 /**
