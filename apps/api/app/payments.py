@@ -237,6 +237,7 @@ def owe(conn, order: dict, returned_paise: int, *, refund_id: UUID | None = None
     Never more in all, for one payment, than the owner's share of it: if the tenant got the money back twice (a refund
     still processing when a chargeback was lost), that is NivasGo's to recover, not the owner's.
     Returns the new owed row (None if nothing is owed, or it was recorded before)."""
+    conn.execute("SELECT 1 FROM payment_orders WHERE id = %s FOR UPDATE", (order["id"],))  # one cause at a time
     already = conn.execute("SELECT coalesce(sum(amount_paise), 0)::bigint AS n FROM gateway_owed "
                            "WHERE payment_order_id = %s", (order["id"],)).fetchone()["n"]
     amount = min(owner_share(order, returned_paise), owner_share(order, order["amount_paise"]) - already)
@@ -444,7 +445,10 @@ _RELEASABLE = """
     WHERE t.status = 'sent' AND t.released_at IS NULL AND t.hold_until <= %s
       -- a failed release is retried after 15 minutes, so failing ones never hold up the rest
       AND (t.release_tried_at IS NULL OR t.release_tried_at < now() - interval '15 minutes')
-      -- taken back with a refund, or a refund tried to (its outcome may be lost): never released
+      -- not while any refund of it is on its way; taken back with a refund, or a refund tried to (its outcome may be
+      -- lost): never released
+      AND NOT EXISTS (SELECT 1 FROM refunds r WHERE r.payment_order_id = t.payment_order_id
+                                                AND r.status IN ('requested', 'processing'))
       AND NOT EXISTS (SELECT 1 FROM refunds r WHERE r.payment_order_id = t.payment_order_id
                                                 AND r.transfer_reversed_paise > 0)
       AND NOT EXISTS (SELECT 1 FROM refund_attempts ra WHERE ra.payment_order_id = t.payment_order_id
@@ -635,6 +639,16 @@ def start_refund(conn: psycopg.Connection, order: dict, reason: str, actor_id: U
 REFUSED_TAKEBACK_AFTER = timedelta(days=1)
 
 
+def _no_refund_at_gateway(adapter, order: dict) -> bool:
+    """Asked once more just before refunding without the take-back: a slow gateway may only now show the earlier
+    refund (made with it). Anything found, or no answer, keeps the take-back (reconciliation records what is found)."""
+    try:
+        return not gw.call(adapter, "fetch_refunds", lambda: adapter.fetch_refunds(
+            reference=order["reference"], provider_payment_id=order["provider_payment_id"]))
+    except gw.PaymentProviderError:
+        return False
+
+
 def _note_attempt(refund_ref: str, order_id: UUID, transfer_reversed_paise: int = 0, *, replace: bool = False) -> None:
     """Commits a refund attempt BEFORE the gateway is called, on its own connection, so it survives a
     rollback of the caller's transaction. The caller's transaction marks it resolved; one left open
@@ -695,7 +709,8 @@ def _call_refund(conn, order: dict, refund: dict) -> dict:
                            (refund_ref,)).fetchone()
     replace = False
     if earlier is not None and earlier["transfer_reversed_paise"] > 0 and earlier["outcome"] == "not_at_gateway" \
-            and refund["created_at"] < datetime.now(UTC) - REFUSED_TAKEBACK_AFTER:
+            and refund["created_at"] < datetime.now(UTC) - REFUSED_TAKEBACK_AFTER \
+            and _no_refund_at_gateway(adapter, order):
         # The gateway has refused the refund with the take-back for a day (each refusal confirmed not at the gateway):
         # the tenant isn't kept waiting. Paid from NivasGo's balance; the owner owes it, and the held transfer, still
         # held because of what is owed, is taken back by the worker.
