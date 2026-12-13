@@ -50,7 +50,9 @@ for (const { width, lang } of COMBOS) {
       sql("DELETE FROM rate_limit_events");
       await loginWithOtp(page, WEB_URL, s.phone);
       await context.addCookies([{ name: "nivasgo-locale", value: lang, url: WEB_URL }]);
-      await page.goto(`${WEB_URL}/payment/choose?booking=${s.bookingRef}`, { waitUntil: "networkidle" });
+      await page.goto(`${WEB_URL}/payment/choose?booking=${s.bookingRef}`, {
+        waitUntil: "networkidle",
+      });
       const why = page.getByText(t(lang, "upay.reason.online_move_in_far")).first();
       await expect(why).toBeVisible();
       await why.evaluate((el) => el.scrollIntoView({ block: "center" }));
