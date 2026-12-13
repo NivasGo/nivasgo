@@ -12,7 +12,10 @@ from app.notifications.service import render
 from tests.conftest import TEST_DSN, completed_upload, make_user, resident
 from tests.test_payments import accepted_booking, complete, pg  # noqa: F401  (fixture)
 
-TODAY = book.today_ist()
+
+def today() -> date:
+    """IST today, read at each use: a module-level date goes stale when the run crosses midnight IST."""
+    return book.today_ist()
 
 
 def cat(client, h, key):
@@ -59,18 +62,18 @@ def test_entries_balances_and_a_cash_count(client, db, world, place):
     h = world["owner"]["h"]
     assert client.post("/v1/book/openings", headers=h, json={
         "property_id": place, "account": "cash", "amount_paise": 500000,
-        "as_of": str(TODAY - timedelta(days=3))}).status_code == 201
+        "as_of": str(today() - timedelta(days=3))}).status_code == 201
     groceries = add(client, h, place, "out", 245000, "groceries", vendor="Ratnadeep", note="Rice and dal",
-                    entry_date=str(TODAY - timedelta(days=1)))
+                    entry_date=str(today() - timedelta(days=1)))
     assert groceries["ref"].startswith("MB-") and groceries["category_key"] == "groceries"
     add(client, h, place, "in", 30000, "laundry")
     add(client, h, place, "out", 99900, "internet", method="upi")
     # Before the opening's date: on record, but not in the cash balance.
-    add(client, h, place, "out", 10000, "gas", entry_date=str(TODAY - timedelta(days=5)))
+    add(client, h, place, "out", 10000, "gas", entry_date=str(today() - timedelta(days=5)))
 
     s = summary(client, h, place)
     assert s["cash"] == {"balance_paise": 500000 - 245000 + 30000, "opening_paise": 500000,
-                         "opening_as_of": str(TODAY - timedelta(days=3))}
+                         "opening_as_of": str(today() - timedelta(days=3))}
     assert s["bank"]["balance_paise"] == -99900
     assert s["today_totals"]["in_paise"] == 30000 and s["today_totals"]["out_paise"] == 99900
     # The running balance per account (one property).
@@ -91,7 +94,7 @@ def test_entries_balances_and_a_cash_count(client, db, world, place):
     # A future date is refused.
     r = client.post("/v1/book/entries", headers=h, json={
         "property_id": place, "direction": "out", "amount_paise": 100, "method": "cash",
-        "category_id": cat(client, h, "gas"), "entry_date": str(TODAY + timedelta(days=1))})
+        "category_id": cat(client, h, "gas"), "entry_date": str(today() + timedelta(days=1))})
     assert r.json()["code"] == "book_date_in_future"
 
 
@@ -127,7 +130,7 @@ def test_rent_and_deposits_come_from_the_ledger_without_copies(client, db, world
     h = world["owner"]["h"]
     stay = client.post("/v1/stays/move-in", headers=h, json={
         "bed_id": girls_pg["r101"]["beds"][0]["id"], "resident": resident(),
-        "move_in_date": str(TODAY - timedelta(days=10))})
+        "move_in_date": str(today() - timedelta(days=10))})
     assert stay.status_code == 201, stay.text
     sid = stay.json()["id"]
     pay = client.post("/v1/ledger/payments", headers=h, json={"stay_id": sid, "amount_paise": 900000,
@@ -222,20 +225,20 @@ def test_recurring_bills_are_posted_once_then_paid_or_skipped(client, db, world,
                (world["owner"]["id"],))
     r = client.post("/v1/book/recurring", headers=h, json={
         "property_id": place, "category_id": cat(client, h, "internet"), "amount_paise": 99900, "method": "upi",
-        "vendor": "ACT Fibernet", "frequency": "monthly", "day_of_month": TODAY.day,
-        "starts_on": str(TODAY - timedelta(days=60))})
+        "vendor": "ACT Fibernet", "frequency": "monthly", "day_of_month": today().day,
+        "starts_on": str(today() - timedelta(days=60))})
     assert r.status_code == 201, r.text
-    assert r.json()["next_due"] == str(TODAY)
+    assert r.json()["next_due"] == str(today())
     weekly = client.post("/v1/book/recurring", headers=h, json={
         "property_id": place, "category_id": cat(client, h, "cleaning"), "amount_paise": 40000, "method": "cash",
-        "frequency": "weekly", "weekday": TODAY.isoweekday(), "starts_on": str(TODAY)})
+        "frequency": "weekly", "weekday": today().isoweekday(), "starts_on": str(today())})
     assert weekly.status_code == 201
     assert client.post("/v1/book/recurring", headers=h, json={
         "property_id": place, "category_id": cat(client, h, "laundry"), "amount_paise": 100, "method": "cash",
         "frequency": "weekly", "weekday": 1}).json()["code"] == "book_category_mismatch"
 
-    assert worker(book.run_daily, TODAY)["bills"] == 2
-    assert worker(book.run_daily, TODAY) == {}  # once
+    assert worker(book.run_daily, today())["bills"] == 2
+    assert worker(book.run_daily, today()) == {}  # once
     pushes = db.execute("SELECT channel::text FROM notifications_outbox WHERE event_key = 'book.due_today'"
                         " ORDER BY channel").fetchall()
     assert [p[0] for p in pushes] == ["email_ses", "email_ses"]  # push only to registered phones (none here)
@@ -263,7 +266,7 @@ def test_monthly_summary_on_the_first_once(client, db, world, place):
     db.execute("UPDATE users SET email = 'owner@example.com', email_verified_at = now() WHERE id = %s",
                (world["owner"]["id"],))
     add(client, h, place, "out", 245000, "groceries")
-    first = (TODAY.replace(day=1) + timedelta(days=32)).replace(day=1)
+    first = (today().replace(day=1) + timedelta(days=32)).replace(day=1)
     assert worker(book.monthly_summaries, first - timedelta(days=1)) == 0  # only on the 1st
     assert worker(book.monthly_summaries, first) == 1
     assert worker(book.monthly_summaries, first) == 0  # once
@@ -298,7 +301,7 @@ def test_reports_and_downloads_are_audited(client, db, world, place):
     pdf = client.get("/v1/book/export.pdf", headers=h, params={"property_id": place})
     assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
     assert audits(db, "export.money_book") == 3
-    assert client.get("/v1/book/report", headers=h, params={"start": str(TODAY), "end": str(TODAY - timedelta(
+    assert client.get("/v1/book/report", headers=h, params={"start": str(today()), "end": str(today() - timedelta(
         days=1))}).status_code == 422
 
 
@@ -316,7 +319,7 @@ def test_the_pdf_says_a_loss_in_words_without_a_minus(client, db, world, place):
                              params={"property_id": place, "language": "te"}).content)
     assert "-₹" not in te and "₹2,150" in te
     # A closed range in the past: no "so far".
-    past = TODAY.replace(day=1) - timedelta(days=10)
+    past = today().replace(day=1) - timedelta(days=10)
     add(client, h, place, "out", 50000, "groceries", entry_date=str(past))
     closed = pdf_text(client.get("/v1/book/export.pdf", headers=h, params={
         "property_id": place, "start": str(past), "end": str(past)}).content)
@@ -371,4 +374,4 @@ def test_a_warden_of_one_operator_with_two_operators_needs_the_header(client, db
     assert client.get("/v1/book/rows", headers=both["h"]).json()["code"] == "validation_failed"
     ok = client.get("/v1/book/rows", headers=both["h"] | {"X-Operator-Id": str(world["operator_id"])})
     assert ok.status_code == 200
-    assert date.fromisoformat(summary(client, world["owner"]["h"], place)["today"]) == TODAY
+    assert date.fromisoformat(summary(client, world["owner"]["h"], place)["today"]) == today()

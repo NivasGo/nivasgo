@@ -158,12 +158,13 @@ export async function confirmOnlineChangeAction(
   changeId: string,
   operatorId: string,
 ): Promise<UpiResult> {
-  return call((client) =>
-    confirmOnlineAccountChange({
-      client,
-      headers: op(operatorId),
-      path: { account_change_id: changeId },
-    }),
+  return call(
+    (client) =>
+      confirmOnlineAccountChange({
+        client,
+        headers: op(operatorId),
+        path: { account_change_id: changeId },
+      }),
     undefined,
     false, // keep "Confirmed" on screen; the page is fresh on the next visit
   );
