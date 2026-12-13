@@ -9,12 +9,17 @@ import { color, tokens } from "@/theme";
 import { Button, Txt } from "@/ui";
 
 type Call<T> = (client: Client) => Promise<T & { error?: unknown }>;
-type Pending = { retry: () => Promise<unknown>; resolve: (r: unknown) => void };
+type Pending = {
+  retry: () => Promise<unknown>;
+  resolve: (r: unknown) => void;
+  codeOnly: boolean;
+};
 
 /**
  * Step-up re-authentication (docs/adr/0022). `run(call)` makes an authenticated API call; if the API
  * answers 403 `reauth_required`, "Confirm it's you" opens (password, or a code to the account's own
- * mobile) and the call is retried once confirmed. Resolves with the call's final result, or null if the
+ * mobile) and the call is retried once confirmed. 403 `reauth_code_required` (an account change only a code
+ * to the mobile may confirm) opens it with the code only. Resolves with the call's final result, or null if the
  * person closed the dialog (or is logged out).
  */
 export function useReauth(): {
@@ -28,11 +33,13 @@ export function useReauth(): {
     async <T,>(call: Call<T>): Promise<T | null> => {
       const first = await session.withAuth(call);
       const error = (first as { error?: unknown } | null)?.error;
-      if (!first || !error || problemCode(error) !== "reauth_required") return first;
+      const code = error ? problemCode(error) : null;
+      if (!first || (code !== "reauth_required" && code !== "reauth_code_required")) return first;
       return new Promise<T | null>((resolve) =>
         setPending({
           retry: () => session.withAuth(call),
           resolve: (r) => resolve(r as T | null),
+          codeOnly: code === "reauth_code_required",
         }),
       );
     },
@@ -42,6 +49,7 @@ export function useReauth(): {
   const modal = (
     <ConfirmItsYou
       visible={!!pending}
+      codeOnly={!!pending?.codeOnly}
       onConfirmed={async () => {
         if (!pending) return;
         const r = await pending.retry();
@@ -59,17 +67,21 @@ export function useReauth(): {
 
 function ConfirmItsYou({
   visible,
+  codeOnly,
   onConfirmed,
   onCancel,
 }: {
   visible: boolean;
+  codeOnly: boolean;
   onConfirmed: () => Promise<void>;
   onCancel: () => void;
 }) {
   const { locale, tr } = useLocale();
   const session = useSession();
-  const hasPassword = !!session.user?.has_password;
-  const [useCode, setUseCode] = useState(!hasPassword);
+  const hasPassword = !!session.user?.has_password && !codeOnly;
+  const [codeChosen, setUseCode] = useState(!hasPassword);
+  // A code-only step-up always asks for the code, whatever the person used last time.
+  const useCode = codeOnly || codeChosen;
   const [password, setPassword] = useState("");
   const [codeSent, setCodeSent] = useState(false);
   const [code, setCode] = useState("");

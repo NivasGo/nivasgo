@@ -5,12 +5,17 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { reauthAction, sendReauthCodeAction, type Result } from "@/app/account/actions";
 import { CodeField, ErrorNote, PasswordField, ui } from "@/components/auth/fields";
 
-type Pending = { retry: () => Promise<Result>; resolve: (r: Result | null) => void };
+type Pending = {
+  retry: () => Promise<Result>;
+  resolve: (r: Result | null) => void;
+  codeOnly: boolean;
+};
 
 /**
  * Step-up re-authentication (docs/adr/0022). `run(action)` calls a server action; if the API answers
  * 403 `reauth_required`, "Confirm it's you" opens (password, or a code to the account's own mobile) and the
- * action is retried once it is confirmed. Resolves with the action's final result, or null if the person
+ * action is retried once it is confirmed. 403 `reauth_code_required` (an account change only a code to the mobile
+ * may confirm) opens it with the code only. Resolves with the action's final result, or null if the person
  * closed the dialog.
  */
 export function useReauth(opts: { locale: Locale; phone: string; hasPassword: boolean }): {
@@ -21,13 +26,18 @@ export function useReauth(opts: { locale: Locale; phone: string; hasPassword: bo
 
   const run = useCallback(async (action: () => Promise<Result>) => {
     const first = await action();
-    if (first.ok || first.code !== "reauth_required") return first;
-    return new Promise<Result | null>((resolve) => setPending({ retry: action, resolve }));
+    if (first.ok || (first.code !== "reauth_required" && first.code !== "reauth_code_required"))
+      return first;
+    const codeOnly = first.code === "reauth_code_required";
+    return new Promise<Result | null>((resolve) =>
+      setPending({ retry: action, resolve, codeOnly }),
+    );
   }, []);
 
   const dialog = pending ? (
     <ConfirmItsYou
       {...opts}
+      hasPassword={opts.hasPassword && !pending.codeOnly}
       onConfirmed={async () => {
         const r = await pending.retry();
         setPending(null);

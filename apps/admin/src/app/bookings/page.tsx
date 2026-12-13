@@ -20,6 +20,7 @@ import {
   StatusPill,
 } from "@/components/ui";
 import { adminPage, errorCode } from "@/lib/admin";
+import { RefundList } from "./RefundList";
 
 const STATUSES = [
   "requested",
@@ -59,6 +60,7 @@ export default async function BookingsPage({
     status?: string;
     id?: string;
     state?: string;
+    clear?: string;
     cursor?: string;
     error?: string;
   }>;
@@ -91,6 +93,9 @@ export default async function BookingsPage({
       query: { state, cursor: sp.cursor, limit: 20 },
     });
     const items = data?.items ?? [];
+    const clearing = items.find((x) => x.id === sp.clear && !x.cleared_at);
+    const clearHref = (id: string) =>
+      withQuery("/bookings", { view, state, cursor: sp.cursor, clear: id });
     return (
       <AdminShell
         locale={locale}
@@ -113,49 +118,27 @@ export default async function BookingsPage({
         <p className="text-small text-ink-muted">{t(locale, "admin.bk.refund.help")}</p>
         {!data && <p role="alert">{t(locale, "search.error")}</p>}
         {data && items.length === 0 && <Empty locale={locale} />}
-        <ul className="flex flex-col gap-3">
-          {items.map((x) => (
-            <li key={x.id}>
-              <Card>
-                <p className="font-semibold">
-                  {x.operator_name} · {x.property_name} · {formatPaise(x.amount_paise)}
-                </p>
-                <p className="text-small text-ink-muted">
-                  {[x.payer_first_name, x.payment_ref, x.booking_ref].filter(Boolean).join(" · ")}
-                </p>
-                <p className="text-small text-ink-muted">
-                  {t(locale, "admin.bk.refund.detail", {
-                    date: formatDayMonth(locale, x.due_since.slice(0, 10)),
-                    when: when(locale, x.escalated_at),
-                  })}
-                </p>
-                <p>
-                  {x.refunded && x.refund_ref ? (
-                    <StatusPill tone="available">
-                      {t(locale, "admin.bk.refund.refunded", { ref: x.refund_ref })}
-                    </StatusPill>
-                  ) : (
-                    <StatusPill tone="issue">{t(locale, "admin.bk.refund.notRefunded")}</StatusPill>
-                  )}
-                </p>
-                {x.clear_reason && (
-                  <p className="rounded-card bg-surface-subtle p-3">
-                    <b>{t(locale, "admin.bk.resolution")}</b> {x.clear_reason}
-                  </p>
-                )}
-                {!x.cleared_at && (
-                  <ReasonForm
-                    action={clearRefundEscalationAction.bind(null, x.id)}
-                    locale={locale}
-                    label="admin.bk.refund.clearLabel"
-                    button="admin.bk.refund.clear"
-                    danger={false}
-                  />
-                )}
-              </Card>
-            </li>
-          ))}
-        </ul>
+        {items.length > 0 && <RefundList locale={locale} items={items} hrefClear={clearHref} />}
+        {clearing && (
+          <Card>
+            <h2 className="type-h3">
+              {t(locale, "admin.bk.refund.clearTitle", { ref: clearing.payment_ref ?? "" })}
+            </h2>
+            <p>
+              {t(
+                locale,
+                clearing.refunded ? "admin.bk.refund.clearText" : "admin.bk.refund.clearRecords",
+              )}
+            </p>
+            <ReasonForm
+              action={clearRefundEscalationAction.bind(null, clearing.id)}
+              locale={locale}
+              label="admin.bk.refund.clearLabel"
+              button="admin.bk.refund.clear"
+              danger={false}
+            />
+          </Card>
+        )}
         <Pager
           locale={locale}
           href={

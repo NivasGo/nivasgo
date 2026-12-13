@@ -17,6 +17,7 @@ import {
   paymentTypeAction,
 } from "@/app/owner/payments/upi-actions";
 import { AddUpiIdForm } from "@/components/owner/upi/AddUpiIdForm";
+import { OnlineChangeCard } from "@/components/owner/upi/OnlineChangeCard";
 import { Card, btn, input } from "@/components/owner/ui";
 
 type Property = { id: string; name: string };
@@ -195,6 +196,15 @@ export function PaymentSettingsView({
             ? `${t(locale, "uo.ps.linked")}${settings.online.provider ? ` · ${settings.online.provider}` : ""}`
             : t(locale, "uo.ps.notLinked")}
         </p>
+        {settings.online_change && (
+          <OnlineChangeCard
+            locale={locale}
+            change={settings.online_change}
+            operatorId={operatorId}
+            phone={phone}
+            hasPassword={hasPassword}
+          />
+        )}
       </Card>
 
       <Card title={t(locale, "uo.ps.types")} icon="wallet" id="types">

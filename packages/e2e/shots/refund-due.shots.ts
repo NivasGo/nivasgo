@@ -247,6 +247,11 @@ test("admin: Overdue refunds, then Clear (360, 390; en, te)", async ({ browser }
     await ap.setViewportSize({ width: 390, height: 900 });
     await ctx.addCookies([{ name: "nivasgo-admin-locale", value: "en", url: ADMIN }]);
     await ap.goto(`${ADMIN}/bookings?view=refunds`, { waitUntil: "networkidle" });
+    // "Clear" opens the clear sheet below the list (design 10).
+    await ap
+      .getByRole("link", { name: t("en", "admin.bk.refund.clear") })
+      .first()
+      .click();
     await ap
       .getByLabel(t("en", "admin.bk.refund.clearLabel"))
       .first()
