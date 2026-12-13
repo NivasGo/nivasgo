@@ -193,7 +193,7 @@ export function PaymentSettingsView({
       <Card title={t(locale, "uo.ps.onlineCard")} icon="card" id="online-account">
         <p className="flex items-center gap-2 font-medium">
           {settings.online.available
-            ? `${t(locale, "uo.ps.linked")}${settings.online.provider ? ` · ${settings.online.provider}` : ""}`
+            ? `${t(locale, "uo.ps.linked")} · ${gatewayName(locale, settings.online.provider)}`
             : t(locale, "uo.ps.notLinked")}
         </p>
         {settings.online_change && (
@@ -203,6 +203,7 @@ export function PaymentSettingsView({
             operatorId={operatorId}
             phone={phone}
             hasPassword={hasPassword}
+            supportPhone={settings.support_phone}
           />
         )}
       </Card>
@@ -217,7 +218,11 @@ export function PaymentSettingsView({
                 ? t(locale, `uo.reason.${m.reason}` as MessageKey)
                 : null;
             const upiReason = reason(ty.upi, ty.upi_enabled);
-            const onlineReason = reason(ty.online, ty.online_enabled);
+            // NivasGo's own reason replaces the general "stopped by NivasGo" line (design 6).
+            const onlineReason =
+              ty.online_stops.length > 0 && ty.online.reason === "online_stopped"
+                ? null
+                : reason(ty.online, ty.online_enabled);
             return (
               <li key={ty.purpose} className="flex flex-col gap-2 py-3">
                 <b>{t(locale, `uo.purpose.${ty.purpose}` as MessageKey)}</b>
@@ -263,6 +268,16 @@ export function PaymentSettingsView({
                     )
                   }
                 />
+                {ty.online_stops.map((st) => (
+                  <p key={`${st.city_name}-${st.reason}`} className="text-small text-warn-text">
+                    {st.city_name
+                      ? t(locale, "uo.ps.stoppedIn", {
+                          city: (locale === "te" ? st.city_name_te : st.city_name) ?? "",
+                          reason: st.reason,
+                        })
+                      : t(locale, "uo.ps.stopped", { reason: st.reason })}
+                  </p>
+                ))}
                 {(lastUpi || lastOnline) && (
                   <p className="text-small text-ink-muted">{t(locale, "uo.ps.lastOn")}</p>
                 )}
@@ -348,4 +363,11 @@ function Switch({
       {note && <span className="px-3 text-small text-warn-text">{note}</span>}
     </div>
   );
+}
+
+/** The gateway's brand name for owners; anything else (the dev simulator) reads as "Online payment gateway". */
+function gatewayName(locale: Locale, provider: string | null): string {
+  return provider === "razorpay" || provider === "cashfree"
+    ? t(locale, `uo.gateway.${provider}`)
+    : t(locale, "uo.gateway.other");
 }

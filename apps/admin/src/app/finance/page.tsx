@@ -8,6 +8,7 @@ import { formatPaise, t, type MessageKey } from "@nivasgo/i18n";
 import { hasRole } from "@nivasgo/web-session";
 import { reconcileAction, refundAction, setFeeAction } from "@/app/actions";
 import { AdminShell } from "@/components/AdminShell";
+import { Controls } from "./Controls";
 import { OwnerSetup } from "./OwnerSetup";
 import {
   Card,
@@ -38,18 +39,24 @@ export default async function FinancePage({
     q?: string;
     cursor?: string;
     error?: string;
+    change?: string;
+    operator?: string;
+    purpose?: string;
   }>;
 }) {
   const { user, locale, client } = await adminPage("/finance");
   const sp = await searchParams;
-  const view = sp.view === "accounts" || sp.view === "fee" ? sp.view : "payments";
+  const view =
+    sp.view === "accounts" || sp.view === "fee" || sp.view === "controls" ? sp.view : "payments";
+  // A refused account-change approval is shown next to that change (OwnerSetup), not at the page top.
+  const changeError = view === "accounts" && sp.change ? errorCode(sp.error) : null;
   const shell = (children: React.ReactNode) => (
     <AdminShell
       locale={locale}
       user={user}
       current="/finance"
       title={t(locale, "admin.nav.finance")}
-      error={errorCode(sp.error)}
+      error={changeError ? null : errorCode(sp.error)}
     >
       <Tabs
         locale={locale}
@@ -57,6 +64,7 @@ export default async function FinancePage({
         current={view}
         tabs={[
           { key: "payments", href: "/finance", text: "admin.fin.payments" },
+          { key: "controls", href: "/finance?view=controls", text: "admin.ctl.title" },
           { key: "accounts", href: "/finance?view=accounts", text: "admin.fin.accounts" },
           { key: "fee", href: "/finance?view=fee", text: "admin.fin.fee" },
         ]}
@@ -85,8 +93,25 @@ export default async function FinancePage({
           </button>
         </form>
         {data?.length === 0 && <Empty locale={locale} />}
-        <OwnerSetup locale={locale} client={client} accounts={data ?? []} />
+        <OwnerSetup
+          locale={locale}
+          client={client}
+          accounts={data ?? []}
+          changeError={changeError && sp.change ? { id: sp.change, code: changeError } : null}
+        />
       </>,
+    );
+  }
+
+  if (view === "controls") {
+    const { data: operators } = await paymentAccounts({ client, query: {} });
+    return shell(
+      <Controls
+        locale={locale}
+        client={client}
+        operators={operators ?? []}
+        check={{ operator: sp.operator, purpose: sp.purpose }}
+      />,
     );
   }
 

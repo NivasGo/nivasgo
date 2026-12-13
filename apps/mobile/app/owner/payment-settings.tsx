@@ -19,7 +19,7 @@ import {
 } from "@nivasgo/i18n";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { Pressable, View } from "react-native";
+import { Linking, Pressable, View } from "react-native";
 import { useReauth } from "@/ConfirmItsYou";
 import { useLocale } from "@/locale";
 import { useOwner } from "@/owner";
@@ -311,7 +311,11 @@ export default function OwnerPaymentSettings() {
             </Txt>
             <Txt weight="semibold">
               {data.online.available
-                ? `${tr("uo.ps.linked")}${data.online.provider ? ` · ${data.online.provider}` : ""}`
+                ? `${tr("uo.ps.linked")} · ${tr(
+                    data.online.provider === "razorpay" || data.online.provider === "cashfree"
+                      ? `uo.gateway.${data.online.provider}`
+                      : "uo.gateway.other",
+                  )}`
                 : tr("uo.ps.notLinked")}
             </Txt>
             {data.online_change && (
@@ -343,6 +347,14 @@ export default function OwnerPaymentSettings() {
                       ).then((ok) => ok && setMsg(tr("uo.ps.change.done")));
                   }}
                 />
+                {supportUrl(data.support_phone) && (
+                  <Button
+                    testID="ps-call-support"
+                    kind="secondary"
+                    label={tr("uo.ps.change.call")}
+                    onPress={() => void Linking.openURL(supportUrl(data.support_phone)!)}
+                  />
+                )}
               </View>
             )}
           </View>
@@ -356,6 +368,11 @@ export default function OwnerPaymentSettings() {
               const lastOnline = ty.online_enabled && !ty.upi_enabled;
               const note = (m: { offered: boolean; reason: string | null }, on: boolean) =>
                 on && !m.offered && m.reason ? tr(`uo.reason.${m.reason}` as MessageKey) : null;
+              // NivasGo's own reason replaces the general "stopped by NivasGo" line (design 6).
+              const onlineNote =
+                ty.online_stops.length > 0 && ty.online.reason === "online_stopped"
+                  ? null
+                  : note(ty.online, ty.online_enabled);
               return (
                 <View key={ty.purpose} style={{ gap: 6 }}>
                   <Txt weight="semibold">{tr(`uo.purpose.${ty.purpose}` as MessageKey)}</Txt>
@@ -389,7 +406,7 @@ export default function OwnerPaymentSettings() {
                     label={tr("uo.ps.online")}
                     on={ty.online_enabled}
                     disabled={busy || lastOnline}
-                    note={note(ty.online, ty.online_enabled)}
+                    note={onlineNote}
                     onPress={() =>
                       void save((client) =>
                         setPaymentType({
@@ -403,6 +420,16 @@ export default function OwnerPaymentSettings() {
                       )
                     }
                   />
+                  {ty.online_stops.map((st) => (
+                    <Txt key={`${st.city_name}-${st.reason}`} size="small" tone="warn">
+                      {st.city_name
+                        ? tr("uo.ps.stoppedIn", {
+                            city: (locale === "te" ? st.city_name_te : st.city_name) ?? "",
+                            reason: st.reason,
+                          })
+                        : tr("uo.ps.stopped", { reason: st.reason })}
+                    </Txt>
+                  ))}
                   {(lastUpi || lastOnline) && (
                     <Txt size="small" tone="muted">
                       {tr("uo.ps.lastOn")}
@@ -490,4 +517,11 @@ function Toggle({
       )}
     </View>
   );
+}
+
+/** Call NivasGo support: the phone when set, else the web contact page; null hides the button. */
+function supportUrl(phone: string | null): string | null {
+  if (phone) return `tel:${phone.replace(/[^\d+]/g, "")}`;
+  const web = process.env.EXPO_PUBLIC_WEB_URL;
+  return web ? `${web.replace(/\/$/, "")}/contact` : null;
 }
