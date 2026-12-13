@@ -62,6 +62,18 @@ for them (3: waiting and not received; 5: reason sheet and late payment; 7: step
 - `png/8-admin-controls-390-te.png`: Admin Online payment controls: active rules, Add rule form, What applies checker, recent changes (390px, Telugu)
 - `png/8-admin-controls-1440-en.png`: Admin Online payment controls: active rules, Add rule form, What applies checker, recent changes (1440px, English)
 - `png/8-admin-controls-1440-te.png`: Admin Online payment controls: active rules, Add rule form, What applies checker, recent changes (1440px, Telugu)
+- `png/9-admin-owner-setup-360-en.png`: Admin Owner payment setup: pick an owner; online payment account (gateway, linked account, bank, Change); booking amounts by UPI with the 3 move-ins / 60 days record and Allow now with a reason; what online payment applies per type (360px, English)
+- `png/9-admin-owner-setup-360-te.png`: Admin Owner payment setup: pick an owner; online payment account (gateway, linked account, bank, Change); booking amounts by UPI with the 3 move-ins / 60 days record and Allow now with a reason; what online payment applies per type (360px, Telugu)
+- `png/9-admin-owner-setup-390-en.png`: Admin Owner payment setup: pick an owner; online payment account (gateway, linked account, bank, Change); booking amounts by UPI with the 3 move-ins / 60 days record and Allow now with a reason; what online payment applies per type (390px, English)
+- `png/9-admin-owner-setup-390-te.png`: Admin Owner payment setup: pick an owner; online payment account (gateway, linked account, bank, Change); booking amounts by UPI with the 3 move-ins / 60 days record and Allow now with a reason; what online payment applies per type (390px, Telugu)
+- `png/9-admin-owner-setup-1440-en.png`: Admin Owner payment setup: pick an owner; online payment account (gateway, linked account, bank, Change); booking amounts by UPI with the 3 move-ins / 60 days record and Allow now with a reason; what online payment applies per type (1440px, English)
+- `png/9-admin-owner-setup-1440-te.png`: Admin Owner payment setup: pick an owner; online payment account (gateway, linked account, bank, Change); booking amounts by UPI with the 3 move-ins / 60 days record and Allow now with a reason; what online payment applies per type (1440px, Telugu)
+- `png/10-admin-upi-refunds-360-en.png`: Admin Overdue UPI refunds: booking-amount refunds not recorded in 7 days (Open / Cleared), recorded or not, and Clear with a reason (360px, English)
+- `png/10-admin-upi-refunds-360-te.png`: Admin Overdue UPI refunds: booking-amount refunds not recorded in 7 days (Open / Cleared), recorded or not, and Clear with a reason (360px, Telugu)
+- `png/10-admin-upi-refunds-390-en.png`: Admin Overdue UPI refunds: booking-amount refunds not recorded in 7 days (Open / Cleared), recorded or not, and Clear with a reason (390px, English)
+- `png/10-admin-upi-refunds-390-te.png`: Admin Overdue UPI refunds: booking-amount refunds not recorded in 7 days (Open / Cleared), recorded or not, and Clear with a reason (390px, Telugu)
+- `png/10-admin-upi-refunds-1440-en.png`: Admin Overdue UPI refunds: booking-amount refunds not recorded in 7 days (Open / Cleared), recorded or not, and Clear with a reason (1440px, English)
+- `png/10-admin-upi-refunds-1440-te.png`: Admin Overdue UPI refunds: booking-amount refunds not recorded in 7 days (Open / Cleared), recorded or not, and Clear with a reason (1440px, Telugu)
 
 ## New strings (draft, for review)
 
@@ -192,6 +204,45 @@ Words already in `@nivasgo/i18n` are reused as they are and are not listed. Ever
 | `ad.date1` | Tue, 8 Dec | మంగళ, 8 డిసెం |
 | `ad.date2` | Mon, 30 Nov | సోమ, 30 నవం |
 | `ad.date3` | Fri, 20 Nov | శుక్ర, 20 నవం |
+| `ad.reasonReq2` | Reason (required, kept in the audit log) | కారణం (తప్పనిసరి, ఆడిట్ లాగ్‌లో ఉంటుంది) |
+| `ow.title` | Owner payment setup | యజమాని చెల్లింపు ఏర్పాటు |
+| `ow.intro` | Pick an owner's business to see how their tenants can pay and change it. | ఒక యజమాని వ్యాపారాన్ని ఎంచుకోండి: వారి అద్దెదారులు ఎలా చెల్లించవచ్చో చూసి మార్చండి. |
+| `ow.acct` | Online payment account | ఆన్‌లైన్ చెల్లింపు ఖాతా |
+| `ow.active` | Active | యాక్టివ్ |
+| `ow.provider` | Gateway | గేట్‌వే |
+| `ow.linked` | Linked account | లింక్ చేసిన ఖాతా |
+| `ow.bank` | Bank account | బ్యాంక్ ఖాతా |
+| `ow.updated` | Last changed {date} | చివరిగా మార్చింది {date} |
+| `ow.acctHelp` | Online payments settle to this account. Suspended: online payment stops for this owner until it is active again. | ఆన్‌లైన్ చెల్లింపులు ఈ ఖాతాకు జమ అవుతాయి. నిలిపివేస్తే, మళ్లీ యాక్టివ్ అయ్యే వరకు ఈ యజమానికి ఆన్‌లైన్ చెల్లింపు ఆగుతుంది. |
+| `ow.change` | Change | మార్చండి |
+| `ow.upiTitle` | Booking amounts by UPI | UPI తో బుకింగ్ మొత్తాలు |
+| `ow.notYet` | Not yet | ఇంకా లేదు |
+| `ow.upiRule` | New owners take booking amounts online only, until they have 3 move-ins and 60 days since NivasGo checked their UPI ID. | కొత్త యజమానులు 3 చేరికలు, NivasGo వారి UPI ID తనిఖీ చేసి 60 రోజులు అయ్యే వరకు బుకింగ్ మొత్తాలను ఆన్‌లైన్‌లోనే తీసుకుంటారు. |
+| `ow.moveIns` | Move-ins | చేరికలు |
+| `ow.days` | Days since UPI ID checked | UPI ID తనిఖీ చేసి గడిచిన రోజులు |
+| `ow.of` | {n} of {m} | {m}లో {n} |
+| `ow.reasonEx` | Known owner, 4 years on another platform, KYC done | తెలిసిన యజమాని, వేరే ప్లాట్‌ఫామ్‌లో 4 సంవత్సరాలు, KYC పూర్తయింది |
+| `ow.allow` | Allow booking amounts by UPI now | ఇప్పుడే UPI తో బుకింగ్ మొత్తాలను అనుమతించండి |
+| `ow.allowHelp` | You can undo this later: the owner goes back to the 3 move-ins / 60 days rule. An open overdue UPI refund still stops it. | తర్వాత రద్దు చేయవచ్చు: యజమాని మళ్లీ 3 చేరికలు / 60 రోజుల నియమానికి వెళ్తారు. గడువు దాటిన UPI వాపసు తెరిచి ఉంటే ఇది ఆగుతుంది. |
+| `ow.applies` | Online payment for this owner | ఈ యజమానికి ఆన్‌లైన్ చెల్లింపు |
+| `ow.appliesHelp` | From the online payment rules (most specific wins). Change them under Online payment controls. | ఆన్‌లైన్ చెల్లింపు నియమాల నుండి (అత్యంత నిర్దిష్టమైనదే వర్తిస్తుంది). ఆన్‌లైన్ చెల్లింపు నియంత్రణలలో మార్చండి. |
+| `es.title` | Overdue UPI refunds | గడువు దాటిన UPI వాపసులు |
+| `es.intro` | A booking amount paid by UPI that the owner had to send back and didn't record in 7 days. While one is open, that owner's booking amounts go online only. | యజమాని తిరిగి పంపాల్సిన, 7 రోజుల్లో నమోదు చేయని UPI బుకింగ్ మొత్తం. ఇది తెరిచి ఉన్నంతవరకు ఆ యజమాని బుకింగ్ మొత్తాలు ఆన్‌లైన్‌లోనే. |
+| `es.open` | Open | తెరిచి ఉన్నవి |
+| `es.cleared` | Cleared | క్లియర్ చేసినవి |
+| `es.payment` | Payment | చెల్లింపు |
+| `es.amount` | Amount | మొత్తం |
+| `es.payer` | Paid by | చెల్లించినవారు |
+| `es.dueSince` | Refund due since | వాపసు గడువు |
+| `es.status` | Refund | వాపసు |
+| `es.due1` | Fri, 4 Dec (9 days) | శుక్ర, 4 డిసెం (9 రోజులు) |
+| `es.due2` | Sat, 5 Dec (8 days) | శని, 5 డిసెం (8 రోజులు) |
+| `es.notRefunded` | Not recorded | నమోదు కాలేదు |
+| `es.refunded` | Recorded {rf} | నమోదైంది {rf} |
+| `es.clear` | Clear | క్లియర్ చేయండి |
+| `es.clearTitle` | Clear {py} | {py} క్లియర్ చేయండి |
+| `es.clearText` | Clear it after you have checked with the owner and the tenant that the money went back. | డబ్బు తిరిగి వెళ్లిందని యజమాని, అద్దెదారుతో తనిఖీ చేశాకే క్లియర్ చేయండి. |
+| `es.reasonEx` | Tenant confirmed on call: ₹2,000 back on 11 Dec | అద్దెదారు ఫోన్‌లో నిర్ధారించారు: 11 డిసెం న ₹2,000 తిరిగి వచ్చింది |
 | `nav.daily` | Daily | రోజువారీ |
 | `nav.property` | Property | ప్రాపర్టీ |
 | `nav.team` | Team & account | బృందం & ఖాతా |
