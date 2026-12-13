@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3276 to review
+## UI strings (packages/i18n/src/te.ts): 3297 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1616,6 +1616,15 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.bk.resolution` | Answer: | జవాబు: | |
 | `admin.bk.resolutionLabel` | What was done (shown to the tenant) | ఏమి చేశారు (అద్దెదారుకు చూపబడుతుంది) | |
 | `admin.bk.resolve` | Resolve | పరిష్కరించండి | |
+| `admin.bk.refunds` | Overdue refunds | గడువు దాటిన వాపసులు | |
+| `admin.bk.refund.open` | Open | తెరిచి ఉన్నవి | |
+| `admin.bk.refund.cleared` | Cleared | క్లియర్ చేసినవి | |
+| `admin.bk.refund.help` | While one is open, this owner's booking amounts go through Pay online only. | ఇది తెరిచి ఉన్నంత వరకు ఈ యజమాని బుకింగ్ మొత్తాలు ఆన్‌లైన్‌లో మాత్రమే. | |
+| `admin.bk.refund.detail` | Due since {date} · with support since {when} | {date} నుండి బాకీ · {when} నుండి సపోర్ట్ వద్ద | |
+| `admin.bk.refund.refunded` | Refund {ref} recorded | వాపసు {ref} నమోదైంది | |
+| `admin.bk.refund.notRefunded` | Refund not recorded yet | వాపసు ఇంకా నమోదు కాలేదు | |
+| `admin.bk.refund.clearLabel` | What you checked with the owner and the tenant | యజమాని, అద్దెదారుతో మీరు ఏమి తనిఖీ చేశారు | |
+| `admin.bk.refund.clear` | Clear | క్లియర్ చేయండి | |
 | `admin.pay.created` | Started | ప్రారంభమైంది | |
 | `admin.pay.pending` | Pending | పెండింగ్ | |
 | `admin.pay.paid` | Paid | చెల్లించారు | |
@@ -1749,6 +1758,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.listing_suspended` | NivasGo has suspended this listing. See the reason, and contact support to reinstate it. | NivasGo ఈ జాబితాను నిలిపివేసింది. కారణం చూడండి; తిరిగి అనుమతికి సహాయాన్ని సంప్రదించండి. | |
 | `error.dispute_exists` | You already reported a problem with this booking. Support will reply. | ఈ బుకింగ్‌పై మీరు ఇప్పటికే సమస్య చెప్పారు. సహాయ బృందం జవాబిస్తుంది. | |
 | `error.dispute_not_found` | This report was not found or is already resolved. | ఈ నివేదిక కనబడలేదు లేదా ఇప్పటికే పరిష్కరించారు. | |
+| `error.escalation_not_found` | This overdue refund was not found or is already cleared. | ఈ ఆలస్యమైన వాపసు కనబడలేదు లేదా ఇప్పటికే క్లియర్ చేశారు. | |
 | `error.data_request_exists` | You already asked for erasure. We will reply within 30 days. | మీరు ఇప్పటికే తొలగింపు కోరారు. 30 రోజుల్లో జవాబిస్తాము. | |
 | `error.data_request_not_found` | This data request was not found or is already closed. | ఈ డేటా అభ్యర్థన కనబడలేదు లేదా ఇప్పటికే ముగిసింది. | |
 | `error.erasure_blocked` | Erasure must wait until open bookings, visits, payments or roles are closed. | తెరిచి ఉన్న బుకింగ్‌లు, సందర్శనలు, చెల్లింపులు లేదా పాత్రలు ముగిసే వరకు తొలగింపు వేచి ఉండాలి. | |
@@ -3010,6 +3020,14 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `uo.refund.reason` | Reason ({name} will see this) | కారణం ({name}కు ఇది కనిపిస్తుంది) | |
 | `uo.refund.save` | Record refund | వాపసును నమోదు చేయండి | |
 | `uo.refund.done` | Refund {ref} recorded | వాపసు {ref} నమోదు చేశాం | |
+| `uo.refund.pick` | Pick a reason or write your own | కారణాన్ని ఎంచుకోండి లేదా మీరే రాయండి | |
+| `uo.refund.why.booking_cancelled` | The booking was cancelled, so the booking amount is sent back to your UPI app | బుకింగ్ రద్దయింది, కాబట్టి బుకింగ్ మొత్తం మీ UPI యాప్‌కు తిరిగి పంపబడింది | |
+| `uo.refund.why.no_bed_held` | No bed was held for this payment, so it is sent back to your UPI app | ఈ చెల్లింపుకు ఏ బెడ్ ఉంచబడలేదు, కాబట్టి అది మీ UPI యాప్‌కు తిరిగి పంపబడింది | |
+| `uo.due.title` | Refund due: {amount} to {name} | వాపసు బాకీ: {name}కు {amount} | |
+| `uo.due.today` | Due from today | ఈరోజు నుండి బాకీ | |
+| `uo.due.oneDay` | Due for 1 day | 1 రోజుగా బాకీ | |
+| `uo.due.days` | Due for {days} days | {days} రోజులుగా బాకీ | |
+| `uo.due.escalated` | NivasGo support is following this up. Booking amounts go online only until it is cleared. | NivasGo సపోర్ట్ దీనిని చూస్తోంది. ఇది క్లియర్ అయ్యే వరకు బుకింగ్ మొత్తాలు ఆన్‌లైన్‌లో మాత్రమే. | |
 | `uo.ps.title` | Payment settings | చెల్లింపు సెట్టింగ్‌లు | |
 | `uo.ps.upiCard` | Your UPI ID | మీ UPI ID | |
 | `uo.ps.forAll` | Used for all your properties. | మీ అన్ని ప్రాపర్టీలకు ఇదే వాడతారు. | |
@@ -3046,6 +3064,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `uo.reason.upi_waiting_check` | Waiting for NivasGo to check your UPI ID | మీ UPI ID తనిఖీ కోసం NivasGo కోసం వేచి ఉంది | |
 | `uo.reason.upi_new_owner` | Starts after 3 move-ins or 60 days since NivasGo first checked your UPI ID | 3 చేరికలు లేదా NivasGo మీ UPI IDని మొదట తనిఖీ చేసి 60 రోజుల తర్వాత మొదలవుతుంది | |
 | `uo.reason.online_paused` | Paused by NivasGo | NivasGo నిలిపివేసింది | |
+| `uo.reason.upi_refund_overdue` | Paused until NivasGo support clears a refund that was due for 7 days | 7 రోజులుగా బాకీ ఉన్న వాపసును NivasGo సపోర్ట్ క్లియర్ చేసే వరకు నిలిపివేయబడింది | |
 | `uo.reason.online_not_configured` | Not available yet | ఇంకా అందుబాటులో లేదు | |
 | `uo.reason.online_account_pending` | Your online payment account is being set up | మీ ఆన్‌లైన్ చెల్లింపుల ఖాతా సెటప్ అవుతోంది | |
 | `uo.reason.online_no_account` | No online payment account yet | ఇంకా ఆన్‌లైన్ చెల్లింపుల ఖాతా లేదు | |
@@ -3221,6 +3240,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `upay.reason.upi_waiting_check` | NivasGo is still checking the owner's UPI ID. | యజమాని UPI IDని నివాస్‌గో ఇంకా తనిఖీ చేస్తోంది. | |
 | `upay.reason.upi_new_owner` | Booking amounts for this owner go through Pay online for now. | ఈ యజమానికి బుకింగ్ మొత్తాలు ప్రస్తుతం ఆన్‌లైన్‌లో చెల్లించాలి. | |
 | `upay.reason.online_paused` | NivasGo has paused online payments here for now. | ఇక్కడ ఆన్‌లైన్ చెల్లింపులను నివాస్‌గో ప్రస్తుతం ఆపింది. | |
+| `upay.reason.upi_refund_overdue` | Booking amounts for this owner go through Pay online for now. | ఈ యజమానికి బుకింగ్ మొత్తాలు ప్రస్తుతం ఆన్‌లైన్‌లో చెల్లించాలి. | |
 | `upay.reason.online_not_configured` | Online payments aren't available here yet. | ఇక్కడ ఆన్‌లైన్ చెల్లింపులు ఇంకా అందుబాటులో లేవు. | |
 | `upay.reason.online_account_pending` | The owner's online payment account is still being set up. | యజమాని ఆన్‌లైన్ చెల్లింపు ఖాతా ఇంకా సిద్ధం అవుతోంది. | |
 | `upay.reason.online_no_account` | The owner hasn't linked an online payment account yet. | యజమాని ఇంకా ఆన్‌లైన్ చెల్లింపు ఖాతాను జోడించలేదు. | |
@@ -3272,6 +3292,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `upay.late.body` | {name} can accept your booking again or refund you. You get a message either way. | {name} మీ బుకింగ్‌ను మళ్లీ అంగీకరించవచ్చు లేదా వాపసు ఇవ్వవచ్చు. ఏదైనా సరే మీకు సందేశం వస్తుంది. | |
 | `upay.refunded.title` | Refunded {amount} | {amount} వాపసు చేశారు | |
 | `upay.refunded.reason` | Why: {reason} | కారణం: {reason} | |
+| `upay.refundEscalated` | NivasGo support is following up this refund with the owner. | NivasGo సపోర్ట్ ఈ వాపసును యజమానితో చూస్తోంది. | |
 | `upay.report` | Report a problem | సమస్యను తెలియజేయండి | |
 | `upay.report.what` | What happened? | ఏమైంది? | |
 | `upay.report.help` | At least 20 characters. NivasGo support replies here and by SMS. | కనీసం 20 అక్షరాలు. నివాస్‌గో సపోర్ట్ ఇక్కడ, SMS లో సమాధానం ఇస్తుంది. | |
@@ -3304,7 +3325,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_open_decline` | కారణం ఎంచుకుని తిరస్కరించడానికి NivasGoలో తెరవండి: {link} | |
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 126 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 132 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -3360,6 +3381,9 @@ template approved by Meta. Settle the wording here before registering them.
 | `UPI_PAYMENT_CLAIMED_TE` | NivasGo: {property} కోసం {amount} UPI ద్వారా చెల్లించినట్లు {name} చెప్పారు ({ref}). మీ UPI లేదా బ్యాంక్ యాప్‌లో చూసి, NivasGoలో 'అందింది' లేదా 'అందలేదు' నొక్కండి: {link} | |
 | `UPI_NOT_RECEIVED_TE` | NivasGo: మీ {amount} UPI చెల్లింపు ({ref}) {property}కి అందలేదు: {reason}. మీరు చెల్లించి ఉంటే, NivasGo తెరిచి మీ UPI రిఫరెన్స్‌తో సమస్యను తెలియజేయండి: {link} | |
 | `UPI_PROBLEM_RESOLVED_TE` | NivasGo: {property}కి మీరు చేసిన UPI చెల్లింపు {ref} గురించి మీరు చెప్పిన సమస్యపై: {resolution} | |
+| `UPI_REFUND_DUE_TE` | NivasGo: వాపసు చేయాలి: {property} కోసం {name}కి {amount} ({ref}), ఇప్పటికి {days} రోజులు. మీ UPI యాప్ నుండి తిరిగి పంపి, NivasGoలో 'వాపసు నమోదు చేయండి' నొక్కండి: {link} | |
+| `UPI_REFUND_ESCALATED_TE` | NivasGo: మీ {amount} ({ref}) తిరిగి పంపినట్లు {property} ఇంకా నమోదు చేయలేదు. NivasGo సపోర్ట్ దీనిని చూస్తోంది, మిమ్మల్ని సంప్రదిస్తుంది. | |
+| `UPI_REFUND_ESCALATED_OWNER_TE` | NivasGo: {name}కి {amount} వాపసు ({ref}, {property}) {days} రోజులుగా బాకీ ఉంది, కాబట్టి NivasGo సపోర్ట్ దీనిని చూస్తోంది. సపోర్ట్ క్లియర్ చేసే వరకు బుకింగ్ మొత్తాలు ఆన్‌లైన్‌లో మాత్రమే చెల్లించాలి. వాపసు నమోదు చేయండి: {link} | |
 | `PUSH_VISIT_REQUESTED_TE` | ఎవరో సందర్శన షెడ్యూల్ చేయాలనుకుంటున్నారు. జవాబు ఇవ్వడానికి NivasGo తెరవండి. | |
 | `PUSH_VISIT_TIME_ACCEPTED_TE` | ఒక సందర్శన సమయం అంగీకరించబడింది. వివరాల కోసం NivasGo తెరవండి. | |
 | `PUSH_VISIT_CANCELLED_TE` | ఒక సందర్శన రద్దయింది. వివరాల కోసం NivasGo తెరవండి. | |
@@ -3389,6 +3413,9 @@ template approved by Meta. Settle the wording here before registering them.
 | `PUSH_UPI_CHECK_FAILED_TE` | మీ కొత్త UPI ID ఆమోదించబడలేదు. కారణం చూడటానికి NivasGo తెరవండి. | |
 | `PUSH_UPI_CHANGED_TE` | మీరు చెల్లించే UPI ID మారింది. చెల్లించే ముందు NivasGo తెరవండి. | |
 | `PUSH_UPI_PAYMENT_CLAIMED_TE` | UPI ద్వారా చెల్లించినట్లు ఒకరు చెప్పారు. నిర్ధారించడానికి NivasGo తెరవండి. | |
+| `PUSH_UPI_REFUND_DUE_TE` | ఒక వాపసు చేయాలి. నమోదు చేయడానికి NivasGo తెరవండి. | |
+| `PUSH_UPI_REFUND_ESCALATED_TE` | మీ వాపసును NivasGo సపోర్ట్ చూస్తోంది. వివరాల కోసం NivasGo తెరవండి. | |
+| `PUSH_UPI_REFUND_ESCALATED_OWNER_TE` | ఒక వాపసు ఆలస్యమైంది. నమోదు చేయడానికి NivasGo తెరవండి. | |
 | `PUSH_UPI_NOT_RECEIVED_TE` | మీ ఒక UPI చెల్లింపు అందలేదు. కారణం చూడటానికి NivasGo తెరవండి. | |
 | `PUSH_UPI_PROBLEM_RESOLVED_TE` | UPI చెల్లింపుపై మీరు చెప్పిన సమస్యకు NivasGo సహాయ బృందం జవాబు ఇచ్చింది. జవాబును మీకు సందేశంగా పంపాము. | |
 | `UPLOAD_QUARANTINED_TE` | NivasGo: మీ ఖాతా నుండి లేదా మీ ప్రాపర్టీ కోసం అప్‌లోడ్ చేసిన ఒక ఫైల్ మా వైరస్ తనిఖీలో విఫలమైంది, కాబట్టి దాన్ని తొలగించాము. దయచేసి సురక్షితమైన కాపీని అప్‌లోడ్ చేయండి. ఇది మళ్లీ జరిగితే, మీ ఫోన్ లేదా కంప్యూటర్‌ను వైరస్‌ల కోసం స్కాన్ చేయండి. | |

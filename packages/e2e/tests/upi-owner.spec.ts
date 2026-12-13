@@ -1,6 +1,7 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { SEED_OWNER_PHONE, WEB_URL, clearRateLimits, compose } from "../stack";
 import { en, expectNoRawIds, loginWithOtp, openOwnerPage, useEnglish } from "./helpers";
+import { acceptedBooking, api, newestOrder, ownerReceived, tenantCancels } from "./upi-helpers";
 
 // UPI PR 5: the owner's Pay by UPI screens. Today lists payments the tenant says are paid; Received is one tap and Not
 // received is two (the reason sheet); the UPI ID never shows on Today or in a list, only in Payment settings; a new
@@ -145,6 +146,40 @@ test("390: Received on the second of two is one tap and confirms only the second
   expect(Number(receipts(second))).toBeGreaterThan(0);
   expect(receipts(first)).toBe("0");
   expect(toldNotReceived(first)).toBe("");
+});
+
+test("390: a UPI refund due is on Today until recorded: Record a refund, then Record refund (2 taps)", async ({
+  browser,
+}) => {
+  // A paid UPI booking amount, then the tenant cancels: the owner owes the refund.
+  const s = await acceptedBooking("Anjali");
+  await api("POST", `/v1/bookings/${s.bookingId}/pay-by-upi`, s.tenant);
+  const order = await newestOrder(s);
+  await api("POST", "/v1/upi-payments/i-have-paid", s.tenant, { payment_id: order.id });
+  await ownerReceived(s, order.id);
+  await tenantCancels(s, "Moving to another city");
+
+  const page = await ownerPage(browser);
+  await openOwnerPage(page, "/owner", s.property);
+  const row = page.getByRole("listitem").filter({ hasText: order.ref });
+  const first = s.name.split(" ")[0] ?? "";
+  await expect(row).toContainText(`Refund due: ${"₹"}`);
+  await expect(row).toContainText(first);
+  await expectNoRawIds(page, "Today with a refund due");
+
+  // Tap 1 opens the sheet with the ready reason chosen (the booking was cancelled); tap 2 records it.
+  await row.getByRole("button", { name: en("uo.refund.button") }).click();
+  await expect(
+    row.getByRole("button", { name: en("uo.refund.why.booking_cancelled") }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await row.getByRole("button", { name: en("uo.refund.save") }).click();
+  await expect(row.getByRole("status")).toContainText("RF-");
+  expect(
+    sql(`SELECT f.reason_code FROM refunds f JOIN payment_orders o ON o.id = f.payment_order_id
+         WHERE o.ref = '${order.ref}'`),
+  ).toBe("booking_cancelled");
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(page.getByRole("listitem").filter({ hasText: order.ref })).toHaveCount(0);
 });
 
 test("1366: Payments to confirm, the received list and Payment settings (UPI ID only there)", async ({

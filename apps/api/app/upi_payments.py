@@ -22,6 +22,7 @@ import psycopg
 from app import pay_options as po
 from app import payments as pay
 from app import requests as rq
+from app.auth import audit
 from app.config import settings
 from app.errors import ApiError
 from app.money import rupees
@@ -52,7 +53,8 @@ def view(conn: psycopg.Connection, order: dict) -> dict:
     """The payer's own view of their Pay by UPI order."""
     upi = conn.execute("SELECT upi_id, upi_name FROM operator_upi_ids WHERE id = %s", (order["upi_id_id"],)).fetchone()
     prop = conn.execute("SELECT name FROM properties WHERE id = %s", (order["property_id"],)).fetchone()
-    refund = conn.execute("SELECT ref, reason FROM refunds WHERE payment_order_id = %s ORDER BY created_at DESC "
+    refund = conn.execute("SELECT ref, reason, reason_code FROM refunds WHERE payment_order_id = %s "
+                          "ORDER BY created_at DESC "
                           "LIMIT 1",
                           (order["id"],)).fetchone() if str(order["status"]) == "refunded" else None
     late, late_because, booking_ref, stay_ref = False, None, None, None
@@ -74,6 +76,10 @@ def view(conn: psycopg.Connection, order: dict) -> dict:
         if str(order["status"]) == "paid" else None
     return {"id": order["id"], "ref": order["ref"], "purpose": str(order["purpose"]), "late": late,
             "late_because": late_because,
+            "refund_escalated": late and conn.execute(
+                "SELECT 1 FROM upi_refund_escalations WHERE payment_order_id = %s",
+                (order["id"],)).fetchone() is not None,
+            "refund_reason_code": refund["reason_code"] if refund else None,
             "refund_ref": refund["ref"] if refund else None, "refund_reason": refund["reason"] if refund else None,
             "status": str(order["status"]), "amount_paise": order["amount_paise"], "property": prop["name"],
             "upi_id": upi["upi_id"], "upi_name": upi["upi_name"],
@@ -227,7 +233,26 @@ def confirm_late(conn: psycopg.Connection, order: dict, actor_id: UUID) -> dict:
     return rq.confirm_late_booking(conn, actor_id, late_booking_order(conn, order), pay.payment_proof(order))
 
 
-def record_refund(conn: psycopg.Connection, order: dict, actor_id: UUID, upi_ref: str | None, reason: str) -> dict:
+# Ready refund reasons for a booking amount sent back (a code; i18n uo.refund.why.<code> holds the same texts).
+REFUND_REASONS = {
+    "booking_cancelled": ("The booking was cancelled, so the booking amount is sent back to your UPI app",
+                          "బుకింగ్ రద్దయింది, కాబట్టి బుకింగ్ మొత్తం మీ UPI యాప్‌కు తిరిగి పంపబడింది"),
+    "no_bed_held": ("No bed was held for this payment, so it is sent back to your UPI app",
+                    "ఈ చెల్లింపుకు ఏ బెడ్ ఉంచబడలేదు, కాబట్టి అది మీ UPI యాప్‌కు తిరిగి పంపబడింది"),
+}
+
+
+def refund_reason_text(refund: dict, language: str) -> str:
+    """Why it was refunded, in this reader's language: the ready reason for its code, else the owner's words."""
+    code = refund.get("reason_code")
+    if not code:
+        return refund["reason"]
+    en, te = REFUND_REASONS[code]
+    return te if language == "te" else en
+
+
+def record_refund(conn: psycopg.Connection, order: dict, actor_id: UUID, upi_ref: str | None, reason: str | None,
+                  reason_code: str | None = None) -> dict:
     """The owner paid a Pay by UPI payment back from their own UPI app and records it (the full amount; a deposit
     returned at move-out goes through the move-out settlement instead). Rent and deposit payments get a ledger
     reversal; a booking amount may be refunded only when it didn't confirm a booking that still stands. The payer is
@@ -244,16 +269,20 @@ def record_refund(conn: psycopg.Connection, order: dict, actor_id: UUID, upi_ref
                      AND le.entry_type IN ('deposit_refund', 'deposit_deduction')))""",
             {"s": order["stay_id"]}).fetchone():
         raise ApiError(409, "payment_not_refundable", "the deposit is settled at move-out")
+    if reason_code:
+        reason = REFUND_REASONS[reason_code][0]  # the record (and the ledger) keep the English text
     refund = conn.execute(
-        """INSERT INTO refunds (payment_order_id, amount_paise, reason, status, created_by, payment_method, upi_ref)
-           VALUES (%s, %s, %s, 'processed', %s, 'upi_direct', %s) RETURNING *""",
-        (order["id"], order["amount_paise"], reason, actor_id, upi_ref)).fetchone()
+        """INSERT INTO refunds (payment_order_id, amount_paise, reason, reason_code, status, created_by, payment_method,
+                                upi_ref)
+           VALUES (%s, %s, %s, %s, 'processed', %s, 'upi_direct', %s) RETURNING *""",
+        (order["id"], order["amount_paise"], reason, reason_code, actor_id, upi_ref)).fetchone()
     conn.execute("UPDATE payment_orders SET status = 'refunded' WHERE id = %s", (order["id"],))
     # Rent and deposit always have a ledger row; a booking amount has one once the resident moved in.
     pay.reverse_ledger_payment(conn, order, reason, actor_id)
     prop = conn.execute("SELECT name FROM properties WHERE id = %s", (order["property_id"],)).fetchone()
     rq.send_to_user(conn, order["payer_user_id"], "payment.refund",
-                    {"amount": rupees(order["amount_paise"]), "property": prop["name"], "reason": reason},
+                    lambda language: {"amount": rupees(order["amount_paise"]), "property": prop["name"],
+                                      "reason": refund_reason_text(refund, language)},
                     dedupe=f"upi-refund:{refund['id']}")
     return refund
 
@@ -272,4 +301,87 @@ def report_problem(conn: psycopg.Connection, order: dict, user_id: UUID, descrip
         (order["booking_id"], order["id"], user_id, description, upi_ref or order["tenant_upi_ref"])).fetchone()
     if row is None:
         raise ApiError(409, "dispute_exists")
+    return row
+
+
+# --- refund due: reminders and escalation (Srini, 2026-12-12; migration 072) ------------------------------------------
+
+REFUND_REMIND_DAYS = (2, 4)  # the owner is reminded on these days after the refund fell due
+REFUND_ESCALATE_DAYS = 7     # then support takes it up, the tenant is told, and booking amounts go online only
+
+# A Pay by UPI booking amount the owner confirmed that holds no booking (the owner's late list): due since it was
+# received or since the booking ended, whichever is later. Fixed SQL; values as parameters.
+REFUND_DUE = """
+    SELECT o.id, o.ref, o.amount_paise, o.operator_id, o.property_id, o.payer_user_id, o.paid_at, p.name AS property,
+           b.ref AS booking_ref, b.status::text AS booking_status,
+           nullif(split_part(coalesce(u.name, ''), ' ', 1), '') AS first_name,
+           greatest(o.paid_at, coalesce((SELECT max(e.at) FROM request_events e WHERE e.booking_id = b.id
+                                         AND e.status IN ('cancelled', 'declined', 'expired')), o.paid_at))
+               AS due_since,
+           x.escalated_at
+    FROM payment_orders o JOIN bookings b ON b.id = o.booking_id JOIN properties p ON p.id = o.property_id
+    LEFT JOIN users u ON u.id = o.payer_user_id
+    LEFT JOIN upi_refund_escalations x ON x.payment_order_id = o.id
+    WHERE o.payment_method = 'upi_direct' AND o.purpose = 'booking_amount' AND o.status = 'paid'
+      AND NOT (b.paid_reference IS NOT DISTINCT FROM o.ref AND b.status IN ('confirmed', 'moved_in', 'moved_out'))"""
+
+
+def days_due(due_since: datetime, now: datetime) -> int:
+    return max(0, int((now - due_since).total_seconds() // 86400))
+
+
+def _owners(conn: psycopg.Connection, operator_id: UUID) -> list[UUID]:
+    """The operator's owners: only an owner can record a refund."""
+    return [r["user_id"] for r in conn.execute(
+        """SELECT DISTINCT g.user_id FROM role_grants g JOIN users u ON u.id = g.user_id
+           WHERE g.operator_id = %s AND g.role = 'owner' AND g.revoked_at IS NULL AND u.active""",
+        (operator_id,)).fetchall()]
+
+
+def refund_followups(conn: psycopg.Connection, now: datetime | None = None) -> dict[str, int]:
+    """Worker, hourly; idempotent. Remind the owners of a refund due at 2 and 4 days (the latest step only, each once);
+    at 7 days escalate it to support (one row per payment), tell the tenant and the owners, audit-log it."""
+    now = now or datetime.now(UTC)
+    counts = {"reminded": 0, "escalated": 0}
+    link = f"{settings.web_base_url}/owner/payments/upi"
+    for r in conn.execute(REFUND_DUE + " ORDER BY due_since, o.id").fetchall():
+        days = days_due(r["due_since"], now)
+        variables = {"property": r["property"], "name": r["first_name"] or "-", "amount": rupees(r["amount_paise"]),
+                     "ref": r["ref"], "days": days, "link": link}
+        if days >= REFUND_ESCALATE_DAYS:
+            if r["escalated_at"] is not None:
+                continue
+            conn.execute("""INSERT INTO upi_refund_escalations (payment_order_id, operator_id, due_since)
+                            VALUES (%s, %s, %s) ON CONFLICT (payment_order_id) DO NOTHING""",
+                         (r["id"], r["operator_id"], r["due_since"]))
+            rq.send_to_user(conn, r["payer_user_id"], "upi.refund_escalated",
+                            {"property": r["property"], "amount": variables["amount"], "ref": r["ref"]},
+                            dedupe=f"upi-refund-escalated:{r['id']}")
+            for uid in _owners(conn, r["operator_id"]):
+                rq.send_to_user(conn, uid, "upi.refund_escalated_owner", variables,
+                                dedupe=f"upi-refund-escalated:{r['id']}:{uid}")
+            audit(conn, None, "upi_refund.escalated", "payment_order", str(r["id"]),
+                  {"ref": r["ref"], "amount_paise": r["amount_paise"], "days": days})
+            counts["escalated"] += 1
+            continue
+        step = next((d for d in sorted(REFUND_REMIND_DAYS, reverse=True) if days >= d), None)
+        if step is None:
+            continue
+        for uid in _owners(conn, r["operator_id"]):
+            key = f"upi-refund-due:{r['id']}:{step}:{uid}"
+            if conn.execute("SELECT 1 FROM notifications_outbox WHERE dedupe_key = %s", (key,)).fetchone():
+                continue  # sent before (notify() would drop it anyway; this keeps the count honest)
+            rq.send_to_user(conn, uid, "upi.refund_due", variables, dedupe=key)
+            counts["reminded"] += 1
+    return counts
+
+
+def clear_escalation(conn: psycopg.Connection, escalation_id: UUID, actor_id: UUID, reason: str) -> dict:
+    """Support clears an escalated refund (they checked it with the owner and the tenant): booking amounts by UPI may be
+    offered again once no other escalation of the operator is open. Audit-logged by the caller."""
+    row = conn.execute(
+        """UPDATE upi_refund_escalations SET cleared_at = now(), cleared_by = %s, clear_reason = %s
+           WHERE id = %s AND cleared_at IS NULL RETURNING *""", (actor_id, reason, escalation_id)).fetchone()
+    if row is None:
+        raise ApiError(404, "escalation_not_found")
     return row

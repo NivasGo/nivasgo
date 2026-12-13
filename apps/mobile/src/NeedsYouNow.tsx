@@ -24,6 +24,7 @@ import { View } from "react-native";
 import { AcceptButton } from "@/AcceptSheet";
 import { IconTile } from "@/Icon";
 import { RemindButton } from "@/RemindButton";
+import { RefundButton } from "@/RefundSheet";
 import { UpiPaymentActions } from "@/UpiPaymentActions";
 import { useLocale } from "@/locale";
 import { s } from "@/screen";
@@ -35,6 +36,7 @@ const DECLINE = ["decline.bed_taken", "decline.dates", "decline.visit_first"] as
 const MORE: Record<NeedsItem["kind"], MessageKey> = {
   request: "owner.requestsTitle",
   upi_payment: "uo.title",
+  upi_refund: "uo.late.title",
   unpaid_rent: "oc.kpi.pending",
   task: "oc.nav.tasks",
   complaint: "cp.dash.title",
@@ -267,6 +269,39 @@ export function NeedsYouNow({
               payerName={item.first_name ?? ""}
               payerRef={item.ref ?? ""}
               amountPaise={item.amount_paise ?? 0}
+              onChanged={onChanged}
+              onMessage={setMsg}
+            />
+          ) : null,
+        };
+      }
+      case "upi_refund": {
+        // Refund due (UPI booking amount holding no booking): on Today until recorded; owners only (the API decides).
+        const days = item.days ?? 0;
+        return {
+          title: tr("uo.due.title", {
+            amount: formatPaise(item.amount_paise ?? 0),
+            name: item.first_name ?? "",
+          }),
+          detail: [
+            days <= 0
+              ? tr("uo.due.today")
+              : days === 1
+                ? tr("uo.due.oneDay")
+                : tr("uo.due.days", { days }),
+            item.ref,
+            item.escalated ? tr("uo.due.escalated") : "",
+          ]
+            .filter(Boolean)
+            .join(" · "),
+          urgent: days >= 2,
+          actions: item.actions.includes("record_refund") ? (
+            <RefundButton
+              paymentId={item.id}
+              payerName={item.first_name ?? ""}
+              amountPaise={item.amount_paise ?? 0}
+              ready={["booking_cancelled", "no_bed_held"]}
+              preset={item.refund_reason ?? undefined}
               onChanged={onChanged}
               onMessage={setMsg}
             />

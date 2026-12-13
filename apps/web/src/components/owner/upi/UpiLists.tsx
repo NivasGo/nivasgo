@@ -124,6 +124,8 @@ export function LateList({
                   payerName={p.payer_first_name}
                   amountPaise={p.amount_paise}
                   label={t(locale, "uo.late.refund")}
+                  ready={["booking_cancelled", "no_bed_held"]}
+                  preset={p.booking_status === "cancelled" ? "booking_cancelled" : "no_bed_held"}
                 />
               </>
             ) : null}

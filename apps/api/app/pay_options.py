@@ -1,5 +1,6 @@
 """Which ways to pay a payment offers (ADR 0034 §2), the owner's Payment settings and the bed hold time.
 
+Booking amounts by UPI also need the owner's track record and no escalated refund (migration 072).
 Order of the rules: the `payments.online` kill switch → (admin gateway rules: added with the gateway work) → the
 owner's settings per payment type → what exists (an active UPI ID; an active gateway account). If the owner chose
 online but online isn't available, the payment falls back to Pay by UPI when there is an active UPI ID.
@@ -134,6 +135,12 @@ def booking_upi_track_record(conn: psycopg.Connection, operator_id: UUID) -> dic
             "allowed_by_admin": row["booking_upi_allowed_at"] is not None}
 
 
+def refund_escalated(conn: psycopg.Connection, operator_id: UUID) -> bool:
+    """A UPI refund of this operator went 7 days unrecorded and support hasn't cleared it yet (migration 072)."""
+    return conn.execute("SELECT 1 FROM upi_refund_escalations WHERE operator_id = %s AND cleared_at IS NULL LIMIT 1",
+                        (operator_id,)).fetchone() is not None
+
+
 # --- the answer ------------------------------------------------------------------------------------
 
 def options(conn: psycopg.Connection, operator_id: UUID, property_id: UUID | None, purpose: Purpose) -> Options:
@@ -150,9 +157,13 @@ def options(conn: psycopg.Connection, operator_id: UUID, property_id: UUID | Non
         upi, fallback = Method(True, None), True  # online was the choice but can't be used now
     else:
         upi = Method(False, "off_by_owner" if not s["upi_enabled"] else upi_missing)
-    if purpose == "booking_amount" and upi.offered and not booking_upi_track_record(conn, operator_id)["allowed"]:
+    if purpose == "booking_amount" and upi.offered:
         # New owner: booking amounts go through the gateway only (whatever the switches say) until the track record.
-        upi, fallback = Method(False, "upi_new_owner"), False
-        if not online.offered and online_missing is None:
-            online = Method(True, None)
+        # A refund due that went 7 days unrecorded (escalated to support): the same, until support clears it.
+        blocked = ("upi_refund_overdue" if refund_escalated(conn, operator_id)
+                   else None if booking_upi_track_record(conn, operator_id)["allowed"] else "upi_new_owner")
+        if blocked:
+            upi, fallback = Method(False, blocked), False
+            if not online.offered and online_missing is None:
+                online = Method(True, None)
     return Options(upi=upi, online=online, upi_fallback=fallback, upi_id=upi_id if upi.offered else None)

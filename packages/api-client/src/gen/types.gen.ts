@@ -2454,6 +2454,18 @@ export type ClaimRejectIn = {
 };
 
 /**
+ * ClearEscalationIn
+ */
+export type ClearEscalationIn = {
+    /**
+     * Reason
+     *
+     * What support checked (kept with the record)
+     */
+    reason: string;
+};
+
+/**
  * Complaint
  */
 export type Complaint = {
@@ -5459,7 +5471,7 @@ export type NeedsItem = {
     /**
      * Kind
      */
-    kind: 'request' | 'upi_payment' | 'unpaid_rent' | 'task' | 'complaint' | 'confirm_beds';
+    kind: 'request' | 'upi_payment' | 'upi_refund' | 'unpaid_rent' | 'task' | 'complaint' | 'confirm_beds';
     /**
      * Id
      *
@@ -5577,10 +5589,22 @@ export type NeedsItem = {
     /**
      * Days
      *
-     * Unpaid rent: days since that month began; tasks: days overdue; complaints: days open (IST)
+     * Unpaid rent: days since that month began; tasks: days overdue; complaints: days open (IST); UPI refunds: days due
      */
     days?: number | null;
     task?: TaskOut | null;
+    /**
+     * Refund Reason
+     *
+     * UPI refunds due: the ready reason that fits (the refund sheet starts on it)
+     */
+    refund_reason?: 'booking_cancelled' | 'no_bed_held' | null;
+    /**
+     * Escalated
+     *
+     * UPI refunds due: 7 days unrecorded, NivasGo support is following it up (booking amounts go online only)
+     */
+    escalated?: boolean | null;
     /**
      * Category
      *
@@ -5596,7 +5620,7 @@ export type NeedsItem = {
      *
      * What the owner can do here, the main one first
      */
-    actions: Array<'accept' | 'confirm_visit' | 'decline' | 'received' | 'not_received' | 'record_rent' | 'remind_all' | 'mark_done' | 'assign' | 'open' | 'confirm_beds'>;
+    actions: Array<'accept' | 'confirm_visit' | 'decline' | 'received' | 'not_received' | 'record_refund' | 'record_rent' | 'remind_all' | 'mark_done' | 'assign' | 'open' | 'confirm_beds'>;
 };
 
 /**
@@ -5606,7 +5630,7 @@ export type NeedsYouNow = {
     /**
      * Items
      *
-     * Ordered by urgency: requests by reply deadline, UPI payments the tenant says are paid (oldest first), unpaid rent (longest unpaid first), overdue tasks then tasks due today, open complaints (oldest first), then 'Confirm beds are up to date' until confirmed today (IST). At most 5 of each kind
+     * Ordered by urgency: requests by reply deadline, UPI payments the tenant says are paid (oldest first), UPI refunds due (oldest first; owners), unpaid rent (longest unpaid first), overdue tasks then tasks due today, open complaints (oldest first), then 'Confirm beds are up to date' until confirmed today (IST). At most 5 of each kind
      */
     items: Array<NeedsItem>;
     /**
@@ -9036,6 +9060,84 @@ export type Refund = {
      * Created At
      */
     created_at: string;
+};
+
+/**
+ * RefundEscalation
+ */
+export type RefundEscalation = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Payment Ref
+     *
+     * PY- of the booking amount
+     */
+    payment_ref: string;
+    /**
+     * Booking Ref
+     */
+    booking_ref: string;
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Operator Name
+     */
+    operator_name: string;
+    /**
+     * Property Name
+     */
+    property_name: string;
+    /**
+     * Payer First Name
+     */
+    payer_first_name: string | null;
+    /**
+     * Due Since
+     */
+    due_since: string;
+    /**
+     * Escalated At
+     */
+    escalated_at: string;
+    /**
+     * Refunded
+     *
+     * The owner has recorded the refund since
+     */
+    refunded: boolean;
+    /**
+     * Refund Ref
+     */
+    refund_ref: string | null;
+    /**
+     * Cleared At
+     */
+    cleared_at: string | null;
+    /**
+     * Clear Reason
+     */
+    clear_reason: string | null;
+};
+
+/**
+ * RefundEscalationPage
+ */
+export type RefundEscalationPage = {
+    /**
+     * Items
+     */
+    items: Array<RefundEscalation>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
 };
 
 /**
@@ -12856,9 +12958,21 @@ export type UpiPayment = {
     /**
      * Refund Reason
      *
-     * Why it was refunded (the owner's words)
+     * Why it was refunded (owner's words; with a code, its English text)
      */
     refund_reason: string | null;
+    /**
+     * Refund Reason Code
+     *
+     * A ready refund reason: show uo.refund.why.<code> in the reader's language
+     */
+    refund_reason_code?: 'booking_cancelled' | 'no_bed_held' | null;
+    /**
+     * Refund Escalated
+     *
+     * A refund due went 7 days unrecorded: NivasGo support is following it up
+     */
+    refund_escalated?: boolean;
     /**
      * Tenant Upi Ref
      *
@@ -12934,11 +13048,17 @@ export type UpiRefundIn = {
      */
     upi_ref?: string | null;
     /**
+     * Reason Code
+     *
+     * A ready reason (booking amounts), told to the tenant in their language
+     */
+    reason_code?: 'booking_cancelled' | 'no_bed_held' | null;
+    /**
      * Reason
      *
-     * Told to the tenant
+     * Your own words, told to the tenant as typed
      */
-    reason: string;
+    reason?: string | null;
 };
 
 /**
@@ -13498,7 +13618,7 @@ export type AppRoutersPaymentSettingsMethodOut = {
      *
      * Why it isn't offered; null when it is
      */
-    reason: 'off_by_owner' | 'upi_not_set_up' | 'upi_waiting_check' | 'upi_new_owner' | 'online_paused' | 'online_not_configured' | 'online_account_pending' | 'online_no_account' | null;
+    reason: 'off_by_owner' | 'upi_not_set_up' | 'upi_waiting_check' | 'upi_new_owner' | 'upi_refund_overdue' | 'online_paused' | 'online_not_configured' | 'online_account_pending' | 'online_no_account' | null;
 };
 
 /**
@@ -13614,7 +13734,7 @@ export type AppRoutersUpiPaymentsMethodOut = {
      *
      * Why it isn't offered; null when offered
      */
-    reason: 'off_by_owner' | 'upi_not_set_up' | 'upi_waiting_check' | 'upi_new_owner' | 'online_paused' | 'online_not_configured' | 'online_account_pending' | 'online_no_account' | null;
+    reason: 'off_by_owner' | 'upi_not_set_up' | 'upi_waiting_check' | 'upi_new_owner' | 'upi_refund_overdue' | 'online_paused' | 'online_not_configured' | 'online_account_pending' | 'online_no_account' | null;
 };
 
 /**
@@ -32504,6 +32624,140 @@ export type SetBookingUpiResponses = {
 };
 
 export type SetBookingUpiResponse = SetBookingUpiResponses[keyof SetBookingUpiResponses];
+
+export type AdminRefundEscalationsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * State
+         */
+        state?: 'open' | 'cleared';
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/admin/upi-refund-escalations';
+};
+
+export type AdminRefundEscalationsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AdminRefundEscalationsError = AdminRefundEscalationsErrors[keyof AdminRefundEscalationsErrors];
+
+export type AdminRefundEscalationsResponses = {
+    /**
+     * Successful Response
+     */
+    200: RefundEscalationPage;
+};
+
+export type AdminRefundEscalationsResponse = AdminRefundEscalationsResponses[keyof AdminRefundEscalationsResponses];
+
+export type ClearRefundEscalationData = {
+    body: ClearEscalationIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Escalation Id
+         */
+        escalation_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/upi-refund-escalations/{escalation_id}/clear';
+};
+
+export type ClearRefundEscalationErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ClearRefundEscalationError = ClearRefundEscalationErrors[keyof ClearRefundEscalationErrors];
+
+export type ClearRefundEscalationResponses = {
+    /**
+     * Successful Response
+     */
+    200: RefundEscalation;
+};
+
+export type ClearRefundEscalationResponse = ClearRefundEscalationResponses[keyof ClearRefundEscalationResponses];
 
 export type HealthData = {
     body?: never;

@@ -1,7 +1,11 @@
-import { adminBookings, adminDisputes } from "@nivasgo/api-client";
+import { adminBookings, adminDisputes, adminRefundEscalations } from "@nivasgo/api-client";
 import { formatDayMonth, formatPaise, t, type MessageKey } from "@nivasgo/i18n";
 import { hasRole } from "@nivasgo/web-session";
-import { cancelBookingAction, resolveDisputeAction } from "@/app/actions";
+import {
+  cancelBookingAction,
+  clearRefundEscalationAction,
+  resolveDisputeAction,
+} from "@/app/actions";
 import { AdminShell } from "@/components/AdminShell";
 import {
   Card,
@@ -43,7 +47,10 @@ const OPEN: Status[] = ["requested", "accepted", "confirmed"];
 const REFUNDABLE = ["created", "pending", "paid"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Bookings (find one, cancel with a reason) and disputes (tenants' reports; resolve with an answer). */
+/**
+ * Bookings (find one, cancel with a reason), disputes (tenants' reports; resolve with an answer) and overdue UPI
+ * refunds (7 days unrecorded; clear with what was checked).
+ */
 export default async function BookingsPage({
   searchParams,
 }: {
@@ -62,7 +69,8 @@ export default async function BookingsPage({
   // finance or a platform admin cancels those.
   const canSupport = hasRole(user, "platform_admin", "support");
   const canRefund = hasRole(user, "platform_admin", "finance");
-  const view = sp.view === "disputes" && canSupport ? "disputes" : "bookings";
+  const view =
+    canSupport && (sp.view === "disputes" || sp.view === "refunds") ? sp.view : "bookings";
   const tabs = canSupport && (
     <Tabs
       locale={locale}
@@ -71,9 +79,94 @@ export default async function BookingsPage({
       tabs={[
         { key: "bookings", href: "/bookings", text: "admin.bk.bookings" },
         { key: "disputes", href: "/bookings?view=disputes", text: "admin.bk.disputes" },
+        { key: "refunds", href: "/bookings?view=refunds", text: "admin.bk.refunds" },
       ]}
     />
   );
+
+  if (view === "refunds") {
+    const state = sp.state === "cleared" ? "cleared" : "open";
+    const { data } = await adminRefundEscalations({
+      client,
+      query: { state, cursor: sp.cursor, limit: 20 },
+    });
+    const items = data?.items ?? [];
+    return (
+      <AdminShell
+        locale={locale}
+        user={user}
+        current="/bookings"
+        title={t(locale, "admin.nav.bookings")}
+        error={errorCode(sp.error)}
+      >
+        {tabs}
+        <Tabs
+          locale={locale}
+          label={t(locale, "admin.bk.refunds")}
+          current={state}
+          tabs={(["open", "cleared"] as const).map((s) => ({
+            key: s,
+            href: `/bookings?view=refunds&state=${s}`,
+            text: `admin.bk.refund.${s}`,
+          }))}
+        />
+        <p className="text-small text-ink-muted">{t(locale, "admin.bk.refund.help")}</p>
+        {!data && <p role="alert">{t(locale, "search.error")}</p>}
+        {data && items.length === 0 && <Empty locale={locale} />}
+        <ul className="flex flex-col gap-3">
+          {items.map((x) => (
+            <li key={x.id}>
+              <Card>
+                <p className="font-semibold">
+                  {x.operator_name} · {x.property_name} · {formatPaise(x.amount_paise)}
+                </p>
+                <p className="text-small text-ink-muted">
+                  {[x.payer_first_name, x.payment_ref, x.booking_ref].filter(Boolean).join(" · ")}
+                </p>
+                <p className="text-small text-ink-muted">
+                  {t(locale, "admin.bk.refund.detail", {
+                    date: formatDayMonth(locale, x.due_since.slice(0, 10)),
+                    when: when(locale, x.escalated_at),
+                  })}
+                </p>
+                <p>
+                  {x.refunded && x.refund_ref ? (
+                    <StatusPill tone="available">
+                      {t(locale, "admin.bk.refund.refunded", { ref: x.refund_ref })}
+                    </StatusPill>
+                  ) : (
+                    <StatusPill tone="issue">{t(locale, "admin.bk.refund.notRefunded")}</StatusPill>
+                  )}
+                </p>
+                {x.clear_reason && (
+                  <p className="rounded-card bg-surface-subtle p-3">
+                    <b>{t(locale, "admin.bk.resolution")}</b> {x.clear_reason}
+                  </p>
+                )}
+                {!x.cleared_at && (
+                  <ReasonForm
+                    action={clearRefundEscalationAction.bind(null, x.id)}
+                    locale={locale}
+                    label="admin.bk.refund.clearLabel"
+                    button="admin.bk.refund.clear"
+                    danger={false}
+                  />
+                )}
+              </Card>
+            </li>
+          ))}
+        </ul>
+        <Pager
+          locale={locale}
+          href={
+            data?.next_cursor
+              ? withQuery("/bookings", { view, state, cursor: data.next_cursor })
+              : null
+          }
+        />
+      </AdminShell>
+    );
+  }
 
   if (view === "disputes") {
     const state = sp.state === "resolved" ? "resolved" : "open";

@@ -16,14 +16,14 @@ import { UpiPaymentActions } from "@/UpiPaymentActions";
 import { useLocale } from "@/locale";
 import { useOwner } from "@/owner";
 import { Note, Screen, s } from "@/screen";
+import { useSession } from "@/session";
+import { Button, StateView, Txt } from "@/ui";
 
 /** Why a received booking amount holds no booking, and what the owner can do about it. */
 function lateKey(p: LatePayment): MessageKey {
   if (p.bed_available) return "uo.late.text";
   return p.booking_status === "cancelled" ? "uo.late.cancelledText" : "uo.late.goneText";
 }
-import { useSession } from "@/session";
-import { Button, StateView, Txt } from "@/ui";
 
 type Lists = { confirm: ToConfirm[]; late: LatePayment[]; received: ReceivedPayment[] };
 
@@ -156,6 +156,8 @@ export default function OwnerUpiPayments() {
                     payerName={p.payer_first_name}
                     amountPaise={p.amount_paise}
                     label={tr("uo.late.refund")}
+                    ready={["booking_cancelled", "no_bed_held"]}
+                    preset={p.booking_status === "cancelled" ? "booking_cancelled" : "no_bed_held"}
                     onChanged={load}
                     onMessage={setMsg}
                   />

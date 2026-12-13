@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 from app import accounts, book, consent, flags, listings, payments, pdf, photo_edits, plan_limits
 from app import permissions as perm
 from app import requests as rq
+from app import upi_payments as upi
 from app.auth import (
     CurrentUser,
     active_operator,
@@ -974,9 +975,9 @@ class TodayComplaints(BaseModel):
     items: list[TodayComplaint] = Field(description="Up to 3 open complaints, oldest first")
 
 
-NeedsKind = Literal["request", "upi_payment", "unpaid_rent", "task", "complaint", "confirm_beds"]
-NeedsAction = Literal["accept", "confirm_visit", "decline", "received", "not_received", "record_rent", "remind_all",
-                      "mark_done", "assign", "open", "confirm_beds"]
+NeedsKind = Literal["request", "upi_payment", "upi_refund", "unpaid_rent", "task", "complaint", "confirm_beds"]
+NeedsAction = Literal["accept", "confirm_visit", "decline", "received", "not_received", "record_refund",
+                      "record_rent", "remind_all", "mark_done", "assign", "open", "confirm_beds"]
 NEEDS_PER_KIND = 5
 
 
@@ -1011,8 +1012,12 @@ class NeedsItem(BaseModel):
     amount_paise: int | None = Field(default=None, description="UPI payments: the amount; unpaid rent: still to pay")
     unpaid_since: date | None = Field(default=None, description="Unpaid rent: the oldest month not fully paid")
     days: int | None = Field(default=None, description="Unpaid rent: days since that month began; tasks: days "
-                                                       "overdue; complaints: days open (IST)")
+                                                       "overdue; complaints: days open (IST); UPI refunds: days due")
     task: TaskOut | None = None
+    refund_reason: Literal["booking_cancelled", "no_bed_held"] | None = Field(
+        default=None, description="UPI refunds due: the ready reason that fits (the refund sheet starts on it)")
+    escalated: bool | None = Field(default=None, description="UPI refunds due: 7 days unrecorded, NivasGo support is "
+                                                             "following it up (booking amounts go online only)")
     category: str | None = Field(default=None, description="Complaints: the category")
     complaint_status: Literal["open", "assigned", "in_progress", "reopened"] | None = None
     actions: list[NeedsAction] = Field(description="What the owner can do here, the main one first")
@@ -1021,7 +1026,7 @@ class NeedsItem(BaseModel):
 class NeedsYouNow(BaseModel):
     items: list[NeedsItem] = Field(
         description="Ordered by urgency: requests by reply deadline, UPI payments the tenant says are paid (oldest "
-                    "first), unpaid rent (longest unpaid first), overdue "
+                    "first), UPI refunds due (oldest first; owners), unpaid rent (longest unpaid first), overdue "
                     "tasks then tasks due today, open complaints (oldest first), then 'Confirm beds are up to "
                     f"date' until confirmed today (IST). At most {NEEDS_PER_KIND} of each kind")
     more: dict[NeedsKind, int] = Field(description="Of each kind, how many more there are than the items show")
@@ -1090,6 +1095,16 @@ def needs_you_now(conn: psycopg.Connection, user: CurrentUser, operator_id: UUID
                           "deadline": r["expires_at"] if r["purpose"] == "booking_amount"
                           and r["booking_status"] == "accepted" and r["expires_at"] > datetime.now(UTC) else None,
                           "actions": ["received", "not_received"]})
+    if can(perm.LEDGER_REVERSE):  # only an owner records a refund
+        now = datetime.now(UTC)
+        rows = conn.execute(upi.REFUND_DUE + " AND o.property_id = ANY(%s) ORDER BY due_since, o.id",
+                            (props,)).fetchall()
+        for r in take("upi_refund", rows):
+            items.append({"kind": "upi_refund", "id": r["id"], "ref": r["ref"], "property_id": r["property_id"],
+                          "property_name": r["property"], "first_name": r["first_name"], "purpose": "booking_amount",
+                          "amount_paise": r["amount_paise"], "days": upi.days_due(r["due_since"], now),
+                          "refund_reason": "booking_cancelled" if r["booking_status"] == "cancelled" else "no_bed_held",
+                          "escalated": r["escalated_at"] is not None, "actions": ["record_refund"]})
     if can(perm.LEDGER_READ) and can(perm.RESIDENTS_READ):
         rows = conn.execute(
             """WITH owed AS (

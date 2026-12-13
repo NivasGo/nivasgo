@@ -303,6 +303,15 @@ UPI_NOT_RECEIVED_TE = "NivasGo: మీ {amount} UPI చెల్లింపు 
 UPI_PROBLEM_RESOLVED_EN = "NivasGo: About the problem you reported with your UPI payment {ref} to {property}: {resolution}"
 UPI_PROBLEM_RESOLVED_TE = "NivasGo: {property}కి మీరు చేసిన UPI చెల్లింపు {ref} గురించి మీరు చెప్పిన సమస్యపై: {resolution}"
 
+# Refund due on a Pay by UPI booking amount (migration 072): the owner is reminded at 2 and 4 days; at 7 days NivasGo
+# support takes it up and the tenant and the owners are told. Never the UPI ID in the text.
+UPI_REFUND_DUE_EN = "NivasGo: Refund due: {amount} to {name} for {property} ({ref}), {days} days now. Send it back from your UPI app, then tap Record a refund in NivasGo: {link}"
+UPI_REFUND_DUE_TE = "NivasGo: వాపసు చేయాలి: {property} కోసం {name}కి {amount} ({ref}), ఇప్పటికి {days} రోజులు. మీ UPI యాప్ నుండి తిరిగి పంపి, NivasGoలో 'వాపసు నమోదు చేయండి' నొక్కండి: {link}"
+UPI_REFUND_ESCALATED_EN = "NivasGo: {property} has not yet recorded sending back your {amount} ({ref}). NivasGo support is following it up and will contact you."
+UPI_REFUND_ESCALATED_TE = "NivasGo: మీ {amount} ({ref}) తిరిగి పంపినట్లు {property} ఇంకా నమోదు చేయలేదు. NivasGo సపోర్ట్ దీనిని చూస్తోంది, మిమ్మల్ని సంప్రదిస్తుంది."
+UPI_REFUND_ESCALATED_OWNER_EN = "NivasGo: The refund of {amount} to {name} ({ref}, {property}) is {days} days overdue, so NivasGo support is following it up. Until support clears it, booking amounts go through Pay online only. Record the refund: {link}"
+UPI_REFUND_ESCALATED_OWNER_TE = "NivasGo: {name}కి {amount} వాపసు ({ref}, {property}) {days} రోజులుగా బాకీ ఉంది, కాబట్టి NivasGo సపోర్ట్ దీనిని చూస్తోంది. సపోర్ట్ క్లియర్ చేసే వరకు బుకింగ్ మొత్తాలు ఆన్‌లైన్‌లో మాత్రమే చెల్లించాలి. వాపసు నమోదు చేయండి: {link}"
+
 # Messages that start a clock for the person who gets them: the owner has until the request expires to
 # reply, and the tenant has until the hold ends to pay the booking amount. Quiet hours (default 9 PM-8 AM)
 # must not eat into that time, so these go out at once, day or night. Their priority (and so the retry
@@ -380,6 +389,15 @@ REQUEST_EVENTS = {
                              "మీ UPI చెల్లింపు గురించి జవాబు"),
     "upi.changed": ("payments", ("property", "link"), UPI_CHANGED_EN, UPI_CHANGED_TE,
                     "The UPI ID you pay to changed", "మీరు చెల్లించే UPI ID మారింది"),
+    "upi.refund_due": ("owner_ops", ("property", "name", "amount", "ref", "days", "link"), UPI_REFUND_DUE_EN,
+                       UPI_REFUND_DUE_TE, "Refund due", "వాపసు చేయాలి"),
+    "upi.refund_escalated": ("payments", ("property", "amount", "ref"), UPI_REFUND_ESCALATED_EN,
+                             UPI_REFUND_ESCALATED_TE, "Your refund: NivasGo support is following it up",
+                             "మీ వాపసు: NivasGo సపోర్ట్ చూస్తోంది"),
+    "upi.refund_escalated_owner": ("owner_ops", ("property", "name", "amount", "ref", "days", "link"),
+                                   UPI_REFUND_ESCALATED_OWNER_EN, UPI_REFUND_ESCALATED_OWNER_TE,
+                                   "Refund overdue: NivasGo support is following it up",
+                                   "వాపసు ఆలస్యం: NivasGo సపోర్ట్ చూస్తోంది"),
 }
 
 
@@ -445,6 +463,12 @@ PUSH_UPI_CHANGED_EN = "The UPI ID you pay to has changed. Open NivasGo before yo
 PUSH_UPI_CHANGED_TE = "మీరు చెల్లించే UPI ID మారింది. చెల్లించే ముందు NivasGo తెరవండి."
 PUSH_UPI_PAYMENT_CLAIMED_EN = "Someone says they paid you by UPI. Open NivasGo to confirm."
 PUSH_UPI_PAYMENT_CLAIMED_TE = "UPI ద్వారా చెల్లించినట్లు ఒకరు చెప్పారు. నిర్ధారించడానికి NivasGo తెరవండి."
+PUSH_UPI_REFUND_DUE_EN = "A refund is due. Open NivasGo to record it."
+PUSH_UPI_REFUND_DUE_TE = "ఒక వాపసు చేయాలి. నమోదు చేయడానికి NivasGo తెరవండి."
+PUSH_UPI_REFUND_ESCALATED_EN = "NivasGo support is following up your refund. Open NivasGo for the details."
+PUSH_UPI_REFUND_ESCALATED_TE = "మీ వాపసును NivasGo సపోర్ట్ చూస్తోంది. వివరాల కోసం NivasGo తెరవండి."
+PUSH_UPI_REFUND_ESCALATED_OWNER_EN = "A refund is overdue. Open NivasGo to record it."
+PUSH_UPI_REFUND_ESCALATED_OWNER_TE = "ఒక వాపసు ఆలస్యమైంది. నమోదు చేయడానికి NivasGo తెరవండి."
 PUSH_UPI_NOT_RECEIVED_EN = "A UPI payment of yours was not received. Open NivasGo to see the reason."
 PUSH_UPI_NOT_RECEIVED_TE = "మీ ఒక UPI చెల్లింపు అందలేదు. కారణం చూడటానికి NivasGo తెరవండి."
 PUSH_UPI_PROBLEM_RESOLVED_EN = "NivasGo support answered the problem you reported with a UPI payment. We sent you the answer by message."
@@ -482,6 +506,9 @@ PUSH_TEXT = {
     "upi.payment_claimed": (PUSH_UPI_PAYMENT_CLAIMED_EN, PUSH_UPI_PAYMENT_CLAIMED_TE),
     "upi.not_received": (PUSH_UPI_NOT_RECEIVED_EN, PUSH_UPI_NOT_RECEIVED_TE),
     "upi.problem_resolved": (PUSH_UPI_PROBLEM_RESOLVED_EN, PUSH_UPI_PROBLEM_RESOLVED_TE),
+    "upi.refund_due": (PUSH_UPI_REFUND_DUE_EN, PUSH_UPI_REFUND_DUE_TE),
+    "upi.refund_escalated": (PUSH_UPI_REFUND_ESCALATED_EN, PUSH_UPI_REFUND_ESCALATED_TE),
+    "upi.refund_escalated_owner": (PUSH_UPI_REFUND_ESCALATED_OWNER_EN, PUSH_UPI_REFUND_ESCALATED_OWNER_TE),
 }
 
 

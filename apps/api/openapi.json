@@ -40875,6 +40875,306 @@
         }
       }
     },
+    "/v1/admin/upi-refund-escalations": {
+      "get": {
+        "tags": [
+          "pay by upi"
+        ],
+        "summary": "Admin Refund Escalations",
+        "description": "Pay by UPI refunds that went 7 days unrecorded (oldest first). While one of an operator's is open, its\nbooking amounts go through the gateway only. Support and platform admins; audit-logged.",
+        "operationId": "admin_refund_escalations",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "open",
+                "cleared"
+              ],
+              "type": "string",
+              "default": "open",
+              "title": "State"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque cursor from a previous page",
+              "title": "Cursor"
+            },
+            "description": "Opaque cursor from a previous page"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundEscalationPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/upi-refund-escalations/{escalation_id}/clear": {
+      "post": {
+        "tags": [
+          "pay by upi"
+        ],
+        "summary": "Clear Refund Escalation",
+        "description": "Support checked the refund with the owner and the tenant and clears it: the operator's booking amounts may go by\nUPI again once none of its escalations is open. Audit-logged with the reason.",
+        "operationId": "clear_refund_escalation",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "escalation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Escalation Id"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClearEscalationIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundEscalation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/health": {
       "get": {
         "tags": [
@@ -46034,6 +46334,22 @@
           "reason"
         ],
         "title": "ClaimRejectIn"
+      },
+      "ClearEscalationIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "description": "What support checked (kept with the record)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "ClearEscalationIn"
       },
       "Complaint": {
         "properties": {
@@ -51727,6 +52043,7 @@
             "enum": [
               "request",
               "upi_payment",
+              "upi_refund",
               "unpaid_rent",
               "task",
               "complaint",
@@ -51985,7 +52302,7 @@
               }
             ],
             "title": "Days",
-            "description": "Unpaid rent: days since that month began; tasks: days overdue; complaints: days open (IST)"
+            "description": "Unpaid rent: days since that month began; tasks: days overdue; complaints: days open (IST); UPI refunds: days due"
           },
           "task": {
             "anyOf": [
@@ -51996,6 +52313,34 @@
                 "type": "null"
               }
             ]
+          },
+          "refund_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "booking_cancelled",
+                  "no_bed_held"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refund Reason",
+            "description": "UPI refunds due: the ready reason that fits (the refund sheet starts on it)"
+          },
+          "escalated": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escalated",
+            "description": "UPI refunds due: 7 days unrecorded, NivasGo support is following it up (booking amounts go online only)"
           },
           "category": {
             "anyOf": [
@@ -52035,6 +52380,7 @@
                 "decline",
                 "received",
                 "not_received",
+                "record_refund",
                 "record_rent",
                 "remind_all",
                 "mark_done",
@@ -52068,7 +52414,7 @@
             },
             "type": "array",
             "title": "Items",
-            "description": "Ordered by urgency: requests by reply deadline, UPI payments the tenant says are paid (oldest first), unpaid rent (longest unpaid first), overdue tasks then tasks due today, open complaints (oldest first), then 'Confirm beds are up to date' until confirmed today (IST). At most 5 of each kind"
+            "description": "Ordered by urgency: requests by reply deadline, UPI payments the tenant says are paid (oldest first), UPI refunds due (oldest first; owners), unpaid rent (longest unpaid first), overdue tasks then tasks due today, open complaints (oldest first), then 'Confirm beds are up to date' until confirmed today (IST). At most 5 of each kind"
           },
           "more": {
             "additionalProperties": {
@@ -52078,6 +52424,7 @@
               "enum": [
                 "request",
                 "upi_payment",
+                "upi_refund",
                 "unpaid_rent",
                 "task",
                 "complaint",
@@ -58373,6 +58720,142 @@
           "created_at"
         ],
         "title": "Refund"
+      },
+      "RefundEscalation": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "payment_ref": {
+            "type": "string",
+            "title": "Payment Ref",
+            "description": "PY- of the booking amount"
+          },
+          "booking_ref": {
+            "type": "string",
+            "title": "Booking Ref"
+          },
+          "amount_paise": {
+            "type": "integer",
+            "title": "Amount Paise"
+          },
+          "operator_name": {
+            "type": "string",
+            "title": "Operator Name"
+          },
+          "property_name": {
+            "type": "string",
+            "title": "Property Name"
+          },
+          "payer_first_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payer First Name"
+          },
+          "due_since": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Due Since"
+          },
+          "escalated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Escalated At"
+          },
+          "refunded": {
+            "type": "boolean",
+            "title": "Refunded",
+            "description": "The owner has recorded the refund since"
+          },
+          "refund_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refund Ref"
+          },
+          "cleared_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cleared At"
+          },
+          "clear_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clear Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "payment_ref",
+          "booking_ref",
+          "amount_paise",
+          "operator_name",
+          "property_name",
+          "payer_first_name",
+          "due_since",
+          "escalated_at",
+          "refunded",
+          "refund_ref",
+          "cleared_at",
+          "clear_reason"
+        ],
+        "title": "RefundEscalation"
+      },
+      "RefundEscalationPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RefundEscalation"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor",
+            "description": "Pass as `cursor` to get the next page; null on the last page"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "RefundEscalationPage"
       },
       "RefundIn": {
         "properties": {
@@ -64884,7 +65367,29 @@
               }
             ],
             "title": "Refund Reason",
-            "description": "Why it was refunded (the owner's words)"
+            "description": "Why it was refunded (owner's words; with a code, its English text)"
+          },
+          "refund_reason_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "booking_cancelled",
+                  "no_bed_held"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refund Reason Code",
+            "description": "A ready refund reason: show uo.refund.why.<code> in the reader's language"
+          },
+          "refund_escalated": {
+            "type": "boolean",
+            "title": "Refund Escalated",
+            "description": "A refund due went 7 days unrecorded: NivasGo support is following it up",
+            "default": false
           },
           "tenant_upi_ref": {
             "anyOf": [
@@ -65028,18 +65533,39 @@
             "title": "Upi Ref",
             "description": "The refund's UPI reference, if you have it"
           },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "booking_cancelled",
+                  "no_bed_held"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code",
+            "description": "A ready reason (booking amounts), told to the tenant in their language"
+          },
           "reason": {
-            "type": "string",
-            "maxLength": 300,
-            "minLength": 5,
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Reason",
-            "description": "Told to the tenant"
+            "description": "Your own words, told to the tenant as typed"
           }
         },
         "type": "object",
         "required": [
-          "payment_id",
-          "reason"
+          "payment_id"
         ],
         "title": "UpiRefundIn"
       },
@@ -65985,6 +66511,7 @@
                   "upi_not_set_up",
                   "upi_waiting_check",
                   "upi_new_owner",
+                  "upi_refund_overdue",
                   "online_paused",
                   "online_not_configured",
                   "online_account_pending",
@@ -66186,6 +66713,7 @@
                   "upi_not_set_up",
                   "upi_waiting_check",
                   "upi_new_owner",
+                  "upi_refund_overdue",
                   "online_paused",
                   "online_not_configured",
                   "online_account_pending",
