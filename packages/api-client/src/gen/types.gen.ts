@@ -9759,6 +9759,12 @@ export type ResidentDetail = {
      * After move-out only: rent, deposit held, deductions with reasons and refund
      */
     settlement?: MoveOutSettlement | null;
+    /**
+     * Online Refund Max Paise
+     *
+     * Before move-out: how much of the deposit refund can go back online (refund_method online), i.e. the deposit the resident paid through the gateway; 0 when it wasn't, it was already refunded or lost in a chargeback, or this user may not refund
+     */
+    online_refund_max_paise?: number;
 };
 
 /**

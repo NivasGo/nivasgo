@@ -22,7 +22,7 @@ export default function MoveOut() {
   const { withAuth } = useSession();
   const [d, setD] = useState<ResidentDetail | null>(null);
   const [lines, setLines] = useState<Line[]>([]);
-  const [method, setMethod] = useState<(typeof METHODS)[number]>("upi");
+  const [method, setMethod] = useState<"online" | (typeof METHODS)[number] | null>(null);
   const [ref, setRef] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -38,6 +38,11 @@ export default function MoveOut() {
   const deducted = parsed.reduce((a, l) => a + (l.paise ?? 0), 0);
   const refund = held - deducted;
   const valid = refund >= 0 && parsed.every((l) => l.paise && l.reason.length >= 3);
+  // Online: back through the gateway to the deposit the resident paid online (only up to that amount).
+  const onlineMax = d?.online_refund_max_paise ?? 0;
+  const canOnline = refund > 0 && refund <= onlineMax;
+  const chosen = method ?? (onlineMax > 0 && held <= onlineMax ? "online" : "upi");
+  const how = chosen === "online" && !canOnline ? "upi" : chosen;
 
   const submit = async () => {
     if (!valid) return setError(tr("oc.mo.unbalanced"));
@@ -50,8 +55,8 @@ export default function MoveOut() {
         body: {
           deductions: parsed.map((l) => ({ amount_paise: l.paise as number, reason: l.reason })),
           refund_paise: refund,
-          refund_method: refund > 0 ? method : null,
-          refund_ref: ref.trim() || null,
+          refund_method: refund > 0 ? how : null,
+          refund_ref: how === "online" ? null : ref.trim() || null,
         },
       }),
     );
@@ -132,16 +137,34 @@ export default function MoveOut() {
               {tr("oc.mo.refundBy")}
             </Txt>
             <View style={s.rowWrap}>
+              {canOnline && (
+                <Chip
+                  label={tr("oc.mo.online")}
+                  selected={how === "online"}
+                  onPress={() => setMethod("online")}
+                />
+              )}
               {METHODS.map((m) => (
                 <Chip
                   key={m}
                   label={tr(`method.${m}`)}
-                  selected={method === m}
+                  selected={how === m}
                   onPress={() => setMethod(m)}
                 />
               ))}
             </View>
-            <Field label={tr("oc.mi.ref")} value={ref} onChange={setRef} maxLength={64} />
+            {onlineMax > 0 && !canOnline && (
+              <Txt size="small" tone="muted">
+                {tr("oc.mo.onlineUpTo", { amount: formatPaise(onlineMax) })}
+              </Txt>
+            )}
+            {how === "online" ? (
+              <Txt size="small" tone="muted">
+                {tr("oc.mo.onlineNote", { name: res.full_name.split(" ")[0] ?? "" })}
+              </Txt>
+            ) : (
+              <Field label={tr("oc.mi.ref")} value={ref} onChange={setRef} maxLength={64} />
+            )}
           </>
         )}
       </View>

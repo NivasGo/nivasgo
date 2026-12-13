@@ -302,6 +302,14 @@ def test_move_out_returns_part_of_an_online_deposit_through_the_gateway(client, 
     stay = r.json()["id"]
     order = paid_link(client, world, stay, purpose="deposit", amount=500_000)
     settle()
+
+    def online_max(who):
+        r = client.get(f"/v1/stays/{stay}/resident", headers=world[who]["h"])
+        assert r.status_code == 200, r.text
+        return r.json()["online_refund_max_paise"]
+
+    # The move-out form offers "Online" up to the deposit paid through the gateway, to those who may refund.
+    assert (online_max("owner"), online_max("warden")) == (500_000, 0)
     body = {"deductions": [{"amount_paise": 100_000, "reason": "Broken cupboard door"}], "refund_paise": 400_000,
             "refund_method": "online"}
     # A warden may move residents out but not send money back through the gateway.
@@ -312,6 +320,7 @@ def test_move_out_returns_part_of_an_online_deposit_through_the_gateway(client, 
     refund = db.execute("SELECT amount_paise, status, ref FROM refunds WHERE payment_order_id = %s",
                         (order["id"],)).fetchone()
     assert refund[:2] == (400_000, "processed") and refund[2].startswith("RF-")
+    assert online_max("owner") == 0  # moved out (and refunded)
     assert db.execute("SELECT status FROM payment_orders WHERE id = %s", (order["id"],)).fetchone()[0] == "paid"
     le = db.execute("SELECT method, external_ref FROM ledger_entries WHERE stay_id = %s AND entry_type = "
                     "'deposit_refund'", (stay,)).fetchone()
@@ -327,6 +336,8 @@ def test_move_out_online_needs_a_deposit_paid_online(client, db, world, pg):  # 
                           "move_in_date": str(date.today().replace(day=1)), "deposit_paise": 300_000,
                           "deposit_paid": True, "deposit_method": "cash"})
     assert r.status_code == 201, r.text
+    assert client.get(f"/v1/stays/{r.json()['id']}/resident",
+                      headers=world["owner"]["h"]).json()["online_refund_max_paise"] == 0
     out = client.post(f"/v1/stays/{r.json()['id']}/move-out", headers=world["owner"]["h"],
                       json={"refund_paise": 300_000, "refund_method": "online"})
     assert out.status_code == 409 and out.json()["code"] == "deposit_not_paid_online"

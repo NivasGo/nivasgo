@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3308 to review
+## UI strings (packages/i18n/src/te.ts): 3311 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1189,6 +1189,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.mo.balanced` | ✓ Deductions + refund = deposit held | ✓ కోతలు + తిరిగి చెల్లింపు = ఉన్న డిపాజిట్ | |
 | `oc.mo.unbalanced` | Deductions are more than the deposit held. | కోతలు ఉన్న డిపాజిట్ కంటే ఎక్కువ. | |
 | `oc.mo.refundBy` | Refund by | తిరిగి చెల్లింపు విధానం | |
+| `oc.mo.online` | Online, back to the deposit payment | ఆన్‌లైన్‌లో, డిపాజిట్ చెల్లించిన విధానంలోనే | |
+| `oc.mo.onlineNote` | Goes back to the account {name} paid the deposit from, usually within {refundDays}. No reference needed. | {name} డిపాజిట్ చెల్లించిన ఖాతాకే తిరిగి వెళ్తుంది ({refundDays}). రిఫరెన్స్ అవసరం లేదు. | |
+| `oc.mo.onlineUpTo` | Online can send back up to {amount} (the deposit paid online). For more, choose UPI, cash or bank transfer. | ఆన్‌లైన్‌లో గరిష్టంగా {amount} (ఆన్‌లైన్‌లో చెల్లించిన డిపాజిట్) తిరిగి పంపవచ్చు. ఎక్కువైతే UPI, నగదు లేదా బ్యాంక్ బదిలీ ఎంచుకోండి. | |
 | `oc.mo.date` | Move-out date | వెళ్లిపోయే తేదీ | |
 | `oc.mo.submit` | Refund & complete move-out | తిరిగి చెల్లించి వెళ్లిపోవడం పూర్తి చేయండి | |
 | `oc.mo.after` | The bed becomes available immediately and shows in search. Settled entries can't be edited, only reversed with a reason. | బెడ్ వెంటనే ఖాళీ అయి శోధనలో కనిపిస్తుంది. సెటిల్ చేసిన ఎంట్రీలు మార్చలేరు, కారణంతో రివర్స్ మాత్రమే చేయగలరు. | |
