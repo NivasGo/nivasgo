@@ -272,29 +272,27 @@ class SimulatedPayments:
     def payment_fee(self, *, reference, provider_payment_id):
         return None  # the fee comes with the captured event (fee_paise), as on Razorpay
 
-    @staticmethod
-    def _gateway(sql: str, params: tuple) -> None:
-        with psycopg.connect(settings.database_url, autocommit=True) as gateway:  # outside NivasGo's transactions
-            gateway.execute(sql, params)
-
     def transfer(self, *, reference, provider_payment_id, account_id, amount_paise, transfer_ref, hold=False):
         tid = f"sim_trf_{hashlib.sha256(transfer_ref.encode()).hexdigest()[:16]}"  # same ref, same transfer
-        self._gateway("""INSERT INTO simulated_gateway_transfers (provider_transfer_id, provider_payment_id,
-                             transfer_ref, amount_paise, on_hold)
-                         VALUES (%s, %s, %s, %s, %s) ON CONFLICT DO NOTHING""",
-                      (tid, provider_payment_id, transfer_ref, amount_paise, hold))
+        with psycopg.connect(settings.database_url, autocommit=True) as gateway:  # outside NivasGo's transactions
+            gateway.execute("""INSERT INTO simulated_gateway_transfers (provider_transfer_id, provider_payment_id,
+                               transfer_ref, amount_paise, on_hold)
+                           VALUES (%s, %s, %s, %s, %s) ON CONFLICT DO NOTHING""",
+                            (tid, provider_payment_id, transfer_ref, amount_paise, hold))
         return tid
 
     def release_transfer(self, *, reference, provider_transfer_id, account_id):
-        self._gateway("""UPDATE simulated_gateway_transfers SET released_at = coalesce(released_at, now())
-                         WHERE provider_transfer_id = %s""", (provider_transfer_id,))
+        with psycopg.connect(settings.database_url, autocommit=True) as gateway:
+            gateway.execute("""UPDATE simulated_gateway_transfers SET released_at = coalesce(released_at, now())
+                               WHERE provider_transfer_id = %s""", (provider_transfer_id,))
 
     def find_transfer(self, *, reference, provider_payment_id, transfer_ref):
         return None
 
     def reverse_transfer(self, *, provider_transfer_id, amount_paise, reversal_ref):
-        self._gateway("""UPDATE simulated_gateway_transfers SET reversed_paise = reversed_paise + %s
-                         WHERE provider_transfer_id = %s""", (amount_paise, provider_transfer_id))
+        with psycopg.connect(settings.database_url, autocommit=True) as gateway:
+            gateway.execute("""UPDATE simulated_gateway_transfers SET reversed_paise = reversed_paise + %s
+                               WHERE provider_transfer_id = %s""", (amount_paise, provider_transfer_id))
         return f"sim_rvrsl_{hashlib.sha256(reversal_ref.encode()).hexdigest()[:16]}"
 
     def find_reversal(self, *, provider_transfer_id, reversal_ref):
