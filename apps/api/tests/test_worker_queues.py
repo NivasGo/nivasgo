@@ -27,6 +27,7 @@ EXPECTED_JOBS = {
     "authority_expiry": send_outbox.authority.expire,
     "db_connections": ops.check_database,
     "payments_reconcile": send_outbox._reconcile,
+    "gateway_settle": send_outbox._settle,
     "availability_reminders": vacancy_ping.remind,
     "waitlist_notices": waitlist.notify_when_beds_open,
     "waitlist_expiry": waitlist.expire_waitlist,

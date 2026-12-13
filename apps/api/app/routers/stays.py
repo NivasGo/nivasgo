@@ -311,7 +311,14 @@ def _refund_deposit_online(conn: psycopg.Connection, user: CurrentUser, stay: di
              AND payment_method = 'gateway' ORDER BY paid_at DESC LIMIT 1""", (stay["id"],)).fetchone()
     if order is None or order["amount_paise"] < amount:
         raise ApiError(409, "deposit_not_paid_online")
-    refund = payments.start_refund(conn, order, "Deposit returned at move-out", user.id, amount_paise=amount)
+    # A refund the gateway already made for this deposit whose move-out was lost (our transaction rolled back after the
+    # call; reconciliation recorded it) is used, not refused: same amount, not yet in the ledger.
+    earlier = conn.execute(
+        """SELECT r.* FROM refunds r WHERE r.payment_order_id = %s AND r.status <> 'failed' AND r.amount_paise = %s
+             AND NOT EXISTS (SELECT 1 FROM ledger_entries le WHERE le.stay_id = %s AND le.entry_type = 'deposit_refund'
+                             AND le.external_ref = r.ref)""", (order["id"], amount, stay["id"])).fetchone()
+    refund = earlier or payments.start_refund(conn, order, "Deposit returned at move-out", user.id,
+                                              amount_paise=amount)
     return order["method"] or "other", refund["ref"]
 
 

@@ -37,81 +37,115 @@ CREATE TRIGGER payment_gateway_rules_guard BEFORE UPDATE OR DELETE ON payment_ga
     FOR EACH ROW EXECUTE FUNCTION payment_gateway_rules_guard();
 
 -- --- 2. The transfer to the owner, after capture ------------------------------------------------------------------
--- New orders carry no transfer; once captured, the owner's linked account gets the amount minus the gateway's fee
--- (as charged, GST included), minus the platform fee (off by default), minus any earlier fee still to recover. One
--- transfer per order. 'due' waits for the fee or a retry (reconciliation); it is sent once (idempotent at the
--- gateway on the transfer's own reference).
+-- New orders carry no transfer. Once captured, one transfer row is made (in the webhook's transaction) and sent later
+-- by the worker (never inside a webhook or a request): the payment minus the gateway's fee as charged (GST included),
+-- minus the platform fee (off by default), minus what this owner still owes (below, oldest first). The amount is fixed
+-- once, before the first call; every retry sends the same amount under the same reference and looks for an earlier
+-- attempt first, so a transfer is never sent twice.
 CREATE TABLE gateway_transfers (
     id                    uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     payment_order_id      uuid NOT NULL UNIQUE REFERENCES payment_orders(id),
     operator_id           uuid NOT NULL REFERENCES operators(id),
     fee_paise             bigint CHECK (fee_paise >= 0),           -- NULL until the gateway reports it
     platform_fee_paise    bigint NOT NULL DEFAULT 0 CHECK (platform_fee_paise >= 0),
-    recovered_paise       bigint NOT NULL DEFAULT 0 CHECK (recovered_paise >= 0),
-    amount_paise          bigint CHECK (amount_paise >= 0),         -- what reaches the owner; set with the fee
-    status                text NOT NULL DEFAULT 'due' CHECK (status IN ('due', 'sent', 'not_sent')),
+    deducted_paise        bigint CHECK (deducted_paise >= 0),       -- owed amounts taken from this transfer
+    amount_paise          bigint CHECK (amount_paise >= 0),         -- what reaches the owner; fixed once
+    status                text NOT NULL DEFAULT 'due' CHECK (status IN ('due', 'sent')),
     provider_transfer_id  text UNIQUE,
     failure_code          text CHECK (failure_code ~ '^[a-z0-9_]{1,40}$'),
     attempts              int NOT NULL DEFAULT 0,
     created_at            timestamptz NOT NULL DEFAULT now(),
     sent_at               timestamptz,
-    CONSTRAINT sent_complete CHECK ((status = 'sent') = (sent_at IS NOT NULL AND provider_transfer_id IS NOT NULL
-                                                         AND fee_paise IS NOT NULL AND amount_paise IS NOT NULL)),
-    CONSTRAINT amount_adds_up CHECK (amount_paise IS NULL OR fee_paise IS NOT NULL)
+    CONSTRAINT sent_complete CHECK ((status = 'sent') = (sent_at IS NOT NULL AND provider_transfer_id IS NOT NULL)),
+    CONSTRAINT planned_complete CHECK ((amount_paise IS NULL) = (deducted_paise IS NULL)
+                                       AND (amount_paise IS NULL OR fee_paise IS NOT NULL)),
+    CONSTRAINT sent_planned CHECK (status = 'due' OR amount_paise IS NOT NULL)
 );
 CREATE INDEX ON gateway_transfers (status, created_at) WHERE status = 'due';
 
--- A sent transfer never changes; a due one only moves to sent or not_sent (a refund before it was sent).
+-- A sent transfer never changes; a due one keeps its order, and its fee and amount are fixed once set.
 CREATE FUNCTION gateway_transfers_guard() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
     IF TG_OP = 'DELETE' OR OLD.status <> 'due'
-       OR (NEW.payment_order_id, NEW.operator_id) IS DISTINCT FROM (OLD.payment_order_id, OLD.operator_id) THEN
-        RAISE EXCEPTION 'a gateway transfer only moves from due to sent or not sent' USING ERRCODE = 'check_violation';
+       OR (NEW.payment_order_id, NEW.operator_id, NEW.platform_fee_paise)
+          IS DISTINCT FROM (OLD.payment_order_id, OLD.operator_id, OLD.platform_fee_paise)
+       OR (OLD.fee_paise IS NOT NULL AND NEW.fee_paise IS DISTINCT FROM OLD.fee_paise)
+       OR (OLD.amount_paise IS NOT NULL AND (NEW.amount_paise, NEW.deducted_paise)
+                                            IS DISTINCT FROM (OLD.amount_paise, OLD.deducted_paise)) THEN
+        RAISE EXCEPTION 'a gateway transfer is fixed once planned and never changes once sent'
+            USING ERRCODE = 'check_violation';
     END IF;
     RETURN NEW;
 END $$;
 CREATE TRIGGER gateway_transfers_guard BEFORE UPDATE OR DELETE ON gateway_transfers
     FOR EACH ROW EXECUTE FUNCTION gateway_transfers_guard();
 
--- Money taken back from the owner's account for a refund or a lost chargeback (never more than was transferred).
-CREATE TABLE gateway_transfer_reversals (
-    id                    uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    transfer_id           uuid NOT NULL REFERENCES gateway_transfers(id),
-    refund_id             uuid UNIQUE REFERENCES refunds(id),
-    dispute_id            uuid,                                     -- payment_disputes(id), below
-    amount_paise          bigint NOT NULL CHECK (amount_paise > 0),
-    provider_reversal_id  text UNIQUE,
-    created_at            timestamptz NOT NULL DEFAULT now(),
-    CONSTRAINT one_cause CHECK ((refund_id IS NULL) <> (dispute_id IS NULL))
-);
-CREATE TRIGGER gateway_transfer_reversals_append_only BEFORE UPDATE OR DELETE ON gateway_transfer_reversals
-    FOR EACH ROW EXECUTE FUNCTION forbid_ledger_mutation();
-
--- What the owner still owes NivasGo's gateway account: the part of a refund or lost chargeback that could not be
--- taken back from a transfer (the fee the owner already paid on it, which the gateway does not return). It is taken
--- from the owner's next transfer(s), oldest first.
-CREATE TABLE gateway_fee_recoveries (
+-- What an owner owes NivasGo's gateway account: one row per processed refund or lost chargeback of a payment that
+-- was (or will be) transferred to them, for its full amount. Made once per cause (unique), only when the refund has
+-- actually been processed. Append-only.
+CREATE TABLE gateway_owed (
     id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     operator_id        uuid NOT NULL REFERENCES operators(id),
     payment_order_id   uuid NOT NULL REFERENCES payment_orders(id),
+    refund_id          uuid UNIQUE REFERENCES refunds(id),
+    dispute_id         uuid UNIQUE,                                 -- payment_disputes(id), below
     amount_paise       bigint NOT NULL CHECK (amount_paise > 0),
-    recovered_in       uuid REFERENCES gateway_transfers(id),       -- the transfer it was taken from
-    created_at         timestamptz NOT NULL DEFAULT now()
+    created_at         timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT one_cause CHECK ((refund_id IS NULL) <> (dispute_id IS NULL))
 );
-CREATE INDEX ON gateway_fee_recoveries (operator_id, created_at) WHERE recovered_in IS NULL;
+CREATE INDEX ON gateway_owed (operator_id, created_at);
+CREATE TRIGGER gateway_owed_append_only BEFORE UPDATE OR DELETE ON gateway_owed
+    FOR EACH ROW EXECUTE FUNCTION forbid_ledger_mutation();
 
--- Only `recovered_in` is ever set, once.
-CREATE FUNCTION gateway_fee_recoveries_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+-- How each owed amount is settled: taken back from that payment's sent transfer (a reversal at the gateway), or
+-- deducted from a later transfer to the same owner. Never more than owed in all (checked below). Append-only.
+CREATE TABLE gateway_owed_settlements (
+    id                    uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    owed_id               uuid NOT NULL REFERENCES gateway_owed(id),
+    transfer_id           uuid NOT NULL REFERENCES gateway_transfers(id),
+    kind                  text NOT NULL CHECK (kind IN ('taken_back', 'deducted')),
+    amount_paise          bigint NOT NULL CHECK (amount_paise > 0),
+    provider_reversal_id  text UNIQUE,
+    created_at            timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT reversal_has_id CHECK ((kind = 'taken_back') = (provider_reversal_id IS NOT NULL))
+);
+CREATE INDEX ON gateway_owed_settlements (owed_id);
+CREATE TRIGGER gateway_owed_settlements_append_only BEFORE UPDATE OR DELETE ON gateway_owed_settlements
+    FOR EACH ROW EXECUTE FUNCTION forbid_ledger_mutation();
+
+CREATE FUNCTION gateway_owed_settlements_check() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE owed bigint; settled bigint; transferred bigint; back bigint;
 BEGIN
-    IF TG_OP = 'DELETE' OR OLD.recovered_in IS NOT NULL OR NEW.recovered_in IS NULL
-       OR (NEW.operator_id, NEW.payment_order_id, NEW.amount_paise, NEW.created_at)
-          IS DISTINCT FROM (OLD.operator_id, OLD.payment_order_id, OLD.amount_paise, OLD.created_at) THEN
-        RAISE EXCEPTION 'a fee recovery is only marked recovered, once' USING ERRCODE = 'check_violation';
+    SELECT amount_paise INTO owed FROM gateway_owed WHERE id = NEW.owed_id FOR UPDATE;
+    SELECT coalesce(sum(amount_paise), 0) INTO settled FROM gateway_owed_settlements WHERE owed_id = NEW.owed_id;
+    IF settled + NEW.amount_paise > owed THEN
+        RAISE EXCEPTION 'an owed amount is never settled twice' USING ERRCODE = 'check_violation';
+    END IF;
+    IF NEW.kind = 'taken_back' THEN
+        SELECT amount_paise INTO transferred FROM gateway_transfers WHERE id = NEW.transfer_id AND status = 'sent';
+        SELECT coalesce(sum(amount_paise), 0) INTO back FROM gateway_owed_settlements
+            WHERE transfer_id = NEW.transfer_id AND kind = 'taken_back';
+        IF transferred IS NULL OR back + NEW.amount_paise > transferred THEN
+            RAISE EXCEPTION 'never more is taken back than was transferred' USING ERRCODE = 'check_violation';
+        END IF;
     END IF;
     RETURN NEW;
 END $$;
-CREATE TRIGGER gateway_fee_recoveries_guard BEFORE UPDATE OR DELETE ON gateway_fee_recoveries
-    FOR EACH ROW EXECUTE FUNCTION gateway_fee_recoveries_guard();
+CREATE TRIGGER gateway_owed_settlements_check BEFORE INSERT ON gateway_owed_settlements
+    FOR EACH ROW EXECUTE FUNCTION gateway_owed_settlements_check();
+
+-- Gateway calls the worker makes for an owed amount (a take-back), committed before the call so a lost outcome is
+-- looked up by its reference instead of being repeated. A work table, like refund_attempts.
+CREATE TABLE gateway_takeback_attempts (
+    owed_id         uuid PRIMARY KEY REFERENCES gateway_owed(id),
+    transfer_id     uuid NOT NULL REFERENCES gateway_transfers(id),
+    reversal_ref    text NOT NULL UNIQUE,
+    amount_paise    bigint NOT NULL CHECK (amount_paise > 0),
+    attempts        int NOT NULL DEFAULT 1,
+    attempted_at    timestamptz NOT NULL DEFAULT now(),
+    outcome         text CHECK (outcome IN ('taken_back', 'not_possible')),
+    resolved_at     timestamptz
+);
 
 -- --- 3. Partial refunds: a deposit paid online may be refunded in part (deductions at move-out) ----------------------
 -- Still one refund per order (one_refund_per_order); never more than the order, and only a deposit in part.
@@ -139,9 +173,7 @@ CREATE TABLE payment_disputes (
     created_at           timestamptz NOT NULL DEFAULT now(),
     updated_at           timestamptz NOT NULL DEFAULT now()
 );
-ALTER TABLE gateway_transfer_reversals
-    ADD CONSTRAINT gateway_transfer_reversals_dispute_fk FOREIGN KEY (dispute_id) REFERENCES payment_disputes(id);
-CREATE UNIQUE INDEX one_reversal_per_dispute ON gateway_transfer_reversals (dispute_id) WHERE dispute_id IS NOT NULL;
+ALTER TABLE gateway_owed ADD CONSTRAINT gateway_owed_dispute_fk FOREIGN KEY (dispute_id) REFERENCES payment_disputes(id);
 
 -- A dispute moves forward only: open -> won | lost | closed.
 CREATE FUNCTION payment_disputes_guard() RETURNS trigger LANGUAGE plpgsql AS $$

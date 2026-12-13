@@ -6,8 +6,10 @@ orders keep the provider they were created with.
 
 NivasGo never holds tenant money. Since ADR 0034 §3 (PR 6) an order carries no transfer: once a payment is captured,
 the owner's linked account (Razorpay acc_…, Cashfree vendor id) gets the amount minus the fee the gateway actually
-charged on it (payment_fee), minus the platform fee (off by default), through `transfer`. A refund takes the money
-back from the owner first (`reverse_transfer`; Cashfree does it inside the refund with refund_splits).
+charged on it (payment_fee), minus the platform fee (off by default), through `transfer`. A processed refund or a
+lost chargeback is owed by the owner: the worker takes it back from that transfer (`reverse_transfer`, looked up by
+its reference with `find_reversal` after a lost outcome) or deducts it from the owner's next transfers. Refunds are
+paid from NivasGo's gateway balance (`transfer_paise` is always 0 now).
 
 Amounts are integer paise everywhere in NivasGo. Cashfree's API takes rupees; conversion happens
 only here, with Decimal, never float. Webhooks are verified on the raw body before anything is
@@ -115,12 +117,12 @@ class PaymentProvider(Protocol):
     def fetch_refunds(self, *, reference: str, provider_payment_id: str) -> list[GatewayRefund]: ...
     # After capture (PR 6): the fee charged (None until the gateway reports it), the transfer to the owner (idempotent
     # on transfer_ref: find_transfer looks for one already made), and taking money back from the owner.
-    reverses_in_refund: bool
     def payment_fee(self, *, reference: str, provider_payment_id: str) -> int | None: ...
     def transfer(self, *, reference: str, provider_payment_id: str, account_id: str, amount_paise: int,
                  transfer_ref: str) -> str: ...
     def find_transfer(self, *, reference: str, provider_payment_id: str, transfer_ref: str) -> str | None: ...
     def reverse_transfer(self, *, provider_transfer_id: str, amount_paise: int, reversal_ref: str) -> str: ...
+    def find_reversal(self, *, provider_transfer_id: str, reversal_ref: str) -> str | None: ...
 
 
 def expected_fee(amount_paise: int) -> int:
@@ -191,7 +193,6 @@ class NoPayments:
     def fetch_refunds(self, **kwargs):
         raise PaymentProviderError("not_configured")
 
-    reverses_in_refund = False
 
     def payment_fee(self, **kwargs):
         raise PaymentProviderError("not_configured")
@@ -203,6 +204,9 @@ class NoPayments:
         raise PaymentProviderError("not_configured")
 
     def reverse_transfer(self, **kwargs):
+        raise PaymentProviderError("not_configured")
+
+    def find_reversal(self, **kwargs):
         raise PaymentProviderError("not_configured")
 
 
@@ -250,7 +254,6 @@ class SimulatedPayments:
     def fetch_status(self, reference, provider_order_id):
         return []  # the simulated gateway keeps no state: unpaid orders simply expire
 
-    reverses_in_refund = False
 
     def payment_fee(self, *, reference, provider_payment_id):
         return None  # the fee comes with the captured event (fee_paise), as on Razorpay
@@ -263,6 +266,9 @@ class SimulatedPayments:
 
     def reverse_transfer(self, *, provider_transfer_id, amount_paise, reversal_ref):
         return f"sim_rvrsl_{hashlib.sha256(reversal_ref.encode()).hexdigest()[:16]}"
+
+    def find_reversal(self, *, provider_transfer_id, reversal_ref):
+        return None
 
     def refund(self, *, reference, provider_order_id, provider_payment_id, amount_paise, transfer_paise,
                account_id, refund_ref, reason):
@@ -404,7 +410,6 @@ class RazorpayRoute:
         return [GatewayRefund(str(r["id"]), int(r["amount"]), status.get(str(r.get("status")), "processing"))
                 for r in items]
 
-    reverses_in_refund = False
 
     def payment_fee(self, *, reference, provider_payment_id):
         p = self._call("GET", f"/payments/{provider_payment_id}")
@@ -428,6 +433,13 @@ class RazorpayRoute:
                        {"amount": amount_paise, "notes": {"reversal_ref": reversal_ref}})
         return str(r["id"])
 
+    def find_reversal(self, *, provider_transfer_id, reversal_ref):  # VERIFY: GET /transfers/{id}/reversals
+        for r in self._call("GET", f"/transfers/{provider_transfer_id}/reversals").get("items", []):
+            notes = r.get("notes") if isinstance(r.get("notes"), dict) else {}
+            if notes.get("reversal_ref") == reversal_ref:
+                return str(r["id"])
+        return None
+
 
 # --- Cashfree Easy Split -------------------------------------------------------------------------
 
@@ -438,7 +450,8 @@ CASHFREE_METHODS: dict[str, Method] = {"upi": "upi", "credit_card": "card", "deb
 
 class CashfreeSplit:
     """PG Orders API (x-api-version 2023-08-01); after capture, Easy Split "split after payment" to the operator's
-    vendor id, and refund_splits take it back inside a refund (VERIFY in sandbox: POST /easy-split/orders/{id}/split,
+    vendor id; no reversal API, so owed amounts are deducted from later splits (VERIFY in sandbox:
+    POST /easy-split/orders/{id}/split,
     the fee from GET /orders/{id}/settlements as service_charge + service_tax, dispute webhooks).
     Webhook: x-webhook-signature = base64 HMAC-SHA256(x-webhook-timestamp + raw body, secret key)."""
     name = "cashfree"
@@ -532,7 +545,7 @@ class CashfreeSplit:
                account_id, refund_ref, reason):
         r = self._call("POST", f"/orders/{reference}/refunds", {
             "refund_amount": paise_to_rupees(amount_paise), "refund_id": refund_ref, "refund_note": reason[:100],
-            # Take back what was split to the vendor, so NivasGo never funds a refund.
+            # refund_splits is unused since PR 6: what the owner owes is settled by the worker (app/payments.py).
             **({"refund_splits": [{"vendor_id": account_id, "amount": paise_to_rupees(transfer_paise)}]}
                if transfer_paise > 0 else {}),
         })
@@ -545,8 +558,6 @@ class CashfreeSplit:
         return [GatewayRefund(str(r.get("cf_refund_id") or r.get("refund_id")), rupees_to_paise(r["refund_amount"]),
                               status.get(str(r.get("refund_status", "")).upper(), "processing"))
                 for r in items]
-
-    reverses_in_refund = True
 
     def payment_fee(self, *, reference, provider_payment_id):
         rows = self._call("GET", f"/orders/{reference}/settlements") or {}
@@ -565,7 +576,10 @@ class CashfreeSplit:
         return None
 
     def reverse_transfer(self, *, provider_transfer_id, amount_paise, reversal_ref):
-        raise PaymentProviderError("not_supported")  # inside the refund (refund_splits); chargebacks: VERIFY
+        raise PaymentProviderError("not_supported")  # owed amounts come from the next splits instead
+
+    def find_reversal(self, *, provider_transfer_id, reversal_ref):
+        raise PaymentProviderError("not_supported")
 
 
 # --- selection -----------------------------------------------------------------------------------

@@ -1,6 +1,7 @@
-"""The gateway (ADR 0034 §2, §3, §6; migration 073): the transfer to the owner after capture (amount minus the fee the
-gateway charged), that fee in the owner's money book, refunds taking money back from the transfer (the fee recovered
-from the next one), partial deposit refunds at move-out, chargebacks, admin gateway rules and the test clock."""
+"""The gateway (ADR 0034 §2, §3, §6 and the addendum; migration 073): the transfer to the owner after capture (amount
+minus the fee the gateway charged), sent by the worker; that fee in the owner's money book; what an owner owes for a
+processed refund or a lost chargeback, taken back from the transfer or deducted from the next ones, never twice;
+partial deposit refunds at move-out; chargebacks; admin gateway rules and the test clock."""
 import dataclasses
 import json
 from datetime import UTC, date, datetime, timedelta
@@ -28,16 +29,39 @@ def paid_link(client, world, stay, purpose="rent", amount=200_000) -> dict:
     r = client.post(f"/v1/pay/{url.rsplit('/', 1)[1]}/start")
     assert r.status_code == 200, r.text
     assert complete(client, r.json()["reference"]) == "applied"
+    return one(f"SELECT * FROM payment_orders WHERE reference = '{r.json()['reference']}'")
+
+
+def one(sql: str, *params) -> dict | None:
     with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
-        return c.execute("SELECT * FROM payment_orders WHERE reference = %s", (r.json()["reference"],)).fetchone()
+        return c.execute(sql, params).fetchone()
 
 
-def transfer(db, order) -> dict:
-    db.row_factory = dict_row
-    try:
-        return db.execute("SELECT * FROM gateway_transfers WHERE payment_order_id = %s", (order["id"],)).fetchone()
-    finally:
-        db.row_factory = psycopg.rows.tuple_row
+def settle() -> dict:
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        return pay.settle(c)
+
+
+def transfer(order) -> dict:
+    return one("SELECT * FROM gateway_transfers WHERE payment_order_id = %s", order["id"])
+
+
+def owed(order) -> list[dict]:
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        return c.execute(
+            """SELECT o.amount_paise, o.refund_id IS NOT NULL AS refund, o.dispute_id IS NOT NULL AS dispute,
+                      coalesce((SELECT sum(s.amount_paise) FROM gateway_owed_settlements s WHERE s.owed_id = o.id
+                                AND s.kind = 'taken_back'), 0) AS taken_back,
+                      coalesce((SELECT sum(s.amount_paise) FROM gateway_owed_settlements s WHERE s.owed_id = o.id
+                                AND s.kind = 'deducted'), 0) AS deducted
+               FROM gateway_owed o WHERE o.payment_order_id = %s ORDER BY o.created_at""", (order["id"],)).fetchall()
+
+
+def admin_refund(client, world, order):
+    r = client.post(f"/v1/admin/payments/{order['reference']}/refund", headers=world["admin"]["h"],
+                    json={"reason": "Paid twice by mistake"})
+    assert r.status_code == 201, r.text
+    return r.json()
 
 
 def dispute(client, order, stage, dispute_id="sim_disp_1"):
@@ -55,9 +79,12 @@ def dispute(client, order, stage, dispute_id="sim_disp_1"):
 def test_the_owner_gets_the_payment_minus_the_gateway_fee_and_the_fee_is_in_the_book(client, db, world, pg):  # noqa: F811
     assert FEE == 5310
     order = paid_link(client, world, moved_in(client, world, pg))
-    t = transfer(db, order)
-    assert (t["status"], t["fee_paise"], t["amount_paise"], t["recovered_paise"]) == ("sent", FEE, 200_000 - FEE, 0)
+    assert transfer(order)["status"] == "due"  # the webhook never calls the gateway for it; the worker does
+    assert settle() == {"transfers_sent": 1, "taken_back": 0}
+    t = transfer(order)
+    assert (t["status"], t["fee_paise"], t["amount_paise"], t["deducted_paise"]) == ("sent", FEE, 200_000 - FEE, 0)
     assert t["provider_transfer_id"].startswith("sim_trf_") and t["attempts"] == 1
+    assert settle() == {"transfers_sent": 0, "taken_back": 0}
     # The fee is an expense in the owner's book, dated when the transfer went; the rent is income in full.
     rows = client.get("/v1/book/rows", headers=world["owner"]["h"])
     assert rows.status_code == 200, rows.text
@@ -68,30 +95,40 @@ def test_the_owner_gets_the_payment_minus_the_gateway_fee_and_the_fee_is_in_the_
     b = accepted_booking(client, world, pg)
     co = client.post(f"/v1/bookings/{b['id']}/pay", headers=pg["tenant"]["h"]).json()
     complete(client, co["reference"])
-    assert db.execute("SELECT count(*) FROM gateway_transfers WHERE status = 'sent'").fetchone()[0] == 2
+    assert settle()["transfers_sent"] == 1
 
 
-def test_a_transfer_that_fails_stays_due_and_reconciliation_sends_it_once(client, db, world, pg, monkeypatch):  # noqa: F811
+def test_a_failed_transfer_keeps_its_amount_and_is_looked_up_before_a_retry(client, db, world, pg, monkeypatch):  # noqa: F811
     def down(self, **kw):
         raise gw.PaymentProviderError("timeout")
     monkeypatch.setattr(gw.SimulatedPayments, "transfer", down)
     order = paid_link(client, world, moved_in(client, world, pg))
-    t = transfer(db, order)
-    assert (t["status"], t["failure_code"], t["attempts"]) == ("due", "timeout", 1)
+    assert settle()["transfers_sent"] == 0
+    t = transfer(order)
+    assert (t["status"], t["failure_code"], t["attempts"], t["amount_paise"]) == ("due", "timeout", 1, 200_000 - FEE)
     assert db.execute("SELECT count(*) FROM money_book WHERE source = 'gateway_fee'").fetchone()[0] == 0
+    with pytest.raises(psycopg.errors.CheckViolation):  # the amount is fixed once planned
+        db.execute("UPDATE gateway_transfers SET amount_paise = 1 WHERE payment_order_id = %s", (order["id"],))
     monkeypatch.undo()
 
     asked = []
     monkeypatch.setattr(gw.SimulatedPayments, "find_transfer", lambda self, **kw: asked.append(kw) or None)
-    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
-        assert pay.reconcile(c, older_than=timedelta(0))["transfers_sent"] == 1
-        c.commit()
-    assert len(asked) == 1  # an earlier attempt may have reached the gateway: looked up by its reference first
-    assert transfer(db, order)["status"] == "sent"
-    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
-        assert pay.reconcile(c, older_than=timedelta(0))["transfers_sent"] == 0
+    assert settle()["transfers_sent"] == 1
+    assert len(asked) == 1  # the earlier attempt may have reached the gateway: looked up by its reference first
+    assert transfer(order)["status"] == "sent"
     with pytest.raises(psycopg.errors.CheckViolation):  # a sent transfer never changes
-        db.execute("UPDATE gateway_transfers SET amount_paise = 1 WHERE payment_order_id = %s", (order["id"],))
+        db.execute("UPDATE gateway_transfers SET failure_code = 'x' WHERE payment_order_id = %s", (order["id"],))
+
+
+def test_an_earlier_transfer_found_at_the_gateway_is_not_sent_again(client, db, world, pg, monkeypatch):  # noqa: F811
+    sent = []
+    monkeypatch.setattr(gw.SimulatedPayments, "transfer", lambda self, **kw: sent.append(kw) or (_ for _ in ()).throw(
+        gw.PaymentProviderError("timeout")))
+    order = paid_link(client, world, moved_in(client, world, pg))
+    settle()  # the call reached the gateway, but its answer was lost
+    monkeypatch.setattr(gw.SimulatedPayments, "find_transfer", lambda self, **kw: "sim_trf_found")
+    settle()
+    assert len(sent) == 1 and transfer(order)["provider_transfer_id"] == "sim_trf_found"
 
 
 def test_a_fee_not_reported_yet_waits(client, db, world, pg, monkeypatch):  # noqa: F811
@@ -101,12 +138,12 @@ def test_a_fee_not_reported_yet_waits(client, db, world, pg, monkeypatch):  # no
         return dataclasses.replace(real(self, headers, body), fee_paise=None)
     monkeypatch.setattr(gw.SimulatedPayments, "parse_webhook", no_fee)
     order = paid_link(client, world, moved_in(client, world, pg))
-    assert (transfer(db, order)["status"], transfer(db, order)["fee_paise"]) == ("due", None)
+    assert settle()["transfers_sent"] == 0
+    t = transfer(order)
+    assert (t["status"], t["fee_paise"], t["amount_paise"], t["attempts"]) == ("due", None, None, 0)
     monkeypatch.setattr(gw.SimulatedPayments, "payment_fee", lambda self, **kw: 4000)
-    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
-        assert pay.reconcile(c, older_than=timedelta(0))["transfers_sent"] == 1
-        c.commit()
-    t = transfer(db, order)
+    assert settle()["transfers_sent"] == 1
+    t = transfer(order)
     assert (t["status"], t["fee_paise"], t["amount_paise"]) == ("sent", 4000, 196_000)
 
 
@@ -115,32 +152,100 @@ def test_a_payment_after_the_hold_ended_is_refunded_and_never_transferred(client
     co = client.post(f"/v1/bookings/{b['id']}/pay", headers=pg["tenant"]["h"]).json()
     client.post(f"/v1/bookings/{b['id']}/cancel", headers=pg["tenant"]["h"], json={"reason": "Found a place nearer"})
     assert complete(client, co["reference"]) == "refund_started"
+    settle()
     assert db.execute("SELECT count(*) FROM gateway_transfers").fetchone()[0] == 0
-    assert db.execute("SELECT count(*) FROM gateway_fee_recoveries").fetchone()[0] == 0
+    assert db.execute("SELECT count(*) FROM gateway_owed").fetchone()[0] == 0
 
 
-# --- refunds -------------------------------------------------------------------------------------------------------
+# --- what the owner owes -------------------------------------------------------------------------------------------
 
-def test_a_refund_after_the_transfer_takes_it_back_and_the_fee_comes_from_the_next(client, db, world, pg):  # noqa: F811
+def test_a_refund_after_the_transfer_is_taken_back_and_the_fee_comes_from_the_next(client, db, world, pg):  # noqa: F811
     stay = moved_in(client, world, pg)
     first = paid_link(client, world, stay)
-    r = client.post(f"/v1/admin/payments/{first['reference']}/refund", headers=world["admin"]["h"],
-                    json={"reason": "Paid twice by mistake"})
-    assert r.status_code == 201 and r.json()["status"] == "processed", r.text
-    rev = db.execute("SELECT amount_paise, provider_reversal_id FROM gateway_transfer_reversals").fetchone()
-    assert rev[0] == 200_000 - FEE and rev[1].startswith("sim_rvrsl_")
-    # The gateway kept its fee: the owner owes it, recovered from their next transfer.
-    assert db.execute("SELECT amount_paise, recovered_in FROM gateway_fee_recoveries").fetchone() == (FEE, None)
-    with pytest.raises(psycopg.errors.RestrictViolation):  # reversals are append-only
-        db.execute("UPDATE gateway_transfer_reversals SET amount_paise = 1")
+    settle()
+    assert admin_refund(client, world, first)["status"] == "processed"
+    assert owed(first) == [{"amount_paise": 200_000, "refund": True, "dispute": False, "taken_back": 0,
+                            "deducted": 0}]
+    assert settle() == {"transfers_sent": 0, "taken_back": 1}
+    # Taken back: all that was transferred. The gateway kept its fee: the rest is deducted from the next transfer.
+    assert owed(first)[0]["taken_back"] == 200_000 - FEE
+    assert one("SELECT provider_reversal_id FROM gateway_owed_settlements")["provider_reversal_id"].startswith(
+        "sim_rvrsl_")
+    assert settle() == {"transfers_sent": 0, "taken_back": 0}  # never twice
 
     second = paid_link(client, world, stay)
-    t = transfer(db, second)
-    assert (t["amount_paise"], t["recovered_paise"]) == (200_000 - FEE - FEE, FEE)
-    assert db.execute("SELECT recovered_in FROM gateway_fee_recoveries").fetchone()[0] == t["id"]
-    # The book shows each payment's fee once; a recovery is not a second expense.
+    settle()
+    t = transfer(second)
+    assert (t["amount_paise"], t["deducted_paise"]) == (200_000 - FEE - FEE, FEE)
+    assert owed(first)[0]["deducted"] == FEE
+    with pytest.raises(psycopg.errors.CheckViolation):  # an owed amount is never settled twice
+        db.execute("""INSERT INTO gateway_owed_settlements (owed_id, transfer_id, kind, amount_paise)
+                      SELECT o.id, %s, 'deducted', 1 FROM gateway_owed o""", (t["id"],))
+    with pytest.raises(psycopg.errors.RestrictViolation):  # append-only
+        db.execute("UPDATE gateway_owed SET amount_paise = 1")
+    # The book shows each payment's fee once; what the owner owes is not a second expense.
     assert db.execute("SELECT count(*), sum(amount_paise) FROM money_book WHERE source = 'gateway_fee'").fetchone() \
         == (2, 2 * FEE)
+
+
+def test_a_refund_before_the_transfer_is_deducted_from_it_once(client, db, world, pg):  # noqa: F811
+    order = paid_link(client, world, moved_in(client, world, pg))  # the transfer is still due
+    admin_refund(client, world, order)
+    assert settle() == {"transfers_sent": 1, "taken_back": 0}
+    t = transfer(order)
+    assert (t["amount_paise"], t["deducted_paise"], t["provider_transfer_id"]) == (0, 200_000 - FEE,
+                                                                                  f"none_tr_{t['id'].hex[:24]}")
+    assert owed(order)[0]["deducted"] == 200_000 - FEE  # the fee stays owed, from the next transfer
+    settle()
+    settle()
+    assert db.execute("SELECT count(*) FROM gateway_owed_settlements").fetchone()[0] == 1
+
+
+def test_a_refund_that_fails_is_never_charged_to_the_owner(client, db, world, pg, monkeypatch):  # noqa: F811
+    order = paid_link(client, world, moved_in(client, world, pg))
+    settle()
+
+    def down(self, **kw):
+        raise gw.PaymentProviderError("timeout")
+    monkeypatch.setattr(gw.SimulatedPayments, "refund", down)
+    assert admin_refund(client, world, order)["status"] == "requested"
+    settle()
+    assert owed(order) == [] and db.execute("SELECT count(*) FROM gateway_owed_settlements").fetchone()[0] == 0
+
+
+def test_a_take_back_the_gateway_cant_make_comes_from_the_next_transfers(client, db, world, pg, monkeypatch):  # noqa: F811
+    stay = moved_in(client, world, pg)
+    first = paid_link(client, world, stay)
+    settle()
+    admin_refund(client, world, first)
+
+    def unsupported(self, **kw):
+        raise gw.PaymentProviderError("not_supported")  # as on Cashfree
+    monkeypatch.setattr(gw.SimulatedPayments, "reverse_transfer", unsupported)
+    assert settle()["taken_back"] == 0
+    assert one("SELECT outcome FROM gateway_takeback_attempts")["outcome"] == "not_possible"
+    second = paid_link(client, world, stay)
+    settle()
+    assert transfer(second)["amount_paise"] == 0 and owed(first)[0]["deducted"] == 200_000 - FEE
+
+
+def test_a_lost_take_back_outcome_is_looked_up_not_repeated(client, db, world, pg, monkeypatch):  # noqa: F811
+    first = paid_link(client, world, moved_in(client, world, pg))
+    settle()
+    admin_refund(client, world, first)
+    calls = []
+
+    def lost(self, **kw):
+        calls.append(kw)
+        raise gw.PaymentProviderError("timeout")
+    monkeypatch.setattr(gw.SimulatedPayments, "reverse_transfer", lost)
+    assert settle()["taken_back"] == 0
+    a = one("SELECT * FROM gateway_takeback_attempts")
+    assert (a["outcome"], a["attempts"], a["amount_paise"]) == (None, 1, 200_000 - FEE)
+    monkeypatch.setattr(gw.SimulatedPayments, "find_reversal", lambda self, **kw: "sim_rvrsl_found")
+    assert settle()["taken_back"] == 1
+    assert len(calls) == 1
+    assert one("SELECT provider_reversal_id FROM gateway_owed_settlements")["provider_reversal_id"] == "sim_rvrsl_found"
 
 
 def test_only_a_deposit_can_be_refunded_in_part(client, db, world, pg):  # noqa: F811
@@ -164,6 +269,7 @@ def test_move_out_returns_part_of_an_online_deposit_through_the_gateway(client, 
     assert r.status_code == 201, r.text
     stay = r.json()["id"]
     order = paid_link(client, world, stay, purpose="deposit", amount=500_000)
+    settle()
     body = {"deductions": [{"amount_paise": 100_000, "reason": "Broken cupboard door"}], "refund_paise": 400_000,
             "refund_method": "online"}
     # A warden may move residents out but not send money back through the gateway.
@@ -178,9 +284,9 @@ def test_move_out_returns_part_of_an_online_deposit_through_the_gateway(client, 
     le = db.execute("SELECT method, external_ref FROM ledger_entries WHERE stay_id = %s AND entry_type = "
                     "'deposit_refund'", (stay,)).fetchone()
     assert le == ("upi", refund[2])
-    assert db.execute("SELECT amount_paise FROM gateway_transfer_reversals").fetchone()[0] == 400_000
-    assert db.execute("SELECT count(*) FROM gateway_fee_recoveries").fetchone()[0] == 0  # the fee was on the whole
-    assert [v["amount"] for _, v in outbox(db, "payment.refund")] == ["₹4,000"]
+    assert [v["amount"] for _, v in outbox(db, "payment.refund")] == ["₹4,000"]  # to the resident's phone
+    settle()
+    assert owed(order)[0]["taken_back"] == 400_000  # the fee was on the whole deposit; nothing more is owed
 
 
 def test_move_out_online_needs_a_deposit_paid_online(client, db, world, pg):  # noqa: F811
@@ -197,9 +303,10 @@ def test_move_out_online_needs_a_deposit_paid_online(client, db, world, pg):  # 
 
 # --- chargebacks ---------------------------------------------------------------------------------------------------
 
-def test_a_lost_chargeback_takes_the_money_back_and_reverses_the_rent(client, db, world, pg):  # noqa: F811
+def test_a_lost_chargeback_is_owed_and_reverses_the_rent(client, db, world, pg):  # noqa: F811
     stay = moved_in(client, world, pg)
     order = paid_link(client, world, stay)
+    settle()
     assert dispute(client, order, "created") == "applied"
     d = db.execute("SELECT status, amount_paise, reason_code FROM payment_disputes").fetchone()
     assert d == ("open", 200_000, "goods_not_received")
@@ -211,27 +318,41 @@ def test_a_lost_chargeback_takes_the_money_back_and_reverses_the_rent(client, db
 
     assert dispute(client, order, "lost") == "applied"
     assert db.execute("SELECT status FROM payment_disputes").fetchone()[0] == "lost"
-    assert db.execute("SELECT amount_paise FROM gateway_transfer_reversals WHERE dispute_id IS NOT NULL").fetchone() \
-        == (200_000 - FEE,)
-    assert db.execute("SELECT amount_paise FROM gateway_fee_recoveries").fetchone()[0] == FEE
+    assert owed(order) == [{"amount_paise": 200_000, "refund": False, "dispute": True, "taken_back": 0,
+                            "deducted": 0}]
+    settle()
+    assert owed(order)[0]["taken_back"] == 200_000 - FEE
     assert db.execute("SELECT count(*) FROM ledger_effective WHERE stay_id = %s AND entry_type = 'payment'",
                       (stay,)).fetchone()[0] == 0
     assert outbox(db, "payment.chargeback_lost")
     actions = {a for (a,) in db.execute("SELECT action FROM audit_log WHERE action LIKE 'payment.chargeback%'")}
     assert actions == {"payment.chargeback_opened", "payment.chargeback_lost"}
-    # Nothing moves it back.
+    # Nothing moves it back, and the money can't be refunded again (the bank already returned it).
     assert dispute(client, order, "won") == "ignored"
     with pytest.raises(psycopg.errors.CheckViolation):
         db.execute("UPDATE payment_disputes SET status = 'open'")
+    again = client.post(f"/v1/admin/payments/{order['reference']}/refund", headers=world["admin"]["h"],
+                        json={"reason": "Paid twice by mistake"})
+    assert again.status_code == 409 and again.json()["code"] == "payment_not_refundable"
+
+
+def test_a_chargeback_lost_before_the_transfer_is_deducted_from_it(client, db, world, pg):  # noqa: F811
+    order = paid_link(client, world, moved_in(client, world, pg))  # not sent yet
+    dispute(client, order, "created", "sim_disp_3")
+    dispute(client, order, "lost", "sim_disp_3")
+    settle()
+    assert transfer(order)["amount_paise"] == 0
+    assert owed(order)[0]["deducted"] == 200_000 - FEE
 
 
 def test_a_won_chargeback_changes_nothing_for_the_owner(client, db, world, pg):  # noqa: F811
     order = paid_link(client, world, moved_in(client, world, pg))
+    settle()
     dispute(client, order, "created", "sim_disp_2")
     assert dispute(client, order, "won", "sim_disp_2") == "applied"
     assert db.execute("SELECT status FROM payment_disputes").fetchone()[0] == "won"
-    assert db.execute("SELECT count(*) FROM gateway_transfer_reversals").fetchone()[0] == 0
-    assert db.execute("SELECT count(*) FROM gateway_fee_recoveries").fetchone()[0] == 0
+    settle()
+    assert owed(order) == []
 
 
 # --- admin gateway rules -------------------------------------------------------------------------------------------

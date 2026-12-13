@@ -19,7 +19,7 @@ from app.config import require_startup_settings, settings
 from app.logging_setup import configure_logging
 from app.notifications.adapters import build_adapters
 from app.notifications.service import drain
-from app.payments import reconcile
+from app.payments import reconcile, settle
 from app.requests import expire_due
 from app.routers import waitlist
 from jobs import cleanup, scan_uploads, vacancy_ping
@@ -51,10 +51,18 @@ def _book(conn: psycopg.Connection) -> None:
         log.info("money book: %s", counts)
 
 
-def _reconcile(conn: psycopg.Connection) -> None:
+def _reconcile(conn: psycopg.Connection) -> dict:
     counts = reconcile(conn)  # missed webhooks, stale orders/links, refund retries
     if any(counts.values()):
         log.info("payments reconciled: %s", counts)
+    return counts
+
+
+def _settle(conn: psycopg.Connection) -> dict:
+    counts = settle(conn)  # transfers to owners, and what they owe taken back (ADR 0034 addendum)
+    if any(counts.values()):
+        log.info("gateway settled: %s", counts)
+    return counts
 
 
 def _upi_refunds(conn: psycopg.Connection) -> dict:
@@ -71,6 +79,7 @@ PERIODIC: list[tuple[str, int, Callable[[psycopg.Connection], object]]] = [
     ("authority_expiry", 60, authority.expire),  # undecided authority requests, ended access windows
     ("db_connections", 60, ops.check_database),  # ops_event at DB_ALERT_PERCENT of max_connections
     ("payments_reconcile", 300, _reconcile),
+    ("gateway_settle", 60, _settle),  # idempotent: fixed references, attempts kept before each gateway call
     ("availability_reminders", 3600, vacancy_ping.remind),  # deduped per property, person, week
     ("waitlist_notices", 300, waitlist.notify_when_beds_open),  # "Notify me": at most 3 per request
     ("waitlist_expiry", 300, waitlist.expire_waitlist),
