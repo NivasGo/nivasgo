@@ -1947,7 +1947,8 @@ export const en = {
   "error.dispute_exists": "You already reported a problem with this booking. Support will reply.",
   "error.dispute_not_found": "This report was not found or is already resolved.",
   "error.account_change_not_found": "This account change was not found or is already decided.",
-  "error.account_change_waiting": "A change of this account is already waiting for the owner or a second admin.",
+  "error.account_change_waiting":
+    "A change of this account is already waiting for the owner or a second admin.",
   "error.second_admin_required": "Another admin has to approve this: you asked for the change.",
   "error.payment_account_in_use": "This linked account belongs to another owner's business.",
   "error.reauth_code_required": "Confirm it's you with a code sent to your mobile.",
