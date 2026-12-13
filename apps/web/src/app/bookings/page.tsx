@@ -488,7 +488,7 @@ function SentSummary({
           {t(locale, "guest.sentTitle")}
         </h2>
         <p className="text-ink-muted">
-          {item.listing.name} · <span className="tabular-nums">{item.ref}</span>
+          {item.listing.name} · <span className="whitespace-nowrap tabular-nums">{item.ref}</span>
         </p>
       </div>
       <dl className="flex flex-col gap-2 rounded-card bg-surface-subtle p-4">
@@ -643,7 +643,9 @@ export default async function BookingsPage({
                   </span>
                   <b>{item.listing.name}</b>
                   <span className="text-small text-ink-muted">{summary(locale, item)}</span>
-                  <span className="text-small text-ink-muted tabular-nums">{item.ref}</span>
+                  <span className="whitespace-nowrap text-small text-ink-muted tabular-nums">
+                    {item.ref}
+                  </span>
                 </Link>
               ))}
             </nav>

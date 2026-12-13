@@ -129,3 +129,59 @@ the bed is still available or records the refund.
   check on a real phone; the QR code and Copy UPI ID always remain on the Pay by UPI screen.
 - Disputes about UPI payments can only be mediated, not settled, by NivasGo.
 - CLAUDE.md's money rule changes from "payments use the gateway's split settlement" to the wording in this PR.
+
+## Addendum, 12 Dec 2026: the gateway transfer, its fee, refunds and chargebacks (PLAN row 6, migration 073)
+
+Needs Srini's OK with the PR. Each point is enforced in `app/payments.py` and migration 073 and has a test in
+`apps/api/tests/test_gateway.py`.
+
+- **D1. Transfer after capture.** The order no longer carries the split. When a payment is captured, the webhook
+  records one `gateway_transfers` row; the worker's `gateway_settle` job (every minute) sends it, never the webhook
+  or a request. The amount is the payment, minus the fee the gateway actually charged (from the captured event;
+  Razorpay `fee`, which includes GST; or asked for later), minus the platform fee, minus what the owner owes (D3,
+  oldest first, in part if need be). If the fee isn't known yet (Cashfree reports it with the settlement), the
+  transfer waits. The amount is fixed once and committed before the first call. Every retry sends the same amount
+  under the same reference, after first looking for the earlier attempt, so a transfer is never sent twice.
+- **D2. A late payment is never transferred.** A booking amount that arrives after the hold ended is refunded at
+  once. NivasGo bears the gateway's fee on it.
+- **D3. What the owner owes.** A refund of the owner's payment is paid from NivasGo's gateway balance. Only once
+  the gateway has processed it, the owner owes its full amount (`gateway_owed`, one row per refund, so a retry
+  never charges twice; a refund that fails is never charged). The worker settles it in two ways only:
+  - it takes the money back from that payment's sent transfer, at most what was transferred (one reversal per
+    owed amount, fixed reference, looked up after a lost outcome);
+  - the rest is deducted from the owner's next transfers, including that payment's own transfer if it wasn't sent
+    yet.
+
+  The database refuses settling more than is owed, or taking back more than was transferred. So on a refunded
+  payment the owner bears the gateway fee, and the platform fee too if one is on (it is off by default). Srini to
+  confirm the platform-fee part before the platform fee is switched on.
+
+- **D4. The owner's money book** shows the fee as an expense, "Online payment fees", when the transfer is sent
+  (`money_book` source `gateway_fee`). The rent or booking amount stays income in full. Settling what is owed is
+  not a second expense.
+- **D5. Chargebacks.** Signed `payment.dispute.*` (Razorpay) and `DISPUTE_*` (Cashfree) webhooks are stored in
+  `payment_disputes`, idempotently, and their status only moves forward. When one opens, owners and wardens are
+  told (`payment.chargeback`) and it is audit-logged. When one is lost, the owner owes its amount (settled as in
+  D3, also when the transfer wasn't sent yet), a rent or deposit payment is reversed in the ledger, owners are told
+  (`payment.chargeback_lost`), and the payment can no longer be refunded. A part already refunded to the tenant is
+  not charged to the owner again (NivasGo contests it with the refund), and then the ledger is not reversed a second
+  time. Won or closed changes nothing for the owner.
+- **Settling runs one at a time** (a job-wide lock). A take-back is tried 3 times and given up only after its last
+  try was looked up at the gateway and not found; then the next transfers carry it.
+- **Partial refunds** are allowed for deposits only; the database refuses any other part and any refund above the
+  payment. At move-out, `refund_method = "online"` returns all or part of a deposit paid online, through the
+  gateway. It needs `ledger.reverse` (owners, not wardens) and writes the `deposit_refund` ledger row with the
+  RF- reference.
+- **Admin gateway rules** (`payment_gateway_rules`, permission `payments.rules`: finance and platform admins) allow
+  or stop online payment by city, owner and/or payment type. The most specific active rule wins: owner + type,
+  owner, city + type, city, type, everything. A rule is ended, never deleted. Every change is audit-logged with
+  its reason. A stopping rule hides Pay online (`online_stopped`) and `create_order` refuses it. The admin screen
+  waits for its design approval; the API ships now.
+- **The expected fee** is shown in Payment settings before an owner switches online on: "about ₹53 on
+  ₹2,000" (₹53.10, shown in whole rupees).
+  It comes from the configured rates `GATEWAY_FEE_BPS`, `GATEWAY_TRANSFER_FEE_BPS` and `GATEWAY_FEE_GST_BPS`.
+- **Provider differences (VERIFY in test mode, go-live list).** On Razorpay, the transfer is
+  `POST /payments/{id}/transfers` and a take-back is `POST /transfers/{id}/reversals`. On Cashfree, the transfer
+  is the Easy Split split after payment and the fee comes from the settlement. Cashfree has no reversal API, so
+  what an owner owes is always deducted from their next splits; NivasGo's balance carries it until then. A
+  test-mode run with real keys is a go-live check that needs Srini.

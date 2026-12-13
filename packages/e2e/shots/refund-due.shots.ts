@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { t } from "@nivasgo/i18n";
+import { formatPaise, t } from "@nivasgo/i18n";
 import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
 import { generate } from "otplib";
 import { SEED_OWNER_PHONE, WEB_URL } from "../stack";
@@ -17,11 +17,14 @@ import {
 // UPI refunds due (migration 072), on the running local stack (`pnpm local:up`): the owner's Today row and the
 // Record a refund sheet (ready reason chosen), Payment settings while a refund is escalated (booking amounts online
 // only), the tenant's card (support following it up, then refunded with the reason in their language), and the admin
-// Overdue refunds tab with Clear. Web at 360 and 390 in English and Telugu. Real captures; the 7 days are made by
-// moving the payment's dates back, then the worker's job runs once.
+// Overdue refunds tab with Clear. Web at 360 and 390 in English and Telugu. Real captures; the 7 days pass on the
+// stack's test clock (TEST_CLOCK, app/clock.py), then the worker's job runs once at the clock's time. No data is
+// edited and no protection is turned off.
 //   pnpm --filter @nivasgo/e2e exec playwright test -c playwright.shots.config.ts refund-due.shots.ts
 
 const outDir = fileURLToPath(new URL("../../../docs/qa/2026-12-12-refund-due/", import.meta.url));
+// PR 6 (gateway): the expected fee in Payment settings.
+const gatewayDir = fileURLToPath(new URL("../../../docs/qa/2026-12-12-gateway/", import.meta.url));
 const ADMIN = process.env.E2E_ADMIN_URL ?? "http://127.0.0.1:3201";
 const COMBOS = [
   { width: 360, lang: "en" },
@@ -43,23 +46,20 @@ function sql(query: string): string {
   ).trim();
 }
 
-/** The worker's hourly job, once (reminders and escalation). */
-function followups(): string {
+/** The stack's test clock: `advance <days>`, `reset`, or `run <job>` (one periodic job at the clock's time). */
+function testClock(...args: string[]): string {
   return execFileSync(
     "docker",
-    [
-      "exec",
-      "nivasgo-local-api-1",
-      "python",
-      "-c",
-      "import psycopg\nfrom psycopg.rows import dict_row\nfrom app.config import settings\n" +
-        "from app import upi_payments as u\n" +
-        "c = psycopg.connect(settings.database_url, row_factory=dict_row)\n" +
-        "print(u.refund_followups(c)); c.commit()",
-    ],
-    { encoding: "utf8" },
+    ["exec", "nivasgo-local-api-1", "python", "-m", "jobs.test_clock", ...args],
+    {
+      encoding: "utf8",
+    },
   ).trim();
 }
+
+test.afterAll(() => {
+  testClock("reset");
+});
 
 useRateLimitReset(() => sql("DELETE FROM rate_limit_events"));
 
@@ -110,11 +110,9 @@ async function overdueRefund(lang: Lang): Promise<{ s: Setup; ref: string }> {
   });
   sql(`UPDATE users SET language = '${lang}' WHERE id = (SELECT payer_user_id FROM payment_orders
        WHERE id = '${o.id}')`);
-  sql(`UPDATE payment_orders SET paid_at = now() - interval '8 days' WHERE id = '${o.id}'`);
-  // Local stack only: request_events is append-only, so this one backdate runs with triggers off for the session.
-  sql(`SET session_replication_role = replica; UPDATE request_events SET at = now() - interval '7 days 2 hours'
-       WHERE booking_id = '${s.bookingId}' AND status = 'cancelled'`);
-  console.log(`[refund-due] ${o.ref}: ${followups()}`);
+  // Seven days pass on the test clock; the worker's job runs once at that time.
+  testClock("advance", "7.1");
+  console.log(`[refund-due] ${o.ref}: ${testClock("run", "upi_refund_followups")}`);
   return { s, ref: o.ref };
 }
 
@@ -127,12 +125,21 @@ for (const { width, lang } of COMBOS) {
     browser,
   }) => {
     clearAll();
+    testClock("reset"); // a new booking is made at real time: its bed hold must not expire on the moved clock
     const { s, ref } = await overdueRefund(lang);
     const owner = await personPage(browser, SEED_OWNER_PHONE, width, lang);
     try {
       const page = owner.page;
       await page.goto(`${WEB_URL}/owner`, { waitUntil: "networkidle" });
       await dismissBar(page, lang);
+      // Today shows one property: the one this payment is for.
+      const switcher = page.getByRole("combobox").first();
+      const property =
+        sql(`SELECT p.name FROM payment_orders o JOIN properties p ON p.id = o.property_id
+                            WHERE o.ref = '${ref}'`);
+      const label = await switcher.locator("option", { hasText: property }).first().textContent();
+      await switcher.selectOption({ label: (label ?? "").trim() });
+      await page.waitForLoadState("networkidle");
       const row = page.getByRole("listitem").filter({ hasText: ref });
       await expect(row).toContainText(t(lang, "uo.due.escalated"));
       await settle(page);
@@ -160,6 +167,19 @@ for (const { width, lang } of COMBOS) {
         width,
         lang,
       );
+      // The online payment fee, shown before the owner switches online on (ADR 0034 §3).
+      const fee = page.getByText(
+        t(lang, "uo.ps.feeExample", { fee: formatPaise(5310), amount: formatPaise(200_000) }),
+      );
+      await expect(fee).toBeVisible();
+      // As a person sees it: the fee line in the middle of the screen, above the bottom bar.
+      await fee.evaluate((el) => el.scrollIntoView({ block: "center" }));
+      await settle(page);
+      mkdirSync(gatewayDir, { recursive: true });
+      await page.screenshot({
+        path: `${gatewayDir}settings-fee-${width}-${lang}.png`,
+        type: "png",
+      });
     } finally {
       await owner.context.close();
     }

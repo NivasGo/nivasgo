@@ -17,17 +17,19 @@ from app import upi_ids
 from app.auth import CurrentUser, active_operator, audit, load_property, require, require_authenticated
 from app.db import get_conn
 from app.errors import ApiError
+from app.integrations import payments as gw
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
 from app.routers.upi_payments import TrackRecord
 from app.security import reauth
 
+FEE_EXAMPLE_PAISE = 200_000  # ₹2,000
 router = APIRouter(prefix="/payment-settings", tags=["payment settings"])
 admin_router = APIRouter(prefix="/admin/upi-id-checks", tags=["admin"])
 me_router = APIRouter(prefix="/me", tags=["payment settings"])
 
 Purpose = Literal["booking_amount", "rent", "deposit"]
 MethodReason = Literal["off_by_owner", "upi_not_set_up", "upi_waiting_check", "upi_new_owner", "upi_refund_overdue",
-                       "online_paused",
+                       "online_paused", "online_stopped",
                        "online_not_configured", "online_account_pending", "online_no_account"]
 
 
@@ -66,6 +68,12 @@ class OnlineOut(BaseModel):
     reason: str | None
 
 
+class FeeExample(BaseModel):
+    amount_paise: int = Field(description="An example payment (₹2,000)")
+    fee_paise: int = Field(description="About what the gateway charges on it (fee + transfer fee + GST, from the "
+                                       "configured rates); the fee actually deducted is the one the gateway reports")
+
+
 class PaymentSettings(BaseModel):
     types: list[TypeOut]
     upi_ids: list[UpiIdOut]
@@ -76,6 +84,8 @@ class PaymentSettings(BaseModel):
     hold_hours_max: int
     booking_upi: TrackRecord = Field(description="Booking amounts by UPI need a track record (3 move-ins or 60 days "
                                                  "since NivasGo first checked a UPI ID); until then online only")
+    online_fee: FeeExample = Field(description="You pay the online payment fee, never the tenant: shown before you "
+                                               "switch Online payment on (ADR 0034 §3)")
 
 
 def _settings(conn: psycopg.Connection, operator_id: UUID) -> dict:
@@ -91,7 +101,8 @@ def _settings(conn: psycopg.Connection, operator_id: UUID) -> dict:
     return {"types": types, "upi_ids": po.upi_ids(conn, operator_id), "online": pay.online_status(conn, operator_id),
             "booking_hold_hours": po.hold_hours(conn, operator_id), "hold_hours_chosen": chosen is not None,
             "hold_hours_min": po.HOLD_HOURS_MIN, "hold_hours_max": po.HOLD_HOURS_MAX,
-            "booking_upi": po.booking_upi_track_record(conn, operator_id)}
+            "booking_upi": po.booking_upi_track_record(conn, operator_id),
+            "online_fee": {"amount_paise": FEE_EXAMPLE_PAISE, "fee_paise": gw.expected_fee(FEE_EXAMPLE_PAISE)}}
 
 
 @router.get("", response_model=PaymentSettings)

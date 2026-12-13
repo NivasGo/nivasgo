@@ -42,6 +42,7 @@ x-local: &local
   EMAIL_ADAPTER: smtp
   PAYMENTS_PROVIDER: simulated
   ALLOW_SIMULATED_PAYMENTS: "true"
+  TEST_CLOCK: "true"
   MAPS_PROVIDER: simulated
 
 x-db: &db

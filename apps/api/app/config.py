@@ -246,6 +246,15 @@ class Settings:
     allow_simulated_payments: bool = field(default_factory=lambda: _bool("ALLOW_SIMULATED_PAYMENTS", False))
     # Signs the simulated gateway's webhooks (dev/test only; refused in production).
     payments_simulated_secret: str = field(default_factory=lambda: _env("PAYMENTS_SIMULATED_SECRET", DEV_SECRET))
+    # The gateway's published rates (basis points; ADR 0034 §3), for the fee the owner is shown before switching
+    # Online payment on ("about ₹53 on ₹2,000") and for the simulated gateway's fee. The fee actually deducted from a
+    # transfer is always the one the gateway reports. GST on the fee: GATEWAY_FEE_GST_BPS (18%).
+    gateway_fee_bps: int = field(default_factory=lambda: _int("GATEWAY_FEE_BPS", 200))
+    gateway_transfer_fee_bps: int = field(default_factory=lambda: _int("GATEWAY_TRANSFER_FEE_BPS", 25))
+    gateway_fee_gst_bps: int = field(default_factory=lambda: _int("GATEWAY_FEE_GST_BPS", 1800))
+    # Test clock (local and QA only): the app's clock may run ahead of real time (app/clock.py; table test_clock) so
+    # reminders, escalations and expiries can be shown on screen. Production refuses it.
+    test_clock: bool = field(default_factory=lambda: _bool("TEST_CLOCK", False))
     # Public web address used in pay links and gateway return URLs.
     web_base_url: str = field(default_factory=lambda: _env("WEB_BASE_URL", "http://localhost:3100"))
     pay_link_days: int = field(default_factory=lambda: _int("PAY_LINK_DAYS", 7))
@@ -302,6 +311,8 @@ def check_startup_settings(s: Settings = settings) -> list[str]:
     if "mailpit" in (s.sms_adapter, s.whatsapp_adapter) and s.app_env not in ("development", "staging"):
         problems.append("SMS_ADAPTER/WHATSAPP_ADAPTER 'mailpit' (staging inbox) is allowed only in development "
                         "or staging")
+    if s.is_production and s.test_clock:
+        problems.append("TEST_CLOCK must not be set in production")
     if s.is_production and not s.totp_required:
         problems.append("TOTP_REQUIRED must be true in production")
     if not 1 <= s.vacancy_remind_days < s.vacancy_fresh_days < s.vacancy_hide_days:

@@ -1,5 +1,6 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icons";
+import { keepRefs } from "@/components/RefText";
 
 /**
  * Small building blocks for owner console pages (tokens only). Look (Srini, owner experience pass 2026-12-07,
@@ -115,7 +116,7 @@ export function Kpi({
         {label}
       </span>
       <b className={`tabular-nums ${size === "lg" ? "type-h2" : "type-h3"} ${color}`}>{value}</b>
-      {detail && <span className="text-small text-ink-muted">{detail}</span>}
+      {detail && <span className="text-small text-ink-muted">{keepRefs(detail)}</span>}
     </div>
   );
 }

@@ -34,7 +34,8 @@ router = APIRouter(prefix="/book", tags=["book"])
 Direction = Literal["in", "out"]
 Method = Literal["cash", "upi", "bank", "card"]
 Account = Literal["cash", "bank"]
-Source = Literal["book", "rent", "booking_amount", "deposit_received", "deposit_deduction", "deposit_refund"]
+Source = Literal["book", "rent", "booking_amount", "deposit_received", "deposit_deduction", "deposit_refund",
+                 "gateway_fee"]
 MAX_PAISE = 10_000_000_000  # ₹10 crore: a typo guard, far above any real entry
 
 

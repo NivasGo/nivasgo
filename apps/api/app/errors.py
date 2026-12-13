@@ -244,6 +244,11 @@ ERROR_CODES: dict[str, str] = {
     "dispute_exists": "You already reported a problem with this booking; support will reply.",
     "dispute_not_found": "This report was not found or is already resolved.",
     "escalation_not_found": "This overdue refund was not found or is already cleared.",
+    "refund_amount_invalid": "A refund is the full amount, or part of a deposit, and never more than was paid.",
+    "gateway_rule_not_found": "This online payment rule was not found or has already ended.",
+    "gateway_rule_exists": "A rule for this place, owner and payment type is already active. End it first.",
+    "deposit_not_paid_online": ("This deposit was not paid online, so it can't be refunded online. "
+                                "Record how you returned it."),
     "data_request_exists": "You already asked for erasure; we will reply within 30 days.",
     "data_request_not_found": "This data request was not found or is already closed.",
     "data_request_closed": "This data request is already closed; record a new one.",

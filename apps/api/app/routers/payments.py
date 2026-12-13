@@ -393,6 +393,96 @@ def refund_payment(reference: str, body: RefundIn, user: CurrentUser = Depends(r
     return refund
 
 
+# --- admin: online payment rules (ADR 0034 §2; migration 073) -------------------------------------------------
+
+class GatewayRule(BaseModel):
+    id: UUID
+    city_slug: str | None = Field(description="A city (cities.slug); null = any")
+    operator_id: UUID | None = Field(description="One owner's business; null = any")
+    operator_name: str | None
+    purpose: Purpose | None = Field(description="One payment type; null = all")
+    online_allowed: bool = Field(description="false stops online payment where this rule is the most specific one")
+    reason: str
+    created_at: datetime
+    ended_at: datetime | None
+    end_reason: str | None
+
+
+class GatewayRulePage(Page[GatewayRule]):
+    pass
+
+
+class GatewayRuleIn(BaseModel):
+    city_slug: str | None = Field(default=None, pattern=r"^[a-z0-9-]{2,60}$")
+    operator_id: UUID | None = None
+    purpose: Purpose | None = None
+    online_allowed: bool
+    reason: str = Field(min_length=5, max_length=300, description="Why (kept with the rule and in the audit log)")
+
+
+class GatewayRuleEndIn(BaseModel):
+    reason: str = Field(min_length=5, max_length=300)
+
+
+_RULES = """SELECT r.*, o.name AS operator_name FROM payment_gateway_rules r
+            LEFT JOIN operators o ON o.id = r.operator_id"""
+
+
+@router.get("/admin/payment-gateway-rules", response_model=GatewayRulePage)
+def admin_gateway_rules(state: Literal["active", "ended"] = "active", page: PageParams = Depends(page_params),
+                        user: CurrentUser = Depends(require("payments.rules")),
+                        conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Rules that allow or stop online payment by city, owner and/or payment type. The most specific active rule
+    wins: owner + type, owner, city + type, city, type, everything. Finance and platform admins."""
+    scope = f"gateway_rules:{state}"
+    after = decode_cursor(page.cursor, scope=scope)
+    rows = conn.execute(
+        _RULES + """ WHERE (r.ended_at IS NULL) = (%(st)s = 'active')
+           AND (%(a)s::timestamptz IS NULL OR (r.created_at, r.id) < (%(a)s, %(i)s::uuid))
+           ORDER BY r.created_at DESC, r.id DESC LIMIT %(n)s""",
+        {"st": state, "a": after[0] if after else None, "i": after[1] if after else None,
+         "n": page.limit + 1}).fetchall()
+    return make_page(rows, page.limit, scope=scope, key=lambda r: [r["created_at"].isoformat(), str(r["id"])])
+
+
+@router.post("/admin/payment-gateway-rules", status_code=201, response_model=GatewayRule)
+def create_gateway_rule(body: GatewayRuleIn, user: CurrentUser = Depends(require("payments.rules")),
+                        conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """A new rule (audit-logged with its reason). One active rule per scope: end the old one first."""
+    if body.city_slug and body.operator_id:
+        raise ApiError(422, "validation_failed", "a rule is for a city or for an owner, not both")
+    if body.city_slug and not conn.execute("SELECT 1 FROM cities WHERE slug = %s", (body.city_slug,)).fetchone():
+        raise ApiError(422, "validation_failed", "unknown city")
+    if body.operator_id and not conn.execute("SELECT 1 FROM operators WHERE id = %s", (body.operator_id,)).fetchone():
+        raise ApiError(404, "operator_not_found")
+    try:
+        with conn.transaction():
+            row = conn.execute(
+                """INSERT INTO payment_gateway_rules (city_slug, operator_id, purpose, online_allowed, reason,
+                       created_by) VALUES (%s, %s, %s, %s, %s, %s) RETURNING id""",
+                (body.city_slug, body.operator_id, body.purpose, body.online_allowed, body.reason.strip(),
+                 user.id)).fetchone()
+    except psycopg.errors.UniqueViolation:
+        raise ApiError(409, "gateway_rule_exists") from None
+    audit(conn, user.id, "payment_gateway_rule.create", "payment_gateway_rule", str(row["id"]),
+          body.model_dump(mode="json"))
+    return conn.execute(_RULES + " WHERE r.id = %s", (row["id"],)).fetchone()
+
+
+@router.post("/admin/payment-gateway-rules/{rule_id}/end", response_model=GatewayRule)
+def end_gateway_rule(rule_id: UUID, body: GatewayRuleEndIn, user: CurrentUser = Depends(require("payments.rules")),
+                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Ends a rule (once; audit-logged with the reason). The next most specific active rule then applies."""
+    row = conn.execute(
+        """UPDATE payment_gateway_rules SET ended_at = now(), ended_by = %s, end_reason = %s
+           WHERE id = %s AND ended_at IS NULL RETURNING id""", (user.id, body.reason.strip(), rule_id)).fetchone()
+    if row is None:
+        raise ApiError(404, "gateway_rule_not_found")
+    audit(conn, user.id, "payment_gateway_rule.end", "payment_gateway_rule", str(rule_id),
+          {"reason": body.reason.strip()})
+    return conn.execute(_RULES + " WHERE r.id = %s", (rule_id,)).fetchone()
+
+
 # --- webhooks ------------------------------------------------------------------------------------
 
 class WebhookAck(BaseModel):

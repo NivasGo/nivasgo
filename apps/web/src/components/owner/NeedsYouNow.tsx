@@ -22,6 +22,7 @@ import { RefundForm } from "@/components/owner/upi/RefundForm";
 import { UpiPaymentActions } from "@/components/owner/upi/UpiPaymentActions";
 import { upiSaysPaid } from "@/components/owner/upi/format";
 import { IconTile, btn, panel } from "@/components/owner/ui";
+import { keepRefs } from "@/components/RefText";
 
 const PAGE: Record<NeedsItem["kind"], string> = {
   request: "/owner/requests",
@@ -132,7 +133,7 @@ function Row({
           <span
             className={`block text-small tabular-nums ${urgent ? "text-warn-text" : "text-ink-muted"}`}
           >
-            {detail}
+            {keepRefs(detail)}
           </span>
         )}
       </span>

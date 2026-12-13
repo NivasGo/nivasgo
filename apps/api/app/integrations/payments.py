@@ -1,12 +1,15 @@
 """Payment gateways with split settlement (docs/adr/0019).
 
 PAYMENTS_PROVIDER selects the adapter for NEW orders: simulated (default; a dev checkout page),
-razorpay (Route: each order carries a transfer to the operator's linked account), cashfree (Easy
-Split: each order carries a split to the operator's vendor id) or none (online payment off; owners
-record payments by hand). Existing orders keep the provider they were created with.
+razorpay (Route), cashfree (Easy Split) or none (online payment off; owners record payments by hand). Existing
+orders keep the provider they were created with.
 
-NivasGo never holds tenant money: the transfer/split sends the whole amount (less a platform fee,
-which is off by default) to the operator's account at the gateway.
+NivasGo never holds tenant money. Since ADR 0034 §3 (PR 6) an order carries no transfer: once a payment is captured,
+the owner's linked account (Razorpay acc_…, Cashfree vendor id) gets the amount minus the fee the gateway actually
+charged on it (payment_fee), minus the platform fee (off by default), through `transfer`. A processed refund or a
+lost chargeback is owed by the owner: the worker takes it back from that transfer (`reverse_transfer`, looked up by
+its reference with `find_reversal` after a lost outcome) or deducts it from the owner's next transfers. Refunds are
+paid from NivasGo's gateway balance (`transfer_paise` is always 0 now).
 
 Amounts are integer paise everywhere in NivasGo. Cashfree's API takes rupees; conversion happens
 only here, with Decimal, never float. Webhooks are verified on the raw body before anything is
@@ -34,7 +37,8 @@ from app.integrations import health
 log = logging.getLogger(__name__)
 TIMEOUT = 10.0
 
-UpdateStatus = Literal["paid", "failed", "pending", "refund_processed", "refund_failed", "ignored"]
+UpdateStatus = Literal["paid", "failed", "pending", "refund_processed", "refund_failed", "dispute", "ignored"]
+DisputeStatus = Literal["open", "won", "lost", "closed"]
 Method = Literal["upi", "card", "netbanking", "wallet", "other"]
 
 
@@ -50,7 +54,7 @@ class PaymentProviderError(Exception):
 class OrderRequest:
     reference: str              # ng_<24 hex>: our order id at the gateway (receipt / order_id)
     amount_paise: int
-    transfer_paise: int         # to the operator's account (amount minus platform fee)
+    transfer_paise: int         # unused since PR 6 (the transfer is made after capture); kept for the record
     account_id: str             # linked account (Razorpay acc_…) or vendor id (Cashfree)
     purpose: str
     description: str
@@ -80,6 +84,11 @@ class PaymentUpdate:
     method: Method | None = None
     failure_code: str | None = None
     provider_refund_id: str | None = None
+    fee_paise: int | None = None             # the gateway's fee on the payment, GST included, when it says
+    provider_dispute_id: str | None = None   # chargebacks (status "dispute")
+    dispute_status: DisputeStatus | None = None
+    dispute_reason: str | None = None
+    respond_by: int | None = None            # unix seconds
 
 
 @dataclass
@@ -106,6 +115,23 @@ class PaymentProvider(Protocol):
     def refund(self, *, reference: str, provider_order_id: str, provider_payment_id: str, amount_paise: int,
                transfer_paise: int, account_id: str, refund_ref: str, reason: str) -> RefundResult: ...
     def fetch_refunds(self, *, reference: str, provider_payment_id: str) -> list[GatewayRefund]: ...
+    # After capture (PR 6): the fee charged (None until the gateway reports it), the transfer to the owner (idempotent
+    # on transfer_ref: find_transfer looks for one already made), and taking money back from the owner.
+    def payment_fee(self, *, reference: str, provider_payment_id: str) -> int | None: ...
+    def transfer(self, *, reference: str, provider_payment_id: str, account_id: str, amount_paise: int,
+                 transfer_ref: str) -> str: ...
+    def find_transfer(self, *, reference: str, provider_payment_id: str, transfer_ref: str) -> str | None: ...
+    def reverse_transfer(self, *, provider_transfer_id: str, amount_paise: int, reversal_ref: str) -> str: ...
+    def find_reversal(self, *, provider_transfer_id: str, reversal_ref: str) -> str | None: ...
+
+
+def expected_fee(amount_paise: int) -> int:
+    """The fee from the configured rates (payment fee + transfer fee, plus GST on both), integer paise, half up. Shown
+    to owners before they switch Online payment on, and charged by the simulated gateway. Real transfers use the fee
+    the gateway reports."""
+    bps = settings.gateway_fee_bps + settings.gateway_transfer_fee_bps
+    base = amount_paise * bps * (10_000 + settings.gateway_fee_gst_bps)
+    return (base + 50_000_000) // 100_000_000
 
 
 def _code(text: str | None) -> str | None:
@@ -168,6 +194,22 @@ class NoPayments:
         raise PaymentProviderError("not_configured")
 
 
+    def payment_fee(self, **kwargs):
+        raise PaymentProviderError("not_configured")
+
+    def transfer(self, **kwargs):
+        raise PaymentProviderError("not_configured")
+
+    def find_transfer(self, **kwargs):
+        raise PaymentProviderError("not_configured")
+
+    def reverse_transfer(self, **kwargs):
+        raise PaymentProviderError("not_configured")
+
+    def find_reversal(self, **kwargs):
+        raise PaymentProviderError("not_configured")
+
+
 # --- simulated -----------------------------------------------------------------------------------
 
 SIMULATED_SIGNATURE_HEADER = "x-simulated-signature"
@@ -195,16 +237,38 @@ class SimulatedPayments:
 
     def parse_webhook(self, headers, body):
         d = json.loads(body)
+        if str(d.get("type", "")).startswith("payment.dispute."):
+            return PaymentUpdate(event_id=str(d["event_id"]), event_type=str(d["type"])[:60], status="dispute",
+                                 reference=d.get("reference"), provider_payment_id=d.get("payment_id"),
+                                 amount_paise=d.get("amount_paise"), provider_dispute_id=d.get("dispute_id"),
+                                 dispute_status=d["type"].split(".")[-1].replace("created", "open"),
+                                 dispute_reason=_code(d.get("reason_code")), respond_by=d.get("respond_by"))
         status = {"payment.captured": "paid", "payment.failed": "failed",
                   "refund.processed": "refund_processed"}.get(d.get("type"), "ignored")
         return PaymentUpdate(event_id=str(d["event_id"]), event_type=str(d.get("type"))[:60], status=status,
                              reference=d.get("reference"), provider_order_id=d.get("order_id"),
                              provider_payment_id=d.get("payment_id"), amount_paise=d.get("amount_paise"),
                              method=d.get("method") or "upi", failure_code=_code(d.get("failure_code")),
-                             provider_refund_id=d.get("refund_id"))
+                             provider_refund_id=d.get("refund_id"), fee_paise=d.get("fee_paise"))
 
     def fetch_status(self, reference, provider_order_id):
         return []  # the simulated gateway keeps no state: unpaid orders simply expire
+
+
+    def payment_fee(self, *, reference, provider_payment_id):
+        return None  # the fee comes with the captured event (fee_paise), as on Razorpay
+
+    def transfer(self, *, reference, provider_payment_id, account_id, amount_paise, transfer_ref):
+        return f"sim_trf_{hashlib.sha256(transfer_ref.encode()).hexdigest()[:16]}"  # same ref, same transfer
+
+    def find_transfer(self, *, reference, provider_payment_id, transfer_ref):
+        return None
+
+    def reverse_transfer(self, *, provider_transfer_id, amount_paise, reversal_ref):
+        return f"sim_rvrsl_{hashlib.sha256(reversal_ref.encode()).hexdigest()[:16]}"
+
+    def find_reversal(self, *, provider_transfer_id, reversal_ref):
+        return None
 
     def refund(self, *, reference, provider_order_id, provider_payment_id, amount_paise, transfer_paise,
                account_id, refund_ref, reason):
@@ -232,6 +296,16 @@ class SimulatedPayments:
              "order_id": order_id, "payment_id": payment_id, "amount_paise": amount_paise, "method": method}
         if kind == "payment.failed":
             d["failure_code"] = "payment_declined"
+        else:
+            d["fee_paise"] = expected_fee(amount_paise)  # like Razorpay's payment.fee (GST included)
+        return json.dumps(d, separators=(",", ":")).encode()
+
+    @staticmethod
+    def dispute_event(stage: Literal["created", "won", "lost", "closed"], *, reference: str, payment_id: str,
+                      dispute_id: str, amount_paise: int) -> bytes:
+        d = {"event_id": f"sim_evt_{secrets.token_hex(8)}", "type": f"payment.dispute.{stage}",
+             "reference": reference, "payment_id": payment_id, "dispute_id": dispute_id,
+             "amount_paise": amount_paise, "reason_code": "goods_not_received", "respond_by": 1893456000}
         return json.dumps(d, separators=(",", ":")).encode()
 
 
@@ -242,8 +316,9 @@ RAZORPAY_METHODS: dict[str, Method] = {"upi": "upi", "card": "card", "emi": "car
 
 
 class RazorpayRoute:
-    """Orders API with `transfers` (Route): the captured amount moves to the operator's linked account
-    automatically. Webhook: X-Razorpay-Signature = hex HMAC-SHA256(raw body, webhook secret); the
+    """Orders API; after capture, Route "transfers from payments" to the operator's linked account (VERIFY in test
+    mode: POST /payments/{id}/transfers, GET /payments/{id}/transfers, POST /transfers/{id}/reversals; the payment
+    entity's `fee` includes `tax`). Webhook: X-Razorpay-Signature = hex HMAC-SHA256(raw body, webhook secret); the
     event id header X-Razorpay-Event-Id makes deliveries idempotent."""
     name = "razorpay"
     BASE = "https://api.razorpay.com/v1"
@@ -261,8 +336,6 @@ class RazorpayRoute:
         order = self._call("POST", "/orders", {
             "amount": req.amount_paise, "currency": "INR", "receipt": req.reference,
             "notes": {"reference": req.reference, "purpose": req.purpose},
-            "transfers": [{"account": req.account_id, "amount": req.transfer_paise, "currency": "INR",
-                           "notes": {"reference": req.reference}, "on_hold": False}],
         })
         return Checkout(self.name, order["id"], {"key_id": self.key_id, "order_id": order["id"],
                                                  "amount_paise": req.amount_paise, "currency": "INR",
@@ -281,10 +354,12 @@ class RazorpayRoute:
     def _from_payment(p: dict, event_id: str, event_type: str) -> PaymentUpdate:
         status = {"captured": "paid", "failed": "failed"}.get(p.get("status", ""), "pending")
         notes = p.get("notes") if isinstance(p.get("notes"), dict) else {}  # Razorpay sends [] when empty
+        fee = p.get("fee")
         return PaymentUpdate(event_id=event_id, event_type=event_type, status=status, reference=notes.get("reference"),
                              provider_order_id=p.get("order_id"), provider_payment_id=p.get("id"),
                              amount_paise=p.get("amount"), method=RAZORPAY_METHODS.get(p.get("method", ""), "other"),
-                             failure_code=_code(p.get("error_reason") or p.get("error_code")))
+                             failure_code=_code(p.get("error_reason") or p.get("error_code")),
+                             fee_paise=int(fee) if fee is not None and status == "paid" else None)
 
     def parse_webhook(self, headers, body):
         d = json.loads(body)
@@ -296,6 +371,18 @@ class RazorpayRoute:
             if event == "payment.failed":
                 u.status = "failed"
             return u
+        if event.startswith("payment.dispute."):
+            dp = (payload.get("dispute") or {}).get("entity") or {}
+            pay_e = (payload.get("payment") or {}).get("entity") or {}
+            notes = pay_e.get("notes") if isinstance(pay_e.get("notes"), dict) else {}
+            stage = event.rsplit(".", 1)[-1]
+            status = {"won": "won", "lost": "lost", "closed": "closed"}.get(stage, "open")
+            return PaymentUpdate(event_id=event_id, event_type=event[:60], status="dispute",
+                                 reference=notes.get("reference"), provider_order_id=pay_e.get("order_id"),
+                                 provider_payment_id=dp.get("payment_id") or pay_e.get("id"),
+                                 amount_paise=dp.get("amount"), provider_dispute_id=dp.get("id"),
+                                 dispute_status=status, dispute_reason=_code(dp.get("reason_code")),
+                                 respond_by=dp.get("respond_by"))
         if event in ("refund.processed", "refund.failed"):
             rf = (payload.get("refund") or {}).get("entity") or {}
             return PaymentUpdate(event_id=event_id, event_type=event,
@@ -310,10 +397,9 @@ class RazorpayRoute:
 
     def refund(self, *, reference, provider_order_id, provider_payment_id, amount_paise, transfer_paise,
                account_id, refund_ref, reason):
-        # reverse_all: also reverses the Route transfer, so the money comes back from the operator's
-        # account and NivasGo never funds a refund.
+        # The owner's transfer was reversed first (reverse_transfer), so NivasGo never funds a refund.
         r = self._call("POST", f"/payments/{provider_payment_id}/refund", {
-            "amount": amount_paise, "speed": "normal", "receipt": refund_ref, "reverse_all": 1,
+            "amount": amount_paise, "speed": "normal", "receipt": refund_ref,
             "notes": {"reference": reference, "reason": reason[:200]},
         })
         return RefundResult(r["id"], "processed" if r.get("status") == "processed" else "processing")
@@ -325,6 +411,36 @@ class RazorpayRoute:
                 for r in items]
 
 
+    def payment_fee(self, *, reference, provider_payment_id):
+        p = self._call("GET", f"/payments/{provider_payment_id}")
+        return int(p["fee"]) if p.get("status") == "captured" and p.get("fee") is not None else None
+
+    def transfer(self, *, reference, provider_payment_id, account_id, amount_paise, transfer_ref):
+        r = self._call("POST", f"/payments/{provider_payment_id}/transfers", {"transfers": [{
+            "account": account_id, "amount": amount_paise, "currency": "INR", "on_hold": False,
+            "notes": {"reference": reference, "transfer_ref": transfer_ref}}]})
+        return str((r.get("items") or [r])[0]["id"])
+
+    def find_transfer(self, *, reference, provider_payment_id, transfer_ref):
+        for t in self._call("GET", f"/payments/{provider_payment_id}/transfers").get("items", []):
+            notes = t.get("notes") if isinstance(t.get("notes"), dict) else {}
+            if notes.get("transfer_ref") == transfer_ref:
+                return str(t["id"])
+        return None
+
+    def reverse_transfer(self, *, provider_transfer_id, amount_paise, reversal_ref):
+        r = self._call("POST", f"/transfers/{provider_transfer_id}/reversals",
+                       {"amount": amount_paise, "notes": {"reversal_ref": reversal_ref}})
+        return str(r["id"])
+
+    def find_reversal(self, *, provider_transfer_id, reversal_ref):  # VERIFY: GET /transfers/{id}/reversals
+        for r in self._call("GET", f"/transfers/{provider_transfer_id}/reversals").get("items", []):
+            notes = r.get("notes") if isinstance(r.get("notes"), dict) else {}
+            if notes.get("reversal_ref") == reversal_ref:
+                return str(r["id"])
+        return None
+
+
 # --- Cashfree Easy Split -------------------------------------------------------------------------
 
 CASHFREE_METHODS: dict[str, Method] = {"upi": "upi", "credit_card": "card", "debit_card": "card",
@@ -333,7 +449,10 @@ CASHFREE_METHODS: dict[str, Method] = {"upi": "upi", "credit_card": "card", "deb
 
 
 class CashfreeSplit:
-    """PG Orders API (x-api-version 2023-08-01) with `order_splits` to the operator's vendor id.
+    """PG Orders API (x-api-version 2023-08-01); after capture, Easy Split "split after payment" to the operator's
+    vendor id; no reversal API, so owed amounts are deducted from later splits (VERIFY in sandbox:
+    POST /easy-split/orders/{id}/split,
+    the fee from GET /orders/{id}/settlements as service_charge + service_tax, dispute webhooks).
     Webhook: x-webhook-signature = base64 HMAC-SHA256(x-webhook-timestamp + raw body, secret key)."""
     name = "cashfree"
     VERSION = "2023-08-01"
@@ -359,7 +478,6 @@ class CashfreeSplit:
             "customer_details": {"customer_id": req.customer_id, "customer_phone": req.customer_phone[-10:]},
             "order_meta": {"return_url": req.return_url},
             "order_note": req.description[:200],
-            "order_splits": [{"vendor_id": req.account_id, "amount": paise_to_rupees(req.transfer_paise)}],
         })
         return Checkout(self.name, str(order.get("cf_order_id") or req.reference),
                         {"payment_session_id": order["payment_session_id"], "mode": self.mode})
@@ -393,6 +511,18 @@ class CashfreeSplit:
             p = data.get("payment") or {}
             return self._from_payment((data.get("order") or {}).get("order_id"), p,
                                       f"{kind}:{p.get('cf_payment_id')}", kind)
+        if kind.startswith("DISPUTE_"):
+            dp = data.get("dispute") or {}
+            od = data.get("order_details") or {}
+            st = str(dp.get("dispute_status", "")).upper()
+            status = "won" if "WON" in st else "lost" if "LOST" in st else "closed" if "CLOSED" in st else "open"
+            amount = dp.get("dispute_amount")
+            return PaymentUpdate(event_id=f"{kind}:{dp.get('dispute_id')}:{st}", event_type=kind[:60],
+                                 status="dispute", reference=od.get("order_id"),
+                                 provider_payment_id=str(od["cf_payment_id"]) if od.get("cf_payment_id") else None,
+                                 amount_paise=rupees_to_paise(amount) if amount is not None else None,
+                                 provider_dispute_id=str(dp.get("dispute_id")), dispute_status=status,
+                                 dispute_reason=_code(dp.get("reason_code")))
         if kind == "REFUND_STATUS_WEBHOOK":
             rf = data.get("refund") or {}
             st = str(rf.get("refund_status", "")).upper()
@@ -415,8 +545,9 @@ class CashfreeSplit:
                account_id, refund_ref, reason):
         r = self._call("POST", f"/orders/{reference}/refunds", {
             "refund_amount": paise_to_rupees(amount_paise), "refund_id": refund_ref, "refund_note": reason[:100],
-            # Recover the split from the vendor so NivasGo never funds a refund.
-            "refund_splits": [{"vendor_id": account_id, "amount": paise_to_rupees(transfer_paise)}],
+            # refund_splits is unused since PR 6: what the owner owes is settled by the worker (app/payments.py).
+            **({"refund_splits": [{"vendor_id": account_id, "amount": paise_to_rupees(transfer_paise)}]}
+               if transfer_paise > 0 else {}),
         })
         done = str(r.get("refund_status", "")).upper() == "SUCCESS"
         return RefundResult(str(r.get("cf_refund_id") or refund_ref), "processed" if done else "processing")
@@ -427,6 +558,28 @@ class CashfreeSplit:
         return [GatewayRefund(str(r.get("cf_refund_id") or r.get("refund_id")), rupees_to_paise(r["refund_amount"]),
                               status.get(str(r.get("refund_status", "")).upper(), "processing"))
                 for r in items]
+
+    def payment_fee(self, *, reference, provider_payment_id):
+        rows = self._call("GET", f"/orders/{reference}/settlements") or {}
+        rows = rows if isinstance(rows, list) else [rows]
+        for st in rows:
+            if st.get("service_charge") is not None:
+                return rupees_to_paise(st["service_charge"]) + rupees_to_paise(st.get("service_tax") or 0)
+        return None  # not settled yet: the transfer waits
+
+    def transfer(self, *, reference, provider_payment_id, account_id, amount_paise, transfer_ref):
+        self._call("POST", f"/easy-split/orders/{reference}/split", {
+            "split": [{"vendor_id": account_id, "amount": paise_to_rupees(amount_paise)}]})
+        return transfer_ref  # one split per order: the order is the key
+
+    def find_transfer(self, *, reference, provider_payment_id, transfer_ref):
+        return None
+
+    def reverse_transfer(self, *, provider_transfer_id, amount_paise, reversal_ref):
+        raise PaymentProviderError("not_supported")  # owed amounts come from the next splits instead
+
+    def find_reversal(self, *, provider_transfer_id, reversal_ref):
+        raise PaymentProviderError("not_supported")
 
 
 # --- selection -----------------------------------------------------------------------------------

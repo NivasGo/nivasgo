@@ -5,6 +5,7 @@ import { RefundForm } from "@/components/owner/upi/RefundForm";
 import { UpiPaymentActions } from "@/components/owner/upi/UpiPaymentActions";
 import { upiSaysPaid, whenText } from "@/components/owner/upi/format";
 import { Card } from "@/components/owner/ui";
+import { keepRefs } from "@/components/RefText";
 
 /** Why a received booking amount holds no booking, and what the owner can do about it. */
 function lateKey(p: LatePayment): MessageKey {
@@ -27,8 +28,8 @@ function Line({
     <li className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3">
       <span className="min-w-0 flex-1 basis-48">
         <b className="block">{title}</b>
-        <span className="block text-small tabular-nums text-ink-muted">{detail}</span>
-        {note && <span className="block text-small text-ink-muted">{note}</span>}
+        <span className="block text-small tabular-nums text-ink-muted">{keepRefs(detail)}</span>
+        {note && <span className="block text-small text-ink-muted">{keepRefs(note)}</span>}
       </span>
       <span className="flex flex-wrap items-center gap-2">{children}</span>
     </li>

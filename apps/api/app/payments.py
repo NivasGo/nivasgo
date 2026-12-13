@@ -7,7 +7,11 @@ Rules:
   exactly one ledger row (unique per order). Booking amounts enter the ledger at move-in, as a
   payment against rent (they are "adjusted against your first month's rent").
 - A payment that arrives for a booking that is no longer held is refunded in full automatically.
-- Refunds reverse the gateway transfer, so the operator's account funds them, never NivasGo.
+- The owner pays the gateway fee, never the tenant (ADR 0034 §3, PR 6): after capture the owner's account gets the
+  amount minus the fee the gateway actually charged (and minus any fee still to recover); the fee shows in the
+  owner's money book. A refund first takes the money back from the owner's transfer; what can't be taken back (the
+  fee the gateway keeps) is recovered from the owner's next transfer. NivasGo never funds a refund or a chargeback.
+  A payment refunded before its transfer was sent (a late booking amount) is never transferred.
 """
 import hashlib
 import logging
@@ -17,6 +21,7 @@ from typing import Literal
 from uuid import UUID
 
 import psycopg
+from psycopg.types.json import Json
 
 from app import requests as rq
 from app.config import settings
@@ -80,6 +85,10 @@ def create_order(conn: psycopg.Connection, *, purpose: Purpose, property_id: UUI
     acct = payment_account(conn, prop["operator_id"], adapter.name) if adapter.name != "none" else None
     if acct is None:
         raise ApiError(409, "online_payments_unavailable")
+    from app import pay_options as po  # here: pay_options imports this module
+    rule = po.gateway_rule(conn, prop["operator_id"], property_id, purpose)
+    if rule is not None and not rule["online_allowed"]:
+        raise ApiError(409, "online_payments_unavailable")  # an admin rule stops online payment here (ADR 0034 §2)
     fee = platform_fee(conn, purpose, amount_paise)
     reference = new_reference()
     order = conn.execute(
@@ -147,6 +156,8 @@ def apply_update(conn: psycopg.Connection, provider_name: str, u: gw.PaymentUpda
         outcome = "applied" if cur.rowcount else "ignored"
     elif u.status in ("refund_processed", "refund_failed"):
         outcome = _apply_refund_update(conn, order, u)
+    elif u.status == "dispute":
+        outcome = _apply_dispute(conn, order, u)
     else:
         outcome = "ignored"
     conn.execute(
@@ -168,10 +179,247 @@ def _apply_paid(conn, order: dict, u: gw.PaymentUpdate) -> str:
                failure_code = NULL WHERE id = %s RETURNING *""",
         (u.provider_payment_id, u.method or "other", order["id"])).fetchone()
     if confirm_payment(conn, order) == "late":
-        # Expired, cancelled, or already paid by another order: the money goes straight back.
+        # Expired, cancelled, or already paid by another order: the money goes straight back. It was never the
+        # owner's, so no transfer is made (NivasGo bears the gateway's fee on it).
         start_refund(conn, order, "The bed was no longer held for you when this payment arrived.", None)
         return "refund_started"
+    # The owner's money: the worker sends it (settle), never this webhook's transaction.
+    conn.execute(
+        """INSERT INTO gateway_transfers (payment_order_id, operator_id, fee_paise, platform_fee_paise)
+           VALUES (%s, %s, %s, %s) ON CONFLICT (payment_order_id) DO NOTHING""",
+        (order["id"], order["operator_id"], u.fee_paise, order["platform_fee_paise"]))
     return "applied"
+
+
+# --- settling with the owner (ADR 0034 §3, addendum D1-D5) -----------------------------------------------------
+# Runs in the worker (`settle`), each step in its own short transactions, never inside a webhook or a request: what
+# is about to be sent is committed before the gateway is called, under a reference that never changes, and a retry
+# first looks for an earlier attempt. An advisory lock keeps two runs off the same transfer or owed amount.
+
+def _hex24(value: UUID) -> str:
+    return str(value).replace("-", "")[:24]
+
+
+def _try_lock(conn, key: str) -> bool:
+    return conn.execute("SELECT pg_try_advisory_lock(hashtextextended(%s, 0)) AS ok", (key,)).fetchone()["ok"]
+
+
+def _unlock(conn, key: str) -> None:
+    conn.rollback()  # everything meant to stay is committed already; an aborted transaction is cleared first
+    conn.execute("SELECT pg_advisory_unlock(hashtextextended(%s, 0))", (key,))
+    conn.commit()
+
+
+def owe(conn, order: dict, amount_paise: int, *, refund_id: UUID | None = None,
+        dispute_id: UUID | None = None) -> None:
+    """The owner owes a processed refund or a lost chargeback of a payment that is theirs (it has a transfer), once
+    per cause. The worker takes it back from that transfer or deducts it from their next ones."""
+    conn.execute(
+        """INSERT INTO gateway_owed (operator_id, payment_order_id, refund_id, dispute_id, amount_paise)
+           SELECT t.operator_id, t.payment_order_id, %s, %s, %s FROM gateway_transfers t
+           WHERE t.payment_order_id = %s ON CONFLICT DO NOTHING""",
+        (refund_id, dispute_id, amount_paise, order["id"]))
+
+
+_OPEN_OWED = """
+    SELECT o.id, o.amount_paise - coalesce((SELECT sum(s.amount_paise) FROM gateway_owed_settlements s
+                                            WHERE s.owed_id = o.id), 0) AS open_paise
+    FROM gateway_owed o"""
+
+
+def _deduct_owed(conn, transfer: dict, base: int) -> int:
+    """Takes what this owner owes from a transfer being planned (oldest first, in part if need be). An owed amount
+    with a take-back still in progress is left to it."""
+    rows = conn.execute(
+        _OPEN_OWED + """ WHERE o.operator_id = %s AND NOT EXISTS (SELECT 1 FROM gateway_takeback_attempts a
+                                                                 WHERE a.owed_id = o.id AND a.resolved_at IS NULL)
+           ORDER BY o.created_at, o.id""", (transfer["operator_id"],)).fetchall()
+    deducted = 0
+    for r in rows:
+        take = min(r["open_paise"], base - deducted)
+        if take <= 0:
+            continue
+        conn.execute("""INSERT INTO gateway_owed_settlements (owed_id, transfer_id, kind, amount_paise)
+                        VALUES (%s, %s, 'deducted', %s)""", (r["id"], transfer["id"], take))
+        deducted += take
+    return deducted
+
+
+def send_transfer(conn: psycopg.Connection, transfer_id: UUID) -> str:
+    """Plans (once) and sends a due transfer: the payment minus the gateway's fee (asked for if the event didn't carry
+    it; it waits until known), minus the platform fee, minus what the owner owes. Returns its status. Commits."""
+    key = f"transfer:{transfer_id}"
+    if not _try_lock(conn, key):
+        conn.commit()
+        return "due"
+    try:
+        t = conn.execute("SELECT * FROM gateway_transfers WHERE id = %s FOR UPDATE", (transfer_id,)).fetchone()
+        if t["status"] != "due":
+            conn.commit()
+            return t["status"]
+        order = conn.execute("SELECT * FROM payment_orders WHERE id = %s", (t["payment_order_id"],)).fetchone()
+        adapter = gw.provider(order["provider"])
+        ref = f"tr_{_hex24(t['id'])}"
+        try:
+            if t["amount_paise"] is None:
+                fee = t["fee_paise"]
+                if fee is None:
+                    fee = gw.call(adapter, "payment_fee", lambda: adapter.payment_fee(
+                        reference=order["reference"], provider_payment_id=order["provider_payment_id"]))
+                    if fee is None:
+                        conn.commit()
+                        return "due"  # not reported yet (Cashfree: after settlement)
+                base = max(0, order["amount_paise"] - fee - t["platform_fee_paise"])
+                deducted = _deduct_owed(conn, t, base)
+                t = conn.execute(
+                    """UPDATE gateway_transfers SET fee_paise = %s, deducted_paise = %s, amount_paise = %s
+                       WHERE id = %s RETURNING *""", (fee, deducted, base - deducted, t["id"])).fetchone()
+            t = conn.execute("UPDATE gateway_transfers SET attempts = attempts + 1 WHERE id = %s RETURNING *",
+                             (t["id"],)).fetchone()
+            conn.commit()  # the plan and the attempt are kept before the gateway is called
+            provider_id = f"none_{ref}" if t["amount_paise"] == 0 else None
+            if provider_id is None and t["attempts"] > 1:  # an earlier attempt may have reached the gateway
+                provider_id = gw.call(adapter, "find_transfer", lambda: adapter.find_transfer(
+                    reference=order["reference"], provider_payment_id=order["provider_payment_id"], transfer_ref=ref))
+            if provider_id is None:
+                acct = conn.execute("SELECT provider_account_id FROM payment_accounts WHERE id = %s",
+                                    (order["payment_account_id"],)).fetchone()
+                provider_id = gw.call(adapter, "transfer", lambda: adapter.transfer(
+                    reference=order["reference"], provider_payment_id=order["provider_payment_id"],
+                    account_id=acct["provider_account_id"], amount_paise=t["amount_paise"], transfer_ref=ref))
+        except gw.PaymentProviderError as e:
+            conn.rollback()
+            log.warning("transfer %s not sent: %s", transfer_id, e.code)
+            conn.execute("UPDATE gateway_transfers SET failure_code = %s WHERE id = %s", (e.code, transfer_id))
+            conn.commit()
+            return "due"
+        conn.execute("""UPDATE gateway_transfers SET status = 'sent', sent_at = now(), provider_transfer_id = %s,
+                            failure_code = NULL WHERE id = %s""", (provider_id, transfer_id))
+        conn.commit()
+        return "sent"
+    finally:
+        _unlock(conn, key)
+
+
+TAKEBACK_TRIES = 3
+
+
+def take_back(conn: psycopg.Connection, owed_id: UUID) -> str:
+    """Takes an owed amount back from the owner's sent transfer for that same payment, at most what was transferred
+    less earlier take-backs. One reversal per owed amount, under a fixed reference; after a lost outcome it is looked
+    up first. If the gateway can't (Cashfree, or repeated failures), the rest is deducted from the next transfers.
+    Returns 'taken_back', 'not_possible', 'pending' or 'skipped'. Commits."""
+    key = f"owed:{owed_id}"
+    if not _try_lock(conn, key):
+        conn.commit()
+        return "skipped"
+    try:
+        row = conn.execute(
+            _OPEN_OWED + """, gateway_transfers t
+               WHERE o.id = %s AND t.payment_order_id = o.payment_order_id AND t.status = 'sent'""",
+            (owed_id,)).fetchone()
+        t = conn.execute("""SELECT t.*, t.amount_paise - coalesce((SELECT sum(s.amount_paise)
+                                FROM gateway_owed_settlements s WHERE s.transfer_id = t.id AND s.kind = 'taken_back'),
+                                0) AS reversible
+                            FROM gateway_transfers t JOIN gateway_owed o ON o.payment_order_id = t.payment_order_id
+                            WHERE o.id = %s AND t.status = 'sent'""", (owed_id,)).fetchone()
+        attempt = conn.execute("SELECT * FROM gateway_takeback_attempts WHERE owed_id = %s FOR UPDATE",
+                               (owed_id,)).fetchone()
+        if row is None or t is None or (attempt and attempt["resolved_at"]):
+            conn.commit()
+            return "skipped"
+        if attempt is None:
+            amount = min(row["open_paise"], t["reversible"])
+            if amount <= 0:  # nothing left to take back from this transfer: the next transfers carry it
+                conn.execute(
+                    """INSERT INTO gateway_takeback_attempts (owed_id, transfer_id, reversal_ref, amount_paise,
+                           attempts, outcome, resolved_at) VALUES (%s, %s, %s, %s, 0, 'not_possible', now())""",
+                    (owed_id, t["id"], f"rv_{_hex24(owed_id)}", row["open_paise"]))
+                conn.commit()
+                return "not_possible"
+            attempt = conn.execute(
+                """INSERT INTO gateway_takeback_attempts (owed_id, transfer_id, reversal_ref, amount_paise)
+                   VALUES (%s, %s, %s, %s) RETURNING *""",
+                (owed_id, t["id"], f"rv_{_hex24(owed_id)}", amount)).fetchone()
+        else:
+            attempt = conn.execute("""UPDATE gateway_takeback_attempts SET attempts = attempts + 1,
+                                          attempted_at = now() WHERE owed_id = %s RETURNING *""",
+                                   (owed_id,)).fetchone()
+        conn.commit()  # the attempt is kept before the gateway is called
+        order = conn.execute("SELECT provider FROM payment_orders WHERE id = %s", (t["payment_order_id"],)).fetchone()
+        adapter = gw.provider(order["provider"])
+        try:
+            provider_id = None
+            if attempt["attempts"] > 1:
+                provider_id = gw.call(adapter, "find_reversal", lambda: adapter.find_reversal(
+                    provider_transfer_id=t["provider_transfer_id"], reversal_ref=attempt["reversal_ref"]))
+            if provider_id is None and attempt["attempts"] > TAKEBACK_TRIES:
+                # Tried enough, and the last try's outcome was looked up just now and isn't there: give up, so the
+                # next transfers carry it. Never given up without that look-up (a lost success would charge twice).
+                conn.execute("""UPDATE gateway_takeback_attempts SET outcome = 'not_possible', resolved_at = now()
+                                WHERE owed_id = %s""", (owed_id,))
+                conn.commit()
+                return "not_possible"
+            if provider_id is None:
+                provider_id = gw.call(adapter, "reverse_transfer", lambda: adapter.reverse_transfer(
+                    provider_transfer_id=t["provider_transfer_id"], amount_paise=attempt["amount_paise"],
+                    reversal_ref=attempt["reversal_ref"]))
+        except gw.PaymentProviderError as e:
+            conn.rollback()
+            if e.code in ("not_supported", "not_configured"):  # this gateway can't: nothing was taken back
+                conn.execute("""UPDATE gateway_takeback_attempts SET outcome = 'not_possible', resolved_at = now()
+                                WHERE owed_id = %s""", (owed_id,))
+                conn.commit()
+                return "not_possible"  # deducted from the owner's next transfers instead
+            conn.commit()
+            return "pending"
+        conn.execute("""INSERT INTO gateway_owed_settlements (owed_id, transfer_id, kind, amount_paise,
+                            provider_reversal_id) VALUES (%s, %s, 'taken_back', %s, %s)""",
+                     (owed_id, t["id"], attempt["amount_paise"], provider_id))
+        conn.execute("""UPDATE gateway_takeback_attempts SET outcome = 'taken_back', resolved_at = now()
+                        WHERE owed_id = %s""", (owed_id,))
+        conn.commit()
+        return "taken_back"
+    finally:
+        _unlock(conn, key)
+
+
+def settle(conn: psycopg.Connection) -> dict:
+    """The worker's job (every minute): due transfers are sent, then owed amounts are taken back where they can be.
+    One run at a time (a job-wide lock); safe to repeat. A database error on one item is logged and skipped, so it
+    never stops the rest."""
+    conn.commit()
+    counts = {"transfers_sent": 0, "taken_back": 0}
+    if not _try_lock(conn, "gateway_settle"):
+        conn.commit()
+        return counts
+    try:
+        for t in conn.execute("SELECT id FROM gateway_transfers WHERE status = 'due' ORDER BY created_at LIMIT 100"
+                              ).fetchall():
+            counts["transfers_sent"] += _safely(conn, send_transfer, t["id"]) == "sent"
+        for o in conn.execute(
+                """SELECT o.id FROM gateway_owed o
+                   JOIN gateway_transfers t ON t.payment_order_id = o.payment_order_id AND t.status = 'sent'
+                   WHERE o.amount_paise > coalesce((SELECT sum(s.amount_paise) FROM gateway_owed_settlements s
+                                                    WHERE s.owed_id = o.id), 0)
+                     AND NOT EXISTS (SELECT 1 FROM gateway_takeback_attempts a
+                                     WHERE a.owed_id = o.id AND a.resolved_at IS NOT NULL)
+                   ORDER BY o.created_at LIMIT 100""").fetchall():
+            counts["taken_back"] += _safely(conn, take_back, o["id"]) == "taken_back"
+    finally:
+        _unlock(conn, "gateway_settle")
+    return counts
+
+
+def _safely(conn, step, item_id: UUID) -> str:
+    try:
+        return step(conn, item_id)
+    except psycopg.OperationalError:
+        raise  # the database is gone: the worker reconnects
+    except psycopg.Error:
+        log.exception("gateway settle: %s %s failed", step.__name__, item_id)
+        conn.rollback()
+        return "failed"
 
 
 def confirming_order(conn, booking: dict, *, lock: bool = False) -> dict | None:
@@ -234,20 +482,28 @@ def _send_receipt(conn, order: dict) -> None:
 
 # --- refunds -------------------------------------------------------------------------------------
 
-def start_refund(conn: psycopg.Connection, order: dict, reason: str, actor_id: UUID | None) -> dict:
-    """Full refund of a paid order. The gateway call is made now; if it fails, the refund stays
-    'requested' and the reconciliation job retries it."""
-    if order["status"] != "paid":
+def start_refund(conn: psycopg.Connection, order: dict, reason: str, actor_id: UUID | None,
+                 amount_paise: int | None = None) -> dict:
+    """Refund of a paid order: in full, or part of a deposit (the database refuses any other part). It is paid from
+    NivasGo's gateway balance; once processed, the owner owes it (settled by the worker). The gateway call is made
+    now; if it fails, the refund stays 'requested' and the reconciliation job retries it. Never after a lost
+    chargeback: the bank has already given that money back."""
+    if order["status"] != "paid" or conn.execute(
+            "SELECT 1 FROM payment_disputes WHERE payment_order_id = %s AND status = 'lost'",
+            (order["id"],)).fetchone():
         raise ApiError(409, "payment_not_refundable")
     if order["payment_method"] != "gateway":
         raise ApiError(409, "upi_refund_by_owner")  # the owner paid back from their own UPI app; never the gateway
+    amount = amount_paise or order["amount_paise"]
+    if not 0 < amount <= order["amount_paise"] or (amount < order["amount_paise"] and order["purpose"] != "deposit"):
+        raise ApiError(422, "refund_amount_invalid")
     refund = conn.execute(
         """INSERT INTO refunds (payment_order_id, amount_paise, reason, created_by)
            VALUES (%s, %s, %s, %s) ON CONFLICT DO NOTHING RETURNING *""",
-        (order["id"], order["amount_paise"], reason, actor_id)).fetchone()
+        (order["id"], amount, reason, actor_id)).fetchone()
     if refund is None:
         raise ApiError(409, "refund_exists")
-    _send_refund_notice(conn, order, reason)
+    _send_refund_notice(conn, order, reason, amount)
     return _call_refund(conn, order, refund)
 
 
@@ -276,7 +532,7 @@ def _call_refund(conn, order: dict, refund: dict) -> dict:
         result = gw.call(adapter, "refund", lambda: adapter.refund(
             reference=order["reference"], provider_order_id=order["provider_order_id"],
             provider_payment_id=order["provider_payment_id"], amount_paise=refund["amount_paise"],
-            transfer_paise=refund["amount_paise"] - order["platform_fee_paise"],
+            transfer_paise=0,
             account_id=acct["provider_account_id"], refund_ref=refund_ref, reason=refund["reason"]))
     except gw.PaymentProviderError as e:
         # The attempt stays open: after a timeout the gateway may still have refunded.
@@ -288,9 +544,17 @@ def _call_refund(conn, order: dict, refund: dict) -> dict:
         """UPDATE refunds SET provider_refund_id = %s, status = %s, failure_code = NULL, updated_at = now()
            WHERE id = %s RETURNING *""", (result.provider_refund_id, result.status, refund["id"])).fetchone()
     if result.status == "processed":
+        _refund_processed(conn, order, refund)
+    return refund
+
+
+def _refund_processed(conn, order: dict, refund: dict) -> None:
+    """A refund the gateway has processed: a full one makes the order refunded (a part of a deposit leaves it paid),
+    and the owner owes it if the payment was theirs (only now: a refund that fails is never charged to them)."""
+    if refund["amount_paise"] >= order["amount_paise"]:
         conn.execute("UPDATE payment_orders SET status = 'refunded' WHERE id = %s AND status = 'paid'",
                      (order["id"],))
-    return refund
+    owe(conn, order, refund["amount_paise"], refund_id=refund["id"])
 
 
 def _apply_refund_update(conn, order: dict, u: gw.PaymentUpdate) -> str:
@@ -308,8 +572,7 @@ def _apply_refund_update(conn, order: dict, u: gw.PaymentUpdate) -> str:
     if u.status == "refund_processed":
         conn.execute("""UPDATE refunds SET status = 'processed', provider_refund_id = coalesce(provider_refund_id, %s),
                         updated_at = now() WHERE id = %s""", (u.provider_refund_id, refund["id"]))
-        conn.execute("UPDATE payment_orders SET status = 'refunded' WHERE id = %s AND status = 'paid'",
-                     (order["id"],))
+        _refund_processed(conn, order, refund)
     else:
         conn.execute("UPDATE refunds SET status = 'failed', failure_code = 'gateway_failed', updated_at = now() "
                      "WHERE id = %s", (refund["id"],))
@@ -341,35 +604,94 @@ def record_gateway_refund(conn, order: dict, gr: gw.GatewayRefund) -> bool:
         """SELECT id FROM refunds WHERE payment_order_id = %s AND status IN ('requested', 'processing')
              AND provider_refund_id IS NULL FOR UPDATE""", (order["id"],)).fetchone()
     if waiting:
-        conn.execute("""UPDATE refunds SET provider_refund_id = %s, status = %s, failure_code = NULL,
-                            updated_at = now() WHERE id = %s""", (gr.provider_refund_id, gr.status, waiting["id"]))
+        refund = conn.execute("""UPDATE refunds SET provider_refund_id = %s, status = %s, failure_code = NULL,
+                                     updated_at = now() WHERE id = %s RETURNING *""",
+                              (gr.provider_refund_id, gr.status, waiting["id"])).fetchone()
     elif gr.status == "failed":
         return False
     else:
-        added = conn.execute(
+        refund = conn.execute(
             """INSERT INTO refunds (payment_order_id, amount_paise, reason, status, provider_refund_id)
-               VALUES (%s, %s, %s, %s, %s) ON CONFLICT DO NOTHING RETURNING id""",
+               VALUES (%s, %s, %s, %s, %s) ON CONFLICT DO NOTHING RETURNING *""",
             (order["id"], gr.amount_paise, GATEWAY_REFUND_REASON, gr.status, gr.provider_refund_id)).fetchone()
-        if added is None:
+        if refund is None:
             return False  # another refund of ours already covers this order
-        reverse_ledger_payment(conn, order, GATEWAY_REFUND_REASON, None)
-        _send_refund_notice(conn, order, GATEWAY_REFUND_REASON)
+        if gr.amount_paise >= order["amount_paise"]:  # a part of a deposit is recorded by the move-out, not here
+            reverse_ledger_payment(conn, order, GATEWAY_REFUND_REASON, None)
+        _send_refund_notice(conn, order, GATEWAY_REFUND_REASON, gr.amount_paise)
         conn.execute("""INSERT INTO audit_log (actor_id, action, entity, entity_id, detail)
                         VALUES (NULL, 'payment.refund_recorded', 'payment_order', %s, '{}')""", (str(order["id"]),))
-        log.warning("refund %s found at the gateway for order %s and recorded", added["id"], order["id"])
+        log.warning("refund %s found at the gateway for order %s and recorded", refund["id"], order["id"])
     if gr.status == "processed":
-        conn.execute("UPDATE payment_orders SET status = 'refunded' WHERE id = %s AND status = 'paid'",
-                     (order["id"],))
+        _refund_processed(conn, order, refund)
     return True
 
 
-def _send_refund_notice(conn, order: dict, reason: str) -> None:
-    if order["payer_user_id"] is None:
-        return
+def _send_refund_notice(conn, order: dict, reason: str, amount_paise: int | None = None) -> None:
+    """To the payer's account; a pay link has none, so then to the resident's phone (like the receipt)."""
     p = conn.execute("SELECT name FROM properties WHERE id = %s", (order["property_id"],)).fetchone()
-    rq._send(conn, order["payer_user_id"], "payment.refund",
-             {"amount": rupees(order["amount_paise"]), "property": p["name"], "reason": reason},
-             dedupe=f"refund:{order['id']}")
+    variables = {"amount": rupees(amount_paise or order["amount_paise"]), "property": p["name"], "reason": reason}
+    if order["payer_user_id"] is not None:
+        rq._send(conn, order["payer_user_id"], "payment.refund", variables, dedupe=f"refund:{order['id']}")
+        return
+    res = conn.execute("""SELECT res.phone, res.language FROM stays s JOIN residents res ON res.id = s.resident_id
+                          WHERE s.id = %s""", (order["stay_id"],)).fetchone() if order["stay_id"] else None
+    if res:
+        notify(conn, event_key="payment.refund", channels=["sms_dlt", "whatsapp"], language=res["language"],
+               variables=variables, to_phone=res["phone"], dedupe_key=f"refund:{order['id']}")
+
+
+# --- gateway chargebacks (ADR 0034 §6) --------------------------------------------------------------------------
+
+CHARGEBACK_REASON = "Chargeback lost at the payment gateway"
+
+
+def _apply_dispute(conn, order: dict, u: gw.PaymentUpdate) -> str:
+    """A chargeback: stored and moved forward only (open -> won | lost | closed). Opened: the owners are told (they
+    answer through NivasGo support with their proof). Lost: the owner owes the amount (taken back from the transfer or
+    their next ones by the worker), a rent or deposit payment is reversed in the ledger, and the owners are told.
+    Audit-logged."""
+    if not u.provider_dispute_id or u.dispute_status is None:
+        return "ignored"
+    d = conn.execute("SELECT * FROM payment_disputes WHERE provider_dispute_id = %s FOR UPDATE",
+                     (u.provider_dispute_id,)).fetchone()
+    if d is None:
+        d = conn.execute(
+            """INSERT INTO payment_disputes (payment_order_id, provider_dispute_id, amount_paise, reason_code, status,
+                   respond_by) VALUES (%s, %s, %s, %s, 'open', to_timestamp(%s)) RETURNING *""",
+            (order["id"], u.provider_dispute_id, u.amount_paise or order["amount_paise"], u.dispute_reason,
+             u.respond_by)).fetchone()
+        prop = conn.execute("SELECT name FROM properties WHERE id = %s", (order["property_id"],)).fetchone()
+        rq.tell_owners(conn, order["property_id"], "payment.chargeback",
+                       {"property": prop["name"], "amount": rupees(d["amount_paise"]), "ref": order["ref"]},
+                       dedupe=f"chargeback:{d['id']}")
+        _audit(conn, "payment.chargeback_opened", order, {"amount_paise": d["amount_paise"]})
+    if u.dispute_status == "open" or d["status"] != "open":
+        return "applied" if u.dispute_status == "open" else "ignored"
+    conn.execute("UPDATE payment_disputes SET status = %s, updated_at = now() WHERE id = %s",
+                 (u.dispute_status, d["id"]))
+    _audit(conn, f"payment.chargeback_{u.dispute_status}", order, {"amount_paise": d["amount_paise"]})
+    if u.dispute_status == "lost":
+        # What was already refunded to the tenant isn't charged again: NivasGo contests that part with the refund.
+        refunded = conn.execute("""SELECT coalesce(sum(amount_paise), 0)::bigint AS n FROM refunds
+                                   WHERE payment_order_id = %s AND status = 'processed'""",
+                                (order["id"],)).fetchone()["n"]
+        if d["amount_paise"] > refunded:
+            owe(conn, order, d["amount_paise"] - refunded, dispute_id=d["id"])
+        if refunded == 0 and (order["purpose"] != "booking_amount" or conn.execute(
+                "SELECT 1 FROM ledger_entries WHERE payment_order_id = %s", (order["id"],)).fetchone()):
+            reverse_ledger_payment(conn, order, CHARGEBACK_REASON, None)
+        prop = conn.execute("SELECT name FROM properties WHERE id = %s", (order["property_id"],)).fetchone()
+        rq.tell_owners(conn, order["property_id"], "payment.chargeback_lost",
+                       {"property": prop["name"], "amount": rupees(d["amount_paise"]), "ref": order["ref"]},
+                       dedupe=f"chargeback-lost:{d['id']}")
+    return "applied"
+
+
+def _audit(conn, action: str, order: dict, detail: dict) -> None:
+    conn.execute("""INSERT INTO audit_log (actor_id, action, entity, entity_id, detail)
+                    VALUES (NULL, %s, 'payment_order', %s, %s::jsonb)""",
+                 (action, str(order["id"]), Json({"ref": order["ref"], **detail})))
 
 
 def on_booking_closed(conn: psycopg.Connection, booking_id: UUID, by: Literal["owner", "tenant", "system"],

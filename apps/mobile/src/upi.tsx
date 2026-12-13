@@ -23,6 +23,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Icon, type IconName } from "@/Icon";
 import { useLocale } from "@/locale";
+import { keepRefs } from "@/refs";
 import { Field, Note } from "@/screen";
 import { useSession } from "@/session";
 import { color, tokens } from "@/theme";
@@ -327,7 +328,7 @@ export function UpiStateCard({
       )}
       <Txt size="small" tone="muted">
         {tr("ref.payment", { ref: order.ref })} · {amount}
-        {order.booking_ref ? ` · ${order.booking_ref}` : ""}
+        {order.booking_ref ? ` · ${keepRefs(order.booking_ref)}` : ""}
       </Txt>
       {error && <Note tone="danger">{error}</Note>}
       <View style={s.row}>

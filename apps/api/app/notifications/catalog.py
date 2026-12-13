@@ -311,6 +311,11 @@ UPI_REFUND_ESCALATED_EN = "NivasGo: {property} has not yet recorded sending back
 UPI_REFUND_ESCALATED_TE = "NivasGo: మీ {amount} ({ref}) తిరిగి పంపినట్లు {property} ఇంకా నమోదు చేయలేదు. NivasGo సపోర్ట్ దీనిని చూస్తోంది, మిమ్మల్ని సంప్రదిస్తుంది."
 UPI_REFUND_ESCALATED_OWNER_EN = "NivasGo: The refund of {amount} to {name} ({ref}, {property}) is {days} days overdue, so NivasGo support is following it up. Until support clears it, booking amounts go through Pay online only. Record the refund: {link}"
 UPI_REFUND_ESCALATED_OWNER_TE = "NivasGo: {name}కి {amount} వాపసు ({ref}, {property}) {days} రోజులుగా బాకీ ఉంది, కాబట్టి NivasGo సపోర్ట్ దీనిని చూస్తోంది. సపోర్ట్ క్లియర్ చేసే వరకు బుకింగ్ మొత్తాలు ఆన్‌లైన్‌లో మాత్రమే చెల్లించాలి. వాపసు నమోదు చేయండి: {link}"
+# Gateway chargebacks (ADR 0034 §6; PR 6): to the operator's owners and wardens.
+PAYMENT_CHARGEBACK_EN = "NivasGo: The payer of {amount} ({ref}, {property}) has disputed it with their bank. NivasGo support will contact you for proof that it was paid for a bed or rent. Reply quickly: an unanswered dispute is lost."
+PAYMENT_CHARGEBACK_TE = "NivasGo: {amount} ({ref}, {property}) చెల్లించిన వ్యక్తి తమ బ్యాంకులో దానిపై వివాదం లేవనెత్తారు. ఇది బెడ్ లేదా అద్దె కోసం చెల్లించినదని రుజువు కోసం NivasGo సపోర్ట్ మిమ్మల్ని సంప్రదిస్తుంది. త్వరగా స్పందించండి: స్పందించని వివాదం ఓడిపోతుంది."
+PAYMENT_CHARGEBACK_LOST_EN = "NivasGo: The bank decided the dispute on {amount} ({ref}, {property}) for the payer. The amount is taken back from your online payments; the payment no longer counts as paid."
+PAYMENT_CHARGEBACK_LOST_TE = "NivasGo: {amount} ({ref}, {property})పై వివాదాన్ని బ్యాంకు చెల్లించిన వ్యక్తికి అనుకూలంగా నిర్ణయించింది. ఆ మొత్తం మీ ఆన్‌లైన్ చెల్లింపుల నుండి తిరిగి తీసుకోబడుతుంది; ఆ చెల్లింపు ఇక చెల్లించినట్లు లెక్కలోకి రాదు."
 
 # Messages that start a clock for the person who gets them: the owner has until the request expires to
 # reply, and the tenant has until the hold ends to pay the booking amount. Quiet hours (default 9 PM-8 AM)
@@ -398,6 +403,11 @@ REQUEST_EVENTS = {
                                    UPI_REFUND_ESCALATED_OWNER_EN, UPI_REFUND_ESCALATED_OWNER_TE,
                                    "Refund overdue: NivasGo support is following it up",
                                    "వాపసు ఆలస్యం: NivasGo సపోర్ట్ చూస్తోంది"),
+    "payment.chargeback": ("owner_ops", ("property", "amount", "ref"), PAYMENT_CHARGEBACK_EN, PAYMENT_CHARGEBACK_TE,
+                           "Payment disputed", "చెల్లింపుపై వివాదం"),
+    "payment.chargeback_lost": ("owner_ops", ("property", "amount", "ref"), PAYMENT_CHARGEBACK_LOST_EN,
+                                PAYMENT_CHARGEBACK_LOST_TE, "Dispute decided for the payer",
+                                "వివాదం చెల్లించిన వ్యక్తికి అనుకూలంగా నిర్ణయం"),
 }
 
 
@@ -469,6 +479,10 @@ PUSH_UPI_REFUND_ESCALATED_EN = "NivasGo support is following up your refund. Ope
 PUSH_UPI_REFUND_ESCALATED_TE = "మీ వాపసును NivasGo సపోర్ట్ చూస్తోంది. వివరాల కోసం NivasGo తెరవండి."
 PUSH_UPI_REFUND_ESCALATED_OWNER_EN = "A refund is overdue. Open NivasGo to record it."
 PUSH_UPI_REFUND_ESCALATED_OWNER_TE = "ఒక వాపసు ఆలస్యమైంది. నమోదు చేయడానికి NivasGo తెరవండి."
+PUSH_PAYMENT_CHARGEBACK_EN = "A payment was disputed with a bank. Open NivasGo for the details."
+PUSH_PAYMENT_CHARGEBACK_TE = "ఒక చెల్లింపుపై బ్యాంకులో వివాదం వచ్చింది. వివరాల కోసం NivasGo తెరవండి."
+PUSH_PAYMENT_CHARGEBACK_LOST_EN = "A payment dispute was decided. Open NivasGo for the details."
+PUSH_PAYMENT_CHARGEBACK_LOST_TE = "ఒక చెల్లింపు వివాదంపై నిర్ణయం వచ్చింది. వివరాల కోసం NivasGo తెరవండి."
 PUSH_UPI_NOT_RECEIVED_EN = "A UPI payment of yours was not received. Open NivasGo to see the reason."
 PUSH_UPI_NOT_RECEIVED_TE = "మీ ఒక UPI చెల్లింపు అందలేదు. కారణం చూడటానికి NivasGo తెరవండి."
 PUSH_UPI_PROBLEM_RESOLVED_EN = "NivasGo support answered the problem you reported with a UPI payment. We sent you the answer by message."
@@ -509,6 +523,8 @@ PUSH_TEXT = {
     "upi.refund_due": (PUSH_UPI_REFUND_DUE_EN, PUSH_UPI_REFUND_DUE_TE),
     "upi.refund_escalated": (PUSH_UPI_REFUND_ESCALATED_EN, PUSH_UPI_REFUND_ESCALATED_TE),
     "upi.refund_escalated_owner": (PUSH_UPI_REFUND_ESCALATED_OWNER_EN, PUSH_UPI_REFUND_ESCALATED_OWNER_TE),
+    "payment.chargeback": (PUSH_PAYMENT_CHARGEBACK_EN, PUSH_PAYMENT_CHARGEBACK_TE),
+    "payment.chargeback_lost": (PUSH_PAYMENT_CHARGEBACK_LOST_EN, PUSH_PAYMENT_CHARGEBACK_LOST_TE),
 }
 
 

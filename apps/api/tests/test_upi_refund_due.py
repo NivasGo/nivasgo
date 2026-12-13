@@ -8,7 +8,9 @@ import psycopg
 import pytest
 from psycopg.rows import dict_row
 
+from app import clock
 from app import upi_payments as upi
+from app.config import settings
 from tests.conftest import TEST_DSN
 from tests.test_bookings import booking_body, pg, run_expiry  # noqa: F401  (pg is a fixture)
 from tests.test_upi_after_the_fact import late  # noqa: F401  (a fixture)
@@ -137,3 +139,18 @@ def test_the_database_keeps_escalations(client, db, world, pg, late):  # noqa: F
                (world["admin"]["id"],))
     with pytest.raises(psycopg.errors.CheckViolation):
         db.execute("UPDATE upi_refund_escalations SET clear_reason = 'Changed my mind' WHERE id = %s", (esc[0],))
+
+
+def test_the_test_clock_moves_the_escalation(client, db, world, pg, late, monkeypatch):  # noqa: F811
+    """Local/QA only (TEST_CLOCK=1): the jobs run at the clock's time, so the 7-day escalation shows without
+    editing data (python -m jobs.test_clock advance 7; run upi_refund_followups)."""
+    monkeypatch.setattr(settings, "test_clock", True)
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        assert upi.refund_followups(c) == {"reminded": 0, "escalated": 0}
+        clock.advance(c, int(7.1 * 86_400))
+        assert clock.now(c) - datetime.now(UTC) > timedelta(days=7)
+        assert upi.refund_followups(c) == {"reminded": 0, "escalated": 1}
+        clock.reset(c)
+        assert abs(clock.now(c) - datetime.now(UTC)) < timedelta(minutes=1)
+        c.commit()
+    assert needs(client, world["owner"])[0]["escalated"] is True

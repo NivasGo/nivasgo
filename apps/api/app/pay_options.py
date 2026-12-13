@@ -1,9 +1,10 @@
 """Which ways to pay a payment offers (ADR 0034 §2), the owner's Payment settings and the bed hold time.
 
 Booking amounts by UPI also need the owner's track record and no escalated refund (migration 072).
-Order of the rules: the `payments.online` kill switch → (admin gateway rules: added with the gateway work) → the
-owner's settings per payment type → what exists (an active UPI ID; an active gateway account). If the owner chose
-online but online isn't available, the payment falls back to Pay by UPI when there is an active UPI ID.
+Order of the rules: the `payments.online` kill switch → admin gateway rules (payment_gateway_rules, migration 073:
+the most specific active rule wins) → the owner's settings per payment type → what exists (an active UPI ID; an active
+gateway account). If the owner chose online but online isn't available, the payment falls back to Pay by UPI when
+there is an active UPI ID.
 """
 from dataclasses import dataclass
 from typing import Literal
@@ -102,9 +103,35 @@ def payee_upi_id(conn: psycopg.Connection, operator_id: UUID, property_id: UUID 
     return None, "upi_waiting_check" if rows else "upi_not_set_up"
 
 
-def _online_reason(conn: psycopg.Connection, operator_id: UUID) -> str | None:
+# Most specific first (ADR 0034 §2): operator + type, operator, city + type, city, type, everything.
+_RULE = """
+    SELECT r.* FROM payment_gateway_rules r
+    WHERE r.ended_at IS NULL
+      AND (r.operator_id IS NULL OR r.operator_id = %(o)s)
+      AND (r.city_slug IS NULL OR r.city_slug = (SELECT slugify(p.city) FROM properties p WHERE p.id = %(p)s))
+      AND (r.purpose IS NULL OR r.purpose = %(t)s::payment_purpose)
+    ORDER BY CASE WHEN r.operator_id IS NOT NULL AND r.purpose IS NOT NULL THEN 1
+                  WHEN r.operator_id IS NOT NULL THEN 2
+                  WHEN r.city_slug IS NOT NULL AND r.purpose IS NOT NULL THEN 3
+                  WHEN r.city_slug IS NOT NULL THEN 4
+                  WHEN r.purpose IS NOT NULL THEN 5 ELSE 6 END
+    LIMIT 1"""
+
+
+def gateway_rule(conn: psycopg.Connection, operator_id: UUID, property_id: UUID | None,
+                 purpose: Purpose) -> dict | None:
+    """The admin rule that decides online payment here, if any (city rules need the property)."""
+    return conn.execute(_RULE, {"o": operator_id, "p": property_id, "t": purpose}).fetchone()
+
+
+def _online_reason(conn: psycopg.Connection, operator_id: UUID, property_id: UUID | None = None,
+                   purpose: Purpose | None = None) -> str | None:
     if not flags.enabled(conn, "payments.online"):
         return "online_paused"
+    if purpose is not None:
+        rule = gateway_rule(conn, operator_id, property_id, purpose)
+        if rule is not None and not rule["online_allowed"]:
+            return "online_stopped"
     status = pay.online_status(conn, operator_id)
     if status["available"]:
         return None
@@ -146,7 +173,7 @@ def refund_escalated(conn: psycopg.Connection, operator_id: UUID) -> bool:
 def options(conn: psycopg.Connection, operator_id: UUID, property_id: UUID | None, purpose: Purpose) -> Options:
     s = type_setting(conn, operator_id, purpose)
     upi_id, upi_missing = payee_upi_id(conn, operator_id, property_id)
-    online_missing = _online_reason(conn, operator_id)
+    online_missing = _online_reason(conn, operator_id, property_id, purpose)
 
     online = Method(True, None) if s["online_enabled"] and online_missing is None else Method(
         False, "off_by_owner" if not s["online_enabled"] else online_missing)

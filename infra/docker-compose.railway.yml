@@ -49,6 +49,8 @@ x-api-env: &api-env
   PUSH_ADAPTER: log
   EMAIL_ADAPTER: smtp
   PAYMENTS_PROVIDER: simulated
+  # The test clock (app/clock.py): `python -m jobs.test_clock advance 7` shows reminders and escalations on screen.
+  TEST_CLOCK: "true"
   MAPS_PROVIDER: simulated
 
 x-api-image: &api-image

@@ -2,6 +2,7 @@ import type { Dispute, UpiPayment } from "@nivasgo/api-client";
 import { formatDayMonth, formatPaise, t, type Locale } from "@nivasgo/i18n";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
+import { keepRefs } from "@/components/RefText";
 import { ReportUpiProblem, StartAgainButton } from "@/components/UpiPay";
 import { ownerFirstName, whenText } from "@/lib/upi";
 
@@ -74,7 +75,7 @@ export function Reports({
           data-status={d.status}
           className="rounded-card bg-surface-subtle p-3 text-small"
         >
-          <b>{t(locale, "upay.report.reported", { ref: order.ref })}</b> ·{" "}
+          <b>{keepRefs(t(locale, "upay.report.reported", { ref: order.ref }))}</b> ·{" "}
           {formatDayMonth(locale, d.created_at)}
           <span className="block">
             {d.resolution
@@ -154,7 +155,7 @@ export function UpiStateCard({
             : BADGE[state],
         )}
       </span>
-      <b className="text-lead">{title}</b>
+      <b className="text-lead">{keepRefs(title)}</b>
 
       {state === "waiting" && order.tenant_says_paid_at && (
         <>
@@ -198,7 +199,7 @@ export function UpiStateCard({
         <p>
           {order.refund_ref && (
             <span className="tabular-nums">
-              {t(locale, "ref.refund", { ref: order.refund_ref })}
+              {keepRefs(t(locale, "ref.refund", { ref: order.refund_ref }))}
               {" · "}
             </span>
           )}
@@ -217,8 +218,8 @@ export function UpiStateCard({
         </span>
       )}
       <span className="text-small text-ink-muted tabular-nums">
-        {t(locale, "ref.payment", { ref: order.ref })} · {amount}
-        {order.booking_ref && ` · ${order.booking_ref}`}
+        {keepRefs(t(locale, "ref.payment", { ref: order.ref }))} · {amount}
+        {order.booking_ref && <> · {keepRefs(order.booking_ref)}</>}
       </span>
 
       <div className="flex flex-wrap gap-2">

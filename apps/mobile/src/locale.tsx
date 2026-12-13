@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { defaultLocale, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { keepRefs } from "@/refs";
 
 type LocaleContextValue = {
   locale: Locale;
@@ -25,7 +26,8 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     () => ({
       locale,
       setLocale,
-      tr: (key: MessageKey, params?: Record<string, string | number>) => t(locale, key, params),
+      tr: (key: MessageKey, params?: Record<string, string | number>) =>
+        keepRefs(t(locale, key, params)),
     }),
     [locale],
   );
