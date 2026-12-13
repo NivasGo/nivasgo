@@ -330,3 +330,59 @@ def test_the_owner_never_pays_a_paisa_of_platform_fee():
     assert pay.owner_share(order, 200_000) == 198_000
     assert pay.owner_share(order, 333) == 329  # 3.33 paise of platform fee: NivasGo returns 4
     assert pay.owner_share({"platform_fee_paise": 0, "amount_paise": 200_000}, 333) == 333
+
+
+def test_a_take_back_refused_for_a_day_falls_back_so_the_tenant_is_refunded(
+        client, db, world, pg, monkeypatch):  # noqa: F811
+    working = gw.SimulatedPayments.refund
+
+    def no_take_back(self, **kw):
+        if kw["transfer_paise"] > 0:
+            raise gw.PaymentProviderError("http_400")
+        return working(self, **kw)
+    monkeypatch.setattr(gw.SimulatedPayments, "refund", no_take_back)
+    b, order = paid_booking(client, world, pg)
+    settle()
+    t = transfer(order)
+    client.post(f"/v1/owner/bookings/{b['id']}/cancel", headers=world["owner"]["h"],
+                json={"reason": "Water tank repair, rooms closed"})
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        pay.reconcile(c, older_than=timedelta(0))  # refused again: the same take-back is repeated within the day
+    assert one("SELECT status FROM refunds WHERE payment_order_id = %s", order["id"])["status"] == "requested"
+    db.execute("UPDATE refunds SET created_at = now() - interval '25 hours' WHERE payment_order_id = %s",
+               (order["id"],))
+    db.commit()
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        pay.reconcile(c, older_than=timedelta(0))
+    refund = one("SELECT * FROM refunds WHERE payment_order_id = %s", order["id"])
+    assert (refund["status"], refund["transfer_reversed_paise"]) == ("processed", 0)
+    assert settle()["taken_back"] == 1  # the still-held transfer covers it
+    assert at_gateway(t)["reversed_paise"] == t["amount_paise"]
+    assert owed(order)[0]["taken_back"] == t["amount_paise"]
+
+
+def test_a_refund_processed_after_a_lost_chargeback_is_never_owed_twice(client, db, world, pg, monkeypatch):  # noqa: F811
+    working = gw.SimulatedPayments.refund
+    monkeypatch.setattr(gw.SimulatedPayments, "refund", lambda self, **kw: gw.RefundResult(
+        working(self, **kw).provider_refund_id, "processing"))
+    b, order = paid_booking(client, world, pg)
+    settle()
+    t = transfer(order)
+    client.post(f"/v1/owner/bookings/{b['id']}/cancel", headers=world["owner"]["h"],
+                json={"reason": "Water tank repair, rooms closed"})
+    refund = one("SELECT * FROM refunds WHERE payment_order_id = %s", order["id"])
+    assert (refund["status"], refund["transfer_reversed_paise"]) == ("processing", t["amount_paise"])
+    assert dispute(client, order, "created") == "applied" and dispute(client, order, "lost") == "applied"
+    assert settle()["taken_back"] == 0  # the refund on its way already takes the held transfer back: not twice
+    body = json.dumps({"event_id": "sim_evt_refund_9", "type": "refund.processed", "reference": order["reference"],
+                       "payment_id": order["provider_payment_id"], "refund_id": refund["provider_refund_id"],
+                       "amount_paise": order["amount_paise"]}).encode()
+    r = client.post("/webhooks/simulated", content=body,
+                    headers={gw.SIMULATED_SIGNATURE_HEADER: gw.SimulatedPayments.sign(body)})
+    assert r.status_code == 200 and r.json()["outcome"] == "applied"  # recorded, no settlement error
+    rows = owed(order)
+    assert sum(o["amount_paise"] for o in rows) == order["amount_paise"]  # the owner owes the payment once
+    s = one("SELECT kind, sum(amount_paise) AS n FROM gateway_owed_settlements WHERE transfer_id = %s GROUP BY kind",
+            t["id"])
+    assert (s["kind"], s["n"]) == ("with_refund", t["amount_paise"])  # settled by the refund's take-back
+    assert at_gateway(t)["reversed_paise"] == t["amount_paise"]  # reversed once

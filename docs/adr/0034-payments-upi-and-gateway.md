@@ -213,7 +213,13 @@ Needs Srini's OK with the PR. Enforced in `app/payments.py` and migration 074, t
   as in D3. Edge cases:
   - **Retries.** The decision to take the transfer back is made once, at the refund's first attempt, which is
     committed before the call. Every retry repeats it exactly, even after the window has ended, because an earlier
-    attempt may have gone through. A retry also waits while an earlier attempt's outcome is unknown.
+    attempt may have gone through. A retry also waits while an earlier attempt's outcome is unknown. Only if the
+    gateway has refused the take-back for a whole day, each refusal confirmed as not at the gateway, does the
+    refund go without it: the tenant isn't kept waiting. NivasGo's balance pays it, and the still-held transfer is
+    taken back by the worker.
+  - **While such a refund is on its way,** nothing owed on that payment is taken back or deducted elsewhere. When
+    it is processed, what it took back settles what is owed on the payment, oldest first, including a chargeback
+    lost meanwhile. In all, the owner never owes more on one payment than their share of it.
   - **Lost outcome.** A refund found later at the gateway is recorded with what its own attempt took back
     (matched by our reference), so the owner is never charged twice. A refund made in the gateway's dashboard took
     nothing back.
@@ -222,8 +228,9 @@ Needs Srini's OK with the PR. Enforced in `app/payments.py` and migration 074, t
     balance, and the owner owes it if the transfer turns out to have gone.
   - **The transfer isn't sent yet:** it waits while a refund is on its way, then is sent minus what is owed,
     usually ₹0.
-  - **Money that stays held for support:** a cancelled booking whose refund failed, and on Cashfree an owed amount
-    on a held split. Cashfree can't take a split back, so the hold stays until the amount is settled.
+  - **Money that stays held for support:** a cancelled booking whose refund failed after taking the transfer back,
+    and on Cashfree an owed amount on a held split (Cashfree can't take a split back). The worker logs an error every
+    run while any transfer is held more than 7 days past its window.
 - **How each gateway holds and releases.** This comes from the providers' docs (12 Dec 2026) and must be
   **verified in the sandbox**.
   - **Razorpay Route:**
@@ -244,3 +251,6 @@ Needs Srini's OK with the PR. Enforced in `app/payments.py` and migration 074, t
     - Per Cashfree's FAQ, a refund deducts from both merchant and vendor balances, **including the held share**;
       `refund_splits` names the vendor's part.
     - Still to check in the sandbox: that endpoint and its host, and `refund_splits` on a held share.
+    - **Known limit:** Cashfree settles every deferred split on its own when the deferral ends, 40 days after
+      payment. After that, an open chargeback or an owed amount no longer keeps a Cashfree split held. Only the
+      next transfers, or support, recover it.

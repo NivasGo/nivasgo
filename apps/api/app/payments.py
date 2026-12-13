@@ -234,8 +234,12 @@ def owe(conn, order: dict, returned_paise: int, *, refund_id: UUID | None = None
         dispute_id: UUID | None = None) -> dict | None:
     """The owner owes their share of a processed refund or a lost chargeback of a payment that is theirs (it has a
     transfer), once per cause. The worker takes it back from that transfer or deducts it from their next ones.
+    Never more in all, for one payment, than the owner's share of it: if the tenant got the money back twice (a refund
+    still processing when a chargeback was lost), that is NivasGo's to recover, not the owner's.
     Returns the new owed row (None if nothing is owed, or it was recorded before)."""
-    amount = owner_share(order, returned_paise)
+    already = conn.execute("SELECT coalesce(sum(amount_paise), 0)::bigint AS n FROM gateway_owed "
+                           "WHERE payment_order_id = %s", (order["id"],)).fetchone()["n"]
+    amount = min(owner_share(order, returned_paise), owner_share(order, order["amount_paise"]) - already)
     if amount <= 0:
         return None
     return conn.execute(
@@ -244,6 +248,11 @@ def owe(conn, order: dict, returned_paise: int, *, refund_id: UUID | None = None
            WHERE t.payment_order_id = %s ON CONFLICT DO NOTHING RETURNING *""",
         (refund_id, dispute_id, amount, order["id"])).fetchone()
 
+
+# A refund taking the payment's held transfer back is on its way: it settles what is owed on that payment when it is
+# processed, so meanwhile nothing owed on it is taken back or deducted (that would charge the owner twice).
+_TAKEBACK_PENDING = """EXISTS (SELECT 1 FROM refunds r WHERE r.payment_order_id = o.payment_order_id
+                                  AND r.transfer_reversed_paise > 0 AND r.status IN ('requested', 'processing'))"""
 
 _OPEN_OWED = """
     SELECT o.id, o.amount_paise - coalesce((SELECT sum(s.amount_paise) FROM gateway_owed_settlements s
@@ -257,6 +266,7 @@ def _deduct_owed(conn, transfer: dict, base: int) -> int:
     rows = conn.execute(
         _OPEN_OWED + """ WHERE o.operator_id = %s AND NOT EXISTS (SELECT 1 FROM gateway_takeback_attempts a
                                                                  WHERE a.owed_id = o.id AND a.resolved_at IS NULL)
+             AND NOT """ + _TAKEBACK_PENDING + """
            ORDER BY o.created_at, o.id""", (transfer["operator_id"],)).fetchall()
     deducted = 0
     for r in rows:
@@ -503,6 +513,14 @@ def settle(conn: psycopg.Connection) -> dict:
         for t in conn.execute(_RELEASABLE + " ORDER BY t.release_tried_at NULLS FIRST, t.hold_until LIMIT 100",
                               (clock.now(conn),)).fetchall():
             counts["released"] += _safely(conn, release_transfer, t["id"]) == "released"
+        # Held more than 7 days past the window (a refund that took it back failed, a chargeback still open, an owed
+        # amount not settled): NivasGo support decides. Logged as an error every run until resolved.
+        stuck = conn.execute("""SELECT count(*) AS n FROM gateway_transfers WHERE status = 'sent'
+                                AND released_at IS NULL AND hold_until < %s - interval '7 days'""",
+                             (clock.now(conn),)).fetchone()["n"]
+        conn.commit()
+        if stuck:
+            log.error("gateway settle: %s transfers held more than 7 days past their window (support)", stuck)
         for o in conn.execute(
                 """SELECT o.id FROM gateway_owed o
                    JOIN gateway_transfers t ON t.payment_order_id = o.payment_order_id AND t.status = 'sent'
@@ -510,6 +528,7 @@ def settle(conn: psycopg.Connection) -> dict:
                                                     WHERE s.owed_id = o.id), 0)
                      AND NOT EXISTS (SELECT 1 FROM gateway_takeback_attempts a
                                      WHERE a.owed_id = o.id AND a.resolved_at IS NOT NULL)
+                     AND NOT """ + _TAKEBACK_PENDING + """
                    ORDER BY o.created_at LIMIT 100""").fetchall():
             counts["taken_back"] += _safely(conn, take_back, o["id"]) == "taken_back"
     finally:
@@ -613,18 +632,24 @@ def start_refund(conn: psycopg.Connection, order: dict, reason: str, actor_id: U
     return _call_refund(conn, order, refund)
 
 
-def _note_attempt(refund_ref: str, order_id: UUID, transfer_reversed_paise: int = 0) -> None:
+REFUSED_TAKEBACK_AFTER = timedelta(days=1)
+
+
+def _note_attempt(refund_ref: str, order_id: UUID, transfer_reversed_paise: int = 0, *, replace: bool = False) -> None:
     """Commits a refund attempt BEFORE the gateway is called, on its own connection, so it survives a
     rollback of the caller's transaction. The caller's transaction marks it resolved; one left open
     means the outcome was lost, and reconciliation asks the gateway (see reconcile). It keeps what the call takes
     back from a held transfer, so a refund found later is recorded with it (never charged to the owner twice); a
-    retry never changes it (see _call_refund)."""
+    retry never changes it, unless every earlier try was proven not to have reached the gateway (see _call_refund)."""
     with psycopg.connect(settings.database_url, autocommit=True) as side:
         side.execute("""INSERT INTO refund_attempts (refund_ref, payment_order_id, transfer_reversed_paise)
                         VALUES (%s, %s, %s)
                         ON CONFLICT (refund_ref) DO UPDATE SET attempted_at = now(), resolved_at = NULL,
-                            outcome = NULL""",
-                     (refund_ref, order_id, transfer_reversed_paise))
+                            outcome = NULL,
+                            transfer_reversed_paise = CASE WHEN %s AND refund_attempts.outcome = 'not_at_gateway'
+                                                           THEN EXCLUDED.transfer_reversed_paise
+                                                           ELSE refund_attempts.transfer_reversed_paise END""",
+                     (refund_ref, order_id, transfer_reversed_paise, replace))
 
 
 def _resolve_attempt(conn, refund_ref: str, outcome: str) -> None:
@@ -666,9 +691,17 @@ def _call_refund(conn, order: dict, refund: dict) -> dict:
     acct = conn.execute("SELECT provider_account_id FROM payment_accounts WHERE id = %s",
                         (order["payment_account_id"],)).fetchone()
     refund_ref = f"rf_{str(refund['id']).replace('-', '')[:24]}"
-    earlier = conn.execute("SELECT transfer_reversed_paise FROM refund_attempts WHERE refund_ref = %s",
+    earlier = conn.execute("SELECT transfer_reversed_paise, outcome FROM refund_attempts WHERE refund_ref = %s",
                            (refund_ref,)).fetchone()
-    if earlier is not None:
+    replace = False
+    if earlier is not None and earlier["transfer_reversed_paise"] > 0 and earlier["outcome"] == "not_at_gateway" \
+            and refund["created_at"] < datetime.now(UTC) - REFUSED_TAKEBACK_AFTER:
+        # The gateway has refused the refund with the take-back for a day (each refusal confirmed not at the gateway):
+        # the tenant isn't kept waiting. Paid from NivasGo's balance; the owner owes it, and the held transfer, still
+        # held because of what is owed, is taken back by the worker.
+        log.warning("refund %s: take-back refused for a day, refunding without it", refund["id"])
+        back, replace = 0, True
+    elif earlier is not None:
         back = earlier["transfer_reversed_paise"]  # a retry repeats the first attempt exactly (it may have gone)
     else:
         back = _held_transfer_back(conn, order, refund)
@@ -677,7 +710,7 @@ def _call_refund(conn, order: dict, refund: dict) -> dict:
                                    WHERE id = %s RETURNING *""", (refund["id"],)).fetchone()
     refund = conn.execute("UPDATE refunds SET transfer_reversed_paise = %s WHERE id = %s RETURNING *",
                           (back, refund["id"])).fetchone()
-    _note_attempt(refund_ref, order["id"], back)
+    _note_attempt(refund_ref, order["id"], back, replace=replace)
     try:
         result = gw.call(adapter, "refund", lambda: adapter.refund(
             reference=order["reference"], provider_order_id=order["provider_order_id"],
@@ -704,15 +737,29 @@ def _refund_processed(conn, order: dict, refund: dict) -> None:
     if refund["amount_paise"] >= order["amount_paise"]:
         conn.execute("UPDATE payment_orders SET status = 'refunded' WHERE id = %s AND status = 'paid'",
                      (order["id"],))
-    owed = owe(conn, order, refund["amount_paise"], refund_id=refund["id"])
-    if owed and refund["transfer_reversed_paise"] > 0:
-        # The held transfer came back with the refund itself: that part is settled already. The rest (the gateway's
-        # fee) is deducted from the owner's next transfers.
+    owe(conn, order, refund["amount_paise"], refund_id=refund["id"])
+    if refund["transfer_reversed_paise"] <= 0:
+        return
+    # The held transfer came back with the refund itself (at most what was still in it): that settles what is owed on
+    # this payment, oldest first (this refund, or a chargeback lost meanwhile). The rest is deducted from the owner's
+    # next transfers.
+    t = conn.execute(
+        """SELECT t.id, t.amount_paise - coalesce((SELECT sum(s.amount_paise) FROM gateway_owed_settlements s
+                                                   WHERE s.transfer_id = t.id
+                                                     AND s.kind IN ('taken_back', 'with_refund')), 0) AS reversible
+           FROM gateway_transfers t WHERE t.payment_order_id = %s AND t.status = 'sent' FOR UPDATE""",
+        (order["id"],)).fetchone()
+    left = min(refund["transfer_reversed_paise"], t["reversible"]) if t else 0
+    for o in conn.execute(_OPEN_OWED + " WHERE o.payment_order_id = %s ORDER BY o.created_at, o.id",
+                          (order["id"],)).fetchall():
+        take = min(o["open_paise"], left)
+        if take <= 0:
+            break
         conn.execute(
             """INSERT INTO gateway_owed_settlements (owed_id, transfer_id, kind, amount_paise, provider_reversal_id)
-               SELECT %s, t.id, 'with_refund', %s, %s FROM gateway_transfers t WHERE t.payment_order_id = %s""",
-            (owed["id"], min(refund["transfer_reversed_paise"], owed["amount_paise"]), f"with_refund_{refund['id']}",
-             order["id"]))
+               VALUES (%s, %s, 'with_refund', %s, %s)""",
+            (o["id"], t["id"], take, f"with_refund_{_hex24(refund['id'])}_{_hex24(o['id'])}"))
+        left -= take
 
 
 def _apply_refund_update(conn, order: dict, u: gw.PaymentUpdate) -> str:
