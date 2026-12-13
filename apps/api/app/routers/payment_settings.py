@@ -43,7 +43,9 @@ class MethodOut(BaseModel):
 class OnlineStop(BaseModel):
     city_name: str | None = Field(description="The city where NivasGo stopped it; null = all your places")
     city_name_te: str | None
-    reason: str = Field(description="NivasGo's reason, written for owners")
+    reason_code: Literal["owner_asked", "gateway_kyc_pending", "fraud_review", "support_follow_up"] | None = Field(
+        description="NivasGo's preset reason; the app shows it in the owner's language")
+    reason: str | None = Field(description="NivasGo's own note, as written")
 
 
 class TypeOut(BaseModel):
@@ -56,6 +58,8 @@ class TypeOut(BaseModel):
     upi_fallback: bool = Field(description="UPI is offered only because online can't be used now")
     online_stops: list[OnlineStop] = Field(
         description="Where NivasGo's online payment controls stop online payment for this type, with the reason")
+    online_paused: bool = Field(description="NivasGo stops online payment for this type at all your places: the "
+                                            "switch shows Paused by NivasGo and can't be changed")
 
 
 class UpiIdOut(BaseModel):
@@ -115,9 +119,12 @@ def _settings(conn: psycopg.Connection, operator_id: UUID) -> dict:
         o = po.options(conn, operator_id, None, purpose)
         stops = [{"city_name": c["city_name"] if c["rule"]["city_slug"] else None,
                   "city_name_te": c["city_name_te"] if c["rule"]["city_slug"] else None,
-                  "reason": c["rule"]["reason"]}
+                  "reason_code": c["rule"]["reason_code"], "reason": c["rule"]["reason"]}
                  for c in po.rules_for_city_stops(conn, operator_id, purpose)]
+        paused = all(c["rule"] is not None and not c["rule"]["online_allowed"]
+                     for c in po.rules_by_city(conn, operator_id, purpose))
         types.append(s | {"purpose": purpose, "upi_fallback": o.upi_fallback, "online_stops": stops,
+                          "online_paused": paused,
                           "upi": {"offered": o.upi.offered, "reason": o.upi.reason},
                           "online": {"offered": o.online.offered, "reason": o.online.reason}})
     chosen = conn.execute("SELECT booking_hold_hours FROM operators WHERE id = %s",

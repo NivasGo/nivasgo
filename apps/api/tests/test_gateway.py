@@ -514,17 +514,26 @@ def test_what_applies_and_the_owner_sees_the_reason(client, db, world, pg):  # n
         [("rent", "hyderabad", True, None)]  # no rule: allowed by default
     city = client.post(RULES, headers=finance["h"], json={
         "city_slug": "hyderabad", "online_allowed": False, "reason": "Gateway KYC pending for local banks"}).json()
+    neither = client.post(RULES, headers=finance["h"], json={
+        "operator_id": str(world["operator_id"]), "purpose": "rent", "online_allowed": False})
+    assert neither.status_code == 422  # a preset or a note: never no reason
+    bad = client.post(RULES, headers=finance["h"], json={
+        "operator_id": str(world["operator_id"]), "purpose": "rent", "online_allowed": False, "reason_code": "nope"})
+    assert bad.status_code == 422
     client.post(RULES, headers=finance["h"], json={
         "operator_id": str(world["operator_id"]), "purpose": "rent", "online_allowed": False,
-        "reason": "Owner asked"})
+        "reason_code": "owner_asked"})
 
     got = {i["purpose"]: i for i in client.get(applies, headers=finance["h"]).json()["items"]}
-    assert got["rent"]["rule"]["reason"] == "Owner asked" and got["rent"]["rule"]["operator_name"]  # owner beats city
+    assert got["rent"]["rule"]["reason_code"] == "owner_asked" and got["rent"]["rule"]["reason"] is None
+    assert got["rent"]["rule"]["operator_name"]  # owner beats city
     assert got["deposit"]["rule"]["id"] == city["id"] and got["deposit"]["rule"]["city_name"] == "Hyderabad"
     assert got["deposit"]["online_allowed"] is False and got["rent"]["rule"]["created_by_name"] == "Finance"
 
     types = {t["purpose"]: t for t in client.get("/v1/payment-settings", headers=world["owner"]["h"]).json()["types"]}
-    assert types["rent"]["online_stops"] == [{"city_name": None, "city_name_te": None, "reason": "Owner asked"}]
+    assert types["rent"]["online_stops"] == [{"city_name": None, "city_name_te": None, "reason_code": "owner_asked",
+                                              "reason": None}]
+    assert types["rent"]["online_paused"] is True and types["booking_amount"]["online_paused"] is True  # city: all
     assert [s["reason"] for s in types["deposit"]["online_stops"]] == ["Gateway KYC pending for local banks"]
     assert types["deposit"]["online_stops"][0]["city_name"] == "Hyderabad"
 
@@ -532,7 +541,8 @@ def test_what_applies_and_the_owner_sees_the_reason(client, db, world, pg):  # n
     ended = client.get(f"{RULES}?state=ended", headers=finance["h"]).json()["items"][0]
     assert ended["ended_by_name"] == "Finance"
     types = {t["purpose"]: t for t in client.get("/v1/payment-settings", headers=world["owner"]["h"]).json()["types"]}
-    assert types["deposit"]["online_stops"] == []
+    assert types["deposit"]["online_stops"] == [] and types["deposit"]["online_paused"] is False
+    assert types["rent"]["online_paused"] is True  # the owner rule still applies
 
 
 def test_payment_settings_show_the_expected_fee(client, db, world, pg):  # noqa: F811

@@ -168,6 +168,27 @@ export function formatDistance(locale: Locale, metres: number): string {
 }
 
 /** "15 Dec" (or "15 Dec 2027" when not this year), IST. Dates without time are calendar dates. */
+/** NivasGo's online payment rule reasons (migration 077): a preset code, shown in the reader's language. */
+export const RULE_REASONS = [
+  "owner_asked",
+  "gateway_kyc_pending",
+  "fraud_review",
+  "support_follow_up",
+] as const;
+export type RuleReason = (typeof RULE_REASONS)[number];
+
+/** A rule's reason as people read it: the preset in their language, then the admin's note (as written). */
+export function ruleReason(
+  locale: Locale,
+  code: string | null | undefined,
+  note: string | null | undefined,
+): string {
+  const preset = (RULE_REASONS as readonly string[]).includes(code ?? "")
+    ? t(locale, `ruleReason.${code as RuleReason}`)
+    : null;
+  return [preset, note?.trim() || null].filter(Boolean).join(" · ");
+}
+
 export function formatDayMonth(locale: Locale, d: string | Date, now: Date = new Date()): string {
   const date =
     typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)

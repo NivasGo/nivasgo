@@ -115,14 +115,16 @@ test("online payment controls: rules, what applies, the owner's card and reasons
     const add = page.locator("form").filter({
       has: page.getByRole("button", { name: t("en", "admin.ctl.save") }),
     });
-    for (const [where, purpose, reason] of [
-      ["city:vijayawada", "", "Gateway KYC pending for local banks"],
-      [`op:${opId}`, "rent", "Owner asked"],
+    // A preset (shown in the reader's language) with an optional note (shown as written).
+    for (const [where, purpose, code, note] of [
+      ["city:vijayawada", "", "gateway_kyc_pending", "Local bank accounts only"],
+      [`op:${opId}`, "rent", "owner_asked", ""],
     ] as const) {
       await add.locator("select[name=where]").selectOption(where);
       await add.locator("select[name=purpose]").selectOption(purpose);
       await add.getByText(t("en", "admin.ctl.stop"), { exact: true }).click();
-      await add.getByLabel(t("en", "admin.ctl.reasonReq")).fill(reason);
+      await add.locator("select[name=reason_code]").selectOption(code);
+      await add.getByLabel(t("en", "admin.ctl.note")).fill(note);
       await add.getByRole("button", { name: t("en", "admin.ctl.save") }).click();
       await settle(page);
     }
@@ -133,8 +135,10 @@ test("online payment controls: rules, what applies, the owner's card and reasons
       `${controls}&operator=${opId}&purpose=rent`,
       "1-admin-controls",
       [360, 390, 1440],
-      async () => {
-        await expect(page.getByTestId("what-applies")).toContainText("Owner asked");
+      async (lang) => {
+        await expect(page.getByTestId("what-applies")).toContainText(
+          t(lang, "ruleReason.owner_asked"),
+        );
       },
     );
 
@@ -183,7 +187,9 @@ test("online payment controls: rules, what applies, the owner's card and reasons
           await p.goto(`${WEB_URL}/owner/payments/settings`, { waitUntil: "networkidle" });
           await expect(p.locator("#online-account")).not.toContainText("simulated");
           await expect(p.getByTestId("call-support")).toBeVisible();
-          await expect(p.locator("#types")).toContainText("Owner asked");
+          // Rent: the switch says Paused by NivasGo (locked), the reason in the owner's language under it.
+          await expect(p.locator("#types")).toContainText(t(lang, "uo.ps.pausedByNivasGo"));
+          await expect(p.locator("#types")).toContainText(t(lang, "ruleReason.owner_asked"));
           // As a person sees them: each part mid-screen, clear of the bottom bar.
           await p
             .getByTestId("call-support")
@@ -191,7 +197,7 @@ test("online payment controls: rules, what applies, the owner's card and reasons
           await snap(p, `4-owner-change-call-support-${width}-${lang}`, false);
           await p
             .locator("#types")
-            .getByText("Owner asked")
+            .getByText(t(lang, "ruleReason.owner_asked"))
             .evaluate((el) => el.scrollIntoView({ block: "center" }));
           await snap(p, `5-owner-types-reason-${width}-${lang}`, false);
         } finally {

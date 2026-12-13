@@ -3782,9 +3782,17 @@ export type GatewayRule = {
      */
     online_allowed: boolean;
     /**
-     * Reason
+     * Reason Code
+     *
+     * A preset reason; apps show it in the reader's language
      */
-    reason: string;
+    reason_code: 'owner_asked' | 'gateway_kyc_pending' | 'fraud_review' | 'support_follow_up' | null;
+    /**
+     * Reason
+     *
+     * The admin's own note (as written), with or instead of the preset
+     */
+    reason: string | null;
     /**
      * Created At
      */
@@ -3872,11 +3880,17 @@ export type GatewayRuleIn = {
      */
     online_allowed: boolean;
     /**
+     * Reason Code
+     *
+     * A preset reason (shown to owners translated)
+     */
+    reason_code?: 'owner_asked' | 'gateway_kyc_pending' | 'fraud_review' | 'support_follow_up' | null;
+    /**
      * Reason
      *
-     * Why (kept with the rule and in the audit log)
+     * An optional note, or the reason when no preset fits; shown to owners
      */
-    reason: string;
+    reason?: string | null;
 };
 
 /**
@@ -6111,11 +6125,17 @@ export type OnlineStop = {
      */
     city_name_te: string | null;
     /**
+     * Reason Code
+     *
+     * NivasGo's preset reason; the app shows it in the owner's language
+     */
+    reason_code: 'owner_asked' | 'gateway_kyc_pending' | 'fraud_review' | 'support_follow_up' | null;
+    /**
      * Reason
      *
-     * NivasGo's reason, written for owners
+     * NivasGo's own note, as written
      */
-    reason: string;
+    reason: string | null;
 };
 
 /**
@@ -12973,6 +12993,12 @@ export type TypeOut = {
      * Where NivasGo's online payment controls stop online payment for this type, with the reason
      */
     online_stops: Array<OnlineStop>;
+    /**
+     * Online Paused
+     *
+     * NivasGo stops online payment for this type at all your places: the switch shows Paused by NivasGo and can't be changed
+     */
+    online_paused: boolean;
 };
 
 /**

@@ -6,7 +6,14 @@ import {
   type GatewayRuleApplies,
   type OperatorAccount,
 } from "@nivasgo/api-client";
-import { formatDayMonth, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import {
+  RULE_REASONS,
+  formatDayMonth,
+  ruleReason,
+  t,
+  type Locale,
+  type MessageKey,
+} from "@nivasgo/i18n";
 import { addGatewayRuleAction, endGatewayRuleAction } from "@/app/actions";
 import { Card, ReasonForm, StatusPill, btn, input } from "@/components/ui";
 
@@ -40,7 +47,7 @@ function appliesText(
     type: typeName(locale, i.purpose),
     where: i.rule ? where(locale, i.rule, true) : "",
     rtype: typeName(locale, i.rule?.purpose),
-    reason: i.rule?.reason ?? "",
+    reason: i.rule ? ruleReason(locale, i.rule.reason_code, i.rule.reason) : "",
   };
   if (!i.rule) return t(locale, "admin.ctl.resDefault", vars);
   return t(locale, i.online_allowed ? "admin.ctl.resAllowed" : "admin.ctl.resStopped", vars);
@@ -142,10 +149,20 @@ export async function Controls({
               </div>
             </fieldset>
             <label className="flex flex-col gap-1">
-              <span className="font-semibold">{t(locale, "admin.ctl.reasonReq")}</span>
+              <span className="font-semibold">{t(locale, "admin.ctl.preset")}</span>
+              <select name="reason_code" className={input} defaultValue={RULE_REASONS[0]}>
+                {RULE_REASONS.map((c) => (
+                  <option key={c} value={c}>
+                    {t(locale, `ruleReason.${c}`)}
+                  </option>
+                ))}
+                <option value="">{t(locale, "admin.ctl.presetOther")}</option>
+              </select>
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="font-semibold">{t(locale, "admin.ctl.note")}</span>
               <textarea
                 name="reason"
-                required
                 minLength={5}
                 maxLength={300}
                 rows={3}
@@ -234,7 +251,8 @@ export async function Controls({
                     )}
                   </p>
                   <p className="text-small text-ink-muted">
-                    {day(locale, at)} · {isEnd ? r.end_reason : r.reason}
+                    {day(locale, at)} ·{" "}
+                    {isEnd ? r.end_reason : ruleReason(locale, r.reason_code, r.reason)}
                   </p>
                 </li>
               ))}
@@ -321,7 +339,9 @@ function RuleTable({
               <td className="p-2">
                 <OnlinePill locale={locale} allowed={r?.online_allowed ?? true} />
               </td>
-              <td className="p-2">{r ? r.reason : t(locale, "admin.ctl.default")}</td>
+              <td className="p-2">
+                {r ? ruleReason(locale, r.reason_code, r.reason) : t(locale, "admin.ctl.default")}
+              </td>
               <td className="p-2 whitespace-nowrap">{r ? day(locale, r.created_at) : ""}</td>
               <td className="p-2">{r && <EndRule locale={locale} id={r.id} />}</td>
             </tr>
@@ -341,7 +361,9 @@ function RuleTable({
               </b>
               <OnlinePill locale={locale} allowed={r?.online_allowed ?? true} />
             </div>
-            <p>{r ? r.reason : t(locale, "admin.ctl.default")}</p>
+            <p>
+              {r ? ruleReason(locale, r.reason_code, r.reason) : t(locale, "admin.ctl.default")}
+            </p>
             {r && (
               <p className="text-small text-ink-muted">
                 {t(locale, "admin.ctl.since")} {day(locale, r.created_at)}

@@ -5,6 +5,7 @@ import {
   errorMessage,
   formatDate,
   formatPaise,
+  ruleReason,
   t,
   type Locale,
   type MessageKey,
@@ -254,7 +255,8 @@ export function PaymentSettingsView({
                 <Switch
                   label={t(locale, "uo.ps.online")}
                   on={ty.online_enabled}
-                  disabled={pending || lastOnline}
+                  paused={ty.online_paused}
+                  disabled={pending || lastOnline || ty.online_paused}
                   locale={locale}
                   note={onlineReason}
                   onToggle={() =>
@@ -273,9 +275,11 @@ export function PaymentSettingsView({
                     {st.city_name
                       ? t(locale, "uo.ps.stoppedIn", {
                           city: (locale === "te" ? st.city_name_te : st.city_name) ?? "",
-                          reason: st.reason,
+                          reason: ruleReason(locale, st.reason_code, st.reason),
                         })
-                      : t(locale, "uo.ps.stopped", { reason: st.reason })}
+                      : t(locale, "uo.ps.stopped", {
+                          reason: ruleReason(locale, st.reason_code, st.reason),
+                        })}
                   </p>
                 ))}
                 {(lastUpi || lastOnline) && (
@@ -333,6 +337,7 @@ function holdOptions(s: PaymentSettings): number[] {
 function Switch({
   label,
   on,
+  paused = false,
   disabled,
   note,
   onToggle,
@@ -340,6 +345,8 @@ function Switch({
 }: {
   label: string;
   on: boolean;
+  /** NivasGo stops this at all the owner's places: locked, and says so instead of On/Off. */
+  paused?: boolean;
   disabled: boolean;
   note: string | null;
   onToggle: () => void;
@@ -350,15 +357,20 @@ function Switch({
       <button
         type="button"
         role="switch"
-        aria-checked={on}
+        aria-checked={paused ? false : on}
         disabled={disabled}
         onClick={onToggle}
-        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-control bg-surface px-3 text-left disabled:opacity-60"
+        // Paused stays full strength: the words are the point (contrast), the lock is the disabled state.
+        className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-control bg-surface px-3 text-left ${paused ? "" : "disabled:opacity-60"}`}
       >
         <span>{label}</span>
-        <span className={`font-semibold ${on ? "text-available" : "text-ink-muted"}`}>
-          {t(locale, on ? "uo.ps.on" : "uo.ps.off")}
-        </span>
+        {paused ? (
+          <span className="font-semibold text-warn-text">{t(locale, "uo.ps.pausedByNivasGo")}</span>
+        ) : (
+          <span className={`font-semibold ${on ? "text-available" : "text-ink-muted"}`}>
+            {t(locale, on ? "uo.ps.on" : "uo.ps.off")}
+          </span>
+        )}
       </button>
       {note && <span className="px-3 text-small text-warn-text">{note}</span>}
     </div>

@@ -7,7 +7,14 @@ import {
   type OperatorAccount,
   type TrackRecord,
 } from "@nivasgo/api-client";
-import { errorMessage, formatDayMonth, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import {
+  errorMessage,
+  formatDayMonth,
+  ruleReason,
+  t,
+  type Locale,
+  type MessageKey,
+} from "@nivasgo/i18n";
 import {
   approveAccountChangeAction,
   bookingUpiAction,
@@ -311,7 +318,10 @@ function AppliesCard({ locale, applies }: { locale: Locale; applies: GatewayRule
               {i.rule && !i.online_allowed && (
                 <span className="text-small text-ink-muted">
                   {" "}
-                  · {t(locale, "admin.op.appliesReason", { reason: i.rule.reason })}
+                  ·{" "}
+                  {t(locale, "admin.op.appliesReason", {
+                    reason: ruleReason(locale, i.rule.reason_code, i.rule.reason),
+                  })}
                 </span>
               )}
             </span>

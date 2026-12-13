@@ -15,6 +15,7 @@ import {
   formatDate,
   formatDayMonth,
   formatPaise,
+  ruleReason,
   type MessageKey,
 } from "@nivasgo/i18n";
 import { useFocusEffect } from "expo-router";
@@ -405,7 +406,8 @@ export default function OwnerPaymentSettings() {
                   <Toggle
                     label={tr("uo.ps.online")}
                     on={ty.online_enabled}
-                    disabled={busy || lastOnline}
+                    paused={ty.online_paused}
+                    disabled={busy || lastOnline || ty.online_paused}
                     note={onlineNote}
                     onPress={() =>
                       void save((client) =>
@@ -425,9 +427,11 @@ export default function OwnerPaymentSettings() {
                       {st.city_name
                         ? tr("uo.ps.stoppedIn", {
                             city: (locale === "te" ? st.city_name_te : st.city_name) ?? "",
-                            reason: st.reason,
+                            reason: ruleReason(locale, st.reason_code, st.reason),
                           })
-                        : tr("uo.ps.stopped", { reason: st.reason })}
+                        : tr("uo.ps.stopped", {
+                            reason: ruleReason(locale, st.reason_code, st.reason),
+                          })}
                     </Txt>
                   ))}
                   {(lastUpi || lastOnline) && (
@@ -478,12 +482,15 @@ export default function OwnerPaymentSettings() {
 function Toggle({
   label,
   on,
+  paused = false,
   disabled,
   note,
   onPress,
 }: {
   label: string;
   on: boolean;
+  /** NivasGo stops this at all the owner's places: locked, and says so instead of On/Off. */
+  paused?: boolean;
   disabled: boolean;
   note: string | null;
   onPress: () => void;
@@ -493,7 +500,7 @@ function Toggle({
     <View>
       <Pressable
         accessibilityRole="switch"
-        accessibilityState={{ checked: on, disabled }}
+        accessibilityState={{ checked: paused ? false : on, disabled }}
         disabled={disabled}
         onPress={onPress}
         style={{
@@ -502,13 +509,19 @@ function Toggle({
           alignItems: "center",
           justifyContent: "space-between",
           gap: 12,
-          opacity: disabled ? 0.6 : 1,
+          opacity: disabled && !paused ? 0.6 : 1, // paused stays full strength (contrast)
         }}
       >
         <Txt>{label}</Txt>
-        <Txt weight="semibold" tone={on ? "available" : "muted"}>
-          {tr(on ? "uo.ps.on" : "uo.ps.off")}
-        </Txt>
+        {paused ? (
+          <Txt weight="semibold" tone="warn">
+            {tr("uo.ps.pausedByNivasGo")}
+          </Txt>
+        ) : (
+          <Txt weight="semibold" tone={on ? "available" : "muted"}>
+            {tr(on ? "uo.ps.on" : "uo.ps.off")}
+          </Txt>
+        )}
       </Pressable>
       {note && (
         <Txt size="small" tone="warn">

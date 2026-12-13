@@ -49855,9 +49855,35 @@
             "title": "Online Allowed",
             "description": "false stops online payment where this rule is the most specific one"
           },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "owner_asked",
+                  "gateway_kyc_pending",
+                  "fraud_review",
+                  "support_follow_up"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code",
+            "description": "A preset reason; apps show it in the reader's language"
+          },
           "reason": {
-            "type": "string",
-            "title": "Reason"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "The admin's own note (as written), with or instead of the preset"
           },
           "created_at": {
             "type": "string",
@@ -49941,6 +49967,7 @@
           "operator_name",
           "purpose",
           "online_allowed",
+          "reason_code",
           "reason",
           "created_at",
           "ended_at",
@@ -50046,18 +50073,42 @@
             "type": "boolean",
             "title": "Online Allowed"
           },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "owner_asked",
+                  "gateway_kyc_pending",
+                  "fraud_review",
+                  "support_follow_up"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code",
+            "description": "A preset reason (shown to owners translated)"
+          },
           "reason": {
-            "type": "string",
-            "maxLength": 300,
-            "minLength": 5,
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 5
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Reason",
-            "description": "Why (kept with the rule and in the audit log)"
+            "description": "An optional note, or the reason when no preset fits; shown to owners"
           }
         },
         "type": "object",
         "required": [
-          "online_allowed",
-          "reason"
+          "online_allowed"
         ],
         "title": "GatewayRuleIn"
       },
@@ -54367,16 +54418,42 @@
             ],
             "title": "City Name Te"
           },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "owner_asked",
+                  "gateway_kyc_pending",
+                  "fraud_review",
+                  "support_follow_up"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code",
+            "description": "NivasGo's preset reason; the app shows it in the owner's language"
+          },
           "reason": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Reason",
-            "description": "NivasGo's reason, written for owners"
+            "description": "NivasGo's own note, as written"
           }
         },
         "type": "object",
         "required": [
           "city_name",
           "city_name_te",
+          "reason_code",
           "reason"
         ],
         "title": "OnlineStop"
@@ -66511,6 +66588,11 @@
             "type": "array",
             "title": "Online Stops",
             "description": "Where NivasGo's online payment controls stop online payment for this type, with the reason"
+          },
+          "online_paused": {
+            "type": "boolean",
+            "title": "Online Paused",
+            "description": "NivasGo stops online payment for this type at all your places: the switch shows Paused by NivasGo and can't be changed"
           }
         },
         "type": "object",
@@ -66522,7 +66604,8 @@
           "upi",
           "online",
           "upi_fallback",
-          "online_stops"
+          "online_stops",
+          "online_paused"
         ],
         "title": "TypeOut"
       },

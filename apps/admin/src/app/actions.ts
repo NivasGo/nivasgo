@@ -29,6 +29,7 @@ import {
   upiIdMatches,
   verifyDocument,
 } from "@nivasgo/api-client";
+import { RULE_REASONS, type RuleReason } from "@nivasgo/i18n";
 import { ADMIN_SESSION, sessionClient } from "@nivasgo/web-session";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -227,7 +228,10 @@ export async function addGatewayRuleAction(f: FormData): Promise<void> {
           ? (purpose as (typeof PURPOSES)[number])
           : null,
         online_allowed: text(f, "online") === "allow",
-        reason: text(f),
+        reason_code: (RULE_REASONS as readonly string[]).includes(text(f, "reason_code"))
+          ? (text(f, "reason_code") as RuleReason)
+          : null,
+        reason: text(f) || null,
       },
     }),
   );

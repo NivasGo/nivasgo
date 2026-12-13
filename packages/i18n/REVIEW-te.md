@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3394 to review
+## UI strings (packages/i18n/src/te.ts): 3401 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -3163,7 +3163,14 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.ctl.add` | Add a rule | నియమాన్ని జోడించండి | |
 | `admin.ctl.allow` | Allow | అనుమతించు | |
 | `admin.ctl.stop` | Stop | ఆపు | |
-| `admin.ctl.reasonReq` | Reason (required, shown to owners) | కారణం (తప్పనిసరి, యజమానులకు కనిపిస్తుంది) | |
+| `ruleReason.owner_asked` | Owner asked | యజమాని కోరారు | |
+| `ruleReason.gateway_kyc_pending` | Gateway KYC pending | గేట్‌వే KYC పెండింగ్‌లో ఉంది | |
+| `ruleReason.fraud_review` | Under fraud review | మోసం సమీక్షలో ఉంది | |
+| `ruleReason.support_follow_up` | Support is following up | సపోర్ట్ బృందం పరిశీలిస్తోంది | |
+| `admin.ctl.preset` | Reason (shown to owners in their language) | కారణం (యజమానులకు వారి భాషలో కనిపిస్తుంది) | |
+| `admin.ctl.presetOther` | Other: write it below | ఇతరం: కింద రాయండి | |
+| `admin.ctl.note` | Note (optional; required with Other; shown to owners as written) | గమనిక (ఐచ్ఛికం; ఇతరం ఎంచుకుంటే తప్పనిసరి; రాసినట్లే యజమానులకు కనిపిస్తుంది) | |
+| `uo.ps.pausedByNivasGo` | Paused by NivasGo | NivasGo నిలిపివేసింది | |
 | `admin.ctl.save` | Add rule | నియమం జోడించండి | |
 | `admin.ctl.check` | What applies | ఏది వర్తిస్తుంది | |
 | `admin.ctl.checkQ` | Check an operator and a payment type | ఒక ఆపరేటర్, చెల్లింపు రకాన్ని చూడండి | |
@@ -3197,7 +3204,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `uo.gateway.razorpay` | Razorpay | Razorpay | |
 | `uo.gateway.cashfree` | Cashfree | Cashfree | |
 | `uo.gateway.other` | Online payment gateway | ఆన్‌లైన్ చెల్లింపు గేట్‌వే | |
-| `uo.ps.stopped` | Paused by NivasGo: {reason} | NivasGo నిలిపివేసింది: {reason} | |
+| `uo.ps.stopped` | Reason: {reason} | కారణం: {reason} | |
 | `uo.ps.stoppedIn` | Paused by NivasGo in {city}: {reason} | {city}లో NivasGo నిలిపివేసింది: {reason} | |
 | `uo.ps.change.call` | Call NivasGo support | NivasGo సపోర్ట్‌కు కాల్ చేయండి | |
 | `uo.ps.change.confirm` | Confirm with a code | కోడ్‌తో నిర్ధారించండి | |
