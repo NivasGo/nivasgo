@@ -163,8 +163,11 @@ Needs Srini's OK with the PR. Each point is enforced in `app/payments.py` and mi
   `payment_disputes`, idempotently, and their status only moves forward. When one opens, owners and wardens are
   told (`payment.chargeback`) and it is audit-logged. When one is lost, the owner owes its amount (settled as in
   D3, also when the transfer wasn't sent yet), a rent or deposit payment is reversed in the ledger, owners are told
-  (`payment.chargeback_lost`), and the payment can no longer be refunded. Won or closed changes nothing for the
-  owner.
+  (`payment.chargeback_lost`), and the payment can no longer be refunded. A part already refunded to the tenant is
+  not charged to the owner again (NivasGo contests it with the refund), and then the ledger is not reversed a second
+  time. Won or closed changes nothing for the owner.
+- **Settling runs one at a time** (a job-wide lock). A take-back is tried 3 times and given up only after its last
+  try was looked up at the gateway and not found; then the next transfers carry it.
 - **Partial refunds** are allowed for deposits only; the database refuses any other part and any refund above the
   payment. At move-out, `refund_method = "online"` returns all or part of a deposit paid online, through the
   gateway. It needs `ledger.reverse` (owners, not wardens) and writes the `deposit_refund` ledger row with the

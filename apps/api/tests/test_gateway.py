@@ -199,6 +199,38 @@ def test_a_refund_before_the_transfer_is_deducted_from_it_once(client, db, world
     settle()
     settle()
     assert db.execute("SELECT count(*) FROM gateway_owed_settlements").fetchone()[0] == 1
+    # Nothing is left to take back from that transfer: marked so, and the next transfers carry the fee.
+    assert one("SELECT outcome FROM gateway_takeback_attempts")["outcome"] == "not_possible"
+
+
+def test_a_take_back_is_given_up_only_after_looking_for_the_last_try(client, db, world, pg, monkeypatch):  # noqa: F811
+    first = paid_link(client, world, moved_in(client, world, pg))
+    settle()
+    admin_refund(client, world, first)
+    tries = []
+
+    def lost(self, **kw):
+        tries.append(kw)
+        raise gw.PaymentProviderError("timeout")
+    looked = []
+    monkeypatch.setattr(gw.SimulatedPayments, "reverse_transfer", lost)
+    monkeypatch.setattr(gw.SimulatedPayments, "find_reversal", lambda self, **kw: looked.append(kw) or None)
+    for _ in range(pay.TAKEBACK_TRIES):
+        settle()
+    assert len(tries) == pay.TAKEBACK_TRIES and one("SELECT outcome FROM gateway_takeback_attempts")["outcome"] is None
+    settle()  # no new try: only a look-up, then it is given up
+    assert len(tries) == pay.TAKEBACK_TRIES and len(looked) == pay.TAKEBACK_TRIES
+    assert one("SELECT outcome FROM gateway_takeback_attempts")["outcome"] == "not_possible"
+    assert owed(first)[0]["taken_back"] == 0
+
+
+def test_one_settle_run_at_a_time(client, db, world, pg):  # noqa: F811
+    paid_link(client, world, moved_in(client, world, pg))
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as other:
+        other.execute("SELECT pg_advisory_lock(hashtextextended('gateway_settle', 0))")
+        assert settle() == {"transfers_sent": 0, "taken_back": 0}
+        other.execute("SELECT pg_advisory_unlock(hashtextextended('gateway_settle', 0))")
+    assert settle()["transfers_sent"] == 1
 
 
 def test_a_refund_that_fails_is_never_charged_to_the_owner(client, db, world, pg, monkeypatch):  # noqa: F811
@@ -343,6 +375,16 @@ def test_a_chargeback_lost_before_the_transfer_is_deducted_from_it(client, db, w
     settle()
     assert transfer(order)["amount_paise"] == 0
     assert owed(order)[0]["deducted"] == 200_000 - FEE
+
+
+def test_a_chargeback_lost_after_a_refund_is_not_charged_twice(client, db, world, pg):  # noqa: F811
+    order = paid_link(client, world, moved_in(client, world, pg))
+    settle()
+    admin_refund(client, world, order)
+    dispute(client, order, "created", "sim_disp_4")
+    dispute(client, order, "lost", "sim_disp_4")
+    assert [o["dispute"] for o in owed(order)] == [False]  # only the refund is owed; NivasGo contests the rest
+    assert db.execute("SELECT count(*) FROM ledger_entries WHERE entry_type = 'reversal'").fetchone()[0] == 1
 
 
 def test_a_won_chargeback_changes_nothing_for_the_owner(client, db, world, pg):  # noqa: F811

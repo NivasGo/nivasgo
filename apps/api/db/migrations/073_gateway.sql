@@ -117,6 +117,7 @@ CREATE FUNCTION gateway_owed_settlements_check() RETURNS trigger LANGUAGE plpgsq
 DECLARE owed bigint; settled bigint; transferred bigint; back bigint;
 BEGIN
     SELECT amount_paise INTO owed FROM gateway_owed WHERE id = NEW.owed_id FOR UPDATE;
+    PERFORM 1 FROM gateway_transfers WHERE id = NEW.transfer_id FOR UPDATE;  -- one take-back at a time per transfer
     SELECT coalesce(sum(amount_paise), 0) INTO settled FROM gateway_owed_settlements WHERE owed_id = NEW.owed_id;
     IF settled + NEW.amount_paise > owed THEN
         RAISE EXCEPTION 'an owed amount is never settled twice' USING ERRCODE = 'check_violation';

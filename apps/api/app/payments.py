@@ -205,6 +205,7 @@ def _try_lock(conn, key: str) -> bool:
 
 
 def _unlock(conn, key: str) -> None:
+    conn.rollback()  # everything meant to stay is committed already; an aborted transaction is cleared first
     conn.execute("SELECT pg_advisory_unlock(hashtextextended(%s, 0))", (key,))
     conn.commit()
 
@@ -329,9 +330,13 @@ def take_back(conn: psycopg.Connection, owed_id: UUID) -> str:
             return "skipped"
         if attempt is None:
             amount = min(row["open_paise"], t["reversible"])
-            if amount <= 0:
+            if amount <= 0:  # nothing left to take back from this transfer: the next transfers carry it
+                conn.execute(
+                    """INSERT INTO gateway_takeback_attempts (owed_id, transfer_id, reversal_ref, amount_paise,
+                           attempts, outcome, resolved_at) VALUES (%s, %s, %s, %s, 0, 'not_possible', now())""",
+                    (owed_id, t["id"], f"rv_{_hex24(owed_id)}", row["open_paise"]))
                 conn.commit()
-                return "skipped"
+                return "not_possible"
             attempt = conn.execute(
                 """INSERT INTO gateway_takeback_attempts (owed_id, transfer_id, reversal_ref, amount_paise)
                    VALUES (%s, %s, %s, %s) RETURNING *""",
@@ -348,13 +353,20 @@ def take_back(conn: psycopg.Connection, owed_id: UUID) -> str:
             if attempt["attempts"] > 1:
                 provider_id = gw.call(adapter, "find_reversal", lambda: adapter.find_reversal(
                     provider_transfer_id=t["provider_transfer_id"], reversal_ref=attempt["reversal_ref"]))
+            if provider_id is None and attempt["attempts"] > TAKEBACK_TRIES:
+                # Tried enough, and the last try's outcome was looked up just now and isn't there: give up, so the
+                # next transfers carry it. Never given up without that look-up (a lost success would charge twice).
+                conn.execute("""UPDATE gateway_takeback_attempts SET outcome = 'not_possible', resolved_at = now()
+                                WHERE owed_id = %s""", (owed_id,))
+                conn.commit()
+                return "not_possible"
             if provider_id is None:
                 provider_id = gw.call(adapter, "reverse_transfer", lambda: adapter.reverse_transfer(
                     provider_transfer_id=t["provider_transfer_id"], amount_paise=attempt["amount_paise"],
                     reversal_ref=attempt["reversal_ref"]))
         except gw.PaymentProviderError as e:
             conn.rollback()
-            if e.code in ("not_supported", "not_configured") or attempt["attempts"] >= TAKEBACK_TRIES:
+            if e.code in ("not_supported", "not_configured"):  # this gateway can't: nothing was taken back
                 conn.execute("""UPDATE gateway_takeback_attempts SET outcome = 'not_possible', resolved_at = now()
                                 WHERE owed_id = %s""", (owed_id,))
                 conn.commit()
@@ -374,23 +386,40 @@ def take_back(conn: psycopg.Connection, owed_id: UUID) -> str:
 
 def settle(conn: psycopg.Connection) -> dict:
     """The worker's job (every minute): due transfers are sent, then owed amounts are taken back where they can be.
-    Safe to run repeatedly and concurrently."""
+    One run at a time (a job-wide lock); safe to repeat. A database error on one item is logged and skipped, so it
+    never stops the rest."""
     conn.commit()
     counts = {"transfers_sent": 0, "taken_back": 0}
-    for t in conn.execute("SELECT id FROM gateway_transfers WHERE status = 'due' ORDER BY created_at LIMIT 100"
-                          ).fetchall():
-        counts["transfers_sent"] += send_transfer(conn, t["id"]) == "sent"
-    for o in conn.execute(
-            """SELECT o.id FROM gateway_owed o
-               JOIN gateway_transfers t ON t.payment_order_id = o.payment_order_id AND t.status = 'sent'
-               WHERE o.amount_paise > coalesce((SELECT sum(s.amount_paise) FROM gateway_owed_settlements s
-                                                WHERE s.owed_id = o.id), 0)
-                 AND NOT EXISTS (SELECT 1 FROM gateway_takeback_attempts a
-                                 WHERE a.owed_id = o.id AND a.resolved_at IS NOT NULL)
-               ORDER BY o.created_at LIMIT 100""").fetchall():
-        counts["taken_back"] += take_back(conn, o["id"]) == "taken_back"
-    conn.commit()
+    if not _try_lock(conn, "gateway_settle"):
+        conn.commit()
+        return counts
+    try:
+        for t in conn.execute("SELECT id FROM gateway_transfers WHERE status = 'due' ORDER BY created_at LIMIT 100"
+                              ).fetchall():
+            counts["transfers_sent"] += _safely(conn, send_transfer, t["id"]) == "sent"
+        for o in conn.execute(
+                """SELECT o.id FROM gateway_owed o
+                   JOIN gateway_transfers t ON t.payment_order_id = o.payment_order_id AND t.status = 'sent'
+                   WHERE o.amount_paise > coalesce((SELECT sum(s.amount_paise) FROM gateway_owed_settlements s
+                                                    WHERE s.owed_id = o.id), 0)
+                     AND NOT EXISTS (SELECT 1 FROM gateway_takeback_attempts a
+                                     WHERE a.owed_id = o.id AND a.resolved_at IS NOT NULL)
+                   ORDER BY o.created_at LIMIT 100""").fetchall():
+            counts["taken_back"] += _safely(conn, take_back, o["id"]) == "taken_back"
+    finally:
+        _unlock(conn, "gateway_settle")
     return counts
+
+
+def _safely(conn, step, item_id: UUID) -> str:
+    try:
+        return step(conn, item_id)
+    except psycopg.OperationalError:
+        raise  # the database is gone: the worker reconnects
+    except psycopg.Error:
+        log.exception("gateway settle: %s %s failed", step.__name__, item_id)
+        conn.rollback()
+        return "failed"
 
 
 def confirming_order(conn, booking: dict, *, lock: bool = False) -> dict | None:
@@ -643,9 +672,14 @@ def _apply_dispute(conn, order: dict, u: gw.PaymentUpdate) -> str:
                  (u.dispute_status, d["id"]))
     _audit(conn, f"payment.chargeback_{u.dispute_status}", order, {"amount_paise": d["amount_paise"]})
     if u.dispute_status == "lost":
-        owe(conn, order, d["amount_paise"], dispute_id=d["id"])
-        if order["purpose"] != "booking_amount" or conn.execute(
-                "SELECT 1 FROM ledger_entries WHERE payment_order_id = %s", (order["id"],)).fetchone():
+        # What was already refunded to the tenant isn't charged again: NivasGo contests that part with the refund.
+        refunded = conn.execute("""SELECT coalesce(sum(amount_paise), 0)::bigint AS n FROM refunds
+                                   WHERE payment_order_id = %s AND status = 'processed'""",
+                                (order["id"],)).fetchone()["n"]
+        if d["amount_paise"] > refunded:
+            owe(conn, order, d["amount_paise"] - refunded, dispute_id=d["id"])
+        if refunded == 0 and (order["purpose"] != "booking_amount" or conn.execute(
+                "SELECT 1 FROM ledger_entries WHERE payment_order_id = %s", (order["id"],)).fetchone()):
             reverse_ledger_payment(conn, order, CHARGEBACK_REASON, None)
         prop = conn.execute("SELECT name FROM properties WHERE id = %s", (order["property_id"],)).fetchone()
         rq.tell_owners(conn, order["property_id"], "payment.chargeback_lost",
