@@ -8,7 +8,7 @@ import { useReauth } from "@/components/auth/ConfirmItsYou";
 import { btn } from "@/components/owner/ui";
 
 /**
- * NivasGo asked to change the owner's online payment account (#211): it takes effect when the owner confirms with a
+ * NivasGo asked to change the owner's online payment account (PR 211): it takes effect when the owner confirms with a
  * code to their mobile (never a password) or a second NivasGo admin approves; the current account stays until then.
  */
 export function OnlineChangeCard({

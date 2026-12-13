@@ -19,7 +19,7 @@ type Client = Parameters<typeof getPaymentAccount>[0]["client"];
 const TONE = { active: "available", pending: "pending", suspended: "issue" } as const;
 
 /**
- * Owner payment setup (design 9, approved in #209): per owner's business, the online payment account their payments
+ * Owner payment setup (design 9, approved in PR 209): per owner's business, the online payment account their payments
  * settle to and booking amounts by UPI. A new account or bank waits for the owner's code or a second admin; the
  * current account stays until then (the API enforces it; this shows the waiting change with Approve / Cancel).
  */

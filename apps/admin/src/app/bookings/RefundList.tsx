@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Card, StatusPill, btn, when } from "@/components/ui";
 
 /**
- * Overdue UPI refunds (design 10, approved in #209): a table from 1280px, cards on phones. "Clear" opens the clear
+ * Overdue UPI refunds (design 10, approved in PR 209): a table from 1280px, cards on phones. "Clear" opens the clear
  * sheet below the list (`?clear=<id>`); a refund the owner never recorded is recorded by clearing it.
  */
 export function RefundList({
