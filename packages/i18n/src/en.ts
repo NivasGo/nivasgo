@@ -1318,6 +1318,11 @@ export const en = {
   "oc.mo.balanced": "✓ Deductions + refund = deposit held",
   "oc.mo.unbalanced": "Deductions are more than the deposit held.",
   "oc.mo.refundBy": "Refund by",
+  "oc.mo.online": "Online refund",
+  "oc.mo.onlineNote":
+    "Goes back to the account {name} paid the deposit from, usually within {refundDays}. No reference needed.",
+  "oc.mo.onlineUpTo":
+    "Online can send back up to {amount} (the deposit paid online). For more, choose UPI, cash or bank transfer.",
   "oc.mo.date": "Move-out date",
   "oc.mo.submit": "Refund & complete move-out",
   "oc.mo.after":

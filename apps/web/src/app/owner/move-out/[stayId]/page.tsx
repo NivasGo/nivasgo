@@ -52,6 +52,7 @@ export default async function MoveOutPage({ params }: { params: Promise<{ stayId
           name={first}
           heldPaise={r.deposit_held_paise}
           pendingPaise={r.pending_rent_paise}
+          onlineMaxPaise={data.online_refund_max_paise ?? 0}
           today={today}
         />
       )}

@@ -602,6 +602,28 @@ class IdDocument(BaseModel):
     created_at: datetime
 
 
+def online_deposit_refundable(conn: psycopg.Connection, stay_id: UUID) -> int:
+    """The deposit paid through the gateway that a move-out can still send back online, as move_out checks it: the
+    latest paid gateway deposit order; one refund per order (a failed one doesn't count); never after a lost
+    chargeback. A refund the gateway already made whose move-out was lost (not in the ledger) is reused by move_out
+    for the same amount only, so that amount is offered (never UPI/cash/bank on top of it)."""
+    row = conn.execute(
+        """SELECT o.amount_paise, r.amount_paise AS refund_paise,
+                  EXISTS (SELECT 1 FROM ledger_entries le WHERE le.stay_id = %(s)s AND le.entry_type = 'deposit_refund'
+                          AND le.external_ref = r.ref) AS refund_in_ledger
+           FROM payment_orders o
+           LEFT JOIN refunds r ON r.payment_order_id = o.id AND r.status <> 'failed'
+           WHERE o.id = (SELECT id FROM payment_orders WHERE stay_id = %(s)s AND purpose = 'deposit' AND status = 'paid'
+                           AND payment_method = 'gateway' ORDER BY paid_at DESC LIMIT 1)
+             AND NOT EXISTS (SELECT 1 FROM payment_disputes d WHERE d.payment_order_id = o.id AND d.status = 'lost')""",
+        {"s": stay_id}).fetchone()
+    if row is None:
+        return 0
+    if row["refund_paise"] is None:
+        return row["amount_paise"]
+    return 0 if row["refund_in_ledger"] else row["refund_paise"]
+
+
 class ResidentDetail(BaseModel):
     resident: ResidentRow
     gender: str
@@ -617,6 +639,10 @@ class ResidentDetail(BaseModel):
     id_documents: list[IdDocument]
     settlement: MoveOutSettlement | None = Field(
         default=None, description="After move-out only: rent, deposit held, deductions with reasons and refund")
+    online_refund_max_paise: int = Field(
+        default=0, description="Before move-out: how much of the deposit refund can go back online (refund_method "
+                               "online), i.e. the deposit the resident paid through the gateway; 0 when it wasn't, "
+                               "it was already refunded or lost in a chargeback, or this user may not refund")
 
 
 @router.get("/stays/{stay_id}/resident", response_model=ResidentDetail)
@@ -636,7 +662,10 @@ def resident_detail(stay_id: UUID, user: CurrentUser = Depends(require("resident
                            ORDER BY created_at DESC""", (row["resident_id"],)).fetchall()
     audit(conn, user.id, "resident.read", "resident", str(row["resident_id"]), {"stay_id": str(stay_id)})
     settlement = move_out_settlement(conn, stay_id, row["move_out_date"]) if row["move_out_date"] else None
-    return {"resident": row, "id_documents": docs, "settlement": settlement,
+    online_max = 0
+    if not row["move_out_date"] and user.can("ledger.reverse", operator_id=owner["operator_id"]):
+        online_max = online_deposit_refundable(conn, stay_id)
+    return {"resident": row, "id_documents": docs, "settlement": settlement, "online_refund_max_paise": online_max,
             **{k: res[k] for k in ("gender", "id_masked", "permanent_address", "occupation", "employer_or_institute",
                                    "emergency_contact_name", "emergency_contact_phone", "consent_version",
                                    "consent_at")},

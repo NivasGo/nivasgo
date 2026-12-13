@@ -18,6 +18,7 @@ export function MoveOutForm({
   name,
   heldPaise,
   pendingPaise,
+  onlineMaxPaise,
   today,
 }: {
   locale: Locale;
@@ -26,19 +27,25 @@ export function MoveOutForm({
   name: string;
   heldPaise: number;
   pendingPaise: number;
+  /** How much can go back online (the deposit paid through the gateway); 0 when it can't. */
+  onlineMaxPaise: number;
   today: string;
 }) {
   const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
   const router = useRouter();
   const [rows, setRows] = useState<Row[]>([]);
   const [seq, setSeq] = useState(1);
-  const [method, setMethod] = useState<"upi" | "cash" | "bank">("upi");
+  const [method, setMethod] = useState<"online" | "upi" | "cash" | "bank">(
+    onlineMaxPaise > 0 && heldPaise <= onlineMaxPaise ? "online" : "upi",
+  );
   const [ref, setRef] = useState("");
   const [date, setDate] = useState(today);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const deducted = rows.reduce((sum, r) => sum + Math.round(Number(r.rupees || 0) * 100), 0);
   const refund = heldPaise - deducted;
+  const canOnline = refund > 0 && refund <= onlineMaxPaise;
+  const how = method === "online" && !canOnline ? "upi" : method;
   const valid =
     refund >= 0 && rows.every((r) => r.reason.trim().length >= 5 && Number(r.rupees) > 0);
   const update = (key: number, patch: Partial<Row>) =>
@@ -55,8 +62,8 @@ export function MoveOutForm({
           evidence_upload_id: x.uploadId ?? null,
         })),
         refund_paise: refund,
-        refund_method: refund > 0 ? method : null,
-        refund_ref: ref || null,
+        refund_method: refund > 0 ? how : null,
+        refund_ref: how === "online" ? null : ref || null,
       });
       if (r.ok) router.push("/owner/beds?moved_out=1");
       else setError(errorMessage(locale, r.code));
@@ -167,10 +174,11 @@ export function MoveOutForm({
             <label className="flex flex-col gap-1">
               <span className="font-medium">{tr("oc.mo.refundBy")}</span>
               <select
-                value={method}
+                value={how}
                 onChange={(e) => setMethod(e.target.value as typeof method)}
                 className={input}
               >
+                {canOnline && <option value="online">{tr("oc.mo.online")}</option>}
                 {(["upi", "cash", "bank"] as const).map((m) => (
                   <option key={m} value={m}>
                     {tr(`method.${m}`)}
@@ -178,15 +186,24 @@ export function MoveOutForm({
                 ))}
               </select>
             </label>
-            <label className="flex flex-col gap-1">
-              <span className="font-medium">{tr("oc.mi.ref")}</span>
-              <input
-                value={ref}
-                maxLength={80}
-                onChange={(e) => setRef(e.target.value)}
-                className={input}
-              />
-            </label>
+            {onlineMaxPaise > 0 && !canOnline && (
+              <p className="text-small text-ink-muted">
+                {tr("oc.mo.onlineUpTo", { amount: formatPaise(onlineMaxPaise) })}
+              </p>
+            )}
+            {how === "online" ? (
+              <p className="text-small text-ink-muted">{tr("oc.mo.onlineNote", { name })}</p>
+            ) : (
+              <label className="flex flex-col gap-1">
+                <span className="font-medium">{tr("oc.mi.ref")}</span>
+                <input
+                  value={ref}
+                  maxLength={80}
+                  onChange={(e) => setRef(e.target.value)}
+                  className={input}
+                />
+              </label>
+            )}
           </>
         )}
         <label className="flex flex-col gap-1">
