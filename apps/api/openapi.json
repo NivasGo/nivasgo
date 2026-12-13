@@ -41469,7 +41469,7 @@
           "pay by upi"
         ],
         "summary": "Clear Refund Escalation",
-        "description": "Support checked the refund with the owner and the tenant and clears it: the operator's booking amounts may go by\nUPI again once none of its escalations is open. Audit-logged with the reason.",
+        "description": "Support checked the refund with the owner and the tenant and clears it: the operator's booking amounts may go by\nUPI again once none of its escalations is open. A refund the owner never recorded is recorded now (RF-, recorded by\nNivasGo support) and the tenant is told. Audit-logged with the reason.",
         "operationId": "clear_refund_escalation",
         "security": [
           {
@@ -59445,7 +59445,7 @@
           "refunded": {
             "type": "boolean",
             "title": "Refunded",
-            "description": "The owner has recorded the refund since"
+            "description": "The refund is recorded (by the owner, or by support when clearing)"
           },
           "refund_ref": {
             "anyOf": [
@@ -59457,6 +59457,11 @@
               }
             ],
             "title": "Refund Ref"
+          },
+          "refund_recorded_by_support": {
+            "type": "boolean",
+            "title": "Refund Recorded By Support",
+            "description": "Support recorded the refund when clearing"
           },
           "cleared_at": {
             "anyOf": [
@@ -59495,6 +59500,7 @@
           "escalated_at",
           "refunded",
           "refund_ref",
+          "refund_recorded_by_support",
           "cleared_at",
           "clear_reason"
         ],

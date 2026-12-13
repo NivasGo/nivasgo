@@ -589,8 +589,9 @@ class RefundEscalation(BaseModel):
     payer_first_name: str | None
     due_since: datetime
     escalated_at: datetime
-    refunded: bool = Field(description="The owner has recorded the refund since")
+    refunded: bool = Field(description="The refund is recorded (by the owner, or by support when clearing)")
     refund_ref: str | None
+    refund_recorded_by_support: bool = Field(description="Support recorded the refund when clearing")
     cleared_at: datetime | None
     clear_reason: str | None
 
@@ -605,6 +606,8 @@ _ESCALATIONS = """
            x.due_since, x.escalated_at, o.status = 'refunded' AS refunded,
            (SELECT f.ref FROM refunds f WHERE f.payment_order_id = o.id ORDER BY f.created_at DESC LIMIT 1)
                AS refund_ref,
+           EXISTS (SELECT 1 FROM refunds f WHERE f.payment_order_id = o.id AND f.reason_code = 'support_recorded')
+               AS refund_recorded_by_support,
            x.cleared_at, x.clear_reason
     FROM upi_refund_escalations x JOIN payment_orders o ON o.id = x.payment_order_id
     JOIN bookings b ON b.id = o.booking_id JOIN properties p ON p.id = o.property_id
@@ -647,8 +650,10 @@ def clear_refund_escalation(escalation_id: UUID, body: ClearEscalationIn,
                             user: CurrentUser = Depends(require("disputes.resolve")),
                             conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Support checked the refund with the owner and the tenant and clears it: the operator's booking amounts may go by
-    UPI again once none of its escalations is open. Audit-logged with the reason."""
+    UPI again once none of its escalations is open. A refund the owner never recorded is recorded now (RF-, recorded by
+    NivasGo support) and the tenant is told. Audit-logged with the reason."""
     row = upi.clear_escalation(conn, escalation_id, user.id, body.reason)
     audit(conn, user.id, "upi_refund.escalation_cleared", "payment_order", str(row["payment_order_id"]),
-          {"operator_id": str(row["operator_id"]), "reason": body.reason})
+          {"operator_id": str(row["operator_id"]), "reason": body.reason,
+           "refund_recorded": row["recorded_refund_id"] is not None})
     return conn.execute(_ESCALATIONS + " WHERE x.id = %s", (escalation_id,)).fetchone()

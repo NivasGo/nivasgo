@@ -118,14 +118,26 @@ def test_at_7_days_support_takes_it_up_and_booking_amounts_go_online_only(client
     a = db.execute("SELECT actor_id, detail FROM audit_log WHERE action = 'upi_refund.escalation_cleared'")
     actor, detail = a.fetchone()
     assert actor == world["admin"]["id"] and detail["operator_id"] == str(world["operator_id"])
+    # The owner never recorded it, so clearing records it: one RF- refund by support, the tenant told (te).
+    assert r.json()["refunded"] is True and r.json()["refund_recorded_by_support"] is True
+    assert r.json()["refund_ref"].startswith("RF-")
+    f = db.execute("""SELECT f.reason_code, f.created_by, f.payment_method, f.amount_paise, o.status, o.amount_paise
+                      FROM refunds f JOIN payment_orders o ON o.id = f.payment_order_id WHERE o.ref = %s""",
+                   (late["ref"],)).fetchall()
+    assert len(f) == 1 and f[0][:3] == ("support_recorded", world["admin"]["id"], "upi_direct")
+    assert f[0][3] == f[0][5] and f[0][4] == "refunded"
+    assert detail["refund_recorded"] is True
+    told = db.execute("""SELECT language, variables::text FROM notifications_outbox WHERE event_key = 'payment.refund'
+                         AND recipient_user_id = %s""", (pg["tenant"]["id"],)).fetchall()
+    assert told and all(lang == "te" and "NivasGo సపోర్ట్" in body for lang, body in told)
     assert client.post(clear, headers=world["admin"]["h"], json={"reason": "Again, twice"}).status_code == 404
     assert client.get(ADMIN_LIST, headers=world["admin"]["h"]).json()["items"] == []
     assert [i["id"] for i in client.get(f"{ADMIN_LIST}?state=cleared", headers=world["admin"]["h"]).json()["items"]] \
         == [x["id"]]
     assert booking_type(client, world)["upi"]["offered"] is True
-    # Cleared does not mean refunded: it is still due on Today, but is not escalated again.
+    # Recorded, so it is no longer due on Today and never escalated again.
     assert followups(9) == {"reminded": 0, "escalated": 0}
-    assert len(needs(client, world["owner"])) == 1
+    assert needs(client, world["owner"]) == []
 
 
 def test_the_database_keeps_escalations(client, db, world, pg, late):  # noqa: F811
