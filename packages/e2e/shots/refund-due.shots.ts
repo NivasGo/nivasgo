@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { t } from "@nivasgo/i18n";
+import { formatPaise, t } from "@nivasgo/i18n";
 import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
 import { generate } from "otplib";
 import { SEED_OWNER_PHONE, WEB_URL } from "../stack";
@@ -23,6 +23,8 @@ import {
 //   pnpm --filter @nivasgo/e2e exec playwright test -c playwright.shots.config.ts refund-due.shots.ts
 
 const outDir = fileURLToPath(new URL("../../../docs/qa/2026-12-12-refund-due/", import.meta.url));
+// PR 6 (gateway): the expected fee in Payment settings.
+const gatewayDir = fileURLToPath(new URL("../../../docs/qa/2026-12-12-gateway/", import.meta.url));
 const ADMIN = process.env.E2E_ADMIN_URL ?? "http://127.0.0.1:3201";
 const COMBOS = [
   { width: 360, lang: "en" },
@@ -130,6 +132,14 @@ for (const { width, lang } of COMBOS) {
       const page = owner.page;
       await page.goto(`${WEB_URL}/owner`, { waitUntil: "networkidle" });
       await dismissBar(page, lang);
+      // Today shows one property: the one this payment is for.
+      const switcher = page.getByRole("combobox").first();
+      const property =
+        sql(`SELECT p.name FROM payment_orders o JOIN properties p ON p.id = o.property_id
+                            WHERE o.ref = '${ref}'`);
+      const label = await switcher.locator("option", { hasText: property }).first().textContent();
+      await switcher.selectOption({ label: (label ?? "").trim() });
+      await page.waitForLoadState("networkidle");
       const row = page.getByRole("listitem").filter({ hasText: ref });
       await expect(row).toContainText(t(lang, "uo.due.escalated"));
       await settle(page);
@@ -157,6 +167,19 @@ for (const { width, lang } of COMBOS) {
         width,
         lang,
       );
+      // The online payment fee, shown before the owner switches online on (ADR 0034 §3).
+      const fee = page.getByText(
+        t(lang, "uo.ps.feeExample", { fee: formatPaise(5310), amount: formatPaise(200_000) }),
+      );
+      await expect(fee).toBeVisible();
+      // As a person sees it: the fee line in the middle of the screen, above the bottom bar.
+      await fee.evaluate((el) => el.scrollIntoView({ block: "center" }));
+      await settle(page);
+      mkdirSync(gatewayDir, { recursive: true });
+      await page.screenshot({
+        path: `${gatewayDir}settings-fee-${width}-${lang}.png`,
+        type: "png",
+      });
     } finally {
       await owner.context.close();
     }

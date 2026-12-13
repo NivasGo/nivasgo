@@ -57,10 +57,11 @@ def _reconcile(conn: psycopg.Connection) -> None:
         log.info("payments reconciled: %s", counts)
 
 
-def _upi_refunds(conn: psycopg.Connection) -> None:
+def _upi_refunds(conn: psycopg.Connection) -> dict:
     counts = upi_payments.refund_followups(conn)  # UPI refunds due: owner reminders at 2/4 days, support at 7
     if any(counts.values()):
         log.info("upi refunds: %s", counts)
+    return counts
 
 
 # Everything the worker consumes besides the outbox, in the order it runs: (name, every N seconds, job).

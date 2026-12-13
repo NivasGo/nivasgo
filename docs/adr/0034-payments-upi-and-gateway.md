@@ -166,7 +166,8 @@ Needs Srini's OK with the PR. Each point is enforced in `app/payments.py` and mi
   owner, city + type, city, type, everything. A rule is ended, never deleted. Every change is audit-logged with
   its reason. A stopping rule hides Pay online (`online_stopped`) and `create_order` refuses it. The admin screen
   waits for its design approval; the API ships now.
-- **The expected fee** is shown in Payment settings before an owner switches online on: "about ₹53.10 on ₹2,000".
+- **The expected fee** is shown in Payment settings before an owner switches online on: "about ₹53 on
+  ₹2,000" (₹53.10, shown in whole rupees).
   It comes from the configured rates `GATEWAY_FEE_BPS`, `GATEWAY_TRANSFER_FEE_BPS` and `GATEWAY_FEE_GST_BPS`.
 - **Provider differences (VERIFY in test mode, go-live list).** On Razorpay, the transfer is
   `POST /payments/{id}/transfers` and a take-back is `POST /transfers/{id}/reversals`. On Cashfree, the transfer
