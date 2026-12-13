@@ -13866,7 +13866,7 @@ export type AppRoutersUpiPaymentsMethodOut = {
      *
      * Why it isn't offered; null when offered
      */
-    reason: 'off_by_owner' | 'upi_not_set_up' | 'upi_waiting_check' | 'upi_new_owner' | 'upi_refund_overdue' | 'online_paused' | 'online_stopped' | 'online_not_configured' | 'online_account_pending' | 'online_no_account' | null;
+    reason: 'off_by_owner' | 'upi_not_set_up' | 'upi_waiting_check' | 'upi_new_owner' | 'upi_refund_overdue' | 'online_paused' | 'online_stopped' | 'online_move_in_far' | 'online_not_configured' | 'online_account_pending' | 'online_no_account' | null;
 };
 
 /**

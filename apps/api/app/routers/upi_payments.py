@@ -67,7 +67,7 @@ class UpiPayment(BaseModel):
 # --- the payer ---------------------------------------------------------------------------------------
 
 MethodReason = Literal["off_by_owner", "upi_not_set_up", "upi_waiting_check", "upi_new_owner", "upi_refund_overdue",
-                       "online_paused", "online_stopped",
+                       "online_paused", "online_stopped", "online_move_in_far",
                        "online_not_configured", "online_account_pending", "online_no_account"]
 
 
@@ -104,7 +104,9 @@ def pay_options(purpose: Purpose, booking_id: UUID | None = None, stay_ref: str 
                 user: CurrentUser = Depends(require_authenticated),
                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Ways to pay your booking amount (booking_id; your own accepted booking) or your rent or deposit (your current
-    stay; stay_ref only when you live at more than one property)."""
+    stay; stay_ref only when you live at more than one property). A booking amount is offered online only within 30
+    days of the move-in (reason online_move_in_far)."""
+    move_in_date = None
     if purpose == "booking_amount":
         if booking_id is None:
             raise ApiError(422, "validation_failed", "booking_id: required for a booking amount")
@@ -113,7 +115,7 @@ def pay_options(purpose: Purpose, booking_id: UUID | None = None, stay_ref: str 
             raise ApiError(409, "booking_not_payable")
         operator_id = conn.execute("SELECT operator_id FROM properties WHERE id = %s",
                                    (b["property_id"],)).fetchone()["operator_id"]
-        property_id = b["property_id"]
+        property_id, move_in_date = b["property_id"], b["move_in_date"]
     else:
         s = _my_stay(conn, user, stay_ref)
         operator_id, property_id = s["operator_id"], s["property_id"]
@@ -121,7 +123,7 @@ def pay_options(purpose: Purpose, booking_id: UUID | None = None, stay_ref: str 
                 """SELECT 1 FROM payment_links WHERE stay_id = %s AND purpose = 'deposit' AND status = 'active'
                      AND expires_at > now()""", (s["id"],)).fetchone():
             raise ApiError(404, "deposit_not_requested")
-    o = po.options(conn, operator_id, property_id, purpose)
+    o = po.options(conn, operator_id, property_id, purpose, move_in_date if purpose == "booking_amount" else None)
     return {"purpose": purpose, "upi": {"offered": o.upi.offered, "reason": o.upi.reason},
             "online": {"offered": o.online.offered, "reason": o.online.reason}}
 

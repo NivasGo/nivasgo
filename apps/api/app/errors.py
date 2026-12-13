@@ -180,6 +180,7 @@ ERROR_CODES: dict[str, str] = {
     "review_wrong_state": "The review is not in a state that allows this.",
     # payments
     "online_payments_unavailable": "Online payment is not set up for this PG; pay the PG directly.",
+    "online_move_in_far": "A booking amount can be paid online only within 30 days of the move-in date.",
     "service_busy": "Every database connection is in use; try again in a few seconds (Retry-After).",
     "payments_unavailable": "The payment gateway is not reachable right now; try again shortly.",
     # owner pricing (docs/adr/0031)

@@ -65,7 +65,8 @@ class PaymentStatus(BaseModel):
 @router.post("/bookings/{booking_id}/pay", response_model=PaymentStart)
 def pay_booking_amount(booking_id: UUID, user: CurrentUser = Depends(require_authenticated),
                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Pay the booking amount online. Only while the booking is accepted and its bed is held."""
+    """Pay the booking amount online. Only while the booking is accepted and its bed is held, and within 30 days of
+    the move-in (409 online_move_in_far; ADR 0034 D7)."""
     require_flag(conn, "payments.online")
     b = rq.booking_for_tenant(conn, user.id, booking_id, lock=True)
     now = datetime.now(UTC)

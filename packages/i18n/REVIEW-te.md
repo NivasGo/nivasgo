@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3305 to review
+## UI strings (packages/i18n/src/te.ts): 3307 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1458,6 +1458,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `method.netbanking` | Net banking | నెట్ బ్యాంకింగ్ | |
 | `method.wallet` | Wallet | వాలెట్ | |
 | `method.other` | Other | ఇతర | |
+| `error.online_move_in_far` | A booking amount can be paid online only within 30 days of the move-in date. | చేరిక తేదీకి 30 రోజుల లోపు మాత్రమే బుకింగ్ మొత్తాన్ని ఆన్‌లైన్‌లో చెల్లించవచ్చు. | |
 | `error.online_payments_unavailable` | Online payment is not set up for this place. Please pay the owner directly. | ఈ వసతికి ఆన్‌లైన్ చెల్లింపు సెటప్ కాలేదు. దయచేసి నేరుగా యజమానికి చెల్లించండి. | |
 | `error.payments_unavailable` | The payment service is not reachable right now. Please try again in a few minutes. | చెల్లింపు సేవ ఇప్పుడు అందుబాటులో లేదు. కొన్ని నిమిషాల తర్వాత మళ్లీ ప్రయత్నించండి. | |
 | `error.booking_not_payable` | This booking can't be paid now: the bed is no longer held for you. | ఈ బుకింగ్‌ను ఇప్పుడు చెల్లించలేరు: బెడ్ ఇక మీ కోసం ఉంచబడలేదు. | |
@@ -3018,12 +3019,12 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `uo.recv.empty` | No payments by UPI in the last 90 days. | గత 90 రోజుల్లో UPI చెల్లింపులు లేవు. | |
 | `uo.recv.blocked.booking_still_confirmed` | Cancel the booking first, then record the refund. | ముందుగా బుకింగ్‌ను రద్దు చేసి, తర్వాత వాపసును నమోదు చేయండి. | |
 | `uo.recv.blocked.deposit_settled` | This deposit was settled at move-out. | ఈ డిపాజిట్ వెళ్లిపోయే సమయంలో పరిష్కరించబడింది. | |
-| `uo.refund.button` | Record a refund | వాపసును నమోదు చేయండి | |
+| `uo.refund.button` | Record a refund | వాపసు నమోదు | |
 | `uo.refund.title` | Record a refund | వాపసును నమోదు చేయండి | |
 | `uo.refund.help` | Send {amount} back from your UPI app first, then record it here. The full amount is refunded. | ముందుగా మీ UPI యాప్ నుండి {amount} తిరిగి పంపి, ఇక్కడ నమోదు చేయండి. పూర్తి మొత్తం వాపసు అవుతుంది. | |
 | `uo.refund.upiRef` | UPI reference of the refund (12 digits, optional) | వాపసు UPI రిఫరెన్స్ (12 అంకెలు, ఐచ్ఛికం) | |
 | `uo.refund.reason` | Reason ({name} will see this) | కారణం ({name}కు ఇది కనిపిస్తుంది) | |
-| `uo.refund.save` | Record refund | వాపసును నమోదు చేయండి | |
+| `uo.refund.save` | Record refund | నమోదు చేయండి | |
 | `uo.refund.done` | Refund {ref} recorded | వాపసు {ref} నమోదు చేశాం | |
 | `uo.refund.pick` | Pick a reason or write your own | కారణాన్ని ఎంచుకోండి లేదా మీరే రాయండి | |
 | `uo.refund.why.booking_cancelled` | The booking was cancelled, so the booking amount is sent back to your UPI app | బుకింగ్ రద్దయింది, కాబట్టి బుకింగ్ మొత్తం మీ UPI యాప్‌కు తిరిగి పంపబడింది | |
@@ -3247,6 +3248,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `upay.reason.upi_waiting_check` | NivasGo is still checking the owner's UPI ID. | యజమాని UPI IDని నివాస్‌గో ఇంకా తనిఖీ చేస్తోంది. | |
 | `upay.reason.upi_new_owner` | Booking amounts for this owner go through Pay online for now. | ఈ యజమానికి బుకింగ్ మొత్తాలు ప్రస్తుతం ఆన్‌లైన్‌లో చెల్లించాలి. | |
 | `upay.reason.online_paused` | NivasGo has paused online payments here for now. | ఇక్కడ ఆన్‌లైన్ చెల్లింపులను నివాస్‌గో ప్రస్తుతం ఆపింది. | |
+| `upay.reason.online_move_in_far` | You can pay the booking amount online from 30 days before your move-in date. | మీ చేరిక తేదీకి 30 రోజుల ముందు నుంచి బుకింగ్ మొత్తాన్ని ఆన్‌లైన్‌లో చెల్లించవచ్చు. | |
 | `upay.reason.online_stopped` | Online payments aren't available for this place to live right now. | ఈ వసతికి ప్రస్తుతం ఆన్‌లైన్ చెల్లింపులు అందుబాటులో లేవు. | |
 | `upay.reason.upi_refund_overdue` | Booking amounts for this owner go through Pay online for now. | ఈ యజమానికి బుకింగ్ మొత్తాలు ప్రస్తుతం ఆన్‌లైన్‌లో చెల్లించాలి. | |
 | `upay.reason.online_not_configured` | Online payments aren't available here yet. | ఇక్కడ ఆన్‌లైన్ చెల్లింపులు ఇంకా అందుబాటులో లేవు. | |
