@@ -53,6 +53,16 @@ resource "aws_route53_zone" "this" {
   }
 }
 
+# nivasgo.in only redirects to nivasgo.com (the PROD box answers with a 301; its records live in envs/prod).
+resource "aws_route53_zone" "redirect" {
+  name    = var.redirect_zone_name
+  comment = "NivasGo redirect-only zone, nivasgo.in to nivasgo.com (Terraform envs/shared)"
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
 # --- ECR -------------------------------------------------------------------------------------------------------
 
 resource "aws_ecr_repository" "this" {

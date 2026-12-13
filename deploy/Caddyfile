@@ -3,7 +3,7 @@
 # Certificates: Caddy gets and renews them from Let's Encrypt by itself (ports 80 and 443 must reach the box).
 # Per-environment extras are mounted by the compose files, so this file has no environment switches:
 #   /etc/caddy/site-extra/*  directives inside the main site   (QA: noindex header + robots.txt)
-#   /etc/caddy/sites/*       whole extra sites                  (PROD: www -> apex; local: s3.<domain> for MinIO)
+#   /etc/caddy/sites/*       whole extra sites                  (PROD: www -> apex, nivasgo.in -> apex; local: s3.<domain> for MinIO)
 #
 # Routing on the main domain (the API lives on the same origin, so there is no CORS):
 #   /api/health /api/ready /api/v1/* /api/webhooks/*   ->  api   (the /api prefix is removed: the API serves /v1/...)

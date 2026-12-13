@@ -61,3 +61,4 @@ services:
     mem_limit: 96m
     volumes:
       - ./caddy/prod-www.caddy:/etc/caddy/sites/www.caddy:ro
+      - ./caddy/prod-in-redirect.caddy:/etc/caddy/sites/in-redirect.caddy:ro

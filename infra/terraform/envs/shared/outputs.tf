@@ -7,6 +7,11 @@ output "zone_id" {
   value = aws_route53_zone.this.zone_id
 }
 
+output "redirect_name_servers" {
+  description = "Set these at the registrar of the redirect domain (nivasgo.in)."
+  value       = aws_route53_zone.redirect.name_servers
+}
+
 output "ecr_repository_urls" {
   value = { for k, v in aws_ecr_repository.this : k => v.repository_url }
 }

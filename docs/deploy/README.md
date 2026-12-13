@@ -87,6 +87,12 @@ starts with `nivasgo`, every resource is tagged `Project=nivasgo`) and touches n
    unless you set `create_github_oidc_provider = false` (step 2), the GitHub OIDC provider. Commands: `infra/terraform/README.md`, "Order and commands".
 5. **Name servers:** at your registrar, set the name servers for `nivasgo.com` to the four from the `name_servers`
    output. Wait until `nslookup -type=NS nivasgo.com` shows them (minutes to a few hours).
+   - **nivasgo.in (PROD only, redirect to nivasgo.com):** buy `nivasgo.in` at a registrar (Srini). Step 4 also created its
+     zone; set the registrar's name servers for `nivasgo.in` to the four from the `redirect_name_servers` output of
+     `envs/shared` and wait for propagation. The apex and `www` A records are created by `envs/prod` (so the
+     redirect works once PROD is applied and deployed); Caddy on the PROD box gets its own certificates and answers
+     with a 301. QA has no `.in` name. Check: `curl -sI http://nivasgo.in` and `curl -sI "https://www.nivasgo.in/x?y=1"`
+     both return `301` with `location: https://nivasgo.com/x?y=1`.
 6. **Apply `envs/qa`.** Do PROD later, when you are ready to run it (it starts costing from that day).
    - **Before the first apply:** open the GuardDuty console with the region set to **Asia Pacific (Hyderabad)
      ap-south-2** and check that **Malware Protection for S3** is offered there (left menu). AWS says it runs in

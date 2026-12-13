@@ -72,3 +72,20 @@ module "env" {
   extra_ssm_settings    = var.ssm_settings
   bootstrap_script_path = "${path.root}/../../../../deploy/bootstrap.sh"
 }
+
+# --- nivasgo.in -> nivasgo.com: the zone is created in envs/shared (apply that first). Caddy on the box answers
+# with the 301 and gets its own certificates (deploy/caddy/prod-in-redirect.caddy). PROD only.
+
+data "aws_route53_zone" "redirect" {
+  name         = var.redirect_zone_name
+  private_zone = false
+}
+
+resource "aws_route53_record" "redirect" {
+  for_each = toset(["", "www."])
+  zone_id  = data.aws_route53_zone.redirect.zone_id
+  name     = "${each.value}${var.redirect_zone_name}"
+  type     = "A"
+  ttl      = 300
+  records  = [module.env.public_ip]
+}
