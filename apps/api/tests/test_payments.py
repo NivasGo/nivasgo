@@ -34,28 +34,6 @@ def accepted_booking(client, world, pg) -> dict:
     return {**b, "bed_id": bed}
 
 
-def test_a_booking_amount_is_paid_online_only_within_30_days_of_the_move_in(client, db, world, pg):
-    """ADR 0034 D7: the owner's transfer is held until the move-in, so online payment opens 30 days before it."""
-    t = pg["tenant"]
-    for days, offered in ((31, False), (30, True)):
-        body = booking_body(pg, move_in_date=str(date.today() + timedelta(days=days)))
-        b = client.post("/v1/bookings", headers=t["h"], json=body).json()
-        assert "id" in b, b
-        bed = client.get(f"/v1/owner/bookings/{b['id']}/beds", headers=world["owner"]["h"]).json()[0]["bed_id"]
-        r = client.post(f"/v1/owner/bookings/{b['id']}/accept", headers=world["owner"]["h"], json={"bed_id": bed})
-        assert r.status_code == 200, r.text
-        o = client.get("/v1/me/pay-options", headers=t["h"],
-                       params={"purpose": "booking_amount", "booking_id": b["id"]}).json()
-        assert o["online"] == ({"offered": True, "reason": None} if offered
-                               else {"offered": False, "reason": "online_move_in_far"})
-        r = client.post(f"/v1/bookings/{b['id']}/pay", headers=t["h"])
-        if offered:
-            assert r.status_code == 200, r.text
-        else:
-            assert (r.status_code, r.json()["code"]) == (409, "online_move_in_far")
-            client.post(f"/v1/bookings/{b['id']}/cancel", headers=t["h"], json={"reason": "Plans changed, sorry"})
-
-
 def complete(client, reference, outcome="success"):
     r = client.post(f"/v1/payments/simulated/{reference}/complete", json={"outcome": outcome})
     assert r.status_code == 200, r.text

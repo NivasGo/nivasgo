@@ -115,6 +115,20 @@ export function errorMessage(locale: Locale, code: string, retryAfterSeconds?: n
   return t(locale, "error.generic");
 }
 
+/** Days before the move-in from which a bed can be requested when the booking amount can only be paid online (the API's
+ * ONLINE_BOOKING_WINDOW_DAYS, ADR 0034 D7). */
+export const BOOKING_REQUEST_WINDOW_DAYS = 30;
+
+/** A Request to book's error: "You can request this bed from Sat, 2 Jan" when the move-in is too far away for this
+ * owner, else the usual message for the code. `moveInIso` is the requested move-in date (YYYY-MM-DD). */
+export function bookingRequestError(locale: Locale, code: string, moveInIso: string): string {
+  if (code !== "booking_request_too_early") return errorMessage(locale, code);
+  const from = new Date(
+    Date.parse(`${moveInIso}T12:00:00+05:30`) - BOOKING_REQUEST_WINDOW_DAYS * 86_400_000,
+  );
+  return t(locale, "error.booking_request_too_early", { date: formatDate(locale, from) });
+}
+
 /** "1 bed available" / "3 beds available" in the locale. */
 export function bedsAvailableText(locale: Locale, count: number): string {
   return count === 1 ? t(locale, "bedAvailable") : t(locale, "bedsAvailable", { count });

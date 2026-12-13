@@ -262,9 +262,12 @@ Needs Srini's OK with the PR. Enforced in `app/payments.py` and migration 074, t
   Cashfree can defer a split 45 days at most. Further out, the tenant sees why
   (`online_move_in_far`: "You can pay the booking amount online from 30 days before your move-in date"), and Pay
   by UPI stays as the owner set it. `create_order` refuses it too (409 `online_move_in_far`), so it isn't only
-  hidden. A new owner whose booking amounts go online-only shows no way to pay until the window opens.
-  Enforced in `app/pay_options.py` (`move_in_too_far`) and `app/payments.py`; tested in
-  `tests/test_payments.py`.
+  hidden. Where online is then the only way to pay (the new-owner guard sends booking amounts to the gateway, or
+  the owner takes them online only), Request to book refuses a move-in more than 30 days away (422
+  `booking_request_too_early`, `counts.window_days`): "You can request this bed from <move-in − 30 days>", so no
+  booking is accepted that can't be paid. Owners allowed booking amounts by UPI still take it (UPI until the window).
+  Enforced in `app/pay_options.py` (`move_in_too_far`), `app/payments.py` and `app/requests.py`
+  (`_check_payable`); tested in `tests/test_upi_payments.py` (guard × window × UPI owner).
 - **D8. Prefer Razorpay for booking amounts, if the sandbox confirms its hold has no fixed limit.** If confirmed,
   booking amounts go through Razorpay even where Cashfree is used for rent, because Cashfree's hold is capped at
   45 days. This is not built yet: `PAYMENTS_PROVIDER` picks one gateway for everything. Choosing a gateway by

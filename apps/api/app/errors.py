@@ -132,6 +132,8 @@ ERROR_CODES: dict[str, str] = {
     "slot_unavailable": "That visit time is not available; pick one of the offered times.",
     "video_visit_unavailable": "This PG does not offer video visits.",
     "move_in_out_of_range": "Move-in date must be between today and 90 days from now.",
+    "booking_request_too_early": "This bed can be requested from 30 days (`counts.window_days`) before the move-in "
+                                 "date: until then the booking amount can't be paid.",
     "room_type_not_found": "This PG has no room of that type.",
     "undo_window_passed": "The accept can no longer be undone (more than a minute ago, or the tenant was told).",
     "booking_payment_started": "The tenant started paying the booking amount, so the accept cannot be undone.",

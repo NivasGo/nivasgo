@@ -2,6 +2,7 @@
 Received / Not received (owner + warden only, audited) through the one confirm function, the new-owner guard for
 booking amounts, and UPI name retention."""
 from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 import psycopg
 import pytest
@@ -80,6 +81,60 @@ def test_new_owner_guard_booking_amount_by_gateway_until_a_track_record(client, 
                           now() - interval '62 days', now() - interval '10 days')""",
                (world["operator_id"], world["admin"]["id"], world["owner"]["id"]))
     assert booking_type(client, world)["upi"]["offered"] is True
+
+
+def test_booking_window_x_new_owner_guard_x_upi_owner(client, db, world, pg):  # noqa: F811
+    """ADR 0034 D7: online opens 30 days before the move-in. Where online is the only way to pay a booking amount
+    (the new-owner guard, or an online-only owner), a request further out could never be paid: it is refused with
+    the window; an owner allowed booking amounts by UPI still takes it (UPI now, online once inside the window)."""
+    t, owner = pg["tenant"], world["owner"]
+    today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
+
+    def request(days):
+        return client.post("/v1/bookings", headers=t["h"],
+                           json=booking_body(pg, move_in_date=str(today + timedelta(days=days))))
+
+    def cancel(b):
+        r = client.post(f"/v1/bookings/{b['id']}/cancel", headers=t["h"], json={"reason": "Plans changed, sorry"})
+        assert r.status_code == 200, r.text
+
+    def too_early(r):
+        assert (r.status_code, r.json()["code"], r.json()["counts"]) == (
+            422, "booking_request_too_early", {"window_days": 30}), r.text
+
+    # Online only (the default) and no UPI ID: 31 days out is refused, 30 days is fine.
+    too_early(request(31))
+    r = request(30)
+    assert r.status_code == 201, r.text
+    cancel(r.json())
+
+    # New owner with an active UPI ID and booking amounts by UPI switched on: the guard sends them to the gateway.
+    active_upi(client, world)
+    booking_upi_on(client, world)
+    assert booking_type(client, world)["upi"]["reason"] == "upi_new_owner"
+    too_early(request(31))
+    too_early(request(90))
+    r = request(30)
+    assert r.status_code == 201, r.text
+    cancel(r.json())
+    assert db.execute("SELECT count(*) FROM bookings WHERE property_id = %s", (pg["id"],)).fetchone()[0] == 2
+
+    # Allowed booking amounts by UPI: 31 days out is taken; UPI is offered, online waits for the window.
+    allow_booking_upi(client, world)
+    client.put(f"{URL}/types", headers=owner["h"],
+               json={"purpose": "booking_amount", "upi_enabled": True, "online_enabled": True})
+    b = request(31).json()
+    assert "id" in b, b
+    bed = client.get(f"/v1/owner/bookings/{b['id']}/beds", headers=owner["h"]).json()[0]["bed_id"]
+    assert client.post(f"/v1/owner/bookings/{b['id']}/accept", headers=owner["h"],
+                       json={"bed_id": bed}).status_code == 200
+    o = client.get("/v1/me/pay-options", headers=t["h"],
+                   params={"purpose": "booking_amount", "booking_id": b["id"]}).json()
+    assert o["upi"]["offered"] is True
+    assert o["online"] == {"offered": False, "reason": "online_move_in_far"}
+    r = client.post(f"/v1/bookings/{b['id']}/pay", headers=t["h"])
+    assert (r.status_code, r.json()["code"]) == (409, "online_move_in_far")
+    assert client.post(f"/v1/bookings/{b['id']}/pay-by-upi", headers=t["h"]).status_code == 200
 
 
 def _gateway_booking_moved_in(client, db, world, pg, phone, bed_id):  # noqa: F811

@@ -1131,6 +1131,7 @@ export const en = {
   "error.slot_unavailable": "That time is no longer available. Pick another.",
   "error.video_visit_unavailable": "This place does not offer video visits.",
   "error.move_in_out_of_range": "Choose a move-in date within the next 90 days.",
+  "error.booking_request_too_early": "You can request this bed from {date}.",
   "error.room_type_not_found": "This room type is not offered here.",
   "error.bed_not_available": "That bed is no longer available.",
   "error.consent_to_share_required": "Please agree to share your details with the owner.",

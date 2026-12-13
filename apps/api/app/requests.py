@@ -458,6 +458,7 @@ def request_booking(conn, tenant, body: BookingRequest) -> dict:
     if room["available"] == 0:
         raise ApiError(409, "bed_not_available")
     _check_open_limit(conn, tenant.id)
+    _check_payable(conn, p, body.move_in_date)
     set_actor(conn, tenant.id)
     try:
         b = conn.execute(
@@ -477,6 +478,20 @@ def request_booking(conn, tenant, body: BookingRequest) -> dict:
                  "_accept": quick_reply_token(b["id"], "accept"), "_decline": quick_reply_token(b["id"], "decline")},
                 dedupe=f"booking:{b['id']}:requested", request=("booking", b["id"]))
     return b
+
+
+def _check_payable(conn, p: dict, move_in_date: date) -> None:
+    """ADR 0034 D7: a booking amount is paid online only within 30 days of the move-in. Where online is then the only
+    way left (a new owner's booking amounts go through the gateway only, or the owner takes them online only), a
+    request further out could never be paid: refuse it now, with the window, so the tenant sees from when to ask."""
+    from app import pay_options as po  # pay_options imports this module
+
+    if p["booking_amount_paise"] == 0 or not po.move_in_too_far(conn, move_in_date):
+        return
+    near = po.options(conn, p["operator_id"], p["id"], "booking_amount")
+    far = po.options(conn, p["operator_id"], p["id"], "booking_amount", move_in_date)
+    if (near.upi.offered or near.online.offered) and not (far.upi.offered or far.online.offered):
+        raise ApiError(422, "booking_request_too_early", counts={"window_days": po.ONLINE_BOOKING_WINDOW_DAYS})
 
 
 def works_at(conn, user_id: UUID, property_id: UUID) -> bool:

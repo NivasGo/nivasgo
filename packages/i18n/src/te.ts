@@ -1082,6 +1082,7 @@ export const te: Record<MessageKey, string> = {
   "error.slot_unavailable": "ఆ సమయం ఇప్పుడు అందుబాటులో లేదు. వేరేది ఎంచుకోండి.",
   "error.video_visit_unavailable": "ఈ వసతిలో వీడియో సందర్శన లేదు.",
   "error.move_in_out_of_range": "రాబోయే 90 రోజుల్లో చేరిక తేదీ ఎంచుకోండి.",
+  "error.booking_request_too_early": "ఈ బెడ్‌ను {date} నుంచి అభ్యర్థించవచ్చు.",
   "error.room_type_not_found": "ఈ గది రకం ఇక్కడ లేదు.",
   "error.bed_not_available": "ఆ బెడ్ ఇప్పుడు ఖాళీగా లేదు.",
   "error.consent_to_share_required": "దయచేసి మీ వివరాలు యజమానితో పంచుకోవడానికి అంగీకరించండి.",

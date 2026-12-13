@@ -10,6 +10,7 @@ import {
   type VisitIn,
 } from "@nivasgo/api-client";
 import {
+  bookingRequestError,
   errorMessage,
   floorText,
   formatDate,
@@ -140,7 +141,12 @@ export default function RequestScreen() {
       send,
     );
     setBusy(false);
-    if (r) setError(errorMessage(locale, r.code));
+    if (r)
+      setError(
+        "booking" in request
+          ? bookingRequestError(locale, r.code, request.booking.move_in_date)
+          : errorMessage(locale, r.code),
+      );
     else done(); // signed in now: Bookings & visits shows the request
   };
 
@@ -224,7 +230,7 @@ export default function RequestScreen() {
       }
     }
     setBusy(false);
-    if (code) setError(errorMessage(locale, code));
+    if (code) setError(bookingRequestError(locale, code, moveInIso));
     else done();
   };
 

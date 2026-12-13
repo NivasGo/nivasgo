@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3307 to review
+## UI strings (packages/i18n/src/te.ts): 3308 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1014,6 +1014,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.slot_unavailable` | That time is no longer available. Pick another. | ఆ సమయం ఇప్పుడు అందుబాటులో లేదు. వేరేది ఎంచుకోండి. | |
 | `error.video_visit_unavailable` | This place does not offer video visits. | ఈ వసతిలో వీడియో సందర్శన లేదు. | |
 | `error.move_in_out_of_range` | Choose a move-in date within the next 90 days. | రాబోయే 90 రోజుల్లో చేరిక తేదీ ఎంచుకోండి. | |
+| `error.booking_request_too_early` | You can request this bed from {date}. | ఈ బెడ్‌ను {date} నుంచి అభ్యర్థించవచ్చు. | |
 | `error.room_type_not_found` | This room type is not offered here. | ఈ గది రకం ఇక్కడ లేదు. | |
 | `error.bed_not_available` | That bed is no longer available. | ఆ బెడ్ ఇప్పుడు ఖాళీగా లేదు. | |
 | `error.consent_to_share_required` | Please agree to share your details with the owner. | దయచేసి మీ వివరాలు యజమానితో పంచుకోవడానికి అంగీకరించండి. | |
