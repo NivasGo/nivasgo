@@ -35,6 +35,42 @@ export type AccountBalance = {
 };
 
 /**
+ * AccountChange
+ */
+export type AccountChange = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Provider
+     */
+    provider: 'razorpay' | 'cashfree';
+    /**
+     * Provider Account Id
+     */
+    provider_account_id: string;
+    /**
+     * Bank Last4
+     */
+    bank_last4: string | null;
+    /**
+     * Status
+     *
+     * The account status it sets
+     */
+    status: 'pending' | 'active' | 'suspended';
+    /**
+     * Requested By Name
+     */
+    requested_by_name: string | null;
+    /**
+     * Requested At
+     */
+    requested_at: string;
+};
+
+/**
  * ActiveIn
  */
 export type ActiveIn = {
@@ -5963,6 +5999,26 @@ export type OnboardingProperty = {
 };
 
 /**
+ * OnlineChange
+ */
+export type OnlineChange = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Bank Last4
+     *
+     * Last 4 digits of the new bank account
+     */
+    bank_last4: string | null;
+    /**
+     * Requested At
+     */
+    requested_at: string;
+};
+
+/**
  * OnlineOut
  */
 export type OnlineOut = {
@@ -6074,6 +6130,12 @@ export type OperatorAccount = {
      * Updated At
      */
     updated_at: string | null;
+    /**
+     * Change Waiting
+     *
+     * A change of the account waits for the owner's code or a second admin
+     */
+    change_waiting: boolean;
 };
 
 /**
@@ -6968,6 +7030,20 @@ export type PaymentAccountIn = {
 };
 
 /**
+ * PaymentAccountState
+ */
+export type PaymentAccountState = {
+    /**
+     * The account payments settle to now
+     */
+    account: PaymentAccount | null;
+    /**
+     * A change waiting for an owner's code or a second admin; the account above stays until then
+     */
+    waiting_change: AccountChange | null;
+};
+
+/**
  * PaymentIdIn
  */
 export type PaymentIdIn = {
@@ -7183,6 +7259,10 @@ export type PaymentSettings = {
      * You pay the online payment fee, never the tenant: shown before you switch Online payment on (ADR 0034 §3)
      */
     online_fee: FeeExample;
+    /**
+     * NivasGo asked to change your payout account: it changes when you confirm it with a code to your mobile (or a second NivasGo admin approves); your current account stays until then
+     */
+    online_change: OnlineChange | null;
 };
 
 /**
@@ -21997,6 +22077,68 @@ export type LedgerDocumentResponses = {
 
 export type LedgerDocumentResponse = LedgerDocumentResponses[keyof LedgerDocumentResponses];
 
+export type GetPaymentAccountData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Operator Id
+         */
+        operator_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/operators/{operator_id}/payment-account';
+};
+
+export type GetPaymentAccountErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type GetPaymentAccountError = GetPaymentAccountErrors[keyof GetPaymentAccountErrors];
+
+export type GetPaymentAccountResponses = {
+    /**
+     * Successful Response
+     */
+    200: PaymentAccountState;
+};
+
+export type GetPaymentAccountResponse = GetPaymentAccountResponses[keyof GetPaymentAccountResponses];
+
 export type SetPaymentAccountData = {
     body: PaymentAccountIn;
     headers?: {
@@ -22054,10 +22196,134 @@ export type SetPaymentAccountResponses = {
     /**
      * Successful Response
      */
-    200: PaymentAccount;
+    200: PaymentAccountState;
 };
 
 export type SetPaymentAccountResponse = SetPaymentAccountResponses[keyof SetPaymentAccountResponses];
+
+export type ApprovePaymentAccountChangeData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Change Id
+         */
+        change_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/payment-account-changes/{change_id}/approve';
+};
+
+export type ApprovePaymentAccountChangeErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ApprovePaymentAccountChangeError = ApprovePaymentAccountChangeErrors[keyof ApprovePaymentAccountChangeErrors];
+
+export type ApprovePaymentAccountChangeResponses = {
+    /**
+     * Successful Response
+     */
+    200: PaymentAccountState;
+};
+
+export type ApprovePaymentAccountChangeResponse = ApprovePaymentAccountChangeResponses[keyof ApprovePaymentAccountChangeResponses];
+
+export type CancelPaymentAccountChangeData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Change Id
+         */
+        change_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/payment-account-changes/{change_id}/cancel';
+};
+
+export type CancelPaymentAccountChangeErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type CancelPaymentAccountChangeError = CancelPaymentAccountChangeErrors[keyof CancelPaymentAccountChangeErrors];
+
+export type CancelPaymentAccountChangeResponses = {
+    /**
+     * Successful Response
+     */
+    200: PaymentAccountState;
+};
+
+export type CancelPaymentAccountChangeResponse = CancelPaymentAccountChangeResponses[keyof CancelPaymentAccountChangeResponses];
 
 export type GetPlatformFeeData = {
     body?: never;
@@ -31739,6 +32005,68 @@ export type EndPropertyUpiIdResponses = {
 };
 
 export type EndPropertyUpiIdResponse = EndPropertyUpiIdResponses[keyof EndPropertyUpiIdResponses];
+
+export type ConfirmOnlineAccountChangeData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Account Change Id
+         */
+        account_change_id: string;
+    };
+    query?: never;
+    url: '/v1/payment-settings/online-account-changes/{account_change_id}/confirm';
+};
+
+export type ConfirmOnlineAccountChangeErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ConfirmOnlineAccountChangeError = ConfirmOnlineAccountChangeErrors[keyof ConfirmOnlineAccountChangeErrors];
+
+export type ConfirmOnlineAccountChangeResponses = {
+    /**
+     * Successful Response
+     */
+    200: PaymentSettings;
+};
+
+export type ConfirmOnlineAccountChangeResponse = ConfirmOnlineAccountChangeResponses[keyof ConfirmOnlineAccountChangeResponses];
 
 export type UpiIdCheckQueueData = {
     body?: never;

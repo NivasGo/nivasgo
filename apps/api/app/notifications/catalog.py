@@ -316,6 +316,8 @@ PAYMENT_CHARGEBACK_EN = "NivasGo: The payer of {amount} ({ref}, {property}) has 
 PAYMENT_CHARGEBACK_TE = "NivasGo: {amount} ({ref}, {property}) చెల్లించిన వ్యక్తి తమ బ్యాంకులో దానిపై వివాదం లేవనెత్తారు. ఇది బెడ్ లేదా అద్దె కోసం చెల్లించినదని రుజువు కోసం NivasGo సపోర్ట్ మిమ్మల్ని సంప్రదిస్తుంది. త్వరగా స్పందించండి: స్పందించని వివాదం ఓడిపోతుంది."
 PAYMENT_CHARGEBACK_LOST_EN = "NivasGo: The bank decided the dispute on {amount} ({ref}, {property}) for the payer. The amount is taken back from your online payments; the payment no longer counts as paid."
 PAYMENT_CHARGEBACK_LOST_TE = "NivasGo: {amount} ({ref}, {property})పై వివాదాన్ని బ్యాంకు చెల్లించిన వ్యక్తికి అనుకూలంగా నిర్ణయించింది. ఆ మొత్తం మీ ఆన్‌లైన్ చెల్లింపుల నుండి తిరిగి తీసుకోబడుతుంది; ఆ చెల్లింపు ఇక చెల్లించినట్లు లెక్కలోకి రాదు."
+PAYMENT_ACCOUNT_CHANGE_EN = "NivasGo: A NivasGo admin asked to change the bank account your online payments are paid to (new account ending {bank}). It changes only after you confirm it with a code in Payment settings, or a second NivasGo admin approves it. Until then your current account stays. Not you? Call NivasGo support."
+PAYMENT_ACCOUNT_CHANGE_TE = "NivasGo: మీ ఆన్‌లైన్ చెల్లింపులు జమ అయ్యే బ్యాంక్ ఖాతాను మార్చమని NivasGo అడ్మిన్ కోరారు (కొత్త ఖాతా చివరి అంకెలు {bank}). చెల్లింపు సెట్టింగ్‌లలో కోడ్‌తో మీరు నిర్ధారించిన తర్వాత లేదా రెండో NivasGo అడ్మిన్ ఆమోదించిన తర్వాతే ఇది మారుతుంది. అప్పటివరకు ప్రస్తుత ఖాతానే ఉంటుంది. మీకు తెలియదా? NivasGo సపోర్ట్‌కు కాల్ చేయండి."
 
 # Messages that start a clock for the person who gets them: the owner has until the request expires to
 # reply, and the tenant has until the hold ends to pay the booking amount. Quiet hours (default 9 PM-8 AM)
@@ -328,6 +330,7 @@ DEADLINE_EVENTS = frozenset({
     "booking.accepted",         # tenant: pay the booking amount before the bed hold ends
     "upi.added",                # owners: a UPI ID change they didn't make must reach them before NivasGo checks it
     "upi.removed",              # owners: the same for a property's own UPI ID ended
+    "payment_account.change_requested",  # owners: a payout account change they didn't ask for reaches them at once
 })
 
 REQUEST_EVENTS = {
@@ -408,6 +411,9 @@ REQUEST_EVENTS = {
     "payment.chargeback_lost": ("owner_ops", ("property", "amount", "ref"), PAYMENT_CHARGEBACK_LOST_EN,
                                 PAYMENT_CHARGEBACK_LOST_TE, "Dispute decided for the payer",
                                 "వివాదం చెల్లించిన వ్యక్తికి అనుకూలంగా నిర్ణయం"),
+    "payment_account.change_requested": ("security", ("bank",), PAYMENT_ACCOUNT_CHANGE_EN, PAYMENT_ACCOUNT_CHANGE_TE,
+                                         "Change of your payout account requested",
+                                         "మీ పేఅవుట్ ఖాతా మార్పుకు అభ్యర్థన"),
 }
 
 
@@ -483,6 +489,8 @@ PUSH_PAYMENT_CHARGEBACK_EN = "A payment was disputed with a bank. Open NivasGo f
 PUSH_PAYMENT_CHARGEBACK_TE = "ఒక చెల్లింపుపై బ్యాంకులో వివాదం వచ్చింది. వివరాల కోసం NivasGo తెరవండి."
 PUSH_PAYMENT_CHARGEBACK_LOST_EN = "A payment dispute was decided. Open NivasGo for the details."
 PUSH_PAYMENT_CHARGEBACK_LOST_TE = "ఒక చెల్లింపు వివాదంపై నిర్ణయం వచ్చింది. వివరాల కోసం NivasGo తెరవండి."
+PUSH_PAYMENT_ACCOUNT_CHANGE_EN = "NivasGo was asked to change your payout account. Open NivasGo to check it."
+PUSH_PAYMENT_ACCOUNT_CHANGE_TE = "మీ పేఅవుట్ ఖాతా మార్చమని NivasGoకు అభ్యర్థన వచ్చింది. చూడటానికి NivasGo తెరవండి."
 PUSH_UPI_NOT_RECEIVED_EN = "A UPI payment of yours was not received. Open NivasGo to see the reason."
 PUSH_UPI_NOT_RECEIVED_TE = "మీ ఒక UPI చెల్లింపు అందలేదు. కారణం చూడటానికి NivasGo తెరవండి."
 PUSH_UPI_PROBLEM_RESOLVED_EN = "NivasGo support answered the problem you reported with a UPI payment. We sent you the answer by message."
@@ -525,6 +533,7 @@ PUSH_TEXT = {
     "upi.refund_escalated_owner": (PUSH_UPI_REFUND_ESCALATED_OWNER_EN, PUSH_UPI_REFUND_ESCALATED_OWNER_TE),
     "payment.chargeback": (PUSH_PAYMENT_CHARGEBACK_EN, PUSH_PAYMENT_CHARGEBACK_TE),
     "payment.chargeback_lost": (PUSH_PAYMENT_CHARGEBACK_LOST_EN, PUSH_PAYMENT_CHARGEBACK_LOST_TE),
+    "payment_account.change_requested": (PUSH_PAYMENT_ACCOUNT_CHANGE_EN, PUSH_PAYMENT_ACCOUNT_CHANGE_TE),
 }
 
 

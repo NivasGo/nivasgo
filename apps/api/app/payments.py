@@ -98,10 +98,11 @@ def create_order(conn: psycopg.Connection, *, purpose: Purpose, property_id: UUI
     reference = new_reference()
     order = conn.execute(
         """INSERT INTO payment_orders (reference, operator_id, property_id, purpose, booking_id, stay_id,
-               payer_user_id, amount_paise, platform_fee_paise, provider, payment_account_id, expires_at)
-           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING *""",
+               payer_user_id, amount_paise, platform_fee_paise, provider, payment_account_id, settle_account_id,
+               expires_at)
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING *""",
         (reference, prop["operator_id"], property_id, purpose, booking_id, stay_id, payer_user_id, amount_paise,
-         fee, adapter.name, acct["id"], expires_at)).fetchone()
+         fee, adapter.name, acct["id"], acct["provider_account_id"], expires_at)).fetchone()
     req = gw.OrderRequest(
         reference=reference, amount_paise=amount_paise, transfer_paise=amount_paise - fee,
         account_id=acct["provider_account_id"], purpose=purpose, description=description,
@@ -330,8 +331,7 @@ def send_transfer(conn: psycopg.Connection, transfer_id: UUID) -> str:
                 provider_id = gw.call(adapter, "find_transfer", lambda: adapter.find_transfer(
                     reference=order["reference"], provider_payment_id=order["provider_payment_id"], transfer_ref=ref))
             if provider_id is None:
-                acct = conn.execute("SELECT provider_account_id FROM payment_accounts WHERE id = %s",
-                                    (order["payment_account_id"],)).fetchone()
+                acct = settle_account(conn, order)
                 provider_id = gw.call(adapter, "transfer", lambda: adapter.transfer(
                     reference=order["reference"], provider_payment_id=order["provider_payment_id"],
                     account_id=acct["provider_account_id"], amount_paise=t["amount_paise"], transfer_ref=ref,
@@ -482,8 +482,7 @@ def release_transfer(conn: psycopg.Connection, transfer_id: UUID) -> str:
             conn.commit()
             return "skipped"
         order = conn.execute("SELECT * FROM payment_orders WHERE id = %s", (t["payment_order_id"],)).fetchone()
-        acct = conn.execute("SELECT provider_account_id FROM payment_accounts WHERE id = %s",
-                            (order["payment_account_id"],)).fetchone()
+        acct = settle_account(conn, order)
         conn.commit()
         adapter = gw.provider(order["provider"])
         try:
@@ -704,10 +703,17 @@ def _held_transfer_back(conn, order: dict, refund: dict) -> int | None:
     return max(0, t["reversible"])
 
 
+def settle_account(conn, order: dict) -> dict:
+    """The linked account this order was made for (migration 076): never the account linked since."""
+    if order.get("settle_account_id"):
+        return {"provider_account_id": order["settle_account_id"]}
+    return conn.execute("SELECT provider_account_id FROM payment_accounts WHERE id = %s",
+                        (order["payment_account_id"],)).fetchone()
+
+
 def _call_refund(conn, order: dict, refund: dict) -> dict:
     adapter = gw.provider(order["provider"])
-    acct = conn.execute("SELECT provider_account_id FROM payment_accounts WHERE id = %s",
-                        (order["payment_account_id"],)).fetchone()
+    acct = settle_account(conn, order)
     refund_ref = f"rf_{str(refund['id']).replace('-', '')[:24]}"
     earlier = conn.execute("SELECT transfer_reversed_paise, outcome FROM refund_attempts WHERE refund_ref = %s",
                            (refund_ref,)).fetchone()

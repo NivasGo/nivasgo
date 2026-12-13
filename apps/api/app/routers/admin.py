@@ -493,6 +493,7 @@ class OperatorAccount(BaseModel):
     status: Literal["pending", "active", "suspended"] | None = Field(description="Null: no account linked yet")
     bank_last4: str | None
     updated_at: datetime | None
+    change_waiting: bool = Field(description="A change of the account waits for the owner's code or a second admin")
 
 
 @router.get("/payment-accounts", response_model=list[OperatorAccount])
@@ -504,7 +505,9 @@ def payment_accounts(q: str | None = Query(default=None, max_length=60),
     return conn.execute(
         """SELECT o.id AS operator_id, o.name AS operator,
                   (SELECT count(*) FROM properties p WHERE p.operator_id = o.id) AS properties,
-                  a.provider, a.provider_account_id, a.status, a.bank_last4, a.updated_at
+                  a.provider, a.provider_account_id, a.status, a.bank_last4, a.updated_at,
+                  EXISTS (SELECT 1 FROM payment_account_changes c WHERE c.operator_id = o.id
+                            AND c.state = 'waiting') AS change_waiting
            FROM operators o LEFT JOIN payment_accounts a ON a.operator_id = o.id AND a.provider <> 'simulated'
            WHERE %(q)s::text IS NULL OR o.name ILIKE '%%' || %(q)s || '%%'
            ORDER BY (a.status = 'active') NULLS FIRST, o.name LIMIT 200""",

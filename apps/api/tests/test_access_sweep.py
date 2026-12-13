@@ -258,6 +258,10 @@ def access(client, db, world, girls_pg, zone):  # noqa: F811
     complaint = client.post("/v1/me/complaints", headers=tenant_a["h"], json={
         "category": "water", "description": "No water in the bathroom since morning."})
     assert complaint.status_code == 201, complaint.text
+    account_change = db.execute(
+        """INSERT INTO payment_account_changes (operator_id, provider, provider_account_id, status, requested_by)
+           VALUES (%s, 'razorpay', 'acc_Sweep001', 'active', %s) RETURNING id""",
+        (world["operator_id"], world["admin"]["id"])).fetchone()[0]
     other_operator = db.execute("SELECT operator_id FROM role_grants WHERE user_id = %s",
                                 (world["other_owner"]["id"],)).fetchone()[0]
     return {
@@ -269,7 +273,7 @@ def access(client, db, world, girls_pg, zone):  # noqa: F811
                    "grant_id": grant, "invoice_id": invoice, "book_entry_id": book_entry.json()["id"],
                    "category_id": category.json()["id"], "recurring_id": recurring.json()["id"], "bill_id": due,
                    "staff_member_id": staff_member.json()["id"], "claim_id": claim.json()["id"],
-                   "task_id": task, "complaint_id": complaint.json()["id"]},
+                   "task_id": task, "complaint_id": complaint.json()["id"], "account_change_id": account_change},
         SELF: {"booking_id": booking.json()["id"], "visit_id": visit.json()["id"],
                "review_id": review.json()["id"], "entry_id": waitlist_entry, "place_id": place,
                "complaint_id": complaint.json()["id"]},
