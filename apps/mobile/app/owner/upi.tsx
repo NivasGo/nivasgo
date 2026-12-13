@@ -15,6 +15,7 @@ import { RefundButton } from "@/RefundSheet";
 import { UpiPaymentActions } from "@/UpiPaymentActions";
 import { useLocale } from "@/locale";
 import { useOwner } from "@/owner";
+import { keepRefs } from "@/refs";
 import { Note, Screen, s } from "@/screen";
 import { useSession } from "@/session";
 import { Button, StateView, Txt } from "@/ui";
@@ -130,7 +131,7 @@ export default function OwnerUpiPayments() {
                 {p.payer_first_name} · {formatPaise(p.amount_paise)}
               </Txt>
               <Txt size="small" tone="muted">
-                {p.ref} · {p.booking_ref} · {formatDateTime(locale, p.paid_at)}
+                {keepRefs(`${p.ref} · ${p.booking_ref}`)} · {formatDateTime(locale, p.paid_at)}
               </Txt>
               <Txt>
                 {tr(lateKey(p), {
