@@ -198,6 +198,7 @@ shows locality-level pins on a plain plan.
 | `GATEWAY_FEE_BPS`                 | P    | Gateway fee in basis points (default `200` = 2%); with the two below gives the fee example in Payment settings                                                                                                                           |
 | `GATEWAY_TRANSFER_FEE_BPS`        | P    | Transfer (split) fee in basis points (default `25`); real transfers use the fee the gateway reports                                                                                                                                      |
 | `GATEWAY_FEE_GST_BPS`             | P    | GST on the gateway fees in basis points (default `1800` = 18%)                                                                                                                                                                           |
+| `BOOKING_TRANSFER_HOLD_DAYS`      | P    | Booking-amount transfers are held until move-in, at most the move-in date plus these days (default `3`), never over 40 days (ADR 0034 D6)                                                                                                |
 | `TEST_CLOCK`                      | P    | `true` only on local/QA: the app clock can run ahead (`python -m jobs.test_clock`). Production refuses to start with it                                                                                                                  |
 | `WEB_BASE_URL`                    | P    | `https://<web domain>`: pay links in SMS/WhatsApp and the gateway return URL (`/payment/<reference>`)                                                                                                                                    |
 | `PAY_LINK_DAYS`                   | P    | Days a rent pay link stays valid (default 7)                                                                                                                                                                                             |
@@ -215,11 +216,17 @@ How to obtain and set up:
   enable **Route** → create a linked account per operator (KYC + bank) → note `acc_…` → link it in
   NivasGo. Webhook: `https://api.<domain>/webhooks/razorpay`, events `payment.captured`,
   `payment.failed`, `order.paid`, `refund.processed`, `refund.failed`, with a secret →
-  `RAZORPAY_WEBHOOK_SECRET`. **VERIFY** in test mode: an order with `transfers` settles to the
-  linked account; `reverse_all` on refund pulls it back; `X-Razorpay-Event-Id` is present.
+  `RAZORPAY_WEBHOOK_SECRET`. **VERIFY** in test mode: a transfer from a payment settles to the
+  linked account; a booking-amount transfer created `on_hold` (no `on_hold_until`) stays held and `PATCH /transfers/{id}`
+  `{"on_hold": false}` releases it; a full refund with `reverse_all` takes back a held transfer first (and what
+  happens to the transfer if that refund fails); `X-Razorpay-Event-Id` is present (ADR 0034 D6).
 - **Cashfree** (paid; confirm): PG account → enable **Easy Split** → add a vendor per operator →
   vendor id → link it in NivasGo. Webhook (API version 2023-08-01): `https://api.<domain>/webhooks/cashfree`.
-  **VERIFY** in sandbox: `order_splits` amounts in rupees; `refund_splits` recovers the vendor share;
+  Easy Split settings: vendor **Defer by days = 40** (booking amounts are held until move-in; Cashfree's
+  limit is 45; every split waits for NivasGo to set it payable). **VERIFY** in sandbox: the split after payment;
+  the settlement-eligibility date API (`PUT /api/v2/easy-split/orders/{order}/settlement-eligibility/vendors/{vendor}`,
+  host `test.cashfree.com` in the sandbox) makes a deferred split payable now;
+  `refund_splits` recovers the vendor's held share;
   webhook signature = base64 HMAC-SHA256(timestamp + raw body, secret key).
 - **Messages**: `rent.payment_link`, `payment.receipt` and `payment.refund` need DLT and WhatsApp
   template registration (en, te), like every other template (`NOTIFICATION_PROVIDER_IDS`). Pay by UPI adds

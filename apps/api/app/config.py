@@ -252,6 +252,9 @@ class Settings:
     gateway_fee_bps: int = field(default_factory=lambda: _int("GATEWAY_FEE_BPS", 200))
     gateway_transfer_fee_bps: int = field(default_factory=lambda: _int("GATEWAY_TRANSFER_FEE_BPS", 25))
     gateway_fee_gst_bps: int = field(default_factory=lambda: _int("GATEWAY_FEE_GST_BPS", 1800))
+    # A booking amount's transfer is held until move-in, at the latest the booking's move-in date plus these days, and
+    # never more than 40 days after payment (Cashfree defers a vendor settlement 45 days at most). ADR 0034 D6.
+    booking_transfer_hold_days: int = field(default_factory=lambda: _int("BOOKING_TRANSFER_HOLD_DAYS", 3))
     # Test clock (local and QA only): the app's clock may run ahead of real time (app/clock.py; table test_clock) so
     # reminders, escalations and expiries can be shown on screen. Production refuses it.
     test_clock: bool = field(default_factory=lambda: _bool("TEST_CLOCK", False))
@@ -313,6 +316,9 @@ def check_startup_settings(s: Settings = settings) -> list[str]:
                         "or staging")
     if s.is_production and s.test_clock:
         problems.append("TEST_CLOCK must not be set in production")
+    if not s.is_production and (s.razorpay_key_id.startswith("rzp_live_") or
+                                (s.cashfree_app_id and s.cashfree_env == "production")):
+        problems.append("live gateway keys are allowed only in production (use test-mode keys)")
     if s.is_production and not s.totp_required:
         problems.append("TOTP_REQUIRED must be true in production")
     if not 1 <= s.vacancy_remind_days < s.vacancy_fresh_days < s.vacancy_hide_days:

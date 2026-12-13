@@ -375,6 +375,8 @@ def test_reconcile_expires_stale_orders_and_retries_refunds(client, db, world, p
     assert db.execute("SELECT status, failure_code FROM refunds").fetchone() == ("requested", "timeout")
     monkeypatch.undo()
     db.execute("UPDATE refunds SET created_at = now() - interval '10 minutes'")
+    # The attempt is as old: reconciliation first asks the gateway about it (not there), and only then retries.
+    db.execute("UPDATE refund_attempts SET attempted_at = now() - interval '10 minutes'")
     with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
         assert pay.reconcile(c)["refunds_retried"] == 1
     assert db.execute("SELECT status FROM refunds").fetchone()[0] == "processed"
