@@ -391,7 +391,13 @@ def clear_escalation(conn: psycopg.Connection, escalation_id: UUID, actor_id: UU
     order = conn.execute("SELECT * FROM payment_orders WHERE id = %s FOR UPDATE", (row["payment_order_id"],)).fetchone()
     refund = None
     if order["status"] == "paid":
-        refund = record_refund(conn, order, actor_id, None, None, reason_code="support_recorded")
+        try:
+            with conn.transaction():
+                refund = record_refund(conn, order, actor_id, None, None, reason_code="support_recorded")
+        except ApiError as e:
+            if e.code != "booking_still_confirmed":
+                raise
+            # The late payment confirmed the booking after all: nothing to send back, so clearing only clears.
     row = conn.execute(
         """UPDATE upi_refund_escalations SET cleared_at = now(), cleared_by = %s, clear_reason = %s
            WHERE id = %s RETURNING *""", (actor_id, reason, escalation_id)).fetchone()
