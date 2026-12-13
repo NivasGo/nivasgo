@@ -344,6 +344,39 @@ def test_move_out_online_needs_a_deposit_paid_online(client, db, world, pg):  # 
     assert db.execute("SELECT move_out_date FROM stays WHERE id = %s", (r.json()["id"],)).fetchone()[0] is None
 
 
+def test_the_online_refund_offered_is_what_move_out_accepts(client, db, world, pg):  # noqa: F811
+    """online_refund_max_paise follows move_out's own rules: a failed refund doesn't count, a refund the gateway made
+    for a lost move-out is offered for that amount only (and move_out reuses it), a lost chargeback offers nothing."""
+    def stay_paid_online(bed, phone):
+        r = client.post("/v1/stays/move-in", headers=world["owner"]["h"],
+                        json={"bed_id": pg["r102"]["beds"][bed]["id"], "resident": resident(phone=phone),
+                              "move_in_date": str(date.today().replace(day=1)), "deposit_paise": 500_000})
+        assert r.status_code == 201, r.text
+        return r.json()["id"], paid_link(client, world, r.json()["id"], purpose="deposit", amount=500_000)
+
+    def online_max(stay):
+        return client.get(f"/v1/stays/{stay}/resident", headers=world["owner"]["h"]).json()["online_refund_max_paise"]
+
+    stay, order = stay_paid_online(0, "+919000400013")
+    db.execute("INSERT INTO refunds (payment_order_id, amount_paise, reason, status) "
+               "VALUES (%s, 500000, 'Gateway refused it', 'failed')", (order["id"],))
+    assert online_max(stay) == 500_000
+    # The gateway refunded ₹4,000 for a move-out whose transaction was lost (reconciliation recorded it).
+    db.execute("INSERT INTO refunds (payment_order_id, amount_paise, reason, status) "
+               "VALUES (%s, 400000, 'Deposit returned at move-out', 'processed')", (order["id"],))
+    assert online_max(stay) == 400_000
+    out = client.post(f"/v1/stays/{stay}/move-out", headers=world["owner"]["h"],
+                      json={"deductions": [{"amount_paise": 100_000, "reason": "Broken cupboard door"}],
+                            "refund_paise": 400_000, "refund_method": "online"})
+    assert out.status_code == 200, out.text
+    assert db.execute("SELECT count(*) FROM refunds WHERE payment_order_id = %s AND status <> 'failed'",
+                      (order["id"],)).fetchone()[0] == 1  # reused, not a second refund
+
+    stay, order = stay_paid_online(1, "+919000400014")
+    assert dispute(client, order, "created") == "applied" and dispute(client, order, "lost") == "applied"
+    assert online_max(stay) == 0
+
+
 # --- chargebacks ---------------------------------------------------------------------------------------------------
 
 def test_a_lost_chargeback_is_owed_and_reverses_the_rent(client, db, world, pg):  # noqa: F811

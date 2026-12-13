@@ -603,17 +603,25 @@ class IdDocument(BaseModel):
 
 
 def online_deposit_refundable(conn: psycopg.Connection, stay_id: UUID) -> int:
-    """The deposit paid through the gateway that a move-out can still send back online (the order move_out refunds:
-    the latest paid one; one refund per order; never after a lost chargeback)."""
+    """The deposit paid through the gateway that a move-out can still send back online, as move_out checks it: the
+    latest paid gateway deposit order; one refund per order (a failed one doesn't count); never after a lost
+    chargeback. A refund the gateway already made whose move-out was lost (not in the ledger) is reused by move_out
+    for the same amount only, so that amount is offered (never UPI/cash/bank on top of it)."""
     row = conn.execute(
-        """SELECT o.amount_paise FROM payment_orders o
-           WHERE o.stay_id = %(s)s AND o.purpose = 'deposit' AND o.status = 'paid' AND o.payment_method = 'gateway'
-             AND o.id = (SELECT id FROM payment_orders WHERE stay_id = %(s)s AND purpose = 'deposit' AND status = 'paid'
+        """SELECT o.amount_paise, r.amount_paise AS refund_paise,
+                  EXISTS (SELECT 1 FROM ledger_entries le WHERE le.stay_id = %(s)s AND le.entry_type = 'deposit_refund'
+                          AND le.external_ref = r.ref) AS refund_in_ledger
+           FROM payment_orders o
+           LEFT JOIN refunds r ON r.payment_order_id = o.id AND r.status <> 'failed'
+           WHERE o.id = (SELECT id FROM payment_orders WHERE stay_id = %(s)s AND purpose = 'deposit' AND status = 'paid'
                            AND payment_method = 'gateway' ORDER BY paid_at DESC LIMIT 1)
-             AND NOT EXISTS (SELECT 1 FROM refunds r WHERE r.payment_order_id = o.id AND r.status <> 'failed')
              AND NOT EXISTS (SELECT 1 FROM payment_disputes d WHERE d.payment_order_id = o.id AND d.status = 'lost')""",
         {"s": stay_id}).fetchone()
-    return row["amount_paise"] if row else 0
+    if row is None:
+        return 0
+    if row["refund_paise"] is None:
+        return row["amount_paise"]
+    return 0 if row["refund_in_ledger"] else row["refund_paise"]
 
 
 class ResidentDetail(BaseModel):
