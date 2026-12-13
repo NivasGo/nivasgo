@@ -1318,7 +1318,7 @@ export const en = {
   "oc.mo.balanced": "✓ Deductions + refund = deposit held",
   "oc.mo.unbalanced": "Deductions are more than the deposit held.",
   "oc.mo.refundBy": "Refund by",
-  "oc.mo.online": "Online, back to the deposit payment",
+  "oc.mo.online": "Online refund",
   "oc.mo.onlineNote":
     "Goes back to the account {name} paid the deposit from, usually within {refundDays}. No reference needed.",
   "oc.mo.onlineUpTo":

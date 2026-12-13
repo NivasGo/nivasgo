@@ -1189,7 +1189,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.mo.balanced` | ✓ Deductions + refund = deposit held | ✓ కోతలు + తిరిగి చెల్లింపు = ఉన్న డిపాజిట్ | |
 | `oc.mo.unbalanced` | Deductions are more than the deposit held. | కోతలు ఉన్న డిపాజిట్ కంటే ఎక్కువ. | |
 | `oc.mo.refundBy` | Refund by | తిరిగి చెల్లింపు విధానం | |
-| `oc.mo.online` | Online, back to the deposit payment | ఆన్‌లైన్‌లో, డిపాజిట్ చెల్లించిన విధానంలోనే | |
+| `oc.mo.online` | Online refund | ఆన్‌లైన్ వాపసు | |
 | `oc.mo.onlineNote` | Goes back to the account {name} paid the deposit from, usually within {refundDays}. No reference needed. | {name} డిపాజిట్ చెల్లించిన ఖాతాకే తిరిగి వెళ్తుంది ({refundDays}). రిఫరెన్స్ అవసరం లేదు. | |
 | `oc.mo.onlineUpTo` | Online can send back up to {amount} (the deposit paid online). For more, choose UPI, cash or bank transfer. | ఆన్‌లైన్‌లో గరిష్టంగా {amount} (ఆన్‌లైన్‌లో చెల్లించిన డిపాజిట్) తిరిగి పంపవచ్చు. ఎక్కువైతే UPI, నగదు లేదా బ్యాంక్ బదిలీ ఎంచుకోండి. | |
 | `oc.mo.date` | Move-out date | వెళ్లిపోయే తేదీ | |
