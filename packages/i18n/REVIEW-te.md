@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3311 to review
+## UI strings (packages/i18n/src/te.ts): 3316 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1767,6 +1767,11 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.listing_suspended` | NivasGo has suspended this listing. See the reason, and contact support to reinstate it. | NivasGo ఈ జాబితాను నిలిపివేసింది. కారణం చూడండి; తిరిగి అనుమతికి సహాయాన్ని సంప్రదించండి. | |
 | `error.dispute_exists` | You already reported a problem with this booking. Support will reply. | ఈ బుకింగ్‌పై మీరు ఇప్పటికే సమస్య చెప్పారు. సహాయ బృందం జవాబిస్తుంది. | |
 | `error.dispute_not_found` | This report was not found or is already resolved. | ఈ నివేదిక కనబడలేదు లేదా ఇప్పటికే పరిష్కరించారు. | |
+| `error.account_change_not_found` | This account change was not found or is already decided. | ఈ ఖాతా మార్పు కనబడలేదు లేదా ఇప్పటికే నిర్ణయమైంది. | |
+| `error.account_change_waiting` | A change of this account is already waiting for the owner or a second admin. | ఈ ఖాతా మార్పు ఇప్పటికే యజమాని లేదా రెండో అడ్మిన్ కోసం వేచి ఉంది. | |
+| `error.second_admin_required` | Another admin has to approve this: you asked for the change. | మార్పు కోరింది మీరే, కాబట్టి వేరే అడ్మిన్ ఆమోదించాలి. | |
+| `error.payment_account_in_use` | This linked account belongs to another owner's business. | ఈ లింక్ చేసిన ఖాతా వేరే యజమాని వ్యాపారానికి చెందినది. | |
+| `error.reauth_code_required` | Confirm it's you with a code sent to your mobile. | మీ మొబైల్‌కు వచ్చిన కోడ్‌తో మీరేనని నిర్ధారించండి. | |
 | `error.escalation_not_found` | This overdue refund was not found or is already cleared. | ఈ ఆలస్యమైన వాపసు కనబడలేదు లేదా ఇప్పటికే క్లియర్ చేశారు. | |
 | `error.data_request_exists` | You already asked for erasure. We will reply within 30 days. | మీరు ఇప్పటికే తొలగింపు కోరారు. 30 రోజుల్లో జవాబిస్తాము. | |
 | `error.data_request_not_found` | This data request was not found or is already closed. | ఈ డేటా అభ్యర్థన కనబడలేదు లేదా ఇప్పటికే ముగిసింది. | |
@@ -3339,7 +3344,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_open_decline` | కారణం ఎంచుకుని తిరస్కరించడానికి NivasGoలో తెరవండి: {link} | |
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 136 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 138 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -3400,6 +3405,7 @@ template approved by Meta. Settle the wording here before registering them.
 | `UPI_REFUND_ESCALATED_OWNER_TE` | NivasGo: {name}కి {amount} వాపసు ({ref}, {property}) {days} రోజులుగా బాకీ ఉంది, కాబట్టి NivasGo సపోర్ట్ దీనిని చూస్తోంది. సపోర్ట్ క్లియర్ చేసే వరకు బుకింగ్ మొత్తాలు ఆన్‌లైన్‌లో మాత్రమే చెల్లించాలి. వాపసు నమోదు చేయండి: {link} | |
 | `PAYMENT_CHARGEBACK_TE` | NivasGo: {amount} ({ref}, {property}) చెల్లించిన వ్యక్తి తమ బ్యాంకులో దానిపై వివాదం లేవనెత్తారు. ఇది బెడ్ లేదా అద్దె కోసం చెల్లించినదని రుజువు కోసం NivasGo సపోర్ట్ మిమ్మల్ని సంప్రదిస్తుంది. త్వరగా స్పందించండి: స్పందించని వివాదం ఓడిపోతుంది. | |
 | `PAYMENT_CHARGEBACK_LOST_TE` | NivasGo: {amount} ({ref}, {property})పై వివాదాన్ని బ్యాంకు చెల్లించిన వ్యక్తికి అనుకూలంగా నిర్ణయించింది. ఆ మొత్తం మీ ఆన్‌లైన్ చెల్లింపుల నుండి తిరిగి తీసుకోబడుతుంది; ఆ చెల్లింపు ఇక చెల్లించినట్లు లెక్కలోకి రాదు. | |
+| `PAYMENT_ACCOUNT_CHANGE_TE` | NivasGo: మీ ఆన్‌లైన్ చెల్లింపులు జమ అయ్యే బ్యాంక్ ఖాతాను మార్చమని NivasGo అడ్మిన్ కోరారు (కొత్త ఖాతా చివరి అంకెలు {bank}). చెల్లింపు సెట్టింగ్‌లలో కోడ్‌తో మీరు నిర్ధారించిన తర్వాత లేదా రెండో NivasGo అడ్మిన్ ఆమోదించిన తర్వాతే ఇది మారుతుంది. అప్పటివరకు ప్రస్తుత ఖాతానే ఉంటుంది. మీకు తెలియదా? NivasGo సపోర్ట్‌కు కాల్ చేయండి. | |
 | `PUSH_VISIT_REQUESTED_TE` | ఎవరో సందర్శన షెడ్యూల్ చేయాలనుకుంటున్నారు. జవాబు ఇవ్వడానికి NivasGo తెరవండి. | |
 | `PUSH_VISIT_TIME_ACCEPTED_TE` | ఒక సందర్శన సమయం అంగీకరించబడింది. వివరాల కోసం NivasGo తెరవండి. | |
 | `PUSH_VISIT_CANCELLED_TE` | ఒక సందర్శన రద్దయింది. వివరాల కోసం NivasGo తెరవండి. | |
@@ -3434,6 +3440,7 @@ template approved by Meta. Settle the wording here before registering them.
 | `PUSH_UPI_REFUND_ESCALATED_OWNER_TE` | ఒక వాపసు ఆలస్యమైంది. నమోదు చేయడానికి NivasGo తెరవండి. | |
 | `PUSH_PAYMENT_CHARGEBACK_TE` | ఒక చెల్లింపుపై బ్యాంకులో వివాదం వచ్చింది. వివరాల కోసం NivasGo తెరవండి. | |
 | `PUSH_PAYMENT_CHARGEBACK_LOST_TE` | ఒక చెల్లింపు వివాదంపై నిర్ణయం వచ్చింది. వివరాల కోసం NivasGo తెరవండి. | |
+| `PUSH_PAYMENT_ACCOUNT_CHANGE_TE` | మీ పేఅవుట్ ఖాతా మార్చమని NivasGoకు అభ్యర్థన వచ్చింది. చూడటానికి NivasGo తెరవండి. | |
 | `PUSH_UPI_NOT_RECEIVED_TE` | మీ ఒక UPI చెల్లింపు అందలేదు. కారణం చూడటానికి NivasGo తెరవండి. | |
 | `PUSH_UPI_PROBLEM_RESOLVED_TE` | UPI చెల్లింపుపై మీరు చెప్పిన సమస్యకు NivasGo సహాయ బృందం జవాబు ఇచ్చింది. జవాబును మీకు సందేశంగా పంపాము. | |
 | `UPLOAD_QUARANTINED_TE` | NivasGo: మీ ఖాతా నుండి లేదా మీ ప్రాపర్టీ కోసం అప్‌లోడ్ చేసిన ఒక ఫైల్ మా వైరస్ తనిఖీలో విఫలమైంది, కాబట్టి దాన్ని తొలగించాము. దయచేసి సురక్షితమైన కాపీని అప్‌లోడ్ చేయండి. ఇది మళ్లీ జరిగితే, మీ ఫోన్ లేదా కంప్యూటర్‌ను వైరస్‌ల కోసం స్కాన్ చేయండి. | |

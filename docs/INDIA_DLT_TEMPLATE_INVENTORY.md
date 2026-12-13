@@ -229,6 +229,7 @@ generic lock-screen text and only `{link}` as data; neither needs registration.
 | `upi.refund_escalated_owner` | `refund_followups` at 7 days (owners)                                                               | sms_dlt, whatsapp, email_ses, push_expo | property, name, amount, ref, days, link | service-implicit | Utility     | new                        | DLT, WA      |
 | `payment.chargeback`         | `app/payments.py` → `_apply_dispute` (owners + wardens; a chargeback opened)                        | sms_dlt, whatsapp, email_ses, push_expo | property, amount, ref                   | service-implicit | Utility     | new                        | DLT, WA      |
 | `payment.chargeback_lost`    | `_apply_dispute` (owners + wardens; the chargeback was lost)                                        | sms_dlt, whatsapp, email_ses, push_expo | property, amount, ref                   | service-implicit | Utility     | new                        | DLT, WA      |
+| `payment_account.change_requested` | `app/payment_account_changes.py` → `request` (owners, at once: an admin asked to change the payout account) | sms_dlt, whatsapp, email_ses, push_expo | bank | service-implicit | Utility | new | DLT, WA |
 
 `{amount}` is already formatted (`rupees()` / `fmt_paise`, e.g. `₹6,500`); the stored amount stays integer
 paise.

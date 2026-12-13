@@ -29,12 +29,15 @@ WINDOW_SECONDS = 10 * 60
 ATTEMPTS_PER_USER = (5, 15 * 60)
 
 
-def require_recent(conn: psycopg.Connection, user: CurrentUser) -> None:
-    """403 reauth_required unless this session proved its user in the last 10 minutes."""
-    row = conn.execute("""SELECT reauth_at > now() - make_interval(secs => %s) AS fresh
+def require_recent(conn: psycopg.Connection, user: CurrentUser, *, by_code: bool = False) -> None:
+    """403 reauth_required unless this session proved its user in the last 10 minutes. by_code: only a code to the
+    account's mobile counts (403 reauth_code_required after a password)."""
+    row = conn.execute("""SELECT reauth_at > now() - make_interval(secs => %s) AS fresh, reauth_method
                           FROM auth_sessions WHERE id = %s""", (WINDOW_SECONDS, user.session_id)).fetchone()
     if not row or not row["fresh"]:
-        raise ApiError(403, "reauth_required")
+        raise ApiError(403, "reauth_code_required" if by_code else "reauth_required")
+    if by_code and row["reauth_method"] != "phone_code":
+        raise ApiError(403, "reauth_code_required")
 
 
 def send_code(conn: psycopg.Connection, user: CurrentUser, ip: str) -> None:
@@ -64,8 +67,8 @@ def confirm(conn: psycopg.Connection, user: CurrentUser, ip: str, *, password: s
             audit(conn, user.id, "auth.reauth_failed", "auth_session", str(user.session_id), {"method": method})
             conn.commit()  # keep the attempt and the audit row
         raise
-    row = conn.execute("""UPDATE auth_sessions SET reauth_at = now() WHERE id = %s
+    row = conn.execute("""UPDATE auth_sessions SET reauth_at = now(), reauth_method = %s WHERE id = %s
                           RETURNING reauth_at + make_interval(secs => %s) AS until""",
-                       (user.session_id, WINDOW_SECONDS)).fetchone()
+                       (method, user.session_id, WINDOW_SECONDS)).fetchone()
     audit(conn, user.id, "auth.reauth", "auth_session", str(user.session_id), {"method": method})
     return row["until"]

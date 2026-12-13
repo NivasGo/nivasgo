@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field, field_validator
 
 from app import pay_options as po
+from app import payment_account_changes as pac
 from app import payments as pay
 from app import upi_ids
 from app.auth import CurrentUser, active_operator, audit, load_property, require, require_authenticated
@@ -74,6 +75,12 @@ class FeeExample(BaseModel):
                                        "configured rates); the fee actually deducted is the one the gateway reports")
 
 
+class OnlineChange(BaseModel):
+    id: UUID
+    bank_last4: str | None = Field(description="Last 4 digits of the new bank account")
+    requested_at: datetime
+
+
 class PaymentSettings(BaseModel):
     types: list[TypeOut]
     upi_ids: list[UpiIdOut]
@@ -86,6 +93,9 @@ class PaymentSettings(BaseModel):
                                                  "since NivasGo first checked a UPI ID); until then online only")
     online_fee: FeeExample = Field(description="You pay the online payment fee, never the tenant: shown before you "
                                                "switch Online payment on (ADR 0034 §3)")
+    online_change: OnlineChange | None = Field(
+        description="NivasGo asked to change your payout account: it changes when you confirm it with a code to your "
+                    "mobile (or a second NivasGo admin approves); your current account stays until then")
 
 
 def _settings(conn: psycopg.Connection, operator_id: UUID) -> dict:
@@ -102,7 +112,8 @@ def _settings(conn: psycopg.Connection, operator_id: UUID) -> dict:
             "booking_hold_hours": po.hold_hours(conn, operator_id), "hold_hours_chosen": chosen is not None,
             "hold_hours_min": po.HOLD_HOURS_MIN, "hold_hours_max": po.HOLD_HOURS_MAX,
             "booking_upi": po.booking_upi_track_record(conn, operator_id),
-            "online_fee": {"amount_paise": FEE_EXAMPLE_PAISE, "fee_paise": gw.expected_fee(FEE_EXAMPLE_PAISE)}}
+            "online_fee": {"amount_paise": FEE_EXAMPLE_PAISE, "fee_paise": gw.expected_fee(FEE_EXAMPLE_PAISE)},
+            "online_change": pac.waiting(conn, operator_id)}
 
 
 @router.get("", response_model=PaymentSettings)
@@ -193,6 +204,19 @@ def end_property_upi_id(body: OverrideIn, user: CurrentUser = Depends(require("p
     if upi_ids.end_override(conn, op, body.property_id) == 0:
         raise ApiError(404, "upi_id_not_found")
     audit(conn, user.id, "upi_id.end_override", "property", str(body.property_id))
+    return _settings(conn, op)
+
+
+@router.post("/online-account-changes/{account_change_id}/confirm", response_model=PaymentSettings)
+def confirm_online_account_change(account_change_id: UUID, user: CurrentUser = Depends(require("payment_settings.manage")),
+                                  conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Confirm the payout account change NivasGo asked for: it applies now. Needs a recent "Confirm it's you" with a
+    code to your mobile (403 reauth_code_required; a password does not count here). Another business's change: 404."""
+    op = active_operator(user)
+    reauth.require_recent(conn, user, by_code=True)
+    pac.confirm_by_owner(conn, account_change_id, op, user.id)
+    audit(conn, user.id, "payment_account.change_applied", "operator", str(op),
+          {"change_id": str(account_change_id), "how": "owner_code"})
     return _settings(conn, op)
 
 

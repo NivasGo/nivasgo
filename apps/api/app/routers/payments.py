@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, Field
 
 from app import pay_options as po
+from app import payment_account_changes as pac
 from app import payments as pay
 from app import requests as rq
 from app.auth import CurrentUser, audit, load_property, load_stay, require, require_authenticated
@@ -322,23 +323,79 @@ class PaymentAccount(BaseModel):
     updated_at: datetime
 
 
-@router.put("/admin/operators/{operator_id}/payment-account", response_model=PaymentAccount)
+class AccountChange(BaseModel):
+    id: UUID
+    provider: Literal["razorpay", "cashfree"]
+    provider_account_id: str
+    bank_last4: str | None
+    status: Literal["pending", "active", "suspended"] = Field(description="The account status it sets")
+    requested_by_name: str | None
+    requested_at: datetime
+
+
+class PaymentAccountState(BaseModel):
+    account: PaymentAccount | None = Field(description="The account payments settle to now")
+    waiting_change: AccountChange | None = Field(
+        description="A change waiting for an owner's code or a second admin; the account above stays until then")
+
+
+def _account_state(conn: psycopg.Connection, operator_id: UUID) -> dict:
+    return {"account": pac.account(conn, operator_id), "waiting_change": pac.waiting(conn, operator_id)}
+
+
+def _operator_or_404(conn: psycopg.Connection, operator_id: UUID) -> None:
+    if not conn.execute("SELECT 1 FROM operators WHERE id = %s", (operator_id,)).fetchone():
+        raise ApiError(404, "not_found")
+
+
+@router.get("/admin/operators/{operator_id}/payment-account", response_model=PaymentAccountState)
+def get_payment_account(operator_id: UUID, user: CurrentUser = Depends(require("finance.read")),
+                        conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """The account an operator's online payments settle to, and a change waiting for confirmation."""
+    _operator_or_404(conn, operator_id)
+    return _account_state(conn, operator_id)
+
+
+@router.put("/admin/operators/{operator_id}/payment-account", response_model=PaymentAccountState)
 def set_payment_account(operator_id: UUID, body: PaymentAccountIn,
                         user: CurrentUser = Depends(require("payouts.configure")),
                         conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Links an operator to the account the gateway settles to (created and KYC-verified at the gateway)."""
-    if not conn.execute("SELECT 1 FROM operators WHERE id = %s", (operator_id,)).fetchone():
-        raise ApiError(404, "not_found")
-    row = conn.execute(
-        """INSERT INTO payment_accounts (operator_id, provider, provider_account_id, status, bank_last4, created_by)
-           VALUES (%s, %s, %s, %s, %s, %s)
-           ON CONFLICT (operator_id, provider) DO UPDATE SET provider_account_id = EXCLUDED.provider_account_id,
-               status = EXCLUDED.status, bank_last4 = EXCLUDED.bank_last4, updated_at = now()
-           RETURNING *""",
-        (operator_id, body.provider, body.provider_account_id, body.status, body.bank_last4, user.id)).fetchone()
-    audit(conn, user.id, "payment_account.set", "operator", str(operator_id),
-          {"provider": body.provider, "status": body.status})
-    return row
+    """Link or change the account the gateway settles to (created and KYC-verified at the gateway). A new account or
+    bank waits until an owner confirms it with a code to their mobile or a second admin approves it; the owners are
+    told at once and the current account stays until then. A status change of the same account applies at once.
+    409 account_change_waiting, 409 payment_account_in_use."""
+    _operator_or_404(conn, operator_id)
+    applied, change = pac.request(conn, operator_id, provider=body.provider,
+                                  provider_account_id=body.provider_account_id, status=body.status,
+                                  bank_last4=body.bank_last4, actor_id=user.id)
+    if applied:
+        audit(conn, user.id, "payment_account.set", "operator", str(operator_id),
+              {"provider": body.provider, "status": body.status})
+    else:
+        audit(conn, user.id, "payment_account.change_requested", "operator", str(operator_id),
+              {"provider": body.provider, "status": body.status, "change_id": str(change["id"])})
+    return _account_state(conn, operator_id)
+
+
+@router.post("/admin/payment-account-changes/{change_id}/approve", response_model=PaymentAccountState)
+def approve_payment_account_change(change_id: UUID, user: CurrentUser = Depends(require("payouts.configure")),
+                                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """A second admin approves a waiting account change: it applies now. 403 second_admin_required for the admin who
+    asked; 404 account_change_not_found when it is not waiting."""
+    change, _ = pac.approve(conn, change_id, user.id)
+    audit(conn, user.id, "payment_account.change_applied", "operator", str(change["operator_id"]),
+          {"change_id": str(change_id), "how": "second_admin"})
+    return _account_state(conn, change["operator_id"])
+
+
+@router.post("/admin/payment-account-changes/{change_id}/cancel", response_model=PaymentAccountState)
+def cancel_payment_account_change(change_id: UUID, user: CurrentUser = Depends(require("payouts.configure")),
+                                  conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Cancel a waiting account change; the current account stays."""
+    change = pac.cancel(conn, change_id, user.id)
+    audit(conn, user.id, "payment_account.change_cancelled", "operator", str(change["operator_id"]),
+          {"change_id": str(change_id)})
+    return _account_state(conn, change["operator_id"])
 
 
 class PlatformFee(BaseModel):
