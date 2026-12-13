@@ -21,6 +21,12 @@ show what it says, stop and note the step number.
   Authenticator, Microsoft Authenticator, 1Password). Production refuses to start with it off.
 - New people you create below: use made-up mobile numbers such as 9000020001, 9000020002.
 - Payments use the simulated gateway: its page has **Pay** and **Fail** buttons. No real money moves.
+- Time-based flows (reminders, escalations, expiries) use the **test clock** (`TEST_CLOCK` is on here and on QA,
+  refused in production). Move it ahead, run the job once, and put it back. Never edit dates in the database or
+  turn triggers off for this:
+  `docker exec nivasgo-local-api-1 python -m jobs.test_clock advance 7`, then
+  `... python -m jobs.test_clock run upi_refund_followups`, then `... reset`. Stored times stay real; only
+  decisions made "now" move.
 - When done: `pnpm local:down` (keeps the data; `--wipe` deletes it). It also prunes Docker's build cache and
   prints Docker's disk use.
 

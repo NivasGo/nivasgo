@@ -14,7 +14,7 @@ from fastapi.responses import Response
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from app import accounts, book, consent, flags, listings, payments, pdf, photo_edits, plan_limits
+from app import accounts, book, clock, consent, flags, listings, payments, pdf, photo_edits, plan_limits
 from app import permissions as perm
 from app import requests as rq
 from app import upi_payments as upi
@@ -1096,7 +1096,7 @@ def needs_you_now(conn: psycopg.Connection, user: CurrentUser, operator_id: UUID
                           and r["booking_status"] == "accepted" and r["expires_at"] > datetime.now(UTC) else None,
                           "actions": ["received", "not_received"]})
     if can(perm.LEDGER_REVERSE):  # only an owner records a refund
-        now = datetime.now(UTC)
+        now = clock.now(conn)
         rows = conn.execute(upi.REFUND_DUE + " AND o.property_id = ANY(%s) ORDER BY due_since, o.id",
                             (props,)).fetchall()
         for r in take("upi_refund", rows):

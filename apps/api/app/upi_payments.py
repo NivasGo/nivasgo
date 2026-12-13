@@ -19,6 +19,7 @@ from uuid import UUID
 
 import psycopg
 
+from app import clock
 from app import pay_options as po
 from app import payments as pay
 from app import requests as rq
@@ -341,7 +342,7 @@ def _owners(conn: psycopg.Connection, operator_id: UUID) -> list[UUID]:
 def refund_followups(conn: psycopg.Connection, now: datetime | None = None) -> dict[str, int]:
     """Worker, hourly; idempotent. Remind the owners of a refund due at 2 and 4 days (the latest step only, each once);
     at 7 days escalate it to support (one row per payment), tell the tenant and the owners, audit-log it."""
-    now = now or datetime.now(UTC)
+    now = now or clock.now(conn)  # real time, or the QA test clock
     counts = {"reminded": 0, "escalated": 0}
     link = f"{settings.web_base_url}/owner/payments/upi"
     for r in conn.execute(REFUND_DUE + " ORDER BY due_since, o.id").fetchall():

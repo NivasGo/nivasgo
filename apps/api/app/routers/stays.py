@@ -62,7 +62,8 @@ class MoveOutIn(BaseModel):
     move_out_date: date | None = None
     deductions: list[Deduction] = []
     refund_paise: int = Field(default=0, ge=0)
-    refund_method: Literal["upi", "cash", "bank"] | None = None
+    refund_method: Literal["upi", "cash", "bank", "online"] | None = Field(
+        default=None, description="online: back through the gateway to the resident's paid deposit (part allowed)")
     refund_ref: str | None = None
 
 
@@ -285,16 +286,33 @@ def move_out(stay_id: UUID, body: MoveOutIn, user: CurrentUser = Depends(require
             (stay_id, d.amount_paise, d.reason, d.evidence_url, d.evidence_upload_id, user.id),
         )
     if body.refund_paise:
+        method, ref = body.refund_method or "upi", body.refund_ref
+        if method == "online":
+            method, ref = _refund_deposit_online(conn, user, stay, body.refund_paise)
         conn.execute(
             """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, method, external_ref, created_by)
                VALUES (%s, 'deposit_refund', %s, %s, %s, %s)""",
-            (stay_id, body.refund_paise, body.refund_method or "upi", body.refund_ref, user.id),
+            (stay_id, body.refund_paise, method, ref, user.id),
         )
     conn.execute("UPDATE stays SET move_out_date = %s, closed_at = now() WHERE id = %s",
                  (out_date, stay_id))
     audit(conn, user.id, "stay.move_out", "stay", str(stay_id),
           {"deductions": [d.model_dump() for d in body.deductions], "refund_paise": body.refund_paise})
     return statement(stay_id, user, conn)
+
+
+def _refund_deposit_online(conn: psycopg.Connection, user: CurrentUser, stay: dict, amount: int) -> tuple[str, str]:
+    """Returns the deposit through the gateway: the resident's paid online deposit order is refunded for `amount`
+    (all or part of it). Returns the ledger method and the RF- reference."""
+    if not user.can("ledger.reverse", operator_id=stay["operator_id"]):
+        raise ApiError(403, "forbidden")
+    order = conn.execute(
+        """SELECT * FROM payment_orders WHERE stay_id = %s AND purpose = 'deposit' AND status = 'paid'
+             AND payment_method = 'gateway' ORDER BY paid_at DESC LIMIT 1""", (stay["id"],)).fetchone()
+    if order is None or order["amount_paise"] < amount:
+        raise ApiError(409, "deposit_not_paid_online")
+    refund = payments.start_refund(conn, order, "Deposit returned at move-out", user.id, amount_paise=amount)
+    return order["method"] or "other", refund["ref"]
 
 
 @router.get("/stays/{stay_id}/statement", response_model=Statement)

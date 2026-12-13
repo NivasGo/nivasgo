@@ -1,7 +1,14 @@
 "use client";
 
 import type { PaymentSettings, UpiIdOut } from "@nivasgo/api-client";
-import { errorMessage, formatDate, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import {
+  errorMessage,
+  formatDate,
+  formatPaise,
+  t,
+  type Locale,
+  type MessageKey,
+} from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import {
@@ -253,7 +260,13 @@ export function PaymentSettingsView({
             );
           })}
         </ul>
-        <p className="text-small text-ink-muted">{t(locale, "uo.ps.fee")}</p>
+        <p className="text-small text-ink-muted">
+          {t(locale, "uo.ps.fee")}{" "}
+          {t(locale, "uo.ps.feeExample", {
+            fee: formatPaise(settings.online_fee.fee_paise),
+            amount: formatPaise(settings.online_fee.amount_paise),
+          })}
+        </p>
       </Card>
 
       <Card title={t(locale, "uo.ps.holdTitle")} icon="shield" id="hold">

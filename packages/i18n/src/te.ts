@@ -1550,6 +1550,13 @@ export const te: Record<MessageKey, string> = {
   "error.payment_not_found": "చెల్లింపు కనబడలేదు.",
   "error.payment_not_refundable": "పూర్తయిన చెల్లింపుకు మాత్రమే వాపసు ఇవ్వగలం.",
   "error.refund_exists": "ఈ చెల్లింపుకు ఇప్పటికే వాపసు ఉంది.",
+  "error.refund_amount_invalid":
+    "వాపసు మొత్తం చెల్లించిన మొత్తానికి సమానంగా ఉండాలి, లేదా డిపాజిట్‌లో కొంత భాగం; చెల్లించిన దానికంటే ఎక్కువ కాకూడదు.",
+  "error.gateway_rule_not_found": "ఈ ఆన్‌లైన్ చెల్లింపు నియమం కనబడలేదు లేదా ఇప్పటికే ముగిసింది.",
+  "error.gateway_rule_exists":
+    "ఈ ప్రాంతం, యజమాని, చెల్లింపు రకానికి ఇప్పటికే ఒక నియమం అమలులో ఉంది. ముందు దానిని ముగించండి.",
+  "error.deposit_not_paid_online":
+    "ఈ డిపాజిట్ ఆన్‌లైన్‌లో చెల్లించలేదు, కాబట్టి ఆన్‌లైన్‌లో వాపసు చేయలేము. మీరు ఎలా తిరిగి ఇచ్చారో నమోదు చేయండి.",
   "error.pay_link_not_found": "ఈ చెల్లింపు లింక్ చెల్లదు.",
   "error.pay_link_inactive": "ఈ లింక్ ఇప్పటికే చెల్లించబడింది, గడువు ముగిసింది లేదా కొత్తదానితో మారింది.",
   "error.nothing_to_pay": "ఇప్పుడు చెల్లించాల్సింది ఏమీ లేదు.",
@@ -2781,6 +2788,7 @@ export const te: Record<MessageKey, string> = {
   "book.cat.deposit_received": "డిపాజిట్ అందింది",
   "book.cat.deposit_deduction": "డిపాజిట్ నుండి ఉంచుకున్నది",
   "book.cat.deposit_refund": "డిపాజిట్ తిరిగి ఇచ్చింది",
+  "book.cat.online_payment_fees": "ఆన్‌లైన్ చెల్లింపు ఫీజులు",
   "book.form.property": "ప్రాపర్టీ",
   "book.form.amount": "మొత్తం (₹)",
   "book.form.category": "విభాగం",
@@ -3230,6 +3238,7 @@ export const te: Record<MessageKey, string> = {
   "uo.ps.lastOn": "కనీసం ఒక చెల్లింపు విధానం ఆన్‌లో ఉండాలి.",
   "uo.ps.fee":
     "గేట్‌వే ఫీజును మీరే చెల్లిస్తారు, మీ బ్యాంకుకు చేరే మొత్తం నుండి తీసుకుంటారు. చెల్లించేవారు ఎప్పుడూ ఫీజు చెల్లించరు.",
+  "uo.ps.feeExample": "{amount} చెల్లింపుపై సుమారు {fee}.",
   "uo.ps.holdTitle": "అంగీకరించిన తర్వాత బెడ్ ఎంతసేపు హోల్డ్‌లో ఉంటుంది",
   "uo.ps.holdHelp": "సమయంలోగా బుకింగ్ మొత్తం చెల్లించకపోతే, బెడ్ మళ్లీ అందుబాటులోకి వస్తుంది.",
   "uo.ps.hours": "{n} గంటలు",
@@ -3240,6 +3249,7 @@ export const te: Record<MessageKey, string> = {
   "uo.reason.upi_waiting_check": "మీ UPI ID తనిఖీ కోసం NivasGo కోసం వేచి ఉంది",
   "uo.reason.upi_new_owner": "3 చేరికలు లేదా NivasGo మీ UPI IDని మొదట తనిఖీ చేసి 60 రోజుల తర్వాత మొదలవుతుంది",
   "uo.reason.online_paused": "NivasGo నిలిపివేసింది",
+  "uo.reason.online_stopped": "ఈ ప్రాంతం లేదా ఖాతాకు NivasGo ఆపింది",
   "uo.reason.upi_refund_overdue": "7 రోజులుగా బాకీ ఉన్న వాపసును NivasGo సపోర్ట్ క్లియర్ చేసే వరకు నిలిపివేయబడింది",
   "uo.reason.online_not_configured": "ఇంకా అందుబాటులో లేదు",
   "uo.reason.online_account_pending": "మీ ఆన్‌లైన్ చెల్లింపుల ఖాతా సెటప్ అవుతోంది",
@@ -3419,6 +3429,7 @@ export const te: Record<MessageKey, string> = {
   "upay.reason.upi_waiting_check": "యజమాని UPI IDని నివాస్‌గో ఇంకా తనిఖీ చేస్తోంది.",
   "upay.reason.upi_new_owner": "ఈ యజమానికి బుకింగ్ మొత్తాలు ప్రస్తుతం ఆన్‌లైన్‌లో చెల్లించాలి.",
   "upay.reason.online_paused": "ఇక్కడ ఆన్‌లైన్ చెల్లింపులను నివాస్‌గో ప్రస్తుతం ఆపింది.",
+  "upay.reason.online_stopped": "ఈ వసతికి ప్రస్తుతం ఆన్‌లైన్ చెల్లింపులు అందుబాటులో లేవు.",
   "upay.reason.upi_refund_overdue": "ఈ యజమానికి బుకింగ్ మొత్తాలు ప్రస్తుతం ఆన్‌లైన్‌లో చెల్లించాలి.",
   "upay.reason.online_not_configured": "ఇక్కడ ఆన్‌లైన్ చెల్లింపులు ఇంకా అందుబాటులో లేవు.",
   "upay.reason.online_account_pending": "యజమాని ఆన్‌లైన్ చెల్లింపు ఖాతా ఇంకా సిద్ధం అవుతోంది.",

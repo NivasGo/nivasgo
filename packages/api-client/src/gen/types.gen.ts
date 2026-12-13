@@ -1909,7 +1909,7 @@ export type BookRow = {
     /**
      * Source
      */
-    source: 'book' | 'rent' | 'booking_amount' | 'deposit_received' | 'deposit_deduction' | 'deposit_refund';
+    source: 'book' | 'rent' | 'booking_amount' | 'deposit_received' | 'deposit_deduction' | 'deposit_refund' | 'gateway_fee';
     /**
      * Source Id
      */
@@ -3504,6 +3504,24 @@ export type FeatureFlag = {
 };
 
 /**
+ * FeeExample
+ */
+export type FeeExample = {
+    /**
+     * Amount Paise
+     *
+     * An example payment (₹2,000)
+     */
+    amount_paise: number;
+    /**
+     * Fee Paise
+     *
+     * About what the gateway charges on it (fee + transfer fee + GST, from the configured rates); the fee actually deducted is the one the gateway reports
+     */
+    fee_paise: number;
+};
+
+/**
  * FieldError
  */
 export type FieldError = {
@@ -3689,6 +3707,114 @@ export type Funnel = {
      * Moved In
      */
     moved_in: number;
+};
+
+/**
+ * GatewayRule
+ */
+export type GatewayRule = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * City Slug
+     *
+     * A city (cities.slug); null = any
+     */
+    city_slug: string | null;
+    /**
+     * Operator Id
+     *
+     * One owner's business; null = any
+     */
+    operator_id: string | null;
+    /**
+     * Operator Name
+     */
+    operator_name: string | null;
+    /**
+     * Purpose
+     *
+     * One payment type; null = all
+     */
+    purpose: 'booking_amount' | 'rent' | 'deposit' | null;
+    /**
+     * Online Allowed
+     *
+     * false stops online payment where this rule is the most specific one
+     */
+    online_allowed: boolean;
+    /**
+     * Reason
+     */
+    reason: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Ended At
+     */
+    ended_at: string | null;
+    /**
+     * End Reason
+     */
+    end_reason: string | null;
+};
+
+/**
+ * GatewayRuleEndIn
+ */
+export type GatewayRuleEndIn = {
+    /**
+     * Reason
+     */
+    reason: string;
+};
+
+/**
+ * GatewayRuleIn
+ */
+export type GatewayRuleIn = {
+    /**
+     * City Slug
+     */
+    city_slug?: string | null;
+    /**
+     * Operator Id
+     */
+    operator_id?: string | null;
+    /**
+     * Purpose
+     */
+    purpose?: 'booking_amount' | 'rent' | 'deposit' | null;
+    /**
+     * Online Allowed
+     */
+    online_allowed: boolean;
+    /**
+     * Reason
+     *
+     * Why (kept with the rule and in the audit log)
+     */
+    reason: string;
+};
+
+/**
+ * GatewayRulePage
+ */
+export type GatewayRulePage = {
+    /**
+     * Items
+     */
+    items: Array<GatewayRule>;
+    /**
+     * Next Cursor
+     *
+     * Pass as `cursor` to get the next page; null on the last page
+     */
+    next_cursor: string | null;
 };
 
 /**
@@ -5194,8 +5320,10 @@ export type MoveOutIn = {
     refund_paise?: number;
     /**
      * Refund Method
+     *
+     * online: back through the gateway to the resident's paid deposit (part allowed)
      */
-    refund_method?: 'upi' | 'cash' | 'bank' | null;
+    refund_method?: 'upi' | 'cash' | 'bank' | 'online' | null;
     /**
      * Refund Ref
      */
@@ -7051,6 +7179,10 @@ export type PaymentSettings = {
      * Booking amounts by UPI need a track record (3 move-ins or 60 days since NivasGo first checked a UPI ID); until then online only
      */
     booking_upi: TrackRecord;
+    /**
+     * You pay the online payment fee, never the tenant: shown before you switch Online payment on (ADR 0034 §3)
+     */
+    online_fee: FeeExample;
 };
 
 /**
@@ -13618,7 +13750,7 @@ export type AppRoutersPaymentSettingsMethodOut = {
      *
      * Why it isn't offered; null when it is
      */
-    reason: 'off_by_owner' | 'upi_not_set_up' | 'upi_waiting_check' | 'upi_new_owner' | 'upi_refund_overdue' | 'online_paused' | 'online_not_configured' | 'online_account_pending' | 'online_no_account' | null;
+    reason: 'off_by_owner' | 'upi_not_set_up' | 'upi_waiting_check' | 'upi_new_owner' | 'upi_refund_overdue' | 'online_paused' | 'online_stopped' | 'online_not_configured' | 'online_account_pending' | 'online_no_account' | null;
 };
 
 /**
@@ -13734,7 +13866,7 @@ export type AppRoutersUpiPaymentsMethodOut = {
      *
      * Why it isn't offered; null when offered
      */
-    reason: 'off_by_owner' | 'upi_not_set_up' | 'upi_waiting_check' | 'upi_new_owner' | 'upi_refund_overdue' | 'online_paused' | 'online_not_configured' | 'online_account_pending' | 'online_no_account' | null;
+    reason: 'off_by_owner' | 'upi_not_set_up' | 'upi_waiting_check' | 'upi_new_owner' | 'upi_refund_overdue' | 'online_paused' | 'online_stopped' | 'online_not_configured' | 'online_account_pending' | 'online_no_account' | null;
 };
 
 /**
@@ -22090,6 +22222,197 @@ export type RefundPaymentResponses = {
 };
 
 export type RefundPaymentResponse = RefundPaymentResponses[keyof RefundPaymentResponses];
+
+export type AdminGatewayRulesData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * State
+         */
+        state?: 'active' | 'ended';
+        /**
+         * Cursor
+         *
+         * Opaque cursor from a previous page
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/admin/payment-gateway-rules';
+};
+
+export type AdminGatewayRulesErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AdminGatewayRulesError = AdminGatewayRulesErrors[keyof AdminGatewayRulesErrors];
+
+export type AdminGatewayRulesResponses = {
+    /**
+     * Successful Response
+     */
+    200: GatewayRulePage;
+};
+
+export type AdminGatewayRulesResponse = AdminGatewayRulesResponses[keyof AdminGatewayRulesResponses];
+
+export type CreateGatewayRuleData = {
+    body: GatewayRuleIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/payment-gateway-rules';
+};
+
+export type CreateGatewayRuleErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type CreateGatewayRuleError = CreateGatewayRuleErrors[keyof CreateGatewayRuleErrors];
+
+export type CreateGatewayRuleResponses = {
+    /**
+     * Successful Response
+     */
+    201: GatewayRule;
+};
+
+export type CreateGatewayRuleResponse = CreateGatewayRuleResponses[keyof CreateGatewayRuleResponses];
+
+export type EndGatewayRuleData = {
+    body: GatewayRuleEndIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Rule Id
+         */
+        rule_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/payment-gateway-rules/{rule_id}/end';
+};
+
+export type EndGatewayRuleErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type EndGatewayRuleError = EndGatewayRuleErrors[keyof EndGatewayRuleErrors];
+
+export type EndGatewayRuleResponses = {
+    /**
+     * Successful Response
+     */
+    200: GatewayRule;
+};
+
+export type EndGatewayRuleResponse = EndGatewayRuleResponses[keyof EndGatewayRuleResponses];
 
 export type SimulatedOrderData = {
     body?: never;

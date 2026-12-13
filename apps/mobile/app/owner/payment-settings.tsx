@@ -9,7 +9,7 @@ import {
   type PaymentSettings,
   type UpiIdOut,
 } from "@nivasgo/api-client";
-import { errorMessage, formatDate, type MessageKey } from "@nivasgo/i18n";
+import { errorMessage, formatDate, formatPaise, type MessageKey } from "@nivasgo/i18n";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, View } from "react-native";
@@ -370,7 +370,11 @@ export default function OwnerPaymentSettings() {
               );
             })}
             <Txt size="small" tone="muted">
-              {tr("uo.ps.fee")}
+              {tr("uo.ps.fee")}{" "}
+              {tr("uo.ps.feeExample", {
+                fee: formatPaise(data.online_fee.fee_paise),
+                amount: formatPaise(data.online_fee.amount_paise),
+              })}
             </Txt>
           </View>
 

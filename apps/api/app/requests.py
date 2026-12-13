@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 
 import psycopg
 
+from app import clock
 from app.config import settings
 from app.errors import ApiError
 from app.notifications.quick_reply import parse_quick_reply, quick_reply_token, request_console_link  # noqa: F401
@@ -677,7 +678,7 @@ def cancel_booking(conn, actor_id: UUID | None, booking: dict, reason: str | Non
 def expire_due(conn: psycopg.Connection, *, now: datetime | None = None) -> dict[str, int]:
     """Requests nobody answered in time expire; unpaid holds are released; confirmed visits whose
     time has passed (+3 h) complete. Each change notifies the people involved."""
-    now = now or now_ist()
+    now = now or clock.now(conn)  # real time, or the QA test clock
     set_actor(conn, None)
     counts = {"visits_expired": 0, "bookings_expired": 0, "holds_released": 0, "visits_completed": 0}
     for v in conn.execute("""SELECT * FROM visits WHERE status IN ('requested', 'new_time_proposed')

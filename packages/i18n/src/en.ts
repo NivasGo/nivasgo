@@ -1621,6 +1621,13 @@ export const en = {
   "error.payment_not_found": "Payment not found.",
   "error.payment_not_refundable": "Only a completed payment can be refunded.",
   "error.refund_exists": "This payment already has a refund.",
+  "error.refund_amount_invalid":
+    "A refund is the full amount, or part of a deposit, and never more than was paid.",
+  "error.gateway_rule_not_found": "This online payment rule was not found or has already ended.",
+  "error.gateway_rule_exists":
+    "A rule for this place, owner and payment type is already active. End it first.",
+  "error.deposit_not_paid_online":
+    "This deposit was not paid online, so it can't be refunded online. Record how you returned it.",
   "error.pay_link_not_found": "This payment link is not valid.",
   "error.pay_link_inactive":
     "This link was already paid, has expired or was replaced by a newer one.",
@@ -2891,6 +2898,7 @@ export const en = {
   "book.cat.deposit_received": "Deposit received",
   "book.cat.deposit_deduction": "Kept from deposit",
   "book.cat.deposit_refund": "Deposit refunded",
+  "book.cat.online_payment_fees": "Online payment fees",
   "book.form.property": "Property",
   "book.form.amount": "Amount (₹)",
   "book.form.category": "Category",
@@ -3364,6 +3372,7 @@ export const en = {
   "uo.ps.lastOn": "At least one way to pay stays on.",
   "uo.ps.fee":
     "You pay the gateway's fee, taken from what reaches your bank. The person paying never pays a fee.",
+  "uo.ps.feeExample": "About {fee} on a payment of {amount}.",
   "uo.ps.holdTitle": "How long a bed stays held after you accept",
   "uo.ps.holdHelp": "If the booking amount isn't paid in time, the bed becomes available again.",
   "uo.ps.hours": "{n} hours",
@@ -3375,6 +3384,7 @@ export const en = {
   "uo.reason.upi_new_owner":
     "Starts after 3 move-ins or 60 days since NivasGo first checked your UPI ID",
   "uo.reason.online_paused": "Paused by NivasGo",
+  "uo.reason.online_stopped": "Stopped by NivasGo for this area or account",
   "uo.reason.upi_refund_overdue":
     "Paused until NivasGo support clears a refund that was due for 7 days",
   "uo.reason.online_not_configured": "Not available yet",
@@ -3568,6 +3578,8 @@ export const en = {
   "upay.reason.upi_waiting_check": "NivasGo is still checking the owner's UPI ID.",
   "upay.reason.upi_new_owner": "Booking amounts for this owner go through Pay online for now.",
   "upay.reason.online_paused": "NivasGo has paused online payments here for now.",
+  "upay.reason.online_stopped":
+    "Online payments aren't available for this place to live right now.",
   "upay.reason.upi_refund_overdue": "Booking amounts for this owner go through Pay online for now.",
   "upay.reason.online_not_configured": "Online payments aren't available here yet.",
   "upay.reason.online_account_pending": "The owner's online payment account is still being set up.",

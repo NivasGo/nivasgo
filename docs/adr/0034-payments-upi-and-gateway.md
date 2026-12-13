@@ -129,3 +129,47 @@ the bed is still available or records the refund.
   check on a real phone; the QR code and Copy UPI ID always remain on the Pay by UPI screen.
 - Disputes about UPI payments can only be mediated, not settled, by NivasGo.
 - CLAUDE.md's money rule changes from "payments use the gateway's split settlement" to the wording in this PR.
+
+## Addendum, 12 Dec 2026: the gateway transfer, its fee, refunds and chargebacks (PLAN row 6, migration 073)
+
+Needs Srini's OK with the PR. Each point is enforced in `app/payments.py` and migration 073 and has a test in
+`apps/api/tests/test_gateway.py`.
+
+- **D1. Transfer after capture.** The order no longer carries the split. After a payment is captured, one
+  `gateway_transfers` row is made and sent to the owner's linked account. The amount is the payment, minus the fee
+  the gateway actually charged (from the captured event; Razorpay `fee`, which includes GST; or asked for later),
+  minus the platform fee, minus any earlier fees this owner still owes (oldest first, whole amounts only). If the
+  fee is not known yet (Cashfree reports it with the settlement), the transfer waits. Reconciliation (every 5
+  minutes) retries waiting and failed transfers. A retry first looks for the earlier attempt by its reference, so
+  a transfer is never sent twice.
+- **D2. A late payment is never transferred.** A booking amount that arrives after the hold ended is refunded at
+  once. NivasGo bears the gateway's fee on it.
+- **D3. A refund after the transfer.** NivasGo takes back what it can from that transfer (at most what was sent).
+  The rest, which is the fee the gateway keeps plus any platform fee or earlier recovery paid out of this payment,
+  is owed by the owner. It is recovered from their next transfer. So on a refunded payment the owner bears the
+  gateway fee, and the platform fee too if one is on (it is off by default). Srini to confirm the platform-fee
+  part before the platform fee is switched on.
+- **D4. The owner's money book** shows the fee as an expense, "Online payment fees", when the transfer is sent
+  (`money_book` source `gateway_fee`). The rent or booking amount stays income in full. Recovering an owed fee is
+  not a second expense.
+- **D5. Chargebacks.** Signed `payment.dispute.*` (Razorpay) and `DISPUTE_*` (Cashfree) webhooks are stored in
+  `payment_disputes`, idempotently, and their status only moves forward. When one opens, owners and wardens are told
+  (`payment.chargeback`) and it is audit-logged. When one is lost, the amount is taken back from the transfer (the
+  rest recovered as in D3), a rent or deposit payment is reversed in the ledger, and owners are told
+  (`payment.chargeback_lost`). Won or closed changes nothing for the owner.
+- **Partial refunds** are allowed for deposits only; the database refuses any other part and any refund above the
+  payment. At move-out, `refund_method = "online"` returns all or part of a deposit paid online, through the
+  gateway. It needs `ledger.reverse` (owners, not wardens) and writes the `deposit_refund` ledger row with the
+  RF- reference.
+- **Admin gateway rules** (`payment_gateway_rules`, permission `payments.rules`: finance and platform admins) allow
+  or stop online payment by city, owner and/or payment type. The most specific active rule wins: owner + type,
+  owner, city + type, city, type, everything. A rule is ended, never deleted. Every change is audit-logged with
+  its reason. A stopping rule hides Pay online (`online_stopped`) and `create_order` refuses it. The admin screen
+  waits for its design approval; the API ships now.
+- **The expected fee** is shown in Payment settings before an owner switches online on: "about ₹53.10 on ₹2,000".
+  It comes from the configured rates `GATEWAY_FEE_BPS`, `GATEWAY_TRANSFER_FEE_BPS` and `GATEWAY_FEE_GST_BPS`.
+- **Provider differences (VERIFY in test mode, go-live list).** On Razorpay, the transfer is
+  `POST /payments/{id}/transfers` and a take-back is `POST /transfers/{id}/reversals`. On Cashfree, the transfer
+  is the Easy Split split after payment, a refund takes its part back through `refund_splits`, and the fee comes
+  from the settlement. Cashfree has no reversal for a lost chargeback, so its whole amount is recovered from the
+  next transfers. A test-mode run with real keys is a go-live check that needs Srini.
