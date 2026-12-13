@@ -208,7 +208,8 @@ def end_property_upi_id(body: OverrideIn, user: CurrentUser = Depends(require("p
 
 
 @router.post("/online-account-changes/{account_change_id}/confirm", response_model=PaymentSettings)
-def confirm_online_account_change(account_change_id: UUID, user: CurrentUser = Depends(require("payment_settings.manage")),
+def confirm_online_account_change(account_change_id: UUID,
+                                  user: CurrentUser = Depends(require("payment_settings.manage")),
                                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Confirm the payout account change NivasGo asked for: it applies now. Needs a recent "Confirm it's you" with a
     code to your mobile (403 reauth_code_required; a password does not count here). Another business's change: 404."""
