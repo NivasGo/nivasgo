@@ -9319,13 +9319,19 @@ export type RefundEscalation = {
     /**
      * Refunded
      *
-     * The owner has recorded the refund since
+     * The refund is recorded (by the owner, or by support when clearing)
      */
     refunded: boolean;
     /**
      * Refund Ref
      */
     refund_ref: string | null;
+    /**
+     * Refund Recorded By Support
+     *
+     * Support recorded the refund when clearing
+     */
+    refund_recorded_by_support: boolean;
     /**
      * Cleared At
      */

@@ -238,6 +238,8 @@ def confirm_late(conn: psycopg.Connection, order: dict, actor_id: UUID) -> dict:
 REFUND_REASONS = {
     "booking_cancelled": ("The booking was cancelled, so the booking amount is sent back to your UPI app",
                           "బుకింగ్ రద్దయింది, కాబట్టి బుకింగ్ మొత్తం మీ UPI యాప్‌కు తిరిగి పంపబడింది"),
+    "support_recorded": ("NivasGo support confirmed the booking amount was sent back to your UPI app",
+                         "బుకింగ్ మొత్తం మీ UPI యాప్‌కు తిరిగి పంపబడిందని NivasGo సపోర్ట్ నిర్ధారించింది"),
     "no_bed_held": ("No bed was held for this payment, so it is sent back to your UPI app",
                     "ఈ చెల్లింపుకు ఏ బెడ్ ఉంచబడలేదు, కాబట్టి అది మీ UPI యాప్‌కు తిరిగి పంపబడింది"),
 }
@@ -379,10 +381,24 @@ def refund_followups(conn: psycopg.Connection, now: datetime | None = None) -> d
 
 def clear_escalation(conn: psycopg.Connection, escalation_id: UUID, actor_id: UUID, reason: str) -> dict:
     """Support clears an escalated refund (they checked it with the owner and the tenant): booking amounts by UPI may be
-    offered again once no other escalation of the operator is open. Audit-logged by the caller."""
-    row = conn.execute(
-        """UPDATE upi_refund_escalations SET cleared_at = now(), cleared_by = %s, clear_reason = %s
-           WHERE id = %s AND cleared_at IS NULL RETURNING *""", (actor_id, reason, escalation_id)).fetchone()
+    offered again once no other escalation of the operator is open. If the owner never recorded the refund, clearing
+    records it (RF-, recorded by NivasGo support; a ledger reversal where the payment has a ledger row; the tenant is
+    told). Audit-logged by the caller."""
+    row = conn.execute("SELECT * FROM upi_refund_escalations WHERE id = %s AND cleared_at IS NULL FOR UPDATE",
+                       (escalation_id,)).fetchone()
     if row is None:
         raise ApiError(404, "escalation_not_found")
-    return row
+    order = conn.execute("SELECT * FROM payment_orders WHERE id = %s FOR UPDATE", (row["payment_order_id"],)).fetchone()
+    refund = None
+    if order["status"] == "paid":
+        try:
+            with conn.transaction():
+                refund = record_refund(conn, order, actor_id, None, None, reason_code="support_recorded")
+        except ApiError as e:
+            if e.code != "booking_still_confirmed":
+                raise
+            # The late payment confirmed the booking after all: nothing to send back, so clearing only clears.
+    row = conn.execute(
+        """UPDATE upi_refund_escalations SET cleared_at = now(), cleared_by = %s, clear_reason = %s
+           WHERE id = %s RETURNING *""", (actor_id, reason, escalation_id)).fetchone()
+    return {**row, "recorded_refund_id": refund["id"] if refund else None}
