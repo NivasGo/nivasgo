@@ -3953,7 +3953,8 @@ export const adminRefundEscalations = <ThrowOnError extends boolean = false>(opt
  * Clear Refund Escalation
  *
  * Support checked the refund with the owner and the tenant and clears it: the operator's booking amounts may go by
- * UPI again once none of its escalations is open. Audit-logged with the reason.
+ * UPI again once none of its escalations is open. A refund the owner never recorded is recorded now (RF-, recorded by
+ * NivasGo support) and the tenant is told. Audit-logged with the reason.
  */
 export const clearRefundEscalation = <ThrowOnError extends boolean = false>(options: Options<ClearRefundEscalationData, ThrowOnError>): RequestResult<ClearRefundEscalationResponses, ClearRefundEscalationErrors, ThrowOnError> => (options.client ?? client).post<ClearRefundEscalationResponses, ClearRefundEscalationErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

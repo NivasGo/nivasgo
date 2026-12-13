@@ -118,14 +118,26 @@ def test_at_7_days_support_takes_it_up_and_booking_amounts_go_online_only(client
     a = db.execute("SELECT actor_id, detail FROM audit_log WHERE action = 'upi_refund.escalation_cleared'")
     actor, detail = a.fetchone()
     assert actor == world["admin"]["id"] and detail["operator_id"] == str(world["operator_id"])
+    # The owner never recorded it, so clearing records it: one RF- refund by support, the tenant told (te).
+    assert r.json()["refunded"] is True and r.json()["refund_recorded_by_support"] is True
+    assert r.json()["refund_ref"].startswith("RF-")
+    f = db.execute("""SELECT f.reason_code, f.created_by, f.payment_method, f.amount_paise, o.status, o.amount_paise
+                      FROM refunds f JOIN payment_orders o ON o.id = f.payment_order_id WHERE o.ref = %s""",
+                   (late["ref"],)).fetchall()
+    assert len(f) == 1 and f[0][:3] == ("support_recorded", world["admin"]["id"], "upi_direct")
+    assert f[0][3] == f[0][5] and f[0][4] == "refunded"
+    assert detail["refund_recorded"] is True
+    told = db.execute("""SELECT language, variables::text FROM notifications_outbox WHERE event_key = 'payment.refund'
+                         AND recipient_user_id = %s""", (pg["tenant"]["id"],)).fetchall()
+    assert told and all(lang == "te" and "NivasGo సపోర్ట్" in body for lang, body in told)
     assert client.post(clear, headers=world["admin"]["h"], json={"reason": "Again, twice"}).status_code == 404
     assert client.get(ADMIN_LIST, headers=world["admin"]["h"]).json()["items"] == []
     assert [i["id"] for i in client.get(f"{ADMIN_LIST}?state=cleared", headers=world["admin"]["h"]).json()["items"]] \
         == [x["id"]]
     assert booking_type(client, world)["upi"]["offered"] is True
-    # Cleared does not mean refunded: it is still due on Today, but is not escalated again.
+    # Recorded, so it is no longer due on Today and never escalated again.
     assert followups(9) == {"reminded": 0, "escalated": 0}
-    assert len(needs(client, world["owner"])) == 1
+    assert needs(client, world["owner"]) == []
 
 
 def test_the_database_keeps_escalations(client, db, world, pg, late):  # noqa: F811
@@ -154,3 +166,21 @@ def test_the_test_clock_moves_the_escalation(client, db, world, pg, late, monkey
         assert abs(clock.now(c) - datetime.now(UTC)) < timedelta(minutes=1)
         c.commit()
     assert needs(client, world["owner"])[0]["escalated"] is True
+
+
+def test_clearing_records_no_refund_when_the_payment_confirmed_the_booking(client, db, world, pg, late):  # noqa: F811
+    assert followups(7.1) == {"reminded": 0, "escalated": 1}
+    # The owner accepts the late payment after all: it confirms the booking, so nothing is due back.
+    r = client.post("/v1/upi-payments/late/confirm-booking", headers=world["owner"]["h"],
+                    json={"payment_id": late["id"]})
+    assert r.status_code == 200, r.text
+    [x] = client.get(ADMIN_LIST, headers=world["admin"]["h"]).json()["items"]
+    r = client.post(f"{ADMIN_LIST}/{x['id']}/clear", headers=world["admin"]["h"],
+                    json={"reason": "Owner accepted the payment; booking stands"})
+    assert r.status_code == 200, r.text
+    x = r.json()
+    assert (x["refunded"], x["refund_ref"], x["refund_recorded_by_support"]) == (False, None, False)
+    assert db.execute("SELECT count(*) FROM refunds").fetchone()[0] == 0
+    assert db.execute("SELECT status FROM payment_orders WHERE id = %s", (late["id"],)).fetchone()[0] == "paid"
+    a = db.execute("SELECT detail FROM audit_log WHERE action = 'upi_refund.escalation_cleared'").fetchone()[0]
+    assert a["refund_recorded"] is False
