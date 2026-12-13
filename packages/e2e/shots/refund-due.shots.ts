@@ -22,7 +22,9 @@ import {
 // edited and no protection is turned off.
 //   pnpm --filter @nivasgo/e2e exec playwright test -c playwright.shots.config.ts refund-due.shots.ts
 
-const outDir = fileURLToPath(new URL("../../../docs/qa/2026-12-12-refund-due/", import.meta.url));
+const outDir = process.env.REFUND_SHOTS_DIR
+  ? `${process.env.REFUND_SHOTS_DIR.replace(/[\\/]?$/, "/")}`
+  : fileURLToPath(new URL("../../../docs/qa/2026-12-12-refund-due/", import.meta.url));
 // PR 6 (gateway): the expected fee in Payment settings.
 const gatewayDir = fileURLToPath(new URL("../../../docs/qa/2026-12-12-gateway/", import.meta.url));
 const ADMIN = process.env.E2E_ADMIN_URL ?? "http://127.0.0.1:3201";
