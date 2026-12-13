@@ -3327,7 +3327,8 @@ export const te: Record<MessageKey, string> = {
   "admin.op.anAdmin": "మరో అడ్మిన్",
   "admin.op.track": "3లో {moveIns} చేరికలు · UPI ID తనిఖీ చేసి 60లో {days} రోజులు",
   "admin.ctl.title": "ఆన్‌లైన్ చెల్లింపు నియంత్రణలు",
-  "admin.ctl.intro": "అత్యంత నిర్దిష్టమైన నియమమే వర్తిస్తుంది. ఆన్‌లైన్ చెల్లింపు నిలిపివేసినప్పుడు యజమానులకు కారణం కనిపిస్తుంది.",
+  "admin.ctl.intro":
+    "అత్యంత నిర్దిష్టమైన నియమమే వర్తిస్తుంది. ఆన్‌లైన్ చెల్లింపు నిలిపివేసినప్పుడు యజమానులకు కారణం కనిపిస్తుంది.",
   "admin.ctl.active": "అమలులో ఉన్న నియమాలు",
   "admin.ctl.where": "ఎక్కడ",
   "admin.ctl.type": "చెల్లింపు రకం",
@@ -3355,9 +3356,12 @@ export const te: Record<MessageKey, string> = {
   "admin.ctl.checkGo": "చూడండి",
   "admin.ctl.pick": "ఆపరేటర్‌ను ఎంచుకోండి",
   "admin.ctl.paused": "నియమాలు ఏమైనా, అందరికీ ఆన్‌లైన్ చెల్లింపు ఆఫ్‌లో ఉంది (payments.online).",
-  "admin.ctl.resStopped": "{op}, {type}కు ఆన్‌లైన్ చెల్లింపు ఆపివేశారు. నియమం: {where}, {rtype}. కారణం: {reason}.",
-  "admin.ctl.resAllowed": "{op}, {type}కు ఆన్‌లైన్ చెల్లింపుకు అనుమతి ఉంది. నియమం: {where}, {rtype}. కారణం: {reason}.",
-  "admin.ctl.resDefault": "{op}, {type}కు ఆన్‌లైన్ చెల్లింపుకు అనుమతి ఉంది. ఏ నియమమూ వర్తించదు, కాబట్టి డిఫాల్ట్ (అనుమతి) వర్తిస్తుంది.",
+  "admin.ctl.resStopped":
+    "{op}, {type}కు ఆన్‌లైన్ చెల్లింపు ఆపివేశారు. నియమం: {where}, {rtype}. కారణం: {reason}.",
+  "admin.ctl.resAllowed":
+    "{op}, {type}కు ఆన్‌లైన్ చెల్లింపుకు అనుమతి ఉంది. నియమం: {where}, {rtype}. కారణం: {reason}.",
+  "admin.ctl.resDefault":
+    "{op}, {type}కు ఆన్‌లైన్ చెల్లింపుకు అనుమతి ఉంది. ఏ నియమమూ వర్తించదు, కాబట్టి డిఫాల్ట్ (అనుమతి) వర్తిస్తుంది.",
   "admin.ctl.recent": "ఇటీవలి మార్పులు",
   "admin.ctl.noChanges": "ఇంకా మార్పులు లేవు.",
   "admin.ctl.hStopped": "{who} {where}, {type}కు ఆన్‌లైన్ చెల్లింపును ఆపారు",

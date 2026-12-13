@@ -3469,7 +3469,8 @@ export const en = {
   "admin.op.anAdmin": "another admin",
   "admin.op.track": "{moveIns} of 3 move-ins · {days} of 60 days since the UPI ID was checked",
   "admin.ctl.title": "Online payment controls",
-  "admin.ctl.intro": "Most specific rule wins. Owners see the reason when online payment is paused.",
+  "admin.ctl.intro":
+    "Most specific rule wins. Owners see the reason when online payment is paused.",
   "admin.ctl.active": "Active rules",
   "admin.ctl.where": "Where",
   "admin.ctl.type": "Payment type",
@@ -3496,10 +3497,14 @@ export const en = {
   "admin.ctl.checkQ": "Check an operator and a payment type",
   "admin.ctl.checkGo": "Check",
   "admin.ctl.pick": "Pick an operator",
-  "admin.ctl.paused": "Online payment is switched off for everyone (payments.online), whatever the rules say.",
-  "admin.ctl.resStopped": "Online payment is stopped for {op}, {type}. Rule: {where}, {rtype}. Reason: {reason}.",
-  "admin.ctl.resAllowed": "Online payment is allowed for {op}, {type}. Rule: {where}, {rtype}. Reason: {reason}.",
-  "admin.ctl.resDefault": "Online payment is allowed for {op}, {type}. No rule applies, so the default (allowed) does.",
+  "admin.ctl.paused":
+    "Online payment is switched off for everyone (payments.online), whatever the rules say.",
+  "admin.ctl.resStopped":
+    "Online payment is stopped for {op}, {type}. Rule: {where}, {rtype}. Reason: {reason}.",
+  "admin.ctl.resAllowed":
+    "Online payment is allowed for {op}, {type}. Rule: {where}, {rtype}. Reason: {reason}.",
+  "admin.ctl.resDefault":
+    "Online payment is allowed for {op}, {type}. No rule applies, so the default (allowed) does.",
   "admin.ctl.recent": "Recent changes",
   "admin.ctl.noChanges": "No changes yet.",
   "admin.ctl.hStopped": "{who} stopped online payment for {where}, {type}",
