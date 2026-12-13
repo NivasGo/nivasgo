@@ -7,6 +7,7 @@ Callers write the audit rows."""
 from uuid import UUID
 
 import psycopg
+from psycopg import errors as pg_errors
 
 from app import requests as rq
 from app.errors import ApiError
@@ -47,14 +48,15 @@ def request(conn: psycopg.Connection, operator_id: UUID, *, provider: str, provi
     if conn.execute("SELECT 1 FROM payment_accounts WHERE provider = %s AND provider_account_id = %s "
                     "AND operator_id <> %s", (provider, provider_account_id, operator_id)).fetchone():
         raise ApiError(409, "payment_account_in_use")
-    if conn.execute("SELECT 1 FROM payment_account_changes WHERE operator_id = %s AND provider = %s "
-                    "AND state = 'waiting'", (operator_id, provider)).fetchone():
-        raise ApiError(409, "account_change_waiting")
-    change = conn.execute(
-        """INSERT INTO payment_account_changes (operator_id, provider, provider_account_id, bank_last4, status,
-                                                requested_by)
-           VALUES (%s, %s, %s, %s, %s, %s) RETURNING *""",
-        (operator_id, provider, provider_account_id, bank_last4, status, actor_id)).fetchone()
+    try:
+        with conn.transaction():  # two admins at once: the second gets 409, not 500
+            change = conn.execute(
+                """INSERT INTO payment_account_changes (operator_id, provider, provider_account_id, bank_last4,
+                                                        status, requested_by)
+                   VALUES (%s, %s, %s, %s, %s, %s) RETURNING *""",
+                (operator_id, provider, provider_account_id, bank_last4, status, actor_id)).fetchone()
+    except pg_errors.UniqueViolation:
+        raise ApiError(409, "account_change_waiting") from None
     for uid in _owners(conn, operator_id):
         rq.send_to_user(conn, uid, EVENT, {"bank": bank_last4 or "----"}, dedupe=f"account-change:{change['id']}:{uid}")
     return None, change
@@ -71,13 +73,22 @@ def _load_waiting(conn: psycopg.Connection, change_id: UUID, operator_id: UUID |
 
 
 def _apply(conn: psycopg.Connection, change: dict, decided_by: UUID, how: str) -> dict:
+    """Apply a waiting change. Checked again now: the account still belongs to no other business, and an account
+    suspended meanwhile stays suspended."""
+    if conn.execute("SELECT 1 FROM payment_accounts WHERE provider = %s AND provider_account_id = %s "
+                    "AND operator_id <> %s", (change["provider"], change["provider_account_id"],
+                                              change["operator_id"])).fetchone():
+        raise ApiError(409, "payment_account_in_use")
+    cur = conn.execute("SELECT status FROM payment_accounts WHERE operator_id = %s AND provider = %s FOR UPDATE",
+                       (change["operator_id"], change["provider"])).fetchone()
+    status = "suspended" if cur and cur["status"] == "suspended" else change["status"]
     row = conn.execute(
         """INSERT INTO payment_accounts (operator_id, provider, provider_account_id, status, bank_last4, created_by)
            VALUES (%s, %s, %s, %s, %s, %s)
            ON CONFLICT (operator_id, provider) DO UPDATE SET provider_account_id = EXCLUDED.provider_account_id,
                status = EXCLUDED.status, bank_last4 = EXCLUDED.bank_last4, updated_at = now()
            RETURNING *""",
-        (change["operator_id"], change["provider"], change["provider_account_id"], change["status"],
+        (change["operator_id"], change["provider"], change["provider_account_id"], status,
          change["bank_last4"], change["requested_by"])).fetchone()
     conn.execute("""UPDATE payment_account_changes SET state = 'applied', decided_how = %s, decided_by = %s,
                         decided_at = now() WHERE id = %s""", (how, decided_by, change["id"]))
@@ -93,8 +104,11 @@ def approve(conn: psycopg.Connection, change_id: UUID, admin_id: UUID) -> tuple[
 
 
 def confirm_by_owner(conn: psycopg.Connection, change_id: UUID, operator_id: UUID, owner_id: UUID) -> tuple[dict, dict]:
-    """An owner of the operator confirms (the caller checked a recent code to their mobile). Another operator: 404."""
+    """An owner of the operator confirms (the caller checked a recent code to their mobile). Another operator: 404.
+    The admin who asked can't confirm it as an owner (403 second_admin_required; the database checks it too)."""
     change = _load_waiting(conn, change_id, operator_id)
+    if change["requested_by"] == owner_id:
+        raise ApiError(403, "second_admin_required")
     return change, _apply(conn, change, owner_id, "owner_code")
 
 

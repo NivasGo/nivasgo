@@ -139,3 +139,26 @@ def test_the_database_keeps_four_eyes_and_decided_changes(db, world, linked):
         db.execute("UPDATE payment_account_changes SET state = 'waiting' WHERE id = %s", (cid,))
     with pytest.raises(psycopg.errors.CheckViolation), db.transaction():
         db.execute("DELETE FROM payment_account_changes WHERE id = %s", (cid,))
+
+
+def test_the_admin_who_asked_cant_confirm_as_an_owner_and_a_suspension_stays(client, db, world, linked):
+    op = world["operator_id"]
+    cid = put(client, world["admin"], op, NEW, "7788").json()["waiting_change"]["id"]
+    # The admin grants themselves owner of the business, then tries to confirm with their own code.
+    db.execute("INSERT INTO role_grants (user_id, role, operator_id) VALUES (%s, 'owner', %s)",
+               (world["admin"]["id"], op))
+    db.execute("UPDATE auth_sessions SET reauth_at = now(), reauth_method = 'phone_code' WHERE id = %s",
+               (world["admin"]["session_id"],))
+    r = client.post(f"/v1/payment-settings/online-account-changes/{cid}/confirm",
+                    headers={**world["admin"]["h"], "X-Operator-Id": str(op)})
+    assert r.status_code == 403 and r.json()["code"] == "second_admin_required"
+    with pytest.raises(psycopg.errors.CheckViolation), db.transaction():
+        db.execute("""UPDATE payment_account_changes SET state = 'applied', decided_how = 'owner_code',
+                          decided_by = requested_by, decided_at = now() WHERE id = %s""", (cid,))
+    # Suspended while the change waited: the new account starts suspended too.
+    assert put(client, world["admin"], op, ACC, "4321", status="suspended").json()["waiting_change"]["id"] == cid
+    db.execute("UPDATE auth_sessions SET reauth_at = now(), reauth_method = 'phone_code' WHERE id = %s",
+               (world["owner"]["session_id"],))
+    r = client.post(f"/v1/payment-settings/online-account-changes/{cid}/confirm", headers=world["owner"]["h"])
+    assert r.status_code == 200, r.text
+    assert account_row(db, op) == (NEW, "7788", "suspended")

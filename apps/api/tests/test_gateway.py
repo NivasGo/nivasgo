@@ -533,3 +533,26 @@ def test_the_test_clock_is_refused_in_production_and_off_by_default(db):
         with pytest.raises(RuntimeError):
             clock.advance(c, 86_400)
         assert abs(clock.now(c) - datetime.now(UTC)) < timedelta(minutes=1)
+
+
+def test_a_transfer_goes_to_the_account_the_order_was_made_for(client, db, world, pg, monkeypatch):  # noqa: F811
+    """An account change after the payment (migration 076) never redirects that order's transfer."""
+    def down(self, **kw):
+        raise gw.PaymentProviderError("timeout")
+    monkeypatch.setattr(gw.SimulatedPayments, "transfer", down)
+    order = paid_link(client, world, moved_in(client, world, pg))
+    assert settle()["transfers_sent"] == 0
+    first = order["settle_account_id"]
+    assert first
+    db.execute("UPDATE payment_accounts SET provider_account_id = 'acc_Changed01' WHERE id = %s",
+               (order["payment_account_id"],))
+    with pytest.raises(psycopg.errors.CheckViolation):  # an order keeps its account
+        db.execute("UPDATE payment_orders SET settle_account_id = 'acc_Changed01' WHERE id = %s", (order["id"],))
+    db.commit()
+    monkeypatch.undo()
+    sent = []
+    real = gw.SimulatedPayments.transfer
+    monkeypatch.setattr(gw.SimulatedPayments, "transfer", lambda self, **kw: sent.append(kw) or real(self, **kw))
+    monkeypatch.setattr(gw.SimulatedPayments, "find_transfer", lambda self, **kw: None)
+    assert settle()["transfers_sent"] == 1
+    assert [kw["account_id"] for kw in sent] == [first]
