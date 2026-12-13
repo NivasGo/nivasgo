@@ -254,3 +254,21 @@ Needs Srini's OK with the PR. Enforced in `app/payments.py` and migration 074, t
     - **Known limit:** Cashfree settles every deferred split on its own when the deferral ends, 40 days after
       payment. After that, an open chargeback or an owed amount no longer keeps a Cashfree split held. Only the
       next transfers, or support, recover it.
+
+## Addendum, 13 Dec 2026: when a booking amount may be paid online (Srini, 13 Dec 2026)
+
+- **D7. Within 30 days of the move-in.** A booking amount is offered online only when the booking's move-in date
+  is at most 30 days after the day of payment (IST). The owner's transfer is held until the move-in (D6), and
+  Cashfree can defer a split 45 days at most. Further out, the tenant sees why
+  (`online_move_in_far`: "You can pay the booking amount online from 30 days before your move-in date"), and Pay
+  by UPI stays as the owner set it. `create_order` refuses it too (409 `online_move_in_far`), so it isn't only
+  hidden. Where online is then the only way to pay (the new-owner guard sends booking amounts to the gateway, or
+  the owner takes them online only), Request to book refuses a move-in more than 30 days away (422
+  `booking_request_too_early`, `counts.window_days`): "You can request this bed from <move-in − 30 days>", so no
+  booking is accepted that can't be paid. Owners allowed booking amounts by UPI still take it (UPI until the window).
+  Enforced in `app/pay_options.py` (`move_in_too_far`), `app/payments.py` and `app/requests.py`
+  (`_check_payable`); tested in `tests/test_upi_payments.py` (guard × window × UPI owner).
+- **D8. Prefer Razorpay for booking amounts, if the sandbox confirms its hold has no fixed limit.** If confirmed,
+  booking amounts go through Razorpay even where Cashfree is used for rent, because Cashfree's hold is capped at
+  45 days. This is not built yet: `PAYMENTS_PROVIDER` picks one gateway for everything. Choosing a gateway by
+  payment type comes with the sandbox result.

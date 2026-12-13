@@ -90,6 +90,10 @@ def create_order(conn: psycopg.Connection, *, purpose: Purpose, property_id: UUI
     rule = po.gateway_rule(conn, prop["operator_id"], property_id, purpose)
     if rule is not None and not rule["online_allowed"]:
         raise ApiError(409, "online_payments_unavailable")  # an admin rule stops online payment here (ADR 0034 §2)
+    if purpose == "booking_amount" and booking_id is not None:
+        b = conn.execute("SELECT move_in_date FROM bookings WHERE id = %s", (booking_id,)).fetchone()
+        if po.move_in_too_far(conn, b["move_in_date"]):
+            raise ApiError(409, "online_move_in_far")  # only within 30 days of the move-in (ADR 0034 D7)
     fee = platform_fee(conn, purpose, amount_paise)
     reference = new_reference()
     order = conn.execute(

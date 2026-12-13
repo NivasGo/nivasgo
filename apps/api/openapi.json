@@ -16236,7 +16236,7 @@
           "payments"
         ],
         "summary": "Pay Booking Amount",
-        "description": "Pay the booking amount online. Only while the booking is accepted and its bed is held.",
+        "description": "Pay the booking amount online. Only while the booking is accepted and its bed is held, and within 30 days of\nthe move-in (409 online_move_in_far; ADR 0034 D7).",
         "operationId": "pay_booking_amount",
         "security": [
           {
@@ -39178,7 +39178,7 @@
           "pay by upi"
         ],
         "summary": "Pay Options",
-        "description": "Ways to pay your booking amount (booking_id; your own accepted booking) or your rent or deposit (your current\nstay; stay_ref only when you live at more than one property).",
+        "description": "Ways to pay your booking amount (booking_id; your own accepted booking) or your rent or deposit (your current\nstay; stay_ref only when you live at more than one property). A booking amount is offered online only within 30\ndays of the move-in (reason online_move_in_far).",
         "operationId": "pay_options",
         "security": [
           {
@@ -67389,6 +67389,7 @@
                   "upi_refund_overdue",
                   "online_paused",
                   "online_stopped",
+                  "online_move_in_far",
                   "online_not_configured",
                   "online_account_pending",
                   "online_no_account"

@@ -1131,6 +1131,7 @@ export const en = {
   "error.slot_unavailable": "That time is no longer available. Pick another.",
   "error.video_visit_unavailable": "This place does not offer video visits.",
   "error.move_in_out_of_range": "Choose a move-in date within the next 90 days.",
+  "error.booking_request_too_early": "You can request this bed from {date}.",
   "error.room_type_not_found": "This room type is not offered here.",
   "error.bed_not_available": "That bed is no longer available.",
   "error.consent_to_share_required": "Please agree to share your details with the owner.",
@@ -1613,6 +1614,8 @@ export const en = {
   "method.netbanking": "Net banking",
   "method.wallet": "Wallet",
   "method.other": "Other",
+  "error.online_move_in_far":
+    "A booking amount can be paid online only within 30 days of the move-in date.",
   "error.online_payments_unavailable":
     "Online payment is not set up for this place. Please pay the owner directly.",
   "error.payments_unavailable":
@@ -3578,6 +3581,8 @@ export const en = {
   "upay.reason.upi_waiting_check": "NivasGo is still checking the owner's UPI ID.",
   "upay.reason.upi_new_owner": "Booking amounts for this owner go through Pay online for now.",
   "upay.reason.online_paused": "NivasGo has paused online payments here for now.",
+  "upay.reason.online_move_in_far":
+    "You can pay the booking amount online from 30 days before your move-in date.",
   "upay.reason.online_stopped":
     "Online payments aren't available for this place to live right now.",
   "upay.reason.upi_refund_overdue": "Booking amounts for this owner go through Pay online for now.",

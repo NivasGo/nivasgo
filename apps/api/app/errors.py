@@ -132,6 +132,8 @@ ERROR_CODES: dict[str, str] = {
     "slot_unavailable": "That visit time is not available; pick one of the offered times.",
     "video_visit_unavailable": "This PG does not offer video visits.",
     "move_in_out_of_range": "Move-in date must be between today and 90 days from now.",
+    "booking_request_too_early": "This bed can be requested from 30 days (`counts.window_days`) before the move-in "
+                                 "date: until then the booking amount can't be paid.",
     "room_type_not_found": "This PG has no room of that type.",
     "undo_window_passed": "The accept can no longer be undone (more than a minute ago, or the tenant was told).",
     "booking_payment_started": "The tenant started paying the booking amount, so the accept cannot be undone.",
@@ -180,6 +182,7 @@ ERROR_CODES: dict[str, str] = {
     "review_wrong_state": "The review is not in a state that allows this.",
     # payments
     "online_payments_unavailable": "Online payment is not set up for this PG; pay the PG directly.",
+    "online_move_in_far": "A booking amount can be paid online only within 30 days of the move-in date.",
     "service_busy": "Every database connection is in use; try again in a few seconds (Retry-After).",
     "payments_unavailable": "The payment gateway is not reachable right now; try again shortly.",
     # owner pricing (docs/adr/0031)

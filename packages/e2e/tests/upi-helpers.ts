@@ -81,7 +81,7 @@ export type Setup = {
 };
 
 /** A new tenant with a request to book at Sri Sai Ladies Hostel that the owner accepted (the bed is held). */
-export async function acceptedBooking(first: string): Promise<Setup> {
+export async function acceptedBooking(first: string, moveInDays = 6): Promise<Setup> {
   const owner = await apiLogin(SEED_OWNER_PHONE);
   const props = await api<{ id: string; name: string }[]>("GET", "/v1/properties", owner);
   // Sri Sai first; when other specs on this stack hold its beds, another property of the same owner (the UPI ID is
@@ -103,7 +103,7 @@ export async function acceptedBooking(first: string): Promise<Setup> {
   const phone = randomPhone();
   const name = `${first}${Date.now() % 100000} E2E`;
   const tenant = await apiLogin(phone, name);
-  const moveIn = new Date(Date.now() + 6 * 86400_000).toISOString().slice(0, 10);
+  const moveIn = new Date(Date.now() + moveInDays * 86400_000).toISOString().slice(0, 10);
   const b = await api<{ id: string; ref: string }>("POST", "/v1/bookings", tenant, {
     property_id: pid,
     sharing: room.sharing,

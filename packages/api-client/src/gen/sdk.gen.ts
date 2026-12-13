@@ -1608,7 +1608,8 @@ export const onboardOwner = <ThrowOnError extends boolean = false>(options: Opti
 /**
  * Pay Booking Amount
  *
- * Pay the booking amount online. Only while the booking is accepted and its bed is held.
+ * Pay the booking amount online. Only while the booking is accepted and its bed is held, and within 30 days of
+ * the move-in (409 online_move_in_far; ADR 0034 D7).
  */
 export const payBookingAmount = <ThrowOnError extends boolean = false>(options: Options<PayBookingAmountData, ThrowOnError>): RequestResult<PayBookingAmountResponses, PayBookingAmountErrors, ThrowOnError> => (options.client ?? client).post<PayBookingAmountResponses, PayBookingAmountErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -3701,7 +3702,8 @@ export const myUpiPayees = <ThrowOnError extends boolean = false>(options?: Opti
  * Pay Options
  *
  * Ways to pay your booking amount (booking_id; your own accepted booking) or your rent or deposit (your current
- * stay; stay_ref only when you live at more than one property).
+ * stay; stay_ref only when you live at more than one property). A booking amount is offered online only within 30
+ * days of the move-in (reason online_move_in_far).
  */
 export const payOptions = <ThrowOnError extends boolean = false>(options: Options<PayOptionsData, ThrowOnError>): RequestResult<PayOptionsResponses, PayOptionsErrors, ThrowOnError> => (options.client ?? client).get<PayOptionsResponses, PayOptionsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

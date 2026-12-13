@@ -221,7 +221,10 @@ export async function resetPasswordAction(token: string, password: string): Prom
   return error ? fail(error) : { ok: true };
 }
 
-export type GuestResult = { ok: true; ref: string } | { ok: false; code: string };
+/** `signedIn`: the code was right and the guest is signed in, but the request itself was refused (they retry
+ * signed in, without a new code). */
+export type GuestResult =
+  { ok: true; ref: string } | { ok: false; code: string; signedIn?: boolean };
 
 /**
  * A guest's Schedule visit / Request to book: the mobile is verified with its code, the account is
@@ -263,7 +266,7 @@ export async function guestRequestAction(input: {
     "visit" in input.request
       ? await requestVisit({ client, body: input.request.visit })
       : await requestBooking({ client, body: input.request.booking });
-  if (!sent.data) return { ok: false, code: problemCode(sent.error) };
+  if (!sent.data) return { ok: false, code: problemCode(sent.error), signedIn: true };
   return { ok: true, ref: sent.data.ref };
 }
 

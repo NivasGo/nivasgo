@@ -7,12 +7,14 @@ gateway account). If the owner chose online but online isn't available, the paym
 there is an active UPI ID.
 """
 from dataclasses import dataclass
+from datetime import date, timedelta
 from typing import Literal
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 import psycopg
 
-from app import flags
+from app import clock, flags
 from app import payments as pay
 from app.requests import booking_hold_hours as hold_hours  # noqa: F401 (the rule lives with bookings)
 
@@ -170,10 +172,24 @@ def refund_escalated(conn: psycopg.Connection, operator_id: UUID) -> bool:
 
 # --- the answer ------------------------------------------------------------------------------------
 
-def options(conn: psycopg.Connection, operator_id: UUID, property_id: UUID | None, purpose: Purpose) -> Options:
+ONLINE_BOOKING_WINDOW_DAYS = 30  # ADR 0034 D7: a booking amount is paid online only this close to the move-in
+
+
+def move_in_too_far(conn: psycopg.Connection, move_in_date: date) -> bool:
+    """A booking amount can't be paid online yet: the move-in is more than 30 days after today (IST). The gateway
+    holds the owner's transfer until the move-in, and Cashfree can hold it 45 days at most (ADR 0034 D6, D7)."""
+    today = clock.now(conn).astimezone(ZoneInfo("Asia/Kolkata")).date()
+    return move_in_date > today + timedelta(days=ONLINE_BOOKING_WINDOW_DAYS)
+
+
+def options(conn: psycopg.Connection, operator_id: UUID, property_id: UUID | None, purpose: Purpose,
+            move_in_date: date | None = None) -> Options:
+    """What a payer may use. For a booking amount, `move_in_date` (the booking's) applies the 30-day online window."""
     s = type_setting(conn, operator_id, purpose)
     upi_id, upi_missing = payee_upi_id(conn, operator_id, property_id)
     online_missing = _online_reason(conn, operator_id, property_id, purpose)
+    if online_missing is None and purpose == "booking_amount" and move_in_date and move_in_too_far(conn, move_in_date):
+        online_missing = "online_move_in_far"
 
     online = Method(True, None) if s["online_enabled"] and online_missing is None else Method(
         False, "off_by_owner" if not s["online_enabled"] else online_missing)

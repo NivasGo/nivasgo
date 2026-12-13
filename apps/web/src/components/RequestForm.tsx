@@ -2,6 +2,7 @@
 
 import type { BookingIn, RoomType, VisitIn } from "@nivasgo/api-client";
 import {
+  bookingRequestError,
   errorMessage,
   formatDate,
   formatPaise,
@@ -132,7 +133,18 @@ export function RequestForm(p: Props) {
     if (r.ok) {
       done(r.ref);
       router.refresh(); // the header now shows the signed-in guest
-    } else setError(errorMessage(locale, r.code));
+      return;
+    }
+    if (r.signedIn) {
+      // The code was used up signing them in: a retry (e.g. a later move-in date) goes as the signed-in account.
+      setAsGuest(false);
+      router.refresh();
+    }
+    setError(
+      "booking" in request
+        ? bookingRequestError(locale, r.code, request.booking.move_in_date)
+        : errorMessage(locale, r.code),
+    );
   };
   const fail = (code: string) =>
     code === "unauthenticated"
@@ -220,6 +232,8 @@ export function RequestForm(p: Props) {
         name: p.needsName ? name.trim() : undefined,
       });
       if (r.ok) done(r.ref);
+      else if (r.code === "booking_request_too_early")
+        setError(bookingRequestError(locale, r.code, moveIn));
       else fail(r.code);
     });
 
