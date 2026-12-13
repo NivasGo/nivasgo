@@ -1,0 +1,5 @@
+# PROD only (compose.prod.yml mounts this as a whole extra site): nivasgo.in and www.nivasgo.in -> the main
+# domain, permanently, path and query kept. Caddy gets its own certificates for these names.
+nivasgo.in, www.nivasgo.in {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}

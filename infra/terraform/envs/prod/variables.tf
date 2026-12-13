@@ -60,3 +60,9 @@ variable "ssm_settings" {
   type        = map(string)
   default     = {}
 }
+
+variable "redirect_zone_name" {
+  description = "Redirect-only domain (zone created in envs/shared); apex and www point at the PROD box."
+  type        = string
+  default     = "nivasgo.in"
+}

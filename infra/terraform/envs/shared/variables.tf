@@ -9,6 +9,12 @@ variable "zone_name" {
   default = "nivasgo.com"
 }
 
+variable "redirect_zone_name" {
+  description = "Domain that only redirects to zone_name (PROD answers with a 301). Records are created by envs/prod."
+  type        = string
+  default     = "nivasgo.in"
+}
+
 variable "ecr_repositories" {
   description = "CONTRACT: nivasgo/api, nivasgo/web, nivasgo/admin, nivasgo/deploy."
   type        = list(string)
