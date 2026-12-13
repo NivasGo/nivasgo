@@ -7,6 +7,7 @@ ALTER TABLE gateway_transfers
     ADD COLUMN hold_until            timestamptz,   -- NULL: not held. Shortened (never extended) at move-in.
     ADD COLUMN released_at           timestamptz,   -- when the gateway was told to release it
     ADD COLUMN release_failure_code  text CHECK (release_failure_code ~ '^[a-z0-9_]{1,40}$'),
+    ADD COLUMN release_tried_at      timestamptz,   -- the last failed release (retried after 15 minutes)
     ADD CONSTRAINT released_was_held CHECK (released_at IS NULL OR (hold_until IS NOT NULL AND status = 'sent'));
 CREATE INDEX ON gateway_transfers (hold_until) WHERE hold_until IS NOT NULL AND released_at IS NULL;
 
@@ -73,7 +74,7 @@ CREATE TABLE simulated_gateway_transfers (
     provider_payment_id   text NOT NULL,
     transfer_ref          text NOT NULL UNIQUE,
     amount_paise          bigint NOT NULL,
-    on_hold_until         timestamptz,
+    on_hold               boolean NOT NULL,
     released_at           timestamptz,
     reversed_paise        bigint NOT NULL DEFAULT 0,
     created_at            timestamptz NOT NULL DEFAULT now()

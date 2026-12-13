@@ -12,7 +12,7 @@ from psycopg.rows import dict_row
 
 from app import clock
 from app import payments as pay
-from app.config import settings
+from app.config import Settings, check_startup_settings, settings
 from app.integrations import payments as gw
 from tests.conftest import TEST_DSN, resident
 from tests.test_gateway import admin_refund, dispute, one, owed, paid_link, settle, transfer
@@ -52,12 +52,13 @@ def test_a_booking_amount_is_held_until_move_in_and_rent_goes_at_once(client, db
     b, order = paid_booking(client, world, pg)
     assert settle()["transfers_sent"] == 1
     t = transfer(order)
-    # Held until the end of the move-in date plus BOOKING_TRANSFER_HOLD_DAYS (IST), told to the gateway as well.
+    # Held until the end of the move-in date plus BOOKING_TRANSFER_HOLD_DAYS (IST); at the gateway with no end date,
+    # so only NivasGo's worker releases it.
     move_in = datetime.fromisoformat(b["move_in_date"]).date()
     end = datetime.combine(move_in + timedelta(days=settings.booking_transfer_hold_days + 1), time(), IST)
     assert t["hold_until"] == end and t["released_at"] is None
     g = at_gateway(t)
-    assert (g["on_hold_until"], g["released_at"], g["amount_paise"]) == (end, None, t["amount_paise"])
+    assert (g["on_hold"], g["released_at"], g["amount_paise"]) == (True, None, t["amount_paise"])
     assert settle()["released"] == 0  # not before move-in
 
     move_in_booking(client, world, pg, b)
@@ -69,7 +70,7 @@ def test_a_booking_amount_is_held_until_move_in_and_rent_goes_at_once(client, db
     rent = paid_link(client, world, moved_in(client, world, pg, phone="+919000400077", bed_index=1))
     settle()
     t = transfer(rent)
-    assert (t["status"], t["hold_until"], at_gateway(t)["on_hold_until"]) == ("sent", None, None)
+    assert (t["status"], t["hold_until"], at_gateway(t)["on_hold"]) == ("sent", None, False)
 
 
 def test_a_held_transfer_is_released_when_the_window_ends(client, db, world, pg, test_clock):  # noqa: F811
@@ -216,13 +217,11 @@ def test_the_adapters_hold_release_and_take_back_with_the_refund(monkeypatch):
         return Response({"id": "trf_1", "items": [{"id": "trf_1"}], "status": "processed",
                          "refund_status": "SUCCESS", "cf_refund_id": "cf_1"})
     monkeypatch.setattr(gw.httpx2, "request", fake)
-    until = datetime(2026, 12, 20, 0, 0, tzinfo=IST)
     rp = gw.RazorpayRoute("rzp_test_x", "secret", "whsec")
     rp.transfer(reference="ng_1", provider_payment_id="pay_1", account_id="acc_1", amount_paise=100, transfer_ref="tr",
-                hold_until=until)
+                hold=True)
     assert sent[-1][2]["transfers"][0] | {"notes": None} == {
-        "account": "acc_1", "amount": 100, "currency": "INR", "on_hold": True,
-        "on_hold_until": int(until.timestamp()), "notes": None}
+        "account": "acc_1", "amount": 100, "currency": "INR", "on_hold": True, "notes": None}  # no end date
     rp.release_transfer(reference="ng_1", provider_transfer_id="trf_1", account_id="acc_1")
     assert sent[-1] == ("PATCH", "https://api.razorpay.com/v1/transfers/trf_1", {"on_hold": False})
     rp.refund(reference="ng_1", provider_order_id="o", provider_payment_id="pay_1", amount_paise=100,
@@ -234,9 +233,100 @@ def test_the_adapters_hold_release_and_take_back_with_the_refund(monkeypatch):
 
     cf = gw.CashfreeSplit("app", "secret", "sandbox")
     cf.transfer(reference="ng_1", provider_payment_id="p", account_id="v_1", amount_paise=100, transfer_ref="tr",
-                hold_until=until)
-    assert sent[-1] == ("PUT", "https://test.cashfree.com/api/v2/easy-split/orders/ng_1/settlement-eligibility/"
-                        "vendors/v_1", {"settlementEligibilityDateUpdate": "2026-12-20 00:00:00"})
+                hold=True)
+    assert sent[-1][:2] == ("POST", "https://sandbox.cashfree.com/pg/easy-split/orders/ng_1/split")  # deferred
+    assert cf.release_always
+    cf.release_transfer(reference="ng_1", provider_transfer_id="tr", account_id="v_1")
+    assert sent[-1][:2] == ("PUT", "https://test.cashfree.com/api/v2/easy-split/orders/ng_1/settlement-eligibility/"
+                            "vendors/v_1")
+    assert set(sent[-1][2]) == {"settlementEligibilityDateUpdate"}
     cf.refund(reference="ng_1", provider_order_id="o", provider_payment_id="p", amount_paise=100, transfer_paise=95,
               account_id="v_1", refund_ref="rf", reason="Owner cancelled")
     assert sent[-1][2]["refund_splits"] == [{"vendor_id": "v_1", "amount": 0.95}]
+
+
+def test_live_gateway_keys_are_refused_outside_production():
+    live = "live gateway keys are allowed only in production (use test-mode keys)"
+    assert live in check_startup_settings(Settings(app_env="development", razorpay_key_id="rzp_live_x"))
+    assert live not in check_startup_settings(Settings(app_env="development", razorpay_key_id="rzp_test_x"))
+    assert live in check_startup_settings(Settings(app_env="staging", cashfree_app_id="a", cashfree_env="production"))
+
+
+def test_a_failed_refund_retried_after_the_window_still_takes_the_held_transfer_back(
+        client, db, world, pg, monkeypatch, test_clock):  # noqa: F811
+    def down(self, **kw):
+        raise gw.PaymentProviderError("timeout")
+    b, order = paid_booking(client, world, pg)
+    settle()
+    t = transfer(order)
+    working = gw.SimulatedPayments.refund
+    monkeypatch.setattr(gw.SimulatedPayments, "refund", down)
+    client.post(f"/v1/owner/bookings/{b['id']}/cancel", headers=world["owner"]["h"],
+                json={"reason": "Water tank repair, rooms closed"})
+    assert one("SELECT transfer_reversed_paise AS n FROM refunds WHERE payment_order_id = %s",
+               order["id"])["n"] == t["amount_paise"]
+    clock.advance(test_clock, 60 * 86_400)  # the hold's window is long over
+    test_clock.commit()
+    assert settle()["released"] == 0  # a refund tried to take it back: it stays held
+    monkeypatch.setattr(gw.SimulatedPayments, "refund", working)
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        assert pay.reconcile(c, older_than=timedelta(0))["refunds_retried"] == 1
+    refund = one("SELECT * FROM refunds WHERE payment_order_id = %s", order["id"])
+    # The retry repeats the first attempt: the refund still comes from the held transfer, not NivasGo's balance.
+    assert (refund["status"], refund["transfer_reversed_paise"]) == ("processed", t["amount_paise"])
+    assert at_gateway(t)["reversed_paise"] == t["amount_paise"] and at_gateway(t)["released_at"] is None
+
+
+def test_a_refund_stops_waiting_for_a_transfer_that_keeps_failing(client, db, world, pg, monkeypatch):  # noqa: F811
+    def down(self, **kw):
+        raise gw.PaymentProviderError("account_suspended")
+    monkeypatch.setattr(gw.SimulatedPayments, "transfer", down)
+    b, order = paid_booking(client, world, pg)
+    for _ in range(pay.TRANSFER_WAIT_TRIES):
+        settle()
+    assert transfer(order)["attempts"] == pay.TRANSFER_WAIT_TRIES
+    client.post(f"/v1/owner/bookings/{b['id']}/cancel", headers=world["owner"]["h"],
+                json={"reason": "Water tank repair, rooms closed"})
+    refund = one("SELECT * FROM refunds WHERE payment_order_id = %s", order["id"])
+    assert (refund["status"], refund["transfer_reversed_paise"]) == ("processed", 0)  # the tenant isn't kept waiting
+    assert owed(order)[0]["amount_paise"] == order["amount_paise"]  # if the transfer went after all, it comes back
+
+
+def test_a_held_transfer_stays_held_while_a_chargeback_is_open(client, db, world, pg, test_clock):  # noqa: F811
+    _, order = paid_booking(client, world, pg)
+    settle()
+    assert dispute(client, order, "created") == "applied"
+    clock.advance(test_clock, 60 * 86_400)
+    test_clock.commit()
+    assert settle()["released"] == 0
+    assert dispute(client, order, "won") == "applied"
+    assert settle()["released"] == 1
+
+
+def test_a_gateway_that_defers_every_transfer_gets_rent_released_with_retries(
+        client, db, world, pg, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(gw.SimulatedPayments, "release_always", True, raising=False)
+    calls = []
+
+    def down(self, **kw):
+        calls.append(kw)
+        raise gw.PaymentProviderError("timeout")
+    monkeypatch.setattr(gw.SimulatedPayments, "release_transfer", down)
+    rent = paid_link(client, world, moved_in(client, world, pg))
+    assert settle()["released"] == 0 and len(calls) == 1  # sent, then released at once: the release failed
+    t = transfer(rent)
+    assert (t["status"], t["released_at"], t["release_failure_code"]) == ("sent", None, "timeout")
+    settle()
+    assert len(calls) == 1  # retried after 15 minutes, not every minute
+    db.execute("UPDATE gateway_transfers SET release_tried_at = now() - interval '16 minutes' WHERE id = %s",
+               (t["id"],))
+    db.commit()
+    monkeypatch.setattr(gw.SimulatedPayments, "release_transfer", lambda self, **kw: calls.append(kw))
+    assert settle()["released"] == 1 and len(calls) == 2
+
+
+def test_the_owner_never_pays_a_paisa_of_platform_fee():
+    order = {"platform_fee_paise": 2_000, "amount_paise": 200_000}
+    assert pay.owner_share(order, 200_000) == 198_000
+    assert pay.owner_share(order, 333) == 329  # 3.33 paise of platform fee: NivasGo returns 4
+    assert pay.owner_share({"platform_fee_paise": 0, "amount_paise": 200_000}, 333) == 333

@@ -217,14 +217,15 @@ How to obtain and set up:
   NivasGo. Webhook: `https://api.<domain>/webhooks/razorpay`, events `payment.captured`,
   `payment.failed`, `order.paid`, `refund.processed`, `refund.failed`, with a secret →
   `RAZORPAY_WEBHOOK_SECRET`. **VERIFY** in test mode: a transfer from a payment settles to the
-  linked account; a booking-amount transfer created `on_hold` stays held and `PATCH /transfers/{id}`
+  linked account; a booking-amount transfer created `on_hold` (no `on_hold_until`) stays held and `PATCH /transfers/{id}`
   `{"on_hold": false}` releases it; a full refund with `reverse_all` takes back a held transfer first (and what
   happens to the transfer if that refund fails); `X-Razorpay-Event-Id` is present (ADR 0034 D6).
 - **Cashfree** (paid; confirm): PG account → enable **Easy Split** → add a vendor per operator →
   vendor id → link it in NivasGo. Webhook (API version 2023-08-01): `https://api.<domain>/webhooks/cashfree`.
   Easy Split settings: vendor **Defer by days = 40** (booking amounts are held until move-in; Cashfree's
-  limit is 45). **VERIFY** in sandbox: the split after payment; the settlement-eligibility date API
-  (`PUT /api/v2/easy-split/orders/{order}/settlement-eligibility/vendors/{vendor}`) holds and releases a split;
+  limit is 45; every split waits for NivasGo to set it payable). **VERIFY** in sandbox: the split after payment;
+  the settlement-eligibility date API (`PUT /api/v2/easy-split/orders/{order}/settlement-eligibility/vendors/{vendor}`,
+  host `test.cashfree.com` in the sandbox) makes a deferred split payable now;
   `refund_splits` recovers the vendor's held share;
   webhook signature = base64 HMAC-SHA256(timestamp + raw body, secret key).
 - **Messages**: `rent.payment_link`, `payment.receipt` and `payment.refund` need DLT and WhatsApp

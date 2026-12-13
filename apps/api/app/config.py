@@ -316,6 +316,9 @@ def check_startup_settings(s: Settings = settings) -> list[str]:
                         "or staging")
     if s.is_production and s.test_clock:
         problems.append("TEST_CLOCK must not be set in production")
+    if not s.is_production and (s.razorpay_key_id.startswith("rzp_live_") or
+                                (s.cashfree_app_id and s.cashfree_env == "production")):
+        problems.append("live gateway keys are allowed only in production (use test-mode keys)")
     if s.is_production and not s.totp_required:
         problems.append("TOTP_REQUIRED must be true in production")
     if not 1 <= s.vacancy_remind_days < s.vacancy_fresh_days < s.vacancy_hide_days:

@@ -10,10 +10,12 @@ charged on it (payment_fee), minus the platform fee (off by default), through `t
 lost chargeback is owed by the owner: the worker takes it back from that transfer (`reverse_transfer`, looked up by
 its reference with `find_reversal` after a lost outcome) or deducts it from the owner's next transfers.
 
-A booking amount's transfer is held until move-in (ADR 0034 addendum D6): `transfer(hold_until=...)`, then
-`release_transfer`. Refunded before release, the refund call itself takes the held transfer back (`transfer_paise`:
-Razorpay reverse_all, Cashfree refund_splits), so the refund never comes out of NivasGo's balance. Otherwise
-`transfer_paise` is 0: the refund is paid from NivasGo's gateway balance and then owed by the owner.
+A booking amount's transfer is held until move-in (ADR 0034 addendum D6): `transfer(hold=True)`, with no end date
+at the gateway (only NivasGo's worker releases it, with `release_transfer`). An adapter with `release_always` (Cashfree:
+every vendor split is deferred by the dashboard setting) also needs `release_transfer` for an unheld transfer.
+Refunded before release, the refund call itself takes the held transfer back (`transfer_paise`: Razorpay reverse_all,
+Cashfree refund_splits), so the refund never comes out of NivasGo's balance. Otherwise `transfer_paise` is 0: the
+refund is paid from NivasGo's gateway balance and then owed by the owner.
 
 Amounts are integer paise everywhere in NivasGo. Cashfree's API takes rupees; conversion happens
 only here, with Decimal, never float. Webhooks are verified on the raw body before anything is
@@ -110,6 +112,7 @@ class GatewayRefund:
     provider_refund_id: str
     amount_paise: int
     status: Literal["processing", "processed", "failed"]
+    refund_ref: str | None = None  # ours (rf_...), when the gateway echoes it
 
 
 class PaymentProvider(Protocol):
@@ -126,7 +129,7 @@ class PaymentProvider(Protocol):
     # on transfer_ref: find_transfer looks for one already made), and taking money back from the owner.
     def payment_fee(self, *, reference: str, provider_payment_id: str) -> int | None: ...
     def transfer(self, *, reference: str, provider_payment_id: str, account_id: str, amount_paise: int,
-                 transfer_ref: str, hold_until: datetime | None = None) -> str: ...
+                 transfer_ref: str, hold: bool = False) -> str: ...
     def release_transfer(self, *, reference: str, provider_transfer_id: str, account_id: str) -> None: ...
     def find_transfer(self, *, reference: str, provider_payment_id: str, transfer_ref: str) -> str | None: ...
     def reverse_transfer(self, *, provider_transfer_id: str, amount_paise: int, reversal_ref: str) -> str: ...
@@ -274,12 +277,12 @@ class SimulatedPayments:
         with psycopg.connect(settings.database_url, autocommit=True) as gateway:  # outside NivasGo's transactions
             gateway.execute(sql, params)
 
-    def transfer(self, *, reference, provider_payment_id, account_id, amount_paise, transfer_ref, hold_until=None):
+    def transfer(self, *, reference, provider_payment_id, account_id, amount_paise, transfer_ref, hold=False):
         tid = f"sim_trf_{hashlib.sha256(transfer_ref.encode()).hexdigest()[:16]}"  # same ref, same transfer
         self._gateway("""INSERT INTO simulated_gateway_transfers (provider_transfer_id, provider_payment_id,
-                             transfer_ref, amount_paise, on_hold_until)
+                             transfer_ref, amount_paise, on_hold)
                          VALUES (%s, %s, %s, %s, %s) ON CONFLICT DO NOTHING""",
-                      (tid, provider_payment_id, transfer_ref, amount_paise, hold_until))
+                      (tid, provider_payment_id, transfer_ref, amount_paise, hold))
         return tid
 
     def release_transfer(self, *, reference, provider_transfer_id, account_id):
@@ -314,10 +317,10 @@ class SimulatedPayments:
 
     def fetch_refunds(self, *, reference, provider_payment_id):
         with psycopg.connect(settings.database_url, autocommit=True) as gateway:
-            rows = gateway.execute("""SELECT provider_refund_id, amount_paise FROM simulated_gateway_refunds
+            rows = gateway.execute("""SELECT provider_refund_id, amount_paise, refund_ref FROM simulated_gateway_refunds
                                       WHERE provider_payment_id = %s ORDER BY created_at""",
                                    (provider_payment_id,)).fetchall()
-        return [GatewayRefund(r[0], r[1], "processed") for r in rows]
+        return [GatewayRefund(r[0], r[1], "processed", r[2]) for r in rows]
 
     @staticmethod
     def event(kind: Literal["payment.captured", "payment.failed"], *, reference: str, order_id: str,
@@ -349,10 +352,11 @@ RAZORPAY_METHODS: dict[str, Method] = {"upi": "upi", "card": "card", "emi": "car
 class RazorpayRoute:
     """Orders API; after capture, Route "transfers from payments" to the operator's linked account (VERIFY in test
     mode: POST /payments/{id}/transfers, GET /payments/{id}/transfers, POST /transfers/{id}/reversals; the payment
-    entity's `fee` includes `tax`). Held transfers: on_hold + on_hold_until at creation (a backstop: we release
-    ourselves), PATCH /transfers/{id} {"on_hold": false} to release; a full refund with reverse_all takes a held
-    transfer back before refunding (reverse_all is refused on partial refunds). Webhook: X-Razorpay-Signature = hex
-    HMAC-SHA256(raw body, webhook secret); the event id header X-Razorpay-Event-Id makes deliveries idempotent."""
+    entity's `fee` includes `tax`). Held transfers: on_hold at creation with no on_hold_until (held until we
+    release it, so a hold is kept while a chargeback is open), PATCH /transfers/{id} {"on_hold": false} to release;
+    a full refund with reverse_all takes a held transfer back before refunding (refused on partial refunds).
+    Webhook: X-Razorpay-Signature = hex HMAC-SHA256(raw body, webhook secret); the event id header
+    X-Razorpay-Event-Id makes deliveries idempotent."""
     name = "razorpay"
     BASE = "https://api.razorpay.com/v1"
 
@@ -441,7 +445,8 @@ class RazorpayRoute:
     def fetch_refunds(self, *, reference, provider_payment_id):
         items = self._call("GET", f"/payments/{provider_payment_id}/refunds").get("items", [])
         status = {"processed": "processed", "failed": "failed"}
-        return [GatewayRefund(str(r["id"]), int(r["amount"]), status.get(str(r.get("status")), "processing"))
+        return [GatewayRefund(str(r["id"]), int(r["amount"]), status.get(str(r.get("status")), "processing"),
+                              r.get("receipt"))
                 for r in items]
 
 
@@ -449,10 +454,9 @@ class RazorpayRoute:
         p = self._call("GET", f"/payments/{provider_payment_id}")
         return int(p["fee"]) if p.get("status") == "captured" and p.get("fee") is not None else None
 
-    def transfer(self, *, reference, provider_payment_id, account_id, amount_paise, transfer_ref, hold_until=None):
+    def transfer(self, *, reference, provider_payment_id, account_id, amount_paise, transfer_ref, hold=False):
         r = self._call("POST", f"/payments/{provider_payment_id}/transfers", {"transfers": [{
-            "account": account_id, "amount": amount_paise, "currency": "INR", "on_hold": hold_until is not None,
-            **({"on_hold_until": int(hold_until.timestamp())} if hold_until is not None else {}),
+            "account": account_id, "amount": amount_paise, "currency": "INR", "on_hold": hold,
             "notes": {"reference": reference, "transfer_ref": transfer_ref}}]})
         return str((r.get("items") or [r])[0]["id"])
 
@@ -493,6 +497,7 @@ class CashfreeSplit:
     the fee from GET /orders/{id}/settlements as service_charge + service_tax, dispute webhooks).
     Webhook: x-webhook-signature = base64 HMAC-SHA256(x-webhook-timestamp + raw body, secret key)."""
     name = "cashfree"
+    release_always = True  # every split waits for release_transfer (the settlement-eligibility date)
     VERSION = "2023-08-01"
 
     def __init__(self, app_id: str, secret_key: str, env: str):
@@ -594,7 +599,7 @@ class CashfreeSplit:
         items = self._call("GET", f"/orders/{reference}/refunds") or []
         status = {"SUCCESS": "processed", "CANCELLED": "failed"}
         return [GatewayRefund(str(r.get("cf_refund_id") or r.get("refund_id")), rupees_to_paise(r["refund_amount"]),
-                              status.get(str(r.get("refund_status", "")).upper(), "processing"))
+                              status.get(str(r.get("refund_status", "")).upper(), "processing"), r.get("refund_id"))
                 for r in items]
 
     def payment_fee(self, *, reference, provider_payment_id):
@@ -605,18 +610,12 @@ class CashfreeSplit:
                 return rupees_to_paise(st["service_charge"]) + rupees_to_paise(st.get("service_tax") or 0)
         return None  # not settled yet: the transfer waits
 
-    def transfer(self, *, reference, provider_payment_id, account_id, amount_paise, transfer_ref, hold_until=None):
+    def transfer(self, *, reference, provider_payment_id, account_id, amount_paise, transfer_ref, hold=False):
         self._call("POST", f"/easy-split/orders/{reference}/split", {
             "split": [{"vendor_id": account_id, "amount": paise_to_rupees(amount_paise)}]})
-        # Vendor settlements are deferred by the dashboard's "Defer by days" (go-live config: 40, Cashfree's cap is 45):
-        # a held split gets its own date, any other split is made eligible now. The split is made either way, so a
-        # failure here never fails the transfer (a retry would split twice): a held split stays deferred until
-        # release_transfer; another one settles after the default deferral, and is logged.
-        try:
-            self._eligible(reference, account_id, hold_until or datetime.now(IST))
-        except Exception as e:  # noqa: BLE001 - logged by code only
-            health.record("payments", self.name, False, health.code_for(e))
-            log.warning("cashfree split %s: settlement date not set (%s)", transfer_ref, health.code_for(e))
+        # Every vendor split is deferred by the dashboard's "Defer by days" (go-live config: 40; Cashfree's cap is 45),
+        # so a held split simply stays deferred; any split is made eligible by release_transfer (release_always), which
+        # the worker retries until it succeeds. Never here: a failure after the split must not fail the transfer.
         return transfer_ref  # one split per order: the order is the key
 
     def release_transfer(self, *, reference, provider_transfer_id, account_id):
