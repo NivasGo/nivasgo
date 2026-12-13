@@ -102,11 +102,23 @@ def test_booking_window_x_new_owner_guard_x_upi_owner(client, db, world, pg):  #
         assert (r.status_code, r.json()["code"], r.json()["counts"]) == (
             422, "booking_request_too_early", {"window_days": 30}), r.text
 
-    # Online only (the default) and no UPI ID: 31 days out is refused, 30 days is fine.
+    # Online only (the default) and no UPI ID: 31 days out is refused, 30 days is fine (and paid online).
     too_early(request(31))
-    r = request(30)
-    assert r.status_code == 201, r.text
-    cancel(r.json())
+    b = request(30).json()
+    assert "id" in b, b
+    bed = client.get(f"/v1/owner/bookings/{b['id']}/beds", headers=owner["h"]).json()[0]["bed_id"]
+    assert client.post(f"/v1/owner/bookings/{b['id']}/accept", headers=owner["h"],
+                       json={"bed_id": bed}).status_code == 200
+    assert client.post(f"/v1/bookings/{b['id']}/pay", headers=t["h"]).status_code == 200
+    cancel(b)
+    # Online paused by NivasGo: there was no way to pay anyway, so the window isn't the reason (not refused for it).
+    db.execute("UPDATE feature_flags SET enabled = false WHERE key = 'payments.online'")
+    try:
+        r = request(31)
+        assert r.status_code == 201, r.text
+        cancel(r.json())
+    finally:
+        db.execute("UPDATE feature_flags SET enabled = true WHERE key = 'payments.online'")
 
     # New owner with an active UPI ID and booking amounts by UPI switched on: the guard sends them to the gateway.
     active_upi(client, world)
@@ -117,7 +129,7 @@ def test_booking_window_x_new_owner_guard_x_upi_owner(client, db, world, pg):  #
     r = request(30)
     assert r.status_code == 201, r.text
     cancel(r.json())
-    assert db.execute("SELECT count(*) FROM bookings WHERE property_id = %s", (pg["id"],)).fetchone()[0] == 2
+    assert db.execute("SELECT count(*) FROM bookings WHERE property_id = %s", (pg["id"],)).fetchone()[0] == 3
 
     # Allowed booking amounts by UPI: 31 days out is taken; UPI is offered, online waits for the window.
     allow_booking_upi(client, world)
