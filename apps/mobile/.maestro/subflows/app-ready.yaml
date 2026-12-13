@@ -1,0 +1,23 @@
+# Waits for the app's first screen after `launchApp` (clearState). On the CI emulator Android sometimes kills the
+# new process while it is still removing the old task ("Destroy timeout of remove-task ... failed to attach"), and
+# the splash screen never ends. Then the app is started once more: a launch retry, not a flow retry.
+appId: in.nivasgo.app.preview
+---
+- extendedWaitUntil:
+    visible:
+      id: tab-account
+    timeout: 45000
+    optional: true
+- runFlow:
+    when:
+      notVisible:
+        id: tab-account
+    commands:
+      - stopApp
+      - launchApp:
+          permissions:
+            all: allow
+      - extendedWaitUntil:
+          visible:
+            id: tab-account
+          timeout: 60000
