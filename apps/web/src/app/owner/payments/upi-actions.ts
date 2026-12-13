@@ -164,5 +164,7 @@ export async function confirmOnlineChangeAction(
       headers: op(operatorId),
       path: { account_change_id: changeId },
     }),
+    undefined,
+    false, // keep "Confirmed" on screen; the page is fresh on the next visit
   );
 }

@@ -37,7 +37,7 @@ export function RefundList({
     x.cleared_at ? null : (
       <Link
         href={hrefClear(x.id)}
-        className={`${btn.secondary} inline-flex items-center no-underline`}
+        className={`${btn.secondary} inline-flex items-center whitespace-nowrap no-underline`}
       >
         {t(locale, "admin.bk.refund.clear")}
       </Link>

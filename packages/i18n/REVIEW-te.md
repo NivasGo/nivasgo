@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3350 to review
+## UI strings (packages/i18n/src/te.ts): 3348 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1662,7 +1662,6 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.fin.purpose.booking_amount` | Booking amount | బుకింగ్ మొత్తం | |
 | `admin.fin.purpose.rent` | Rent | అద్దె | |
 | `admin.fin.purpose.deposit` | Deposit | డిపాజిట్ | |
-| `admin.fin.accountsHelp` | Each operator's payments settle straight to their own gateway account (Razorpay Route linked account or Cashfree vendor), created and KYC-checked at the gateway. NivasGo never holds tenants' payments. | ప్రతి నిర్వాహకుడి చెల్లింపులు నేరుగా వారి గేట్‌వే ఖాతాకు (Razorpay Route లింక్డ్ ఖాతా లేదా Cashfree వెండర్) చేరుతాయి; ఖాతా, KYC గేట్‌వేలోనే. అద్దెదారుల చెల్లింపులను NivasGo తన వద్ద ఉంచుకోదు. | |
 | `admin.fin.findOperator` | Operator name | నిర్వాహకుడి పేరు | |
 | `admin.fin.properties` | {n} properties | {n} ప్రాపర్టీలు | |
 | `admin.fin.noAccount` | No payout account yet | ఇంకా చెల్లింపు ఖాతా లేదు | |
@@ -3102,7 +3101,6 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `uo.add.waitText` | We check that {name} matches your KYC documents, and tell you when it is done. | {name} మీ KYC పత్రాలతో సరిపోతుందో మేము తనిఖీ చేసి, పూర్తయ్యాక మీకు తెలియజేస్తాం. | |
 | `uo.add.allProperties` | All properties | అన్ని ప్రాపర్టీలు | |
 | `uo.add.for` | For | దేనికి | |
-| `admin.upi.state` | Now: {state} · {moveIns} of 3 move-ins · {days} of 60 days | ఇప్పుడు: {state} · {moveIns} / 3 చేరికలు · {days} / 60 రోజులు | |
 | `admin.upi.stateOn` | allowed | అనుమతి ఉంది | |
 | `admin.upi.stateOff` | not allowed yet | ఇంకా అనుమతి లేదు | |
 | `admin.upi.stateAdmin` | allowed early by NivasGo | NivasGo ముందుగానే అనుమతించింది | |

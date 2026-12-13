@@ -253,20 +253,23 @@ function UpiCard({
           })}
         </p>
       )}
-      <ReasonForm
-        action={bookingUpiAction.bind(null, operatorId, true)}
-        locale={locale}
-        label="admin.upi.reason"
-        button="admin.upi.allow"
-        danger={false}
-      />
-      <ReasonForm
-        action={bookingUpiAction.bind(null, operatorId, false)}
-        locale={locale}
-        label="admin.upi.reason"
-        button="admin.upi.undo"
-        danger={false}
-      />
+      {/* Not stretched to the card's height next to the account card. */}
+      <div className="flex flex-col gap-2">
+        <ReasonForm
+          action={bookingUpiAction.bind(null, operatorId, true)}
+          locale={locale}
+          label="admin.upi.reason"
+          button="admin.upi.allow"
+          danger={false}
+        />
+        <ReasonForm
+          action={bookingUpiAction.bind(null, operatorId, false)}
+          locale={locale}
+          label="admin.upi.reason"
+          button="admin.upi.undo"
+          danger={false}
+        />
+      </div>
     </Card>
   );
 }

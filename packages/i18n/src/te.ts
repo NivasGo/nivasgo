@@ -1756,8 +1756,6 @@ export const te: Record<MessageKey, string> = {
   "admin.fin.purpose.booking_amount": "బుకింగ్ మొత్తం",
   "admin.fin.purpose.rent": "అద్దె",
   "admin.fin.purpose.deposit": "డిపాజిట్",
-  "admin.fin.accountsHelp":
-    "ప్రతి నిర్వాహకుడి చెల్లింపులు నేరుగా వారి గేట్‌వే ఖాతాకు (Razorpay Route లింక్డ్ ఖాతా లేదా Cashfree వెండర్) చేరుతాయి; ఖాతా, KYC గేట్‌వేలోనే. అద్దెదారుల చెల్లింపులను NivasGo తన వద్ద ఉంచుకోదు.",
   "admin.fin.findOperator": "నిర్వాహకుడి పేరు",
   "admin.fin.properties": "{n} ప్రాపర్టీలు",
   "admin.fin.noAccount": "ఇంకా చెల్లింపు ఖాతా లేదు",
@@ -3283,7 +3281,6 @@ export const te: Record<MessageKey, string> = {
   "uo.add.waitText": "{name} మీ KYC పత్రాలతో సరిపోతుందో మేము తనిఖీ చేసి, పూర్తయ్యాక మీకు తెలియజేస్తాం.",
   "uo.add.allProperties": "అన్ని ప్రాపర్టీలు",
   "uo.add.for": "దేనికి",
-  "admin.upi.state": "ఇప్పుడు: {state} · {moveIns} / 3 చేరికలు · {days} / 60 రోజులు",
   "admin.upi.stateOn": "అనుమతి ఉంది",
   "admin.upi.stateOff": "ఇంకా అనుమతి లేదు",
   "admin.upi.stateAdmin": "NivasGo ముందుగానే అనుమతించింది",

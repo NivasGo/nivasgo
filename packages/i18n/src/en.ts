@@ -1832,8 +1832,6 @@ export const en = {
   "admin.fin.purpose.booking_amount": "Booking amount",
   "admin.fin.purpose.rent": "Rent",
   "admin.fin.purpose.deposit": "Deposit",
-  "admin.fin.accountsHelp":
-    "Each operator's payments settle straight to their own gateway account (Razorpay Route linked account or Cashfree vendor), created and KYC-checked at the gateway. NivasGo never holds tenants' payments.",
   "admin.fin.findOperator": "Operator name",
   "admin.fin.properties": "{n} properties",
   "admin.fin.noAccount": "No payout account yet",
@@ -3423,7 +3421,6 @@ export const en = {
     "We check that {name} matches your KYC documents, and tell you when it is done.",
   "uo.add.allProperties": "All properties",
   "uo.add.for": "For",
-  "admin.upi.state": "Now: {state} · {moveIns} of 3 move-ins · {days} of 60 days",
   "admin.upi.stateOn": "allowed",
   "admin.upi.stateOff": "not allowed yet",
   "admin.upi.stateAdmin": "allowed early by NivasGo",

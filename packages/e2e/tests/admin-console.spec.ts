@@ -102,7 +102,7 @@ test("platform admin: overview, listings, flags, finance, templates, integration
   await expect(page.locator("main").getByRole("alert")).toHaveCount(0);
   await shot(page, "admin-finance");
   await page.goto(`${ADMIN_URL}/finance?view=accounts`);
-  await expect(page.getByText(en("admin.fin.accountsHelp"))).toBeVisible();
+  await expect(page.getByText(en("admin.op.intro"))).toBeVisible();
 
   await nav.getByRole("link", { name: en("admin.nav.messages") }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(en("admin.nav.templates"));
