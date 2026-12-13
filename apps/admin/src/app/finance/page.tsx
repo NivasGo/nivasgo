@@ -1,20 +1,14 @@
 import {
   adminPayments,
   financeSummary,
-  getBookingUpi,
   getPlatformFee,
   paymentAccounts,
 } from "@nivasgo/api-client";
 import { formatPaise, t, type MessageKey } from "@nivasgo/i18n";
 import { hasRole } from "@nivasgo/web-session";
-import {
-  bookingUpiAction,
-  reconcileAction,
-  refundAction,
-  setAccountAction,
-  setFeeAction,
-} from "@/app/actions";
+import { reconcileAction, refundAction, setFeeAction } from "@/app/actions";
 import { AdminShell } from "@/components/AdminShell";
+import { OwnerSetup } from "./OwnerSetup";
 import {
   Card,
   Empty,
@@ -74,21 +68,9 @@ export default async function FinancePage({
   if (view === "accounts") {
     const q = (sp.q ?? "").slice(0, 60);
     const { data } = await paymentAccounts({ client, query: { q: q || undefined } });
-    // Where each operator stands on booking amounts by UPI (track record, or allowed early by NivasGo).
-    const track = new Map(
-      await Promise.all(
-        (data ?? []).map(
-          async (a) =>
-            [
-              a.operator_id,
-              (await getBookingUpi({ client, path: { operator_id: a.operator_id } })).data,
-            ] as const,
-        ),
-      ),
-    );
     return shell(
       <>
-        <p className="text-small text-ink-muted">{t(locale, "admin.fin.accountsHelp")}</p>
+        <p className="text-small text-ink-muted">{t(locale, "admin.op.intro")}</p>
         <form className="flex flex-wrap gap-2" action="/finance">
           <input type="hidden" name="view" value="accounts" />
           <input
@@ -103,106 +85,7 @@ export default async function FinancePage({
           </button>
         </form>
         {data?.length === 0 && <Empty locale={locale} />}
-        <ul className="flex flex-col gap-3">
-          {(data ?? []).map((a) => (
-            <li key={a.operator_id}>
-              <Card>
-                <p className="font-semibold">
-                  {a.operator}{" "}
-                  <span className="font-normal text-ink-muted">
-                    · {t(locale, "admin.fin.properties", { n: a.properties })} ·{" "}
-                    {a.status
-                      ? `${a.provider} ${a.provider_account_id} · ${t(locale, `admin.fin.acct.${a.status}` as MessageKey)}`
-                      : t(locale, "admin.fin.noAccount")}
-                  </span>
-                </p>
-                <form
-                  action={setAccountAction.bind(null, a.operator_id)}
-                  className="flex flex-wrap gap-2"
-                >
-                  <select
-                    name="provider"
-                    defaultValue={a.provider === "cashfree" ? "cashfree" : "razorpay"}
-                    aria-label={t(locale, "admin.fin.provider")}
-                    className={input}
-                  >
-                    <option value="razorpay">Razorpay Route</option>
-                    <option value="cashfree">Cashfree Easy Split</option>
-                  </select>
-                  <input
-                    name="provider_account_id"
-                    required
-                    pattern="[A-Za-z0-9_\-]{3,64}"
-                    defaultValue={a.provider_account_id ?? ""}
-                    placeholder={t(locale, "admin.fin.accountId")}
-                    aria-label={t(locale, "admin.fin.accountId")}
-                    className={`${input} flex-1`}
-                  />
-                  <input
-                    name="bank_last4"
-                    pattern="[0-9]{4}"
-                    defaultValue={a.bank_last4 ?? ""}
-                    placeholder={t(locale, "admin.fin.last4")}
-                    aria-label={t(locale, "admin.fin.last4")}
-                    className={`${input} w-28`}
-                  />
-                  <select
-                    name="status"
-                    defaultValue={a.status ?? "pending"}
-                    aria-label={t(locale, "admin.fin.accountStatus")}
-                    className={input}
-                  >
-                    {(["pending", "active", "suspended"] as const).map((s) => (
-                      <option key={s} value={s}>
-                        {t(locale, `admin.fin.acct.${s}`)}
-                      </option>
-                    ))}
-                  </select>
-                  <button type="submit" className={btn.primary}>
-                    {t(locale, "admin.save")}
-                  </button>
-                </form>
-                {/* Booking amounts by UPI for a new owner (ADR 0034): allow early, with a reason; audit-logged. */}
-                <div className="flex flex-col gap-2">
-                  <p className="font-semibold">{t(locale, "admin.upi.early")}</p>
-                  <p className="text-small text-ink-muted">{t(locale, "admin.upi.earlyHelp")}</p>
-                  {track.get(a.operator_id) && (
-                    <p role="status" className="font-medium">
-                      {t(locale, "admin.upi.state", {
-                        state: t(
-                          locale,
-                          track.get(a.operator_id)?.allowed_by_admin
-                            ? "admin.upi.stateAdmin"
-                            : track.get(a.operator_id)?.allowed
-                              ? "admin.upi.stateOn"
-                              : "admin.upi.stateOff",
-                        ),
-                        moveIns: track.get(a.operator_id)?.move_ins ?? 0,
-                        days: track.get(a.operator_id)?.days_since_verified ?? 0,
-                      })}
-                    </p>
-                  )}
-                  <div className="flex flex-col gap-2">
-                    <ReasonForm
-                      action={bookingUpiAction.bind(null, a.operator_id, true)}
-                      locale={locale}
-                      label="admin.upi.reason"
-                      button="admin.upi.allow"
-                      danger={false}
-                    />
-                    <ReasonForm
-                      action={bookingUpiAction.bind(null, a.operator_id, false)}
-                      locale={locale}
-                      label="admin.upi.reason"
-                      button="admin.upi.undo"
-                      danger={false}
-                    />
-                  </div>
-                </div>
-              </Card>
-            </li>
-          ))}
-        </ul>
+        <OwnerSetup locale={locale} client={client} accounts={data ?? []} />
       </>,
     );
   }

@@ -3,6 +3,7 @@
 import {
   addUpiId,
   confirmLateUpiBooking,
+  confirmOnlineAccountChange,
   endPropertyUpiId,
   markUpiNotReceived,
   markUpiReceived,
@@ -148,5 +149,20 @@ export async function endUpiOverrideAction(
 ): Promise<UpiResult> {
   return call((client) =>
     endPropertyUpiId({ client, headers: op(operatorId), body: { property_id: propertyId } }),
+  );
+}
+
+/** Confirm NivasGo's change of the online payment account. Needs a code to the owner's mobile in the last
+ * 10 minutes (403 `reauth_code_required`, which `useReauth` handles and retries). */
+export async function confirmOnlineChangeAction(
+  changeId: string,
+  operatorId: string,
+): Promise<UpiResult> {
+  return call((client) =>
+    confirmOnlineAccountChange({
+      client,
+      headers: op(operatorId),
+      path: { account_change_id: changeId },
+    }),
   );
 }

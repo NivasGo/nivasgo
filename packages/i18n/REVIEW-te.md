@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3316 to review
+## UI strings (packages/i18n/src/te.ts): 3350 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1625,10 +1625,10 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.bk.resolution` | Answer: | జవాబు: | |
 | `admin.bk.resolutionLabel` | What was done (shown to the tenant) | ఏమి చేశారు (అద్దెదారుకు చూపబడుతుంది) | |
 | `admin.bk.resolve` | Resolve | పరిష్కరించండి | |
-| `admin.bk.refunds` | Overdue refunds | గడువు దాటిన వాపసులు | |
+| `admin.bk.refunds` | Overdue UPI refunds | గడువు దాటిన UPI వాపసులు | |
 | `admin.bk.refund.open` | Open | తెరిచి ఉన్నవి | |
 | `admin.bk.refund.cleared` | Cleared | క్లియర్ చేసినవి | |
-| `admin.bk.refund.help` | While one is open, this owner's booking amounts go through Pay online only. | ఇది తెరిచి ఉన్నంత వరకు ఈ యజమాని బుకింగ్ మొత్తాలు ఆన్‌లైన్‌లో మాత్రమే. | |
+| `admin.bk.refund.help` | A booking amount paid by UPI that the owner had to send back and didn't record in 7 days. While one is open, that owner's booking amounts go online only. | యజమాని తిరిగి పంపాల్సిన, 7 రోజుల్లో నమోదు చేయని UPI బుకింగ్ మొత్తం. ఇది తెరిచి ఉన్నంతవరకు ఆ యజమాని బుకింగ్ మొత్తాలు ఆన్‌లైన్‌లోనే. | |
 | `admin.bk.refund.detail` | Due since {date} · with support since {when} | {date} నుండి బాకీ · {when} నుండి సపోర్ట్ వద్ద | |
 | `admin.bk.refund.refunded` | Refund {ref} recorded | వాపసు {ref} నమోదైంది | |
 | `admin.bk.refund.notRefunded` | Refund not recorded yet | వాపసు ఇంకా నమోదు కాలేదు | |
@@ -1645,7 +1645,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.refund.processed` | done | పూర్తయింది | |
 | `admin.refund.failed` | failed | విఫలమైంది | |
 | `admin.fin.payments` | Payments | చెల్లింపులు | |
-| `admin.fin.accounts` | Payout accounts | చెల్లింపు ఖాతాలు | |
+| `admin.fin.accounts` | Owner payment setup | యజమాని చెల్లింపు ఏర్పాటు | |
 | `admin.fin.fee` | Platform fee | ప్లాట్‌ఫారమ్ రుసుము | |
 | `admin.fin.paid30` | Paid online (30 days) | ఆన్‌లైన్‌లో చెల్లించినది (30 రోజులు) | |
 | `admin.fin.refunded30` | Refunded (30 days) | వాపసు (30 రోజులు) | |
@@ -3124,6 +3124,40 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.upi.reason` | Reason (kept in the audit log) | కారణం (ఆడిట్ లాగ్‌లో ఉంటుంది) | |
 | `admin.upi.allow` | Allow now | ఇప్పుడే అనుమతించండి | |
 | `admin.upi.undo` | Back to the track-record rule | ట్రాక్ రికార్డ్ నియమానికి తిరిగి | |
+| `admin.op.intro` | Find an owner's business to see the account their online payments settle to and booking amounts by UPI. | యజమాని వ్యాపారాన్ని వెతకండి: వారి ఆన్‌లైన్ చెల్లింపులు జమ అయ్యే ఖాతా, UPI తో బుకింగ్ మొత్తాలు చూడండి. | |
+| `admin.op.acct` | Online payment account | ఆన్‌లైన్ చెల్లింపు ఖాతా | |
+| `admin.op.provider` | Gateway | గేట్‌వే | |
+| `admin.op.linked` | Linked account | లింక్ చేసిన ఖాతా | |
+| `admin.op.bank` | Bank account | బ్యాంక్ ఖాతా | |
+| `admin.op.updated` | Last changed {date} | చివరిగా మార్చింది {date} | |
+| `admin.op.acctHelp` | Online payments settle to this account. Suspended: online payment stops for this owner until it is active again. | ఆన్‌లైన్ చెల్లింపులు ఈ ఖాతాకు జమ అవుతాయి. నిలిపివేస్తే, మళ్లీ యాక్టివ్ అయ్యే వరకు ఈ యజమానికి ఆన్‌లైన్ చెల్లింపు ఆగుతుంది. | |
+| `admin.op.change` | Change | మార్చండి | |
+| `admin.op.link` | Link an account | ఖాతాను లింక్ చేయండి | |
+| `admin.op.changeHelp` | A new account or bank takes effect only after the owner confirms with a code to their mobile, or a second admin approves. The owner is told at once. | కొత్త ఖాతా లేదా బ్యాంక్, యజమాని తమ మొబైల్‌కు వచ్చిన కోడ్‌తో నిర్ధారించిన తర్వాత లేదా రెండో అడ్మిన్ ఆమోదించిన తర్వాతే అమలవుతుంది. యజమానికి వెంటనే తెలియజేస్తాం. | |
+| `admin.op.pendTitle` | Change waiting for confirmation | మార్పు నిర్ధారణ కోసం వేచి ఉంది | |
+| `admin.op.pendNew` | New: {provider} {acc}, bank {bank} | కొత్తది: {provider} {acc}, బ్యాంక్ {bank} | |
+| `admin.op.pendWho` | Asked by {who}, {date}. The owner was told at once. | {date}న {who} కోరారు. యజమానికి వెంటనే తెలియజేశాం. | |
+| `admin.op.pendHow` | It takes effect when the owner confirms with a code to their mobile, or a second admin approves. Until then the current account stays active. | యజమాని తమ మొబైల్‌కు వచ్చిన కోడ్‌తో నిర్ధారించినప్పుడు లేదా రెండో అడ్మిన్ ఆమోదించినప్పుడు ఇది అమలవుతుంది. అప్పటివరకు ప్రస్తుత ఖాతానే యాక్టివ్‌గా ఉంటుంది. | |
+| `admin.op.approve` | Approve change | మార్పును ఆమోదించండి | |
+| `admin.op.cancelChange` | Cancel change | మార్పు రద్దు చేయండి | |
+| `admin.op.approveHelp` | Only an admin other than {who} can approve. Approving, cancelling and the owner's confirmation are audit-logged. | {who} కాకుండా వేరే అడ్మిన్ మాత్రమే ఆమోదించగలరు. ఆమోదం, రద్దు, యజమాని నిర్ధారణ ఆడిట్ లాగ్‌లో నమోదవుతాయి. | |
+| `admin.op.anAdmin` | another admin | మరో అడ్మిన్ | |
+| `admin.op.track` | {moveIns} of 3 move-ins · {days} of 60 days since the UPI ID was checked | 3లో {moveIns} చేరికలు · UPI ID తనిఖీ చేసి 60లో {days} రోజులు | |
+| `admin.bk.refund.payment` | Payment | చెల్లింపు | |
+| `admin.bk.refund.amount` | Amount | మొత్తం | |
+| `admin.bk.refund.operator` | Owner's business | యజమాని వ్యాపారం | |
+| `admin.bk.refund.payer` | Paid by | చెల్లించినవారు | |
+| `admin.bk.refund.dueSince` | Refund due since | వాపసు గడువు | |
+| `admin.bk.refund.status` | Refund | వాపసు | |
+| `admin.bk.refund.bySupport` | Refund {ref} recorded by NivasGo support | వాపసు {ref} NivasGo సపోర్ట్ నమోదు చేసింది | |
+| `admin.bk.refund.clearTitle` | Clear {ref} | {ref} క్లియర్ చేయండి | |
+| `admin.bk.refund.clearText` | Clear it after you have checked with the owner and the tenant that the booking amount went back. | బుకింగ్ మొత్తం తిరిగి వెళ్లిందని యజమాని, అద్దెదారుతో తనిఖీ చేశాకే క్లియర్ చేయండి. | |
+| `admin.bk.refund.clearRecords` | Clear it after you have checked with the owner and the tenant that the booking amount went back. The owner never recorded this refund, so clearing records it (RF-, recorded by NivasGo support) and tells the tenant. | బుకింగ్ మొత్తం తిరిగి వెళ్లిందని యజమాని, అద్దెదారుతో తనిఖీ చేశాకే క్లియర్ చేయండి. యజమాని ఈ వాపసును నమోదు చేయలేదు, కాబట్టి క్లియర్ చేస్తే అది నమోదవుతుంది (RF-, NivasGo సపోర్ట్ నమోదు చేసింది), అద్దెదారుకు తెలియజేస్తాం. | |
+| `uo.ps.change.title` | NivasGo asked to change your online payment account | మీ ఆన్‌లైన్ చెల్లింపు ఖాతాను మార్చమని NivasGo కోరింది | |
+| `uo.ps.change.text` | New bank account {bank}, asked on {date}. Payments keep going to your current account until you confirm with a code to your mobile. | కొత్త బ్యాంక్ ఖాతా {bank}, {date}న కోరారు. మీ మొబైల్‌కు వచ్చే కోడ్‌తో మీరు నిర్ధారించే వరకు చెల్లింపులు మీ ప్రస్తుత ఖాతాకే వెళ్తాయి. | |
+| `uo.ps.change.notYou` | Didn't expect this? Don't confirm. Call NivasGo support. | మీరు దీన్ని ఊహించలేదా? నిర్ధారించవద్దు. NivasGo సపోర్ట్‌కు కాల్ చేయండి. | |
+| `uo.ps.change.confirm` | Confirm with a code | కోడ్‌తో నిర్ధారించండి | |
+| `uo.ps.change.done` | Confirmed. Online payments now settle to the new account. | నిర్ధారించారు. ఆన్‌లైన్ చెల్లింపులు ఇప్పుడు కొత్త ఖాతాకు జమ అవుతాయి. | |
 | `uo.nav.confirm` | Payments to confirm | నిర్ధారించాల్సిన చెల్లింపులు | |
 | `uo.nav.settings` | Payment settings | చెల్లింపు సెట్టింగ్‌లు | |
 | `nyn.title` | Needs you now | ఇప్పుడు మీరు చూడాల్సినవి | |

@@ -3,6 +3,8 @@
 import {
   closeSupportTicket,
   adminCancelBooking,
+  approvePaymentAccountChange,
+  cancelPaymentAccountChange,
   clearRefundEscalation,
   approvePhoto,
   closeDataRequest,
@@ -186,6 +188,20 @@ export async function setAccountAction(operatorId: string, f: FormData): Promise
         bank_last4: last4 || null,
       },
     }),
+  );
+}
+
+/** A second admin approves a waiting account change (403 second_admin_required for the admin who asked). */
+export async function approveAccountChangeAction(changeId: string): Promise<void> {
+  await run("/finance?view=accounts", async () =>
+    approvePaymentAccountChange({ client: await client(), path: { change_id: changeId } }),
+  );
+}
+
+/** Cancel a waiting account change; the current account stays. */
+export async function cancelAccountChangeAction(changeId: string): Promise<void> {
+  await run("/finance?view=accounts", async () =>
+    cancelPaymentAccountChange({ client: await client(), path: { change_id: changeId } }),
   );
 }
 

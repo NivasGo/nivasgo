@@ -1,5 +1,6 @@
 import {
   addUpiId,
+  confirmOnlineAccountChange,
   endPropertyUpiId,
   getPaymentSettings,
   problemCode,
@@ -9,7 +10,13 @@ import {
   type PaymentSettings,
   type UpiIdOut,
 } from "@nivasgo/api-client";
-import { errorMessage, formatDate, formatPaise, type MessageKey } from "@nivasgo/i18n";
+import {
+  errorMessage,
+  formatDate,
+  formatDayMonth,
+  formatPaise,
+  type MessageKey,
+} from "@nivasgo/i18n";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, View } from "react-native";
@@ -18,6 +25,7 @@ import { useLocale } from "@/locale";
 import { useOwner } from "@/owner";
 import { Field, Note, Screen, s } from "@/screen";
 import { useSession } from "@/session";
+import { color } from "@/theme";
 import { Button, Chip, StateView, Txt } from "@/ui";
 
 type Purpose = "booking_amount" | "rent" | "deposit";
@@ -61,11 +69,14 @@ export default function OwnerPaymentSettings() {
     setBusy(true);
     const r = await reauth.run(call);
     setBusy(false);
-    if (!r) return; // closed "Confirm it's you"
+    if (!r) return false; // closed "Confirm it's you"
     if (r.data) {
       setData(r.data);
       setMsg(tr("uo.ps.saved"));
-    } else setMsg(errorMessage(locale, problemCode(r.error) || "network_error"));
+      return true;
+    }
+    setMsg(errorMessage(locale, problemCode(r.error) || "network_error"));
+    return false;
   };
 
   const submit = async () => {
@@ -303,6 +314,37 @@ export default function OwnerPaymentSettings() {
                 ? `${tr("uo.ps.linked")}${data.online.provider ? ` · ${data.online.provider}` : ""}`
                 : tr("uo.ps.notLinked")}
             </Txt>
+            {data.online_change && (
+              <View
+                style={[s.note, { backgroundColor: color["warn-bg"], gap: 8 }]}
+                testID="ps-online-change"
+              >
+                <Txt weight="bold" tone="warn">
+                  {tr("uo.ps.change.title")}
+                </Txt>
+                <Txt tone="warn">
+                  {tr("uo.ps.change.text", {
+                    bank: data.online_change.bank_last4
+                      ? `•• ${data.online_change.bank_last4}`
+                      : "—",
+                    date: formatDayMonth(locale, data.online_change.requested_at.slice(0, 10)),
+                  })}
+                </Txt>
+                <Txt tone="warn">{tr("uo.ps.change.notYou")}</Txt>
+                <Button
+                  testID="ps-confirm-change"
+                  label={tr("uo.ps.change.confirm")}
+                  disabled={busy}
+                  onPress={() => {
+                    const id = data.online_change?.id;
+                    if (id)
+                      void save((client) =>
+                        confirmOnlineAccountChange({ client, path: { account_change_id: id } }),
+                      ).then((ok) => ok && setMsg(tr("uo.ps.change.done")));
+                  }}
+                />
+              </View>
+            )}
           </View>
 
           <View style={s.panel} testID="ps-types">
