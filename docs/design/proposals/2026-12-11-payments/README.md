@@ -215,6 +215,14 @@ Words already in `@nivasgo/i18n` are reused as they are and are not listed. Ever
 | `ow.updated` | Last changed {date} | చివరిగా మార్చింది {date} |
 | `ow.acctHelp` | Online payments settle to this account. Suspended: online payment stops for this owner until it is active again. | ఆన్‌లైన్ చెల్లింపులు ఈ ఖాతాకు జమ అవుతాయి. నిలిపివేస్తే, మళ్లీ యాక్టివ్ అయ్యే వరకు ఈ యజమానికి ఆన్‌లైన్ చెల్లింపు ఆగుతుంది. |
 | `ow.change` | Change | మార్చండి |
+| `ow.pendTitle` | Change waiting for confirmation | మార్పు నిర్ధారణ కోసం వేచి ఉంది |
+| `ow.pendNew` | New: Razorpay {acc}, bank {bank} | కొత్తది: Razorpay {acc}, బ్యాంక్ {bank} |
+| `ow.pendWho` | Asked by {who}, {date}. The owner was told at once. | {date}న {who} కోరారు. యజమానికి వెంటనే తెలియజేశాం. |
+| `ow.pendHow` | It takes effect when the owner confirms with a code to their mobile, or a second admin approves. Until then the current account stays active. | యజమాని తమ మొబైల్‌కు వచ్చిన కోడ్‌తో నిర్ధారించినప్పుడు లేదా రెండో అడ్మిన్ ఆమోదించినప్పుడు ఇది అమలవుతుంది. అప్పటివరకు ప్రస్తుత ఖాతానే యాక్టివ్‌గా ఉంటుంది. |
+| `ow.pendDate` | Mon, 14 Dec | సోమ, 14 డిసెం |
+| `ow.approve` | Approve change | మార్పును ఆమోదించండి |
+| `ow.cancelChange` | Cancel change | మార్పు రద్దు చేయండి |
+| `ow.approveHelp` | Only an admin other than {who} can approve. Approving, cancelling and the owner's confirmation are audit-logged. | {who} కాకుండా వేరే అడ్మిన్ మాత్రమే ఆమోదించగలరు. ఆమోదం, రద్దు, యజమాని నిర్ధారణ ఆడిట్ లాగ్‌లో నమోదవుతాయి. |
 | `ow.upiTitle` | Booking amounts by UPI | UPI తో బుకింగ్ మొత్తాలు |
 | `ow.notYet` | Not yet | ఇంకా లేదు |
 | `ow.upiRule` | New owners take booking amounts online only, until they have 3 move-ins and 60 days since NivasGo checked their UPI ID. | కొత్త యజమానులు 3 చేరికలు, NivasGo వారి UPI ID తనిఖీ చేసి 60 రోజులు అయ్యే వరకు బుకింగ్ మొత్తాలను ఆన్‌లైన్‌లోనే తీసుకుంటారు. |
@@ -241,7 +249,7 @@ Words already in `@nivasgo/i18n` are reused as they are and are not listed. Ever
 | `es.refunded` | Recorded {rf} | నమోదైంది {rf} |
 | `es.clear` | Clear | క్లియర్ చేయండి |
 | `es.clearTitle` | Clear {py} | {py} క్లియర్ చేయండి |
-| `es.clearText` | Clear it after you have checked with the owner and the tenant that the money went back. | డబ్బు తిరిగి వెళ్లిందని యజమాని, అద్దెదారుతో తనిఖీ చేశాకే క్లియర్ చేయండి. |
+| `es.clearText` | Clear it after you have checked with the owner and the tenant that the money went back. The owner never recorded this refund, so clearing records it (RF-, recorded by NivasGo support) and tells the tenant. | డబ్బు తిరిగి వెళ్లిందని యజమాని, అద్దెదారుతో తనిఖీ చేశాకే క్లియర్ చేయండి. యజమాని ఈ వాపసును నమోదు చేయలేదు, కాబట్టి క్లియర్ చేస్తే అది నమోదవుతుంది (RF-, NivasGo సపోర్ట్ నమోదు చేసింది), అద్దెదారుకు తెలియజేస్తాం. |
 | `es.reasonEx` | Tenant confirmed on call: ₹2,000 back on 11 Dec | అద్దెదారు ఫోన్‌లో నిర్ధారించారు: 11 డిసెం న ₹2,000 తిరిగి వచ్చింది |
 | `nav.daily` | Daily | రోజువారీ |
 | `nav.property` | Property | ప్రాపర్టీ |
