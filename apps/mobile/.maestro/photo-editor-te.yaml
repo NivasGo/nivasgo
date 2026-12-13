@@ -16,10 +16,7 @@ env:
       visible: .*isn't responding
     commands:
       - tapOn: Wait
-- extendedWaitUntil:
-    visible:
-      id: tab-account
-    timeout: 60000
+- runFlow: subflows/app-ready.yaml
 - runFlow:
     file: subflows/login.yaml
     env:

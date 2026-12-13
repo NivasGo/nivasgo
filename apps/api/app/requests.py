@@ -444,7 +444,7 @@ def request_booking(conn, tenant, body: BookingRequest) -> dict:
     p = listed_property(conn, body.property_id)
     if works_at(conn, tenant.id, p["id"]):
         raise ApiError(403, "own_property_booking")
-    today = now_ist().date()
+    today = clock.now(conn).astimezone(IST).date()  # a time rule: the test clock, like the 30-day window
     if not today <= body.move_in_date <= today + timedelta(days=90):
         raise ApiError(422, "move_in_out_of_range")
     room = conn.execute(

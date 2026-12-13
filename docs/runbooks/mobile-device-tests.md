@@ -18,6 +18,9 @@ The API image's Docker layers come from the cache CI's e2e job writes.
 
 Retries: if the emulator fails to boot, it is booted once more. Once the flows have started
 (`scripts/ci/maestro-device.sh` writes `.maestro-started`), a failure fails the job and is never retried.
+One launch retry inside a flow: `subflows/app-ready.yaml` starts the app once more if it is still on the splash
+screen after 45 s (Android sometimes kills the new process while removing the old task after `clearState`:
+"Destroy timeout of remove-task … failed to attach" in the logcat).
 
 | Flow                   | What it does                                                                                                                                                                                                                                                                                              |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
