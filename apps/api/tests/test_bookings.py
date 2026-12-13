@@ -164,6 +164,31 @@ def test_booking_needs_consent_and_a_real_room_type(client, pg):
         == "move_in_out_of_range"
 
 
+def test_the_90_day_move_in_limit_follows_the_test_clock(client, pg, monkeypatch):
+    """Every time rule reads app.clock: with the clock 60 days ahead, 'today' and the 90 days move with it."""
+    from app import clock
+    from app.config import settings
+    from tests.conftest import TEST_DSN
+
+    monkeypatch.setattr(settings, "test_clock", True)
+    t = pg["tenant"]
+
+    def ask(days):
+        return client.post("/v1/bookings", headers=t["h"],
+                           json=booking_body(pg, move_in_date=str(rq.now_ist().date() + timedelta(days=days))))
+
+    with psycopg.connect(TEST_DSN) as c:
+        clock.advance(c, 60 * 86400)
+        c.commit()
+        try:
+            assert ask(5).json()["code"] == "move_in_out_of_range"  # before the clock's today
+            r = ask(80)  # within 90 days of the clock's today (and within the 30-day online window)
+            assert r.status_code == 201, r.text
+        finally:
+            clock.reset(c)
+            c.commit()
+
+
 def test_booking_flow_hold_payment_and_reveal(client, db, world, pg):
     t, h = pg["tenant"], world["owner"]["h"]
     r = client.post("/v1/bookings", headers=t["h"], json=booking_body(pg))
