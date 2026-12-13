@@ -112,3 +112,35 @@ export function s8(l, w) {
   const body = `<p class="lead">${t("ad.intro")}</p>` + (w >= 1440 ? `<div class="stack">${rulesBlock}<div class="cols two">${form}<div class="stack">${check}${hist}</div></div></div>` : `<div class="stack">${rulesBlock}${form}${check}${hist}</div>`);
   return adminShell(l, w, t("ad.title"), body);
 }
+
+// ---------- 9. Admin: one owner's payment setup ----------
+export function s9(l, w) {
+  const t = mk(l);
+  const op = "Sai Residency";
+  const line = (k, v) => `<p><span class="help">${k}:</span> <b>${v}</b></p>`;
+  const pick = `<label class="fld"><span>${t("ad.operator")}</span><span class="input">${op} · Hyderabad${ic("chev", 18)}</span></label>`;
+  const acct = `<section class="card pad"><div class="prow-h"><h2 class="h3">${t("ow.acct")}</h2><span class="badge ok">${t("ow.active")}</span></div>${line(t("ow.provider"), "Razorpay")}${line(t("ow.linked"), "acc_N4kQ7Hq2")}${line(t("ow.bank"), "•• 4321")}<p class="help">${t("ow.updated", { date: t("ad.date2") })}</p><p class="help">${t("ow.acctHelp")}</p><div class="warnbox">${ic("clock", 22)}<span><b>${t("ow.pendTitle")}</b><br>${t("ow.pendNew", { acc: "acc_P8tR2Wm5", bank: "•• 7788" })}<br>${t("ow.pendWho", { who: "Priya", date: t("ow.pendDate") })}<br>${t("ow.pendHow")}</span></div><span class="btn pri sm">${t("ow.approve")}</span> <span class="btn sec sm">${t("ow.cancelChange")}</span><p class="help">${t("ow.approveHelp", { who: "Priya" })}</p></section>`;
+  const track = `<section class="card pad"><div class="prow-h"><h2 class="h3">${t("ow.upiTitle")}</h2><span class="badge warn">${t("ow.notYet")}</span></div><p>${t("ow.upiRule")}</p>${line(t("ow.moveIns"), t("ow.of", { n: 2, m: 3 }))}${line(t("ow.days"), t("ow.of", { n: 41, m: 60 }))}<label class="fld"><span>${t("ad.reasonReq2")}</span><span class="input area">${t("ow.reasonEx")}</span></label><button class="btn pri">${t("ow.allow")}</button><p class="help">${t("ow.allowHelp")}</p></section>`;
+  const types = [[t("bookingAmount"), true, ""], [t("pc.rent"), false, t("ad.r2")], [t("deposit"), true, ""]];
+  const applies = `<section class="card pad"><h2 class="h3">${t("ow.applies")}</h2>${types.map(([n, ok, r]) => `<div class="prow-h"><span>${n}${r ? ` <span class="help">· ${t("reason")}: ${r}</span>` : ""}</span><span class="badge ${ok ? "ok" : "err"}">${ok ? t("ad.allowed") : t("ad.stopped")}</span></div>`).join("")}<p class="help">${t("ow.appliesHelp")}</p></section>`;
+  const body = `<p class="lead">${t("ow.intro")}</p>${pick}` + (w >= 1440 ? `<div class="cols two"><div class="stack">${acct}${applies}</div>${track}</div>` : `<div class="stack">${acct}${track}${applies}</div>`);
+  return adminShell(l, w, t("ow.title"), body, "ow.title");
+}
+
+// ---------- 10. Admin: Pay by UPI refunds not recorded in 7 days ----------
+export function s10(l, w) {
+  const t = mk(l);
+  // [py, bk, amount, operator · property, first name, due since, refunded RF-]
+  const rows = [
+    ["<span class=\"nw\">PY-7K2Q9M</span>", "<span class=\"nw\">BK-HPG6U3</span>", "₹2,000", "Sai Residency", "Kiran", t("es.due1"), null],
+    ["<span class=\"nw\">PY-3MX8TD</span>", "<span class=\"nw\">BK-Q4WN7A</span>", "₹3,500", "Indigo Co-living", "Anil", t("es.due2"), "<span class=\"nw\">RF-9VJ2KP</span>"],
+  ];
+  const st = (rf) => rf ? `<span class="badge ok">${t("es.refunded", { rf })}</span>` : `<span class="badge err">${t("es.notRefunded")}</span>`;
+  const clear = `<span class="btn sec sm">${t("es.clear")}</span>`;
+  const list = w >= 1440
+    ? `<table class="tbl"><thead><tr><th>${t("es.payment")}</th><th>${t("es.amount")}</th><th>${t("ad.operator")}</th><th>${t("es.payer")}</th><th>${t("es.dueSince")}</th><th>${t("es.status")}</th><th></th></tr></thead><tbody>${rows.map(([py, bk, a, op, n, d, rf]) => `<tr><td><b>${py}</b><br><span class="help">${bk}</span></td><td>${a}</td><td>${op}</td><td>${n}</td><td>${d}</td><td>${st(rf)}</td><td>${clear}</td></tr>`).join("")}</tbody></table>`
+    : rows.map(([py, bk, a, op, n, d, rf]) => `<article class="card pad rule"><div class="prow-h"><b>${a} · ${op}</b>${st(rf)}</div><p>${py} · ${bk} · ${n}</p><p class="help">${t("es.dueSince")}: ${d}</p>${clear}</article>`).join("");
+  const sheet = `<section class="card pad"><h2 class="h3">${t("es.clearTitle", { py: rows[0][0] })}</h2><p>${t("es.clearText")}</p><label class="fld"><span>${t("ad.reasonReq2")}</span><span class="input area">${t("es.reasonEx")}</span></label><button class="btn pri">${t("es.clear")}</button></section>`;
+  const body = `<p class="lead">${t("es.intro")}</p><div class="seg"><span class="on">${t("es.open")}</span><span>${t("es.cleared")}</span></div>` + (w >= 1440 ? `<div class="stack"><section class="card pad">${list}</section><div class="cols two">${sheet}<div></div></div></div>` : `<div class="stack">${list}${sheet}</div>`);
+  return adminShell(l, w, t("es.title"), body, "es.title");
+}

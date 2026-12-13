@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
 import { STR } from "./strings.mjs";
-import { s1, s2, s3, s4, s5, s6, s7, s8 } from "./screens.mjs";
+import { s1, s2, s3, s4, s5, s6, s7, s8, s9, s10 } from "./screens.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../../../..");
@@ -41,6 +41,8 @@ const SCREENS = [
   [6, "settings", s6, "Owner Payment settings: UPI ID card (checked by NivasGo, per-property option), bed hold time 12–48 h, online account card, per-type switches (one always on), fee line, and a type paused by NivasGo with its reason"],
   [7, "add-upi", s7, "Owner Add UPI ID: step 1 (UPI ID + UPI name) and the last state, Waiting for NivasGo to check"],
   [8, "admin-controls", s8, "Admin Online payment controls: active rules, Add rule form, What applies checker, recent changes"],
+  [9, "admin-owner-setup", s9, "Admin Owner payment setup: pick an owner; online payment account (gateway, linked account, bank, Change); booking amounts by UPI with the 3 move-ins / 60 days record and Allow now with a reason; what online payment applies per type"],
+  [10, "admin-upi-refunds", s10, "Admin Overdue UPI refunds: booking-amount refunds not recorded in 7 days (Open / Cleared), recorded or not, and Clear with a reason"],
 ];
 const out = []; // {name, w, desc}
 for (const [n, slug, fn, desc] of SCREENS)

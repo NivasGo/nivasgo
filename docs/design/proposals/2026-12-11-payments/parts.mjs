@@ -65,11 +65,12 @@ export function ownerShell(l, w, active, title, body) {
 }
 
 // Admin: dark sidebar at 1440, Menu button on phones.
-export function adminShell(l, w, title, body) {
+export function adminShell(l, w, title, body, cur = "ad.title") {
   const t = mk(l);
   if (w < 768)
     return `<div class="oapp"><header class="top adm"><span class="btn sec sm">${ic("menu", 20)}${t("ad.menu")}</span><b>${t("ad.admin")}</b>${langLink(l)}</header><main class="omain"><h1 class="pg-h">${title}</h1>${body}</main></div>`;
-  const rows = [["shield", "nav.docs"], ["card", "nav.photos"], ["wallet", "ad.title"], ["bank", "nav.payouts"]];
-  const side = rows.map(([i, k]) => `<a class="${k === "ad.title" ? "cur" : ""}">${ic(i)}<span>${t(k)}</span></a>`).join("");
+  // Finance group: Payments (existing Finance page: payments, refund a payment, payouts) + the three payment controls.
+  const rows = [["wallet", "ad.payments"], ["shield", "ad.title"], ["bank", "ow.title"], ["clock", "es.title"]];
+  const side = rows.map(([i, k]) => `<a class="${k === cur ? "cur" : ""}">${ic(i)}<span>${t(k)}</span></a>`).join("");
   return `<div class="oweb"><nav class="side dark"><b class="logo">NivasGo ${t("ad.admin")}</b><div class="grp"><span class="gh">${t("ad.finance")}</span>${side}</div></nav><div class="omainw"><header class="top adm"><b>${t("ad.admin")}</b>${langLink(l)}</header><main class="omain wide"><h1 class="pg-h">${title}</h1>${body}</main></div></div>`;
 }
