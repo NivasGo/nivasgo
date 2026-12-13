@@ -153,8 +153,9 @@ Needs Srini's OK with the PR. Each point is enforced in `app/payments.py` and mi
     yet.
 
   The database refuses settling more than is owed, or taking back more than was transferred. So on a refunded
-  payment the owner bears the gateway fee, and the platform fee too if one is on (it is off by default). Srini to
-  confirm the platform-fee part before the platform fee is switched on.
+  payment the owner bears the gateway fee. _Amended by D6:_ the platform fee (off by default) is returned on a
+  refund or a lost chargeback: the owner owes only the amount returned minus its platform fee (pro rata for part
+  of a deposit, rounded down), so the owner never bears it.
 
 - **D4. The owner's money book** shows the fee as an expense, "Online payment fees", when the transfer is sent
   (`money_book` source `gateway_fee`). The rent or booking amount stays income in full. Settling what is owed is
@@ -185,3 +186,44 @@ Needs Srini's OK with the PR. Each point is enforced in `app/payments.py` and mi
   is the Easy Split split after payment and the fee comes from the settlement. Cashfree has no reversal API, so
   what an owner owes is always deducted from their next splits; NivasGo's balance carries it until then. A
   test-mode run with real keys is a go-live check that needs Srini.
+
+## Addendum, 13 Dec 2026: booking-amount transfers held until move-in (migration 074)
+
+Needs Srini's OK with the PR. Enforced in `app/payments.py` and migration 074, tested in
+`apps/api/tests/test_gateway_hold.py`.
+
+- **D6. Held until move-in.** A booking amount's transfer is sent **on hold**. The hold ends at move-in, or at the
+  latest at the end of the booking's move-in date plus `BOOKING_TRANSFER_HOLD_DAYS` (default 3; IST), and never
+  more than 40 days after payment. A confirmed booking has no other cancellation deadline: it is cancellable until
+  move-in, so that is the window. At move-in the hold is shortened to now. The worker (`gateway_settle`) releases a
+  transfer once its hold has ended. It keeps the hold while a chargeback on that payment is open, or while the owner
+  owes on it and the take-back hasn't finished. The database lets a hold only be shortened, never extended or added
+  later, and a release happens once. Rent and deposit transfers stay immediate.
+- **A refund before release comes from the held transfer**, never from NivasGo's balance. A full refund of a
+  booking amount whose transfer is still held takes the transfer back **in the same gateway call**: Razorpay
+  `reverse_all`, Cashfree `refund_splits` on the vendor's held share. It is recorded as settled (`with_refund`),
+  and the transfer is never released. The gateway's fee on the payment (not returned by the gateway) is deducted
+  from the owner's next transfer, as in D3. Edge cases:
+  - The transfer's send is unresolved (a failed attempt not yet looked up): the refund waits
+    (`transfer_in_progress`) and reconciliation retries it once the transfer is sent.
+  - The transfer isn't sent yet: it waits while a refund is on its way, then is sent minus what is owed, usually ₹0.
+  - The refund's outcome is lost: the attempt, committed before the call, keeps what it took back, so the refund
+    found later is recorded with it and the owner is never charged twice.
+- **How each gateway holds and releases** (from the providers' docs, 12 Dec 2026; **VERIFY in sandbox**):
+  - **Razorpay Route:** `POST /payments/{id}/transfers` with `on_hold: true` and `on_hold_until` (Unix seconds;
+    Razorpay recommends at least 30 minutes ahead; no maximum documented). Set to the hold's end as a backstop.
+    `PATCH /transfers/{id}` `{"on_hold": false}` releases; settlement follows by the next working day, never
+    earlier than the linked account's settlement schedule. A refund with `reverse_all` reverses the payment's
+    transfers before refunding; Razorpay refuses it on partial refunds. Still to check in test mode: that
+    `reverse_all` takes back a transfer while it is on hold, and what happens to the transfer if the refund
+    itself fails. Webhooks `transfer.processed`, `transfer.failed` and `settlement.processed` exist; NivasGo
+    doesn't need them.
+  - **Cashfree Easy Split:** a vendor's settlements are deferred by the dashboard setting **Defer by days**
+    (set it to 40; Cashfree's limit is 45 days from the payment, and the hold can't be extended past it).
+    After the split, `PUT /api/v2/easy-split/orders/{order}/settlement-eligibility/vendors/{vendor}`
+    `{"settlementEligibilityDateUpdate": "YYYY-MM-DD HH:mm:ss"}` sets the held split's date, or now for rent and
+    deposits and at release. Per Cashfree's FAQ, a refund deducts from both merchant and vendor balances,
+    **including the held share**; `refund_splits` names the vendor's part. If setting the date fails, the split
+    still stands: a held one stays deferred until release; a rent split settles after the default deferral and
+    the failure is logged. Still to check in the sandbox: `refund_splits` on a held share, and the date API
+    before and after the deferral.

@@ -8,8 +8,12 @@ NivasGo never holds tenant money. Since ADR 0034 §3 (PR 6) an order carries no 
 the owner's linked account (Razorpay acc_…, Cashfree vendor id) gets the amount minus the fee the gateway actually
 charged on it (payment_fee), minus the platform fee (off by default), through `transfer`. A processed refund or a
 lost chargeback is owed by the owner: the worker takes it back from that transfer (`reverse_transfer`, looked up by
-its reference with `find_reversal` after a lost outcome) or deducts it from the owner's next transfers. Refunds are
-paid from NivasGo's gateway balance (`transfer_paise` is always 0 now).
+its reference with `find_reversal` after a lost outcome) or deducts it from the owner's next transfers.
+
+A booking amount's transfer is held until move-in (ADR 0034 addendum D6): `transfer(hold_until=...)`, then
+`release_transfer`. Refunded before release, the refund call itself takes the held transfer back (`transfer_paise`:
+Razorpay reverse_all, Cashfree refund_splits), so the refund never comes out of NivasGo's balance. Otherwise
+`transfer_paise` is 0: the refund is paid from NivasGo's gateway balance and then owed by the owner.
 
 Amounts are integer paise everywhere in NivasGo. Cashfree's API takes rupees; conversion happens
 only here, with Decimal, never float. Webhooks are verified on the raw body before anything is
@@ -25,8 +29,10 @@ import json
 import logging
 import secrets
 from dataclasses import dataclass, field
+from datetime import datetime
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Literal, Protocol
+from zoneinfo import ZoneInfo
 
 import httpx2
 import psycopg
@@ -36,6 +42,7 @@ from app.integrations import health
 
 log = logging.getLogger(__name__)
 TIMEOUT = 10.0
+IST = ZoneInfo("Asia/Kolkata")
 
 UpdateStatus = Literal["paid", "failed", "pending", "refund_processed", "refund_failed", "dispute", "ignored"]
 DisputeStatus = Literal["open", "won", "lost", "closed"]
@@ -119,7 +126,8 @@ class PaymentProvider(Protocol):
     # on transfer_ref: find_transfer looks for one already made), and taking money back from the owner.
     def payment_fee(self, *, reference: str, provider_payment_id: str) -> int | None: ...
     def transfer(self, *, reference: str, provider_payment_id: str, account_id: str, amount_paise: int,
-                 transfer_ref: str) -> str: ...
+                 transfer_ref: str, hold_until: datetime | None = None) -> str: ...
+    def release_transfer(self, *, reference: str, provider_transfer_id: str, account_id: str) -> None: ...
     def find_transfer(self, *, reference: str, provider_payment_id: str, transfer_ref: str) -> str | None: ...
     def reverse_transfer(self, *, provider_transfer_id: str, amount_paise: int, reversal_ref: str) -> str: ...
     def find_reversal(self, *, provider_transfer_id: str, reversal_ref: str) -> str | None: ...
@@ -200,6 +208,9 @@ class NoPayments:
     def transfer(self, **kwargs):
         raise PaymentProviderError("not_configured")
 
+    def release_transfer(self, **kwargs):
+        raise PaymentProviderError("not_configured")
+
     def find_transfer(self, **kwargs):
         raise PaymentProviderError("not_configured")
 
@@ -258,13 +269,29 @@ class SimulatedPayments:
     def payment_fee(self, *, reference, provider_payment_id):
         return None  # the fee comes with the captured event (fee_paise), as on Razorpay
 
-    def transfer(self, *, reference, provider_payment_id, account_id, amount_paise, transfer_ref):
-        return f"sim_trf_{hashlib.sha256(transfer_ref.encode()).hexdigest()[:16]}"  # same ref, same transfer
+    @staticmethod
+    def _gateway(sql: str, params: tuple) -> None:
+        with psycopg.connect(settings.database_url, autocommit=True) as gateway:  # outside NivasGo's transactions
+            gateway.execute(sql, params)
+
+    def transfer(self, *, reference, provider_payment_id, account_id, amount_paise, transfer_ref, hold_until=None):
+        tid = f"sim_trf_{hashlib.sha256(transfer_ref.encode()).hexdigest()[:16]}"  # same ref, same transfer
+        self._gateway("""INSERT INTO simulated_gateway_transfers (provider_transfer_id, provider_payment_id,
+                             transfer_ref, amount_paise, on_hold_until)
+                         VALUES (%s, %s, %s, %s, %s) ON CONFLICT DO NOTHING""",
+                      (tid, provider_payment_id, transfer_ref, amount_paise, hold_until))
+        return tid
+
+    def release_transfer(self, *, reference, provider_transfer_id, account_id):
+        self._gateway("""UPDATE simulated_gateway_transfers SET released_at = coalesce(released_at, now())
+                         WHERE provider_transfer_id = %s""", (provider_transfer_id,))
 
     def find_transfer(self, *, reference, provider_payment_id, transfer_ref):
         return None
 
     def reverse_transfer(self, *, provider_transfer_id, amount_paise, reversal_ref):
+        self._gateway("""UPDATE simulated_gateway_transfers SET reversed_paise = reversed_paise + %s
+                         WHERE provider_transfer_id = %s""", (amount_paise, provider_transfer_id))
         return f"sim_rvrsl_{hashlib.sha256(reversal_ref.encode()).hexdigest()[:16]}"
 
     def find_reversal(self, *, provider_transfer_id, reversal_ref):
@@ -277,8 +304,12 @@ class SimulatedPayments:
                 """INSERT INTO simulated_gateway_refunds (provider_refund_id, provider_payment_id, refund_ref,
                        amount_paise) VALUES (%s, %s, %s, %s)
                    ON CONFLICT (refund_ref) DO UPDATE SET refund_ref = EXCLUDED.refund_ref
-                   RETURNING provider_refund_id""",
+                   RETURNING provider_refund_id, (xmax = 0) AS fresh""",
                 (f"sim_rfnd_{secrets.token_hex(8)}", provider_payment_id, refund_ref, amount_paise)).fetchone()
+            if transfer_paise > 0 and row[1]:  # like Razorpay reverse_all: the held transfer is taken back first
+                gateway.execute("""UPDATE simulated_gateway_transfers SET reversed_paise = reversed_paise + %s
+                                   WHERE provider_payment_id = %s AND released_at IS NULL""",
+                                (transfer_paise, provider_payment_id))
         return RefundResult(row[0], "processed")
 
     def fetch_refunds(self, *, reference, provider_payment_id):
@@ -318,8 +349,10 @@ RAZORPAY_METHODS: dict[str, Method] = {"upi": "upi", "card": "card", "emi": "car
 class RazorpayRoute:
     """Orders API; after capture, Route "transfers from payments" to the operator's linked account (VERIFY in test
     mode: POST /payments/{id}/transfers, GET /payments/{id}/transfers, POST /transfers/{id}/reversals; the payment
-    entity's `fee` includes `tax`). Webhook: X-Razorpay-Signature = hex HMAC-SHA256(raw body, webhook secret); the
-    event id header X-Razorpay-Event-Id makes deliveries idempotent."""
+    entity's `fee` includes `tax`). Held transfers: on_hold + on_hold_until at creation (a backstop: we release
+    ourselves), PATCH /transfers/{id} {"on_hold": false} to release; a full refund with reverse_all takes a held
+    transfer back before refunding (reverse_all is refused on partial refunds). Webhook: X-Razorpay-Signature = hex
+    HMAC-SHA256(raw body, webhook secret); the event id header X-Razorpay-Event-Id makes deliveries idempotent."""
     name = "razorpay"
     BASE = "https://api.razorpay.com/v1"
 
@@ -397,10 +430,11 @@ class RazorpayRoute:
 
     def refund(self, *, reference, provider_order_id, provider_payment_id, amount_paise, transfer_paise,
                account_id, refund_ref, reason):
-        # The owner's transfer was reversed first (reverse_transfer), so NivasGo never funds a refund.
         r = self._call("POST", f"/payments/{provider_payment_id}/refund", {
             "amount": amount_paise, "speed": "normal", "receipt": refund_ref,
             "notes": {"reference": reference, "reason": reason[:200]},
+            # A held transfer (a booking amount before move-in) comes back in the same call, before the refund.
+            **({"reverse_all": 1} if transfer_paise > 0 else {}),
         })
         return RefundResult(r["id"], "processed" if r.get("status") == "processed" else "processing")
 
@@ -415,11 +449,15 @@ class RazorpayRoute:
         p = self._call("GET", f"/payments/{provider_payment_id}")
         return int(p["fee"]) if p.get("status") == "captured" and p.get("fee") is not None else None
 
-    def transfer(self, *, reference, provider_payment_id, account_id, amount_paise, transfer_ref):
+    def transfer(self, *, reference, provider_payment_id, account_id, amount_paise, transfer_ref, hold_until=None):
         r = self._call("POST", f"/payments/{provider_payment_id}/transfers", {"transfers": [{
-            "account": account_id, "amount": amount_paise, "currency": "INR", "on_hold": False,
+            "account": account_id, "amount": amount_paise, "currency": "INR", "on_hold": hold_until is not None,
+            **({"on_hold_until": int(hold_until.timestamp())} if hold_until is not None else {}),
             "notes": {"reference": reference, "transfer_ref": transfer_ref}}]})
         return str((r.get("items") or [r])[0]["id"])
+
+    def release_transfer(self, *, reference, provider_transfer_id, account_id):
+        self._call("PATCH", f"/transfers/{provider_transfer_id}", {"on_hold": False})  # repeating it is harmless
 
     def find_transfer(self, *, reference, provider_payment_id, transfer_ref):
         for t in self._call("GET", f"/payments/{provider_payment_id}/transfers").get("items", []):
@@ -545,7 +583,7 @@ class CashfreeSplit:
                account_id, refund_ref, reason):
         r = self._call("POST", f"/orders/{reference}/refunds", {
             "refund_amount": paise_to_rupees(amount_paise), "refund_id": refund_ref, "refund_note": reason[:100],
-            # refund_splits is unused since PR 6: what the owner owes is settled by the worker (app/payments.py).
+            # A held split (a booking amount before move-in) is taken back from the vendor's held share.
             **({"refund_splits": [{"vendor_id": account_id, "amount": paise_to_rupees(transfer_paise)}]}
                if transfer_paise > 0 else {}),
         })
@@ -567,10 +605,31 @@ class CashfreeSplit:
                 return rupees_to_paise(st["service_charge"]) + rupees_to_paise(st.get("service_tax") or 0)
         return None  # not settled yet: the transfer waits
 
-    def transfer(self, *, reference, provider_payment_id, account_id, amount_paise, transfer_ref):
+    def transfer(self, *, reference, provider_payment_id, account_id, amount_paise, transfer_ref, hold_until=None):
         self._call("POST", f"/easy-split/orders/{reference}/split", {
             "split": [{"vendor_id": account_id, "amount": paise_to_rupees(amount_paise)}]})
+        # Vendor settlements are deferred by the dashboard's "Defer by days" (go-live config: 40, Cashfree's cap is 45):
+        # a held split gets its own date, any other split is made eligible now. The split is made either way, so a
+        # failure here never fails the transfer (a retry would split twice): a held split stays deferred until
+        # release_transfer; another one settles after the default deferral, and is logged.
+        try:
+            self._eligible(reference, account_id, hold_until or datetime.now(IST))
+        except Exception as e:  # noqa: BLE001 - logged by code only
+            health.record("payments", self.name, False, health.code_for(e))
+            log.warning("cashfree split %s: settlement date not set (%s)", transfer_ref, health.code_for(e))
         return transfer_ref  # one split per order: the order is the key
+
+    def release_transfer(self, *, reference, provider_transfer_id, account_id):
+        self._eligible(reference, account_id, datetime.now(IST))
+
+    def _eligible(self, reference: str, vendor_id: str, when: datetime) -> None:
+        """Easy Split v2: PUT /api/v2/easy-split/orders/{order}/settlement-eligibility/vendors/{vendor} (VERIFY)."""
+        host = "https://api.cashfree.com" if self.mode == "production" else "https://test.cashfree.com"
+        r = httpx2.request("PUT", f"{host}/api/v2/easy-split/orders/{reference}/settlement-eligibility/vendors/"
+                           f"{vendor_id}", timeout=TIMEOUT,
+                           json={"settlementEligibilityDateUpdate": when.astimezone(IST).strftime("%Y-%m-%d %H:%M:%S")},
+                           headers={"X-Client-Id": self.app_id, "X-Client-Secret": self.secret_key})
+        r.raise_for_status()
 
     def find_transfer(self, *, reference, provider_payment_id, transfer_ref):
         return None

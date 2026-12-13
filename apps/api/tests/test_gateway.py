@@ -80,11 +80,11 @@ def test_the_owner_gets_the_payment_minus_the_gateway_fee_and_the_fee_is_in_the_
     assert FEE == 5310
     order = paid_link(client, world, moved_in(client, world, pg))
     assert transfer(order)["status"] == "due"  # the webhook never calls the gateway for it; the worker does
-    assert settle() == {"transfers_sent": 1, "taken_back": 0}
+    assert settle() == {"transfers_sent": 1, "released": 0, "taken_back": 0}
     t = transfer(order)
     assert (t["status"], t["fee_paise"], t["amount_paise"], t["deducted_paise"]) == ("sent", FEE, 200_000 - FEE, 0)
     assert t["provider_transfer_id"].startswith("sim_trf_") and t["attempts"] == 1
-    assert settle() == {"transfers_sent": 0, "taken_back": 0}
+    assert settle() == {"transfers_sent": 0, "released": 0, "taken_back": 0}
     # The fee is an expense in the owner's book, dated when the transfer went; the rent is income in full.
     rows = client.get("/v1/book/rows", headers=world["owner"]["h"])
     assert rows.status_code == 200, rows.text
@@ -166,12 +166,12 @@ def test_a_refund_after_the_transfer_is_taken_back_and_the_fee_comes_from_the_ne
     assert admin_refund(client, world, first)["status"] == "processed"
     assert owed(first) == [{"amount_paise": 200_000, "refund": True, "dispute": False, "taken_back": 0,
                             "deducted": 0}]
-    assert settle() == {"transfers_sent": 0, "taken_back": 1}
+    assert settle() == {"transfers_sent": 0, "released": 0, "taken_back": 1}
     # Taken back: all that was transferred. The gateway kept its fee: the rest is deducted from the next transfer.
     assert owed(first)[0]["taken_back"] == 200_000 - FEE
     assert one("SELECT provider_reversal_id FROM gateway_owed_settlements")["provider_reversal_id"].startswith(
         "sim_rvrsl_")
-    assert settle() == {"transfers_sent": 0, "taken_back": 0}  # never twice
+    assert settle() == {"transfers_sent": 0, "released": 0, "taken_back": 0}  # never twice
 
     second = paid_link(client, world, stay)
     settle()
@@ -191,7 +191,7 @@ def test_a_refund_after_the_transfer_is_taken_back_and_the_fee_comes_from_the_ne
 def test_a_refund_before_the_transfer_is_deducted_from_it_once(client, db, world, pg):  # noqa: F811
     order = paid_link(client, world, moved_in(client, world, pg))  # the transfer is still due
     admin_refund(client, world, order)
-    assert settle() == {"transfers_sent": 1, "taken_back": 0}
+    assert settle() == {"transfers_sent": 1, "released": 0, "taken_back": 0}
     t = transfer(order)
     assert (t["amount_paise"], t["deducted_paise"], t["provider_transfer_id"]) == (0, 200_000 - FEE,
                                                                                   f"none_tr_{t['id'].hex[:24]}")
@@ -228,7 +228,7 @@ def test_one_settle_run_at_a_time(client, db, world, pg):  # noqa: F811
     paid_link(client, world, moved_in(client, world, pg))
     with psycopg.connect(TEST_DSN, row_factory=dict_row) as other:
         other.execute("SELECT pg_advisory_lock(hashtextextended('gateway_settle', 0))")
-        assert settle() == {"transfers_sent": 0, "taken_back": 0}
+        assert settle() == {"transfers_sent": 0, "released": 0, "taken_back": 0}
         other.execute("SELECT pg_advisory_unlock(hashtextextended('gateway_settle', 0))")
     assert settle()["transfers_sent"] == 1
 
