@@ -1,5 +1,6 @@
 """Rent falls due on each resident's rent day (docs/adr/0035, migration 078)."""
 from datetime import date
+from uuid import UUID
 
 import psycopg
 import pytest
@@ -151,35 +152,46 @@ def move_out(client, world, stay, on):
 
 
 def test_on_notice_is_charged_across_a_rent_day_and_the_last_period_is_prorated(client, db, world, girls_pg):
-    stay = move_in(client, world, girls_pg)  # rent day 16
-    assert run(date(2026, 11, 16)) == 1
-    notice = client.post(f"/v1/stays/{stay['id']}/notice", headers=world["owner"]["h"],
-                         json={"expected_move_out_date": "2027-01-10"})
-    assert notice.status_code == 200, notice.text
-    assert run(date(2026, 12, 16)) == 1  # on notice, still living there: charged on the rent day
-    assert charges(db, stay["id"]) == [("2026-11-01", 900000), ("2026-12-01", 900000)]
-    move_out(client, world, stay, "2027-01-10")
-    # 16 Dec – 15 Jan is 31 days; stayed 16 Dec – 10 Jan, 26 days: ₹7,548 owed, ₹1,452 back. November untouched.
-    assert credits(db, stay["id"]) == [("2026-12-01", 145200, "Moved out 10 Jan 2027: rent for 26 of 31 days")]
-    assert run(date(2027, 1, 16)) == 0  # moved out: no more rent
+    stay = move_in(client, world, girls_pg, on="2026-10-16")  # rent day 16
+    db.execute("UPDATE stays SET notice_given_on = '2026-11-01', expected_move_out_date = '2026-12-10' WHERE id = %s",
+               (stay["id"],))
+    assert run(date(2026, 10, 16)) + run(date(2026, 11, 16)) == 2  # on notice, still living there: charged
+    assert charges(db, stay["id"]) == [("2026-10-01", 900000), ("2026-11-01", 900000)]
+    preview = client.get(f"/v1/stays/{stay['id']}/move-out-preview", headers=world["owner"]["h"],
+                         params={"move_out_date": "2026-12-10"}).json()
+    assert preview == {"move_out_date": "2026-12-10", "final_rent_paise": 0, "rent_credit_paise": 150000,
+                       "pending_rent_paise": 1800000 - 150000}
+    move_out(client, world, stay, "2026-12-10")
+    # 16 Nov – 15 Dec is 30 days; stayed 16 Nov – 10 Dec, 25 days: ₹7,500 owed, ₹1,500 back. October untouched.
+    assert credits(db, stay["id"]) == [("2026-11-01", 150000, "Moved out 10 Dec 2026: rent for 25 of 30 days")]
+    assert run(date(2026, 12, 16)) == 0  # moved out: no more rent
     assert db.execute("SELECT rent_outstanding_paise FROM stay_balances WHERE stay_id = %s",
-                      (stay["id"],)).fetchone()[0] == 900000 + 754800
+                      (stay["id"],)).fetchone()[0] == preview["pending_rent_paise"]
 
 
 def test_moved_out_before_the_rent_day_is_not_charged_for_the_next_period(client, db, world, girls_pg):
-    stay = move_in(client, world, girls_pg)  # rent day 16
-    assert run(date(2026, 11, 16)) == 1
-    move_out(client, world, stay, "2026-12-15")  # the day before the next rent day: the whole period was stayed
-    assert run(date(2026, 12, 16)) == 0
-    assert charges(db, stay["id"]) == [("2026-11-01", 900000)] and credits(db, stay["id"]) == []
+    stay = move_in(client, world, girls_pg, on="2026-10-16")  # rent day 16
+    assert run(date(2026, 10, 16)) == 1
+    move_out(client, world, stay, "2026-11-15")  # the day before the next rent day: the whole period was stayed
+    assert run(date(2026, 11, 16)) == 0
+    assert charges(db, stay["id"]) == [("2026-10-01", 900000)] and credits(db, stay["id"]) == []
 
 
 def test_moving_out_on_the_rent_day_pays_that_one_day(client, db, world, girls_pg):
-    stay = move_in(client, world, girls_pg)
-    assert run(date(2026, 11, 16)) + run(date(2026, 12, 16)) == 2  # the job ran before the owner recorded it
-    move_out(client, world, stay, "2026-12-16")
-    # The job raised 16 Dec – 15 Jan that morning; one day of it is owed (₹290), the rest comes back.
-    assert credits(db, stay["id"]) == [("2026-12-01", 871000, "Moved out 16 Dec 2026: rent for 1 of 31 days")]
+    stay = move_in(client, world, girls_pg, on="2026-10-16")
+    assert run(date(2026, 10, 16)) + run(date(2026, 11, 16)) == 2  # the job ran before the owner recorded it
+    move_out(client, world, stay, "2026-11-16")
+    # 16 Nov – 15 Dec charged that morning; one day of it is owed (₹300), the rest comes back.
+    assert credits(db, stay["id"]) == [("2026-11-01", 870000, "Moved out 16 Nov 2026: rent for 1 of 30 days")]
+
+
+def test_a_last_period_never_charged_is_charged_for_the_days_stayed_without_a_message(client, db, world, girls_pg):
+    stay = move_in(client, world, girls_pg, on="2026-10-16")
+    assert run(date(2026, 10, 16)) == 1  # the job never ran on 16 Nov
+    sent = len(outbox(db, "rent.due"))
+    move_out(client, world, stay, "2026-11-20")  # 16–20 Nov: 5 of 30 days, ₹1,500
+    assert charges(db, stay["id"]) == [("2026-10-01", 900000), ("2026-11-01", 150000)]
+    assert credits(db, stay["id"]) == [] and len(outbox(db, "rent.due")) == sent
 
 
 def test_the_last_period_of_a_prorated_first_period_is_prorated_on_the_days_charged(client, db, world, girls_pg):
@@ -188,6 +200,32 @@ def test_the_last_period_of_a_prorated_first_period_is_prorated_on_the_days_char
     assert run(date(2026, 11, 16)) == 1
     move_out(client, world, stay, "2026-11-26")  # stayed 11 of the 19 days charged: ₹3,300 owed
     assert credits(db, stay["id"]) == [("2026-11-01", 240000, "Moved out 26 Nov 2026: rent for 11 of 19 days")]
+
+
+def test_a_move_out_is_recorded_once_and_dated_between_move_in_and_today(client, db, world, girls_pg):
+    stay = move_in(client, world, girls_pg, on="2026-10-16")
+    h = world["owner"]["h"]
+    for bad in ("2026-10-15", "2099-01-01"):
+        assert client.post(f"/v1/stays/{stay['id']}/move-out", headers=h,
+                           json={"move_out_date": bad}).json()["code"] == "validation_failed"
+        assert client.get(f"/v1/stays/{stay['id']}/move-out-preview", headers=h,
+                          params={"move_out_date": bad}).json()["code"] == "validation_failed"
+    move_out(client, world, stay, "2026-11-20")
+    again = client.post(f"/v1/stays/{stay['id']}/move-out", headers=h, json={"move_out_date": "2026-11-20"})
+    assert again.status_code == 409 and again.json()["code"] == "stay_closed"
+    assert charges(db, stay["id"]) == [("2026-11-01", 150000)] and credits(db, stay["id"]) == []  # once
+    other = client.get(f"/v1/stays/{stay['id']}/move-out-preview", headers=world["other_owner"]["h"])
+    assert other.status_code == 404
+
+
+def test_the_job_never_charges_a_stay_closed_after_it_read_the_list(client, db, world, girls_pg):
+    stay = move_in(client, world, girls_pg, on="2026-10-16")
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        listed = c.execute(rent._OPEN_STAYS, {"on": date(2026, 11, 16), "op": None}).fetchall()
+        mine = next(s for s in listed if s["id"] == UUID(stay["id"]))
+        move_out(client, world, stay, "2026-11-10")  # committed between the job's read and its insert
+        assert rent._raise(c, mine, date(2026, 11, 16), date(2026, 12, 16), None) is False
+    assert charges(db, stay["id"]) == [("2026-10-01", 754800)]  # only the move-out's own: 26 of 31 days
 
 
 def test_the_first_run_never_back_charges_a_period_already_started(client, db, world, girls_pg):

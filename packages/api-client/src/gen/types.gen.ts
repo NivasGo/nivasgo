@@ -5423,6 +5423,34 @@ export type MoveOutIn = {
 };
 
 /**
+ * MoveOutPreview
+ */
+export type MoveOutPreview = {
+    /**
+     * Move Out Date
+     */
+    move_out_date: string;
+    /**
+     * Final Rent Paise
+     *
+     * Charge for the last period when it was never raised (days stayed)
+     */
+    final_rent_paise: number;
+    /**
+     * Rent Credit Paise
+     *
+     * Rent given back for the days after the move-out day
+     */
+    rent_credit_paise: number;
+    /**
+     * Pending Rent Paise
+     *
+     * Pending rent once the move-out is recorded on this date
+     */
+    pending_rent_paise: number;
+};
+
+/**
  * MoveOutSettlement
  *
  * The final settlement of a stay that has moved out, computed from the ledger (reversed entries left out).
@@ -16096,6 +16124,73 @@ export type MoveInResponses = {
 };
 
 export type MoveInResponse = MoveInResponses[keyof MoveInResponses];
+
+export type PreviewMoveOutData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Stay Id
+         */
+        stay_id: string;
+    };
+    query?: {
+        /**
+         * Move Out Date
+         */
+        move_out_date?: string | null;
+    };
+    url: '/v1/stays/{stay_id}/move-out-preview';
+};
+
+export type PreviewMoveOutErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type PreviewMoveOutError = PreviewMoveOutErrors[keyof PreviewMoveOutErrors];
+
+export type PreviewMoveOutResponses = {
+    /**
+     * Successful Response
+     */
+    200: MoveOutPreview;
+};
+
+export type PreviewMoveOutResponse = PreviewMoveOutResponses[keyof PreviewMoveOutResponses];
 
 export type MoveOutData = {
     body: MoveOutIn;

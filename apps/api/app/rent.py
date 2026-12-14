@@ -11,7 +11,8 @@ starts in, so the ledger's unique (stay_id, period) makes every charge happen at
   and tells the resident (SMS / WhatsApp, their language). Only the current period: a missed day is caught up the
   next day, but a stay is never back-charged for months before this feature.
 - On notice the resident is still charged on each rent day: only the actual move-out closes the stay.
-- `settle_move_out` (at the actual move-out): the last period is prorated like the first. Of every charge whose
+- `settle_move_out` (at the actual move-out; `move_out_rent` previews it): the last period is prorated like the
+  first; a final period nobody charged yet is charged for the days stayed. Of every charge whose
   period runs past the move-out day (which counts, like the move-in day), the days not stayed come back as an
   `adjustment` row with its reason.
 - `raise_for_month` (the owner's "Raise this month's rent" button): raises, ahead of the rent day, the charge of the
@@ -70,13 +71,27 @@ def charge_for(rent_paise: int, move_in: date, start: date, end: date) -> int:
     return round(rent_paise * (end - move_in).days / (end - start).days / 100) * 100
 
 
-def settle_move_out(conn: psycopg.Connection, stay_id: UUID, out_date: date, actor_id: UUID) -> int:
-    """At the actual move-out: of each rent charge whose period runs past `out_date`, the share for the days from
-    the day after the move-out to the period's end comes back as an `adjustment`. The resident pays the days from the
-    period's start (or move-in) to the move-out day, both counted (as the move-in day is), to the rupee.
-    Returns the paise credited."""
-    s = conn.execute("SELECT rent_day, move_in_date FROM stays WHERE id = %s", (stay_id,)).fetchone()
-    credited = 0
+def move_out_rent(conn: psycopg.Connection, stay_id: UUID, out_date: date) -> dict:
+    """What moving out on `out_date` does to rent, without writing anything (the move-out preview and the move-out
+    itself use the same answer). The move-out day counts as stayed, like the move-in day.
+
+    - `final_charge`: (period, paise) for the period the move-out day falls in when it was never charged (the job had
+      not run yet, or it began before automatic rent): the days from its start (or move-in) to the move-out day.
+    - `credits`: [(period, paise, reason)] for each charge whose period runs past the move-out day: the share of the
+      days not stayed, to the rupee.
+    - `pending_rent_paise`: the pending rent once both are written."""
+    s = conn.execute(
+        """SELECT s.rent_paise, s.rent_day, s.move_in_date, b.rent_outstanding_paise
+           FROM stays s JOIN stay_balances b ON b.stay_id = s.id WHERE s.id = %s""", (stay_id,)).fetchone()
+    days_stayed = lambda begin, end: min((end - begin).days, max(0, (out_date - begin).days + 1))  # noqa: E731
+    start, end = period_containing(out_date, s["rent_day"])
+    final_charge = None
+    if not conn.execute("SELECT 1 FROM ledger_entries WHERE stay_id = %s AND entry_type = 'rent_due' AND period = %s",
+                        (stay_id, start.replace(day=1))).fetchone():
+        begin = max(start, s["move_in_date"])
+        stayed = days_stayed(begin, end)
+        final_charge = (start.replace(day=1), round(s["rent_paise"] * stayed / (end - start).days / 100) * 100)
+    credits = []
     for e in conn.execute(
             """SELECT period, amount_paise FROM ledger_effective
                WHERE stay_id = %s AND entry_type = 'rent_due' ORDER BY period""", (stay_id,)).fetchall():
@@ -84,18 +99,30 @@ def settle_move_out(conn: psycopg.Connection, stay_id: UUID, out_date: date, act
         if end <= out_date:
             continue
         begin = max(start, s["move_in_date"])
-        charged_days = (end - begin).days
-        stayed = min(charged_days, max(0, (out_date - begin).days + 1))  # the move-out day counts, like move-in
+        charged_days, stayed = (end - begin).days, days_stayed(begin, end)
         credit = e["amount_paise"] - round(e["amount_paise"] * stayed / charged_days / 100) * 100
-        if credit <= 0:
-            continue
+        if credit > 0:
+            credits.append((e["period"], credit,
+                            f"Moved out {out_date:%d %b %Y}: rent for {stayed} of {charged_days} days"))
+    pending = s["rent_outstanding_paise"] + (final_charge[1] if final_charge else 0) - sum(c[1] for c in credits)
+    return {"final_charge": final_charge, "credits": credits, "pending_rent_paise": pending}
+
+
+def settle_move_out(conn: psycopg.Connection, stay_id: UUID, out_date: date, actor_id: UUID) -> dict:
+    """At the actual move-out (the stay row locked by the caller): the last period prorated like the first. Writes
+    `move_out_rent`'s answer: the final period's charge if it was never raised (no message: the resident is moving
+    out), then each credit as an `adjustment` with its reason. Append-only."""
+    out = move_out_rent(conn, stay_id, out_date)
+    if out["final_charge"]:
+        period, amount = out["final_charge"]
+        conn.execute(
+            """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, period, created_by)
+               VALUES (%s, 'rent_due', %s, %s, %s)""", (stay_id, amount, period, actor_id))
+    for period, credit, reason in out["credits"]:
         conn.execute(
             """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, period, reason, created_by)
-               VALUES (%s, 'adjustment', %s, %s, %s, %s)""",
-            (stay_id, credit, e["period"],
-             f"Moved out {out_date:%d %b %Y}: rent for {stayed} of {charged_days} days", actor_id))
-        credited += credit
-    return credited
+               VALUES (%s, 'adjustment', %s, %s, %s, %s)""", (stay_id, credit, period, reason, actor_id))
+    return out
 
 
 _OPEN_STAYS = """
@@ -113,6 +140,9 @@ def _raise(conn: psycopg.Connection, s: dict, start: date, end: date, actor_id: 
         return False  # the period ends before the resident moved in
     if actor_id is None and max(start, s["move_in_date"]) < s["rent_auto_from"]:
         return False
+    if not conn.execute("SELECT 1 FROM stays WHERE id = %s AND move_out_date IS NULL FOR UPDATE",
+                        (s["id"],)).fetchone():
+        return False  # moved out since the list was read (the move-out holds the same lock)
     amount = charge_for(s["rent_paise"], s["move_in_date"], start, end)
     row = conn.execute(
         """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, period, created_by)

@@ -4078,6 +4078,151 @@
         }
       }
     },
+    "/v1/stays/{stay_id}/move-out-preview": {
+      "get": {
+        "tags": [
+          "stays"
+        ],
+        "summary": "Preview Move Out",
+        "description": "What moving out on this date does to rent (the last period prorated like the first), before the owner\nsettles the deposit. Writes nothing.",
+        "operationId": "preview_move_out",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "stay_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Stay Id"
+            }
+          },
+          {
+            "name": "move_out_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Move Out Date"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MoveOutPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/stays/{stay_id}/move-out": {
       "post": {
         "tags": [
@@ -53343,6 +53488,38 @@
         },
         "type": "object",
         "title": "MoveOutIn"
+      },
+      "MoveOutPreview": {
+        "properties": {
+          "move_out_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Move Out Date"
+          },
+          "final_rent_paise": {
+            "type": "integer",
+            "title": "Final Rent Paise",
+            "description": "Charge for the last period when it was never raised (days stayed)"
+          },
+          "rent_credit_paise": {
+            "type": "integer",
+            "title": "Rent Credit Paise",
+            "description": "Rent given back for the days after the move-out day"
+          },
+          "pending_rent_paise": {
+            "type": "integer",
+            "title": "Pending Rent Paise",
+            "description": "Pending rent once the move-out is recorded on this date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "move_out_date",
+          "final_rent_paise",
+          "rent_credit_paise",
+          "pending_rent_paise"
+        ],
+        "title": "MoveOutPreview"
       },
       "MoveOutSettlement": {
         "properties": {

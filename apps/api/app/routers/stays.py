@@ -255,15 +255,44 @@ def move_in(body: MoveInIn, user: CurrentUser = Depends(require("residents.manag
     return stay
 
 
+class MoveOutPreview(BaseModel):
+    move_out_date: date
+    final_rent_paise: int = Field(description="Charge for the last period when it was never raised (days stayed)")
+    rent_credit_paise: int = Field(description="Rent given back for the days after the move-out day")
+    pending_rent_paise: int = Field(description="Pending rent once the move-out is recorded on this date")
+
+
+@router.get("/stays/{stay_id}/move-out-preview", response_model=MoveOutPreview)
+def preview_move_out(stay_id: UUID, move_out_date: date | None = None,
+                     user: CurrentUser = Depends(require("residents.manage")),
+                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """What moving out on this date does to rent (the last period prorated like the first), before the owner
+    settles the deposit. Writes nothing."""
+    stay = load_stay(conn, user, stay_id)
+    if stay["move_out_date"] is not None:
+        raise ApiError(409, "stay_closed")
+    on = move_out_date or today_ist()
+    if not stay["move_in_date"] <= on <= today_ist():
+        raise ApiError(422, "validation_failed", "Move-out date must be between the move-in date and today")
+    out = rent.move_out_rent(conn, stay_id, on)
+    return {"move_out_date": on, "final_rent_paise": out["final_charge"][1] if out["final_charge"] else 0,
+            "rent_credit_paise": sum(c[1] for c in out["credits"]), "pending_rent_paise": out["pending_rent_paise"]}
+
+
 @router.post("/stays/{stay_id}/move-out", response_model=Statement)
 def move_out(stay_id: UUID, body: MoveOutIn, user: CurrentUser = Depends(require("residents.manage")),
               conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Closes the stay and settles the deposit in the same transaction.
     Rule: deductions + refund must equal the deposit held — nothing is silently kept."""
     stay = load_stay(conn, user, stay_id)
-    if stay["move_out_date"] is not None:
+    # Locked for the whole move-out: a second submit waits here, then finds the stay closed (409), and the rent job
+    # never charges a stay in the middle of moving out (rent._raise takes the same lock).
+    if conn.execute("SELECT move_out_date FROM stays WHERE id = %s FOR UPDATE", (stay_id,)).fetchone()[
+            "move_out_date"] is not None:
         raise ApiError(409, "stay_closed")
     out_date = body.move_out_date or today_ist()
+    if not stay["move_in_date"] <= out_date <= today_ist():
+        raise ApiError(422, "validation_failed", "Move-out date must be between the move-in date and today")
 
     held = conn.execute("SELECT deposit_held_paise FROM stay_balances WHERE stay_id = %s",
                         (stay_id,)).fetchone()["deposit_held_paise"]
@@ -296,10 +325,11 @@ def move_out(stay_id: UUID, body: MoveOutIn, user: CurrentUser = Depends(require
         )
     conn.execute("UPDATE stays SET move_out_date = %s, closed_at = now() WHERE id = %s",
                  (out_date, stay_id))
-    rent_credited = rent.settle_move_out(conn, stay_id, out_date, user.id)
+    settled = rent.settle_move_out(conn, stay_id, out_date, user.id)
     audit(conn, user.id, "stay.move_out", "stay", str(stay_id),
           {"deductions": [d.model_dump() for d in body.deductions], "refund_paise": body.refund_paise,
-           "rent_credited_paise": rent_credited})
+           "final_rent_paise": settled["final_charge"][1] if settled["final_charge"] else 0,
+           "rent_credited_paise": sum(c[1] for c in settled["credits"])})
     return statement(stay_id, user, conn)
 
 
