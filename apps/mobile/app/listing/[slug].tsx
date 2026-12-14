@@ -99,6 +99,8 @@ export default function ListingScreen() {
   const selected = picked ?? firstOpenRoom(l.rooms);
   const room = l.rooms[selected];
   const canBook = !!room && l.fresh && (room.available_beds ?? 0) > 0;
+  /** Availability is derived: every room type confirmed full says so, whichever one is picked. */
+  const noBeds = l.fresh && l.rooms.every((r) => !r.available_beds);
   const updatedDays = daysSince(l.availability_updated_at ?? l.last_verified_at, new Date());
   const bedsUpdated =
     updatedDays == null
@@ -292,6 +294,11 @@ export default function ListingScreen() {
             <Txt size="small" tone="muted" numberOfLines={1}>
               {roomTypeText(locale, room)}
             </Txt>
+            {noBeds && (
+              <Txt size="small" weight="semibold" testID="listing-no-beds">
+                {tr("listing.noBedsNow")}
+              </Txt>
+            )}
           </View>
           {canBook ? (
             <Button

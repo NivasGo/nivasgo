@@ -12,6 +12,7 @@ import psycopg
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from app import clock
 from app import payments as pay
 from app import requests as rq
 from app.auth import CurrentUser, audit, require, require_authenticated
@@ -409,6 +410,9 @@ class OwnerRequest(BaseModel):
     cancel_reason_code: CancelReasonCode | None = Field(
         default=None, description="The ready reason the tenant picked; show i18n cancel.<code> in your language")
     created_at: datetime
+    visit_check: bool = Field(
+        description="A confirmed visit whose time has passed: ask the owner 'Did the visit happen?' "
+                    "(Yes: complete, No: no-show)")
 
 
 class OwnerRequestPage(Page[OwnerRequest]):
@@ -446,7 +450,9 @@ def _owner_item(conn, r: dict) -> dict:
     return r | {"tenant_first_name": rq.first_name(r["tenant_name"]),
                 "tenant_full_name": r["tenant_name"] if r["kind"] == "booking" and r["reveal"] else None,
                 "tenant_phone": r["tenant_phone_raw"] if r["reveal"] else None,
-                "bed": _bed_ref(conn, r["bed_id"])}
+                "bed": _bed_ref(conn, r["bed_id"]),
+                "visit_check": r["kind"] == "visit" and r["status"] == "confirmed"
+                and r["slot_at"] <= clock.now(conn)}
 
 
 @router.get("/owner/requests", response_model=OwnerRequestPage)
@@ -600,6 +606,14 @@ def owner_complete_visit(visit_id: UUID, user: CurrentUser = Depends(require("bo
                          conn: psycopg.Connection = Depends(get_conn, scope="function")):
     rq.complete_visit(conn, user.id, rq.visit_for_operator(conn, user.operator_ids, visit_id, lock=True))
     return _owner_action(conn, user, "complete", "visit", visit_id)
+
+
+@router.post("/owner/visits/{visit_id}/no-show", response_model=OwnerRequest)
+def owner_visit_no_show(visit_id: UUID, user: CurrentUser = Depends(require("bookings.manage")),
+                        conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """"Did the visit happen?" answered No: the visit expires (a no show)."""
+    rq.no_show_visit(conn, user.id, rq.visit_for_operator(conn, user.operator_ids, visit_id, lock=True))
+    return _owner_action(conn, user, "no_show", "visit", visit_id)
 
 
 @router.post("/owner/bookings/{booking_id}/accept", response_model=OwnerRequest)

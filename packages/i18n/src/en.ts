@@ -34,6 +34,13 @@ export const en = {
   "visit.completed": "Completed",
   "visit.declined": "Declined",
   "visit.expired": "Expired",
+  "visit.didHappen": "Did the visit happen?",
+  "visit.happened.yes": "Yes",
+  "visit.happened.no": "No",
+  "visit.reason.completed": "The owner confirmed the visit happened.",
+  "visit.reason.noShow":
+    "The visit did not happen, or the owner did not confirm it within 24 hours.",
+  "nyn.visitCheck": "{name} · Did the visit happen?",
   "status.cancelled": "Cancelled",
 
   // Booking status
@@ -888,7 +895,7 @@ export const en = {
   "listing.managedBy": "Managed by {name}",
   "listing.bookCard": "Rent and availability",
   "listing.perBedMonth": "/bed/month",
-  "listing.noBedsNow": "No bed available right now",
+  "listing.noBedsNow": "No beds Available now",
   "listing.nextAvailable": "Next bed available from {date}",
   "listing.shortlistHint": "Shortlist places to compare them later.",
   "listing.about": "About this place",

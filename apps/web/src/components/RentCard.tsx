@@ -75,10 +75,13 @@ export function RentCard({
         </div>
       )}
       {fresh && !anyAvailable && (
-        <span className="text-small text-ink-muted">
-          {next
-            ? t(locale, "listing.nextAvailable", { date: formatDayMonth(locale, next) })
-            : t(locale, "listing.noBedsNow")}
+        <span className="flex flex-col text-small">
+          <b className="text-ink">{t(locale, "listing.noBedsNow")}</b>
+          {next && (
+            <span className="text-ink-muted">
+              {t(locale, "listing.nextAvailable", { date: formatDayMonth(locale, next) })}
+            </span>
+          )}
         </span>
       )}
       <Link

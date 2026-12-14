@@ -18,6 +18,7 @@ import { Countdown } from "@/components/RequestActions";
 import { OpButton } from "@/components/owner/OpButton";
 import { RemindButton } from "@/components/owner/RemindButton";
 import { RequestReply } from "@/components/owner/RequestReply";
+import { VisitCheck } from "@/components/owner/VisitCheck";
 import { RefundForm } from "@/components/owner/upi/RefundForm";
 import { UpiPaymentActions } from "@/components/owner/upi/UpiPaymentActions";
 import { upiSaysPaid } from "@/components/owner/upi/format";
@@ -26,6 +27,7 @@ import { keepRefs } from "@/components/RefText";
 
 const PAGE: Record<NeedsItem["kind"], string> = {
   request: "/owner/requests",
+  visit_check: "/owner/requests",
   upi_payment: "/owner/payments/upi",
   upi_refund: "/owner/payments/upi#late",
   unpaid_rent: "/owner/payments",
@@ -113,6 +115,7 @@ export function NeedsYouNow({
 
 const MORE_LABEL: Record<NeedsItem["kind"], MessageKey> = {
   request: "owner.requestsTitle",
+  visit_check: "owner.requestsTitle",
   upi_payment: "uo.title",
   upi_refund: "uo.late.title",
   unpaid_rent: "oc.kpi.pending",
@@ -256,6 +259,24 @@ function Item({
         </Row>
       );
     }
+    case "visit_check":
+      return (
+        <Row
+          where={where}
+          title={tr("nyn.visitCheck", { name: item.first_name ?? "" })}
+          urgent
+          detail={[
+            item.slot_at
+              ? `${formatDate(locale, new Date(item.slot_at))}, ${formatTime(new Date(item.slot_at))}`
+              : "",
+            item.ref,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        >
+          <VisitCheck id={item.id} locale={locale} />
+        </Row>
+      );
     case "upi_payment": {
       // The UPI ID is never shown here; the UPI reference helps the owner find the payment in their UPI app.
       const amount = formatPaise(item.amount_paise ?? 0);

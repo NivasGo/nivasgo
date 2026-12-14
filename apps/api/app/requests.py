@@ -366,6 +366,13 @@ def complete_visit(conn, actor_id: UUID | None, visit: dict) -> dict:
     return conn.execute("UPDATE visits SET status = 'completed' WHERE id = %s RETURNING *", (visit["id"],)).fetchone()
 
 
+def no_show_visit(conn, actor_id: UUID | None, visit: dict) -> dict:
+    """The owner says the confirmed visit did not happen: it expires (a no show)."""
+    _require_status(visit, "confirmed")
+    set_actor(conn, actor_id)
+    return conn.execute("UPDATE visits SET status = 'expired' WHERE id = %s RETURNING *", (visit["id"],)).fetchone()
+
+
 def accept_proposed_time(conn, tenant, visit: dict) -> dict:
     _require_status(visit, "new_time_proposed")
     set_actor(conn, tenant.id)
@@ -692,10 +699,11 @@ def cancel_booking(conn, actor_id: UUID | None, booking: dict, reason: str | Non
 
 def expire_due(conn: psycopg.Connection, *, now: datetime | None = None) -> dict[str, int]:
     """Requests nobody answered in time expire; unpaid holds are released; confirmed visits whose
-    time has passed (+3 h) complete. Each change notifies the people involved."""
+    time passed 24 h ago without the owner saying whether it happened expire. A visit is never completed here:
+    only the owner's Yes completes it. Requests that expire notify the people involved."""
     now = now or clock.now(conn)  # real time, or the QA test clock
     set_actor(conn, None)
-    counts = {"visits_expired": 0, "bookings_expired": 0, "holds_released": 0, "visits_completed": 0}
+    counts = {"visits_expired": 0, "bookings_expired": 0, "holds_released": 0, "visits_unanswered": 0}
     for v in conn.execute("""SELECT * FROM visits WHERE status IN ('requested', 'new_time_proposed')
                              AND respond_by <= %s FOR UPDATE SKIP LOCKED""", (now,)).fetchall():
         v2 = conn.execute("UPDATE visits SET status = 'expired' WHERE id = %s RETURNING *", (v["id"],)).fetchone()
@@ -716,9 +724,10 @@ def expire_due(conn: psycopg.Connection, *, now: datetime | None = None) -> dict
             tell_owners(conn, b2["property_id"], "booking.hold_released", {"property": p["name"]},
                         dedupe=f"booking:{b2['id']}:hold_released")
         counts["bookings_expired"] += 1
-    done = conn.execute("""UPDATE visits SET status = 'completed' WHERE status = 'confirmed'
-                           AND slot_at <= %s - interval '3 hours' RETURNING id""", (now,)).fetchall()
-    counts["visits_completed"] = len(done)
+    for v in conn.execute("""SELECT id FROM visits WHERE status = 'confirmed'
+                             AND slot_at <= %s - interval '24 hours' FOR UPDATE SKIP LOCKED""", (now,)).fetchall():
+        conn.execute("UPDATE visits SET status = 'expired' WHERE id = %s", (v["id"],))
+        counts["visits_unanswered"] += 1
     if any(counts.values()):
         log.info("requests expiry: %s", counts)
     return counts
