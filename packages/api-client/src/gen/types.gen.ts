@@ -7353,6 +7353,10 @@ export type PaymentSettings = {
      * NivasGo support's phone for Call NivasGo support; null = not set
      */
     support_phone: string | null;
+    /**
+     * When rent falls due (docs/adr/0035); a change applies to residents who move in after it, never to existing residents
+     */
+    rent_day: RentDay;
 };
 
 /**
@@ -9496,6 +9500,40 @@ export type Reminded = {
      * Each reminder carried a pay link (online payment is set up)
      */
     with_pay_link: boolean;
+};
+
+/**
+ * RentDay
+ */
+export type RentDay = {
+    /**
+     * Mode
+     *
+     * move_in_day: each resident's move-in day of the month (default); fixed: one date for everyone
+     */
+    mode: 'move_in_day' | 'fixed';
+    /**
+     * Fixed Day
+     *
+     * 1–28 when mode is fixed, else null
+     */
+    fixed_day: number | null;
+};
+
+/**
+ * RentDayIn
+ */
+export type RentDayIn = {
+    /**
+     * Mode
+     */
+    mode: 'move_in_day' | 'fixed';
+    /**
+     * Fixed Day
+     *
+     * Required (1–28) when mode is fixed
+     */
+    fixed_day?: number | null;
 };
 
 /**
@@ -32093,6 +32131,63 @@ export type SetBookingHoldHoursResponses = {
 };
 
 export type SetBookingHoldHoursResponse = SetBookingHoldHoursResponses[keyof SetBookingHoldHoursResponses];
+
+export type SetRentDayData = {
+    body: RentDayIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/payment-settings/rent-day';
+};
+
+export type SetRentDayErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SetRentDayError = SetRentDayErrors[keyof SetRentDayErrors];
+
+export type SetRentDayResponses = {
+    /**
+     * Successful Response
+     */
+    200: PaymentSettings;
+};
+
+export type SetRentDayResponse = SetRentDayResponses[keyof SetRentDayResponses];
 
 export type AddUpiIdData = {
     body: UpiIdIn;

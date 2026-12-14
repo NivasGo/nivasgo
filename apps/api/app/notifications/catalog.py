@@ -185,6 +185,15 @@ CATALOG += [
                     ("whatsapp", f"{PLACEHOLDER}_rent_reminder_v1"))
 ]
 
+# --- rent falls due on the resident's rent day (docs/adr/0035), raised by the daily job or the owner's button.
+RENT_DUE_EN = "NivasGo: Hi {name}, your rent of {amount} at {property} is due on {date}. Please pay the owner by UPI or cash, or in the NivasGo app."
+RENT_DUE_TE = "NivasGo: నమస్తే {name}, {property}లో మీ అద్దె {amount}. చెల్లించాల్సిన తేదీ: {date}. దయచేసి యజమానికి UPI లేదా నగదుతో, లేదా NivasGo యాప్‌లో చెల్లించండి."
+CATALOG += [
+    TemplateDef("rent.due", ch, lang, body, "payments", ("name", "property", "amount", "date"), pid)
+    for lang, body in (("en", RENT_DUE_EN), ("te", RENT_DUE_TE))
+    for ch, pid in (("sms_dlt", f"{PLACEHOLDER}-DLT-RENT-DUE-{lang.upper()}"), ("whatsapp", f"{PLACEHOLDER}_rent_due_v1"))
+]
+
 # --- payments (phase 6). To residents' phones (they may have no NivasGo account).
 RENT_LINK_EN = "NivasGo: Hi {name}, your pending rent at {property} is {amount}. Pay securely by UPI or card: {link}"
 RENT_LINK_TE = "NivasGo: నమస్తే {name}, {property}లో మీ బాకీ అద్దె {amount}. UPI లేదా కార్డుతో సురక్షితంగా చెల్లించండి: {link}"

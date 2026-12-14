@@ -1,0 +1,133 @@
+"""Rent falls due on each resident's rent day (docs/adr/0035, migration 078)."""
+from datetime import date
+
+import psycopg
+import pytest
+from psycopg.rows import dict_row
+
+from app import clock, rent
+from app.config import settings
+from tests.conftest import TEST_DSN, resident
+from tests.test_upi_ids import outbox
+
+
+def run(on=None, operator_id=None):
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        out = rent.raise_due(c, on, operator_id)
+        c.commit()
+    return out["raised"]
+
+
+def move_in(client, world, girls_pg, on="2026-11-16", bed=0, **who):
+    r = client.post("/v1/stays/move-in", headers=world["owner"]["h"], json={
+        "bed_id": girls_pg["r101"]["beds"][bed]["id"], "resident": resident(**who), "move_in_date": on,
+        "deposit_paise": 900000})
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+def charges(db, stay_id):
+    return [(p.isoformat(), a) for p, a in db.execute(
+        "SELECT period, amount_paise FROM ledger_entries WHERE stay_id = %s AND entry_type = 'rent_due' ORDER BY id",
+        (stay_id,)).fetchall()]
+
+
+def test_rent_dates_periods_and_proration():
+    assert rent.rent_date(2027, 2, 31) == date(2027, 2, 28)  # a short month: its last day
+    assert rent.period_containing(date(2026, 12, 14), 20) == (date(2026, 11, 20), date(2026, 12, 20))
+    assert rent.period_containing(date(2026, 12, 20), 20) == (date(2026, 12, 20), date(2027, 1, 20))
+    assert rent.period_containing(date(2027, 3, 1), 31) == (date(2027, 2, 28), date(2027, 3, 31))
+    assert rent.charge_for(900000, date(2026, 12, 20), date(2026, 12, 20), date(2027, 1, 20)) == 900000
+    # 16 Nov to 4 Dec of the period 5 Nov – 4 Dec: 19 of 30 days, to the rupee
+    assert rent.charge_for(900000, date(2026, 11, 16), date(2026, 11, 5), date(2026, 12, 5)) == 570000
+    assert rent.next_rent_date(16, date(2026, 12, 13)) == date(2026, 12, 16)
+    assert rent.next_rent_date(16, date(2026, 12, 16)) == date(2026, 12, 16)
+
+
+def test_move_in_day_by_default_full_rent_on_each_rent_day_once(client, db, world, girls_pg):
+    stay = move_in(client, world, girls_pg)
+    assert db.execute("SELECT rent_day FROM stays WHERE id = %s", (stay["id"],)).fetchone()[0] == 16
+    assert run(date(2026, 11, 15)) == 0  # before move-in
+    assert run(date(2026, 11, 16)) == 1
+    assert run(date(2026, 11, 16)) + run(date(2026, 11, 30)) + run(date(2026, 12, 15)) == 0  # idempotent
+    assert run(date(2026, 12, 16)) == 1
+    assert charges(db, stay["id"]) == [("2026-11-01", 900000), ("2026-12-01", 900000)]
+    sent = outbox(db, "rent.due")
+    assert len(sent) == 2  # one message per charge (SMS, else WhatsApp), never twice
+    assert all('"amount": "₹9,000"' in v and '"date": "Wed, 16 Dec"' in v for _, v, _ in sent[1:])
+
+
+def test_a_fixed_date_prorates_the_first_period(client, db, world, girls_pg):
+    h = world["owner"]["h"]
+    r = client.put("/v1/payment-settings/rent-day", headers=h, json={"mode": "fixed", "fixed_day": 5})
+    assert r.status_code == 200 and r.json()["rent_day"] == {"mode": "fixed", "fixed_day": 5}
+    stay = move_in(client, world, girls_pg)
+    assert run(date(2026, 11, 16)) == 1  # moved in after the 5th: 16 Nov – 4 Dec now
+    assert run(date(2026, 12, 4)) == 0
+    assert run(date(2026, 12, 5)) == 1
+    assert charges(db, stay["id"]) == [("2026-11-01", 570000), ("2026-12-01", 900000)]
+
+
+def test_changing_the_setting_never_moves_an_existing_residents_rent_day(client, db, world, girls_pg):
+    stay = move_in(client, world, girls_pg)
+    h = world["owner"]["h"]
+    assert client.put("/v1/payment-settings/rent-day", headers=h, json={"mode": "fixed"}).json()["code"] == \
+        "rent_fixed_day_required"
+    assert client.put("/v1/payment-settings/rent-day", headers=h,
+                      json={"mode": "fixed", "fixed_day": 29}).status_code == 422
+    client.put("/v1/payment-settings/rent-day", headers=h, json={"mode": "fixed", "fixed_day": 1})
+    later = move_in(client, world, girls_pg, on="2026-11-20", bed=1, phone="+919000400002", full_name="Anu K")
+    days = dict(db.execute("SELECT id::text, rent_day FROM stays").fetchall())
+    assert (days[stay["id"]], days[later["id"]]) == (16, 1)
+    with pytest.raises(psycopg.errors.CheckViolation):
+        db.execute("UPDATE stays SET rent_day = 1 WHERE id = %s", (stay["id"],))
+    detail = db.execute("SELECT detail::text FROM audit_log WHERE action = 'payment_settings.rent_day' "
+                        "ORDER BY id DESC LIMIT 1").fetchone()[0]
+    assert '"was_mode": "move_in_day"' in detail
+
+
+def test_only_the_owner_sets_it_and_only_for_their_operator(client, db, world, girls_pg):
+    body = {"mode": "fixed", "fixed_day": 10}
+    assert client.put("/v1/payment-settings/rent-day", headers=world["warden"]["h"], json=body).status_code == 403
+    assert client.put("/v1/payment-settings/rent-day", headers=world["other_owner"]["h"], json=body).status_code == 200
+    mine = client.get("/v1/payment-settings", headers=world["owner"]["h"]).json()["rent_day"]
+    assert mine == {"mode": "move_in_day", "fixed_day": None}
+
+
+def test_the_button_raises_this_months_rent_early_and_the_job_then_skips_it(client, db, world, girls_pg):
+    stay = move_in(client, world, girls_pg)
+    h = world["owner"]["h"]
+    out = client.post("/v1/billing/run", headers=h, json={"period": "2026-12"}).json()
+    assert (out["open_stays"], out["charges_created"]) == (1, 1)  # Dec's period (from 16 Dec) raised early
+    assert client.post("/v1/billing/run", headers=h, json={"period": "2026-12"}).json()["charges_created"] == 0
+    assert run(date(2026, 12, 16)) == 0
+    assert charges(db, stay["id"]) == [("2026-12-01", 900000)]
+    assert client.post("/v1/billing/run", headers=world["other_owner"]["h"],
+                       json={"period": "2026-12"}).json()["charges_created"] == 0  # another operator's stay
+
+
+def test_the_job_follows_the_test_clock(client, db, world, girls_pg, monkeypatch):
+    monkeypatch.setattr(settings, "test_clock", True)
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        today = rent.today(c)
+    stay = move_in(client, world, girls_pg, on=str(today))
+    assert run() == 1  # rent day = today (move-in day)
+    with psycopg.connect(TEST_DSN) as c:
+        clock.advance(c, 20 * 86400)
+        c.commit()
+        try:
+            assert run() == 0  # still in the first period
+            clock.advance(c, 15 * 86400)
+            c.commit()
+            assert run() == 1  # 35 days on: the next rent day has passed
+        finally:
+            clock.reset(c)
+            c.commit()
+    assert len(charges(db, stay["id"])) == 2
+
+
+def test_moved_out_residents_are_not_charged(client, db, world, girls_pg):
+    stay = move_in(client, world, girls_pg)
+    assert client.post(f"/v1/stays/{stay['id']}/move-out", headers=world["owner"]["h"],
+                       json={"move_out_date": "2026-11-30"}).status_code in (200, 201)
+    assert run(date(2026, 12, 16)) == 0

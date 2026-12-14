@@ -156,6 +156,7 @@ ERROR_CODES: dict[str, str] = {
     "own_property_booking": "You can't book at your own property.",
     "own_property_visit": "You can't schedule a visit at your own property.",
     "payment_method_required": "Keep at least one way to pay on for each payment type.",
+    "rent_fixed_day_required": "Choose a date from 1 to 28 for rent to fall due.",
     "upi_id_invalid": "Enter a UPI ID like name@bank.",
     "upi_name_invalid": "Enter the name your UPI app shows for this UPI ID.",
     "upi_id_unchanged": "This UPI ID and name are already saved.",

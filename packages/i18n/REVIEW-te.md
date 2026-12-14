@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3402 to review
+## UI strings (packages/i18n/src/te.ts): 3409 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -3072,6 +3072,12 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `uo.ps.feeExample` | About {fee} on a payment of {amount}. | {amount} చెల్లింపుపై సుమారు {fee}. | |
 | `uo.ps.holdTitle` | How long a bed stays held after you accept | అంగీకరించిన తర్వాత బెడ్ ఎంతసేపు హోల్డ్‌లో ఉంటుంది | |
 | `uo.ps.holdHelp` | If the booking amount isn't paid in time, the bed becomes available again. | సమయంలోగా బుకింగ్ మొత్తం చెల్లించకపోతే, బెడ్ మళ్లీ అందుబాటులోకి వస్తుంది. | |
+| `uo.ps.rentDayTitle` | When rent is due | అద్దె ఎప్పుడు చెల్లించాలి | |
+| `uo.ps.rentDayMoveIn` | Each resident's move-in day of the month | ప్రతి నెలా నివాసి చేరిన తేదీ | |
+| `uo.ps.rentDayFixed` | The same date for everyone | అందరికీ ఒకే తేదీ | |
+| `uo.ps.rentDayDate` | Date of the month | నెలలో తేదీ | |
+| `uo.ps.dayOfMonth` | {n} of every month | ప్రతి నెలా {n}వ తేదీ | |
+| `uo.ps.rentDayHelp` | NivasGo adds the rent on this day and tells the resident by SMS or WhatsApp. A change applies to residents who move in from now on. | ఈ రోజున NivasGo అద్దెను జోడించి, నివాసికి SMS లేదా WhatsApp ద్వారా తెలియజేస్తుంది. మార్పు ఇప్పటి నుండి చేరే నివాసితులకు వర్తిస్తుంది. | |
 | `uo.ps.hours` | {n} hours | {n} గంటలు | |
 | `uo.ps.saved` | Saved | సేవ్ అయింది | |
 | `uo.ps.progress` | {moveIns} of 3 move-ins · {days} of 60 days | {moveIns} / 3 చేరికలు · {days} / 60 రోజులు | |
@@ -3306,6 +3312,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.own_property_booking` | You can't book at your own property. | మీ సొంత ప్రాపర్టీలో మీరు బుక్ చేయలేరు. | |
 | `error.own_property_visit` | You can't schedule a visit at your own property. | మీ సొంత ప్రాపర్టీలో మీరు సందర్శన షెడ్యూల్ చేయలేరు. | |
 | `error.payment_method_required` | Keep at least one way to pay on for each payment type. | ప్రతి చెల్లింపు రకానికి కనీసం ఒక చెల్లింపు విధానం ఆన్‌లో ఉంచండి. | |
+| `error.rent_fixed_day_required` | Choose a date from 1 to 28 for rent to fall due. | అద్దె చెల్లించాల్సిన తేదీగా 1 నుండి 28 లోపు ఒకటి ఎంచుకోండి. | |
 | `error.upi_id_invalid` | Enter a UPI ID like name@bank. | name@bank లాంటి UPI IDని నమోదు చేయండి. | |
 | `error.upi_name_invalid` | Enter the name your UPI app shows for this UPI ID. | ఈ UPI IDకి మీ UPI యాప్ చూపించే పేరును నమోదు చేయండి. | |
 | `error.upi_id_unchanged` | This UPI ID and name are already saved. | ఈ UPI ID మరియు పేరు ఇప్పటికే సేవ్ చేయబడ్డాయి. | |
@@ -3430,7 +3437,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_open_decline` | కారణం ఎంచుకుని తిరస్కరించడానికి NivasGoలో తెరవండి: {link} | |
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 138 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 139 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -3450,6 +3457,7 @@ template approved by Meta. Settle the wording here before registering them.
 | `AVAILABILITY_HIDDEN_TE` | {property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే లిస్టింగ్ సెర్చ్ ఫలితాల్లో కనిపించడం లేదు. {beds} బెడ్లు ఇంకా ఖాళీగా ఉంటే, మళ్లీ కనిపించేలా 'అవును' అని పంపండి, లేదా NivasGoలో మార్చండి. | |
 | `CONSENT_TE` | NivasGo: {property}లో మీ నివాసం కోసం గోప్యతా నోటీసుకు అంగీకరించడానికి మీ కోడ్ {code}. పోలీసులు కోరే నివాసితుల రిజిస్టర్ కోసం PG మరియు NivasGo మీ పేరు, ఫోన్, మాస్క్ చేసిన ID, చిరునామా, అత్యవసర సంప్రదింపు వివరాలు ఉంచుతాయి. ఈ కోడ్‌ను మీ ముందున్న PG సిబ్బందికి మాత్రమే ఇవ్వండి. | |
 | `RENT_REMINDER_TE` | NivasGo: నమస్తే {name}, {property}లో మీ బాకీ అద్దె {amount}. దయచేసి యజమానికి చెల్లించండి. ఇప్పటికే చెల్లించి ఉంటే దీన్ని పట్టించుకోవద్దు. | |
+| `RENT_DUE_TE` | NivasGo: నమస్తే {name}, {property}లో మీ అద్దె {amount}. చెల్లించాల్సిన తేదీ: {date}. దయచేసి యజమానికి UPI లేదా నగదుతో, లేదా NivasGo యాప్‌లో చెల్లించండి. | |
 | `RENT_LINK_TE` | NivasGo: నమస్తే {name}, {property}లో మీ బాకీ అద్దె {amount}. UPI లేదా కార్డుతో సురక్షితంగా చెల్లించండి: {link} | |
 | `DEPOSIT_LINK_TE` | NivasGo: నమస్తే {name}, {property}లో మీ డిపాజిట్ {amount}. UPI లేదా కార్డుతో సురక్షితంగా చెల్లించండి: {link} | |
 | `RECEIPT_TE` | NivasGo: {property} కోసం {amount} అందింది. రసీదు {number}. ధన్యవాదాలు. | |

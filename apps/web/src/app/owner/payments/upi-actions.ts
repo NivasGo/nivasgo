@@ -11,6 +11,7 @@ import {
   recordUpiRefund,
   setBookingHoldHours,
   setPaymentType,
+  setRentDay,
   type NotReceivedIn,
   type UpiRefundIn,
 } from "@nivasgo/api-client";
@@ -124,6 +125,17 @@ export async function paymentTypeAction(
 export async function holdHoursAction(hours: number, operatorId: string): Promise<UpiResult> {
   return call((client) =>
     setBookingHoldHours({ client, headers: op(operatorId), body: { hours } }),
+  );
+}
+
+/** When rent falls due (docs/adr/0035): applies to residents who move in from now on. */
+export async function rentDayAction(
+  mode: "move_in_day" | "fixed",
+  fixedDay: number | null,
+  operatorId: string,
+): Promise<UpiResult> {
+  return call((client) =>
+    setRentDay({ client, headers: op(operatorId), body: { mode, fixed_day: fixedDay } }),
   );
 }
 
