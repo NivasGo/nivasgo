@@ -14,7 +14,8 @@ starts in, so the ledger's unique (stay_id, period) makes every charge happen at
 - `settle_move_out` (at the actual move-out; `move_out_rent` previews it): the last period is prorated like the
   first; a final period nobody charged yet is charged for the days stayed. Of every charge whose
   period runs past the move-out day (which counts, like the move-in day), the days not stayed come back as an
-  `adjustment` row with its reason.
+  `adjustment` row (kind `move_out_credit`) with its reason. The credit is the share of what was charged after that
+  period's waivers, so it never gives back more than the resident was actually asked to pay.
 - `raise_for_month` (the owner's "Raise this month's rent" button): raises, ahead of the rent day, the charge of the
   period that starts in that month. Same amounts, same rows, so the daily job then skips it.
 
@@ -71,6 +72,13 @@ def charge_for(rent_paise: int, move_in: date, start: date, end: date) -> int:
     return round(rent_paise * (end - move_in).days / (end - start).days / 100) * 100
 
 
+def credit_days(period: date, rent_day: int, move_in: date, out_date: date) -> tuple[int, int]:
+    """(days stayed, days charged) of the rent period starting in `period`'s month, for a move-out on `out_date`."""
+    start, end = period_in_month(period.year, period.month, rent_day)
+    begin = max(start, move_in)
+    return min((end - begin).days, max(0, (out_date - begin).days + 1)), (end - begin).days
+
+
 def move_out_rent(conn: psycopg.Connection, stay_id: UUID, out_date: date) -> dict:
     """What moving out on `out_date` does to rent, without writing anything (the move-out preview and the move-out
     itself use the same answer). The move-out day counts as stayed, like the move-in day.
@@ -78,29 +86,30 @@ def move_out_rent(conn: psycopg.Connection, stay_id: UUID, out_date: date) -> di
     - `final_charge`: (period, paise) for the period the move-out day falls in when it was never charged (the job had
       not run yet, or it began before automatic rent): the days from its start (or move-in) to the move-out day.
     - `credits`: [(period, paise, reason)] for each charge whose period runs past the move-out day: the share of the
-      days not stayed, to the rupee.
+      days not stayed of that charge less its waivers, to the rupee (nothing when the period was waived in full).
     - `pending_rent_paise`: the pending rent once both are written."""
     s = conn.execute(
         """SELECT s.rent_paise, s.rent_day, s.move_in_date, b.rent_outstanding_paise
            FROM stays s JOIN stay_balances b ON b.stay_id = s.id WHERE s.id = %s""", (stay_id,)).fetchone()
-    days_stayed = lambda begin, end: min((end - begin).days, max(0, (out_date - begin).days + 1))  # noqa: E731
     start, end = period_containing(out_date, s["rent_day"])
     final_charge = None
     if not conn.execute("SELECT 1 FROM ledger_entries WHERE stay_id = %s AND entry_type = 'rent_due' AND period = %s",
                         (stay_id, start.replace(day=1))).fetchone():
-        begin = max(start, s["move_in_date"])
-        stayed = days_stayed(begin, end)
+        stayed, _ = credit_days(start.replace(day=1), s["rent_day"], s["move_in_date"], out_date)
         final_charge = (start.replace(day=1), round(s["rent_paise"] * stayed / (end - start).days / 100) * 100)
     credits = []
     for e in conn.execute(
-            """SELECT period, amount_paise FROM ledger_effective
-               WHERE stay_id = %s AND entry_type = 'rent_due' ORDER BY period""", (stay_id,)).fetchall():
-        start, end = period_in_month(e["period"].year, e["period"].month, s["rent_day"])
-        if end <= out_date:
+            """SELECT c.period, c.amount_paise - coalesce(sum(w.amount_paise), 0)::bigint AS net_paise
+               FROM ledger_effective c
+               LEFT JOIN ledger_effective w ON w.stay_id = c.stay_id AND w.period = c.period
+                    AND w.entry_type = 'adjustment' AND w.adjustment_kind IS DISTINCT FROM 'move_out_credit'
+               WHERE c.stay_id = %s AND c.entry_type = 'rent_due'
+               GROUP BY c.id, c.period, c.amount_paise ORDER BY c.period""", (stay_id,)).fetchall():
+        if period_in_month(e["period"].year, e["period"].month, s["rent_day"])[1] <= out_date:
             continue
-        begin = max(start, s["move_in_date"])
-        charged_days, stayed = (end - begin).days, days_stayed(begin, end)
-        credit = e["amount_paise"] - round(e["amount_paise"] * stayed / charged_days / 100) * 100
+        stayed, charged_days = credit_days(e["period"], s["rent_day"], s["move_in_date"], out_date)
+        net = max(0, e["net_paise"])
+        credit = net - round(net * stayed / charged_days / 100) * 100
         if credit > 0:
             credits.append((e["period"], credit,
                             f"Moved out {out_date:%d %b %Y}: rent for {stayed} of {charged_days} days"))
@@ -111,7 +120,7 @@ def move_out_rent(conn: psycopg.Connection, stay_id: UUID, out_date: date) -> di
 def settle_move_out(conn: psycopg.Connection, stay_id: UUID, out_date: date, actor_id: UUID) -> dict:
     """At the actual move-out (the stay row locked by the caller): the last period prorated like the first. Writes
     `move_out_rent`'s answer: the final period's charge if it was never raised (no message: the resident is moving
-    out), then each credit as an `adjustment` with its reason. Append-only."""
+    out), then each credit as a `move_out_credit` adjustment with its reason. Append-only."""
     out = move_out_rent(conn, stay_id, out_date)
     if out["final_charge"]:
         period, amount = out["final_charge"]
@@ -120,8 +129,10 @@ def settle_move_out(conn: psycopg.Connection, stay_id: UUID, out_date: date, act
                VALUES (%s, 'rent_due', %s, %s, %s)""", (stay_id, amount, period, actor_id))
     for period, credit, reason in out["credits"]:
         conn.execute(
-            """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, period, reason, created_by)
-               VALUES (%s, 'adjustment', %s, %s, %s, %s)""", (stay_id, credit, period, reason, actor_id))
+            """INSERT INTO ledger_entries (stay_id, entry_type, adjustment_kind, amount_paise, period, reason,
+                                           created_by)
+               VALUES (%s, 'adjustment', 'move_out_credit', %s, %s, %s, %s)""",
+            (stay_id, credit, period, reason, actor_id))
     return out
 
 

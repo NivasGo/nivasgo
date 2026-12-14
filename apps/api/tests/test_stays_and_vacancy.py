@@ -94,8 +94,11 @@ def test_settlement_after_move_out_and_its_statement(client, db, world, girls_pg
         "SELECT sum(amount_paise) FROM ledger_entries WHERE stay_id = %s AND entry_type = 'adjustment'",
         (stay["id"],)).fetchone()[0]
     assert 0 < credited < charged
-    assert (s["rent_charged_paise"], s["rent_paid_paise"], s["pending_rent_paise"]) == \
-        (charged, credited, charged - credited)
+    # The credit is its own line, not part of "Rent paid".
+    assert (s["rent_charged_paise"], s["rent_paid_paise"], s["rent_credited_paise"], s["pending_rent_paise"]) == \
+        (charged, 0, credited, charged - credited)
+    assert [c["amount_paise"] for c in s["rent_credits"]] == [credited]
+    assert s["rent_credits"][0]["days_stayed"] == 1
     assert s["rent_paid_ahead_paise"] == 0
     assert s["move_out_date"] == d["resident"]["move_out_date"]
 

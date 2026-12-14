@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3417 to review
+## UI strings (packages/i18n/src/te.ts): 3418 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1212,6 +1212,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.set.movedOut` | Moved out {date} | {date}న వెళ్లిపోయారు | |
 | `oc.set.rentCharged` | Rent charged | వేసిన అద్దె | |
 | `oc.set.rentPaid` | Rent paid | చెల్లించిన అద్దె | |
+| `oc.set.credit` | Move-out credit ({from} – {to}): rent for {stayed} of {days} days | వెళ్లిపోవడం జమ ({from} – {to}): {days} రోజుల్లో {stayed} రోజుల అద్దె | |
 | `oc.set.rentSettled` | Rent settled: nothing pending. | అద్దె పూర్తిగా చెల్లించారు: బాకీ లేదు. | |
 | `oc.set.pendingNote` | Not taken from the deposit. Record a payment on Payments if the resident pays it. | డిపాజిట్ నుండి తీసుకోలేదు. నివాసి చెల్లిస్తే చెల్లింపులు పేజీలో నమోదు చేయండి. | |
 | `oc.set.paidAhead` | Paid ahead (not refunded) | ముందుగా చెల్లించింది (తిరిగి ఇవ్వలేదు) | |
@@ -3592,7 +3593,7 @@ template approved by Meta. Settle the wording here before registering them.
 | `app_waitlist.confirm` / email_ses | NivasGo యజమాని యాప్ యాప్ స్టోర్లలోకి వచ్చినప్పుడు తెలియాలంటే నిర్ధారించండి: {link} . మీరు అడగకపోతే ఈ  | |
 | `app_waitlist.code` / sms_dlt | యజమాని యాప్ వెయిట్‌లిస్ట్ నిర్ధారణకు మీ NivasGo కోడ్ {code}. ఎవరికీ చెప్పకండి. | |
 
-## PDF labels (apps/api/app/pdf_text.py): 128 to review
+## PDF labels (apps/api/app/pdf_text.py): 129 to review
 
 | Label | Telugu draft | Corrected Telugu |
 |---|---|---|
@@ -3648,6 +3649,7 @@ template approved by Meta. Settle the wording here before registering them.
 | `SET_RENT_TE` | అద్దె | |
 | `SET_RENT_CHARGED_TE` | వేసిన అద్దె | |
 | `SET_RENT_PAID_TE` | చెల్లించిన అద్దె | |
+| `SET_CREDIT_TE` | వెళ్లిపోవడం జమ ({start} – {end}): {days} రోజుల్లో {stayed} రోజుల అద్దె | |
 | `SET_PAID_AHEAD_TE` | ముందుగా చెల్లించింది (తిరిగి ఇవ్వలేదు) | |
 | `SET_PENDING_TE` | బాకీ అద్దె | |
 | `SET_DEPOSIT_TE` | డిపాజిట్ | |

@@ -5481,13 +5481,25 @@ export type MoveOutSettlement = {
     /**
      * Rent Paid Paise
      *
-     * Payments and waivers (adjustments), booking amount included
+     * Payments and waivers, booking amount included (not move-out credits)
      */
     rent_paid_paise: number;
     /**
+     * Rent Credits
+     *
+     * Move-out credits, each on its own line with its reason
+     */
+    rent_credits: Array<RentCredit>;
+    /**
+     * Rent Credited Paise
+     *
+     * Sum of rent_credits
+     */
+    rent_credited_paise: number;
+    /**
      * Pending Rent Paise
      *
-     * Rent charged and not paid or waived; never negative
+     * Rent charged and not paid, waived or credited; never negative
      */
     pending_rent_paise: number;
     /**
@@ -9546,6 +9558,36 @@ export type Reminded = {
      * Each reminder carried a pay link (online payment is set up)
      */
     with_pay_link: boolean;
+};
+
+/**
+ * RentCredit
+ *
+ * Rent given back at move-out for the days not stayed of one period (screens build the reason from these).
+ */
+export type RentCredit = {
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
+    /**
+     * Period Start
+     */
+    period_start: string;
+    /**
+     * Period End
+     *
+     * Last day of the period
+     */
+    period_end: string;
+    /**
+     * Days Stayed
+     */
+    days_stayed: number;
+    /**
+     * Days Charged
+     */
+    days_charged: number;
 };
 
 /**

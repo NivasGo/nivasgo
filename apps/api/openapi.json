@@ -53766,12 +53766,25 @@
           "rent_paid_paise": {
             "type": "integer",
             "title": "Rent Paid Paise",
-            "description": "Payments and waivers (adjustments), booking amount included"
+            "description": "Payments and waivers, booking amount included (not move-out credits)"
+          },
+          "rent_credits": {
+            "items": {
+              "$ref": "#/components/schemas/RentCredit"
+            },
+            "type": "array",
+            "title": "Rent Credits",
+            "description": "Move-out credits, each on its own line with its reason"
+          },
+          "rent_credited_paise": {
+            "type": "integer",
+            "title": "Rent Credited Paise",
+            "description": "Sum of rent_credits"
           },
           "pending_rent_paise": {
             "type": "integer",
             "title": "Pending Rent Paise",
-            "description": "Rent charged and not paid or waived; never negative"
+            "description": "Rent charged and not paid, waived or credited; never negative"
           },
           "rent_paid_ahead_paise": {
             "type": "integer",
@@ -53832,6 +53845,8 @@
           "move_out_date",
           "rent_charged_paise",
           "rent_paid_paise",
+          "rent_credits",
+          "rent_credited_paise",
           "pending_rent_paise",
           "rent_paid_ahead_paise",
           "deposit_held_paise",
@@ -61298,6 +61313,43 @@
           "with_pay_link"
         ],
         "title": "Reminded"
+      },
+      "RentCredit": {
+        "properties": {
+          "amount_paise": {
+            "type": "integer",
+            "title": "Amount Paise"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Period Start"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Period End",
+            "description": "Last day of the period"
+          },
+          "days_stayed": {
+            "type": "integer",
+            "title": "Days Stayed"
+          },
+          "days_charged": {
+            "type": "integer",
+            "title": "Days Charged"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amount_paise",
+          "period_start",
+          "period_end",
+          "days_stayed",
+          "days_charged"
+        ],
+        "title": "RentCredit",
+        "description": "Rent given back at move-out for the days not stayed of one period (screens build the reason from these)."
       },
       "RentDay": {
         "properties": {
