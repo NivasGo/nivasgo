@@ -460,7 +460,7 @@ def test_admin_rules_stop_or_allow_online_payment_most_specific_first(client, db
 
     def online(purpose="rent"):
         with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
-            return Online(po._online_reason(c, world["operator_id"], pg["id"], purpose))
+            return Online(po.online_reason(c, world["operator_id"], pg["id"], purpose))
 
     assert online().reason is None
     r = client.post(RULES, headers=finance["h"], json=stop_city)

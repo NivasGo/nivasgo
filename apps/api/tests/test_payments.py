@@ -237,6 +237,26 @@ def test_rent_pay_link_end_to_end(client, db, world, pg):
     assert outbox(db, "payment.receipt")[-1][1]["number"] == after["receipt_number"]
 
 
+
+def test_a_pay_link_offers_online_only_where_nivasgo_allows_it(client, db, world, pg):
+    """Phone walk 2026-12-14: NivasGo stopped online rent for this owner, yet the pay link page offered "Pay online"
+    and the payment then failed at /start. The link page now checks NivasGo's rules and kill switch too."""
+    h = world["owner"]["h"]
+    stay = moved_in(client, world, pg)
+    client.post("/v1/billing/run", headers=h, json={"period": date.today().strftime("%Y-%m")})
+    link = client.post(f"/v1/stays/{stay}/payment-link", headers=h, json={"purpose": "rent"}).json()
+    token = link["url"].rsplit("/", 1)[1]
+    assert client.get(f"/v1/pay/{token}").json()["online_available"] is True
+
+    finance = make_user(db, "+919000200015", "Finance", [("finance", None)], mfa=True)
+    r = client.post("/v1/admin/payment-gateway-rules", headers=finance["h"],
+                    json={"operator_id": str(world["operator_id"]), "purpose": "rent", "online_allowed": False,
+                          "reason_code": "owner_asked"})
+    assert r.status_code == 201, r.text
+    assert client.get(f"/v1/pay/{token}").json()["online_available"] is False
+    assert client.post(f"/v1/pay/{token}/start").json()["code"] == "online_payments_unavailable"
+
+
 def test_pay_links_are_scoped_and_need_online_payments(client, db, world, pg, monkeypatch):
     stay = moved_in(client, world, pg)
     assert client.post(f"/v1/stays/{stay}/payment-link", headers=world["other_owner"]["h"],

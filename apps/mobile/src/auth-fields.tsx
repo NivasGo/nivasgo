@@ -102,6 +102,7 @@ export function CodeInput(p: { value: string; onChange: (v: string) => void }) {
           {...TEXT_SCALING}
           accessibilityLabel={tr("login.code")}
           testID="code-input"
+          autoFocus
           keyboardType="number-pad"
           autoComplete="sms-otp"
           textContentType="oneTimeCode"

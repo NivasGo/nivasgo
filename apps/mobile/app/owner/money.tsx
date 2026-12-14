@@ -70,7 +70,7 @@ export default function OwnerMoney() {
       {sum && (
         <View style={s.panel} testID="money-profit">
           <Txt size="small" tone="muted">
-            {tr("money.soFar")}
+            {tr("money.profitSoFar")}
           </Txt>
           {/* Behind: the amount in red with a plain sentence and its reasons, never "-₹" (Srini, 2026-12-07). */}
           <Txt size="h2" weight="bold" tone={sum.month_totals.profit_paise < 0 ? "danger" : "ink"}>

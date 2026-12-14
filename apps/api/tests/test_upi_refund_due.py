@@ -184,3 +184,18 @@ def test_clearing_records_no_refund_when_the_payment_confirmed_the_booking(clien
     assert db.execute("SELECT status FROM payment_orders WHERE id = %s", (late["id"],)).fetchone()[0] == "paid"
     a = db.execute("SELECT detail FROM audit_log WHERE action = 'upi_refund.escalation_cleared'").fetchone()[0]
     assert a["refund_recorded"] is False
+
+
+def test_a_cleared_escalation_no_longer_says_support_is_on_it(client, db, world, pg, late):  # noqa: F811
+    """Phone walk 2026-12-14: an escalation cleared while the refund is still due (support cleared it without
+    recording a refund) must not keep telling the owner "booking amounts online only", nor the tenant that support
+    is on it: Pay by UPI is back for booking amounts (pay_options.refund_escalated ignores cleared rows too)."""
+    followups(7.1)
+    assert needs(client, world["owner"])[0]["escalated"] is True
+    db.execute("UPDATE upi_refund_escalations SET cleared_at = now(), cleared_by = %s, clear_reason = 'Checked it'",
+               (world["admin"]["id"],))
+    [item] = needs(client, world["owner"])
+    assert (item["ref"], item["escalated"]) == (late["ref"], False)
+    mine = client.get("/v1/me/upi-payments", headers=pg["tenant"]["h"]).json()["items"][0]
+    assert mine["refund_escalated"] is False
+    assert booking_type(client, world)["upi"]["offered"] is True

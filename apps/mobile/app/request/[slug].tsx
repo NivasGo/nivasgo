@@ -235,7 +235,7 @@ export default function RequestScreen() {
   };
 
   const roomText = (r: (typeof bookable)[number]) =>
-    `${r.sharing === 1 ? tr("sharing.single") : tr("sharing.n", { n: r.sharing })} · ${r.ac ? tr("room.ac") : tr("room.nonAc")}${r.shares_description && r.floors?.length ? ` · ${floorText(locale, r.floors)}` : ""} · ${formatPaise(r.rent_paise)}`;
+    `${r.sharing === 1 ? tr("sharing.single") : tr("sharing.n", { n: r.sharing })} · ${r.ac ? tr("room.ac") : tr("room.nonAc")} · ${r.attached_bath ? tr("room.attachedBath") : tr("room.commonBath")}${r.shares_description && r.floors?.length ? ` · ${floorText(locale, r.floors)}` : ""} · ${formatPaise(r.rent_paise)}`;
   const input = [font(locale, "regular", "body"), s.input];
 
   return (
@@ -464,7 +464,7 @@ export default function RequestScreen() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.surface },
   pad: { padding: 16, gap: 12 },
-  row: { flexDirection: "row", gap: 8 },
+  row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   switchRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
   input: {
     minHeight: 48,

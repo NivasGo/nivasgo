@@ -78,7 +78,7 @@ def view(conn: psycopg.Connection, order: dict) -> dict:
     return {"id": order["id"], "ref": order["ref"], "purpose": str(order["purpose"]), "late": late,
             "late_because": late_because,
             "refund_escalated": late and conn.execute(
-                "SELECT 1 FROM upi_refund_escalations WHERE payment_order_id = %s",
+                "SELECT 1 FROM upi_refund_escalations WHERE payment_order_id = %s AND cleared_at IS NULL",
                 (order["id"],)).fetchone() is not None,
             "refund_reason_code": refund["reason_code"] if refund else None,
             "refund_ref": refund["ref"] if refund else None, "refund_reason": refund["reason"] if refund else None,
@@ -321,7 +321,7 @@ REFUND_DUE = """
            greatest(o.paid_at, coalesce((SELECT max(e.at) FROM request_events e WHERE e.booking_id = b.id
                                          AND e.status IN ('cancelled', 'declined', 'expired')), o.paid_at))
                AS due_since,
-           x.escalated_at
+           x.escalated_at, x.cleared_at
     FROM payment_orders o JOIN bookings b ON b.id = o.booking_id JOIN properties p ON p.id = o.property_id
     LEFT JOIN users u ON u.id = o.payer_user_id
     LEFT JOIN upi_refund_escalations x ON x.payment_order_id = o.id

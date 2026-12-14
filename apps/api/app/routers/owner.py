@@ -1133,7 +1133,8 @@ def needs_you_now(conn: psycopg.Connection, user: CurrentUser, operator_id: UUID
                           "property_name": r["property"], "first_name": r["first_name"], "purpose": "booking_amount",
                           "amount_paise": r["amount_paise"], "days": upi.days_due(r["due_since"], now),
                           "refund_reason": "booking_cancelled" if r["booking_status"] == "cancelled" else "no_bed_held",
-                          "escalated": r["escalated_at"] is not None, "actions": ["record_refund"]})
+                          "escalated": r["escalated_at"] is not None and r["cleared_at"] is None,
+                          "actions": ["record_refund"]})
     if can(perm.LEDGER_READ) and can(perm.RESIDENTS_READ):
         rows = conn.execute(
             """WITH owed AS (
