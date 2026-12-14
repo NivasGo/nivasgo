@@ -33,15 +33,15 @@ PGs in Hyderabad and Vijayawada collect rent on the day of the month the residen
    the "Rent overdue" task opens after the grace days past each resident's own rent day.
 9. Time comes from `app/clock.py`, so the test clock drives the job on local and QA.
 10. **On notice, still charged; the last period prorated** (`settle_move_out`): notice (`expected_move_out_date`)
-   changes nothing about charging. Rent falls due on each rent day until the actual move-out. At the move-out, the
-   last period is prorated like the first. The move-out day counts as stayed, like the move-in day. Of each charge
-   whose period runs past it, the days not stayed come back as an `adjustment` row with its reason ("Moved out 10 Jan
-   2027: rent for 26 of 31 days"). A last period nobody charged yet (the job had not run) is charged for the days
-   stayed, without a rent message. The ledger stays append-only. Moving out before the next rent day means no
-   charge for that period; moving out on a rent day charged that morning pays that one day. A move-out is dated
-   between the move-in and today, recorded once (the stay row is locked; the job takes the same lock and skips a
-   closed stay), and `GET /v1/stays/{id}/move-out-preview` gives the pending rent after this settlement, which the
-   move-out screens show before the owner decides deposit deductions.
+    changes nothing about charging. Rent falls due on each rent day until the actual move-out. At the move-out, the
+    last period is prorated like the first. The move-out day counts as stayed, like the move-in day. Of each charge
+    whose period runs past it, the days not stayed come back as an `adjustment` row with its reason ("Moved out 10 Jan
+    2027: rent for 26 of 31 days"). A last period nobody charged yet (the job had not run) is charged for the days
+    stayed, without a rent message. The ledger stays append-only. Moving out before the next rent day means no
+    charge for that period; moving out on a rent day charged that morning pays that one day. A move-out is dated
+    between the move-in and today, recorded once (the stay row is locked; the job takes the same lock and skips a
+    closed stay), and `GET /v1/stays/{id}/move-out-preview` gives the pending rent after this settlement, which the
+    move-out screens show before the owner decides deposit deductions.
 
 ## Consequences
 
