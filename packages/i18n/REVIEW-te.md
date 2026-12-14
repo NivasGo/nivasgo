@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3401 to review
+## UI strings (packages/i18n/src/te.ts): 3402 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -2951,6 +2951,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.res.whatsapp` | WhatsApp | WhatsApp | |
 | `oc.res.actions` | Actions | చర్యలు | |
 | `money.soFar` | So far this month | ఈ నెల ఇప్పటివరకు | |
+| `money.profitSoFar` | Profit so far this month | ఈ నెల ఇప్పటివరకు లాభం | |
 | `money.spentMore` | Spent more than received so far | ఇప్పటివరకు వచ్చిన దానికంటే ఖర్చు ఎక్కువ | |
 | `money.why.salaries` | salaries were paid on {date} | {date}న జీతాలు చెల్లించారు | |
 | `money.why.pendingRent` | {amount} rent still to collect | ఇంకా {amount} అద్దె రావాలి | |

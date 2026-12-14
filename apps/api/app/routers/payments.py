@@ -126,10 +126,12 @@ def _link_out(conn, link: dict) -> dict:
         """SELECT d.number FROM ledger_entries le JOIN ledger_documents d ON d.ledger_entry_id = le.id
            WHERE le.payment_order_id = %s AND le.entry_type <> 'reversal'""",
         (link["payment_order_id"],)).fetchone() if link["status"] == "paid" else None
+    purpose = str(link["purpose"])
     return {"property": link["property"], "purpose": str(link["purpose"]), "amount_paise": link["amount_paise"],
             "status": link["status"], "expires_at": link["expires_at"],
-            "online_available": pay.online_status(conn, link["operator_id"])["available"],
-            "upi_offered": po.options(conn, link["operator_id"], link["property_id"], str(link["purpose"])).upi.offered,
+            # NivasGo's rules and kill switch too, as at /start (ADR 0034 §2), not only the account
+            "online_available": po.online_reason(conn, link["operator_id"], link["property_id"], purpose) is None,
+            "upi_offered": po.options(conn, link["operator_id"], link["property_id"], purpose).upi.offered,
             "order_status": str(order["status"]) if order else None,
             "receipt_number": receipt["number"] if receipt else None}
 

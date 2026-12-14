@@ -3,6 +3,7 @@ import { errorMessage, formatDayMonth, formatPaise, type MessageKey } from "@niv
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, View } from "react-native";
+import { istToday } from "@/date-core";
 import { useLocale } from "@/locale";
 import { canSeeResidents, useOwner } from "@/owner";
 import { QueueBanner, Screen, s } from "@/screen";
@@ -88,7 +89,7 @@ export default function OwnerBeds() {
                 >
                   <Txt weight="bold">{b.label}</Txt>
                   <Txt size="small">{b.resident_first_name ?? tr(STATUS[b.status])}</Txt>
-                  {b.available_from && (
+                  {b.available_from && b.available_from > istToday() && (
                     <Txt size="small" tone="muted">
                       {tr("oc.bed.availableFrom", {
                         date: formatDayMonth(locale, b.available_from),

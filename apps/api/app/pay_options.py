@@ -150,8 +150,10 @@ def rules_for_city_stops(conn: psycopg.Connection, operator_id: UUID, purpose: P
     return out
 
 
-def _online_reason(conn: psycopg.Connection, operator_id: UUID, property_id: UUID | None = None,
-                   purpose: Purpose | None = None) -> str | None:
+def online_reason(conn: psycopg.Connection, operator_id: UUID, property_id: UUID | None = None,
+                  purpose: Purpose | None = None) -> str | None:
+    """Why online payment can't be used here (None: it can): the kill switch, NivasGo's rules, the account. Not the
+    owner's own switch for the type (pay links the owner sends offer it whatever the switch says)."""
     if not flags.enabled(conn, "payments.online"):
         return "online_paused"
     if purpose is not None:
@@ -211,7 +213,7 @@ def options(conn: psycopg.Connection, operator_id: UUID, property_id: UUID | Non
     """What a payer may use. For a booking amount, `move_in_date` (the booking's) applies the 30-day online window."""
     s = type_setting(conn, operator_id, purpose)
     upi_id, upi_missing = payee_upi_id(conn, operator_id, property_id)
-    online_missing = _online_reason(conn, operator_id, property_id, purpose)
+    online_missing = online_reason(conn, operator_id, property_id, purpose)
     if online_missing is None and purpose == "booking_amount" and move_in_date and move_in_too_far(conn, move_in_date):
         online_missing = "online_move_in_far"
 

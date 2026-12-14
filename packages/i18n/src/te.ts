@@ -3121,6 +3121,7 @@ export const te: Record<MessageKey, string> = {
   "oc.res.whatsapp": "WhatsApp",
   "oc.res.actions": "చర్యలు",
   "money.soFar": "ఈ నెల ఇప్పటివరకు",
+  "money.profitSoFar": "ఈ నెల ఇప్పటివరకు లాభం",
   "money.spentMore": "ఇప్పటివరకు వచ్చిన దానికంటే ఖర్చు ఎక్కువ",
   "money.why.salaries": "{date}న జీతాలు చెల్లించారు",
   "money.why.pendingRent": "ఇంకా {amount} అద్దె రావాలి",

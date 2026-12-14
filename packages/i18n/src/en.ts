@@ -3250,6 +3250,7 @@ export const en = {
   "oc.res.whatsapp": "WhatsApp",
   "oc.res.actions": "Actions",
   "money.soFar": "So far this month",
+  "money.profitSoFar": "Profit so far this month",
   "money.spentMore": "Spent more than received so far",
   "money.why.salaries": "salaries were paid on {date}",
   "money.why.pendingRent": "{amount} rent still to collect",
