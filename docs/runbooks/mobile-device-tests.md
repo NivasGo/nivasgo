@@ -91,7 +91,7 @@ Maestro flows log in with a code. When a manual or scripted phone run logs in wi
 3. Tap "Log in", then `node scripts/phone.mjs login-done`. Until it passes (no password field on screen),
    `node scripts/phone.mjs shot <file.png>` refuses; it also refuses whenever a test password shows as text.
 
-`ANDROID_SERIAL` picks the phone. CI runs `node scripts/phone.mjs --self-test`. Passwords must be generated
+`ANDROID_SERIAL` picks the phone. Nothing the script prints can carry a test password or a 6-digit login code (it redacts both and never prints adb output); CI runs `node scripts/phone.mjs --self-test`, which runs it against a fake adb that echoes both and fails if either reaches stdout or stderr. Passwords must be generated
 (`Ng-<hex>-Test`: letters, digits, `.`, `_`, `-`); others are refused. The screen check reads the app's window,
 not the keyboard, so turn off keyboard suggestions/clipboard on test phones.
 

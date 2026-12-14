@@ -6,7 +6,9 @@
 //   - after typing, no visible text on screen may contain it (else the field is cleared and the run fails);
 //   - no screenshot until the login has completed (`login-done` sees no password field), and never a
 //     screenshot while any test password is visible as text.
-// The password is never printed.
+// Nothing it prints can carry a secret: every line goes through `redact` (test passwords and 6-digit login codes),
+// and a failed adb call prints only its exit status, never its output. `--self-test` proves it by running this
+// script against a fake adb that echoes the password and a code.
 //
 //   node scripts/phone.mjs type-password       tap the password field first; types the password into it
 //   node scripts/phone.mjs login-done          after tapping "Log in": checks the login finished
@@ -14,15 +16,21 @@
 //   node scripts/phone.mjs --self-test         prove the guard on planted screens
 //
 // Device: ANDROID_SERIAL picks the phone (adb reads it); ADB overrides the adb path.
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const PASSWORDS = join(ROOT, ".local", "test-passwords.txt");
-const PENDING = join(ROOT, ".local", "phone-login-pending");
-const ADB = process.env.ADB || "adb";
+// The self-test points these at a temporary folder; nothing else can move them.
+const SELF_TEST_DIR = process.env.PHONE_SELF_TEST_DIR;
+const PASSWORDS = join(SELF_TEST_DIR ?? join(ROOT, ".local"), "test-passwords.txt");
+const PENDING = join(SELF_TEST_DIR ?? join(ROOT, ".local"), "phone-login-pending");
+// ADB may name a .mjs file (the self-test's fake adb), run with this Node.
+const ADB_CMD = process.env.ADB?.endsWith(".mjs")
+  ? [process.execPath, process.env.ADB]
+  : [process.env.ADB || "adb"];
 
 // --- pure parts (self-tested) -----------------------------------------------------------------------
 
@@ -77,13 +85,34 @@ export function leaks(nodes, secrets) {
 /** A password field is still on screen (the login has not completed). */
 export const loginPending = (nodes) => nodes.some((n) => n.password);
 
+/** Output can never carry a test password (or an 8-character piece of one) or a 6-digit login code. */
+export function redact(text, secrets) {
+  let out = String(text).replace(/(?<!\d)\d{6}(?!\d)/g, "••••••");
+  for (const s of secrets) {
+    if (s.length < 6) continue;
+    out = out.split(s).join("•••");
+    for (let i = 0; i + PIECE <= s.length; i++) out = out.split(s.slice(i, i + PIECE)).join("•••");
+  }
+  return out;
+}
+
 /** Test passwords are generated as Ng-<hex>-Test: only these characters, so `input text` needs no escaping. */
 export const typeable = (s) => /^[A-Za-z0-9._-]{8,64}$/.test(s);
 
 // --- device ------------------------------------------------------------------------------------------
 
+class AdbError extends Error {}
+
+/** A failed call says only which step and its exit status: adb's output can hold what the phone showed or typed. */
 function adb(args, opts = {}) {
-  return execFileSync(ADB, args, { stdio: ["ignore", "pipe", "pipe"], ...opts });
+  try {
+    return execFileSync(ADB_CMD[0], [...ADB_CMD.slice(1), ...args], {
+      stdio: ["ignore", "pipe", "pipe"],
+      ...opts,
+    });
+  } catch (e) {
+    throw new AdbError(`adb ${args[0]} failed (exit ${e.status ?? "?"})`);
+  }
 }
 
 function screen() {
@@ -91,6 +120,18 @@ function screen() {
   const xml = adb(["exec-out", "cat", "/sdcard/ng-ui.xml"]).toString("utf8");
   adb(["shell", "rm", "-f", "/sdcard/ng-ui.xml"]);
   return parseNodes(xml);
+}
+
+function knownSecrets() {
+  try {
+    return secrets();
+  } catch {
+    return [];
+  }
+}
+
+function say(line) {
+  console.log(redact(line, knownSecrets()));
 }
 
 function secrets() {
@@ -103,8 +144,15 @@ function secrets() {
 }
 
 function fail(why) {
-  console.error(`phone: ${why}`);
+  console.error(redact(`phone: ${why}`, existsSync(PASSWORDS) ? readPasswordsQuietly() : []));
   process.exit(1);
+}
+
+function readPasswordsQuietly() {
+  return readFileSync(PASSWORDS, "utf8")
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l && !/\s/.test(l));
 }
 
 function typePassword() {
@@ -125,7 +173,7 @@ function typePassword() {
     fail("the password (or part of it) shows as visible text: clear it by hand");
   if (refuseTyping(after))
     fail("focus left the password field while typing: check and clear by hand");
-  console.log("phone: password typed into the focused password field");
+  say("phone: password typed into the focused password field");
 }
 
 function loginDone() {
@@ -133,7 +181,7 @@ function loginDone() {
   if (loginPending(nodes)) fail("a password field is still on screen: the login has not completed");
   if (leaks(nodes, secrets())) fail("a test password shows on screen");
   rmSync(PENDING, { force: true });
-  console.log("phone: login completed; screenshots allowed");
+  say("phone: login completed; screenshots allowed");
 }
 
 function shot(file) {
@@ -149,7 +197,7 @@ function shot(file) {
     fail("screenshot refused: a test password shows on screen");
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, adb(["exec-out", "screencap", "-p"], { maxBuffer: 64 * 1024 * 1024 }));
-  console.log(`phone: ${file}`);
+  say(`phone: ${file}`);
 }
 
 // --- self-test ---------------------------------------------------------------------------------------
@@ -209,6 +257,11 @@ function selfTest() {
       ].every((p) => !typeable(p)),
     ],
   ];
+  checks.push(
+    ["redact hides a password", !redact(`x ${pw} y`, [pw]).includes("0123456789")],
+    ["redact hides a login code", !/482913/.test(redact("Your code is 482913.", []))],
+    ...outputChecks(pw),
+  );
   const failed = checks.filter(([, ok]) => !ok).map(([name]) => name);
   if (failed.length) {
     console.error("phone self-test FAILED:", failed);
@@ -217,10 +270,68 @@ function selfTest() {
   console.log(`phone self-test: ${checks.length} checks passed`);
 }
 
+/** Runs this script for real against a fake adb that puts the password and a login code everywhere it can
+ * (the screen, its stderr, a failing exit) and checks neither ever reaches stdout or stderr. */
+function outputChecks(pw) {
+  const code = "482913";
+  const dir = mkdtempSync(join(tmpdir(), "ng-phone-selftest-"));
+  try {
+    writeFileSync(join(dir, "test-passwords.txt"), `Test passwords (one per line)\n${pw}\n`);
+    const fake = join(dir, "fake-adb.mjs");
+    writeFileSync(
+      fake,
+      `import { readFileSync } from "node:fs";
+const args = process.argv.slice(2);
+const mode = process.env.FAKE_ADB;
+const node = (a) => '<node index="0" text="' + a.text + '" content-desc="" class="android.widget.EditText" focused="' + a.focused + '" password="' + a.password + '" bounds="[0,0][1,1]" />';
+const xml = (n) => "<?xml version='1.0'?><hierarchy rotation=\\"0\\">" + n + "</hierarchy>";
+if (args[0] === "exec-out" && args[1] === "cat") {
+  process.stdout.write(mode === "screen" ? xml(node({ text: "Code ${code} pw ${pw}", focused: false, password: false }))
+                                         : xml(node({ text: "", focused: true, password: true })));
+} else if (args[0] === "shell" && args.length === 1) {
+  const typed = readFileSync(0, "utf8");
+  process.stderr.write("sh: echo " + typed + " code ${code}");
+  process.exit(3);
+}
+`,
+    );
+    const run = (cmd, mode, ...more) => {
+      const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), cmd, ...more], {
+        encoding: "utf8",
+        env: { ...process.env, ADB: fake, FAKE_ADB: mode, PHONE_SELF_TEST_DIR: dir },
+      });
+      const out = `${r.stdout}${r.stderr}`;
+      return (
+        r.status !== 0 &&
+        out.includes("phone:") &&
+        !out.includes(code) &&
+        !leaks([{ text: out, desc: "" }], [pw])
+      );
+    };
+    return [
+      ["typing fails: adb's output (password, code) not printed", run("type-password", "typing")],
+      ["login-done: password and code on screen not printed", run("login-done", "screen")],
+      [
+        "shot refused: password and code on screen not printed",
+        run("shot", "screen", join(dir, "shot.png")),
+      ],
+    ];
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 const [cmd, arg] = process.argv.slice(2);
-if (cmd === "--self-test") selfTest();
-else if (cmd === "type-password") typePassword();
-else if (cmd === "login-done") loginDone();
-else if (cmd === "shot") shot(arg);
-else
-  fail("usage: node scripts/phone.mjs type-password | login-done | shot <file.png> | --self-test");
+try {
+  if (cmd === "--self-test") selfTest();
+  else if (cmd === "type-password") typePassword();
+  else if (cmd === "login-done") loginDone();
+  else if (cmd === "shot") shot(arg);
+  else
+    fail(
+      "usage: node scripts/phone.mjs type-password | login-done | shot <file.png> | --self-test",
+    );
+} catch (e) {
+  // Never the error's own text or stack: it can quote adb's output.
+  fail(e instanceof AdbError ? e.message : `stopped (${e?.constructor?.name ?? "error"})`);
+}
