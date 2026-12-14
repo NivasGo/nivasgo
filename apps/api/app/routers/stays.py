@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
-from app import consent, payments, pdf, requests
+from app import consent, payments, pdf, rent, requests
 from app.auth import CurrentUser, audit, load_stay, require
 from app.db import get_conn
 from app.errors import ApiError
@@ -296,8 +296,10 @@ def move_out(stay_id: UUID, body: MoveOutIn, user: CurrentUser = Depends(require
         )
     conn.execute("UPDATE stays SET move_out_date = %s, closed_at = now() WHERE id = %s",
                  (out_date, stay_id))
+    rent_credited = rent.settle_move_out(conn, stay_id, out_date, user.id)
     audit(conn, user.id, "stay.move_out", "stay", str(stay_id),
-          {"deductions": [d.model_dump() for d in body.deductions], "refund_paise": body.refund_paise})
+          {"deductions": [d.model_dump() for d in body.deductions], "refund_paise": body.refund_paise,
+           "rent_credited_paise": rent_credited})
     return statement(stay_id, user, conn)
 
 

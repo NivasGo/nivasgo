@@ -32,6 +32,12 @@ PGs in Hyderabad and Vijayawada collect rent on the day of the month the residen
 8. **Overdue counts from the due date** (`rent_due_date()`, the rent day or the move-in day), not from `period`:
    the "Rent overdue" task opens after the grace days past each resident's own rent day.
 9. Time comes from `app/clock.py`, so the test clock drives the job on local and QA.
+10. **On notice, still charged; the last period prorated** (`settle_move_out`): notice (`expected_move_out_date`)
+   changes nothing about charging. Rent falls due on each rent day until the actual move-out. At the move-out, the
+   last period is prorated like the first. The move-out day counts as stayed, like the move-in day. Of each charge
+   whose period runs past it, the days not stayed come back as an `adjustment` row with its reason ("Moved out 10 Jan
+   2027: rent for 26 of 31 days"). The ledger stays append-only. Moving out before the next rent day means no
+   charge for that period; moving out on a rent day charged that morning pays that one day.
 
 ## Consequences
 

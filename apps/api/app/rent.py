@@ -10,6 +10,10 @@ starts in, so the ledger's unique (stay_id, period) makes every charge happen at
 - `raise_due` (the worker, daily): raises the current period's charge for every open stay whose rent day has come,
   and tells the resident (SMS / WhatsApp, their language). Only the current period: a missed day is caught up the
   next day, but a stay is never back-charged for months before this feature.
+- On notice the resident is still charged on each rent day: only the actual move-out closes the stay.
+- `settle_move_out` (at the actual move-out): the last period is prorated like the first. Of every charge whose
+  period runs past the move-out day (which counts, like the move-in day), the days not stayed come back as an
+  `adjustment` row with its reason.
 - `raise_for_month` (the owner's "Raise this month's rent" button): raises, ahead of the rent day, the charge of the
   period that starts in that month. Same amounts, same rows, so the daily job then skips it.
 
@@ -64,6 +68,34 @@ def charge_for(rent_paise: int, move_in: date, start: date, end: date) -> int:
     if move_in <= start:
         return rent_paise
     return round(rent_paise * (end - move_in).days / (end - start).days / 100) * 100
+
+
+def settle_move_out(conn: psycopg.Connection, stay_id: UUID, out_date: date, actor_id: UUID) -> int:
+    """At the actual move-out: of each rent charge whose period runs past `out_date`, the share for the days from
+    the day after the move-out to the period's end comes back as an `adjustment`. The resident pays the days from the
+    period's start (or move-in) to the move-out day, both counted (as the move-in day is), to the rupee.
+    Returns the paise credited."""
+    s = conn.execute("SELECT rent_day, move_in_date FROM stays WHERE id = %s", (stay_id,)).fetchone()
+    credited = 0
+    for e in conn.execute(
+            """SELECT period, amount_paise FROM ledger_effective
+               WHERE stay_id = %s AND entry_type = 'rent_due' ORDER BY period""", (stay_id,)).fetchall():
+        start, end = period_in_month(e["period"].year, e["period"].month, s["rent_day"])
+        if end <= out_date:
+            continue
+        begin = max(start, s["move_in_date"])
+        charged_days = (end - begin).days
+        stayed = min(charged_days, max(0, (out_date - begin).days + 1))  # the move-out day counts, like move-in
+        credit = e["amount_paise"] - round(e["amount_paise"] * stayed / charged_days / 100) * 100
+        if credit <= 0:
+            continue
+        conn.execute(
+            """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, period, reason, created_by)
+               VALUES (%s, 'adjustment', %s, %s, %s, %s)""",
+            (stay_id, credit, e["period"],
+             f"Moved out {out_date:%d %b %Y}: rent for {stayed} of {charged_days} days", actor_id))
+        credited += credit
+    return credited
 
 
 _OPEN_STAYS = """

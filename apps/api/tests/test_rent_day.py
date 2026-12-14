@@ -139,6 +139,57 @@ def test_moved_out_residents_are_not_charged(client, db, world, girls_pg):
     assert run(date(2026, 12, 16)) == 0
 
 
+def credits(db, stay_id):
+    return [(p.isoformat(), a, r) for p, a, r in db.execute(
+        "SELECT period, amount_paise, reason FROM ledger_entries WHERE stay_id = %s AND entry_type = 'adjustment' "
+        "ORDER BY id", (stay_id,)).fetchall()]
+
+
+def move_out(client, world, stay, on):
+    r = client.post(f"/v1/stays/{stay['id']}/move-out", headers=world["owner"]["h"], json={"move_out_date": on})
+    assert r.status_code in (200, 201), r.text
+
+
+def test_on_notice_is_charged_across_a_rent_day_and_the_last_period_is_prorated(client, db, world, girls_pg):
+    stay = move_in(client, world, girls_pg)  # rent day 16
+    assert run(date(2026, 11, 16)) == 1
+    notice = client.post(f"/v1/stays/{stay['id']}/notice", headers=world["owner"]["h"],
+                         json={"expected_move_out_date": "2027-01-10"})
+    assert notice.status_code == 200, notice.text
+    assert run(date(2026, 12, 16)) == 1  # on notice, still living there: charged on the rent day
+    assert charges(db, stay["id"]) == [("2026-11-01", 900000), ("2026-12-01", 900000)]
+    move_out(client, world, stay, "2027-01-10")
+    # 16 Dec – 15 Jan is 31 days; stayed 16 Dec – 10 Jan, 26 days: ₹7,548 owed, ₹1,452 back. November untouched.
+    assert credits(db, stay["id"]) == [("2026-12-01", 145200, "Moved out 10 Jan 2027: rent for 26 of 31 days")]
+    assert run(date(2027, 1, 16)) == 0  # moved out: no more rent
+    assert db.execute("SELECT rent_outstanding_paise FROM stay_balances WHERE stay_id = %s",
+                      (stay["id"],)).fetchone()[0] == 900000 + 754800
+
+
+def test_moved_out_before_the_rent_day_is_not_charged_for_the_next_period(client, db, world, girls_pg):
+    stay = move_in(client, world, girls_pg)  # rent day 16
+    assert run(date(2026, 11, 16)) == 1
+    move_out(client, world, stay, "2026-12-15")  # the day before the next rent day: the whole period was stayed
+    assert run(date(2026, 12, 16)) == 0
+    assert charges(db, stay["id"]) == [("2026-11-01", 900000)] and credits(db, stay["id"]) == []
+
+
+def test_moving_out_on_the_rent_day_pays_that_one_day(client, db, world, girls_pg):
+    stay = move_in(client, world, girls_pg)
+    assert run(date(2026, 11, 16)) + run(date(2026, 12, 16)) == 2  # the job ran before the owner recorded it
+    move_out(client, world, stay, "2026-12-16")
+    # The job raised 16 Dec – 15 Jan that morning; one day of it is owed (₹290), the rest comes back.
+    assert credits(db, stay["id"]) == [("2026-12-01", 871000, "Moved out 16 Dec 2026: rent for 1 of 31 days")]
+
+
+def test_the_last_period_of_a_prorated_first_period_is_prorated_on_the_days_charged(client, db, world, girls_pg):
+    client.put("/v1/payment-settings/rent-day", headers=world["owner"]["h"], json={"mode": "fixed", "fixed_day": 5})
+    stay = move_in(client, world, girls_pg)  # 16 Nov: ₹5,700 for 16 Nov – 4 Dec (19 days)
+    assert run(date(2026, 11, 16)) == 1
+    move_out(client, world, stay, "2026-11-26")  # stayed 11 of the 19 days charged: ₹3,300 owed
+    assert credits(db, stay["id"]) == [("2026-11-01", 240000, "Moved out 26 Nov 2026: rent for 11 of 19 days")]
+
+
 def test_the_first_run_never_back_charges_a_period_already_started(client, db, world, girls_pg):
     stay = move_in(client, world, girls_pg, on="2026-11-01")  # rent day 1
     db.execute("UPDATE operators SET rent_auto_from = '2026-12-13'")  # the deploy day
