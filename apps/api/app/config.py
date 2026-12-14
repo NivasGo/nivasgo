@@ -155,6 +155,9 @@ class Settings:
     # "always passes" test secret, for dev and CI; production refuses the test secrets.
     turnstile_secret_key: str = field(
         default_factory=lambda: _env("TURNSTILE_SECRET_KEY", "1x0000000000000000000000000000000AA"))
+    # NivasGo support's phone (E.164 or a 10-digit Indian number), the owner's "Call NivasGo support" button; unset =
+    # the button opens the contact page instead. Same variable as the web's /contact page.
+    support_phone: str = field(default_factory=lambda: _env("SUPPORT_PHONE"))
     # "Tell me when it's ready" sends a launch notice only to confirmed entries; unconfirmed ones go after this.
     app_waitlist_unconfirmed_days: int = field(default_factory=lambda: _int("APP_WAITLIST_UNCONFIRMED_DAYS", 7))
 

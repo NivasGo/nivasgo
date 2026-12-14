@@ -16,6 +16,7 @@ from app import payment_account_changes as pac
 from app import payments as pay
 from app import upi_ids
 from app.auth import CurrentUser, active_operator, audit, load_property, require, require_authenticated
+from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
 from app.integrations import payments as gw
@@ -39,6 +40,14 @@ class MethodOut(BaseModel):
     reason: MethodReason | None = Field(description="Why it isn't offered; null when it is")
 
 
+class OnlineStop(BaseModel):
+    city_name: str | None = Field(description="The city where NivasGo stopped it; null = all your places")
+    city_name_te: str | None
+    reason_code: Literal["owner_asked", "gateway_kyc_pending", "fraud_review", "support_follow_up"] | None = Field(
+        description="NivasGo's preset reason; the app shows it in the owner's language")
+    reason: str | None = Field(description="NivasGo's own note, as written")
+
+
 class TypeOut(BaseModel):
     purpose: Purpose
     upi_enabled: bool = Field(description="The owner's switch: Pay by UPI")
@@ -47,6 +56,10 @@ class TypeOut(BaseModel):
     upi: MethodOut
     online: MethodOut
     upi_fallback: bool = Field(description="UPI is offered only because online can't be used now")
+    online_stops: list[OnlineStop] = Field(
+        description="Where NivasGo's online payment controls stop online payment for this type, with the reason")
+    online_paused: bool = Field(description="NivasGo stops online payment for this type at all your places: the "
+                                            "switch shows Paused by NivasGo and can't be changed")
 
 
 class UpiIdOut(BaseModel):
@@ -96,6 +109,7 @@ class PaymentSettings(BaseModel):
     online_change: OnlineChange | None = Field(
         description="NivasGo asked to change your payout account: it changes when you confirm it with a code to your "
                     "mobile (or a second NivasGo admin approves); your current account stays until then")
+    support_phone: str | None = Field(description="NivasGo support's phone for Call NivasGo support; null = not set")
 
 
 def _settings(conn: psycopg.Connection, operator_id: UUID) -> dict:
@@ -103,7 +117,14 @@ def _settings(conn: psycopg.Connection, operator_id: UUID) -> dict:
     for purpose in po.PURPOSES:
         s = po.type_setting(conn, operator_id, purpose)
         o = po.options(conn, operator_id, None, purpose)
-        types.append(s | {"purpose": purpose, "upi_fallback": o.upi_fallback,
+        stops = [{"city_name": c["city_name"] if c["rule"]["city_slug"] else None,
+                  "city_name_te": c["city_name_te"] if c["rule"]["city_slug"] else None,
+                  "reason_code": c["rule"]["reason_code"], "reason": c["rule"]["reason"]}
+                 for c in po.rules_for_city_stops(conn, operator_id, purpose)]
+        paused = all(c["rule"] is not None and not c["rule"]["online_allowed"]
+                     for c in po.rules_by_city(conn, operator_id, purpose))
+        types.append(s | {"purpose": purpose, "upi_fallback": o.upi_fallback, "online_stops": stops,
+                          "online_paused": paused,
                           "upi": {"offered": o.upi.offered, "reason": o.upi.reason},
                           "online": {"offered": o.online.offered, "reason": o.online.reason}})
     chosen = conn.execute("SELECT booking_hold_hours FROM operators WHERE id = %s",
@@ -113,7 +134,7 @@ def _settings(conn: psycopg.Connection, operator_id: UUID) -> dict:
             "hold_hours_min": po.HOLD_HOURS_MIN, "hold_hours_max": po.HOLD_HOURS_MAX,
             "booking_upi": po.booking_upi_track_record(conn, operator_id),
             "online_fee": {"amount_paise": FEE_EXAMPLE_PAISE, "fee_paise": gw.expected_fee(FEE_EXAMPLE_PAISE)},
-            "online_change": pac.waiting(conn, operator_id)}
+            "online_change": pac.waiting(conn, operator_id), "support_phone": settings.support_phone.strip() or None}
 
 
 @router.get("", response_model=PaymentSettings)

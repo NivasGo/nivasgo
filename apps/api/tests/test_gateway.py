@@ -5,6 +5,7 @@ partial deposit refunds at move-out; chargebacks; admin gateway rules and the te
 import dataclasses
 import json
 from datetime import UTC, date, datetime, timedelta
+from uuid import uuid4
 
 import psycopg
 import pytest
@@ -500,6 +501,48 @@ def test_admin_rules_stop_or_allow_online_payment_most_specific_first(client, db
     assert audit == ["payment_gateway_rule.create", "payment_gateway_rule.create", "payment_gateway_rule.end"]
     with pytest.raises(psycopg.errors.CheckViolation):  # a rule is ended, never deleted
         db.execute("DELETE FROM payment_gateway_rules")
+
+
+def test_what_applies_and_the_owner_sees_the_reason(client, db, world, pg):  # noqa: F811
+    finance = make_user(db, "+919000200005", "Finance", [("finance", None)], mfa=True)
+    applies = f"{RULES}/applies?operator_id={world['operator_id']}"
+    assert client.get(applies, headers=world["owner"]["h"]).status_code == 403
+    assert client.get(f"{RULES}/applies?operator_id={uuid4()}", headers=finance["h"]).status_code == 404
+
+    first = client.get(applies + "&purpose=rent", headers=finance["h"]).json()
+    assert [(i["purpose"], i["city_slug"], i["online_allowed"], i["rule"]) for i in first["items"]] == \
+        [("rent", "hyderabad", True, None)]  # no rule: allowed by default
+    city = client.post(RULES, headers=finance["h"], json={
+        "city_slug": "hyderabad", "online_allowed": False, "reason": "Gateway KYC pending for local banks"}).json()
+    neither = client.post(RULES, headers=finance["h"], json={
+        "operator_id": str(world["operator_id"]), "purpose": "rent", "online_allowed": False})
+    assert neither.status_code == 422  # a preset or a note: never no reason
+    bad = client.post(RULES, headers=finance["h"], json={
+        "operator_id": str(world["operator_id"]), "purpose": "rent", "online_allowed": False, "reason_code": "nope"})
+    assert bad.status_code == 422
+    client.post(RULES, headers=finance["h"], json={
+        "operator_id": str(world["operator_id"]), "purpose": "rent", "online_allowed": False,
+        "reason_code": "owner_asked"})
+
+    got = {i["purpose"]: i for i in client.get(applies, headers=finance["h"]).json()["items"]}
+    assert got["rent"]["rule"]["reason_code"] == "owner_asked" and got["rent"]["rule"]["reason"] is None
+    assert got["rent"]["rule"]["operator_name"]  # owner beats city
+    assert got["deposit"]["rule"]["id"] == city["id"] and got["deposit"]["rule"]["city_name"] == "Hyderabad"
+    assert got["deposit"]["online_allowed"] is False and got["rent"]["rule"]["created_by_name"] == "Finance"
+
+    types = {t["purpose"]: t for t in client.get("/v1/payment-settings", headers=world["owner"]["h"]).json()["types"]}
+    assert types["rent"]["online_stops"] == [{"city_name": None, "city_name_te": None, "reason_code": "owner_asked",
+                                              "reason": None}]
+    assert types["rent"]["online_paused"] is True and types["booking_amount"]["online_paused"] is True  # city: all
+    assert [s["reason"] for s in types["deposit"]["online_stops"]] == ["Gateway KYC pending for local banks"]
+    assert types["deposit"]["online_stops"][0]["city_name"] == "Hyderabad"
+
+    client.post(f"{RULES}/{city['id']}/end", headers=finance["h"], json={"reason": "Gateway live now"})
+    ended = client.get(f"{RULES}?state=ended", headers=finance["h"]).json()["items"][0]
+    assert ended["ended_by_name"] == "Finance"
+    types = {t["purpose"]: t for t in client.get("/v1/payment-settings", headers=world["owner"]["h"]).json()["types"]}
+    assert types["deposit"]["online_stops"] == [] and types["deposit"]["online_paused"] is False
+    assert types["rent"]["online_paused"] is True  # the owner rule still applies
 
 
 def test_payment_settings_show_the_expected_fee(client, db, world, pg):  # noqa: F811

@@ -15,12 +15,14 @@ export function OnlineChangeCard({
   locale,
   change,
   operatorId,
+  supportPhone,
   phone,
   hasPassword,
 }: {
   locale: Locale;
   change: OnlineChange;
   operatorId: string;
+  supportPhone: string | null;
   phone: string;
   hasPassword: boolean;
 }) {
@@ -61,10 +63,18 @@ export function OnlineChangeCard({
             {error}
           </p>
         )}
-        <span className="pt-1">
+        <span className="flex flex-wrap gap-2 pt-1">
           <button type="button" className={btn.primary} disabled={pending} onClick={confirm}>
             {t(locale, "uo.ps.change.confirm")}
           </button>
+          {/* Tap to call; until SUPPORT_PHONE is set, the contact page. */}
+          <a
+            href={supportPhone ? `tel:${supportPhone.replace(/[^\d+]/g, "")}` : "/contact"}
+            className={btn.secondary}
+            data-testid="call-support"
+          >
+            {t(locale, "uo.ps.change.call")}
+          </a>
         </span>
       </div>
       {reauth.dialog}

@@ -3782,9 +3782,17 @@ export type GatewayRule = {
      */
     online_allowed: boolean;
     /**
-     * Reason
+     * Reason Code
+     *
+     * A preset reason; apps show it in the reader's language
      */
-    reason: string;
+    reason_code: 'owner_asked' | 'gateway_kyc_pending' | 'fraud_review' | 'support_follow_up' | null;
+    /**
+     * Reason
+     *
+     * The admin's own note (as written), with or instead of the preset
+     */
+    reason: string | null;
     /**
      * Created At
      */
@@ -3797,6 +3805,48 @@ export type GatewayRule = {
      * End Reason
      */
     end_reason: string | null;
+    /**
+     * City Name
+     */
+    city_name: string | null;
+    /**
+     * City Name Te
+     */
+    city_name_te: string | null;
+    /**
+     * Created By Name
+     *
+     * The admin who added it (recent changes)
+     */
+    created_by_name: string | null;
+    /**
+     * Ended By Name
+     */
+    ended_by_name: string | null;
+};
+
+/**
+ * GatewayRuleApplies
+ */
+export type GatewayRuleApplies = {
+    /**
+     * Operator Id
+     */
+    operator_id: string;
+    /**
+     * Operator Name
+     */
+    operator_name: string;
+    /**
+     * Online Paused
+     *
+     * The payments.online switch is off: online payment is off everywhere
+     */
+    online_paused: boolean;
+    /**
+     * Items
+     */
+    items: Array<RuleApplies>;
 };
 
 /**
@@ -3830,11 +3880,17 @@ export type GatewayRuleIn = {
      */
     online_allowed: boolean;
     /**
+     * Reason Code
+     *
+     * A preset reason (shown to owners translated)
+     */
+    reason_code?: 'owner_asked' | 'gateway_kyc_pending' | 'fraud_review' | 'support_follow_up' | null;
+    /**
      * Reason
      *
-     * Why (kept with the rule and in the audit log)
+     * An optional note, or the reason when no preset fits; shown to owners
      */
-    reason: string;
+    reason?: string | null;
 };
 
 /**
@@ -6055,6 +6111,34 @@ export type OnlinePayments = {
 };
 
 /**
+ * OnlineStop
+ */
+export type OnlineStop = {
+    /**
+     * City Name
+     *
+     * The city where NivasGo stopped it; null = all your places
+     */
+    city_name: string | null;
+    /**
+     * City Name Te
+     */
+    city_name_te: string | null;
+    /**
+     * Reason Code
+     *
+     * NivasGo's preset reason; the app shows it in the owner's language
+     */
+    reason_code: 'owner_asked' | 'gateway_kyc_pending' | 'fraud_review' | 'support_follow_up' | null;
+    /**
+     * Reason
+     *
+     * NivasGo's own note, as written
+     */
+    reason: string | null;
+};
+
+/**
  * OpenRequests
  */
 export type OpenRequests = {
@@ -7263,6 +7347,12 @@ export type PaymentSettings = {
      * NivasGo asked to change your payout account: it changes when you confirm it with a code to your mobile (or a second NivasGo admin approves); your current account stays until then
      */
     online_change: OnlineChange | null;
+    /**
+     * Support Phone
+     *
+     * NivasGo support's phone for Call NivasGo support; null = not set
+     */
+    support_phone: string | null;
 };
 
 /**
@@ -10448,6 +10538,40 @@ export type RoomType = {
 };
 
 /**
+ * RuleApplies
+ */
+export type RuleApplies = {
+    /**
+     * Purpose
+     */
+    purpose: 'booking_amount' | 'rent' | 'deposit';
+    /**
+     * City Slug
+     *
+     * A city where the operator has a property; null when it has none
+     */
+    city_slug: string | null;
+    /**
+     * City Name
+     */
+    city_name: string | null;
+    /**
+     * City Name Te
+     */
+    city_name_te: string | null;
+    /**
+     * Online Allowed
+     *
+     * What the rules decide (true when no rule matches)
+     */
+    online_allowed: boolean;
+    /**
+     * The most specific active rule; null = the default (allowed)
+     */
+    rule: GatewayRule | null;
+};
+
+/**
  * RuleIn
  */
 export type RuleIn = {
@@ -12863,6 +12987,18 @@ export type TypeOut = {
      * UPI is offered only because online can't be used now
      */
     upi_fallback: boolean;
+    /**
+     * Online Stops
+     *
+     * Where NivasGo's online payment controls stop online payment for this type, with the reason
+     */
+    online_stops: Array<OnlineStop>;
+    /**
+     * Online Paused
+     *
+     * NivasGo stops online payment for this type at all your places: the switch shows Paused by NivasGo and can't be changed
+     */
+    online_paused: boolean;
 };
 
 /**
@@ -22500,6 +22636,72 @@ export type RefundPaymentResponses = {
 };
 
 export type RefundPaymentResponse = RefundPaymentResponses[keyof RefundPaymentResponses];
+
+export type GatewayRuleAppliesData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query: {
+        /**
+         * Operator Id
+         */
+        operator_id: string;
+        /**
+         * Purpose
+         */
+        purpose?: 'booking_amount' | 'rent' | 'deposit' | null;
+    };
+    url: '/v1/admin/payment-gateway-rules/applies';
+};
+
+export type GatewayRuleAppliesErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type GatewayRuleAppliesError = GatewayRuleAppliesErrors[keyof GatewayRuleAppliesErrors];
+
+export type GatewayRuleAppliesResponses = {
+    /**
+     * Successful Response
+     */
+    200: GatewayRuleApplies;
+};
+
+export type GatewayRuleAppliesResponse = GatewayRuleAppliesResponses[keyof GatewayRuleAppliesResponses];
 
 export type AdminGatewayRulesData = {
     body?: never;

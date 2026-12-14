@@ -8,6 +8,7 @@ import psycopg
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, Field
 
+from app import flags
 from app import pay_options as po
 from app import payment_account_changes as pac
 from app import payments as pay
@@ -453,6 +454,9 @@ def refund_payment(reference: str, body: RefundIn, user: CurrentUser = Depends(r
 
 # --- admin: online payment rules (ADR 0034 §2; migration 073) -------------------------------------------------
 
+RuleReason = Literal["owner_asked", "gateway_kyc_pending", "fraud_review", "support_follow_up"]
+
+
 class GatewayRule(BaseModel):
     id: UUID
     city_slug: str | None = Field(description="A city (cities.slug); null = any")
@@ -460,10 +464,15 @@ class GatewayRule(BaseModel):
     operator_name: str | None
     purpose: Purpose | None = Field(description="One payment type; null = all")
     online_allowed: bool = Field(description="false stops online payment where this rule is the most specific one")
-    reason: str
+    reason_code: RuleReason | None = Field(description="A preset reason; apps show it in the reader's language")
+    reason: str | None = Field(description="The admin's own note (as written), with or instead of the preset")
     created_at: datetime
     ended_at: datetime | None
     end_reason: str | None
+    city_name: str | None
+    city_name_te: str | None
+    created_by_name: str | None = Field(description="The admin who added it (recent changes)")
+    ended_by_name: str | None
 
 
 class GatewayRulePage(Page[GatewayRule]):
@@ -475,15 +484,56 @@ class GatewayRuleIn(BaseModel):
     operator_id: UUID | None = None
     purpose: Purpose | None = None
     online_allowed: bool
-    reason: str = Field(min_length=5, max_length=300, description="Why (kept with the rule and in the audit log)")
+    reason_code: RuleReason | None = Field(default=None, description="A preset reason (shown to owners translated)")
+    reason: str | None = Field(default=None, min_length=5, max_length=300,
+                               description="An optional note, or the reason when no preset fits; shown to owners")
 
 
 class GatewayRuleEndIn(BaseModel):
     reason: str = Field(min_length=5, max_length=300)
 
 
-_RULES = """SELECT r.*, o.name AS operator_name FROM payment_gateway_rules r
-            LEFT JOIN operators o ON o.id = r.operator_id"""
+_RULES = """SELECT r.*, o.name AS operator_name, c.name AS city_name, c.name_te AS city_name_te,
+                   cu.name AS created_by_name, eu.name AS ended_by_name
+            FROM payment_gateway_rules r
+            LEFT JOIN operators o ON o.id = r.operator_id LEFT JOIN cities c ON c.slug = r.city_slug
+            JOIN users cu ON cu.id = r.created_by LEFT JOIN users eu ON eu.id = r.ended_by"""
+
+
+class RuleApplies(BaseModel):
+    purpose: Purpose
+    city_slug: str | None = Field(description="A city where the operator has a property; null when it has none")
+    city_name: str | None
+    city_name_te: str | None
+    online_allowed: bool = Field(description="What the rules decide (true when no rule matches)")
+    rule: GatewayRule | None = Field(description="The most specific active rule; null = the default (allowed)")
+
+
+class GatewayRuleApplies(BaseModel):
+    operator_id: UUID
+    operator_name: str
+    online_paused: bool = Field(description="The payments.online switch is off: online payment is off everywhere")
+    items: list[RuleApplies]
+
+
+@router.get("/admin/payment-gateway-rules/applies", response_model=GatewayRuleApplies)
+def gateway_rule_applies(operator_id: UUID, purpose: Purpose | None = None,
+                         user: CurrentUser = Depends(require("payments.rules")),
+                         conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """What applies: for an operator (and one payment type, or all three), the rule that decides online payment in
+    each city where it has a property, and the outcome. Read-only."""
+    op = conn.execute("SELECT id, name FROM operators WHERE id = %s", (operator_id,)).fetchone()
+    if op is None:
+        raise ApiError(404, "operator_not_found")
+    items = []
+    for p in [purpose] if purpose else list(po.PURPOSES):
+        for c in po.rules_by_city(conn, operator_id, p):
+            rule = conn.execute(_RULES + " WHERE r.id = %s", (c["rule"]["id"],)).fetchone() if c["rule"] else None
+            items.append({"purpose": p, "city_slug": c["city_slug"], "city_name": c["city_name"],
+                          "city_name_te": c["city_name_te"], "online_allowed": rule is None or rule["online_allowed"],
+                          "rule": rule})
+    return {"operator_id": op["id"], "operator_name": op["name"],
+            "online_paused": not flags.enabled(conn, "payments.online"), "items": items}
 
 
 @router.get("/admin/payment-gateway-rules", response_model=GatewayRulePage)
@@ -507,6 +557,9 @@ def admin_gateway_rules(state: Literal["active", "ended"] = "active", page: Page
 def create_gateway_rule(body: GatewayRuleIn, user: CurrentUser = Depends(require("payments.rules")),
                         conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """A new rule (audit-logged with its reason). One active rule per scope: end the old one first."""
+    note = body.reason.strip() if body.reason and body.reason.strip() else None
+    if body.reason_code is None and note is None:
+        raise ApiError(422, "validation_failed", "pick a reason or write one")
     if body.city_slug and body.operator_id:
         raise ApiError(422, "validation_failed", "a rule is for a city or for an owner, not both")
     if body.city_slug and not conn.execute("SELECT 1 FROM cities WHERE slug = %s", (body.city_slug,)).fetchone():
@@ -516,9 +569,9 @@ def create_gateway_rule(body: GatewayRuleIn, user: CurrentUser = Depends(require
     try:
         with conn.transaction():
             row = conn.execute(
-                """INSERT INTO payment_gateway_rules (city_slug, operator_id, purpose, online_allowed, reason,
-                       created_by) VALUES (%s, %s, %s, %s, %s, %s) RETURNING id""",
-                (body.city_slug, body.operator_id, body.purpose, body.online_allowed, body.reason.strip(),
+                """INSERT INTO payment_gateway_rules (city_slug, operator_id, purpose, online_allowed, reason_code,
+                       reason, created_by) VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id""",
+                (body.city_slug, body.operator_id, body.purpose, body.online_allowed, body.reason_code, note,
                  user.id)).fetchone()
     except psycopg.errors.UniqueViolation:
         raise ApiError(409, "gateway_rule_exists") from None

@@ -1,11 +1,20 @@
 import {
+  gatewayRuleApplies,
   getBookingUpi,
   getPaymentAccount,
   type AccountChange,
+  type GatewayRuleApplies,
   type OperatorAccount,
   type TrackRecord,
 } from "@nivasgo/api-client";
-import { formatDayMonth, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import {
+  errorMessage,
+  formatDayMonth,
+  ruleReason,
+  t,
+  type Locale,
+  type MessageKey,
+} from "@nivasgo/i18n";
 import {
   approveAccountChangeAction,
   bookingUpiAction,
@@ -27,10 +36,12 @@ export async function OwnerSetup({
   locale,
   client,
   accounts,
+  changeError,
 }: {
   locale: Locale;
   client: Client;
   accounts: OperatorAccount[];
+  changeError: { id: string; code: string } | null;
 }) {
   const details = new Map(
     await Promise.all(
@@ -40,6 +51,8 @@ export async function OwnerSetup({
             a.operator_id,
             {
               upi: (await getBookingUpi({ client, path: { operator_id: a.operator_id } })).data,
+              applies: (await gatewayRuleApplies({ client, query: { operator_id: a.operator_id } }))
+                .data,
               change: a.change_waiting
                 ? (await getPaymentAccount({ client, path: { operator_id: a.operator_id } })).data
                     ?.waiting_change
@@ -62,8 +75,14 @@ export async function OwnerSetup({
               </span>
             </h2>
             <div className="grid gap-3 xl:grid-cols-2">
-              <AccountCard locale={locale} a={a} change={d?.change ?? null} />
+              <AccountCard
+                locale={locale}
+                a={a}
+                change={d?.change ?? null}
+                error={d?.change && changeError?.id === d.change.id ? changeError.code : null}
+              />
               <UpiCard locale={locale} operatorId={a.operator_id} upi={d?.upi} />
+              {d?.applies && <AppliesCard locale={locale} applies={d.applies} />}
             </div>
           </li>
         );
@@ -84,10 +103,12 @@ function AccountCard({
   locale,
   a,
   change,
+  error,
 }: {
   locale: Locale;
   a: OperatorAccount;
   change: AccountChange | null;
+  error: string | null;
 }) {
   const bank = (last4: string | null | undefined) => (last4 ? `•• ${last4}` : "—");
   return (
@@ -151,6 +172,11 @@ function AccountCard({
               </button>
             </form>
           </div>
+          {error && (
+            <p role="alert" className="font-semibold text-danger">
+              {errorMessage(locale, error)}
+            </p>
+          )}
           <p className="text-small text-ink-muted">
             {t(locale, "admin.op.approveHelp", {
               who: change.requested_by_name ?? t(locale, "admin.op.anAdmin"),
@@ -270,6 +296,46 @@ function UpiCard({
           danger={false}
         />
       </div>
+    </Card>
+  );
+}
+
+/** What the online payment rules decide for this owner, per payment type (design 9; set under the controls). */
+function AppliesCard({ locale, applies }: { locale: Locale; applies: GatewayRuleApplies }) {
+  const many = new Set(applies.items.map((i) => i.city_slug)).size > 1;
+  return (
+    <Card>
+      <h3 className="font-semibold">{t(locale, "admin.op.applies")}</h3>
+      <ul className="flex flex-col gap-2" data-testid="owner-applies">
+        {applies.items.map((i) => (
+          <li
+            key={`${i.purpose}-${i.city_slug}`}
+            className="flex items-start justify-between gap-2"
+          >
+            <span>
+              {t(locale, `admin.fin.purpose.${i.purpose}` as MessageKey)}
+              {many && ` · ${(locale === "te" ? i.city_name_te : i.city_name) ?? ""}`}
+              {i.rule && !i.online_allowed && (
+                <span className="text-small text-ink-muted">
+                  {" "}
+                  ·{" "}
+                  {t(locale, "admin.op.appliesReason", {
+                    reason: ruleReason(locale, i.rule.reason_code, i.rule.reason),
+                  })}
+                </span>
+              )}
+            </span>
+            <StatusPill tone={i.online_allowed ? "available" : "issue"}>
+              {t(locale, i.online_allowed ? "admin.ctl.allowed" : "admin.ctl.stopped")}
+            </StatusPill>
+          </li>
+        ))}
+      </ul>
+      {applies.online_paused && <p className="text-danger">{t(locale, "admin.ctl.paused")}</p>}
+      <p className="text-small text-ink-muted">
+        {t(locale, "admin.op.appliesHelp")}{" "}
+        <a href="/finance?view=controls">{t(locale, "admin.ctl.title")}</a>
+      </p>
     </Card>
   );
 }

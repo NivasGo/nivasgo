@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3348 to review
+## UI strings (packages/i18n/src/te.ts): 3401 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -3141,6 +3141,53 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.op.approveHelp` | Only an admin other than {who} can approve. Approving, cancelling and the owner's confirmation are audit-logged. | {who} కాకుండా వేరే అడ్మిన్ మాత్రమే ఆమోదించగలరు. ఆమోదం, రద్దు, యజమాని నిర్ధారణ ఆడిట్ లాగ్‌లో నమోదవుతాయి. | |
 | `admin.op.anAdmin` | another admin | మరో అడ్మిన్ | |
 | `admin.op.track` | {moveIns} of 3 move-ins · {days} of 60 days since the UPI ID was checked | 3లో {moveIns} చేరికలు · UPI ID తనిఖీ చేసి 60లో {days} రోజులు | |
+| `admin.ctl.title` | Online payment controls | ఆన్‌లైన్ చెల్లింపు నియంత్రణలు | |
+| `admin.ctl.intro` | Most specific rule wins. Owners see the reason when online payment is paused. | అత్యంత నిర్దిష్టమైన నియమమే వర్తిస్తుంది. ఆన్‌లైన్ చెల్లింపు నిలిపివేసినప్పుడు యజమానులకు కారణం కనిపిస్తుంది. | |
+| `admin.ctl.active` | Active rules | అమలులో ఉన్న నియమాలు | |
+| `admin.ctl.where` | Where | ఎక్కడ | |
+| `admin.ctl.type` | Payment type | చెల్లింపు రకం | |
+| `admin.ctl.onlineCol` | Online | ఆన్‌లైన్ | |
+| `admin.ctl.online` | Online payment | ఆన్‌లైన్ చెల్లింపు | |
+| `admin.ctl.reason` | Reason | కారణం | |
+| `admin.ctl.since` | Since | ఎప్పటి నుండి | |
+| `admin.ctl.end` | End | ముగించండి | |
+| `admin.ctl.endReason` | Why end it (required, kept in the audit log) | ఎందుకు ముగిస్తున్నారు (తప్పనిసరి, ఆడిట్ లాగ్‌లో ఉంటుంది) | |
+| `admin.ctl.endGo` | End rule | నియమాన్ని ముగించండి | |
+| `admin.ctl.everywhere` | Everywhere | అన్ని చోట్లా | |
+| `admin.ctl.all` | All | అన్నీ | |
+| `admin.ctl.allowed` | Allowed | అనుమతి ఉంది | |
+| `admin.ctl.stopped` | Stopped | ఆపివేశారు | |
+| `admin.ctl.city` | City | నగరం | |
+| `admin.ctl.operator` | Operator | ఆపరేటర్ | |
+| `admin.ctl.default` | Default | డిఫాల్ట్ | |
+| `admin.ctl.add` | Add a rule | నియమాన్ని జోడించండి | |
+| `admin.ctl.allow` | Allow | అనుమతించు | |
+| `admin.ctl.stop` | Stop | ఆపు | |
+| `ruleReason.owner_asked` | Owner asked | యజమాని కోరారు | |
+| `ruleReason.gateway_kyc_pending` | Gateway KYC pending | గేట్‌వే KYC పెండింగ్‌లో ఉంది | |
+| `ruleReason.fraud_review` | Under fraud review | మోసం సమీక్షలో ఉంది | |
+| `ruleReason.support_follow_up` | Support is following up | సపోర్ట్ బృందం పరిశీలిస్తోంది | |
+| `admin.ctl.preset` | Reason (shown to owners in their language) | కారణం (యజమానులకు వారి భాషలో కనిపిస్తుంది) | |
+| `admin.ctl.presetOther` | Other: write it below | ఇతరం: కింద రాయండి | |
+| `admin.ctl.note` | Note (optional; required with Other; shown to owners as written) | గమనిక (ఐచ్ఛికం; ఇతరం ఎంచుకుంటే తప్పనిసరి; రాసినట్లే యజమానులకు కనిపిస్తుంది) | |
+| `uo.ps.pausedByNivasGo` | Paused by NivasGo | NivasGo నిలిపివేసింది | |
+| `admin.ctl.save` | Add rule | నియమం జోడించండి | |
+| `admin.ctl.check` | What applies | ఏది వర్తిస్తుంది | |
+| `admin.ctl.checkQ` | Check an operator and a payment type | ఒక ఆపరేటర్, చెల్లింపు రకాన్ని చూడండి | |
+| `admin.ctl.checkGo` | Check | చూడండి | |
+| `admin.ctl.pick` | Pick an operator | ఆపరేటర్‌ను ఎంచుకోండి | |
+| `admin.ctl.paused` | Online payment is switched off for everyone (payments.online), whatever the rules say. | నియమాలు ఏమైనా, అందరికీ ఆన్‌లైన్ చెల్లింపు ఆఫ్‌లో ఉంది (payments.online). | |
+| `admin.ctl.resStopped` | Online payment is stopped for {op}, {type}. Rule: {where}, {rtype}. Reason: {reason}. | {op}, {type}కు ఆన్‌లైన్ చెల్లింపు ఆపివేశారు. నియమం: {where}, {rtype}. కారణం: {reason}. | |
+| `admin.ctl.resAllowed` | Online payment is allowed for {op}, {type}. Rule: {where}, {rtype}. Reason: {reason}. | {op}, {type}కు ఆన్‌లైన్ చెల్లింపుకు అనుమతి ఉంది. నియమం: {where}, {rtype}. కారణం: {reason}. | |
+| `admin.ctl.resDefault` | Online payment is allowed for {op}, {type}. No rule applies, so the default (allowed) does. | {op}, {type}కు ఆన్‌లైన్ చెల్లింపుకు అనుమతి ఉంది. ఏ నియమమూ వర్తించదు, కాబట్టి డిఫాల్ట్ (అనుమతి) వర్తిస్తుంది. | |
+| `admin.ctl.recent` | Recent changes | ఇటీవలి మార్పులు | |
+| `admin.ctl.noChanges` | No changes yet. | ఇంకా మార్పులు లేవు. | |
+| `admin.ctl.hStopped` | {who} stopped online payment for {where}, {type} | {who} {where}, {type}కు ఆన్‌లైన్ చెల్లింపును ఆపారు | |
+| `admin.ctl.hAllowed` | {who} allowed online payment for {where}, {type} | {who} {where}, {type}కు ఆన్‌లైన్ చెల్లింపును అనుమతించారు | |
+| `admin.ctl.hEnded` | {who} ended a rule for {where}, {type} | {who} {where}, {type} నియమాన్ని ముగించారు | |
+| `admin.op.applies` | Online payment for this owner | ఈ యజమానికి ఆన్‌లైన్ చెల్లింపు | |
+| `admin.op.appliesReason` | Reason: {reason} | కారణం: {reason} | |
+| `admin.op.appliesHelp` | From the online payment rules (most specific wins). Change them under | ఆన్‌లైన్ చెల్లింపు నియమాల నుండి (అత్యంత నిర్దిష్టమైనదే వర్తిస్తుంది). వీటిని ఇక్కడ మార్చండి: | |
 | `admin.bk.refund.payment` | Payment | చెల్లింపు | |
 | `admin.bk.refund.amount` | Amount | మొత్తం | |
 | `admin.bk.refund.operator` | Owner's business | యజమాని వ్యాపారం | |
@@ -3153,7 +3200,13 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.bk.refund.clearRecords` | Clear it after you have checked with the owner and the tenant that the booking amount went back. The owner never recorded this refund, so clearing records it (RF-, recorded by NivasGo support) and tells the tenant. | బుకింగ్ మొత్తం తిరిగి వెళ్లిందని యజమాని, అద్దెదారుతో తనిఖీ చేశాకే క్లియర్ చేయండి. యజమాని ఈ వాపసును నమోదు చేయలేదు, కాబట్టి క్లియర్ చేస్తే అది నమోదవుతుంది (RF-, NivasGo సపోర్ట్ నమోదు చేసింది), అద్దెదారుకు తెలియజేస్తాం. | |
 | `uo.ps.change.title` | NivasGo asked to change your online payment account | మీ ఆన్‌లైన్ చెల్లింపు ఖాతాను మార్చమని NivasGo కోరింది | |
 | `uo.ps.change.text` | New bank account {bank}, asked on {date}. Payments keep going to your current account until you confirm with a code to your mobile. | కొత్త బ్యాంక్ ఖాతా {bank}, {date}న కోరారు. మీ మొబైల్‌కు వచ్చే కోడ్‌తో మీరు నిర్ధారించే వరకు చెల్లింపులు మీ ప్రస్తుత ఖాతాకే వెళ్తాయి. | |
-| `uo.ps.change.notYou` | Didn't expect this? Don't confirm. Call NivasGo support. | మీరు దీన్ని ఊహించలేదా? నిర్ధారించవద్దు. NivasGo సపోర్ట్‌కు కాల్ చేయండి. | |
+| `uo.ps.change.notYou` | Didn't expect this? Don't confirm, and call NivasGo support. | మీరు దీన్ని ఊహించలేదా? నిర్ధారించవద్దు, NivasGo సపోర్ట్‌కు కాల్ చేయండి. | |
+| `uo.gateway.razorpay` | Razorpay | Razorpay | |
+| `uo.gateway.cashfree` | Cashfree | Cashfree | |
+| `uo.gateway.other` | Online payment gateway | ఆన్‌లైన్ చెల్లింపు గేట్‌వే | |
+| `uo.ps.stopped` | Reason: {reason} | కారణం: {reason} | |
+| `uo.ps.stoppedIn` | Paused by NivasGo in {city}: {reason} | {city}లో NivasGo నిలిపివేసింది: {reason} | |
+| `uo.ps.change.call` | Call NivasGo support | NivasGo సపోర్ట్‌కు కాల్ చేయండి | |
 | `uo.ps.change.confirm` | Confirm with a code | కోడ్‌తో నిర్ధారించండి | |
 | `uo.ps.change.done` | Confirmed. Online payments now settle to the new account. | నిర్ధారించారు. ఆన్‌లైన్ చెల్లింపులు ఇప్పుడు కొత్త ఖాతాకు జమ అవుతాయి. | |
 | `uo.nav.confirm` | Payments to confirm | నిర్ధారించాల్సిన చెల్లింపులు | |

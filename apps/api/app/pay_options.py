@@ -126,6 +126,30 @@ def gateway_rule(conn: psycopg.Connection, operator_id: UUID, property_id: UUID 
     return conn.execute(_RULE, {"o": operator_id, "p": property_id, "t": purpose}).fetchone()
 
 
+def rules_by_city(conn: psycopg.Connection, operator_id: UUID, purpose: Purpose) -> list[dict]:
+    """The rule that decides online payment for this payment type in each city where the operator has a property
+    (one entry with city None when it has none yet): what the admin "What applies" check and the owner's Payment
+    settings show. `rule` is None where no rule matches (online allowed by default)."""
+    cities = conn.execute(
+        """SELECT DISTINCT ON (c.slug) c.slug, c.name, c.name_te, p.id AS property_id
+           FROM properties p JOIN cities c ON c.slug = slugify(p.city)
+           WHERE p.operator_id = %s ORDER BY c.slug, p.created_at""", (operator_id,)).fetchall()
+    places = [(c["slug"], c["name"], c["name_te"], c["property_id"]) for c in cities] or [(None, None, None, None)]
+    return [{"city_slug": slug, "city_name": name, "city_name_te": name_te,
+             "rule": gateway_rule(conn, operator_id, prop, purpose)} for slug, name, name_te, prop in places]
+
+
+def rules_for_city_stops(conn: psycopg.Connection, operator_id: UUID, purpose: Purpose) -> list[dict]:
+    """The rules_by_city entries whose rule stops online payment, one per rule (an owner-wide stop is listed once)."""
+    seen: set = set()
+    out = []
+    for c in rules_by_city(conn, operator_id, purpose):
+        if c["rule"] is not None and not c["rule"]["online_allowed"] and c["rule"]["id"] not in seen:
+            seen.add(c["rule"]["id"])
+            out.append(c)
+    return out
+
+
 def _online_reason(conn: psycopg.Connection, operator_id: UUID, property_id: UUID | None = None,
                    purpose: Purpose | None = None) -> str | None:
     if not flags.enabled(conn, "payments.online"):

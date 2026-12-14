@@ -4,6 +4,8 @@ import {
   closeSupportTicket,
   adminCancelBooking,
   approvePaymentAccountChange,
+  createGatewayRule,
+  endGatewayRule,
   cancelPaymentAccountChange,
   clearRefundEscalation,
   approvePhoto,
@@ -27,6 +29,7 @@ import {
   upiIdMatches,
   verifyDocument,
 } from "@nivasgo/api-client";
+import { RULE_REASONS, type RuleReason } from "@nivasgo/i18n";
 import { ADMIN_SESSION, sessionClient } from "@nivasgo/web-session";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -193,7 +196,8 @@ export async function setAccountAction(operatorId: string, f: FormData): Promise
 
 /** A second admin approves a waiting account change (403 second_admin_required for the admin who asked). */
 export async function approveAccountChangeAction(changeId: string): Promise<void> {
-  await run("/finance?view=accounts", async () =>
+  // `change` puts a refusal (e.g. the admin who asked can't approve) next to that change, not at the page top.
+  await run(`/finance?view=accounts&change=${encodeURIComponent(changeId)}`, async () =>
     approvePaymentAccountChange({ client: await client(), path: { change_id: changeId } }),
   );
 }
@@ -202,6 +206,45 @@ export async function approveAccountChangeAction(changeId: string): Promise<void
 export async function cancelAccountChangeAction(changeId: string): Promise<void> {
   await run("/finance?view=accounts", async () =>
     cancelPaymentAccountChange({ client: await client(), path: { change_id: changeId } }),
+  );
+}
+
+const PURPOSES = ["booking_amount", "rent", "deposit"] as const;
+
+/**
+ * Add an online payment rule (design 8). `where` is "all", "city:<slug>" or "op:<operator id>"; the reason is
+ * required and shown to owners. The API audit-logs it and refuses a second active rule for the same scope.
+ */
+export async function addGatewayRuleAction(f: FormData): Promise<void> {
+  const where = text(f, "where");
+  const purpose = text(f, "purpose");
+  await run("/finance?view=controls", async () =>
+    createGatewayRule({
+      client: await client(),
+      body: {
+        city_slug: where.startsWith("city:") ? where.slice(5) : null,
+        operator_id: where.startsWith("op:") ? where.slice(3) : null,
+        purpose: (PURPOSES as readonly string[]).includes(purpose)
+          ? (purpose as (typeof PURPOSES)[number])
+          : null,
+        online_allowed: text(f, "online") === "allow",
+        reason_code: (RULE_REASONS as readonly string[]).includes(text(f, "reason_code"))
+          ? (text(f, "reason_code") as RuleReason)
+          : null,
+        reason: text(f) || null,
+      },
+    }),
+  );
+}
+
+/** End a rule (reason required, audit-logged); the next most specific rule then applies. */
+export async function endGatewayRuleAction(ruleId: string, f: FormData): Promise<void> {
+  await run("/finance?view=controls", async () =>
+    endGatewayRule({
+      client: await client(),
+      path: { rule_id: ruleId },
+      body: { reason: text(f) },
+    }),
   );
 }
 

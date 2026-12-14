@@ -18226,6 +18226,155 @@
         }
       }
     },
+    "/v1/admin/payment-gateway-rules/applies": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Gateway Rule Applies",
+        "description": "What applies: for an operator (and one payment type, or all three), the rule that decides online payment in\neach city where it has a property, and the outcome. Read-only.",
+        "operationId": "gateway_rule_applies",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "operator_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Operator Id"
+            }
+          },
+          {
+            "name": "purpose",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "booking_amount",
+                    "rent",
+                    "deposit"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Purpose"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayRuleApplies"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/admin/payment-gateway-rules": {
       "get": {
         "tags": [
@@ -49706,9 +49855,35 @@
             "title": "Online Allowed",
             "description": "false stops online payment where this rule is the most specific one"
           },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "owner_asked",
+                  "gateway_kyc_pending",
+                  "fraud_review",
+                  "support_follow_up"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code",
+            "description": "A preset reason; apps show it in the reader's language"
+          },
           "reason": {
-            "type": "string",
-            "title": "Reason"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "The admin's own note (as written), with or instead of the preset"
           },
           "created_at": {
             "type": "string",
@@ -49737,6 +49912,51 @@
               }
             ],
             "title": "End Reason"
+          },
+          "city_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City Name"
+          },
+          "city_name_te": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City Name Te"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name",
+            "description": "The admin who added it (recent changes)"
+          },
+          "ended_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended By Name"
           }
         },
         "type": "object",
@@ -49747,12 +49967,50 @@
           "operator_name",
           "purpose",
           "online_allowed",
+          "reason_code",
           "reason",
           "created_at",
           "ended_at",
-          "end_reason"
+          "end_reason",
+          "city_name",
+          "city_name_te",
+          "created_by_name",
+          "ended_by_name"
         ],
         "title": "GatewayRule"
+      },
+      "GatewayRuleApplies": {
+        "properties": {
+          "operator_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Operator Id"
+          },
+          "operator_name": {
+            "type": "string",
+            "title": "Operator Name"
+          },
+          "online_paused": {
+            "type": "boolean",
+            "title": "Online Paused",
+            "description": "The payments.online switch is off: online payment is off everywhere"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RuleApplies"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "operator_id",
+          "operator_name",
+          "online_paused",
+          "items"
+        ],
+        "title": "GatewayRuleApplies"
       },
       "GatewayRuleEndIn": {
         "properties": {
@@ -49815,18 +50073,42 @@
             "type": "boolean",
             "title": "Online Allowed"
           },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "owner_asked",
+                  "gateway_kyc_pending",
+                  "fraud_review",
+                  "support_follow_up"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code",
+            "description": "A preset reason (shown to owners translated)"
+          },
           "reason": {
-            "type": "string",
-            "maxLength": 300,
-            "minLength": 5,
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 5
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Reason",
-            "description": "Why (kept with the rule and in the audit log)"
+            "description": "An optional note, or the reason when no preset fits; shown to owners"
           }
         },
         "type": "object",
         "required": [
-          "online_allowed",
-          "reason"
+          "online_allowed"
         ],
         "title": "GatewayRuleIn"
       },
@@ -54111,6 +54393,71 @@
         ],
         "title": "OnlinePayments"
       },
+      "OnlineStop": {
+        "properties": {
+          "city_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City Name",
+            "description": "The city where NivasGo stopped it; null = all your places"
+          },
+          "city_name_te": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City Name Te"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "owner_asked",
+                  "gateway_kyc_pending",
+                  "fraud_review",
+                  "support_follow_up"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code",
+            "description": "NivasGo's preset reason; the app shows it in the owner's language"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "NivasGo's own note, as written"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city_name",
+          "city_name_te",
+          "reason_code",
+          "reason"
+        ],
+        "title": "OnlineStop"
+      },
       "OpenRequests": {
         "properties": {
           "open": {
@@ -56346,6 +56693,18 @@
               }
             ],
             "description": "NivasGo asked to change your payout account: it changes when you confirm it with a code to your mobile (or a second NivasGo admin approves); your current account stays until then"
+          },
+          "support_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Support Phone",
+            "description": "NivasGo support's phone for Call NivasGo support; null = not set"
           }
         },
         "type": "object",
@@ -56359,7 +56718,8 @@
           "hold_hours_max",
           "booking_upi",
           "online_fee",
-          "online_change"
+          "online_change",
+          "support_phone"
         ],
         "title": "PaymentSettings"
       },
@@ -62000,6 +62360,79 @@
         ],
         "title": "RoomType"
       },
+      "RuleApplies": {
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "booking_amount",
+              "rent",
+              "deposit"
+            ],
+            "title": "Purpose"
+          },
+          "city_slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City Slug",
+            "description": "A city where the operator has a property; null when it has none"
+          },
+          "city_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City Name"
+          },
+          "city_name_te": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City Name Te"
+          },
+          "online_allowed": {
+            "type": "boolean",
+            "title": "Online Allowed",
+            "description": "What the rules decide (true when no rule matches)"
+          },
+          "rule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GatewayRule"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The most specific active rule; null = the default (allowed)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "purpose",
+          "city_slug",
+          "city_name",
+          "city_name_te",
+          "online_allowed",
+          "rule"
+        ],
+        "title": "RuleApplies"
+      },
       "RuleIn": {
         "properties": {
           "name": {
@@ -66147,6 +66580,19 @@
             "type": "boolean",
             "title": "Upi Fallback",
             "description": "UPI is offered only because online can't be used now"
+          },
+          "online_stops": {
+            "items": {
+              "$ref": "#/components/schemas/OnlineStop"
+            },
+            "type": "array",
+            "title": "Online Stops",
+            "description": "Where NivasGo's online payment controls stop online payment for this type, with the reason"
+          },
+          "online_paused": {
+            "type": "boolean",
+            "title": "Online Paused",
+            "description": "NivasGo stops online payment for this type at all your places: the switch shows Paused by NivasGo and can't be changed"
           }
         },
         "type": "object",
@@ -66157,7 +66603,9 @@
           "chosen",
           "upi",
           "online",
-          "upi_fallback"
+          "upi_fallback",
+          "online_stops",
+          "online_paused"
         ],
         "title": "TypeOut"
       },
