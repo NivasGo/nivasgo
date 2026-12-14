@@ -1097,6 +1097,8 @@ export const te: Record<MessageKey, string> = {
   "oc.nav.team": "బృందం",
   "oc.nav.reports": "నివేదికలు",
   "oc.switchProperty": "ప్రాపర్టీ మార్చండి",
+  "today.allProperties": "అన్ని ప్రాపర్టీలు",
+  "today.showProperties": "Today లో చూపే ప్రాపర్టీలు",
   "oc.menu": "యజమాని కన్సోల్ మెనూ",
   "oc.openMenu": "మెనూ తెరవండి",
   "oc.greeting.morning": "శుభోదయం, {name} గారు",

@@ -20,6 +20,7 @@ import { Pressable, View } from "react-native";
 import { Icon, IconTile, type IconName } from "@/Icon";
 import { NeedsYouNow } from "@/NeedsYouNow";
 import { PropertyLine } from "@/PropertyLine";
+import { TodayFilter } from "@/TodayFilter";
 import { useLocale } from "@/locale";
 import { useOffline } from "@/offline";
 import { useOwner } from "@/owner";
@@ -27,7 +28,7 @@ import { usePush } from "@/push";
 import { Note, QueueBanner, Row, Screen, s } from "@/screen";
 import { useSession } from "@/session";
 import { color, tokens } from "@/theme";
-import { Button, Chip, StateView, Txt } from "@/ui";
+import { Button, StateView, Txt } from "@/ui";
 
 function greeting(): "morning" | "afternoon" | "evening" {
   const h = (new Date().getUTCHours() + 5.5) % 24; // IST
@@ -75,7 +76,7 @@ function roomText(
 export default function OwnerToday() {
   const { locale, tr } = useLocale();
   const { user, withAuth } = useSession();
-  const { properties, property, choose, role, error: propError, reload: reloadProps } = useOwner();
+  const { properties, property, role, error: propError, reload: reloadProps } = useOwner();
   const { run } = useOffline();
   const push = usePush();
   const [d, setD] = useState<Dashboard | null>(null);
@@ -84,32 +85,35 @@ export default function OwnerToday() {
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // Today shows every property unless one is picked in its own filter; the header line (PropertyLine), which
+  // scopes the other screens, is not changed by it (Srini, request 2026-12-13). Not remembered across launches.
+  const [filter, setFilter] = useState<string>("all");
+  const many = (properties?.length ?? 0) > 1;
+  const only = many ? properties?.find((x) => x.id === filter) : undefined;
+  const all = many && !only;
+  const about = only ?? property; // the property the single-property cards (this week, waitlist, badge) are about
 
   const load = useCallback(() => {
-    if (!property) return;
+    if (!about) return;
     setLoading(true);
-    withAuth((client) => dashboard({ client, path: { property_id: property.id } })).then((r) => {
+    withAuth((client) => dashboard({ client, path: { property_id: about.id } })).then((r) => {
       setLoading(false);
       if (r?.data) {
         setD(r.data);
         setError(null);
       } else setError((r?.error as { code?: string } | undefined)?.code ?? "network_error");
     });
-    withAuth((client) => propertyWaitlist({ client, path: { property_id: property.id } })).then(
-      (r) => setWaitlist(r?.data ?? []),
+    withAuth((client) => propertyWaitlist({ client, path: { property_id: about.id } })).then((r) =>
+      setWaitlist(r?.data ?? []),
     );
-    withAuth((client) => ownerToday({ client, query: { property_id: property.id } })).then((r) =>
-      setDay(r?.data ?? null),
+    withAuth((client) => ownerToday({ client, query: all ? {} : { property_id: about.id } })).then(
+      (r) => setDay(r?.data ?? null),
     );
-  }, [property, withAuth]);
+  }, [about, all, withAuth]);
   useFocusEffect(load);
 
-  const confirm = async () => {
-    if (!property || !d) return;
-    const r = await run(
-      { kind: "confirm_vacancy", propertyId: property.id },
-      tr("oc.bedsUpToDate"),
-    );
+  const confirm = async (propertyId: string) => {
+    const r = await run({ kind: "confirm_vacancy", propertyId }, tr("oc.bedsUpToDate"));
     setMsg(
       r.status === "sent"
         ? tr("oc.confirmed")
@@ -160,17 +164,14 @@ export default function OwnerToday() {
         </View>
       )}
       <QueueBanner />
-      {properties && properties.length > 1 && (
-        <View style={s.rowWrap} accessibilityLabel={tr("oc.switchProperty")}>
-          {properties.map((p) => (
-            <Chip
-              key={p.id}
-              label={p.name}
-              selected={p.id === property?.id}
-              onPress={() => choose(p.id)}
-            />
-          ))}
-        </View>
+      {many && properties && (
+        <TodayFilter
+          label={tr("today.showProperties")}
+          allLabel={tr("today.allProperties")}
+          properties={properties}
+          current={only?.id ?? "all"}
+          onPick={setFilter}
+        />
       )}
       {properties && properties.length === 0 && <Note>{tr("oc.noProperty")}</Note>}
       {propError && !properties && (
@@ -202,12 +203,14 @@ export default function OwnerToday() {
               />
             </View>
           )}
-          {day && property && (
+          {day && about && (
             <NeedsYouNow
               needs={day.needs_you_now}
-              propertyId={property.id}
+              propertyId={about.id}
+              allProperties={all}
               freshness={availabilityText(locale, tr, d)}
-              onConfirmBeds={() => void confirm()}
+              freshnessPropertyId={about.id}
+              onConfirmBeds={(id) => void confirm(id)}
               onChanged={load}
             />
           )}

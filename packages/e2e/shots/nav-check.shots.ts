@@ -77,8 +77,10 @@ const shown = (l: Locator) => l.filter({ visible: true }).first();
 
 /** One more Pay by UPI payment waiting for Received on Today (the resident said they paid; fictional demo data). */
 function seedUpiPayment(): void {
-  execSync("docker exec -i nivasgo-db-1 psql -U postgres -d nivasgo -v ON_ERROR_STOP=1 -q", {
-    input: `INSERT INTO payment_orders (reference, operator_id, property_id, purpose, stay_id, payer_user_id,
+  execSync(
+    `docker exec -i ${process.env.NAV_DB_CONTAINER ?? "nivasgo-local-postgres-1"} psql -U ${process.env.NAV_DB_USER ?? "postgres"} -d nivasgo -v ON_ERROR_STOP=1 -q`,
+    {
+      input: `INSERT INTO payment_orders (reference, operator_id, property_id, purpose, stay_id, payer_user_id,
            amount_paise, payment_method, upi_id_id, status, expires_at, tenant_says_paid_at, tenant_upi_ref)
       SELECT 'ng_' || encode(gen_random_bytes(12), 'hex'), p.operator_id, p.id, 'rent', s.id,
              (SELECT id FROM users WHERE phone = '+919000010005'), 650000, 'upi_direct',
@@ -89,7 +91,8 @@ function seedUpiPayment(): void {
         AND NOT EXISTS (SELECT 1 FROM payment_orders o WHERE o.stay_id = s.id AND o.payment_method = 'upi_direct'
                         AND o.status IN ('created', 'pending'))
       ORDER BY s.id DESC LIMIT 1;`,
-  });
+    },
+  );
 }
 
 type Task = {
