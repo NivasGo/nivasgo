@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field, field_validator
 from app import pay_options as po
 from app import payment_account_changes as pac
 from app import payments as pay
-from app import upi_ids
+from app import rent, upi_ids
 from app.auth import CurrentUser, active_operator, audit, load_property, require, require_authenticated
 from app.config import settings
 from app.db import get_conn
@@ -94,6 +94,12 @@ class OnlineChange(BaseModel):
     requested_at: datetime
 
 
+class RentDay(BaseModel):
+    mode: Literal["move_in_day", "fixed"] = Field(description="move_in_day: each resident's move-in day of the month "
+                                                            "(default); fixed: one date for everyone")
+    fixed_day: int | None = Field(description="1–28 when mode is fixed, else null")
+
+
 class PaymentSettings(BaseModel):
     types: list[TypeOut]
     upi_ids: list[UpiIdOut]
@@ -110,6 +116,8 @@ class PaymentSettings(BaseModel):
         description="NivasGo asked to change your payout account: it changes when you confirm it with a code to your "
                     "mobile (or a second NivasGo admin approves); your current account stays until then")
     support_phone: str | None = Field(description="NivasGo support's phone for Call NivasGo support; null = not set")
+    rent_day: RentDay = Field(description="When rent falls due (docs/adr/0035); a change applies to residents who "
+                                          "move in after it, never to existing residents")
 
 
 def _settings(conn: psycopg.Connection, operator_id: UUID) -> dict:
@@ -134,7 +142,8 @@ def _settings(conn: psycopg.Connection, operator_id: UUID) -> dict:
             "hold_hours_min": po.HOLD_HOURS_MIN, "hold_hours_max": po.HOLD_HOURS_MAX,
             "booking_upi": po.booking_upi_track_record(conn, operator_id),
             "online_fee": {"amount_paise": FEE_EXAMPLE_PAISE, "fee_paise": gw.expected_fee(FEE_EXAMPLE_PAISE)},
-            "online_change": pac.waiting(conn, operator_id), "support_phone": settings.support_phone.strip() or None}
+            "online_change": pac.waiting(conn, operator_id), "support_phone": settings.support_phone.strip() or None,
+            "rent_day": rent.describe(conn, operator_id)}
 
 
 @router.get("", response_model=PaymentSettings)
@@ -181,6 +190,27 @@ def set_booking_hold_hours(body: HoldHoursIn, user: CurrentUser = Depends(requir
     was = po.hold_hours(conn, op)
     conn.execute("UPDATE operators SET booking_hold_hours = %s WHERE id = %s", (body.hours, op))
     audit(conn, user.id, "payment_settings.hold_hours", "operator", str(op), {"hours": body.hours, "was": was})
+    return _settings(conn, op)
+
+
+class RentDayIn(BaseModel):
+    mode: Literal["move_in_day", "fixed"]
+    fixed_day: int | None = Field(None, ge=1, le=28, description="Required (1–28) when mode is fixed")
+
+
+@router.put("/rent-day", response_model=PaymentSettings)
+def set_rent_day(body: RentDayIn, user: CurrentUser = Depends(require("payment_settings.manage")),
+                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """When rent falls due: each resident's move-in day of the month, or one fixed date (1–28). Applies to residents
+    who move in from now on; each existing resident keeps their rent day (422 rent_fixed_day_required)."""
+    if body.mode == "fixed" and body.fixed_day is None:
+        raise ApiError(422, "rent_fixed_day_required")
+    op = active_operator(user)
+    was = rent.describe(conn, op)
+    rent.set_rule(conn, op, body.mode, body.fixed_day)
+    audit(conn, user.id, "payment_settings.rent_day", "operator", str(op),
+          {"mode": body.mode, "fixed_day": body.fixed_day if body.mode == "fixed" else None,
+           "was_mode": was["mode"], "was_fixed_day": was["fixed_day"]})
     return _settings(conn, op)
 
 

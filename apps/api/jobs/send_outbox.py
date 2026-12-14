@@ -14,7 +14,7 @@ from collections.abc import Callable
 import psycopg
 from psycopg.rows import dict_row
 
-from app import authority, billing, book, ops, photo_backfill, tasks, upi_payments
+from app import authority, billing, book, ops, photo_backfill, rent, tasks, upi_payments
 from app.config import require_startup_settings, settings
 from app.logging_setup import configure_logging
 from app.notifications.adapters import build_adapters
@@ -37,6 +37,12 @@ def _billing(conn: psycopg.Connection) -> None:
     counts = billing.run_daily(conn)  # renewals, grace -> Free, free-period and price-increase notices
     if counts:
         log.info("owner billing: %s", counts)
+
+
+def _rent(conn: psycopg.Connection) -> None:
+    counts = rent.raise_due(conn)  # rent falls due on each resident's rent day (docs/adr/0035)
+    if counts["raised"]:
+        log.info("rent raised: %s", counts)
 
 
 def _system_tasks(conn: psycopg.Connection) -> None:
@@ -86,6 +92,7 @@ PERIODIC: list[tuple[str, int, Callable[[psycopg.Connection], object]]] = [
     ("cleanup", 600, cleanup.run),  # expired codes, tokens, rate-limit rows; retention deletes
     ("transparency_report", 600, _transparency),  # published once, on the 1st
     ("owner_billing", 3600, _billing),  # owner plans (docs/adr/0031); idempotent per day
+    ("rent_due", 3600, _rent),  # idempotent: one charge per stay and period; hourly so a rent day starts early
     ("system_tasks", 3600, _system_tasks),  # idempotent: one open task per cause
     ("money_book", 3600, _book),  # bills to pay and the monthly summary (docs/adr/0032); idempotent per day
     ("upi_refund_followups", 3600, _upi_refunds),  # idempotent: deduped per payment, step and owner

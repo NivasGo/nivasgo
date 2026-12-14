@@ -22,6 +22,7 @@ import {
   giveNotice,
   moveIn,
   moveOut,
+  previewMoveOut,
   onboardOwner,
   prepareRentReminder,
   readPhotoMaster,
@@ -418,6 +419,21 @@ export async function moveOutAction(stayId: string, body: MoveOutData["body"]): 
   if (!data) return fail(error);
   revalidatePath("/owner", "layout");
   return { ok: true };
+}
+
+/** Pending rent if the move-out is recorded on `date`: the last period prorated like the first (API preview). */
+export async function moveOutPreviewAction(
+  stayId: string,
+  date: string,
+): Promise<OpResult<number>> {
+  const c = await client();
+  if (!c) return { ok: false, code: "unauthenticated" };
+  const { data, error } = await previewMoveOut({
+    client: c,
+    path: { stay_id: stayId },
+    query: { move_out_date: date },
+  });
+  return data ? { ok: true, data: data.pending_rent_paise } : fail(error);
 }
 
 /**

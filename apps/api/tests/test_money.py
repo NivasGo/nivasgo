@@ -10,6 +10,8 @@ from tests.conftest import resident
 
 @pytest.fixture()
 def stay(client, world, girls_pg):
+    # rent for calendar months (fixed rent day 1); move-in-day rent days: tests/test_rent_day.py
+    client.put("/v1/payment-settings/rent-day", headers=world["owner"]["h"], json={"mode": "fixed", "fixed_day": 1})
     return client.post("/v1/stays/move-in", headers=world["owner"]["h"], json={
         "bed_id": girls_pg["r101"]["beds"][0]["id"], "resident": resident(),
         "move_in_date": "2026-11-16", "deposit_paise": 900000}).json()

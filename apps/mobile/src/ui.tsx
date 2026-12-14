@@ -124,15 +124,19 @@ export function Chip({
   selected,
   onPress,
   testID,
+  accessibilityLabel,
 }: {
   label: string;
   selected?: boolean;
   onPress: () => void;
   testID?: string;
+  /** What a screen reader says when the visible label is short (a bare number). */
+  accessibilityLabel?: string;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected: !!selected }}
       onPress={onPress}
       testID={testID}

@@ -16,6 +16,7 @@ import {
   endUpiOverrideAction,
   holdHoursAction,
   paymentTypeAction,
+  rentDayAction,
 } from "@/app/owner/payments/upi-actions";
 import { AddUpiIdForm } from "@/components/owner/upi/AddUpiIdForm";
 import { OnlineChangeCard } from "@/components/owner/upi/OnlineChangeCard";
@@ -46,6 +47,12 @@ export function PaymentSettingsView({
     null,
   );
   const [pending, start] = useTransition();
+  // The choice shows at once and is saved in the background (the UI offers only valid choices).
+  const [rentDay, setRentDayChoice] = useState(settings.rent_day);
+  const chooseRentDay = (mode: "move_in_day" | "fixed", fixedDay: number | null) => {
+    setRentDayChoice({ mode, fixed_day: fixedDay });
+    run(() => rentDayAction(mode, fixedDay, operatorId));
+  };
   const run = (fn: () => Promise<{ ok: true } | { ok: false; code: string }>) =>
     start(async () => {
       const r = await fn();
@@ -315,6 +322,43 @@ export function PaymentSettingsView({
           </select>
         </label>
         <p className="text-small text-ink-muted">{t(locale, "uo.ps.holdHelp")}</p>
+      </Card>
+
+      <Card title={t(locale, "uo.ps.rentDayTitle")} icon="calendar" id="rent-day">
+        <fieldset className="flex flex-col gap-2">
+          <legend className="sr-only">{t(locale, "uo.ps.rentDayTitle")}</legend>
+          {(["move_in_day", "fixed"] as const).map((mode) => (
+            <label key={mode} className="flex min-h-11 items-center gap-3">
+              <input
+                type="radio"
+                name="rent-day"
+                className="size-5 accent-ink"
+                checked={rentDay.mode === mode}
+                onChange={() =>
+                  chooseRentDay(mode, mode === "fixed" ? (rentDay.fixed_day ?? 1) : null)
+                }
+              />
+              {t(locale, mode === "fixed" ? "uo.ps.rentDayFixed" : "uo.ps.rentDayMoveIn")}
+            </label>
+          ))}
+          {rentDay.mode === "fixed" && (
+            <label className="flex flex-col gap-1">
+              <span>{t(locale, "uo.ps.rentDayDate")}</span>
+              <select
+                className={`${input} max-w-60`}
+                value={rentDay.fixed_day ?? 1}
+                onChange={(e) => chooseRentDay("fixed", Number(e.target.value))}
+              >
+                {Array.from({ length: 28 }, (_, i) => i + 1).map((d) => (
+                  <option key={d} value={d}>
+                    {t(locale, "uo.ps.dayOfMonth", { n: d })}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </fieldset>
+        <p className="text-small text-ink-muted">{t(locale, "uo.ps.rentDayHelp")}</p>
       </Card>
 
       {msg && (

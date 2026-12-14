@@ -1,4 +1,3 @@
-import calendar
 import re
 from datetime import date, datetime
 from typing import Literal
@@ -8,6 +7,7 @@ import psycopg
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
+from app import rent
 from app.auth import CurrentUser, active_operator, audit, load_stay, require
 from app.db import get_conn
 from app.errors import ApiError
@@ -81,12 +81,9 @@ def ledger_entry(row: dict) -> dict:
 
 
 def prorated_rent(rent_paise: int, move_in_date: date, period_start: date) -> int:
-    """Full rent for whole months; first month prorated by days stayed, rounded to the rupee."""
-    days_in_month = calendar.monthrange(period_start.year, period_start.month)[1]
-    if move_in_date <= period_start:
-        return rent_paise
-    days = days_in_month - move_in_date.day + 1
-    return round(rent_paise * days / days_in_month / 100) * 100
+    """Rent for a calendar month (rent day 1): full, or the first month prorated by days stayed, to the rupee."""
+    return rent.charge_for(rent_paise, move_in_date, period_start, rent.period_in_month(
+        period_start.year, period_start.month, 1)[1])
 
 
 @router.post("/ledger/payments", status_code=201, response_model=PaymentResult)
@@ -135,27 +132,12 @@ def reverse_entry(entry_id: int, body: ReverseIn, user: CurrentUser = Depends(re
 @router.post("/billing/run", response_model=BillingRunResult)
 def run_billing(body: BillingRunIn, user: CurrentUser = Depends(require("billing.run")),
                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Raises one rent charge per open stay for the month. Safe to run repeatedly."""
+    """Raise this month's rent now, ahead of each resident's rent day: the charge of every open stay's rent period
+    that starts in the month (docs/adr/0035). The daily job raises the same charges on the rent day by itself, so
+    this is only for owners who want it early. Safe to run repeatedly: a charge is never raised twice."""
     year, month = map(int, re.split("-", body.period))
-    start = date(year, month, 1)
-    end = date(year, month, calendar.monthrange(year, month)[1])
-    stays = conn.execute(
-        """SELECT s.id, s.rent_paise, s.move_in_date
-           FROM stays s JOIN beds b ON b.id = s.bed_id JOIN rooms r ON r.id = b.room_id
-           JOIN properties p ON p.id = r.property_id
-           WHERE p.operator_id = %s AND s.move_out_date IS NULL AND s.move_in_date <= %s""",
-        (active_operator(user), end),
-    ).fetchall()
-    created = 0
-    for s in stays:
-        cur = conn.execute(
-            """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, period, created_by)
-               VALUES (%s, 'rent_due', %s, %s, %s)
-               ON CONFLICT (stay_id, period) WHERE entry_type = 'rent_due' DO NOTHING""",
-            (s["id"], prorated_rent(s["rent_paise"], s["move_in_date"], start), start, user.id),
-        )
-        created += cur.rowcount
-    return {"period": body.period, "open_stays": len(stays), "charges_created": created}
+    out = rent.raise_for_month(conn, active_operator(user), year, month, user.id)
+    return {"period": body.period, **out}
 
 
 @router.get("/pending-rent", response_model=PendingRentPage)

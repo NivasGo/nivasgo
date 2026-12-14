@@ -4078,6 +4078,151 @@
         }
       }
     },
+    "/v1/stays/{stay_id}/move-out-preview": {
+      "get": {
+        "tags": [
+          "stays"
+        ],
+        "summary": "Preview Move Out",
+        "description": "What moving out on this date does to rent (the last period prorated like the first), before the owner\nsettles the deposit. Writes nothing.",
+        "operationId": "preview_move_out",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "stay_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Stay Id"
+            }
+          },
+          {
+            "name": "move_out_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Move Out Date"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MoveOutPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/stays/{stay_id}/move-out": {
       "post": {
         "tags": [
@@ -4775,7 +4920,7 @@
           "money"
         ],
         "summary": "Run Billing",
-        "description": "Raises one rent charge per open stay for the month. Safe to run repeatedly.",
+        "description": "Raise this month's rent now, ahead of each resident's rent day: the charge of every open stay's rent period\nthat starts in the month (docs/adr/0035). The daily job raises the same charges on the rent day by itself, so\nthis is only for owners who want it early. Safe to run repeatedly: a charge is never raised twice.",
         "operationId": "run_billing",
         "security": [
           {
@@ -39064,6 +39209,134 @@
         }
       }
     },
+    "/v1/payment-settings/rent-day": {
+      "put": {
+        "tags": [
+          "payment settings"
+        ],
+        "summary": "Set Rent Day",
+        "description": "When rent falls due: each resident's move-in day of the month, or one fixed date (1–28). Applies to residents\nwho move in from now on; each existing resident keeps their rent day (422 rent_fixed_day_required).",
+        "operationId": "set_rent_day",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RentDayIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/payment-settings/upi-ids": {
       "post": {
         "tags": [
@@ -53446,6 +53719,38 @@
         "type": "object",
         "title": "MoveOutIn"
       },
+      "MoveOutPreview": {
+        "properties": {
+          "move_out_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Move Out Date"
+          },
+          "final_rent_paise": {
+            "type": "integer",
+            "title": "Final Rent Paise",
+            "description": "Charge for the last period when it was never raised (days stayed)"
+          },
+          "rent_credit_paise": {
+            "type": "integer",
+            "title": "Rent Credit Paise",
+            "description": "Rent given back for the days after the move-out day"
+          },
+          "pending_rent_paise": {
+            "type": "integer",
+            "title": "Pending Rent Paise",
+            "description": "Pending rent once the move-out is recorded on this date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "move_out_date",
+          "final_rent_paise",
+          "rent_credit_paise",
+          "pending_rent_paise"
+        ],
+        "title": "MoveOutPreview"
+      },
       "MoveOutSettlement": {
         "properties": {
           "move_out_date": {
@@ -57073,6 +57378,10 @@
             ],
             "title": "Support Phone",
             "description": "NivasGo support's phone for Call NivasGo support; null = not set"
+          },
+          "rent_day": {
+            "$ref": "#/components/schemas/RentDay",
+            "description": "When rent falls due (docs/adr/0035); a change applies to residents who move in after it, never to existing residents"
           }
         },
         "type": "object",
@@ -57087,7 +57396,8 @@
           "booking_upi",
           "online_fee",
           "online_change",
-          "support_phone"
+          "support_phone",
+          "rent_day"
         ],
         "title": "PaymentSettings"
       },
@@ -60988,6 +61298,68 @@
           "with_pay_link"
         ],
         "title": "Reminded"
+      },
+      "RentDay": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "move_in_day",
+              "fixed"
+            ],
+            "title": "Mode",
+            "description": "move_in_day: each resident's move-in day of the month (default); fixed: one date for everyone"
+          },
+          "fixed_day": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixed Day",
+            "description": "1–28 when mode is fixed, else null"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "fixed_day"
+        ],
+        "title": "RentDay"
+      },
+      "RentDayIn": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "move_in_day",
+              "fixed"
+            ],
+            "title": "Mode"
+          },
+          "fixed_day": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 28.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixed Day",
+            "description": "Required (1–28) when mode is fixed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode"
+        ],
+        "title": "RentDayIn"
       },
       "RentIn": {
         "properties": {

@@ -1,4 +1,10 @@
-import { moveOut, problemCode, residentDetail, type ResidentDetail } from "@nivasgo/api-client";
+import {
+  moveOut,
+  previewMoveOut,
+  problemCode,
+  residentDetail,
+  type ResidentDetail,
+} from "@nivasgo/api-client";
 import { errorMessage, formatPaise } from "@nivasgo/i18n";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -27,9 +33,15 @@ export default function MoveOut() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  // Pending rent once moved out today: the last period prorated like the first (the API's move-out preview).
+  const [pendingPaise, setPendingPaise] = useState<number | null>(null);
+
   useEffect(() => {
     withAuth((client) => residentDetail({ client, path: { stay_id: stayId } })).then((r) =>
       r?.data ? setD(r.data) : setError(errorMessage(locale, problemCode(r?.error))),
+    );
+    withAuth((client) => previewMoveOut({ client, path: { stay_id: stayId } })).then(
+      (r) => r?.data && setPendingPaise(r.data.pending_rent_paise),
     );
   }, [stayId, withAuth, locale]);
 
@@ -79,7 +91,13 @@ export default function MoveOut() {
     <Screen
       title={tr("oc.mo.title", { name: res.full_name, room: res.room_label, bed: res.bed_label })}
     >
-      {res.pending_rent_paise > 0 && <Note tone="warn">{tr("oc.mo.pendingNote")}</Note>}
+      {(pendingPaise ?? res.pending_rent_paise) > 0 && (
+        <Note tone="warn">
+          {tr("oc.mo.pendingNote", {
+            amount: formatPaise(pendingPaise ?? res.pending_rent_paise),
+          })}
+        </Note>
+      )}
       <View style={s.panel}>
         <Txt weight="semibold">{tr("oc.mo.deductions")}</Txt>
         <Txt size="small" tone="muted">

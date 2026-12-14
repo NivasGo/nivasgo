@@ -36,6 +36,7 @@ EXPECTED_JOBS = {
     "owner_billing": send_outbox._billing,
     "system_tasks": send_outbox._system_tasks,
     "money_book": send_outbox._book,
+    "rent_due": send_outbox._rent,
     "upi_refund_followups": send_outbox._upi_refunds,
     "photo_backfill": send_outbox.photo_backfill.worker_pass,
 }

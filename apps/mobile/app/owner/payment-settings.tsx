@@ -5,6 +5,7 @@ import {
   getPaymentSettings,
   problemCode,
   setBookingHoldHours,
+  setRentDay,
   setPaymentType,
   type Client,
   type PaymentSettings,
@@ -469,6 +470,55 @@ export default function OwnerPaymentSettings() {
             </View>
             <Txt size="small" tone="muted">
               {tr("uo.ps.holdHelp")}
+            </Txt>
+          </View>
+
+          <View style={s.panel}>
+            <Txt weight="bold" size="h3" accessibilityRole="header">
+              {tr("uo.ps.rentDayTitle")}
+            </Txt>
+            <View style={s.rowWrap}>
+              {(["move_in_day", "fixed"] as const).map((mode) => (
+                <Chip
+                  key={mode}
+                  label={tr(mode === "fixed" ? "uo.ps.rentDayFixed" : "uo.ps.rentDayMoveIn")}
+                  selected={data.rent_day.mode === mode}
+                  onPress={() =>
+                    void save((client) =>
+                      setRentDay({
+                        client,
+                        body: {
+                          mode,
+                          fixed_day: mode === "fixed" ? (data.rent_day.fixed_day ?? 1) : null,
+                        },
+                      }),
+                    )
+                  }
+                />
+              ))}
+            </View>
+            {data.rent_day.mode === "fixed" && (
+              <>
+                <Txt>{tr("uo.ps.rentDayDate")}</Txt>
+                <View style={s.rowWrap}>
+                  {Array.from({ length: 28 }, (_, i) => i + 1).map((d) => (
+                    <Chip
+                      key={d}
+                      label={String(d)}
+                      accessibilityLabel={tr("uo.ps.dayOfMonth", { n: d })}
+                      selected={data.rent_day.fixed_day === d}
+                      onPress={() =>
+                        void save((client) =>
+                          setRentDay({ client, body: { mode: "fixed", fixed_day: d } }),
+                        )
+                      }
+                    />
+                  ))}
+                </View>
+              </>
+            )}
+            <Txt size="small" tone="muted">
+              {tr("uo.ps.rentDayHelp")}
             </Txt>
           </View>
         </>
