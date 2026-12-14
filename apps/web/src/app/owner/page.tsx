@@ -21,6 +21,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PasswordPrompt } from "@/components/auth/PasswordPrompt";
 import { NeedsYouNow } from "@/components/owner/NeedsYouNow";
+import { TodayFilter } from "@/components/owner/TodayFilter";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { Icon, type IconName } from "@/components/icons";
 import { Alert, Card, Kpi, PageHeader, btn } from "@/components/owner/ui";
@@ -78,10 +79,21 @@ function availabilityText(locale: Locale, d: Dashboard): string {
 // experience pass 2026-12-07): the daily actions, then "Needs you now" (one list by urgency, each item with its
 // action), then the money summary (Pending rent, today's money, cash in hand) and beds, then bills, claims and
 // the week. The plan-limit warning is on Plan & billing only (docs/adr/0031 §11).
-export default async function OwnerDashboard() {
+export default async function OwnerDashboard({
+  searchParams,
+}: {
+  searchParams: Promise<{ p?: string }>;
+}) {
   const locale = await getLocale();
   const ctx = await ownerContext("/owner");
-  const p = ctx.property;
+  const header = ctx.property;
+  // Today shows every property unless one is chosen in its own filter (`?p=<id>`); the header switcher, which
+  // scopes the other pages, is not changed by it (Srini, request 2026-12-13).
+  const { p: pick } = await searchParams;
+  const many = ctx.properties.length > 1;
+  const only = many ? ctx.properties.find((x) => x.id === pick) : undefined;
+  const all = many && !only;
+  const p = only ?? header; // the property the single-property cards (this week, waitlist, badge) are about
   if (!ctx.canManage) {
     redirect("/owner/beds");
   }
@@ -90,7 +102,7 @@ export default async function OwnerDashboard() {
     ? await Promise.all([
         dashboard({ client, path: { property_id: p.id } }),
         propertyWaitlist({ client, path: { property_id: p.id } }),
-        ownerToday({ client, query: { property_id: p.id } }),
+        ownerToday({ client, query: all ? {} : { property_id: p.id } }),
       ])
     : [{ data: undefined }, { data: undefined }, { data: undefined }];
   const name = (ctx.user.name ?? "").split(" ")[0] ?? "";
@@ -111,7 +123,7 @@ export default async function OwnerDashboard() {
             {/* Each part stays whole; a line may break only between them (spaces outside the spans). */}
             {/* Phones: the property's name is already in the header line, so it isn't repeated here and the
                 Safe Stay badge stays on the date's line instead of starting a stray "· Safe Stay badge" line. */}
-            {p && (
+            {p && !all && (
               <span className="hidden md:inline">
                 {" "}
                 <span className="whitespace-nowrap">· {p.name}</span>
@@ -129,6 +141,14 @@ export default async function OwnerDashboard() {
         }
       />
       {p && <DailyActions locale={locale} phone={false} />}
+      {p && many && (
+        <TodayFilter
+          properties={ctx.properties.map((x) => ({ id: x.id, name: x.name }))}
+          current={only?.id ?? "all"}
+          allLabel={t(locale, "today.allProperties")}
+          label={t(locale, "today.showProperties")}
+        />
+      )}
       {!p ? (
         <Card>
           <p>{t(locale, "oc.noProperty")}</p>
@@ -144,6 +164,8 @@ export default async function OwnerDashboard() {
             propertyId={p.id}
             operatorId={p.operator_id}
             freshness={availabilityText(locale, d)}
+            freshnessPropertyId={p.id}
+            allProperties={all}
           />
           <TodayFigures locale={locale} day={day} />
           {!d.verified && (
@@ -162,7 +184,10 @@ export default async function OwnerDashboard() {
             </div>
           )}
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-            <Card title={t(locale, "oc.thisWeek")} icon="calendar">
+            <Card
+              title={many ? `${t(locale, "oc.thisWeek")} · ${p.name}` : t(locale, "oc.thisWeek")}
+              icon="calendar"
+            >
               {d.this_week.length === 0 ? (
                 <p className="text-ink-muted">{t(locale, "oc.nothingThisWeek")}</p>
               ) : (

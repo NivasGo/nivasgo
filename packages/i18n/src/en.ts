@@ -1146,6 +1146,8 @@ export const en = {
   "oc.nav.team": "Team",
   "oc.nav.reports": "Reports",
   "oc.switchProperty": "Switch property",
+  "today.allProperties": "All properties",
+  "today.showProperties": "Properties shown on Today",
   "oc.menu": "Owner console menu",
   "oc.openMenu": "Open menu",
   "oc.greeting.morning": "Good morning, {name}",
