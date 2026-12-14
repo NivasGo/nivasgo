@@ -104,7 +104,9 @@ export async function openOwnerPage(page: Page, path: string, pgName: string): P
   const value = await option.getAttribute("value");
   if (value && (await switcher.inputValue()) !== value) {
     await switcher.selectOption(value);
-    await expect(page.getByRole("heading", { level: 1 }).locator("..")).toContainText(pgName);
+    // Today (all properties) does not name the PG in its heading; its filter is set below.
+    if (path !== "/owner")
+      await expect(page.getByRole("heading", { level: 1 }).locator("..")).toContainText(pgName);
     await page.waitForLoadState("networkidle");
   }
   if (value && path === "/owner") {
