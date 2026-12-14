@@ -115,7 +115,7 @@ export default function OwnerBeds() {
                     onPress={() => router.push(`/owner/resident/${b.stay_id}`)}
                   />
                 )}
-                {ops && b.status === "available" && (
+                {ops && (b.status === "available" || b.status === "held") && (
                   <Button
                     label={tr("oc.action.moveIn")}
                     onPress={() =>
