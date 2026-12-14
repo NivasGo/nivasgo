@@ -169,6 +169,49 @@ def test_on_notice_is_charged_across_a_rent_day_and_the_last_period_is_prorated(
                       (stay["id"],)).fetchone()[0] == preview["pending_rent_paise"]
 
 
+@pytest.mark.parametrize("waived, credit", [
+    (0, 150000),        # no waiver: 25 of 30 days of ₹9,000 owed, ₹1,500 back
+    (300000, 100000),   # ₹3,000 waived: 25 of 30 days of the ₹6,000 asked for owed (₹5,000), ₹1,000 back
+    (900000, 0),        # waived in full: nothing was asked for, nothing comes back
+])
+def test_the_move_out_credit_nets_out_waivers_of_that_period(client, db, world, girls_pg, waived, credit):
+    stay = move_in(client, world, girls_pg, on="2026-10-16")  # rent day 16
+    assert run(date(2026, 10, 16)) + run(date(2026, 11, 16)) == 2
+    if waived:
+        db.execute("""INSERT INTO ledger_entries (stay_id, entry_type, adjustment_kind, amount_paise, period, reason)
+                      VALUES (%s, 'adjustment', 'waiver', %s, '2026-11-01', 'Festival discount')""",
+                   (stay["id"], waived))
+    preview = client.get(f"/v1/stays/{stay['id']}/move-out-preview", headers=world["owner"]["h"],
+                         params={"move_out_date": "2026-12-10"}).json()
+    assert preview["rent_credit_paise"] == credit
+    move_out(client, world, stay, "2026-12-10")
+    got = [(p, a) for p, a, _ in credits(db, stay["id"]) if _ != "Festival discount"]
+    assert got == ([("2026-11-01", credit)] if credit else [])
+    pending = 1800000 - waived - credit
+    assert db.execute("SELECT rent_outstanding_paise FROM stay_balances WHERE stay_id = %s",
+                      (stay["id"],)).fetchone()[0] == preview["pending_rent_paise"] == pending
+    s = client.get(f"/v1/stays/{stay['id']}/resident", headers=world["owner"]["h"]).json()["settlement"]
+    assert (s["rent_paid_paise"], s["rent_credited_paise"], s["pending_rent_paise"]) == (waived, credit, pending)
+    assert s["rent_credits"] == ([{"amount_paise": credit, "period_start": "2026-11-16", "period_end": "2026-12-15",
+                                   "days_stayed": 25, "days_charged": 30}] if credit else [])
+
+
+def test_every_new_adjustment_names_its_kind_and_period_and_one_credit_per_period(client, db, world, girls_pg):
+    stay = move_in(client, world, girls_pg, on="2026-10-16")
+    for kind, period in (("NULL", "'2026-11-01'"), ("'waiver'", "NULL"), ("'waiver'", "'2026-11-02'")):
+        with pytest.raises(psycopg.errors.CheckViolation), db.transaction():
+            db.execute(f"INSERT INTO ledger_entries (stay_id, entry_type, adjustment_kind, amount_paise, period) "
+                       f"VALUES (%s, 'adjustment', {kind}, 100, {period})", (stay["id"],))
+    with pytest.raises(psycopg.errors.CheckViolation), db.transaction():
+        db.execute("INSERT INTO ledger_entries (stay_id, entry_type, adjustment_kind, amount_paise) "
+                   "VALUES (%s, 'payment', 'waiver', 100)", (stay["id"],))
+    insert = ("INSERT INTO ledger_entries (stay_id, entry_type, adjustment_kind, amount_paise, period) "
+              "VALUES (%s, 'adjustment', 'move_out_credit', 100, '2026-11-01')")
+    db.execute(insert, (stay["id"],))
+    with pytest.raises(psycopg.errors.UniqueViolation), db.transaction():
+        db.execute(insert, (stay["id"],))
+
+
 def test_moved_out_before_the_rent_day_is_not_charged_for_the_next_period(client, db, world, girls_pg):
     stay = move_in(client, world, girls_pg, on="2026-10-16")  # rent day 16
     assert run(date(2026, 10, 16)) == 1

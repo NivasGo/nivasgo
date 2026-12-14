@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo
@@ -122,6 +122,15 @@ class Statement(BaseModel):
     balances: StayBalances
 
 
+class RentCredit(BaseModel):
+    """Rent given back at move-out for the days not stayed of one period (screens build the reason from these)."""
+    amount_paise: int
+    period_start: date
+    period_end: date = Field(description="Last day of the period")
+    days_stayed: int
+    days_charged: int
+
+
 class SettlementDeduction(BaseModel):
     amount_paise: int
     reason: str
@@ -131,8 +140,10 @@ class MoveOutSettlement(BaseModel):
     """The final settlement of a stay that has moved out, computed from the ledger (reversed entries left out)."""
     move_out_date: date
     rent_charged_paise: int = Field(description="All rent charged for the stay")
-    rent_paid_paise: int = Field(description="Payments and waivers (adjustments), booking amount included")
-    pending_rent_paise: int = Field(description="Rent charged and not paid or waived; never negative")
+    rent_paid_paise: int = Field(description="Payments and waivers, booking amount included (not move-out credits)")
+    rent_credits: list[RentCredit] = Field(description="Move-out credits, each on its own line with its reason")
+    rent_credited_paise: int = Field(description="Sum of rent_credits")
+    pending_rent_paise: int = Field(description="Rent charged and not paid, waived or credited; never negative")
     rent_paid_ahead_paise: int = Field(
         description="Paid beyond the rent charged (e.g. a booking amount before any rent was billed); "
                     "not refunded automatically")
@@ -149,8 +160,8 @@ def move_out_settlement(conn: psycopg.Connection, stay_id: UUID, move_out_date: 
     """One place that adds up a moved-out stay (docs/design/MONEY-WORDS.md); screens and the PDF show these."""
     sums = conn.execute(
         """SELECT coalesce(sum(amount_paise) FILTER (WHERE entry_type = 'rent_due'), 0)::bigint AS charged,
-                  coalesce(sum(amount_paise) FILTER (WHERE entry_type IN ('payment', 'adjustment')), 0)::bigint
-                      AS paid,
+                  coalesce(sum(amount_paise) FILTER (WHERE entry_type = 'payment' OR (entry_type = 'adjustment'
+                      AND adjustment_kind IS DISTINCT FROM 'move_out_credit')), 0)::bigint AS paid,
                   coalesce(sum(amount_paise) FILTER (WHERE entry_type = 'deposit_received'), 0)::bigint AS held,
                   coalesce(sum(amount_paise) FILTER (WHERE entry_type = 'deposit_deduction'), 0)::bigint AS deducted,
                   coalesce(sum(amount_paise) FILTER (WHERE entry_type = 'deposit_refund'), 0)::bigint AS refund
@@ -158,12 +169,24 @@ def move_out_settlement(conn: psycopg.Connection, stay_id: UUID, move_out_date: 
     deductions = conn.execute(
         """SELECT amount_paise, reason FROM ledger_effective
            WHERE stay_id = %s AND entry_type = 'deposit_deduction' ORDER BY id""", (stay_id,)).fetchall()
+    stay = conn.execute("SELECT rent_day, move_in_date FROM stays WHERE id = %s", (stay_id,)).fetchone()
+    credits = []
+    for c in conn.execute(
+            """SELECT amount_paise, period FROM ledger_effective
+               WHERE stay_id = %s AND adjustment_kind = 'move_out_credit' ORDER BY period""", (stay_id,)).fetchall():
+        start, end = rent.period_in_month(c["period"].year, c["period"].month, stay["rent_day"])
+        stayed, charged = rent.credit_days(c["period"], stay["rent_day"], stay["move_in_date"], move_out_date)
+        credits.append({"amount_paise": c["amount_paise"], "period_start": max(start, stay["move_in_date"]),
+                        "period_end": end - timedelta(days=1), "days_stayed": stayed, "days_charged": charged})
+    credited = sum(c["amount_paise"] for c in credits)
     refund = conn.execute(
         """SELECT method, external_ref FROM ledger_effective
            WHERE stay_id = %s AND entry_type = 'deposit_refund' ORDER BY id DESC LIMIT 1""", (stay_id,)).fetchone()
     return {"move_out_date": move_out_date, "rent_charged_paise": sums["charged"], "rent_paid_paise": sums["paid"],
-            "pending_rent_paise": max(0, sums["charged"] - sums["paid"]),
-            "rent_paid_ahead_paise": max(0, sums["paid"] - sums["charged"]), "deposit_held_paise": sums["held"],
+            "rent_credits": credits, "rent_credited_paise": credited,
+            "pending_rent_paise": max(0, sums["charged"] - sums["paid"] - credited),
+            "rent_paid_ahead_paise": max(0, sums["paid"] + credited - sums["charged"]),
+            "deposit_held_paise": sums["held"],
             "deductions": [{"amount_paise": d["amount_paise"], "reason": d["reason"] or ""} for d in deductions],
             "deducted_paise": sums["deducted"], "refund_paise": sums["refund"],
             "refund_method": refund["method"] if refund else None,

@@ -1346,6 +1346,7 @@ export const en = {
   "oc.set.movedOut": "Moved out {date}",
   "oc.set.rentCharged": "Rent charged",
   "oc.set.rentPaid": "Rent paid",
+  "oc.set.credit": "Move-out credit ({from} – {to}): rent for {stayed} of {days} days",
   "oc.set.rentSettled": "Rent settled: nothing pending.",
   "oc.set.pendingNote":
     "Not taken from the deposit. Record a payment on Payments if the resident pays it.",

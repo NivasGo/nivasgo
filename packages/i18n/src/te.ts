@@ -1289,6 +1289,7 @@ export const te: Record<MessageKey, string> = {
   "oc.set.movedOut": "{date}న వెళ్లిపోయారు",
   "oc.set.rentCharged": "వేసిన అద్దె",
   "oc.set.rentPaid": "చెల్లించిన అద్దె",
+  "oc.set.credit": "వెళ్లిపోవడం జమ ({from} – {to}): {days} రోజుల్లో {stayed} రోజుల అద్దె",
   "oc.set.rentSettled": "అద్దె పూర్తిగా చెల్లించారు: బాకీ లేదు.",
   "oc.set.pendingNote": "డిపాజిట్ నుండి తీసుకోలేదు. నివాసి చెల్లిస్తే చెల్లింపులు పేజీలో నమోదు చేయండి.",
   "oc.set.paidAhead": "ముందుగా చెల్లించింది (తిరిగి ఇవ్వలేదు)",

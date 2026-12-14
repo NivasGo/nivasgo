@@ -183,6 +183,18 @@ export default function ResidentScreen() {
                 label={tr("oc.set.rentPaid")}
                 value={formatPaise(d.settlement.rent_paid_paise)}
               />
+              {d.settlement.rent_credits.map((c) => (
+                <Line
+                  key={c.period_start}
+                  label={tr("oc.set.credit", {
+                    from: formatDate(locale, new Date(c.period_start)),
+                    to: formatDate(locale, new Date(c.period_end)),
+                    stayed: c.days_stayed,
+                    days: c.days_charged,
+                  })}
+                  value={formatPaise(c.amount_paise)}
+                />
+              ))}
               <Line
                 label={tr("pendingRent")}
                 value={formatPaise(d.settlement.pending_rent_paise)}

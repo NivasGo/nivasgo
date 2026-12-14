@@ -42,6 +42,12 @@ PGs in Hyderabad and Vijayawada collect rent on the day of the month the residen
     between the move-in and today, recorded once (the stay row is locked; the job takes the same lock and skips a
     closed stay), and `GET /v1/stays/{id}/move-out-preview` gives the pending rent after this settlement, which the
     move-out screens show before the owner decides deposit deductions.
+11. **The move-out credit nets out waivers and is its own line** (migration 080): a credit is the share of the days
+    not stayed of what was charged for that period after its waivers, so it never gives back more than the resident
+    was asked to pay (waived in full: no credit). Every new `adjustment` names its kind (`waiver` or
+    `move_out_credit`) and the period it reduces (a CHECK); one move-out credit per stay and period (a unique index).
+    The settlement lists each credit apart from "Rent paid", with its reason built from the period and the days
+    (web, app and PDF, en + te).
 
 ## Consequences
 

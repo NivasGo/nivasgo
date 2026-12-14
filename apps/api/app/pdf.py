@@ -140,6 +140,9 @@ def settlement_pdf(row: dict, language: str) -> bytes:
             (lbl("DOC_REFERENCE"), row["ref"])]
     rent = [(lbl("SET_RENT_CHARGED"), rupees(row["rent_charged_paise"])),
             (lbl("SET_RENT_PAID"), rupees(row["rent_paid_paise"]))]
+    rent += [(lbl("SET_CREDIT").format(start=day(c["period_start"]), end=day(c["period_end"]),
+                                       stayed=c["days_stayed"], days=c["days_charged"]), rupees(c["amount_paise"]))
+             for c in row["rent_credits"]]
     deposit = [(lbl("SET_HELD"), rupees(row["deposit_held_paise"]))]
     deposit += [(lbl("SET_DEDUCTION").format(reason=d["reason"]), "− " + rupees(d["amount_paise"]))
                 for d in row["deductions"]] or [(lbl("SET_NO_DEDUCTIONS"), rupees(0))]

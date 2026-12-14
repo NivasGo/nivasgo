@@ -11,7 +11,7 @@ import {
 } from "@nivasgo/i18n";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { Fragment, useState, useTransition } from "react";
 import { ownerOp } from "@/app/owner/actions";
 import { FileUpload } from "@/components/owner/FileUpload";
 import { btn } from "@/components/owner/ui";
@@ -54,6 +54,19 @@ function Settlement({
       <dl className="flex flex-col gap-2">
         {line(tr("oc.set.rentCharged"), formatPaise(s.rent_charged_paise))}
         {line(tr("oc.set.rentPaid"), formatPaise(s.rent_paid_paise))}
+        {s.rent_credits.map((c) => (
+          <Fragment key={c.period_start}>
+            {line(
+              tr("oc.set.credit", {
+                from: formatDayMonth(locale, c.period_start),
+                to: formatDayMonth(locale, c.period_end),
+                stayed: c.days_stayed,
+                days: c.days_charged,
+              }),
+              formatPaise(c.amount_paise),
+            )}
+          </Fragment>
+        ))}
         {line(
           tr("pendingRent"),
           formatPaise(s.pending_rent_paise),
