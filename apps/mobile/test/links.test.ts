@@ -23,7 +23,7 @@ describe("deep links", () => {
   });
 
   it("opens a resident's pay link in the app, and nothing that only looks like one", () => {
-    const token = "Ab3_dE-5fGhIjKlMnOpQrS";
+    const token = "t".repeat(22); // the shape of a pay-link token (not a real one)
     expect(appPathFor({ url: `https://nivasgo.in/pay/${token}?lang=te` }, host)).toBe(
       `/pay/${token}`,
     );
