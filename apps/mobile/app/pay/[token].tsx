@@ -1,4 +1,5 @@
 import {
+  getLinkUpiPayment,
   getPayLink,
   payLinkByUpi,
   problemCode,
@@ -60,17 +61,21 @@ export default function PayLinkScreen() {
 
   // Once Pay by UPI is open, look again every few seconds until the owner answers.
   const state = order ? upiStateOf(order) : null;
+  const reread = useCallback(async () => {
+    const r = await getLinkUpiPayment({ client: publicApi, path: { token } });
+    if (r.data) setOrder(r.data);
+  }, [token]);
   useEffect(() => {
     if (state !== "waiting" && state !== "pay") return;
-    const id = setInterval(() => void startUpi(), 8000);
+    const id = setInterval(() => void reread(), 8000);
     return () => clearInterval(id);
-  }, [state, startUpi]);
+  }, [state, reread]);
 
   const title = tr(link?.purpose === "deposit" ? "pay.titleDeposit" : "pay.title");
   const active = link?.status === "active";
 
   return (
-    <Screen title={title} onRefresh={() => void (order ? startUpi() : load())}>
+    <Screen title={title} onRefresh={() => void (order ? reread() : load())}>
       {error && <Note tone="danger">{errorMessage(locale, error)}</Note>}
       {!link ? (
         !error && <StateView state="loading" />
@@ -80,7 +85,7 @@ export default function PayLinkScreen() {
           {state === "pay" ? (
             <UpiPayPanel
               order={order}
-              onPaid={() => void startUpi()}
+              onPaid={() => void reread()}
               sayPaid={(upiRef) =>
                 sayLinkPaid({ client: publicApi, path: { token }, body: { upi_ref: upiRef } })
               }

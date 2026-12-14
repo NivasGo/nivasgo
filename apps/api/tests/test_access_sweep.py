@@ -68,6 +68,7 @@ PUBLIC = {
     "start_link_payment": "pay-link token",
     "pay_link_by_upi": "pay-link token: that link's one payment (no login, ADR 0024)",
     "say_link_paid": "pay-link token: that link's one payment (no login, ADR 0024)",
+    "get_link_upi_payment": "pay-link token: that link's one payment, read only (no login, ADR 0024)",
     "pay_link_receipt": "pay-link token",
     "payment_status": "unguessable payment reference; status only",
     # Simulated gateway: the dev adapter's checkout page; production refuses the simulated adapter at startup.

@@ -268,8 +268,12 @@ def test_pay_link_by_upi_needs_no_login_and_only_reaches_its_own_payment(client,
         kavya["id"]  # shows in the resident's own payments when they have an account
     paid = client.post(f"/v1/pay/{token}/i-have-paid", json={"upi_ref": "712345678902"}).json()
     assert (paid["status"], paid["tenant_upi_ref"]) == ("pending", "712345678902")
+    for _ in range(30):  # the page re-reads it while the owner answers: never runs out, never opens a new one
+        assert client.get(f"/v1/pay/{token}/upi").json()["id"] == o["id"]
     client.post("/v1/upi-payments/received", headers=world["owner"]["h"], json={"payment_id": o["id"]})
     assert client.get(f"/v1/pay/{token}").json()["status"] == "paid"
+    done = client.get(f"/v1/pay/{token}/upi").json()  # after Received: the outcome and the receipt, not an error
+    assert done["status"] == "paid" and done["receipt_number"]
     assert client.post(f"/v1/pay/{token}/pay-by-upi").json()["code"] == "pay_link_inactive"
     assert client.post(f"/v1/pay/{token}/i-have-paid", json={}).json()["code"] == "pay_link_inactive"
 
@@ -285,3 +289,20 @@ def test_a_replaced_or_expired_pay_link_reaches_nothing(client, db, world, pg): 
     assert client.post(f"/v1/pay/{old}/pay-by-upi").json()["code"] == "pay_link_inactive"  # replaced
     db.execute("UPDATE payment_links SET expires_at = now() - interval '1 minute' WHERE status = 'active'")
     assert client.post(f"/v1/pay/{new}/pay-by-upi").json()["code"] == "pay_link_inactive"  # expired
+
+
+def test_not_received_from_a_pay_link_reaches_a_resident_without_an_account(client, db, world, pg):  # noqa: F811
+    active_upi(client, world)
+    stay = resident_with_rent(client, db, world, pg, "+919000300055")  # nobody has an account on this mobile
+    url = client.post(f"/v1/stays/{stay}/payment-link", headers=world["owner"]["h"],
+                      json={"purpose": "rent", "amount_paise": 400000}).json()["url"]
+    token = url.split("?")[0].rsplit("/", 1)[1]
+    assert client.get(f"/v1/pay/{token}/upi").json()["code"] == "payment_not_found"  # nothing opened yet
+    o = client.post(f"/v1/pay/{token}/pay-by-upi").json()
+    client.post(f"/v1/pay/{token}/i-have-paid", json={})
+    r = client.post("/v1/upi-payments/not-received", headers=world["owner"]["h"],
+                    json={"payment_id": o["id"], "reason_code": "not_in_account"})
+    assert r.status_code == 200, r.text
+    assert [to for to, _, _ in outbox(db, "upi.not_received")] == ["+919000300055"]
+    seen = client.get(f"/v1/pay/{token}/upi").json()  # the page shows the owner's answer, not a fresh payment
+    assert (seen["id"], seen["status"]) == (o["id"], "failed")

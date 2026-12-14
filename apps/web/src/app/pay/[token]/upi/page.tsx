@@ -1,4 +1,4 @@
-import { getPayLink, payLinkByUpi, problemCode } from "@nivasgo/api-client";
+import { getLinkUpiPayment, getPayLink, payLinkByUpi, problemCode } from "@nivasgo/api-client";
 import { errorMessage, formatPaise, t } from "@nivasgo/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -40,7 +40,13 @@ export default async function PayLinkUpiPage({
   const client = await liveClient();
   const link = (await getPayLink({ client, path: { token } })).data;
   if (!link) notFound();
-  const { data: order, error } = await payLinkByUpi({ client, path: { token } });
+  // Re-reads (the page refreshes while the owner answers) only read; the first visit opens the payment.
+  const seen = await getLinkUpiPayment({ client, path: { token } });
+  const opened =
+    !seen.data && problemCode(seen.error) === "payment_not_found"
+      ? await payLinkByUpi({ client, path: { token } })
+      : seen;
+  const { data: order, error } = opened;
   const state = order ? upiStateOf(order) : null;
   const qr =
     order && state === "pay"

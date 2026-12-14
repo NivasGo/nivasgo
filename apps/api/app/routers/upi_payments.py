@@ -503,19 +503,35 @@ def _link_order(conn: psycopg.Connection, token: str, *, create: bool) -> tuple[
     if link["status"] != "active" or link["move_out_date"] is not None:
         raise ApiError(409, "pay_link_inactive")
     if not create:
-        order = conn.execute("""SELECT * FROM payment_orders WHERE id = %s AND payment_method = 'upi_direct'
-                                FOR UPDATE""", (link["payment_order_id"],)).fetchone() \
-            if link["payment_order_id"] else None
-        if order is None:
-            raise ApiError(404, "payment_not_found")
-        return link, order
+        return link, _latest_link_order(conn, link)
     payer = conn.execute("SELECT id FROM users WHERE phone = %s", (link["resident_phone"],)).fetchone()
     order = upi.open_order(conn, purpose=str(link["purpose"]), property_id=link["property_id"],
                            amount_paise=link["amount_paise"], expires_at=link["expires_at"],
                            payer_user_id=payer["id"] if payer else None, stay_id=link["stay_id"])
+    if order["amount_paise"] != link["amount_paise"]:
+        # Another Pay by UPI for this stay (a different amount) is waiting for the owner: never tie this link to it.
+        raise ApiError(409, "payment_wrong_state")
     # The link's latest attempt: Received marks the link paid, so it can't be paid again.
     conn.execute("UPDATE payment_links SET payment_order_id = %s WHERE id = %s", (order["id"], link["id"]))
     return link, order
+
+
+def _latest_link_order(conn: psycopg.Connection, link: dict) -> dict:
+    order = conn.execute("""SELECT * FROM payment_orders WHERE id = %s AND payment_method = 'upi_direct'
+                            FOR UPDATE""", (link["payment_order_id"],)).fetchone() if link["payment_order_id"] else None
+    if order is None:
+        raise ApiError(404, "payment_not_found")
+    return order
+
+
+@router.get("/pay/{token}/upi", response_model=UpiPayment)
+def get_link_upi_payment(token: str, conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """This link's latest Pay by UPI payment, whatever happened to it (waiting, Received with the receipt, Not received
+    with the reason): what the pay page shows and re-reads while the owner answers. Changes nothing. 404
+    payment_not_found before Pay by UPI."""
+    link = pay.link_by_token(conn, token)
+    ratelimit.hit(conn, "pay_link_upi_read", link["token_hash"], (600, 3600))
+    return upi.view(conn, _latest_link_order(conn, link))
 
 
 @router.post("/pay/{token}/pay-by-upi", response_model=UpiPayment)

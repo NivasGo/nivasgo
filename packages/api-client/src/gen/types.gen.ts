@@ -33275,6 +33275,60 @@ export type ReportUpiProblemResponses = {
 
 export type ReportUpiProblemResponse = ReportUpiProblemResponses[keyof ReportUpiProblemResponses];
 
+export type GetLinkUpiPaymentData = {
+    body?: never;
+    path: {
+        /**
+         * Token
+         */
+        token: string;
+    };
+    query?: never;
+    url: '/v1/pay/{token}/upi';
+};
+
+export type GetLinkUpiPaymentErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type GetLinkUpiPaymentError = GetLinkUpiPaymentErrors[keyof GetLinkUpiPaymentErrors];
+
+export type GetLinkUpiPaymentResponses = {
+    /**
+     * Successful Response
+     */
+    200: UpiPayment;
+};
+
+export type GetLinkUpiPaymentResponse = GetLinkUpiPaymentResponses[keyof GetLinkUpiPaymentResponses];
+
 export type PayLinkByUpiData = {
     body?: never;
     path: {
