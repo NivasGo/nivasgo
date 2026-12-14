@@ -43,8 +43,7 @@ expect "web home" 200 $domain /
 expect "web's own /api/localities stays with the web app" 200 $domain "/api/localities?q=hit"
 expect "unknown /api path is the web app's 404, not the API" 404 $domain /api/nothing-here
 expect "admin (/healthz)" 200 admin.$domain /healthz
-headers=$(curl -skI --resolve "$domain:443:127.0.0.1" "https://$domain/" | tr -d '
-')
+headers=$(curl -skI --resolve "$domain:443:127.0.0.1" "https://$domain/" | tr -d '\r')
 grep -qi '^strict-transport-security:' <<<"$headers" || { echo "no HSTS header"; exit 1; }
 redirect=$(curl -skI --resolve "$domain:80:127.0.0.1" "http://$domain/" | head -1)
 grep -q ' 308 ' <<<"$redirect" || { echo "http does not redirect to https"; exit 1; }
