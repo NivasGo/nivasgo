@@ -105,6 +105,15 @@ function Outcome({ locale, item }: { locale: Locale; item: Item }) {
         {t(locale, "request.cancelled", { reason: cancelReasonText(locale, item) })}
       </p>
     );
+  if (item.kind === "visit" && item.status === "completed")
+    return <p className="text-ink-muted">{t(locale, "visit.reason.completed")}</p>;
+  // A visit that expired after it was confirmed: it did not happen or the owner never confirmed it.
+  if (
+    item.kind === "visit" &&
+    item.status === "expired" &&
+    item.events.some((e) => e.status === "confirmed")
+  )
+    return <p className="text-ink-muted">{t(locale, "visit.reason.noShow")}</p>;
   if (item.status === "expired")
     return <p className="text-ink-muted">{t(locale, "request.expired")}</p>;
   if (item.status === "requested")

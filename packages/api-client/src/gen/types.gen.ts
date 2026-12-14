@@ -5703,7 +5703,7 @@ export type NeedsItem = {
     /**
      * Kind
      */
-    kind: 'request' | 'upi_payment' | 'upi_refund' | 'unpaid_rent' | 'task' | 'complaint' | 'confirm_beds';
+    kind: 'request' | 'visit_check' | 'upi_payment' | 'upi_refund' | 'unpaid_rent' | 'task' | 'complaint' | 'confirm_beds';
     /**
      * Id
      *
@@ -5852,7 +5852,7 @@ export type NeedsItem = {
      *
      * What the owner can do here, the main one first
      */
-    actions: Array<'accept' | 'confirm_visit' | 'decline' | 'received' | 'not_received' | 'record_refund' | 'record_rent' | 'remind_all' | 'mark_done' | 'assign' | 'open' | 'confirm_beds'>;
+    actions: Array<'accept' | 'confirm_visit' | 'decline' | 'visit_happened' | 'visit_no_show' | 'received' | 'not_received' | 'record_refund' | 'record_rent' | 'remind_all' | 'mark_done' | 'assign' | 'open' | 'confirm_beds'>;
 };
 
 /**
@@ -6617,6 +6617,12 @@ export type OwnerRequest = {
      * Created At
      */
     created_at: string;
+    /**
+     * Visit Check
+     *
+     * A confirmed visit whose time has passed: ask the owner 'Did the visit happen?' (Yes: complete, No: no-show)
+     */
+    visit_check: boolean;
 };
 
 /**
@@ -19351,6 +19357,68 @@ export type OwnerCompleteVisitResponses = {
 };
 
 export type OwnerCompleteVisitResponse = OwnerCompleteVisitResponses[keyof OwnerCompleteVisitResponses];
+
+export type OwnerVisitNoShowData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Visit Id
+         */
+        visit_id: string;
+    };
+    query?: never;
+    url: '/v1/owner/visits/{visit_id}/no-show';
+};
+
+export type OwnerVisitNoShowErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type OwnerVisitNoShowError = OwnerVisitNoShowErrors[keyof OwnerVisitNoShowErrors];
+
+export type OwnerVisitNoShowResponses = {
+    /**
+     * Successful Response
+     */
+    200: OwnerRequest;
+};
+
+export type OwnerVisitNoShowResponse = OwnerVisitNoShowResponses[keyof OwnerVisitNoShowResponses];
 
 export type OwnerAcceptBookingData = {
     body: AcceptBody;

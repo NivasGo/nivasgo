@@ -176,7 +176,16 @@ export default function Bookings() {
         <Txt size="small" tone="muted">
           {tr("ref.label", { ref: item.ref })}
         </Txt>
-        {item.status === "expired" && <Txt size="small">{tr("request.expired")}</Txt>}
+        {item.kind === "visit" && item.status === "completed" && (
+          <Txt size="small">{tr("visit.reason.completed")}</Txt>
+        )}
+        {item.status === "expired" && (
+          <Txt size="small">
+            {item.kind === "visit" && item.events.some((e) => e.status === "confirmed")
+              ? tr("visit.reason.noShow")
+              : tr("request.expired")}
+          </Txt>
+        )}
         {reason && <Txt size="small">{reason}</Txt>}
         {item.kind === "booking" && item.status === "accepted" && item.hold_expires_at && (
           <View style={s.warn}>

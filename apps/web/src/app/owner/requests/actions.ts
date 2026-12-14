@@ -10,6 +10,7 @@ import {
   ownerDeclineVisit,
   ownerMarkBookingPaid,
   ownerProposeVisitTime,
+  ownerVisitNoShow,
   ownerUndoAcceptBooking,
   problemCode,
   visitSlots,
@@ -23,6 +24,7 @@ const UUID = /^[0-9a-f-]{36}$/i;
 type Action =
   | { do: "confirm_visit"; id: string }
   | { do: "complete_visit"; id: string }
+  | { do: "no_show_visit"; id: string }
   | { do: "propose_visit"; id: string; slotAt: string }
   | { do: "decline_visit"; id: string; reason: string }
   | { do: "accept_booking"; id: string; bedId?: string }
@@ -44,6 +46,9 @@ export async function ownerAction(a: Action): Promise<OwnerActionResult> {
         break;
       case "complete_visit":
         r = await ownerCompleteVisit({ client, path: visit });
+        break;
+      case "no_show_visit":
+        r = await ownerVisitNoShow({ client, path: visit });
         break;
       case "propose_visit":
         r = await ownerProposeVisitTime({ client, path: visit, body: { slot_at: a.slotAt } });

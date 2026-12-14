@@ -125,9 +125,15 @@ function Bottom({ locale, card, from = false }: { locale: Locale; card: Card; fr
         </Txt>
       )}
       <Txt size="small">
-        <Txt size="small" weight="semibold" tone="available">
-          {bedsAvailableText(locale, card.available_beds)}
-        </Txt>
+        {card.fresh && card.available_beds === 0 ? (
+          <Txt size="small" weight="semibold">
+            {t(locale, "listing.noBedsNow")}
+          </Txt>
+        ) : (
+          <Txt size="small" weight="semibold" tone="available">
+            {bedsAvailableText(locale, card.available_beds)}
+          </Txt>
+        )}
         {card.availability_updated_at ? (
           <Txt size="small" tone="muted">
             {` · ${freshnessText(locale, card.availability_updated_at)}`}

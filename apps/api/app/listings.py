@@ -171,12 +171,21 @@ WITH beds AS (
            array_agg(DISTINCT sharing ORDER BY sharing) AS sharing_options,
            bool_or(ac) AS has_ac, bool_or(NOT ac) AS has_non_ac
     FROM beds GROUP BY property_id
+), whole AS (
+    -- Every bed, whatever its state: a name search still finds a full property and shows its usual rent.
+    SELECT property_id, min(monthly_rent_paise) AS rent_from_paise,
+           array_agg(DISTINCT sharing ORDER BY sharing) AS sharing_options,
+           bool_or(ac) AS has_ac, bool_or(NOT ac) AS has_non_ac
+    FROM bed_availability WHERE status <> 'repair' GROUP BY property_id
 ), base AS (
     SELECT p.id, p.slug, p.name, p.kind::text AS kind, p.gender_policy::text AS gender_policy,
            l.slug AS locality_slug, l.name AS locality, l.name_te AS locality_te,
            c.slug AS city_slug, c.name AS city, c.name_te AS city_te,
            p.food_included, p.veg_only, p.amenities,
-           agg.available_beds, agg.rent_from_paise, agg.sharing_options, agg.has_ac, agg.has_non_ac,
+           coalesce(agg.available_beds, 0) AS available_beds,
+           coalesce(agg.rent_from_paise, whole.rent_from_paise) AS rent_from_paise,
+           coalesce(agg.sharing_options, whole.sharing_options) AS sharing_options,
+           coalesce(agg.has_ac, whole.has_ac) AS has_ac, coalesce(agg.has_non_ac, whole.has_non_ac) AS has_non_ac,
            pv.last_verified_at, p.created_at AS listed_at, coalesce(b.eligible, false) AS verified,
            pv.last_verified_at > now() - make_interval(days => %(fresh_days)s) AS fresh,
            tl.name AS transit_name, tl.name_te AS transit_name_te, tl.transit_mode,
@@ -193,7 +202,8 @@ WITH beds AS (
     FROM properties p
     JOIN localities l        ON l.id = p.locality_id
     JOIN cities c            ON c.slug = l.city_slug
-    JOIN agg                 ON agg.property_id = p.id
+    LEFT JOIN agg            ON agg.property_id = p.id
+    JOIN whole               ON whole.property_id = p.id
     JOIN property_vacancy pv ON pv.property_id = p.id
     LEFT JOIN safe_stay_badge b ON b.property_id = p.id
     LEFT JOIN property_review_stats rs ON rs.property_id = p.id
@@ -210,6 +220,7 @@ WITH beds AS (
       AND (%(food)s::text IS NULL OR p.food_included = (%(food)s = 'included'))
       AND (NOT %(veg_only)s OR (p.food_included AND p.veg_only))
       AND p.amenities @> %(amenities)s::text[]
+      AND (agg.property_id IS NOT NULL OR (%(q)s::text IS NOT NULL AND NOT %(room_filtered)s))
       AND (NOT %(verified_only)s OR coalesce(b.eligible, false))
       AND (%(q)s::text IS NULL OR position(%(q)s IN lower(p.name)) > 0
            OR position(%(q)s IN lower(l.name)) > 0
@@ -252,6 +263,9 @@ def _params(f: SearchFilters) -> dict:
         "sharing": f.sharing, "ac": f.ac, "bath": f.attached_bath, "gender": f.gender, "kind": f.kind,
         "food": f.food, "veg_only": f.veg_only, "amenities": f.amenities, "verified_only": f.verified_only,
         "q": f.q.strip().lower() if f.q and f.q.strip() else None,
+        # A property with no Available bed is listed only for a name search with no bed-level filter.
+        "room_filtered": bool(f.rent_min_paise or f.rent_max_paise or f.sharing or f.ac or f.attached_bath
+                              or f.move_in),
         "fresh_days": settings.vacancy_fresh_days, "hide_days": settings.vacancy_hide_days,
         "within_hours": f.confirmed_within_hours,
         "anchored": a is not None,

@@ -1,6 +1,8 @@
 import {
   ownerBookingRequest,
+  ownerCompleteVisit,
   ownerConfirmVisit,
+  ownerVisitNoShow,
   ownerDeclineBooking,
   ownerDeclineVisit,
   ownerMarkBookingPaid,
@@ -209,6 +211,36 @@ export default function OwnerRequests() {
                 )
               }
             />
+          )}
+          {item.visit_check && (
+            <>
+              <Txt weight="semibold" style={{ flexBasis: "100%" }}>
+                {tr("visit.didHappen")}
+              </Txt>
+              <Button
+                label={tr("visit.happened.yes")}
+                disabled={busy}
+                testID="visit-happened-yes"
+                onPress={() =>
+                  act(() =>
+                    withAuth((client) =>
+                      ownerCompleteVisit({ client, path: { visit_id: item.id } }),
+                    ),
+                  )
+                }
+              />
+              <Button
+                kind="secondary"
+                label={tr("visit.happened.no")}
+                disabled={busy}
+                testID="visit-happened-no"
+                onPress={() =>
+                  act(() =>
+                    withAuth((client) => ownerVisitNoShow({ client, path: { visit_id: item.id } })),
+                  )
+                }
+              />
+            </>
           )}
           {isBooking && item.status === "confirmed" && item.bed_id && (
             <Button

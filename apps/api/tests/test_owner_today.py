@@ -316,3 +316,26 @@ def test_all_properties_lists_every_property_of_the_operator_and_never_another(c
     assert {i["property_name"] for i in mine} <= {"Someone Else Residency"} and ids.isdisjoint(i["id"] for i in mine)
     r = client.get("/v1/owner/today", headers=world["other_owner"]["h"], params={"property_id": str(second)})
     assert r.status_code == 404 and r.json()["code"] == "property_not_found"
+
+
+def test_a_confirmed_visit_past_its_time_asks_did_the_visit_happen(client, db, world, place, busy_day):
+    """Srini, request 2026-12-13: after the visit time Needs you now asks "Did the visit happen?" (Yes/No);
+    only the owner's people see it, another operator never does, and answering takes it off the list."""
+    h, vid = world["owner"]["h"], busy_day["visit"]["id"]
+    client.post(f"/v1/owner/visits/{vid}/confirm", headers=h)
+
+    def asked(headers):
+        items = today(client, headers, place)["needs_you_now"]["items"]
+        return [i for i in items if i["kind"] == "visit_check"]
+
+    assert asked(h) == []  # confirmed, but the time has not come
+    db.execute("UPDATE visits SET slot_at = now() - interval '2 hours' WHERE id = %s", (vid,))
+    [item] = asked(h)
+    assert item["id"] == vid and item["actions"] == ["visit_happened", "visit_no_show"]
+    assert item["first_name"] and " " not in item["first_name"] and "phone" not in str(item)
+    assert asked(world["warden"]["h"])
+    listed = client.get("/v1/owner/requests", headers=h).json()["items"]
+    assert [i["visit_check"] for i in listed if i["id"] == vid] == [True]  # the Requests page asks the same
+    assert today(client, world["other_owner"]["h"])["needs_you_now"]["items"] == []
+    assert client.post(f"/v1/owner/visits/{vid}/complete", headers=h).status_code == 200
+    assert asked(h) == []

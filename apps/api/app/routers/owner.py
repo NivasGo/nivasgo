@@ -1004,9 +1004,11 @@ class TodayComplaints(BaseModel):
     items: list[TodayComplaint] = Field(description="Up to 3 open complaints, oldest first")
 
 
-NeedsKind = Literal["request", "upi_payment", "upi_refund", "unpaid_rent", "task", "complaint", "confirm_beds"]
-NeedsAction = Literal["accept", "confirm_visit", "decline", "received", "not_received", "record_refund",
-                      "record_rent", "remind_all", "mark_done", "assign", "open", "confirm_beds"]
+NeedsKind = Literal["request", "visit_check", "upi_payment", "upi_refund", "unpaid_rent", "task", "complaint",
+                    "confirm_beds"]
+NeedsAction = Literal["accept", "confirm_visit", "decline", "visit_happened", "visit_no_show", "received",
+                      "not_received", "record_refund", "record_rent", "remind_all", "mark_done", "assign", "open",
+                      "confirm_beds"]
 NEEDS_PER_KIND = 5
 
 
@@ -1100,6 +1102,16 @@ def needs_you_now(conn: psycopg.Connection, user: CurrentUser, operator_id: UUID
             deadline = r.pop("respond_by")
             items.append({"kind": "request", **r, "deadline": deadline,
                           "actions": ["accept" if r["request_kind"] == "booking" else "confirm_visit", "decline"]})
+        # "Did the visit happen?": confirmed visits whose time has passed (the worker expires them after 24 h)
+        rows = conn.execute(
+            """SELECT v.id, v.ref, v.property_id, p.name AS property_name,
+                      split_part(u.name, ' ', 1) AS first_name, v.slot_at
+               FROM visits v JOIN properties p ON p.id = v.property_id JOIN users u ON u.id = v.tenant_user_id
+               WHERE v.property_id = ANY(%s) AND v.status = 'confirmed' AND v.slot_at <= %s
+               ORDER BY v.slot_at, v.id""", (props, clock.now(conn))).fetchall()
+        for r in take("visit_check", rows):
+            items.append({"kind": "visit_check", "request_kind": "visit", **r,
+                          "actions": ["visit_happened", "visit_no_show"]})
         if any(r["occupation"] for r in shown):  # a requester's occupation is their personal data: the read is logged
             audit(conn, user.id, "requests.today", "operator", str(operator_id),
                   {"count": sum(1 for r in shown if r["occupation"])})
