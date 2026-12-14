@@ -12,5 +12,5 @@ d8923c2308e80748683a69ac33f0bed49750b38c:apps/mobile/test/vault.test.ts:generic-
 1f3839f6132a595e3b867ff57835822edbd16f35:apps/api/tests/test_money_book.py:generic-api-key:313
 # GUPSHUP_PASSWORD = "SecureString": an SSM parameter type in Terraform, not a password
 98fe5014a332d2a47bab4f7d2495cfb00e520b98:infra/terraform/modules/environment/variables.tf:hashicorp-tf-password:101
-# made-up pay-link token in a link-mapping unit test on #218 (replaced by "t".repeat(22) in the next commit)
+# made-up pay-link token in a link-mapping unit test (replaced by "t".repeat(22) in the next commit)
 8c7b662b630b06110937c491fa9000842f17f7c9:apps/mobile/test/links.test.ts:generic-api-key:26
