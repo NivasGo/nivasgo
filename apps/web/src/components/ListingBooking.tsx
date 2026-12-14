@@ -312,6 +312,7 @@ export function PhoneBookingBar({
   const r = rooms[selected];
   if (!r) return null;
   const canBook = fresh && (r.available_beds ?? 0) > 0;
+  const noBeds = fresh && rooms.every((x) => !x.available_beds); // derived from the API's counts
   return (
     <div
       aria-label={t(locale, "book.bar")}
@@ -323,6 +324,9 @@ export function PhoneBookingBar({
           {t(locale, "book.perMonth", { price: formatPaise(r.rent_paise) })}
         </b>
         <span className="truncate text-small text-ink-muted">{roomTypeText(locale, r)}</span>
+        {noBeds && (
+          <span className="text-small font-semibold">{t(locale, "listing.noBedsNow")}</span>
+        )}
       </span>
       <Link
         href={
