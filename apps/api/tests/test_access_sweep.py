@@ -66,6 +66,8 @@ PUBLIC = {
     # Pay links: the unguessable link token is the credential (resident pays without logging in).
     "get_pay_link": "pay-link token",
     "start_link_payment": "pay-link token",
+    "pay_link_by_upi": "pay-link token: that link's one payment (no login, ADR 0024)",
+    "say_link_paid": "pay-link token: that link's one payment (no login, ADR 0024)",
     "pay_link_receipt": "pay-link token",
     "payment_status": "unguessable payment reference; status only",
     # Simulated gateway: the dev adapter's checkout page; production refuses the simulated adapter at startup.
@@ -108,7 +110,7 @@ SELF_SERVICE = {
     # Pay by UPI (ADR 0034): the payer's own orders only (payer_user_id = caller, else 404); rent only for the
     # caller's own current stay (resident phone = caller's); test_upi_payments.py.
     **{name: "only the caller's own Pay by UPI orders / own current stay (payer_user_id or resident phone = caller)"
-       for name in ("pay_rent_by_upi", "pay_deposit_by_upi", "pay_options", "pay_link_by_upi", "say_upi_paid",
+       for name in ("pay_rent_by_upi", "pay_deposit_by_upi", "pay_options", "say_upi_paid",
                     "my_upi_payees",
                     "my_upi_payments")},
     # Uploads check a permission per purpose (PurposeRule.permission / read_permission in app/uploads.py) and

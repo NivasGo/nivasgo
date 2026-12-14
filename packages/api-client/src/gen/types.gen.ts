@@ -6993,7 +6993,7 @@ export type PayLink = {
     /**
      * Upi Offered
      *
-     * Pay by UPI is offered: the resident logs in to see the owner's UPI ID (never shown on this page)
+     * Pay by UPI is offered: POST /pay/{token}/pay-by-upi shows the owner's UPI ID for this payment (not part of this response)
      */
     upi_offered: boolean;
     /**

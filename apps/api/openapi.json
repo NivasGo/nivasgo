@@ -56143,7 +56143,7 @@
           "upi_offered": {
             "type": "boolean",
             "title": "Upi Offered",
-            "description": "Pay by UPI is offered: the resident logs in to see the owner's UPI ID (never shown on this page)"
+            "description": "Pay by UPI is offered: POST /pay/{token}/pay-by-upi shows the owner's UPI ID for this payment (not part of this response)"
           },
           "order_status": {
             "anyOf": [
