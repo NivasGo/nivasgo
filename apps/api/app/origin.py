@@ -9,7 +9,7 @@ staging and production refuse to start without it (`check_origin_settings`).
 """
 import hmac
 
-from starlette.types import ASGIApp, Receive, Scope, Send
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.config import settings
 from app.errors import problem_response
@@ -36,3 +36,24 @@ class OriginCheck:
             await problem_response(403, "forbidden")(scope, receive, send)
             return
         await self.app(scope, receive, send)
+
+
+class NoReferrer:
+    """Every API response carries `Referrer-Policy: no-referrer`: pay-link tokens travel in the path
+    (/v1/pay/<token>), and nothing the API serves should pass its address on to another site."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        async def send_with_policy(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                headers = [(k, v) for k, v in message.get("headers", []) if k.lower() != b"referrer-policy"]
+                message = {**message, "headers": [*headers, (b"referrer-policy", b"no-referrer")]}
+            await send(message)
+
+        await self.app(scope, receive, send_with_policy)

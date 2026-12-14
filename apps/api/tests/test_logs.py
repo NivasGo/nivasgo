@@ -92,6 +92,13 @@ def test_pay_link_tokens_are_scrubbed_from_access_logs():
     assert "Zx9_kQ2mW7vLp4Rt8sYb1Nc6" not in cleaned and "/v1/pay/[REDACTED]/receipt.pdf" in cleaned
 
 
+def test_every_api_response_says_no_referrer(client):
+    # Pay links carry their token in the path; refusals and errors carry the header too.
+    for path in ("/health", "/v1/pay/Zx9_kQ2mW7vLp4Rt8sYb1Nc6", "/v1/pay/Zx9_kQ2mW7vLp4Rt8sYb1Nc6/upi", "/v1/me"):
+        r = client.get(path)
+        assert r.headers.get_list("referrer-policy") == ["no-referrer"], (path, r.status_code)
+
+
 def test_the_patterns_ignore_uuids_but_still_catch_numbers():
     """The flake guard must not blind the check: real numbers in a log line are still caught."""
     aadhaar, phone = PATTERNS[2], PATTERNS[0]

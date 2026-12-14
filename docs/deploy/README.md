@@ -170,6 +170,9 @@ starts with `nivasgo`, every resource is tagged `Project=nivasgo`) and touches n
    - The database is not rolled back. Migrations only add things, so an older release runs on a newer schema.
 4. **Shell on a box:** EC2 console → the instance → Connect → Session Manager. There is no SSH.
    - Logs are in CloudWatch → Log groups → `/nivasgo/<env>/app`, one stream per container.
+     Caddy's access log (JSON, the `caddy` stream) masks pay-link tokens (`/pay/[REDACTED]`, also in a Referer),
+     drops cookies and auth headers, and cuts addresses to their network; `scripts/ci/deploy-stack.sh` fails if a
+     token reaches any container's log.
 5. **Photo backfill (once per environment, after the release with photo editor PR 5):** listing photos from
    before the editor get a private master, the automatic 4:3 crop and all three sizes; approved ones are
    re-published without a new review, and owners see "We fitted your photos" on Today. The worker already does

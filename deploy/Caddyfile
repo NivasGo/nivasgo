@@ -21,9 +21,32 @@
 		Strict-Transport-Security "max-age=63072000; includeSubDomains"
 		X-Content-Type-Options nosniff
 		X-Frame-Options DENY
-		Referrer-Policy strict-origin-when-cross-origin
+		# Only when the app set none: the API and the web's /pay/* pages send no-referrer (pay-link tokens).
+		?Referrer-Policy strict-origin-when-cross-origin
 		-Server
 		-X-Powered-By
+	}
+}
+
+(access_log) {
+	# Access log on stdout (kept with the box's other logs, in India). Pay-link tokens travel in the path
+	# (/pay/<token>, /api/v1/pay/<token>) and may arrive in a Referer: masked. No cookies or auth headers;
+	# addresses are cut to their network (/16 IPv4, /32 IPv6).
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>uri regexp "/pay/[A-Za-z0-9_-]+" "/pay/[REDACTED]"
+				request>headers>Referer regexp "/pay/[A-Za-z0-9_-]+" "/pay/[REDACTED]"
+				request>headers>Cookie delete
+				request>headers>Authorization delete
+				request>headers>X-Origin-Auth delete
+				resp_headers>Set-Cookie delete
+				request>remote_ip ip_mask 16 32
+				request>client_ip ip_mask 16 32
+			}
+		}
 	}
 }
 
@@ -36,6 +59,7 @@
 
 {$SITE_DOMAIN} {
 	import security
+	import access_log
 	import /etc/caddy/site-extra/*
 
 	@api path /api/health /api/ready /api/v1/* /api/webhooks/*

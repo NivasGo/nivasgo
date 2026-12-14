@@ -10,7 +10,7 @@ from app import errors, storage, tracing
 from app.config import require_startup_settings
 from app.db import close_pool, open_pool
 from app.logging_setup import configure_logging
-from app.origin import OriginCheck
+from app.origin import NoReferrer, OriginCheck
 from app.routers import (
     admin,
     auth,
@@ -108,7 +108,8 @@ app = FastAPI(
 )
 errors.install(app)
 tracing.setup(app)  # OpenTelemetry, only when OTEL_EXPORTER_OTLP_ENDPOINT is set
-app.add_middleware(OriginCheck)  # outermost: a request that did not come through Cloudflare stops here
+app.add_middleware(OriginCheck)  # a request that did not come through Cloudflare stops here
+app.add_middleware(NoReferrer)  # outermost: every response, refusals included, says Referrer-Policy: no-referrer
 
 # Everything is versioned under /v1, except provider webhooks whose URLs are registered externally.
 v1 = APIRouter(prefix="/v1", responses=errors.PROBLEM_RESPONSES)

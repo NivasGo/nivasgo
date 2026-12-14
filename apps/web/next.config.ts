@@ -35,6 +35,8 @@ const config: NextConfig = {
         source: "/(reset-password|verify-email)",
         headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
       },
+      // Pay links carry their token in the path (/pay/<token>, /pay/<token>/upi).
+      { source: "/pay/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
       // The public brand files (the email header logo) are meant to be shown in email clients on other
       // origins. Only /brand/*; everything else stays same-origin.
       {
