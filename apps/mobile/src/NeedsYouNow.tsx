@@ -90,15 +90,21 @@ function useNow(): number {
 export function NeedsYouNow({
   needs,
   propertyId,
+  allProperties = false,
   freshness,
+  freshnessPropertyId,
   onConfirmBeds,
   onChanged,
 }: {
   needs: Needs;
+  /** The property "Remind all" works on; with every property shown there is no such button (each row has Remind). */
   propertyId: string;
-  /** "Beds last confirmed on …": the detail of the daily check. */
+  /** Today shows all properties: each item says which one it is at. */
+  allProperties?: boolean;
+  /** "Beds last confirmed on …": the detail of the daily check, for the property it is about. */
   freshness?: string;
-  onConfirmBeds: () => void;
+  freshnessPropertyId?: string;
+  onConfirmBeds: (propertyId: string) => void;
   onChanged: () => void;
 }) {
   const { locale, tr } = useLocale();
@@ -109,7 +115,7 @@ export function NeedsYouNow({
   const [declining, setDeclining] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const unpaid = needs.items.filter((i) => i.kind === "unpaid_rent");
-  const canRemind = unpaid.some((i) => i.actions.includes("remind_all"));
+  const canRemind = !allProperties && unpaid.some((i) => i.actions.includes("remind_all"));
 
   const act = async (fn: () => Promise<Result>, done?: string) => {
     setBusy(true);
@@ -396,10 +402,16 @@ export function NeedsYouNow({
       case "confirm_beds":
         return {
           title: tr("nyn.confirmBeds"),
-          detail: freshness ?? tr("nyn.confirmBedsHelp"),
+          detail:
+            (item.property_id === freshnessPropertyId ? freshness : undefined) ??
+            tr("nyn.confirmBedsHelp"),
           urgent: false,
           actions: (
-            <Button kind="secondary" label={tr("oc.bedsUpToDate")} onPress={onConfirmBeds} />
+            <Button
+              kind="secondary"
+              label={tr("oc.bedsUpToDate")}
+              onPress={() => onConfirmBeds(item.property_id)}
+            />
           ),
         };
     }
@@ -431,6 +443,11 @@ export function NeedsYouNow({
             }}
           >
             <View>
+              {allProperties && (
+                <Txt size="small" tone="muted" testID={`nyn-property-${i}`}>
+                  {item.property_name}
+                </Txt>
+              )}
               <Txt weight="semibold">{b.title}</Txt>
               {b.detail ? (
                 <Txt size="small" tone={b.urgent ? "warn" : "muted"}>

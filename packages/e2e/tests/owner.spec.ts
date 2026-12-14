@@ -162,6 +162,9 @@ test("one tap says beds are up to date; the listing editor lists transit points 
 }) => {
   const page = await personPage(browser, SEED_OWNER_PHONE);
   await page.goto(`${WEB_URL}/owner`);
+  // Today shows all properties; this check is about one (the first), so filter to it.
+  await page.getByLabel(en("today.showProperties")).selectOption({ index: 1 });
+  await page.waitForURL(/\/owner\?p=/);
   // Today's "Needs you now" asks once a day (Srini, 2026-12-07); the seed may have confirmed this property already
   // today, so tap it if it is there. Either way, once confirmed today it is off the list.
   const needs = page.getByRole("region", { name: en("nyn.title") });
