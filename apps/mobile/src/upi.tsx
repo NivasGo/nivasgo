@@ -217,11 +217,15 @@ export function UpiStateCard({
   disputes,
   onReport,
   onOpen,
+  onPayAgain,
 }: {
   order: UpiPayment;
   disputes: Dispute[];
-  onReport: () => void;
+  /** Opens the report form; without it (a pay link, no login) there is no Report a problem. */
+  onReport?: () => void;
   onOpen?: () => void;
+  /** A pay link's own Pay again (through its token); default: a fresh order for the logged-in payer. */
+  onPayAgain?: () => Promise<void>;
 }) {
   const { locale, tr } = useLocale();
   const startAgain = useStartAgain();
@@ -260,6 +264,7 @@ export function UpiStateCard({
                 : tr("upay.upi");
   const again = async () => {
     setError(null);
+    if (onPayAgain) return onPayAgain();
     const r = await startAgain(order);
     if ("ref" in r) router.push(`/payment/upi/${r.ref}`);
     else setError(errorMessage(locale, r.code));
@@ -345,7 +350,7 @@ export function UpiStateCard({
         {state !== "pay" && onOpen && (
           <Button kind="secondary" label={order.ref} onPress={onOpen} />
         )}
-        {!open && state !== "pay" && (
+        {!open && state !== "pay" && onReport && (
           <Button
             kind="secondary"
             label={tr("upay.report")}

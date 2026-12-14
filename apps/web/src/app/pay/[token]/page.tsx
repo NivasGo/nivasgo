@@ -147,7 +147,8 @@ export default async function PayLinkPage({
                   />
                 )}
                 <Link
-                  href={`/pay/${token}/upi?lang=${locale}`}
+                  href={`/pay/${token}/upi?start=1&lang=${locale}`}
+                  prefetch={false}
                   data-testid="pay-link-upi"
                   className={methodCard}
                 >

@@ -91,7 +91,7 @@ export default function PayLinkScreen() {
               }
             />
           ) : (
-            <UpiStateCard order={order} disputes={[]} onReport={() => undefined} />
+            <UpiStateCard order={order} disputes={[]} onPayAgain={startUpi} />
           )}
         </>
       ) : (

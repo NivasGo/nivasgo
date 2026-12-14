@@ -98,11 +98,14 @@ export function UpiStateCard({
   disputes,
   locale,
   link = false,
+  payLinkToken,
 }: {
   order: UpiPayment;
   disputes: Dispute[];
   locale: Locale;
   link?: boolean;
+  /** Shown on a pay link's page (no login): Pay again goes through the link; no Report a problem. */
+  payLinkToken?: string;
 }) {
   const state = upiStateOf(order);
   const name = ownerFirstName(order.upi_name);
@@ -223,7 +226,16 @@ export function UpiStateCard({
       </span>
 
       <div className="flex flex-wrap gap-2">
-        {(state === "not_received" || state === "expired") && (
+        {(state === "not_received" || state === "expired") && payLinkToken && (
+          <Link
+            href={`/pay/${payLinkToken}/upi?start=1&lang=${locale}`}
+            prefetch={false}
+            className="flex h-11 items-center rounded-chip bg-ink px-5 font-semibold text-surface no-underline hover:bg-ink-hover"
+          >
+            {t(locale, state === "expired" ? "upay.startAgain" : "upay.nr.pay")}
+          </Link>
+        )}
+        {(state === "not_received" || state === "expired") && !payLinkToken && (
           <StartAgainButton
             orderRef={order.ref}
             locale={locale}
@@ -246,7 +258,9 @@ export function UpiStateCard({
             {order.ref}
           </Link>
         )}
-        {!open && state !== "pay" && <ReportUpiProblem paymentId={order.id} locale={locale} />}
+        {!open && state !== "pay" && !payLinkToken && (
+          <ReportUpiProblem paymentId={order.id} locale={locale} />
+        )}
       </div>
       <Reports locale={locale} order={order} disputes={disputes} />
     </section>

@@ -2,7 +2,7 @@ import { getLinkUpiPayment, getPayLink, payLinkByUpi, problemCode } from "@nivas
 import { errorMessage, formatPaise, t } from "@nivasgo/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import QRCode from "qrcode";
 import { PublicShell } from "@/components/PublicShell";
 import { PollRefresh, UpiPayPanel } from "@/components/UpiPay";
@@ -32,15 +32,21 @@ export default async function PayLinkUpiPage({
   searchParams,
 }: {
   params: Promise<{ token: string }>;
-  searchParams: Promise<{ lang?: string | string[] }>;
+  searchParams: Promise<{ lang?: string | string[]; start?: string }>;
 }) {
   const { token } = await params;
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) notFound();
-  const locale = await getLocaleFor((await searchParams).lang);
+  const { lang, start } = await searchParams;
+  const locale = await getLocaleFor(lang);
   const client = await liveClient();
   const link = (await getPayLink({ client, path: { token } })).data;
   if (!link) notFound();
-  // Re-reads (the page refreshes while the owner answers) only read; the first visit opens the payment.
+  // Pay by UPI / Pay again (?start=1) opens the payment once, then lands on the plain address, so the page's
+  // re-reads while the owner answers only read.
+  if (start === "1") {
+    await payLinkByUpi({ client, path: { token } });
+    redirect(`/pay/${token}/upi?lang=${locale}`);
+  }
   const seen = await getLinkUpiPayment({ client, path: { token } });
   const opened =
     !seen.data && problemCode(seen.error) === "payment_not_found"
@@ -84,7 +90,7 @@ export default async function PayLinkUpiPage({
               </>
             ) : (
               <div className="max-w-[35rem]">
-                <UpiStateCard order={order} disputes={[]} locale={locale} />
+                <UpiStateCard order={order} disputes={[]} locale={locale} payLinkToken={token} />
               </div>
             )}
           </>
