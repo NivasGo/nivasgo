@@ -139,9 +139,13 @@ export function PlaceCard({
             <span />
           )}
           <span className="flex flex-col items-end text-small">
-            <span className="font-semibold text-available">
-              {bedsAvailableText(locale, card.available_beds)}
-            </span>
+            {card.fresh && card.available_beds === 0 ? (
+              <span className="font-semibold text-ink">{t(locale, "listing.noBedsNow")}</span>
+            ) : (
+              <span className="font-semibold text-available">
+                {bedsAvailableText(locale, card.available_beds)}
+              </span>
+            )}
             {!card.fresh ? (
               <span className="font-semibold text-warn-text">{t(locale, "result.outOfDate")}</span>
             ) : (
@@ -297,9 +301,13 @@ export function ResultRow({
             <span />
           )}
           <p className="flex flex-wrap items-baseline gap-x-2 text-small">
-            <span className="font-semibold text-available">
-              {bedsAvailableText(locale, card.available_beds)}
-            </span>
+            {card.fresh && card.available_beds === 0 ? (
+              <span className="font-semibold text-ink">{t(locale, "listing.noBedsNow")}</span>
+            ) : (
+              <span className="font-semibold text-available">
+                {bedsAvailableText(locale, card.available_beds)}
+              </span>
+            )}
             {!card.fresh ? (
               <span className="font-semibold text-warn-text">{t(locale, "result.outOfDate")}</span>
             ) : (

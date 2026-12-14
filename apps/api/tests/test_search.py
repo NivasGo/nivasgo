@@ -446,3 +446,21 @@ def test_newest_sort_puts_recently_added_places_first(client, db, op):
     db.execute("UPDATE properties SET created_at = now() - interval '30 days' WHERE id = %s", (old["id"],))
     make_listing(db, op, "Newer place")
     assert names(search(client, sort="newest")) == ["Newer place", "Older place"]
+
+
+def test_name_search_finds_a_full_property_but_plain_search_hides_it(client, db, op):
+    """A property with no Available bed is found by its name (partial, any case), shows 0 Available and its
+    usual rent, and never leaks the address; without a name it stays out of the results."""
+    full = make_listing(db, op, "Trident Ladies Hostel", rooms=((2, False, False, 900000, 2),))
+    occupy(db, op, full["id"], n=2)
+    make_listing(db, op, "Open Nest", rooms=((3, False, False, 700000, 3),))
+
+    assert names(search(client)) == ["Open Nest"]
+    page = search(client, q="tRiDeNt lad")
+    assert names(page) == ["Trident Ladies Hostel"]
+    item = page["items"][0]
+    assert item["available_beds"] == 0 and item["rent_from_paise"] == 900000
+    assert page["total_available_beds"] == 0
+    assert "Secret Street" not in json.dumps(page)
+    # A bed-level filter means "show me beds": the full property is not offered then.
+    assert search(client, q="trident", rent_max_paise=1000000)["items"] == []

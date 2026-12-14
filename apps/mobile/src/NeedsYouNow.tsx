@@ -1,8 +1,10 @@
 import {
   completeTask,
+  ownerCompleteVisit,
   ownerConfirmVisit,
   ownerDeclineBooking,
   ownerDeclineVisit,
+  ownerVisitNoShow,
   remindPendingRent,
   type NeedsItem,
   type NeedsYouNow as Needs,
@@ -35,6 +37,7 @@ import { Button, Chip, Txt } from "@/ui";
 const DECLINE = ["decline.bed_taken", "decline.dates", "decline.visit_first"] as const;
 const MORE: Record<NeedsItem["kind"], MessageKey> = {
   request: "owner.requestsTitle",
+  visit_check: "owner.requestsTitle",
   upi_payment: "uo.title",
   upi_refund: "uo.late.title",
   unpaid_rent: "oc.kpi.pending",
@@ -314,6 +317,39 @@ export function NeedsYouNow({
           ) : null,
         };
       }
+      case "visit_check":
+        return {
+          title: tr("nyn.visitCheck", { name: item.first_name ?? "" }),
+          detail: [item.slot_at ? formatDateTime(locale, item.slot_at) : "", item.ref]
+            .filter(Boolean)
+            .join(" · "),
+          urgent: true,
+          actions: (
+            <>
+              <Button
+                label={tr("visit.happened.yes")}
+                disabled={busy}
+                onPress={() =>
+                  act(() =>
+                    withAuth((client) =>
+                      ownerCompleteVisit({ client, path: { visit_id: item.id } }),
+                    ),
+                  )
+                }
+              />
+              <Button
+                kind="secondary"
+                label={tr("visit.happened.no")}
+                disabled={busy}
+                onPress={() =>
+                  act(() =>
+                    withAuth((client) => ownerVisitNoShow({ client, path: { visit_id: item.id } })),
+                  )
+                }
+              />
+            </>
+          ),
+        };
       case "unpaid_rent":
         return {
           title: tr("nyn.unpaid", { name: item.first_name ?? "" }),
