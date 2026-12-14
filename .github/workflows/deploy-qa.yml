@@ -56,7 +56,7 @@ jobs:
       - name: ECR login
         id: ecr
         if: steps.aws.outputs.enabled == 'true'
-        uses: aws-actions/amazon-ecr-login@v2.2.0
+        uses: aws-actions/amazon-ecr-login@v2.2.1
       # Tags are immutable: a re-run for the same commit reuses the image instead of failing on the push.
       - name: Already in ECR?
         id: exists
