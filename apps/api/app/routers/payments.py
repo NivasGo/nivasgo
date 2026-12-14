@@ -113,8 +113,8 @@ class PayLink(BaseModel):
     status: Literal["active", "paid", "expired", "cancelled"]
     expires_at: datetime
     online_available: bool
-    upi_offered: bool = Field(description="Pay by UPI is offered: the resident logs in to see the owner's UPI ID "
-                                          "(never shown on this page)")
+    upi_offered: bool = Field(description="Pay by UPI is offered: POST /pay/{token}/pay-by-upi shows the owner's UPI "
+                                          "ID for this payment (not part of this response)")
     order_status: OrderStatus | None
     receipt_number: str | None
 

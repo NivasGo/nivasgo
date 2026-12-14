@@ -213,7 +213,7 @@ def test_rent_pay_link_end_to_end(client, db, world, pg):
     assert r.status_code == 201, r.text
     link = r.json()
     assert link["amount_paise"] == 750000 and link["sent"] is True
-    token = link["url"].rsplit("/", 1)[1]
+    token = link["url"].rsplit("/", 1)[1].split("?")[0]
     sent = outbox(db, "rent.payment_link")
     assert sent[-1][0] == "+919000400001" and sent[-1][1]["link"] == link["url"]
     assert token not in json.dumps(db.execute("SELECT * FROM payment_links").fetchone(), default=str)  # hash only
@@ -245,7 +245,7 @@ def test_a_pay_link_offers_online_only_where_nivasgo_allows_it(client, db, world
     stay = moved_in(client, world, pg)
     client.post("/v1/billing/run", headers=h, json={"period": date.today().strftime("%Y-%m")})
     link = client.post(f"/v1/stays/{stay}/payment-link", headers=h, json={"purpose": "rent"}).json()
-    token = link["url"].rsplit("/", 1)[1]
+    token = link["url"].rsplit("/", 1)[1].split("?")[0]
     assert client.get(f"/v1/pay/{token}").json()["online_available"] is True
 
     finance = make_user(db, "+919000200015", "Finance", [("finance", None)], mfa=True)
@@ -289,7 +289,7 @@ def test_one_rent_reminder_for_the_owners_own_whatsapp(client, db, world, pg, mo
     assert body["language"] in ("en", "te") and body["first_name"] and " " not in body["first_name"]
     assert body["property_name"] == pg["property"]["name"] and len(body["month"]) == 7
     assert body["pay_url"].startswith(f"{settings.web_base_url}/pay/") and stay not in body["pay_url"]
-    token = body["pay_url"].rsplit("/", 1)[1]
+    token = body["pay_url"].rsplit("/", 1)[1].split("?")[0]
     assert client.get(f"/v1/pay/{token}").json()["amount_paise"] == 750000
     assert db.execute("SELECT count(*) FROM notifications_outbox").fetchone()[0] == before  # nothing sent
     audit = db.execute("SELECT detail FROM audit_log WHERE action = 'rent_reminder.prepare'").fetchall()
@@ -354,7 +354,7 @@ def test_platform_fee_is_off_by_default_and_admin_only(client, db, world, pg):
 def test_admin_refund_reverses_the_ledger_payment(client, db, world, pg):
     stay = moved_in(client, world, pg)
     _, url = _link(db, stay, world)
-    co = client.post(f"/v1/pay/{url.rsplit('/', 1)[1]}/start").json()
+    co = client.post(f"/v1/pay/{url.rsplit('/', 1)[1].split('?')[0]}/start").json()
     complete(client, co["reference"])
     assert client.post(f"/v1/admin/payments/{co['reference']}/refund", headers=world["owner"]["h"],
                        json={"reason": "Paid twice by mistake"}).status_code == 403
@@ -408,7 +408,7 @@ def test_gateway_refund_lost_by_a_rollback_is_recorded_by_reconciliation(client,
     """The gateway refunds, then our transaction fails: reconciliation finds the refund and records it."""
     stay = moved_in(client, world, pg)
     _, url = _link(db, stay, world)
-    co = client.post(f"/v1/pay/{url.rsplit('/', 1)[1]}/start").json()
+    co = client.post(f"/v1/pay/{url.rsplit('/', 1)[1].split('?')[0]}/start").json()
     complete(client, co["reference"])
 
     from app.routers import payments as payments_router
@@ -452,7 +452,7 @@ def test_refund_webhook_without_our_refund_is_recorded(client, db, world, pg):
     """A refund.processed webhook for a refund we have no row for (lost transaction or gateway dashboard)."""
     stay = moved_in(client, world, pg)
     _, url = _link(db, stay, world)
-    co = client.post(f"/v1/pay/{url.rsplit('/', 1)[1]}/start").json()
+    co = client.post(f"/v1/pay/{url.rsplit('/', 1)[1].split('?')[0]}/start").json()
     complete(client, co["reference"])
     body = json.dumps({"event_id": "sim_evt_refund_1", "type": "refund.processed", "reference": co["reference"],
                        "refund_id": "sim_rfnd_dashboard1", "amount_paise": 250000}).encode()

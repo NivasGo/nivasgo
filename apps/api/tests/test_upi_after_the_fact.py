@@ -223,7 +223,7 @@ def test_pay_options_say_which_ways_to_pay_and_why_not(client, db, world, pg, ac
     # The public pay link page says whether Pay by UPI is offered, never the UPI ID itself.
     link = client.post(f"/v1/stays/{stay}/payment-link", headers=world["owner"]["h"],
                        json={"purpose": "rent", "amount_paise": 900000}).json()
-    token = link["url"].rstrip("/").split("/")[-1]
+    token = link["url"].split("?")[0].rstrip("/").split("/")[-1]
     page = client.get(f"/v1/pay/{token}")
     assert page.status_code == 200 and page.json()["upi_offered"] is True and "@" not in page.text
 
@@ -246,22 +246,42 @@ def test_a_wrong_payee_name_can_be_reported_before_paying(client, db, world, pg)
     assert mine["tenant_upi_ref"] == "712345678901" and mine["receipt_number"]
 
 
-def test_pay_link_by_upi_is_for_the_links_resident_and_amount(client, db, world, pg):  # noqa: F811
+def test_pay_link_by_upi_needs_no_login_and_only_reaches_its_own_payment(client, db, world, pg):  # noqa: F811
+    """Pay by UPI and I've paid straight from the link (the app or the web page): its token is the only credential,
+    for that one payment; the link's amount, never another stay's or payment's (Srini, 2026-12-13)."""
     active_upi(client, world)
     kavya = make_user(db, KAVYA, "Kavya Iyer", [("tenant", None)])
     stay = resident_with_rent(client, db, world, pg, KAVYA)  # pending rent 9,000
-    assert client.get("/v1/me/pay-options", headers=kavya["h"],
-                      params={"purpose": "deposit"}).json()["code"] == "deposit_not_requested"
     link = client.post(f"/v1/stays/{stay}/payment-link", headers=world["owner"]["h"],
                        json={"purpose": "rent", "amount_paise": 400000}).json()
-    token = link["url"].rstrip("/").split("/")[-1]
-    other = make_user(db, "+919000300097", "Ravi Parent", [("tenant", None)])
-    assert client.post(f"/v1/pay/{token}/pay-by-upi", headers=other["h"]).json()["code"] == "pay_link_not_found"
-    r = client.post(f"/v1/pay/{token}/pay-by-upi", headers=kavya["h"])
+    assert "?lang=" in link["url"] and "PY-" not in link["url"]
+    token = link["url"].split("?")[0].rstrip("/").split("/")[-1]
+    assert client.post(f"/v1/pay/{token}/i-have-paid", json={}).json()["code"] == "payment_not_found"  # not started
+    assert client.post("/v1/pay/" + "x" * 22 + "/pay-by-upi").json()["code"] == "pay_link_not_found"
+    r = client.post(f"/v1/pay/{token}/pay-by-upi")  # no login
     assert r.status_code == 200, r.text
     o = r.json()
     assert (o["purpose"], o["amount_paise"], o["stay_ref"]) == ("rent", 400000, db.execute(
         "SELECT ref FROM stays WHERE id = %s", (stay,)).fetchone()[0])  # the link's amount, not the pending rent
+    assert client.post(f"/v1/pay/{token}/pay-by-upi").json()["id"] == o["id"]  # the same payment again
+    assert db.execute("SELECT payer_user_id FROM payment_orders WHERE id = %s", (o["id"],)).fetchone()[0] == \
+        kavya["id"]  # shows in the resident's own payments when they have an account
+    paid = client.post(f"/v1/pay/{token}/i-have-paid", json={"upi_ref": "712345678902"}).json()
+    assert (paid["status"], paid["tenant_upi_ref"]) == ("pending", "712345678902")
     client.post("/v1/upi-payments/received", headers=world["owner"]["h"], json={"payment_id": o["id"]})
     assert client.get(f"/v1/pay/{token}").json()["status"] == "paid"
-    assert client.post(f"/v1/pay/{token}/pay-by-upi", headers=kavya["h"]).json()["code"] == "pay_link_inactive"
+    assert client.post(f"/v1/pay/{token}/pay-by-upi").json()["code"] == "pay_link_inactive"
+    assert client.post(f"/v1/pay/{token}/i-have-paid", json={}).json()["code"] == "pay_link_inactive"
+
+
+def test_a_replaced_or_expired_pay_link_reaches_nothing(client, db, world, pg):  # noqa: F811
+    active_upi(client, world)
+    stay = resident_with_rent(client, db, world, pg, KAVYA)
+    first = client.post(f"/v1/stays/{stay}/payment-link", headers=world["owner"]["h"],
+                        json={"purpose": "rent", "amount_paise": 400000}).json()["url"]
+    second = client.post(f"/v1/stays/{stay}/payment-link", headers=world["owner"]["h"],
+                         json={"purpose": "rent", "amount_paise": 500000}).json()["url"]
+    old, new = (u.split("?")[0].rsplit("/", 1)[1] for u in (first, second))
+    assert client.post(f"/v1/pay/{old}/pay-by-upi").json()["code"] == "pay_link_inactive"  # replaced
+    db.execute("UPDATE payment_links SET expires_at = now() - interval '1 minute' WHERE status = 'active'")
+    assert client.post(f"/v1/pay/{new}/pay-by-upi").json()["code"] == "pay_link_inactive"  # expired

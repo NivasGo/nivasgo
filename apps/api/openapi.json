@@ -41487,13 +41487,8 @@
           "pay by upi"
         ],
         "summary": "Pay Link By Upi",
-        "description": "Pay the owner's payment link (rent or deposit, the link's amount) by UPI. Only the link's resident, logged in\nwith the mobile the owner recorded (404 pay_link_not_found for anyone else); 409 pay_link_inactive when it was\npaid, expired or replaced.",
+        "description": "Pay the owner's payment link (rent or deposit, the link's amount) by UPI, from the app or the web page the\nlink opens: no login, the link's token is the proof (it went only to the resident's mobile). Shows the owner's\nUPI ID for this one payment. 409 pay_link_inactive when it was paid, expired or replaced.",
         "operationId": "pay_link_by_upi",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
         "parameters": [
           {
             "name": "token",
@@ -41505,6 +41500,119 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpiPayment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/pay/{token}/i-have-paid": {
+      "post": {
+        "tags": [
+          "pay by upi"
+        ],
+        "summary": "Say Link Paid",
+        "description": "\"I've paid\" for this link's Pay by UPI payment (no login, like Pay by UPI from the link). The owner is asked\nto check; nothing counts as paid until they confirm Received. 404 payment_not_found before Pay by UPI.",
+        "operationId": "say_link_paid",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkPaidIn"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -50832,6 +50940,25 @@
           "token"
         ],
         "title": "LinkIn"
+      },
+      "LinkPaidIn": {
+        "properties": {
+          "upi_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{12}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upi Ref",
+            "description": "The 12-digit UPI reference (UTR) from your UPI app, if you like"
+          }
+        },
+        "type": "object",
+        "title": "LinkPaidIn"
       },
       "LinkResult": {
         "properties": {

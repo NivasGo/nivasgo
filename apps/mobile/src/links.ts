@@ -14,6 +14,8 @@ const LINK_CODE = /^[A-HJ-NP-Z2-9]{8}$/i;
 const REFERENCE = /^ng_[0-9a-f]{24}$/;
 /** Readable booking and visit references (BK-, VS-) in links from messages. */
 const REQUEST_REF = /^(BK|VS)-[2-9A-HJ-NP-Z]{6}$/;
+/** A pay link's secret token (apps/api payments.create_link: 16 random bytes, base64url). */
+const PAY_TOKEN = /^[A-Za-z0-9_-]{16,64}$/;
 
 /** Where a push without a link opens, by event (app/notifications/catalog.py REQUEST_EVENTS). */
 const EVENT_PATHS: Record<string, string> = {
@@ -96,6 +98,8 @@ export function appPathFor(input: LinkInput, webHost: string | null): string | n
       return id && UUID.test(id) ? `/bookings?id=${id}` : "/bookings";
     }
     if (first === "payment" && second && REFERENCE.test(second)) return `/payment/${second}`;
+    // A resident's pay link (and its /upi page) opens the app's pay screen: no login, the token is the proof.
+    if (first === "pay" && second && PAY_TOKEN.test(second)) return `/pay/${second}`;
     if (first === "reviews") return "/account/reviews";
     if (first === "complaints") return "/account/complaints";
     if (first === "account") return "/account";

@@ -1,6 +1,5 @@
 import { getPayLink } from "@nivasgo/api-client";
 import { formatDayMonth, formatPaise, t, type Locale, type MessageKey } from "@nivasgo/i18n";
-import { WEB_SESSION, currentUser } from "@nivasgo/web-session";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { startLinkAction } from "@/app/payment/actions";
@@ -8,7 +7,7 @@ import { PayButton } from "@/components/PayButton";
 import { MethodLabel, methodCard } from "@/components/UpiPay";
 import { PublicShell } from "@/components/PublicShell";
 import { liveClient } from "@/lib/api";
-import { getLocale } from "@/lib/locale";
+import { getLocale, getLocaleFor } from "@/lib/locale";
 import { getCity } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -55,9 +54,16 @@ function LinkGone({
 }
 
 /** A resident's pay link from SMS/WhatsApp. No login; shows the PG and the amount, nothing personal. */
-export default async function PayLinkPage({ params }: { params: Promise<{ token: string }> }) {
+export default async function PayLinkPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ token: string }>;
+  searchParams: Promise<{ lang?: string | string[] }>;
+}) {
   const { token } = await params;
-  const locale = await getLocale();
+  const lang = (await searchParams).lang;
+  const locale = await getLocaleFor(lang);
   const link = /^[A-Za-z0-9_-]{16,64}$/.test(token)
     ? (await getPayLink({ client: await liveClient(), path: { token } })).data
     : undefined;
@@ -80,7 +86,6 @@ export default async function PayLinkPage({ params }: { params: Promise<{ token:
     );
   }
   const amount = formatPaise(link.amount_paise);
-  const loggedIn = !!(await currentUser(WEB_SESSION));
   const start = async () => {
     "use server";
     return startLinkAction(token);
@@ -141,11 +146,15 @@ export default async function PayLinkPage({ params }: { params: Promise<{ token:
                     className={methodCard}
                   />
                 )}
-                <Link href={`/pay/${token}/upi`} data-testid="pay-link-upi" className={methodCard}>
+                <Link
+                  href={`/pay/${token}/upi?lang=${locale}`}
+                  data-testid="pay-link-upi"
+                  className={methodCard}
+                >
                   <MethodLabel
                     icon="mobile"
-                    title={loggedIn ? t(locale, "upay.upi") : t(locale, "upay.loginUpi")}
-                    sub={loggedIn ? t(locale, "upay.upi.sub") : t(locale, "upay.loginUpi.note")}
+                    title={t(locale, "upay.upi")}
+                    sub={t(locale, "upay.upi.sub")}
                   />
                 </Link>
               </>

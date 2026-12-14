@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import {
   reportUpiProblemAction,
+  sayLinkPaidAction,
   sayPaidAction,
   startAgainAction,
   startBookingUpiAction,
@@ -257,10 +258,13 @@ export function UpiPayPanel({
   order,
   locale,
   qr,
+  linkToken,
 }: {
   order: UpiPayment;
   locale: Locale;
   qr: string;
+  /** Opened from a pay link: "I've paid" goes through the link's token (no login). */
+  linkToken?: string;
 }) {
   const router = useRouter();
   const [showQr, setShowQr] = useState(false);
@@ -350,7 +354,9 @@ export function UpiPayPanel({
             if (refBad) return;
             start(async () => {
               setError(null);
-              const r = await sayPaidAction(order.id, upiRef);
+              const r = linkToken
+                ? await sayLinkPaidAction(linkToken, upiRef)
+                : await sayPaidAction(order.id, upiRef);
               if (r.ok) router.refresh();
               else setError(errorMessage(locale, r.code));
             });

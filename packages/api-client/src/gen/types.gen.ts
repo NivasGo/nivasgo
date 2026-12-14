@@ -4300,6 +4300,18 @@ export type LinkIn = {
 };
 
 /**
+ * LinkPaidIn
+ */
+export type LinkPaidIn = {
+    /**
+     * Upi Ref
+     *
+     * The 12-digit UPI reference (UTR) from your UPI app, if you like
+     */
+    upi_ref?: string | null;
+};
+
+/**
  * LinkResult
  */
 export type LinkResult = {
@@ -33316,6 +33328,60 @@ export type PayLinkByUpiResponses = {
 };
 
 export type PayLinkByUpiResponse = PayLinkByUpiResponses[keyof PayLinkByUpiResponses];
+
+export type SayLinkPaidData = {
+    body: LinkPaidIn;
+    path: {
+        /**
+         * Token
+         */
+        token: string;
+    };
+    query?: never;
+    url: '/v1/pay/{token}/i-have-paid';
+};
+
+export type SayLinkPaidErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SayLinkPaidError = SayLinkPaidErrors[keyof SayLinkPaidErrors];
+
+export type SayLinkPaidResponses = {
+    /**
+     * Successful Response
+     */
+    200: UpiPayment;
+};
+
+export type SayLinkPaidResponse = SayLinkPaidResponses[keyof SayLinkPaidResponses];
 
 export type PayDepositByUpiData = {
     body: RentIn;

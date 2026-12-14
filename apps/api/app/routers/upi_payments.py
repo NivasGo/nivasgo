@@ -20,6 +20,7 @@ from app.auth import CurrentUser, active_operator, audit, load_property, require
 from app.db import get_conn
 from app.errors import ApiError
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
+from app.security import ratelimit
 
 router = APIRouter(tags=["pay by upi"])
 
@@ -494,23 +495,50 @@ def report_upi_problem(body: ProblemIn, user: CurrentUser = Depends(require("dis
     return {"dispute_id": row["id"], "payment_ref": order["ref"]}
 
 
-@router.post("/pay/{token}/pay-by-upi", response_model=UpiPayment)
-def pay_link_by_upi(token: str, user: CurrentUser = Depends(require_authenticated),
-                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Pay the owner's payment link (rent or deposit, the link's amount) by UPI. Only the link's resident, logged in
-    with the mobile the owner recorded (404 pay_link_not_found for anyone else); 409 pay_link_inactive when it was
-    paid, expired or replaced."""
+def _link_order(conn: psycopg.Connection, token: str, *, create: bool) -> tuple[dict, dict | None]:
+    """The pay link (by its secret token) and its Pay by UPI order. The token is the only credential: 128 random
+    bits, stored hashed, for one stay, payment type and amount, until it expires, is paid or is replaced."""
     link = pay.link_by_token(conn, token, lock=True)
-    if link["resident_phone"] != user.phone:
-        raise ApiError(404, "pay_link_not_found")
+    ratelimit.hit(conn, "pay_link_upi", link["token_hash"], (20, 3600))
     if link["status"] != "active" or link["move_out_date"] is not None:
         raise ApiError(409, "pay_link_inactive")
+    if not create:
+        order = conn.execute("""SELECT * FROM payment_orders WHERE id = %s AND payment_method = 'upi_direct'
+                                FOR UPDATE""", (link["payment_order_id"],)).fetchone() \
+            if link["payment_order_id"] else None
+        if order is None:
+            raise ApiError(404, "payment_not_found")
+        return link, order
+    payer = conn.execute("SELECT id FROM users WHERE phone = %s", (link["resident_phone"],)).fetchone()
     order = upi.open_order(conn, purpose=str(link["purpose"]), property_id=link["property_id"],
-                           amount_paise=link["amount_paise"], expires_at=link["expires_at"], payer_user_id=user.id,
-                           stay_id=link["stay_id"])
+                           amount_paise=link["amount_paise"], expires_at=link["expires_at"],
+                           payer_user_id=payer["id"] if payer else None, stay_id=link["stay_id"])
     # The link's latest attempt: Received marks the link paid, so it can't be paid again.
     conn.execute("UPDATE payment_links SET payment_order_id = %s WHERE id = %s", (order["id"], link["id"]))
-    return upi.view(conn, order)
+    return link, order
+
+
+@router.post("/pay/{token}/pay-by-upi", response_model=UpiPayment)
+def pay_link_by_upi(token: str, conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Pay the owner's payment link (rent or deposit, the link's amount) by UPI, from the app or the web page the
+    link opens: no login, the link's token is the proof (it went only to the resident's mobile). Shows the owner's
+    UPI ID for this one payment. 409 pay_link_inactive when it was paid, expired or replaced."""
+    return upi.view(conn, _link_order(conn, token, create=True)[1])
+
+
+class LinkPaidIn(BaseModel):
+    upi_ref: str | None = Field(None, pattern=r"^[0-9]{12}$",
+                                description="The 12-digit UPI reference (UTR) from your UPI app, if you like")
+
+
+@router.post("/pay/{token}/i-have-paid", response_model=UpiPayment)
+def say_link_paid(token: str, body: LinkPaidIn, conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """"I've paid" for this link's Pay by UPI payment (no login, like Pay by UPI from the link). The owner is asked
+    to check; nothing counts as paid until they confirm Received. 404 payment_not_found before Pay by UPI."""
+    link, order = _link_order(conn, token, create=False)
+    name = conn.execute("""SELECT res.full_name FROM stays s JOIN residents res ON res.id = s.resident_id
+                           WHERE s.id = %s""", (link["stay_id"],)).fetchone()["full_name"]
+    return upi.view(conn, upi.say_paid(conn, order, name, body.upi_ref))
 
 
 @router.post("/me/deposit/pay-by-upi", response_model=UpiPayment)
