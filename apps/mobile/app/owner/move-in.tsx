@@ -1,41 +1,73 @@
-import { moveIn, startMoveInConsent, verifyMoveInConsent } from "@nivasgo/api-client";
-import { apiLanguage, errorMessage, type MessageKey } from "@nivasgo/i18n";
+import {
+  moveIn,
+  ownerRequests,
+  propertyBedMap,
+  startMoveInConsent,
+  verifyMoveInConsent,
+} from "@nivasgo/api-client";
+import { apiLanguage, errorMessage, formatPaise, type MessageKey } from "@nivasgo/i18n";
 import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { useLocale } from "@/locale";
 import { rupeesToPaise } from "@/money";
-import { useOwner } from "@/owner";
+import { canSeeResidents, useOwner } from "@/owner";
 import { Field, Note, Screen, s } from "@/screen";
 import { useSession } from "@/session";
-import { Button, Chip, Txt } from "@/ui";
+import { Button, Chip, StateView, Txt } from "@/ui";
 
 const GENDERS = ["female", "male", "other"] as const;
 const IDS = ["aadhaar", "passport", "voter_id", "driving_licence", "pan"] as const;
-const METHODS = ["cash", "upi", "bank"] as const;
+const METHODS = ["cash", "upi", "bank", "card"] as const;
+
+type BedOption = { bedId: string; label: string; rentPaise: number; depositPaise: number };
+type BookingOption = {
+  id: string;
+  ref: string;
+  bedId: string;
+  bedLabel: string;
+  firstName: string;
+  fullName: string;
+  phone: string;
+  occupation: string | null;
+  employer: string | null;
+  rentPaise: number;
+  depositPaise: number | null;
+};
+const rupees = (paise: number | null | undefined) => (paise == null ? "" : String(paise / 100));
+const PHONE_OK = /^\+91[6-9]\d{9}$/; // same check as the web form
 const MASKED = /^X{4}-X{4}-\d{4}$|^[A-Z0-9-]{4,20}$/;
 
 /**
- * Move-in (ADR 0018): a code goes to the resident's own phone and they read it out (consent); then their
+ * Move-in, same rules as the web console (/owner/move-in). Opened from a Confirmed (paid) booking (`bookingId`:
+ * bed, rent, deposit, name, phone and work are prefilled) or as a walk-in on an Available bed (`bedId`).
+ * Owners and wardens only. Move-in (ADR 0018): a code goes to the resident's own phone and they read it out (consent); then their
  * details, with only a masked ID (never a full Aadhaar number), and the deposit. Needs the network: the
  * consent code is checked live.
  */
 export default function MoveIn() {
   // `deposit` (rupees): the room's deposit from the bed map, prefilled so a received deposit is never ₹0.
-  const { bedId, deposit: roomDeposit } = useLocalSearchParams<{
-    bedId: string;
+  const { bedId: paramBed, bookingId: paramBooking } = useLocalSearchParams<{
+    bedId?: string;
+    bookingId?: string;
     deposit?: string;
   }>();
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
-  const { property } = useOwner();
+  const { property, role } = useOwner();
+  const [beds, setBeds] = useState<BedOption[] | null>(null);
+  const [bookings, setBookings] = useState<BookingOption[]>([]);
+  const [bookingId, setBookingId] = useState<string | null>(null);
+  const [bedId, setBedId] = useState<string>("");
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [lang, setLang] = useState<"en" | "te">(apiLanguage(locale));
   const [phone, setPhone] = useState("");
   const [challenge, setChallenge] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [verified, setVerified] = useState(false);
   const [f, setF] = useState({
     name: "",
-    gender: "female" as (typeof GENDERS)[number],
+    gender: (property?.gender_policy === "boys" ? "male" : "female") as (typeof GENDERS)[number],
     idType: "aadhaar" as (typeof IDS)[number],
     idMasked: "",
     address: "",
@@ -43,9 +75,11 @@ export default function MoveIn() {
     employer: "",
     emergencyName: "",
     emergencyPhone: "",
-    deposit: roomDeposit ?? "",
+    rent: "",
+    deposit: "",
     paid: true,
     method: "upi" as (typeof METHODS)[number],
+    ref: "",
   });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -56,6 +90,90 @@ export default function MoveIn() {
       errorMessage(locale, (r?.error as { code?: string } | undefined)?.code ?? "network_error"),
     );
 
+  const chosen = bookings.find((b) => b.id === bookingId);
+  const bedOpt = beds?.find((b) => b.bedId === (chosen?.bedId ?? bedId));
+
+  const pickBed = (b: BedOption) => {
+    setBookingId(null);
+    setBedId(b.bedId);
+    setF((x) => ({ ...x, rent: "", deposit: rupees(b.depositPaise) }));
+  };
+  const pickBooking = (b: BookingOption, all: BedOption[] | null = beds) => {
+    setBookingId(b.id);
+    setBedId(b.bedId);
+    // A held bed is not in the Available list; its room deposit is not known, so the booking's is used.
+    const room = all?.find((x) => x.bedId === b.bedId);
+    setF((x) => ({
+      ...x,
+      name: b.fullName,
+      occupation: b.occupation ?? "",
+      employer: b.employer ?? "",
+      rent: rupees(b.rentPaise),
+      deposit: rupees(b.depositPaise ?? room?.depositPaise),
+    }));
+    if (b.phone) setPhone(b.phone);
+    setChallenge(null);
+    setVerified(false);
+  };
+
+  // The Available beds (with the room's rent and deposit) and this property's Confirmed bookings, like the web page.
+  useEffect(() => {
+    if (!property || !canSeeResidents(role)) return;
+    let alive = true;
+    void (async () => {
+      const [m, q] = await Promise.all([
+        withAuth((c) => propertyBedMap({ client: c, path: { property_id: property.id } })),
+        withAuth((c) =>
+          ownerRequests({
+            client: c,
+            query: { state: "open", property_id: property.id, limit: 100 },
+          }),
+        ),
+      ]);
+      if (!alive) return;
+      if (!m?.data)
+        return setLoadError((m?.error as { code?: string } | undefined)?.code ?? "network_error");
+      const list: BedOption[] = [];
+      for (const room of m.data.rooms)
+        for (const b of room.beds)
+          if (b.status === "available")
+            list.push({
+              bedId: b.bed_id,
+              label: tr("oc.room", { label: `${room.label} ${b.label}` }),
+              rentPaise: room.monthly_rent_paise,
+              depositPaise: room.deposit_paise,
+            });
+      const bk: BookingOption[] = (q?.data?.items ?? [])
+        .filter((r) => r.kind === "booking" && r.status === "confirmed" && r.bed_id)
+        .map((r) => ({
+          id: r.id,
+          ref: r.ref,
+          bedId: r.bed_id ?? "",
+          bedLabel: r.bed ? tr("oc.room", { label: `${r.bed.room_label} ${r.bed.bed_label}` }) : "",
+          firstName: r.tenant_first_name,
+          fullName: r.tenant_full_name ?? r.tenant_first_name,
+          phone: (r.tenant_phone ?? "").replace(/\D/g, "").slice(-10),
+          occupation: r.occupation,
+          employer: r.employer_or_institute,
+          rentPaise: r.rent_paise ?? 0,
+          depositPaise: r.deposit_paise ?? null,
+        }));
+      setBeds(list);
+      setBookings(bk);
+      const fromBed = paramBed ? bk.find((b) => b.bedId === paramBed) : undefined;
+      const pick = bk.find((b) => b.id === paramBooking) ?? fromBed;
+      if (pick) pickBooking(pick, list);
+      else {
+        const first = paramBed ? list.find((b) => b.bedId === paramBed) : list[0];
+        if (first) pickBed(first);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [property, role, withAuth, paramBed, paramBooking]);
+
   const sendCode = async () => {
     if (!property) return;
     setBusy(true);
@@ -63,7 +181,7 @@ export default function MoveIn() {
     const r = await withAuth((client) =>
       startMoveInConsent({
         client,
-        body: { property_id: property.id, phone: e164(phone), language: apiLanguage(locale) },
+        body: { property_id: property.id, phone: e164(phone), language: lang },
       }),
     );
     setBusy(false);
@@ -92,6 +210,13 @@ export default function MoveIn() {
     const deposit = f.deposit ? rupeesToPaise(f.deposit) : 0;
     if (
       deposit === null ||
+      !(chosen?.bedId ?? bedId) ||
+      !f.name.trim() ||
+      !f.address.trim() ||
+      !f.emergencyName.trim() ||
+      !PHONE_OK.test(e164(phone)) ||
+      !PHONE_OK.test(e164(f.emergencyPhone)) ||
+      (f.rent && rupeesToPaise(f.rent) === null) ||
       (f.paid && !f.deposit) || // "Deposit received now" needs the amount received
       !MASKED.test(f.idMasked.trim().toUpperCase())
     )
@@ -102,7 +227,9 @@ export default function MoveIn() {
       moveIn({
         client,
         body: {
-          bed_id: bedId,
+          bed_id: chosen?.bedId ?? bedId,
+          booking_id: chosen?.id ?? null,
+          rent_paise: f.rent ? rupeesToPaise(f.rent) : null,
           consent_challenge_id: challenge,
           resident: {
             full_name: f.name.trim(),
@@ -120,6 +247,7 @@ export default function MoveIn() {
           ...(deposit ? { deposit_paise: deposit } : {}),
           deposit_paid: f.paid,
           deposit_method: f.paid ? f.method : null,
+          deposit_ref: f.ref.trim() || null,
         },
       }),
     );
@@ -129,8 +257,72 @@ export default function MoveIn() {
     } else fail(r);
   };
 
+  if (!canSeeResidents(role))
+    return (
+      <Screen title={tr("oc.action.moveIn")} back>
+        {null}
+      </Screen>
+    );
+  if (loadError)
+    return (
+      <Screen title={tr("oc.action.moveIn")} back>
+        <StateView state="error" message={errorMessage(locale, loadError)} />
+      </Screen>
+    );
+  if (!beds)
+    return (
+      <Screen title={tr("oc.action.moveIn")} back>
+        <StateView state="loading" />
+      </Screen>
+    );
+  if (beds.length === 0 && bookings.length === 0)
+    return (
+      <Screen title={tr("oc.action.moveIn")} back>
+        <Note>{tr("oc.mi.noBeds")}</Note>
+      </Screen>
+    );
+
   return (
-    <Screen title={tr("oc.action.moveIn")}>
+    <Screen title={tr("oc.action.moveIn")} back>
+      <View style={s.panel}>
+        <Txt weight="semibold">{tr("oc.mi.fromBooking")}</Txt>
+        <View style={s.rowWrap}>
+          <Chip
+            label={tr("oc.mi.walkIn")}
+            selected={!chosen}
+            onPress={() => beds[0] && pickBed(beds.find((b) => b.bedId === bedId) ?? beds[0])}
+          />
+          {bookings.map((b) => (
+            <Chip
+              key={b.id}
+              label={`${b.firstName} · ${b.bedLabel}`}
+              selected={chosen?.id === b.id}
+              onPress={() => pickBooking(b)}
+            />
+          ))}
+        </View>
+        {chosen ? (
+          <Txt size="small" tone="muted">
+            {chosen.ref} · {chosen.bedLabel} · {formatPaise(chosen.rentPaise)}
+          </Txt>
+        ) : (
+          <>
+            <Txt size="small" weight="medium" tone="secondary">
+              {tr("oc.mi.bed")}
+            </Txt>
+            <View style={s.rowWrap}>
+              {beds.map((b) => (
+                <Chip
+                  key={b.bedId}
+                  label={`${b.label} · ${formatPaise(b.rentPaise)}`}
+                  selected={bedId === b.bedId}
+                  onPress={() => pickBed(b)}
+                />
+              ))}
+            </View>
+          </>
+        )}
+      </View>
       <View style={s.panel}>
         <Txt weight="semibold">{tr("oc.mi.step1")}</Txt>
         <Field
@@ -140,6 +332,19 @@ export default function MoveIn() {
           keyboardType="phone-pad"
           maxLength={14}
         />
+        <Txt size="small" weight="medium" tone="secondary">
+          {tr("oc.mi.language")}
+        </Txt>
+        <View style={s.rowWrap}>
+          {(["en", "te"] as const).map((l) => (
+            <Chip
+              key={l}
+              label={l === "en" ? "English" : "తెలుగు"}
+              selected={lang === l}
+              onPress={() => setLang(l)}
+            />
+          ))}
+        </View>
         {!challenge && (
           <Button label={tr("oc.mi.sendCode")} onPress={() => void sendCode()} disabled={busy} />
         )}
@@ -236,6 +441,13 @@ export default function MoveIn() {
           <View style={s.panel}>
             <Txt weight="semibold">{tr("oc.mi.step3")}</Txt>
             <Field
+              label={tr("oc.mi.rent")}
+              value={f.rent}
+              onChange={(v) => set("rent", v)}
+              keyboardType="decimal-pad"
+              placeholder={bedOpt ? String(bedOpt.rentPaise / 100) : ""}
+            />
+            <Field
               label={tr("oc.mi.deposit")}
               value={f.deposit}
               onChange={(v) => set("deposit", v)}
@@ -258,6 +470,14 @@ export default function MoveIn() {
                   />
                 ))}
               </View>
+            )}
+            {f.paid && (
+              <Field
+                label={tr("oc.mi.ref")}
+                value={f.ref}
+                onChange={(v) => set("ref", v)}
+                maxLength={80}
+              />
             )}
           </View>
           <Button label={tr("oc.mi.submit")} onPress={() => void submit()} disabled={busy} />

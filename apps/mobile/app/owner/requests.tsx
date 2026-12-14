@@ -210,6 +210,15 @@ export default function OwnerRequests() {
               }
             />
           )}
+          {isBooking && item.status === "confirmed" && item.bed_id && (
+            <Button
+              label={tr("oc.action.moveIn")}
+              testID="request-move-in"
+              onPress={() =>
+                router.push({ pathname: "/owner/move-in", params: { bookingId: item.id } })
+              }
+            />
+          )}
           {item.status === "accepted" && isOwner && (
             <Button
               label={tr("owner.markPaid")}
