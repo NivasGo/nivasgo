@@ -44,17 +44,23 @@ export function NeedsYouNow({
   propertyId,
   operatorId,
   freshness,
+  freshnessPropertyId,
+  allProperties = false,
 }: {
   locale: Locale;
   needs: Needs;
+  /** The property "Remind all" works on; with every property shown there is no such button (each row has Remind). */
   propertyId: string;
   operatorId: string;
-  /** "Beds last confirmed on …": the detail of the daily check. */
+  /** "Beds last confirmed on …": the detail of the daily check, for the property it is about. */
   freshness?: string;
+  freshnessPropertyId?: string;
+  /** Today shows all properties: each item says which one it is at. */
+  allProperties?: boolean;
 }) {
   const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
   const unpaid = needs.items.filter((i) => i.kind === "unpaid_rent");
-  const canRemind = unpaid.some((i) => i.actions.includes("remind_all"));
+  const canRemind = !allProperties && unpaid.some((i) => i.actions.includes("remind_all"));
   const more = (Object.entries(needs.more) as [NeedsItem["kind"], number][]).filter(
     ([, n]) => n > 0,
   );
@@ -75,7 +81,8 @@ export function NeedsYouNow({
               key={`${item.kind}-${item.id}`}
               locale={locale}
               item={item}
-              freshness={freshness}
+              freshness={item.property_id === freshnessPropertyId ? freshness : undefined}
+              where={allProperties ? item.property_name : undefined}
               operatorId={operatorId}
               holdHours={needs.hold_hours}
             />
@@ -118,8 +125,11 @@ function Row({
   title,
   detail,
   urgent,
+  where,
   children,
 }: {
+  /** The property's name, when Today shows all properties. */
+  where?: string;
   title: ReactNode;
   detail?: ReactNode;
   urgent?: boolean;
@@ -128,6 +138,7 @@ function Row({
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3">
       <span className="min-w-0 flex-1 basis-48">
+        {where && <span className="block text-small text-ink-muted">{where}</span>}
         <b className="block">{title}</b>
         {detail && (
           <span
@@ -175,11 +186,13 @@ function Item({
   locale,
   item,
   freshness,
+  where,
   operatorId,
   holdHours,
 }: {
   locale: Locale;
   item: NeedsItem;
+  where?: string;
   operatorId: string;
   freshness?: string;
   holdHours: number;
@@ -196,6 +209,7 @@ function Item({
             : "";
       return (
         <Row
+          where={where}
           title={
             kind === "booking"
               ? requestToBookTitle(locale, item)
@@ -248,6 +262,7 @@ function Item({
       const what = tr(`uo.what.${item.purpose ?? "rent"}` as MessageKey);
       return (
         <Row
+          where={where}
           title={tr("uo.nyn.title", { name: item.first_name ?? "", what, amount })}
           detail={[
             item.ref,
@@ -276,6 +291,7 @@ function Item({
       const days = item.days ?? 0;
       return (
         <Row
+          where={where}
           title={tr("uo.due.title", {
             amount: formatPaise(item.amount_paise ?? 0),
             name: item.first_name ?? "",
@@ -310,6 +326,7 @@ function Item({
     case "unpaid_rent":
       return (
         <Row
+          where={where}
           title={tr("nyn.unpaid", { name: item.first_name ?? "" })}
           urgent={(item.days ?? 0) > 5}
           detail={tr("nyn.unpaidDetail", {
@@ -352,6 +369,7 @@ function Item({
             : tr("nyn.overdueDays", { days });
       return (
         <Row
+          where={where}
           title={taskTitle(locale, task)}
           urgent={days > 0}
           detail={[due, reason].filter(Boolean).join(" · ")}
@@ -370,6 +388,7 @@ function Item({
     case "complaint":
       return (
         <Row
+          where={where}
           title={tr(`cp.cat.${item.category}` as MessageKey)}
           urgent={(item.days ?? 0) >= 3}
           detail={[
@@ -391,7 +410,11 @@ function Item({
       );
     case "confirm_beds":
       return (
-        <Row title={tr("nyn.confirmBeds")} detail={freshness ?? tr("nyn.confirmBedsHelp")}>
+        <Row
+          where={where}
+          title={tr("nyn.confirmBeds")}
+          detail={freshness ?? tr("nyn.confirmBedsHelp")}
+        >
           <OpButton
             op={{ op: "confirm_vacancy", propertyId: item.property_id }}
             label={tr("oc.bedsUpToDate")}

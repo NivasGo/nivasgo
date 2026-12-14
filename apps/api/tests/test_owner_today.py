@@ -290,3 +290,29 @@ def test_request_items_say_who_and_what_room(client, db, world, place, busy_day)
                 if i["id"] == busy_day["booking"]["id"])
     assert item["occupation"] is None and item["sharing"] == 2
     assert db.execute("SELECT count(*) FROM audit_log WHERE action = 'requests.today'").fetchone()[0] == 1
+
+
+# --- All properties (Srini, 2026-12-13): Today without a property shows every property of the operator --------
+
+def _property(db, operator_id, name):
+    return db.execute("""INSERT INTO properties (operator_id, name, gender_policy, address, locality, city)
+                         VALUES (%s, %s, 'girls', 'Road 1', 'Madhapur', 'Hyderabad') RETURNING id""",
+                      (operator_id, name)).fetchone()[0]
+
+
+def test_all_properties_lists_every_property_of_the_operator_and_never_another(client, db, world, place, busy_day):
+    second = _property(db, world["operator_id"], "Lotus Gents Hostel")
+    other = _property(db, db.execute("SELECT id FROM operators WHERE name = 'Other PG'").fetchone()[0],
+                      "Someone Else Residency")
+    elsewhere = _request(db, world, second, "booking", 2, "Meena Roy", "+919000200091")
+    foreign = _request(db, world, other, "booking", 2, "Zara Khan", "+919000200092")
+    items = today(client, world["owner"]["h"])["needs_you_now"]["items"]  # no property_id: all of them
+    assert {i["property_name"] for i in items} == {"Sri Sai Ladies Hostel", "Lotus Gents Hostel"}
+    ids = {i["id"] for i in items}
+    assert elsewhere["id"] in ids and busy_day["booking"]["id"] in ids and foreign["id"] not in ids
+    assert next(i for i in items if i["id"] == elsewhere["id"])["property_name"] == "Lotus Gents Hostel"
+    # The other operator sees only their own property, and a property of ours is 404 for them.
+    mine = today(client, world["other_owner"]["h"])["needs_you_now"]["items"]
+    assert {i["property_name"] for i in mine} <= {"Someone Else Residency"} and ids.isdisjoint(i["id"] for i in mine)
+    r = client.get("/v1/owner/today", headers=world["other_owner"]["h"], params={"property_id": str(second)})
+    assert r.status_code == 404 and r.json()["code"] == "property_not_found"
