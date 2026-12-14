@@ -79,6 +79,7 @@ def test_rent_due_at_month_end(client, db, world, pg, monkeypatch):  # noqa: F81
     assert prorated_rent(750000, date(2027, 1, 31), date(2027, 1, 1)) == 24200  # 1 of 31 days, to the rupee
     assert prorated_rent(750000, date(2028, 2, 29), date(2028, 2, 1)) == 25900  # leap year: 1 of 29 days
     h = world["owner"]["h"]
+    client.put("/v1/payment-settings/rent-day", headers=h, json={"mode": "fixed", "fixed_day": 1})  # calendar months
     assert _stay(client, world, pg, move_in="2026-10-31")["id"]  # a past month end (move-ins can't be in the future)
     client.post("/v1/billing/run", headers=h, json={"period": "2026-10"})
     client.post("/v1/billing/run", headers=h, json={"period": "2026-11"})

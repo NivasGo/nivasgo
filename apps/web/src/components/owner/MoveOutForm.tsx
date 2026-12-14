@@ -3,7 +3,7 @@
 import { errorMessage, formatPaise, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { moveOutAction } from "@/app/owner/actions";
+import { moveOutAction, moveOutPreviewAction } from "@/app/owner/actions";
 import { FileUpload } from "@/components/owner/FileUpload";
 import { Alert, btn, input } from "@/components/owner/ui";
 import { DateField } from "@/components/DateField";
@@ -17,7 +17,7 @@ export function MoveOutForm({
   propertyId,
   name,
   heldPaise,
-  pendingPaise,
+  pendingPaise: pendingToday,
   onlineMaxPaise,
   today,
 }: {
@@ -26,6 +26,7 @@ export function MoveOutForm({
   propertyId: string;
   name: string;
   heldPaise: number;
+  /** Pending rent if moved out today, the last period prorated (the API's move-out preview). */
   pendingPaise: number;
   /** How much can go back online (the deposit paid through the gateway); 0 when it can't. */
   onlineMaxPaise: number;
@@ -40,6 +41,14 @@ export function MoveOutForm({
   );
   const [ref, setRef] = useState("");
   const [date, setDate] = useState(today);
+  const [pendingPaise, setPendingPaise] = useState(pendingToday);
+  const chooseDate = (v: string) => {
+    setDate(v);
+    if (v)
+      void moveOutPreviewAction(stayId, v).then(
+        (r) => r.ok && r.data !== undefined && setPendingPaise(r.data),
+      );
+  };
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const deducted = rows.reduce((sum, r) => sum + Math.round(Number(r.rupees || 0) * 100), 0);
@@ -212,7 +221,7 @@ export function MoveOutForm({
             locale={locale}
             value={date}
             max={today}
-            onChange={(v) => setDate(v)}
+            onChange={chooseDate}
             className={input}
             required
           />

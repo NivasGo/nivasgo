@@ -1,4 +1,4 @@
-import { residentDetail } from "@nivasgo/api-client";
+import { previewMoveOut, residentDetail } from "@nivasgo/api-client";
 import { formatDayMonth, t } from "@nivasgo/i18n";
 import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
@@ -21,11 +21,13 @@ export default async function MoveOutPage({ params }: { params: Promise<{ stayId
   const locale = await getLocale();
   const ctx = await ownerContext(`/owner/move-out/${stayId}`);
   if (!ctx.canManage) redirect("/owner/beds");
-  const { data } = await residentDetail({
-    client: await sessionClient(WEB_SESSION),
-    path: { stay_id: stayId },
-  });
+  const api = await sessionClient(WEB_SESSION);
+  const { data } = await residentDetail({ client: api, path: { stay_id: stayId } });
   if (!data) notFound();
+  // Pending rent after the last period is prorated (moving out today); the form re-asks when the date changes.
+  const preview = data.resident.move_out_date
+    ? null
+    : (await previewMoveOut({ client: api, path: { stay_id: stayId } })).data;
   const r = data.resident;
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
   const first = r.full_name.split(" ")[0] ?? r.full_name;
@@ -51,7 +53,7 @@ export default async function MoveOutPage({ params }: { params: Promise<{ stayId
           propertyId={ctx.property?.id ?? ""}
           name={first}
           heldPaise={r.deposit_held_paise}
-          pendingPaise={r.pending_rent_paise}
+          pendingPaise={preview?.pending_rent_paise ?? r.pending_rent_paise}
           onlineMaxPaise={data.online_refund_max_paise ?? 0}
           today={today}
         />
