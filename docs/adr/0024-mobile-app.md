@@ -66,6 +66,16 @@ Each of these touches the session or personal data on a device someone may lose,
   web serves `/.well-known/assetlinks.json` (`ANDROID_CERT_SHA256`) and `apple-app-site-association`
   (`APPLE_TEAM_ID`), and a 404 until those are set.
 - **`/payment/*` is not claimed**, so the checkout stays in the browser.
+- **Pay links (`/pay/<token>`) are claimed** (Srini, 2026-12-13). A resident's rent or deposit link from SMS or
+  WhatsApp opens the app's pay screen when the app is installed, and the web page otherwise. The web page uses the
+  link's `?lang=` (the resident's language from move-in) unless the visitor already chose a language.
+  - **No second login for that payment.** The link's token is the credential, for that one payment only (its stay,
+    payment type and amount). It is 128 random bits, stored only as a hash, and ends when the link is paid, expires
+    (`PAY_LINK_DAYS`) or is replaced. A PY- reference alone opens nothing.
+  - With the token, anyone holding it can see the owner's UPI ID for that payment and say "I've paid". The owner
+    still confirms Received before anything counts as paid.
+  - Pay online from the app opens the web pay page in an in-app browser tab, so the link doesn't loop back into
+    the app.
 
 **Payments from the app.**
 

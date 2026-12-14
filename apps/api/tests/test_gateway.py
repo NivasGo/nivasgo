@@ -27,7 +27,7 @@ def paid_link(client, world, stay, purpose="rent", amount=200_000) -> dict:
     with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
         _, url = pay.create_link(c, stay_id=stay, purpose=purpose, amount_paise=amount, actor_id=world["owner"]["id"])
         c.commit()
-    r = client.post(f"/v1/pay/{url.rsplit('/', 1)[1]}/start")
+    r = client.post(f"/v1/pay/{url.rsplit('/', 1)[1].split('?')[0]}/start")
     assert r.status_code == 200, r.text
     assert complete(client, r.json()["reference"]) == "applied"
     return one(f"SELECT * FROM payment_orders WHERE reference = '{r.json()['reference']}'")
@@ -471,7 +471,7 @@ def test_admin_rules_stop_or_allow_online_payment_most_specific_first(client, db
     with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
         _, url = pay.create_link(c, stay_id=stay, purpose="rent", amount_paise=200_000, actor_id=world["owner"]["id"])
         c.commit()
-    start = client.post(f"/v1/pay/{url.rsplit('/', 1)[1]}/start")
+    start = client.post(f"/v1/pay/{url.rsplit('/', 1)[1].split('?')[0]}/start")
     assert start.status_code == 409 and start.json()["code"] == "online_payments_unavailable"  # enforced, not hidden
 
     # This owner is allowed for rent: owner + type beats city.

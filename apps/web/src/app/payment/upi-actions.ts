@@ -8,11 +8,13 @@ import {
   payRentByUpi,
   problemCode,
   reportUpiProblem,
+  sayLinkPaid,
   sayUpiPaid,
 } from "@nivasgo/api-client";
 import { revalidatePath } from "next/cache";
 import type { Result } from "@/app/payment/actions";
 import { withSession } from "@/lib/api-actions";
+import { liveClient } from "@/lib/api";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const BOOKING_REF = /^BK-[2-9A-HJ-NP-Z]{6}$/;
@@ -76,6 +78,22 @@ export async function sayPaidAction(paymentId: string, upiRef: string): Promise<
       ? { ok: true as const, data: { ref: data.ref } }
       : { ok: false as const, code: problemCode(error) };
   });
+}
+
+/** "I've paid" from a pay link: no login, the link's token is the proof (only this link's payment). */
+export async function sayLinkPaidAction(token: string, upiRef: string): Promise<Result<Started>> {
+  const digits = upiRef.replace(/\s/g, "");
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) return { ok: false, code: "pay_link_not_found" };
+  if (digits && !/^[0-9]{12}$/.test(digits)) return { ok: false, code: "validation_failed" };
+  const { data, error } = await sayLinkPaid({
+    client: await liveClient(),
+    path: { token },
+    body: { upi_ref: digits || null },
+  });
+  revalidatePath("/pay/[token]/upi", "page");
+  return data
+    ? { ok: true as const, data: { ref: data.ref } }
+    : { ok: false as const, code: problemCode(error) };
 }
 
 /** Report a problem with a payment by UPI (the dispute shows next to the payment; support answers there). */

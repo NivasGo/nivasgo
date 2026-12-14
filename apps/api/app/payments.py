@@ -1009,7 +1009,10 @@ def create_link(conn: psycopg.Connection, *, stay_id: UUID, purpose: Literal["re
         """INSERT INTO payment_links (token_hash, stay_id, purpose, amount_paise, expires_at, created_by)
            VALUES (%s, %s, %s, %s, now() + make_interval(days => %s), %s) RETURNING *""",
         (token_hash(token), stay_id, purpose, amount_paise, settings.pay_link_days, actor_id)).fetchone()
-    return link, f"{settings.web_base_url}/pay/{token}"
+    # The page (web, or the app when installed) opens in the language the resident chose at move-in.
+    lang = conn.execute("""SELECT res.language FROM stays s JOIN residents res ON res.id = s.resident_id
+                           WHERE s.id = %s""", (stay_id,)).fetchone()["language"] or "en"
+    return link, f"{settings.web_base_url}/pay/{token}?lang={lang}"
 
 
 def link_by_token(conn: psycopg.Connection, token: str, *, lock: bool = False) -> dict:

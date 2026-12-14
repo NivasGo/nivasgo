@@ -22,6 +22,19 @@ describe("deep links", () => {
     expect(appPathFor({ url: "/owner" }, host)).toBe("/owner");
   });
 
+  it("opens a resident's pay link in the app, and nothing that only looks like one", () => {
+    const token = "t".repeat(22); // the shape of a pay-link token (not a real one)
+    expect(appPathFor({ url: `https://nivasgo.in/pay/${token}?lang=te` }, host)).toBe(
+      `/pay/${token}`,
+    );
+    expect(appPathFor({ url: `https://nivasgo.in/pay/${token}/upi?lang=te` }, host)).toBe(
+      `/pay/${token}`,
+    );
+    expect(appPathFor({ url: "https://nivasgo.in/pay/short" }, host)).toBe("/");
+    expect(appPathFor({ url: "https://nivasgo.in/pay/PY-ABCDEF" }, host)).toBe("/");
+    expect(appPathFor({ url: `https://evil.example/pay/${token}` }, host)).toBeNull();
+  });
+
   it("opens the owner's request from Accept / Decline in a message, nothing else", () => {
     expect(
       appPathFor({ url: `https://nivasgo.in/owner/requests?booking=${id}&reply=accept` }, host),

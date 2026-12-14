@@ -81,7 +81,7 @@ def test_every_record_gets_a_readable_reference_people_see_and_support_can_find(
     assert REF["MI"].match(stay_ref)
     assert client.get(f"/v1/stays/{stay}/statement", headers=h).json()["stay"]["ref"] == stay_ref
     _, url = _link(db, stay, world)
-    rent = client.post(f"/v1/pay/{url.rsplit('/', 1)[1]}/start").json()
+    rent = client.post(f"/v1/pay/{url.rsplit('/', 1)[1].split('?')[0]}/start").json()
     complete(client, rent["reference"])
     refund = client.post(f"/v1/admin/payments/{rent['reference']}/refund", headers=admin,
                          json={"reason": "Paid twice by mistake"}).json()
@@ -170,7 +170,7 @@ def test_no_raw_id_in_any_message_or_pdf(client, db, world, pg):  # noqa: F811
         "bed_id": b["bed_id"], "booking_id": b["id"],
         "resident": resident(phone=t["phone"])}).json()["id"]
     _, url = _link(db, stay, world)
-    rent = client.post(f"/v1/pay/{url.rsplit('/', 1)[1]}/start").json()
+    rent = client.post(f"/v1/pay/{url.rsplit('/', 1)[1].split('?')[0]}/start").json()
     complete(client, rent["reference"])
     client.post(f"/v1/admin/payments/{rent['reference']}/refund", headers=admin, json={"reason": "Paid twice"})
     client.post("/v1/billing/run", headers=h, json={"period": date.today().strftime("%Y-%m")})
