@@ -67,17 +67,20 @@ def charge_for(rent_paise: int, move_in: date, start: date, end: date) -> int:
 
 
 _OPEN_STAYS = """
-    SELECT s.id, s.rent_paise, s.move_in_date, s.rent_day, res.phone, res.language,
+    SELECT s.id, s.rent_paise, s.move_in_date, s.rent_day, o.rent_auto_from, res.phone, res.language,
            split_part(res.full_name, ' ', 1) AS name, p.name AS property
     FROM stays s JOIN residents res ON res.id = s.resident_id JOIN beds b ON b.id = s.bed_id
-    JOIN rooms r ON r.id = b.room_id JOIN properties p ON p.id = r.property_id
+    JOIN rooms r ON r.id = b.room_id JOIN properties p ON p.id = r.property_id JOIN operators o ON o.id = p.operator_id
     WHERE s.move_out_date IS NULL AND s.move_in_date <= %(on)s AND (%(op)s::uuid IS NULL OR p.operator_id = %(op)s)"""
 
 
 def _raise(conn: psycopg.Connection, s: dict, start: date, end: date, actor_id: UUID | None) -> bool:
-    """One charge for the period [start, end), unless it exists; the resident is told when it is new."""
+    """One charge for the period [start, end), unless it exists; the resident is told when it is new. The daily job
+    (actor None) skips charges due before `rent_auto_from` (the day automatic rent began for the operator)."""
     if end <= s["move_in_date"]:
         return False  # the period ends before the resident moved in
+    if actor_id is None and max(start, s["move_in_date"]) < s["rent_auto_from"]:
+        return False
     amount = charge_for(s["rent_paise"], s["move_in_date"], start, end)
     row = conn.execute(
         """INSERT INTO ledger_entries (stay_id, entry_type, amount_paise, period, created_by)

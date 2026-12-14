@@ -15,7 +15,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 IST = ZoneInfo("Asia/Kolkata")
-RENT_GRACE_DAYS = 5         # rent raised this many days ago and still pending is overdue
+RENT_GRACE_DAYS = 5         # rent this many days past its due date (rent_due_date) and still pending is overdue
 HOLD_WARNING_HOURS = 24     # a held bed whose hold ends within this many hours
 LICENCE_WARNING_DAYS = 30   # licences expiring within 30 days (or already expired)
 REOPEN_HOURS = 24           # "Undo" on a done task (follow-up 5; the database allows the same window, migration 056)
@@ -74,7 +74,7 @@ def reopen(conn: psycopg.Connection, task_id) -> None:
 # --- system tasks -------------------------------------------------------------------------------------------
 # Each query returns: property_id, system_key, title_key, reason_key, due_on, params (jsonb).
 _CAUSES = {
-    # Rent raised more than RENT_GRACE_DAYS ago and still pending: one task per property.
+    # Rent past its due date by more than RENT_GRACE_DAYS and still pending: one task per property.
     "rent_overdue": """
         SELECT p.id AS property_id, 'rent_overdue:' || p.id AS system_key, 'rent_overdue' AS title_key,
                'rent_overdue' AS reason_key, %(today)s::date AS due_on,
@@ -83,7 +83,7 @@ _CAUSES = {
         JOIN rooms r ON r.id = b.room_id JOIN properties p ON p.id = r.property_id
         WHERE s.move_out_date IS NULL AND sb.rent_outstanding_paise > 0
           AND EXISTS (SELECT 1 FROM ledger_entries e WHERE e.stay_id = s.id AND e.entry_type = 'rent_due'
-                      AND e.period <= %(today)s::date - %(grace)s)
+                      AND rent_due_date(e.period, s.rent_day, s.move_in_date) <= %(today)s::date - %(grace)s)
         GROUP BY p.id""",
     # A bed held for an accepted booking whose hold ends within HOLD_WARNING_HOURS.
     "hold_expiring": """

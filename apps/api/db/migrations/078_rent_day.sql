@@ -6,7 +6,10 @@
 -- Existing data keeps its meaning: operators who already raised rent did it by calendar month, so they keep the 1st
 -- (fixed, day 1), and every stay already in the table gets rent day 1 (rent for a calendar month, as before).
 
+-- `rent_auto_from`: the daily job raises only charges due on or after this day, so the first deploy never back-charges
+-- (or texts) residents for a period that had already started; existing operators get today, new ones their creation.
 ALTER TABLE operators
+    ADD COLUMN rent_auto_from date NOT NULL DEFAULT (now() AT TIME ZONE 'Asia/Kolkata')::date,
     ADD COLUMN rent_day_mode text NOT NULL DEFAULT 'move_in_day' CHECK (rent_day_mode IN ('move_in_day', 'fixed')),
     ADD COLUMN rent_fixed_day smallint CHECK (rent_fixed_day BETWEEN 1 AND 28),
     ADD CONSTRAINT rent_fixed_day_with_mode CHECK ((rent_day_mode = 'fixed') = (rent_fixed_day IS NOT NULL));
@@ -49,3 +52,12 @@ CREATE TRIGGER stays_rent_day_fixed BEFORE UPDATE OF rent_day ON stays FOR EACH 
     EXECUTE FUNCTION stays_rent_day_fixed();
 
 ALTER TABLE stays ALTER COLUMN rent_day SET NOT NULL;
+
+-- The day a rent charge falls due: the period's rent day (the month's last day when shorter), or the move-in day for
+-- a first period that started before it. Tasks ("rent overdue") count their grace days from here, not from `period`.
+CREATE OR REPLACE FUNCTION rent_due_date(p_period date, p_rent_day smallint, p_move_in date) RETURNS date
+LANGUAGE sql IMMUTABLE AS $$
+    SELECT greatest(make_date(extract(year FROM p_period)::int, extract(month FROM p_period)::int,
+                              least(p_rent_day::int, extract(day FROM p_period + interval '1 month' - interval '1 day')::int)),
+                    p_move_in)
+$$;

@@ -26,7 +26,12 @@ PGs in Hyderabad and Vijayawada collect rent on the day of the month the residen
    that starts in that month. Same amounts and rows; the job then skips it.
 6. **Existing data keeps its meaning**: migration 078 gives every existing stay rent day 1, and operators that had
    already raised rent the fixed date 1 (calendar months, as before). Nothing in the ledger is rewritten.
-7. Time comes from `app/clock.py`, so the test clock drives the job on local and QA.
+7. **No back-charging on the first run**: `operators.rent_auto_from` (the day migration 078 ran, or the operator's
+   creation) — the job raises only charges due on or after it, so on deploy nobody is charged or texted for a period
+   that had already started. The owner's button can still raise one on purpose.
+8. **Overdue counts from the due date** (`rent_due_date()`, the rent day or the move-in day), not from `period`:
+   the "Rent overdue" task opens after the grace days past each resident's own rent day.
+9. Time comes from `app/clock.py`, so the test clock drives the job on local and QA.
 
 ## Consequences
 

@@ -11,6 +11,12 @@ from tests.conftest import TEST_DSN, resident
 from tests.test_upi_ids import outbox
 
 
+@pytest.fixture(autouse=True)
+def automatic_since_january(db, world):
+    """Automatic rent began long before these test dates (it begins on the day migration 078 ran, or creation)."""
+    db.execute("UPDATE operators SET rent_auto_from = '2026-01-01'")
+
+
 def run(on=None, operator_id=None):
     with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
         out = rent.raise_due(c, on, operator_id)
@@ -131,3 +137,35 @@ def test_moved_out_residents_are_not_charged(client, db, world, girls_pg):
     assert client.post(f"/v1/stays/{stay['id']}/move-out", headers=world["owner"]["h"],
                        json={"move_out_date": "2026-11-30"}).status_code in (200, 201)
     assert run(date(2026, 12, 16)) == 0
+
+
+def test_the_first_run_never_back_charges_a_period_already_started(client, db, world, girls_pg):
+    stay = move_in(client, world, girls_pg, on="2026-11-01")  # rent day 1
+    db.execute("UPDATE operators SET rent_auto_from = '2026-12-13'")  # the deploy day
+    assert run(date(2026, 12, 13)) == 0  # December began before automatic rent: not raised, nobody texted
+    assert run(date(2027, 1, 1)) == 1
+    assert charges(db, stay["id"]) == [("2027-01-01", 900000)] and outbox(db, "rent.due") != []
+    # The owner's button still raises December on purpose.
+    assert client.post("/v1/billing/run", headers=world["owner"]["h"],
+                       json={"period": "2026-12"}).json()["charges_created"] == 1
+
+
+def test_rent_overdue_counts_from_the_rent_day_not_the_first_of_the_month(client, db, world, girls_pg):
+    from datetime import datetime
+
+    from app import tasks
+    from app.book import IST
+
+    client.put("/v1/payment-settings/rent-day", headers=world["owner"]["h"], json={"mode": "fixed", "fixed_day": 20})
+    move_in(client, world, girls_pg, on="2026-10-20")
+    assert run(date(2026, 11, 20)) == 1  # November's period (period 1 Nov), due 20 Nov
+
+    def overdue(day):
+        with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+            tasks.sync_system_tasks(c, datetime(2026, 11, day, 10, tzinfo=IST))
+            c.commit()
+        return db.execute("SELECT count(*) FROM tasks WHERE system_key LIKE 'rent_overdue:%%' "
+                          "AND status = 'open'").fetchone()[0]
+
+    assert overdue(20) == 0  # due today, not overdue
+    assert overdue(25) == 1  # 5 days' grace passed
