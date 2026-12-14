@@ -1,5 +1,6 @@
 "use client";
 
+import { VisitCheck } from "@/components/owner/VisitCheck";
 import type { OwnerRequest } from "@nivasgo/api-client";
 import {
   errorMessage,
@@ -222,6 +223,12 @@ export function OwnerRequestCard({
         </fieldset>
       )}
 
+      {item.visit_check && (
+        <div className="flex flex-wrap items-center gap-2">
+          <b className="basis-full sm:basis-auto">{tr("visit.didHappen")}</b>
+          <VisitCheck id={item.id} locale={locale} />
+        </div>
+      )}
       {!isBooking && (item.status === "requested" || item.status === "confirmed") && (
         <div className="flex flex-wrap items-center gap-2">
           {slots === null ? (
@@ -343,16 +350,6 @@ export function OwnerRequestCard({
             onClick={() => run({ do: "confirm_visit", id: item.id })}
           >
             {tr("owner.confirmVisit")}
-          </button>
-        )}
-        {!isBooking && item.status === "confirmed" && (
-          <button
-            type="button"
-            disabled={pending}
-            className={`${btn} border border-line-input`}
-            onClick={() => run({ do: "complete_visit", id: item.id })}
-          >
-            {tr("owner.completeVisit")}
           </button>
         )}
         {isBooking && (item.status === "accepted" || item.status === "confirmed") && (

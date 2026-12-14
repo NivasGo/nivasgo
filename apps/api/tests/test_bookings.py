@@ -264,7 +264,7 @@ def test_expiry_job(client, db, world, pg):
     client.post(f"/v1/owner/bookings/{b2['id']}/accept", headers=h, json={})
 
     out = run_expiry(datetime.now(rq.IST) + timedelta(hours=30))
-    assert out == {"visits_expired": 1, "bookings_expired": 2, "holds_released": 1, "visits_completed": 0}
+    assert out == {"visits_expired": 1, "bookings_expired": 2, "holds_released": 1, "visits_unanswered": 0}
     statuses = dict(db.execute("SELECT id::text, status::text FROM bookings").fetchall())
     assert statuses == {b["id"]: "expired", b2["id"]: "expired"}
     assert db.execute("SELECT status FROM visits WHERE id = %s", (v["id"],)).fetchone()[0] == "expired"
@@ -274,12 +274,55 @@ def test_expiry_job(client, db, world, pg):
     assert run_expiry(datetime.now(rq.IST) + timedelta(hours=31)) == {k: 0 for k in out}
 
 
-def test_confirmed_visits_complete_after_their_time(client, db, world, pg):
+def _confirmed_visit(client, world, pg):
     v = client.post("/v1/visits", headers=pg["tenant"]["h"],
                     json={"property_id": pg["id"], "slot_at": slots(client, pg)[0]}).json()
     client.post(f"/v1/owner/visits/{v['id']}/confirm", headers=world["owner"]["h"])
-    out = run_expiry(datetime.fromisoformat(v["slot_at"]) + timedelta(hours=4))
-    assert out["visits_completed"] == 1
+    return v
+
+
+def test_confirmed_visit_never_completes_by_itself(client, db, world, pg):
+    v = _confirmed_visit(client, world, pg)
+    slot = datetime.fromisoformat(v["slot_at"])
+    # Hours after the visit time, the owner has not answered: still confirmed (the owner is asked).
+    out = run_expiry(slot + timedelta(hours=23))
+    assert out["visits_unanswered"] == 0
+    assert db.execute("SELECT status FROM visits WHERE id = %s", (v["id"],)).fetchone()[0] == "confirmed"
+
+
+def test_unanswered_visit_expires_24_hours_after_its_time(client, db, world, pg):
+    v = _confirmed_visit(client, world, pg)
+    out = run_expiry(datetime.fromisoformat(v["slot_at"]) + timedelta(hours=25))
+    assert out["visits_unanswered"] == 1
+    assert db.execute("SELECT status FROM visits WHERE id = %s", (v["id"],)).fetchone()[0] == "expired"
+    mine = client.get("/v1/me/visits", headers=pg["tenant"]["h"]).json()["items"][0]
+    assert mine["status"] == "expired" and "confirmed" in [e["status"] for e in mine["events"]]
+
+
+def test_owner_answers_did_the_visit_happen(client, db, world, pg):
+    h = world["owner"]["h"]
+    yes, no = _confirmed_visit(client, world, pg), None
+    r = client.post(f"/v1/owner/visits/{yes['id']}/complete", headers=h)
+    assert r.status_code == 200 and r.json()["status"] == "completed"
+    # A second visit (another tenant) answered No: expired, a no show.
+    t2 = make_user(db, "+919000300002", "Sneha Rao", [("tenant", None)])
+    no = client.post("/v1/visits", headers=t2["h"],
+                     json={"property_id": pg["id"], "slot_at": slots(client, pg)[0]}).json()
+    client.post(f"/v1/owner/visits/{no['id']}/confirm", headers=h)
+    r = client.post(f"/v1/owner/visits/{no['id']}/no-show", headers=h)
+    assert r.status_code == 200 and r.json()["status"] == "expired"
+    assert db.execute("SELECT count(*) FROM audit_log WHERE action = 'visit.no_show'").fetchone()[0] == 1
+    # Answered once: a second answer is refused.
+    assert client.post(f"/v1/owner/visits/{no['id']}/no-show", headers=h).status_code == 409
+
+
+def test_did_the_visit_happen_is_scoped_to_the_operator(client, db, world, pg):
+    v = _confirmed_visit(client, world, pg)
+    other = world["other_owner"]["h"]
+    assert client.post(f"/v1/owner/visits/{v['id']}/no-show", headers=other).status_code == 404
+    assert client.post(f"/v1/owner/visits/{v['id']}/complete", headers=other).status_code == 404
+    assert client.post(f"/v1/owner/visits/{v['id']}/no-show", headers=world["staff"]["h"]).status_code == 403
+    assert db.execute("SELECT status FROM visits WHERE id = %s", (v["id"],)).fetchone()[0] == "confirmed"
 
 
 def test_operator_isolation_and_roles(client, db, world, pg):

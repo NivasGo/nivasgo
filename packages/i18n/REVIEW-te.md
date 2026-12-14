@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3411 to review
+## UI strings (packages/i18n/src/te.ts): 3417 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -31,6 +31,12 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `visit.completed` | Completed | పూర్తయింది | |
 | `visit.declined` | Declined | తిరస్కరించారు | |
 | `visit.expired` | Expired | గడువు ముగిసింది | |
+| `visit.didHappen` | Did the visit happen? | సందర్శన జరిగిందా? | |
+| `visit.happened.yes` | Yes | అవును | |
+| `visit.happened.no` | No | కాదు | |
+| `visit.reason.completed` | The owner confirmed the visit happened. | సందర్శన జరిగిందని యజమాని నిర్ధారించారు. | |
+| `visit.reason.noShow` | The visit did not happen, or the owner did not confirm it within 24 hours. | సందర్శన జరగలేదు, లేదా 24 గంటల్లో యజమాని నిర్ధారించలేదు. | |
+| `nyn.visitCheck` | {name} · Did the visit happen? | {name} · సందర్శన జరిగిందా? | |
 | `status.cancelled` | Cancelled | రద్దు చేయబడింది | |
 | `booking.requested` | Requested | అభ్యర్థించారు | |
 | `booking.accepted` | Accepted (bed held) | అంగీకరించారు (బెడ్ ఉంచబడింది) | |
@@ -793,7 +799,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `listing.managedBy` | Managed by {name} | {name} నిర్వహిస్తున్నారు | |
 | `listing.bookCard` | Rent and availability | అద్దె మరియు లభ్యత | |
 | `listing.perBedMonth` | /bed/month | /బెడ్/నెల | |
-| `listing.noBedsNow` | No bed available right now | ప్రస్తుతం ఖాళీ బెడ్ లేదు | |
+| `listing.noBedsNow` | No beds Available now | ఇప్పుడు ఖాళీ పడకలు లేవు | |
 | `listing.nextAvailable` | Next bed available from {date} | తర్వాతి బెడ్ {date} నుండి ఖాళీ | |
 | `listing.shortlistHint` | Shortlist places to compare them later. | తర్వాత పోల్చడానికి వసతులను షార్ట్‌లిస్ట్ చేయండి. | |
 | `listing.about` | About this place | ఈ వసతి గురించి | |
