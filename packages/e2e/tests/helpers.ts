@@ -93,7 +93,10 @@ export function expectSessionCookie(c: Cookie, sameSite: "Lax" | "Strict"): void
   expect.soft(c.path, `${c.name} path`).toBe("/");
 }
 
-/** Opens an owner-console page for the PG called `pgName` (picked in the PG switcher). */
+/**
+ * Opens an owner-console page for the PG called `pgName` (picked in the PG switcher). Today shows every property
+ * unless filtered, so for Today the filter is set to that PG too.
+ */
 export async function openOwnerPage(page: Page, path: string, pgName: string): Promise<void> {
   await page.goto(`${WEB_URL}${path}`, { waitUntil: "networkidle" });
   const switcher = page.getByLabel(en("oc.switchProperty"));
@@ -103,6 +106,9 @@ export async function openOwnerPage(page: Page, path: string, pgName: string): P
     await switcher.selectOption(value);
     await expect(page.getByRole("heading", { level: 1 }).locator("..")).toContainText(pgName);
     await page.waitForLoadState("networkidle");
+  }
+  if (value && path === "/owner") {
+    await page.goto(`${WEB_URL}/owner?p=${value}`, { waitUntil: "networkidle" });
   }
 }
 
