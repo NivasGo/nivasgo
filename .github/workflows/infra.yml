@@ -1,0 +1,164 @@
+name: Infra (AWS)
+
+# The one place AWS infrastructure changes run (docs/deploy/README.md section 1). Started by hand from the Actions
+# tab or `gh workflow run infra.yml -f task=<task>`, on main only. AWS access is the role `nivasgo-github-infra`
+# made by infra/bootstrap/github-infra.yml (environment `infra`: vars.AWS_INFRA_ROLE_ARN); no AWS key anywhere.
+# PROD is never applied here. Nothing secret is printed: generated values go straight into SSM from a file, and the
+# alert e-mail address is an environment secret (masked in the logs).
+#
+#   check          who we are, the state bucket, the OIDC provider, GuardDuty Malware Protection for S3 offered
+#   plan-shared    terraform plan envs/shared         apply-shared   terraform apply envs/shared
+#   plan-qa        terraform plan envs/qa             apply-qa       terraform apply envs/qa
+#   qa-secrets     fill every NivasGo-internal /nivasgo/qa/* secret still at CHANGE_ME with a random value
+#   ses-request    ask for SES production access (transactional, under 1,000 a day)
+#   status         name servers, deploy role, SES identity and access, pending e-mail confirmations (counts only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: What to run
+        required: true
+        type: choice
+        options: [check, plan-shared, apply-shared, plan-qa, apply-qa, qa-secrets, ses-request, status]
+
+concurrency:
+  group: infra
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AWS_REGION: ap-south-2
+  TASK: ${{ inputs.task }}
+  TF_IN_AUTOMATION: "1"
+  TF_INPUT: "0"
+
+jobs:
+  infra:
+    name: ${{ inputs.task }}
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: infra
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: aws-actions/configure-aws-credentials@v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_INFRA_ROLE_ARN }}
+          aws-region: ap-south-2
+          role-session-name: infra-${{ github.run_id }}
+
+      - uses: hashicorp/setup-terraform@v3
+        if: inputs.task != 'check' && inputs.task != 'qa-secrets' && inputs.task != 'ses-request'
+        with:
+          terraform_version: "~1.14.0"
+          terraform_wrapper: false
+      - name: Terraform init
+        if: inputs.task != 'check' && inputs.task != 'qa-secrets' && inputs.task != 'ses-request'
+        run: |
+          account=$(aws sts get-caller-identity --query Account --output text)
+          for stack in shared qa; do
+            terraform -chdir="infra/terraform/envs/$stack" init -lockfile=readonly \
+              -backend-config="bucket=nivasgo-tfstate-$account" \
+              -backend-config="key=nivasgo/$stack/terraform.tfstate" \
+              -backend-config="region=$AWS_REGION" >/dev/null
+          done
+          echo "terraform init: ok"
+
+      - name: Check
+        if: inputs.task == 'check'
+        run: |
+          aws sts get-caller-identity --query Arn --output text
+          account=$(aws sts get-caller-identity --query Account --output text)
+          aws s3api head-bucket --bucket "nivasgo-tfstate-$account" && echo "state bucket: ok"
+          aws iam list-open-id-connect-providers --query "OpenIDConnectProviderList[].Arn" --output text
+          if aws guardduty list-malware-protection-plans --region ap-south-2 >/dev/null; then
+            echo "GuardDuty Malware Protection for S3: offered in ap-south-2"
+          else
+            echo "::error::GuardDuty Malware Protection for S3 does not answer in ap-south-2: stop before envs/qa"
+            exit 1
+          fi
+
+      - name: Terraform ${{ inputs.task }}
+        if: startsWith(inputs.task, 'plan-') || startsWith(inputs.task, 'apply-')
+        env:
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+        run: |
+          stack=${TASK#*-}
+          if [ -z "$ALERT_EMAIL" ]; then echo "::error::Set the ALERT_EMAIL secret on the infra environment"; exit 1; fi
+          if [ "$stack" = shared ]; then
+            export TF_VAR_budget_email="$ALERT_EMAIL" TF_VAR_create_github_oidc_provider=false
+          else
+            export TF_VAR_alarm_email="$ALERT_EMAIL"
+          fi
+          if [ "${TASK%%-*}" = plan ]; then
+            terraform -chdir="infra/terraform/envs/$stack" plan -no-color
+          else
+            terraform -chdir="infra/terraform/envs/$stack" apply -auto-approve -no-color
+          fi
+
+      - name: QA secrets (random, never printed)
+        if: inputs.task == 'qa-secrets'
+        run: |
+          umask 077
+          f="$RUNNER_TEMP/v"
+          trap 'rm -f "$f"' EXIT
+          gen() {  # docs/runbooks/secrets-and-keys.md
+            case "$1" in
+              *_PASSWORD) python3 -c "import secrets;print(secrets.token_hex(24),end='')" ;;
+              JWT_KEYS) python3 -c "import secrets;print('qa1:'+secrets.token_urlsafe(48),end='')" ;;
+              TOTP_ENCRYPTION_KEY) python3 -c "import base64,os;print(base64.b64encode(os.urandom(32)).decode(),end='')" ;;
+              # Cloudflare's published always-pass test keys: QA forms work without a Cloudflare account.
+              TURNSTILE_SECRET_KEY) printf %s 1x0000000000000000000000000000000AA ;;
+              TURNSTILE_SITE_KEY) printf %s 1x00000000000000000000AA ;;
+              *) python3 -c "import secrets;print(secrets.token_urlsafe(48),end='')" ;;
+            esac
+          }
+          for name in POSTGRES_PASSWORD MIGRATOR_DB_PASSWORD API_DB_PASSWORD WORKER_DB_PASSWORD APP_SECRET JWT_KEYS \
+                      TOTP_ENCRYPTION_KEY TURNSTILE_SECRET_KEY TURNSTILE_SITE_KEY PAYMENTS_SIMULATED_SECRET \
+                      WA_VERIFY_TOKEN; do
+            p="/nivasgo/qa/$name"
+            type=$(aws ssm get-parameter --name "$p" --query Parameter.Type --output text 2>/dev/null || echo missing)
+            if [ "$type" = missing ]; then echo "$name: no such parameter (apply envs/qa first)"; continue; fi
+            current=$(aws ssm get-parameter --name "$p" --with-decryption --query Parameter.Value --output text)
+            if [ "$current" != CHANGE_ME ]; then echo "$name: already set, kept"; continue; fi
+            gen "$name" > "$f"
+            aws ssm put-parameter --name "$p" --type "$type" --overwrite --value "file://$f" >/dev/null
+            echo "$name: generated"
+          done
+          unset current
+          echo "Still CHANGE_ME (a person's value, or unused on QA):"
+          for p in $(aws ssm get-parameters-by-path --path /nivasgo/qa --query "Parameters[].Name" --output text); do
+            v=$(aws ssm get-parameter --name "$p" --with-decryption --query Parameter.Value --output text)
+            [ "$v" = CHANGE_ME ] && echo "  ${p#/nivasgo/qa/}"
+          done
+          true
+
+      - name: SES production access request
+        if: inputs.task == 'ses-request'
+        run: |
+          aws sesv2 put-account-details --region ap-south-2 --production-access-enabled \
+            --mail-type TRANSACTIONAL --website-url https://nivasgo.com --contact-language EN \
+            --use-case-description "NivasGo (nivasgo.com) helps people find rooms in hostels and paying-guest homes in Telangana and Andhra Pradesh, and helps owners run them. We send only transactional e-mail to our own users: one-time login and verification codes they request, booking and visit updates, and rent due and receipt notices. No marketing, no purchased lists. Expected volume under 1,000 a day. Bounces and complaints are handled through SES event notifications and the account-level suppression list."
+          aws sesv2 get-account --region ap-south-2 \
+            --query "{production:ProductionAccessEnabled,review:Details.ReviewDetails.Status}" --output table
+
+      - name: Status
+        if: inputs.task == 'status'
+        run: |
+          echo "== envs/shared"
+          terraform -chdir=infra/terraform/envs/shared output -no-color name_servers || true
+          terraform -chdir=infra/terraform/envs/shared output -no-color redirect_name_servers || true
+          echo "== envs/qa"
+          terraform -chdir=infra/terraform/envs/qa output -no-color deploy_role_arn || true
+          terraform -chdir=infra/terraform/envs/qa output -no-color public_ip || true
+          echo "== SES"
+          aws sesv2 get-email-identity --region ap-south-2 --email-identity nivasgo.com \
+            --query "{sending:VerifiedForSendingStatus,dkim:DkimAttributes.Status}" --output table || true
+          aws sesv2 get-account --region ap-south-2 \
+            --query "{production:ProductionAccessEnabled,review:Details.ReviewDetails.Status}" --output table || true
+          echo "== E-mail confirmations still to click (SNS; endpoints not shown)"
+          aws sns list-subscriptions --query "length(Subscriptions[?SubscriptionArn=='PendingConfirmation'])" --output text

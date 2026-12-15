@@ -1,7 +1,7 @@
 # NivasGo QA (ADR 0033). Everything this environment owns comes from modules/environment; the Route 53
 # zone, ECR repositories, GitHub OIDC provider and budgets come from envs/shared (apply that first).
 #
-# Claude never applies this. Init with the state bucket supplied at init (README):
+# Applied only by .github/workflows/infra.yml (Srini OK'd QA, 14 Dec 2026). By hand, init with the state bucket (README):
 #   terraform init -backend-config="bucket=<state bucket>" -backend-config="key=nivasgo/qa/terraform.tfstate" #     -backend-config="region=<region>"
 
 terraform {

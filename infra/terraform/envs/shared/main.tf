@@ -10,7 +10,7 @@
 #   Budgets    monthly cost budgets at USD 40 and 60, e-mailed to budget_email, counting only costs tagged
 #              Project=nivasgo (the cost allocation tag must be activated in Billing; docs/deploy/README.md)
 #
-# Claude never applies this. Init with the state bucket supplied at init (README):
+# Applied only by .github/workflows/infra.yml (Srini OK'd QA, 14 Dec 2026). By hand, init with the state bucket (README):
 #   terraform init -backend-config="bucket=<state bucket>" -backend-config="key=nivasgo/shared/terraform.tfstate" \
 #     -backend-config="region=<region>"
 
