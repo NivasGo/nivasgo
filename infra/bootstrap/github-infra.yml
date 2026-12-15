@@ -15,8 +15,11 @@
 #     when the stack is deleted);
 #   - role `nivasgo-github-infra`, which only `.github/workflows/infra.yml` on `main`, in the GitHub environment
 #     `infra`, can assume. It applies envs/shared and envs/qa, fills the QA secrets and asks for SES production
-#     access. It is the account's admin minus: changing itself or this stack, the organization and account
-#     settings, and anything tagged Environment=prod. PROD stays a person's decision.
+#     access. It is the account's admin minus: changing itself, the OIDC provider or this stack, assuming other
+#     roles, the organization and account settings, and anything tagged Environment=prod. Those denies guard
+#     against mistakes; they are not a hard boundary (an admin that can create roles and instances could get
+#     round them). What protects the account is the exact OIDC trust below and who can change infra.yml on main.
+#     PROD stays a person's decision.
 #
 # Delete the stack (or just the role) when the infrastructure no longer changes; the bucket stays.
 AWSTemplateFormatVersion: '2010-09-09'
@@ -99,12 +102,22 @@ Resources:
           PolicyDocument:
             Version: '2012-10-17'
             Statement:
-              - Sid: NotItselfNorThisStack
+              - Sid: NotItself
                 Effect: Deny
                 Action: ['iam:*']
-                Resource:
-                  - !Sub 'arn:aws:iam::${AWS::AccountId}:role/nivasgo-github-infra'
-                  - !Sub 'arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com'
+                Resource: !Sub 'arn:aws:iam::${AWS::AccountId}:role/nivasgo-github-infra'
+              # Terraform reads the provider (envs/shared and envs/qa look it up); it may never change it.
+              - Sid: ProviderReadOnly
+                Effect: Deny
+                Action: ['iam:DeleteOpenIDConnectProvider', 'iam:UpdateOpenIDConnectProviderThumbprint',
+                         'iam:AddClientIDToOpenIDConnectProvider', 'iam:RemoveClientIDFromOpenIDConnectProvider',
+                         'iam:TagOpenIDConnectProvider', 'iam:UntagOpenIDConnectProvider']
+                Resource: !Sub 'arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com'
+              # Terraform never needs to become another role; this closes the easy way round the denies here.
+              - Sid: NoRoleHopping
+                Effect: Deny
+                Action: ['sts:AssumeRole']
+                Resource: '*'
               - Sid: NotTheBootstrapStack
                 Effect: Deny
                 Action: ['cloudformation:*']
