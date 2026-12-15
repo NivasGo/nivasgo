@@ -13,6 +13,12 @@ variable "github_repository" {
   default     = "NivasGo/nivasgo"
 }
 
+variable "github_subject_repository" {
+  description = "How the repository appears at the start of the OIDC sub claim. NivasGo/nivasgo uses GitHub's immutable subjects (owner and repo with their numeric ids), checked with a probe on 14 Dec 2026; job_workflow_ref keeps the plain owner/repo."
+  type        = string
+  default     = "NivasGo@363367555/nivasgo@1478796944"
+}
+
 variable "github_environment" {
   description = "The GitHub environment the deploy jobs run in (qa or prod)."
   type        = string

@@ -146,7 +146,9 @@ starts with `nivasgo`, every resource is tagged `Project=nivasgo`) and touches n
     gh api -X PUT repos/NivasGo/nivasgo/actions/oidc/customization/sub --input - <<< '{"use_default":false,"include_claim_keys":["repo","context","job_workflow_ref"]}'
     ```
 
-    Check it with `gh api repos/NivasGo/nivasgo/actions/oidc/customization/sub`. Without this step every deploy
+    Check it with `gh api repos/NivasGo/nivasgo/actions/oidc/customization/sub`. The repository uses GitHub's immutable
+    subjects, so the token's sub starts `repo:NivasGo@363367555/nivasgo@1478796944:` (owner and repo with their ids);
+    the trust policies (`modules/deploy-role`, `infra/bootstrap/github-infra.yml`) expect exactly that. Without this step every deploy
     fails with "Not authorized to perform sts:AssumeRoleWithWebIdentity".
 
     Then, in repo Settings → Environments:

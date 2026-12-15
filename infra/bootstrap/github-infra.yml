@@ -25,6 +25,11 @@ Parameters:
   GitHubRepository:
     Type: String
     Default: NivasGo/nivasgo
+  # The repository uses GitHub's immutable OIDC subjects: the sub starts with the owner and repo plus their numeric
+  # ids (seen with a probe workflow on 14 Dec 2026); job_workflow_ref keeps the plain owner/repo.
+  GitHubSubjectRepository:
+    Type: String
+    Default: NivasGo@363367555/nivasgo@1478796944
 Resources:
   GitHubOidc:
     Type: AWS::IAM::OIDCProvider
@@ -86,7 +91,7 @@ Resources:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
                 # The repository's OIDC subject includes the workflow (docs/deploy/README.md step 10).
-                token.actions.githubusercontent.com:sub: !Sub 'repo:${GitHubRepository}:environment:infra:job_workflow_ref:${GitHubRepository}/.github/workflows/infra.yml@refs/heads/main'
+                token.actions.githubusercontent.com:sub: !Sub 'repo:${GitHubSubjectRepository}:environment:infra:job_workflow_ref:${GitHubRepository}/.github/workflows/infra.yml@refs/heads/main'
       ManagedPolicyArns:
         - arn:aws:iam::aws:policy/AdministratorAccess
       Policies:

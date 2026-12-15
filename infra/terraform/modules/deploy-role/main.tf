@@ -19,10 +19,10 @@ locals {
   partition = data.aws_partition.current.partition
   repos_arn = "arn:${local.partition}:ecr:${local.region}:${local.account}:repository/nivasgo/*"
 
-  # repo:<owner/repo>:environment:<env>:job_workflow_ref:<owner/repo>/.github/workflows/<file>@<ref>
+  # repo:<owner@id/repo@id>:environment:<env>:job_workflow_ref:<owner/repo>/.github/workflows/<file>@<ref>
   subjects = [
     for w in var.allowed_workflows :
-    "repo:${var.github_repository}:environment:${var.github_environment}:job_workflow_ref:${var.github_repository}/.github/workflows/${w}"
+    "repo:${var.github_subject_repository}:environment:${var.github_environment}:job_workflow_ref:${var.github_repository}/.github/workflows/${w}"
   ]
 
   pull_actions = [
