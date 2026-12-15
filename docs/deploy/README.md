@@ -38,18 +38,46 @@ change.
 
 ## 1. One-time AWS setup
 
-**How it runs (same method as SaaradhiGo).** No AWS key lives on any PC or in GitHub. Srini uploads one
-CloudFormation template once; after that every step below runs in GitHub Actions (`.github/workflows/infra.yml`,
+**How it runs (same method as SaaradhiGo).** No AWS key lives on any PC or in GitHub. Srini deploys one
+CloudFormation template once (as a StackSet from the management account); after that every step below runs in GitHub Actions (`.github/workflows/infra.yml`,
 main only, environment `infra`) through OIDC:
 
-1. Console, management account → Switch role → account `338460632709`, role `OrganizationAccountAccessRole`.
-2. Account → AWS Regions → enable **Asia Pacific (Hyderabad)**.
-3. Region ap-south-2 → CloudFormation → Create stack → upload `infra/bootstrap/github-infra.yml`, name
-   `nivasgo-github-infra`, tick the IAM box, Submit. It creates the GitHub OIDC provider, the state bucket
-   `nivasgo-tfstate-338460632709` and the role `nivasgo-github-infra` (admin of the NivasGo account except
-   itself, the organization and anything PROD).
+Srini signs in to the management account as root. Root cannot "Switch role" (AWS IAM docs), so the bootstrap
+needs no role switch and no IAM user: Organizations enables the Region for the member account and a
+service-managed StackSet deploys the template into it. Every click below works as root; none needs a non-root user.
+
+1. **Organizations features and trusted access** (management account, any Region):
+   - AWS Organizations → Settings: "Feature set" must say **All features** (it does for an organization that
+     created accounts with `OrganizationAccountAccessRole`; if it says Consolidated billing, stop and tell Claude).
+   - AWS Organizations → Services → **AWS Account Management** → Enable trusted access → confirm.
+   - CloudFormation → StackSets → banner "Enable trusted access with AWS Organizations" → **Activate trusted
+     access** (if no banner: Organizations → Services → CloudFormation StackSets → Enable trusted access).
+2. **Enable Asia Pacific (Hyderabad) in both accounts.**
+   - Member: AWS Organizations → AWS accounts → `338460632709` → tab **Account settings** → Regions → select
+     **Asia Pacific (Hyderabad) ap-south-2** → Actions → **Enable** → confirm. Status goes Enabling → Enabled
+     (minutes, at worst hours).
+   - Management: top-right account menu → **Account** → AWS Regions → Asia Pacific (Hyderabad) → **Enable**.
+     StackSets deploy into an opt-in Region only when the management account has it enabled too. It costs
+     nothing by itself.
+3. **Deploy the template as a StackSet** once both show Enabled. Region selector → **Asia Pacific
+   (Hyderabad)** → CloudFormation → StackSets → **Create StackSet**:
+   - Permissions: **Service-managed permissions**. Template is ready → Upload a template file →
+     `infra/bootstrap/github-infra.yml` → Next.
+   - StackSet name `nivasgo-github-infra`; leave both parameters at their defaults → Next.
+   - Options: leave as is; Execution configuration **Inactive** → Next.
+   - Deployment targets: **Deploy to organizational units** → enter the OU id that holds `338460632709`
+     (AWS Organizations → AWS accounts shows it; `r-xxxx` if the account sits at the Root) → Account filter
+     type **Intersection** → account `338460632709`. **Automatic deployment: Deactivated.**
+   - Regions: **Asia Pacific (Hyderabad)** only. Deployment options: defaults → Next.
+   - Tick "I acknowledge that AWS CloudFormation might create IAM resources with custom names" → Submit.
+   - StackSet → tab **Stack instances**: wait for `338460632709 / ap-south-2` = **CURRENT**. If it says
+     OUTDATED, the Status reason says why (tell Claude). The stack in the member account is named
+     `StackSet-nivasgo-github-infra-<id>`; it creates the GitHub OIDC provider, the state bucket
+     `nivasgo-tfstate-338460632709` and the role `nivasgo-github-infra` (admin of the NivasGo account except
+     itself, this stack, the organization and anything PROD).
 4. GitHub environment `infra` (main only): variable `AWS_INFRA_ROLE_ARN` = the stack's `InfraRoleArn` output, secret
-   `ALERT_EMAIL` = where AWS alarm and budget e-mails go.
+   `ALERT_EMAIL` = where AWS alarm and budget e-mails go. The role ARN is fixed
+   (`arn:aws:iam::338460632709:role/nivasgo-github-infra`) and already set.
 5. Then `gh workflow run infra.yml -f task=<check | plan-shared | apply-shared | plan-qa | apply-qa | qa-secrets |
 ses-request | status>` in that order. `envs/shared` runs with `create_github_oidc_provider = false` (the stack
    made the provider). Activating the `Project` cost allocation tag stays a console click in the management
