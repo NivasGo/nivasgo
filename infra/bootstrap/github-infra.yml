@@ -1,0 +1,171 @@
+# NivasGo: one-time AWS bootstrap, uploaded once by Srini in the AWS console. Same method as SaaradhiGo: after it,
+# every AWS change runs in GitHub Actions through OIDC, and no AWS key exists on any PC or in GitHub.
+#
+#   Account   338460632709 (NivasGo), reached from the management account with "Switch role" to
+#             OrganizationAccountAccessRole.
+#   Region    Asia Pacific (Hyderabad) ap-south-2 (enable it first: Account > AWS Regions).
+#   How       CloudFormation > Create stack > With new resources > Upload a template file > this file >
+#             stack name `nivasgo-github-infra` > Next to the end > tick "I acknowledge that AWS CloudFormation
+#             might create IAM resources with custom names" > Submit.
+#
+# It creates:
+#   - the GitHub OIDC identity provider of the account (envs/shared then looks it up:
+#     create_github_oidc_provider = false);
+#   - the Terraform state bucket `nivasgo-tfstate-<account>` (versioned, encrypted, public access blocked; kept
+#     when the stack is deleted);
+#   - role `nivasgo-github-infra`, which only `.github/workflows/infra.yml` on `main`, in the GitHub environment
+#     `infra`, can assume. It applies envs/shared and envs/qa, fills the QA secrets and asks for SES production
+#     access. It is the account's admin minus: changing itself, the OIDC provider or this stack, assuming other
+#     roles, the organization and account settings, and anything tagged Environment=prod. Those denies guard
+#     against mistakes; they are not a hard boundary (an admin that can create roles and instances could get
+#     round them). What protects the account is the exact OIDC trust below and who can change infra.yml on main.
+#     PROD stays a person's decision.
+#
+# Delete the stack (or just the role) when the infrastructure no longer changes; the bucket stays.
+AWSTemplateFormatVersion: "2010-09-09"
+Description: NivasGo - GitHub Actions OIDC provider, Terraform state bucket and the infra role (infra.yml on main)
+Parameters:
+  GitHubRepository:
+    Type: String
+    Default: NivasGo/nivasgo
+  # The repository uses GitHub's immutable OIDC subjects: the sub starts with the owner and repo plus their numeric
+  # ids (seen with a probe workflow on 14 Dec 2026); job_workflow_ref keeps the plain owner/repo.
+  GitHubSubjectRepository:
+    Type: String
+    Default: NivasGo@363367555/nivasgo@1478796944
+Resources:
+  GitHubOidc:
+    Type: AWS::IAM::OIDCProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+      ThumbprintList: [6938fd4d98bab03faadb97b34396831e3780aea1]
+      Tags:
+        - { Key: Project, Value: nivasgo }
+
+  StateBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub nivasgo-tfstate-${AWS::AccountId}
+      VersioningConfiguration: { Status: Enabled }
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
+      Tags:
+        - { Key: Project, Value: nivasgo }
+        - { Key: Environment, Value: shared }
+
+  StateBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref StateBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: TlsOnly
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource: [!GetAtt StateBucket.Arn, !Sub "${StateBucket.Arn}/*"]
+            Condition: { Bool: { "aws:SecureTransport": "false" } }
+
+  InfraRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: nivasgo-github-infra
+      Description: GitHub Actions infra.yml on main (environment infra) - applies envs/shared and envs/qa
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Federated: !Ref GitHubOidc }
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                # The repository's OIDC subject includes the workflow (docs/deploy/README.md step 10).
+                token.actions.githubusercontent.com:sub: !Sub "repo:${GitHubSubjectRepository}:environment:infra:job_workflow_ref:${GitHubRepository}/.github/workflows/infra.yml@refs/heads/main"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AdministratorAccess
+      Policies:
+        - PolicyName: limits
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: NotItself
+                Effect: Deny
+                Action: ["iam:*"]
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/nivasgo-github-infra"
+              # Terraform reads the provider (envs/shared and envs/qa look it up); it may never change it.
+              - Sid: ProviderReadOnly
+                Effect: Deny
+                Action:
+                  [
+                    "iam:DeleteOpenIDConnectProvider",
+                    "iam:UpdateOpenIDConnectProviderThumbprint",
+                    "iam:AddClientIDToOpenIDConnectProvider",
+                    "iam:RemoveClientIDFromOpenIDConnectProvider",
+                    "iam:TagOpenIDConnectProvider",
+                    "iam:UntagOpenIDConnectProvider",
+                  ]
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com"
+              # Terraform never needs to become another role; this closes the easy way round the denies here.
+              - Sid: NoRoleHopping
+                Effect: Deny
+                Action: ["sts:AssumeRole"]
+                Resource: "*"
+              - Sid: NotTheBootstrapStack
+                Effect: Deny
+                Action: ["cloudformation:*"]
+                Resource: !Sub "arn:aws:cloudformation:*:${AWS::AccountId}:stack/nivasgo-github-infra/*"
+              - Sid: KeepTheStateBucket
+                Effect: Deny
+                Action:
+                  [
+                    "s3:DeleteBucket",
+                    "s3:DeleteBucketPolicy",
+                    "s3:PutBucketPolicy",
+                    "s3:PutBucketVersioning",
+                    "s3:PutLifecycleConfiguration",
+                    "s3:DeleteObjectVersion",
+                  ]
+                Resource: [!GetAtt StateBucket.Arn, !Sub "${StateBucket.Arn}/*"]
+              - Sid: NoAccountOrOrganization
+                Effect: Deny
+                Action:
+                  [
+                    "organizations:*",
+                    "account:*",
+                    "iam:CreateUser",
+                    "iam:CreateAccessKey",
+                    "iam:CreateLoginProfile",
+                    "iam:UpdateLoginProfile",
+                  ]
+                Resource: "*"
+              - Sid: NothingTaggedProd
+                Effect: Deny
+                Action: "*"
+                Resource: "*"
+                Condition: { StringEquals: { "aws:ResourceTag/Environment": prod } }
+              - Sid: NoProdParameters
+                Effect: Deny
+                Action: ["ssm:*"]
+                Resource: !Sub "arn:aws:ssm:*:${AWS::AccountId}:parameter/nivasgo/prod/*"
+      Tags:
+        - { Key: Project, Value: nivasgo }
+
+Outputs:
+  InfraRoleArn:
+    Value: !GetAtt InfraRole.Arn
+  StateBucketName:
+    Value: !Ref StateBucket

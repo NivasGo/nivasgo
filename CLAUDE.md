@@ -66,7 +66,7 @@ packages/ui-tokens  Design tokens (docs/design/README.md) → Tailwind v4 theme.
 packages/i18n       en + te strings (wording table), Indian money/date formats, REVIEW-te.md.
 packages/web-session BFF session cookies + token refresh proxy for the Next apps.
 packages/config     Shared tsconfig, ESLint, Prettier.
-infra/              docker-compose for local dev; terraform/ for AWS (never applied by Claude).
+infra/              docker-compose for local dev; terraform/ for AWS (shared + QA only via the infra.yml workflow; PROD never applied by Claude).
 deploy/             AWS QA/PROD box: compose, Caddy, backups, deploy scripts (ADR 0033; docs/deploy/README.md).
 docs/adr/           Decision records. docs/runbooks/ how-tos. docs/design/ the UI spec.
 ```

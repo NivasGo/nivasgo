@@ -38,6 +38,25 @@ change.
 
 ## 1. One-time AWS setup
 
+**How it runs (same method as SaaradhiGo).** No AWS key lives on any PC or in GitHub. Srini uploads one
+CloudFormation template once; after that every step below runs in GitHub Actions (`.github/workflows/infra.yml`,
+main only, environment `infra`) through OIDC:
+
+1. Console, management account → Switch role → account `338460632709`, role `OrganizationAccountAccessRole`.
+2. Account → AWS Regions → enable **Asia Pacific (Hyderabad)**.
+3. Region ap-south-2 → CloudFormation → Create stack → upload `infra/bootstrap/github-infra.yml`, name
+   `nivasgo-github-infra`, tick the IAM box, Submit. It creates the GitHub OIDC provider, the state bucket
+   `nivasgo-tfstate-338460632709` and the role `nivasgo-github-infra` (admin of the NivasGo account except
+   itself, the organization and anything PROD).
+4. GitHub environment `infra` (main only): variable `AWS_INFRA_ROLE_ARN` = the stack's `InfraRoleArn` output, secret
+   `ALERT_EMAIL` = where AWS alarm and budget e-mails go.
+5. Then `gh workflow run infra.yml -f task=<check | plan-shared | apply-shared | plan-qa | apply-qa | qa-secrets |
+ses-request | status>` in that order. `envs/shared` runs with `create_github_oidc_provider = false` (the stack
+   made the provider). Activating the `Project` cost allocation tag stays a console click in the management
+   account (step 2 below).
+
+The numbered steps below are the same work done by hand with an admin profile, for reference.
+
 The AWS account is Srini's existing one, shared with other products. NivasGo adds its own resources (every name
 starts with `nivasgo`, every resource is tagged `Project=nivasgo`) and touches nothing else in the account.
 
@@ -127,7 +146,9 @@ starts with `nivasgo`, every resource is tagged `Project=nivasgo`) and touches n
     gh api -X PUT repos/NivasGo/nivasgo/actions/oidc/customization/sub --input - <<< '{"use_default":false,"include_claim_keys":["repo","context","job_workflow_ref"]}'
     ```
 
-    Check it with `gh api repos/NivasGo/nivasgo/actions/oidc/customization/sub`. Without this step every deploy
+    Check it with `gh api repos/NivasGo/nivasgo/actions/oidc/customization/sub`. The repository uses GitHub's immutable
+    subjects, so the token's sub starts `repo:NivasGo@363367555/nivasgo@1478796944:` (owner and repo with their ids);
+    the trust policies (`modules/deploy-role`, `infra/bootstrap/github-infra.yml`) expect exactly that. Without this step every deploy
     fails with "Not authorized to perform sts:AssumeRoleWithWebIdentity".
 
     Then, in repo Settings → Environments:
