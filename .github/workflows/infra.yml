@@ -20,7 +20,8 @@ on:
         description: What to run
         required: true
         type: choice
-        options: [check, plan-shared, apply-shared, plan-qa, apply-qa, qa-secrets, ses-request, status]
+        options:
+          [check, plan-shared, apply-shared, plan-qa, apply-qa, qa-secrets, ses-request, status]
 
 concurrency:
   group: infra

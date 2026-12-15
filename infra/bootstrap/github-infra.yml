@@ -22,7 +22,7 @@
 #     PROD stays a person's decision.
 #
 # Delete the stack (or just the role) when the infrastructure no longer changes; the bucket stays.
-AWSTemplateFormatVersion: '2010-09-09'
+AWSTemplateFormatVersion: "2010-09-09"
 Description: NivasGo - GitHub Actions OIDC provider, Terraform state bucket and the infra role (infra.yml on main)
 Parameters:
   GitHubRepository:
@@ -69,14 +69,14 @@ Resources:
     Properties:
       Bucket: !Ref StateBucket
       PolicyDocument:
-        Version: '2012-10-17'
+        Version: "2012-10-17"
         Statement:
           - Sid: TlsOnly
             Effect: Deny
-            Principal: '*'
-            Action: 's3:*'
-            Resource: [!GetAtt StateBucket.Arn, !Sub '${StateBucket.Arn}/*']
-            Condition: { Bool: { 'aws:SecureTransport': 'false' } }
+            Principal: "*"
+            Action: "s3:*"
+            Resource: [!GetAtt StateBucket.Arn, !Sub "${StateBucket.Arn}/*"]
+            Condition: { Bool: { "aws:SecureTransport": "false" } }
 
   InfraRole:
     Type: AWS::IAM::Role
@@ -85,7 +85,7 @@ Resources:
       Description: GitHub Actions infra.yml on main (environment infra) - applies envs/shared and envs/qa
       MaxSessionDuration: 3600
       AssumeRolePolicyDocument:
-        Version: '2012-10-17'
+        Version: "2012-10-17"
         Statement:
           - Effect: Allow
             Principal: { Federated: !Ref GitHubOidc }
@@ -94,53 +94,73 @@ Resources:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
                 # The repository's OIDC subject includes the workflow (docs/deploy/README.md step 10).
-                token.actions.githubusercontent.com:sub: !Sub 'repo:${GitHubSubjectRepository}:environment:infra:job_workflow_ref:${GitHubRepository}/.github/workflows/infra.yml@refs/heads/main'
+                token.actions.githubusercontent.com:sub: !Sub "repo:${GitHubSubjectRepository}:environment:infra:job_workflow_ref:${GitHubRepository}/.github/workflows/infra.yml@refs/heads/main"
       ManagedPolicyArns:
         - arn:aws:iam::aws:policy/AdministratorAccess
       Policies:
         - PolicyName: limits
           PolicyDocument:
-            Version: '2012-10-17'
+            Version: "2012-10-17"
             Statement:
               - Sid: NotItself
                 Effect: Deny
-                Action: ['iam:*']
-                Resource: !Sub 'arn:aws:iam::${AWS::AccountId}:role/nivasgo-github-infra'
+                Action: ["iam:*"]
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/nivasgo-github-infra"
               # Terraform reads the provider (envs/shared and envs/qa look it up); it may never change it.
               - Sid: ProviderReadOnly
                 Effect: Deny
-                Action: ['iam:DeleteOpenIDConnectProvider', 'iam:UpdateOpenIDConnectProviderThumbprint',
-                         'iam:AddClientIDToOpenIDConnectProvider', 'iam:RemoveClientIDFromOpenIDConnectProvider',
-                         'iam:TagOpenIDConnectProvider', 'iam:UntagOpenIDConnectProvider']
-                Resource: !Sub 'arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com'
+                Action:
+                  [
+                    "iam:DeleteOpenIDConnectProvider",
+                    "iam:UpdateOpenIDConnectProviderThumbprint",
+                    "iam:AddClientIDToOpenIDConnectProvider",
+                    "iam:RemoveClientIDFromOpenIDConnectProvider",
+                    "iam:TagOpenIDConnectProvider",
+                    "iam:UntagOpenIDConnectProvider",
+                  ]
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com"
               # Terraform never needs to become another role; this closes the easy way round the denies here.
               - Sid: NoRoleHopping
                 Effect: Deny
-                Action: ['sts:AssumeRole']
-                Resource: '*'
+                Action: ["sts:AssumeRole"]
+                Resource: "*"
               - Sid: NotTheBootstrapStack
                 Effect: Deny
-                Action: ['cloudformation:*']
-                Resource: !Sub 'arn:aws:cloudformation:*:${AWS::AccountId}:stack/nivasgo-github-infra/*'
+                Action: ["cloudformation:*"]
+                Resource: !Sub "arn:aws:cloudformation:*:${AWS::AccountId}:stack/nivasgo-github-infra/*"
               - Sid: KeepTheStateBucket
                 Effect: Deny
-                Action: ['s3:DeleteBucket', 's3:DeleteBucketPolicy', 's3:PutBucketPolicy', 's3:PutBucketVersioning',
-                         's3:PutLifecycleConfiguration', 's3:DeleteObjectVersion']
-                Resource: [!GetAtt StateBucket.Arn, !Sub '${StateBucket.Arn}/*']
+                Action:
+                  [
+                    "s3:DeleteBucket",
+                    "s3:DeleteBucketPolicy",
+                    "s3:PutBucketPolicy",
+                    "s3:PutBucketVersioning",
+                    "s3:PutLifecycleConfiguration",
+                    "s3:DeleteObjectVersion",
+                  ]
+                Resource: [!GetAtt StateBucket.Arn, !Sub "${StateBucket.Arn}/*"]
               - Sid: NoAccountOrOrganization
                 Effect: Deny
-                Action: ['organizations:*', 'account:*', 'iam:CreateUser', 'iam:CreateAccessKey',
-                         'iam:CreateLoginProfile', 'iam:UpdateLoginProfile']
-                Resource: '*'
+                Action:
+                  [
+                    "organizations:*",
+                    "account:*",
+                    "iam:CreateUser",
+                    "iam:CreateAccessKey",
+                    "iam:CreateLoginProfile",
+                    "iam:UpdateLoginProfile",
+                  ]
+                Resource: "*"
               - Sid: NothingTaggedProd
                 Effect: Deny
-                Action: '*'
-                Resource: '*'
-                Condition: { StringEquals: { 'aws:ResourceTag/Environment': prod } }
+                Action: "*"
+                Resource: "*"
+                Condition: { StringEquals: { "aws:ResourceTag/Environment": prod } }
               - Sid: NoProdParameters
                 Effect: Deny
-                Action: ['ssm:*']
-                Resource: !Sub 'arn:aws:ssm:*:${AWS::AccountId}:parameter/nivasgo/prod/*'
+                Action: ["ssm:*"]
+                Resource: !Sub "arn:aws:ssm:*:${AWS::AccountId}:parameter/nivasgo/prod/*"
       Tags:
         - { Key: Project, Value: nivasgo }
 
