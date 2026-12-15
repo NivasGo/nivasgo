@@ -1,12 +1,13 @@
 # NivasGo: one-time AWS bootstrap, uploaded once by Srini in the AWS console. Same method as SaaradhiGo: after it,
 # every AWS change runs in GitHub Actions through OIDC, and no AWS key exists on any PC or in GitHub.
 #
-#   Account   338460632709 (NivasGo), reached from the management account with "Switch role" to
-#             OrganizationAccountAccessRole.
-#   Region    Asia Pacific (Hyderabad) ap-south-2 (enable it first: Account > AWS Regions).
-#   How       CloudFormation > Create stack > With new resources > Upload a template file > this file >
-#             stack name `nivasgo-github-infra` > Next to the end > tick "I acknowledge that AWS CloudFormation
-#             might create IAM resources with custom names" > Submit.
+#   Account   338460632709 (NivasGo). Srini signs in to the management account as root, and root cannot
+#             "Switch role", so this file goes out as a service-managed CloudFormation StackSet from the
+#             management account (docs/deploy/README.md section 1 has the clicks). The stack in 338460632709 is
+#             then named StackSet-nivasgo-github-infra-<id>.
+#   Region    Asia Pacific (Hyderabad) ap-south-2, enabled in BOTH the management account and 338460632709
+#             (StackSets deploy to an opt-in Region only when the management account has it enabled too).
+#   Deploy    one Region only (ap-south-2): IAM and the bucket name are global, a second Region would clash.
 #
 # It creates:
 #   - the GitHub OIDC identity provider of the account (envs/shared then looks it up:
@@ -21,7 +22,8 @@
 #     round them). What protects the account is the exact OIDC trust below and who can change infra.yml on main.
 #     PROD stays a person's decision.
 #
-# Delete the stack (or just the role) when the infrastructure no longer changes; the bucket stays.
+# Delete the stack instance (StackSet > Delete stacks from StackSet) or just the role when the infrastructure no
+# longer changes; the bucket stays.
 AWSTemplateFormatVersion: "2010-09-09"
 Description: NivasGo - GitHub Actions OIDC provider, Terraform state bucket and the infra role (infra.yml on main)
 Parameters:
@@ -127,7 +129,14 @@ Resources:
               - Sid: NotTheBootstrapStack
                 Effect: Deny
                 Action: ["cloudformation:*"]
-                Resource: !Sub "arn:aws:cloudformation:*:${AWS::AccountId}:stack/nivasgo-github-infra/*"
+                Resource:
+                  - !Sub "arn:aws:cloudformation:*:${AWS::AccountId}:stack/nivasgo-github-infra/*"
+                  - !Sub "arn:aws:cloudformation:*:${AWS::AccountId}:stack/StackSet-nivasgo-github-infra-*"
+              # StackSets reaches this account through its execution role; keep that path intact.
+              - Sid: NotTheStackSetsRole
+                Effect: Deny
+                Action: ["iam:*"]
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/stacksets-exec-*"
               - Sid: KeepTheStateBucket
                 Effect: Deny
                 Action:
