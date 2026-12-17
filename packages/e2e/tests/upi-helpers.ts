@@ -1,4 +1,10 @@
-import { API_URL, SEED_OWNER_PHONE, clearRateLimits, randomPhone } from "../stack";
+import {
+  API_URL,
+  SEED_OWNER_PHONE,
+  clearRateLimits,
+  existingAccounts,
+  randomPhone,
+} from "../stack";
 import { demoPassword, emailFor, verifyEmail } from "./helpers";
 
 // Pay by UPI, the tenant's side (UPI PR 4): the owner's answers and the setup go through the API, so the specs and
@@ -59,6 +65,7 @@ export async function apiLogin(phone: string, name?: string): Promise<string> {
     );
     if (!r.auth)
       throw new Error(`Sign-up did not sign in (does ${email} have an account already?)`);
+    existingAccounts.add(phone); // the browser logs this one in; it never signs up again
     await verifyEmail(email, since);
     return r.auth.access_token;
   }

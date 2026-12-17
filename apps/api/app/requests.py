@@ -174,10 +174,20 @@ def fmt_paise(p: int) -> str:
 Variables = dict | Callable[[str], dict]
 
 
+REAL_SMS_ADAPTERS = frozenset({"msg91", "gupshup"})
+
+
+def sms_available() -> bool:
+    """A real SMS provider is configured. The dev "log" adapter (and the staging "mailpit" inbox) 'succeed' without
+    reaching anyone, so a chain that starts with SMS would never fall through to email (docs/adr/0036)."""
+    return settings.sms_adapter in REAL_SMS_ADAPTERS
+
+
 def _send(conn, user_id: UUID, event_key: str, variables: Variables, *, dedupe: str,
           not_before: datetime | None = None) -> None:
     """One message to one person, in their language, SMS -> WhatsApp -> email (only a verified one: an
-    address someone typed but never confirmed may not be theirs). `not_before` holds it back (Undo window).
+    address someone typed but never confirmed may not be theirs). Without a real SMS provider (sms_available) a
+    verified email goes first: email -> SMS -> WhatsApp. `not_before` holds it back (Undo window).
     `variables` may be a function of the reader's language (a ready reason written in their language)."""
     u = conn.execute("""SELECT id, phone, CASE WHEN email_verified_at IS NOT NULL THEN email END AS email, language
                         FROM users WHERE id = %s AND active""", (user_id,)).fetchone()
@@ -185,7 +195,9 @@ def _send(conn, user_id: UUID, event_key: str, variables: Variables, *, dedupe: 
         return
     if callable(variables):
         variables = variables(u["language"])
-    channels = ["sms_dlt", "whatsapp"] + (["email_ses"] if u["email"] else [])
+    channels = ["sms_dlt", "whatsapp"]
+    if u["email"]:
+        channels = channels + ["email_ses"] if sms_available() else ["email_ses"] + channels
     notify(conn, event_key=event_key, channels=channels, language=u["language"], variables=variables,
            to_phone=u["phone"], to_email=u["email"], user_id=u["id"], dedupe_key=dedupe, not_before=not_before)
     # Also a push to each phone signed in to the app (docs/adr/0024); tapping it opens the request. It is

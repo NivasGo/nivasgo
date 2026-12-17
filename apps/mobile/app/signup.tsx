@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { EmailInput, Field, MobileInput, PasswordInput, TermsSwitch } from "@/auth-fields";
+import { safeReturnPath } from "@/links";
 import { useLocale } from "@/locale";
 import { useSession } from "@/session";
 import { color } from "@/theme";
@@ -18,7 +19,9 @@ const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? "http://localhost:3100";
  * verify link; an email that already has an account is told so by email. "Check your email" either way.
  */
 export default function SignupScreen() {
-  const { mode: rawMode } = useLocalSearchParams<{ mode?: string }>();
+  const { mode: rawMode, next } = useLocalSearchParams<{ mode?: string; next?: string }>();
+  // Where to go once signed in (an invite link, a listing): as on the web, only an in-app path.
+  const returnTo = safeReturnPath(next);
   const mode = rawMode === "owner" ? "owner" : "tenant";
   const { locale, tr } = useLocale();
   const session = useSession();
@@ -66,7 +69,10 @@ export default function SignupScreen() {
 
   function done() {
     if (mode === "owner" && session.user) void Linking.openURL(`${WEB_URL}/list-your-pg`);
-    router.replace(mode === "owner" || !session.user ? "/login" : "/");
+    if (!session.user)
+      return router.replace(returnTo ? `/login?next=${encodeURIComponent(returnTo)}` : "/login");
+    if (returnTo) return router.replace(returnTo as never);
+    router.replace(mode === "owner" ? "/login" : "/");
   }
 
   if (checkEmail) {
@@ -135,7 +141,9 @@ export default function SignupScreen() {
           <Pressable
             style={st.link}
             accessibilityRole="link"
-            onPress={() => router.replace("/login")}
+            onPress={() =>
+              router.replace(returnTo ? `/login?next=${encodeURIComponent(returnTo)}` : "/login")
+            }
           >
             <Txt weight="semibold" style={{ color: color.ink }}>
               {tr("login")}

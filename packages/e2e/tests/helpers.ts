@@ -46,7 +46,7 @@ export async function logIn(
   page: Page,
   baseUrl: string,
   phone: string,
-  options: { keepUrl?: boolean; name?: string } = {},
+  options: { keepUrl?: boolean; name?: string; email?: string } = {},
 ): Promise<void> {
   const fresh =
     phone.startsWith("+9190005") &&
@@ -54,11 +54,12 @@ export async function logIn(
     phone !== process.env.E2E_ADMIN_PHONE &&
     baseUrl !== ADMIN_URL;
   if (fresh) {
+    if (options.keepUrl) await page.waitForURL(/\/login/);
     const next = options.keepUrl ? new URL(page.url()).searchParams.get("next") : null;
     return signUp(page, phone, { name: options.name, next });
   }
   if (!options.keepUrl) await page.goto(`${baseUrl}/login`);
-  await page.getByLabel(en("auth.emailLabel")).fill(emailFor(phone));
+  await page.getByLabel(en("auth.emailLabel")).fill(options.email ?? emailFor(phone));
   await page.getByLabel(en("password"), { exact: true }).fill(demoPassword());
   await page
     .locator("form")
@@ -104,11 +105,35 @@ export async function signUp(
   await page.waitForURL((u) => u.pathname !== "/signup");
 }
 
+/**
+ * Signs up through the API (name, email, mobile, the demo password, terms) and opens the verify link: an account
+ * with a verified email that logs in with `logIn(page, url, phone, { email })`.
+ */
+export async function apiSignUp(phone: string, email: string, name: string): Promise<void> {
+  const since = new Date();
+  const r = await fetch(`${API_URL}/v1/auth/signup`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      name,
+      email,
+      phone,
+      password: demoPassword(),
+      accept_terms: true,
+      language: "en",
+      client: "web",
+    }),
+  });
+  if (!r.ok) throw new Error(`Sign-up refused: ${r.status}`);
+  existingAccounts.add(phone);
+  await verifyEmail(email, since);
+}
+
 /** Opens the verify link emailed to `email` after `since` (through the API, as the verify-email page does). */
 export async function verifyEmail(email: string, since: Date): Promise<void> {
-  const { link } = await emailFromMailpit(email, since);
+  const { link, text } = await emailFromMailpit(email, since, "Verify your email");
   const token = link ? new URL(link).searchParams.get("token") : null;
-  if (!token) throw new Error(`No verify link in the email to ${email}`);
+  if (!token) throw new Error(`No verify link in the email to ${email}: ${text.slice(0, 300)}`);
   const r = await fetch(`${API_URL}/v1/auth/email/verify-link`, {
     method: "POST",
     headers: { "content-type": "application/json" },

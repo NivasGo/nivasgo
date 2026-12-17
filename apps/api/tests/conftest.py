@@ -113,6 +113,15 @@ class _Client(TestClient):
         return super().post(url, *args, **kwargs)
 
 
+@pytest.fixture(autouse=True)
+def real_sms_provider(monkeypatch):
+    """Tests run with the "log" SMS adapter but are written for a real provider's order (SMS -> WhatsApp ->
+    email). The email-first order without one (app.requests.sms_available) has its own test."""
+    from app import requests as rq
+
+    monkeypatch.setattr(rq, "sms_available", lambda: True)
+
+
 @pytest.fixture()
 def mobile_login_on(monkeypatch):
     """MOBILE_LOGIN_ENABLED=true for tests of the SMS ways in (off by default, docs/adr/0036 §2)."""

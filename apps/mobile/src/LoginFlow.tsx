@@ -1,6 +1,6 @@
 import { errorMessage } from "@nivasgo/i18n";
 import * as Linking from "expo-linking";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import {
@@ -13,6 +13,7 @@ import {
   PasswordInput,
   TermsSwitch,
 } from "@/auth-fields";
+import { safeReturnPath } from "@/links";
 import { useLocale } from "@/locale";
 import { useSession, type Failure, type Finish } from "@/session";
 import { color } from "@/theme";
@@ -33,6 +34,8 @@ const isFailure = (r: Outcome): r is Failure => !!r && "code" in r;
 export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
   const { locale, tr } = useLocale();
   const session = useSession();
+  const { next } = useLocalSearchParams<{ next?: string }>();
+  const returnTo = safeReturnPath(next);
   const [channel, setChannel] = useState<"phone" | "email">("phone");
   const [withCode, setWithCode] = useState(false);
   const [step, setStep] = useState<"id" | "code">("id");
@@ -238,7 +241,11 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
         <Pressable
           style={{ minHeight: 44, justifyContent: "center" }}
           accessibilityRole="link"
-          onPress={() => router.push(`/signup?mode=${mode}`)}
+          onPress={() =>
+            router.push(
+              `/signup?mode=${mode}${returnTo ? `&next=${encodeURIComponent(returnTo)}` : ""}`,
+            )
+          }
         >
           <Txt weight="semibold" style={{ color: color.ink }}>
             {tr("signup")}

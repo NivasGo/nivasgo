@@ -6,10 +6,12 @@ import logging
 from datetime import date, timedelta
 from urllib.parse import parse_qs, urlparse
 
+import psycopg
 import pytest
+from psycopg.rows import dict_row
 
 from app.config import settings
-from tests.conftest import make_user
+from tests.conftest import TEST_DSN, make_user
 from tests.test_bookings import booking_body, slots
 
 PASSWORD = "monsoon kite garden 42"
@@ -308,3 +310,26 @@ def test_guest_request_needs_terms_and_a_live_listing(client, db, pg):
     db.execute("UPDATE properties SET listed = false WHERE id = %s", (pg["id"],))
     r = client.post("/v1/guest/bookings", json=booking_body(pg) | {"guest": GUEST})
     assert r.status_code == 404
+
+
+def test_messages_go_by_email_first_unless_a_real_sms_provider_is_set(db, monkeypatch):
+    """With the dev/QA "log" SMS adapter an SMS always 'succeeds', so email would never go: a verified email
+    comes first then. With a real provider (msg91, gupshup) SMS stays first, email last."""
+    from app import requests as rq
+
+    monkeypatch.setattr(rq, "sms_available", lambda: rq.settings.sms_adapter in rq.REAL_SMS_ADAPTERS)
+    user = make_user(db, "+919000700101", "Kiran", [("tenant", None)])  # a verified email (conftest)
+    no_email = make_user(db, "+919000700102", "Ravi", [("tenant", None)], email=False)
+
+    def first(uid, dedupe):
+        with psycopg.connect(TEST_DSN, row_factory=dict_row, autocommit=True) as c:
+            rq.send_to_user(c, uid, "booking.declined", {"property": "PG", "reason": "Full", "link": "x"},
+                            dedupe=dedupe)
+        return db.execute("""SELECT channel::text, fallback_channels::text[] FROM notifications_outbox
+                             WHERE dedupe_key = %s ORDER BY id LIMIT 1""", (dedupe,)).fetchone()
+
+    monkeypatch.setattr(settings, "sms_adapter", "log")
+    assert first(user["id"], "t1") == ("email_ses", ["sms_dlt", "whatsapp"])
+    assert first(no_email["id"], "t2")[0] == "sms_dlt"
+    monkeypatch.setattr(settings, "sms_adapter", "msg91")
+    assert first(user["id"], "t3") == ("sms_dlt", ["whatsapp", "email_ses"])

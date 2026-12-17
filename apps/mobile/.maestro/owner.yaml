@@ -6,15 +6,6 @@ env:
 ---
 - runScript: scripts/init.js
 # Fixture: this month's rent charges, so there is pending rent to record (scripts/raise-rent.js says why).
-- runScript: scripts/mailpit-clear.js
-- runScript:
-    file: scripts/request-code.js
-    env:
-      PHONE: ${PHONE}
-- runScript:
-    file: scripts/otp.js
-    env:
-      PHONE: ${PHONE}
 - runScript:
     file: scripts/raise-rent.js
     env:
