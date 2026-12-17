@@ -1960,7 +1960,7 @@ export const te: Record<MessageKey, string> = {
   "email.verifyExplain": "మీ NivasGo ఖాతా కోసం ఈ ఇమెయిల్‌ను నిర్ధారించడానికి ధృవీకరించండి నొక్కండి.",
   "email.verified": "మీ ఇమెయిల్ ధృవీకరించబడింది.",
   "account.contact": "మొబైల్ మరియు ఇమెయిల్",
-  "account.contactHelp": "ఏదైనా మార్చడానికి, కొత్తదానికి కోడ్ పంపి పాతదానికి తెలియజేస్తాము.",
+  "account.contactHelp": "కొత్త ఇమెయిల్‌కు ధృవీకరణ లింక్ (కొత్త మొబైల్‌కు కోడ్) పంపి, పాతదానికి తెలియజేస్తాము.",
   "account.change": "మార్చండి",
   "account.addEmail": "ఇమెయిల్ జోడించండి",
   "account.newMobile": "కొత్త మొబైల్ నంబర్",

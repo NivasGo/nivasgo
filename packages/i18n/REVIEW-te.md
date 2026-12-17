@@ -1857,7 +1857,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `email.verifyExplain` | Press Verify to confirm this email for your NivasGo account. | మీ NivasGo ఖాతా కోసం ఈ ఇమెయిల్‌ను నిర్ధారించడానికి ధృవీకరించండి నొక్కండి. | |
 | `email.verified` | Your email is verified. | మీ ఇమెయిల్ ధృవీకరించబడింది. | |
 | `account.contact` | Mobile and email | మొబైల్ మరియు ఇమెయిల్ | |
-| `account.contactHelp` | To change either, we send a code to the new one and tell the old one. | ఏదైనా మార్చడానికి, కొత్తదానికి కోడ్ పంపి పాతదానికి తెలియజేస్తాము. | |
+| `account.contactHelp` | A new email gets a link to verify it (a new mobile, a code), and we tell the old one. | కొత్త ఇమెయిల్‌కు ధృవీకరణ లింక్ (కొత్త మొబైల్‌కు కోడ్) పంపి, పాతదానికి తెలియజేస్తాము. | |
 | `account.change` | Change | మార్చండి | |
 | `account.addEmail` | Add email | ఇమెయిల్ జోడించండి | |
 | `account.newMobile` | New mobile number | కొత్త మొబైల్ నంబర్ | |

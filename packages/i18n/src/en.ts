@@ -2042,7 +2042,8 @@ export const en = {
   "email.verifyExplain": "Press Verify to confirm this email for your NivasGo account.",
   "email.verified": "Your email is verified.",
   "account.contact": "Mobile and email",
-  "account.contactHelp": "To change either, we send a code to the new one and tell the old one.",
+  "account.contactHelp":
+    "A new email gets a link to verify it (a new mobile, a code), and we tell the old one.",
   "account.change": "Change",
   "account.addEmail": "Add email",
   "account.newMobile": "New mobile number",
