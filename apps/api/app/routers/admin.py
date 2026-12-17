@@ -31,6 +31,7 @@ from app.notifications.service import notify
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
 from app.privacy import KEPT_NOTE, build_export, erase_user, erasure_blockers
 from app.routers.privacy import DATA_REQUEST_COLUMNS, DISPUTE_FROM, Dispute
+from app.security import ratelimit
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -833,6 +834,9 @@ USER_SELECT = """
     FROM users u"""
 
 
+USER_LOOKUPS_PER_ADMIN = (60, 3600)
+
+
 @router.get("/users", response_model=list[AdminUser])
 def find_user(phone: str | None = Query(default=None, pattern=r"^\+[1-9][0-9]{7,14}$",
                                         description="Exact phone number, E.164"),
@@ -841,9 +845,11 @@ def find_user(phone: str | None = Query(default=None, pattern=r"^\+[1-9][0-9]{7,
               user: CurrentUser = Depends(require("users.read")),
               conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Look a person up by their exact phone number or exact email (no browsing or partial search). An
-    email matches a verified address or one waiting for verification. Logged."""
+    email matches a verified address or one waiting for verification. Logged, and rate limited per admin (429
+    rate_limited) so it can't be used to sweep through numbers or addresses."""
     if (phone is None) == (email is None):
         raise ApiError(422, "validation_failed", "Give an exact phone number or email")
+    ratelimit.hit(conn, "admin_user_lookup", str(user.id), USER_LOOKUPS_PER_ADMIN)
     if phone:
         rows = conn.execute(USER_SELECT + " WHERE u.phone = %s", (phone,)).fetchall()
     else:

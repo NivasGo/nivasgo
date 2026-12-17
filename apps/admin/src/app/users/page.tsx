@@ -26,8 +26,19 @@ function normalize(phone: string): string | null {
   return /^[6-9]\d{9}$/.test(digits) ? `+91${digits}` : null;
 }
 
+/** One field takes a mobile or an email: an exact email (any case) or an exact 10-digit number, nothing partial. */
+function parsePerson(raw: string): { phone: string } | { email: string } | null {
+  const v = raw.trim();
+  if (v.includes("@")) {
+    const email = v.toLowerCase();
+    return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) && email.length <= 254 ? { email } : null;
+  }
+  const phone = normalize(v);
+  return phone ? { phone } : null;
+}
+
 /**
- * Users & data requests. A person is found only by their exact phone number (no browsing); every
+ * Users & data requests. A person is found only by their exact phone number or email (no browsing); every
  * lookup and export is logged. Requests made outside the app are recorded by support with how the
  * requester's identity was confirmed; only a platform admin downloads a copy, and only against an
  * open request. Erasure requests show what still blocks them.
@@ -37,6 +48,7 @@ export default async function UsersPage({
 }: {
   searchParams: Promise<{
     view?: string;
+    person?: string;
     phone?: string;
     state?: string;
     cursor?: string;
@@ -173,9 +185,13 @@ export default async function UsersPage({
     );
   }
 
-  const phone = sp.phone ? normalize(sp.phone) : null;
-  const found = phone ? ((await findUser({ client, query: { phone } })).data ?? []) : null;
-  const here = withQuery("/users", { phone: phone ?? undefined });
+  // ?person= (the one field) or ?phone= (older links). The access log masks both (deploy/Caddyfile).
+  const raw = sp.person ?? sp.phone ?? "";
+  const person = raw ? parsePerson(raw) : null;
+  const found = person ? ((await findUser({ client, query: person })).data ?? []) : null;
+  const here = withQuery("/users", {
+    person: person ? ("email" in person ? person.email : person.phone) : undefined,
+  });
 
   return (
     <AdminShell
@@ -183,14 +199,15 @@ export default async function UsersPage({
       user={user}
       current="/users"
       title={t(locale, "admin.nav.users")}
-      error={errorCode(sp.error) ?? (sp.phone && !phone ? "validation_failed" : null)}
+      error={errorCode(sp.error) ?? (raw && !person ? "validation_failed" : null)}
     >
       {tabs}
       <form className="flex flex-wrap gap-2" action="/users">
         <input
-          name="phone"
-          inputMode="tel"
-          defaultValue={sp.phone ?? ""}
+          name="person"
+          inputMode="email"
+          autoComplete="off"
+          defaultValue={raw}
           placeholder={t(locale, "admin.usr.phone")}
           aria-label={t(locale, "admin.usr.phone")}
           className={`${input} flex-1`}
@@ -205,6 +222,7 @@ export default async function UsersPage({
         <Card key={u.id}>
           <p className="font-semibold">
             {u.name ?? t(locale, "admin.usr.noName")} · {u.phone ?? "—"}
+            {person && "email" in person && u.email && ` · ${u.email}`}
             {!u.active && (
               <span className="ml-2 align-middle">
                 <StatusPill tone={u.erased_at ? "neutral" : "issue"}>
