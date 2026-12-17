@@ -2042,13 +2042,18 @@ export const en = {
   "email.verifyExplain": "Press Verify to confirm this email for your NivasGo account.",
   "email.verified": "Your email is verified.",
   "account.contact": "Mobile and email",
-  "account.contactHelp": "To change either, we send a code to the new one and tell the old one.",
+  "account.contactHelp":
+    "A new email gets a link to verify it (a new mobile, a code), and we tell the old one.",
   "account.change": "Change",
   "account.addEmail": "Add email",
   "account.newMobile": "New mobile number",
   "account.newEmail": "New email address",
   "account.emailVerified": "Verified",
   "account.emailUnverified": "Not verified yet",
+  "account.emailLinkSent":
+    "We've sent a link to {email}. Open it within 24 hours to verify this email.",
+  "account.sendLink": "Send verification link",
+  "account.done": "Done",
   "account.contactSaved": "Saved. We told your old contact about the change.",
   "account.cancel": "Cancel",
   "shortlist.deviceNote": "Shortlisted on this device. Log in to keep them in your account.",
@@ -2058,6 +2063,7 @@ export const en = {
   "error.signup_expired": "This took too long. Ask for a new code and start again.",
   "error.email_in_use": "Another account already uses this email.",
   "error.phone_in_use": "Another account already uses this mobile number.",
+  "error.email_verify_by_link": "Open the link we emailed you to verify this email address.",
   "error.mobile_login_off":
     "Log in with your email and password. Mobile login and SMS codes are not available yet.",
   "error.email_not_verified":

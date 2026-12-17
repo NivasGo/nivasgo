@@ -426,15 +426,25 @@ def test_guest_request_attaches_to_the_existing_account(client, db, world, liste
 
 # --- adding or changing a mobile or email -------------------------------------------------------------
 
-def test_changing_email_needs_a_code_to_the_new_one_and_tells_the_old_one(client, db):
+def _open_verify_link(client, db, email):
+    token = parse_qs(urlparse(email_message(db, email, "account.verify_email")["link"]).query)["token"][0]
+    return client.post("/v1/auth/email/verify-link", json={"token": token})
+
+
+def test_changing_email_needs_the_link_sent_to_the_new_one_and_tells_the_old_one(client, db):
     user = with_email(db, make_user(db, PHONE, "Priya Reddy", [("tenant", None)], password=PASSWORD),
                       "old@example.com")
     h = user["h"]
     assert client.post("/v1/me/contact/code", headers=h, json={"email": "new@example.com"}).status_code == 202
     assert client.get("/v1/me", headers=h).json()["email"] == "old@example.com"  # unchanged until verified
-    code = email_message(db, "new@example.com", "account.verify_email")["code"]
-    r = client.post("/v1/me/contact/verify", headers=h, json={"email": "new@example.com", "code": code})
-    assert r.status_code == 200 and r.json()["email"] == "new@example.com" and r.json()["email_verified"]
+    message = email_message(db, "new@example.com", "account.verify_email")
+    assert set(message) == {"link"}  # a link only: the email carries no code
+    # The code route refuses emails: an email is verified only by opening its link.
+    refused = client.post("/v1/me/contact/verify", headers=h, json={"email": "new@example.com", "code": "123456"})
+    assert refused.status_code == 422 and refused.json()["code"] == "email_verify_by_link"
+    assert _open_verify_link(client, db, "new@example.com").json() == {"status": "verified"}
+    r = client.get("/v1/me", headers=h)
+    assert r.json()["email"] == "new@example.com" and r.json()["email_verified"]
     old = db.execute("""SELECT to_address FROM notifications_outbox WHERE event_key = 'account.email_changed'"""
                      ).fetchall()
     assert old == [("old@example.com",)]
@@ -496,8 +506,7 @@ def test_owner_listing_is_blocked_until_mobile_and_email_are_verified(client, db
     client.post("/v1/me/contact/code", headers=owner["h"], json={"email": "owner@example.com", "password": PASSWORD})
     still = client.post(f"/v1/properties/{pid}/publish", headers=owner["h"])
     assert still.json()["code"] == "email_not_verified"  # saved but not verified yet
-    code = email_message(db, "owner@example.com", "account.verify_email")["code"]
-    client.post("/v1/me/contact/verify", headers=owner["h"], json={"email": "owner@example.com", "code": code})
+    _open_verify_link(client, db, "owner@example.com")
     assert client.post(f"/v1/properties/{pid}/publish", headers=owner["h"]).json() == {"listed": True, "missing": []}
 
 

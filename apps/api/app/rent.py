@@ -24,13 +24,13 @@ Money is integer paise. The ledger is append-only; nothing here updates or delet
 from __future__ import annotations
 
 import calendar
-from datetime import date
+from datetime import date, timedelta
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
 import psycopg
 
-from app import clock
+from app import clock, datefmt
 from app.money import rupees
 from app.notifications.service import notify
 from app.resident_accounts import email_resident
@@ -140,7 +140,7 @@ def settle_move_out(conn: psycopg.Connection, stay_id: UUID, out_date: date, act
 _OPEN_STAYS = """
     SELECT s.id, s.rent_paise, s.move_in_date, s.rent_day, o.rent_auto_from, res.id AS resident_id, res.phone,
            res.language,
-           split_part(res.full_name, ' ', 1) AS name, p.name AS property
+           split_part(res.full_name, ' ', 1) AS name, p.name AS property, p.id AS property_id, p.operator_id
     FROM stays s JOIN residents res ON res.id = s.resident_id JOIN beds b ON b.id = s.bed_id
     JOIN rooms r ON r.id = b.room_id JOIN properties p ON p.id = r.property_id JOIN operators o ON o.id = p.operator_id
     WHERE s.move_out_date IS NULL AND s.move_in_date <= %(on)s AND (%(op)s::uuid IS NULL OR p.operator_id = %(op)s)"""
@@ -166,12 +166,36 @@ def _raise(conn: psycopg.Connection, s: dict, start: date, end: date, actor_id: 
         return False
     due = max(start, s["move_in_date"])
     variables = {"name": s["name"], "property": s["property"], "amount": rupees(amount),
-                 "date": f"{due:%a}, {due.day} {due:%b}"}
+                 "date": due}
     dedupe = f"rent-due:{s['id']}:{start.isoformat()}"
     notify(conn, event_key="rent.due", channels=["sms_dlt", "whatsapp"], language=s["language"] or "en",
            variables=variables, to_phone=s["phone"], dedupe_key=dedupe)
-    email_resident(conn, s["resident_id"], "rent.due", variables, dedupe=f"{dedupe}:email")
+    email_resident(conn, s["resident_id"], "rent.due", lambda lang: _due_email(conn, s, amount, due, start, end, lang),
+                   dedupe=f"{dedupe}:email")
     return True
+
+
+def _due_email(conn: psycopg.Connection, s: dict, amount: int, due: date, start: date, end: date,
+               language: str) -> dict:
+    """The rent-due email's variables: the period it covers and, where the resident can pay in NivasGo (online or by
+    UPI to the owner), a pay link for exactly what is pending. Only for a linked, verified account. No link (no
+    button) when nothing is payable here, when the resident owes nothing, or when the owner has already shared a
+    live rent link (a new one would cancel it)."""
+    from app import pay_options as po
+    from app import payments
+
+    pending = int(conn.execute("SELECT rent_outstanding_paise FROM stay_balances WHERE stay_id = %s",
+                               (s["id"],)).fetchone()["rent_outstanding_paise"])
+    payable = (po.online_reason(conn, s["operator_id"], s["property_id"], "rent") is None
+               or po.options(conn, s["operator_id"], s["property_id"], "rent").upi.offered)
+    shared = conn.execute("SELECT 1 FROM payment_links WHERE stay_id = %s AND purpose = 'rent' AND status = 'active' "
+                          "AND expires_at > now()", (s["id"],)).fetchone()
+    link = ""
+    if payable and pending >= 100 and not shared:
+        _, link = payments.create_link(conn, stay_id=s["id"], purpose="rent", amount_paise=pending, actor_id=None)
+    first, last = max(start, s["move_in_date"]), end - timedelta(days=1)
+    period = f"{datefmt.day(first, language)} – {datefmt.day(last, language)}"
+    return {"property": s["property"], "amount": rupees(amount), "date": due, "period": period, "link": link}
 
 
 def raise_due(conn: psycopg.Connection, on: date | None = None, operator_id: UUID | None = None) -> dict[str, int]:

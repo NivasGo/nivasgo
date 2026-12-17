@@ -87,9 +87,9 @@ def test_a_first_email_on_an_account_with_a_password_needs_no_reauth(client, db)
     user = stale(db, _user(db, PASSWORD, False))
     r = client.post("/v1/me/contact/code", headers=user["h"], json={"email": EMAIL})
     assert r.status_code == 202, r.text
-    code = email_message(db, EMAIL)["code"]
-    r = client.post("/v1/me/contact/verify", headers=user["h"], json={"email": EMAIL, "code": code})
-    assert r.status_code == 200 and r.json()["email_verified"]
+    token = parse_qs(urlparse(email_message(db, EMAIL)["link"]).query)["token"][0]
+    assert client.post("/v1/auth/email/verify-link", json={"token": token}).status_code == 200
+    assert client.get("/v1/me", headers=user["h"]).json()["email_verified"]
 
 
 def test_the_reauth_code_goes_only_to_the_users_own_mobile(client, db):
@@ -148,18 +148,15 @@ def test_changing_the_mobile_ends_every_other_session(client, db):
     assert detail["sessions_ended"] == 1
 
 
-@pytest.mark.parametrize("via", ["code", "link"])
+@pytest.mark.parametrize("via", ["link"])  # an email is verified by its link only (no code since #243)
 def test_changing_the_email_ends_every_other_session_and_tells_the_old_one(client, db, via):
     user = _user(db, PASSWORD, True)
     other = pw_login(client).json()
     client.post("/v1/me/contact/code", headers=user["h"], json={"email": "new@example.com"})
     msg = email_message(db, "new@example.com")
-    if via == "code":
-        r = client.post("/v1/me/contact/verify", headers=user["h"], json={"email": "new@example.com",
-                                                                           "code": msg["code"]})
-    else:  # the link proves the inbox without a session; the session that asked is the one kept
-        token = parse_qs(urlparse(msg["link"]).query)["token"][0]
-        r = client.post("/v1/auth/email/verify-link", json={"token": token})
+    # The link proves the inbox without a session; the session that asked is the one kept.
+    token = parse_qs(urlparse(msg["link"]).query)["token"][0]
+    r = client.post("/v1/auth/email/verify-link", json={"token": token})
     assert r.status_code == 200, r.text
     assert client.get("/v1/me", headers=user["h"]).json()["email"] == "new@example.com"
     assert client.get("/v1/me", headers=bearer(other)).status_code == 401

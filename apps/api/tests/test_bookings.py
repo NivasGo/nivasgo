@@ -562,10 +562,10 @@ def test_every_request_event_has_all_channels_and_languages():
         combos = {(x.channel, x.language) for x in by_key[event]}
         assert combos == {(c, lang) for c in ("sms_dlt", "whatsapp", "email_ses", "push_expo")
                           for lang in ("en", "te")}
-        # Same variables on every text channel (the SMS of a request to book adds the link); a push has only the
-        # link (generic lock-screen text).
+        # Same variables on every text channel (the SMS of a request to book and the email of a visit request add
+        # the link); a push has only the link (generic lock-screen text).
         text = {x.variables for x in by_key[event] if x.channel != "push_expo"}
-        assert len(text) == (2 if event == "booking.requested" else 1)
+        assert len(text) == (2 if event in ("booking.requested", "visit.requested") else 1)
         assert {v for x in by_key[event] if x.channel == "sms_dlt" for v in x.variables} >= (
             {"link"} if event == "booking.requested" else set())
 

@@ -105,10 +105,6 @@ def rupees(paise: int) -> str:
     return f"₹{s}" + (f".{part:02d}" if part else "")
 
 
-def day_text(d: date) -> str:
-    return f"{d.strftime('%a')}, {d.day} {d.strftime('%b')}"
-
-
 # --- invoices -----------------------------------------------------------------------------------------------
 
 def _next_number(conn: psycopg.Connection, on: date) -> str:
@@ -337,7 +333,7 @@ def renew(conn: psycopg.Connection, b: dict, on: date, rules: list[dict], redemp
     grace = on + timedelta(days=settings.subscription_grace_days)
     conn.execute("UPDATE operator_billing SET status = 'grace', grace_until = %s WHERE operator_id = %s", (grace, op))
     _tell(conn, op, "invoice_due", invoice["number"], "billing.invoice_due",
-          {"number": invoice["number"], "amount": rupees(invoice["total_paise"]), "date": day_text(grace)})
+          {"number": invoice["number"], "amount": rupees(invoice["total_paise"]), "date": grace})
     return "renewed_due"
 
 
@@ -353,7 +349,7 @@ def send_increase_notice(conn: psycopg.Connection, b: dict, on: date, rules: lis
     plan_row = pricing.plan(conn, b["plan_key"])
     if not _tell(conn, b["operator_id"], "price_increase", applies.isoformat(), "billing.price_increase",
                  {"plan": plan_row["name_en"], "old": rupees(b["locked_price_paise"] or 0),
-                  "new": rupees(q.price_paise), "date": day_text(applies)}):
+                  "new": rupees(q.price_paise), "date": applies}):
         return False
     conn.execute("""UPDATE operator_billing SET increase_notice_at = now(), increase_notice_paise = %s
                     WHERE operator_id = %s""", (q.price_paise, b["operator_id"]))
@@ -409,7 +405,7 @@ def run_daily(conn: psycopg.Connection, on: date | None = None) -> dict[str, int
                 plan_row = pricing.plan(conn, b["plan_key"])
                 if _tell(conn, b["operator_id"], f"free_ending_{days}", now_q.free_until.isoformat(),
                          "billing.free_ending",
-                         {"plan": plan_row["name_en"], "date": day_text(now_q.free_until),
+                         {"plan": plan_row["name_en"], "date": now_q.free_until,
                           "amount": rupees(pricing.with_gst(after.price_paise, owner_state(conn, b["operator_id"])))}):
                     count(f"free_ending_{days}")
         if b["increase_notice_at"] is None and send_increase_notice(conn, b, b["period_end"], rules, redemptions,

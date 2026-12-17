@@ -146,16 +146,6 @@ def _require_status(row: dict, *allowed: str) -> None:
 
 # --- notifications -------------------------------------------------------------------------------
 
-def fmt_when(dt: datetime) -> str:
-    """"Wed, 2 Dec, 6:00 PM" in IST (design format)."""
-    d = dt.astimezone(IST)
-    return f"{d:%a}, {d.day} {d:%b}, {d.hour % 12 or 12}:{d:%M} {'PM' if d.hour >= 12 else 'AM'}"
-
-
-def fmt_day(d: date) -> str:
-    return f"{d:%a}, {d.day} {d:%b}"
-
-
 def fmt_paise(p: int) -> str:
     rupees = p // 100
     s = str(rupees)
@@ -329,7 +319,7 @@ def request_visit(conn, tenant, body: VisitRequest) -> dict:
     except psycopg.errors.UniqueViolation as e:
         raise ApiError(409, "request_already_open") from e
     tell_owners(conn, p["id"], "visit.requested",
-                {"property": p["name"], "name": first_name(tenant.name), "when": fmt_when(slot)},
+                {"property": p["name"], "name": first_name(tenant.name), "when": slot},
                 dedupe=f"visit:{visit['id']}:requested", request=("visit", visit["id"]))
     return visit
 
@@ -348,7 +338,7 @@ def confirm_visit(conn, actor_id: UUID, visit: dict) -> dict:
     p = conn.execute("SELECT p.address, coalesce(p.contact_phone, o.phone) AS phone FROM properties p "
                      "JOIN operators o ON o.id = p.operator_id WHERE p.id = %s", (v["property_id"],)).fetchone()
     _visit_tenant_message(conn, v, "visit.confirmed",
-                          {"when": fmt_when(v["slot_at"]), "address": p["address"], "phone": p["phone"]})
+                          {"when": v["slot_at"], "address": p["address"], "phone": p["phone"]})
     return v
 
 
@@ -359,7 +349,7 @@ def propose_visit_time(conn, actor_id: UUID, visit: dict, slot_at: datetime) -> 
     v = conn.execute("""UPDATE visits SET status = 'new_time_proposed', proposed_slot_at = %s,
                         respond_by = %s WHERE id = %s RETURNING *""",
                      (slot, slot - timedelta(minutes=30), visit["id"])).fetchone()
-    _visit_tenant_message(conn, v, "visit.new_time_proposed", {"when": fmt_when(slot)})
+    _visit_tenant_message(conn, v, "visit.new_time_proposed", {"when": slot})
     return v
 
 
@@ -392,7 +382,7 @@ def accept_proposed_time(conn, tenant, visit: dict) -> dict:
                         WHERE id = %s RETURNING *""", (visit["id"],)).fetchone()
     p = conn.execute("SELECT name FROM properties WHERE id = %s", (v["property_id"],)).fetchone()
     tell_owners(conn, v["property_id"], "visit.time_accepted",
-                {"property": p["name"], "name": first_name(tenant.name), "when": fmt_when(v["slot_at"])},
+                {"property": p["name"], "name": first_name(tenant.name), "when": v["slot_at"]},
                 dedupe=f"visit:{v['id']}:time_accepted:{v['updated_at'].timestamp()}")
     return v
 
@@ -406,7 +396,7 @@ def reschedule_visit(conn, tenant, visit: dict, slot_at: datetime) -> dict:
                         respond_by = %s WHERE id = %s RETURNING *""", (slot, respond_by, visit["id"])).fetchone()
     p = conn.execute("SELECT name FROM properties WHERE id = %s", (v["property_id"],)).fetchone()
     tell_owners(conn, v["property_id"], "visit.requested",
-                {"property": p["name"], "name": first_name(tenant.name), "when": fmt_when(slot)},
+                {"property": p["name"], "name": first_name(tenant.name), "when": slot},
                 dedupe=f"visit:{v['id']}:requested:{v['updated_at'].timestamp()}", request=("visit", v["id"]))
     return v
 
@@ -435,7 +425,7 @@ def cancel_visit(conn, tenant, visit: dict, reason: str | None, reason_code: str
                         WHERE id = %s RETURNING *""", (reason, reason_code, visit["id"])).fetchone()
     p = conn.execute("SELECT name FROM properties WHERE id = %s", (v["property_id"],)).fetchone()
     tell_owners(conn, v["property_id"], "visit.cancelled",
-                {"property": p["name"], "name": first_name(tenant.name), "when": fmt_when(v["slot_at"])},
+                {"property": p["name"], "name": first_name(tenant.name), "when": v["slot_at"]},
                 dedupe=f"visit:{v['id']}:cancelled")
     return v
 
@@ -493,7 +483,7 @@ def request_booking(conn, tenant, body: BookingRequest) -> dict:
         raise ApiError(409, "request_already_open") from e
     tell_owners(conn, p["id"], "booking.requested",
                 {"property": p["name"], "name": first_name(body.tenant_name), "room": room_text(b),
-                 "move_in": fmt_day(b["move_in_date"]),
+                 "move_in": b["move_in_date"],
                  "_accept": quick_reply_token(b["id"], "accept"), "_decline": quick_reply_token(b["id"], "decline")},
                 dedupe=f"booking:{b['id']}:requested", request=("booking", b["id"]))
     return b
@@ -591,7 +581,7 @@ def accept_booking(conn, actor_id: UUID, booking: dict, bed_id: UUID | None) -> 
                      (bed_id, hold_until, booking["id"])).fetchone()
     p = conn.execute("SELECT name FROM properties WHERE id = %s", (b["property_id"],)).fetchone()
     _send(conn, b["tenant_user_id"], "booking.accepted",
-          {"property": p["name"], "amount": fmt_paise(b["booking_amount_paise"]), "pay_by": fmt_when(hold_until),
+          {"property": p["name"], "amount": fmt_paise(b["booking_amount_paise"]), "pay_by": hold_until,
            "link": request_link(b["ref"])},
           dedupe=_accepted_dedupe(b), not_before=now_ist() + ACCEPTED_MESSAGE_DELAY)
     return b
@@ -679,7 +669,7 @@ def _tell_confirmed(conn, b: dict) -> None:
     p = conn.execute("SELECT p.name, p.address, coalesce(p.contact_phone, o.phone) AS phone FROM properties p "
                      "JOIN operators o ON o.id = p.operator_id WHERE p.id = %s", (b["property_id"],)).fetchone()
     _send(conn, b["tenant_user_id"], "booking.confirmed",
-          {"property": p["name"], "move_in": fmt_day(b["move_in_date"]), "address": p["address"], "phone": p["phone"],
+          {"property": p["name"], "move_in": b["move_in_date"], "address": p["address"], "phone": p["phone"],
            "link": request_link(b["ref"])},
           dedupe=f"booking:{b['id']}:confirmed")
 
