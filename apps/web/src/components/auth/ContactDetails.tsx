@@ -96,13 +96,13 @@ export function ContactDetails({
           )}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
+          <div className="min-w-0">
             <dt className="text-small text-ink-muted">{t(locale, "auth.email")}</dt>
-            <dd>
-              {email ?? "—"}
+            <dd className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="break-all">{email ?? "—"}</span>
               {email && (
                 <span
-                  className={`ml-2 rounded-chip px-2 text-small ${emailVerified ? "bg-surface-subtle text-ink-hover" : "bg-warn-bg text-warn-text"}`}
+                  className={`rounded-chip px-2 text-small ${emailVerified ? "bg-surface-subtle text-ink-hover" : "bg-warn-bg text-warn-text"}`}
                 >
                   {t(locale, emailVerified ? "account.emailVerified" : "account.emailUnverified")}
                 </span>
