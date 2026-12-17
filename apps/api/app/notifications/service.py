@@ -25,7 +25,7 @@ from psycopg.types.json import Jsonb
 from app import datefmt
 from app.notifications.adapters import Adapter, OutgoingMessage, PushTokenGone, mask_address
 from app.notifications.catalog import DEADLINE_EVENTS
-from app.notifications.email_layout import compose
+from app.notifications.email_layout import email_text
 from app.notifications.quick_reply import email_actions
 
 log = logging.getLogger(__name__)
@@ -166,6 +166,9 @@ def _addresses(conn, channel: str, to_phone, to_email, user_id) -> list[str]:
     raise ValueError(channel)
 
 
+NO_NAME_EVENTS = frozenset({"account.verify_email"})
+
+
 def _first_name(conn: psycopg.Connection, user_id) -> str | None:
     """The greeting's name: the account's first name (an email to a guest or an address with no account: none)."""
     if user_id is None:
@@ -189,9 +192,12 @@ def drain(conn: psycopg.Connection, adapters: Mapping[str, Adapter], batch: int 
         # Variables starting with "_" are WhatsApp quick-reply payloads, never visible text.
         values = [str(r["variables"].get(v, "")) for v in r["template_variables"] if not v.startswith("_")]
         buttons = [str(r["variables"].get(v, "")) for v in r["template_variables"] if v.startswith("_")]
-        text = render(r["body"], r["variables"])
-        if r["channel"] == "email_ses":  # greeting, short lines, the link as the one button (email_layout.compose)
-            text = compose(text, r["language"], r["event_key"], _first_name(conn, r["recipient_user_id"]))
+        if r["channel"] == "email_ses":  # greeting, short lines, our link as the one button (email_layout)
+            # A verify link goes to an address not yet proven: no name from the account in it.
+            name = None if r["event_key"] in NO_NAME_EVENTS else _first_name(conn, r["recipient_user_id"])
+            text = email_text(r["body"], r["variables"], r["language"], r["event_key"], name)
+        else:
+            text = render(r["body"], r["variables"])
         msg = OutgoingMessage(
             channel=r["channel"], to=r["to_address"], language=r["language"], event_key=r["event_key"],
             provider_template_id=r["provider_template_id"], kind=r["kind"],

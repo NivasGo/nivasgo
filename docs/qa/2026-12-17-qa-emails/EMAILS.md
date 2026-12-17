@@ -7,7 +7,7 @@ Rendered with the worker's own steps (`notify` → `drain` → layout) from `app
 **Subject:** Verify your email for NivasGo
 
 ```text
-Hi Srinivas,
+Hi,
 
 Please confirm that this is your email address for NivasGo.
 
@@ -25,7 +25,7 @@ Need help? Contact us: https://qa.nivasgo.com/contact
 **Subject:** NivasGo కోసం మీ ఇమెయిల్‌ను ధృవీకరించండి
 
 ```text
-నమస్తే Srinivas,
+నమస్తే,
 
 ఇది NivasGo కోసం మీ ఇమెయిల్ చిరునామా అని నిర్ధారించండి.
 
@@ -251,7 +251,7 @@ Your rent of ₹9,000 at Sri Sai Girls PG is due on Fri, 1 Jan.
 
 Rent period: Fri, 1 Jan – Sun, 31 Jan
 
-Pay with the button below, or pay the owner directly. If you have already paid, ignore this email.
+If you have already paid, ignore this email.
 
 Pay rent: https://qa.nivasgo.com/…/XXXXXXXX
 
@@ -271,7 +271,7 @@ Sri Sai Girls PGలో మీ అద్దె ₹9,000. చెల్లించ
 
 అద్దె కాలం: 1 జన, శుక్ర – 31 జన, ఆది
 
-కింది బటన్‌తో చెల్లించండి, లేదా యజమానికి నేరుగా చెల్లించండి. ఇప్పటికే చెల్లించి ఉంటే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.
+ఇప్పటికే చెల్లించి ఉంటే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.
 
 అద్దె చెల్లించండి: https://qa.nivasgo.com/…/XXXXXXXX
 

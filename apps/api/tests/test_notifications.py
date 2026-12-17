@@ -246,6 +246,21 @@ def test_every_email_template_renders_subject_and_body_without_placeholders():
         assert "{" not in render(t.body, sample), f"{name} body keeps a placeholder"
 
 
+def test_drain_greets_by_name_except_in_a_verify_link(conn, db):
+    """The account's first name greets the reader, but never in a verify link: that address is not proven yet."""
+    u = make_user(db, "+919000300088", "Priya Reddy", [("tenant", None)])
+    for event, variables in (("account.verify_email", {"link": "https://x/v"}),
+                             ("account.password_reset", {"link": "https://x/r"})):
+        notify(conn, event_key=event, channels=["email_ses"], language="en", variables=variables,
+               to_email="someone@example.com", user_id=u["id"])
+    conn.execute("UPDATE notifications_outbox SET not_before = now()")
+    mail = Recorder()
+    drain(conn, {"email_ses": mail})
+    texts = {m.event_key: m.text for m in mail.sent}
+    assert texts["account.verify_email"].startswith("Hi,\n") and "Priya" not in texts["account.verify_email"]
+    assert texts["account.password_reset"].startswith("Hi Priya,\n")
+
+
 def test_drain_fills_email_subject_variables(conn):
     notify(conn, event_key="billing.invoice_due", channels=["email_ses"], language="en",
            variables={"number": "NG-INV-0042", "amount": "₹599", "date": "Wed, 9 Dec", "link": "https://x/b"},

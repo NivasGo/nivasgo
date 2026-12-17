@@ -210,8 +210,8 @@ CATALOG += [
 
 # Email copies for a resident whose NivasGo account is linked (invite, docs/adr/0036 §8) and has a verified email:
 # until SMS (DLT) is approved, email is how they hear of rent and receipts.
-RENT_DUE_EMAIL_EN = "Your rent of {amount} at {property} is due on {date}.\n\nRent period: {period}\n\nPay with the button below, or pay the owner directly. If you have already paid, ignore this email.\n\n{link}"
-RENT_DUE_EMAIL_TE = "{property}లో మీ అద్దె {amount}. చెల్లించాల్సిన తేదీ: {date}.\n\nఅద్దె కాలం: {period}\n\nకింది బటన్‌తో చెల్లించండి, లేదా యజమానికి నేరుగా చెల్లించండి. ఇప్పటికే చెల్లించి ఉంటే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.\n\n{link}"
+RENT_DUE_EMAIL_EN = "Your rent of {amount} at {property} is due on {date}.\n\nRent period: {period}\n\nIf you have already paid, ignore this email.\n\n{link}"
+RENT_DUE_EMAIL_TE = "{property}లో మీ అద్దె {amount}. చెల్లించాల్సిన తేదీ: {date}.\n\nఅద్దె కాలం: {period}\n\nఇప్పటికే చెల్లించి ఉంటే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.\n\n{link}"
 RENT_DUE_SUBJECT_TE = "అద్దె చెల్లించాల్సిన తేదీ {date}"
 CATALOG += [
     TemplateDef("rent.due", "email_ses", lang, body, "payments", ("property", "amount", "date", "period", "link"),

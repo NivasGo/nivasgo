@@ -6,16 +6,17 @@ from datetime import date, datetime
 from app import datefmt
 from app.config import Settings
 from app.notifications.catalog import CATALOG
-from app.notifications.email_layout import build_email, compose, render_html
+from app.notifications.email_layout import build_email, compose, email_text, render_html
 
 S = Settings(app_env="test", web_base_url="https://nivasgo.example")
 LINK = "https://nivasgo.example/bookings/BK-ABC234"
-SMS_STYLE = (f"NivasGo: Sri Sai PG accepted your request and is holding a bed. Pay the ₹9,000 booking amount by "
-             f"Sat, 20 Dec, 6:00 PM to confirm. Details: {LINK}")
+SMS_STYLE = ("NivasGo: {property} accepted your request and is holding a bed. Pay the {amount} booking amount by "
+             "{pay_by} to confirm. Details: {link}")
+VALUES = {"property": "Sri Sai PG", "amount": "₹9,000", "pay_by": "Sat, 20 Dec, 6:00 PM", "link": LINK}
 
 
-def test_compose_turns_an_sms_style_text_into_greeting_lines_and_one_button():
-    text = compose(SMS_STYLE, "en", "booking.accepted", "Priya")
+def test_an_sms_style_template_becomes_greeting_lines_and_one_button():
+    text = email_text(SMS_STYLE, VALUES, "en", "booking.accepted", "Priya")
     assert text.split("\n\n") == [
         "Hi Priya,",
         "Sri Sai PG accepted your request and is holding a bed.",
@@ -23,24 +24,45 @@ def test_compose_turns_an_sms_style_text_into_greeting_lines_and_one_button():
         f"Pay booking amount: {LINK}",
     ]
     assert "NivasGo:" not in text and "Details" not in text
-    assert compose("NivasGo: Hello.", "te", "x.y", None).startswith("నమస్తే,\n\n")  # no account: no name
+    assert email_text("NivasGo: Hello.", {}, "te", "x.y", None).startswith("నమస్తే,\n\n")  # no account: no name
 
 
-def test_compose_keeps_a_block_of_facts_and_a_link_note():
-    body = f"Your visit is confirmed.\n\nWhen: Sat, 20 Dec\nPhone: +91 90000 00102\n\n{LINK}"
-    assert compose(body, "en", "visit.confirmed", "Ravi").split("\n\n") == [
+def test_facts_block_link_note_and_a_missing_link():
+    body = "Your visit is confirmed.\n\nWhen: {when}\nPhone: {phone}\n\n{link}"
+    assert email_text(body, {"when": "Sat, 20 Dec", "phone": "+91 90000 00102", "link": LINK}, "en",
+                      "visit.confirmed", "Ravi").split("\n\n") == [
         "Hi Ravi,", "Your visit is confirmed.", "When: Sat, 20 Dec\nPhone: +91 90000 00102",
         f"See visit details: {LINK}"]
-    old = f"Reset your NivasGo password: {LINK} (valid 30 minutes, once). If you did not ask, ignore this email."
-    assert compose(old, "en", "account.password_reset", "Ravi").split("\n\n")[1:] == [
+    old = "Reset your NivasGo password: {link} (valid 30 minutes, once). If you did not ask, ignore this email."
+    assert email_text(old, {"link": LINK}, "en", "account.password_reset", "Ravi").split("\n\n")[1:] == [
         "Reset your NivasGo password (valid 30 minutes, once).", "If you did not ask, ignore this email.",
         f"Reset password: {LINK}"]
-    # An optional link the message did not carry leaves nothing behind.
-    assert "{link}" not in compose("Someone wants to visit.\n\n{link}", "en", "visit.requested", "A")
+    # An optional link the message did not carry (or an empty one): no button, nothing left behind.
+    for values in ({}, {"link": ""}):
+        assert email_text("Someone wants to visit.\n\n{link}", values, "en", "visit.requested", "A") == \
+            "Hi A,\n\nSomeone wants to visit."
+
+
+def test_values_never_change_the_shape_or_take_the_button():
+    """The review's cases: a name that is a URL, a name with an abbreviation, a reason over two lines."""
+    evil = "https://evil.example/login"
+    text = email_text("NivasGo: {name} wants to visit {property} on {when}. Details: {link}",
+                      {"name": evil, "property": "St. Mary's Hostel", "when": "Sat, 20 Dec", "link": LINK},
+                      "en", "visit.requested", "Ravi")
+    assert text.split("\n\n") == ["Hi Ravi,", f"{evil} wants to visit St. Mary's Hostel on Sat, 20 Dec.",
+                                   f"See the request: {LINK}"]
+    page = render_html("x", text, "en", S)
+    assert f'href="{LINK}"' in page and 'href="https://evil' not in page  # someone's URL stays plain text
+    assert page.count("display:inline-block;background:#0E2236") == 1
+    two_lines = email_text("NivasGo: {property} declined. Reason: {reason}. Details: {link}",
+                           {"property": "A", "reason": "Full\nTry later", "link": LINK}, "en", "visit.declined", "R")
+    assert "Try later" in two_lines
+    # A paragraph a value made to look like "Label: URL" is not a button unless the URL is ours.
+    assert "display:inline-block" not in render_html("x", f"Open: {evil}", "en", S)
 
 
 def test_layout_has_the_lockup_greeting_one_labelled_button_and_the_footer():
-    page = render_html("Your bed is held", compose(SMS_STYLE, "en", "booking.accepted", "Priya"), "en", S)
+    page = render_html("Your bed is held", email_text(SMS_STYLE, VALUES, "en", "booking.accepted", "Priya"), "en", S)
     assert '<img src="https://nivasgo.example/brand/lockup-email.png"' in page and 'alt="NivasGo"' in page
     assert "Hi Priya," in page and "font-size:16px" in page
     assert page.count("display:inline-block;background:#0E2236") == 1  # one primary button
@@ -57,7 +79,7 @@ def test_text_is_escaped_never_markup():
 
 
 def test_email_is_multipart_with_the_same_words_and_the_footer_in_plain_text():
-    text = compose(SMS_STYLE, "en", "booking.accepted", "Priya")
+    text = email_text(SMS_STYLE, VALUES, "en", "booking.accepted", "Priya")
     msg = build_email(S, "priya@example.com", "Your bed is held", text, "en", actions=[("Accept", LINK)])
     assert msg.get_content_type() == "multipart/alternative"
     plain = msg.get_body(preferencelist=("plain",)).get_content()
@@ -66,7 +88,7 @@ def test_email_is_multipart_with_the_same_words_and_the_footer_in_plain_text():
 
 
 def test_telugu_labels():
-    page = render_html("బుకింగ్", compose(SMS_STYLE, "te", "booking.accepted", "ప్రియ"), "te", S)
+    page = render_html("బుకింగ్", email_text(SMS_STYLE, VALUES, "te", "booking.accepted", "ప్రియ"), "te", S)
     assert 'lang="te"' in page and "నమస్తే ప్రియ," in page and "బుకింగ్ మొత్తం చెల్లించండి" in page
     assert "నిబంధనలు" in page and "సహాయం కావాలా?" in page
 
@@ -75,7 +97,7 @@ def test_no_email_subject_or_text_starts_like_an_sms():
     for t in CATALOG:
         if t.channel == "email_ses":
             assert not (t.subject or "").startswith("NivasGo:"), t.event_key
-            assert not compose(t.body, t.language, t.event_key, "A").split("\n\n")[1].startswith("NivasGo:"), t
+            assert not compose(t.body, t.language, t.event_key).startswith("NivasGo:"), t
 
 
 def test_the_verify_email_is_a_link_only():

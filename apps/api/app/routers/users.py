@@ -95,8 +95,8 @@ class ContactVerifyIn(_OneIdentifier):
 @router.post("/me/contact/code", status_code=202, response_model=OtpRequested)
 def send_contact_code(body: ContactCodeIn, request: Request, user: CurrentUser = Depends(require_authenticated),
                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Add or change your mobile number or email: a code goes to the new one (an email also gets a verify
-    link). Nothing changes until it is verified. Same response whether or not someone else uses it.
+    """Add or change your mobile number or email: a code goes to a new mobile; a new email gets a verify link
+    (no code). Nothing changes until it is verified. Same response whether or not someone else uses it.
     Changing the mobile, replacing a verified email, or setting your first password with a new email needs
     a recent "Confirm it's you" (403 reauth_required). A new mobile needs mobile login on (403 mobile_login_off)."""
     ident = body.ident

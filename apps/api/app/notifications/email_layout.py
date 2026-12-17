@@ -2,10 +2,10 @@
 button, and a footer that says why the email came and how to reach us. Both parts carry the same words: the plain
 text (multipart/alternative) and the HTML.
 
-compose() turns a template's text into the email's text: it drops an SMS-style "NivasGo:" prefix, puts each sentence
-on its own line, takes the link out of the sentence and makes it the one button ("Label: link" on the last line;
-the label is the event's, catalog.EMAIL_BUTTONS). The worker composes every email before sending it
-(app/notifications/service.py: drain), so SES and SMTP send the same thing.
+compose() shapes a template (before values go in): it drops an SMS-style "NivasGo:" prefix, puts each sentence on its
+own line, and moves {link} to the last line as the one button ("Label: link"; the label is the event's,
+catalog.EMAIL_BUTTONS). email_text() fills the values and adds "Hi <name>,". The worker does this for every email
+(app/notifications/service.py: drain), so SES and SMTP send the same thing. Only our own site's links are clickable.
 
 Colours and sizes are the design tokens (packages/ui-tokens/src/tokens.json); emails need inline styles, so the few
 values used are repeated here. Nothing user-supplied is ever treated as markup: the text is escaped, and only
@@ -36,58 +36,71 @@ def _labels(language: str) -> dict:
     return c.EMAIL_LABELS.get(language, c.EMAIL_LABELS["en"])
 
 
-def compose(body: str, language: str, event_key: str, name: str | None) -> str:
-    """The email's plain text from a template's rendered text: greeting, one sentence per line, the link last as
-    "Label: link" (the button)."""
+def compose(template: str, language: str, event_key: str) -> str:
+    """The email's shape, made from the TEMPLATE (before any value is filled in, so a name like "St. Mary's" or a
+    reason with a link in it can't change it): no "NivasGo:" prefix, one sentence per line for a one-line SMS-style
+    text, and the {link} placeholder moved to the last line as "Label: {link}", the one button. Only our own {link}
+    ever becomes the button; a URL inside someone's typed value stays plain text."""
     labels = _labels(language)
-    text = _PREFIX.sub("", body.replace("{link}", "").strip())  # an optional link the message didn't carry
+    text = _PREFIX.sub("", template.strip())
     lines: list[str] = []
-    links: list[str] = []
+    has_link = False
     paras = re.split(r"\n\s*\n", text)
     for para in paras:
         rows = [ln.strip() for ln in para.splitlines() if ln.strip()]
         if len(paras) > 1:  # written for email: its paragraphs (and a block of "When: …" facts) stay as they are
-            kept = [r for r in (_take_links(row, links, keep_stop=True) for row in rows) if r]
+            kept = []
+            for row in rows:
+                row, found = _take_link(row, keep_stop=True)
+                has_link |= found
+                if row:
+                    kept.append(row)
             if kept:
                 lines.append("\n".join(kept))
             continue
         for sentence in _SENTENCE_END.split(rows[0]) if rows else []:  # one SMS-style line: a sentence per line
-            sentence = _take_links(sentence, links)
+            sentence, found = _take_link(sentence)
+            has_link |= found
             if sentence:
                 lines.append(sentence)
-    if lines and re.match(r"^(Hi|Hello|Dear|నమస్తే|నమస్కారం)\b", lines[0]):
+    if lines and re.match(r"^(Hi|Hello|Dear|నమస్తే|నమస్కారం)\b", lines[0]):  # the layout greets
         lines[0] = re.sub(r"^(?:Hi|Hello|Dear|నమస్తే|నమస్కారం)\s+[^,]*,\s*", "", lines[0])
         lines[0] = lines[0][:1].upper() + lines[0][1:]
         if not lines[0]:
             lines.pop(0)
-    greeting = labels["hi_name"].format(name=name) if name else labels["hi"]
-    out = [greeting, *lines]
-    if links:
-        button = c.EMAIL_BUTTONS.get(event_key, {}).get(language) or labels["open"]
-        out.append(f"{button}: {links[0]}")
-        out += links[1:]
-    return "\n\n".join(out)
+    if has_link:
+        lines.append(f"{c.EMAIL_BUTTONS.get(event_key, {}).get(language) or labels['open']}: {{link}}")
+    return "\n\n".join(lines)
 
 
-def _take_links(sentence: str, links: list[str], keep_stop: bool = False) -> str:
-    """Moves the links out of a sentence into `links`, with a "Details:"-style lead-in, keeping a note such as "(valid
-    24 hours)"; returns what is left ("" if the sentence was only a link)."""
-    found = list(re.finditer(_URL_RE, sentence))
-    for m in found:
-        if m.group(0) not in links:
-            links.append(m.group(0))
-    out = sentence
-    for m in reversed(found):
-        head = re.sub(r"\s*(?:Details|వివరాలు|Link|లింక్)?\s*:?\s*$", "", out[:m.start()])
-        tail = out[m.end():]
-        note = re.match(r"\s*(\([^()]*\))", tail)
-        if note:
-            tail = " " + note.group(1) + tail[note.end():]
-        out = head + tail
-    out = re.sub(r"\s+([.,;:])", r"\1", out).strip(" :")
+def email_text(template: str, variables: dict, language: str, event_key: str, name: str | None) -> str:
+    """The email's text: compose()d template, values filled in, "Hi <name>," on top. Without a link value (an
+    optional link the message didn't carry), no button."""
+    shaped = compose(template, language, event_key)
+    if not variables.get("link"):
+        shaped = re.sub(r"\n\n[^\n]*\{link\}$", "", shaped)
+    for k, v in variables.items():
+        shaped = shaped.replace("{" + k + "}", str(v))
+    labels = _labels(language)
+    greeting = labels["hi_name"].replace("{name}", name) if name else labels["hi"]
+    return f"{greeting}\n\n{shaped}"
+
+
+def _take_link(sentence: str, keep_stop: bool = False) -> tuple[str, bool]:
+    """Takes the {link} placeholder out of a sentence, with a "Details:"-style lead-in, keeping a note such as
+    "(valid 24 hours)". Returns what is left ("" if the sentence was only the link) and whether it had the link."""
+    m = re.search(r"\{link\}", sentence)
+    if not m:
+        return sentence.strip(), False
+    head = re.sub(r"\s*(?:Details|వివరాలు|Link|లింక్)?\s*:?\s*$", "", sentence[:m.start()])
+    tail = sentence[m.end():]
+    note = re.match(r"\s*(\([^()]*\))", tail)
+    if note:
+        tail = " " + note.group(1) + tail[note.end():]
+    out = re.sub(r"\s+([.,;:])", r"\1", head + tail).strip(" :")
     if out and not keep_stop and out[-1] not in ".!?)":
         out += "."
-    return "" if out in (".", "") else out
+    return ("" if out in (".", "") else out), True
 
 
 def plain_text(text: str, language: str, s: Settings = settings,
@@ -113,13 +126,15 @@ def render_html(subject: str, text: str, language: str, s: Settings = settings,
         if not lines:
             continue
         button = _BUTTON_LINE.match(lines[0]) if len(lines) == 1 else None
-        if button or (len(lines) == 1 and re.fullmatch(r"https?://\S+", lines[0])):
+        if button and not _ours(button.group(2), base):
+            button = None
+        if button or (len(lines) == 1 and _ours(lines[0], base)):
             label, url = (button.group(1), button.group(2)) if button else (labels["open"], lines[0])
             blocks.append(_button(url, label))
             blocks.append(f'<p style="margin:0 0 16px;font-size:13px;line-height:20px;color:{INK_MUTED};'
-                          f'word-break:break-all">{html.escape(labels["fallback"])} {_linkify(url)}</p>')
+                          f'word-break:break-all">{html.escape(labels["fallback"])} {_linkify(url, base)}</p>')
             continue
-        body = "<br>".join(_linkify(ln) for ln in lines)
+        body = "<br>".join(_linkify(ln, base) for ln in lines)
         blocks.append(f'<p style="margin:0 0 16px;font-size:16px;line-height:24px;color:{INK}">{body}</p>')
     if actions:
         blocks.append('<p style="margin:8px 0 24px">' + "&nbsp;&nbsp;".join(
@@ -160,10 +175,17 @@ def _action(url: str, label: str, primary: bool) -> str:
             f'{html.escape(label)}</a>')
 
 
-def _linkify(line: str) -> str:
-    """Escapes a line and makes bare http(s) links inside it clickable."""
+def _ours(url: str, base: str) -> bool:
+    return bool(re.fullmatch(r"https?://\S+", url)) and (url == base or url.startswith(base + "/"))
+
+
+def _linkify(line: str, base: str) -> str:
+    """Escapes a line and makes our own links (the site's) clickable; any other URL, e.g. inside a name or a reason
+    someone typed, stays plain text."""
     out, last = [], 0
     for m in re.finditer(_URL_RE, line):
+        if not _ours(m.group(0), base):
+            continue
         out.append(html.escape(line[last:m.start()]))
         url = html.escape(m.group(0), quote=True)
         out.append(f'<a href="{url}" style="color:{INK}">{url}</a>')
