@@ -103,9 +103,9 @@ def request_code(conn: psycopg.Connection, ident: Identifier, ip: str, language:
     if ident.kind == "phone":
         notify(conn, event_key="auth.otp", channels=["sms_dlt", "whatsapp"], language=lang,
                variables={"code": code}, to_phone=ident.value, user_id=recipient)
-    else:  # emails get codes only to verify an address added to an account (email login uses a password)
+    else:  # an address added to an account is verified by its link only; the email carries no code
         notify(conn, event_key="account.verify_email", channels=["email_ses"], language=lang,
-               variables={"code": code, "link": f"{settings.web_base_url}/verify-email?token={token}"},
+               variables={"link": f"{settings.web_base_url}/verify-email?token={token}"},
                to_email=ident.value, user_id=recipient)
 
 

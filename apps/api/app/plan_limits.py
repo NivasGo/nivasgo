@@ -135,7 +135,7 @@ def run_daily(conn: psycopg.Connection, on: date | None = None) -> dict[str, int
         have = usage(conn, n["operator_id"])[n["limit_key"]]
         allowed = plan_limits(conn, n["operator_id"])[1][n["limit_key"]]
         variables = {"plan": n["name_en"], "allowed": str(allowed), "have": str(have),
-                     "date": billing.day_text(n["ends_on"])}
+                     "date": n["ends_on"]}
         localized = {lang: {"what": words[n["limit_key"]]} for lang, words in WHAT.items()}
         for kind, event, due in (("plan_limit_started", "billing.plan_limit_started", True),
                                  ("plan_limit_ending", "billing.plan_limit_ending",

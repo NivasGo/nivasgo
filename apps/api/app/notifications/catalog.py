@@ -11,7 +11,8 @@ our ordered variables onto them). Telugu copy needs native review (packages/i18n
 """
 import json
 import os
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, replace
 
 import psycopg
 
@@ -35,26 +36,26 @@ class TemplateDef:
 
 OTP_EN = "{code} is your NivasGo login code. It expires in 10 minutes. Do not share it with anyone."
 OTP_TE = "{code} మీ NivasGo లాగిన్ కోడ్. ఇది 10 నిమిషాల్లో గడువు ముగుస్తుంది. దీన్ని ఎవరితోనూ పంచుకోవద్దు."
-# Email: a code + link to verify an address added to an account; password notices (docs/adr/0022).
+# Email: a link (never a code) to verify an address added to an account; password notices (docs/adr/0022).
 ACCOUNT_EXISTS_EN = "Someone tried to sign up to NivasGo with this email. You already have an account. Log in or reset your password: {link}. If it wasn't you, ignore this email."
 ACCOUNT_EXISTS_TE = "ఈ ఇమెయిల్‌తో ఎవరో NivasGoలో సైన్ అప్ చేయడానికి ప్రయత్నించారు. మీకు ఇప్పటికే ఖాతా ఉంది. లాగిన్ అవ్వండి లేదా మీ పాస్‌వర్డ్ రీసెట్ చేయండి: {link}. అది మీరు కాకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు."
-PASSWORD_RESET_EN = "Reset your NivasGo password: {link} (valid 30 minutes, once). If you did not ask for it, ignore this email; your password stays the same."
-PASSWORD_RESET_TE = "మీ NivasGo పాస్‌వర్డ్ రీసెట్ చేయండి: {link} (30 నిమిషాలు, ఒక్కసారి చెల్లుతుంది). మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు; మీ పాస్‌వర్డ్ మారదు."
+PASSWORD_RESET_EN = "We got a request to reset your NivasGo password.\n\nThe button works once, for 30 minutes. If you didn't ask for this, ignore this email; your password stays the same.\n\n{link}"
+PASSWORD_RESET_TE = "మీ NivasGo పాస్‌వర్డ్ రీసెట్ చేయమని మాకు అభ్యర్థన వచ్చింది.\n\nఈ బటన్ 30 నిమిషాల పాటు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు; మీ పాస్‌వర్డ్ మారదు.\n\n{link}"
 PASSWORD_CHANGED_EN = "NivasGo: The password on your account was changed and other devices were logged out. If you did not do this, reset it or contact NivasGo support at once."
 PASSWORD_CHANGED_TE = "NivasGo: మీ ఖాతా పాస్‌వర్డ్ మార్చబడింది, ఇతర పరికరాల నుండి లాగ్ అవుట్ చేయబడింది. మీరు చేయకపోతే వెంటనే రీసెట్ చేయండి లేదా NivasGo సహాయాన్ని సంప్రదించండి."
 LOGIN_COOLDOWN_EN = "There were 5 wrong passwords for your NivasGo account, so email login is paused for 15 minutes. If it wasn't you, reset your password: {link}"
 LOGIN_COOLDOWN_TE = "మీ NivasGo ఖాతాకు 5 సార్లు తప్పు పాస్‌వర్డ్ వచ్చింది, కాబట్టి ఇమెయిల్ లాగిన్ 15 నిమిషాలు ఆపబడింది. అది మీరు కాకపోతే పాస్‌వర్డ్ రీసెట్ చేయండి: {link}"
-VERIFY_EMAIL_EN = "Verify this email for your NivasGo account: enter {code} (valid 10 minutes) or open {link} (valid 24 hours). If you did not sign up to NivasGo or add this email, do not open the link; ignore this email."
-VERIFY_EMAIL_TE = "మీ NivasGo ఖాతా కోసం ఈ ఇమెయిల్‌ను ధృవీకరించండి: {code} నమోదు చేయండి (10 నిమిషాలు చెల్లుతుంది) లేదా {link} తెరవండి (24 గంటలు చెల్లుతుంది). మీరు NivasGoలో సైన్ అప్ చేయకపోతే లేదా ఈ ఇమెయిల్‌ను జోడించకపోతే, లింక్ తెరవకండి; ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు."
+VERIFY_EMAIL_EN = "Please confirm that this is your email address for NivasGo.\n\nThe button works once, for 24 hours. If you didn't sign up to NivasGo, ignore this email.\n\n{link}"
+VERIFY_EMAIL_TE = "ఇది NivasGo కోసం మీ ఇమెయిల్ చిరునామా అని నిర్ధారించండి.\n\nఈ బటన్ 24 గంటల పాటు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. మీరు NivasGoలో సైన్ అప్ చేయకపోతే, ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.\n\n{link}"
 EMAIL_CHANGED_EN = "The email on your NivasGo account was changed. If you did not do this, contact NivasGo support at once."
 EMAIL_CHANGED_TE = "మీ NivasGo ఖాతాలోని ఇమెయిల్ మార్చబడింది. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి."
 PHONE_CHANGED_EN = "NivasGo: The mobile number on your account was changed to one ending {last4}. If you did not do this, contact NivasGo support at once."
 PHONE_CHANGED_TE = "NivasGo: మీ ఖాతాలోని మొబైల్ నంబర్ {last4}తో ముగిసే నంబర్‌కు మార్చబడింది. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి."
 # Guest requests (docs/adr/0036 §6): nothing reaches the owner until the guest opens this link.
-GUEST_VISIT_EN = "Confirm your visit request for {property} on NivasGo: {link} (valid 24 hours, once). The owner sees it only after you confirm. If you did not ask for it, ignore this email."
-GUEST_VISIT_TE = "NivasGoలో {property} చూడటానికి మీ అభ్యర్థనను నిర్ధారించండి: {link} (24 గంటలు, ఒక్కసారి చెల్లుతుంది). మీరు నిర్ధారించిన తర్వాతే యజమానికి కనిపిస్తుంది. మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు."
-GUEST_BOOKING_EN = "Confirm your request to book at {property} on NivasGo: {link} (valid 24 hours, once). The owner sees it only after you confirm. If you did not ask for it, ignore this email."
-GUEST_BOOKING_TE = "NivasGoలో {property}లో బుక్ చేయడానికి మీ అభ్యర్థనను నిర్ధారించండి: {link} (24 గంటలు, ఒక్కసారి చెల్లుతుంది). మీరు నిర్ధారించిన తర్వాతే యజమానికి కనిపిస్తుంది. మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు."
+GUEST_VISIT_EN = "Please confirm your visit request for {property}.\n\nThe owner sees it only after you confirm. The button works once, for 24 hours. If you didn't ask for this, ignore this email.\n\n{link}"
+GUEST_VISIT_TE = "{property} సందర్శన అభ్యర్థనను నిర్ధారించండి.\n\nమీరు నిర్ధారించిన తర్వాతే యజమానికి కనిపిస్తుంది. ఈ బటన్ 24 గంటల పాటు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.\n\n{link}"
+GUEST_BOOKING_EN = "Please confirm your request to book at {property}.\n\nThe owner sees it only after you confirm. The button works once, for 24 hours. If you didn't ask for this, ignore this email.\n\n{link}"
+GUEST_BOOKING_TE = "{property}లో బుకింగ్ అభ్యర్థనను నిర్ధారించండి.\n\nమీరు నిర్ధారించిన తర్వాతే యజమానికి కనిపిస్తుంది. ఈ బటన్ 24 గంటల పాటు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.\n\n{link}"
 # WhatsApp authentication templates have fixed, Meta-supplied wording.
 WA_OTP_EN = "{code} is your verification code. For your security, do not share this code."
 WA_OTP_TE = "{code} మీ ధృవీకరణ కోడ్. మీ భద్రత కోసం, ఈ కోడ్‌ను ఎవరితోనూ పంచుకోవద్దు."
@@ -85,9 +86,9 @@ CATALOG: list[TemplateDef] = [
                 subject="Email login paused for 15 minutes", priority="urgent"),
     TemplateDef("account.login_cooldown", "email_ses", "te", LOGIN_COOLDOWN_TE, "security", ("link",),
                 subject="ఇమెయిల్ లాగిన్ 15 నిమిషాలు ఆపబడింది", priority="urgent"),
-    TemplateDef("account.verify_email", "email_ses", "en", VERIFY_EMAIL_EN, "security", ("code", "link"),
+    TemplateDef("account.verify_email", "email_ses", "en", VERIFY_EMAIL_EN, "security", ("link",),
                 subject="Verify your email for NivasGo", priority="urgent", sensitive=True),
-    TemplateDef("account.verify_email", "email_ses", "te", VERIFY_EMAIL_TE, "security", ("code", "link"),
+    TemplateDef("account.verify_email", "email_ses", "te", VERIFY_EMAIL_TE, "security", ("link",),
                 subject="NivasGo కోసం మీ ఇమెయిల్‌ను ధృవీకరించండి", priority="urgent", sensitive=True),
     TemplateDef("guest.visit_confirm", "email_ses", "en", GUEST_VISIT_EN, "security", ("property", "link"),
                 subject="Confirm your visit request", priority="urgent", sensitive=True),
@@ -209,14 +210,13 @@ CATALOG += [
 
 # Email copies for a resident whose NivasGo account is linked (invite, docs/adr/0036 §8) and has a verified email:
 # until SMS (DLT) is approved, email is how they hear of rent and receipts.
-RENT_DUE_EMAIL_EN = ("Hi {name},\n\nYour rent of {amount} at {property} is due on {date}.\n\nPlease pay the owner by UPI "
-                     "or cash, or in the NivasGo app. If you have already paid, you can ignore this email.")
-RENT_DUE_EMAIL_TE = "నమస్తే {name},\n\n{property}లో మీ అద్దె {amount}. చెల్లించాల్సిన తేదీ: {date}.\n\nదయచేసి యజమానికి UPI లేదా నగదుతో, లేదా NivasGo యాప్‌లో చెల్లించండి. ఇప్పటికే చెల్లించి ఉంటే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు."
-RENT_DUE_SUBJECT_TE = "NivasGo: అద్దె చెల్లించాల్సిన తేదీ {date}"
+RENT_DUE_EMAIL_EN = "Your rent of {amount} at {property} is due on {date}.\n\nRent period: {period}\n\nPay with the button below, or pay the owner directly. If you have already paid, ignore this email.\n\n{link}"
+RENT_DUE_EMAIL_TE = "{property}లో మీ అద్దె {amount}. చెల్లించాల్సిన తేదీ: {date}.\n\nఅద్దె కాలం: {period}\n\nకింది బటన్‌తో చెల్లించండి, లేదా యజమానికి నేరుగా చెల్లించండి. ఇప్పటికే చెల్లించి ఉంటే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.\n\n{link}"
+RENT_DUE_SUBJECT_TE = "అద్దె చెల్లించాల్సిన తేదీ {date}"
 CATALOG += [
-    TemplateDef("rent.due", "email_ses", lang, body, "payments", ("name", "property", "amount", "date"),
+    TemplateDef("rent.due", "email_ses", lang, body, "payments", ("property", "amount", "date", "period", "link"),
                 subject=subject)
-    for lang, body, subject in (("en", RENT_DUE_EMAIL_EN, "NivasGo: Rent due on {date}"),
+    for lang, body, subject in (("en", RENT_DUE_EMAIL_EN, "Rent due on {date}"),
                                 ("te", RENT_DUE_EMAIL_TE, RENT_DUE_SUBJECT_TE))
 ]
 
@@ -238,15 +238,31 @@ CATALOG += [
     for ch, pid in (("sms_dlt", f"{PLACEHOLDER}-DLT-{event.replace('.', '-').upper()}-{lang.upper()}"),
                     ("whatsapp", f"{PLACEHOLDER}_{event.replace('.', '_')}_v1"))
 ]
-RECEIPT_EMAIL_EN = "{amount} was received for {property}.\n\nReceipt number: {number}\n\nThank you for paying on NivasGo."
-RECEIPT_EMAIL_TE = "{property} కోసం {amount} అందింది.\n\nరసీదు సంఖ్య: {number}\n\nNivasGoలో చెల్లించినందుకు ధన్యవాదాలు."
-RECEIPT_SUBJECT_TE = "NivasGo: చెల్లింపు అందింది, రసీదు {number}"
+# The emailed receipt: everything on the paper one (date paid, who paid whom, for what, how, PY- reference, number).
+RECEIPT_EMAIL_EN = "We have received your payment of {amount}. Thank you.\n\nDate paid: {date}\nPaid by: {payer}\nPaid to: {payee}\nFor: {purpose}\nMethod: {method}\nReference: {ref}\nReceipt number: {number}"
+RECEIPT_EMAIL_TE = "మీ {amount} చెల్లింపు అందింది. ధన్యవాదాలు.\n\nచెల్లించిన తేదీ: {date}\nచెల్లించినవారు: {payer}\nఎవరికి: {payee}\nదేనికి: {purpose}\nపద్ధతి: {method}\nరిఫరెన్స్: {ref}\nరసీదు సంఖ్య: {number}"
+RECEIPT_SUBJECT_TE = "చెల్లింపు అందింది: రసీదు {number}"
+RECEIPT_VARIABLES = ("amount", "date", "payer", "payee", "purpose", "method", "ref", "number")
 CATALOG += [
-    TemplateDef("payment.receipt", "email_ses", lang, body, "payments", ("amount", "property", "number"),
-                subject=subject)
-    for lang, body, subject in (("en", RECEIPT_EMAIL_EN, "NivasGo: Payment received, receipt {number}"),
+    TemplateDef("payment.receipt", "email_ses", lang, body, "payments", RECEIPT_VARIABLES, subject=subject)
+    for lang, body, subject in (("en", RECEIPT_EMAIL_EN, "Payment received: receipt {number}"),
                                 ("te", RECEIPT_EMAIL_TE, RECEIPT_SUBJECT_TE))
 ]
+RECEIPT_RENT_FOR_EN = "Rent for {month}"
+RECEIPT_RENT_FOR_TE = "{month} అద్దె"
+RECEIPT_DEPOSIT_EN = "Deposit"
+RECEIPT_DEPOSIT_TE = "డిపాజిట్"
+RECEIPT_CARD_TE = "కార్డ్"
+RECEIPT_NETBANKING_TE = "నెట్ బ్యాంకింగ్"
+RECEIPT_WALLET_TE = "వాలెట్"
+RECEIPT_ONLINE_TE = "ఆన్‌లైన్"
+RECEIPT_TEXT = {
+    "en": {"rent": RECEIPT_RENT_FOR_EN, "deposit": RECEIPT_DEPOSIT_EN,
+           "upi": "UPI", "card": "Card", "netbanking": "Net banking", "wallet": "Wallet", "other": "Online"},
+    "te": {"rent": RECEIPT_RENT_FOR_TE, "deposit": RECEIPT_DEPOSIT_TE,
+           "upi": "UPI", "card": RECEIPT_CARD_TE, "netbanking": RECEIPT_NETBANKING_TE, "wallet": RECEIPT_WALLET_TE,
+           "other": RECEIPT_ONLINE_TE},
+}
 
 # --- visits & bookings (phase 4). One text per event and language, sent by SMS (DLT), WhatsApp and
 # email in that order of preference. Variables starting with "_" are WhatsApp quick-reply payloads:
@@ -582,8 +598,34 @@ PUSH_TEXT = {
 
 
 # Owner request events whose push carries the link of the request (the app opens it), and the SMS text that carries it.
+# Email wording for request events, where the SMS-style text would read badly in an email: short lines, the facts one
+# per line, the link last (it becomes the button, app/notifications/email_layout.py).
+VISIT_REQUESTED_EMAIL_EN = "{name} wants to visit {property}.\n\nWhen: {when}\n\nConfirm the time or suggest another one in NivasGo.\n\n{link}"
+VISIT_REQUESTED_EMAIL_TE = "{name} {property} చూడాలనుకుంటున్నారు.\n\nసమయం: {when}\n\nNivasGoలో సమయాన్ని నిర్ధారించండి లేదా వేరే సమయం సూచించండి.\n\n{link}"
+VISIT_CONFIRMED_EMAIL_EN = "Your visit to {property} is confirmed.\n\nWhen: {when}\nAddress: {address}\nPhone: {phone}\n\n{link}"
+VISIT_CONFIRMED_EMAIL_TE = "{property} సందర్శన నిర్ధారించబడింది.\n\nసమయం: {when}\nచిరునామా: {address}\nఫోన్: {phone}\n\n{link}"
+BOOKING_REQUESTED_EMAIL_EN = "{name} sent a request to book {property}.\n\nRoom: {room}\nMove-in: {move_in}\n\nAccept or decline it in NivasGo."
+BOOKING_REQUESTED_EMAIL_TE = "{property}లో బుక్ చేయడానికి {name} అభ్యర్థన పంపారు.\n\nగది: {room}\nచేరిక: {move_in}\n\nNivasGoలో అంగీకరించండి లేదా తిరస్కరించండి."
+BOOKING_ACCEPTED_EMAIL_EN = "{property} accepted your request to book and is holding a bed for you.\n\nBooking amount: {amount}\nPay by: {pay_by}\n\nPay the booking amount by then to confirm your bed.\n\n{link}"
+BOOKING_ACCEPTED_EMAIL_TE = "{property} మీ బుకింగ్ అభ్యర్థనను అంగీకరించి మీ కోసం బెడ్ ఉంచారు.\n\nబుకింగ్ మొత్తం: {amount}\nచెల్లించాల్సిన గడువు: {pay_by}\n\nమీ బెడ్ నిర్ధారించడానికి ఆ లోపు బుకింగ్ మొత్తం చెల్లించండి.\n\n{link}"
+EMAIL_TEXT = {
+    "visit.requested": (VISIT_REQUESTED_EMAIL_EN, VISIT_REQUESTED_EMAIL_TE),
+    "visit.confirmed": (VISIT_CONFIRMED_EMAIL_EN, VISIT_CONFIRMED_EMAIL_TE),
+    "booking.requested": (BOOKING_REQUESTED_EMAIL_EN, BOOKING_REQUESTED_EMAIL_TE),
+    "booking.accepted": (BOOKING_ACCEPTED_EMAIL_EN, BOOKING_ACCEPTED_EMAIL_TE),
+}
 LINKED_PUSH_EVENTS = frozenset({"visit.requested", "booking.requested"})
 SMS_TEXT = {"booking.requested": (BOOKING_REQUESTED_SMS_EN, BOOKING_REQUESTED_SMS_TE)}
+
+
+def _email_template(event: str, lang: str, body: str, category: str, variables: tuple[str, ...],
+                    subject: str) -> TemplateDef:
+    """A request event's email: its EMAIL_TEXT wording if it has one (an owner's alert always carries the link)."""
+    if event in EMAIL_TEXT:
+        body = EMAIL_TEXT[event][0 if lang == "en" else 1]
+        if "{link}" in body and "link" not in variables:
+            variables = (*variables, "link")
+    return TemplateDef(event, "email_ses", lang, body, category, variables, subject=subject)
 
 
 def _request_templates() -> list[TemplateDef]:
@@ -598,7 +640,7 @@ def _request_templates() -> list[TemplateDef]:
             out += [
                 TemplateDef(event, "sms_dlt", lang, sms_body, category, sms_vars, f"{PLACEHOLDER}-DLT-{slug.upper()}-{lang.upper()}"),
                 TemplateDef(event, "whatsapp", lang, body, category, variables, f"{PLACEHOLDER}_{slug}_v1"),
-                TemplateDef(event, "email_ses", lang, body, category, variables, subject=f"NivasGo: {subject}"),
+                _email_template(event, lang, body, category, variables, subject),
             ]
         # The phone app (docs/adr/0024): sent besides SMS/WhatsApp/email when the person is signed in. Generic
         # text only; the one variable is the link, which goes in the push's data (the screen to open).
@@ -925,6 +967,61 @@ for _lang, _r, _rs, _rp, _u, _us, _up in (
                     subject=f"NivasGo: {_us}"),
         TemplateDef("complaint.updated", "push_expo", _lang, _up, "system", ("link",), subject=PUSH_TITLE),
     ]
+
+
+# --- the email layout's words (app/notifications/email_layout.py) and each email's one button.
+EMAIL_HI_TE = "నమస్తే,"
+EMAIL_HI_NAME_TE = "నమస్తే {name},"
+EMAIL_OPEN_TE = "NivasGoలో తెరవండి"
+EMAIL_FALLBACK_TE = "బటన్ పని చేయకపోతే, ఈ లింక్ తెరవండి:"
+EMAIL_WHY_TE = "మీ NivasGo ఖాతా లేదా NivasGoలో మీరు చేసిన అభ్యర్థన వల్ల ఈ ఇమెయిల్ వచ్చింది. ఈ చిరునామాకు జవాబులు చేరవు."
+EMAIL_HELP_TE = "సహాయం కావాలా? మమ్మల్ని సంప్రదించండి"
+EMAIL_LABELS = {
+    "en": {"hi": "Hi,", "hi_name": "Hi {name},", "open": "Open in NivasGo",
+           "fallback": "If the button doesn't work, open this link:",
+           "why": "You got this email because of your NivasGo account or a request you made on NivasGo. "
+                  "Replies to this address are not read.",
+           "help": "Need help? Contact us", "terms": "Terms", "privacy": "Privacy", "grievance": "Grievance officer"},
+    "te": {"hi": EMAIL_HI_TE, "hi_name": EMAIL_HI_NAME_TE, "open": EMAIL_OPEN_TE, "fallback": EMAIL_FALLBACK_TE,
+           "why": EMAIL_WHY_TE, "help": EMAIL_HELP_TE, "terms": "నిబంధనలు", "privacy": "గోప్యత",
+           "grievance": "ఫిర్యాదుల అధికారి"},
+}
+BUTTON_VERIFY_EMAIL_TE = "ఇమెయిల్ ధృవీకరించండి"
+BUTTON_RESET_PASSWORD_TE = "పాస్‌వర్డ్ రీసెట్ చేయండి"
+BUTTON_LOG_IN_TE = "లాగిన్ అవ్వండి"
+BUTTON_CONFIRM_VISIT_TE = "సందర్శన అభ్యర్థనను నిర్ధారించండి"
+BUTTON_CONFIRM_BOOKING_TE = "బుకింగ్ అభ్యర్థనను నిర్ధారించండి"
+BUTTON_SEE_REQUEST_TE = "అభ్యర్థన చూడండి"
+BUTTON_VISIT_DETAILS_TE = "సందర్శన వివరాలు చూడండి"
+BUTTON_PAY_BOOKING_TE = "బుకింగ్ మొత్తం చెల్లించండి"
+BUTTON_SEE_BOOKING_TE = "బుకింగ్ చూడండి"
+BUTTON_PAY_RENT_TE = "అద్దె చెల్లించండి"
+BUTTON_PAY_DEPOSIT_TE = "డిపాజిట్ చెల్లించండి"
+EMAIL_BUTTONS = {
+    "account.verify_email": {"en": "Verify email", "te": BUTTON_VERIFY_EMAIL_TE},
+    "account.password_reset": {"en": "Reset password", "te": BUTTON_RESET_PASSWORD_TE},
+    "account.login_cooldown": {"en": "Reset password", "te": BUTTON_RESET_PASSWORD_TE},
+    "account.exists": {"en": "Log in", "te": BUTTON_LOG_IN_TE},
+    "guest.visit_confirm": {"en": "Confirm visit request", "te": BUTTON_CONFIRM_VISIT_TE},
+    "guest.booking_confirm": {"en": "Confirm request to book", "te": BUTTON_CONFIRM_BOOKING_TE},
+    "visit.requested": {"en": "See the request", "te": BUTTON_SEE_REQUEST_TE},
+    "visit.confirmed": {"en": "See visit details", "te": BUTTON_VISIT_DETAILS_TE},
+    "booking.accepted": {"en": "Pay booking amount", "te": BUTTON_PAY_BOOKING_TE},
+    "booking.confirmed": {"en": "See booking", "te": BUTTON_SEE_BOOKING_TE},
+    "rent.due": {"en": "Pay rent", "te": BUTTON_PAY_RENT_TE},
+    "rent.payment_link": {"en": "Pay rent", "te": BUTTON_PAY_RENT_TE},
+    "deposit.payment_link": {"en": "Pay deposit", "te": BUTTON_PAY_DEPOSIT_TE},
+}
+
+
+def _email_subject(t: TemplateDef) -> TemplateDef:
+    """Emails come from NivasGo already: no SMS-style "NivasGo:" in front of the subject."""
+    if t.channel != "email_ses" or not t.subject:
+        return t
+    return replace(t, subject=re.sub(r"^NivasGo(?: admin)?:\s*", "", t.subject))
+
+
+CATALOG = [_email_subject(t) for t in CATALOG]
 
 
 def _overrides() -> dict[str, str]:

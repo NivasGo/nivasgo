@@ -22,8 +22,10 @@ from zoneinfo import ZoneInfo
 import psycopg
 from psycopg.types.json import Jsonb
 
+from app import datefmt
 from app.notifications.adapters import Adapter, OutgoingMessage, PushTokenGone, mask_address
 from app.notifications.catalog import DEADLINE_EVENTS
+from app.notifications.email_layout import compose
 from app.notifications.quick_reply import email_actions
 
 log = logging.getLogger(__name__)
@@ -93,6 +95,8 @@ def notify(conn: psycopg.Connection, *, event_key: str, channels: Sequence[str],
     back until then (an owner's Accept waits out its Undo window, so an undone accept never reaches the tenant)."""
     if not channels:
         raise ValueError("at least one channel")
+    # Dates go in as dates and come out in the reader's language (app/datefmt.py): never English names in Telugu.
+    variables = {k: datefmt.localize(v, language) for k, v in variables.items()}
     templates = [_template(conn, event_key, ch, language) for ch in channels]  # all must exist
     for t in templates:
         _check_variables(t, variables)
@@ -162,6 +166,15 @@ def _addresses(conn, channel: str, to_phone, to_email, user_id) -> list[str]:
     raise ValueError(channel)
 
 
+def _first_name(conn: psycopg.Connection, user_id) -> str | None:
+    """The greeting's name: the account's first name (an email to a guest or an address with no account: none)."""
+    if user_id is None:
+        return None
+    row = conn.execute("SELECT split_part(btrim(name), ' ', 1) AS first FROM users WHERE id = %s",
+                       (user_id,)).fetchone()
+    return row["first"] if row and row["first"] else None
+
+
 def drain(conn: psycopg.Connection, adapters: Mapping[str, Adapter], batch: int = 50) -> int:
     """Deliver due messages. SKIP LOCKED lets several workers run in parallel. Returns sent count."""
     rows = conn.execute(
@@ -176,11 +189,14 @@ def drain(conn: psycopg.Connection, adapters: Mapping[str, Adapter], batch: int 
         # Variables starting with "_" are WhatsApp quick-reply payloads, never visible text.
         values = [str(r["variables"].get(v, "")) for v in r["template_variables"] if not v.startswith("_")]
         buttons = [str(r["variables"].get(v, "")) for v in r["template_variables"] if v.startswith("_")]
+        text = render(r["body"], r["variables"])
+        if r["channel"] == "email_ses":  # greeting, short lines, the link as the one button (email_layout.compose)
+            text = compose(text, r["language"], r["event_key"], _first_name(conn, r["recipient_user_id"]))
         msg = OutgoingMessage(
             channel=r["channel"], to=r["to_address"], language=r["language"], event_key=r["event_key"],
             provider_template_id=r["provider_template_id"], kind=r["kind"],
             subject=render(r["subject"], r["variables"]) if r["subject"] else None,
-            text=render(r["body"], r["variables"]), values=values, variables=dict(r["variables"]),
+            text=text, values=values, variables=dict(r["variables"]),
             sensitive=r["sensitive"], buttons=buttons,
             actions=email_actions(r["language"], buttons) if r["channel"] == "email_ses" and buttons else [])
         try:

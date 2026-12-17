@@ -307,9 +307,9 @@ export const sendContactCode = <ThrowOnError extends boolean = false>(options: O
 /**
  * Verify Contact
  *
- * Confirms the new mobile number or email with its code. A change (not a first email) needs a recent
- * "Confirm it's you", ends every other session, tells the old one and is audited. 409 if another account
- * already has it.
+ * Confirms the new mobile number with its code (an email is verified by the link it gets, POST
+ * /auth/email/verify-link: 422 email_verify_by_link here). Needs a recent "Confirm it's you"; ends every other
+ * session, tells the old number and is audited. 409 if another account already has it.
  */
 export const verifyContact = <ThrowOnError extends boolean = false>(options: Options<VerifyContactData, ThrowOnError>): RequestResult<VerifyContactResponses, VerifyContactErrors, ThrowOnError> => (options.client ?? client).post<VerifyContactResponses, VerifyContactErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

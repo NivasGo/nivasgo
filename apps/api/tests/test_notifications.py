@@ -257,7 +257,7 @@ def test_drain_fills_email_subject_variables(conn):
     mail = Recorder()
     assert drain(conn, {"email_ses": mail}) == 2
     subjects = [m.subject for m in mail.sent]
-    assert subjects[0] == "NivasGo: Bill NG-INV-0042 is due"
+    assert subjects[0] == "Bill NG-INV-0042 is due"  # an email needs no SMS-style "NivasGo:"
     assert "Wed, 9 Dec" in subjects[1]
     assert all("{" not in s for s in subjects)
 

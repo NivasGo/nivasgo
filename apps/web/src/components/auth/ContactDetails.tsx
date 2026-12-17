@@ -60,6 +60,12 @@ export function ContactDetails({
   const submit = () =>
     start(async () => {
       setError(null);
+      if (sent && editing === "email") {
+        // An email is verified by the link it gets (no code): close the form; the page shows it unverified.
+        setEditing(null);
+        router.refresh();
+        return;
+      }
       if (!sent) {
         const r = await reauth.run(() => sendContactCodeAction(target, password || undefined));
         if (!r) return;
@@ -168,12 +174,15 @@ export function ContactDetails({
               isNew
             />
           )}
-          {sent && (
+          {sent && editing === "email" && (
+            <p role="status" className="text-ink-hover">
+              {t(locale, "account.emailLinkSent", { email: value })}
+            </p>
+          )}
+          {sent && editing === "phone" && (
             <>
               <p role="status" className="text-small text-ink-muted">
-                {t(locale, "login.codeSent", {
-                  phone: editing === "phone" ? `+91 ${value}` : value,
-                })}
+                {t(locale, "login.codeSent", { phone: `+91 ${value}` })}
               </p>
               <CodeField locale={locale} value={code} onChange={setCode} />
             </>
@@ -182,17 +191,28 @@ export function ContactDetails({
             <button
               type="submit"
               className={`${ui.primary} sm:w-auto`}
-              disabled={pending || !value || (sent && code.length !== 6)}
+              disabled={pending || !value || (sent && editing === "phone" && code.length !== 6)}
             >
-              {t(locale, sent ? "login.verify" : "login.sendOtp")}
+              {t(
+                locale,
+                !sent
+                  ? editing === "email"
+                    ? "account.sendLink"
+                    : "login.sendOtp"
+                  : editing === "email"
+                    ? "account.done"
+                    : "login.verify",
+              )}
             </button>
-            <button
-              type="button"
-              className={`${ui.secondary} sm:w-auto`}
-              onClick={() => setEditing(null)}
-            >
-              {t(locale, "account.cancel")}
-            </button>
+            {!(sent && editing === "email") && (
+              <button
+                type="button"
+                className={`${ui.secondary} sm:w-auto`}
+                onClick={() => setEditing(null)}
+              >
+                {t(locale, "account.cancel")}
+              </button>
+            )}
           </div>
           <ErrorNote message={error} />
         </form>

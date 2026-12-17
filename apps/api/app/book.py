@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo
 
 import psycopg
 
+from app import datefmt
 from app.config import settings
 from app.money import rupees
 from app.notifications.service import notify
@@ -154,12 +155,8 @@ def rows_between(conn: psycopg.Connection, property_ids: list[UUID], start: date
            ORDER BY m.entry_date, m.created_at, m.source_id""", (property_ids, start, end)).fetchall()
 
 
-MONTHS_TE = ("జనవరి", "ఫిబ్రవరి", "మార్చి", "ఏప్రిల్", "మే", "జూన్", "జూలై", "ఆగస్టు", "సెప్టెంబర్", "అక్టోబర్",
-             "నవంబర్", "డిసెంబర్")
-
-
 def month_text(d: date, language: str) -> str:
-    return f"{MONTHS_TE[d.month - 1]} {d.year}" if language == "te" else d.strftime("%B %Y")
+    return datefmt.month(d, language)
 
 
 def result_text(profit_paise: int, language: str) -> str:

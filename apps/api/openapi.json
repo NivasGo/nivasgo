@@ -2148,7 +2148,7 @@
           "users"
         ],
         "summary": "Verify Contact",
-        "description": "Confirms the new mobile number or email with its code. A change (not a first email) needs a recent\n\"Confirm it's you\", ends every other session, tells the old one and is audited. 409 if another account\nalready has it.",
+        "description": "Confirms the new mobile number with its code (an email is verified by the link it gets, POST\n/auth/email/verify-link: 422 email_verify_by_link here). Needs a recent \"Confirm it's you\"; ends every other\nsession, tells the old number and is audited. 409 if another account already has it.",
         "operationId": "verify_contact",
         "requestBody": {
           "content": {

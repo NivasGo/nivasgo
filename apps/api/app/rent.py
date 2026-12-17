@@ -24,13 +24,13 @@ Money is integer paise. The ledger is append-only; nothing here updates or delet
 from __future__ import annotations
 
 import calendar
-from datetime import date
+from datetime import date, timedelta
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
 import psycopg
 
-from app import clock
+from app import clock, datefmt
 from app.money import rupees
 from app.notifications.service import notify
 from app.resident_accounts import email_resident
@@ -166,12 +166,29 @@ def _raise(conn: psycopg.Connection, s: dict, start: date, end: date, actor_id: 
         return False
     due = max(start, s["move_in_date"])
     variables = {"name": s["name"], "property": s["property"], "amount": rupees(amount),
-                 "date": f"{due:%a}, {due.day} {due:%b}"}
+                 "date": due}
     dedupe = f"rent-due:{s['id']}:{start.isoformat()}"
     notify(conn, event_key="rent.due", channels=["sms_dlt", "whatsapp"], language=s["language"] or "en",
            variables=variables, to_phone=s["phone"], dedupe_key=dedupe)
-    email_resident(conn, s["resident_id"], "rent.due", variables, dedupe=f"{dedupe}:email")
+    email_resident(conn, s["resident_id"], "rent.due", lambda lang: _due_email(conn, s, amount, due, start, end, lang),
+                   dedupe=f"{dedupe}:email")
     return True
+
+
+def _due_email(conn: psycopg.Connection, s: dict, amount: int, due: date, start: date, end: date,
+               language: str) -> dict:
+    """The rent-due email's variables: the period it covers and a pay link for everything pending on the stay (the
+    pay page offers the owner's ways to pay, or says to pay the owner directly). Only for a linked, verified account,
+    so a resident without one gets no link made for them."""
+    from app import payments
+
+    pending = conn.execute("SELECT rent_outstanding_paise FROM stay_balances WHERE stay_id = %s",
+                           (s["id"],)).fetchone()["rent_outstanding_paise"]
+    _, link = payments.create_link(conn, stay_id=s["id"], purpose="rent", amount_paise=max(int(pending), amount),
+                                   actor_id=None)
+    first, last = max(start, s["move_in_date"]), end - timedelta(days=1)
+    period = f"{datefmt.day(first, language)} – {datefmt.day(last, language)}"
+    return {"property": s["property"], "amount": rupees(amount), "date": due, "period": period, "link": link}
 
 
 def raise_due(conn: psycopg.Connection, on: date | None = None, operator_id: UUID | None = None) -> dict[str, int]:

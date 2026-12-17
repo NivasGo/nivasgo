@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3491 to review
+## UI strings (packages/i18n/src/te.ts): 3495 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1864,6 +1864,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `account.newEmail` | New email address | కొత్త ఇమెయిల్ చిరునామా | |
 | `account.emailVerified` | Verified | ధృవీకరించబడింది | |
 | `account.emailUnverified` | Not verified yet | ఇంకా ధృవీకరించలేదు | |
+| `account.emailLinkSent` | We've sent a link to {email}. Open it within 24 hours to verify this email. | {email}కు లింక్ పంపాము. ఈ ఇమెయిల్ ధృవీకరించడానికి 24 గంటల్లో దాన్ని తెరవండి. | |
+| `account.sendLink` | Send verification link | ధృవీకరణ లింక్ పంపండి | |
+| `account.done` | Done | సరే | |
 | `account.contactSaved` | Saved. We told your old contact about the change. | సేవ్ అయింది. మార్పు గురించి మీ పాత సంప్రదింపుకు తెలియజేశాము. | |
 | `account.cancel` | Cancel | రద్దు చేయండి | |
 | `shortlist.deviceNote` | Shortlisted on this device. Log in to keep them in your account. | ఈ పరికరంలో షార్ట్‌లిస్ట్ అయ్యాయి. మీ ఖాతాలో ఉంచుకోవడానికి లాగిన్ అవ్వండి. | |
@@ -1872,6 +1875,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.signup_expired` | This took too long. Ask for a new code and start again. | దీనికి చాలా సమయం పట్టింది. కొత్త కోడ్ అడిగి మళ్లీ ప్రారంభించండి. | |
 | `error.email_in_use` | Another account already uses this email. | ఈ ఇమెయిల్‌ను మరో ఖాతా ఇప్పటికే వాడుతోంది. | |
 | `error.phone_in_use` | Another account already uses this mobile number. | ఈ మొబైల్ నంబర్‌ను మరో ఖాతా ఇప్పటికే వాడుతోంది. | |
+| `error.email_verify_by_link` | Open the link we emailed you to verify this email address. | ఈ ఇమెయిల్‌ను ధృవీకరించడానికి మేము పంపిన లింక్ తెరవండి. | |
 | `error.mobile_login_off` | Log in with your email and password. Mobile login and SMS codes are not available yet. | మీ ఇమెయిల్, పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి. మొబైల్ లాగిన్, SMS కోడ్‌లు ఇంకా అందుబాటులో లేవు. | |
 | `error.email_not_verified` | Verify your email first: open the link we sent you, or ask for a new one. | ముందుగా మీ ఇమెయిల్‌ను ధృవీకరించండి: మేము పంపిన లింక్‌ను తెరవండి, లేదా కొత్తది అడగండి. | |
 | `error.data_request_closed` | This data request is already closed. | ఈ డేటా అభ్యర్థన ఇప్పటికే ముగిసింది. | |
@@ -3519,7 +3523,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_open_decline` | కారణం ఎంచుకుని తిరస్కరించడానికి NivasGoలో తెరవండి: {link} | |
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 145 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 172 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -3528,27 +3532,33 @@ template approved by Meta. Settle the wording here before registering them.
 |---|---|---|
 | `OTP_TE` | {code} మీ NivasGo లాగిన్ కోడ్. ఇది 10 నిమిషాల్లో గడువు ముగుస్తుంది. దీన్ని ఎవరితోనూ పంచుకోవద్దు. | |
 | `ACCOUNT_EXISTS_TE` | ఈ ఇమెయిల్‌తో ఎవరో NivasGoలో సైన్ అప్ చేయడానికి ప్రయత్నించారు. మీకు ఇప్పటికే ఖాతా ఉంది. లాగిన్ అవ్వండి లేదా మీ పాస్‌వర్డ్ రీసెట్ చేయండి: {link}. అది మీరు కాకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు. | |
-| `PASSWORD_RESET_TE` | మీ NivasGo పాస్‌వర్డ్ రీసెట్ చేయండి: {link} (30 నిమిషాలు, ఒక్కసారి చెల్లుతుంది). మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు; మీ పాస్‌వర్డ్ మారదు. | |
+| `PASSWORD_RESET_TE` | మీ NivasGo పాస్‌వర్డ్ రీసెట్ చేయమని మాకు అభ్యర్థన వచ్చింది.\n\nఈ బటన్ 30 నిమిషాల పాటు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు; మీ పాస్‌వర్డ్ మారదు.\n\n{link} | |
 | `PASSWORD_CHANGED_TE` | NivasGo: మీ ఖాతా పాస్‌వర్డ్ మార్చబడింది, ఇతర పరికరాల నుండి లాగ్ అవుట్ చేయబడింది. మీరు చేయకపోతే వెంటనే రీసెట్ చేయండి లేదా NivasGo సహాయాన్ని సంప్రదించండి. | |
 | `LOGIN_COOLDOWN_TE` | మీ NivasGo ఖాతాకు 5 సార్లు తప్పు పాస్‌వర్డ్ వచ్చింది, కాబట్టి ఇమెయిల్ లాగిన్ 15 నిమిషాలు ఆపబడింది. అది మీరు కాకపోతే పాస్‌వర్డ్ రీసెట్ చేయండి: {link} | |
-| `VERIFY_EMAIL_TE` | మీ NivasGo ఖాతా కోసం ఈ ఇమెయిల్‌ను ధృవీకరించండి: {code} నమోదు చేయండి (10 నిమిషాలు చెల్లుతుంది) లేదా {link} తెరవండి (24 గంటలు చెల్లుతుంది). మీరు NivasGoలో సైన్ అప్ చేయకపోతే లేదా ఈ ఇమెయిల్‌ను జోడించకపోతే, లింక్ తెరవకండి; ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు. | |
+| `VERIFY_EMAIL_TE` | ఇది NivasGo కోసం మీ ఇమెయిల్ చిరునామా అని నిర్ధారించండి.\n\nఈ బటన్ 24 గంటల పాటు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. మీరు NivasGoలో సైన్ అప్ చేయకపోతే, ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.\n\n{link} | |
 | `EMAIL_CHANGED_TE` | మీ NivasGo ఖాతాలోని ఇమెయిల్ మార్చబడింది. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి. | |
 | `PHONE_CHANGED_TE` | NivasGo: మీ ఖాతాలోని మొబైల్ నంబర్ {last4}తో ముగిసే నంబర్‌కు మార్చబడింది. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి. | |
-| `GUEST_VISIT_TE` | NivasGoలో {property} చూడటానికి మీ అభ్యర్థనను నిర్ధారించండి: {link} (24 గంటలు, ఒక్కసారి చెల్లుతుంది). మీరు నిర్ధారించిన తర్వాతే యజమానికి కనిపిస్తుంది. మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు. | |
-| `GUEST_BOOKING_TE` | NivasGoలో {property}లో బుక్ చేయడానికి మీ అభ్యర్థనను నిర్ధారించండి: {link} (24 గంటలు, ఒక్కసారి చెల్లుతుంది). మీరు నిర్ధారించిన తర్వాతే యజమానికి కనిపిస్తుంది. మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు. | |
+| `GUEST_VISIT_TE` | {property} సందర్శన అభ్యర్థనను నిర్ధారించండి.\n\nమీరు నిర్ధారించిన తర్వాతే యజమానికి కనిపిస్తుంది. ఈ బటన్ 24 గంటల పాటు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.\n\n{link} | |
+| `GUEST_BOOKING_TE` | {property}లో బుకింగ్ అభ్యర్థనను నిర్ధారించండి.\n\nమీరు నిర్ధారించిన తర్వాతే యజమానికి కనిపిస్తుంది. ఈ బటన్ 24 గంటల పాటు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.\n\n{link} | |
 | `WA_OTP_TE` | {code} మీ ధృవీకరణ కోడ్. మీ భద్రత కోసం, ఈ కోడ్‌ను ఎవరితోనూ పంచుకోవద్దు. | |
 | `AVAILABILITY_OUT_OF_DATE_TE` | {property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే వెతుకుతున్నవారికి 'ఖాళీల సమాచారం పాతదై ఉండవచ్చు' అని కనిపిస్తోంది, త్వరలో లిస్టింగ్ సెర్చ్ నుండి తొలగిపోతుంది. {beds} బెడ్లు ఇంకా ఖాళీగా ఉంటే 'అవును' అని పంపండి, లేదా NivasGoలో మార్చండి. | |
 | `AVAILABILITY_HIDDEN_TE` | {property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే లిస్టింగ్ సెర్చ్ ఫలితాల్లో కనిపించడం లేదు. {beds} బెడ్లు ఇంకా ఖాళీగా ఉంటే, మళ్లీ కనిపించేలా 'అవును' అని పంపండి, లేదా NivasGoలో మార్చండి. | |
 | `CONSENT_TE` | NivasGo: {property}లో మీ నివాసం కోసం గోప్యతా నోటీసుకు అంగీకరించడానికి మీ కోడ్ {code}. పోలీసులు కోరే నివాసితుల రిజిస్టర్ కోసం PG మరియు NivasGo మీ పేరు, ఫోన్, మాస్క్ చేసిన ID, చిరునామా, అత్యవసర సంప్రదింపు వివరాలు ఉంచుతాయి. ఈ కోడ్‌ను మీ ముందున్న PG సిబ్బందికి మాత్రమే ఇవ్వండి. | |
 | `RENT_REMINDER_TE` | NivasGo: నమస్తే {name}, {property}లో మీ బాకీ అద్దె {amount}. దయచేసి యజమానికి చెల్లించండి. ఇప్పటికే చెల్లించి ఉంటే దీన్ని పట్టించుకోవద్దు. | |
 | `RENT_DUE_TE` | NivasGo: నమస్తే {name}, {property}లో మీ అద్దె {amount}. చెల్లించాల్సిన తేదీ: {date}. దయచేసి యజమానికి UPI లేదా నగదుతో, లేదా NivasGo యాప్‌లో చెల్లించండి. | |
-| `RENT_DUE_EMAIL_TE` | నమస్తే {name},\n\n{property}లో మీ అద్దె {amount}. చెల్లించాల్సిన తేదీ: {date}.\n\nదయచేసి యజమానికి UPI లేదా నగదుతో, లేదా NivasGo యాప్‌లో చెల్లించండి. ఇప్పటికే చెల్లించి ఉంటే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు. | |
-| `RENT_DUE_SUBJECT_TE` | NivasGo: అద్దె చెల్లించాల్సిన తేదీ {date} | |
+| `RENT_DUE_EMAIL_TE` | {property}లో మీ అద్దె {amount}. చెల్లించాల్సిన తేదీ: {date}.\n\nఅద్దె కాలం: {period}\n\nకింది బటన్‌తో చెల్లించండి, లేదా యజమానికి నేరుగా చెల్లించండి. ఇప్పటికే చెల్లించి ఉంటే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.\n\n{link} | |
+| `RENT_DUE_SUBJECT_TE` | అద్దె చెల్లించాల్సిన తేదీ {date} | |
 | `RENT_LINK_TE` | NivasGo: నమస్తే {name}, {property}లో మీ బాకీ అద్దె {amount}. UPI లేదా కార్డుతో సురక్షితంగా చెల్లించండి: {link} | |
 | `DEPOSIT_LINK_TE` | NivasGo: నమస్తే {name}, {property}లో మీ డిపాజిట్ {amount}. UPI లేదా కార్డుతో సురక్షితంగా చెల్లించండి: {link} | |
 | `RECEIPT_TE` | NivasGo: {property} కోసం {amount} అందింది. రసీదు {number}. ధన్యవాదాలు. | |
-| `RECEIPT_EMAIL_TE` | {property} కోసం {amount} అందింది.\n\nరసీదు సంఖ్య: {number}\n\nNivasGoలో చెల్లించినందుకు ధన్యవాదాలు. | |
-| `RECEIPT_SUBJECT_TE` | NivasGo: చెల్లింపు అందింది, రసీదు {number} | |
+| `RECEIPT_EMAIL_TE` | మీ {amount} చెల్లింపు అందింది. ధన్యవాదాలు.\n\nచెల్లించిన తేదీ: {date}\nచెల్లించినవారు: {payer}\nఎవరికి: {payee}\nదేనికి: {purpose}\nపద్ధతి: {method}\nరిఫరెన్స్: {ref}\nరసీదు సంఖ్య: {number} | |
+| `RECEIPT_SUBJECT_TE` | చెల్లింపు అందింది: రసీదు {number} | |
+| `RECEIPT_RENT_FOR_TE` | {month} అద్దె | |
+| `RECEIPT_DEPOSIT_TE` | డిపాజిట్ | |
+| `RECEIPT_CARD_TE` | కార్డ్ | |
+| `RECEIPT_NETBANKING_TE` | నెట్ బ్యాంకింగ్ | |
+| `RECEIPT_WALLET_TE` | వాలెట్ | |
+| `RECEIPT_ONLINE_TE` | ఆన్‌లైన్ | |
 | `VISIT_REQUESTED_TE` | NivasGo: {name} {when}న {property}ను చూడాలనుకుంటున్నారు. NivasGo యాప్‌లో నిర్ధారించండి లేదా వేరే సమయం సూచించండి. | |
 | `VISIT_TIME_ACCEPTED_TE` | NivasGo: {property} సందర్శనకు కొత్త సమయం {when}ను {name} అంగీకరించారు. | |
 | `VISIT_CANCELLED_TE` | NivasGo: {when}న {property} సందర్శనను {name} రద్దు చేశారు. | |
@@ -3625,6 +3635,10 @@ template approved by Meta. Settle the wording here before registering them.
 | `PUSH_PAYMENT_ACCOUNT_CHANGE_TE` | మీ పేఅవుట్ ఖాతా మార్చమని NivasGoకు అభ్యర్థన వచ్చింది. చూడటానికి NivasGo తెరవండి. | |
 | `PUSH_UPI_NOT_RECEIVED_TE` | మీ ఒక UPI చెల్లింపు అందలేదు. కారణం చూడటానికి NivasGo తెరవండి. | |
 | `PUSH_UPI_PROBLEM_RESOLVED_TE` | UPI చెల్లింపుపై మీరు చెప్పిన సమస్యకు NivasGo సహాయ బృందం జవాబు ఇచ్చింది. జవాబును మీకు సందేశంగా పంపాము. | |
+| `VISIT_REQUESTED_EMAIL_TE` | {name} {property} చూడాలనుకుంటున్నారు.\n\nసమయం: {when}\n\nNivasGoలో సమయాన్ని నిర్ధారించండి లేదా వేరే సమయం సూచించండి.\n\n{link} | |
+| `VISIT_CONFIRMED_EMAIL_TE` | {property} సందర్శన నిర్ధారించబడింది.\n\nసమయం: {when}\nచిరునామా: {address}\nఫోన్: {phone}\n\n{link} | |
+| `BOOKING_REQUESTED_EMAIL_TE` | {property}లో బుక్ చేయడానికి {name} అభ్యర్థన పంపారు.\n\nగది: {room}\nచేరిక: {move_in}\n\nNivasGoలో అంగీకరించండి లేదా తిరస్కరించండి. | |
+| `BOOKING_ACCEPTED_EMAIL_TE` | {property} మీ బుకింగ్ అభ్యర్థనను అంగీకరించి మీ కోసం బెడ్ ఉంచారు.\n\nబుకింగ్ మొత్తం: {amount}\nచెల్లించాల్సిన గడువు: {pay_by}\n\nమీ బెడ్ నిర్ధారించడానికి ఆ లోపు బుకింగ్ మొత్తం చెల్లించండి.\n\n{link} | |
 | `UPLOAD_QUARANTINED_TE` | NivasGo: మీ ఖాతా నుండి లేదా మీ ప్రాపర్టీ కోసం అప్‌లోడ్ చేసిన ఒక ఫైల్ మా వైరస్ తనిఖీలో విఫలమైంది, కాబట్టి దాన్ని తొలగించాము. దయచేసి సురక్షితమైన కాపీని అప్‌లోడ్ చేయండి. ఇది మళ్లీ జరిగితే, మీ ఫోన్ లేదా కంప్యూటర్‌ను వైరస్‌ల కోసం స్కాన్ చేయండి. | |
 | `NEW_DEVICE_TE` | NivasGo: మీ ఖాతాలోకి ఇప్పుడే కొత్త పరికరం నుండి లాగిన్ అయ్యారు. అది మీరే అయితే ఈ సందేశాన్ని పట్టించుకోవద్దు. కాకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి. | |
 | `PUSH_UPLOAD_QUARANTINED_TE` | ఒక ఫైల్ వైరస్ తనిఖీలో విఫలమై తొలగించబడింది. వివరాల కోసం NivasGo తెరవండి. | |
@@ -3664,6 +3678,23 @@ template approved by Meta. Settle the wording here before registering them.
 | `COMPLAINT_UPDATED_TE` | మీ ఫిర్యాదు {ref} ఇప్పుడు: {status}. ఏమి జరిగిందో చూడండి: {link} | |
 | `COMPLAINT_UPDATED_SUBJECT_TE` | మీ ఫిర్యాదుపై అప్‌డేట్ | |
 | `COMPLAINT_UPDATED_PUSH_TE` | మీ ఫిర్యాదుపై అప్‌డేట్ ఉంది. ఏమి జరిగిందో చూడటానికి NivasGo తెరవండి. | |
+| `EMAIL_HI_TE` | నమస్తే, | |
+| `EMAIL_HI_NAME_TE` | నమస్తే {name}, | |
+| `EMAIL_OPEN_TE` | NivasGoలో తెరవండి | |
+| `EMAIL_FALLBACK_TE` | బటన్ పని చేయకపోతే, ఈ లింక్ తెరవండి: | |
+| `EMAIL_WHY_TE` | మీ NivasGo ఖాతా లేదా NivasGoలో మీరు చేసిన అభ్యర్థన వల్ల ఈ ఇమెయిల్ వచ్చింది. ఈ చిరునామాకు జవాబులు చేరవు. | |
+| `EMAIL_HELP_TE` | సహాయం కావాలా? మమ్మల్ని సంప్రదించండి | |
+| `BUTTON_VERIFY_EMAIL_TE` | ఇమెయిల్ ధృవీకరించండి | |
+| `BUTTON_RESET_PASSWORD_TE` | పాస్‌వర్డ్ రీసెట్ చేయండి | |
+| `BUTTON_LOG_IN_TE` | లాగిన్ అవ్వండి | |
+| `BUTTON_CONFIRM_VISIT_TE` | సందర్శన అభ్యర్థనను నిర్ధారించండి | |
+| `BUTTON_CONFIRM_BOOKING_TE` | బుకింగ్ అభ్యర్థనను నిర్ధారించండి | |
+| `BUTTON_SEE_REQUEST_TE` | అభ్యర్థన చూడండి | |
+| `BUTTON_VISIT_DETAILS_TE` | సందర్శన వివరాలు చూడండి | |
+| `BUTTON_PAY_BOOKING_TE` | బుకింగ్ మొత్తం చెల్లించండి | |
+| `BUTTON_SEE_BOOKING_TE` | బుకింగ్ చూడండి | |
+| `BUTTON_PAY_RENT_TE` | అద్దె చెల్లించండి | |
+| `BUTTON_PAY_DEPOSIT_TE` | డిపాజిట్ చెల్లించండి | |
 | `whatsapp.bot_reply` / whatsapp | {text} | |
 | `availability.weekly_check` / whatsapp | {property}: {beds} బెడ్లు ఖాళీగా చూపిస్తున్నాయి. సరైతే 'అవును' అని పంపండి. | |
 | `support.ack` / email_ses | మీ సందేశం మాకు అందింది. మీ టికెట్ నంబర్ {ref}. ఈ ఇమెయిల్‌కే సమాధానం ఇస్తాం; మళ్లీ రాస్తే ఈ నంబర్ చెప్పండి. | |

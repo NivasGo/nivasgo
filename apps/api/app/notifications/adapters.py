@@ -16,7 +16,7 @@ from email.utils import make_msgid
 from typing import Protocol
 
 from app.config import Settings, settings
-from app.notifications.email_layout import build_email, render_html, with_actions
+from app.notifications.email_layout import build_email, plain_text, render_html
 
 log = logging.getLogger(__name__)
 
@@ -179,7 +179,8 @@ class SesEmailAdapter:
                                     "TemplateData": json.dumps(msg.variables)}}
         else:
             content = {"Simple": {"Subject": {"Data": msg.subject or "", "Charset": "UTF-8"},
-                                  "Body": {"Text": {"Data": with_actions(msg.text, msg.actions), "Charset": "UTF-8"},
+                                  "Body": {"Text": {"Data": plain_text(msg.text, msg.language, self.s, msg.actions),
+                                                    "Charset": "UTF-8"},
                                            "Html": {"Data": render_html(msg.subject or "", msg.text,
                                                                         msg.language, self.s, msg.actions),
                                                     "Charset": "UTF-8"}}}}
