@@ -11,7 +11,7 @@ needs AWS credentials and will surface what `validate` cannot (name clashes, ser
 
 ```
 infra/terraform/
-  envs/shared          Route 53 zone, ECR repos (nivasgo/api, web, admin, deploy), GitHub OIDC provider, budgets USD 40/60
+  envs/shared          Route 53 zone, ECR repos (nivasgo/api, web, admin, deploy), GitHub OIDC provider, budget USD 10
   envs/qa              qa.nivasgo.com      t4g.small 20 GB, logs 14 days, no snapshots
   envs/prod            nivasgo.com (+www)  t4g.medium 40 GB, logs 180 days (validated >= 180), daily snapshots x7
   modules/environment  composes the modules below for one environment
@@ -110,4 +110,4 @@ passwords, proxy CIDRs, `ORIGIN_CHECK`, internal URLs, malware scanner).
 Nothing has been created. Ask before applying (CLAUDE.md). About USD 45 a month for both environments (ADR 0033):
 two t4g instances with gp3 volumes, two Elastic IPs (public IPv4), the Route 53 zone, CloudWatch alarms and logs,
 S3, CloudFront, SES, ECR storage and PROD snapshots; GuardDuty Malware Protection for S3 is per object and GB
-scanned and stays inside its free tier at our volume (docs/deploy/README.md). Budgets e-mail at USD 40 and 60.
+scanned and stays inside its free tier at our volume (docs/deploy/README.md). The budget e-mails at USD 10.

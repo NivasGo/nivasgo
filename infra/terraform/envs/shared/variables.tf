@@ -34,7 +34,7 @@ variable "ecr_keep_images" {
 variable "budget_limits_usd" {
   description = "Monthly cost budgets (USD), each e-mailed at 100% actual and 100% forecast."
   type        = list(number)
-  default     = [40, 60]
+  default     = [10]
 }
 
 variable "budget_email" {
